@@ -50,6 +50,7 @@ for (const [label, viewport] of [['tablet-portrait', { width: 768, height: 1024 
     test.setTimeout(180_000);
     const t = `gt${label[7]}${Date.now().toString(36).slice(-5)}`; const c = await company(request, t.toUpperCase()); const s = seed(c, t); const planner = s.u('plan');
     const f = await request.patch('/api/v1/core/feature-flags/ff.plan.pack20', { headers: H('SYSADM', c, 'e2e-setup'), data: { scope: { level: 'company', companyId: c }, enabled: true, reason: 'e2e: PACK-20' } }); expect(f.status(), await f.text()).toBeLessThan(300);
+    const f28 = await request.patch('/api/v1/core/feature-flags/ff.fixes.pack28', { headers: H('SYSADM', c, 'e2e-setup'), data: { scope: { level: 'company', companyId: c }, enabled: true, reason: 'e2e: PACK-28 D-875' } }); expect(f28.status(), await f28.text()).toBeLessThan(300);
     const cal = await api(request, c, 'PLAN', planner, 'post', '/plan/calendars', { code: 'SIX', name: 'Six-day week', workWeek: '1111110', reason: 'The site works Monday to Saturday' });
     await api(request, c, 'PCMGR', s.u('pcm'), 'post', `/plan/calendars/${cal.id}/activate`, {});
     const sch = await api(request, c, 'PLAN', planner, 'post', '/plan/schedules', { projectId: s.pid, name: 'Tower G working schedule', calendarId: cal.id, startDate: '2026-04-06' });
@@ -61,6 +62,8 @@ for (const [label, viewport] of [['tablet-portrait', { width: 768, height: 1024 
     await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user: planner, roles: 'PLAN', company: String(c) });
     const errors = watch(page); await page.goto(`/plan/gantt?scheduleId=${sch.id}`);
     await expect(page.getByTestId('pgt-bar')).toHaveCount(4); await noOverflow(page);
+    // PACK-28 (D-875, ff.fixes.pack28): below 900 px the grid starts with code and activity only, so the bars get the width; landscape keeps every column
+    await expect(page.getByRole('columnheader')).toHaveCount(viewport.width < 900 ? 2 : 7);
     const chart = await page.getByTestId('pgt-chart').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth, ox: getComputedStyle(el).overflowX }));
     expect(['auto', 'scroll']).toContain(chart.ox);
     const sel = page.locator('[data-testid="pgt-row"][data-code="A40"] [data-testid="pgt-select"]'); const box = await sel.boundingBox(); expect(box.height, 'row select target').toBeGreaterThanOrEqual(44);

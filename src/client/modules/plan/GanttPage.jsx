@@ -65,7 +65,12 @@ export default function GanttPage() {
   const [selected, setSelected] = useState(Number(sp.get('activityId')) || null); const [note, setNote] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(false); const [pending, setPending] = useState(null);
   const [drag, setDrag] = useState(null); const [view, setView] = useState({ top: 0, height: 600 }); const [adding, setAdding] = useState(false);
   const scrollRef = useRef(null); const dragRef = useRef(null);
-  useEffect(() => store.set('plan.gantt.zoom', zoom), [zoom]); useEffect(() => store.set('plan.gantt.cols', cols), [cols]);
+  // PACK-28 (D-875, ff.fixes.pack28): below 900 px (a tablet in portrait) the grid starts with code and activity only, so the bars have the room;
+  // the column chooser still adds the others, and that choice is kept apart from the wide-screen one
+  const fix28 = useFlagOn('ff.fixes.pack28'); const [compact] = useState(() => window.matchMedia?.('(max-width: 899px)').matches ?? false);
+  const colKey = fix28 && compact ? 'plan.gantt.cols.compact' : 'plan.gantt.cols'; const colKeyRef = useRef(colKey);
+  useEffect(() => { if (colKeyRef.current === colKey) return; colKeyRef.current = colKey; setCols(store.get(colKey, colKey === 'plan.gantt.cols' ? COLS.map((c) => c.key) : ['code', 'name'])); }, [colKey]);
+  useEffect(() => store.set('plan.gantt.zoom', zoom), [zoom]); useEffect(() => store.set(colKeyRef.current, cols), [cols]);
   const sq = useQuery({ queryKey: ['plan', 'schedule', scheduleId], queryFn: () => pl.schedule(scheduleId), enabled: Boolean(scheduleId), retry: false });
   const gq = useQuery({ queryKey: ['plan', 'gantt', scheduleId], queryFn: () => pl.gantt(scheduleId), enabled: Boolean(scheduleId), retry: false, placeholderData: (x) => (x?.schedule?.id === scheduleId ? x : undefined) });
   const d = gq.data;
