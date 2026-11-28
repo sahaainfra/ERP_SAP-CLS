@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS mrc_pour_bbs (
   remarks     TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_mrc_pour_bbs ON mrc_pour_bbs (company_id, pour_card_id);
+CREATE INDEX IF NOT EXISTS ix_mrc_pour_bbs_pour_card_id ON mrc_pour_bbs (pour_card_id);
 INSERT OR IGNORE INTO core_feature_flags (key, description, default_enabled, enabled, created_by, source_type)
 VALUES ('ff.fixes.pack29', 'PACK-29: steel from released BBS in the material reconciliation and the daily wastage watch (D-879), MB offline queue (D-871)', 0, 0, 'migration', 'reference_seed');
 INSERT OR IGNORE INTO ntf_templates (company_id, code, category, channel, lang, subject, body, variables_json, template_version, status, created_by, source_type) VALUES (NULL, 'inv.mrc.wastage_alert', 'alerts', 'IN_APP', 'en', 'Wastage {{ref}}: {{subject}}', '{{detail}} {{link}}', '["ref", "subject", "detail", "link"]', 1, 'ACTIVE', 'migration', 'reference_seed');

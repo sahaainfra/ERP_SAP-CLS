@@ -21778,6 +21778,34 @@ Indexes:
 - ix_mrc_lines_company: company_id
 - ux_mrc_line (unique): recon_id, item_id
 
+## mrc_pour_bbs
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| pour_card_id | INTEGER | yes |  |  |
+| bbs_ids_json | TEXT | yes |  | '[]' |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: pour_card_id -> qa_pour_cards(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_mrc_pour_bbs_pour_card_id: pour_card_id
+- ux_mrc_pour_bbs (unique): company_id, pour_card_id
+
 ## mrc_reconciliations
 
 | Column | Type | Not null | Key | Default |
