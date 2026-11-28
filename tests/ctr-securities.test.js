@@ -81,5 +81,10 @@ test('PACK-17 guarantee expiry alerts reach the notification centre once per off
   const ch = r.d.prepare("SELECT d.channel, d.status, COUNT(*) AS n FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE n.template_code = 'ctr.security.alert' GROUP BY d.channel, d.status").all();
   assert.deepEqual([n60, n30 - n60, n15 - n30], [recipients.length, recipients.length, recipients.length], 'each recipient once per offset');
   assert.ok(ch.some((x) => x.channel === 'IN_APP' && x.status === 'DELIVERED'), 'in the notification centre');
-  assert.deepEqual([...new Set(ch.map((x) => x.channel))], ['IN_APP'], 'only the in-app template is seeded: no e-mail, SMS or WhatsApp message is even queued (D-867, Part 60)');
+  // PACK-28 (D-867): an e-mail template in en and hi is seeded (Telugu: D-888, the template table allows en and hi only); an e-mail is queued for a recipient with an address but never leaves
+  // (no gateway is configured: Part 60); no SMS or WhatsApp is queued
+  assert.ok(ch.every((x) => ['IN_APP', 'EMAIL'].includes(x.channel)), JSON.stringify(ch)); assert.ok(ch.some((x) => x.channel === 'EMAIL' && x.status === 'PENDING'), 'the e-mail is queued');
+  assert.ok(!ch.some((x) => x.channel === 'EMAIL' && ['SENT', 'DELIVERED'].includes(x.status)), 'no e-mail leaves without the gateway of Part 60');
+  const tpl = r.d.prepare("SELECT channel || ':' || lang AS k FROM ntf_templates WHERE code = 'ctr.security.alert' AND company_id IS NULL ORDER BY channel, lang").all().map((x) => x.k);
+  assert.deepEqual(tpl, ['EMAIL:en', 'EMAIL:hi', 'IN_APP:en', 'IN_APP:hi']);
 });
