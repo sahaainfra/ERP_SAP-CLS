@@ -831,4 +831,10 @@ export default {
   "rec.localFound": "A measurement kept on this phone on {when} was not saved.",
   "rec.localResume": "Continue it",
   "rec.localDiscard": "Discard it",
+  // PACK-29 (D-871)
+  "rec.offlineQueue": "You are offline. Save keeps the measurement and its photos in the queue of this phone; they are sent by themselves when you are back online.",
+  "rec.queued": "Queued: {what} ({photos} photo(s)). It is sent when the phone is back online; see the queue on Field home.",
+  "rec.queueFailed": "The measurement could not be queued on this phone.",
+  "rec.photosOffline": "Photos (sent with the measurement)",
+  "rec.queueSave": "Save to the queue",
 };

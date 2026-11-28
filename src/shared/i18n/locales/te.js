@@ -3727,6 +3727,12 @@ export default {
     "rec.localFound": "{when}న ఈ ఫోన్‌లో ఉంచిన ఒక కొలత సేవ్ కాలేదు.",
     "rec.localResume": "దాన్ని కొనసాగించండి",
     "rec.localDiscard": "దాన్ని తొలగించండి",
+    // PACK-29 (D-871)
+    "rec.offlineQueue": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. సేవ్ చేస్తే కొలత మరియు దాని ఫోటోలు ఈ ఫోన్ వరుసలో ఉంటాయి; ఆన్‌లైన్‌కి వచ్చాక అవే పంపబడతాయి.",
+    "rec.queued": "వరుసలో ఉంది: {what} ({photos} ఫోటో(లు)). ఫోన్ ఆన్‌లైన్‌కి వచ్చాక పంపబడుతుంది; ఫీల్డ్ హోమ్‌లో వరుస చూడండి.",
+    "rec.queueFailed": "కొలతను ఈ ఫోన్‌లో వరుసలో ఉంచలేకపోయాము.",
+    "rec.photosOffline": "ఫోటోలు (కొలతతో పంపబడతాయి)",
+    "rec.queueSave": "వరుసలో సేవ్ చేయండి",
   },
   // PACK-19: the calculation of a rate analysis (other est keys show the English text)
   est: {

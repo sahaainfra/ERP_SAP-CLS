@@ -16,6 +16,7 @@ import { useLongFormDraft } from '../../platform/forms/useLongFormDraft.js';
 import { DraftBanner } from '../../platform/forms/layout.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import { GpsField } from '../../platform/forms/capture.jsx';
+import { enqueue, useOffline } from '../../platform/offline/engine.js';
 
 // The measurement book (part 22.01): Record Measurement (a mobile form), the Measurement Book list with the entry and its checks, the MB Abstract and the book in print.
 const nf = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 }); const day = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
@@ -70,6 +71,9 @@ function MeasureForm({ onSaved }) {
   const t = useT('bill'); const { error, run, busy } = useRunner(); const [v, setV] = useState(blank); const fe = error?.fields ?? {};
   const o = useQuery({ queryKey: ['bill', 'mb-options'], queryFn: () => bill.get('/mb-entries/options'), retry: false });
   const pack18 = useFlagOn('ff.bill.pack18'); const online = useOnline(); const [local, setLocal] = useState(() => readLocal());
+  // PACK-29 (D-871, ff.fixes.pack29): offline, Save queues the measurement and its photos in the offline engine (04.15); they are sent in order when the phone is back online
+  const fix29 = useFlagOn('ff.fixes.pack29'); const offEngine = useOffline(); const canQueue = fix29 && offEngine.ready && offEngine.forms.some((f) => f.code === 'bill_mb_entry' && f.available !== false);
+  const [photos, setPhotos] = useState([]); const [queued, setQueued] = useState(null); const [queueError, setQueueError] = useState(null);
   const body = ready(v) ? payload({ ...v, pack18 }) : null;
   const pv = useQuery({ queryKey: ['bill', 'mb-preview', JSON.stringify(body)], queryFn: () => bill.post('/mb-entries/preview', body), enabled: Boolean(body), retry: false, placeholderData: (p) => p });
   // PACK-09: a draft of the measurement on the server and a question before leaving with unsaved changes
@@ -83,9 +87,13 @@ function MeasureForm({ onSaved }) {
   const dims = DIMS[v.template]; const labels = { nos: t('rec.nos'), length: t('rec.length'), breadth: t('rec.breadth'), depth: t('rec.depth') };
   const use = (s) => setV({ ...v, description: v.description || s.activity, locationId: s.locationId ? String(s.locationId) : v.locationId, waId: s.waId ? String(s.waId) : v.waId, activityId: String(s.activityId), dprWorkId: String(s.id), ...(v.template === 'QTY' ? { qty: String(s.qty) } : {}) });
   return (
-    <form className="mdm-panel" data-testid="bill-mb-form" onBlur={pack09 ? ld.onBlur : undefined} onSubmit={async (e) => { e.preventDefault(); const r = await run(() => bill.post('/mb-entries', body)); if (r) { if (pack09) await ld.done().catch(() => null); if (pack18) { dropLocal(); setLocal(null); } onSaved(r); } }}>
+    <form className="mdm-panel" data-testid="bill-mb-form" onBlur={pack09 ? ld.onBlur : undefined} onSubmit={async (e) => { e.preventDefault();
+      if (canQueue && !online) { setQueueError(null); try { const c = await enqueue({ type: 'bill_mb_entry', values: body, label: `${t('mb.entry')}: ${v.description}`, photos }); if (pack18) { dropLocal(); setLocal(null); } setQueued({ id: c.id, what: v.description, photos: photos.length }); setV({ ...blank, projectId: v.projectId, measuredOn: v.measuredOn }); setPhotos([]); } catch (err) { setQueueError(err?.message ?? t('rec.queueFailed')); } return; }
+      const r = await run(() => bill.post('/mb-entries', body)); if (r) { if (pack09) await ld.done().catch(() => null); if (pack18) { dropLocal(); setLocal(null); } onSaved(r); } }}>
       <ErrorLine error={error} id="bill-error" />
-      {pack18 && !online && <p className="mdm-banner" role="status" data-testid="bill-mb-offline">{t('rec.offline')}</p>}
+      {pack18 && !online && <p className="mdm-banner" role="status" data-testid="bill-mb-offline">{canQueue ? t('rec.offlineQueue') : t('rec.offline')}</p>}
+      {queued && <p className="mdm-banner" role="status" data-testid="bill-mb-queued">{t('rec.queued', { what: queued.what, photos: queued.photos })}</p>}
+      {queueError && <p className="field-error" role="alert" data-testid="bill-mb-queue-error">{queueError}</p>}
       {pack18 && local && !v.projectId && <div className="mdm-banner" role="status" data-testid="bill-mb-local"><span>{t('rec.localFound', { when: fmtDate(local.at.slice(0, 10)) })}</span> <button type="button" className="btn" style={big} onClick={() => { setV({ ...blank, ...local.values }); setLocal(null); }} data-testid="bill-mb-local-resume">{t('rec.localResume')}</button> <button type="button" className="btn" style={big} onClick={() => { dropLocal(); setLocal(null); }} data-testid="bill-mb-local-discard">{t('rec.localDiscard')}</button></div>}
       {pack09 && <DraftBanner draft={ld.draft} onResume={() => { const p = ld.resume(); if (p) setV({ ...blank, ...p }); }} onDiscard={ld.discard} />}
       <div className="form-grid">
@@ -106,7 +114,8 @@ function MeasureForm({ onSaved }) {
       {pack18 && <DeductionLines v={v} setV={setV} fe={fe} />}
       <div className="mdm-panel" data-testid="bill-mb-result"><div className="muted">{t('rec.computed')}</div><strong style={{ fontSize: '1.5rem' }} data-testid="bill-mb-computed">{pv.data ? `${nf.format(pv.data.qty)} ${pv.data.uom ?? ''}` : '—'}</strong>{pv.isError && <p className="field-error" role="alert">{pv.error?.message}</p>}
         {pack18 && pv.data?.deductions && <p className="muted" data-testid="bill-mb-ded-total">{t('rec.dedTotal', { qty: nf.format(pv.data.deduction), uom: pv.data.uom ?? '' })}</p>}{pv.data && <><Cumulative c={pv.data.cumulative} uom={pv.data.uom} /><Issues issues={pv.data.issues} /></>}{item && !pv.data && <p className="muted">{t('rec.boqQty', { qty: nf.format(item.qty), uom: item.uom })}</p>}</div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || !body} data-testid="bill-mb-save">{t('rec.save')}</button></div>
+      {canQueue && !online && <Field label={t('rec.photosOffline')} name="photos"><input type="file" accept="image/*" capture="environment" multiple onChange={(e) => setPhotos([...(e.target.files ?? [])].slice(0, 5))} style={big} data-testid="bill-mb-photos" /></Field>}
+      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || !body} data-testid="bill-mb-save">{canQueue && !online ? t('rec.queueSave') : t('rec.save')}</button></div>
       {sg.data?.length > 0 && <div data-testid="bill-mb-suggestions"><h2>{t('rec.suggest')}</h2><p className="muted">{t('rec.suggestNote')}</p>
         <div className="table-scroll"><table className="data-table"><thead><tr><th>{t('rec.dpr')}</th><th>{t('rec.description')}</th><th>{t('rec.location')}</th><th className="num">{t('rec.reported')}</th><th /></tr></thead>
           <tbody>{sg.data.map((s) => <tr key={s.id} data-testid="bill-mb-suggestion"><td>{s.dprNo} · {fmtDate(s.date)}</td><td>{s.activity}</td><td>{s.location ?? '—'}</td><td className="num">{nf.format(s.qty)} {s.uom}</td><td><button type="button" className="btn" onClick={() => use(s)} data-testid="bill-mb-use">{t('rec.use')}</button></td></tr>)}</tbody></table></div></div>}
