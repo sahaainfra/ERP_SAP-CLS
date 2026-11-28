@@ -248,5 +248,7 @@ export function createMrcService({ db, base, invSvc }) {
     }
     return told;
   }
-  return { keyMaterials, recons, bbsLinks, wastageWatch };
+  /** The watch for every company whose reconciliation is on (the job of the inventory module). */
+  const wastageWatchAll = (enabled) => db.prepare('SELECT id FROM org_companies').all().filter((c) => enabled(c.id)).reduce((n, c) => n + wastageWatch(c.id), 0);
+  return { keyMaterials, recons, bbsLinks, wastageWatch, wastageWatchAll };
 }
