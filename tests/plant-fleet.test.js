@@ -60,6 +60,25 @@ test('FR-01 FR-02 the monthly snapshot closes the cost per machine and announces
   const tw = (await r.call(pmgr, 'GET', '/fleet/tower')).json.data; assert.equal(tw.figures.fleet, 1); assert.equal(tw.figures.deployed, 1); assert.ok(Array.isArray(tw.ranking));
 });
 
+test('PACK-28 D-883 the monthly owning cost of an owned machine reaches the projects it worked on, split by log hours; internal hire is charged by its bill; re-taking the month replaces the charge (ff.fixes.pack28)', async () => {
+  const r = await ready(); const d = r.d; const m = r.machine('EX-28', {}, 90); const month = plus(-35).slice(0, 7); const from = `${month}-01`;
+  const B = Number(d.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (1, 'FB1', 'Road FB1', 'ROAD', 'ACTIVE')").run().lastInsertRowid);
+  const C = Number(d.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (1, 'FC1', 'Bridge FC1', 'BRIDGE', 'ACTIVE')").run().lastInsertRowid);
+  const day = (n) => `${month}-${String(n).padStart(2, '0')}`;
+  for (const n of [2, 3, 4]) r.log(m, day(n), { working_hrs: 8000 }); r.log(m, day(5), { org_project_id: B, working_hrs: 8000 }); r.log(m, day(6), { org_project_id: C, working_hrs: 8000 });
+  fill(d, 'plt_hire_agreements', { company_id: 1, doc_no: 'IH/28', direction: 'INTERNAL', equipment_id: m.id, org_project_id: C, from_date: from, to_date: `${month}-28`, status: 'APPROVED' });
+  const actuals = () => d.prepare("SELECT org_project_id AS p, amount, status FROM bud_actuals WHERE src_type = 'plt_cost_snapshots' ORDER BY id").all();
+  assert.equal((await r.call(pmgr, 'POST', '/fleet/snapshots', { month })).status, 201); await r.drain(); assert.equal(actuals().length, 0, 'flag off: nothing is charged');
+  d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.fixes.pack28', 1, 'test', 0, 1)").run();
+  assert.equal((await r.call(pmgr, 'POST', '/fleet/snapshots', { month })).status, 201); await r.drain();
+  const owning = d.prepare('SELECT owning_cost FROM plt_cost_snapshots WHERE equipment_id = ?').get(m.id).owning_cost; assert.ok(owning > 0);
+  const posted = actuals().filter((x) => x.status === 'POSTED'); const ev = r.events('plant.cost.posted').filter((x) => x.sourceType === 'plt_cost_snapshots');
+  assert.deepEqual(ev.map((x) => x.projectId), [r.A, B], 'project C took it on internal hire: its bill charges it'); assert.equal(Math.round(ev[0].lines[0].amount * 100), Math.round((owning * 24) / 40), '24 of 40 hours'); assert.equal(Math.round(ev[1].lines[0].amount * 100), Math.round((owning * 8) / 40));
+  assert.equal(posted.length, 2, JSON.stringify(actuals()));
+  r.log(m, day(7), { org_project_id: B, working_hrs: 8000 }); assert.equal((await r.call(pmgr, 'POST', '/fleet/snapshots', { month })).status, 201); await r.drain();
+  const now = actuals().filter((x) => x.status === 'POSTED'); assert.equal(now.length, 2, `re-taking the month replaces the charge: ${JSON.stringify(actuals())}`);
+  const ev2 = r.events('plant.cost.posted').filter((x) => x.sourceType === 'plt_cost_snapshots').slice(-2); assert.deepEqual(ev2.map((x) => x.projectId), [r.A, B]); assert.deepEqual(ev2.map((x) => Math.round(x.lines[0].amount * 100)), [Math.round((owning * 24) / 48), Math.round((owning * 16) / 48)], 'now 24 and 16 of 48 hours (C on internal hire stays in the split, out of the charge)');
+});
 test('FR-03 BR-01 telematics: readings are stored, never written into a log; engine hours that differ from the log, and ignition on a day with no working log, are flagged; positions and the meter suggestion', async () => {
   const r = await ready(); const m = r.machine('EX-T'); r.log(m, plus(-2), { working_hrs: 8000 }); const lgBefore = r.d.prepare('SELECT working_hrs, end_meter FROM plt_logs WHERE equipment_id = ?').get(m.id);
   const rd = (day, t, hrs, ign, lat = 28.6139, lng = 77.209) => ({ assetCode: 'EX-T', timestamp: `${day}T${t}:00`, lat, lng, engineHours: hrs, ignition: ign, fuelLevel: 150 });
