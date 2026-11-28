@@ -3174,6 +3174,9 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/inv/custody-statement/print', g: 'self', k: null, s: 'parseAstStatementQ', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/inv/custody-statement', g: 'self', k: null, s: 'parseAstStatementQ', scope: 'company', rate: 'read', audit: true },
   { m: 'GET', p: '/api/v1/inv/calibration-due', g: 'permission', k: 'inv.small_asset.view', s: 'parseAstCalDueQ', scope: 'company', rate: 'read', audit: false },
+  // PACK-29 (D-879): the released schedules behind a pour card (the service checks the pour card's project and site)
+  { m: 'GET', p: '/api/v1/inv/reconciliation-pours/:id/bbs', g: 'permission', k: 'inv.reconciliation.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
+  { m: 'PUT', p: '/api/v1/inv/reconciliation-pours/:id/bbs', g: 'permission', k: 'inv.reconciliation.create', s: 'parseMrcPourBbs', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/inv/reconciliation-materials/candidates', g: 'permission', k: 'inv.reconciliation.configure', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/inv/reconciliation-materials', g: 'permission', k: 'inv.reconciliation.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/inv/reconciliation-materials', g: 'permission', k: 'inv.reconciliation.configure', s: 'parseMrcMaterial', scope: 'company', rate: 'write', audit: true },
