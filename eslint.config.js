@@ -55,6 +55,7 @@ export default [
       'src/client/platform/shell/AppShell.jsx', 'src/client/platform/shell/ShellParts.jsx', 'src/client/platform/shell/CommandPalette.jsx', 'src/client/platform/feedback/states.jsx',
       'src/client/modules/ui/FieldHomePage.jsx', 'src/client/modules/ui/ScannerPage.jsx', 'src/client/modules/ui/FormatPanel.jsx', 'src/client/platform/device/CodeScanner.jsx', 'src/client/platform/device/LocationNotice.jsx',
       'src/client/platform/device/PwaBanners.jsx', 'src/client/platform/device/DeviceMenu.jsx',
+      'src/client/modules/mdm/RateAnalysesPage.jsx', 'src/client/modules/mdm/RateAnalysisPage.jsx', // PACK-29 (D-874)
     ],
     plugins: { text: { rules: { 'no-hardcoded-text': noText } } },
     rules: { 'text/no-hardcoded-text': 'error' },

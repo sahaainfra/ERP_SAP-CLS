@@ -19,7 +19,9 @@ test('PACK-19 the calculation trace of a rate analysis is on the screen', async 
   const { page } = await open(browser, info, c, 'QS', qs, `/admin/rate-analyses/analysis?id=${a.id}`); const errors = watch(page);
   await page.getByTestId('ra-tab-calc').click(); await expect(page.getByTestId('ra-calc')).toBeVisible();
   const unit = page.locator('[data-testid="ra-calc-trace"][data-code="ra.unit_rate"]'); await expect(unit).toBeVisible(); await expect(unit.getByTestId('trace')).toContainText('ra.unit_rate');
-  await expect(unit).toContainText(String(Number(a.unitRate).toFixed(2)).replace(/\.00$/, '')); await expect(page.locator('[data-testid="ra-calc-trace"][data-code="ra.line_amount"]')).toBeVisible();
+  await expect(unit).toContainText(String(Number(a.unitRate).toFixed(2)).replace(/\.00$/, '')); 
+  // PACK-29 (D-874): every line has its own amount trace, in line order, not only the last line priced
+  const ln = page.locator('[data-testid="ra-calc-trace"][data-code="ra.line_amount"]'); await expect(ln).toHaveCount(3); expect(await ln.evaluateAll((els) => els.map((e) => e.dataset.field))).toEqual(['line.1', 'line.2', 'line.3']); await expect(ln.first()).toContainText('Cement OPC 53');
   await noOverflow(page); await page.screenshot({ path: `${OUT}/${info.project.name}-1-calc.png`, fullPage: true });
   expect(errors, errors.join('\n')).toEqual([]);
 });
