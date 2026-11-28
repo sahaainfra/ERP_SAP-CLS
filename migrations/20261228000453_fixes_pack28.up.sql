@@ -1,0 +1,9 @@
+-- PACK-28 (fix batch): ff.fixes.pack28 gates the behaviour fixes of the batch (PVC coefficient to 0.0001 %, D-866; set-up task on a won
+-- tender, D-868; and the others listed in pack-reports/PACK-28_REPORT.md). Off by default.
+INSERT OR IGNORE INTO core_feature_flags (key, description, default_enabled, enabled, created_by, source_type)
+VALUES ('ff.fixes.pack28', 'PACK-28 defect fixes: PVC coefficient precision, set-up task on award, and the rest of the batch', 0, 0, 'migration', 'reference_seed');
+-- D-867: guarantee and insurance expiry alerts in Hindi (in-app) and an e-mail template in en and hi (ntf_templates allows only en and hi: Telugu is D-888). The e-mail is queued
+-- only; external delivery stays blocked until the gateway of Part 60 is approved.
+INSERT OR IGNORE INTO ntf_templates (company_id, code, category, channel, lang, subject, body, variables_json, template_version, status, created_by, source_type) VALUES (NULL, 'ctr.security.alert', 'alerts', 'IN_APP', 'hi', 'अनुबंध {{ref}}: {{subject}}', '{{detail}} {{link}}', '["ref", "subject", "detail", "link"]', 1, 'ACTIVE', 'migration', 'reference_seed');
+INSERT OR IGNORE INTO ntf_templates (company_id, code, category, channel, lang, subject, body, variables_json, template_version, status, created_by, source_type) VALUES (NULL, 'ctr.security.alert', 'alerts', 'EMAIL', 'en', 'Contract {{ref}}: {{subject}}', 'Guarantee or insurance alert for {{ref}}: {{detail}} Open it in the ERP: {{link}}', '["ref", "subject", "detail", "link"]', 1, 'ACTIVE', 'migration', 'reference_seed');
+INSERT OR IGNORE INTO ntf_templates (company_id, code, category, channel, lang, subject, body, variables_json, template_version, status, created_by, source_type) VALUES (NULL, 'ctr.security.alert', 'alerts', 'EMAIL', 'hi', 'अनुबंध {{ref}}: {{subject}}', '{{ref}} के लिए गारंटी या बीमा की सूचना: {{detail}} ERP में खोलें: {{link}}', '["ref", "subject", "detail", "link"]', 1, 'ACTIVE', 'migration', 'reference_seed');

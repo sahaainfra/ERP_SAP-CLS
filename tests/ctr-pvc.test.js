@@ -71,3 +71,17 @@ test('FR-04 a subcontract formula only where the work order terms allow it; FR-0
   const exp = (await r.call(U.pd, 'GET', '/ld-exposure')).json.data; assert.ok(exp.totals.delayed >= 1); assert.equal(sc.ldSweep(1).told >= 0, true); await r.drain(); assert.equal(r.events('ctr.ld.deducted').length, 1); assert.equal((await r.call(U.com, 'POST', `/ld-assessments/${k.id}/deductions`, { amount: 1, billRef: 'x', date: day(0) })).status, 400);
   const csv = await r.api.raw('GET', '/api/v1/ctr/ld-exposure/export', { ...U.com }); assert.match(csv.buffer.toString('utf8'), /Contract,Project/);
 });
+
+test('PACK-28 D-866 a coefficient is kept to 0.0001 % (0.85 x 17.5 % = 14.875 %) (ff.fixes.pack28); D-869 re-verified: the coefficients and the fixed part may not pass 100 %', async () => {
+  const r = await ready(opened); const k = await approvedContract(r);
+  r.d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.fixes.pack28', 1, 'test', 0, 1)").run();
+  const body = (cs, fixedPct = 0) => ({ contractId: k.id, baseMonth: '2026-04', components: cs.map(([code, pct, ix]) => ({ code, label: `Component ${code}`, coefficientPct: pct, indexCode: ix, baseValue: 100 })), clauseRef: 'Clause 70', exclusions: [], fixedPct, thresholdPct: 0, capPct: 0 });
+  const over = await r.call(U.qs, 'PUT', '/pvc-formulas', body([['L', 60, 'CPI-IW'], ['M', 45, 'WPI-MAT']])); assert.equal(over.status, 400); assert.match(JSON.stringify(over.json), /more than 100%/);
+  assert.equal((await r.call(U.qs, 'PUT', '/pvc-formulas', body([['L', 60, 'CPI-IW']], 50))).status, 400, 'with the fixed part');
+  const ok = await r.call(U.qs, 'PUT', '/pvc-formulas', body([['L', 14.875, 'CPI-IW'], ['M', 70.125, 'WPI-MAT']], 15)); assert.equal(ok.status, 201, JSON.stringify(ok.json));
+  const stored = JSON.parse(r.d.prepare('SELECT components_json FROM ctr_pvc_formulas WHERE id = ?').get(ok.json.data.id).components_json);
+  assert.deepEqual(stored.map((c) => [c.code, c.kE6]), [['L', 148750], ['M', 701250]], 'kept to the ten-thousandth of a percent');
+  const { escalationOf } = await import('../src/server/modules/ctr/pvc.js');
+  const e = escalationOf({ rPaise: 5_123_456_789, components: [{ ...stored[0], base: 1_242_000, current: 1_330_000 }] });
+  assert.equal(e.lines[0].amountPaise, Math.round((5_123_456_789 * 148750 * 88_000) / (1_242_000 * 1_000_000)), 'the exact 14.875 %, not 14.88 %');
+});
