@@ -185,7 +185,7 @@ export const parseMeQuery = (q) => parse(z.object({ projectId: id.optional(), fr
 // ---- part 04.06: notifications ----
 const NTF_CATEGORY = z.enum(['approvals', 'tasks', 'alerts', 'mentions', 'system', 'security', 'statutory']);
 const NTF_CHANNEL = z.enum(['IN_APP', 'EMAIL', 'SMS', 'WHATSAPP', 'PUSH']);
-const NTF_LANG = z.enum(['en', 'hi']);
+const NTF_LANG = z.enum(['en', 'hi', 'te']); // PACK-29 (D-888)
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time such as 22:00');
 const templateCode = z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/, 'A template code such as workflow.task.assigned');
 export const parseNotificationQuery = (q) => parse(z.object({
