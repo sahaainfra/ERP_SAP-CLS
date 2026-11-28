@@ -46,10 +46,10 @@ test('PACK-28 D-886 one person from requisition to full and final: joined, deplo
   const rq = ok(await call(cm1, 'POST', '/requisitions', { departmentId: dept, designationId: des, projectId: null, positions: 1, reason: 'NEW', employmentType: 'PERMANENT', locationType: 'HO', ctcMin: '600000', ctcMax: '900000', requiredBy: day(30), justification: 'A site engineer for the ring road package', submit: true }), 201);
   await act(pm1, rq.instanceId); await act(hr2, rq.instanceId); if (rq.band === 'BEYOND_PLAN') await act(dir, rq.instanceId);
   const cand = ok(await call(hr1, 'POST', '/candidates', { fullName: 'Ravi Teja', mobile: '9876500031', email: 'ravi@example.com', source: 'PORTAL', currentCtc: '650000', expectedCtc: '800000', noticeDays: 30, requisitionId: rq.id }), 201);
-  let c = ok(await call(hr1, 'POST', `/candidates/${cand.id}/stage`, { stage: 'SCREENED', version: cand.rowVersion }));
+  ok(await call(hr1, 'POST', `/candidates/${cand.id}/stage`, { stage: 'SCREENED', version: cand.rowVersion }));
   const iv = ok(await call(hr1, 'POST', `/candidates/${cand.id}/interviews`, { scheduledAt: `${day(1)}T10:30`, mode: 'IN_PERSON', panel: ['cm1', 'cm2'] }), 201);
   for (const who of [cm1, cm2]) ok(await call(who, 'POST', `/interviews/${iv.id}/feedback`, { scores: { technical: 4, communication: 4 }, recommendation: 'PASS' }));
-  c = ok(await call(hr1, 'GET', `/candidates/${cand.id}`)); ok(await call(hr1, 'POST', `/candidates/${cand.id}/stage`, { stage: 'SELECTED', version: c.rowVersion }));
+  const c = ok(await call(hr1, 'GET', `/candidates/${cand.id}`)); ok(await call(hr1, 'POST', `/candidates/${cand.id}/stage`, { stage: 'SELECTED', version: c.rowVersion }));
   const doj = day(0);
   const offer = ok(await call(hr1, 'POST', '/offers', { candidateId: cand.id, designationId: des, ctcAnnual: '800000', dojProposed: doj, employmentType: 'PERMANENT', validDays: 7, submit: true }), 201);
   await act(hr2, offer.instanceId);
