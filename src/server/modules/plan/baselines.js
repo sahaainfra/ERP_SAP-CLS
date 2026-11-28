@@ -11,7 +11,7 @@ import { workflowOf } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { issueNumber } from '../core/numbering/service.js';
 import { findCycle, makeCalendar, ordOf } from './cpm.js';
-import { ExchangeError, FORMATS, parseFile, toMspXml, toP6Xml } from './exchange.js';
+import { ExchangeError, FORMATS, parseFile, toMspXml, toP6Xml, toXer } from './exchange.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { QUALITY, VARIANCE_STATUS, changeOf, qualityOf, varianceOf } from './analysis.js';
 import { keyOf } from './gantt.js';
@@ -343,13 +343,17 @@ export function createBaselineService({ db, plan }) {
     let snap; let docNo; let entity; let id; let companyId;
     if (baselineId) { const r = row(actor, baselineId, 'plan.baseline.export'); snap = snapOf(r.id); docNo = r.doc_no; entity = 'plan_baselines'; id = r.id; companyId = r.company_id; snap.schedule.docNo = r.doc_no; snap.schedule.name = r.name; }
     else { const s = schedule(actor, scheduleId); need(actor, 'plan.schedule.export', 'export this schedule', s.org_project_id); snap = snapshotOf(s); docNo = s.doc_no; entity = 'plan_schedules'; id = s.id; companyId = s.company_id; }
+    // PACK-29 (D-876, ff.fixes.pack29): XER is written; P6 XML carries the baseline as a baseline project; UIDs and ObjectIds come from the ids, the same on every export
+    const fix29 = isEnabled(db, 'ff.fixes.pack29', { companyId });
+    if (format === 'xer' && !fix29) throw badRequest('Writing a Primavera XER is not enabled for your company yet: export Primavera P6 XML.', [{ field: 'format', message: 'Choose msp or p6.' }]);
     // PACK-21 (ff.plan.pack21): a schedule written as MS Project XML carries the current approved baseline of its project as baseline 0, by activity code
     let withBaseline = null;
-    if (!baselineId && format !== 'p6' && isEnabled(db, 'ff.plan.pack21', { companyId }) && may(actor, 'plan.baseline.view', schedRow(id).org_project_id)) {
+    if (!baselineId && (format === 'msp' || (format === 'p6' && fix29)) && isEnabled(db, 'ff.plan.pack21', { companyId }) && may(actor, 'plan.baseline.view', schedRow(id).org_project_id)) {
       const cur = currentOf(schedRow(id).org_project_id); if (cur) { const by = new Map(snapOf(cur.id).activities.map((a) => [lower(a.code), a])); let n = 0; for (const a of snap.activities) { const b = by.get(lower(a.code)); if (b?.start && b?.finish) { a.baselineStart = b.start; a.baselineFinish = b.finish; a.baselineDuration = b.duration; n += 1; } } withBaseline = { docNo: cur.doc_no, activities: n }; }
     }
-    const buffer = format === 'p6' ? toP6Xml(snap) : toMspXml(snap);
-    audit(actor, entity, id, 'export', companyId, { newValues: { file: format === 'p6' ? 'Primavera P6 XML' : 'MS Project XML', activities: snap.activities.length, links: snap.links.length, ...(withBaseline ? { baseline: withBaseline.docNo, baselineActivities: withBaseline.activities } : {}) } });
+    const buffer = format === 'xer' ? toXer(snap, { exportedOn: todayIST() }) : format === 'p6' ? toP6Xml(snap, { stable: fix29, baseline: fix29 ? withBaseline : null }) : toMspXml(snap, { stable: fix29 });
+    audit(actor, entity, id, 'export', companyId, { newValues: { file: format === 'xer' ? 'Primavera XER' : format === 'p6' ? 'Primavera P6 XML' : 'MS Project XML', activities: snap.activities.length, links: snap.links.length, ...(withBaseline ? { baseline: withBaseline.docNo, baselineActivities: withBaseline.activities } : {}) } });
+    if (format === 'xer') return { buffer, contentType: 'application/octet-stream', fileName: `${slug(docNo)}.xer`, rows: snap.activities.length };
     return { buffer, contentType: 'application/xml; charset=utf-8', fileName: `${slug(docNo)}-${format === 'p6' ? 'p6' : 'msp'}.xml`, rows: snap.activities.length };
   }
 

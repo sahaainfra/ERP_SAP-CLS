@@ -87,7 +87,7 @@ export const parseVarianceExportQ = (q) => parse(z.object({ ...VARIANCE_Q, forma
 const QUALITY_Q = { highFloat: z.coerce.number().int().min(1).max(2000).default(44), longDuration: z.coerce.number().int().min(1).max(2000).default(44), tolerance: z.coerce.number().min(0).max(100).default(5) };
 export const parseQualityQ = (q) => parse(z.object({ ...QUALITY_Q, check: z.enum(QUALITY_CODES).nullish().transform((v) => v || null), ...pageOf }).strict(), q ?? {});
 export const parseQualityExportQ = (q) => parse(z.object({ ...QUALITY_Q, format: FILE_FORMAT }).strict(), q ?? {});
-export const parseExchangeQ = (q) => parse(z.object({ format: z.enum(['msp', 'p6']).default('msp') }).strict(), q ?? {});
+export const parseExchangeQ = (q) => parse(z.object({ format: z.enum(['msp', 'p6', 'xer']).default('msp') }).strict(), q ?? {}); // xer: PACK-29 (D-876), ff.fixes.pack29
 export const parseImportFileQ = (q) => parse(z.object({ scheduleId: id, format: z.enum(['MSP_XML', 'P6_XML', 'P6_XER']).nullish().transform((v) => v || null), fileName: text(200).min(1, 'Name the file') }).strict(), q ?? {});
 export const parseImportListQ = (q) => parse(z.object({ scheduleId: optId, projectId: optId }).strict().refine((x) => x.scheduleId || x.projectId, { message: 'Choose a project or a schedule', path: ['projectId'] }), q ?? {});
 const mapKey = z.string().max(40);

@@ -3944,4 +3944,8 @@ export default {
     "l.bc.OTHER": "ఇతర",
     "l.bc.TYRE": "టైర్ లేదా ట్రాక్",
   },
+  plan: {
+    // PACK-29 (D-876): the XER file of a baseline; the other keys of the namespace show in English
+    "bl.file.xer": "Primavera XER ఫైల్",
+  },
 };

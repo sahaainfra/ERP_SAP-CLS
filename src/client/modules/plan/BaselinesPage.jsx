@@ -10,6 +10,7 @@ import { useSession } from '../core/api/index.js';
 import { BASELINE_TONE, REVISIONS, download, fmtDate, openPrint, pl } from './api.js';
 import { SchedulePicker, useSearch } from './parts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useFlagOn } from '../../platform/shell/api.js';
 
 // Baselines (part 13.03, FR-01, FR-02): the frozen pictures of the programme. The list, and one baseline with its approval (project manager, then project director), its change against the baseline it
 // revises, its comparison with the programme of today and the other baselines of the project. An approved baseline is never changed: a revision is a new baseline with its kind and reason.
@@ -64,6 +65,7 @@ function Buckets({ t, buckets }) {
 export { Buckets };
 
 function Baseline({ t, id, onGone }) {
+  const xer29 = useFlagOn('ff.fixes.pack29'); // PACK-29 (D-876): the XER file
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['plan', 'baseline', id], queryFn: () => pl.baseline(id), retry: false });
   const hq = useQuery({ queryKey: ['plan', 'baseline-history', id], queryFn: () => pl.baselineHistory(id), enabled: q.isSuccess, retry: false });
@@ -101,7 +103,7 @@ function Baseline({ t, id, onGone }) {
         {can.amend && <button type="button" className="btn" onClick={() => setRev(rev ? null : { revisionType: 'EOT', reason: '', changeSummary: '', referenceNo: '' })} data-testid="bl-amend">{t('bl.revise')}</button>}
         <button type="button" className="btn" onClick={() => navigateTo(`/plan/variance?baselineId=${b.id}`)} data-testid="bl-variance">{t('var.title')}</button>
         {can.print && <button type="button" className="btn" onClick={() => openPrint(`/baselines/${b.id}/print`).catch(() => null)} data-testid="bl-print">{t('act.print')}</button>}
-        {can.export && ['msp', 'p6'].map((f) => <button key={f} type="button" className="btn" onClick={() => download(`/baselines/${b.id}/exchange?format=${f}`, `${slug(b.docNo)}-${f}.xml`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid={`bl-file-${f}`}>{t(`bl.file.${f}`)}</button>)}
+        {can.export && ['msp', 'p6', ...(xer29 ? ['xer'] : [])].map((f) => <button key={f} type="button" className="btn" onClick={() => download(`/baselines/${b.id}/exchange?format=${f}`, f === 'xer' ? `${slug(b.docNo)}.xer` : `${slug(b.docNo)}-${f}.xml`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid={`bl-file-${f}`}>{t(`bl.file.${f}`)}</button>)}
         <button type="button" className="btn" onClick={() => setTalk(!talk)} aria-expanded={talk} data-testid="bl-discuss">{t('act.discussion')}</button>
         {b.workflowInstanceId && <Link to={`/workflow/instance?id=${b.workflowInstanceId}`}>{t('act.approval')}</Link>}
       </div>

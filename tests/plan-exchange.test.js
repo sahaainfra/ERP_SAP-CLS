@@ -101,3 +101,32 @@ test('PACK-21 mapping problems are reported per activity row with the code of th
   const ap = await t.call(plan1, 'POST', `/imports/${up.json.data.id}/apply`, { rowVersion: ch.json.data.rowVersion }); assert.equal(ap.status, 422); assert.equal(ap.json.error.details.length, r.errorCount, 'each error is listed, not one generic failure');
   assert.equal(Object.keys(await t.acts(s)).length, 0, 'nothing applied');
 });
+
+test('PACK-29 D-876 XER is written and read back; P6 XML carries the approved baseline as a baseline project; UIDs and ObjectIds stay the same across exports (ff.fixes.pack29)', async () => {
+  const t = await boot(); const s1 = await t.schedule(t.project('WA'), 'XER source'); await t.importApply(s1, FX('tower.msp.xml'), 'tower.msp.xml');
+  assert.equal((await t.call(plan1, 'POST', `/schedules/${s1}/calculate`)).status, 200);
+  assert.equal((await t.api.raw('GET', `${P}/schedules/${s1}/exchange?format=xer`, plan1)).status, 400, 'flag off: no XER');
+  const uidsOff = parseFile(await t.exportOf(s1, 'msp')).activities.map((a) => Number(a.uid));
+  t.d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.fixes.pack29', 1, 'test', 0, 1)").run();
+  // (1) XER: written, recognised, and the same picture as the P6 XML export
+  const xer = await t.api.raw('GET', `${P}/schedules/${s1}/exchange?format=xer`, plan1); assert.equal(xer.status, 200, xer.buffer.toString());
+  assert.equal(detectFormat(xer.buffer.toString('utf8')), 'P6_XER'); const fx = parseFile(xer.buffer); assert.deepEqual(fx.notes.filter((n) => n.level === 'error'), []);
+  const px = picture(fx); const pp = picture(parseFile(await t.exportOf(s1, 'p6')));
+  assert.deepEqual([px.activities, px.links, px.calendars], [pp.activities, pp.links, pp.calendars], 'activities, relationships and calendars as in the P6 XML export');
+  const s2 = await t.schedule(t.project('WB'), 'From our XER'); const back = await t.importApply(s2, xer.buffer, 'export.xer'); assert.deepEqual([back.analysed.format, back.applied.result.applied.created, back.applied.result.applied.links], ['P6_XER', 5, 5]);
+  assert.deepEqual(picture(parseFile(await t.exportOf(s2, 'p6'))).activities, pp.activities, 'the XER re-imported gives the same schedule');
+  // (3) stable ids: the UID of a task is twice its activity id, the P6 ObjectId 2,000,000 + the id; a new activity does not move the others
+  const a = await t.acts(s1); const m1 = parseFile(await t.exportOf(s1, 'msp')); const uidOf = (fm) => Object.fromEntries(fm.activities.map((x) => [x.text1 ?? x.code ?? x.id, Number(x.uid)]));
+  assert.deepEqual(uidOf(m1), Object.fromEntries(Object.entries(a).map(([k, v]) => [k, 2 * v.id])), 'MS Project UID = 2 x activity id'); assert.notDeepEqual(m1.activities.map((x) => Number(x.uid)), uidsOff, 'flag off: row numbers, as before');
+  const add = await t.call(plan1, 'POST', `/schedules/${s1}/activities`, { code: 'A05', name: 'Site clearance', duration: 1 }); assert.equal(add.status, 201, JSON.stringify(add.json));
+  const m2 = uidOf(parseFile(await t.exportOf(s1, 'msp'))); for (const [k, v] of Object.entries(uidOf(m1))) assert.equal(m2[k], v, `${k} keeps its UID`);
+  const p6ids = parseFile(await t.exportOf(s1, 'p6')).activities; for (const x of p6ids) if (a[x.code]) assert.equal(Number(x.uid), 2_000_000 + a[x.code].id, `${x.code} ObjectId`);
+  // (2) the approved baseline as a P6 baseline project (with ff.plan.pack21, as for MS Project baseline 0)
+  assert.equal((await t.call(plan1, 'POST', `/schedules/${s1}/calculate`)).status, 200);
+  const b = await t.call(plan1, 'POST', '/baselines', { scheduleId: s1, name: 'Contract programme', revisionType: 'ORIGINAL', reason: 'Agreed with the client at award' }); assert.equal(b.status, 201, JSON.stringify(b.json));
+  const sb = await t.call(plan1, 'POST', `/baselines/${b.json.data.id}/submit`); assert.equal(sb.status, 202, JSON.stringify(sb.json)); await t.act(pm, sb.json.data.workflowInstanceId); await t.act(pd, sb.json.data.workflowInstanceId);
+  t.d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.plan.pack21', 1, 'test', 0, 1)").run();
+  const xml = (await t.exportOf(s1, 'p6')).toString('utf8'); const bp = /<BaselineProject>([\s\S]*)<\/BaselineProject>/.exec(xml); assert.ok(bp, 'a baseline project'); assert.match(xml, /<CurrentBaselineProjectObjectId>2<\/CurrentBaselineProjectObjectId>/);
+  assert.equal((bp[1].match(/<Activity>/g) ?? []).length, 6, 'every activity of the baseline'); const a10 = (await t.acts(s1)).A10; assert.match(bp[1], new RegExp(`<Id>A10</Id>[\\s\\S]*?<PlannedStartDate>${a10.es}T`));
+  const again = parseFile(Buffer.from(xml)); assert.equal(again.activities.length, 6, 'the reader takes the schedule, not the baseline project'); assert.ok(!again.notes.some((n) => n.code === 'MANY_PROJECTS'));
+});
