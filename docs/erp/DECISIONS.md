@@ -1098,3 +1098,14 @@ The owner left both decisions to the requirements of the ERP. The approval refer
   The owning cost (depreciation, insurance, finance) is incurred whether the machine works or not. Its operating part is not, so idle hours
   are charged at owning cost only. With no snapshot there is no downtime line, only the repair, and the event says the rate was unknown.
   An internal hire charge goes to the project the same way. A hire-in bill reaches project cost through invoice matching and the AP bill.
+
+- **ADR-788 The theoretical steel of a site's month comes from the released bar bending schedules of its completed pours (PACK-29).** With
+  `ff.fixes.pack29`, a QS links the released schedules behind a pour card (`PUT /api/v1/inv/reconciliation-pours/:id/bbs`, table
+  `mrc_pour_bbs`, one row per pour with a version). When the pour card is completed in the month, the weight of those schedules becomes
+  the theoretical consumption of the steel item. The diameters of the item come from `mto.bbs.steel_items`, and the allowed wastage is
+  the key material's. This replaces the BOQ norms for that item.
+  - **Why a pour card:** concrete over the steel means the bars were fixed. A pour card has a project, a site, an activity and a
+    completion date. A BBS has only a free-text member, so it cannot say when its steel was used.
+  - **A revised schedule** counts by its latest released revision, so a link survives a revision.
+  - **The norms stay** when no linked pour is completed in the month, so a site that does not link schedules keeps the earlier figures.
+    A site that links some pours and not others reconciles steel on the linked ones only. That is known and recorded in the PACK-29 report.
