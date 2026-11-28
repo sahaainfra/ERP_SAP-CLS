@@ -3739,4 +3739,39 @@ export default {
     "ra.calc.line": "ఒక భాగం పంక్తి మొత్తం (చివరిగా ధర నిర్ణయించిన పంక్తి)",
     "ra.calc.when": "{when}న {who} లెక్కించారు.",
   },
+  qa: {
+    // PACK-28 (D-884): the RMC figures on the traceability, cost period and plant pages; the other keys of the namespace show in English
+    "ct.batchOf": "బ్యాచ్ {batch}, ప్లాంట్ {plant}, మిక్స్ {mix}",
+    "ct.weightFlag": "బరువు పరిమితి దాటింది",
+    "ct.noBatch": "ఈ రిఫరెన్స్‌కు ప్లాంట్ బ్యాచ్ దొరకలేదు",
+    "ct.cubes": "క్యూబ్ ఫలితాలు",
+  },
+  rmc: {
+    // PACK-28 (D-884): the RMC figures on the traceability, cost period and plant pages; the other keys of the namespace show in English
+    "cs.vsBudget": "బడ్జెట్ మరియు మిక్స్‌తో పోలిక",
+    "cs.budgetPerM3": "m3కి బడ్జెట్",
+    "cs.perM3VsBudget": "m3కి ఖర్చు, బడ్జెట్‌తో పోలిస్తే",
+    "cs.noBudget": "ఈ ప్లాంట్‌కు ఈ నెల బడ్జెట్ లేదు.",
+    "cs.cement": "{n} బ్యాచ్‌లలో సిమెంట్",
+    "cs.cementTheory": "మిక్స్ డిజైన్ ప్రకారం (kg)",
+    "cs.cementActual": "తీసుకున్నది (kg)",
+    "cs.cementVar": "తేడా (kg)",
+    "pl.downtime": "డౌన్‌టైమ్",
+    "pl.downtimeTotal": "జాబితాలోని బ్రేక్‌డౌన్లలో {hours} గంటలు ఆగింది",
+    "pl.noDowntime": "ఈ ప్లాంట్ యంత్రానికి బ్రేక్‌డౌన్ ఏదీ నమోదు కాలేదు.",
+    "pl.dtNo": "బ్రేక్‌డౌన్",
+    "pl.dtReported": "నివేదించిన తేదీ",
+    "pl.dtWhat": "ఏమి జరిగింది",
+    "pl.dtHours": "ఆగిన గంటలు",
+    "pl.dtResolution": "ఎలా సరిచేశారు",
+  },
+  plant: {
+    // PACK-28 (D-884): breakdown categories shown in the downtime log of a batching plant; the other keys of the namespace show in English
+    "l.bc.ACCIDENT": "ప్రమాదం",
+    "l.bc.ELECTRICAL": "విద్యుత్",
+    "l.bc.HYDRAULIC": "హైడ్రాలిక్",
+    "l.bc.MECHANICAL": "యాంత్రిక",
+    "l.bc.OTHER": "ఇతర",
+    "l.bc.TYRE": "టైర్ లేదా ట్రాక్",
+  },
 };

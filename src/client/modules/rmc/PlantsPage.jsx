@@ -75,7 +75,7 @@ function Scales({ x, run, busy }) {
   );
 }
 function Plant({ id }) {
-  const t = useT('rmc'); const { q, guard } = useRecord('/plants', id, t('pl.title'), 'rmc.plant.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); usePageTitle(t('pl.title')); if (guard) return guard; const x = q.data;
+  const t = useT('rmc'); const tp = useT('plant'); const { q, guard } = useRecord('/plants', id, t('pl.title'), 'rmc.plant.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); usePageTitle(t('pl.title')); if (guard) return guard; const x = q.data;
   return (
     <div data-testid="rmc-plant-object" data-status={x.status}><PageHeader id="pl-h" title={<>{x.code} {x.name} <Status x={x} /></>} meta={<><Link to="/rmc/plants">{t('pl.title')}</Link> · {x.docNo} · {t('pl.version', { n: x.versionNo })} · {x.project} / {x.site}{x.usable ? ` · ${t('pl.usable')}` : ''}</>} />
       <ErrorLine error={error} id="rmc-error" />{note && <p className="mdm-banner" role="status" data-testid="rmc-note">{note}</p>}
@@ -84,6 +84,8 @@ function Plant({ id }) {
         <div className="mdm-panel" data-testid="rmc-plant-view"><p>{t('pl.capacity')}: <strong data-testid="rmc-plant-cap">{x.capacityM3h}</strong> · {x.makeModel ?? '—'} · {x.ownershipLabel}</p><p>{t('pl.costCentre')}: {x.costCentre ?? '—'} · {t('pl.budgetHead')}: {x.budgetHead ?? '—'}</p><p>{t('pl.serves')}: {x.servedProjects.map((p) => p.code).join(', ') || '—'}</p>{x.equipment && <p>{t('pl.equipment')}: {x.equipment.assetCode} {x.equipment.make} {x.equipment.model}</p>}
           <div className="table-scroll"><table className="data-table"><caption>{t('pl.crew')}</caption><thead><tr><th>{t('pl.crewName')}</th><th>{t('pl.crewRole')}</th><th>{t('pl.crewPhone')}</th></tr></thead><tbody>{x.crew.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.role}</td><td>{c.phone}</td></tr>)}</tbody></table></div></div>)}
       <Silos x={x} run={run} busy={busy} /><Scales x={x} run={run} busy={busy} />
+      {x.downtime && <section className="mdm-panel" aria-labelledby="pl-dt-h" data-testid="rmc-plant-downtime"><h2 id="pl-dt-h">{t('pl.downtime')}</h2><p className="muted" data-testid="rmc-plant-downtime-total">{t('pl.downtimeTotal', { hours: x.downtimeHours })}</p>
+        {x.downtime.length === 0 ? <p>{t('pl.noDowntime')}</p> : <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('pl.downtime')}</caption><thead><tr><th>{t('pl.dtNo')}</th><th>{t('pl.dtReported')}</th><th>{t('pl.dtWhat')}</th><th className="num">{t('pl.dtHours')}</th><th>{t('pl.dtResolution')}</th></tr></thead><tbody>{x.downtime.map((b) => <tr key={b.id} data-testid="rmc-plant-downtime-row"><td>{b.docNo}</td><td>{fmtDate(String(b.reportedAt ?? '').slice(0, 10))}</td><td>{tp(`l.bc.${b.category}`)} · {b.description}</td><td className="num">{b.hoursDown ?? '—'}</td><td>{b.resolution ?? b.status}</td></tr>)}</tbody></table></div>}</section>}
       <DocBar kind="/plants" x={x} printName={`${x.docNo}.pdf`} />
     </div>
   );
