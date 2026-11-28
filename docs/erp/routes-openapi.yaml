@@ -30072,12 +30072,12 @@ paths:
   /api/v1/ui/sample-requests/bulk/preview:
     post:
       summary: 'POST /ui/sample-requests/bulk/preview: needs the permission core.sample.use; scope project'
-      description: 'Generated from the route policy. Rate class read; send an Idempotency-Key.'
+      description: 'Generated from the route policy. Rate class read; audited; send an Idempotency-Key.'
       x-erp-guard: permission
       x-erp-permission: core.sample.use
       x-erp-scope: project
       x-erp-rate: read
-      x-erp-audited: false
+      x-erp-audited: true
       parameters:
         - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 128 } }
       requestBody: { required: false, content: { application/json: { schema: { type: object } } } }
