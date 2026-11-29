@@ -127,3 +127,18 @@ test('PACK-29 reconciliation uses the settlement and reversal dates on both side
     }
   }
 });
+
+test('PACK-29 a debit note reduces AP once, including when billed after the note date', async () => {
+  const w = await world();
+  const bill = fill(w.d, 'ap_bills', { company_id: 1, partner_id: 1, bill_source: 'DIRECT',
+    bill_date: '2026-10-02', status: 'APPROVED', net_payable_paise: 101, adjusted_paise: 37 });
+  const note = fill(w.d, 'ap_debit_notes', { company_id: 1, partner_id: 1, bill_id: bill,
+    note_date: '2026-09-30', note_kind: 'DEBIT', reason: 'OTHER', total_paise: 37, status: 'APPROVED' });
+  fill(w.d, 'ap_bill_adjustments', { company_id: 1, bill_id: bill, ref_id: note,
+    adj_kind: 'DEBIT_NOTE', adjusted_on: '2026-09-30', amount_paise: 37 });
+  for (const [date, amount] of [['2026-09-29', 0], ['2026-09-30', -0.37], ['2026-10-02', 0.64]]) {
+    const response = await w.call(U.acc, 'GET', '/reconciliation?asOf=' + date);
+    assert.equal(response.status, 200, JSON.stringify(response.json));
+    assert.equal(response.json.data.rows.find((row) => row.code === 'AP').subledger, amount, date);
+  }
+});

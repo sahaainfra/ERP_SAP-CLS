@@ -24,8 +24,8 @@ export function payableAt(db, companyId, asOf) {
           WHERE a.company_id = :companyId AND a.deleted_at IS NULL AND a.adjusted_on > :asOf)
       - (SELECT COALESCE(SUM(total_paise), 0) FROM ap_debit_notes
           WHERE company_id = :companyId AND status = 'APPROVED' AND deleted_at IS NULL AND note_date <= :asOf)
-      + (SELECT COALESCE(SUM(amount_paise), 0) FROM ap_bill_adjustments
-          WHERE company_id = :companyId AND adj_kind = 'DEBIT_NOTE' AND deleted_at IS NULL AND adjusted_on <= :asOf)
+      + (SELECT COALESCE(SUM(a.amount_paise), 0) FROM ap_bill_adjustments a JOIN bills b ON b.id = a.bill_id
+          WHERE a.company_id = :companyId AND a.adj_kind = 'DEBIT_NOTE' AND a.deleted_at IS NULL AND a.adjusted_on <= :asOf)
       AS balance
   `).get({ companyId, asOf }).balance;
 }
