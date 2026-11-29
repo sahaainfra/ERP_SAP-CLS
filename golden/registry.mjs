@@ -9,6 +9,7 @@ import { calcOf } from '../src/server/platform/calc/index.js';
 import { ensureReferenceUnits } from '../src/server/platform/calc/reference.js';
 import { runDefinition } from '../src/shared/calc.js';
 import { CASES, GOLDEN_IDS } from './calc_cases.mjs';
+import { raBillGolden } from './ra_bill.mjs';
 
 function flagEvaluationMatrix() {
   const db = new DatabaseSync(':memory:');
@@ -62,4 +63,5 @@ export const registry = [
   { id: 'prog.flag_evaluation_matrix', description: 'Feature flag precedence over environment x company x project', run: flagEvaluationMatrix },
   ...Object.entries(GOLDEN_IDS).map(([code, id]) => ({ id, description: `Calculation ${code} on its fixed cases, through the engine`, run: () => engineGolden(code) })),
   { id: 'calc.uom_conversions', description: 'Unit conversions with item-specific factors and chains', run: uomConversions },
+  { id: 'bill.client_ra_bill', description: 'PACK-30: three client RA bills (previous, this, cumulative; retention with cap, advance recovery, secured advance, cess, TDS 194C, GST-TDS, GST, net)', run: raBillGolden },
 ];

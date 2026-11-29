@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useT } from '../../platform/i18n/index.js';
+import { useLang, useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -9,7 +9,8 @@ import { Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx'
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
 import { fetchFileUrl, fetchPhotoUrl, useSession } from '../core/api/index.js';
 import { useLowBandwidthSaves } from '../../platform/device/lowBandwidth.js';
-import { DPR_TONE, download, fmtDate, fmtQty, openPrint, st } from './api.js';
+import { DPR_TONE, download, fmtDate, fmtQty, openPrint, sharePdf, shareText, st } from './api.js';
+import { useFlagOn } from '../../platform/shell/api.js';
 import { useSearch } from './parts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
@@ -42,7 +43,7 @@ function Photo({ t, dprId, p, canEdit, onSaved }) {
 const Section = ({ title, empty, children, testId }) => <div className="mdm-panel" data-testid={testId}><h2>{title}</h2>{empty ? <p className="muted">{empty}</p> : <div className="table-scroll">{children}</div>}</div>;
 
 function Dpr({ t, id, onGone }) {
-  const qc = useQueryClient();
+  const qc = useQueryClient(); const lang = useLang(); const shareOn = useFlagOn('ff.site.pack34'); const [shared, setShared] = useState(null); // PACK-34
   const q = useQuery({ queryKey: ['site', 'dpr', id], queryFn: () => st.dpr(id), retry: false });
   const hq = useQuery({ queryKey: ['site', 'dpr-history', id], queryFn: () => st.dprHistory(id), enabled: q.isSuccess, retry: false });
   const [error, setError] = useState(null); const [note, setNote] = useState(null); const [busy, setBusy] = useState(false); const [talk, setTalk] = useState(false); const [up, setUp] = useState(0); const [comment, setComment] = useState('');
@@ -77,6 +78,9 @@ function Dpr({ t, id, onGone }) {
         {can.amend && <button type="button" className="btn" onClick={async () => { const x = window.prompt(t('act.why')); if (x) { const n = await run(() => st.dprAct(d.id, 'amend', { reason: x })); if (n) navigateTo(`/site/dpr-entry?id=${n.id}`); } }} data-testid="dpr-amend">{t('dpr.amend')}</button>}
         {can.print && <button type="button" className="btn" onClick={() => openPrint(`/dprs/${d.id}/print`).catch(() => null)} data-testid="dpr-print">{t('act.print')}</button>}
         {can.print && <button type="button" className="btn" onClick={() => download(`/dprs/${d.id}/pdf`, `${d.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="dpr-pdf">PDF</button>}
+        {shareOn && can.print && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => sharePdf(d.id, lang === 'hi' ? 'hi' : 'en', `${d.docNo.replace(/\W+/g, '-')}.pdf`).then((how) => setShared(how)).catch(() => setShared('error'))} data-testid="dpr-share-pdf">{t('dpr.sharePdf')}</button>}
+        {shareOn && can.print && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => shareText(d.id, lang).then((how) => setShared(how)).catch(() => setShared('error'))} data-testid="dpr-share-text">{t('dpr.shareText')}</button>}
+        {shared && <span className="muted" role="status" data-testid="dpr-shared" data-how={shared}>{t(`dpr.shared.${shared}`)}</span>}
         <button type="button" className="btn" onClick={() => setTalk(!talk)} aria-expanded={talk}>{t('act.discussion')}</button>
         {d.workflowInstanceId && <Link to={`/workflow/instance?id=${d.workflowInstanceId}`}>{t('act.approval')}</Link>}
       </div>

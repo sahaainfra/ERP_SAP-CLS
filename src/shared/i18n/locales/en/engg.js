@@ -1,5 +1,13 @@
 // English text of the area `engg` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "bim.title": "BIM model (IFC)",
+  "bim.line": "Schema {schema}, made with {app}: {n} entities",
+  "bim.element": "Element",
+  "bim.count": "Count",
+  "bim.truncated": "only the first 64 MB were read",
+  "bim.invalid": "This file is not a readable IFC model.",
+  "bim.off": "BIM model summaries are not switched on.",
+  "bim.noViewer": "A 3D view of the model is not built yet. Download the file to open it in a BIM viewer; the summary above is read from the file itself.",
   "draft.save": "Save the draft",
   "draft.template": "Standard text",
   "draft.title": "Draft Outward Letter",

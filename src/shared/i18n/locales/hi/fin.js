@@ -540,6 +540,7 @@ export default {
   "ar.credited": "क्रेडिट नोट",
   "ar.writtenOff": "बट्टे खाते डाला",
   "ar.promised": "वादा किया",
+  "ar.followupTask": "अगला फ़ॉलो-अप कार्य",
   "ar.settledBy": "इनसे निपटाया",
   "ar.adjustments": "क्रेडिट नोट और बट्टे खाते",
   "ar.dunning": "भुगतान अनुस्मारक पत्र",
