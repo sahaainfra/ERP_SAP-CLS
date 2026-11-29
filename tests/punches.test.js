@@ -360,3 +360,22 @@ test('FR-09 AC-03 the report of the day, the retention of locations and selfies,
   const bad = await t.call(hr1, 'PUT', `/site-settings/${t.ids.s1}`, { selfieMode: 'OPTIONAL', flagAccuracyM: 300, rejectAccuracyM: 100, version: 0 });
   assert.equal(bad.status, 400);
 });
+
+test('PACK-28 personal selfie consent is checked before storage and recorded once with the punch', async () => {
+  const t = await setup();
+  t.api.db.prepare("UPDATE core_feature_flags SET default_enabled = 1 WHERE key = 'ff.workforce.selfie_guidance'").run();
+  const count = () => t.api.db.prepare("SELECT COUNT(*) AS n FROM core_files WHERE linked_entity = 'att_punch'").get().n;
+  const before = count();
+  const denied = await t.punch(emp(2), { selfie: PIXEL });
+  assert.equal(denied.status, 400);
+  assert.equal(count(), before);
+  const key = uid();
+  const body = { selfie: PIXEL, selfieConsent: 'attendance-selfie-v1' };
+  const saved = await t.punch(emp(2), body, key);
+  assert.equal(saved.json.data.hasSelfie, true);
+  assert.equal((await t.punch(emp(2), body, key)).json.data.id, saved.json.data.id);
+  assert.equal(count(), before + 1);
+  const audit = t.api.db.prepare("SELECT new_values FROM core_audit_log WHERE entity = 'att_punches' AND entity_id = ? AND action = 'record'").all(String(saved.json.data.id));
+  assert.equal(audit.length, 1);
+  assert.equal(JSON.parse(audit[0].new_values).selfieConsent, body.selfieConsent);
+});

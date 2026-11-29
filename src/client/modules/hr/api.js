@@ -198,7 +198,7 @@ export const deviceId = () => { try { let d = localStorage.getItem('erp.att.devi
 /** The position at this moment (read only when a person punches, never in the background): { lat, lng, accuracyM } or an error message. */
 export const readPosition = () => new Promise((resolve, reject) => {
   if (!navigator.geolocation) { reject(new Error('This browser cannot give a location.')); return; }
-  navigator.geolocation.getCurrentPosition((p) => resolve({ lat: Number(p.coords.latitude.toFixed(6)), lng: Number(p.coords.longitude.toFixed(6)), accuracyM: Math.round(p.coords.accuracy) }), (e) => reject(new Error(e.code === 1 ? 'Location is switched off for this page: allow it in the browser to punch.' : 'The location could not be read. Move to open sky and try again.')), { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
+  navigator.geolocation.getCurrentPosition((p) => resolve({ lat: Number(p.coords.latitude.toFixed(6)), lng: Number(p.coords.longitude.toFixed(6)), accuracyM: p.coords.accuracy ?? null, mockLocation: p.mocked === true || p.coords.mocked === true }), (e) => reject(new Error(e.code === 1 ? 'Location is switched off for this page: allow it in the browser to punch.' : 'The location could not be read. Move to open sky and try again.')), { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
 });
 /** A photo made small (at most 480 px) and returned as a data URL, so it travels with the punch. */
 export const smallPhoto = (file) => new Promise((resolve, reject) => {

@@ -179,3 +179,23 @@ test('a punch after location permission is withdrawn discards the earlier readin
   await expect(page.getByTestId('pu-pos-error')).toBeVisible();
   await expect(page.getByTestId('pu-fence')).toContainText('not been read');
 });
+
+test('attendance photo consent can be withdrawn before submitting a punch', async ({ browser, request }, info) => {
+  const code = info.project.name === 'mobile' ? 'PCM' : 'PCD';
+  const companyId = await company(request, code);
+  const g = seed(companyId, code.toLowerCase());
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.prepare("INSERT INTO core_feature_flags (key, company_id, enabled, description, created_by, source_type) VALUES ('ff.workforce.selfie_guidance', ?, 1, 'test', 'e2e', 'test')").run(companyId);
+  db.close();
+  const { page } = await open(browser, info, companyId, 'EMP', g.u('emp'), '/att/punch', geo(0));
+  const picker = page.getByTestId('pu-selfie');
+  const consent = page.getByRole('checkbox', { name: /I agree to attach my photo/ });
+  await expect(consent).not.toBeChecked();
+  await expect(picker).toBeDisabled();
+  await consent.check();
+  await picker.setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.getByTestId('pu-thumb')).toBeVisible();
+  await consent.uncheck();
+  await expect(page.getByTestId('pu-thumb')).toHaveCount(0);
+  await expect(picker).toBeDisabled();
+});

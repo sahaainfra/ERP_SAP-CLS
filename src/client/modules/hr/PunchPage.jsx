@@ -9,7 +9,6 @@ import { formatDateTime } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { RESULT, attp, deviceId, readPosition, smallPhoto } from './api.js';
 import { useT } from '../../platform/i18n/index.js';
-import { useFlagOn } from '../../platform/shell/api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Punch In/Out (HR, part 07.05, FR-01): the phone screen of a person's own attendance. It shows the sites the person is deployed at, reads the location only when asked (a visible notice says so; nothing is tracked in the
@@ -42,7 +41,7 @@ function MiniMap({ fence, pos, inside }) {
 export default function PunchPage() {
   usePageTitle('Punch In/Out');
   const t = useT('field');
-  const selfieGuidance = useFlagOn('ff.workforce.selfie_guidance');
+  const [consented, setConsented] = useState(false);
   const qc = useQueryClient();
   const offline = useOffline();
   const ctx = useQuery({ queryKey: ['att', 'context'], queryFn: attp.context, retry: false });
@@ -53,6 +52,7 @@ export default function PunchPage() {
   const [pos, setPos] = useState(null);
   const [posError, setPosError] = useState(null);
   const [selfie, setSelfie] = useState(null);
+  const photoRead = useRef(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [note, setNote] = useState(null);
@@ -67,7 +67,16 @@ export default function PunchPage() {
   const inside = pos && site?.geofence?.type && site.geofence.type !== 'NONE' ? testPoint(site.geofence, { lat: pos.lat, lng: pos.lng }, site.tolerance).inside : null;
   const needsSelfie = site?.selfieMode === 'REQUIRED';
   const read = async () => { setPosError(null); try { setPos(await readPosition()); } catch (e) { setPos(null); setPosError(e.message); } };
-  const take = async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setSelfie(await smallPhoto(f)); } catch (x) { setError(errorInfo(x)); } };
+  const take = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const readId = ++photoRead.current;
+    e.target.value = '';
+    try {
+      const photo = await smallPhoto(file);
+      if (readId === photoRead.current) setSelfie(photo);
+    } catch (x) { if (readId === photoRead.current) setError(errorInfo(x)); }
+  };
   const punch = async () => {
     setBusy(true); setError(null); setNote(null);
     let here = null;
@@ -76,16 +85,16 @@ export default function PunchPage() {
     // the same attempt keeps its key until it is answered, so a dropped connection never makes two punches
     attempt.current = attempt.current ?? globalThis.crypto.randomUUID();
     const deviceTime = new Date().toISOString();
-    const body = { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat ?? null, lng: here?.lng ?? null, accuracyM: here?.accuracyM ?? null, deviceId: deviceId(), selfie, reason: visit ? reason.trim() : null };
+    const body = { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat ?? null, lng: here?.lng ?? null, accuracyM: here?.accuracyM ?? null, mockLocation: here?.mockLocation === true, deviceId: deviceId(), selfie, ...(selfie && consented && c.selfieNotice ? { selfieConsent: c.selfieNotice.version } : {}), reason: visit ? reason.trim() : null };
     try {
       if (!navigator.onLine) throw Object.assign(new Error('offline'), { offline: true });
       const out = await attp.punch(body, attempt.current);
-      attempt.current = null; setSelfie(null);
+      attempt.current = null; setSelfie(null); setConsented(false);
       setNote({ result: out.result, text: out.result === 'REJECTED' ? `Not accepted: ${out.reasonText}.` : out.result === 'PENDING' ? 'Sent for approval as a visit: your manager and the site project manager decide.' : out.result === 'FLAGGED' ? `${c.nextType === 'IN' ? 'In' : 'Out'} punch recorded with a flag for review.` : `${c.nextType === 'IN' ? 'In' : 'Out'} punch recorded.` });
       qc.invalidateQueries({ queryKey: ['att'] });
     } catch (e) {
       if (e.offline || e.status === undefined || e.message === 'Failed to fetch') {
-        try { await enqueue({ type: 'attendance_punch', values: { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat, lng: here?.lng, accuracyM: here?.accuracyM, deviceId: deviceId(), reason: visit ? reason.trim() : undefined, hasPhoto: false }, label: `${c.nextType === 'IN' ? 'In' : 'Out'} punch` }); attempt.current = null; setNote({ result: 'QUEUED', text: 'No connection: the punch is kept on this phone with its time and place, and is sent when you are connected again.' }); }
+        try { await enqueue({ type: 'attendance_punch', values: { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat, lng: here?.lng, accuracyM: here?.accuracyM, mockLocation: here?.mockLocation === true, deviceId: deviceId(), reason: visit ? reason.trim() : undefined, hasPhoto: false }, label: `${c.nextType === 'IN' ? 'In' : 'Out'} punch` }); attempt.current = null; setNote({ result: 'QUEUED', text: 'No connection: the punch is kept on this phone with its time and place, and is sent when you are connected again.' }); }
         catch (q) { setError({ form: q.message }); }
       } else setError(errorInfo(e));
     } finally { setBusy(false); }
@@ -109,9 +118,15 @@ export default function PunchPage() {
       {posError && <p className="field-error" role="alert" data-testid="pu-pos-error">{posError}</p>}
       <div className="actions-row">
         <button type="button" className="btn" onClick={read} data-testid="pu-locate">Check my location</button>
-        <label className="btn">{selfie ? 'Retake selfie' : needsSelfie ? 'Take a selfie (required)' : 'Take a selfie'}<input type="file" accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
+        <label className="btn">{selfie ? 'Retake selfie' : needsSelfie ? 'Take a selfie (required)' : 'Take a selfie'}<input type="file" disabled={Boolean(c.selfieNotice) && !consented} accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
       </div>
-      {selfieGuidance && <p className="muted">{t('punch.liveSelfie')}</p>}
+      {c.selfieNotice && <div>
+        <label className="check"><input type="checkbox" checked={consented} onChange={(e) => {
+          setConsented(e.target.checked);
+          if (!e.target.checked) { photoRead.current++; setSelfie(null); }
+        }} /> {t('punch.selfieConsent', { months: c.selfieNotice.retentionMonths })}</label>
+        <p className="muted">{t('punch.liveSelfie')}</p>
+      </div>}
       {selfie && <img src={selfie} alt="Your selfie for this punch" className="att-thumb" data-testid="pu-thumb" />}
       {error?.form && <p className="field-error" role="alert" data-testid="pu-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
       {note && <p className={`mdm-banner${note.result === 'REJECTED' ? ' is-warning' : ''}`} role="status" data-testid="pu-note" data-result={note.result}>{note.text}</p>}

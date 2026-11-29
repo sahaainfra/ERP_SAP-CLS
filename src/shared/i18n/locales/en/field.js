@@ -1,5 +1,7 @@
 // English text of the area `field` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+    'punch.selfieConsent': 'I agree to attach my photo to this punch for attendance review. The selfie link is removed after {months} months.',
+    'punch.consentRequired': 'Agree to the attendance photo notice before attaching a selfie.',
     'punch.liveSelfie': 'For a live selfie, face the camera in good light and take a fresh photo for this punch.',
   title: 'Field Home', 'status.aria': 'Status of this device', online: 'Online', offline: 'Offline: what you do waits on this device until you are back online', 'sync.none': 'Nothing is waiting to be sent', 'sync.some': '{count} waiting to be sent',
   lowbw: 'Low-bandwidth mode is on: photos are smaller', 'empty.title': 'No quick actions for your role yet', 'empty.body': 'The pages you may open are in the menu. Quick actions appear here as they are set up for your role.', 'tiles.aria': 'Quick actions', 'tiles.what': 'the quick actions',

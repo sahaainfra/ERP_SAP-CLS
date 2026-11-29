@@ -29,7 +29,7 @@ export default function CrewPunchPage() {
     try {
       let pos = null; try { pos = await readPosition(); } catch { pos = null; }
       group.current = group.current ?? globalThis.crypto.randomUUID();
-      const r = await attp.crew({ crewId: Number(crewId), punchType: type, deviceTime: new Date().toISOString(), personIds: ticked, photo, groupUuid: group.current, lat: pos?.lat ?? null, lng: pos?.lng ?? null, accuracyM: pos?.accuracyM ?? null, deviceId: deviceId() });
+      const r = await attp.crew({ crewId: Number(crewId), punchType: type, deviceTime: new Date().toISOString(), personIds: ticked, photo, groupUuid: group.current, lat: pos?.lat ?? null, lng: pos?.lng ?? null, accuracyM: pos?.accuracyM ?? null, mockLocation: pos?.mockLocation === true, deviceId: deviceId() });
       group.current = null; setOut(r); setTicked([]); setPhoto(null); qc.invalidateQueries({ queryKey: ['att'] });
     } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };

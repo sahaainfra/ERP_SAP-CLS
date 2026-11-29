@@ -15,6 +15,8 @@ import { testPoint, distanceM } from '../../platform/org/index.js';
 import { evidenceProviders, workflowOf, workflowResolvers, workflowTypes } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { createHash } from 'node:crypto';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { localisationOf } from '../../platform/i18n/index.js';
 import { issueNumber } from '../core/numbering/service.js';
 import { registerOfflineForm } from '../eng/offline.js';
 import { attendanceOf } from './attendance.js';
@@ -166,6 +168,12 @@ export function createPunchService({ db, storage }) {
     // a replay is answered before anything is stored
     const replay = db.prepare('SELECT * FROM att_punches WHERE company_id = ? AND client_uuid = ?').get(actor.companyId, input.clientUuid);
     if (replay) return { ...punchView(replay), replayed: true };
+    if (opts.method === 'MOBILE' && input.selfie && isEnabled(db, 'ff.workforce.selfie_guidance', { companyId: actor.companyId })
+      && input.selfieConsent !== 'attendance-selfie-v1') {
+      const locale = localisationOf(db);
+      const t = locale.translator(actor.companyId, locale.languageOf({ companyId: actor.companyId, username: actor.user }));
+      throw badRequest(t('field', 'punch.consentRequired'));
+    }
     const selfieId = input.selfieFileId ?? (input.selfie ? await storeSelfie(actor, input.selfie, 'selfie') : null);
     return recordCore(actor, input, opts, selfieId);
   }
@@ -223,7 +231,8 @@ export function createPunchService({ db, storage }) {
       if (flags.length !== d.flags.length || result !== d.result) db.prepare('UPDATE att_punches SET flags_json = ?, result = ? WHERE id = ?').run(JSON.stringify(flags), result, id);
       for (const a of anomalies) raise(actor, id, input.personId, site, a);
       resequence(actor, personType, input.personId, workDate);
-      writeAudit(db, { entity: 'att_punches', entityId: id, action: 'record', newValues: { type: input.punchType, siteId: input.siteId, method, result, reason: d.reason, flags }, actor: actor.user, companyId: cid });
+      writeAudit(db, { entity: 'att_punches', entityId: id, action: 'record', newValues: { type: input.punchType, siteId: input.siteId, method, result, reason: d.reason, flags,
+        ...(method === 'MOBILE' && selfieId && input.selfieConsent ? { selfieConsent: input.selfieConsent } : {}) }, actor: actor.user, companyId: cid });
       const row = punchRow(id);
       event('att.punch.recorded', actor, 'att_punch', id, cid, { personType, personId: input.personId, siteId: input.siteId, type: input.punchType, workDate, effectiveTime: row.effective_time, result: row.result, reason: row.reason_code, method, offline: d.offline, insideFence: d.inside, anomalies: anomalies.map((a) => a.type) }, site.id, site.org_project_id);
       return { ...punchView(row), replayed: false, visit: visit ? { id: visit.id, docNo: visit.doc_no, status: visit.status } : null };
@@ -378,6 +387,8 @@ export function createPunchService({ db, storage }) {
       return {
         employeeId: me, today, nextType, serverTime: nowIso(), maxSkewSeconds: param(actor.companyId, 'att.punch.max_skew_seconds'),
         sites: sites.map((s) => { const st = setting(actor.companyId, s.id); const g = geofenceOf(s); return { id: s.id, name: s.name, code: s.code, geofence: g.type === 'NONE' ? { type: 'NONE', latitude: s.latitude, longitude: s.longitude } : g, selfieMode: st.selfieMode, tolerance: st.tolerance, flagAccuracy: st.flagAccuracy }; }),
+        ...(isEnabled(db, 'ff.workforce.selfie_guidance', { companyId: actor.companyId })
+          ? { selfieNotice: { version: 'attendance-selfie-v1', retentionMonths: param(actor.companyId, 'att.punch.location_retention_months') } } : {}),
         selfieRoles: param(actor.companyId, 'att.punch.selfie_roles'),
         last: mine.map((p) => punchView(p)),
         notice: 'Your location is read only at the moment you punch, to check that you are at the site. It is not tracked in the background, and it is removed after the retention period.',
