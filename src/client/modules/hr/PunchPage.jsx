@@ -79,13 +79,16 @@ export default function PunchPage() {
   };
   const punch = async () => {
     setBusy(true); setError(null); setNote(null);
+    const selectedPhoto = photoRead.current;
     let here = null;
     setPosError(null);
     try { here = await readPosition(); setPos(here); } catch (e) { setPos(null); setPosError(e.message); }
     // the same attempt keeps its key until it is answered, so a dropped connection never makes two punches
     attempt.current = attempt.current ?? globalThis.crypto.randomUUID();
     const deviceTime = new Date().toISOString();
-    const body = { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat ?? null, lng: here?.lng ?? null, accuracyM: here?.accuracyM ?? null, mockLocation: here?.mockLocation === true, deviceId: deviceId(), selfie, ...(selfie && consented && c.selfieNotice ? { selfieConsent: c.selfieNotice.version } : {}), reason: visit ? reason.trim() : null };
+    // Consent may be withdrawn while the location prompt is open.
+    const photo = selectedPhoto === photoRead.current ? selfie : null;
+    const body = { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat ?? null, lng: here?.lng ?? null, accuracyM: here?.accuracyM ?? null, mockLocation: here?.mockLocation === true, deviceId: deviceId(), selfie: photo, ...(photo && consented && c.selfieNotice ? { selfieConsent: c.selfieNotice.version } : {}), reason: visit ? reason.trim() : null };
     try {
       if (!navigator.onLine) throw Object.assign(new Error('offline'), { offline: true });
       const out = await attp.punch(body, attempt.current);

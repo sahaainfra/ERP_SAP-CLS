@@ -195,7 +195,19 @@ test('attendance photo consent can be withdrawn before submitting a punch', asyn
   await consent.check();
   await picker.setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByTestId('pu-thumb')).toBeVisible();
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = (_success, fail) => {
+      window.finishPunchLocation = () => fail({ code: 1 });
+    };
+  });
+  await page.getByTestId('pu-punch').click();
+  await page.waitForFunction(() => typeof window.finishPunchLocation === 'function');
   await consent.uncheck();
   await expect(page.getByTestId('pu-thumb')).toHaveCount(0);
   await expect(picker).toBeDisabled();
+  const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/att/punches'));
+  await page.evaluate(() => window.finishPunchLocation());
+  const body = (await sent).postDataJSON();
+  expect(body.selfie).toBeNull();
+  expect(body).not.toHaveProperty('selfieConsent');
 });
