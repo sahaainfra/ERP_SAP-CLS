@@ -61,6 +61,10 @@ test('T-01 tax lines: intra- and inter-state, reverse charge, SEZ, export, works
   // works contract on immovable property in Telangana for a Maharashtra client: the place of supply is where the property is (s.12(3)): CGST + SGST
   t = (await res({ docDate: today, supplierGstin: OWN, recipientGstin: MH, propertyState: '36', lines: [{ hsn: '9954', taxable: 1000000 }] })).json.data;
   assert.equal(t.placeOfSupply, '36'); assert.equal(t.interState, false); assert.equal(t.lines[0].cgst, 90000);
+  // The caller marks reverse charge only when it applies to the works contract.
+  t = (await res({ docDate: today, supplierGstin: OWN, recipientGstin: MH, propertyState: '36', reverseCharge: true, lines: [{ hsn: '9954', taxable: '100.10' }] })).json.data;
+  assert.equal(t.placeOfSupply, '36'); assert.equal(t.lines[0].reverseCharge, true);
+  assert.equal(t.totals.reverseChargeTax, 18.02); assert.equal(t.totals.invoiceValue, 100.10);
   // reverse charge: goods transport agency (SAC 996511, RCM in the master) to a registered recipient: tax shown, not in the invoice value
   t = (await res({ docDate: today, supplierState: '36', recipientGstin: OWN, lines: [{ hsn: '996511', taxable: 20000 }] })).json.data;
   assert.equal(t.lines[0].reverseCharge, true); assert.equal(t.totals.reverseChargeTax, 1000); assert.equal(t.totals.tax, 0); assert.equal(t.totals.invoiceValue, 20000);
