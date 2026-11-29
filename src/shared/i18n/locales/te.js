@@ -3929,6 +3929,11 @@ export default {
     "ra.calc.lineN": "పంక్తి {n}: {what}",
   },
   qa: {
+    "nca.cq.title": "నాణ్యత ఖర్చు",
+    "nca.cq.rect": "సరిదిద్దే ఖర్చు",
+    "nca.cq.back": "బ్యాక్-ఛార్జ్",
+    "nca.cq.recovered": "వసూలైనది",
+    "nca.cq.net": "నాణ్యత లోపం నికర ఖర్చు",
     // PACK-28 (D-884): the RMC figures on the traceability, cost period and plant pages; the other keys of the namespace show in English
     "ct.batchOf": "బ్యాచ్ {batch}, ప్లాంట్ {plant}, మిక్స్ {mix}",
     "ct.weightFlag": "బరువు పరిమితి దాటింది",
