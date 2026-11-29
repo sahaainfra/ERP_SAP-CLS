@@ -73,7 +73,7 @@ export const parseCompare = (b) =>
     b,
   );
 export const parseShadowSummary = (q) => parse(z.object({ candidate: versionNo.optional() }), q);
-export const parseTraceQuery = (q) => parse(z.object({ entity: z.string().trim().regex(/^[a-z][a-z0-9_]{1,39}$/), entityId: z.coerce.number().int().positive() }), q);
+export const parseTraceQuery = (q) => parse(z.object({ entity: z.string().trim().regex(/^[a-z][a-z0-9_]{1,39}$/), entityId: z.coerce.number().int().positive(), byField: z.enum(['0', '1']).optional() }), q); // byField: PACK-29 (D-874)
 export const parseConvert = (b) =>
   parse(z.object({ quantity: z.union([z.string(), z.number()]), from: z.string().trim().min(1).max(12), to: z.string().trim().min(1).max(12), itemCode: z.string().trim().max(40).optional() }), b);
 export const parseUomCreate = (b) =>

@@ -983,3 +983,129 @@ The owner left both decisions to the requirements of the ERP. The approval refer
   (separate databases or row-level isolation of the directory) would be an architectural change with no confirmed need. Kept as is, with the
   PR #23 safeguards: a company's record is changed only from inside that company or by SUPADM, and the change is audited under that company.
   Revisit if the installation is ever offered to unrelated customers.
+
+## PACK-W0-01 — CI gate integrity and a green main (2026-11-27)
+- **ADR-774 The required `verify` gate needs every regression job and is decided by a tested script.** `verify` needed only unit,
+  client and e2e, and decided with `test a = success && test b = success` under `bash -e`, which does not stop on a failed command that
+  is not the last of an `&&` list: PR run #150 had unit=failure and verify=success. Now `verify` needs unit, client, e2e, clock, dast,
+  perf-smoke, container-scan and deploy-rehearsal, and `scripts/ci_gate.mjs` checks each result on its own, failing closed. On an ordinary
+  pull request the long jobs may be skipped; on main, a manual run and a `full-ci` pull request each must succeed. `tests/ci-gate.test.js`
+  proves the decision and pins the workflow's `verify` job to the script. Chosen over a second `verify-full` check: one required check is
+  simpler to protect, and it already distinguishes a pull request from main.
+- **ADR-775 Identical writes are merged only while the first is in flight (the API client's window after success is off).** Part 09 made
+  the API client answer an identical write (method, path, body) from memory while it was on its way *and for 1 s after it succeeded*.
+  The second part broke deliberate repeats: a gate pass scanned twice showed "verified" again instead of "already used" (the one-use rule
+  is the server's, and the client hid its answer), a replacement PPE issue returned the first issue, and a rule run twice reported the
+  first run. That is 12 of the E2E failures on main. The double click is still covered: a second click while the first write is in
+  flight gets the same answer, pages disable their button while busy, and `useOneAtATime()` guards the two-button pages.
+  `dedupeWindowMs` stays an option of `createApiClient` (default 0).
+- **ADR-776 The weekday and year-end CI runs put the test process on the application's clock.** The clock jobs set `ERP_TEST_NOW` for
+  `clockNow()`, but tests built their dates from the real `Date.now()`, so test and server disagreed about "today". Instead of rewriting
+  some 80 test files, the clock jobs preload `tests/helpers/test_clock.mjs` (`NODE_OPTIONS=--import=...`), which moves `Date.now()` and
+  `new Date()` of the test process to `ERP_TEST_NOW` and lets time run on. Timers, `performance.now()` and SQLite's `datetime('now')`
+  keep the real clock. The failures that remain on the year-end run are fixed dates in fixtures that the real calendar will reach before
+  31 March 2027 (D-836).
+- **ADR-777 Container findings Debian has not fixed are accepted with a review date, and fixable ones block.** Trivy now blocks only
+  HIGH/CRITICAL findings that have a fixed version (`--ignore-unfixed`) and lists the rest in a second, non-blocking scan. The runtime image
+  takes Debian's published fixes at build and no longer ships npm/npx/corepack (the HIGH undici and brace-expansion findings were inside
+  the base image's npm, not the application's dependencies). The unfixed list and its review date are D-834.
+
+- **ADR-778 Telugu is read into Latin for search the same way as Devanagari, and Telugu keeps its final vowel (PACK-08).** The search
+  text helpers (`src/shared/search/text.js`) transliterate Telugu as well as Devanagari, keep Telugu letters in words and codes, and give
+  Telugu names the same phonetic key as their English spelling (కాకినాడ and Kakinada, శ్రీనివాస and Srinivasa). Unlike Hindi, the
+  inherent a is kept at the end of a Telugu word, because Telugu words end in a vowel as they are typed. A query whose words are partly too
+  short for a sound key ("srinivasa rao") is still matched by sound on the longer words when they are at least half of the words. Not
+  behind a flag: the keys are written into the index row for every company, so a per-company flag cannot switch them; the change only
+  adds matches, and rollback is a revert plus a rebuild. Rows written before the change get the Telugu keys only after the index is rebuilt
+  for `user` and `project` (Administration, Search, Rebuild; permission `ui.search.reindex`).
+
+- **ADR-779 One definition of each Indian identifier, used by the browser and the server; Aadhaar has a full and a masked kind (PACK-09).**
+  `src/shared/forms/indian-ids.js` defines GSTIN, PAN, TAN, IFSC, UAN, ESIC (insurance number and employer code), Aadhaar, vehicle number,
+  PIN code and mobile: how a value is stored (capitals, no spaces, mobile without +91), what is wrong with it (a problem code, which is also
+  the catalogue key, and an English message for the API), and a zod helper `zIndianId`. The browser field `IdField` and the server use the
+  same functions. Aadhaar comes in two kinds because the repository already keeps a keyed hash and the last four digits of the full number
+  in HR (to find the same person twice): `aadhaar` is the full number in transit, `aadhaarMasked` is the last four only, and the server
+  refuses a full number there. The browser also runs the Verhoeff check on a full number. The server does not yet (D-847). PAN is checked
+  for shape only (five letters, four digits, a letter), not the holder-type letter, to stay as permissive as the checks it replaces.
+
+- **ADR-780 A bulk action shows who may act on each row first; plain tables get phone captions from their headers (PACK-10).** A List Report
+  bulk action may give `preview(ids)`, which asks the server (`POST /ui/sample-requests/bulk/preview` for the reference register) whether this
+  person may take the action on each selected row and why not, using the same per-record rules as the Object Page's buttons
+  (`allowedActionsOf`). The person sees "n of m can be done" and the refused rows with reasons, and the action runs on the allowed rows only.
+  The server still checks each row in the run, so the run's result stays the final word. Rows of another company or that the person cannot
+  see are reported as "does not exist", never named. For phone cards, one shell-level observer (`useTableCardLabels`, below 640 px only)
+  copies each column's header text into body cells that have no `data-label`, for every table on the page. This is cheaper and safer than
+  editing 346 page files, and it never overwrites a label a page set. Both are behind `ff.list.pack10`.
+
+- **ADR-781 Actions that cannot be reversed ask for the document number to be typed; native dialogs are the modal standard (PACK-11).**
+  `ConfirmDialog` takes `typeToConfirm`: its confirm button stays off until the person types that word or number (case and spaces
+  ignored). It is for actions that cannot be called back from the screen, first a salary transfer released to the bank (behind
+  `ff.ui.pack11`). Dialogs stay native `<dialog>` opened with `showModal()`: the browser makes the page behind inert, closes on Escape and
+  gives focus back to the opener. Tab past the last control goes to the browser's own toolbar and comes back, which the platform allows; focus
+  never reaches the page behind. Every `.dialog` becomes a full-screen sheet below 768 px. Custom overlays that are not `<dialog>` (the
+  List Report's filter sheet) manage focus and Escape themselves (D-851).
+
+- **ADR-782 Charts say what they show, long lines have no mark per point, and tables are built when opened (PACK-12).** With `ff.charts.pack12`
+  the summary of every chart drawn by `Chart` (the SVG `<title>` it is labelled by) gives the span of the categories and, for each series, the
+  first, last and highest value with where it is; for a donut, the largest part; for a gauge, its value and target (`chartSummary` in
+  `charts/scale.js`, text in en/hi/te). A line or area of more than 400 points is drawn as its lines with one transparent pointer layer
+  (`nearestIndex`) for the tooltip, unless a point is a link (drill). With a mark per point, a 5,000-point S-curve was 37,045 nodes and blocked
+  the main thread for about 0.3–0.45 s, and its tooltip was hard to hit. The "View as table" rows are built when the person opens it. The table
+  stays the full accessible alternative, with every point.
+
+- **ADR-783 A cost committed to a project still in set-up is a budget-check warning, not a block; actuals still post (PACK-16).** The project
+  set-up checklist (`readinessOf` in `proj/project.js`: client, contract value, dates, a site, the project manager and director) is what
+  moves a project out of the Set-up stage. No module that commits or posts cost looked at that stage, so a PO could commit cost to a project
+  nobody had finished setting up. With `ff.proj.pack16`, the budget check (`bud/ledger.js` `checkLine`) adds a warning to every line for a
+  project still in Set-up, naming the incomplete checklist. The person sees it before approval in the budget check, it is kept on the
+  commitment, and the project manager is told as for any budget warning. It is not a block at the ledger: a commitment arrives from a
+  document already approved, and a refusal there is dead-lettered (D-833). A block, where wanted, belongs at the document's own approval.
+  Actual costs (payroll, issues) keep posting to the project they are allocated to, as the owner decided in D-833. A cost head whose check
+  is OFF gets no set-up warning either.
+
+- **ADR-784 What a phone adds to a measurement lives in a side table, and the entry's deduction stays one number (PACK-18).** Deduction lines
+  and the position where an entry was measured are kept in `bill_mb_capture`, one row per entry, not as new columns of `bill_mb_entries`. The
+  repository's migrations must apply twice without error, and SQLite has no `ADD COLUMN IF NOT EXISTS`. Its other column changes rebuild the
+  table, which is a large, risky change for the measurement book that bills depend on. The entry's `deduction_th` remains the deduction every
+  reader uses (the quantity, the reconciliation, the bill): with lines it is their sum, worked out by the server with the entry's own
+  formula template, and a typed deduction that differs from the sum is refused. Photos stay files of the entry (file entity
+  `bill_mb_entries`, camera input, EXIF time and position kept). The offline copy of the form is kept in the browser's local storage on the
+  device, and the server draft of PACK-09 is unchanged. It keeps no personal data beyond what the form holds, and is removed when the entry
+  is saved. Everything is behind `ff.bill.pack18`.
+
+- **ADR-785 A baseline read from a schedule file is a reference, never an approved baseline (PACK-21).** MS Project XML carries baseline 0
+  per task. The export writes the project's current approved baseline there (`ff.plan.pack21`), and the reader keeps it with each activity
+  (`baselineStart`, `baselineFinish`). The import report says how many activities carry one (info `BASELINE_IN_FILE`). Applying a file
+  never creates or changes a `plan_baselines` row. A baseline is prepared by planning and approved by the project manager and the project
+  director (13.03 FR-02), and a file cannot stand in for that approval. P6 XML and XER carry no baseline here (D-876).
+
+- **ADR-786 An approved stock adjustment is posted to the ledger by the net value it moved (PACK-23).** A physical count's adjustment, or
+  a revaluation, changes the stock ledger. Before this decision, nothing told the ledger, so the inventory control account drifted from the
+  stock value with every write-off. With `ff.inv.pack23`, the approval publishes `inv.adjustment.posted` carrying the net value the
+  adjustment wrote in the stock ledger (`SUM(value)` of its rows, where an outgoing value is negative), as kind LOSS or GAIN.
+  - The default rules post a LOSS as Dr `560040` Inventory shortage and write-off on verification, Cr `130001` Inventory.
+  - They post a GAIN as Dr `130001`, Cr `420021` Inventory excess found on verification. The store's project and site are the dimensions.
+  - One journal per adjustment, by its net, because the engine posts one journal per source document.
+
+  The accounts and rules are reference data. A company changes them through the posting-rule maker-checker of 23.02.
+
+- **ADR-787 Breakdown downtime is charged to the project at the machine's owning cost per hour (PACK-25).** When a breakdown job card
+  closes with `ff.plant.pack25`, `plant.cost.posted` carries two lines to the budget ledger, for the project of the card:
+  - the repair: labour, spares and external cost, as worked out by the card;
+  - the downtime: the hours between the downtime start and end, times the owning cost per hour of the machine. That rate is the latest
+    monthly cost snapshot of 17.07, owning cost ÷ hours.
+
+  The owning cost (depreciation, insurance, finance) is incurred whether the machine works or not. Its operating part is not, so idle hours
+  are charged at owning cost only. With no snapshot there is no downtime line, only the repair, and the event says the rate was unknown.
+  An internal hire charge goes to the project the same way. A hire-in bill reaches project cost through invoice matching and the AP bill.
+
+- **ADR-788 The theoretical steel of a site's month comes from the released bar bending schedules of its completed pours (PACK-29).** With
+  `ff.fixes.pack29`, a QS links the released schedules behind a pour card (`PUT /api/v1/inv/reconciliation-pours/:id/bbs`, table
+  `mrc_pour_bbs`, one row per pour with a version). When the pour card is completed in the month, the weight of those schedules becomes
+  the theoretical consumption of the steel item. The diameters of the item come from `mto.bbs.steel_items`, and the allowed wastage is
+  the key material's. This replaces the BOQ norms for that item.
+  - **Why a pour card:** concrete over the steel means the bars were fixed. A pour card has a project, a site, an activity and a
+    completion date. A BBS has only a free-text member, so it cannot say when its steel was used.
+  - **A revised schedule** counts by its latest released revision, so a link survives a revision.
+  - **The norms stay** when no linked pour is completed in the month, so a site that does not link schedules keeps the earlier figures.
+    A site that links some pours and not others reconciles steel on the linked ones only. That is known and recorded in the PACK-29 report.

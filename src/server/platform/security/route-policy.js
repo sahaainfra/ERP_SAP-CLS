@@ -1200,6 +1200,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/ui/sample-requests/:id/decision', g: 'permission', k: 'core.sample.use', s: 'parseId', scope: 'project', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/ui/sample-requests/:id/submit', g: 'permission', k: 'core.sample.use', s: 'parseId', scope: 'project', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/ui/sample-requests/bulk', g: 'permission', k: 'core.sample.use', s: null, scope: 'project', rate: 'write', audit: true },
+  { m: 'POST', p: '/api/v1/ui/sample-requests/bulk/preview', g: 'permission', k: 'core.sample.use', s: null, scope: 'project', rate: 'read', audit: true }, // PACK-10 (a POST is audited, AC-01; fixed in PACK-29)
   { m: 'GET', p: '/api/v1/ui/lists/:code/export', g: 'self', k: null, s: null, scope: 'company', rate: 'export', audit: false },
   { m: 'GET', p: '/api/v1/ui/sample-requests/export', g: 'permission', k: 'core.sample.use', s: null, scope: 'project', rate: 'export', audit: false },
   { m: 'GET', p: '/api/v1/ui/saved-views', g: 'self', k: null, s: 'parseViewList', scope: 'company', rate: 'read', audit: false },
@@ -3173,6 +3174,9 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/inv/custody-statement/print', g: 'self', k: null, s: 'parseAstStatementQ', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/inv/custody-statement', g: 'self', k: null, s: 'parseAstStatementQ', scope: 'company', rate: 'read', audit: true },
   { m: 'GET', p: '/api/v1/inv/calibration-due', g: 'permission', k: 'inv.small_asset.view', s: 'parseAstCalDueQ', scope: 'company', rate: 'read', audit: false },
+  // PACK-29 (D-879): the released schedules behind a pour card (the service checks the pour card's project and site)
+  { m: 'GET', p: '/api/v1/inv/reconciliation-pours/:id/bbs', g: 'permission', k: 'inv.reconciliation.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
+  { m: 'PUT', p: '/api/v1/inv/reconciliation-pours/:id/bbs', g: 'permission', k: 'inv.reconciliation.create', s: 'parseMrcPourBbs', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/inv/reconciliation-materials/candidates', g: 'permission', k: 'inv.reconciliation.configure', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/inv/reconciliation-materials', g: 'permission', k: 'inv.reconciliation.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/inv/reconciliation-materials', g: 'permission', k: 'inv.reconciliation.configure', s: 'parseMrcMaterial', scope: 'company', rate: 'write', audit: true },

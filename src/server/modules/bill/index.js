@@ -11,6 +11,7 @@ import { createFlagService } from '../core/api.js';
 import { createBase } from '../proc/base.js';
 import { STATUS } from '../qa/flow.js';
 import { createLedgerService } from './ledger.js';
+import './offline.js'; // PACK-29 (D-871): the measurement as an offline form
 import { createVinvService } from './vinv.js';
 import { createHubService } from './hub.js';
 import { createSubService } from './sub.js';

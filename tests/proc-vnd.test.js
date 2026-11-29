@@ -100,6 +100,21 @@ test('T-01 FR-03 the scorecard is worked out from receipts, RFQ answers and inpu
   assert.equal((await r.call(pm, 'GET', '/vendor-scorecards')).json.data.length, 1); assert.equal((await r.call(other, 'GET', `/vendor-scorecards/${s.id}`)).status, 404, 'another company');
 });
 
+test('PACK-28 D-881 an NCR raised against the vendor in the period takes its penalty off quality, with its link in the evidence (ff.fixes.pack28)', async () => {
+  const r = await ready(); const d = r.d; await r.approvedPreq(r.v1);
+  const po = Number(d.prepare("INSERT INTO proc_purchase_orders (company_id, doc_no, doc_date, org_project_id, vendor_id, status, requested_by, created_by) VALUES (1, 'PO/V/28', ?, ?, ?, 'APPROVED', 'vic1', 'test')").run(TODAY, r.pid, r.v1).lastInsertRowid);
+  const line = Number(d.prepare("INSERT INTO proc_po_lines (company_id, po_id, line_no, item_id, description, qty, uom, balance_qty, created_by) VALUES (1, ?, 1, ?, 'Cement', 1000000, 'MT', 0, 'test')").run(po, r.iCement).lastInsertRowid);
+  const q = previousQuarter(TODAY); const { from } = periodRange(q);
+  d.prepare("INSERT INTO proc_po_receipts (company_id, po_id, po_line_id, grn_ref, received_on, qty, accepted_qty, on_time, created_by) VALUES (1, ?, ?, 'G28', ?, 1000000, 1000000, 1, 'test')").run(po, line, from);
+  const ncr = (no, sev, status, who = 'SUPPLIER') => d.prepare("INSERT INTO qa_ncrs (company_id, doc_no, org_project_id, ncr_type, severity, responsible_type, responsible_id, description, status, created_by, created_at) VALUES (1, ?, ?, 'MATERIAL', ?, ?, ?, 'Cube failed after acceptance', ?, 'test', ?)").run(no, r.pid, sev, who, r.v1, status, `${from}T05:00:00.000Z`);
+  ncr('NCR/28/1', 'MAJOR', 'OPEN'); ncr('NCR/28/2', 'MINOR', 'CLOSED'); ncr('NCR/28/3', 'CRITICAL', 'CANCELLED'); ncr('NCR/28/4', 'CRITICAL', 'DRAFT'); ncr('NCR/28/5', 'MAJOR', 'OPEN', 'OWN_CREW');
+  const off = (await r.call(mgr, 'POST', '/vendor-scorecards/compute', { partnerId: r.v1, period: q })).json.data; assert.equal(off.metrics.quality, 1000000, 'flag off: quality is the accepted share only'); assert.equal(off.evidence.quality.ncrs, undefined);
+  d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.fixes.pack28', 1, 'test', 0, 1)").run();
+  const on = (await r.call(mgr, 'POST', '/vendor-scorecards/compute', { partnerId: r.v1, period: q })).json.data;
+  assert.deepEqual(on.evidence.quality.ncrs.map((x) => [x.docNo, x.severity, x.penalty]), [['NCR/28/1', 'MAJOR', 50000], ['NCR/28/2', 'MINOR', 20000]], 'a draft, a cancelled NCR and our own crew do not count');
+  assert.equal(on.metrics.quality, 930000, '100 % accepted less 5 + 2 points'); assert.deepEqual(metricsFromEvidence(on.evidence), on.metrics, 'the evidence still gives back the metrics'); assert.match(on.evidence.quality.ncrs[0].link, /^\/qa\/ncrs\?id=\d+$/);
+  assert.ok(on.total < off.total, 'the total drops');
+});
 test('FR-05 a low score suggests a suspension; people approve it (procurement, then the direction) and the vendor is then suspended; actions and corrective requests', async () => {
   const r = await ready(); const d = r.d; await r.approvedPreq(r.v1); const q = previousQuarter(TODAY);
   assert.equal((await r.call(hse, 'POST', '/vendor-scorecards/inputs', { partnerId: r.v1, period: q, kind: 'SAFETY', value: 20 })).status, 201); const sc = (await r.call(mgr, 'POST', '/vendor-scorecards/compute', { partnerId: r.v1, period: q })).json.data;

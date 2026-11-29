@@ -631,4 +631,9 @@ export default {
   "rtp.rejectedLots": "rejected lots",
   "rtp.concessions": "concessions",
   "rtp.cubeFails": "failed cubes",
+  // PACK-28 (D-884)
+  "ct.batchOf": "Batch {batch} at {plant}, mix {mix}",
+  "ct.weightFlag": "Weight out of tolerance",
+  "ct.noBatch": "No plant batch found for this reference",
+  "ct.cubes": "Cube results",
 };

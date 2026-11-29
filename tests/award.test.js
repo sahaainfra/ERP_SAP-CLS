@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import '../src/server/modules/registry.js';
 import { awardsOf, ageingOf, rankBids } from '../src/server/modules/bd/award.js';
 import { setupCompany, startApi } from './helpers.js';
+import { runtimeOf } from '../src/server/platform/runtime/index.js';
 
 // Part 08.03 (built on the tender register of 08.02). T-01 the bid capacity formula (A x N x 2 - B) reproduces the worked example, by the calculation engine. T-02 the deadline reminders fire at the configured offsets, once each. Also: the registration (checked by a colleague
 // of the estimation team), the eligibility checklist with computed and manual results, the bid or no-bid score and the chain (a colleague of the estimation team, then the director), readiness blocked until the decision is approved and eligibility is complete
@@ -170,6 +171,12 @@ test('FR-04 FR-05 FR-06 FR-07 the opening is ranked; the award is accepted by th
   assert.equal((await t.call(est1, 'GET', `${B}/tenders/${tn.id}`)).json.data.stage, 'AWARDED');
   const won = (await t.call(bd1, 'GET', `${B}/opportunities/${o.id}`)).json.data; assert.equal(won.stage, 'WON'); assert.equal(won.wonVia, 'TENDER_AWARD'); assert.equal(won.wonValue, 94.5 * CR);
   const ae = events(t, 'tdr.tender.awarded'); assert.equal(ae.length, 1); assert.equal(ae[0].data.loaNo, 'NHAI/LOA/2027/88'); assert.equal(ae[0].data.awardedValue, 94.5 * CR); assert.equal(ae[0].data.opportunityId, o.id);
+  // PACK-28 (D-868, ff.fixes.pack28): the award opens a set-up task for the project controls managers, once
+  t.api.db.prepare('INSERT INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(1, 'pcm1', 'pcm1', JSON.stringify(['PCMGR']), 'pcm1@example.com');
+  t.api.db.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.fixes.pack28', 1, 'test', 0, 1)").run();
+  const rt = runtimeOf(t.api.db); while (rt.bus.relayOnce(100)) { /* drain */ } rt.bus.deliverOnce(500); rt.bus.deliverOnce(500);
+  const setupTasks = t.api.db.prepare("SELECT t.id, t.title, t.entity_id, (SELECT group_concat(user_ref) FROM tsk_assignees a WHERE a.task_id = t.id) AS who FROM tsk_tasks t WHERE t.company_id = 1 AND t.source_type = 'tdr.tender.awarded'").all();
+  assert.equal(setupTasks.length, 1, JSON.stringify(setupTasks)); assert.equal(setupTasks[0].entity_id, String(tn.id)); assert.match(setupTasks[0].title, /^Set up the project for /); assert.equal(setupTasks[0].who, 'pcm1');
   // the EMD is due back from the result; the fee never was
   const due = (await t.call(acc1, 'GET', `${B}/emd/${emdRec.id}`)).json.data; assert.equal(due.refundStatus, 'DUE'); assert.equal(due.ageDays, 45); assert.equal(due.ageBucket, '31-60');
   const fee = (await t.call(acc1, 'GET', `${B}/tenders/${tn.id}/emd`)); assert.equal(fee.status, 404, 'accounts reads the register, not the tender');

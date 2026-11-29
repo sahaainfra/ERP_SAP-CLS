@@ -322,3 +322,23 @@ test('FR-03 AC-02 AC-05 templates: preview in both languages, a new version is a
   void runtime;
   await api.close();
 });
+
+test('PACK-29 D-888 a person who reads Telugu gets the Telugu words where a Telugu template exists, and English where none does', async () => {
+  const { api } = await setup(); const d = api.db;
+  for (const [u, lang] of [['te1', 'te'], ['en1', 'en']]) {
+    d.prepare("INSERT OR IGNORE INTO iam_users (company_id, username, display_name, email, status, roles_json, created_by, source_type) VALUES (1, ?, ?, ?, 'ACTIVE', '[\"EMP\"]', 't', 'test')").run(u, u, `${u}@example.com`);
+    d.prepare("INSERT INTO ui_user_preferences (company_id, user_ref, language, created_by, source_type) VALUES (1, ?, ?, 't', 'test')").run(u, lang);
+  }
+  const n = notificationsOf(d); const data = { taskNo: 'TSK-1', title: 'Shuttering check', dueDate: '2026-12-01', actor: 'pm1', priority: 'high' };
+  n.notify({ companyId: 1, templateCode: 'tsk.task.assigned', recipients: ['user:te1', 'user:en1'], data, eventKey: 'pack29:te:1', category: 'tasks' });
+  const title = (u, code) => d.prepare('SELECT title FROM ntf_notifications WHERE user_ref = ? AND template_code = ? ORDER BY id DESC').get(u, code)?.title;
+  assert.equal(title('te1', 'tsk.task.assigned'), 'కొత్త పని: Shuttering check');
+  assert.equal(title('en1', 'tsk.task.assigned'), 'New task: Shuttering check');
+  // no Telugu template for this code: English, never an empty message
+  const code = d.prepare("SELECT code FROM ntf_templates t WHERE channel = 'IN_APP' AND lang = 'en' AND status = 'ACTIVE' AND company_id IS NULL AND variables_json = '[\"ref\", \"subject\", \"detail\", \"link\"]' AND NOT EXISTS (SELECT 1 FROM ntf_templates x WHERE x.code = t.code AND x.lang = 'te') ORDER BY code LIMIT 1").get().code;
+  n.notify({ companyId: 1, templateCode: code, recipients: ['user:te1'], data: { ref: 'R-1', subject: 'approved', detail: 'It was approved.', link: '/x' }, eventKey: 'pack29:te:2' });
+  assert.match(title('te1', code), /R-1/); assert.doesNotMatch(title('te1', code), /[ఀ-౿]/, 'the English template, as no Telugu one exists');
+  // the template table takes te; a third language is still refused
+  assert.throws(() => d.prepare("INSERT INTO ntf_templates (company_id, code, category, channel, lang, body) VALUES (NULL, 'x.y', 'system', 'IN_APP', 'ta', 'x')").run(), /CHECK constraint failed/);
+  await api.close();
+});

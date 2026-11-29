@@ -87,3 +87,53 @@ test('roles, scope, import, export and the flag', async () => {
   const l = (await w.bc(U.qs, 'GET', '/mb-entries')).json; assert.ok(l.data.length >= 2);
   w.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.bill.p2201'").run(); assert.equal((await w.bc(U.qs, 'GET', '/mb-entries')).status, 404);
 });
+
+test('PACK-18 a measurement on a phone: deduction lines measured like the entry, the position where it was measured; flag, validation, scope, stale version and replay', async () => {
+  const w = await world();
+  const lines = [{ description: 'Pedestal opening P1', nos: 2, length: 0.5, breadth: 0.5, depth: 0.6 }, { description: 'Sump', length: 1, breadth: 1, depth: 0.2 }];
+  const geo = { lat: 17.385044, lng: 78.486671, accuracyM: 8 };
+  const off = await w.bc(U.mse, 'POST', '/mb-entries', body(w, { deduction: 0, deductions: lines, geo })); assert.equal(off.status, 400, 'flag off: refused'); assert.match(JSON.stringify(off.json), /not turned on/);
+  w.d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.bill.pack18', 1, 'test', 0, 1)").run();
+  // preview: 22.5 less (2 x 0.5 x 0.5 x 0.6 = 0.3) and (1 x 1 x 1 x 0.2 = 0.2)
+  const pv = await w.bc(U.mse, 'POST', '/mb-entries/preview', body(w, { deduction: 0, deductions: lines })); assert.equal(pv.status, 200, JSON.stringify(pv.json)); assert.deepEqual([pv.json.data.qty, pv.json.data.deduction, pv.json.data.deductions.map((l) => l.qty)], [22, 0.5, [0.3, 0.2]]);
+  // validation: a missing dimension, a deduction that is not the sum of the lines, a position off the globe
+  assert.equal((await w.bc(U.mse, 'POST', '/mb-entries', body(w, { deduction: 0, deductions: [{ description: 'Opening', length: 1, breadth: 1 }] }))).status, 400);
+  const mis = await w.bc(U.mse, 'POST', '/mb-entries', body(w, { deduction: 0.4, deductions: lines })); assert.equal(mis.status, 400); assert.match(JSON.stringify(mis.json), /sum of its lines: 0.5/);
+  assert.equal((await w.bc(U.mse, 'POST', '/mb-entries', body(w, { deduction: 0, geo: { lat: 95, lng: 78 } }))).status, 400);
+  assert.equal((await w.bc(U.mse, 'POST', '/mb-entries', body(w, { deduction: 0, deductions: [{ description: 'x', length: 1, breadth: 1, depth: 1 }] }))).status, 400, 'a line needs a description');
+  // success, with an idempotent replay
+  const k = key(); const c1 = await w.api.call('POST', `${B}/mb-entries`, { ...U.mse, headers: k, body: body(w, { deduction: 0, deductions: lines, geo }) }); assert.equal(c1.status, 201, JSON.stringify(c1.json));
+  const c2 = await w.api.call('POST', `${B}/mb-entries`, { ...U.mse, headers: k, body: body(w, { deduction: 0, deductions: lines, geo }) }); assert.equal(c2.json.data.id, c1.json.data.id, 'the same key gives the same entry');
+  assert.equal(w.d.prepare('SELECT COUNT(*) AS n FROM bill_mb_entries').get().n, 1);
+  const e = c1.json.data; assert.deepEqual([e.qty, e.deduction, e.deductions.length, e.deductions[1].nos, e.geo], [22, 0.5, 2, 1, geo]);
+  // 403: a role that may not measure; 404: another company
+  assert.equal((await w.bc(U.xcon, 'POST', '/mb-entries', body(w, { deduction: 0, deductions: lines }))).status, 403);
+  assert.equal((await w.bc({ ...U.mse, company: '2' }, 'PATCH', `/mb-entries/${e.id}`, { deductions: [] })).status, 404);
+  // edit: a changed depth recomputes the stored lines; a stale version is 409
+  const u = await w.bc(U.mse, 'PATCH', `/mb-entries/${e.id}`, { depth: 0.5, rowVersion: e.version }); assert.equal(u.status, 200, JSON.stringify(u.json)); assert.equal(u.json.data.qty, 18.75 - 0.5, 'the lines keep their own depths; 6 x 2.5 x 2.5 x 0.5 = 18.75');
+  assert.equal((await w.bc(U.mse, 'PATCH', `/mb-entries/${e.id}`, { depth: 0.4, rowVersion: e.version })).status, 409);
+  const cleared = await w.bc(U.mse, 'PATCH', `/mb-entries/${e.id}`, { deductions: null, deduction: 0.25, geo: null }); assert.equal(cleared.status, 200, JSON.stringify(cleared.json)); assert.deepEqual([cleared.json.data.deductions, cleared.json.data.deduction, cleared.json.data.geo, cleared.json.data.qty], [[], 0.25, null, 18.5]);
+});
+
+test('PACK-29 D-871 a measurement typed offline is a command of the offline engine: queued, applied once through the same service, refused with the server\'s own checks, its photo attached to the entry (ff.fixes.pack29)', async () => {
+  const w = await world(); const d = w.d; const O = '/api/v1/off'; const DEV = 'dev-mse1-pack29';
+  const off = (method, path, b) => w.api.call(method, `${O}${path}`, { ...U.mse, headers: key(), body: b });
+  assert.equal((await off('POST', '/devices', { deviceId: DEV, name: 'Site phone', platform: 'Android' })).status, 201);
+  const f = (await off('GET', '/masters')).json.data.forms.find((x) => x.code === 'bill_mb_entry'); assert.ok(f, 'the measurement is an offline form'); assert.equal(f.available, true);
+  let seq = 0; const cmd = (values, o = {}) => ({ id: `cmd-mb-${Date.now().toString(36)}-${(seq += 1)}`, seq, type: 'bill_mb_entry', op: 'create', clientRef: `ref-mb-${seq}`, values, createdAt: new Date().toISOString(), ...o });
+  const sync = async (commands) => { const r = await off('POST', '/sync', { deviceId: DEV, deviceTime: new Date().toISOString(), commands }); assert.equal(r.status, 200, JSON.stringify(r.json)); return r.json.data.results; };
+  const count = () => d.prepare("SELECT COUNT(*) AS n FROM bill_mb_entries WHERE source_type = 'off_command'").get().n;
+  const c1 = cmd(body(w)); const [off1] = await sync([c1]); assert.notEqual(off1.status, 'APPLIED', 'flag off: refused, nothing made'); assert.equal(count(), 0);
+  d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.fixes.pack29', 1, 'test', 0, 1)").run();
+  const c2 = cmd(body(w)); const [r2] = await sync([c2]); assert.equal(r2.status, 'APPLIED', JSON.stringify(r2)); const id = Number(r2.entityId);
+  const e = (await w.bc(U.mse, 'GET', `/mb-entries/${id}`)).json.data; assert.deepEqual([e.qty, e.status, e.measuredBy, e.deduction], [22, 'DRAFT', 'mse1', 0.5], 'the same quantity and checks as POST /mb-entries');
+  const [again] = await sync([c2]); assert.equal(again.replayed, true); assert.equal(count(), 1, 'a replay makes no second entry');
+  const [bad] = await sync([cmd({ ...body(w), boqLineId: 999999 })]); assert.notEqual(bad.status, 'APPLIED', 'an unknown BOQ line is refused by the server'); const [inv] = await sync([cmd({ ...body(w), value: 5 })]); assert.notEqual(inv.status, 'APPLIED', 'a client quantity is refused');
+  assert.equal(count(), 1);
+  // the photo taken before the save goes up against the command and becomes the entry's attachment
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  const up = (await off('POST', '/uploads', { deviceId: DEV, commandId: c2.id, fileName: 'footing.png', totalSize: PNG.length, chunkSize: PNG.length })).json.data;
+  assert.equal((await w.api.raw('PUT', `${O}/uploads/${up.uploadId}/chunks/0`, { ...U.mse, headers: { 'content-type': 'application/octet-stream', 'idempotency-key': `c0-${Date.now()}` }, body: PNG })).status, 200);
+  assert.equal((await off('POST', `/uploads/${up.uploadId}/complete`)).status, 200);
+  assert.equal(d.prepare("SELECT COUNT(*) AS n FROM core_files WHERE linked_entity = 'bill_mb_entries' AND linked_id = ? AND deleted_at IS NULL").get(id).n, 1, 'the photo is on the entry');
+});

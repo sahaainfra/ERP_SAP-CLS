@@ -807,4 +807,5 @@ export default {
   'wp.weeksClosed': 'Weeks closed',
   'wp.wholeProject': 'Whole project',
   'wp.whyNot': 'Why not?',
+  "bl.file.xer": "Primavera XER file", // PACK-29 (D-876)
 };

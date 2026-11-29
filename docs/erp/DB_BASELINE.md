@@ -3357,6 +3357,38 @@ Foreign keys: company_id -> org_companies(id)
 Indexes:
 - ux_bill_ic_key (unique): company_id, gstin, fy
 
+## bill_mb_capture
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| mb_entry_id | INTEGER | yes |  |  |
+| deductions_json | TEXT | yes |  | '[]' |
+| geo_lat_e6 | INTEGER |  |  |  |
+| geo_lng_e6 | INTEGER |  |  |  |
+| geo_accuracy_m | INTEGER |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: mb_entry_id -> bill_mb_entries(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_bill_mb_capture_project: project_id
+- ix_bill_mb_capture_company: company_id
+- ux_bill_mb_capture_entry (unique): mb_entry_id
+
 ## bill_mb_entries
 
 | Column | Type | Not null | Key | Default |
@@ -21746,6 +21778,34 @@ Indexes:
 - ix_mrc_lines_company: company_id
 - ux_mrc_line (unique): recon_id, item_id
 
+## mrc_pour_bbs
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| pour_card_id | INTEGER | yes |  |  |
+| bbs_ids_json | TEXT | yes |  | '[]' |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: pour_card_id -> qa_pour_cards(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_mrc_pour_bbs_pour_card_id: pour_card_id
+- ux_mrc_pour_bbs (unique): company_id, pour_card_id
+
 ## mrc_reconciliations
 
 | Column | Type | Not null | Key | Default |
@@ -36690,6 +36750,42 @@ Indexes:
 - ix_ui_bottom_bar_company_id: company_id
 - ix_ui_bottom_bar_nav_code: nav_code
 - ux_ui_bottom_bar_slot (unique): , , slot
+
+## ui_context_recent
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| user_ref | TEXT | yes |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| status | TEXT | yes |  | 'DRAFT' |
+| workflow_instance_id | INTEGER |  |  |  |
+| context_project_id | INTEGER |  |  |  |
+| context_site_id | INTEGER |  |  |  |
+| used_at | TEXT | yes |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: context_site_id -> org_sites(id), context_project_id -> org_projects(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_ui_context_recent_person_used: company_id, user_ref, used_at
+- ux_ui_context_recent_person_context (unique): company_id, user_ref, , 
+- ix_ui_context_recent_project: project_id
+- ix_ui_context_recent_context_site_id: context_site_id
+- ix_ui_context_recent_context_project_id: context_project_id
+- ix_ui_context_recent_company_status: company_id, status
 
 ## ui_dashboards
 

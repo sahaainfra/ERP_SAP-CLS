@@ -9,6 +9,7 @@ import { bill, fmtDate, qs } from './api.js';
 import { ErrorLine, big, useRunner } from './BillParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
+import { formatINR } from '../../../shared/money.js';
 
 // Quantity reconciliation (part 22.02): the chain of quantities per item and location with the drill-down to the records behind each figure, the forecast (the only typed quantity), and the items approaching their limit.
 const nf = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 });
@@ -49,7 +50,7 @@ export function QtyReconPage() {
       <div className="form-grid no-print"><Field label={t('project')} name="projectId" error={null}><select value={pid} onChange={(e) => { setF({ ...f, projectId: e.target.value }); setCode(''); }} style={big} data-testid="bill-recon-project"><option value="">—</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
         <Field label={t('rc.view')} name="by" error={null}><select value={f.by} onChange={(e) => setF({ ...f, by: e.target.value })} style={big} data-testid="bill-recon-by"><option value="item">{t('rc.byItem')}</option><option value="location">{t('rc.byLoc')}</option></select></Field>
         <Field label={t('rc.level')} name="level" error={null}><select value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })} style={big} data-testid="bill-recon-level"><option value="">{t('rc.allLevels')}</option>{['APPROACHING', 'OVER', 'FORECAST_OVER'].map((l) => <option key={l} value={l}>{t(`lv.${l}`)}</option>)}</select></Field>
-        <label style={{ minHeight: 48, alignSelf: 'end' }}><input type="checkbox" checked={f.deviatingOnly} onChange={(e) => setF({ ...f, deviatingOnly: e.target.checked })} data-testid="bill-recon-deviating" /> {t('rc.deviatingOnly')}</label></div>
+        <label style={{ minHeight: 'var(--erp-target-large)', alignSelf: 'end' }}><input type="checkbox" checked={f.deviatingOnly} onChange={(e) => setF({ ...f, deviatingOnly: e.target.checked })} data-testid="bill-recon-deviating" /> {t('rc.deviatingOnly')}</label></div>
       <div className="actions-row no-print">{d?.can?.export && <button type="button" className="btn" onClick={() => run(() => bill.exportFile(`/qty-recon/export${query}`, `quantity-reconciliation-${d.project}.csv`))} data-testid="bill-recon-export">{t('rc.export')}</button>}{d?.can?.prepare && <Link to={`/bill/deviations?new=1&projectId=${pid}`} data-testid="bill-recon-prepare">{t('rc.prepare')}</Link>} <Link to="/bill/qty-limits">{t('lim.title')}</Link></div>
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : !d ? <p className="muted">{t('rc.pick')}</p> : (<>
         <KpiRow data-testid="bill-recon-counts">{[['items', d.counts.items], ['over', d.counts.over], ['approaching', d.counts.approaching], ['forecastOver', d.counts.forecastOver]].map(([k, v, amt, kd]) => <KpiTile label={t(`rc.c.${k}`)} value={v} amount={amt} kind={kd ?? (amt !== undefined ? 'money' : /day/i.test(k) ? 'time' : 'count')} key={k} data-testid={`bill-recon-count-${k}`} />)}</KpiRow>
@@ -58,8 +59,21 @@ export function QtyReconPage() {
             <tbody>{d.rows.map((r, i) => <tr key={i} data-testid="bill-recon-row" data-code={r.code} data-level={r.level ?? ''}><td><button type="button" className="btn" onClick={() => setCode(r.code)} data-testid="bill-recon-open">{r.code}</button></td><td>{r.description}</td><td>{r.uom}</td>{loc && <td>{r.location ?? t('rc.noLocation')}</td>}
               {COLS.filter((c) => !loc || ['executed', 'measured', 'certified', 'billed', 'paid'].includes(c)).map((c) => <td className="num" key={c} data-col={c}>{n(r[c])}</td>)}{!loc && <><td className="num">{r.deviationPct == null ? '—' : `${r.deviationPct > 0 ? '+' : ''}${r.deviationPct}%`}</td><td><LevelBadge level={r.level} /></td></>}</tr>)}</tbody>
             <tfoot>{d.totals.map((tt) => <tr key={tt.uom} data-testid="bill-recon-total"><th colSpan={loc ? 4 : 3}>{t('rc.total')} {tt.uom}</th>{COLS.filter((c) => !loc || ['executed', 'measured', 'certified', 'billed', 'paid'].includes(c)).map((c) => <th className="num" key={c}>{c === 'forecast' ? '' : n(tt[c])}</th>)}{!loc && <><th /><th /></>}</tr>)}</tfoot></table></div>)}
+        {d.money && !loc && <MoneyPanel m={d.money} />}
         {code && <Detail projectId={pid} code={code} can={d.can} onClose={() => setCode('')} />}</>)}
     </section>
+  );
+}
+
+/** PACK-18: the money of the chain, tied to the approved client bills (shown when the server sends it: flag ff.bill.pack18). */
+function MoneyPanel({ m }) {
+  const t = useT('bill'); const rs = (v) => formatINR(v);
+  return (
+    <div className="mdm-panel" data-testid="bill-recon-money"><h2>{t('rc.money.title')}</h2><p className="muted">{t('rc.money.intro')}</p>
+      <p role="status" className="mdm-banner" data-testid="bill-recon-tie" data-ties={m.tie.ties ? 'yes' : 'no'}>{m.tie.ties ? t('rc.money.tieOk', { bills: m.bills.length, gross: rs(m.tie.billsGross) }) : t('rc.money.tieBad', { gross: rs(m.tie.billsGross), items: rs(m.tie.itemsAmount + m.tie.milestones), diff: rs(m.tie.differencePaise / 100) })}</p>
+      <div className="table-scroll"><table className="data-table" data-testid="bill-recon-money-table"><caption className="sr-only">{t('rc.money.title')}</caption><thead><tr><th>{t('rc.item')}</th><th className="num">{t('rc.money.rate')}</th><th className="num">{t('rc.certified')}</th><th className="num">{t('rc.money.certifiedAmt')}</th><th className="num">{t('rc.money.billedQty')}</th><th className="num">{t('rc.money.billedAmt')}</th><th className="num">{t('rc.money.unbilled')}</th><th>{t('rc.money.variances')}</th></tr></thead>
+        <tbody>{m.items.map((x) => <tr key={x.code} data-testid="bill-recon-money-row" data-code={x.code}><td>{x.code}</td><td className="num">{rs(x.rate)}</td><td className="num">{n(x.certifiedQty)}</td><td className="num">{rs(x.certifiedAmount)}</td><td className="num">{n(x.billedQty)}</td><td className="num">{rs(x.billedAmount)}</td><td className="num">{rs(x.unbilledAmount)}</td><td>{x.variances.length ? x.variances.map((v) => <StatusBadge key={v} status={v === 'CERTIFIED_NOT_BILLED' ? 'IN_REVIEW' : 'REJECTED'} label={t(`rc.var.${v}`)} />) : '—'}</td></tr>)}</tbody></table></div>
+    </div>
   );
 }
 

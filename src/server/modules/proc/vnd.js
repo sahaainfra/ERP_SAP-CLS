@@ -7,6 +7,7 @@ import { parameterRegistry } from '../../platform/parameters/index.js';
 import { workflowOf } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { json, nowIso, rid, same } from './base.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
 // Vendor prequalification, the approved vendor list (AVL), scorecards and re-evaluation (part 15.08). A vendor is scored on a questionnaire per category (financials, experience, capacity, certifications, references) with a site visit; the approved
 // prequalification puts it on the AVL for each category and region. RFQs above a threshold go only to AVL vendors (BR-01). Each period a scorecard is worked out from evidence kept with it (GRN timeliness and acceptance, CS ranks, RFQ responses and
@@ -17,6 +18,8 @@ export const AVL_STATUS = { APPROVED: 'Approved', CONDITIONAL: 'Conditional', SU
 export const RESULTS = { PENDING: 'Pending', QUALIFIED: 'Qualified', CONDITIONAL: 'Qualified with conditions', NOT_QUALIFIED: 'Not qualified' };
 export const SECTIONS = [{ code: 'FINANCIALS', weight: 25, label: 'Financial strength' }, { code: 'EXPERIENCE', weight: 25, label: 'Experience' }, { code: 'CAPACITY', weight: 20, label: 'Capacity' }, { code: 'CERTIFICATIONS', weight: 15, label: 'Certifications' }, { code: 'REFERENCES', weight: 15, label: 'References' }];
 export const METRICS = ['onTime', 'quality', 'price', 'response', 'safety', 'invoice'];
+/** PACK-28 (D-881): what one NCR of a vendor takes off its quality share (x 10000: 20000 = 2 percentage points). */
+export const NCR_PENALTY = { MINOR: 20000, MAJOR: 50000, CRITICAL: 100000 };
 export const INPUT_KINDS = { SAFETY: 'Safety compliance', INVOICE_ACCURACY: 'Invoice accuracy', QUALITY: 'Quality (inspection)' };
 const EDITABLE = ['DRAFT', 'RETURNED'];
 const PCT = 10_000;
@@ -46,6 +49,8 @@ export function metricsFromEvidence(ev) {
   const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1_000_000) : null); const out = { onTime: null, quality: null, price: null, response: null, safety: null, invoice: null };
   const rc = ev.delivery?.receipts ?? []; out.onTime = pct(rc.filter((x) => x.onTime).length, rc.length);
   const q = ev.quality?.receipts ?? []; out.quality = q.length ? pct(q.reduce((s, x) => s + x.accepted, 0), q.reduce((s, x) => s + x.qty, 0)) : (ev.quality?.input?.value ?? null);
+  // PACK-28 (D-881): each NCR against the vendor's material or work in the period takes its penalty off the quality share (kept in the evidence)
+  const ncrs = ev.quality?.ncrs ?? []; if (ncrs.length) out.quality = Math.max(0, (out.quality ?? 1_000_000) - ncrs.reduce((s, x) => s + x.penalty, 0));
   const ls = (ev.price?.lines ?? []).filter((x) => x.n >= 2 && x.rank >= 1); out.price = ls.length ? Math.round((ls.reduce((s, x) => s + (x.n - Math.min(x.rank, x.n)) / (x.n - 1), 0) / ls.length) * 1_000_000) : null;
   const r = ev.response; if (r && r.invited > 0) { const rate = r.answered / r.invited; const speed = r.avgHours == null ? 1 : r.avgHours <= 48 ? 1 : r.avgHours >= 168 ? 0 : (168 - r.avgHours) / 120; out.response = Math.round((r.avgHours == null ? rate : 0.7 * rate + 0.3 * speed) * 1_000_000); }
   out.safety = ev.safety?.value ?? null; out.invoice = ev.invoice?.value ?? null; return out;
@@ -240,6 +245,10 @@ export function createVndService({ db, base }) {
     const receipts = db.prepare('SELECT t.id, t.grn_ref, t.qty, t.accepted_qty, t.on_time FROM proc_po_receipts t JOIN proc_purchase_orders o ON o.id = t.po_id WHERE o.company_id = ? AND o.vendor_id = ? AND t.deleted_at IS NULL AND t.received_on BETWEEN ? AND ? ORDER BY t.id').all(companyId, partnerId, from, to);
     ev.delivery = { receipts: receipts.map((x) => ({ id: x.id, grn: x.grn_ref, onTime: Boolean(x.on_time) })) }; ev.quality = { receipts: receipts.map((x) => ({ id: x.id, qty: x.qty, accepted: x.accepted_qty })), input: null };
     const input = (kind) => { const x = db.prepare('SELECT id, value_pct, note, created_by FROM vnd_score_inputs WHERE company_id = ? AND partner_id = ? AND period = ? AND kind = ? AND deleted_at IS NULL ORDER BY id DESC').get(companyId, partnerId, period, kind); return x ? { id: x.id, value: x.value_pct, note: x.note, by: x.created_by } : null; };
+    if (isEnabled(db, 'ff.fixes.pack28', { companyId })) { // PACK-28 (D-881): NCRs raised against the vendor (as supplier or subcontractor) in the period count against quality
+      const nc = db.prepare("SELECT id, doc_no, severity, substr(created_at, 1, 10) AS raised FROM qa_ncrs WHERE company_id = ? AND responsible_id = ? AND responsible_type IN ('SUPPLIER', 'SUBCONTRACTOR') AND status NOT IN ('DRAFT', 'CANCELLED') AND deleted_at IS NULL AND substr(created_at, 1, 10) BETWEEN ? AND ? ORDER BY id").all(companyId, partnerId, from, to);
+      if (nc.length) ev.quality.ncrs = nc.map((x) => ({ id: x.id, docNo: x.doc_no, severity: x.severity, raised: x.raised, penalty: NCR_PENALTY[x.severity], link: `/qa/ncrs?id=${x.id}` }));
+    }
     if (!receipts.length) ev.quality.input = input('QUALITY'); ev.safety = input('SAFETY'); ev.invoice = input('INVOICE_ACCURACY');
     const lines = db.prepare("SELECT cl.id, cl.rank_no, cl.rfq_line_id, cl.cs_id, (SELECT COUNT(DISTINCT c2.vendor_id) FROM proc_cs_lines c2 WHERE c2.cs_id = cl.cs_id AND c2.rfq_line_id = cl.rfq_line_id AND c2.deleted_at IS NULL) AS n FROM proc_cs_lines cl JOIN proc_comparative_statements s ON s.id = cl.cs_id WHERE s.company_id = ? AND cl.vendor_id = ? AND cl.deleted_at IS NULL AND s.status IN ('APPROVED', 'SUPERSEDED') AND substr(s.approved_at, 1, 10) BETWEEN ? AND ? ORDER BY cl.id").all(companyId, partnerId, from, to);
     ev.price = { lines: lines.map((x) => ({ id: x.id, csId: x.cs_id, rank: x.rank_no, n: x.n })) };

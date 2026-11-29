@@ -631,4 +631,9 @@ export default {
   "rtp.rejectedLots": "अस्वीकृत लॉट",
   "rtp.concessions": "रियायतें",
   "rtp.cubeFails": "विफल क्यूब",
+  // PACK-28 (D-884)
+  "ct.batchOf": "बैच {batch}, प्लांट {plant}, मिक्स {mix}",
+  "ct.weightFlag": "वज़न सहनसीमा से बाहर",
+  "ct.noBatch": "इस संदर्भ का कोई प्लांट बैच नहीं मिला",
+  "ct.cubes": "क्यूब परिणाम",
 };

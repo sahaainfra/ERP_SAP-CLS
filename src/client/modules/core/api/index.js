@@ -282,8 +282,8 @@ export const useShadowSummary = (code, candidate) =>
     refetchInterval: 10_000,
     retry: false,
   });
-export const useCalcTraces = (entity, entityId, enabled = true) =>
-  useQuery({ queryKey: queryKeys.core.calc.traces(entity, entityId), queryFn: () => unwrap(api.get(`/core/calc-traces?entity=${entity}&entityId=${entityId}`)), enabled: enabled && Boolean(entityId), retry: false });
+export const useCalcTraces = (entity, entityId, enabled = true, { byField = false } = {}) =>
+  useQuery({ queryKey: [...queryKeys.core.calc.traces(entity, entityId), byField ? 'byField' : 'latest'], queryFn: () => unwrap(api.get(`/core/calc-traces?entity=${entity}&entityId=${entityId}${byField ? '&byField=1' : ''}`)), enabled: enabled && Boolean(entityId), retry: false });
 export const useUoms = () => useQuery({ queryKey: queryKeys.core.calc.uoms(), queryFn: () => unwrap(api.get('/core/uoms')), retry: false });
 export const useConversions = (itemCode = '') =>
   useQuery({ queryKey: queryKeys.core.calc.conversions(itemCode), queryFn: () => unwrap(api.get(`/core/uom-conversions${itemCode ? `?itemCode=${encodeURIComponent(itemCode)}` : ''}`)), retry: false });

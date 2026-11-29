@@ -9,7 +9,7 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 // Notification Templates (part 04.06, section 7.3): the words of each notification per channel and language, with the facts a template may carry, a preview in either language, and a new
 // version that is a change the IT administrator approves. The version in force stays until then.
 const CHANNEL = { IN_APP: 'In the centre', EMAIL: 'E-mail', SMS: 'Text message', WHATSAPP: 'WhatsApp', PUSH: 'Push' };
-const LANG = { en: 'English', hi: 'हिन्दी (Hindi)' };
+const LANG = { en: 'English', hi: 'हिन्दी (Hindi)', te: 'తెలుగు (Telugu)' }; // te: PACK-29 (D-888)
 
 function Editor({ code, canEdit, onDone }) {
   const q = useTemplate(code);

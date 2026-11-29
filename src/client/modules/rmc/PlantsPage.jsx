@@ -32,7 +32,7 @@ function PlantForm({ initial, onSave, busy, error }) {
       <Field label={t('pl.budgetHead')} name="budgetHead" error={fe.budgetHead}><input value={v.budgetHead} onChange={(e) => setV({ ...v, budgetHead: e.target.value })} maxLength={40} style={big} data-testid="rmc-plant-head" /></Field>
       <Field label={t('pl.equipment')} name="equipmentId" error={fe.equipmentId}><select value={v.equipmentId} onChange={(e) => setV({ ...v, equipmentId: e.target.value })} style={big}><option value="">—</option>{d.equipment.map((q) => <option key={q.id} value={q.id}>{q.assetCode} {q.make} {q.model}</option>)}</select></Field>
       <Field label={t('pl.location')} name="locationId" error={fe.locationId}><select value={v.locationId} onChange={(e) => setV({ ...v, locationId: e.target.value })} style={big}><option value="">—</option>{d.locations.filter((l) => String(l.projectId) === String(v.projectId)).map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field></div>
-      <fieldset><legend>{t('pl.serves')}</legend><div className="actions-row">{d.allProjects.map((p) => <label key={p.id} style={{ minHeight: 44 }}><input type="checkbox" checked={v.projectIds.includes(p.id)} onChange={() => toggle(p.id)} /> {p.code}</label>)}</div></fieldset>
+      <fieldset><legend>{t('pl.serves')}</legend><div className="actions-row">{d.allProjects.map((p) => <label key={p.id} style={{ minHeight: 'var(--erp-target-min)' }}><input type="checkbox" checked={v.projectIds.includes(p.id)} onChange={() => toggle(p.id)} /> {p.code}</label>)}</div></fieldset>
       <h2>{t('pl.crew')}</h2>
       {v.crew.map((c, i) => (
         <div className="form-grid" key={i}><Field label={t('pl.crewName')} name={`c${i}n`} error={null}><input value={c.name} onChange={(e) => setC(i, 'name', e.target.value)} style={big} /></Field><Field label={t('pl.crewRole')} name={`c${i}r`} error={null}><input value={c.role} onChange={(e) => setC(i, 'role', e.target.value)} style={big} /></Field><Field label={t('pl.crewPhone')} name={`c${i}p`} error={null}><input value={c.phone} onChange={(e) => setC(i, 'phone', e.target.value)} style={big} inputMode="tel" /></Field>
@@ -75,7 +75,7 @@ function Scales({ x, run, busy }) {
   );
 }
 function Plant({ id }) {
-  const t = useT('rmc'); const { q, guard } = useRecord('/plants', id, t('pl.title'), 'rmc.plant.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); usePageTitle(t('pl.title')); if (guard) return guard; const x = q.data;
+  const t = useT('rmc'); const tp = useT('plant'); const { q, guard } = useRecord('/plants', id, t('pl.title'), 'rmc.plant.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); usePageTitle(t('pl.title')); if (guard) return guard; const x = q.data;
   return (
     <div data-testid="rmc-plant-object" data-status={x.status}><PageHeader id="pl-h" title={<>{x.code} {x.name} <Status x={x} /></>} meta={<><Link to="/rmc/plants">{t('pl.title')}</Link> · {x.docNo} · {t('pl.version', { n: x.versionNo })} · {x.project} / {x.site}{x.usable ? ` · ${t('pl.usable')}` : ''}</>} />
       <ErrorLine error={error} id="rmc-error" />{note && <p className="mdm-banner" role="status" data-testid="rmc-note">{note}</p>}
@@ -84,6 +84,8 @@ function Plant({ id }) {
         <div className="mdm-panel" data-testid="rmc-plant-view"><p>{t('pl.capacity')}: <strong data-testid="rmc-plant-cap">{x.capacityM3h}</strong> · {x.makeModel ?? '—'} · {x.ownershipLabel}</p><p>{t('pl.costCentre')}: {x.costCentre ?? '—'} · {t('pl.budgetHead')}: {x.budgetHead ?? '—'}</p><p>{t('pl.serves')}: {x.servedProjects.map((p) => p.code).join(', ') || '—'}</p>{x.equipment && <p>{t('pl.equipment')}: {x.equipment.assetCode} {x.equipment.make} {x.equipment.model}</p>}
           <div className="table-scroll"><table className="data-table"><caption>{t('pl.crew')}</caption><thead><tr><th>{t('pl.crewName')}</th><th>{t('pl.crewRole')}</th><th>{t('pl.crewPhone')}</th></tr></thead><tbody>{x.crew.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.role}</td><td>{c.phone}</td></tr>)}</tbody></table></div></div>)}
       <Silos x={x} run={run} busy={busy} /><Scales x={x} run={run} busy={busy} />
+      {x.downtime && <section className="mdm-panel" aria-labelledby="pl-dt-h" data-testid="rmc-plant-downtime"><h2 id="pl-dt-h">{t('pl.downtime')}</h2><p className="muted" data-testid="rmc-plant-downtime-total">{t('pl.downtimeTotal', { hours: x.downtimeHours })}</p>
+        {x.downtime.length === 0 ? <p>{t('pl.noDowntime')}</p> : <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('pl.downtime')}</caption><thead><tr><th>{t('pl.dtNo')}</th><th>{t('pl.dtReported')}</th><th>{t('pl.dtWhat')}</th><th className="num">{t('pl.dtHours')}</th><th>{t('pl.dtResolution')}</th></tr></thead><tbody>{x.downtime.map((b) => <tr key={b.id} data-testid="rmc-plant-downtime-row"><td>{b.docNo}</td><td>{fmtDate(String(b.reportedAt ?? '').slice(0, 10))}</td><td>{tp(`l.bc.${b.category}`)} · {b.description}</td><td className="num">{b.hoursDown ?? '—'}</td><td>{b.resolution ?? b.status}</td></tr>)}</tbody></table></div>}</section>}
       <DocBar kind="/plants" x={x} printName={`${x.docNo}.pdf`} />
     </div>
   );

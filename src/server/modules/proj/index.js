@@ -5,6 +5,9 @@ import { idempotency } from '../../platform/http/idempotency.js';
 import { integrityRegistry } from '../../platform/integrity/index.js';
 import { listExports, listExportsOf } from '../../platform/list/index.js';
 import { createFlagService } from '../core/api.js';
+import { runtimeOf } from '../../platform/runtime/index.js';
+import { tasksOf } from '../../platform/tasks/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import './integrations.js';
 import { bindBaseline, createBaselineService } from './baseline.js';
 import { bindProjects, createProjectService } from './project.js';
@@ -77,6 +80,12 @@ export const proj = {
     const svc = createProjectService({ db });
     bindProjects(db, svc);
     listExports.register('proj.projects', { source: (actor, req) => svc.projects.exportSource(actor, req), hidden: () => [] });
+    // PACK-28 (D-868, ff.fixes.pack28): a won tender opens a task for the project controls managers to set the project up from the award (10.02), once per tender
+    runtimeOf(db)?.bus?.subscribe('tdr.tender.awarded', (e) => {
+      const d = e.data ?? {}; const companyId = Number(e.companyId ?? d.companyId); if (!companyId || !d.tenderId || !isEnabled(db, 'ff.fixes.pack28', { companyId })) return;
+      const tk = tasksOf(db); const assignees = tk.holders(companyId, ['PCMGR']);
+      tk.create({ companyId, title: `Set up the project for ${d.docNo ?? `tender ${d.tenderId}`}${d.nameOfWork ? `: ${String(d.nameOfWork).slice(0, 120)}` : ''}`, description: `The tender was won (letter of acceptance ${d.loaNo ?? '—'} of ${d.loaDate ?? '—'}, ₹ ${d.awardedValue ?? '—'}). Make the project from the award, then the baseline pack and the client contract.`, entity: 'tdr_tender', entityId: String(d.tenderId), entityLabel: d.docNo ?? null, assignees, origin: 'auto', source: { type: 'tdr.tender.awarded', id: String(d.tenderId) }, actor: 'system' });
+    }, { consumer: 'proj.award_setup_task' });
     const router = Router();
     router.use(gate('ff.proj.p1001', 'The project master is'));
     router.use(projectRoutes({ svc, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));

@@ -31,11 +31,11 @@ function people(c, list) {
   for (const [name, roles, display] of list) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, name, display, JSON.stringify(roles), `${name}@example.com`);
   db.close();
 }
-const open = async (browser, info, c, roles, user, path) => {
+const open = async (browser, info, c, roles, user, path, language = null) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
   const page = await context.newPage();
-  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
+  await page.addInitScript(([v, lang]) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); if (lang) localStorage.setItem('erp.appearance', JSON.stringify({ theme: 'light', density: 'comfortable', language: lang })); }, [{ user, roles, company: String(c) }, language]);
   await page.goto(path);
   return { page, context };
 };
@@ -154,3 +154,18 @@ test('FR-05 T-02 the impact of a cement price rise on the analyses, read by the 
   await noOverflow(page);
   expect(errors).toEqual([]);
 });
+
+// PACK-29 (D-874): the register and the object page read their text from the catalogue: Telugu and Hindi, no page-wide sideways scroll
+for (const [lang, heading, empty] of [['te', 'రేట్ విశ్లేషణలు', 'ఇంకా రేట్ విశ్లేషణ లేదు'], ['hi', 'दर विश्लेषण', 'अभी कोई दर विश्लेषण नहीं']]) {
+  test(`PACK-29 the rate analysis register in ${lang}`, async ({ browser, request }, info) => {
+    test.setTimeout(120_000);
+    const g = await setup(request, `RA${lang.toUpperCase()}${info.project.name === 'mobile' ? 'M' : 'D'}`);
+    const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses', lang); const errors = watch(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading); await expect(page.getByTestId('rate-analyses')).toContainText(empty);
+    await page.getByTestId('ra-new').click(); await expect(page.getByTestId('rad-form')).toBeVisible();
+    await expect(page.getByTestId('rad-save')).toHaveText(lang === 'te' ? 'సేవ్ చేసి లెక్కించండి' : 'सहेजें और गणना करें');
+    await noOverflow(page); await page.screenshot({ path: `pack-reports/screens/pack29/${info.project.name}-ra-${lang}.png`, fullPage: true });
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+}

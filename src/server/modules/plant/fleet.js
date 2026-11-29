@@ -9,6 +9,7 @@ import { workflowOf } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso, rid, same } from '../proc/base.js';
 import { REQ_STATUS } from './alloc.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
 // Fleet control tower (part 17.07): the owning cost (depreciation or EMI, insurance, permits) and operating cost (fuel 17.04, maintenance 17.05, hire 17.06, operator) of each machine, the cost an hour and a kilometre, KPIs (utilisation, availability, MTBF, MTTR, fuel efficiency, cost per unit of work,
 // idle cost), telematics readings (position, engine hours, ignition, fuel level) with the alerts they raise (BR-01: they never override a log; a difference is flagged), replacement candidates (age, repair cost against value, utilisation) and the disposal recommendation (approval-controlled).
@@ -71,12 +72,29 @@ export function createFleetService({ db, base, flags, logsvc, maintsvc, hiresvc 
     const total = rows.reduce((a, r) => ({ owning: a.owning + r.owningCost, operating: a.operating + r.operatingCost, hours: a.hours + r.hours, total: a.total + r.totalCost }), { owning: 0, operating: 0, hours: 0, total: 0 });
     return { from, to, groupBy, rows: out, total: { owningCost: total.owning, operatingCost: total.operating, totalCost: total.total, hours: Math.round(total.hours * 1000) / 1000, costPerHour: total.hours > 0 ? Math.round(total.total / total.hours) : null }, chart: out.filter((r) => r.costPerHour != null).sort((a, b) => b.costPerHour - a.costPerHour).slice(0, 15).map((r) => ({ key: String(r.equipmentId ?? r.key), label: r.assetCode, value: r.costPerHour })) };
   }
+  /** PACK-28 (D-883, ff.fixes.pack28): the owning cost of an owned machine for the month (depreciation or EMI, insurance and the other owning items) goes to the
+   * projects it worked on, split by their approved log hours. Fuel (store issue), repairs (job card, PACK-25), hire-in (AP bill) and operators (payroll) reach the
+   * project cost on their own; a project that took the machine on internal hire that month is charged by the hire bill instead. Re-taking the month reverses
+   * what was charged and charges again (source id snapshot:project:version). */
+  function chargeOwning(actor, e, month, from, to, c, snapId) {
+    const prior = db.prepare("SELECT DISTINCT src_id FROM bud_actuals WHERE company_id = ? AND src_type = 'plt_cost_snapshots' AND src_id LIKE ? AND status = 'POSTED' AND deleted_at IS NULL").all(actor.companyId, `${snapId}:%`);
+    for (const x of prior) evt('plant.cost.reversed', actor, actor.companyId, 'plt_cost_snapshots', snapId, { projectId: Number(x.src_id.split(':')[1]), sourceType: 'plt_cost_snapshots', sourceId: x.src_id, docRef: `${e.asset_code} ${month}` }, Number(x.src_id.split(':')[1]));
+    if (e.ownership !== 'OWNED' || c.owning <= 0) return;
+    const hrs = db.prepare("SELECT org_project_id AS p, SUM(working_hrs) AS w FROM plt_logs WHERE equipment_id = ? AND deleted_at IS NULL AND status = 'APPROVED' AND log_date BETWEEN ? AND ? AND working_hrs > 0 GROUP BY org_project_id ORDER BY org_project_id").all(e.id, from, to);
+    const total = hrs.reduce((a, x) => a + x.w, 0); if (!total) return; let left = c.owning; const ver = db.prepare('SELECT version FROM plt_cost_snapshots WHERE id = ?').get(snapId)?.version ?? 1; // a reversed source is not posted again: each take of the month has its own source id
+    hrs.forEach((x, i) => {
+      const amt = i === hrs.length - 1 ? left : Math.round((c.owning * x.w) / total); left -= amt;
+      if (amt <= 0 || db.prepare("SELECT 1 FROM plt_hire_agreements WHERE company_id = ? AND equipment_id = ? AND org_project_id = ? AND direction = 'INTERNAL' AND status = 'APPROVED' AND from_date <= ? AND to_date >= ? AND deleted_at IS NULL").get(actor.companyId, e.id, x.p, to, from)) return;
+      evt('plant.cost.posted', actor, actor.companyId, 'plt_cost_snapshots', snapId, { projectId: x.p, sourceType: 'plt_cost_snapshots', sourceId: `${snapId}:${x.p}:v${ver}`, docRef: `${e.asset_code} ${month}`, date: to, lines: [{ lineId: 'owning', resourceType: 'EQUIPMENT', qty: d3(x.w), amount: amt / 100, description: `Owning cost of ${e.asset_code} for ${month}: ${d3(x.w)} of ${d3(total)} working hours` }] }, x.p);
+    });
+  }
   /** The month is closed into snapshots (one per machine) and the cost rates are announced for internal hire (17.06) and project cost (14.07). */
   function snapshot(actor, { month }) {
     gate(actor, 'plant.fleet.snapshot', 'take cost snapshots'); if (month >= today().slice(0, 7)) fail([{ field: 'month', message: 'A month is taken after it has ended' }]); const from = `${month}-01`; const to = addDays(`${new Date(Date.parse(`${from}T00:00:00Z`) + 32 * DAY).toISOString().slice(0, 7)}-01`, -1); let n = 0;
     return transaction(db, () => { for (const e of machinesOf(actor, {}, 'plant.fleet.snapshot')) { const c = costOf(e, from, to); const old = db.prepare('SELECT id FROM plt_cost_snapshots WHERE equipment_id = ? AND period = ?').get(e.id, month);
         if (old) db.prepare('UPDATE plt_cost_snapshots SET owning_cost = ?, operating_cost = ?, fuel_cost = ?, maintenance_cost = ?, hire_cost = ?, operator_cost = ?, hours = ?, km = ?, cost_per_hour = ?, cost_per_km = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(c.owning, c.operating, c.fuel, c.maintenance, c.hire, c.operator, c.hours, c.km, c.perHour, c.perKm, actor.user, nowIso(), old.id);
         else db.prepare('INSERT INTO plt_cost_snapshots (company_id, equipment_id, period, owning_cost, operating_cost, fuel_cost, maintenance_cost, hire_cost, operator_cost, hours, km, cost_per_hour, cost_per_km, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, e.id, month, c.owning, c.operating, c.fuel, c.maintenance, c.hire, c.operator, c.hours, c.km, c.perHour, c.perKm, actor.user, 'rule');
+        if (isEnabled(db, 'ff.fixes.pack28', { companyId: actor.companyId })) chargeOwning(actor, e, month, from, to, c, old ? old.id : db.prepare('SELECT id FROM plt_cost_snapshots WHERE equipment_id = ? AND period = ?').get(e.id, month).id);
         if (c.perHour != null) evt('plant.cost.rate_published', actor, actor.companyId, 'plt_cost_snapshots', e.id, { equipmentId: e.id, assetCode: e.asset_code, classItemId: e.class_item_id, projectId: e.org_project_id, period: month, owningCost: c.owning / 100, operatingCost: c.operating / 100, totalCost: c.total / 100, hours: d3(c.hours), costPerHour: c.perHour / 100, costPerKm: c.perKm == null ? null : c.perKm / 100 }, e.org_project_id); n += 1; }
       audit(actor, 'plt_cost_snapshots', 0, 'snapshot', actor.companyId, { reason: `${month}: ${n} machine(s)` }); return { month, machines: n }; });
   }

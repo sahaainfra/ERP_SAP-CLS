@@ -7,6 +7,8 @@ import { parameterRegistry } from '../../platform/parameters/index.js';
 import { workflowOf } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso, rid, same } from '../proc/base.js';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { notificationsOf } from '../../platform/notify/index.js';
 
 // Monthly material reconciliation (part 16.10): for every active site and month, the key materials' opening, receipts, transfers, returns, issues and closing book from the stock ledger, the physical closing from the count,
 // the theoretical consumption from the work done (approved daily progress reports) times the BOQ norms with the allowed wastage, the actual consumption (issues less site returns), the variance and its explanation, and the recovery.
@@ -61,6 +63,24 @@ export function createMrcService({ db, base, invSvc }) {
     }
     return { base: Math.round(base), theoretical: Math.round(withWaste), parts };
   };
+  /** PACK-29 (D-879, ADR-788, ff.fixes.pack29): for a reinforcement item (a diameter mapped to it in mto.bbs.steel_items), the theoretical steel is the weight of
+   * the released bar bending schedules linked to the pour cards completed in the period, with the allowed wastage of the key material. A schedule that was
+   * revised counts by its latest released revision. Null when the item is not steel, the flag is off, or no linked pour was completed: the norms apply. */
+  const steelOf = (companyId, projectId, siteId, start, end, itemId, defaultWastage) => {
+    if (!isEnabled(db, 'ff.fixes.pack29', { companyId })) return null;
+    const it = db.prepare('SELECT code, base_uom FROM mdm_items WHERE id = ?').get(itemId); const map = param(companyId, 'mto.bbs.steel_items') ?? {};
+    const dias = Object.entries(typeof map === 'string' ? JSON.parse(map) : map).filter(([, code]) => String(code).toUpperCase() === String(it?.code ?? '').toUpperCase()).map(([d]) => Number(d)); if (!dias.length) return null;
+    const per = { KG: 1, MT: 0.001, T: 0.001, TONNE: 0.001 }[String(it.base_uom).toUpperCase()]; if (per == null) return null;
+    const pours = db.prepare("SELECT c.id, c.doc_no, l.bbs_ids_json FROM qa_pour_cards c JOIN mrc_pour_bbs l ON l.pour_card_id = c.id AND l.deleted_at IS NULL WHERE c.company_id = ? AND c.org_project_id = ? AND c.org_site_id = ? AND c.pour_status = 'COMPLETED' AND c.status NOT IN ('CANCELLED', 'REJECTED') AND c.deleted_at IS NULL AND substr(COALESCE(c.pour_end, c.pour_start), 1, 10) BETWEEN ? AND ? ORDER BY c.id").all(companyId, projectId, siteId, start, end);
+    if (!pours.length) return null; let base = 0; const parts = []; const qmarks = dias.map(() => '?').join(', ');
+    for (const pc of pours) for (const bid of JSON.parse(pc.bbs_ids_json || '[]')) {
+      const b0 = db.prepare('SELECT doc_no FROM mto_bbs WHERE id = ? AND company_id = ?').get(bid, companyId); if (!b0) continue;
+      const b = db.prepare("SELECT id, doc_no, revision_no FROM mto_bbs WHERE company_id = ? AND doc_no = ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY revision_no DESC LIMIT 1").get(companyId, b0.doc_no); if (!b) continue;
+      const kg = db.prepare(`SELECT COALESCE(SUM(weight_kg), 0) AS w FROM mto_bbs_lines WHERE bbs_id = ? AND dia_mm IN (${qmarks}) AND deleted_at IS NULL`).get(b.id, ...dias).w; // milli-kg
+      const q = Math.round(kg * per); base += q; parts.push({ pourCardId: pc.id, pour: pc.doc_no, bbsId: b.id, bbs: `${b.doc_no} R${b.revision_no}`, base: q });
+    }
+    return { base, theoretical: Math.round((base * (10000 + defaultWastage)) / 10000), parts, source: 'BBS', pours: pours.length };
+  };
   const ledgerFigures = (companyId, storeIds, itemId, start, end) => {
     const ids = inList(storeIds); const opening = db.prepare(`SELECT COALESCE(SUM(qty_in - qty_out), 0) AS q FROM inv_stock_ledger WHERE company_id = ? AND store_id IN (${ids}) AND item_id = ? AND txn_date < ? AND deleted_at IS NULL`).get(companyId, itemId, start).q;
     const m = db.prepare(`SELECT COALESCE(SUM(CASE WHEN txn_type IN ('OPENING', 'RECEIPT') THEN qty_in ELSE 0 END), 0) AS receipts, COALESCE(SUM(CASE WHEN txn_type = 'TRANSFER_IN' THEN qty_in ELSE 0 END), 0) AS tin, COALESCE(SUM(CASE WHEN txn_type = 'TRANSFER_OUT' THEN qty_out ELSE 0 END), 0) AS tout, COALESCE(SUM(CASE WHEN txn_type = 'ISSUE' AND source_type = 'inv_rtv' THEN qty_out ELSE 0 END), 0) AS rtv, COALESCE(SUM(CASE WHEN txn_type = 'ISSUE' AND COALESCE(source_type, '') <> 'inv_rtv' THEN qty_out ELSE 0 END), 0) AS issues, COALESCE(SUM(CASE WHEN txn_type = 'RETURN' THEN qty_in ELSE 0 END), 0) AS sret, COALESCE(SUM(qty_in - qty_out), 0) AS net FROM inv_stock_ledger WHERE company_id = ? AND store_id IN (${ids}) AND item_id = ? AND txn_date BETWEEN ? AND ? AND deleted_at IS NULL`).get(companyId, itemId, start, end);
@@ -74,10 +94,10 @@ export function createMrcService({ db, base, invSvc }) {
   const rateOf = (companyId, storeIds, itemId) => { const b = db.prepare(`SELECT COALESCE(SUM(value), 0) AS v, COALESCE(SUM(qty_on_hand), 0) AS q FROM inv_balances WHERE company_id = ? AND store_id IN (${inList(storeIds)}) AND item_id = ? AND deleted_at IS NULL`).get(companyId, itemId); return b.q > 0 ? Math.round(b.v / (b.q / 1000)) : 0; };
   /** One line, worked out from the ledger, the counts, the progress reports and the norms. */
   const computeLine = (companyId, projectId, siteId, period, itemId, work, defaultWastage) => {
-    const start = `${period}-01`; const end = lastDay(period); const stores = storesOf(companyId, projectId, siteId); const f = ledgerFigures(companyId, stores, itemId, start, end); const ph = physicalOf(companyId, stores, itemId, start, end); const th = theoreticalOf(companyId, work, itemId);
+    const start = `${period}-01`; const end = lastDay(period); const stores = storesOf(companyId, projectId, siteId); const f = ledgerFigures(companyId, stores, itemId, start, end); const ph = physicalOf(companyId, stores, itemId, start, end); const steel = steelOf(companyId, projectId, siteId, start, end, itemId, defaultWastage); const th = steel ?? theoreticalOf(companyId, work, itemId);
     const actual = f.issues - f.siteReturns; const variance = actual - th.theoretical; const tol = Number(param(companyId, 'inv.mrc.tolerance_pct') ?? 0); const allowed = th.base > 0 ? Math.round(((th.theoretical - th.base) * 10000) / th.base) : defaultWastage;
-    const over = (th.theoretical > 0 ? variance > (th.theoretical * tol) / 10000 : actual > 0) ? 1 : 0; const names = [...new Set(th.parts.map((x) => x.activityId))].map((a) => db.prepare('SELECT code FROM plan_activities WHERE id = ?').get(a)?.code).filter(Boolean);
-    return { itemId, ...f, physical: ph.physical, countPlanId: ph.planId, executedRef: th.parts.length ? `${th.parts.length} norm line(s) from ${work.reduce((n, w) => n + w.n, 0)} approved DPR work row(s): ${names.join(', ')}`.slice(0, 500) : 'No executed work with a norm for this material', theoreticalBase: th.base, theoretical: th.theoretical, actual, variance, variancePct: th.theoretical > 0 ? Math.round((variance * 10000) / th.theoretical) : null, allowed, wastagePct: th.base > 0 ? Math.round(((actual - th.base) * 10000) / th.base) : null, over, avgRate: rateOf(companyId, stores, itemId) };
+    const over = (th.theoretical > 0 ? variance > (th.theoretical * tol) / 10000 : actual > 0) ? 1 : 0; const names = [...new Set(th.parts.map((x) => x.activityId).filter(Boolean))].map((a) => db.prepare('SELECT code FROM plan_activities WHERE id = ?').get(a)?.code).filter(Boolean);
+    return { itemId, ...f, physical: ph.physical, countPlanId: ph.planId, executedRef: steel ? `Released BBS of ${steel.pours} completed pour(s): ${[...new Set(steel.parts.map((x) => `${x.pour} (${x.bbs})`))].join(', ')}`.slice(0, 500) : th.parts.length ? `${th.parts.length} norm line(s) from ${work.reduce((n, w) => n + w.n, 0)} approved DPR work row(s): ${names.join(', ')}`.slice(0, 500) : 'No executed work with a norm for this material', theoreticalBase: th.base, theoretical: th.theoretical, actual, variance, variancePct: th.theoretical > 0 ? Math.round((variance * 10000) / th.theoretical) : null, allowed, wastagePct: th.base > 0 ? Math.round(((actual - th.base) * 10000) / th.base) : null, over, avgRate: rateOf(companyId, stores, itemId) };
   };
   const computeAll = (companyId, projectId, siteId, period) => {
     const mats = db.prepare('SELECT * FROM mrc_key_materials WHERE company_id = ? AND deleted_at IS NULL ORDER BY id').all(companyId); if (!mats.length) throw unprocessable('Choose the key materials to reconcile first.'); const work = executedWork(companyId, projectId, siteId, `${period}-01`, lastDay(period));
@@ -190,5 +210,45 @@ export function createMrcService({ db, base, invSvc }) {
     },
   };
   void invSvc;
-  return { keyMaterials, recons };
+  // ---- PACK-29 (D-879): the schedules behind a pour, and the daily wastage watch --------------------------------------------------------------
+  const pourOf = (actor, id) => { const c = db.prepare('SELECT * FROM qa_pour_cards WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!c) throw notFound('That pour card does not exist.'); return c; };
+  const linkView = (c, l) => ({ pourCardId: c.id, pourCard: c.doc_no, projectId: c.org_project_id, siteId: c.org_site_id, pourStatus: c.pour_status, version: l?.version ?? 0,
+    bbs: JSON.parse(l?.bbs_ids_json ?? '[]').map((id) => { const b = db.prepare('SELECT id, doc_no, revision_no, member, total_weight, status FROM mto_bbs WHERE id = ?').get(id); return b ? { id: b.id, ref: `${b.doc_no} R${b.revision_no}`, member: b.member, weightKg: b.total_weight / 1000, status: b.status } : { id, ref: null }; }) });
+  const bbsLinks = {
+    get(actor, id) { const c = pourOf(actor, id); if (!may(actor, 'inv.reconciliation.view', c.org_project_id, c.org_site_id)) throw forbidden('You may not see the reconciliation of this site.'); return linkView(c, db.prepare('SELECT * FROM mrc_pour_bbs WHERE company_id = ? AND pour_card_id = ? AND deleted_at IS NULL').get(actor.companyId, c.id)); },
+    /** The released schedules of the pour, replaced as a whole; the version of the link guards a stale write. */
+    set(actor, id, b) {
+      const c = pourOf(actor, id); if (!may(actor, 'inv.reconciliation.create', c.org_project_id, c.org_site_id)) throw forbidden('You may not prepare the reconciliation of this site.');
+      const problems = []; const ids = [...new Set(b.bbsIds)];
+      ids.forEach((bid, i) => { const x = db.prepare('SELECT id, project_id, status FROM mto_bbs WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(bid, actor.companyId); if (!x) problems.push({ field: `bbsIds.${i}`, message: 'There is no such bar bending schedule.' }); else if (x.project_id !== c.org_project_id) problems.push({ field: `bbsIds.${i}`, message: 'The schedule belongs to another project.' }); else if (x.status !== 'APPROVED') problems.push({ field: `bbsIds.${i}`, message: 'Only a released schedule is linked.' }); });
+      fail(problems);
+      return transaction(db, () => {
+        const cur = db.prepare('SELECT * FROM mrc_pour_bbs WHERE company_id = ? AND pour_card_id = ? AND deleted_at IS NULL').get(actor.companyId, c.id);
+        if ((cur?.version ?? 0) !== b.version) throw conflict('The schedules of this pour were changed by someone else. Reload and try again.');
+        if (cur) db.prepare('UPDATE mrc_pour_bbs SET bbs_ids_json = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(JSON.stringify(ids), actor.user, nowIso(), cur.id);
+        else db.prepare('INSERT INTO mrc_pour_bbs (company_id, pour_card_id, bbs_ids_json, project_id, site_id, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, c.id, JSON.stringify(ids), c.org_project_id, c.org_site_id, actor.user, 'api');
+        audit(actor, 'mrc_pour_bbs', c.id, 'link', actor.companyId, { newValues: { bbsIds: ids } });
+        return linkView(c, db.prepare('SELECT * FROM mrc_pour_bbs WHERE company_id = ? AND pour_card_id = ? AND deleted_at IS NULL').get(actor.companyId, c.id));
+      });
+    },
+  };
+  /** Every morning, month to date: a key material whose actual consumption at a site passed its theoretical one (allowance and tolerance included) is told
+   * to the QS and the store manager, once a month per site and material, before the reconciliation is submitted (BR-02 catches it only then). */
+  function wastageWatch(companyId, today = todayIST()) {
+    if (!isEnabled(db, 'ff.fixes.pack29', { companyId })) return 0;
+    const period = today.slice(0, 7); const mats = db.prepare('SELECT * FROM mrc_key_materials WHERE company_id = ? AND deleted_at IS NULL').all(companyId); if (!mats.length) return 0; let told = 0;
+    for (const s of db.prepare("SELECT DISTINCT org_project_id AS p, org_site_id AS s FROM inv_stores WHERE company_id = ? AND org_site_id IS NOT NULL AND deleted_at IS NULL").all(companyId)) {
+      const work = executedWork(companyId, s.p, s.s, `${period}-01`, today);
+      for (const k of mats) {
+        const l = computeLine(companyId, s.p, s.s, period, k.item_id, work, k.default_wastage_pct); if (!l.over || l.theoretical <= 0) continue;
+        const site = siteOf(s.s); const item = itemLabel(k.item_id); const pct = (l.variance * 100) / l.theoretical;
+        try { notificationsOf(db).notify({ companyId, templateCode: 'inv.mrc.wastage_alert', recipients: ['role:QS', 'role:STOREMGR'], projectId: s.p, siteId: s.s, category: 'alerts', link: `/inv/reconciliations?siteId=${s.s}&period=${period}`, sourceType: 'mrc_watch', sourceId: `${s.s}:${k.item_id}:${period}`, eventKey: `mrc.watch:${s.s}:${k.item_id}:${period}`,
+          data: { ref: `${site?.code ?? s.s} ${period}`, subject: item, detail: `${item} at ${site?.code ?? ''}: ${l.actual / 1000} issued against ${l.theoretical / 1000} theoretical with the allowance (${pct.toFixed(1)}% over), month to date. Check the issues before the reconciliation.`, link: `/inv/reconciliations?siteId=${s.s}&period=${period}` } }); told += 1; } catch { /* the watch runs again tomorrow */ }
+      }
+    }
+    return told;
+  }
+  /** The watch for every company whose reconciliation is on (the job of the inventory module). */
+  const wastageWatchAll = (enabled) => db.prepare('SELECT id FROM org_companies').all().filter((c) => enabled(c.id)).reduce((n, c) => n + wastageWatch(c.id), 0);
+  return { keyMaterials, recons, bbsLinks, wastageWatch, wastageWatchAll };
 }

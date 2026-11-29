@@ -203,3 +203,5 @@ export const parseMmdFunnelQ = (q) => parse(z.object({ ...mmdBase, itemId: id.op
 export const parseMmdStageQ = (q) => parse(z.object({ ...mmdBase, itemId: id, stage: z.enum(['required', 'pr', 'po', 'delivered', 'accepted', 'issued', 'consumed']) }).strict(), q ?? {});
 export const parseMmdExportQ = (q) => parse(z.object({ ...mmdBase, kind: z.enum(['kpis', 'funnel', 'inventory', 'belowReorder', 'pendingGrn', 'openMrs', 'issuesToday', 'inTransit', 'nonMoving', 'wastage', 'mrsAwaiting', 'returnsPending', 'countsDue']).optional(), itemId: id.optional(), categoryId: id.optional(), q: z.string().trim().max(80).optional() }).strict(), q ?? {});
 export const parseMmdStoresQ = (q) => parse(z.object({ projectId: id.optional() }).strict(), q ?? {});
+// PACK-29 (D-879): the released bar bending schedules behind a pour card, replaced as a whole; version 0 for the first link
+export const parseMrcPourBbs = (b) => parse(z.object({ bbsIds: z.array(z.number().int().positive()).max(50), version: z.number().int().min(0) }).strict(), b ?? {});

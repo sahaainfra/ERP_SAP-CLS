@@ -226,7 +226,7 @@ export function createPayWageService({ db, base, flags, setup, labour, ctr }) {
       if (!on(actor.companyId)) throw unprocessable('Labour wages are off for the company (ff.pay.p2403).');
       const c = partner(b.contractorId); if (!c || !db.prepare('SELECT 1 FROM lab_workers WHERE company_id = ? AND contractor_id = ? AND deleted_at IS NULL LIMIT 1').get(actor.companyId, c.id)) throw badRequest('Correct the highlighted fields', [{ field: 'contractorId', message: 'Choose a labour contractor with registered workers.' }]);
       const p = cycleOf(b.cycle, b.periodFrom); if (p.error) throw badRequest('Correct the highlighted fields', [{ field: 'periodFrom', message: p.error }]);
-      if (p.to > today()) throw unprocessable(`The period ends on ${p.to}: wages are run after the last day of the period.`);
+      if (p.to >= today()) throw unprocessable(`The period ends on ${p.to}: wages are run after the last day of the period.`);
       const clash = db.prepare("SELECT doc_no FROM pay_wage_runs WHERE company_id = ? AND org_site_id = ? AND contractor_id = ? AND status NOT IN ('CANCELLED', 'REJECTED', 'SUPERSEDED') AND deleted_at IS NULL AND period_from <= ? AND period_to >= ?").get(actor.companyId, s.id, c.id, p.to, p.from);
       if (clash) throw conflict(`${clash.doc_no} already covers part of ${p.from} to ${p.to} for this site and contractor.`);
       const rules = rulesAt(actor.companyId, p.to); const due = addDays(p.to, Number(rules.payDueDays[b.cycle] ?? 7));

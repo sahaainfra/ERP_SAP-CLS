@@ -360,17 +360,24 @@ export function createCalcService({ db, engine, approvals }) {
     },
 
     /** The trace of each calculation behind a record's computed fields (needs view permission on the record). */
-    traces(actor, { entity, entityId }) {
+    traces(actor, { entity, entityId, byField }) {
       const company = companyOf(actor);
       const def = fileEntities.get(entity);
       if (!def) throw unprocessable(`"${entity}" has no calculations to show.`);
       const record = def.resolve(db, actor, entityId);
       if (!record || record.companyId !== company) throw notFound('That record does not exist.');
       if (!record.canView) throw forbidden('You may not view this record, so you may not see how it was calculated.');
-      const latest = db
+      // byField (PACK-29, D-874): one trace per field of the latest calculation run (every line of an analysis, not only the last one priced). The run is
+      // what was traced after the previous calculation of the field traced last, so a line removed since an earlier save does not come back.
+      let latest;
+      if (byField === '1') {
+        const last = db.prepare('SELECT id, formula_code, field FROM core_calc_traces WHERE company_id = ? AND entity = ? AND entity_id = ? ORDER BY id DESC LIMIT 1').get(company, entity, entityId);
+        const prev = last ? db.prepare('SELECT MAX(id) AS id FROM core_calc_traces WHERE company_id = ? AND entity = ? AND entity_id = ? AND formula_code = ? AND field = ? AND id < ?').get(company, entity, entityId, last.formula_code, last.field, last.id)?.id ?? 0 : 0;
+        latest = db.prepare('SELECT * FROM core_calc_traces WHERE id IN (SELECT MAX(id) FROM core_calc_traces WHERE company_id = ? AND entity = ? AND entity_id = ? AND id > ? GROUP BY formula_code, field) ORDER BY id').all(company, entity, entityId, prev);
+      } else latest = db
         .prepare('SELECT * FROM core_calc_traces WHERE id IN (SELECT MAX(id) FROM core_calc_traces WHERE company_id = ? AND entity = ? AND entity_id = ? GROUP BY formula_code) ORDER BY id')
         .all(company, entity, entityId);
-      return latest.map((t) => ({ ...JSON.parse(t.steps_json), computedAt: t.computed_at, computedBy: t.computed_by }));
+      return latest.map((t) => ({ ...JSON.parse(t.steps_json), field: t.field, computedAt: t.computed_at, computedBy: t.computed_by }));
     },
 
     // ---- units of measure ----
