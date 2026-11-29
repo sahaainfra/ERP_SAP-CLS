@@ -465,3 +465,4 @@ Part 06.06 adds five (resource rates, schedules of rates and their items, rate a
 | 20261228000455_mrc_bbs_pours | 16.10 (PACK-29) | adds `mrc_pour_bbs` (the released schedules behind a pour card, one row per pour, versioned), the feature flag `ff.fixes.pack29` (off) and the `inv.mrc.wastage_alert` templates (en, hi, te). Down drops them. |
 | 20261228000456_workforce_attendance_reconciliation | 14.02 (PACK-28 workforce) | Seeds `ff.workforce.dpr_reconciliation` and `ff.workforce.selfie_guidance` off. Down removes both flags and their overrides. |
 | 20261228000457_finance_bank_excel | 23.06 (PACK-29 finance) | Seeds ff.fin.bank_excel off. Down removes the flag. |
+| 20261228000461_engg_pack33 | 04.10 / 11.01 (PACK-33) | seeds the feature flag `ff.engg.pack33` (off): the summary of a BIM model (IFC) revision. Down removes the flag. |
