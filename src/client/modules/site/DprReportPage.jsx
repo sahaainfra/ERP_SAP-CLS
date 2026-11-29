@@ -45,6 +45,17 @@ export default function DprReportPage() {
             <Tile label={t('dpr.tReports')} value={r.counts.dprs} testId="dr-count" /><Tile label={t('dpr.tSiteDays')} value={r.counts.siteDays} /><Tile label={t('dpr.tManDays')} value={fmtQty(r.totals.manDays)} testId="dr-mandays" />
             <Tile label={t('dpr.tLate')} value={r.counts.late} status={r.counts.late ? 'warning' : 'success'} /><Tile label={t('dpr.tPending')} value={r.counts.pendingApproval} status={r.counts.pendingApproval ? 'warning' : 'neutral'} /><Tile label={t('dpr.tHindrances')} value={r.totals.hindrances} status={r.totals.hindrances ? 'warning' : 'success'} />
           </KpiRow>
+          {r.reconciliation && <section className="mdm-panel" aria-labelledby="recon-title">
+            <h2 id="recon-title">{t('recon.title')}</h2>
+            {r.reconciliation.length === 0 ? <p>{t('recon.empty')}</p> : <div className="table-scroll">
+              <table className="data-table" aria-labelledby="recon-title">
+                <thead><tr>{['f.site', 'dpr.contractor', 'recon.attendance', 'recon.reported', 'recon.delta'].map((key) => <th scope="col" key={key}>{t(key)}</th>)}</tr></thead>
+                <tbody>{r.reconciliation.map((row) => <tr key={`${row.siteId}-${row.contractorId}`}>
+                  <td>{row.site}</td><td>{row.contractor ?? '—'}</td><td>{row.attendance}</td><td>{row.reported}</td><td>{row.difference}</td>
+                </tr>)}</tbody>
+              </table>
+            </div>}
+          </section>}
           {r.counts.dprs === 0 ? <p className="muted" data-testid="dr-empty">{t('dpr.reportEmpty')} <Link to="/site/dprs">{t('dpr.register')}</Link></p> : (
             <>
               {byDate.length > 1 && <Chart type="bar" data={{ categories: byDate.map(([d]) => d.slice(5)), series: [{ name: t('dpr.tManDays'), values: byDate.map(([, v]) => v) }] }} title={t('dpr.chartManDays')} exportName="dpr-man-days" />}

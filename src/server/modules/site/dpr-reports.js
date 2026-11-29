@@ -1,5 +1,7 @@
 import { forbidden, badRequest } from '../../platform/http/errors.js';
 import { toCsv, toPdf, toXlsx } from '../../platform/export/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { localisationOf } from '../../platform/i18n/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { isoOf, ordOf } from '../plan/cpm.js';
 import { CATEGORIES, NOTE_TYPES, WEATHER } from './dpr.js';
@@ -68,6 +70,30 @@ export function createDprReports({ db, base }) {
     const byDay = new Map(); for (const d of all) { const k = `${d.dpr_site_id}|${d.dpr_date}`; const g = byDay.get(k) ?? { site: [], sup: [] }; (d.scope === 'SITE' ? g.site : g.sup).push(d); byDay.set(k, g); }
     return { sites, dprs: [...byDay.values()].flatMap((g) => (g.site.length ? g.site : g.sup)), pending: db.prepare("SELECT COUNT(*) AS n FROM site_dprs WHERE company_id = ? AND dpr_date BETWEEN ? AND ? AND status = 'SUBMITTED' AND deleted_at IS NULL").get(actor.companyId, per.from, per.to).n };
   }
+  function reconcile(companyId, date, sites, siteOf, labourRows) {
+    const groups = new Map();
+    const name = db.prepare('SELECT legal_name FROM mdm_partners WHERE company_id = ? AND id = ?');
+    function group(site, contractorId) {
+      const key = [site.id, contractorId].join('|');
+      if (!groups.has(key)) groups.set(key, {
+        siteId: site.id, site: site.code, contractorId,
+        contractor: name.get(companyId, contractorId)?.legal_name ?? null,
+        attendance: 0, reported: 0,
+      });
+      return groups.get(key);
+    }
+    for (const site of sites.values()) {
+      for (const line of base.attendanceOf(companyId, site.id, date).values()) {
+        if (line.category === 'CONTRACT') group(site, line.contractorId).attendance += line.headcount;
+      }
+    }
+    for (const line of labourRows) {
+      if (line.category === 'CONTRACT') group(siteOf.get(line.dpr_id), line.contractor_id).reported += line.headcount;
+    }
+    return [...groups.values()].map((row) => ({ ...row, difference: row.reported - row.attendance }))
+      .sort((a, b) => a.site.localeCompare(b.site) || (a.contractor ?? '').localeCompare(b.contractor ?? ''));
+  }
+
   function report(actor, q) {
     need(actor); const per = periodOf(q); const { sites, dprs, pending } = approvedOf(actor, q, per); const ids = dprs.map((d) => d.id);
     const sum = (sql, ...p) => chunks(ids).flatMap((c) => db.prepare(sql.replace('@IN', c.map(() => '?').join(','))).all(...c, ...p));
@@ -75,7 +101,8 @@ export function createDprReports({ db, base }) {
     const siteOf = new Map(dprs.map((d) => [d.id, sites.get(d.dpr_site_id)]));
     const work = merge(sum('SELECT w.dpr_id, w.wa_id, w.activity_id, w.qty, w.uom, w.planned_qty, w.over_wa, a.code, a.name FROM site_dpr_work w JOIN plan_activities a ON a.id = w.activity_id WHERE w.dpr_id IN (@IN) AND w.deleted_at IS NULL'), (r) => `${r.activity_id}|${r.uom}`, (r) => ({ activityId: r.activity_id, activity: `${r.code} ${r.name}`, uom: r.uom, qty: 0, plannedQty: 0, lines: 0, overWa: 0, sites: new Set() }), (g, r) => { g.qty += r.qty; g.plannedQty += r.planned_qty; g.lines += 1; g.overWa += r.over_wa; g.sites.add(siteOf.get(r.dpr_id).code); })
       .map((g) => ({ activityId: g.activityId, activity: g.activity, uom: g.uom, qty: d3(g.qty), plannedQty: d3(g.plannedQty), pctOfPlan: g.plannedQty ? Math.round((g.qty * 1000) / g.plannedQty) / 10 : null, lines: g.lines, overWa: g.overWa, sites: [...g.sites].sort() })).sort((a, b) => a.activity.localeCompare(b.activity));
-    const labour = merge(sum('SELECT l.dpr_id, l.category, l.contractor_id, l.trade_code, l.headcount, l.man_days, l.ot_hours, l.flagged, p.legal_name AS contractor FROM site_dpr_labour l LEFT JOIN mdm_partners p ON p.id = l.contractor_id WHERE l.dpr_id IN (@IN) AND l.deleted_at IS NULL'), (r) => `${r.category}|${r.contractor_id ?? 0}|${String(r.trade_code).toLowerCase()}`, (r) => ({ category: r.category, contractor: r.contractor ?? null, trade: r.trade_code, manDays: 0, otHours: 0, headcountDays: 0, flagged: 0 }), (g, r) => { g.manDays += r.man_days; g.otHours += r.ot_hours; g.headcountDays += r.headcount; g.flagged += r.flagged; })
+    const labourRows = sum('SELECT l.dpr_id, l.category, l.contractor_id, l.trade_code, l.headcount, l.man_days, l.ot_hours, l.flagged, p.legal_name AS contractor FROM site_dpr_labour l LEFT JOIN mdm_partners p ON p.id = l.contractor_id WHERE l.dpr_id IN (@IN) AND l.deleted_at IS NULL');
+    const labour = merge(labourRows, (r) => `${r.category}|${r.contractor_id ?? 0}|${String(r.trade_code).toLowerCase()}`, (r) => ({ category: r.category, contractor: r.contractor ?? null, trade: r.trade_code, manDays: 0, otHours: 0, headcountDays: 0, flagged: 0 }), (g, r) => { g.manDays += r.man_days; g.otHours += r.ot_hours; g.headcountDays += r.headcount; g.flagged += r.flagged; })
       .map((g) => ({ ...g, categoryLabel: CATEGORIES[g.category], manDays: d3(g.manDays), otHours: d3(g.otHours) })).sort((a, b) => a.category.localeCompare(b.category) || a.trade.localeCompare(b.trade));
     const materials = merge(sum('SELECT m.qty, m.uom, i.code, i.name, m.item_id FROM site_dpr_materials m JOIN mdm_items i ON i.id = m.item_id WHERE m.dpr_id IN (@IN) AND m.deleted_at IS NULL'), (r) => `${r.item_id}|${r.uom}`, (r) => ({ item: `${r.code} ${r.name}`, uom: r.uom, qty: 0 }), (g, r) => { g.qty += r.qty; }).map((g) => ({ ...g, qty: d3(g.qty) })).sort((a, b) => a.item.localeCompare(b.item));
     const equipment = merge(sum('SELECT equipment_key, label, hours_worked, hours_idle, hours_breakdown FROM site_dpr_equipment WHERE dpr_id IN (@IN) AND deleted_at IS NULL'), (r) => String(r.equipment_key).toLowerCase(), (r) => ({ label: r.label, hoursWorked: 0, hoursIdle: 0, hoursBreakdown: 0 }), (g, r) => { g.hoursWorked += r.hours_worked; g.hoursIdle += r.hours_idle; g.hoursBreakdown += r.hours_breakdown; })
@@ -88,6 +115,8 @@ export function createDprReports({ db, base }) {
     const weather = merge(days.filter((d) => d.weather), (d) => d.weather, (d) => ({ weather: d.weather, days: 0, rainMm: 0 }), (g, d) => { g.days += 1; g.rainMm += d.rainMm ?? 0; });
     const manDays = labour.reduce((t, l) => t + l.manDays, 0);
     return { period: per, filters: { projectId: q.projectId ?? null, siteId: q.siteId ?? null }, counts: { dprs: dprs.length, siteDays: new Set(dprs.map((d) => `${d.dpr_site_id}|${d.dpr_date}`)).size, sites: new Set(dprs.map((d) => d.dpr_site_id)).size, late: dprs.filter((d) => d.late).length, amended: dprs.filter((d) => d.revision_no > 1).length, pendingApproval: pending }, totals: { manDays: Math.round(manDays * 1000) / 1000, hindrances: noteRows.filter((n) => n.type === 'HINDRANCE').length, rainMm: weather.reduce((t, w) => t + w.rainMm, 0) },
+      ...(per.kind === 'DAY' && isEnabled(db, 'ff.workforce.dpr_reconciliation', { companyId: actor.companyId })
+        ? { reconciliation: reconcile(actor.companyId, per.from, sites, siteOf, labourRows) } : {}),
       work, labour, materials, equipment, weather, notes: noteRows, days };
   }
   /** The report as XLSX, CSV or PDF: one list of rows with the section they belong to, from the same figures as the screen. */
@@ -96,6 +125,14 @@ export function createDprReports({ db, base }) {
     const r = report(actor, q); const rows = []; const add = (section, item, qty, unit, detail, site = '') => rows.push({ section, site, item, qty: qty == null ? '' : qty, unit: unit ?? '', detail: detail ?? '' });
     r.work.forEach((x) => add('Work done', x.activity, x.qty, x.uom, `${x.pctOfPlan ?? '—'} % of the authorised; ${x.lines} lines${x.overWa ? `; ${x.overWa} over the WA` : ''}`, x.sites.join(', ')));
     r.labour.forEach((x) => add('Labour', `${x.categoryLabel}: ${x.trade}${x.contractor ? ` (${x.contractor})` : ''}`, x.manDays, 'man-days', `${x.otHours} OT hours${x.flagged ? `; ${x.flagged} flagged` : ''}`));
+    if (r.reconciliation?.length) {
+      const locale = localisationOf(db);
+      const t = locale.translator(actor.companyId, locale.languageOf({ companyId: actor.companyId, username: actor.user }));
+      for (const row of r.reconciliation) {
+        add(t('site', 'recon.title'), row.contractor ?? '—', row.difference, t('site', 'recon.delta'),
+          t('site', 'recon.detail', { attendance: row.attendance, reported: row.reported }), row.site);
+      }
+    }
     r.materials.forEach((x) => add('Materials consumed', x.item, x.qty, x.uom)); r.equipment.forEach((x) => add('Equipment', x.label, x.hoursWorked, 'h worked', `idle ${x.hoursIdle} h, breakdown ${x.hoursBreakdown} h`));
     r.weather.forEach((x) => add('Weather', x.weather, x.days, 'days', `${x.rainMm} mm rain`)); r.notes.forEach((x) => add(x.typeLabel, x.text, null, '', `${x.date} ${x.docNo}`, x.site));
     r.days.forEach((x) => add('Reports', x.docNo, x.manDays, 'man-days', `${x.date}; ${x.supervisor}; ${x.workLines} work lines${x.late ? '; late' : ''}${x.flagged ? '; flagged' : ''}`, x.site));

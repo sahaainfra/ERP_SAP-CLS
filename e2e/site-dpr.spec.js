@@ -130,3 +130,22 @@ test('AC-01 a DPR is made on the phone from the day\'s work and attendance, sent
   const yDet = await api(request, c, 'SE', s.u('se'), 'get', `/site/dprs/${yd.id}`); expect(yDet.submittedVia).toBe('OFFLINE'); expect(yDet.photos.length).toBe(1);
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('PACK-28 contractor attendance remains visible before the first approved DPR', async ({ browser, request }, info) => {
+  const code = info.project.name === 'mobile' ? 'RCM' : 'RCD';
+  const companyId = await company(request, code);
+  const site = seed(companyId, code.toLowerCase());
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.prepare("INSERT INTO core_feature_flags (key, company_id, enabled, description, created_by, source_type) VALUES ('ff.workforce.dpr_reconciliation', ?, 1, 'test', 'e2e', 'test')").run(companyId);
+  db.close();
+  const { page } = await open(browser, info, companyId, 'PM', site.u('pm'), '/site/dpr-report');
+  const table = page.getByRole('table', { name: 'Attendance and DPR headcount by contractor' });
+  const contractor = table.getByRole('row').filter({ hasText: 'Ace Labour' });
+  await expect(contractor.getByRole('cell')).toHaveText([code + '-S1', 'Ace Labour', '4', '0', '-4']);
+  for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await noOverflow(page);
+  }
+  await page.getByTestId('dr-date').fill('2020-01-01');
+  await expect(page.getByText('No contractor attendance or approved DPR labour for this day.')).toBeVisible();
+});

@@ -1,5 +1,11 @@
 // English text of the area `site` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+    'recon.title': 'Attendance and DPR headcount by contractor',
+    'recon.attendance': 'Attendance',
+    'recon.reported': 'Approved DPR headcount',
+    'recon.delta': 'DPR minus attendance',
+    'recon.detail': 'Attendance {attendance}, approved DPR {reported}',
+    'recon.empty': 'No contractor attendance or approved DPR labour for this day.',
   'act.actions': 'Actions',
   'act.approval': 'Approval',
   'act.cancel': 'Cancel',

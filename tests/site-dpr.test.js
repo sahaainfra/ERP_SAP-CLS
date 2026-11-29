@@ -197,3 +197,24 @@ test('AC-03 roles and isolation, the flag, and the distribution on approval', as
   const rep = (await t.dpr(csup, 'GET', `/${id}`)).json.data; assert.equal(rep.approvedBy, 'dpm1');
   t.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.site.p1402'").run(); assert.equal((await t.dpr(se, 'GET', '')).status, 404); assert.equal((await t.call(se, 'GET', `/board?siteId=${t.site}`)).status, 200, 'the work authorisation stays');
 });
+
+test('PACK-28 daily contractor reconciliation counts people, includes unreported attendance and scopes the export', async () => {
+  const t = await boot();
+  const path = `/report?period=DAY&date=${Y}&siteId=${t.site}`;
+  const read = async (actor = plan1) => (await t.dpr(actor, 'GET', path)).json.data;
+  attendYesterday(t);
+  assert.equal((await read()).reconciliation, undefined);
+  t.d.prepare("UPDATE core_feature_flags SET default_enabled = 1 WHERE key = 'ff.workforce.dpr_reconciliation'").run();
+  const row = { siteId: t.site, site: 'DPR-S1', contractorId: t.contractor, contractor: 'Ace Labour', attendance: 4, reported: 0, difference: -4 };
+  assert.deepEqual((await read()).reconciliation, [row]);
+  await t.mkWa(Y);
+  const made = (await t.dpr(se, 'POST', '', { siteId: t.site, dprDate: Y, usePrefill: true })).json.data;
+  assert.deepEqual((await read()).reconciliation, [row], 'draft figures are excluded');
+  const sent = (await t.dpr(se, 'POST', `/${made.id}/submit`)).json.data;
+  assert.equal((await t.act(pm, sent.workflowInstanceId)).status, 200);
+  assert.deepEqual((await read()).reconciliation, [{ ...row, reported: 4, difference: 0 }]);
+  assert.deepEqual((await read(as('PLAN', 'otherplanner', '2'))).reconciliation, []);
+  assert.equal((await t.dpr(sk, 'GET', path)).status, 403);
+  const csv = await t.api.raw('GET', `${S}/dprs/report/export?period=DAY&date=${Y}&format=csv`, pm);
+  assert.match(csv.buffer.toString(), /Attendance 4, approved DPR 4/);
+});

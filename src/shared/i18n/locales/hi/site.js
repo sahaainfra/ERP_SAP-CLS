@@ -1,5 +1,11 @@
 // हिन्दी पाठ of the area "site" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+    'recon.title': 'ठेकेदारवार उपस्थिति और DPR श्रमिक संख्या',
+    'recon.attendance': 'उपस्थिति',
+    'recon.reported': 'स्वीकृत DPR श्रमिक संख्या',
+    'recon.delta': 'DPR और उपस्थिति का अंतर',
+    'recon.detail': 'उपस्थिति {attendance}, स्वीकृत DPR {reported}',
+    'recon.empty': 'इस दिन के लिए ठेका श्रमिक उपस्थिति या स्वीकृत DPR श्रम दर्ज नहीं है।',
   "act.actions": "कार्रवाइयाँ",
   "act.approval": "स्वीकृति",
   "act.cancel": "रद्द करें",

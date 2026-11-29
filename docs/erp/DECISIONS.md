@@ -1109,3 +1109,5 @@ The owner left both decisions to the requirements of the ERP. The approval refer
   - **A revised schedule** counts by its latest released revision, so a link survives a revision.
   - **The norms stay** when no linked pour is completed in the month, so a site that does not link schedules keeps the earlier figures.
     A site that links some pours and not others reconciles steel on the linked ones only. That is known and recorded in the PACK-29 report.
+
+- **ADR-789 Daily contractor headcount uses the computed attendance register and approved DPRs (PACK-28 workforce).** For each visible site, count a worker present for half a day as one person. Sum DPR headcount across trades using the site's approved report, falling back to approved supervisor reports under the existing consolidation rule. Keep attendance-only and DPR-only contractors. The difference is approved DPR headcount minus registered attendance. The report reads the current register so an approved regularisation can change the result for an earlier date. The comparison is available on the daily report and its exports under `ff.workforce.dpr_reconciliation`.
