@@ -42,6 +42,14 @@ export const FILE_TYPES = Object.freeze({
   mp4: { mime: 'video/mp4', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) },
   mov: { mime: 'video/quicktime', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) || ascii(h, 'moov', 4) || ascii(h, 'wide', 4) || ascii(h, 'mdat', 4) },
   webm: { mime: 'video/webm', category: 'video', inline: true, matches: (h) => startsWith(h, hex(0x1a, 0x45, 0xdf, 0xa3)) },
+  // PACK-32: voice notes recorded on a phone (ADR-793): stored as media (category video), checked by their leading bytes like every other type
+  m4a: { mime: 'audio/mp4', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) },
+  aac: { mime: 'audio/aac', category: 'video', inline: true, matches: (h) => startsWith(h, hex(0xff, 0xf1)) || startsWith(h, hex(0xff, 0xf9)) },
+  mp3: { mime: 'audio/mpeg', category: 'video', inline: true, matches: (h) => ascii(h, 'ID3') || startsWith(h, hex(0xff, 0xfb)) || startsWith(h, hex(0xff, 0xf3)) || startsWith(h, hex(0xff, 0xf2)) },
+  ogg: { mime: 'audio/ogg', category: 'video', inline: true, matches: (h) => ascii(h, 'OggS') },
+  opus: { mime: 'audio/ogg', category: 'video', inline: true, matches: (h) => ascii(h, 'OggS') },
+  wav: { mime: 'audio/wav', category: 'video', inline: true, matches: (h) => ascii(h, 'RIFF') && ascii(h, 'WAVE', 8) },
+  '3gp': { mime: 'audio/3gpp', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) },
 });
 
 export const CATEGORIES = ['image', 'document', 'drawing', 'video'];
