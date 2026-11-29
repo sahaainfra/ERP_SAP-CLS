@@ -4,6 +4,7 @@
 // Words site teams say in English (DPR, GRN, QR, OTP, WA) stay in English.
 export default {
   fin: {
+  'ar.followupTask': 'తదుపరి ఫాలో-అప్ పని',
   'cb.xlsxHint': 'Excel (.xlsx) ఫైలులో స్టేట్‌మెంట్‌ను మొదటి షీట్‌లో ఉంచండి.',
   'cb.xlsxError': '5 MB వరకు ఉన్న చెల్లుబాటు అయ్యే .xlsx ఫైలును ఎంచుకోండి.',
   },
@@ -3717,6 +3718,15 @@ export default {
   // PACK-18: the money of the quantity reconciliation (other bill keys show the English text)
   bill: {
     "rc.money.title": "విలువ: ధృవీకరించినది మరియు బిల్ చేసినది",
+    "cb.secured": "సైట్‌లోని సామగ్రిపై సురక్షిత అడ్వాన్స్",
+    "cb.securedNote": "సైట్‌కు తెచ్చి ఇంకా పనిలో వాడని సామగ్రి. బిల్లు వాటి విలువలో నిర్ణీత భాగాన్ని సురక్షిత అడ్వాన్స్‌గా చెల్లిస్తుంది; తదుపరి బిల్లు దాన్ని పూర్తిగా వసూలు చేస్తుంది.",
+    "cb.material": "సామగ్రి",
+    "cb.qty": "పరిమాణం",
+    "cb.addSecured": "సామగ్రిని జోడించండి",
+    "cb.s.secured": "కలపండి: సురక్షిత అడ్వాన్స్",
+    "ce.raiseClaim": "{amount} కోసం క్లెయిమ్ చేయండి",
+    "ce.claimRaised": "క్లెయిమ్ నమోదైంది.",
+    "ce.claim": "క్లెయిమ్",
     "rc.money.intro": "ఒప్పంద రేటుపై ధృవీకరించిన పరిమాణం, ఆమోదించిన క్లయింట్ బిల్లులలో ఉన్నదానితో పోలిక. బిల్ చేసిన విలువ బిల్లుల నుండి తీసుకోబడుతుంది.",
     "rc.money.rate": "రేటు",
     "rc.money.certifiedAmt": "ధృవీకరించిన విలువ",

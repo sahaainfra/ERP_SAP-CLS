@@ -13,15 +13,16 @@ import { DocBar, ErrorLine, Status, big, useRecord, useRunner } from './BillPart
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import DocumentFlow from '../../platform/object/DocumentFlow.jsx';
+import { useFlagOn } from '../../platform/shell/api.js';
 
 // The client RA bill (part 22.03): Prepare RA Bill (pulls the certified measurements of the period), the Client Bills list and the bill with its abstract, deductions, GST, documents and tracking, and the abstract in the format given to the client.
 const nf = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 }); const mf = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const n = (v) => (v == null ? '—' : nf.format(v)); const money = (v) => (v == null ? '—' : `₹ ${mf.format(v)}`);
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const CLIENT_TONE = { NOT_SENT: 'DRAFT', SENT: 'IN_REVIEW' };
-const blank = () => ({ projectId: '', contractId: '', billType: 'RA', periodFrom: `${today().slice(0, 8)}01`, periodTo: today(), supply: 'intra', gstPct: '', manual: [], ldAmount: '', notes: '' });
-const payload = (v) => ({ projectId: Number(v.projectId), contractId: Number(v.contractId), billType: v.billType, periodFrom: v.periodFrom, periodTo: v.periodTo, supply: v.supply, gstPct: v.gstPct === '' ? null : Number(v.gstPct), manual: v.manual.map((m) => ({ kind: m.kind, label: m.label || null, amount: Number(m.amount), reason: m.reason })), ldAmount: v.ldAmount === '' ? 0 : Number(v.ldAmount), notes: v.notes || null });
-const fromBill = (x) => ({ projectId: String(x.projectId), contractId: String(x.contractId), billType: x.billType, periodFrom: x.periodFrom, periodTo: x.periodTo, supply: x.supply, gstPct: String(x.gstPct), manual: x.manual.map((m) => ({ kind: m.kind, label: m.label ?? '', amount: String(m.amount), reason: m.reason })), ldAmount: x.ldAmount ? String(x.ldAmount) : '', notes: x.notes ?? '' });
+const blank = () => ({ projectId: '', contractId: '', billType: 'RA', periodFrom: `${today().slice(0, 8)}01`, periodTo: today(), supply: 'intra', gstPct: '', manual: [], secured: [], ldAmount: '', notes: '' });
+const payload = (v) => ({ projectId: Number(v.projectId), contractId: Number(v.contractId), billType: v.billType, periodFrom: v.periodFrom, periodTo: v.periodTo, supply: v.supply, gstPct: v.gstPct === '' ? null : Number(v.gstPct), manual: v.manual.map((m) => ({ kind: m.kind, label: m.label || null, amount: Number(m.amount), reason: m.reason })), ...(v.secured?.length ? { securedAdvance: v.secured.map((m) => ({ description: m.description, uom: m.uom || null, qty: Number(m.qty), rate: Number(m.rate) })) } : {}), ldAmount: v.ldAmount === '' ? 0 : Number(v.ldAmount), notes: v.notes || null });
+const fromBill = (x) => ({ projectId: String(x.projectId), contractId: String(x.contractId), billType: x.billType, periodFrom: x.periodFrom, periodTo: x.periodTo, supply: x.supply, gstPct: String(x.gstPct), manual: x.manual.map((m) => ({ kind: m.kind, label: m.label ?? '', amount: String(m.amount), reason: m.reason })), secured: (x.securedInput ?? []).map((m) => ({ description: m.description, uom: m.uom ?? '', qty: String(m.qty), rate: String(m.rate) })), ldAmount: x.ldAmount ? String(x.ldAmount) : '', notes: x.notes ?? '' });
 
 export function AbstractTable({ x, testid }) {
   const t = useT('bill');
@@ -34,7 +35,7 @@ function Summary({ x, testid }) {
   const t = useT('bill'); const row = (k, v, strong) => <tr data-testid={`bill-cb-sum-${k}`}><th scope="row">{t(`cb.s.${k}`)}</th><td className="num">{strong ? <strong>{money(v)}</strong> : money(v)}</td></tr>;
   return (
     <div className="table-scroll" data-testid={testid}><table className="data-table"><tbody>{row('gross', x.gross)}{x.escalation ? row('escalation', x.escalation) : null}{row('taxable', x.taxable)}
-      {x.cgst || x.sgst ? <>{row('cgst', x.cgst)}{row('sgst', x.sgst)}</> : row('igst', x.igst ?? x.gst)}{row('gst', x.gst)}{row('deductions', -x.deductionsTotal)}{row('net', x.net, true)}</tbody></table></div>
+      {x.cgst || x.sgst ? <>{row('cgst', x.cgst)}{row('sgst', x.sgst)}</> : row('igst', x.igst ?? x.gst)}{row('gst', x.gst)}{x.securedAdvance ? row('secured', x.securedAdvance) : null}{row('deductions', -x.deductionsTotal)}{row('net', x.net, true)}</tbody></table></div>
   );
 }
 function Deductions({ x }) {
@@ -51,13 +52,13 @@ function Issues({ issues }) {
 }
 
 function BillForm({ initial, isNew, onSave, busy, error }) {
-  const t = useT('bill'); const [v, setV] = useState(initial); const fe = error?.fields ?? {};
+  const t = useT('bill'); const securedOn = useFlagOn('ff.bill.pack30'); const [v, setV] = useState({ secured: [], ...initial }); const fe = error?.fields ?? {};
   const o = useQuery({ queryKey: ['bill', 'cb-options'], queryFn: () => bill.get('/client-bills/options'), retry: false });
-  const ready = v.projectId && v.contractId && v.periodFrom && v.periodTo && v.periodTo >= v.periodFrom && v.manual.every((m) => Number(m.amount) > 0 && m.reason.trim().length >= 3);
+  const ready = v.projectId && v.contractId && v.periodFrom && v.periodTo && v.periodTo >= v.periodFrom && v.manual.every((m) => Number(m.amount) > 0 && m.reason.trim().length >= 3) && (v.secured ?? []).every((m) => m.description.trim().length >= 2 && Number(m.qty) > 0 && Number(m.rate) > 0);
   const body = ready ? payload(v) : null; const pvBody = body;
   const pv = useQuery({ queryKey: ['bill', 'cb-preview', JSON.stringify(pvBody)], queryFn: () => bill.post('/client-bills/preview', pvBody), enabled: Boolean(body), retry: false, placeholderData: (p) => p });
   if (o.error?.status === 403) return <NoPermission what={t('cb.prepare')} permission="bill.client_bill.create" />; if (o.isPending) return <Skeleton label={t('cb.prepare')} rows={4} />; if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />;
-  const d = o.data; const set = (k) => (e) => setV({ ...v, [k]: e.target.value }); const contracts = d.contracts.filter((c) => String(c.projectId) === String(v.projectId)); const setM = (i, patch) => setV({ ...v, manual: v.manual.map((m, j) => (j === i ? { ...m, ...patch } : m)) });
+  const d = o.data; const set = (k) => (e) => setV({ ...v, [k]: e.target.value }); const contracts = d.contracts.filter((c) => String(c.projectId) === String(v.projectId)); const setM = (i, patch) => setV({ ...v, manual: v.manual.map((m, j) => (j === i ? { ...m, ...patch } : m)) }); const setS = (i, patch) => setV({ ...v, secured: v.secured.map((m, j) => (j === i ? { ...m, ...patch } : m)) });
   return (
     <form className="mdm-panel" data-testid="bill-cb-form" onSubmit={(e) => { e.preventDefault(); onSave(v); }}>
       <ErrorLine error={error} id="bill-error" />
@@ -76,6 +77,13 @@ function BillForm({ initial, isNew, onSave, busy, error }) {
         <Field label={t('ds.reason')} name={`r${i}`} error={fe[`manual.${i}.reason`]}><input value={m.reason} onChange={(e) => setM(i, { reason: e.target.value })} style={big} maxLength={300} data-testid="bill-cb-manual-reason" /></Field>
         <div className="actions-row"><button type="button" className="btn" onClick={() => setV({ ...v, manual: v.manual.filter((_, j) => j !== i) })}>{t('cb.remove')}</button></div></div>)}
       <div className="actions-row"><button type="button" className="btn" onClick={() => setV({ ...v, manual: [...v.manual, { kind: 'OTHER', label: '', amount: '', reason: '' }] })} data-testid="bill-cb-add-manual">{t('cb.addManual')}</button></div>
+      {securedOn && <><h2>{t('cb.secured')}</h2><p className="muted">{t('cb.securedNote')}</p>
+        {v.secured.map((m, i) => <div className="form-grid" key={i} data-testid="bill-cb-secured-row"><Field label={t('cb.material')} name={`sd${i}`} error={fe[`securedAdvance.${i}.description`]}><input value={m.description} onChange={(e) => setS(i, { description: e.target.value })} style={big} maxLength={200} data-testid="bill-cb-secured-desc" /></Field>
+          <Field label={t('rc.unit')} name={`su${i}`} error={null}><input value={m.uom} onChange={(e) => setS(i, { uom: e.target.value })} style={big} maxLength={20} data-testid="bill-cb-secured-uom" /></Field>
+          <Field label={t('cb.qty')} name={`sq${i}`} error={fe[`securedAdvance.${i}.qty`]}><input type="number" min="0" step="any" inputMode="decimal" value={m.qty} onChange={(e) => setS(i, { qty: e.target.value })} style={big} data-testid="bill-cb-secured-qty" /></Field>
+          <Field label={t('cb.rate')} name={`sr${i}`} error={fe[`securedAdvance.${i}.rate`]}><input type="number" min="0" step="any" inputMode="decimal" value={m.rate} onChange={(e) => setS(i, { rate: e.target.value })} style={big} data-testid="bill-cb-secured-rate" /></Field>
+          <div className="actions-row"><button type="button" className="btn" style={big} onClick={() => setV({ ...v, secured: v.secured.filter((_, j) => j !== i) })}>{t('cb.remove')}</button></div></div>)}
+        <div className="actions-row"><button type="button" className="btn" style={big} onClick={() => setV({ ...v, secured: [...(v.secured ?? []), { description: '', uom: '', qty: '', rate: '' }] })} data-testid="bill-cb-add-secured">{t('cb.addSecured')}</button></div></>}
       <h2>{t('cb.preview')}</h2>
       {!body ? <p className="muted">{t('cb.previewPick')}</p> : pv.isError ? <p className="field-error" role="alert" data-testid="bill-cb-preview-error">{pv.error?.message}</p> : pv.isPending ? <Skeleton label={t('cb.preview')} rows={3} /> : (<div data-testid="bill-cb-preview"><p><strong>{pv.data.billNo}</strong></p><Issues issues={pv.data.issues} /><AbstractTable x={pv.data} testid="bill-cb-preview-items" /><Deductions x={pv.data} /><Summary x={pv.data} testid="bill-cb-preview-summary" /></div>)}
       <Field label={t('ds.notes')} name="notes" error={fe.notes}><input value={v.notes} onChange={set('notes')} style={big} maxLength={2000} data-testid="bill-cb-notes" /></Field>
