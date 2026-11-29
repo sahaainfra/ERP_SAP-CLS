@@ -4544,6 +4544,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/hse/incidents/:id/amend', g: 'permission', k: 'hse.incident.amend', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/hse/incidents/:id/history', g: 'permission', k: 'hse.incident.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/incidents/:id/print', g: 'permission', k: 'hse.incident.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'POST', p: '/api/v1/hse/incidents/:id/voice', g: 'permission', k: 'hse.incident.view', s: 'parseIncidentVoice', scope: 'company', rate: 'write', audit: true }, // PACK-32: the voice note of a phone report
   { m: 'POST', p: '/api/v1/hse/incidents/:id/photos', g: 'permission', k: 'hse.incident.view', s: 'parseFileAttach', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/hse/incidents/:id/investigation', g: 'permission', k: 'hse.incident.investigate', s: 'parseInvestigation', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/hse/incidents/:id/actions', g: 'permission', k: 'hse.incident.investigate', s: 'parseIncidentAction', scope: 'company', rate: 'write', audit: true },

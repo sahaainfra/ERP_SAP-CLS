@@ -14814,6 +14814,28 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+  /api/v1/hse/incidents/{id}/voice:
+    post:
+      summary: 'POST /hse/incidents/:id/voice: needs the permission hse.incident.view; scope company'
+      description: 'Generated from the route policy. Rate class write; audited; send an Idempotency-Key. The input is defined by parseIncidentVoice in the module''s validators.'
+      x-erp-guard: permission
+      x-erp-permission: hse.incident.view
+      x-erp-scope: company
+      x-erp-rate: write
+      x-erp-audited: true
+      x-erp-validator: parseIncidentVoice
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 128 } }
+      requestBody: { required: false, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: 'The result in { data } (lists also carry meta)' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
   /api/v1/hse/incidents/{id}/withdraw:
     post:
       summary: 'POST /hse/incidents/:id/withdraw: needs the permission hse.incident.view; scope company'

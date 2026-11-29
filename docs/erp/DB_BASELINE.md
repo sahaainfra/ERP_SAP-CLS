@@ -16172,6 +16172,42 @@ Indexes:
 - ix_hse_ia_due: company_id, action_status, due_date
 - ix_hse_ia_incident: incident_id, action_status
 
+## hse_incident_captures
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| status | TEXT | yes |  | 'ACTIVE' |
+| workflow_instance_id | INTEGER |  |  |  |
+| incident_id | INTEGER | yes |  |  |
+| lat_e6 | INTEGER |  |  |  |
+| lng_e6 | INTEGER |  |  |  |
+| accuracy_m | INTEGER |  |  |  |
+| voice_file_id | INTEGER |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: voice_file_id -> core_files(id), incident_id -> hse_incidents(id)
+
+Indexes:
+- ix_hse_incident_captures_project: project_id
+- ix_hse_incident_captures_voice_file_id: voice_file_id
+- ix_hse_incident_captures_incident_id: incident_id
+- ix_hse_incident_captures_company_status: company_id, status
+- ux_hse_incident_captures_incident (unique): incident_id
+
 ## hse_incidents
 
 | Column | Type | Not null | Key | Default |
