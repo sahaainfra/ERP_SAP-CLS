@@ -3982,6 +3982,7 @@ export default {
     "inc.geo.none": "స్థానం అందుబాటులో లేదు; నివేదిక అది లేకుండా వెళ్తుంది",
     "inc.voice": "వాయిస్ నోట్ రికార్డ్ చేయండి",
     "inc.voiceAdded": "వాయిస్ నోట్ జతచేయబడింది",
+  },
   // PACK-33: the BIM model summary
   engg: {
     "bim.title": "బీఐఎం మోడల్ (IFC)",
