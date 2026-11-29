@@ -213,7 +213,9 @@ test('PACK-28 daily contractor reconciliation counts people, includes unreported
   const sent = (await t.dpr(se, 'POST', `/${made.id}/submit`)).json.data;
   assert.equal((await t.act(pm, sent.workflowInstanceId)).status, 200);
   assert.deepEqual((await read()).reconciliation, [{ ...row, reported: 4, difference: 0 }]);
-  assert.deepEqual((await read(as('PLAN', 'otherplanner', '2'))).reconciliation, []);
+  const outside = as('PLAN', 'otherplanner', '2');
+  assert.equal((await t.dpr(outside, 'GET', path)).status, 404);
+  assert.deepEqual((await t.dpr(outside, 'GET', `/report?period=DAY&date=${Y}`)).json.data.reconciliation, []);
   assert.equal((await t.dpr(sk, 'GET', path)).status, 403);
   const csv = await t.api.raw('GET', `${S}/dprs/report/export?period=DAY&date=${Y}&format=csv`, pm);
   assert.match(csv.buffer.toString(), /Attendance 4, approved DPR 4/);

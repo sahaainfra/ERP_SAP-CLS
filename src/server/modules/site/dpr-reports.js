@@ -1,4 +1,4 @@
-import { forbidden, badRequest } from '../../platform/http/errors.js';
+import { forbidden, badRequest, notFound } from '../../platform/http/errors.js';
 import { toCsv, toPdf, toXlsx } from '../../platform/export/index.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { localisationOf } from '../../platform/i18n/index.js';
@@ -66,9 +66,13 @@ export function createDprReports({ db, base }) {
   }
   /** The approved reports of the period for the sites a person may read: for each site and day the site's report, or the supervisors' reports when the site has none. */
   function approvedOf(actor, q, per) {
-    const sites = visibleSites(actor, q, 'site.dpr.report'); const all = db.prepare("SELECT * FROM site_dprs WHERE company_id = ? AND dpr_date BETWEEN ? AND ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY dpr_date, id").all(actor.companyId, per.from, per.to).filter((d) => sites.has(d.dpr_site_id));
+    const sites = visibleSites(actor, q, 'site.dpr.report');
+    if (q.siteId && !sites.has(q.siteId)) throw notFound();
+    const all = db.prepare("SELECT * FROM site_dprs WHERE company_id = ? AND dpr_date BETWEEN ? AND ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY dpr_date, id").all(actor.companyId, per.from, per.to).filter((d) => sites.has(d.dpr_site_id));
     const byDay = new Map(); for (const d of all) { const k = `${d.dpr_site_id}|${d.dpr_date}`; const g = byDay.get(k) ?? { site: [], sup: [] }; (d.scope === 'SITE' ? g.site : g.sup).push(d); byDay.set(k, g); }
-    return { sites, dprs: [...byDay.values()].flatMap((g) => (g.site.length ? g.site : g.sup)), pending: db.prepare("SELECT COUNT(*) AS n FROM site_dprs WHERE company_id = ? AND dpr_date BETWEEN ? AND ? AND status = 'SUBMITTED' AND deleted_at IS NULL").get(actor.companyId, per.from, per.to).n };
+    const waiting = db.prepare("SELECT dpr_site_id, COUNT(*) AS n FROM site_dprs WHERE company_id = ? AND dpr_date BETWEEN ? AND ? AND status = 'SUBMITTED' AND deleted_at IS NULL GROUP BY dpr_site_id").all(actor.companyId, per.from, per.to);
+    const pending = waiting.reduce((n, row) => n + (sites.has(row.dpr_site_id) ? row.n : 0), 0);
+    return { sites, dprs: [...byDay.values()].flatMap((g) => (g.site.length ? g.site : g.sup)), pending };
   }
   function reconcile(companyId, date, sites, siteOf, labourRows) {
     const groups = new Map();
