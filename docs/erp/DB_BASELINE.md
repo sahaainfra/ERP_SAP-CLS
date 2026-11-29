@@ -1158,6 +1158,39 @@ Indexes:
 - ix_ar_credit_notes_list: company_id, status, note_date
 - ux_ar_credit_notes_doc (unique): company_id, doc_no
 
+## ar_followup_tasks
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| status | TEXT | yes |  | 'ACTIVE' |
+| workflow_instance_id | INTEGER |  |  |  |
+| followup_id | INTEGER | yes |  |  |
+| task_id | INTEGER | yes |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: task_id -> tsk_tasks(id), followup_id -> ar_followups(id)
+
+Indexes:
+- ix_ar_followup_tasks_project: project_id
+- ix_ar_followup_tasks_task_id: task_id
+- ix_ar_followup_tasks_followup_id: followup_id
+- ix_ar_followup_tasks_company_status: company_id, status
+- ux_ar_followup_tasks_followup (unique): followup_id
+
 ## ar_followups
 
 | Column | Type | Not null | Key | Default |
@@ -1188,12 +1221,10 @@ Indexes:
 | source_type | TEXT |  |  |  |
 | source_id | TEXT |  |  |  |
 | remarks | TEXT |  |  |  |
-| task_id | INTEGER |  |  |  |
 
-Foreign keys: task_id -> tsk_tasks(id), org_project_id -> org_projects(id), partner_id -> mdm_partners(id), invoice_id -> ar_invoices(id), company_id -> org_companies(id)
+Foreign keys: org_project_id -> org_projects(id), partner_id -> mdm_partners(id), invoice_id -> ar_invoices(id), company_id -> org_companies(id)
 
 Indexes:
-- ix_ar_followups_task_id: task_id
 - ix_ar_followups_company: company_id, promised_date
 - ix_ar_followups_project: org_project_id
 - ix_ar_followups_partner: partner_id
@@ -2991,6 +3022,39 @@ Indexes:
 - ux_bill_adv_ref (unique): company_id, party_id, ref_no
 - ux_bill_adv_doc (unique): company_id, doc_no
 
+## bill_certification_claims
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| status | TEXT | yes |  | 'ACTIVE' |
+| workflow_instance_id | INTEGER |  |  |  |
+| certification_id | INTEGER | yes |  |  |
+| claim_id | INTEGER | yes |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: claim_id -> ctr_claims(id), certification_id -> bill_certifications(id)
+
+Indexes:
+- ix_bill_certification_claims_project: project_id
+- ix_bill_certification_claims_claim_id: claim_id
+- ix_bill_certification_claims_certification_id: certification_id
+- ix_bill_certification_claims_company_status: company_id, status
+- ux_bill_certification_claims_cert (unique): certification_id
+
 ## bill_certifications
 
 | Column | Type | Not null | Key | Default |
@@ -3042,12 +3106,10 @@ Indexes:
 | source_type | TEXT |  |  |  |
 | source_id | TEXT |  |  |  |
 | remarks | TEXT |  |  |  |
-| claim_id | INTEGER |  |  |  |
 
-Foreign keys: claim_id -> ctr_claims(id), bill_id -> bill_client_bills(id), contract_id -> ctr_contracts(id), org_site_id -> org_sites(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
+Foreign keys: bill_id -> bill_client_bills(id), contract_id -> ctr_contracts(id), org_site_id -> org_sites(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
 
 Indexes:
-- ix_bill_certifications_claim_id: claim_id
 - ix_bill_cert_status: company_id, org_project_id, status, cert_date
 - ix_bill_certifications_contract_id: contract_id
 - ix_bill_certifications_org_site_id: org_site_id
@@ -3101,6 +3163,40 @@ Indexes:
 - ix_bill_client_bill_items_bill_id: bill_id
 - ix_bill_client_bill_items_company_id: company_id
 - ux_bill_cbi_line (unique): bill_id, line_no
+
+## bill_client_bill_secured
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| status | TEXT | yes |  | 'ACTIVE' |
+| workflow_instance_id | INTEGER |  |  |  |
+| bill_id | INTEGER | yes |  |  |
+| input_json | TEXT | yes |  | '[]' |
+| calc_json | TEXT |  |  |  |
+| paid_paise | INTEGER | yes |  | 0 |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: bill_id -> bill_client_bills(id)
+
+Indexes:
+- ix_bill_client_bill_secured_project: project_id
+- ix_bill_client_bill_secured_bill_id: bill_id
+- ix_bill_client_bill_secured_company_status: company_id, status
+- ux_bill_client_bill_secured_bill (unique): bill_id
 
 ## bill_client_bills
 
@@ -3158,9 +3254,6 @@ Indexes:
 | source_type | TEXT |  |  |  |
 | source_id | TEXT |  |  |  |
 | remarks | TEXT |  |  |  |
-| secured_input_json | TEXT | yes |  | '[]' |
-| secured_json | TEXT |  |  |  |
-| secured_paise | INTEGER | yes |  | 0 |
 
 Foreign keys: escalation_calc_id -> ctr_escalation_calcs(id), prev_bill_id -> bill_client_bills(id), contract_id -> ctr_contracts(id), org_site_id -> org_sites(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
 

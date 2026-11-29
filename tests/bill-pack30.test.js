@@ -62,7 +62,7 @@ test('PACK-30 a certification short of the bill raises a cost claim once, with t
   const c = await w.certify(b.id, [{ lineNo: line, certifiedQty: 18, reason: 'Two cubic metres rejected for honeycombing' }]); assert.equal(c.status, 201, JSON.stringify(c.json));
   assert.equal((await w.bc(U.com, 'POST', `/certifications/${c.json.data.id}/claim`, {})).status, 422, 'not approved yet');
   const cert = await w.approveCert(c.json.data.id); assert.equal(cert.status, 'APPROVED');
-  assert.equal((await w.bc(U.mse, 'POST', `/certifications/${cert.id}/claim`, {})).status, 404, 'cannot see the certification'); assert.equal((await w.bc(U.pm, 'POST', `/certifications/${cert.id}/claim`, {})).status, 403, 'sees it, may not raise claims');
+  assert.equal((await w.bc(U.mse, 'POST', `/certifications/${cert.id}/claim`, {})).status, 403, 'no claim right: refused at the route'); assert.equal((await w.bc(U.pm, 'POST', `/certifications/${cert.id}/claim`, {})).status, 403, 'sees it, may not raise claims');
   assert.equal((await w.bc(U.com, 'POST', `/certifications/${cert.id}/claim`, { clauseRefs: 'Clause 7', unknown: 1 })).status, 400, 'validation');
   assert.equal((await w.bc(U.comX, 'POST', `/certifications/${cert.id}/claim`, {})).status, 404, 'another company');
   assert.equal((await w.bc(U.com, 'POST', `/certifications/${cert.id}/claim`, { rowVersion: cert.version + 5 })).status, 409, 'stale version');

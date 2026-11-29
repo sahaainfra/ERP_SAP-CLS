@@ -144,7 +144,7 @@ export function createArService({ db, base, gl, flags }) {
     }
     return o;
   }
-  const fView = (f) => ({ id: f.id, taskId: f.task_id ?? null, date: f.followup_date, action: f.action, actionLabel: FOLLOW_ACTIONS[f.action], notes: f.notes, contact: f.contact_person, promisedDate: f.promised_date, promised: rs(f.promised_paise), nextDate: f.next_date, by: f.by_user });
+  const fView = (f) => ({ id: f.id, taskId: db.prepare('SELECT task_id FROM ar_followup_tasks WHERE followup_id = ? AND deleted_at IS NULL').get(f.id)?.task_id ?? null, date: f.followup_date, action: f.action, actionLabel: FOLLOW_ACTIONS[f.action], notes: f.notes, contact: f.contact_person, promisedDate: f.promised_date, promised: rs(f.promised_paise), nextDate: f.next_date, by: f.by_user });
 
   // ---- FR-01: other income (approved by the accounts manager, posted) ----
   const invFlow = createFlow({
@@ -427,7 +427,7 @@ export function createArService({ db, base, gl, flags }) {
         if (b.nextDate && isEnabled(db, 'ff.bill.pack30', { companyId: r.company_id })) {
           const fid = Number(db.prepare('SELECT last_insert_rowid() AS id').get().id); const who = partnerOf(r.company_id, r.partner_id)?.legal_name ?? '';
           const t = tasksOf(db).create({ companyId: r.company_id, title: `Follow up ${r.doc_no}${who ? ` with ${who}` : ''}: ${money(balance(r))} open`.slice(0, 160), description: `Collection follow-up of receivable ${r.doc_no} (due ${r.due_date ?? '—'}). Last action: ${FOLLOW_ACTIONS[b.action] ?? b.action} on ${b.date}${b.promisedDate ? `; promised by ${b.promisedDate}` : ''}.`, entity: 'ar_invoices', entityId: String(r.id), entityLabel: r.doc_no, projectId: r.org_project_id, priority: b.promisedDate ? 'HIGH' : 'MEDIUM', dueDate: b.nextDate, assignees: [actor.user], origin: 'auto', assigner: actor.user, actor: actor.user, trusted: [actor.user], source: { type: 'ar_followup', id: String(fid) } });
-          db.prepare('UPDATE ar_followups SET task_id = ? WHERE id = ?').run(t.id, fid);
+          db.prepare("INSERT INTO ar_followup_tasks (company_id, followup_id, task_id, project_id, status, created_by, source_type) VALUES (?, ?, ?, ?, 'ACTIVE', ?, 'ar_followups')").run(r.company_id, fid, t.id, r.org_project_id, actor.user);
         }
         db.prepare('UPDATE ar_invoices SET promised_date = COALESCE(?, promised_date), last_followup_at = ?, version = version + 1 WHERE id = ?').run(b.promisedDate ?? null, nowIso(), r.id);
         audit(actor, 'ar_invoices', r.id, 'followup', r.company_id, { newValues: { action: b.action, promised: b.promisedDate ?? null } });
