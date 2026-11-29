@@ -95,7 +95,7 @@ export const qa = {
     const flags = createFlagService({ db, environment: appConfig.environment }); const base = createBase({ db }); const svc = createInspectService({ db, base, flags });
     const deciders = { [QA_DOCS.plan]: svc.flows.plan.decide, [QA_DOCS.itp]: svc.flows.itp.decide, [QA_DOCS.template]: svc.flows.template.decide, [QA_DOCS.inspection]: svc.flows.inspection.decide };
     const irs = createRequestService({ db, base, flags }); deciders[QA_DOCS.ir] = irs.flow.decide;
-    const tsv = createTestService({ db, base, flags }); deciders[QA_DOCS.test] = tsv.flow.decide;
+    const tsv = createTestService({ db, base, flags, ncv: () => ncv }); deciders[QA_DOCS.test] = tsv.flow.decide;
     const ncv = createNcrService({ db, base, flags }); deciders[QA_DOCS.ncrClosure] = ncv.decides.QA_NCR_CLOSURE; deciders[QA_DOCS.ncrConcession] = ncv.decides.QA_NCR_CONCESSION;
     const pov = createPourService({ db, base, flags, ncv: () => ncv }); deciders[QA_DOCS.pour] = pov.flow.decide;
     const sgv = createSnagService({ db, base, flags });

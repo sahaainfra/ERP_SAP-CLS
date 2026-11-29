@@ -1,4 +1,5 @@
 import { transaction } from '../../platform/db/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
@@ -127,6 +128,8 @@ export function createNcrService({ db, base, flags }) {
       if (!r.disposition) p.push({ field: 'disposition', message: 'Decide the disposition' });
       else if (r.disposition === 'USE_AS_IS') { if (r.concession_status !== 'APPROVED') p.push({ field: 'concession', message: 'Use as is needs an approved concession (BR-01)' }); }
       else { if (r.status !== 'RECTIFIED') p.push({ field: 'rectification', message: 'Record the rectification first' }); if (['REWORK', 'REPAIR'].includes(r.disposition) && !r.reinspection_verified) p.push({ field: 'reinspection', message: 'A verified re-inspection is needed (BR-01)' }); }
+      // PACK-31 (ff.qa.pack31): the closure carries its evidence: a reworked, repaired or rejected item has at least one photo or document on the NCR
+      if (isEnabled(db, 'ff.qa.pack31', { companyId: r.company_id }) && ['REWORK', 'REPAIR', 'REJECT'].includes(r.disposition) && !db.prepare("SELECT 1 FROM core_files WHERE company_id = ? AND linked_entity = 'qa_ncrs' AND linked_id = ? AND deleted_at IS NULL").get(r.company_id, r.id)) p.push({ field: 'evidence', message: 'Attach a photo or document of the rectification as closure evidence' });
       if (r.severity !== 'MINOR' && !json(r.root_cause_json, {}).text && !(json(r.root_cause_json, {}).whys ?? []).length) p.push({ field: 'rootCause', message: 'Record the root cause of a major or critical NCR' }); if (r.backcharge > 0 && (r.responsible_type === 'OWN_CREW' || !r.responsible_id)) p.push({ field: 'backcharge', message: 'A back-charge needs a subcontractor or supplier' });
       fail(p);
       return transaction(db, () => { const inst = workflowOf(db).submit(actor, { docType: 'QA_NCR_CLOSURE', docId: String(r.id), comment: `${r.doc_no} closure${note ? `: ${note}` : ''}`.slice(0, 300), context: { projectId: r.org_project_id, siteId: r.org_site_id ?? undefined, severity: r.severity } });
@@ -164,7 +167,13 @@ export function createNcrService({ db, base, flags }) {
     const buckets = /** @type {[string, number, number][]} */ ([['0-7', 0, 7], ['8-30', 8, 30], ['31-90', 31, 90], ['90+', 91, 99999]]).map(([label, lo, hi]) => ({ label, count: open.filter((r) => { const d = dayDiff(today(), r.created_at); return d >= lo && d <= hi; }).length }));
     const repeats = group(rows.filter((r) => repeatOf(r).repeat), (r) => `${r.responsible_type}:${r.responsible_id ?? 0}:${r.ncr_type}`, (r) => `${partner(r.responsible_id) ?? RESPONSIBLE[r.responsible_type]} · ${NCR_TYPES[r.ncr_type]}`);
     const costs = rows.some((r) => costsOk(actor, r)); const sum = (list, k) => list.reduce((n, r) => n + r[k], 0);
-    return { total: rows.length, open: open.length, closed: closed.length, criticalOpen: open.filter((r) => r.severity === 'CRITICAL').length, avgClosureDays: closed.length ? Math.round((closed.reduce((n, r) => n + dayDiff(r.closed_at, r.created_at), 0) * 10) / closed.length) / 10 : null, ageing: buckets, bySeverity: group(rows, (r) => r.severity, (r) => SEVERITY[r.severity]), byType: group(rows, (r) => r.ncr_type, (r) => NCR_TYPES[r.ncr_type]), byResponsible: group(rows, (r) => `${r.responsible_type}:${r.responsible_id ?? 0}`, (r) => partner(r.responsible_id) ?? RESPONSIBLE[r.responsible_type]), repeats, rectificationCost: costs ? rupees(sum(rows, 'rectification_cost')) : null, backcharge: costs ? rupees(sum(rows, 'backcharge')) : null };
+    return { total: rows.length, open: open.length, closed: closed.length, criticalOpen: open.filter((r) => r.severity === 'CRITICAL').length, avgClosureDays: closed.length ? Math.round((closed.reduce((n, r) => n + dayDiff(r.closed_at, r.created_at), 0) * 10) / closed.length) / 10 : null, ageing: buckets, bySeverity: group(rows, (r) => r.severity, (r) => SEVERITY[r.severity]), byType: group(rows, (r) => r.ncr_type, (r) => NCR_TYPES[r.ncr_type]), byResponsible: group(rows, (r) => `${r.responsible_type}:${r.responsible_id ?? 0}`, (r) => partner(r.responsible_id) ?? RESPONSIBLE[r.responsible_type]), repeats, rectificationCost: costs ? rupees(sum(rows, 'rectification_cost')) : null, backcharge: costs ? rupees(sum(rows, 'backcharge')) : null, costOfQuality: costs && isEnabled(db, 'ff.qa.pack31', { companyId: actor.companyId }) ? costOfQuality(rows) : null };
+  }
+  /** PACK-31: the cost of poor quality: what rectification cost, less what was or will be charged back to the party responsible; by type and by party. */
+  function costOfQuality(rows) {
+    const line = (list) => { const rect = list.reduce((n, r) => n + r.rectification_cost, 0); const back = list.reduce((n, r) => n + r.backcharge, 0); const posted = list.filter((r) => r.backcharge_status === 'POSTED').reduce((n, r) => n + r.backcharge, 0); return { ncrs: list.length, rectification: rupees(rect), backcharge: rupees(back), recovered: rupees(posted), net: rupees(rect - back) }; };
+    const by = (keyOf, label) => Object.values(rows.reduce((m, r) => { const k = keyOf(r); (m[k] ??= { code: k, label: label(r), list: [] }).list.push(r); return m; }, {})).map((g) => ({ code: g.code, label: g.label, ...line(g.list) })).sort((a, b) => b.net - a.net);
+    return { ...line(rows), byType: by((r) => r.ncr_type, (r) => NCR_TYPES[r.ncr_type]), byResponsible: by((r) => `${r.responsible_type}:${r.responsible_id ?? 0}`, (r) => partner(r.responsible_id) ?? RESPONSIBLE[r.responsible_type]) };
   }
   /** Back-charges a bill module (22.05) or a debit-note module (23.03) picks up: closed NCRs with an amount against a party that are not posted yet. */
   function backcharges(actor, q = {}) {
