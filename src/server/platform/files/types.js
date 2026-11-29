@@ -42,6 +42,8 @@ export const FILE_TYPES = Object.freeze({
   mp4: { mime: 'video/mp4', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) },
   mov: { mime: 'video/quicktime', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) || ascii(h, 'moov', 4) || ascii(h, 'wide', 4) || ascii(h, 'mdat', 4) },
   webm: { mime: 'video/webm', category: 'video', inline: true, matches: (h) => startsWith(h, hex(0x1a, 0x45, 0xdf, 0xa3)) },
+  // PACK-33: a BIM model in IFC (ISO 10303-21 text, ADR-794), stored as a drawing
+  ifc: { mime: 'application/x-step', category: 'drawing', inline: false, matches: (h) => /^\s*ISO-10303-21\s*;/.test(h.toString('latin1', 0, 64)) },
 });
 
 export const CATEGORIES = ['image', 'document', 'drawing', 'video'];
