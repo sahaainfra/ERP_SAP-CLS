@@ -163,7 +163,7 @@ test('AC-03 a worker has no report, no anomalies and no kiosk; the pages show no
 });
 
 test('a punch after location permission is withdrawn discards the earlier reading', async ({ browser, request }, info) => {
-  const code = info.project.name === 'mobile' ? 'GRM' : 'GRD';
+  const code = info.project.name === 'mobile' ? 'GWM' : 'GWD';
   const c = await company(request, code);
   const g = seed(c, code.toLowerCase());
   const { page } = await open(browser, info, c, 'EMP', g.u('emp'), '/att/punch', geo(0));
