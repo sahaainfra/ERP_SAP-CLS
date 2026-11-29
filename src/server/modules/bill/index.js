@@ -66,6 +66,8 @@ for (const [type, description] of [
   ['bill.mb.checked', 'The check measurement of an entry was recorded (part 22.01 FR-04): data { mbId, docNo, projectId, measuredQty, checkedQty, difference, checkedBy, checkPct }.'],
 ]) eventTypes.define({ type, version: 1, schema, owner: 'bill', description });
 
+// PACK-30: the side tables of the secured advance and of the certification claims hold one live row each: ACTIVE, or REVOKED when withdrawn
+integrityRegistry.register({ statuses: { bill_client_bill_secured: ['ACTIVE', 'REVOKED'], bill_certification_claims: ['ACTIVE', 'REVOKED'] } });
 integrityRegistry.register({
   // a CVR margin is negative on a loss-making project
   allowNegative: ['bill_cvr_reports.margin_paise', 'bill_cvr_reports.margin_bp', 'bill_cvr_reports.budget_margin_bp', 'bill_cvr_reports.prev_margin_bp', 'bill_cvr_reports.forecast_margin_bp'],
