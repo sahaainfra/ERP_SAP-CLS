@@ -102,6 +102,7 @@ test('PACK-29 imports Excel through bank reconciliation and skips duplicate stat
   const w = await world(request, info.project.name === 'mobile' ? 'XBM' : 'XBD');
   const db = new DatabaseSync('data/e2e.sqlite');
   try {
+    db.exec('PRAGMA busy_timeout = 10000');
     db.prepare("INSERT INTO core_feature_flags (key, company_id, enabled, description, created_by, source_type) VALUES ('ff.fin.bank_excel', ?, 1, 'Excel test', 'test', 'test')").run(w.company);
   } finally { db.close(); }
   const { page, context } = await as(browser, info, { user: w.fin, roles: 'FINEX', company: w.company });
