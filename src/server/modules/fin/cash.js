@@ -1,3 +1,5 @@
+import { parseClipboardTable } from '../../../shared/forms/paste.js';
+import { toUnits } from '../../../shared/money.js';
 import { createHash } from 'node:crypto';
 import { transaction } from '../../platform/db/index.js';
 import { publishEvent } from '../../platform/events/index.js';
@@ -39,29 +41,33 @@ for (const [key, dataType, def, description] of [
 const toIso = (d) => {
   const s = String(d ?? '').trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  let m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  let m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/.exec(s); if (m) return `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   m = /^(\d{1,2})[ -]([A-Za-z]{3})[ -](\d{2,4})$/.exec(s); if (m) { const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'].indexOf(m[2].toUpperCase()) + 1; if (mon) return `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${String(mon).padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
   return null;
 };
-const amt = (v) => { const s = String(v ?? '').replace(/[,₹\s]/g, '').replace(/^\((.*)\)$/, '-$1'); if (!s || s === '-') return 0; const n = Number(s); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
-const splitCsv = (line) => { const out = []; let cur = ''; let q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map((x) => x.trim()); };
+const amt = (value) => {
+  const text = String(value ?? '').replace(/[,₹\s]/g, '').replace(/^\((.*)\)$/, '-$1');
+  if (!text || text === '-') return 0;
+  try { return toUnits(text, 'money'); } catch { return NaN; }
+};
 /** A CSV statement: the header names the columns (date, value date, narration, reference or cheque, debit or withdrawal, credit or deposit, balance). */
 export function parseCsvStatement(text) {
-  const rows = String(text ?? '').split(/\r?\n/).filter((l) => l.trim()).map(splitCsv);
+  const rows = parseClipboardTable(text, ',');
   const hi = rows.findIndex((r) => r.some((c) => /date/i.test(c)) && r.some((c) => /debit|withdraw|credit|deposit|amount/i.test(c)));
   if (hi < 0) throw badRequest('Correct the highlighted fields', [{ field: 'content', message: 'The file has no header row with the date and the debit and credit columns.' }]);
   const h = rows[hi].map((c) => c.toLowerCase());
   const col = (...re) => h.findIndex((c) => re.some((r) => r.test(c)));
-  const iDate = col(/^(txn|tran|transaction)?\s*date$/, /^date$/, /posting date/); const iVal = col(/value/); const iDesc = col(/narration|description|particular|remark/); const iRef = col(/ref|utr/); const iChq = col(/cheque|chq/);
+  const iDate = col(/^(txn|tran|transaction|trans|trn)?\s*date$/, /^date$/, /posting date/); const iVal = col(/value/); const iDesc = col(/narration|description|particular|remark/); const iRef = col(/ref|utr/); const iChq = col(/cheque|chq/);
   const iDr = col(/debit|withdraw/); const iCr = col(/credit|deposit/); const iBal = col(/balance/);
   if (iDate < 0 || (iDr < 0 && iCr < 0)) throw badRequest('Correct the highlighted fields', [{ field: 'content', message: 'The date, debit and credit columns could not be found.' }]);
   const lines = []; const problems = [];
   rows.slice(hi + 1).forEach((r, k) => {
     const d = toIso(r[iDate]); if (!d) { if (r.join('').trim()) problems.push(`Row ${hi + k + 2}: "${r[iDate] ?? ''}" is not a date.`); return; }
     const dr = iDr >= 0 ? amt(r[iDr]) : 0; const cr = iCr >= 0 ? amt(r[iCr]) : 0;
-    if (Number.isNaN(dr) || Number.isNaN(cr)) { problems.push(`Row ${hi + k + 2}: the amount is not a number.`); return; }
+    const balance = iBal >= 0 && r[iBal] ? amt(r[iBal]) : null;
+    if (Number.isNaN(dr) || Number.isNaN(cr) || Number.isNaN(balance)) { problems.push(`Row ${hi + k + 2}: the amount is not a number.`); return; }
     if (!dr && !cr) return;
-    lines.push({ txnDate: d, valueDate: iVal >= 0 ? toIso(r[iVal]) : null, description: iDesc >= 0 ? r[iDesc] : '', ref: iRef >= 0 ? (r[iRef] || null) : null, chequeNo: iChq >= 0 ? (r[iChq] || null) : null, debit: Math.abs(dr), credit: Math.abs(cr), balance: iBal >= 0 && r[iBal] ? amt(r[iBal]) : null });
+    lines.push({ txnDate: d, valueDate: iVal >= 0 ? toIso(r[iVal]) : null, description: iDesc >= 0 ? r[iDesc] : '', ref: iRef >= 0 ? (r[iRef] || null) : null, chequeNo: iChq >= 0 ? (r[iChq] || null) : null, debit: Math.abs(dr), credit: Math.abs(cr), balance });
   });
   if (problems.length) throw badRequest('Correct the highlighted fields', [{ field: 'content', message: problems.slice(0, 5).join(' ') }]);
   return { lines, opening: null, closing: lines.length && lines.at(-1).balance != null ? lines.at(-1).balance : null, account: null };
@@ -78,7 +84,7 @@ export function parseMt940(text) {
     else if (k === '61') {
       const x = /^(\d{2})(\d{2})(\d{2})(\d{4})?(R?[CD])[A-Z]?([\d,]+)N[A-Z0-9]{3}([^/\n]*)(?:\/\/([^\n]*))?/.exec(v.trim());
       if (!x) throw badRequest('Correct the highlighted fields', [{ field: 'content', message: `An MT940 line could not be read: ${v.trim().slice(0, 60)}` }]);
-      const date = `20${x[1]}-${x[2]}-${x[3]}`; const amount = Math.round(Number(x[6].replace(',', '.')) * 100); const debit = x[5].endsWith('D');
+      const date = `20${x[1]}-${x[2]}-${x[3]}`; const amount = Math.round(Number(x[6].replace(',', '.')) * 100); const debit = x[5] === 'D' || x[5] === 'RC';
       last = { txnDate: x[4] ? `20${x[1]}-${x[4].slice(0, 2)}-${x[4].slice(2)}` : date, valueDate: date, description: '', ref: (x[7] || '').trim() || null, chequeNo: null, debit: debit ? amount : 0, credit: debit ? 0 : amount, balance: null, bankRef: x[8]?.trim() ?? null };
       lines.push(last);
     } else if (k === '86' && last) last.description = v.replace(/\n/g, ' ').trim();

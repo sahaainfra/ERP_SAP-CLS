@@ -2,7 +2,7 @@
 // clipboard, one row per line, with a cell that holds a tab, a quote or a line break wrapped in double quotes ("" for a quote).
 
 /** Split clipboard text into rows of cells. A trailing empty line (Excel always adds one) is dropped. */
-export function parseClipboardTable(text) {
+export function parseClipboardTable(text, separator = '\t') {
   const s = String(text ?? '').replace(/\r\n?/g, '\n');
   const rows = [];
   let row = [];
@@ -15,7 +15,7 @@ export function parseClipboardTable(text) {
       else if (ch === '"') quoted = false;
       else cell += ch;
     } else if (ch === '"' && cell === '') quoted = true;
-    else if (ch === '\t') { row.push(cell); cell = ''; }
+    else if (ch === separator) { row.push(cell); cell = ''; }
     else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
     else cell += ch;
   }

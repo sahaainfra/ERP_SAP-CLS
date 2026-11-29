@@ -3,6 +3,10 @@
 // A key missing here shows the English text and is listed in the missing-key report (Administration › Translations), never an empty label.
 // Words site teams say in English (DPR, GRN, QR, OTP, WA) stay in English.
 export default {
+  fin: {
+  'cb.xlsxHint': 'Excel (.xlsx) ఫైలులో స్టేట్‌మెంట్‌ను మొదటి షీట్‌లో ఉంచండి.',
+  'cb.xlsxError': '5 MB వరకు ఉన్న చెల్లుబాటు అయ్యే .xlsx ఫైలును ఎంచుకోండి.',
+  },
   common: {
     loading: 'లోడ్ అవుతోంది', 'loading.what': '{what} లోడ్ అవుతోంది', tryAgain: 'మళ్ళీ ప్రయత్నించండి', cancel: 'రద్దు చేయండి', save: 'సేవ్ చేయండి', close: 'మూసివేయండి', open: 'తెరవండి', previous: 'మునుపటి', next: 'తదుపరి', clear: 'తీసివేయండి', search: 'వెతకండి', confirm: 'నిర్ధారించండి', working: 'పని జరుగుతోంది...',
     'noPermission.title': '{what} చూడటానికి మీకు అనుమతి లేదు', 'noPermission.body': 'దీనికి {need} కావాలి. అనుమతి ఇవ్వమని {ask} ని అడగండి.', 'noPermission.need': '{permission} అనుమతి', 'query.notFound': '{what} దొరకలేదు', 'query.loadFailed': '{what} లోడ్ కాలేదు', 'ask.admin': 'సిస్టమ్ అడ్మినిస్ట్రేటర్',

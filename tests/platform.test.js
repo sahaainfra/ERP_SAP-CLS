@@ -59,20 +59,21 @@ test('T-01 permission error: 403 envelope explains what to do', async () => {
   await app.close();
 });
 
-test('T-01 unhandled errors (sync and async): 500 envelope, no stack trace, SQL or file path leaked, detail logged', async () => {
+test('T-01 unhandled errors (sync and async): 500 envelope, no stack trace, SQL or file path leaked, detail logged', async (t) => {
   const app = await pipelineApp();
+  t.after(() => app.close());
   for (const path of ['/boom', '/boom-async']) {
-    const res = await fetch(`${app.base}${path}`);
+    const correlationId = path === '/boom' ? 'test-sync-error' : 'test-async-error';
+    const res = await fetch(`${app.base}${path}`, { headers: { 'x-correlation-id': correlationId } });
     const text = await res.text();
     assert.equal(res.status, 500, path);
     const body = JSON.parse(text);
     assert.equal(body.error.code, 'INTERNAL_ERROR');
-    assert.ok(body.error.correlationId);
+    assert.equal(body.error.correlationId, correlationId);
     assert.ok(!/secret_table|\\src\\|at \w+|stack|TypeError/.test(text), `${path} leaked: ${text}`);
-    const logged = app.logger.entries.find((e) => e.level === 'error' && e.correlationId === body.error.correlationId);
+    const logged = app.logger.entries.find((e) => e.level === 'error' && e.correlationId === correlationId && e.msg === 'unhandled error');
     assert.ok(logged?.stack, 'the stack is kept in the server log under the correlation id');
   }
-  await app.close();
 });
 
 test('pipeline: a write naming a record that does not exist (a foreign key) is a 422 REFERENCE_MISSING, never a 500', async () => {
