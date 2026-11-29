@@ -1,5 +1,7 @@
 // हिन्दी पाठ of the area "fin" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  'cb.xlsxHint': 'Excel (.xlsx) में विवरण पहली शीट पर रखें।',
+  'cb.xlsxError': '5 MB तक की मान्य .xlsx फ़ाइल चुनें।',
   "jn.title": "जर्नल",
   "jn.intro": "बही का हर वाउचर: जर्नल, भुगतान, प्राप्ति, कॉन्ट्रा, खरीद, बिक्री, डेबिट और क्रेडिट नोट, प्रारंभिक शेष। पोस्ट किया गया जर्नल कभी नहीं बदलता; उसे उलटा जाता है।",
   "jn.new": "नया जर्नल",

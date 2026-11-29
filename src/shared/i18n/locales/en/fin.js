@@ -1,5 +1,7 @@
 // English text of the area `fin` (part 23.01: the general ledger pages; one file per area since part 166.4, D-682).
 export default {
+  'cb.xlsxHint': 'For Excel (.xlsx), put the statement on the first sheet.',
+  'cb.xlsxError': 'Choose a valid .xlsx workbook up to 5 MB.',
   'jn.title': 'Journals', 'jn.intro': 'Every voucher of the book: journal, payment, receipt, contra, purchase, sales, debit and credit notes, opening balances. A posted journal is never changed; it is reversed.',
   'jn.new': 'New journal', 'jn.entry': 'Manual journal', 'jn.entryIntro': 'Lines in debit and credit with their dimensions. The accounts, the dimensions each account needs and the balance are checked as you type and again by the server.',
   'jn.emptyTitle': 'No journals yet', 'jn.emptyBody': 'Make the first journal, or post a document of another module once the posting engine is on.',
