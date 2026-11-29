@@ -4,6 +4,7 @@ import '../src/server/modules/registry.js';
 import { workflowOf } from '../src/server/platform/workflow/index.js';
 import { setupCompany, startApi } from './helpers.js';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 04.02: the approval matrix, authority limits, delegation, SLA and escalation. T-01 every default band of the reference resolves to its chain; T-02 an approver
 // over the limit is skipped and a delegation applies within its dates only; T-03 reminders and escalations come at the configured points of working time;
 // T-04 the simulator gives the routing a real document gets.
@@ -44,8 +45,8 @@ const draftOf = async (api, docType, rules, extra = {}) => {
   return r.json.data;
 };
 const rule = (priority, name, conditions, roles) => ({ priority, name, conditions, steps: roles.map((role) => ({ role })) });
-const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-const today = () => new Date().toISOString().slice(0, 10);
+const tomorrow = () => todayIST(new Date(Date.now() + 86_400_000));
+const today = () => todayIST();
 
 // the authority bands of docs/erp/07_APPROVAL_WORKFLOW_REFERENCE.md section B, written out again here on purpose: the test must not read the seed it checks
 const BANDS = [
@@ -253,7 +254,7 @@ test('T-02 FR-05 BR-03 a delegation applies within its dates only, on behalf of 
   const doc = async (amount = '200000.00') => (await api.call('POST', `${E}/sample-docs`, { ...as('PD', 'pdz'), headers: key('c'), body: { title: 'Cover', amount } })).json.data;
   const submit = async (d) => (await api.call('POST', `${E}/sample-docs/${d.id}/submit`, { ...as('PD', 'pdz'), headers: key('s'), body: {} })).json.data.workflow;
   const mk = (who, body) => api.call('POST', `${W}/delegations`, { ...who, headers: key('g'), body });
-  const D = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const D = (n) => todayIST(new Date(Date.now() + n * 86_400_000));
   // rules of the request
   assert.equal((await mk(pm, { delegate: 'pm1', from: D(0), to: D(3), reason: 'To myself' })).status, 422);
   assert.equal((await mk(pm, { delegate: 'del1', from: D(-2), to: D(3), reason: 'In the past' })).status, 422);
@@ -305,7 +306,7 @@ test('T-02 FR-05 BR-03 a delegation applies within its dates only, on behalf of 
 test('FR-05 a delegation of more than 15 days waits for the delegator\'s manager; until then it is not in force', async () => {
   const api = await startApi();
   await setupCompany(api);
-  const D = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const D = (n) => todayIST(new Date(Date.now() + n * 86_400_000));
   const r = await api.call('POST', `${W}/delegations`, { ...pm, headers: key('g'), body: { delegate: 'del2', docTypes: [], from: D(0), to: D(20), reason: 'A long leave abroad' } });
   assert.equal(r.status, 201, JSON.stringify(r.json));
   assert.equal(r.json.data.delegation.status, 'PENDING');

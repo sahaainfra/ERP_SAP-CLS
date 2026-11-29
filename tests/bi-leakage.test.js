@@ -6,6 +6,7 @@ import { authzOf } from '../src/server/platform/authz/index.js';
 import { runtimeOf } from '../src/server/platform/runtime/index.js';
 import { setupCompany, startApi } from './helpers.js';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 27.09: wastage, leakage and duplication detection.
 // T-01 each rule fires on its seeded scenario and computes the value at risk; FR-02 findings carry evidence, an owner (RACI → PM → role),
 // a task and a status, and close only with an outcome (BR-01); a false positive goes owner → AUD through the workflow engine (self-approval
@@ -17,7 +18,7 @@ const key = () => ({ 'content-type': 'application/json', 'idempotency-key': `lk-
 const as = (roles, user) => ({ roles, user, company: '1' });
 const aud = as('AUD', 'lk-aud'); const cfo = as('CFO', 'lk-cfo'); const pd = as('PD', 'lk-pd'); const pcm = as('PCMGR', 'lk-pcm'); const pm = as('PM', 'lk-pm'); const se = as('SE', 'lk-se');
 const opened = []; after(async () => { for (const a of opened) await a.close(); });
-const ago = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const ago = (n) => todayIST(new Date(Date.now() - n * 86_400_000));
 const agoIso = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
 
 async function setup({ flag = true } = {}) {

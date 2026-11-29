@@ -6,6 +6,7 @@ import { runtimeOf } from '../src/server/platform/runtime/index.js';
 import { fill } from './qa-helpers.js';
 import { setupCompany, startApi } from './helpers.js';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 29.02: business connectors on the integration hub.
 // T-01 a bank statement sync matches transactions, and biometric duplicates are de-duplicated; FR-01 penny-drop; FR-02 Tally export with
 // approved mappings and reconciliation; FR-03 punches into attendance through its own service (BR-01); FR-05 telematics; FR-07 health, logs,
@@ -15,7 +16,7 @@ let seq = 0; const key = () => ({ 'content-type': 'application/json', 'idempoten
 const as = (roles, user) => ({ roles, user, company: '1' });
 const it = as('ITADM', 'con-it'); const acc = as('ACCMGR', 'con-acc'); const hr = as('HRMGR', 'con-hr'); const plm = as('PLANTMGR', 'con-plm'); const se = as('SE', 'con-se'); const aud = as('AUD', 'con-aud');
 const opened = []; after(async () => { for (const c of opened) await c(); });
-const today = new Date().toISOString().slice(0, 10);
+const today = todayIST();
 const ddmmyyyy = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 /** The connected systems: a bank, a biometric bridge and a telematics provider, all answering over HTTP. */

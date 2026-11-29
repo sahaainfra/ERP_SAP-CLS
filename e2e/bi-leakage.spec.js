@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 27.09 (AC-01, T-UI-01, T-UI-02): the Leakage & Controls Tower on a 1280 px desktop and a 360 px phone — the detection rules run as a
 // job on real records, the tower shows the value at risk by type and project and the controls by mode, a finding is taken into review and
 // closed with its outcome, and the rules show their thresholds; no horizontal scroll, no clipped labels at larger text, no console errors.
@@ -18,7 +19,7 @@ async function checkAppearance(page) {
   }
   await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; document.documentElement.style.removeProperty('font-size'); });
 }
-const ago = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const ago = (n) => todayIST(new Date(Date.now() - n * 86_400_000));
 const agoIso = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
 
 test('Leakage & Controls Tower: rules run, tower, finding closed with an outcome, rules — desktop and phone', async ({ page, request }, info) => {

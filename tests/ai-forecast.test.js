@@ -4,6 +4,7 @@ import '../src/server/modules/registry.js';
 import { backtest, forecastSeries, predict, robustZ } from '../src/server/modules/ai/forecast.js';
 import { setupCompany, startApi } from './helpers.js';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 28.03: forecasting, anomaly detection and rate intelligence.
 // T-01 back-test error metrics are computed and anomaly flags are raised on seeded outliers; FR-01 ranges and drivers; FR-02 rate forecasts from
 // the 15.09 observations and the price index; FR-03 outliers on rates, payments, attendance, issues and paid staff without attendance (D-780);
@@ -15,9 +16,9 @@ let seq = 0; const key = () => ({ 'content-type': 'application/json', 'idempoten
 const as = (roles, user) => ({ roles, user, company: '1' });
 const it = as('ITADM', 'fc-it'); const cfo = as('CFO', 'fc-cfo'); const pcm = as('PCMGR', 'fc-pcm'); const proc = as('PROCMGR', 'fc-proc'); const se = as('SE', 'fc-se'); const aud = as('AUD', 'fc-aud');
 const opened = []; after(async () => { for (const a of opened) await a.close(); });
-const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const day = (n) => todayIST(new Date(Date.now() - n * 86_400_000));
 const monthsAgo = (k) => { const d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 10); };
-const mondayAgo = (w) => { const d = new Date(Date.now() - w * 7 * 86_400_000); const wd = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - wd * 86_400_000).toISOString().slice(0, 10); };
+const mondayAgo = (w) => { const d = new Date(`${todayIST(new Date(Date.now() - w * 7 * 86_400_000))}T00:00:00Z`); const wd = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - wd * 86_400_000).toISOString().slice(0, 10); };
 
 test('the statistics: robust z-score, the three methods, ranges that widen, and the back-test metrics', () => {
   assert.ok(Math.abs(robustZ([10, 11, 9, 10, 10, 11, 9, 10], 30)) > 10);
