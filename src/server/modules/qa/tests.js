@@ -1,4 +1,5 @@
 import { transaction } from '../../platform/db/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
@@ -21,7 +22,7 @@ export const equipmentList = defineList({ code: 'qa.lab_equipment', label: 'Lab 
 export const testList = defineList({ code: 'qa.test_requests', label: 'Test requests', permission: 'qa.test_request.view', from: 'qa_test_requests x JOIN org_projects p ON p.id = x.org_project_id LEFT JOIN qa_test_catalogue c ON c.id = x.catalogue_id LEFT JOIN mdm_items i ON i.id = x.material_item_id', where: 'x.deleted_at IS NULL', searchable: ['x.doc_no', 'x.sample_ref', 'i.name', 'c.name'], defaultSort: '-requested',
   columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Request' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, test: { sql: 'c.name', type: 'text', label: 'Test' }, material: { sql: 'i.name', type: 'text', label: 'Material' }, sampleRef: { sql: 'x.sample_ref', type: 'text', label: 'Sample' }, requested: { sql: 'x.requested_on', type: 'date', label: 'Requested' }, result: { sql: 'x.result', type: 'enum', label: 'Result', options: [['PASS', 'Pass'], ['FAIL', 'Fail']] }, outcome: { sql: 'x.outcome', type: 'enum', label: 'Outcome', options: Object.entries(OUTCOMES) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 
-export function createTestService({ db, base, flags }) {
+export function createTestService({ db, base, flags, ncv = () => null }) {
   const { audit, notify, param, fail } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   const dayDiff = (a, b) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000);
@@ -73,6 +74,11 @@ export function createTestService({ db, base, flags }) {
     const item = r.material_item_id ? db.prepare('SELECT code, name, base_uom FROM mdm_items WHERE id = ?').get(r.material_item_id) : null; const cat = r.catalogue_id ? db.prepare('SELECT code, name FROM qa_test_catalogue WHERE id = ?').get(r.catalogue_id) : null;
     const data = { requestId: r.id, docNo: r.doc_no, projectId: r.org_project_id, siteId: r.org_site_id, grnId: r.grn_id, grnLineId: r.grn_line_id, grnNo: line?.grn_no ?? null, itemId: r.material_item_id, item: item?.code ?? null, vendorId: line?.vendor_id ?? null, qty: d3(r.lot_qty), uom: line?.uom ?? item?.base_uom ?? null, test: cat?.code ?? null, result: r.result, outcome, concessionRef: r.concession_ref, sampleRef: r.sample_ref };
     evt(outcome === 'REJECTED' ? 'qa.material.rejected' : 'qa.material.accepted', actor, r.company_id, 'qa_test_requests', r.id, data, r.org_project_id);
+    // PACK-31 (ff.qa.pack31): a rejected lot raises its NCR against the supplier at once (one per test request), with the standard of the test as the reference
+    if (outcome === 'REJECTED' && isEnabled(db, 'ff.qa.pack31', { companyId: r.company_id }) && ncv() && !db.prepare("SELECT 1 FROM qa_ncrs WHERE company_id = ? AND origin_kind = 'TEST' AND origin_id = ? AND deleted_at IS NULL").get(r.company_id, String(r.id))) {
+      const std = r.catalogue_id ? db.prepare('SELECT standard FROM qa_test_catalogue WHERE id = ?').get(r.catalogue_id)?.standard : null; const vendor = line?.vendor_id ?? null;
+      try { ncv().ncrs.create(fullActor(actor, r.company_id), { projectId: r.org_project_id, siteId: r.org_site_id ?? null, originKind: 'TEST', originId: String(r.id), locationId: null, activityId: null, ncrType: 'MATERIAL', severity: 'MAJOR', responsibleType: vendor ? 'SUPPLIER' : 'OWN_CREW', responsibleId: vendor, specRef: [cat?.code, std].filter(Boolean).join(', ').slice(0, 200) || null, description: `${r.doc_no}: ${item?.name ?? 'material'}${line?.grn_no ? ` of ${line.grn_no}` : ''} failed ${cat?.name ?? 'its test'}${r.sample_ref ? ` (sample ${r.sample_ref})` : ''}; ${d3(r.lot_qty)} ${line?.uom ?? item?.base_uom ?? ''} held for return to the vendor.`.slice(0, 2000), disposition: 'REJECT', raise: true }); } catch (e) { if (![403, 404].includes(e?.status)) throw e; }
+    }
     if (outcome === 'REJECTED') notify(r.company_id, 'qa.test.decided', ['role:STOREMGR|PROCMGR'], r.doc_no, 'material rejected', `${r.doc_no}: ${item?.name ?? 'material'} failed its test (${r.sample_ref ?? 'sample'}); it stays held until it is returned to the vendor.`, `/qa/test-requests?id=${r.id}`, `${r.id}.rej`, { projectId: r.org_project_id });
   }
   const rview = (actor, r, detail = false) => {

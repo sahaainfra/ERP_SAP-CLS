@@ -1,5 +1,13 @@
 // हिन्दी पाठ of the area "engg" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "bim.title": "बीआईएम मॉडल (IFC)",
+  "bim.line": "स्कीमा {schema}, {app} से बना: {n} एंटिटी",
+  "bim.element": "तत्व",
+  "bim.count": "संख्या",
+  "bim.truncated": "केवल पहले 64 MB पढ़े गए",
+  "bim.invalid": "यह फ़ाइल पढ़ने योग्य IFC मॉडल नहीं है।",
+  "bim.off": "बीआईएम मॉडल सारांश चालू नहीं है।",
+  "bim.noViewer": "मॉडल का 3D दृश्य अभी नहीं बना है। फ़ाइल डाउनलोड करके बीआईएम व्यूअर में खोलें; ऊपर का सारांश फ़ाइल से ही पढ़ा गया है।",
   "draft.save": "मसौदा सहेजें",
   "draft.template": "मानक पाठ",
   "draft.title": "जावक पत्र का मसौदा",

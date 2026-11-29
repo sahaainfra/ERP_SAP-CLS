@@ -20,6 +20,7 @@ export function incidentRoutes(r, svc, { ok, pid, file, idempotent, idempotentRe
   r.post('/incidents/:id/amend', idempotent, (req, res) => ok(res, incidents.amend(req.actor, pid(req), v.parseReason(req.body))));
   r.get('/incidents/:id/history', (req, res) => ok(res, incidents.history(req.actor, pid(req))));
   r.get('/incidents/:id/print', (req, res) => file(res, incidents.print(req.actor, pid(req))));
+  r.post('/incidents/:id/voice', idempotent, (req, res) => ok(res, incidents.voice(req.actor, pid(req), v.parseIncidentVoice(req.body)))); // PACK-32
   r.post('/incidents/:id/photos', idempotent, (req, res) => ok(res, incidents.photo(req.actor, pid(req), v.parseFileAttach(req.body))));
   r.post('/incidents/:id/investigation', idempotent, (req, res) => ok(res, incidents.investigate(req.actor, pid(req), v.parseInvestigation(req.body))));
   r.post('/incidents/:id/actions', idempotent, (req, res) => ok(res, incidents.addAction(req.actor, pid(req), v.parseIncidentAction(req.body)), 201));

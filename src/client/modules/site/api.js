@@ -154,3 +154,21 @@ export const PRIORITY_TONE = { HIGH: 'OVERDUE', MEDIUM: 'IN_REVIEW', NORMAL: 'DR
 export const NORM_TONE = { DRAFT: 'DRAFT', SUBMITTED: 'IN_REVIEW', APPROVED: 'APPROVED', RETURNED: 'RETURNED', REJECTED: 'REJECTED', CANCELLED: 'CANCELLED', SUPERSEDED: 'CANCELLED' };
 export const LOSS_CODES = ['IDLE', 'REWORK', 'WEATHER', 'MATERIAL_SHORTAGE', 'DRAWING_DELAY', 'BREAKDOWN', 'OTHER'];
 export const daysAgo = (n) => new Date(Date.parse(`${today()}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * PACK-34: share the report from the phone. The PDF (English or Hindi) goes through the phone's share sheet when it can carry files (WhatsApp and the
+ * rest), else it is downloaded; the text (also Telugu) goes through the share sheet, else WhatsApp opens with it. Nothing is sent by the server.
+ * Returns how it went: 'shared', 'downloaded', 'whatsapp' or 'cancelled'.
+ */
+export async function sharePdf(id, lang, name) {
+  const res = await fetch(`/api/v1/site/dprs/${id}/share-pdf?lang=${lang}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status));
+  const blob = await res.blob(); const file = new File([blob], name, { type: 'application/pdf' });
+  if (globalThis.navigator?.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return 'shared'; } catch (e) { if (e?.name === 'AbortError') return 'cancelled'; } }
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); return 'downloaded';
+}
+export async function shareText(id, lang) {
+  const { text } = await api.get(`/site/dprs/${id}/share-text?lang=${lang}`).then((r) => r.data);
+  if (globalThis.navigator?.share) { try { await navigator.share({ text }); return 'shared'; } catch (e) { if (e?.name === 'AbortError') return 'cancelled'; } }
+  globalThis.open?.(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return 'whatsapp';
+}
+

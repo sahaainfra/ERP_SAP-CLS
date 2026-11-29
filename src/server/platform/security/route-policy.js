@@ -975,6 +975,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/doc/documents/:id/shares', g: 'record', k: null, s: 'parseShare', scope: 'project', rate: 'write', audit: true },
   { m: 'DELETE', p: '/api/v1/doc/documents/:id/shares/:shareId', g: 'record', k: null, s: null, scope: 'project', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/doc/versions/:id', g: 'record', k: null, s: null, scope: 'project', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/doc/versions/:id/model', g: 'record', k: null, s: 'parseId', scope: 'project', rate: 'read', audit: true }, // PACK-33: BIM model (IFC) summary, the access of the content
   { m: 'GET', p: '/api/v1/doc/versions/:id/content', g: 'record', k: null, s: 'parseContentQuery', scope: 'project', rate: 'read', audit: true },
   { m: 'GET', p: '/api/v1/doc/versions/:id/annotations', g: 'record', k: null, s: null, scope: 'project', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/doc/versions/:id/annotations', g: 'record', k: null, s: 'parseAnnotation', scope: 'project', rate: 'write', audit: true },
@@ -2535,6 +2536,8 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/site/dprs/:id/amend', g: 'permission', k: 'site.dpr.amend', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/site/dprs/:id/history', g: 'permission', k: 'site.dpr.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/site/dprs/:id/print', g: 'permission', k: 'site.dpr.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/site/dprs/:id/share-pdf', g: 'permission', k: 'site.dpr.print', s: 'parseShareQ', scope: 'company', rate: 'export', audit: true }, // PACK-34: the report to share as a PDF, en or hi
+  { m: 'GET', p: '/api/v1/site/dprs/:id/share-text', g: 'permission', k: 'site.dpr.print', s: 'parseShareTextQ', scope: 'company', rate: 'export', audit: true }, // PACK-34: the report to share as text, en, hi or te
   { m: 'GET', p: '/api/v1/site/dprs/:id/pdf', g: 'permission', k: 'site.dpr.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
   { m: 'PATCH', p: '/api/v1/site/dprs/:id/photos/:fileId', g: 'permission', k: 'site.dpr.edit', s: 'parsePhoto', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/site/weather', g: 'permission', k: 'site.weather.view', s: null, scope: 'company', rate: 'read', audit: false },
@@ -4544,6 +4547,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/hse/incidents/:id/amend', g: 'permission', k: 'hse.incident.amend', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/hse/incidents/:id/history', g: 'permission', k: 'hse.incident.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/incidents/:id/print', g: 'permission', k: 'hse.incident.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'POST', p: '/api/v1/hse/incidents/:id/voice', g: 'permission', k: 'hse.incident.view', s: 'parseIncidentVoice', scope: 'company', rate: 'write', audit: true }, // PACK-32: the voice note of a phone report
   { m: 'POST', p: '/api/v1/hse/incidents/:id/photos', g: 'permission', k: 'hse.incident.view', s: 'parseFileAttach', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/hse/incidents/:id/investigation', g: 'permission', k: 'hse.incident.investigate', s: 'parseInvestigation', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/hse/incidents/:id/actions', g: 'permission', k: 'hse.incident.investigate', s: 'parseIncidentAction', scope: 'company', rate: 'write', audit: true },
@@ -5092,6 +5096,7 @@ export const ROUTE_POLICY = [
   { m: 'PATCH', p: '/api/v1/bill/certifications/:id', g: 'permission', k: 'bill.certification.edit', s: 'parseCertUpdate', scope: 'company', rate: 'write', audit: true },
   { m: 'DELETE', p: '/api/v1/bill/certifications/:id', g: 'permission', k: 'bill.certification.delete', s: 'parseId', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/:id/submit', g: 'permission', k: 'bill.certification.submit', s: 'parseId', scope: 'company', rate: 'write', audit: true },
+  { m: 'POST', p: '/api/v1/bill/certifications/:id/claim', g: 'permission', k: 'ctr.claim.create', s: 'parseCertClaim', scope: 'company', rate: 'write', audit: true }, // PACK-30: the certification difference raised as a cost claim
   { m: 'POST', p: '/api/v1/bill/certifications/:id/withdraw', g: 'permission', k: 'bill.certification.view', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/:id/cancel', g: 'permission', k: 'bill.certification.cancel', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/:id/amend', g: 'permission', k: 'bill.certification.amend', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
