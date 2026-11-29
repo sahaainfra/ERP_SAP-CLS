@@ -102,3 +102,28 @@ test('PACK-29 month-end agrees to a paisa and excludes a later AP bill', async (
   assert.equal(check(reread).ok, false);
   assert.match(check(reread).detail, /0\.01/);
 });
+
+test('PACK-29 reconciliation uses the settlement and reversal dates on both sides of month-end', async () => {
+  const w = await world();
+  const db = w.d;
+  const bill = fill(db, 'ap_bills', { company_id: 1, partner_id: 1, bill_source: 'DIRECT', bill_date: '2026-09-01', status: 'APPROVED', net_payable_paise: 101, paid_paise: 0 });
+  const paymentLine = fill(db, 'pmt_proposal_lines', { company_id: 1, line_kind: 'BILL', ap_bill_id: bill, amount_paise: 101 });
+  fill(db, 'ar_invoices', { company_id: 1, partner_id: 1, invoice_date: '2026-09-01', status: 'APPROVED', amount_paise: 101 });
+  function settlementJournal(lines) {
+    w.post('2026-10-02', lines);
+    const id = db.prepare('SELECT MAX(id) AS id FROM fin_journals WHERE company_id = 1').get().id;
+    glOf(db).reverseEngine(1, id, { date: '2026-11-03', reason: 'Synthetic bank return', user: 'acc1' });
+    return id;
+  }
+  const journal = settlementJournal([['220001', 1.01, 0], ['150002', 0, 1.01]]);
+  fill(db, 'pmt_payments', { company_id: 1, line_id: paymentLine, released_on: '2026-10-02', amount_paise: 101, journal_id: journal, pay_status: 'FAILED' });
+  const receiptJournal = settlementJournal([['150002', 1.01, 0], ['140001', 0, 1.01, w.A]]);
+  fill(db, 'ar_receipts', { company_id: 1, receipt_date: '2026-10-02', amount_paise: 101, journal_id: receiptJournal, status: 'CANCELLED' });
+  for (const [date, outstanding] of [['2026-09-30', 1.01], ['2026-10-31', 0], ['2026-11-30', 1.01]]) {
+    const response = await w.call(U.acc, 'GET', '/reconciliation?asOf=' + date);
+    assert.equal(response.status, 200, JSON.stringify(response.json));
+    for (const code of ['AP', 'AR']) {
+      assert.equal(response.json.data.rows.find((row) => row.code === code).subledger, outstanding, code + ' on ' + date);
+    }
+  }
+});
