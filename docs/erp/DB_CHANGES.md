@@ -465,3 +465,4 @@ Part 06.06 adds five (resource rates, schedules of rates and their items, rate a
 | 20261228000455_mrc_bbs_pours | 16.10 (PACK-29) | adds `mrc_pour_bbs` (the released schedules behind a pour card, one row per pour, versioned), the feature flag `ff.fixes.pack29` (off) and the `inv.mrc.wastage_alert` templates (en, hi, te). Down drops them. |
 | 20261228000456_workforce_attendance_reconciliation | 14.02 (PACK-28 workforce) | Seeds `ff.workforce.dpr_reconciliation` and `ff.workforce.selfie_guidance` off. Down removes both flags and their overrides. |
 | 20261228000457_finance_bank_excel | 23.06 (PACK-29 finance) | Seeds ff.fin.bank_excel off. Down removes the flag. |
+| 20261228000459_qa_pack31 | 18.03 / 18.04 / 18.05 (PACK-31) | seeds the feature flag `ff.qa.pack31` (off): NCR raised at once for a failed cube result or a rejected material test, closure evidence on reworked, repaired or rejected NCRs, cost of quality in the NCR analysis. Down removes the flag. |
