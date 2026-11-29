@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { tableWorkbook } from '../src/server/modules/eng/xl-xlsx.js';
 import { DatabaseSync } from 'node:sqlite';
 
 // Development-header mode. Part 23.06 in the browser (ff.fin.p2306 ON in test), desktop and 360 px phone:
@@ -95,4 +96,29 @@ test('AC-01 a statement imported and matched; an imprest voucher with its bill p
   if (phone) await cfo.page.getByTestId('cb-pos-bank').scrollIntoViewIfNeeded();
   await shot(cfo.page, info, 'daily-cash-bank-position');
   await fin.context.close(); await sacc.context.close(); await cfo.context.close();
+});
+
+test('PACK-29 imports Excel through bank reconciliation and skips duplicate statement lines', async ({ browser, request }, info) => {
+  const w = await world(request, info.project.name === 'mobile' ? 'XBM' : 'XBD');
+  const db = new DatabaseSync('data/e2e.sqlite');
+  try {
+    db.exec('PRAGMA busy_timeout = 10000');
+    db.prepare("INSERT INTO core_feature_flags (key, company_id, enabled, description, created_by, source_type) VALUES ('ff.fin.bank_excel', ?, 1, 'Excel test', 'test', 'test')").run(w.company);
+  } finally { db.close(); }
+  const { page, context } = await as(browser, info, { user: w.fin, roles: 'FINEX', company: w.company });
+  try {
+    await page.goto('/finance/bank-reconciliation');
+    const file = page.getByTestId('cb-file');
+    await expect(file).toHaveAttribute('accept', /xlsx/);
+    const headers = ['Txn Date', 'Description', 'Debit', 'Credit', 'Balance'];
+    const workbook = tableWorkbook({ columns: headers.map((label) => ({ label, key: label })), rows: [
+      { 'Txn Date': w.day, Description: 'Synthetic bank charge', Debit: 0.01, Balance: 499999.99 },
+    ] });
+    await file.setInputFiles({ name: 'sbi.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from(workbook) });
+    for (const [lines, duplicates] of [[1, 0], [0, 1]]) {
+      const response = page.waitForResponse((r) => r.url().endsWith('/bank-statements/import'));
+      await page.getByTestId('cb-import-go').click();
+      expect((await (await response).json()).data).toMatchObject({ lines, duplicates });
+    }
+  } finally { await context.close(); }
 });

@@ -150,3 +150,22 @@ test('FR-03 BR-01 an imprest: funded by a contra; vouchers within the band and a
   assert.equal((await w.call(U.se, 'GET', '/cash-position')).status, 403); assert.equal((await w.call(U.se, 'GET', '/imprests')).status, 403);
   assert.equal((await w.call(U.aud, 'GET', `/brs?bankAccountId=${w.bankId}`)).status, 200); assert.equal((await w.call(U.sacc, 'GET', `/bank-statements?bankAccountId=${w.bankId}`)).status, 403);
 });
+
+test('PACK-29 HDFC, SBI and ICICI layouts preserve narration and reconcile to a paisa', () => {
+  for (const [header, date] of [
+    ['Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance', '02/10/26'],
+    ['Txn Date,Description,Debit,Credit,Balance', '02-Oct-2026'],
+    ['Transaction Date,Transaction Remarks,Withdrawal Amount,Deposit Amount,Balance', '02/10/2026'],
+  ]) {
+    const csv = header + '\n' + date + ',"Ref ""A"", fee",,1.01,100.01';
+    const { lines, closing } = parseCsvStatement(csv);
+    assert.equal(lines[0].txnDate, '2026-10-02');
+    assert.equal(lines[0].description, 'Ref "A", fee');
+    assert.equal(lines[0].credit, 101);
+    assert.equal(closing, 10001);
+  }
+  const reversed = parseMt940(':60F:C261001INR100,00\n:61:261002RD0,01NTRFREF1\n:61:261003RC0,02NTRFREF2');
+  assert.equal(reversed.lines[0].credit, 1);
+  assert.equal(reversed.lines[1].debit, 2);
+  assert.equal(reversed.closing, 9999);
+});

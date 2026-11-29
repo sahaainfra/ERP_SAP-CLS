@@ -1,3 +1,4 @@
+import { useFlagOn } from '../../platform/shell/api.js';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -41,11 +42,32 @@ function Decide({ x, run, busy, setError, ns = 'fin' }) {
 // ---- the bank reconciliation: import, match, BRS ----
 function ImportStep({ bankId, onDone }) {
   const t = useT('fin'); const [file, setFile] = useState(null); const { error, note, busy, run } = useGlRunner(); const [res, setRes] = useState(null);
-  const go = async () => { if (!file) return; const content = await file.text(); const r = await run(() => cb.importStatement({ bankAccountId: Number(bankId), fileName: file.name, content }), t('cb.imported')); if (r) { setRes(r); onDone?.(); } };
+  const workbookEnabled = useFlagOn('ff.fin.bank_excel');
+  const go = async () => {
+    if (!file) return;
+    const r = await run(async () => {
+      let content;
+      if (/\.xlsx$/i.test(file.name)) {
+        if (!workbookEnabled || file.size > 5_000_000) throw new Error(t('cb.xlsxError'));
+        try {
+          const { readSheet } = await import('read-excel-file/browser');
+          const rows = await readSheet(file, 1);
+          content = rows.map((row) => row.map((cell) => {
+            const value = cell instanceof Date ? cell.toISOString().slice(0, 10) : String(cell ?? '');
+            return '"' + value.replaceAll('"', '""') + '"';
+          }).join(',')).join('\n');
+        } catch { throw new Error(t('cb.xlsxError')); }
+      } else {
+        content = await file.text();
+      }
+      return cb.importStatement({ bankAccountId: Number(bankId), fileName: file.name, content });
+    }, t('cb.imported'));
+    if (r) { setRes(r); onDone?.(); }
+  };
   return (
     <div className="mdm-panel" data-testid="cb-import"><GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
-      <p className="muted">{t('cb.importIntro')}</p>
-      <label className="btn" style={{ ...big, display: 'inline-flex', alignItems: 'center' }}>{file ? file.name : t('cb.chooseFile')}<input type="file" accept=".csv,.txt,.sta,.mt940,text/csv,text/plain" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} data-testid="cb-file" /></label>
+      <p className="muted">{t('cb.importIntro')} {workbookEnabled && t('cb.xlsxHint')}</p>
+      <label className="btn" style={{ ...big, display: 'inline-flex', alignItems: 'center' }}>{file ? file.name : t('cb.chooseFile')}<input type="file" accept={workbookEnabled ? '.xlsx,.csv,.txt,.sta,.mt940,text/csv,text/plain' : '.csv,.txt,.sta,.mt940,text/csv,text/plain'} onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} data-testid="cb-file" /></label>
       {res && <KpiRow label={t('cb.result')}><KpiTile label={t('cb.linesRead')} value={String(res.lines)} /><KpiTile label={t('cb.matchedAuto')} value={String(res.matched)} valueTestid="cb-matched" /><KpiTile label={t('cb.toMatch')} value={String(res.unmatched)} /><KpiTile label={t('cb.duplicates')} value={String(res.duplicates)} /></KpiRow>}
       <div className="ff-actionbar"><button type="button" className="btn btn-primary" style={big} disabled={busy || !file || !bankId} onClick={go} data-testid="cb-import-go">{t('cb.import')}</button></div>
     </div>

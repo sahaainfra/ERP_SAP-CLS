@@ -132,7 +132,7 @@ test('AC-01 a DPR is made on the phone from the day\'s work and attendance, sent
 });
 
 test('PACK-28 contractor attendance remains visible before the first approved DPR', async ({ browser, request }, info) => {
-  const code = info.project.name === 'mobile' ? 'RCM' : 'RCD';
+  const code = info.project.name === 'mobile' ? 'HXM' : 'HXD';
   const companyId = await company(request, code);
   const site = seed(companyId, code.toLowerCase());
   const db = new DatabaseSync('data/e2e.sqlite');

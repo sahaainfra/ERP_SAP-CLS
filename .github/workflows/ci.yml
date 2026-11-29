@@ -133,9 +133,6 @@ jobs:
     env:
       ERP_TEST_NOW: ${{ matrix.now }}
       TZ: Asia/Kolkata
-      # PACK-W0-01: the test process runs on the same fixed clock as the application (tests/helpers/test_clock.mjs), so a test that
-      # builds "today plus 2 days" from Date.now() agrees with clockNow(); before, 5 of the first 23 files failed on that alone
-      NODE_OPTIONS: --import=./tests/helpers/test_clock.mjs
       ERP_TEST_TIME_FACTOR: '3'
     steps:
       - uses: actions/checkout@v4
@@ -145,6 +142,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        env:
+          # PACK-W0-01: the test process runs on the same fixed clock as the application (tests/helpers/test_clock.mjs), so a test that
+          # builds "today plus 2 days" from Date.now() agrees with clockNow(); before, 5 of the first 23 files failed on that alone.
+          # Set on this step only: at job level it also reached the checkout action's Node, which failed before the file was checked out.
+          NODE_OPTIONS: --import=./tests/helpers/test_clock.mjs
 
   security:
     name: security

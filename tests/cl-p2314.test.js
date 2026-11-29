@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { ready as qaReady, as, key, U as QU } from './qa-helpers.js';
+import { ready as qaReady, as, fill, key, U as QU } from './qa-helpers.js';
 import { glOf } from '../src/server/modules/fin/index.js';
 import { cashFlowOf, frameOf } from '../src/server/modules/fin/periodclose.js';
 
@@ -83,4 +83,62 @@ test('AC-01 statements tied to the ledger; the month closed through its checklis
   // rights and isolation
   assert.equal((await w.call(U.se, 'GET', '/periods')).status, 403); assert.equal((await w.call(U.aud, 'GET', '/periods')).status, 200); assert.equal((await w.call(U.dir, 'POST', '/periods', { period: '2026-09' })).status, 403);
   assert.equal((await w.call(U.cfo, 'GET', `/periods/${cl.id}/print`)).status, 200); assert.equal((await w.call(as('CFO', 'cfo9', '2'), 'GET', `/periods/${cl.id}`)).status, 404);
+});
+
+test('PACK-29 month-end agrees to a paisa and excludes a later AP bill', async () => {
+  const w = await world();
+  w.post('2026-09-15', [['510001', 1.01, 0, w.A], ['220001', 0, 1.01]]);
+  const bill = (date, amount) => fill(w.d, 'ap_bills', { company_id: 1, doc_no: 'AP/' + date,
+    bill_source: 'DIRECT', partner_id: 1, bill_date: date, due_date: date, net_payable_paise: amount,
+    bill_no: date, status: 'APPROVED', adjusted_paise: 0, paid_paise: 0 });
+  const id = bill('2026-09-15', 101);
+  bill('2026-10-01', 1);
+  const close = await w.call(U.acc, 'POST', '/periods', { period: '2026-09' });
+  assert.equal(close.status, 201, JSON.stringify(close.json));
+  const check = (data) => data.tasks.find((t) => t.code === 'SUBLEDGER').check;
+  assert.equal(check(close.json.data).ok, true, check(close.json.data).detail);
+  w.d.prepare('UPDATE ap_bills SET net_payable_paise = 100 WHERE id = ?').run(id);
+  const reread = (await w.call(U.acc, 'GET', '/periods/' + close.json.data.id)).json.data;
+  assert.equal(check(reread).ok, false);
+  assert.match(check(reread).detail, /0\.01/);
+});
+
+test('PACK-29 reconciliation uses the settlement and reversal dates on both sides of month-end', async () => {
+  const w = await world();
+  const db = w.d;
+  const bill = fill(db, 'ap_bills', { company_id: 1, partner_id: 1, bill_source: 'DIRECT', bill_date: '2026-09-01', status: 'APPROVED', net_payable_paise: 101, paid_paise: 0 });
+  const paymentLine = fill(db, 'pmt_proposal_lines', { company_id: 1, line_kind: 'BILL', ap_bill_id: bill, amount_paise: 101 });
+  fill(db, 'ar_invoices', { company_id: 1, partner_id: 1, invoice_date: '2026-09-01', status: 'APPROVED', amount_paise: 101 });
+  function settlementJournal(lines) {
+    w.post('2026-10-02', lines);
+    const id = db.prepare('SELECT MAX(id) AS id FROM fin_journals WHERE company_id = 1').get().id;
+    glOf(db).reverseEngine(1, id, { date: '2026-11-03', reason: 'Synthetic bank return', user: 'acc1' });
+    return id;
+  }
+  const journal = settlementJournal([['220001', 1.01, 0], ['150002', 0, 1.01]]);
+  fill(db, 'pmt_payments', { company_id: 1, line_id: paymentLine, released_on: '2026-10-02', amount_paise: 101, journal_id: journal, pay_status: 'FAILED' });
+  const receiptJournal = settlementJournal([['150002', 1.01, 0], ['140001', 0, 1.01, w.A]]);
+  fill(db, 'ar_receipts', { company_id: 1, receipt_date: '2026-10-02', amount_paise: 101, journal_id: receiptJournal, status: 'CANCELLED' });
+  for (const [date, outstanding] of [['2026-09-30', 1.01], ['2026-10-31', 0], ['2026-11-30', 1.01]]) {
+    const response = await w.call(U.acc, 'GET', '/reconciliation?asOf=' + date);
+    assert.equal(response.status, 200, JSON.stringify(response.json));
+    for (const code of ['AP', 'AR']) {
+      assert.equal(response.json.data.rows.find((row) => row.code === code).subledger, outstanding, code + ' on ' + date);
+    }
+  }
+});
+
+test('PACK-29 a debit note reduces AP once, including when billed after the note date', async () => {
+  const w = await world();
+  const bill = fill(w.d, 'ap_bills', { company_id: 1, partner_id: 1, bill_source: 'DIRECT',
+    bill_date: '2026-10-02', status: 'APPROVED', net_payable_paise: 101, adjusted_paise: 37 });
+  const note = fill(w.d, 'ap_debit_notes', { company_id: 1, partner_id: 1, bill_id: bill,
+    note_date: '2026-09-30', note_kind: 'DEBIT', reason: 'OTHER', total_paise: 37, status: 'APPROVED' });
+  fill(w.d, 'ap_bill_adjustments', { company_id: 1, bill_id: bill, ref_id: note,
+    adj_kind: 'DEBIT_NOTE', adjusted_on: '2026-09-30', amount_paise: 37 });
+  for (const [date, amount] of [['2026-09-29', 0], ['2026-09-30', -0.37], ['2026-10-02', 0.64]]) {
+    const response = await w.call(U.acc, 'GET', '/reconciliation?asOf=' + date);
+    assert.equal(response.status, 200, JSON.stringify(response.json));
+    assert.equal(response.json.data.rows.find((row) => row.code === 'AP').subledger, amount, date);
+  }
 });
