@@ -50,6 +50,8 @@ export const FILE_TYPES = Object.freeze({
   opus: { mime: 'audio/ogg', category: 'video', inline: true, matches: (h) => ascii(h, 'OggS') },
   wav: { mime: 'audio/wav', category: 'video', inline: true, matches: (h) => ascii(h, 'RIFF') && ascii(h, 'WAVE', 8) },
   '3gp': { mime: 'audio/3gpp', category: 'video', inline: true, matches: (h) => ascii(h, 'ftyp', 4) },
+  // PACK-33: a BIM model in IFC (ISO 10303-21 text, ADR-794), stored as a drawing
+  ifc: { mime: 'application/x-step', category: 'drawing', inline: false, matches: (h) => /^\s*ISO-10303-21\s*;/.test(h.toString('latin1', 0, 64)) },
 });
 
 export const CATEGORIES = ['image', 'document', 'drawing', 'video'];

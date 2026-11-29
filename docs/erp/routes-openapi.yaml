@@ -10577,6 +10577,23 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+  /api/v1/doc/versions/{id}/model:
+    get:
+      summary: 'GET /doc/versions/:id/model: record; scope project'
+      description: 'Generated from the route policy. Rate class read; audited. The input is defined by parseId in the module''s validators.'
+      x-erp-guard: record
+      x-erp-scope: project
+      x-erp-rate: read
+      x-erp-audited: true
+      x-erp-validator: parseId
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 'The result in { data } (lists also carry meta)' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
   /api/v1/fin/bank-accounts:
     get:
       summary: 'GET /fin/bank-accounts: needs the permission fin.bank.view; scope company'

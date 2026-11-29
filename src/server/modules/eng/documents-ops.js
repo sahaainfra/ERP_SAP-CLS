@@ -5,6 +5,8 @@ import readXlsxFile from 'read-excel-file/node';
 import { writeAudit } from '../../platform/audit/index.js';
 import { writeExport } from '../../platform/export/index.js';
 import { FILE_TYPES } from '../../platform/files/types.js';
+import { summariseIfc } from '../../platform/files/ifc.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { HttpError, badRequest, conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 
 // What goes with the register but is not a record (part 04.10): the content of a revision for the viewer and the downloads (a superseded revision carries a watermark), the zip of selected
@@ -13,6 +15,7 @@ export const WATERMARK_MAX_BYTES = 60 * 1024 * 1024;
 export const ZIP_MAX_DOCS = 100;
 export const ZIP_MAX_BYTES = 200 * 1024 * 1024;
 export const BULK_MAX_ROWS = 500;
+export const IFC_READ_MAX_BYTES = 64 * 1024 * 1024; // PACK-33: the part of a model file read for its summary
 const IMAGES = new Set(['png', 'jpg', 'jpeg', 'webp']);
 
 const readAll = async (stream) => {
@@ -199,7 +202,23 @@ export function createDocumentOps({ db, service, storage }) {
     if (commit && !out.rows.length) throw conflict('The file has no rows to register.');
     return out;
   }
-  const ops = { content, zip, template, bulkImport, portalRevision, portalShare, portalContent };
+  /**
+   * PACK-33 (ff.engg.pack33, ADR-794): what a BIM model (IFC) revision holds, read from its text: schema, authoring application, author, time and the
+   * entities by type. The same access as the content (no view, 404); the read is audited. Not a 3D viewer: the viewer is planned, not built.
+   */
+  async function modelSummary(actor, versionId) {
+    if (!isEnabled(db, 'ff.engg.pack33', { companyId: actor.companyId })) throw notFound('BIM model summaries are not switched on for this company.');
+    const v = db.prepare('SELECT * FROM doc_versions WHERE id = ? AND company_id = ? AND is_active = 1').get(versionId, actor.companyId); if (!v) throw notFound('That revision does not exist.');
+    const { d } = service.load(actor, v.document_id);
+    const f = v.file_id ? db.prepare('SELECT * FROM core_files WHERE id = ?').get(v.file_id) : db.prepare("SELECT * FROM core_files WHERE linked_entity = 'doc_version' AND linked_id = ? AND deleted_at IS NULL AND is_active = 1 ORDER BY id DESC LIMIT 1").get(v.id);
+    if (!f) throw notFound('This revision has no file yet.'); if (f.extension !== 'ifc') throw unprocessable('This revision is not a BIM model (IFC) file.');
+    if (f.scan_status !== 'CLEAN') throw new HttpError(409, 'FILE_NOT_AVAILABLE', 'This file is still being scanned for viruses, so it cannot be read.');
+    const total = await storage.size(f.storage_key); if (total === null) throw notFound('The stored file is missing. Tell an administrator.');
+    const end = Math.min(total, IFC_READ_MAX_BYTES) - 1; const text = (await readAll(storage.createReadStream(f.storage_key, { start: 0, end }))).toString('latin1');
+    writeAudit(db, { entity: 'doc_documents', entityId: d.id, action: 'model_summary', newValues: { revision: v.revision }, actor: actor.user, companyId: d.company_id });
+    return { documentId: d.id, docNo: d.doc_no, revision: v.revision, revisionStatus: v.status, fileName: f.original_name, sizeBytes: total, viewer: 'NOT_BUILT', ...summariseIfc(text, { truncated: total > IFC_READ_MAX_BYTES }) };
+  }
+  const ops = { content, zip, template, bulkImport, portalRevision, portalShare, portalContent, modelSummary };
   documentOperations.set(db, ops);
   return ops;
 }
