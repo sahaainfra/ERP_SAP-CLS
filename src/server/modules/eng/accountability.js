@@ -7,6 +7,7 @@ import { publishEvent } from '../../platform/events/index.js';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { evidenceProviders, workflowTypes } from '../../platform/workflow/index.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // Accountability (part 04.05): who answers for each process in each scope (RACI), and what each person did (the action ledger). The RACI of a live project is changed only
 // through the approval of its project manager and then its project director; the ledger is read from the events of the workflow engine and of the modules, and from the audit trail.
 export const RACI_DOC = 'ACC_RACI';
@@ -132,7 +133,7 @@ export function createAccountabilityService({ db, engine }) {
   const authz = authzOf(db);
   const acc = accountabilityOf(db);
   const may = (actor, key, scope = {}) => authz.check(actor, key, { companyId: actor.companyId, ...scope }).allowed;
-  const today = () => engine.clock().toISOString().slice(0, 10);
+  const today = () => todayIST(engine.clock());
 
   const templates = (companyId) => {
     const rows = db.prepare('SELECT * FROM acc_raci_templates WHERE (company_id IS NULL OR company_id = ?) AND is_active = 1 AND deleted_at IS NULL ORDER BY sort_order, process_code').all(companyId);

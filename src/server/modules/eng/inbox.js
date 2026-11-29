@@ -8,11 +8,12 @@ import { evidenceProviders, workflowTypes } from '../../platform/workflow/index.
 import { formatINR, toUnits } from '../../../shared/money.js';
 import { CONFIG_DOC } from './changes.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // The approval inbox (part 04.03): my pending tasks across every module with the time left, the document at a glance and the evidence before the decision, approving
 // in bulk where the policy of the document type allows, approving from a secure link, and the documents I raised or follow. Nothing here decides for anyone: the
 // decision is always the approver's own act, taken through the workflow engine (the same checks as at the Workflow Instance page).
 const iso = () => new Date().toISOString();
-const day = () => iso().slice(0, 10);
+const day = () => todayIST(new Date(iso()));
 const SELF = 'SELF';
 const LARGE = 1_000_000; // rupees: a document this large is always flagged
 export const DEFAULT_POLICIES = [

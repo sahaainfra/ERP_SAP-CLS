@@ -20,6 +20,7 @@ import { toDocx, toPdf } from './docwriter.js';
 import { CLIENT_MODULES, OWNER, pageCode, registeredPages } from './pageaudit.js';
 import { PACKS } from './sandbox.js';
 
+import { todayIST } from '../../../shared/dates.js';
 /**
  * Part 30.09: user manuals and the documentation package, made from the build itself.
  *
@@ -356,7 +357,7 @@ export function createManualsService(context, { root = process.cwd(), storagePat
     if (sig?.fields?.length) steps.push(t.fields(sig.fields.slice(0, 8).join(', ')));
     return steps;
   }
-  const meta = (lang, owner, version) => [[T[lang].build, buildId()], [T[lang].version, String(version)], [T[lang].generated, iso().slice(0, 10)], [T[lang].language, T[lang].langName], [T[lang].owner, owner]];
+  const meta = (lang, owner, version) => [[T[lang].build, buildId()], [T[lang].version, String(version)], [T[lang].generated, todayIST(new Date(iso()))], [T[lang].language, T[lang].langName], [T[lang].owner, owner]];
   const faqBlocks = (lang, o) => T[lang].faqs(o).flatMap(([q, a]) => [{ p: `Q. ${q}` }, { p: a }]);
 
   async function roleManual(code, lang, screens, version) {

@@ -2,6 +2,7 @@ import { inTransaction } from '../db/index.js';
 import { envelopeOf } from '../events/bus.js';
 import { log } from '../http/logger.js';
 
+import { todayIST } from '../../../shared/dates.js';
 /**
  * Accountability (part 04.05): the action ledger and the resolution of who is accountable.
  *
@@ -33,7 +34,7 @@ export function accountabilityOf(db) {
 
 function createAccountability(db) {
   const iso = () => new Date().toISOString();
-  const day = () => iso().slice(0, 10);
+  const day = () => todayIST(new Date(iso()));
 
   /** The process a document type belongs to, from the templates (a company's own template overrides the shared one). */
   function processOf(companyId, docType) {

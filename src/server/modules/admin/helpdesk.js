@@ -11,6 +11,7 @@ import { notificationsOf } from '../../platform/notify/index.js';
 import { createParameterStore, parameterRegistry } from '../../platform/parameters/index.js';
 import { integrityRegistry } from '../../platform/integrity/registry.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // integrity: the workflow states of this part's tables (the Data Health check)
 integrityRegistry.register({ statuses: { 'hd_tickets': ['NEW', 'ASSIGNED', 'IN_PROGRESS', 'WAITING_USER', 'RESOLVED', 'CLOSED', 'CANCELLED'], 'hd_corrections': ['SUBMITTED', 'APPROVED', 'REJECTED', 'IMPLEMENTED'], 'hd_articles': ['DRAFT', 'PUBLISHED', 'RETIRED'] } });
 
@@ -56,7 +57,7 @@ export function createHelpdesk(context, { jobs, scheduler, releaseDir } = {}) {
     if (key && !hasPermissionAnywhere(actor, key)) throw forbidden(`You may not do this (permission ${key}).`);
   };
   const support = (actor) => hasPermissionAnywhere(actor, 'hd.ticket.work');
-  const slaHours = (companyId, priority) => Number(createParameterStore(db).get(`hd.sla.${priority.toLowerCase()}_hours`, { companyId, date: iso().slice(0, 10) }));
+  const slaHours = (companyId, priority) => Number(createParameterStore(db).get(`hd.sla.${priority.toLowerCase()}_hours`, { companyId, date: todayIST(new Date(iso())) }));
   const tell = (t, code, data, recipients = [`user:${t.raised_by}`]) => {
     const channels = ['IN_APP', ...JSON.parse(t.channels_json ?? '[]').filter((c) => ['EMAIL', 'WHATSAPP'].includes(c))];
     try { notificationsOf(db).notify({ companyId: t.company_id, templateCode: code, recipients, channels, data: { ticket: t.ticket_no, subject: t.subject, ...data }, link: `/help/tickets?ticket=${t.id}`, sourceType: 'hd_tickets', sourceId: t.id }); } catch { /* the ticket is still saved */ }

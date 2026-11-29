@@ -35,6 +35,7 @@ import { RECONCILE_JOB, REINDEX_JOB, createSearchApi } from './search.js';
 import './search-entities.js';
 import './search-commands.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // Part 03.01: events this module publishes.
 /** @type {any} */
 const schema = { type: 'object', properties: { theme: { type: 'string' }, density: { type: 'string' }, language: { type: 'string' } }, required: ['theme'] };
@@ -196,7 +197,7 @@ export const ui = {
       runtime.jobs.register(RECONCILE_JOB, (ctx) => { const r = searchApi.index.reconcile(); ctx.log(`Checked ${r.checked}, indexed ${r.indexed}, removed ${r.removed}`); return r; }, { maxAttempts: 2, description: 'Indexes the records that changed or appeared without an event, and drops the ones that are gone.' });
       runtime.jobs.register('ui.search_purge', (ctx) => {
         let removed = 0;
-        for (const c of db.prepare('SELECT id FROM org_companies').all()) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: new Date().toISOString().slice(0, 10) })));
+        for (const c of db.prepare('SELECT id FROM org_companies').all()) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: todayIST(new Date()) })));
         ctx.log(`Removed ${removed} old search(es)`);
         return { removed };
       }, { maxAttempts: 1, description: 'Removes the text of searches older than the retention period.' });

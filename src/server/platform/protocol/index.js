@@ -4,6 +4,7 @@ import { createParameterStore } from '../parameters/index.js';
 import { workflowOf } from '../workflow/index.js';
 import { toUnits } from '../../../shared/money.js';
 
+import { todayIST } from '../../../shared/dates.js';
 /**
  * The Protocol & Control Engine (part 04.04): every controllable activity follows Plan, Verify, Approve, Execute, Record, Monitor, Reconcile, Close. A module
  * defines its control points once, in code, and calls protocol.check() or protocol.enforce() on every path that does the thing (screen, API, import, job, offline
@@ -65,7 +66,7 @@ export function protocolOf(db) {
 function createProtocol(db) {
   const engine = workflowOf(db);
   const params = createParameterStore(db);
-  const today = () => engine.clock().toISOString().slice(0, 10);
+  const today = () => todayIST(engine.clock());
   const nowIso = () => engine.clock().toISOString();
   const param = (key, companyId) => params.get(key, { companyId, date: today() });
   let queue = [];

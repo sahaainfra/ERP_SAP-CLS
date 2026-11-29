@@ -7,6 +7,7 @@ import { authzOf } from '../authz/index.js';
 import { workflowOf } from '../workflow/index.js';
 import { realtimeOf } from '../realtime/index.js';
 
+import { todayIST } from '../../../shared/dates.js';
 /**
  * The notification engine (part 04.06). A module says what happened and to whom, with a template code and the facts; the engine finds the people, picks the words in their language,
  * hides what they may not see, respects their channels, quiet hours and digest, writes the notification they see in the centre, queues each channel's message in the delivery log and
@@ -56,7 +57,7 @@ function createNotifications(db) {
   const authz = authzOf(db);
   const params = createParameterStore(db);
   const now = () => engine.clock();
-  const param = (key, companyId) => params.get(key, { companyId, date: now().toISOString().slice(0, 10) });
+  const param = (key, companyId) => params.get(key, { companyId, date: todayIST(now()) });
 
   // ---- templates ----
   function templateFor(companyId, code, channel, lang) {

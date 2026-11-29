@@ -9,6 +9,7 @@ import { evidenceProviders, workflowOf, workflowResolvers, workflowTypes } from 
 import { fileEntities } from '../../platform/files/entities.js';
 import { formatINR, fromUnits, toUnits } from '../../../shared/money.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // The Protocol & Control Engine's module side (part 04.04): the registry of control points a company runs, the exceptions that let an action through a failing control,
 // the reason codes, and the dashboard. The check itself (platform/protocol) runs inside the transaction of the action; what is here decides who may change a control,
 // how a deviation is approved, and what the people who watch the business see.
@@ -107,7 +108,7 @@ workflowTypes.register({
 /** Put a change of a control into effect: the settings of the change replace those of the control, and the mode moves with its dates. */
 function writeControl(db, row, ch, actor) {
   const mode = ch.mode ?? row.mode;
-  const today = iso().slice(0, 10);
+  const today = todayIST(new Date(iso()));
   const observeSince = mode === 'OFF' ? null : mode === 'OBSERVE' ? (row.observe_since ?? today) : row.observe_since;
   db.prepare(`UPDATE pcs_control_points SET mode = ?, enforcement = ?, thresholds_json = ?, evidence_required = ?, escalation_level = ?, owner_role = ?, emergency_allowed = ?, description = ?,
     observe_since = ?, mode_changed_at = CASE WHEN mode != ? THEN ? ELSE mode_changed_at END, pending_change_id = NULL, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?`)

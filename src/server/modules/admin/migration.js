@@ -12,6 +12,7 @@ import { glOf } from '../fin/index.js';
 import { invOf } from '../inv/index.js';
 import { integrityRegistry } from '../../platform/integrity/registry.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // integrity: the workflow states of this part's tables (the Data Health check)
 integrityRegistry.register({ statuses: { 'mig_objects': ['PLANNED', 'TRIAL', 'READY', 'SIGNOFF', 'SIGNED_OFF', 'LOADED'], 'mig_runs': ['PASSED', 'FAILED', 'LOADED', 'ROLLED_BACK'], 'mig_cutovers': ['PLANNED', 'FROZEN', 'CLOSED'] } });
 
@@ -201,7 +202,7 @@ export function createMigrationCockpit(context) {
     }
     if (o.kind === 'OPENING_TB') {
       const gl = glOf(db); if (!gl?.journals) throw unprocessable('The general ledger (23.01) is not installed.');
-      const fy = findFinancialYear(db, actor.companyId, controls.date ?? iso().slice(0, 10));
+      const fy = findFinancialYear(db, actor.companyId, controls.date ?? todayIST(new Date(iso())));
       if (!fy) return { records: 0, errors: [{ line: 0, errors: [{ column: null, message: 'There is no financial year to date the opening balances on.' }] }], reconciliation: [] };
       const acc = db.prepare('SELECT id, code FROM fin_accounts WHERE company_id = ? AND code = ? AND deleted_at IS NULL');
       const errors = []; const lines = [];

@@ -8,6 +8,7 @@ import { formatINR } from '../../../shared/money.js';
 import { DEFAULT_MATRICES } from './matrix-defaults.js';
 import { MATRIX_DOC } from './changes.js';
 
+import { todayIST } from '../../../shared/dates.js';
 /**
  * The approval matrix (part 04.02): for a document type, a company, a department or a project, versions of a decision table. A rule has a priority, the
  * conditions on the context the document is submitted with (all must hold) and the steps (role, authority, parallel group, condition of its own). The first
@@ -18,7 +19,7 @@ const ROLE_CODES = new Set(ROLE_TEMPLATES.map((r) => r.code));
 const roleName = (code) => ROLE_TEMPLATES.find((r) => r.code === code)?.name ?? code;
 const SCOPES = ['COMPANY', 'DEPARTMENT', 'PROJECT'];
 const iso = () => new Date().toISOString();
-const day = () => iso().slice(0, 10);
+const day = () => todayIST(new Date(iso()));
 export const rupees = (paise) => (paise == null ? null : paise / 100);
 const money = (rupeesValue) => formatINR(rupeesValue);
 
