@@ -1,5 +1,6 @@
 // हिन्दी पाठ of the area "field" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+    'punch.liveSelfie': 'लाइव सेल्फ़ी के लिए अच्छी रोशनी में कैमरे की ओर देखें और इस पंच के लिए नई फ़ोटो लें।',
   title: "फ़ील्ड होम",
   "status.aria": "इस डिवाइस की स्थिति",
   online: "ऑनलाइन",

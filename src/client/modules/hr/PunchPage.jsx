@@ -8,6 +8,8 @@ import { LookupField } from '../../platform/forms/LookupField.jsx';
 import { formatDateTime } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { RESULT, attp, deviceId, readPosition, smallPhoto } from './api.js';
+import { useT } from '../../platform/i18n/index.js';
+import { useFlagOn } from '../../platform/shell/api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Punch In/Out (HR, part 07.05, FR-01): the phone screen of a person's own attendance. It shows the sites the person is deployed at, reads the location only when asked (a visible notice says so; nothing is tracked in the
@@ -39,6 +41,8 @@ function MiniMap({ fence, pos, inside }) {
 
 export default function PunchPage() {
   usePageTitle('Punch In/Out');
+  const t = useT('field');
+  const selfieGuidance = useFlagOn('ff.workforce.selfie_guidance');
   const qc = useQueryClient();
   const offline = useOffline();
   const ctx = useQuery({ queryKey: ['att', 'context'], queryFn: attp.context, retry: false });
@@ -62,12 +66,13 @@ export default function PunchPage() {
   const target = visit ? visitSite : siteId;
   const inside = pos && site?.geofence?.type && site.geofence.type !== 'NONE' ? testPoint(site.geofence, { lat: pos.lat, lng: pos.lng }, site.tolerance).inside : null;
   const needsSelfie = site?.selfieMode === 'REQUIRED';
-  const read = async () => { setPosError(null); try { setPos(await readPosition()); } catch (e) { setPosError(e.message); } };
+  const read = async () => { setPosError(null); try { setPos(await readPosition()); } catch (e) { setPos(null); setPosError(e.message); } };
   const take = async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setSelfie(await smallPhoto(f)); } catch (x) { setError(errorInfo(x)); } };
   const punch = async () => {
     setBusy(true); setError(null); setNote(null);
-    let here = pos;
-    try { here = await readPosition(); setPos(here); } catch (e) { setPosError(e.message); }
+    let here = null;
+    setPosError(null);
+    try { here = await readPosition(); setPos(here); } catch (e) { setPos(null); setPosError(e.message); }
     // the same attempt keeps its key until it is answered, so a dropped connection never makes two punches
     attempt.current = attempt.current ?? globalThis.crypto.randomUUID();
     const deviceTime = new Date().toISOString();
@@ -106,6 +111,7 @@ export default function PunchPage() {
         <button type="button" className="btn" onClick={read} data-testid="pu-locate">Check my location</button>
         <label className="btn">{selfie ? 'Retake selfie' : needsSelfie ? 'Take a selfie (required)' : 'Take a selfie'}<input type="file" accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
       </div>
+      {selfieGuidance && <p className="muted">{t('punch.liveSelfie')}</p>}
       {selfie && <img src={selfie} alt="Your selfie for this punch" className="att-thumb" data-testid="pu-thumb" />}
       {error?.form && <p className="field-error" role="alert" data-testid="pu-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
       {note && <p className={`mdm-banner${note.result === 'REJECTED' ? ' is-warning' : ''}`} role="status" data-testid="pu-note" data-result={note.result}>{note.text}</p>}

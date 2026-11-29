@@ -161,3 +161,21 @@ test('AC-03 a worker has no report, no anomalies and no kiosk; the pages show no
   }
   expect(errors).toEqual([]);
 });
+
+test('a punch after location permission is withdrawn discards the earlier reading', async ({ browser, request }, info) => {
+  const code = info.project.name === 'mobile' ? 'GRM' : 'GRD';
+  const c = await company(request, code);
+  const g = seed(c, code.toLowerCase());
+  const { page } = await open(browser, info, c, 'EMP', g.u('emp'), '/att/punch', geo(0));
+  await page.getByTestId('pu-locate').click();
+  await expect(page.getByTestId('pu-fence')).toContainText('Inside the fence');
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = (_success, fail) => fail({ code: 1 });
+  });
+  const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/att/punches'));
+  await page.getByTestId('pu-punch').click();
+  const body = (await sent).postDataJSON();
+  expect([body.lat, body.lng, body.accuracyM]).toEqual([null, null, null]);
+  await expect(page.getByTestId('pu-pos-error')).toBeVisible();
+  await expect(page.getByTestId('pu-fence')).toContainText('not been read');
+});
