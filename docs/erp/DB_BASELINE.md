@@ -1188,10 +1188,12 @@ Indexes:
 | source_type | TEXT |  |  |  |
 | source_id | TEXT |  |  |  |
 | remarks | TEXT |  |  |  |
+| task_id | INTEGER |  |  |  |
 
-Foreign keys: org_project_id -> org_projects(id), partner_id -> mdm_partners(id), invoice_id -> ar_invoices(id), company_id -> org_companies(id)
+Foreign keys: task_id -> tsk_tasks(id), org_project_id -> org_projects(id), partner_id -> mdm_partners(id), invoice_id -> ar_invoices(id), company_id -> org_companies(id)
 
 Indexes:
+- ix_ar_followups_task_id: task_id
 - ix_ar_followups_company: company_id, promised_date
 - ix_ar_followups_project: org_project_id
 - ix_ar_followups_partner: partner_id
@@ -3040,10 +3042,12 @@ Indexes:
 | source_type | TEXT |  |  |  |
 | source_id | TEXT |  |  |  |
 | remarks | TEXT |  |  |  |
+| claim_id | INTEGER |  |  |  |
 
-Foreign keys: bill_id -> bill_client_bills(id), contract_id -> ctr_contracts(id), org_site_id -> org_sites(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
+Foreign keys: claim_id -> ctr_claims(id), bill_id -> bill_client_bills(id), contract_id -> ctr_contracts(id), org_site_id -> org_sites(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
 
 Indexes:
+- ix_bill_certifications_claim_id: claim_id
 - ix_bill_cert_status: company_id, org_project_id, status, cert_date
 - ix_bill_certifications_contract_id: contract_id
 - ix_bill_certifications_org_site_id: org_site_id
@@ -3154,6 +3158,9 @@ Indexes:
 | source_type | TEXT |  |  |  |
 | source_id | TEXT |  |  |  |
 | remarks | TEXT |  |  |  |
+| secured_input_json | TEXT | yes |  | '[]' |
+| secured_json | TEXT |  |  |  |
+| secured_paise | INTEGER | yes |  | 0 |
 
 Foreign keys: escalation_calc_id -> ctr_escalation_calcs(id), prev_bill_id -> bill_client_bills(id), contract_id -> ctr_contracts(id), org_site_id -> org_sites(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
 
