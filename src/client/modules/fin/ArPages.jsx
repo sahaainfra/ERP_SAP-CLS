@@ -148,7 +148,7 @@ function Invoice({ id }) {
         </div>
         <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || fu.notes.trim().length < 3} data-testid="ar-fu-save">{t('ar.log')}</button></div>
       </form>}
-      {x.followups?.length > 0 && <ul className="lp-list" aria-label={t('ar.followups')} data-testid="ar-followups">{x.followups.map((f) => <li key={f.id}>{f.date} · <strong>{t(`ar.a.${f.action}`)}</strong> · {f.notes}{f.contact ? ` · ${f.contact}` : ''}{f.promisedDate ? ` · ${t('ar.promised')} ${f.promisedDate}${f.promised ? ` ${money(f.promised)}` : ''}` : ''} · {f.by}</li>)}</ul>}
+      {x.followups?.length > 0 && <ul className="lp-list" aria-label={t('ar.followups')} data-testid="ar-followups">{x.followups.map((f) => <li key={f.id}>{f.date} · <strong>{t(`ar.a.${f.action}`)}</strong> · {f.notes}{f.contact ? ` · ${f.contact}` : ''}{f.promisedDate ? ` · ${t('ar.promised')} ${f.promisedDate}${f.promised ? ` ${money(f.promised)}` : ''}` : ''} · {f.by}{f.taskId ? <> · <Link to={`/tasks/task?id=${f.taskId}`} data-testid="ar-followup-task">{t('ar.followupTask')}</Link></> : null}</li>)}</ul>}
       {c.creditNote && <form className="mdm-panel no-print" onSubmit={(e) => { e.preventDefault(); run(() => ar.createCreditNote({ invoiceId: x.id, reason: cn.reason, noteDate: today(), description: cn.description, taxable: cn.taxable || '0' })).then((r) => { if (r) navigateTo(`/finance/receivables?cn=${r.id}`); }); }}>
         <h2>{t('ar.newCreditNote')}</h2>
         <div className="form-grid">

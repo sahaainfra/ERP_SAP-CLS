@@ -1,0 +1,305 @@
+{
+  "bills": [
+    {
+      "bill": "RA-1",
+      "cumGross": 30300000,
+      "deductions": [
+        {
+          "amount": 1515000,
+          "basis": 30300000,
+          "kind": "RETENTION",
+          "note": "5% of the value of work"
+        },
+        {
+          "amount": 757143,
+          "basis": 5300000,
+          "kind": "ADVANCE_RECOVERY",
+          "note": "band 10% to 80%"
+        },
+        {
+          "amount": 303000,
+          "basis": 30300000,
+          "kind": "CESS",
+          "note": "1% of the value of work"
+        },
+        {
+          "amount": 606000,
+          "basis": 30300000,
+          "kind": "TDS",
+          "note": "2% of the taxable value (section 194C)"
+        },
+        {
+          "amount": 606000,
+          "basis": 30300000,
+          "kind": "GST_TDS",
+          "note": "2% of the taxable value"
+        }
+      ],
+      "deductionsTotal": 3787143,
+      "gross": 30300000,
+      "gst": {
+        "cgst": 2727000,
+        "igst": 0,
+        "sgst": 2727000,
+        "total": 5454000
+      },
+      "items": [
+        {
+          "code": "2.1",
+          "cumAmount": 12300000,
+          "cumQty": 20.5,
+          "description": "RCC M25 in footings",
+          "prevAmount": 0,
+          "prevQty": 0,
+          "rate": 6000,
+          "thisAmount": 12300000,
+          "thisQty": 20.5,
+          "uom": "cum"
+        },
+        {
+          "code": "2.2",
+          "cumAmount": 18000000,
+          "cumQty": 3,
+          "description": "Steel reinforcement Fe500D",
+          "prevAmount": 0,
+          "prevQty": 0,
+          "rate": 60000,
+          "thisAmount": 18000000,
+          "thisQty": 3,
+          "uom": "MT"
+        },
+        {
+          "code": "5.4",
+          "cumAmount": 0,
+          "cumQty": 0,
+          "description": "Brick masonry in CM 1:6",
+          "prevAmount": 0,
+          "prevQty": 0,
+          "rate": 5200,
+          "thisAmount": 0,
+          "thisQty": 0,
+          "uom": "cum"
+        }
+      ],
+      "net": 31966857,
+      "prevGross": 0,
+      "securedAdvance": {
+        "lines": [],
+        "materialsValue": 0,
+        "paid": 0,
+        "pct": 75
+      },
+      "taxable": 30300000
+    },
+    {
+      "bill": "RA-2",
+      "cumGross": 108900000,
+      "deductions": [
+        {
+          "amount": 3485000,
+          "basis": 78600000,
+          "kind": "RETENTION",
+          "note": "5% of the value of work; limited to the cap of 2% of the contract value"
+        },
+        {
+          "amount": 11228571,
+          "basis": 78600000,
+          "kind": "ADVANCE_RECOVERY",
+          "note": "band 10% to 80%"
+        },
+        {
+          "amount": 786000,
+          "basis": 78600000,
+          "kind": "CESS",
+          "note": "1% of the value of work"
+        },
+        {
+          "amount": 1572000,
+          "basis": 78600000,
+          "kind": "TDS",
+          "note": "2% of the taxable value (section 194C)"
+        },
+        {
+          "amount": 1572000,
+          "basis": 78600000,
+          "kind": "GST_TDS",
+          "note": "2% of the taxable value"
+        }
+      ],
+      "deductionsTotal": 18643571,
+      "gross": 78600000,
+      "gst": {
+        "cgst": 7074000,
+        "igst": 0,
+        "sgst": 7074000,
+        "total": 14148000
+      },
+      "items": [
+        {
+          "code": "2.1",
+          "cumAmount": 36300000,
+          "cumQty": 60.5,
+          "description": "RCC M25 in footings",
+          "prevAmount": 12300000,
+          "prevQty": 20.5,
+          "rate": 6000,
+          "thisAmount": 24000000,
+          "thisQty": 40,
+          "uom": "cum"
+        },
+        {
+          "code": "2.2",
+          "cumAmount": 57000000,
+          "cumQty": 9.5,
+          "description": "Steel reinforcement Fe500D",
+          "prevAmount": 18000000,
+          "prevQty": 3,
+          "rate": 60000,
+          "thisAmount": 39000000,
+          "thisQty": 6.5,
+          "uom": "MT"
+        },
+        {
+          "code": "5.4",
+          "cumAmount": 15600000,
+          "cumQty": 30,
+          "description": "Brick masonry in CM 1:6",
+          "prevAmount": 0,
+          "prevQty": 0,
+          "rate": 5200,
+          "thisAmount": 15600000,
+          "thisQty": 30,
+          "uom": "cum"
+        }
+      ],
+      "net": 139879429,
+      "prevGross": 30300000,
+      "securedAdvance": {
+        "lines": [
+          {
+            "description": "Cement OPC 53",
+            "qtyTh": 400000,
+            "rateX4": 3800000,
+            "uom": "bag",
+            "valuePaise": 15200000
+          },
+          {
+            "description": "TMT bars 16 mm",
+            "qtyTh": 12500,
+            "rateX4": 580000000,
+            "uom": "MT",
+            "valuePaise": 72500000
+          }
+        ],
+        "materialsValue": 87700000,
+        "paid": 65775000,
+        "pct": 75
+      },
+      "taxable": 78600000
+    },
+    {
+      "bill": "RA-3",
+      "cumGross": 185100000,
+      "deductions": [
+        {
+          "amount": 10885714,
+          "basis": 76200000,
+          "kind": "ADVANCE_RECOVERY",
+          "note": "band 10% to 80%"
+        },
+        {
+          "amount": 65775000,
+          "basis": null,
+          "kind": "SECURED_ADVANCE",
+          "note": "secured advance of the earlier bills recovered"
+        },
+        {
+          "amount": 762000,
+          "basis": 76200000,
+          "kind": "CESS",
+          "note": "1% of the value of work"
+        },
+        {
+          "amount": 1524000,
+          "basis": 76200000,
+          "kind": "TDS",
+          "note": "2% of the taxable value (section 194C)"
+        },
+        {
+          "amount": 1524000,
+          "basis": 76200000,
+          "kind": "GST_TDS",
+          "note": "2% of the taxable value"
+        }
+      ],
+      "deductionsTotal": 80470714,
+      "gross": 76200000,
+      "gst": {
+        "cgst": 6858000,
+        "igst": 0,
+        "sgst": 6858000,
+        "total": 13716000
+      },
+      "items": [
+        {
+          "code": "2.1",
+          "cumAmount": 57300000,
+          "cumQty": 95.5,
+          "description": "RCC M25 in footings",
+          "prevAmount": 36300000,
+          "prevQty": 60.5,
+          "rate": 6000,
+          "thisAmount": 21000000,
+          "thisQty": 35,
+          "uom": "cum"
+        },
+        {
+          "code": "2.2",
+          "cumAmount": 81000000,
+          "cumQty": 13.5,
+          "description": "Steel reinforcement Fe500D",
+          "prevAmount": 57000000,
+          "prevQty": 9.5,
+          "rate": 60000,
+          "thisAmount": 24000000,
+          "thisQty": 4,
+          "uom": "MT"
+        },
+        {
+          "code": "5.4",
+          "cumAmount": 46800000,
+          "cumQty": 90,
+          "description": "Brick masonry in CM 1:6",
+          "prevAmount": 15600000,
+          "prevQty": 30,
+          "rate": 5200,
+          "thisAmount": 31200000,
+          "thisQty": 60,
+          "uom": "cum"
+        }
+      ],
+      "net": 9445286,
+      "prevGross": 108900000,
+      "securedAdvance": {
+        "lines": [],
+        "materialsValue": 0,
+        "paid": 0,
+        "pct": 75
+      },
+      "taxable": 76200000
+    }
+  ],
+  "contract": {
+    "advanceTotal": 25000000,
+    "cessPct": 1,
+    "contractPaise": 250000000,
+    "gstPct": 18,
+    "gstTdsPct": 2,
+    "recoveryEndPct": 80,
+    "recoveryStartPct": 10,
+    "retentionBp": 500,
+    "retentionCapBp": 200,
+    "securedPct": 75,
+    "tdsPct": 2
+  }
+}
