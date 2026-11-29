@@ -8,6 +8,8 @@ import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { billOf } from '../bill/index.js';
 import { nowIso, rid } from '../proc/base.js';
+import { tasksOf } from '../../platform/tasks/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 
 // Part 23.05: accounts receivable. A receivable is made by itself when a tax invoice is issued (22.04; the posting engine of 23.02 posts it: Dr trade receivables,
@@ -142,7 +144,7 @@ export function createArService({ db, base, gl, flags }) {
     }
     return o;
   }
-  const fView = (f) => ({ id: f.id, date: f.followup_date, action: f.action, actionLabel: FOLLOW_ACTIONS[f.action], notes: f.notes, contact: f.contact_person, promisedDate: f.promised_date, promised: rs(f.promised_paise), nextDate: f.next_date, by: f.by_user });
+  const fView = (f) => ({ id: f.id, taskId: f.task_id ?? null, date: f.followup_date, action: f.action, actionLabel: FOLLOW_ACTIONS[f.action], notes: f.notes, contact: f.contact_person, promisedDate: f.promised_date, promised: rs(f.promised_paise), nextDate: f.next_date, by: f.by_user });
 
   // ---- FR-01: other income (approved by the accounts manager, posted) ----
   const invFlow = createFlow({
@@ -421,6 +423,12 @@ export function createArService({ db, base, gl, flags }) {
       return transaction(db, () => {
         db.prepare('INSERT INTO ar_followups (company_id, invoice_id, partner_id, org_project_id, followup_date, action, notes, contact_person, promised_date, promised_paise, next_date, by_user, created_by, source_type, source_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(r.company_id, r.id, r.partner_id, r.org_project_id, b.date, b.action, b.notes, b.contact ?? null, b.promisedDate ?? null, b.promised != null ? paise(b.promised) : null, b.nextDate ?? null, actor.user, actor.user, 'ar_invoices', String(r.id));
+        // PACK-30 (ff.bill.pack30): the next follow-up is a task for the person who logged this one, due on the next date, linked to the receivable
+        if (b.nextDate && isEnabled(db, 'ff.bill.pack30', { companyId: r.company_id })) {
+          const fid = Number(db.prepare('SELECT last_insert_rowid() AS id').get().id); const who = partnerOf(r.company_id, r.partner_id)?.legal_name ?? '';
+          const t = tasksOf(db).create({ companyId: r.company_id, title: `Follow up ${r.doc_no}${who ? ` with ${who}` : ''}: ${money(balance(r))} open`.slice(0, 160), description: `Collection follow-up of receivable ${r.doc_no} (due ${r.due_date ?? '—'}). Last action: ${FOLLOW_ACTIONS[b.action] ?? b.action} on ${b.date}${b.promisedDate ? `; promised by ${b.promisedDate}` : ''}.`, entity: 'ar_invoices', entityId: String(r.id), entityLabel: r.doc_no, projectId: r.org_project_id, priority: b.promisedDate ? 'HIGH' : 'MEDIUM', dueDate: b.nextDate, assignees: [actor.user], origin: 'auto', assigner: actor.user, actor: actor.user, trusted: [actor.user], source: { type: 'ar_followup', id: String(fid) } });
+          db.prepare('UPDATE ar_followups SET task_id = ? WHERE id = ?').run(t.id, fid);
+        }
         db.prepare('UPDATE ar_invoices SET promised_date = COALESCE(?, promised_date), last_followup_at = ?, version = version + 1 WHERE id = ?').run(b.promisedDate ?? null, nowIso(), r.id);
         audit(actor, 'ar_invoices', r.id, 'followup', r.company_id, { newValues: { action: b.action, promised: b.promisedDate ?? null } });
         return invoices.get(actor, r.id);

@@ -2,7 +2,7 @@ import { calcOf } from '../../platform/calc/index.js';
 import { taxEngineOf } from '../../platform/tax/index.js';
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
-import { conflict, unprocessable } from '../../platform/http/errors.js';
+import { conflict, forbidden, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
@@ -11,6 +11,8 @@ import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 import { DEDUCTION_KIND, amountOf } from './clientbill.js';
+import { ctrOf } from '../ctr/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
 // The certification of a client bill (part 22.04): what the client certified item by item, the deductions the client made, the differences from what was submitted with their reasons, the disputed quantities carried forward, the GST on the certified value and the due date of the receivable. A difference of more than the allowed percentage needs the commercial manager as well.
 // Money is paise inside and rupees in the API; quantities x1000; rates x10000.
@@ -64,7 +66,7 @@ export function createCertService({ db, base }) {
       out.push({ kind: d.kind, label: d.label, submitted: d.amount, certified: cert, reason: given2?.reason ?? null, added: false });
     }
     for (const x of deductions) { if (done.has(x) || bd.some((d) => d.kind === x.kind)) continue; if (paise(x.certified) > 0) { if ((x.reason ?? '').trim().length < 3) fail([{ field: 'reason', message: `${DEDUCTION_KIND[x.kind]}: say why the client made this deduction` }]); out.push({ kind: x.kind, label: x.label ?? DEDUCTION_KIND[x.kind], submitted: 0, certified: paise(x.certified), reason: x.reason, added: true }); } }
-    const dTotal = out.reduce((n, x) => n + x.certified, 0); const net = taxable + gst.total - dTotal; const subGross = bill.gross_paise; const diffGross = subGross - gross; const diffNet = bill.net_paise - net;
+    const dTotal = out.reduce((n, x) => n + x.certified, 0); const net = taxable + gst.total + (bill.secured_paise ?? 0) - dTotal; const subGross = bill.gross_paise; const diffGross = subGross - gross; const diffNet = bill.net_paise - net;
     const pctGross = subGross > 0 ? Math.round((diffGross * 10000) / subGross) : 0; const pctNet = bill.net_paise > 0 ? Math.round((diffNet * 10000) / bill.net_paise) : 0; const bp = Math.abs(pctGross) >= Math.abs(pctNet) ? pctGross : pctNet; const big = Math.abs(bp) > Math.round(num(companyId, 'bill.cert.diff_pct') * 100) ? 1 : 0;
     const disputed = rows.filter((x) => x.carryForward).reduce((n, x) => n + (x._sub - x._cert), 0); const terms = JSON.parse(db.prepare('SELECT payment_terms_json FROM ctr_contracts WHERE id = ?').get(bill.contract_id)?.payment_terms_json || '{}');
     return { rows, gross, esc, escReason: escalationReason, taxable, gst, deductions: out, dTotal, net, subGross, diffGross, diffNet, bp, big, disputed, due: addDays(certDate, Number(terms.paymentDays ?? 0)) };
@@ -74,7 +76,7 @@ export function createCertService({ db, base }) {
   const view = (actor, r, detail = false) => {
     const c0 = flow.can(actor, r); const bill = db.prepare('SELECT bill_no, client_ref, sent_on FROM bill_client_bills WHERE id = ?').get(r.bill_id); const inv = db.prepare("SELECT id, invoice_no, status FROM bill_tax_invoices WHERE certification_id = ? AND deleted_at IS NULL AND status NOT IN ('CANCELLED', 'REJECTED') ORDER BY id DESC LIMIT 1").get(r.id); const gst = JSON.parse(r.certified_gst_json || '{}');
     const o = { id: r.id, docNo: r.doc_no, certNo: r.cert_no, projectId: r.org_project_id, project: pcode(r.org_project_id), contractId: r.contract_id, billId: r.bill_id, billNo: bill?.bill_no, certDate: r.cert_date, sentOn: bill?.sent_on, submittedGross: rs(r.submitted_gross_paise), submittedNet: rs(r.submitted_net_paise), certifiedGross: rs(r.certified_gross_paise), certifiedEscalation: rs(r.certified_escalation_paise), certifiedTaxable: rs(r.certified_taxable_paise), certifiedGst: rs(r.certified_gst_paise), cgst: rs(gst.cgst ?? 0), sgst: rs(gst.sgst ?? 0), igst: rs(gst.igst ?? 0), certifiedDeductions: rs(r.certified_deductions_paise), certifiedNet: rs(r.certified_net_paise),
-      diffGross: rs(r.diff_gross_paise), diffNet: rs(r.diff_net_paise), diffPct: r.diff_pct_bp / 100, bigDiff: r.big_diff === 1, disputed: rs(r.disputed_paise), dueDate: r.due_date, fileRef: r.file_ref, notes: r.notes, invoiceId: inv?.id ?? null, invoiceNo: inv?.invoice_no ?? null, status: r.status, statusLabel: STATUS[r.status], version: r.version, requestedBy: r.requested_by, can: { ...c0, amend: false, invoice: r.status === 'APPROVED' && !inv && may(actor, 'bill.tax_invoice.create', r.org_project_id, r.org_site_id) } };
+      diffGross: rs(r.diff_gross_paise), diffNet: rs(r.diff_net_paise), diffPct: r.diff_pct_bp / 100, bigDiff: r.big_diff === 1, disputed: rs(r.disputed_paise), dueDate: r.due_date, fileRef: r.file_ref, notes: r.notes, invoiceId: inv?.id ?? null, claimId: r.claim_id ?? null, claimNo: r.claim_id ? db.prepare('SELECT claim_no FROM ctr_claims WHERE id = ?').get(r.claim_id)?.claim_no ?? null : null, canRaiseClaim: r.status === 'APPROVED' && !r.claim_id && r.diff_net_paise > 0 && may(actor, 'ctr.claim.create', r.org_project_id) && isEnabled(db, 'ff.bill.pack30', { companyId: r.company_id }), invoiceNo: inv?.invoice_no ?? null, status: r.status, statusLabel: STATUS[r.status], version: r.version, requestedBy: r.requested_by, can: { ...c0, amend: false, invoice: r.status === 'APPROVED' && !inv && may(actor, 'bill.tax_invoice.create', r.org_project_id, r.org_site_id) } };
     if (detail) Object.assign(o, flow.approveInfo(actor, r), { items: JSON.parse(r.items_json).map(({ _sub, _cert, ...x }) => x), deductions: JSON.parse(r.certified_deductions_json).map((x) => ({ kind: x.kind, label: x.label, submitted: rs(x.submitted), certified: rs(x.certified), reason: x.reason, added: x.added })), escalationReason: gst.escalationReason ?? null, submittedEscalation: rs(db.prepare('SELECT escalation_paise AS e FROM bill_client_bills WHERE id = ?').get(r.bill_id)?.e ?? 0), cancelReason: r.cancel_reason });
     return o;
   };
@@ -122,6 +124,29 @@ export function createCertService({ db, base }) {
         .map((x) => ({ billId: x.id, billNo: x.bill_no, periodTo: x.period_to, sentOn: x.sent_on, submittedGross: rs(x.gross_paise), submittedNet: rs(x.net_paise), certId: x.cid, certNo: x.cert_no, certDate: x.cert_date, certifiedGross: x.cid ? rs(x.certified_gross_paise) : null, certifiedNet: x.cid ? rs(x.certified_net_paise) : null, diffGross: x.cid ? rs(x.diff_gross_paise) : null, diffPct: x.cid ? x.diff_pct_bp / 100 : null, bigDiff: x.big_diff === 1, disputed: rs(x.disputed_paise ?? 0), daysToCertify: x.cid ? daysBetween(x.cert_date, x.sent_on) : null, certStatus: x.cstatus ?? 'NOT_CERTIFIED' })).filter((x) => !q.differencesOnly || (x.diffGross ?? 0) !== 0);
       const certd = rows.filter((x) => x.certId); const sum = (k) => Math.round(certd.reduce((n, x) => n + (x[k] ?? 0), 0) * 100) / 100;
       return { projectId: pj.id, project: pcode(pj.id), rows, totals: { bills: rows.length, certified: certd.length, waiting: rows.length - certd.length, submittedGross: Math.round(rows.reduce((n, x) => n + x.submittedGross, 0) * 100) / 100, certifiedGross: sum('certifiedGross'), diffGross: sum('diffGross'), disputed: sum('disputed'), avgDays: certd.length ? Math.round(certd.reduce((n, x) => n + x.daysToCertify, 0) / certd.length) : null }, thresholdPct: num(actor.companyId, 'bill.cert.diff_pct') };
+    },
+    /**
+     * PACK-30 (ff.bill.pack30): the value the client did not certify is raised as a cost claim on the contract (21.06), with the items, the
+     * escalation and the deductions that differ in its entitlement; the claim is linked to the certification, once.
+     */
+    raiseClaim(actor, id, b) {
+      const r = flow.row(actor, id, 'bill.certification.view'); if (!isEnabled(db, 'ff.bill.pack30', { companyId: r.company_id })) throw unprocessable('Claims from certification differences are not switched on for this company.');
+      if (!may(actor, 'ctr.claim.create', r.org_project_id)) throw forbidden('You may not raise claims on this project (permission ctr.claim.create).');
+      if (r.status !== 'APPROVED') throw unprocessable('Only an approved certification has a difference to claim.'); if (r.claim_id) throw conflict('A claim was raised for this certification already.');
+      if (b.rowVersion != null && b.rowVersion !== r.version) throw conflict('Someone changed this; reload it.');
+      const short = r.diff_net_paise; if (!(short > 0)) throw unprocessable('The client certified the bill in full: there is no difference to claim.');
+      const bill = db.prepare('SELECT bill_no FROM bill_client_bills WHERE id = ?').get(r.bill_id); const items = JSON.parse(r.items_json).filter((x) => x._sub > x._cert && !x.carryForward);
+      const lines = [...items.map((x) => `${x.code}: submitted ${x.submittedQty}, certified ${x.certifiedQty} (${D(x._sub - x._cert)})${x.reason ? `; client: ${x.reason}` : ''}`),
+        ...JSON.parse(r.certified_deductions_json).filter((x) => x.certified !== x.submitted).map((x) => `${x.label}: submitted ${D(x.submitted)}, certified ${D(x.certified)}${x.reason ? `; client: ${x.reason}` : ''}`)];
+      const entitlement = [`Bill ${bill?.bill_no ?? r.bill_id}, certificate ${r.cert_no} of ${r.cert_date}: net submitted ${D(r.submitted_net_paise)}, certified ${D(r.certified_net_paise)}, short by ${D(short)}${r.disputed_paise > 0 ? ` (of which ${D(r.disputed_paise)} carried forward to the next bill and not claimed here)` : ''}.`, ...lines, b.note ?? ''].filter(Boolean).join('\n').slice(0, 4000);
+      const claims = ctrOf(db)?.svc?.claims; if (!claims) throw unprocessable('The contract claims (21.06) are not available.');
+      return transaction(db, () => {
+        const c = claims.create(actor, { projectId: r.org_project_id, siteId: r.org_site_id ?? null, contractId: r.contract_id, claimType: 'COST', title: `Certification difference: ${bill?.bill_no ?? ''} certificate ${r.cert_no}`.slice(0, 200), eventDate: r.cert_date, clauseRefs: b.clauseRefs ?? null, entitlement, eventIds: [] });
+        db.prepare('UPDATE bill_certifications SET claim_id = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(c.id, actor.user, nowIso(), r.id);
+        audit(actor, 'bill_certifications', r.id, 'claim_raised', r.company_id, { newValues: { claimId: c.id, claimNo: c.claimNo, short: rs(short) } });
+        evt('bill.certification.claim_raised', actor, r.company_id, 'bill_certifications', r.id, { certId: r.id, certNo: r.cert_no, billId: r.bill_id, claimId: c.id, claimNo: c.claimNo, amount: rs(short) }, r.org_project_id);
+        return { certification: certs.get(actor, r.id), claim: { id: c.id, claimNo: c.claimNo, title: c.title } };
+      });
     },
     exportCsv(actor) { gate(actor, 'bill.certification.export', 'export certifications'); const l = certs.list(actor, { page: 1, pageSize: 100 }); const headers = ['Certificate', 'Bill', 'Project', 'Certified on', 'Submitted', 'Certified', 'Difference %', 'Certified net', 'Approval']; const rows = l.data.map((x) => [x.certNo, x.billNo, x.project, x.certDate, x.submittedGross, x.certifiedGross, x.diffPct, x.certifiedNet, x.statusLabel]); audit(actor, 'bill_certifications', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `certifications-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
     importRows(actor, { rows }) {

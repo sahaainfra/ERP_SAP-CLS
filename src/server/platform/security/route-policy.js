@@ -5092,6 +5092,7 @@ export const ROUTE_POLICY = [
   { m: 'PATCH', p: '/api/v1/bill/certifications/:id', g: 'permission', k: 'bill.certification.edit', s: 'parseCertUpdate', scope: 'company', rate: 'write', audit: true },
   { m: 'DELETE', p: '/api/v1/bill/certifications/:id', g: 'permission', k: 'bill.certification.delete', s: 'parseId', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/:id/submit', g: 'permission', k: 'bill.certification.submit', s: 'parseId', scope: 'company', rate: 'write', audit: true },
+  { m: 'POST', p: '/api/v1/bill/certifications/:id/claim', g: 'permission', k: 'ctr.claim.create', s: 'parseCertClaim', scope: 'company', rate: 'write', audit: true }, // PACK-30: the certification difference raised as a cost claim
   { m: 'POST', p: '/api/v1/bill/certifications/:id/withdraw', g: 'permission', k: 'bill.certification.view', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/:id/cancel', g: 'permission', k: 'bill.certification.cancel', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/:id/amend', g: 'permission', k: 'bill.certification.amend', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
