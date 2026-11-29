@@ -2536,6 +2536,8 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/site/dprs/:id/amend', g: 'permission', k: 'site.dpr.amend', s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/site/dprs/:id/history', g: 'permission', k: 'site.dpr.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/site/dprs/:id/print', g: 'permission', k: 'site.dpr.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/site/dprs/:id/share-pdf', g: 'permission', k: 'site.dpr.print', s: 'parseShareQ', scope: 'company', rate: 'export', audit: true }, // PACK-34: the report to share as a PDF, en or hi
+  { m: 'GET', p: '/api/v1/site/dprs/:id/share-text', g: 'permission', k: 'site.dpr.print', s: 'parseShareTextQ', scope: 'company', rate: 'export', audit: true }, // PACK-34: the report to share as text, en, hi or te
   { m: 'GET', p: '/api/v1/site/dprs/:id/pdf', g: 'permission', k: 'site.dpr.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
   { m: 'PATCH', p: '/api/v1/site/dprs/:id/photos/:fileId', g: 'permission', k: 'site.dpr.edit', s: 'parsePhoto', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/site/weather', g: 'permission', k: 'site.weather.view', s: null, scope: 'company', rate: 'read', audit: false },

@@ -57,6 +57,8 @@ const sections = { work: z.array(workLine).max(200), labour: z.array(labourLine)
 const dprHeader = { weatherCode: optWeather, rainMm: z.number().int().min(0).max(2000).nullish().transform((v) => v ?? null), weatherRef: optText(80), summary: optText(4000), workFrontId: optId };
 export const parseDprCreate = (b) => parse(z.object({ siteId: id, dprDate: day, supervisor: optText(80), scope: z.enum(['SITE', 'SUPERVISOR']).optional(), usePrefill: z.boolean().optional(), ...dprHeader, ...Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, v.optional()])) }).strict(), b ?? {});
 export const parseDprUpdate = (b) => given(parse(z.object({ supervisor: optText(80), ...dprHeader, ...Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, v.optional()])), rowVersion: z.number().int().min(1).optional() }).strict(), b ?? {}), b);
+export const parseShareQ = (q) => parse(z.object({ lang: z.enum(['en', 'hi']).default('en') }).strict(), q ?? {}); // PACK-34: the PDF in English or Hindi (Telugu needs a shaping engine, D-893)
+export const parseShareTextQ = (q) => parse(z.object({ lang: z.enum(['en', 'hi', 'te']).default('en') }).strict(), q ?? {}); // PACK-34: the text to share, also in Telugu
 export const parsePrefillQ = (q) => parse(z.object({ siteId: id, date: day, scope: z.enum(['SITE', 'SUPERVISOR']).optional(), supervisor: optText(80) }).strict(), q ?? {});
 export const parseDprRangeQ = (q) => parse(z.object({ from: day.optional(), to: day.optional(), projectId: id.optional(), siteId: id.optional() }).strict(), q ?? {});
 const reportQ = { period: z.enum(['DAY', 'WEEK', 'MONTH', 'RANGE']).optional(), date: day.optional(), from: day.optional(), to: day.optional(), projectId: id.optional(), siteId: id.optional() };

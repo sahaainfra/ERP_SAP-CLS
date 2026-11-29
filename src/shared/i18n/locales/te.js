@@ -160,6 +160,13 @@ export default {
     'amount.label': 'మొత్తం అక్షరాలలో',
   },
   site: {
+    "dpr.sharePdf": "పీడీఎఫ్ పంచుకోండి",
+    "dpr.shareText": "వాట్సాప్‌లో పంచుకోండి",
+    "dpr.shared.shared": "పంచుకున్నారు",
+    "dpr.shared.downloaded": "పీడీఎఫ్ డౌన్‌లోడ్ అయింది; ఫైళ్ల నుండి పంచుకోండి",
+    "dpr.shared.whatsapp": "నివేదికతో వాట్సాప్ తెరుచుకుంది",
+    "dpr.shared.cancelled": "పంచుకోలేదు",
+    "dpr.shared.error": "నివేదికను పంచుకోలేకపోయాము",
     'recon.title': 'కాంట్రాక్టర్ వారీగా హాజరు మరియు DPR కార్మికుల సంఖ్య',
     'recon.attendance': 'హాజరు',
     'recon.reported': 'ఆమోదించిన DPR కార్మికుల సంఖ్య',
