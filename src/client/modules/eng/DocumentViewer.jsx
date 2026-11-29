@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
-import { fetchContent, saveBlob, useAddAnnotation, useAnnotations, useSetAnnotation } from '../../platform/documents/api.js';
+import { fetchContent, saveBlob, useAddAnnotation, useAnnotations, useModelSummary, useSetAnnotation } from '../../platform/documents/api.js';
+import { useT } from '../../platform/i18n/index.js';
 import { errorInfo } from '../core/pages/ui.jsx';
 
 // The viewer (part 04.10, FR-07): a PDF is drawn page by page in the browser (pdf.js), a picture as it is; markups are drawn over each page as a layer and saved with the revision, never in the file.
@@ -97,6 +98,22 @@ export function PdfPages({ buffer, render }) {
   );
 }
 
+/** PACK-33 (ADR-794): a BIM model (IFC) is summarised from its text; the 3D viewer is planned, not built, and the panel says so. */
+function ModelSummary({ versionId }) {
+  const t = useT('engg'); const q = useModelSummary(versionId); const nf = new Intl.NumberFormat('en-IN');
+  if (q.isPending) return <Skeleton label={t('bim.title')} rows={2} />; if (q.isError) return <p className="muted" data-testid="bim-summary-unavailable">{q.error?.status === 404 ? t('bim.off') : q.error?.message}</p>;
+  const m = q.data; if (!m.valid) return <p className="muted">{t('bim.invalid')}</p>;
+  return (
+    <section aria-label={t('bim.title')} data-testid="bim-summary" className="mdm-panel">
+      <h3>{t('bim.title')}</h3>
+      <p>{t('bim.line', { schema: m.schema ?? '—', app: m.application ?? '—', n: nf.format(m.entities) })}</p>
+      <p className="muted small">{[m.name, m.timestamp, (m.authors ?? []).join(', '), (m.organisations ?? []).join(', ')].filter(Boolean).join(' · ')}{m.truncated ? ` · ${t('bim.truncated')}` : ''}</p>
+      {m.keyElements.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="bim-elements"><thead><tr><th>{t('bim.element')}</th><th className="num">{t('bim.count')}</th></tr></thead><tbody>{m.keyElements.map((k) => <tr key={k.type}><td>{k.type}</td><td className="num">{nf.format(k.count)}</td></tr>)}</tbody></table></div>}
+      <p className="notice" role="note" data-testid="bim-no-viewer">{t('bim.noViewer')}</p>
+    </section>
+  );
+}
+
 export default function DocumentViewer({ version, canMark }) {
   const [file, setFile] = useState(null);
   const [error, setError] = useState(null);
@@ -141,7 +158,8 @@ export default function DocumentViewer({ version, canMark }) {
         {isPdf && <PdfPages buffer={file.buffer} render={(p) => (
           <div key={p.n} className="doc-page" style={{ width: p.width, height: p.height }} data-testid={`page-${p.n}`}><img src={p.url} width={p.width} height={p.height} alt={`Page ${p.n}`} />{layer(p.n, p.width, p.height)}</div>)} />}
         {img && <div className="doc-page" style={{ maxWidth: '100%' }} data-testid="page-1"><ImageWithLayer src={img} layer={layer} /></div>}
-        {!isPdf && !img && <p className="muted">This kind of file ({file.name.split('.').pop()}) cannot be shown here. Download it to open it.</p>}
+        {!isPdf && !img && /\.ifc$/i.test(file.name) && <ModelSummary versionId={version.id} />}
+        {!isPdf && !img && !/\.ifc$/i.test(file.name) && <p className="muted">This kind of file ({file.name.split('.').pop()}) cannot be shown here. Download it to open it.</p>}
       </div>
       <section aria-label="Markups" data-testid="markup-list">
         <h3>Markups ({items.length})</h3>

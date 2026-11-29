@@ -3928,6 +3928,17 @@ export default {
     "rap.addon.escalation": "ధరల పెరుగుదల",
     "ra.calc.lineN": "పంక్తి {n}: {what}",
   },
+  // PACK-33: the BIM model summary
+  engg: {
+    "bim.title": "బీఐఎం మోడల్ (IFC)",
+    "bim.line": "స్కీమా {schema}, {app} తో తయారైంది: {n} ఎంటిటీలు",
+    "bim.element": "అంశం",
+    "bim.count": "సంఖ్య",
+    "bim.truncated": "మొదటి 64 MB మాత్రమే చదివారు",
+    "bim.invalid": "ఈ ఫైల్ చదవగలిగే IFC మోడల్ కాదు.",
+    "bim.off": "బీఐఎం మోడల్ సారాంశాలు ఆన్ చేయలేదు.",
+    "bim.noViewer": "మోడల్ 3D వీక్షణ ఇంకా నిర్మించలేదు. ఫైల్‌ను డౌన్‌లోడ్ చేసి బీఐఎం వ్యూయర్‌లో తెరవండి; పై సారాంశం ఫైల్ నుండే చదివింది.",
+  },
   qa: {
     // PACK-28 (D-884): the RMC figures on the traceability, cost period and plant pages; the other keys of the namespace show in English
     "ct.batchOf": "బ్యాచ్ {batch}, ప్లాంట్ {plant}, మిక్స్ {mix}",

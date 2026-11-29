@@ -10,6 +10,8 @@ const B = '/doc';
 
 export const useDocuments = (filters) => useQuery({ queryKey: [...DOC, 'list', filters], queryFn: () => unwrap(api.get(`${B}/documents?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
 export const useDocument = (id) => useQuery({ queryKey: [...DOC, 'document', id], queryFn: () => unwrap(api.get(`${B}/documents/${id}`)), enabled: Boolean(id), retry: false });
+/** PACK-33: what a BIM model (IFC) revision holds, read on the server from its text (no 3D view). */
+export const useModelSummary = (id, enabled = true) => useQuery({ queryKey: [...DOC, 'model', id], queryFn: () => unwrap(api.get(`${B}/versions/${id}/model`)), enabled: Boolean(id) && enabled, retry: false });
 export const useVersionLocate = (id) => useQuery({ queryKey: [...DOC, 'locate', id], queryFn: () => unwrap(api.get(`${B}/versions/${id}`)), enabled: Boolean(id), retry: false });
 export const useFolders = (projectId) => useQuery({ queryKey: [...DOC, 'folders', projectId ?? 0], queryFn: () => unwrap(api.get(`${B}/folders?${qs({ projectId })}`)), retry: false });
 export const useDocTypes = () => useQuery({ queryKey: [...DOC, 'types'], queryFn: () => unwrap(api.get(`${B}/types`)), retry: false, staleTime: 60_000 });
