@@ -12,6 +12,9 @@ import { workflowOf } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { issueNumber } from '../core/numbering/service.js';
 import { isoOf, ordOf } from '../plan/cpm.js';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { renderPdf } from '../eng/tpl-pdf.js';
+import { SHARE_CSS, dprShareHtml, dprShareText } from './dpr-share.js';
 
 // The Daily Progress Report (part 14.02): the single daily record of site execution, prefilled from the day's work authorisations (14.01), the attendance (07.06), the material issues and the plant logs
 // booked against them, confirmed or adjusted with a reason, sent by the cut-off, approved by the construction manager or the project manager and locked; a change after approval is an amendment that the
@@ -380,6 +383,18 @@ export function createDprService({ db, dayContext = () => null }) {
         + `<h3>Equipment</h3>${tbl(['Equipment', 'Worked h', 'Idle h', 'Breakdown h', 'Log'], v.equipment.map((x) => [x.label, x.hoursWorked, x.hoursIdle, x.hoursBreakdown, x.logRef]))}`
         + `<h3>Observations</h3>${tbl(['Kind', 'Note'], v.notes.map((x) => [x.typeLabel, x.text]))}<h3>Photos</h3>${tbl(['Photo', 'Caption', 'Taken', 'Position'], v.photos.map((x) => [x.name, x.caption, String(x.takenAt ?? '').slice(0, 16).replace('T', ' '), x.lat == null ? '' : `${x.lat}, ${x.lng}`]))}`
         + `<p>${v.approvedAt ? `Approved by ${esc(v.approvedBy)} on ${esc(v.approvedAt.slice(0, 10))}` : `Prepared by ${esc(v.requestedBy ?? '')}`}</p></body></html>`;
+    },
+    /** PACK-34 (ff.site.pack34, ADR-795): the report as a PDF to share from the phone, in English, Hindi or Telugu, drawn by the shaped renderer. */
+    async sharePdf(actor, id, lang = 'en') {
+      const r = row(actor, id, 'site.dpr.print'); if (!isEnabled(db, 'ff.site.pack34', { companyId: r.company_id })) throw notFound('Sharing the report as a PDF is not switched on for this company.');
+      const v = view(actor, r, { detail: true }); const co = db.prepare('SELECT legal_name FROM org_companies WHERE id = ?').get(r.company_id)?.legal_name ?? ''; audit(actor, 'site_dprs', r.id, 'share_pdf', r.company_id, { newValues: { lang } });
+      const out = await renderPdf(dprShareHtml(v, co, lang), { css: SHARE_CSS, title: `${v.docNo} ${v.dprDate}`, author: co });
+      return { buffer: out.buffer, contentType: 'application/pdf', fileName: `${String(v.docNo).replace(/\W+/g, '-')}-${lang}.pdf` };
+    },
+    /** PACK-34: the report as a short message to share (WhatsApp or SMS from the phone), in English, Hindi or Telugu; the phone draws the script itself. */
+    shareText(actor, id, lang = 'en') {
+      const r = row(actor, id, 'site.dpr.print'); if (!isEnabled(db, 'ff.site.pack34', { companyId: r.company_id })) throw notFound('Sharing the report is not switched on for this company.');
+      const v = view(actor, r, { detail: true }); audit(actor, 'site_dprs', r.id, 'share_text', r.company_id, { newValues: { lang } }); return { lang, text: dprShareText(v, lang) };
     },
     /** The report as a PDF in the company's format (FR-06): a header with the facts of the day, then each section as rows. */
     pdf(actor, id) {

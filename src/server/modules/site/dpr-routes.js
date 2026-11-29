@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { parseDprCreate, parseDprRangeQ, parseDprReportExportQ, parseDprReportQ, parseDprSiteQ, parseDprUpdate, parseId, parsePhoto, parsePrefillQ, parseReason } from './validators.js';
+import { parseShareQ, parseShareTextQ, parseDprCreate, parseDprRangeQ, parseDprReportExportQ, parseDprReportQ, parseDprSiteQ, parseDprUpdate, parseId, parsePhoto, parsePrefillQ, parseReason } from './validators.js';
 
 /** /api/v1/site/dprs: the daily progress report, its reports and its compliance (part 14.02). Rights and scope are checked in the services. */
 export function dprRoutes(svc, { exportsOf }, { idempotent, idempotentRequired }) {
@@ -27,6 +27,8 @@ export function dprRoutes(svc, { exportsOf }, { idempotent, idempotentRequired }
   r.get('/:id/history', (req, res) => ok(res, d.history(req.actor, pid(req))));
   r.get('/:id/print', (req, res) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(d.print(req.actor, pid(req))));
   r.get('/:id/pdf', (req, res) => file(res, d.pdf(req.actor, pid(req))));
+  r.get('/:id/share-pdf', async (req, res, next) => { try { file(res, await d.sharePdf(req.actor, pid(req), parseShareQ(req.query).lang)); } catch (e) { next(e); } }); // PACK-34
+  r.get('/:id/share-text', (req, res) => ok(res, d.shareText(req.actor, pid(req), parseShareTextQ(req.query).lang))); // PACK-34
   r.patch('/:id/photos/:fileId', idempotent, (req, res) => ok(res, d.photo(req.actor, pid(req), parseId(req.params.fileId), parsePhoto(req.body))));
   return r;
 }
