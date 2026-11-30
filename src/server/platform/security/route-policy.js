@@ -2538,6 +2538,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/site/dprs/:id/print', g: 'permission', k: 'site.dpr.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/site/dprs/:id/share-pdf', g: 'permission', k: 'site.dpr.print', s: 'parseShareQ', scope: 'company', rate: 'export', audit: true }, // PACK-34: the report to share as a PDF, en or hi
   { m: 'GET', p: '/api/v1/site/dprs/:id/share-text', g: 'permission', k: 'site.dpr.print', s: 'parseShareTextQ', scope: 'company', rate: 'export', audit: true }, // PACK-34: the report to share as text, en, hi or te
+  { m: 'GET', p: '/api/v1/site/dprs/:id/print-a4', g: 'permission', k: 'site.dpr.print', s: 'parsePrintA4Q', scope: 'company', rate: 'export', audit: true }, // PACK-36: A4 with letterhead, en/hi/te (Telugu PDF, D-893)
   { m: 'GET', p: '/api/v1/site/dprs/:id/pdf', g: 'permission', k: 'site.dpr.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
   { m: 'PATCH', p: '/api/v1/site/dprs/:id/photos/:fileId', g: 'permission', k: 'site.dpr.edit', s: 'parsePhoto', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/site/weather', g: 'permission', k: 'site.weather.view', s: null, scope: 'company', rate: 'read', audit: false },
@@ -2802,6 +2803,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/proc/purchase-orders/:id/import', g: 'permission', k: 'proc.purchase_order.edit', s: 'parsePoImport', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/proc/purchase-orders/:id/history', g: 'permission', k: 'proc.purchase_order.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/proc/purchase-orders/:id/print', g: 'permission', k: 'proc.purchase_order.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/proc/purchase-orders/:id/print-a4', g: 'permission', k: 'proc.purchase_order.print', s: 'parsePrintA4Q', scope: 'company', rate: 'export', audit: true }, // PACK-36: A4 with letterhead, en/hi/te
   { m: 'GET', p: '/api/v1/proc/vendor-po/:token', g: 'public', k: null, s: 'parseToken', scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/proc/vendor-po/:token/acknowledge', g: 'public', k: null, s: 'parseVendorAck', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/proc/vendor-po/:token/dispatch', g: 'public', k: null, s: 'parseDispatch', scope: 'company', rate: 'write', audit: true },
@@ -3934,6 +3936,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/pay/payslips/generate', g: 'permission', k: 'pay.payslip.generate', s: 'parsePayslipGenerate', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/pay/payslips/email', g: 'permission', k: 'pay.payslip.distribute', s: 'parsePayslipEmail', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/pay/payslips/:id/download', g: 'record', k: null, s: null, scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/pay/payslips/:id/print-a4', g: 'record', k: null, s: 'parsePrintA4Q', scope: 'company', rate: 'export', audit: true }, // PACK-36: A4 with letterhead, en/hi/te; the owner or pay.payslip.view
   { m: 'GET', p: '/api/v1/pay/fnf', g: 'permission', k: 'pay.fnf.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/pay/fnf/candidates', g: 'permission', k: 'pay.fnf.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/pay/fnf/export', g: 'permission', k: 'pay.fnf.export', s: null, scope: 'company', rate: 'export', audit: true },
@@ -5086,6 +5089,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/bill/client-bills/:id/send', g: 'permission', k: 'bill.client_bill.send', s: 'parseCbSend', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/bill/client-bills/:id/history', g: 'permission', k: 'bill.client_bill.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bill/client-bills/:id/print', g: 'permission', k: 'bill.client_bill.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/bill/client-bills/:id/print-a4', g: 'permission', k: 'bill.client_bill.print', s: 'parsePrintA4Q', scope: 'company', rate: 'export', audit: true }, // PACK-36: A4 with letterhead, en/hi/te
   { m: 'GET', p: '/api/v1/bill/certifications/options', g: 'permission', k: 'bill.certification.create', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bill/certifications/export', g: 'permission', k: 'bill.certification.export', s: null, scope: 'company', rate: 'export', audit: true },
   { m: 'POST', p: '/api/v1/bill/certifications/import', g: 'permission', k: 'bill.certification.create', s: 'parseImport', scope: 'company', rate: 'write', audit: true },

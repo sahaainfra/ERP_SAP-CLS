@@ -31,6 +31,7 @@ import { readOnlyGuard } from './modules/admin/control.js';
 import { blockedFetch, markSandbox, sandboxOf } from './platform/sandbox/index.js';
 import { integrationsOf } from './platform/integrations/index.js';
 import { apiPlatformOf } from './modules/admin/apiplatform.js';
+import { runWithContext } from './platform/observability/context.js';
 
 const sameToken = (a, b) => {
   const x = Buffer.from(a);
@@ -123,6 +124,9 @@ export function createApp({ config, db, logger = createLogger(), buildInfo = loa
 
   const api = express.Router();
   api.use(authenticate(config, identity.resolver, authz));
+  // PACK-36: what an export needs to know about the request it runs in (its database and company), under a key of its own so nothing else
+  // reads it; the shaped PDF writer checks the company's flag with it (platform/export/index.js shapedOn)
+  api.use((req, _res, next) => runWithContext({ exportScope: { db, companyId: req.actor?.companyId ?? null } }, next));
   api.use(onboardingGate);
   api.use(elevationLogger(db));
   // a refused request is a security event (part 02.06, FR-04)

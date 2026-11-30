@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { notFound } from '../../platform/http/errors.js';
 import * as v from './validators.js';
+import { parsePrintA4Q } from '../../platform/export/print-labels.js';
 
 /** /api/v1/bill: the measurement book (part 22.01, flag ff.bill.p2201); later the billing parts of the module. */
 export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
@@ -78,6 +79,7 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.post('/client-bills/:id/send', idempotentRequired, (req, res) => ok(res, clientBills.send(req.actor, pid(req), v.parseCbSend(req.body))));
   r.get('/client-bills/:id/history', (req, res) => ok(res, clientBills.history(req.actor, pid(req))));
   r.get('/client-bills/:id/print', (req, res) => file(res, clientBills.print(req.actor, pid(req))));
+  r.get('/client-bills/:id/print-a4', (req, res) => file(res, clientBills.printA4(req.actor, pid(req), parsePrintA4Q(req.query)))); // PACK-36
   r.use(['/certifications', '/tax-invoices', '/cert-analysis'], gate4);
   r.get('/certifications/options', (req, res) => ok(res, certifications.options(req.actor)));
   r.get('/certifications/submitted', (req, res) => ok(res, certifications.submitted(req.actor, v.parseBillIdQ(q(req)).billId)));

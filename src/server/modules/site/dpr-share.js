@@ -5,7 +5,7 @@
 
 export const SHARE_LANGS = ['en', 'hi', 'te']; // the text; the PDF is en or hi
 
-const L = {
+export const DPR_LABELS = {
   en: { title: 'Daily progress report', notApproved: 'NOT AN APPROVED REPORT', site: 'Site', date: 'Date', by: 'Report of', weather: 'Weather', rain: 'rain', work: 'Work done', activity: 'Activity', location: 'Location', qty: 'Quantity', unit: 'Unit', pct: '% of WA', labour: 'Labour', category: 'Category', contractor: 'Contractor', trade: 'Trade', headcount: 'Headcount', manDays: 'Man-days', materials: 'Materials consumed', item: 'Item', equipment: 'Equipment', worked: 'Worked h', idle: 'Idle h', breakdown: 'Breakdown h', notes: 'Observations', photos: 'Photos', none: 'None.', approvedBy: 'Approved by', preparedBy: 'Prepared by', late: 'sent late' },
   hi: { title: 'दैनिक प्रगति रिपोर्ट', notApproved: 'स्वीकृत रिपोर्ट नहीं', site: 'साइट', date: 'तारीख', by: 'रिपोर्ट', weather: 'मौसम', rain: 'वर्षा', work: 'किया गया कार्य', activity: 'गतिविधि', location: 'स्थान', qty: 'मात्रा', unit: 'इकाई', pct: 'WA का %', labour: 'श्रमिक', category: 'श्रेणी', contractor: 'ठेकेदार', trade: 'काम', headcount: 'संख्या', manDays: 'मानव-दिवस', materials: 'उपयोग की गई सामग्री', item: 'सामग्री', equipment: 'उपकरण', worked: 'काम के घंटे', idle: 'खाली घंटे', breakdown: 'खराबी के घंटे', notes: 'टिप्पणियाँ', photos: 'फ़ोटो', none: 'कोई नहीं।', approvedBy: 'स्वीकृत', preparedBy: 'तैयार किया', late: 'देर से भेजी गई' },
   te: { title: 'రోజువారీ పురోగతి నివేదిక', notApproved: 'ఆమోదించిన నివేదిక కాదు', site: 'సైట్', date: 'తేదీ', by: 'నివేదిక', weather: 'వాతావరణం', rain: 'వర్షం', work: 'చేసిన పని', activity: 'పని', location: 'స్థలం', qty: 'పరిమాణం', unit: 'యూనిట్', pct: 'WA లో %', labour: 'కార్మికులు', category: 'వర్గం', contractor: 'కాంట్రాక్టర్', trade: 'వృత్తి', headcount: 'మంది', manDays: 'మనిషి-రోజులు', materials: 'వాడిన సామగ్రి', item: 'సామగ్రి', equipment: 'యంత్రాలు', worked: 'పని గంటలు', idle: 'ఖాళీ గంటలు', breakdown: 'చెడిపోయిన గంటలు', notes: 'పరిశీలనలు', photos: 'ఫోటోలు', none: 'ఏమీ లేవు.', approvedBy: 'ఆమోదించినవారు', preparedBy: 'తయారుచేసినవారు', late: 'ఆలస్యంగా పంపారు' },
@@ -15,7 +15,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 /** The HTML of the shared report (the subset the shaped renderer draws). `v` is the detailed view of the report; `co` the company's legal name. */
 export function dprShareHtml(v, co, lang = 'en') {
-  const t = L[lang] ?? L.en; const n = (x) => (x == null ? '' : String(x));
+  const t = DPR_LABELS[lang] ?? DPR_LABELS.en; const n = (x) => (x == null ? '' : String(x));
   const tr = (c, h = false) => `<tr>${c.map((x) => `<${h ? 'th' : 'td'}>${esc(x)}</${h ? 'th' : 'td'}>`).join('')}</tr>`;
   const tbl = (head, rows) => (rows.length ? `<table>${tr(head, true)}${rows.map((x) => tr(x)).join('')}</table>` : `<p>${esc(t.none)}</p>`);
   return `<header><p>${esc(co)} · ${esc(t.title)} ${esc(v.docNo)}</p></header>`
@@ -36,7 +36,7 @@ export const SHARE_CSS = 'h1 { font-size: 15pt; } h2 { font-size: 11pt; margin-t
 
 /** The report as a short message (WhatsApp, SMS): the facts of the day, one line per section, in the language asked for. */
 export function dprShareText(v, lang = 'en') {
-  const t = L[lang] ?? L.en; const sum = (list, k) => list.reduce((n, x) => n + (Number(x[k]) || 0), 0); const r1 = (x) => Math.round(x * 10) / 10;
+  const t = DPR_LABELS[lang] ?? DPR_LABELS.en; const sum = (list, k) => list.reduce((n, x) => n + (Number(x[k]) || 0), 0); const r1 = (x) => Math.round(x * 10) / 10;
   const lines = [`${t.title} ${v.docNo}${v.status === 'APPROVED' ? '' : ` (${t.notApproved})`}`, `${v.projectCode} ${v.projectName} · ${t.site} ${v.siteCode} · ${t.date} ${v.dprDate}`, `${t.weather}: ${v.weather ?? '—'}${v.rainMm != null ? `, ${t.rain} ${v.rainMm} mm` : ''}`];
   if (v.work.length) lines.push(`${t.work}:`, ...v.work.slice(0, 15).map((x) => `• ${x.activity ?? x.waNo}: ${x.qty} ${x.uom ?? ''}`.trim()));
   lines.push(`${t.labour}: ${sum(v.labour, 'headcount')} ${t.headcount} · ${r1(sum(v.labour, 'manDays'))} ${t.manDays}`);
