@@ -91,9 +91,9 @@ export function createAlertService({ db, engine }) {
   const may = (actor, key, scope) => authz.check(actor, key, scope ?? { companyId: actor.companyId }).allowed;
   const need = (actor, key, what, scope) => { if (!may(actor, key, scope)) throw forbidden(`You may not ${what} (permission ${key}).`); };
   const dsView = (d) => ({ code: d.code, label: d.label, ownerModule: d.ownerModule, entity: d.entity, fields: d.fields });
-  const present = (r) => {
+  const present = (r, companyId = r.company_id) => {
     const rule = core.ruleOf(r);
-    const ds = rule.triggerType === 'SCHEDULE' ? alertDatasets.get(rule.dataset) : null;
+    const ds = rule.triggerType === 'SCHEDULE' ? alertDatasets.live(rule.dataset, db, companyId) : null;
     return { ...rule, id: r.id, ready: rule.triggerType === 'EVENT' || Boolean(ds), awaiting: rule.triggerType === 'SCHEDULE' && !ds ? rule.ownerModule : null, instanceId: r.instance_id, reason: r.reason, createdBy: r.created_by, updatedAt: r.updated_at ?? r.created_at };
   };
   const latest = (companyId, code) => db.prepare("SELECT * FROM alr_rules WHERE company_id = ? AND code = ? AND status IN ('ACTIVE', 'PENDING') AND is_active = 1 ORDER BY rule_version DESC, id DESC").all(companyId, code);
@@ -104,7 +104,7 @@ export function createAlertService({ db, engine }) {
       const own = db.prepare("SELECT r.*, (SELECT COUNT(*) FROM alr_alerts a WHERE a.company_id = r.company_id AND a.rule_code = r.code AND a.status != 'RESOLVED') AS open_alerts, (SELECT COUNT(*) FROM alr_alerts a WHERE a.company_id = r.company_id AND a.rule_code = r.code) AS total_alerts FROM alr_rules r WHERE r.company_id = ? AND r.is_active = 1 AND r.status IN ('ACTIVE', 'PENDING') AND r.id = (SELECT MAX(r2.id) FROM alr_rules r2 WHERE r2.company_id = r.company_id AND r2.code = r.code AND r2.status IN ('ACTIVE', 'PENDING') AND r2.is_active = 1) ORDER BY r.code").all(actor.companyId)
         .map((r) => ({ ...present(r), openAlerts: r.open_alerts, totalAlerts: r.total_alerts, lastRun: db.prepare('SELECT trigger, started_at, matched, created, throttled, errors FROM alr_rule_runs WHERE company_id = ? AND rule_code = ? ORDER BY id DESC LIMIT 1').get(actor.companyId, r.code) ?? null }));
       const adopted = new Set(own.map((r) => r.code));
-      const library = db.prepare("SELECT * FROM alr_rules WHERE company_id IS NULL AND status = 'LIBRARY' ORDER BY owner_module, code").all().map((r) => ({ ...present(r), adopted: adopted.has(r.code) }));
+      const library = db.prepare("SELECT * FROM alr_rules WHERE company_id IS NULL AND status = 'LIBRARY' ORDER BY owner_module, code").all().map((r) => ({ ...present(r, actor.companyId), adopted: adopted.has(r.code) }));
       return { rows: own, library, canEdit: may(actor, 'alr.rule.edit') };
     },
     get(actor, code) {
@@ -129,12 +129,12 @@ export function createAlertService({ db, engine }) {
     propose(actor, b) {
       need(actor, 'alr.rule.edit', 'change the alert rules');
       const input = { ...b, ownerRole: b.ownerRole ?? 'SYSADM' };
-      const ds = input.triggerType === 'SCHEDULE' ? alertDatasets.get(input.dataset) : null;
+      const ds = input.triggerType === 'SCHEDULE' ? alertDatasets.live(input.dataset, db, actor.companyId) : null;
       const problems = checkRule(input, { knownFields: ds ? ds.fields.map((f) => f.key) : null, roles: ROLE_CODES });
       if (!ROLE_CODES.has(input.ownerRole)) problems.push({ field: 'ownerRole', message: `${input.ownerRole} is not a role of the catalogue.` });
       for (const [i, a] of input.actions.entries()) if (a.type === 'webhook' && !db.prepare("SELECT 1 FROM core_connectors WHERE company_id = ? AND code = ? AND is_active = 1 AND deleted_at IS NULL").get(actor.companyId, a.connector)) problems.push({ field: `actions.${i}.connector`, message: `There is no connector "${a.connector}". Set it up under Connectors first.` });
       if (problems.length) throw badRequest('The rule is not valid.', problems);
-      if (input.enabled) core.requireDataset(input);
+      if (input.enabled) core.requireDataset({ ...input, companyId: actor.companyId });
       const external = isExternal(input.actions);
       return transaction(db, () => {
         const old = latest(actor.companyId, input.code);
@@ -164,7 +164,7 @@ export function createAlertService({ db, engine }) {
       if (!lib) throw notFound('That rule is not in the library.');
       if (latest(actor.companyId, code).length) throw conflict('This company already has that rule.');
       const r = core.ruleOf(lib);
-      return rules.propose(actor, { code, name: r.name, description: r.description, triggerType: r.triggerType, eventType: r.eventType, schedule: r.schedule, dataset: r.dataset, condition: r.condition, actions: r.actions, messageTemplate: r.messageTemplate, throttleMinutes: r.throttleMinutes, severity: r.severity, ownerModule: r.ownerModule, ownerRole: r.ownerRole, enabled: enabled && (r.triggerType === 'EVENT' || Boolean(alertDatasets.get(r.dataset))), reason });
+      return rules.propose(actor, { code, name: r.name, description: r.description, triggerType: r.triggerType, eventType: r.eventType, schedule: r.schedule, dataset: r.dataset, condition: r.condition, actions: r.actions, messageTemplate: r.messageTemplate, throttleMinutes: r.throttleMinutes, severity: r.severity, ownerModule: r.ownerModule, ownerRole: r.ownerRole, enabled: enabled && (r.triggerType === 'EVENT' || Boolean(alertDatasets.live(r.dataset, db, actor.companyId))), reason });
     },
     setEnabled(actor, code, enabled, reason) {
       need(actor, 'alr.rule.edit', 'change the alert rules');
@@ -182,7 +182,7 @@ export function createAlertService({ db, engine }) {
       need(actor, 'alr.rule.view', 'see the alert rules');
       let rule;
       if (draft) {
-        const ds = draft.triggerType === 'SCHEDULE' ? alertDatasets.get(draft.dataset) : null;
+        const ds = draft.triggerType === 'SCHEDULE' ? alertDatasets.live(draft.dataset, db, actor.companyId) : null;
         const problems = checkRule(draft, { knownFields: ds ? ds.fields.map((f) => f.key) : null, roles: ROLE_CODES });
         if (problems.length) throw badRequest('The rule is not valid.', problems);
         rule = { ...draft, companyId: actor.companyId, id: 0, version: 0, ownerRole: draft.ownerRole ?? 'SYSADM', ownerModule: draft.ownerModule ?? 'custom', condition: draft.condition ?? {} };

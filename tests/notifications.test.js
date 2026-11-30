@@ -342,3 +342,22 @@ test('PACK-29 D-888 a person who reads Telugu gets the Telugu words where a Telu
   assert.throws(() => d.prepare("INSERT INTO ntf_templates (company_id, code, category, channel, lang, body) VALUES (NULL, 'x.y', 'system', 'IN_APP', 'ta', 'x')").run(), /CHECK constraint failed/);
   await api.close();
 });
+
+test('PACK-37 quiet days: with ff.eng.pack37 on, a whole weekday is quiet (non-urgent messages wait for the next day); urgent ones go; flag off as before', async () => {
+  const { api } = await setup();
+  const n = notificationsOf(api.db); const engine = workflowOf(api.db);
+  api.db.prepare("INSERT INTO iam_users (company_id, username, display_name, email, status, roles_json, created_by, source_type) VALUES (1, 'qd1', 'qd1', 'qd1@example.com', 'ACTIVE', '[\"PM\"]', 't', 'test')").run();
+  const qd = as('PM', 'qd1');
+  const put = await api.call('PUT', `${N}/preferences`, { ...qd, headers: key('p'), body: { categories: { tasks: { EMAIL: true } }, quietHours: { start: '22:00', end: '07:00', days: [0] } } });
+  assert.equal(put.status, 200, JSON.stringify(put.json)); assert.deepEqual(put.json.data.quietHours, { start: '22:00', end: '07:00', days: [0] });
+  assert.equal((await api.call('PUT', `${N}/preferences`, { ...qd, headers: key('p'), body: { quietHours: { start: '22:00', end: '07:00', days: [7] } } })).status, 400);
+  engine.setClock(() => new Date('2026-11-08T06:00:00Z')); // Sunday 8 November, 11:30 in India
+  const fire = (k, priority) => n.notify({ companyId: 1, templateCode: 'workflow.step.notified', recipients: ['user:qd1'], data: { docLabel: 'PO', docRef: k, docTitle: 'x', step: 'S' }, eventKey: k, priority });
+  const status = (k) => api.db.prepare("SELECT d.status FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE d.channel = 'EMAIL' AND n.event_key = ?").get(k)?.status;
+  fire('off-1', 'NORMAL'); assert.equal(status('off-1'), 'PENDING', 'flag off: the day is not quiet');
+  api.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.eng.pack37', 1, 'PACK-37 test', 0, 1)").run();
+  fire('sun-1', 'NORMAL'); fire('sun-urgent', 'URGENT');
+  assert.equal(status('sun-1'), 'DEFERRED', 'a quiet Sunday holds it'); assert.equal(status('sun-urgent'), 'PENDING', 'urgent goes');
+  engine.setClock(() => new Date('2026-11-09T06:00:00Z')); // Monday 11:30 in India: not quiet
+  fire('mon-1', 'NORMAL'); assert.equal(status('mon-1'), 'PENDING');
+});

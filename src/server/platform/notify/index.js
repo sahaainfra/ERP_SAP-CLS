@@ -115,6 +115,19 @@ function createNotifications(db) {
     return { categories, digest: all?.digest ?? 'INSTANT', quietHours: all?.quiet_hours_json ? JSON.parse(all.quiet_hours_json) : null, version: all?.version ?? null, categoryVersions: Object.fromEntries(rows.map((r) => [r.category, r.version])) };
   }
   const languageOf = (companyId, user) => db.prepare('SELECT language FROM ui_user_preferences WHERE company_id = ? AND user_ref = ? AND is_active = 1').get(companyId, user)?.language ?? 'en';
+  // PACK-37 (ff.eng.pack37): whole quiet days (a weekly off), as weekdays in India (0 Sunday to 6 Saturday); read here without the module's flag service
+  const pack37On = (companyId) => {
+    const r = db.prepare("SELECT enabled FROM core_feature_flags WHERE key = 'ff.eng.pack37' AND company_id = ? AND project_id IS NULL AND deleted_at IS NULL ORDER BY id DESC LIMIT 1").get(companyId)
+      ?? db.prepare("SELECT COALESCE(enabled, default_enabled) AS enabled FROM core_feature_flags WHERE key = 'ff.eng.pack37' AND company_id IS NULL AND project_id IS NULL AND deleted_at IS NULL ORDER BY id DESC LIMIT 1").get();
+    return r?.enabled === 1;
+  };
+  function quietDay(q, at, companyId) {
+    const days = Array.isArray(q?.days) ? q.days : []; if (!days.length || days.length >= 7 || !pack37On(companyId)) return null;
+    const wd = (d) => new Date(Date.parse(`${d}T00:00:00Z`)).getUTCDay(); const p = istParts(at); if (!days.includes(wd(p.date))) return null;
+    let d = p.date; for (let k = 0; k < 7 && days.includes(wd(d)); k += 1) d = new Date(Date.parse(`${d}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const startOfDay = fromIst(d, 0); const within = inQuiet({ start: q.start, end: q.end }, startOfDay);
+    return within ?? startOfDay; // the next day that is not quiet, after its quiet hours if the day starts inside them
+  }
   function inQuiet(q, at) {
     const s = hm(q?.start); const e = hm(q?.end);
     if (s == null || e == null || s === e) return null;
@@ -171,7 +184,7 @@ function createNotifications(db) {
         const id = Number(res.lastInsertRowid);
         out.ids.push(id);
         out.created += 1;
-        const quietEnd = !mandatory && priority !== 'URGENT' ? inQuiet(prefs.quietHours, at) : null;
+        const quietEnd = !mandatory && priority !== 'URGENT' ? quietDay(prefs.quietHours, at, n.companyId) ?? inQuiet(prefs.quietHours, at) : null;
         const digestAt = !mandatory && priority !== 'URGENT' && prefs.digest !== 'INSTANT' ? nextDigest(prefs, at, n.companyId) : null;
         const deferTo = [quietEnd, digestAt].filter(Boolean).sort((a, b) => Number(b) - Number(a))[0] ?? null;
         for (const channel of CHANNELS) {

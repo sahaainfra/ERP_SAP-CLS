@@ -20,3 +20,6 @@ export const parseScheduleChange = (b) =>
     }),
     b,
   );
+
+/** PACK-37: the window of the health summary, in hours (1 to 168). */
+export const parseJobHealth = (q) => parse(z.object({ windowHours: z.coerce.number().int().min(1).max(168).default(24) }).strict(), q ?? {});

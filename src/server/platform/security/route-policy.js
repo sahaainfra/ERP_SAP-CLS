@@ -518,6 +518,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/core/jobs/:id/cancel', g: 'permission', k: 'core.jobs.manage', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/core/jobs/:id/retry', g: 'permission', k: 'core.jobs.manage', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/core/jobs/types', g: 'permission', k: 'core.jobs.view', s: null, scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/core/jobs/health', g: 'permission', k: 'core.jobs.view', s: 'parseJobHealth', scope: 'company', rate: 'read', audit: false }, // PACK-37: stuck, retrying, dead letters
   { m: 'GET', p: '/api/v1/core/lookups', g: 'self', k: null, s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/core/lookups/:name', g: 'record', k: null, s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/core/number-series', g: 'permission', k: 'core.numbering.view', s: null, scope: 'company', rate: 'read', audit: false },
