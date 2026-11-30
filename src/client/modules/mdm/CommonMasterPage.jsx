@@ -6,6 +6,7 @@ import { formatDate } from '../../platform/format.js';
 import { Field, Link, downloadCsv, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { mdm, todayIST } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // The register of one common master (part 06.02): units, GST rates, HSN/SAC, TDS sections, states (with districts), currencies (with exchange rates), banks, payment terms, lookup lists. One page component
 // driven by the master's definition from the server: filters, search, "as of" for the dated masters, the rows with their source (system or the company's own) and dates, a form to add or change a row, and the
@@ -31,6 +32,7 @@ const show = (fd, v) => (v == null || v === '' ? '—' : fd.type === 'bool' ? (v
 
 /** @param {{ page: string }} props */
 export default function CommonMasterPage({ page }) {
+  const t = useT('mdm');
   const p = PAGES[page];
   usePageTitle(p.title);
   const cat = useQuery({ queryKey: ['mdm', 'common', 'catalogue'], queryFn: mdm.catalogue, retry: false });
@@ -42,14 +44,15 @@ export default function CommonMasterPage({ page }) {
   return (
     <section aria-labelledby="cm-title" data-testid={`cm-page-${page}`}>
       <PageHeader id="cm-title" title={p.title} />
-      {defs[0].approval && <p className="mdm-banner" role="note">A change of {defs[0].label} applies from a date and is approved by an accounts manager and then the CFO. A document dated before the change keeps the rate it had.</p>}
+      {defs[0].approval && <p className="mdm-banner" role="note">{t('commonMaster.aChangeOf')}{' '}{defs[0].label}{' '}{t('commonMaster.appliesFromADate')}</p>}
       {defs.map((d, i) => <Register key={d.code} def={d} sub={i > 0} />)}
-      {page === 'lookups' && cat.data.rows.find((d) => d.code === 'lookups').canEdit && <p><Link to="/admin/master-data/lookup-manager">Open the Lookup List Manager</Link> to edit a list's values with their Hindi labels.</p>}
+      {page === 'lookups' && cat.data.rows.find((d) => d.code === 'lookups').canEdit && <p><Link to="/admin/master-data/lookup-manager">{t('commonMaster.openTheLookupList')}</Link>{' '}{t('commonMaster.toEditAList')}</p>}
     </section>
   );
 }
 
 function Register({ def, sub }) {
+  const tt = useT('mdm');
   const [f, setF] = useState({ q: '', asOf: '', status: 'current', filter: '', offset: 0, limit: 25 });
   const filterKey = def.filters[0];
   const filterField = def.fields.find((x) => x.key === filterKey);
@@ -69,28 +72,28 @@ function Register({ def, sub }) {
   return (
     <section aria-labelledby={`cm-${def.code}`} className={sub ? 'mdm-card' : ''} data-testid={`cm-${def.code}`}>
       <div className="page-head"><H id={`cm-${def.code}`}>{def.label}</H>
-        {def.canEdit && <button type="button" className="btn btn-primary" onClick={() => formRef.current?.open(null)} data-testid={`cm-new-${def.code}`}>{def.approval ? 'Propose a new row' : 'New'}</button>}
-        {IMPORT[def.code] && <span className="small"><Link to="/import">Import or export Excel</Link> <span className="muted">(choose “{def.label} (master data)”)</span></span>}
-        <button type="button" className="btn" onClick={exportCsv} data-testid={`cm-csv-${def.code}`}>Export CSV</button>
+        {def.canEdit && <button type="button" className="btn btn-primary" onClick={() => formRef.current?.open(null)} data-testid={`cm-new-${def.code}`}>{def.approval ? tt('commonMaster.proposeANewRow') : tt('commonMaster.new')}</button>}
+        {IMPORT[def.code] && <span className="small"><Link to="/import">{tt('commonMaster.importOrExportExcel')}</Link> <span className="muted">{tt('commonMaster.choose')}{def.label}{' '}{tt('commonMaster.masterData')}</span></span>}
+        <button type="button" className="btn" onClick={exportCsv} data-testid={`cm-csv-${def.code}`}>{tt('commonMaster.exportCsv')}</button>
       </div>
       <form className="srch-form" role="search" aria-label={`Filter ${def.label}`} onSubmit={(e) => e.preventDefault()}>
-        <Field label="Search" name="q" error={null}><input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} data-testid={`cm-q-${def.code}`} /></Field>
-        {filterField && <Field label={filterField.label} name="filter" error={null}>{filterField.options ? <select value={f.filter} onChange={(e) => set({ filter: e.target.value })}><option value="">All</option>{filterField.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : <input value={f.filter} onChange={(e) => set({ filter: e.target.value.toUpperCase() })} placeholder="Code" data-testid={`cm-filter-${def.code}`} />}</Field>}
-        {def.dated && <Field label="As of" name="asOf" error={null} hint="The rows in force on that date"><input type="date" value={f.asOf} onChange={(e) => set({ asOf: e.target.value })} data-testid={`cm-asof-${def.code}`} /></Field>}
-        <Field label="Show" name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid={`cm-status-${def.code}`}><option value="current">In force</option>{def.approval && <option value="pending">Waiting for approval</option>}<option value="all">All, with ended and rejected</option></select></Field>
+        <Field label={tt('commonMaster.search')} name="q" error={null}><input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} data-testid={`cm-q-${def.code}`} /></Field>
+        {filterField && <Field label={filterField.label} name="filter" error={null}>{filterField.options ? <select value={f.filter} onChange={(e) => set({ filter: e.target.value })}><option value="">{tt('commonMaster.all')}</option>{filterField.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : <input value={f.filter} onChange={(e) => set({ filter: e.target.value.toUpperCase() })} placeholder={tt('commonMaster.code')} data-testid={`cm-filter-${def.code}`} />}</Field>}
+        {def.dated && <Field label={tt('commonMaster.asOf')} name="asOf" error={null} hint="The rows in force on that date"><input type="date" value={f.asOf} onChange={(e) => set({ asOf: e.target.value })} data-testid={`cm-asof-${def.code}`} /></Field>}
+        <Field label={tt('commonMaster.show')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid={`cm-status-${def.code}`}><option value="current">{tt('commonMaster.inForce')}</option>{def.approval && <option value="pending">{tt('commonMaster.waitingForApproval')}</option>}<option value="all">{tt('commonMaster.allWithEndedAnd')}</option></select></Field>
       </form>
-      {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={`Loading ${def.label}`} rows={3} /> : q.data.rows.length === 0 ? <EmptyState compact title="Nothing here" message={f.q || f.filter ? 'Nothing matches these filters.' : def.canEdit ? `Add the first row with ${def.approval ? 'Propose a new row' : 'New'}, or import a file.` : 'No rows yet.'} /> : (
+      {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={`Loading ${def.label}`} rows={3} /> : q.data.rows.length === 0 ? <EmptyState compact title={tt('commonMaster.nothingHere')} message={f.q || f.filter ? tt('commonMaster.nothingMatchesTheseFilters') : def.canEdit ? `Add the first row with ${def.approval ? 'Propose a new row' : 'New'}, or import a file.` : tt('commonMaster.noRowsYet')} /> : (
         <>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={def.label}><table className="grid"><thead><tr>{cols.map((x) => <th key={x.key} className={['percent', 'money', 'rate', 'int', 'decimal'].includes(x.type) ? 'num' : ''}>{x.label}</th>)}{def.dated && <th>Applies</th>}<th>Source</th><th><span className="sr-only">Actions</span></th></tr></thead>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={def.label}><table className="grid"><thead><tr>{cols.map((x) => <th key={x.key} className={['percent', 'money', 'rate', 'int', 'decimal'].includes(x.type) ? 'num' : ''}>{x.label}</th>)}{def.dated && <th>{tt('commonMaster.applies')}</th>}<th>{tt('commonMaster.source')}</th><th><span className="sr-only">{tt('commonMaster.actions')}</span></th></tr></thead>
             <tbody>{q.data.rows.map((r) => (
               <tr key={r.id} data-testid={`cm-row-${def.code}`}>
                 {cols.map((x, i) => (i === 0 ? <th key={x.key} scope="row" data-label={x.label}>{show(x, r[x.key])}</th> : <td key={x.key} data-label={x.label} className={['percent', 'money', 'rate', 'int', 'decimal'].includes(x.type) ? 'num' : ''}>{show(x, r[x.key])}</td>))}
-                {def.dated && <td data-label="Applies">{formatDate(r.effectiveFrom)}{r.effectiveTo ? ` to ${formatDate(r.effectiveTo)}` : ' onwards'}{r.status !== 'ACTIVE' && <> <StatusBadge status={r.status === 'PENDING' ? 'IN_REVIEW' : r.status} label={r.status === 'PENDING' ? 'Waiting for approval' : r.status.toLowerCase()} /></>}</td>}
-                <td data-label="Source">{r.system ? 'System' : 'Company'}{!def.dated && r.status !== 'ACTIVE' ? ` · ${r.status.toLowerCase()}` : ''}</td>
-                <td><button type="button" className="btn btn-small" onClick={() => setOpen(r.id)} data-testid={`cm-open-${def.code}`}>{def.canEdit ? 'Open' : 'View'}</button></td>
+                {def.dated && <td data-label="Applies">{formatDate(r.effectiveFrom)}{r.effectiveTo ? ` to ${formatDate(r.effectiveTo)}` : " " + tt('commonMaster.onwards')}{r.status !== 'ACTIVE' && <> <StatusBadge status={r.status === 'PENDING' ? 'IN_REVIEW' : r.status} label={r.status === 'PENDING' ? tt('commonMaster.waitingForApproval') : r.status.toLowerCase()} /></>}</td>}
+                <td data-label="Source">{r.system ? tt('commonMaster.system') : tt('commonMaster.company')}{!def.dated && r.status !== 'ACTIVE' ? ` · ${r.status.toLowerCase()}` : ''}</td>
+                <td><button type="button" className="btn btn-small" onClick={() => setOpen(r.id)} data-testid={`cm-open-${def.code}`}>{def.canEdit ? tt('commonMaster.open') : tt('commonMaster.view')}</button></td>
               </tr>))}</tbody></table></div>
-          <div className="pager"><span>{q.data.total} row(s){q.data.asOf ? ` in force on ${formatDate(q.data.asOf)}` : ''}</span><button type="button" className="btn" disabled={f.offset === 0} onClick={() => setF({ ...f, offset: Math.max(0, f.offset - f.limit) })}>Previous</button><button type="button" className="btn" disabled={f.offset + f.limit >= q.data.total} onClick={() => setF({ ...f, offset: f.offset + f.limit })}>Next</button>
-            <label className="check">Rows <select value={f.limit} onChange={(e) => setF({ ...f, offset: 0, limit: Number(e.target.value) })}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}</select></label></div>
+          <div className="pager"><span>{tt('commonMaster.rowS', { total: q.data.total ?? '' })}{q.data.asOf ? ` in force on ${formatDate(q.data.asOf)}` : ''}</span><button type="button" className="btn" disabled={f.offset === 0} onClick={() => setF({ ...f, offset: Math.max(0, f.offset - f.limit) })}>{tt('commonMaster.previous')}</button><button type="button" className="btn" disabled={f.offset + f.limit >= q.data.total} onClick={() => setF({ ...f, offset: f.offset + f.limit })}>{tt('commonMaster.next')}</button>
+            <label className="check">{tt('commonMaster.rows')}{' '}<select value={f.limit} onChange={(e) => setF({ ...f, offset: 0, limit: Number(e.target.value) })}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}</select></label></div>
         </>
       )}
       {open && <RowPanel def={def} id={open} onClose={() => setOpen(null)} onEdit={(row) => formRef.current?.open(row)} />}
@@ -100,31 +103,33 @@ function Register({ def, sub }) {
 }
 
 function RowPanel({ def, id, onClose, onEdit }) {
+  const t = useT('mdm');
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['mdm', 'common', def.code, 'row', id], queryFn: () => mdm.commonRow(def.code, id), retry: false });
   const [error, setError] = useState(null);
-  if (q.isPending) return <aside className="mdm-panel"><Skeleton label="Loading the row" rows={2} /></aside>;
+  if (q.isPending) return <aside className="mdm-panel"><Skeleton label={t('commonMaster.loadingTheRow')} rows={2} /></aside>;
   if (q.isError) return <aside className="mdm-panel"><ErrorState error={q.error} onRetry={q.refetch} /></aside>;
   const r = q.data;
   const retire = async () => { const why = window.prompt('Why is this row no longer used?') ?? ''; if (why.trim().length < 5) return; setError(null); try { await mdm.commonRetire(def.code, id, { reason: why.trim(), version: r.rowVersion }); qc.invalidateQueries({ queryKey: ['mdm', 'common'] }); onClose(); } catch (e) { setError(errorInfo(e)); } };
   return (
     <aside className="mdm-panel" aria-labelledby="cmr-title" data-testid="cm-panel">
-      <div className="page-head"><h3 id="cmr-title">{def.key.map((k) => r[k]).join(' / ')}</h3><span className="muted small">{r.system ? 'System row (a change makes your company its own copy)' : 'Your company\'s row'}</span><button type="button" className="btn btn-small" onClick={onClose}>Close</button></div>
-      <dl className="kv-list">{def.fields.map((x) => <div className="kv" key={x.key}><dt>{x.label}</dt><dd data-testid={`cmr-${x.key}`}>{show(x, r[x.key])}</dd></div>)}<div className="kv"><dt>Applies</dt><dd>{formatDate(r.effectiveFrom)}{r.effectiveTo ? ` to ${formatDate(r.effectiveTo)}` : ' onwards'}</dd></div></dl>
+      <div className="page-head"><h3 id="cmr-title">{def.key.map((k) => r[k]).join(' / ')}</h3><span className="muted small">{r.system ? t('commonMaster.systemRowAChange') : t('commonMaster.yourCompanySRow')}</span><button type="button" className="btn btn-small" onClick={onClose}>{t('commonMaster.close')}</button></div>
+      <dl className="kv-list">{def.fields.map((x) => <div className="kv" key={x.key}><dt>{x.label}</dt><dd data-testid={`cmr-${x.key}`}>{show(x, r[x.key])}</dd></div>)}<div className="kv"><dt>{t('commonMaster.applies')}</dt><dd>{formatDate(r.effectiveFrom)}{r.effectiveTo ? ` to ${formatDate(r.effectiveTo)}` : " " + t('commonMaster.onwards')}</dd></div></dl>
       <div className="actions-row">
-        {r.canEdit && r.status === 'ACTIVE' && <button type="button" className="btn btn-primary" onClick={() => onEdit(r)} data-testid="cmr-change">{def.approval ? 'Propose a change from a date' : 'Change'}</button>}
-        {r.canEdit && r.status === 'ACTIVE' && !def.approval && <button type="button" className="btn" onClick={retire} data-testid="cmr-retire">No longer used</button>}
+        {r.canEdit && r.status === 'ACTIVE' && <button type="button" className="btn btn-primary" onClick={() => onEdit(r)} data-testid="cmr-change">{def.approval ? t('commonMaster.proposeAChangeFrom') : t('commonMaster.change')}</button>}
+        {r.canEdit && r.status === 'ACTIVE' && !def.approval && <button type="button" className="btn" onClick={retire} data-testid="cmr-retire">{t('commonMaster.noLongerUsed')}</button>}
       </div>
       {error?.form && <p className="field-error" role="alert">{error.form}</p>}
-      {r.history.length > 1 && <><h4>History</h4><div className="table-wrap" tabIndex={0} role="region" aria-label="History"><table className="grid"><thead><tr><th>Applies from</th><th>Until</th><th>State</th><th>Source</th>{def.fields.filter((x) => !def.key.includes(x.key)).slice(0, 4).map((x) => <th key={x.key}>{x.label}</th>)}</tr></thead>
-        <tbody>{r.history.map((h) => <tr key={h.id} data-testid="cmr-history"><td data-label="Applies from">{formatDate(h.effectiveFrom)}</td><td data-label="Until">{h.effectiveTo ? formatDate(h.effectiveTo) : '—'}</td><td data-label="State">{h.status.toLowerCase()}</td><td data-label="Source">{h.system ? 'System' : 'Company'}</td>{def.fields.filter((x) => !def.key.includes(x.key)).slice(0, 4).map((x) => <td key={x.key} data-label={x.label}>{show(x, h[x.key])}</td>)}</tr>)}</tbody></table></div></>}
-      {r.requests.length > 0 && <><h4>Change requests</h4><ul className="mdm-list">{r.requests.map((c) => <li key={c.id}><Link to={`/admin/master-data/change-requests?view=all&open=${c.id}`}>#{c.id} from {formatDate(c.effectiveFrom)}</Link> · {c.status.toLowerCase()} · {c.justification}</li>)}</ul></>}
+      {r.history.length > 1 && <><h4>{t('commonMaster.history')}</h4><div className="table-wrap" tabIndex={0} role="region" aria-label={t('commonMaster.history')}><table className="grid"><thead><tr><th>{t('commonMaster.appliesFrom')}</th><th>{t('commonMaster.until')}</th><th>{t('commonMaster.state')}</th><th>{t('commonMaster.source')}</th>{def.fields.filter((x) => !def.key.includes(x.key)).slice(0, 4).map((x) => <th key={x.key}>{x.label}</th>)}</tr></thead>
+        <tbody>{r.history.map((h) => <tr key={h.id} data-testid="cmr-history"><td data-label="Applies from">{formatDate(h.effectiveFrom)}</td><td data-label="Until">{h.effectiveTo ? formatDate(h.effectiveTo) : '—'}</td><td data-label="State">{h.status.toLowerCase()}</td><td data-label="Source">{h.system ? t('commonMaster.system') : t('commonMaster.company')}</td>{def.fields.filter((x) => !def.key.includes(x.key)).slice(0, 4).map((x) => <td key={x.key} data-label={x.label}>{show(x, h[x.key])}</td>)}</tr>)}</tbody></table></div></>}
+      {r.requests.length > 0 && <><h4>{t('commonMaster.changeRequests')}</h4><ul className="mdm-list">{r.requests.map((c) => <li key={c.id}><Link to={`/admin/master-data/change-requests?view=all&open=${c.id}`}>#{c.id}{' '}{t('commonMaster.from', { effectiveFrom: formatDate(c.effectiveFrom) })}</Link> · {c.status.toLowerCase()} · {c.justification}</li>)}</ul></>}
     </aside>
   );
 }
 
 /** Add or change a row. The fields follow the master's definition; a statutory change asks for its date and a justification. */
 function RowForm({ ref, def }) {
+  const t = useT('mdm');
   const qc = useQueryClient();
   const dlg = useRef(null);
   const [row, setRow] = useState(null);
@@ -154,7 +159,7 @@ function RowForm({ ref, def }) {
   };
   const input = (x) => {
     const common = { name: x.key, value: data[x.key] ?? '', onChange: (e) => setData({ ...data, [x.key]: x.type === 'bool' ? e.target.checked : e.target.value }), required: x.required, disabled: Boolean(row) && def.key.includes(x.key), 'data-testid': `cmf-${x.key}`, 'aria-invalid': Boolean(error?.fields?.[x.key]) };
-    if (x.type === 'enum') return <select {...common}><option value="">Choose</option>{x.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
+    if (x.type === 'enum') return <select {...common}><option value="">{t('commonMaster.choose2')}</option>{x.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
     if (x.type === 'bool') return <input type="checkbox" {...common} value={undefined} checked={Boolean(data[x.key])} />;
     if (x.type === 'date') return <input type="date" {...common} />;
     if (x.type === 'json') return <textarea rows="3" {...common} />;
@@ -165,13 +170,13 @@ function RowForm({ ref, def }) {
     <dialog ref={dlg} className="dialog dialog-wide" aria-labelledby={`cmf-title-${def.code}`} data-testid={`cm-form-${def.code}`}>
       <form onSubmit={submit}>
         <h2 id={`cmf-title-${def.code}`}>{row ? `Change ${def.key.map((k) => row[k]).join(' / ')}` : `New: ${def.label.toLowerCase()}`}</h2>
-        {done ? <><p role="status" data-testid="cmf-done">{done}</p><div className="actions"><button type="button" className="btn btn-primary" onClick={() => dlg.current?.close()}>Close</button></div></> : <>
-          {row?.system && !def.approval && <p className="muted small">This is a system row: saving makes your company's own copy; other companies keep the system row.</p>}
+        {done ? <><p role="status" data-testid="cmf-done">{done}</p><div className="actions"><button type="button" className="btn btn-primary" onClick={() => dlg.current?.close()}>{t('commonMaster.close')}</button></div></> : <>
+          {row?.system && !def.approval && <p className="muted small">{t('commonMaster.thisIsASystem')}</p>}
           <div className="mdm-fields">{def.fields.map((x) => <Field key={x.key} label={`${x.label}${x.required ? ' (required)' : ''}`} name={x.key} error={error} hint={x.hint}>{input(x)}</Field>)}</div>
-          {def.approval && <Field label="Applies from (required)" name="effectiveFrom" error={error} hint={row ? `After ${formatDate(row.effectiveFrom)}, the date of the current row` : null}><input type="date" value={meta.effectiveFrom} required onChange={(e) => setMeta({ ...meta, effectiveFrom: e.target.value })} data-testid="cmf-from" /></Field>}
-          <Field label={def.approval ? 'Justification (required: the notification or the reason, min 10 characters)' : 'Reason (optional)'} name="justification" error={error}><textarea rows="2" value={meta.justification} required={def.approval} minLength={def.approval ? 10 : undefined} maxLength={500} onChange={(e) => setMeta({ ...meta, justification: e.target.value })} data-testid="cmf-why" /></Field>
+          {def.approval && <Field label={t('commonMaster.appliesFromRequired')} name="effectiveFrom" error={error} hint={row ? `After ${formatDate(row.effectiveFrom)}, the date of the current row` : null}><input type="date" value={meta.effectiveFrom} required onChange={(e) => setMeta({ ...meta, effectiveFrom: e.target.value })} data-testid="cmf-from" /></Field>}
+          <Field label={def.approval ? t('commonMaster.justificationRequiredTheNotification') : t('commonMaster.reasonOptional')} name="justification" error={error}><textarea rows="2" value={meta.justification} required={def.approval} minLength={def.approval ? 10 : undefined} maxLength={500} onChange={(e) => setMeta({ ...meta, justification: e.target.value })} data-testid="cmf-why" /></Field>
           {error?.form && <p className="field-error" role="alert" data-testid="cmf-error">{error.form}</p>}
-          <div className="actions"><button type="button" className="btn" onClick={() => dlg.current?.close()}>Cancel</button><button type="submit" className="btn btn-primary" disabled={busy} data-testid="cmf-submit">{busy ? 'Saving...' : def.approval ? 'Send for approval' : 'Save'}</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={() => dlg.current?.close()}>{t('commonMaster.cancel')}</button><button type="submit" className="btn btn-primary" disabled={busy} data-testid="cmf-submit">{busy ? t('commonMaster.saving') : def.approval ? t('commonMaster.sendForApproval') : t('commonMaster.save')}</button></div>
         </>}
       </form>
     </dialog>
@@ -179,7 +184,8 @@ function RowForm({ ref, def }) {
 }
 
 function RefSelect({ refCode, ...props }) {
+  const t = useT('mdm');
   const q = useQuery({ queryKey: ['mdm', 'common', refCode, 'options'], queryFn: () => mdm.common(refCode, { limit: 200, offset: 0 }), retry: false, staleTime: 60_000 });
   const keyOf = (r) => r.code ?? r.section;
-  return <select {...props}><option value="">Choose</option>{(q.data?.rows ?? []).map((r) => <option key={r.id} value={keyOf(r)}>{keyOf(r)} {r.name ?? r.description ?? ''}</option>)}</select>;
+  return <select {...props}><option value="">{t('commonMaster.choose2')}</option>{(q.data?.rows ?? []).map((r) => <option key={r.id} value={keyOf(r)}>{keyOf(r)} {r.name ?? r.description ?? ''}</option>)}</select>;
 }
