@@ -3,7 +3,7 @@ import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import Icon from '../../platform/design/Icon.jsx';
 import { EmptyState } from '../../platform/feedback/states.jsx';
 import { formatDateTime } from '../../platform/format.js';
-import { useLang, labelIn } from '../../platform/i18n/index.js';
+import { useLang, labelIn, useT } from '../../platform/i18n/index.js';
 import { enqueue, isWaiting, sync, useOffline } from '../../platform/offline/engine.js';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { CMD_STATUS } from './offline-common.js';
@@ -14,6 +14,7 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 const params = () => new URLSearchParams(window.location.search);
 
 function Capture({ form, off }) {
+  const t = useT('eng');
   const [values, setValues] = useState({});
   const [photos, setPhotos] = useState([]);
   const [errors, setErrors] = useState([]);
@@ -34,28 +35,29 @@ function Capture({ form, off }) {
   return (
     <form onSubmit={submit} className="card form-grid field-form" noValidate aria-label={form.label} data-testid="field-form">
       <h2>{labelIn(form, language)}</h2>
-      {off.locked && <p role="alert" className="error">The offline copy has expired. Connect once to refresh it.</p>}
+      {off.locked && <p role="alert" className="error">{t('fieldForms.theOfflineCopyHas')}</p>}
       {form.fields.map((f) => (
         <label className="field" key={f.key}><span>{label(f)}{f.required ? ' *' : ''}</span>
           {f.type === 'project' ? (
-            <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} data-testid={`ff-${f.key}`}><option value="">Choose the project</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select>
+            <select value={values[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} data-testid={`ff-${f.key}`}><option value="">{t('fieldForms.chooseTheProject')}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select>
           ) : <input value={values[f.key] ?? ''} inputMode={f.type === 'money' ? 'decimal' : 'text'} maxLength={f.max ?? 40} onChange={(e) => set(f.key, e.target.value)} aria-invalid={err(f.key) ? true : undefined} data-testid={`ff-${f.key}`} />}
           {err(f.key) && <span className="field-error" role="alert">{err(f.key)}</span>}
         </label>
       ))}
-      <label className="field"><span>Photos (optional)</span>
+      <label className="field"><span>{t('fieldForms.photosOptional')}</span>
         <input type="file" accept="image/*" capture="environment" multiple onChange={(e) => setPhotos([...e.target.files])} data-testid="ff-photos" />
-        {photos.length > 0 && <span className="muted small">{photos.length} photo(s) will be made smaller and sent after the record.</span>}
+        {photos.length > 0 && <span className="muted small">{t('fieldForms.photoSWillBe', { photosCount: photos.length ?? '' })}</span>}
       </label>
       {err('_') && <p className="field-error" role="alert">{err('_')}</p>}
-      <div className="actions"><button type="submit" className="btn btn-primary btn-large" disabled={busy || off.locked} data-testid="ff-save">{off.online ? 'Save and send' : 'Save on this phone'}</button></div>
-      {saved && <p role="status" className="notice" data-testid="ff-saved">{off.online ? 'Saved. It is being sent now.' : 'Saved on this phone. It will be sent when there is a connection.'}</p>}
+      <div className="actions"><button type="submit" className="btn btn-primary btn-large" disabled={busy || off.locked} data-testid="ff-save">{off.online ? t('fieldForms.saveAndSend') : t('fieldForms.saveOnThisPhone')}</button></div>
+      {saved && <p role="status" className="notice" data-testid="ff-saved">{off.online ? t('fieldForms.savedItIsBeing') : t('fieldForms.savedOnThisPhone')}</p>}
     </form>
   );
 }
 
 export default function FieldFormsPage() {
-  usePageTitle('Field Forms');
+  const t = useT('eng');
+  usePageTitle(t('fieldForms.fieldForms'));
   const off = useOffline();
   const [code, setCode] = useState(() => params().get('form'));
   const choose = (c) => { window.history.pushState(null, '', c ? `/field/forms?form=${c}` : '/field/forms'); setCode(c); };
@@ -63,40 +65,40 @@ export default function FieldFormsPage() {
   const mine = useMemo(() => [...off.queue].reverse().slice(0, 8), [off.queue]);
   return (
     <section aria-labelledby="ff-title" className="field-forms" data-testid="field-forms">
-      <PageHeader id="ff-title" title={"Field Forms"} />
-      <ul className="field-status" aria-label="Connection">
-        <li data-testid="ff-online" data-online={off.online}><Icon name={off.online ? 'erp.state.sync' : 'erp.action.offline'} size={18} /> {off.online ? 'Online' : 'Offline: forms are saved on this phone'}</li>
-        <li data-testid="ff-queue" data-count={off.queue.filter(isWaiting).length}><Icon name="erp.action.inbox" size={18} /> {off.queue.filter(isWaiting).length === 0 ? 'Nothing is waiting to be sent' : `${off.queue.filter(isWaiting).length} waiting to be sent`} · <Link to="/field/sync">Sync status</Link></li>
+      <PageHeader id="ff-title" title={t('fieldForms.fieldForms')} />
+      <ul className="field-status" aria-label={t('fieldForms.connection')}>
+        <li data-testid="ff-online" data-online={off.online}><Icon name={off.online ? 'erp.state.sync' : 'erp.action.offline'} size={18} /> {off.online ? t('fieldForms.online') : t('fieldForms.offlineFormsAreSaved')}</li>
+        <li data-testid="ff-queue" data-count={off.queue.filter(isWaiting).length}><Icon name="erp.action.inbox" size={18} /> {off.queue.filter(isWaiting).length === 0 ? t('fieldForms.nothingIsWaitingTo') : `${off.queue.filter(isWaiting).length} waiting to be sent`} · <Link to="/field/sync">{t('fieldForms.syncStatus')}</Link></li>
       </ul>
-      {!off.supported && <p role="alert" className="error">This browser cannot keep an encrypted offline copy (IndexedDB and WebCrypto are needed).</p>}
-      {off.supported && !off.ready && !off.revoked && <p className="muted" role="status">Preparing the offline copy...</p>}
-      {off.revoked && <p role="alert" className="error" data-testid="ff-revoked">This device was revoked. Its offline data was removed. Ask the IT administrator if this is a mistake.</p>}
+      {!off.supported && <p role="alert" className="error">{t('fieldForms.thisBrowserCannotKeep')}</p>}
+      {off.supported && !off.ready && !off.revoked && <p className="muted" role="status">{t('fieldForms.preparingTheOfflineCopy')}</p>}
+      {off.revoked && <p role="alert" className="error" data-testid="ff-revoked">{t('fieldForms.thisDeviceWasRevoked')}</p>}
       {form ? (
         <>
-          <p><button type="button" className="btn" onClick={() => choose(null)}>All forms</button></p>
+          <p><button type="button" className="btn" onClick={() => choose(null)}>{t('fieldForms.allForms')}</button></p>
           <Capture form={form} off={off} />
         </>
       ) : off.ready && (
-        <ul className="field-tiles" aria-label="Forms">
+        <ul className="field-tiles" aria-label={t('fieldForms.forms')}>
           {off.forms.map((f) => (
             <li key={f.code}>
               {f.available && f.route
                 ? <a href={f.route} onClick={(e) => { e.preventDefault(); navigateTo(f.route); }} data-testid={`form-${f.code}`}><Icon name="erp.field.field" size={32} /><strong>{f.label}</strong></a>
                 : f.available
                 ? <a href={`/field/forms?form=${f.code}`} onClick={(e) => { e.preventDefault(); choose(f.code); }} data-testid={`form-${f.code}`}><Icon name="erp.field.field" size={32} /><strong>{f.label}</strong></a>
-                : <span className="is-disabled" data-testid={`form-${f.code}`} aria-disabled="true"><Icon name="erp.field.field" size={32} /><strong>{f.label}</strong><span className="muted small">{f.planned ? `Available with part ${f.module}` : 'You may not use this form'}</span></span>}
+                : <span className="is-disabled" data-testid={`form-${f.code}`} aria-disabled="true"><Icon name="erp.field.field" size={32} /><strong>{f.label}</strong><span className="muted small">{f.planned ? `Available with part ${f.module}` : t('fieldForms.youMayNotUse')}</span></span>}
             </li>
           ))}
         </ul>
       )}
-      {off.ready && off.forms.length === 0 && <EmptyState title="No forms yet" message="Connect once so the forms and the rules can be kept on this phone." />}
+      {off.ready && off.forms.length === 0 && <EmptyState title={t('fieldForms.noFormsYet')} message="Connect once so the forms and the rules can be kept on this phone." />}
       {mine.length > 0 && (
         <>
-          <h2>Waiting and recent</h2>
-          <ul className="op-comments" aria-label="Queued forms">
+          <h2>{t('fieldForms.waitingAndRecent')}</h2>
+          <ul className="op-comments" aria-label={t('fieldForms.queuedForms')}>
             {mine.map((c) => <li key={c.id} data-testid="ff-item"><strong>{c.label}</strong> <StatusBadge status={(CMD_STATUS[c.status] ?? CMD_STATUS.PENDING)[0]} label={(CMD_STATUS[c.status] ?? CMD_STATUS.PENDING)[1]} /> <span className="muted small">{formatDateTime(c.createdAt)}{c.files?.length ? ` · ${c.files.length} photo(s)` : ''}</span>{c.error && <p className="field-error">{c.error}</p>}</li>)}
           </ul>
-          {off.online && <button type="button" className="btn" onClick={() => sync({ force: true })} disabled={off.syncing}>Send now</button>}
+          {off.online && <button type="button" className="btn" onClick={() => sync({ force: true })} disabled={off.syncing}>{t('fieldForms.sendNow')}</button>}
         </>
       )}
     </section>

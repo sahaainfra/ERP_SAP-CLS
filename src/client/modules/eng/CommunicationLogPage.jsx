@@ -7,6 +7,7 @@ import { formatDateTime } from '../../platform/format.js';
 import { authHeaders, messagesUrl, useMessage, useMessages, useMessageSummary, useRetryMessage } from '../../platform/comm/api.js';
 import { can, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Communication Log (part 04.07, section 7.1): every message the gateway sent, received or refused, with its channel, status, route (which connector was tried) and the reason it did not leave.
 // Numbers and addresses are partly hidden; a one-time code never appears. A conversation shows what was sent and what came back for one record.
@@ -16,36 +17,38 @@ const EMPTY = { channel: '', status: '', direction: '', from: '', to: '', q: '' 
 const PAGE = 25;
 
 function Detail({ id, onClose, session }) {
+  const tt = useT('eng');
   const q = useMessage(id);
   const retry = useRetryMessage();
   const [error, setError] = useState(null);
-  if (q.isPending) return <Skeleton label="Loading the message" rows={3} />;
-  if (q.isError) return <ErrorState title="The message could not be loaded" error={q.error} onRetry={() => q.refetch()} />;
+  if (q.isPending) return <Skeleton label={tt('communicationLog.loadingTheMessage')} rows={3} />;
+  if (q.isError) return <ErrorState title={tt('communicationLog.theMessageCouldNot')} error={q.error} onRetry={() => q.refetch()} />;
   const m = q.data;
   return (
     <section className="card" aria-label={`Message ${m.id}`} data-testid="cl-detail">
-      <div className="wf-inline"><h2>Message {m.id}</h2><button type="button" className="btn btn-small" onClick={onClose}>Close</button></div>
-      <p><StatusBadge status={STATUS[m.status][0]} label={STATUS[m.status][1]} /> {CHANNEL[m.channel]} {m.direction === 'IN' ? 'received from' : 'to'} {m.to}</p>
-      {m.blockReason && <p role="status" className="notice" data-testid="cl-block">Refused: {m.error ?? m.blockReason}</p>}
+      <div className="wf-inline"><h2>{tt('communicationLog.message', { id: m.id ?? '' })}</h2><button type="button" className="btn btn-small" onClick={onClose}>{tt('communicationLog.close')}</button></div>
+      <p><StatusBadge status={STATUS[m.status][0]} label={STATUS[m.status][1]} /> {CHANNEL[m.channel]} {m.direction === 'IN' ? tt('communicationLog.receivedFrom') : tt('communicationLog.to2')} {m.to}</p>
+      {m.blockReason && <p role="status" className="notice" data-testid="cl-block">{tt('communicationLog.refused')}{' '}{m.error ?? m.blockReason}</p>}
       {m.error && !m.blockReason && <p className="error small">{m.error}</p>}
       {m.subject && <p><strong>{m.subject}</strong></p>}
       <p className="muted">{m.body}</p>
       {m.route.length > 0 && <>
-        <h3>Route</h3>
-        <ol aria-label="Connectors tried" data-testid="cl-route">{m.route.map((r, i) => <li key={i}><code>{r.connector}</code>: {r.ok ? 'delivered' : `failed${r.error ? `: ${r.error}` : ''}`}</li>)}</ol>
+        <h3>{tt('communicationLog.route')}</h3>
+        <ol aria-label={tt('communicationLog.connectorsTried')} data-testid="cl-route">{m.route.map((r, i) => <li key={i}><code>{r.connector}</code>: {r.ok ? tt('communicationLog.delivered') : `failed${r.error ? `: ${r.error}` : ''}`}</li>)}</ol>
       </>}
       {m.thread?.length > 1 && <>
-        <h3>Conversation</h3>
-        <ul aria-label="Conversation" data-testid="cl-thread">{m.thread.map((t) => <li key={t.id}><span className="muted small">{formatDateTime(t.at)}</span> {t.direction === 'IN' ? 'They wrote' : 'We sent'}: {t.body}</li>)}</ul>
+        <h3>{tt('communicationLog.conversation')}</h3>
+        <ul aria-label={tt('communicationLog.conversation')} data-testid="cl-thread">{m.thread.map((t) => <li key={t.id}><span className="muted small">{formatDateTime(t.at)}</span> {t.direction === 'IN' ? tt('communicationLog.theyWrote') : tt('communicationLog.weSent')}: {t.body}</li>)}</ul>
       </>}
       {error && <p role="alert" className="error">{error.form}</p>}
-      {m.status === 'FAILED' && can(session, 'comm.channel.edit') && <button type="button" className="btn" disabled={retry.isPending} onClick={() => { setError(null); retry.mutate(m.id, { onError: (er) => setError(errorInfo(er)) }); }}>Send again</button>}
+      {m.status === 'FAILED' && can(session, 'comm.channel.edit') && <button type="button" className="btn" disabled={retry.isPending} onClick={() => { setError(null); retry.mutate(m.id, { onError: (er) => setError(errorInfo(er)) }); }}>{tt('communicationLog.sendAgain')}</button>}
     </section>
   );
 }
 
 export default function CommunicationLogPage({ session }) {
-  usePageTitle('Communication Log');
+  const tt = useT('eng');
+  usePageTitle(tt('communicationLog.communicationLog'));
   const [filters, setFilters] = useState(EMPTY);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(null);
@@ -68,45 +71,45 @@ export default function CommunicationLogPage({ session }) {
   const t = sum.data?.totals;
   return (
     <section aria-labelledby="cl-title" data-testid="comm-log">
-      <PageHeader id="cl-title" title={"Communication Log"} subtitle={"Every e-mail, text message, WhatsApp message and push the system sent, received or refused, and why. Numbers are partly hidden and codes are never shown."} />
+      <PageHeader id="cl-title" title={tt('communicationLog.communicationLog')} subtitle={tt('communicationLog.everyEMailText')} />
       {notice && <p role="status" className="notice">{notice}</p>}
-      <form className="srch-form" role="search" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>Channel</span><select value={filters.channel} onChange={(e) => set({ channel: e.target.value })}><option value="">All channels</option>{Object.entries(CHANNEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label className="field"><span>Status</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">Any status</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label className="field"><span>Direction</span><select value={filters.direction} onChange={(e) => set({ direction: e.target.value })}><option value="">Both</option><option value="OUT">Sent</option><option value="IN">Received</option></select></label>
-        <label className="field"><span>From</span><input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
-        <label className="field"><span>To</span><input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
-        <label className="field"><span>Words</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>Clear filters</button>}
+      <form className="srch-form" role="search" aria-label={tt('communicationLog.filters')} onSubmit={(e) => e.preventDefault()}>
+        <label className="field"><span>{tt('communicationLog.channel')}</span><select value={filters.channel} onChange={(e) => set({ channel: e.target.value })}><option value="">{tt('communicationLog.allChannels')}</option>{Object.entries(CHANNEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('communicationLog.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('communicationLog.anyStatus')}</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('communicationLog.direction')}</span><select value={filters.direction} onChange={(e) => set({ direction: e.target.value })}><option value="">{tt('communicationLog.both')}</option><option value="OUT">{tt('communicationLog.sent')}</option><option value="IN">{tt('communicationLog.received')}</option></select></label>
+        <label className="field"><span>{tt('communicationLog.from')}</span><input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
+        <label className="field"><span>{tt('communicationLog.to')}</span><input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+        <label className="field"><span>{tt('communicationLog.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
+        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('communicationLog.clearFilters')}</button>}
       </form>
-      {t && <ul className="srch-meta" aria-label="Totals" data-testid="cl-totals"><li><strong>{t.total}</strong> message(s)</li><li><strong data-testid="cl-failed">{t.failed}</strong> failed</li><li><strong data-testid="cl-blocked">{t.blocked}</strong> blocked</li><li><strong>{t.waiting}</strong> waiting</li></ul>}
-      {chart && chart.categories.length > 0 && <Chart type="stacked" data={chart} title="Messages by channel and status" exportName="communication-by-channel" />}
+      {t && <ul className="srch-meta" aria-label={tt('communicationLog.totals')} data-testid="cl-totals"><li><strong>{t.total}</strong>{' '}{tt('communicationLog.messageS')}</li><li><strong data-testid="cl-failed">{t.failed}</strong>{' '}{tt('communicationLog.failed')}</li><li><strong data-testid="cl-blocked">{t.blocked}</strong>{' '}{tt('communicationLog.blocked')}</li><li><strong>{t.waiting}</strong>{' '}{tt('communicationLog.waiting')}</li></ul>}
+      {chart && chart.categories.length > 0 && <Chart type="stacked" data={chart} title={tt('communicationLog.messagesByChannelAnd')} exportName="communication-by-channel" />}
       <div className="srch-tools">
-        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} /> Export XLSX</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>Export CSV</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>Export PDF</button>
+        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('communicationLog.exportXlsx')}</button>
+        <button type="button" className="btn" onClick={() => download('csv')}>{tt('communicationLog.exportCsv')}</button>
+        <button type="button" className="btn" onClick={() => download('pdf')}>{tt('communicationLog.exportPdf')}</button>
       </div>
       {open && <Detail id={open} session={session} onClose={() => setOpen(null)} />}
-      {list.isPending && <Skeleton label="Loading the log" rows={4} />}
-      {list.isError && list.error?.status !== 403 && <ErrorState title="The log could not be loaded" error={list.error} onRetry={() => list.refetch()} />}
-      {d && (d.rows.length === 0 ? <EmptyState title="No message matches" message="Messages appear here as the system sends them. Change the filters, or send a sample from Channel Settings." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Messages">
+      {list.isPending && <Skeleton label={tt('communicationLog.loadingTheLog')} rows={4} />}
+      {list.isError && list.error?.status !== 403 && <ErrorState title={tt('communicationLog.theLogCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
+      {d && (d.rows.length === 0 ? <EmptyState title={tt('communicationLog.noMessageMatches')} message="Messages appear here as the system sends them. Change the filters, or send a sample from Channel Settings." /> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('communicationLog.messages')}>
           <table className="grid">
-            <thead><tr><th>When</th><th>Channel</th><th>Address</th><th>Message</th><th>Status</th><th>Connector</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>{tt('communicationLog.when')}</th><th>{tt('communicationLog.channel')}</th><th>{tt('communicationLog.address')}</th><th>{tt('communicationLog.message2')}</th><th>{tt('communicationLog.status')}</th><th>{tt('communicationLog.connector')}</th><th><span className="sr-only">{tt('communicationLog.actions')}</span></th></tr></thead>
             <tbody>{d.rows.map((r) => (
               <tr key={r.id} data-testid={`cl-row-${r.id}`}>
-                <td data-label="When">{formatDateTime(r.at)}</td><td data-label="Channel">{CHANNEL[r.channel]}<br /><span className="muted small">{r.direction === 'IN' ? 'received' : r.purpose.toLowerCase()}</span></td>
+                <td data-label="When">{formatDateTime(r.at)}</td><td data-label="Channel">{CHANNEL[r.channel]}<br /><span className="muted small">{r.direction === 'IN' ? tt('communicationLog.received2') : r.purpose.toLowerCase()}</span></td>
                 <td data-label="Address">{r.to}</td>
-                <th scope="row" data-label="Message">{r.subject ?? r.template ?? '(text)'}<br /><span className="muted small">{r.relatedEntity ? `${r.relatedEntity} ${r.relatedId}` : ''}</span></th>
+                <th scope="row" data-label="Message">{r.subject ?? r.template ?? tt('communicationLog.text')}<br /><span className="muted small">{r.relatedEntity ? `${r.relatedEntity} ${r.relatedId}` : ''}</span></th>
                 <td data-label="Status"><StatusBadge status={STATUS[r.status][0]} label={STATUS[r.status][1]} />{r.error ? <><br /><span className="muted small">{r.error}</span></> : null}</td>
-                <td data-label="Connector">{r.connector ?? ''}{r.route.length > 1 ? <><br /><span className="muted small">after {r.route.length - 1} failed</span></> : null}</td>
-                <td data-label="Actions"><button type="button" className="btn btn-small" onClick={() => setOpen(r.id)} aria-label={`Open message ${r.id}`}>Open</button></td>
+                <td data-label="Connector">{r.connector ?? ''}{r.route.length > 1 ? <><br /><span className="muted small">{tt('communicationLog.afterFailed', { v: r.route.length - 1 })}</span></> : null}</td>
+                <td data-label="Actions"><button type="button" className="btn btn-small" onClick={() => setOpen(r.id)} aria-label={`Open message ${r.id}`}>{tt('communicationLog.open')}</button></td>
               </tr>))}</tbody>
           </table>
         </div>
       ))}
-      <div className="pager"><span>{d?.total ?? 0} message(s), page {page} of {pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
+      <div className="pager"><span>{d?.total ?? 0}{' '}{tt('communicationLog.messageSPageOf', { page: page ?? '' })}{' '}{pages}</span>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('communicationLog.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('communicationLog.next')}</button></div>
     </section>
   );
 }

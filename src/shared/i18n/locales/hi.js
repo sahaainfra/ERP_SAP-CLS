@@ -72,5 +72,6 @@ import uix_area from './hi/uix.js';
 import msg_area from './hi/msg.js';
 import mdm_area from './hi/mdm.js';
 import hr_area from './hi/hr.js';
+import eng_area from './hi/eng.js';
 
-export default { common, shell, palette, field, format, notify, trn, prf, exp, sep, bd, est, engg, bud, plan, proj, ess, site, proc, inv, plant, qa, hse, rmc, ctr, bill, fin, cash, gst, pa, fc, pl, cf, pc, ic, ps, pr, wr, st, fa, pp, ct, mr, ex, mc, why, lk, rd, scn, ai, aa, af, di, cv, adm, con, dev, bk, mig, bkp, arc, hd, tst, close, pol: pol_area, iam: iam_area, core: core_area, uix: uix_area, msg: msg_area, mdm: mdm_area, hr: hr_area };
+export default { common, shell, palette, field, format, notify, trn, prf, exp, sep, bd, est, engg, bud, plan, proj, ess, site, proc, inv, plant, qa, hse, rmc, ctr, bill, fin, cash, gst, pa, fc, pl, cf, pc, ic, ps, pr, wr, st, fa, pp, ct, mr, ex, mc, why, lk, rd, scn, ai, aa, af, di, cv, adm, con, dev, bk, mig, bkp, arc, hd, tst, close, pol: pol_area, iam: iam_area, core: core_area, uix: uix_area, msg: msg_area, mdm: mdm_area, hr: hr_area, eng: eng_area };

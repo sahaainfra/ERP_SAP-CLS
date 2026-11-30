@@ -57,6 +57,7 @@ function Layer({ page, width, height, tool, color, items, canMark, onDone }) {
 }
 
 export function PdfPages({ buffer, render }) {
+  const tt = useT('eng');
   const [pages, setPages] = useState(null);
   const [error, setError] = useState(null);
   const box = useRef(null);
@@ -90,9 +91,9 @@ export function PdfPages({ buffer, render }) {
   }, [buffer]);
   return (
     <div ref={box} data-testid="pdf-pages">
-      {error && <p role="alert" className="error">The page could not be drawn: {String(error.message ?? error)}</p>}
-      {!pages && !error && <Skeleton label="Drawing the pages" rows={3} />}
-      {pages && pages.total > MAX_PAGES && <p className="muted small">Showing the first {MAX_PAGES} of {pages.total} pages. Download the file to see the rest.</p>}
+      {error && <p role="alert" className="error">{tt('documentViewer.thePageCouldNot', { v: String(error.message ?? error) })}</p>}
+      {!pages && !error && <Skeleton label={tt('documentViewer.drawingThePages')} rows={3} />}
+      {pages && pages.total > MAX_PAGES && <p className="muted small">{tt('documentViewer.showingTheFirstOf', { MAX_PAGES: MAX_PAGES ?? '', total: pages.total ?? '' })}</p>}
       {pages?.list.map((p) => render(p))}
     </div>
   );
@@ -115,6 +116,7 @@ function ModelSummary({ versionId }) {
 }
 
 export default function DocumentViewer({ version, canMark }) {
+  const tt = useT('eng');
   const [file, setFile] = useState(null);
   const [error, setError] = useState(null);
   const [tool, setTool] = useState('');
@@ -137,36 +139,36 @@ export default function DocumentViewer({ version, canMark }) {
     }).catch((e) => !dead && setError(e));
     return () => { dead = true; if (url) URL.revokeObjectURL(url); };
   }, [version.id]);
-  if (error) return <ErrorState title="The file could not be opened" error={error} />;
-  if (!file) return <Skeleton label="Opening the file" rows={3} />;
+  if (error) return <ErrorState title={tt('documentViewer.theFileCouldNot')} error={error} />;
+  if (!file) return <Skeleton label={tt('documentViewer.openingTheFile')} rows={3} />;
   const items = ann.data ?? [];
   const isPdf = file.type === 'application/pdf';
   const save = (page, shape) => { setFail(null); add.mutate({ versionId: version.id, page, shape, ...(comment ? { comment } : {}) }, { onSuccess: () => setComment(''), onError: (e) => setFail(errorInfo(e)) }); };
   const layer = (page, w, h) => <Layer key={`l${page}`} page={page} width={w} height={h} tool={tool} color={color} items={items.filter((a) => a.page === page)} canMark={canMark} onDone={save} />;
   return (
     <div data-testid="doc-viewer">
-      {file.watermark && <p role="status" className="notice" data-testid="viewer-watermark">This revision was superseded. {file.watermark === 'applied' ? 'The copy carries a watermark.' : 'The kind of file cannot carry a watermark; do not use it.'}</p>}
-      <div className="srch-tools" role="toolbar" aria-label="Markup tools">
+      {file.watermark && <p role="status" className="notice" data-testid="viewer-watermark">{tt('documentViewer.thisRevisionWasSuperseded')}{' '}{file.watermark === 'applied' ? tt('documentViewer.theCopyCarriesA') : tt('documentViewer.theKindOfFile')}</p>}
+      <div className="srch-tools" role="toolbar" aria-label={tt('documentViewer.markupTools')}>
         {TOOLS.map(([k, l]) => <button key={k} type="button" className={`btn${tool === k ? ' btn-primary' : ''}`} aria-pressed={tool === k} disabled={Boolean(k) && !canMark} onClick={() => setTool(k)}>{l}</button>)}
-        <label className="field"><span>Colour</span><select value={color} onChange={(e) => setColor(e.target.value)}>{Object.keys(COLORS).map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
-        <label className="field"><span>Comment for the next markup</span><input value={comment} maxLength={300} onChange={(e) => setComment(e.target.value)} /></label>
-        <button type="button" className="btn" onClick={() => saveBlob(file.buffer, file.type, file.name)}>Download this revision</button>
+        <label className="field"><span>{tt('documentViewer.colour')}</span><select value={color} onChange={(e) => setColor(e.target.value)}>{Object.keys(COLORS).map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+        <label className="field"><span>{tt('documentViewer.commentForTheNext')}</span><input value={comment} maxLength={300} onChange={(e) => setComment(e.target.value)} /></label>
+        <button type="button" className="btn" onClick={() => saveBlob(file.buffer, file.type, file.name)}>{tt('documentViewer.downloadThisRevision')}</button>
       </div>
-      <p className="muted small">Markups are kept as a layer over the revision; the file itself is never changed.{!canMark ? ' You may look at the markups but not add any.' : ''}</p>
+      <p className="muted small">{tt('documentViewer.markupsAreKeptAs')}{!canMark ? " " + tt('documentViewer.youMayLookAt') : ''}</p>
       {fail?.form && <p role="alert" className="error">{fail.form}</p>}
       <div className="doc-pages">
         {isPdf && <PdfPages buffer={file.buffer} render={(p) => (
           <div key={p.n} className="doc-page" style={{ width: p.width, height: p.height }} data-testid={`page-${p.n}`}><img src={p.url} width={p.width} height={p.height} alt={`Page ${p.n}`} />{layer(p.n, p.width, p.height)}</div>)} />}
         {img && <div className="doc-page" style={{ maxWidth: '100%' }} data-testid="page-1"><ImageWithLayer src={img} layer={layer} /></div>}
         {!isPdf && !img && /\.ifc$/i.test(file.name) && <ModelSummary versionId={version.id} />}
-        {!isPdf && !img && !/\.ifc$/i.test(file.name) && <p className="muted">This kind of file ({file.name.split('.').pop()}) cannot be shown here. Download it to open it.</p>}
+        {!isPdf && !img && !/\.ifc$/i.test(file.name) && <p className="muted">{tt('documentViewer.thisKindOfFile')}{file.name.split('.').pop()}{tt('documentViewer.cannotBeShownHere')}</p>}
       </div>
-      <section aria-label="Markups" data-testid="markup-list">
-        <h3>Markups ({items.length})</h3>
-        {items.length === 0 ? <p className="muted">No markups yet.</p> : (
+      <section aria-label={tt('documentViewer.markups2')} data-testid="markup-list">
+        <h3>{tt('documentViewer.markups', { itemsCount: items.length ?? '' })})</h3>
+        {items.length === 0 ? <p className="muted">{tt('documentViewer.noMarkupsYet')}</p> : (
           <ul>{items.map((a) => (
-            <li key={a.id} data-testid={`markup-${a.id}`}><strong>{a.user}</strong>, page {a.page}, {a.shape.kind}{a.comment ? `: ${a.comment}` : ''}{a.resolved ? ' (resolved)' : ''}
-              {canMark && <> <button type="button" className="btn btn-small" onClick={() => set.mutate({ id: a.id, resolved: !a.resolved })}>{a.resolved ? 'Reopen' : 'Resolve'}</button> <button type="button" className="btn btn-small" aria-label={`Remove markup ${a.id}`} onClick={() => { setNote(''); set.mutate({ id: a.id, remove: true }, { onError: (e) => setFail(errorInfo(e)) }); }}>Remove</button></>}</li>))}</ul>)}
+            <li key={a.id} data-testid={`markup-${a.id}`}><strong>{a.user}</strong>{tt('documentViewer.page', { page: a.page ?? '' })}, {a.shape.kind}{a.comment ? `: ${a.comment}` : ''}{a.resolved ? " " + tt('documentViewer.resolved') : ''}
+              {canMark && <> <button type="button" className="btn btn-small" onClick={() => set.mutate({ id: a.id, resolved: !a.resolved })}>{a.resolved ? tt('documentViewer.reopen') : tt('documentViewer.resolve')}</button> <button type="button" className="btn btn-small" aria-label={`Remove markup ${a.id}`} onClick={() => { setNote(''); set.mutate({ id: a.id, remove: true }, { onError: (e) => setFail(errorInfo(e)) }); }}>{tt('documentViewer.remove')}</button></>}</li>))}</ul>)}
         <span className="sr-only">{note}</span>
       </section>
     </div>
@@ -174,10 +176,11 @@ export default function DocumentViewer({ version, canMark }) {
 }
 
 function ImageWithLayer({ src, layer }) {
+  const tt = useT('eng');
   const [size, setSize] = useState(null);
   return (
     <div style={{ position: 'relative', width: size?.w, maxWidth: '100%' }}>
-      <img src={src} alt="The revision" style={{ display: 'block', maxWidth: '100%', height: 'auto' }} onLoad={(e) => setSize({ w: e.currentTarget.clientWidth, h: e.currentTarget.clientHeight })} data-testid="doc-image" />
+      <img src={src} alt={tt('documentViewer.theRevision')} style={{ display: 'block', maxWidth: '100%', height: 'auto' }} onLoad={(e) => setSize({ w: e.currentTarget.clientWidth, h: e.currentTarget.clientHeight })} data-testid="doc-image" />
       {size && layer(1, size.w, size.h)}
     </div>
   );

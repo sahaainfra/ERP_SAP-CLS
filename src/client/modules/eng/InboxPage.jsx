@@ -9,6 +9,7 @@ import { useBulkAct, useInbox } from '../../platform/workflow/api.js';
 import { useLiveRefresh } from '../../platform/realtime/socket.js';
 import { Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // My Approvals (part 04.03, section 7.1): every task waiting for my decision, from every module, most urgent first, with the time left shown in words and colour.
 // Filters with saved variants, free text, sort, pages, counts; approve several documents at once where the policy allows, each checked on its own.
@@ -18,6 +19,7 @@ const unwrap = async (p) => (await p).data;
 const EMPTY = { docType: '', projectId: '', sla: '', q: '', bulk: false, sort: 'urgency' };
 
 function Variants({ filters, apply }) {
+  const t = useT('eng');
   const qc = useQueryClient();
   const views = useQuery({ queryKey: ['ui', 'saved-views', 'workflow.inbox'], queryFn: () => unwrap(api.get('/ui/saved-views?list=workflow.inbox')), retry: false });
   const save = useMutation({
@@ -37,17 +39,18 @@ function Variants({ filters, apply }) {
     apply(f);
   };
   return (
-    <div className="wf-inline" role="group" aria-label="Saved variants">
-      <label className="field"><span>Saved variant</span><select value={chosen} onChange={(e) => pick(e.target.value)}><option value="">None</option>{list.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
-      <label className="field"><span>Name for this filter</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-      <button type="button" className="btn btn-small" disabled={!name.trim() || save.isPending} onClick={() => save.mutate(name.trim(), { onSuccess: () => setName('') })}>Save variant</button>
-      {chosen && <button type="button" className="btn btn-small" onClick={() => { remove.mutate(list.find((x) => String(x.id) === chosen)); setChosen(''); }}>Delete variant</button>}
+    <div className="wf-inline" role="group" aria-label={t('inbox.savedVariants')}>
+      <label className="field"><span>{t('inbox.savedVariant')}</span><select value={chosen} onChange={(e) => pick(e.target.value)}><option value="">{t('inbox.none')}</option>{list.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+      <label className="field"><span>{t('inbox.nameForThisFilter')}</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+      <button type="button" className="btn btn-small" disabled={!name.trim() || save.isPending} onClick={() => save.mutate(name.trim(), { onSuccess: () => setName('') })}>{t('inbox.saveVariant')}</button>
+      {chosen && <button type="button" className="btn btn-small" onClick={() => { remove.mutate(list.find((x) => String(x.id) === chosen)); setChosen(''); }}>{t('inbox.deleteVariant')}</button>}
     </div>
   );
 }
 
 export default function InboxPage() {
-  usePageTitle('My Approvals');
+  const tt = useT('eng');
+  usePageTitle(tt('inbox.myApprovals'));
   const [filters, setFilters] = useState(EMPTY);
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState([]);
@@ -71,60 +74,60 @@ export default function InboxPage() {
   };
   return (
     <section aria-labelledby="ib-title" data-testid="inbox">
-      <PageHeader id="ib-title" title={"My Approvals"} />
+      <PageHeader id="ib-title" title={tt('inbox.myApprovals')} />
       {error && <p role="alert" className="error">{error.form}</p>}
-      {query.isPending && <Skeleton label="Loading your approvals" rows={5} />}
-      {query.isError && <ErrorState title="Your approvals could not be loaded" error={query.error} onRetry={() => query.refetch()} />}
+      {query.isPending && <Skeleton label={tt('inbox.loadingYourApprovals')} rows={5} />}
+      {query.isError && <ErrorState title={tt('inbox.yourApprovalsCouldNot')} error={query.error} onRetry={() => query.refetch()} />}
       {data && (
         <>
-          <ul className="srch-meta" aria-label="Counts" data-testid="ib-counts">
-            <li><strong data-testid="ib-pending">{data.counts.pending}</strong> waiting for you</li><li><strong data-testid="ib-overdue">{data.counts.overdue}</strong> overdue</li><li><strong>{data.counts.dueSoon}</strong> due soon</li>
-            <li><strong>{data.counts.bulkEligible}</strong> can be approved together</li><li><strong>{data.counts.delegated}</strong> on someone's behalf</li>
+          <ul className="srch-meta" aria-label={tt('inbox.counts')} data-testid="ib-counts">
+            <li><strong data-testid="ib-pending">{data.counts.pending}</strong>{' '}{tt('inbox.waitingForYou')}</li><li><strong data-testid="ib-overdue">{data.counts.overdue}</strong>{' '}{tt('inbox.overdue')}</li><li><strong>{data.counts.dueSoon}</strong>{' '}{tt('inbox.dueSoon')}</li>
+            <li><strong>{data.counts.bulkEligible}</strong>{' '}{tt('inbox.canBeApprovedTogether')}</li><li><strong>{data.counts.delegated}</strong>{' '}{tt('inbox.onSomeoneSBehalf')}</li>
           </ul>
           {result && (
             <div className={result.refused ? 'state state-error' : 'notice'} role="status" data-testid="ib-result">
-              <p>{result.approved} approved{result.refused ? `, ${result.refused} not approved` : ''}.</p>
+              <p>{tt('inbox.approved', { approved: result.approved ?? '' })}{result.refused ? `, ${result.refused} not approved` : ''}.</p>
               <ul className="lp-list">{result.results.filter((r) => !r.ok).map((r) => <li key={r.taskId}><strong>{r.docRef ?? `Task ${r.taskId}`}</strong>: {r.reason}</li>)}</ul>
             </div>
           )}
-          <form className="srch-form" role="search" aria-label="Filter your approvals" onSubmit={(e) => e.preventDefault()}>
-            <label className="field"><span>Document type</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">All</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
-            <label className="field"><span>Project</span><select value={filters.projectId} onChange={(e) => set({ projectId: e.target.value })}><option value="">All projects</option>{data.projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
-            <label className="field"><span>Time</span><select value={filters.sla} onChange={(e) => set({ sla: e.target.value })}><option value="">Any</option><option value="ON_TRACK">On track</option><option value="DUE_SOON">Due soon</option><option value="OVERDUE">Overdue or escalated</option></select></label>
-            <label className="field"><span>Order</span><select value={filters.sort} onChange={(e) => set({ sort: e.target.value })}><option value="urgency">Most urgent first</option><option value="age">Oldest first</option><option value="amount">Largest first</option></select></label>
-            <label className="field"><span>Words</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-            <label className="check"><input type="checkbox" checked={filters.bulk} onChange={(e) => set({ bulk: e.target.checked })} /> Only those that can be approved together</label>
-            {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>Clear filters</button>}
+          <form className="srch-form" role="search" aria-label={tt('inbox.filterYourApprovals')} onSubmit={(e) => e.preventDefault()}>
+            <label className="field"><span>{tt('inbox.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('inbox.all')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
+            <label className="field"><span>{tt('inbox.project')}</span><select value={filters.projectId} onChange={(e) => set({ projectId: e.target.value })}><option value="">{tt('inbox.allProjects')}</option>{data.projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
+            <label className="field"><span>{tt('inbox.time')}</span><select value={filters.sla} onChange={(e) => set({ sla: e.target.value })}><option value="">{tt('inbox.any')}</option><option value="ON_TRACK">{tt('inbox.onTrack')}</option><option value="DUE_SOON">{tt('inbox.dueSoon2')}</option><option value="OVERDUE">{tt('inbox.overdueOrEscalated')}</option></select></label>
+            <label className="field"><span>{tt('inbox.order')}</span><select value={filters.sort} onChange={(e) => set({ sort: e.target.value })}><option value="urgency">{tt('inbox.mostUrgentFirst')}</option><option value="age">{tt('inbox.oldestFirst')}</option><option value="amount">{tt('inbox.largestFirst')}</option></select></label>
+            <label className="field"><span>{tt('inbox.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
+            <label className="check"><input type="checkbox" checked={filters.bulk} onChange={(e) => set({ bulk: e.target.checked })} />{' '}{tt('inbox.onlyThoseThatCan')}</label>
+            {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('inbox.clearFilters')}</button>}
           </form>
           <Variants filters={filters} apply={(f) => { setFilters(f); setPage(1); setPicked([]); }} />
           <div className="srch-tools">
-            <button type="button" className="btn btn-primary" disabled={picked.length === 0} onClick={() => { setError(null); setConfirm(true); }}>Approve {picked.length || ''} selected</button>
-            <button type="button" className="btn" disabled={eligible.length === 0} onClick={() => setPicked(eligible.map((r) => r.taskId))}>Select every one that can be approved together</button>
-            {picked.length > 0 && <button type="button" className="btn" onClick={() => setPicked([])}>Clear selection</button>}
+            <button type="button" className="btn btn-primary" disabled={picked.length === 0} onClick={() => { setError(null); setConfirm(true); }}>{tt('inbox.approve')}{' '}{picked.length || ''}{' '}{tt('inbox.selected')}</button>
+            <button type="button" className="btn" disabled={eligible.length === 0} onClick={() => setPicked(eligible.map((r) => r.taskId))}>{tt('inbox.selectEveryOneThat')}</button>
+            {picked.length > 0 && <button type="button" className="btn" onClick={() => setPicked([])}>{tt('inbox.clearSelection')}</button>}
           </div>
-          {data.rows.length === 0 ? <EmptyState title={data.counts.pending === 0 ? 'Nothing is waiting for you' : 'No approval matches'} message={data.counts.pending === 0 ? 'When a document needs your decision it appears here, with the time you have.' : 'Change the filters above.'} action={data.counts.pending === 0 ? { label: 'See what you submitted', onClick: () => { window.history.pushState(null, '', '/approvals/submissions'); window.dispatchEvent(new PopStateEvent('popstate')); } } : { label: 'Clear filters', onClick: () => set(EMPTY) }} /> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label="Approvals waiting">
+          {data.rows.length === 0 ? <EmptyState title={data.counts.pending === 0 ? tt('inbox.nothingIsWaitingFor') : tt('inbox.noApprovalMatches')} message={data.counts.pending === 0 ? tt('inbox.whenADocumentNeeds') : tt('inbox.changeTheFiltersAbove')} action={data.counts.pending === 0 ? { label: 'See what you submitted', onClick: () => { window.history.pushState(null, '', '/approvals/submissions'); window.dispatchEvent(new PopStateEvent('popstate')); } } : { label: 'Clear filters', onClick: () => set(EMPTY) }} /> : (
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('inbox.approvalsWaiting')}>
               <table className="grid">
-                <thead><tr><th><span className="sr-only">Select</span></th><th>Document</th><th>Project</th><th className="num">Amount</th><th>Raised by</th><th className="num">Age (h)</th><th>Time</th><th>Flags</th></tr></thead>
+                <thead><tr><th><span className="sr-only">{tt('inbox.select')}</span></th><th>{tt('inbox.document')}</th><th>{tt('inbox.project')}</th><th className="num">{tt('inbox.amount')}</th><th>{tt('inbox.raisedBy')}</th><th className="num">{tt('inbox.ageH')}</th><th>{tt('inbox.time')}</th><th>{tt('inbox.flags')}</th></tr></thead>
                 <tbody>
                   {data.rows.map((r) => (
                     <tr key={r.taskId} data-testid={`ib-row-${r.taskId}`}>
                       <td><input type="checkbox" aria-label={`Select ${r.docRef ?? r.title}`} checked={picked.includes(r.taskId)} onChange={() => toggle(r.taskId)} title={r.bulkEligible ? '' : r.bulkReason ?? ''} /></td>
-                      <th scope="row" data-label="Document"><Link to={`/approvals/task?id=${r.taskId}`}>{r.docRef ?? r.title}</Link><br /><span className="muted small">{r.docLabel}: {r.title} · {r.step}{r.onBehalfOf ? ` · for ${r.onBehalfOf}` : ''}{r.escalation ? ' · escalated to you' : ''}</span></th>
+                      <th scope="row" data-label="Document"><Link to={`/approvals/task?id=${r.taskId}`}>{r.docRef ?? r.title}</Link><br /><span className="muted small">{r.docLabel}: {r.title} · {r.step}{r.onBehalfOf ? ` · for ${r.onBehalfOf}` : ''}{r.escalation ? " " + tt('inbox.escalatedToYou') : ''}</span></th>
                       <td data-label="Project">{r.project ? `${r.project.code}` : ''}</td>
                       <td className="num" data-label="Amount">{r.amount == null ? '' : formatINR(r.amount)}</td>
                       <td data-label="Raised by">{r.submittedBy}</td><td className="num" data-label="Age (h)">{r.ageHours}</td>
                       <td data-label="Time"><StatusBadge status={SLA[r.sla][0]} label={SLA[r.sla][1]} /><br /><span className="muted small">{r.dueAt ? `due ${formatDateTime(r.dueAt)}` : ''}</span></td>
-                      <td data-label="Flags">{r.flags.map((f) => f.label).join(', ') || (r.bulkEligible ? 'Can be approved together' : '')}</td>
+                      <td data-label="Flags">{r.flags.map((f) => f.label).join(', ') || (r.bulkEligible ? tt('inbox.canBeApprovedTogether2') : '')}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <div className="pager"><span>{data.total} approval(s), page {page} of {pages}</span>
-            <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
-          <p className="muted small"><Link to="/approvals/submissions">My Submissions &amp; Watch List</Link> shows what you raised and what you follow. <Link to="/field/approvals">The phone view</Link> is made for one-tap decisions.</p>
+          <div className="pager"><span>{tt('inbox.approvalSPageOf', { total: data.total ?? '', page: page ?? '' })}{' '}{pages}</span>
+            <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('inbox.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('inbox.next')}</button></div>
+          <p className="muted small"><Link to="/approvals/submissions">{tt('inbox.mySubmissionsWatchList')}</Link>{' '}{tt('inbox.showsWhatYouRaised')}{' '}<Link to="/field/approvals">{tt('inbox.thePhoneView')}</Link>{' '}{tt('inbox.isMadeForOne')}</p>
         </>
       )}
       <ConfirmDialog open={confirm} title={`Approve ${picked.length} document(s)?`} text="Each document is checked on its own against the policy for its type. Any that does not qualify is left for you to decide separately, and you will be told why." confirmLabel="Approve" commentOptional

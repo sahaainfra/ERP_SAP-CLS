@@ -6,13 +6,15 @@ import { useDevices, useOffActions } from '../../platform/offline/api.js';
 import { Field, FormDialog, Pager, downloadCsv, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { DEVICE_STATUS, ago } from './offline-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Devices (Administration, part 04.15): the browsers registered for offline work, with the person, the last sync, the clock difference and the status. Revoking a device makes its next contact remove its offline data
 // (BR-03). The IT administrator sees every device; a person sees their own.
 const PAGE = 25;
 
 export default function DevicesPage() {
-  usePageTitle('Devices');
+  const t = useT('eng');
+  usePageTitle(t('devices.devices'));
   const [filters, setFilters] = useState({ status: '', q: '' });
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState(null);
@@ -33,34 +35,34 @@ export default function DevicesPage() {
   };
   return (
     <section aria-labelledby="dv-title" data-testid="devices">
-      <PageHeader id="dv-title" title={"Devices"} subtitle={"Browsers registered for offline work. Revoking a device removes its offline data the next time it connects."} />
+      <PageHeader id="dv-title" title={t('devices.devices')} subtitle={t('devices.browsersRegisteredForOffline')} />
       {notice && <p role="status" className="notice" data-testid="dv-notice">{notice}</p>}
-      {d && <p className="muted" data-testid="dv-counts">{d.counts.active} active, {d.counts.revoked} revoked.</p>}
-      <form className="srch-form" role="search" aria-label="Filter the devices" onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>Status</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">Any status</option><option value="ACTIVE">Active</option><option value="REVOKED">Revoked</option></select></label>
-        <label className="field"><span>Person or device</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!d?.rows.length}>Export CSV</button>
+      {d && <p className="muted" data-testid="dv-counts">{t('devices.activeRevoked', { active: d.counts.active ?? '', revoked: d.counts.revoked ?? '' })}</p>}
+      <form className="srch-form" role="search" aria-label={t('devices.filterTheDevices')} onSubmit={(e) => e.preventDefault()}>
+        <label className="field"><span>{t('devices.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{t('devices.anyStatus')}</option><option value="ACTIVE">{t('devices.active')}</option><option value="REVOKED">{t('devices.revoked')}</option></select></label>
+        <label className="field"><span>{t('devices.personOrDevice')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
+        <button type="button" className="btn" onClick={exportCsv} disabled={!d?.rows.length}>{t('devices.exportCsv')}</button>
       </form>
-      {list.isPending && <Skeleton label="Loading the devices" rows={3} />}
-      {list.isError && <ErrorState title="The devices could not be loaded" error={list.error} onRetry={() => list.refetch()} />}
-      {d && (d.rows.length === 0 ? <EmptyState title="No device" message="A device appears here when a person opens the application on it with offline work switched on." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Devices">
+      {list.isPending && <Skeleton label={t('devices.loadingTheDevices')} rows={3} />}
+      {list.isError && <ErrorState title={t('devices.theDevicesCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
+      {d && (d.rows.length === 0 ? <EmptyState title={t('devices.noDevice')} message="A device appears here when a person opens the application on it with offline work switched on." /> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('devices.devices')}>
           <table className="grid">
-            <thead><tr><th>Person</th><th>Device</th><th>Last sync</th><th className="num">Clock (s)</th><th>Waiting</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>{t('devices.person')}</th><th>{t('devices.device')}</th><th>{t('devices.lastSync')}</th><th className="num">{t('devices.clockS')}</th><th>{t('devices.waiting')}</th><th>{t('devices.status')}</th><th><span className="sr-only">{t('devices.actions')}</span></th></tr></thead>
             <tbody>{d.rows.map((r) => (
               <tr key={r.id} data-testid={`dv-row-${r.id}`}>
                 <th scope="row" data-label="Person">{r.user}</th><td data-label="Device">{r.name || r.platform || r.deviceId.slice(0, 12)}</td><td data-label="Last sync">{ago(r.lastSyncAt)}</td>
                 <td className="num" data-label="Clock (s)">{Math.round(r.clockDriftMs / 1000)}</td><td data-label="Waiting">{r.pending}</td>
                 <td data-label="Status"><StatusBadge status={DEVICE_STATUS[r.status][0]} label={DEVICE_STATUS[r.status][1]} />{r.revokedAt && <span className="muted small"> {formatDateTime(r.revokedAt)}</span>}</td>
-                <td>{!r.revokedAt && <button type="button" className="btn btn-small" onClick={() => open(r)} data-testid={`dv-revoke-${r.id}`}>Revoke</button>}</td>
+                <td>{!r.revokedAt && <button type="button" className="btn btn-small" onClick={() => open(r)} data-testid={`dv-revoke-${r.id}`}>{t('devices.revoke')}</button>}</td>
               </tr>))}</tbody>
           </table>
         </div>
       ))}
       <Pager meta={d ? { total: d.total, page, totalPages: Math.max(1, Math.ceil(d.total / PAGE)) } : null} page={page} setPage={setPage} noun="device(s)" />
       <FormDialog dialogRef={dialog} title={`Revoke the device of ${target?.user ?? ''}`} onSubmit={revoke} error={error} busy={act.revoke.isPending} submitLabel="Revoke the device" reason={false}>
-        <p>The person is signed out of offline work on this device and its saved forms and masters are deleted at its next contact. Changes not yet sent from it are lost.</p>
-        <Field label="Reason" name="reason" error={error}><input value={reason} required minLength={3} maxLength={300} onChange={(e) => setReason(e.target.value)} data-testid="dv-reason" /></Field>
+        <p>{t('devices.thePersonIsSigned')}</p>
+        <Field label={t('devices.reason')} name="reason" error={error}><input value={reason} required minLength={3} maxLength={300} onChange={(e) => setReason(e.target.value)} data-testid="dv-reason" /></Field>
       </FormDialog>
     </section>
   );

@@ -7,10 +7,12 @@ import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/
 import { useSearch } from './common.js';
 import { LEVELS, RETENTION, docLink } from './documents-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Upload / New Revision (part 04.10, section 7.3): a new controlled document, or the file of the open revision of an existing one. The file goes to the file service (it is scanned for
 // viruses first); then the revision is sent for approval along the chain of the document type.
 function Attach({ id }) {
+  const t = useT('eng');
   const q = useDocument(id);
   const act = useDocAction();
   const [error, setError] = useState(null);
@@ -19,21 +21,22 @@ function Attach({ id }) {
   if (q.isError || !q.data) return <ErrorState error={q.error} retry={() => q.refetch()} />;
   const d = q.data;
   const v = d.versions.find((x) => x.id === d.draftVersionId);
-  if (!v) return <p role="status" className="notice">This document has no open revision. Start a new revision from the document page.</p>;
+  if (!v) return <p role="status" className="notice">{t('newDocument.thisDocumentHasNo')}</p>;
   const send = () => { setError(null); act.mutate({ id, action: 'submit' }, { onSuccess: () => navigateTo(docLink(id)), onError: (er) => setError(errorInfo(er)) }); };
   return (
     <section aria-labelledby="nd-title" data-testid="attach-revision">
-      <PageHeader id="nd-title" title={<>Revision {v.revision} of {d.docNo}</>} subtitle={<>{d.title}. Attach the file of this revision, then send it for approval.</>} />
+      <PageHeader id="nd-title" title={<>{t('newDocument.revisionOf', { revision: v.revision ?? '', docNo: d.docNo ?? '' })}</>} subtitle={<>{d.title}{t('newDocument.attachTheFileOf')}</>} />
       <FileUploader entity="doc_version" entityId={v.id} onDone={() => { setN((x) => x + 1); q.refetch(); }} />
       <AttachmentList key={n} entity="doc_version" entityId={v.id} canEdit onReplace={() => {}} />
       {error?.form && <p role="alert" className="error">{error.form}</p>}
-      <div className="actions"><button type="button" className="btn btn-primary" disabled={act.isPending} onClick={send}>Send for approval</button><Link to={docLink(id)}>Back to the document</Link></div>
+      <div className="actions"><button type="button" className="btn btn-primary" disabled={act.isPending} onClick={send}>{t('newDocument.sendForApproval')}</button><Link to={docLink(id)}>{t('newDocument.backToTheDocument')}</Link></div>
     </section>
   );
 }
 
 export default function NewDocumentPage() {
-  usePageTitle('New Document');
+  const tt = useT('eng');
+  usePageTitle(tt('newDocument.newDocument'));
   const search = useSearch();
   const existing = Number(search.get('document')) || null;
   const types = useDocTypes();
@@ -55,26 +58,26 @@ export default function NewDocumentPage() {
   };
   return (
     <section aria-labelledby="nd-title" data-testid="new-document">
-      <PageHeader id="nd-title" title={"New Document"} subtitle={"Give the details first; the next step attaches the file and sends it for approval. The document gets its number from the numbering service."} />
-      <form className="form-grid" onSubmit={submit} aria-label="Register a document" data-testid="document-form">
-        <Field label="Title" name="title" error={error}><input value={f.title} maxLength={200} required onChange={(e) => set({ title: e.target.value })} /></Field>
-        <Field label="Document type" name="docType" error={error}>
-          <select value={f.docType} required onChange={(e) => set({ docType: e.target.value })}><option value="">Choose a type</option>{(types.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select>
+      <PageHeader id="nd-title" title={tt('newDocument.newDocument')} subtitle={tt('newDocument.giveTheDetailsFirst')} />
+      <form className="form-grid" onSubmit={submit} aria-label={tt('newDocument.registerADocument')} data-testid="document-form">
+        <Field label={tt('newDocument.title')} name="title" error={error}><input value={f.title} maxLength={200} required onChange={(e) => set({ title: e.target.value })} /></Field>
+        <Field label={tt('newDocument.documentType')} name="docType" error={error}>
+          <select value={f.docType} required onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('newDocument.chooseAType')}</option>{(types.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select>
         </Field>
-        {type && <p className="small muted">{type.requiresReview ? `Reviewed by ${type.reviewerRole.split('|').join(' or ')}, then ` : ''}approved by {type.approverRole}.</p>}
-        <LookupField id="nd-project" label="Project" lookup="iam/projects" value={f.projectId} onChange={(v) => set({ projectId: v })} />
+        {type && <p className="small muted">{type.requiresReview ? `Reviewed by ${type.reviewerRole.split('|').join(' or ')}, then ` : ''}{tt('newDocument.approvedBy', { approverRole: type.approverRole ?? '' })}.</p>}
+        <LookupField id="nd-project" label={tt('newDocument.project')} lookup="iam/projects" value={f.projectId} onChange={(v) => set({ projectId: v })} />
         <div className="wf-inline">
-          <Field label="Discipline" name="discipline" error={error}><input value={f.discipline} maxLength={60} onChange={(e) => set({ discipline: e.target.value })} /></Field>
-          <Field label="Owner" name="owner" error={error}><input value={f.owner} maxLength={60} onChange={(e) => set({ owner: e.target.value })} /></Field>
+          <Field label={tt('newDocument.discipline')} name="discipline" error={error}><input value={f.discipline} maxLength={60} onChange={(e) => set({ discipline: e.target.value })} /></Field>
+          <Field label={tt('newDocument.owner')} name="owner" error={error}><input value={f.owner} maxLength={60} onChange={(e) => set({ owner: e.target.value })} /></Field>
         </div>
         <div className="wf-inline">
-          <label className="field"><span>Confidentiality</span><select value={f.confidentiality} onChange={(e) => set({ confidentiality: e.target.value })}><option value="">Type default{type ? ` (${LEVELS[type.defaultConfidentiality] ?? ''})` : ''}</option>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          <label className="field"><span>Retention</span><select value={f.retentionClass} onChange={(e) => set({ retentionClass: e.target.value })}><option value="">Type default</option>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+          <label className="field"><span>{tt('newDocument.confidentiality')}</span><select value={f.confidentiality} onChange={(e) => set({ confidentiality: e.target.value })}><option value="">{tt('newDocument.typeDefault')}{type ? ` (${LEVELS[type.defaultConfidentiality] ?? ''})` : ''}</option>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+          <label className="field"><span>{tt('newDocument.retention')}</span><select value={f.retentionClass} onChange={(e) => set({ retentionClass: e.target.value })}><option value="">{tt('newDocument.typeDefault')}</option>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         </div>
-        {(type?.hasValidity ?? false) && <Field label="Valid until" name="validUntil" error={error}><input type="date" value={f.validUntil} onChange={(e) => set({ validUntil: e.target.value })} /></Field>}
-        <Field label="Tags (separated by commas)" name="tags" error={error}><input value={f.tags} onChange={(e) => set({ tags: e.target.value })} /></Field>
+        {(type?.hasValidity ?? false) && <Field label={tt('newDocument.validUntil')} name="validUntil" error={error}><input type="date" value={f.validUntil} onChange={(e) => set({ validUntil: e.target.value })} /></Field>}
+        <Field label={tt('newDocument.tagsSeparatedByCommas')} name="tags" error={error}><input value={f.tags} onChange={(e) => set({ tags: e.target.value })} /></Field>
         {error?.form && <p role="alert" className="error">{error.form}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={create.isPending || f.title.trim().length < 3 || !f.docType}>Register and go on to the file</button><Link to="/documents">Cancel</Link></div>
+        <div className="actions"><button type="submit" className="btn btn-primary" disabled={create.isPending || f.title.trim().length < 3 || !f.docType}>{tt('newDocument.registerAndGoOn')}</button><Link to="/documents">{tt('newDocument.cancel')}</Link></div>
       </form>
     </section>
   );

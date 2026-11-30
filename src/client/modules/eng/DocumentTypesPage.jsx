@@ -4,6 +4,7 @@ import { useDocConfig, useProposeDocConfig } from '../../platform/documents/api.
 import { Field, Link, can, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { LEVELS, RETENTION } from './documents-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Document Types & Folder Templates (part 04.10, section 7.4): the types with their approval chain, retention and default confidentiality, and the folder templates a project starts from.
 // A change goes through approval (maker-checker) before it takes effect; only one change can wait at a time.
@@ -25,7 +26,8 @@ function fromText(text) {
 }
 
 export default function DocumentTypesPage({ session }) {
-  usePageTitle('Document Types');
+  const tt = useT('eng');
+  usePageTitle(tt('documentTypes.documentTypes2'));
   const q = useDocConfig();
   const propose = useProposeDocConfig();
   const [types, setTypes] = useState(null);
@@ -53,27 +55,27 @@ export default function DocumentTypesPage({ session }) {
   };
   return (
     <section aria-labelledby="dt-title" data-testid="document-types">
-      <PageHeader id="dt-title" title={"Document Types & Folder Templates"} />
-      {c.pendingBatch && <p role="status" className="notice" data-testid="doc-config-pending">A change is waiting for approval (proposed by {c.pendingBatch.by}: {c.pendingBatch.reason}).{c.pendingBatch.instanceId ? <> <Link to={`/workflow/instance?id=${c.pendingBatch.instanceId}`}>Open the approval</Link></> : null}</p>}
-      {sent && <p role="status" className="notice">Sent for approval. The change takes effect when it is approved.</p>}
-      <form className="form-grid" onSubmit={send} aria-label="Change the document configuration">
-        <h2>Document types</h2>
-        {types.length === 0 && <EmptyState title="No types" message="No document types are set up." />}
+      <PageHeader id="dt-title" title={tt('documentTypes.documentTypesFolderTemplates')} />
+      {c.pendingBatch && <p role="status" className="notice" data-testid="doc-config-pending">{tt('documentTypes.aChangeIsWaiting', { by: c.pendingBatch.by ?? '' })}: {c.pendingBatch.reason}).{c.pendingBatch.instanceId ? <> <Link to={`/workflow/instance?id=${c.pendingBatch.instanceId}`}>{tt('documentTypes.openTheApproval')}</Link></> : null}</p>}
+      {sent && <p role="status" className="notice">{tt('documentTypes.sentForApprovalThe')}</p>}
+      <form className="form-grid" onSubmit={send} aria-label={tt('documentTypes.changeTheDocumentConfiguration')}>
+        <h2>{tt('documentTypes.documentTypes')}</h2>
+        {types.length === 0 && <EmptyState title={tt('documentTypes.noTypes')} message="No document types are set up." />}
         <div className="table-wrap"><table className="data-table" data-testid="type-table">
-          <thead><tr><th>Code</th><th>Name</th><th>Review</th><th>Reviewer role</th><th>Approver</th><th>Validity</th><th>Confidentiality</th><th>Retention</th></tr></thead>
+          <thead><tr><th>{tt('documentTypes.code')}</th><th>{tt('documentTypes.name')}</th><th>{tt('documentTypes.review')}</th><th>{tt('documentTypes.reviewerRole')}</th><th>{tt('documentTypes.approver')}</th><th>{tt('documentTypes.validity')}</th><th>{tt('documentTypes.confidentiality')}</th><th>{tt('documentTypes.retention')}</th></tr></thead>
           <tbody>{types.map((t, i) => (
             <tr key={t.code}>
               <td>{t.code}</td>
               <td><input aria-label={`Name of ${t.code}`} value={t.name} disabled={!c.canEdit} maxLength={80} onChange={(e) => setT(i, { name: e.target.value })} /></td>
               <td><input type="checkbox" aria-label={`${t.code} needs a review`} checked={Boolean(t.requiresReview)} disabled={!c.canEdit} onChange={(e) => setT(i, { requiresReview: e.target.checked })} /></td>
               <td><input aria-label={`Reviewer role of ${t.code}`} value={t.reviewerRole} disabled={!c.canEdit} onChange={(e) => setT(i, { reviewerRole: e.target.value.toUpperCase() })} /></td>
-              <td><select aria-label={`Approver of ${t.code}`} value={t.approverRole} disabled={!c.canEdit} onChange={(e) => setT(i, { approverRole: e.target.value })}><option value="PM">Project Manager</option><option value="QCMGR">QC Manager</option></select></td>
+              <td><select aria-label={`Approver of ${t.code}`} value={t.approverRole} disabled={!c.canEdit} onChange={(e) => setT(i, { approverRole: e.target.value })}><option value="PM">{tt('documentTypes.projectManager')}</option><option value="QCMGR">{tt('documentTypes.qcManager')}</option></select></td>
               <td><input type="checkbox" aria-label={`${t.code} has a validity date`} checked={Boolean(t.hasValidity)} disabled={!c.canEdit} onChange={(e) => setT(i, { hasValidity: e.target.checked })} /></td>
               <td><select aria-label={`Confidentiality of ${t.code}`} value={t.defaultConfidentiality} disabled={!c.canEdit} onChange={(e) => setT(i, { defaultConfidentiality: e.target.value })}>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
               <td><select aria-label={`Retention of ${t.code}`} value={t.retentionClass} disabled={!c.canEdit} onChange={(e) => setT(i, { retentionClass: e.target.value })}>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
             </tr>))}</tbody></table></div>
-        <h2>Folder templates</h2>
-        <p className="muted">One folder on each line; indent a sub-folder by two spaces. A project gets the folders when the template is applied to it.</p>
+        <h2>{tt('documentTypes.folderTemplates')}</h2>
+        <p className="muted">{tt('documentTypes.oneFolderOnEach')}</p>
         {tpl.map((t, i) => (
           <div key={t.code} className="card">
             <h3>{t.code}</h3>
@@ -81,9 +83,9 @@ export default function DocumentTypesPage({ session }) {
             <Field label={`Folders of ${t.code}`} name={`templates.${i}.tree`} error={error}><textarea rows="8" value={t.text} disabled={!c.canEdit} onChange={(e) => setTpl((a) => a.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} /></Field>
           </div>))}
         {c.canEdit && <>
-          <Field label="Reason for the change (at least 5 characters)" name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
+          <Field label={tt('documentTypes.reasonForTheChange')} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
           {error?.form && <p role="alert" className="error">{error.form}</p>}
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5 || Boolean(c.pendingBatch)}>Send for approval</button></div>
+          <div className="actions"><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5 || Boolean(c.pendingBatch)}>{tt('documentTypes.sendForApproval')}</button></div>
         </>}
       </form>
     </section>
