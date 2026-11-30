@@ -1,0 +1,3 @@
+-- PACK-39 (Work Chat design system and conversation UI): the feature flag ff.msg.pack39 (off). With it on, a conversation groups the bubbles of one sender, marks the first unread
+-- message, offers a jump to the newest one, pages older messages in as the reader scrolls up and draws only a window of them; on a phone the mini chat fills the screen (ADR-800).
+INSERT OR IGNORE INTO core_feature_flags (key, description, default_enabled, enabled, created_by, source_type) VALUES ('ff.msg.pack39', 'PACK-39: grouped chat bubbles, unread line and jump, older pages and windowed thread, full-screen chat on phones', 0, 0, 'migration', 'reference_seed');

@@ -19,6 +19,7 @@ import { activeConfig } from './config.js';
 export const CONV_TYPES = ['DIRECT', 'GROUP', 'DEPARTMENT', 'PROJECT', 'SITE', 'TEAM', 'RECORD', 'EXTERNAL'];
 export const EMOJI = ['👍', '❤️', '😂', '😮', '🙏', '✅'];
 export const MAX_BODY = 4000;
+export const VOICE_MAX_MB = 5; // PACK-42: about 20 minutes of speech in Opus at 32 kbit/s; longer notes are refused by the duration rule first
 const nowIso = () => new Date().toISOString();
 const excerpt = (s, n = 120) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 const MENTION_RE = /(?:^|[^\w@])@([A-Za-z0-9._-]{2,40})/g;
@@ -125,13 +126,16 @@ export function createMessageService({ db }) {
   const externalMessage = (r) => ({ id: r.id, conversationId: null, sender: { username: r.direction === 'IN' ? r.to_address : 'system', name: r.direction === 'IN' ? r.to_address : 'ERP' }, kind: 'TEXT', body: r.body_redacted || r.subject || '', status: 'ACTIVE', direction: r.direction, channel: r.channel, deliveryStatus: r.status, subject: r.subject, createdAt: r.created_at, readOnly: true });
 
   // ---- viewing ----
+  const hooks = {}; // PACK-41: what other parts add to a card (the approval step the reader may decide)
   function card(actor, link) {
     const def = objectTypes.get(link.entity);
     let access;
     try { access = def && authz.check(actor, def.permission).allowed ? def.access(db, actor, keyId(link.id)) : null; } catch { access = null; }
     if (!access) return { entity: link.entity, restricted: true, label: 'Restricted record' };
     const s = def.summary ? def.summary(db, actor, keyId(link.id)) : null;
-    return { entity: link.entity, id: String(link.id), restricted: false, typeLabel: def.label, label: s?.label ?? `${def.label} ${link.id}`, status: s?.status ?? access.status ?? null, amount: s?.amount ?? null, route: def.route ? def.route(keyId(link.id)) : null };
+    const out = { entity: link.entity, id: String(link.id), restricted: false, typeLabel: def.label, label: s?.label ?? `${def.label} ${link.id}`, status: s?.status ?? access.status ?? null, amount: s?.amount ?? null, route: def.route ? def.route(keyId(link.id)) : null };
+    if (hooks.approval) { const step = hooks.approval(actor, link.entity, link.id); if (step) out.approval = { taskId: step.taskId, step: step.step }; }
+    return out;
   }
   function present(actor, m, ctx) {
     const deleted = m.status === 'DELETED';
@@ -511,6 +515,13 @@ export function createMessageService({ db }) {
       }
       if (outsiders.length) throw unprocessable(`${outsiders.map((o) => `@${o}`).join(', ')} ${outsiders.length === 1 ? 'is' : 'are'} not in this conversation, so the message was not sent. Add them first.`, outsiders.map((o) => ({ field: 'body', message: `@${o} is not a member` })));
       if (b.voice && b.voice.durationMs > lim.maxVoiceSeconds * 1000) throw unprocessable(`A voice note can be at most ${lim.maxVoiceSeconds} seconds.`, [{ field: 'voice', message: `at most ${lim.maxVoiceSeconds} seconds` }]);
+      // PACK-42 (ff.msg.pack42): a voice note is one audio file (Opus in WebM or Ogg, or the AAC of an iPhone) of at most VOICE_MAX_MB; the file service names a WebM
+      // or Ogg container by its first bytes (video/webm, application/ogg) whatever it holds, so those are accepted too
+      if (hooks.pack42?.(actor) && b.kind === 'VOICE') {
+        const rows = files.map((fid) => db.prepare('SELECT mime, size_bytes FROM core_files WHERE id = ?').get(fid));
+        if (rows.length !== 1 || !/^(audio\/(webm|ogg|mp4|aac|mpeg|x-m4a)|video\/webm|application\/ogg)/.test(rows[0]?.mime ?? '')) throw unprocessable('A voice note is one recording (Opus in WebM or Ogg, or AAC).', [{ field: 'attachments', message: 'one audio recording' }]);
+        if (rows[0].size_bytes > VOICE_MAX_MB * 1024 * 1024) throw unprocessable(`A voice note can be at most ${VOICE_MAX_MB} MB.`, [{ field: 'attachments', message: `at most ${VOICE_MAX_MB} MB` }]);
+      }
       const kind = b.kind === 'VOICE' ? 'VOICE' : files.length && !body ? 'FILE' : 'TEXT';
       return transaction(db, () => {
         const at = nowIso();
@@ -523,13 +534,14 @@ export function createMessageService({ db }) {
         publishEvent(db, { type: 'msg.message.created', entity: 'msg_message', entityId: mid, actorId: actor.user, companyId: actor.companyId, projectId: c.project_id ?? undefined, data: { conversationId: c.id, mentions: mentioned } });
         hub.publish({ companyId: actor.companyId, rooms: [`conv:${c.id}`], type: 'msg.message.created', entity: 'msg_message', entityId: mid, data: { conversationId: c.id, messageId: mid } });
         touchUsers(actor.companyId, c.id, 'message');
+        // PACK-42: the push (in the person's language, opening the conversation) only with ff.msg.pack42 on; before it only the in-app notice existed
         // FR-08: told through the notification engine, unless the person muted it or wants mentions only
         const title = titleFor({ ...actor, user: '' }, c) || 'a conversation';
         for (const m of db.prepare('SELECT * FROM msg_members WHERE conversation_id = ? AND left_at IS NULL AND is_active = 1 AND user_ref != ?').all(c.id, actor.user)) {
           const isMention = mentioned.includes(m.user_ref);
           if (!isMention && ((m.muted_until && Date.parse(m.muted_until) > Date.now()) || m.mention_only)) continue;
           if (isMention && m.muted_until && Date.parse(m.muted_until) > Date.now() && !m.mention_only) continue;
-          notif.notify({ companyId: actor.companyId, templateCode: isMention ? 'msg.mention' : 'msg.message', recipients: [`user:${m.user_ref}`], data: { sender: nameOf(actor.companyId, actor.user), conversation: c.conv_type === 'DIRECT' ? nameOf(actor.companyId, actor.user) : title, excerpt: excerpt(body) || (kind === 'VOICE' ? 'Voice note' : 'Attachment') }, link: `/collab/messages?c=${c.id}`, sourceType: 'msg_message', sourceId: String(mid), eventKey: `msg:${mid}:${m.user_ref}`, projectId: c.project_id ?? undefined, actor: actor.user });
+          notif.notify({ companyId: actor.companyId, templateCode: isMention ? 'msg.mention' : 'msg.message', recipients: [`user:${m.user_ref}`], ...(hooks.pack42?.(actor) ? {} : { channels: ['IN_APP'] }), data: { sender: nameOf(actor.companyId, actor.user), conversation: c.conv_type === 'DIRECT' ? nameOf(actor.companyId, actor.user) : title, excerpt: excerpt(body) || (kind === 'VOICE' ? 'Voice note' : 'Attachment') }, link: `/collab/messages?c=${c.id}`, sourceType: 'msg_message', sourceId: String(mid), eventKey: `msg:${mid}:${m.user_ref}`, projectId: c.project_id ?? undefined, actor: actor.user });
         }
         const row = db.prepare('SELECT * FROM msg_messages WHERE id = ?').get(mid);
         return present(actor, row, context(actor, [row], c));
@@ -678,7 +690,7 @@ export function createMessageService({ db }) {
     });
   } catch { /* registered once per process */ }
 
-  return { conversations, members, messages, admin, people, records, params, indexExternal, reconcileFor, internals: { autoMembersOf, bump, secureRow, hasTable, bumpActivity: (convId, at) => db.prepare('UPDATE msg_conversations SET last_activity_at = ?, message_count = message_count + 1, updated_at = ? WHERE id = ?').run(at, nowIso(), convId), must, canOpen, convRow, memberRow, isAdmin, mayManage, context, present, nameOf, person, anywhere, gapsOf, touchUsers, systemMessage, summarize } };
+  return { conversations, members, messages, admin, people, records, params, indexExternal, reconcileFor, internals: { hooks, autoMembersOf, bump, secureRow, hasTable, bumpActivity: (convId, at) => db.prepare('UPDATE msg_conversations SET last_activity_at = ?, message_count = message_count + 1, updated_at = ? WHERE id = ?').run(at, nowIso(), convId), must, canOpen, convRow, memberRow, isAdmin, mayManage, context, present, nameOf, person, anywhere, gapsOf, touchUsers, systemMessage, summarize } };
 }
 
 const services = new WeakMap();

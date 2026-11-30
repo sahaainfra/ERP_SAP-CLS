@@ -19,7 +19,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     hstsMaxAgeDays: 365,
     hstsIncludeSubDomains: true,
     referrerPolicy: 'no-referrer',
-    permissionsPolicy: 'camera=(self), microphone=(), geolocation=(self), payment=(), usb=()',
+    permissionsPolicy: 'camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()', // PACK-42 (D-899): the app's own pages record voice notes and hold calls; other origins still may not
   },
   cors: { allowedOrigins: [] },
   exports: { personalApprovalThreshold: 1000 },

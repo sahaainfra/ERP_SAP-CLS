@@ -1,0 +1,2 @@
+-- PACK-41 (Work Chat ERP linking): the feature flag ff.msg.pack41 (off). With it on, a message can link a BOQ line, a drawing, an NCR or an approval with a permission-checked preview, and the person whose approval step it is can approve or reject from the card through the workflow engine (ADR-800).
+INSERT OR IGNORE INTO core_feature_flags (key, description, default_enabled, enabled, created_by, source_type) VALUES ('ff.msg.pack41', 'PACK-41: chat link cards for BOQ lines, drawings, NCRs and approvals; approve or reject from a card', 0, 0, 'migration', 'reference_seed');

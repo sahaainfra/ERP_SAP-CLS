@@ -14,6 +14,8 @@ import { bindAutoGroups, createAutoGroupService } from './autogroups.js';
 import { createCommService } from './comcenter.js';
 import { bind, createMessageService } from './messages.js';
 import { messageRoutes } from './routes.js';
+import { createChatApprovals } from './links.js';
+import { applyTypeRetention, disputeExport, retentionByKind } from './retention.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -65,17 +67,22 @@ export const msg = {
     const runtime = runtimeOf(db);
     const comm = createCommService({ db, base: service });
     const groups = createAutoGroupService({ db, engine: workflowOf(db), base: service });
+    // PACK-41 (ff.msg.pack41): link cards for BOQ lines, drawings, NCRs and approvals; a step the reader may decide is decided from the card through the workflow engine
+    const approvals = createChatApprovals({ db, base: service });
+    service.internals.hooks.approval = (actor, entity, id) => approvals.stepFor(actor, entity, id);
+    // PACK-42 (ff.msg.pack42): chat pushes in the person's language with a link to the conversation; voice notes limited to one Opus/AAC recording of at most 5 MB
+    service.internals.hooks.pack42 = (actor) => flags.isOn(actor, 'ff.msg.pack42');
     bindAutoGroups(db, groups);
     // part 05.04: the groups follow the assignments within a minute: at once on the event, and a job every minute for the rest
     for (const type of ['proj.project.activated', 'iam.assignment.created', 'iam.assignment.ended', 'hr.deployment.changed', 'iam.user.suspended', 'iam.user.deactivated']) runtime.bus.subscribe(type, (event) => { if (event.companyId) groups.sync(event.companyId); }, { consumer: `msg.autogroups.${type}` });
     runtime.jobs.register('msg.comcenter', () => { const out = { groups: 0, instructions: 0, conversations: 0, published: 0 }; for (const c of todayCompanies(db)) { const g = groups.sync(c); out.groups += g.added + g.removed; const r = comm.cycle(c); out.instructions += r.instructionsEscalated; out.conversations += r.conversationsEscalated; out.published += r.announcements.published; } return out; });
     runtime.scheduler.define({ code: 'msg.comcenter_minute', cron: '* * * * *', jobType: 'msg.comcenter', description: 'Every minute: keep the auto groups in step with assignments, publish due announcements, escalate instructions and flagged conversations that are past their time' });
-    runtime.jobs.register('msg.purge', () => { let purged = 0; let expired = 0; for (const c of todayCompanies(db)) { const r = service.admin.purge(c); purged += r.purged; expired += r.expired; } return { purged, expired }; }, { maxAttempts: 1, description: 'Blanks the text of deleted messages that are older than the retention period.' });
+    runtime.jobs.register('msg.purge', () => { let purged = 0; let expired = 0; for (const c of todayCompanies(db)) { const r = service.admin.purge(c); purged += r.purged; expired += r.expired; for (const n of Object.values(applyTypeRetention(db, c))) expired += n; } return { purged, expired }; }, { maxAttempts: 1, description: 'Blanks the text of deleted messages that are older than the retention period.' });
     const router = Router();
     router.use(gate('ff.msg.p0501', 'The Messages app is'));
     router.use(['/me', '/presence', '/search', '/starred', '/holds', '/calls', '/config', /\/(typing|delivered|pins|media|hold|calls)$/, /\/messages\/\d+\/(receipts|star|pin|hide)$/], gate('ff.msg.p0502', 'The messaging features are'));
     router.use(['/center', '/instructions', '/acknowledgements', '/announcements', '/escalations', '/action-types', '/auto-group-rules', /\/messages\/\d+\/(instruction|action-draft|to-action)$/, /\/conversations\/\d+\/escalate$/], gate('ff.msg.p0504', 'The Communication Center is'));
-    router.use(messageRoutes({ service, features, config, comm, groups: { ...groups, can: (a) => authzOf(db).check(a, 'msg.autogroup.edit', { companyId: a.companyId }).allowed } }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
+    router.use(messageRoutes({ service, features, config, comm, approvals, retention: { exportFor: (actor, id) => disputeExport(db, actor, id), byKind: (actor) => (flags.isOn(actor, 'ff.msg.pack43') ? retentionByKind(db, actor.companyId) : null) }, groups: { ...groups, can: (a) => authzOf(db).check(a, 'msg.autogroup.edit', { companyId: a.companyId }).allowed } }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/msg', router);
   },
 };

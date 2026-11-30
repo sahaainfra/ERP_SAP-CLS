@@ -1,0 +1,4 @@
+-- PACK-43 (Work Chat security, retention and offline UX): the feature flag ff.msg.pack43 (off). With it on, each kind of conversation keeps its messages for its own number of days
+-- (parameters msg.retention_days.<kind>, 0 = the messaging setting; a legal hold keeps everything), one conversation can be exported for a dispute as a JSON file with its SHA-256
+-- (msg.compliance.export, audited), and the conversation shows when the connection is lost and when it returns. Chat stays encrypted at rest on the server, not end to end (ADR-800).
+INSERT OR IGNORE INTO core_feature_flags (key, description, default_enabled, enabled, created_by, source_type) VALUES ('ff.msg.pack43', 'PACK-43: retention by kind of conversation, dispute export with hash, connection banner in chat', 0, 0, 'migration', 'reference_seed');
