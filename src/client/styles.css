@@ -1409,3 +1409,5 @@ label.btn { position: relative; overflow: hidden; }
 .msg-card-actions .btn { min-height: var(--erp-target-min); }
 .msg-upload { display: flex; align-items: center; gap: var(--erp-space-2); margin: 0; } .msg-upload progress { flex: 1; max-width: 16rem; }
 .msg-connection { margin: 0 0 var(--erp-space-2); } .msg-connection.is-back { color: var(--erp-color-status-success-fg); }
+/* PACK-44: on a phone the column chooser's list opened 13 px past the right edge (users, organisation, cost centres at 320 px); it now spans the screen inside its margins */
+@media (max-width: 37.5rem) { .col-chooser-list { position: fixed; inset-inline: var(--erp-space-4); inset-block-start: auto; min-width: 0; max-height: 70vh; overflow: auto; } }

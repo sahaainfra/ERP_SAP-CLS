@@ -72,7 +72,7 @@ export function createApp({ config, db, logger = createLogger(), buildInfo = loa
   // Readiness shows which dependency is down, so it is restricted: ITADM/SYSADM, or a monitoring token.
   app.get('/health/ready', (req, res, next) => {
     const respond = () => {
-      const result = runReadiness({ db, storagePath: storage });
+      const result = runReadiness({ db, storagePath: storage, metrics });
       res.status(result.status === 'fail' ? 503 : 200).json(result);
     };
     const token = req.get('x-health-token');
@@ -105,6 +105,7 @@ export function createApp({ config, db, logger = createLogger(), buildInfo = loa
         gauge('erp_process_uptime_seconds', 'Seconds since the process started.', metrics.process().uptimeSeconds),
         gauge('erp_process_rss_mb', 'Resident memory in megabytes.', metrics.process().rssMb),
         gauge('erp_event_loop_lag_ms', 'Mean event-loop delay in milliseconds.', metrics.process().eventLoopLagMs),
+        gauge('erp_event_loop_lag_p99_last_minute_ms', 'PACK-45: 99th percentile of the event-loop delay over the last full minute, in milliseconds.', metrics.process().eventLoopRecent.p99Ms),
         { name: 'erp_slo_error_budget_remaining_pct', help: 'Error budget left per journey.', values: slos.map((s) => ({ labels: { journey: s.journey }, value: s.errorBudget.remainingPct })) },
         { name: 'erp_slo_breached', help: '1 when a journey is outside its objective.', values: slos.map((s) => ({ labels: { journey: s.journey }, value: s.status === 'breached' ? 1 : 0 })) },
       ];

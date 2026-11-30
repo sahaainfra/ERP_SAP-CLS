@@ -26,6 +26,7 @@ export const DEFAULT_ALERT_RULES = Object.freeze([
   { code: 'job_failures', kind: 'job_failures', description: 'Three or more background jobs failed in the last hour.', threshold: 3, unit: 'count', windowMinutes: 60, minRequests: 0, severity: 'warning' },
   { code: 'disk_low', kind: 'disk_free', description: 'Less than 10% of the disk holding the data folder is free.', threshold: 10, unit: 'percent', windowMinutes: 5, minRequests: 0, severity: 'critical' },
   { code: 'db_large', kind: 'db_size', description: 'The database is larger than 5000 MB.', threshold: 5000, unit: 'mb', windowMinutes: 5, minRequests: 0, severity: 'warning' },
+  { code: 'event_loop_lag', kind: 'event_loop_lag', description: 'The server\'s event loop is delayed: p99 at or above 200 ms (requests wait before they start).', threshold: 200, unit: 'ms', windowMinutes: 5, minRequests: 0, severity: 'warning' },
   { code: 'browser_errors', kind: 'client_errors', description: 'Twenty or more JavaScript errors reported by browsers in 15 minutes.', threshold: 20, unit: 'count', windowMinutes: 15, minRequests: 0, severity: 'warning' },
 ]);
 
@@ -199,6 +200,9 @@ export function createOps({ db, metrics, storagePath, now = () => Date.now(), st
           found.push({ key: 'disk', value: `${sys.disk.freePct}%`, message: `Only ${sys.disk.freePct}% of the disk (${sys.disk.freeMb} MB) is free (limit ${r.threshold}%).` });
         } else if (r.kind === 'db_size' && sys.database.sizeMb >= r.threshold) {
           found.push({ key: 'db', value: `${sys.database.sizeMb} MB`, message: `The database is ${sys.database.sizeMb} MB (limit ${r.threshold} MB).` });
+        } else if (r.kind === 'event_loop_lag') {
+          const lag = metrics.process().eventLoopRecent; // PACK-45: the last full minute
+          if (lag && !lag.startup && lag.p99Ms >= r.threshold) found.push({ key: 'loop', value: `${lag.p99Ms} ms`, message: `The event loop of the server was delayed: p99 ${lag.p99Ms} ms, max ${lag.maxMs} ms over the last minute (limit ${r.threshold} ms). A synchronous query or computation is holding every other request.` });
         } else if (r.kind === 'client_errors') {
           const n = db.prepare("SELECT COUNT(*) AS n FROM core_client_events WHERE type = 'js_error' AND created_at >= ?").get(iso(stamp - r.window_minutes * 60_000)).n;
           if (n >= r.threshold) found.push({ key: 'browser', value: String(n), message: `Browsers reported ${n} JavaScript errors in the last ${r.window_minutes} minutes.` });
