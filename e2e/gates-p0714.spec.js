@@ -32,6 +32,8 @@ test('the workforce dashboard: attendance today and contract labour first, each 
   const errors = errorsOf(page);
   await open(page, { user: 'e2e-wf-hr', roles: 'HRMGR', path: '/hr/workforce' });
   await expect(page.getByRole('heading', { name: 'Workforce Dashboard', level: 1 })).toBeVisible();
+  // the widgets load after the heading: wait for all of them before reading their order (evaluateAll does not wait)
+  await expect(page.locator('[data-testid^="widget-ov.wf."]')).toHaveCount(9);
   const order = await page.locator('[data-testid^="widget-ov.wf."]').evaluateAll((els) => els.map((e) => e.dataset.widget));
   expect(order.slice(0, 3)).toEqual(['ov.wf.attendance_today', 'ov.wf.present', 'ov.wf.labour_on_site']);
   expect(order).toHaveLength(9);
