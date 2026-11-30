@@ -8,7 +8,6 @@ import { createAuditService, importLegacyLoginEvents } from '../src/server/modul
 import { createUserStore } from '../src/server/modules/iam/users.js';
 import { setupCompany, startApi } from './helpers.js';
 
-import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 const C = '/api/v1/core';
 const I = '/api/v1/iam';
 const AUD = { roles: 'AUD', user: 'auditor1' };
@@ -156,7 +155,7 @@ test('AC-01 every create and status change of a sample module appears in the Aud
   // filters: person, action, date, free text
   assert.equal((await api.call('GET', `${C}/audit?user=pm1&action=submit`, AUD)).json.meta.total >= 1, true);
   assert.equal((await api.call('GET', `${C}/audit?user=nobody`, AUD)).json.meta.total, 0);
-  const today = todayIST();
+  const today = new Date().toISOString().slice(0, 10); // the audit filter reads from/to as UTC days of the real event time (D-894)
   assert.ok((await api.call('GET', `${C}/audit?from=${today}&to=${today}&entity=core_sample_documents`, AUD)).json.meta.total >= 2);
   assert.equal((await api.call('GET', `${C}/audit?from=2001-01-01&to=2001-01-02`, AUD)).json.meta.total, 0);
   assert.ok((await api.call('GET', `${C}/audit/entities`, AUD)).json.data.some((e) => e.entity === 'core_sample_documents'));
