@@ -7,6 +7,7 @@ import { portalLabel } from './labels.js';
 import SupplierWorkspace from './SupplierWorkspace.jsx';
 import VendorRegistration from './VendorRegistration.jsx';
 import './portal.css';
+import { useT } from '../../platform/i18n/index.js';
 
 const api = createApiClient({ getAuthHeaders: () => ({}) });
 
@@ -15,11 +16,13 @@ function Field({ label, ...props }) {
 }
 
 function ErrorNotice({ error }) {
+  const t = useT('portal');
   if (!error) return null;
-  return <p role="alert">{error.message}{error.correlationId && <> · Reference {error.correlationId}</>}</p>;
+  return <p role="alert">{error.message}{error.correlationId && <>{' '}{t('portal.reference', { correlationId: error.correlationId ?? '' })}</>}</p>;
 }
 
 export default function Portal({ invitationToken }) {
+  const tt = useT('portal');
   const [invitation, setInvitation] = useState(null);
   const [account, setAccount] = useState('');
   const [session, setSession] = useState(null);
@@ -42,13 +45,13 @@ export default function Portal({ invitationToken }) {
   }, [theme, language]);
 
   const appearance = <div className="portal-appearance">
-    <label>Language<select value={language} onChange={(event) => setLanguage(event.target.value)}>
+    <label>{tt('portal.language')}<select value={language} onChange={(event) => setLanguage(event.target.value)}>
       {LANGUAGES.map((code) => <option key={code} value={code}>{{ en: 'English', hi: 'हिन्दी', te: 'తెలుగు' }[code]}</option>)}
     </select></label>
-    <label>Theme<select value={theme} onChange={(event) => setTheme(event.target.value)}>
+    <label>{tt('portal.theme')}<select value={theme} onChange={(event) => setTheme(event.target.value)}>
       {THEMES.map((value) => <option key={value} value={value}>{{ light: 'Light', dark: 'Dark', 'high-contrast': 'High contrast' }[value]}</option>)}
     </select></label>
-    <label>Large text<input type="checkbox" checked={largeText} onChange={(event) => setLargeText(event.target.checked)} /></label>
+    <label>{tt('portal.largeText')}<input type="checkbox" checked={largeText} onChange={(event) => setLargeText(event.target.checked)} /></label>
   </div>;
 
   async function run(action) {
@@ -106,7 +109,7 @@ export default function Portal({ invitationToken }) {
     <main className="portal-shell" data-portal-text={largeText ? 'large' : undefined}>
       <PageHeader title={profile.companyName} subtitle={t('Partner portal')} />
       {appearance}
-      <nav aria-label="Partner portal" className="portal-nav">
+      <nav aria-label={tt('portal.partnerPortal')} className="portal-nav">
         {[['home', 'Home'], ['profile', 'My company'], ['messages', 'Inbox'], ['documents', 'Documents'],
           ...(profile.supplierEnabled ? [['rfqs', 'RFQs & Quotations'], ['orders', 'Purchase Orders & ASN']] : []),
           ...(profile.supplierInvoices ? [['invoices', 'Invoices and payments']] : []),
@@ -120,7 +123,7 @@ export default function Portal({ invitationToken }) {
       {profile.supplierEnabled && ['rfqs', 'orders', 'invoices', 'vendor-documents', 'scorecards', 'compliance'].includes(section) &&
         <SupplierWorkspace key={section} kind={section} api={api} session={session} language={language} />}
       {section === 'home' && <Card title={profile.partnerName} subtitle={profile.contactName}>
-        <p>Signed in as {profile.role}</p>
+        <p>{tt('portal.signedInAs', { role: profile.role ?? '' })}</p>
         <p className="portal-reference">{profile.account}</p>
       </Card>}
       {section === 'profile' && <Card title={t('My company')}>
@@ -130,7 +133,7 @@ export default function Portal({ invitationToken }) {
           <dt>{t('Contact')}</dt><dd>{profile.contactName}</dd>
         </dl>
         <h3>{t('Request a change')}</h3>
-        {receipt && <p role="status" className="portal-reference">Request received · {receipt.reference}</p>}
+        {receipt && <p role="status" className="portal-reference">{tt('portal.requestReceived', { reference: receipt.reference ?? '' })}</p>}
         <form className="portal-form" onSubmit={(event) => {
           const form = event.currentTarget;
           submit(event, async (fields) => {
@@ -150,7 +153,7 @@ export default function Portal({ invitationToken }) {
         </form>
       </Card>}
       {section === 'messages' && <Card title={t('Inbox')}>
-        {!messages.length && <p>No messages or requests yet.</p>}
+        {!messages.length && <p>{tt('portal.noMessagesOrRequests')}</p>}
         {messages.map((message) => <article key={message.id} className="portal-item">
           <h3>{message.subject}</h3><p>{message.body}</p><p>{message.status}</p>
           {message.status === 'UNREAD' && <button type="button" className="btn" disabled={pending} onClick={() => run(async () => {
@@ -160,9 +163,9 @@ export default function Portal({ invitationToken }) {
         </article>)}
       </Card>}
       {section === 'documents' && <Card title={t('Shared documents')}>
-        {!documents.length && <p>No documents have been shared with this account.</p>}
+        {!documents.length && <p>{tt('portal.noDocumentsHaveBeen')}</p>}
         {documents.map((document) => <article key={document.id} className="portal-item">
-          <h3>{document.title}</h3><p>Revision {document.revision}</p>
+          <h3>{document.title}</h3><p>{tt('portal.revision', { revision: document.revision ?? '' })}</p>
           <button type="button" className="btn" disabled={pending} onClick={() => run(() => download(document.id))}>{t('Download')}</button>
         </article>)}
       </Card>}
@@ -202,18 +205,18 @@ export default function Portal({ invitationToken }) {
               setInvitation(null);
               setCompleted(true);
             })}>
-              <p>Add a time-based account in your authenticator app with this setup key.</p>
+              <p>{tt('portal.addATimeBased')}</p>
               <code className="portal-reference">{invitation.secret}</code>
               <Field label={t('New password')} name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} />
               <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" />
-              <label className="portal-terms"><input type="checkbox" required /> I agree to use this portal for my company’s authorised work, protect my credentials, and keep shared records confidential.</label>
+              <label className="portal-terms"><input type="checkbox" required />{' '}{tt('portal.iAgreeToUse')}</label>
               <button className="btn btn-primary" disabled={pending}>{t('Activate account')}</button>
             </form>
           ) : <button type="button" className="btn btn-primary" disabled={pending} onClick={begin}>{t('Set up account')}</button>}
         </Card>
       ) : (
         <Card title={t('Sign in')}>
-          {completed && <p role="status">Account activated. Save your account reference and sign in with the next authenticator code.</p>}
+          {completed && <p role="status">{tt('portal.accountActivatedSaveYour')}</p>}
           <ErrorNotice error={error} />
           <form className="portal-form" onSubmit={(event) => submit(event, async (fields) => {
             const result = await api.post('/portal/session', fields);

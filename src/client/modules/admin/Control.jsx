@@ -128,7 +128,7 @@ function Emergency() {
           <button type="button" className="btn btn-primary" disabled={!okWhy || act.isPending} onClick={() => act.mutate({ path: 'read-only', body: { on: !e.readOnly, reason: why } })} data-testid="adm-ro">{e.readOnly ? t('roEnd') : t('roStart')}</button>
           <button type="button" className="btn" disabled={!okWhy || act.isPending} onClick={() => act.mutate({ path: 'force-logout', body: { reason: why } })} data-testid="adm-logout">{t('logout')}</button>
         </div>
-        <Field name="adm-flag" label={t('killFlag')}><input value={flag} placeholder="ff.module.pNNNN" onChange={(x) => setFlag(x.target.value)} /></Field>
+        <Field name="adm-flag" label={t('killFlag')}><input value={flag} placeholder={t('control.ffModulePnnnn')} onChange={(x) => setFlag(x.target.value)} /></Field>
         <div className="actions-row adm-actions"><button type="button" className="btn" disabled={!okWhy || !flag || act.isPending} onClick={() => act.mutate({ path: 'kill', body: { key: flag, reason: why } })}>{t('kill')}</button></div>
         {act.error && <ErrorState error={act.error} />}
       </div>}

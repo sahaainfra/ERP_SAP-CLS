@@ -572,4 +572,14 @@ export default {
   "rap.addon.insurance": "बीमा",
   "rap.addon.escalation": "मूल्य वृद्धि",
   "ra.calc.lineN": "पंक्ति {n}: {what}",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "bbsSheet.kg": "किग्रा",
+  "bbsSheet.mt": "MT",
+  "bbsSheet.mm": "{dia} मिमी",
+  "bbsSummary.kgMt": "किग्रा · {totalMt} MT",
+  "bbsSummary.mt": "MT",
+  "bbsSummary.mm": "{dia} मिमी",
+  "bbsSummary.kg": "किग्रा",
+  "mtoDelta.mm": "{dia} मिमी",
+  "resources.mt": "MT",
 };

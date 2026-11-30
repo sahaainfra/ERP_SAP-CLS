@@ -572,4 +572,17 @@ export default {
   "rap.addon.insurance": "Insurance",
   "rap.addon.escalation": "Escalation",
   "ra.calc.lineN": "Line {n}: {what}",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "bbsSheet.kg": "kg",
+  "bbsSheet.mt": "MT",
+  "bbsSheet.mm": "{dia} mm",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "bbsSummary.kgMt": "kg · {totalMt} MT",
+  "bbsSummary.mt": "MT",
+  "bbsSummary.mm": "{dia} mm",
+  "bbsSummary.kg": "kg",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "mtoDelta.mm": "{dia} mm",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "resources.mt": "MT",
 };

@@ -331,4 +331,6 @@ export default {
   "pl.dtWhat": "क्या हुआ",
   "pl.dtHours": "बंद घंटे",
   "pl.dtResolution": "कैसे ठीक हुआ",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "mixPages.fck": "{id} (fck {fck}",
 };

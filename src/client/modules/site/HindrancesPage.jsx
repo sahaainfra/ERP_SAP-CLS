@@ -60,6 +60,7 @@ function Form({ t, editing, onSaved, onCancel }) {
 }
 
 function Hindrance({ t, id, onGone }) {
+  const tt = useT('site');
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['site', 'hindrance', id], queryFn: () => st.hindrance(id), retry: false });
   const hq = useQuery({ queryKey: ['site', 'hin-history', id], queryFn: () => st.hinHistory(id), enabled: q.isSuccess, retry: false });
@@ -99,7 +100,7 @@ function Hindrance({ t, id, onGone }) {
         {can.amend && <button type="button" className="btn" onClick={async () => { const x = window.prompt(t('act.why')); if (x) { const n = await run(() => st.hinAct(h.id, 'amend', { reason: x })); if (n) navigateTo(`/site/hindrances?id=${n.id}`); } }} data-testid="hin-amend">{t('cnd.hin.amend')}</button>}
         {can.close && <button type="button" className="btn btn-primary" onClick={() => setClosing(!closing)} aria-expanded={closing} data-testid="hin-close-open">{t('cnd.hin.close')}</button>}
         {can.print && <button type="button" className="btn" onClick={() => openPrint(`/hindrances/${h.id}/print`).catch(() => null)} data-testid="hin-print">{t('act.print')}</button>}
-        {can.print && <button type="button" className="btn" onClick={() => download(`/hindrances/${h.id}/pdf`, `${h.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="hin-pdf">PDF</button>}
+        {can.print && <button type="button" className="btn" onClick={() => download(`/hindrances/${h.id}/pdf`, `${h.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="hin-pdf">{tt('hindrances.pdf')}</button>}
         <button type="button" className="btn" onClick={() => setTalk(!talk)} aria-expanded={talk}>{t('act.discussion')}</button>
         {h.workflowInstanceId && <Link to={`/workflow/instance?id=${h.workflowInstanceId}`}>{t('act.approval')}</Link>}
       </div>

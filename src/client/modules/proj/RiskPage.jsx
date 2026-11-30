@@ -44,7 +44,7 @@ export default function RiskPage() {
   return (
     <section aria-labelledby="rk-h" data-testid="risk" data-status={r.status} data-level={r.level}>
       <header>
-        <PageHeader id="rk-h" title={<>{r.docNo} · {r.title} <StatusBadge status={RISK_TONE[r.status]} label={r.statusLabel} /> <StatusBadge status={LEVEL_TONE[r.level]} label={`${r.score} · ${t(`rk.level.${r.level}`)}`} /></>} subtitle={<>{r.projectCode} {r.projectName} · {r.typeLabel} · {r.categoryLabel} · {t('rk.col.owner')}: {r.ownerUser} · EMV {inr(r.emv)} ({r.probabilityPct}%)</>} />
+        <PageHeader id="rk-h" title={<>{r.docNo} · {r.title} <StatusBadge status={RISK_TONE[r.status]} label={r.statusLabel} /> <StatusBadge status={LEVEL_TONE[r.level]} label={`${r.score} · ${t(`rk.level.${r.level}`)}`} /></>} subtitle={<>{r.projectCode} {r.projectName} · {r.typeLabel} · {r.categoryLabel} · {t('rk.col.owner')}: {r.ownerUser}{' '}{t('risk.emv', { emv: inr(r.emv) })} ({r.probabilityPct}%)</>} />
         {r.status === 'CLOSE_REQUESTED' && <p className="mdm-banner" role="status" data-testid="rk-closing">{t('rk.closeWaiting', { by: r.requestedBy })}</p>}
         {r.closedAt && <p className="mdm-banner" role="status" data-testid="rk-closed">{t('rk.closedBy', { by: r.closedBy, at: String(r.closedAt).slice(0, 10), why: r.closeReason ?? '' })}</p>}
         {r.occurredIssueId && <p className="mdm-banner" role="status"><Link to={`/proj/issue?id=${r.occurredIssueId}`}>{t('rk.occurredIssue')}</Link></p>}

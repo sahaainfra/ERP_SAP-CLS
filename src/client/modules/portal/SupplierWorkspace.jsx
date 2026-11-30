@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SupplierLanguage, useSupplierLocale } from './SupplierLocale.js';
 import SupplierUpload from './SupplierUpload.jsx';
 import { Card } from '../../platform/design/Card.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 const quantityFields = [
   ['offeredQty', 'Offered quantity', '0.001'], ['rate', 'Unit rate', '0.01'],
@@ -15,6 +16,7 @@ function Input({ label, name, value, ...props }) {
 }
 
 function QuoteForm({ record, submit, busy, auth }) {
+  const tt = useT('portal');
   const { t, qty } = useSupplierLocale();
   const [fileId, setFileId] = useState(null);
   const quote = record.quote;
@@ -37,16 +39,16 @@ function QuoteForm({ record, submit, busy, auth }) {
       gstInclusive: fields.has('gstInclusive'), lines,
     } });
   }}>
-    {quote && <p>Current quotation {quote.docNo}</p>}
-    <Input label="Quotation reference" name="quoteRef" value={quote?.quoteRef} maxLength={60} />
-    <Input label="Valid until" name="validUntil" type="date" value={quote?.validUntil} required />
-    <Input label="Delivery days" name="deliveryDays" type="number" min="0" max="1000" value={quote?.deliveryDays ?? 0} required />
+    {quote && <p>{tt('supplierWorkspace.currentQuotation', { docNo: quote.docNo ?? '' })}</p>}
+    <Input label={tt('supplierWorkspace.quotationReference')} name="quoteRef" value={quote?.quoteRef} maxLength={60} />
+    <Input label={tt('supplierWorkspace.validUntil2')} name="validUntil" type="date" value={quote?.validUntil} required />
+    <Input label={tt('supplierWorkspace.deliveryDays')} name="deliveryDays" type="number" min="0" max="1000" value={quote?.deliveryDays ?? 0} required />
     <details className="supplier-options">
       <summary>{t("Commercial terms")}</summary>
       <div className="portal-form">
-        <Input label="Payment terms" name="paymentTerms" value={quote?.paymentTerms} maxLength={300} />
-        <Input label="Freight terms" name="freightTerms" value={quote?.freightTerms} maxLength={300} />
-        <Input label="Deviations" name="deviations" value={quote?.deviations} maxLength={1000} />
+        <Input label={tt('supplierWorkspace.paymentTerms2')} name="paymentTerms" value={quote?.paymentTerms} maxLength={300} />
+        <Input label={tt('supplierWorkspace.freightTerms')} name="freightTerms" value={quote?.freightTerms} maxLength={300} />
+        <Input label={tt('supplierWorkspace.deviations')} name="deviations" value={quote?.deviations} maxLength={1000} />
         <label className="portal-terms"><input name="gstInclusive" type="checkbox" defaultChecked={quote?.gstInclusive} />{t("Rates include GST")}</label>
       </div>
     </details>
@@ -62,18 +64,19 @@ function QuoteForm({ record, submit, busy, auth }) {
           <div className="portal-form">
             {quantityFields.slice(2).map(([key, label, step]) => <Input key={key} label={label} name={`${line.id}-${key}`}
               type="number" min="0" step={step} value={previous?.[key]} />)}
-            <Input label="Make" name={`${line.id}-make`} value={previous?.make} maxLength={120} />
-            <Input label="Line deviation" name={`${line.id}-deviation`} value={previous?.deviation} maxLength={500} />
+            <Input label={tt('supplierWorkspace.make')} name={`${line.id}-make`} value={previous?.make} maxLength={120} />
+            <Input label={tt('supplierWorkspace.lineDeviation')} name={`${line.id}-deviation`} value={previous?.deviation} maxLength={500} />
           </div>
         </details>
       </fieldset>;
     })}
-    {record.attachments && <SupplierUpload auth={auth} label="Quotation attachment" onChange={setFileId} />}
+    {record.attachments && <SupplierUpload auth={auth} label={tt('supplierWorkspace.quotationAttachment')} onChange={setFileId} />}
     <button className="btn btn-primary" disabled={busy || fileId === 0}>{t(quote ? 'Send revised quotation' : 'Submit quotation')}</button>
   </form>;
 }
 
 function RfqDetail({ record, submit, busy, auth, download }) {
+  const tt = useT('portal');
   const { t, date, money, qty } = useSupplierLocale();
   return <>
     <p>{t("Due")} {date(record.rfq.dueDate)} · {record.status}</p>
@@ -87,10 +90,10 @@ function RfqDetail({ record, submit, busy, auth, download }) {
         onClick={() => download(`files/${file.id}`, file.name)}>{file.name}</button>)}
     </section>}
     {record.writable ? <QuoteForm record={record} submit={submit} busy={busy} auth={auth} /> : <>
-      <p>Quotation submissions are closed.</p>
-      {record.quote && <p>{record.quote.docNo} · Valid until {date(record.quote.validUntil)}</p>}
+      <p>{tt('supplierWorkspace.quotationSubmissionsAreClosed')}</p>
+      {record.quote && <p>{tt('supplierWorkspace.validUntil', { docNo: record.quote.docNo ?? '', validUntil: date(record.quote.validUntil) })}</p>}
       {record.quote?.lines.map((line) => <p key={line.rfqLineId}>
-        {record.lines.find((item) => item.id === line.rfqLineId)?.item} · {line.offeredQty} at {money(line.rate)}
+        {record.lines.find((item) => item.id === line.rfqLineId)?.item} · {line.offeredQty}{' '}{tt('supplierWorkspace.at', { rate: money(line.rate) })}
       </p>)}
     </>}
     <h3>{t("Clarifications")}</h3>
@@ -108,13 +111,14 @@ function RfqDetail({ record, submit, busy, auth, download }) {
 }
 
 function Expediting({ record, submit, busy }) {
+  const tt = useT('portal');
   const { t, date } = useSupplierLocale();
   return <section aria-label={t('Expediting milestones')}>
     <h3>{t("Expediting milestones")}</h3>
-    <p>{record.expediting.plan.docNo} · Required on site {date(record.expediting.plan.requiredOnSite)}</p>
+    <p>{tt('supplierWorkspace.requiredOnSite', { docNo: record.expediting.plan.docNo ?? '', requiredOnSite: date(record.expediting.plan.requiredOnSite) })}</p>
     {record.expediting.milestones.map((milestone) => <div key={milestone.id} className="supplier-line">
       <strong>{milestone.name}</strong>
-      <p>Planned {date(milestone.plannedDate)} · {milestone.status}</p>
+      <p>{tt('supplierWorkspace.planned', { plannedDate: date(milestone.plannedDate) })} · {milestone.status}</p>
       {record.status === 'APPROVED' ? <form className="portal-form" onSubmit={(event) => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
@@ -123,9 +127,9 @@ function Expediting({ record, submit, busy }) {
           remarks: fields.get('remarks'),
         } });
       }}>
-        <Input label="Forecast date" name="forecastDate" type="date" value={milestone.forecastDate} />
-        <Input label="Actual date" name="actualDate" type="date" value={milestone.actualDate} />
-        <Input label="Progress note" name="remarks" value={milestone.remarks} maxLength={500} />
+        <Input label={tt('supplierWorkspace.forecastDate')} name="forecastDate" type="date" value={milestone.forecastDate} />
+        <Input label={tt('supplierWorkspace.actualDate')} name="actualDate" type="date" value={milestone.actualDate} />
+        <Input label={tt('supplierWorkspace.progressNote')} name="remarks" value={milestone.remarks} maxLength={500} />
         <button className="btn" disabled={busy}>{t("Update milestone")}</button>
       </form> : <p>{milestone.actualDate ?? milestone.forecastDate}</p>}
     </div>)}
@@ -133,6 +137,7 @@ function Expediting({ record, submit, busy }) {
 }
 
 function InvoiceStatus({ invoices, download, busy }) {
+  const tt = useT('portal');
   const { t, date, money } = useSupplierLocale();
   return <section aria-label={t('Invoices and payments')}>
     <h3>{t("Invoices and payments")}</h3>
@@ -141,7 +146,7 @@ function InvoiceStatus({ invoices, download, busy }) {
       <strong>{invoice.invoiceNo}</strong>
       <p>{date(invoice.invoiceDate)} · {money(invoice.total)} · {invoice.status} · {invoice.matchStatus}</p>
       {invoice.dueDate && <p>{t("Due")} {date(invoice.dueDate)}</p>}
-      {invoice.amountDue != null && <p>{money(invoice.paid)} paid · {money(invoice.amountDue)} outstanding</p>}
+      {invoice.amountDue != null && <p>{tt('supplierWorkspace.paidOutstanding', { paid: money(invoice.paid), amountDue: money(invoice.amountDue) })}</p>}
       {invoice.payments.map((payment) => <div key={payment.docNo}>
         <p>{payment.docNo} · {date(payment.paidOn)} · {money(payment.amount)}{payment.utr && ` · UTR ${payment.utr}`}</p>
         <button className="btn" disabled={busy} onClick={() => download(payment.id)}>{t("Download payment advice")}</button>
@@ -151,9 +156,10 @@ function InvoiceStatus({ invoices, download, busy }) {
 }
 
 function Scorecards({ items }) {
+  const t = useT('portal');
   return items.map((item) => <div key={item.period} className="supplier-line">
     <h3>{item.period}</h3>
-    <p>{item.total == null ? 'Score unavailable' : `${item.total}%`}{item.rating ? ` · ${item.rating}` : ''}</p>
+    <p>{item.total == null ? t('supplierWorkspace.scoreUnavailable') : `${item.total}%`}{item.rating ? ` · ${item.rating}` : ''}</p>
     <dl className="portal-details">
       {[['onTime', 'On-time delivery'], ['quality', 'Quality'], ['responsiveness', 'Responsiveness'],
         ['safety', 'Safety'], ['invoiceAccuracy', 'Invoice accuracy']].filter(([key]) => item[key] != null)
@@ -163,6 +169,7 @@ function Scorecards({ items }) {
 }
 
 function InvoiceForm({ record, submit, busy, auth, expanded }) {
+  const tt = useT('portal');
   const { t } = useSupplierLocale();
   const [fileId, setFileId] = useState(null);
   return <details className="supplier-options" open={expanded || undefined}>
@@ -178,41 +185,43 @@ function InvoiceForm({ record, submit, busy, auth, expanded }) {
       submit('invoices', { fileId, data: { invoiceNo: fields.get('invoiceNo'), invoiceDate: fields.get('invoiceDate'),
         vendorGstin: fields.get('vendorGstin') || null, declaredTotal: Number(fields.get('declaredTotal')), lines } });
     }}>
-      <Input label="GST invoice number" name="invoiceNo" required maxLength={40} />
-      <Input label="Invoice date" name="invoiceDate" type="date" required />
-      <Input label="Supplier GSTIN" name="vendorGstin" minLength={15} maxLength={15} />
-      <Input label="Total shown on invoice" name="declaredTotal" type="number" min="0" step="0.01" required />
+      <Input label={tt('supplierWorkspace.gstInvoiceNumber')} name="invoiceNo" required maxLength={40} />
+      <Input label={tt('supplierWorkspace.invoiceDate')} name="invoiceDate" type="date" required />
+      <Input label={tt('supplierWorkspace.supplierGstin')} name="vendorGstin" minLength={15} maxLength={15} />
+      <Input label={tt('supplierWorkspace.totalShownOnInvoice')} name="declaredTotal" type="number" min="0" step="0.01" required />
       {record.lines.map((line) => <fieldset key={line.id} className="portal-form supplier-line">
         <legend>{line.description}</legend>
-        <Input label="Invoiced quantity" name={`qty-${line.id}`} type="number" min="0" step="0.001" />
-        <Input label="Invoice rate" name={`rate-${line.id}`} type="number" min="0" step="0.01" value={line.rate} />
-        <Input label="Invoice GST %" name={`gst-${line.id}`} type="number" min="0" max="100" step="0.01" value={line.gstPct} />
-        <Input label="HSN or SAC" name={`hsn-${line.id}`} maxLength={12} />
+        <Input label={tt('supplierWorkspace.invoicedQuantity')} name={`qty-${line.id}`} type="number" min="0" step="0.001" />
+        <Input label={tt('supplierWorkspace.invoiceRate')} name={`rate-${line.id}`} type="number" min="0" step="0.01" value={line.rate} />
+        <Input label={tt('supplierWorkspace.invoiceGst')} name={`gst-${line.id}`} type="number" min="0" max="100" step="0.01" value={line.gstPct} />
+        <Input label={tt('supplierWorkspace.hsnOrSac')} name={`hsn-${line.id}`} maxLength={12} />
       </fieldset>)}
-      <SupplierUpload auth={auth} label="Invoice PDF" accept=".pdf,application/pdf" onChange={setFileId} />
+      <SupplierUpload auth={auth} label={tt('supplierWorkspace.invoicePdf')} accept=".pdf,application/pdf" onChange={setFileId} />
       <button className="btn btn-primary" disabled={busy || !fileId}>{t("Send invoice for approval")}</button>
     </form>
   </details>;
 }
 
 function VendorDocument({ item, submit, busy, auth, orderOpen }) {
+  const tt = useT('portal');
   const { t, date } = useSupplierLocale();
   const [fileId, setFileId] = useState(null);
   return <div className="supplier-line">
     <h4>{item.reference} · {item.title}</h4>
-    <p>{item.status} · Due {date(item.dueDate)}</p>
-    {item.reviewCode && <p>Review code {item.reviewCode}{item.reviewText ? ` · ${item.reviewText}` : ''}</p>}
+    <p>{item.status}{' '}{tt('supplierWorkspace.due', { dueDate: date(item.dueDate) })}</p>
+    {item.reviewCode && <p>{tt('supplierWorkspace.reviewCode', { reviewCode: item.reviewCode ?? '' })}{item.reviewText ? ` · ${item.reviewText}` : ''}</p>}
     {orderOpen && ['REQUIRED', 'RESUBMIT'].includes(item.status) && <form className="portal-form" onSubmit={(event) => {
       event.preventDefault();
       submit(`vendor-documents/${item.id}`, { version: item.version, fileId });
     }}>
-      <SupplierUpload auth={auth} label="Vendor document" onChange={setFileId} />
+      <SupplierUpload auth={auth} label={tt('supplierWorkspace.vendorDocument')} onChange={setFileId} />
       <button className="btn" disabled={busy || !fileId}>{t("Submit vendor document")}</button>
     </form>}
   </div>;
 }
 
 function Compliance({ list, submit, busy, auth }) {
+  const tt = useT('portal');
   const { t } = useSupplierLocale();
   const [fileId, setFileId] = useState(null);
   return <>
@@ -229,10 +238,10 @@ function Compliance({ list, submit, busy, auth }) {
         <option value="">{t("Choose a document")}</option>
         {list.types.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
       </select></label>
-      <Input label="Document reference" name="docNo" required maxLength={120} />
-      <Input label="Valid from" name="validFrom" type="date" required />
-      <Input label="Valid until" name="validUntil" type="date" required />
-      <SupplierUpload auth={auth} label="Renewed compliance document" onChange={setFileId} />
+      <Input label={tt('supplierWorkspace.documentReference')} name="docNo" required maxLength={120} />
+      <Input label={tt('supplierWorkspace.validFrom')} name="validFrom" type="date" required />
+      <Input label={tt('supplierWorkspace.validUntil2')} name="validUntil" type="date" required />
+      <SupplierUpload auth={auth} label={tt('supplierWorkspace.renewedComplianceDocument')} onChange={setFileId} />
       <button className="btn btn-primary" disabled={busy || !fileId}>{t("Send for verification")}</button>
     </form>
   </>;
@@ -250,31 +259,31 @@ function VendorDocuments({ record, submit, busy, auth }) {
 }
 
 function OrderDetail({ record, submit, busy, auth }) {
+  const tt = useT('portal');
   const { t, date, money, qty } = useSupplierLocale();
   const [fileId, setFileId] = useState(null);
   const open = record.status === 'APPROVED';
   return <>
     <p>{record.status} · {money(record.totalAmount)}</p>
-    {record.terms.deliveryAddress && <p>Deliver to {record.terms.deliveryAddress}</p>}
-    {record.terms.paymentTerms && <p>Payment terms · {record.terms.paymentTerms}</p>}
+    {record.terms.deliveryAddress && <p>{tt('supplierWorkspace.deliverTo', { deliveryAddress: record.terms.deliveryAddress ?? '' })}</p>}
+    {record.terms.paymentTerms && <p>{tt('supplierWorkspace.paymentTerms', { paymentTerms: record.terms.paymentTerms ?? '' })}</p>}
     {record.lines.map((line) => <div key={line.id} className="supplier-line">
       <strong>{line.description}</strong>
-      <p>{qty(line.qty, line.uom)} · {line.balanceQty} outstanding</p>
+      <p>{qty(line.qty, line.uom)} · {line.balanceQty}{' '}{tt('supplierWorkspace.outstanding')}</p>
       {line.schedule.map((due, index) => <p key={index}>{date(due.dueDate)} · {qty(due.qty, line.uom)}</p>)}
     </div>)}
-    {record.acknowledgedAt ? <p>Acknowledged on {date(record.acknowledgedAt)}</p> : open &&
+    {record.acknowledgedAt ? <p>{tt('supplierWorkspace.acknowledgedOn', { acknowledgedAt: date(record.acknowledgedAt) })}</p> : open &&
       <form className="portal-form" onSubmit={(event) => {
         event.preventDefault();
         submit('acknowledgments', { version: record.version, data: Object.fromEntries(new FormData(event.currentTarget)) });
       }}>
-        <Input label="Acknowledgment note" name="note" maxLength={500} />
+        <Input label={tt('supplierWorkspace.acknowledgmentNote')} name="note" maxLength={500} />
         <button className="btn" disabled={busy}>{t("Acknowledge order")}</button>
       </form>}
     <h3>{t("Dispatches and receipts")}</h3>
     {record.dispatches.map((asn) => <p key={asn.asn_no}>{asn.asn_no} · {date(asn.dispatch_date)} · {asn.status}</p>)}
     {record.receipts.map((receipt, index) => <p key={index}>{receipt.grnRef} · {date(receipt.receivedOn)}
-      {' · '}Line {receipt.lineNo} · {receipt.qty} received · {receipt.acceptedQty} accepted
-      {receipt.rejectedQty > 0 && ` · ${receipt.rejectedQty} rejected at receipt`}
+      {' · '}{tt('supplierWorkspace.line', { lineNo: receipt.lineNo ?? '' })} · {receipt.qty}{' '}{tt('supplierWorkspace.receivedAccepted', { acceptedQty: receipt.acceptedQty ?? '' })}{receipt.rejectedQty > 0 && ` · ${receipt.rejectedQty} rejected at receipt`}
       {receipt.inspection && receipt.inspection !== 'NA' && ` · Inspection ${receipt.inspection}`}
       {receipt.releasedQty > 0 && ` · ${receipt.releasedQty} released by quality control`}
       {receipt.qcRejectedQty > 0 && ` · ${receipt.qcRejectedQty} rejected by quality control`}</p>)}
@@ -292,15 +301,15 @@ function OrderDetail({ record, submit, busy, auth }) {
       submit('dispatches', { version: record.version, ...(fileId ? { fileIds: [fileId] } : {}), data: { ...data, lines } });
     }}>
       <h3>{t("New dispatch")}</h3>
-      <Input label="Dispatch date" name="dispatchDate" type="date" required />
-      <Input label="Expected arrival" name="expectedArrival" type="date" />
-      <Input label="Invoice number" name="vendorInvoiceNo" maxLength={60} />
-      <Input label="LR number" name="lrNo" maxLength={60} />
-      <Input label="Vehicle number" name="vehicleNo" maxLength={30} />
-      <Input label="E-way bill number" name="ewayBillNo" maxLength={30} />
+      <Input label={tt('supplierWorkspace.dispatchDate')} name="dispatchDate" type="date" required />
+      <Input label={tt('supplierWorkspace.expectedArrival')} name="expectedArrival" type="date" />
+      <Input label={tt('supplierWorkspace.invoiceNumber')} name="vendorInvoiceNo" maxLength={60} />
+      <Input label={tt('supplierWorkspace.lrNumber')} name="lrNo" maxLength={60} />
+      <Input label={tt('supplierWorkspace.vehicleNumber')} name="vehicleNo" maxLength={30} />
+      <Input label={tt('supplierWorkspace.eWayBillNumber')} name="ewayBillNo" maxLength={30} />
       {record.lines.map((line) => <Input key={line.id} label={`${t('Dispatched quantity for line')} ${line.lineNo}`}
         name={`qty-${line.id}`} type="number" min="0" max={line.balanceQty} step="0.001" />)}
-      {record.uploadsEnabled && <SupplierUpload auth={auth} label="Dispatch invoice copy (PDF)" accept=".pdf,application/pdf" onChange={setFileId} />}
+      {record.uploadsEnabled && <SupplierUpload auth={auth} label={tt('supplierWorkspace.dispatchInvoiceCopyPdf')} accept=".pdf,application/pdf" onChange={setFileId} />}
       <button className="btn btn-primary" disabled={busy || fileId === 0}>{t("Record dispatch")}</button>
     </form>}
   </>;

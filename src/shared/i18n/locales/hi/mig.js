@@ -97,4 +97,6 @@ export default {
   "cs.CLOSED": "बंद",
   freeze: "फ़्रीज़ शुरू करें",
   close: "कट-ओवर बंद करें",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "migration.glCodeAccountcode": "GL Code,accountCode",
 };

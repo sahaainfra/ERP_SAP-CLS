@@ -66,7 +66,7 @@ export function A11yValidation() {
     </KpiRow>
     <CardGrid>
       <Card title={t('ax.sweeps')} testid="ax-sweeps"><span id="sweeps" />
-        <ul className="lp-list">{d.sweeps.map((s) => <li key={s.width} data-testid="ax-sweep" data-width={s.width}><strong>{s.width} px</strong> · {s.axe ? t('ax.sweepFacts', { run: s.axe.runNo, items: n(s.axe.items), serious: n(s.axe.serious) }) : t('ax.noAxe')}{s.responsive ? ` · ${t('ax.respFacts', { run: s.responsive.runNo, failed: n(s.responsive.failed) })}` : ''}</li>)}</ul>
+        <ul className="lp-list">{d.sweeps.map((s) => <li key={s.width} data-testid="ax-sweep" data-width={s.width}><strong>{t('a11yValidation.px', { width: s.width ?? '' })}</strong> · {s.axe ? t('ax.sweepFacts', { run: s.axe.runNo, items: n(s.axe.items), serious: n(s.axe.serious) }) : t('ax.noAxe')}{s.responsive ? ` · ${t('ax.respFacts', { run: s.responsive.runNo, failed: n(s.responsive.failed) })}` : ''}</li>)}</ul>
       </Card>
       <Card title={t('ax.rules')} testid="ax-rules">
         {!d.rules.length ? <EmptyState compact title={t('ax.noRules')} message={t('ax.noRulesBody')} /> : <ul className="lp-list small">{d.rules.map((r) => <li key={r.rule}><StatusBadge status={r.impact === 'serious' || r.impact === 'critical' ? 'REJECTED' : 'AT_RISK'} label={r.impact} size="sm" /> <code>{r.rule}</code> {r.help} · {t('ax.rulePages', { n: n(r.pages) })}</li>)}</ul>}
@@ -91,7 +91,7 @@ export function A11yValidation() {
     <Card title={t('ax.issuesTitle')} testid="ax-results">
       <ParamPanel label={t('params')} done={t('done')} count={[params.kind, params.width, params.issue, params.q].filter(Boolean).length} testid="ax-params">
         <Field name="ax-kind" label={t('ax.check')}><select value={params.kind} onChange={(e) => set({ kind: e.target.value })} data-testid="ax-f-kind"><option value="">{t('all')}</option>{['AXE', 'RESPONSIVE', 'DEVICE', 'SCREEN_READER'].map((k) => <option key={k} value={k}>{t(`ax.kind.${k}`)}</option>)}</select></Field>
-        <Field name="ax-width" label={t('ax.width')}><select value={params.width} onChange={(e) => set({ width: e.target.value })} data-testid="ax-f-width"><option value="">{t('all')}</option>{[360, 768, 1280, 1920].map((w) => <option key={w} value={w}>{w} px</option>)}</select></Field>
+        <Field name="ax-width" label={t('ax.width')}><select value={params.width} onChange={(e) => set({ width: e.target.value })} data-testid="ax-f-width"><option value="">{t('all')}</option>{[360, 768, 1280, 1920].map((w) => <option key={w} value={w}>{t('a11yValidation.px2', { w: w ?? '' })}</option>)}</select></Field>
         <Field name="ax-issue" label={t('ax.issue')}><select value={params.issue} onChange={(e) => set({ issue: e.target.value })} data-testid="ax-f-issue"><option value="">{t('ax.active')}</option>{['OPEN', 'FIXED', 'RETESTED', 'ALL'].map((k) => <option key={k} value={k}>{t(`ax.is.${k}`)}</option>)}</select></Field>
         <Field name="ax-q" label={t('search')}><input type="search" inputMode="search" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') set({ q: text.trim().length >= 2 ? text.trim() : '' }); }} data-testid="ax-f-q" /></Field>
       </ParamPanel>

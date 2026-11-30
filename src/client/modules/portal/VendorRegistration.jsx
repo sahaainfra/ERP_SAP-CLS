@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Card } from '../../platform/design/Card.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 const CONSTITUTIONS = [
   ['PROPRIETORSHIP', 'Proprietorship'], ['PARTNERSHIP', 'Partnership'], ['LLP', 'Limited liability partnership'],
@@ -14,6 +15,7 @@ function newReceipt() {
 }
 
 export default function VendorRegistration({ api, t }) {
+  const tt = useT('portal');
   const [status, setStatus] = useState(null);
   const [receipt, setReceipt] = useState('');
   const [error, setError] = useState(null);
@@ -54,20 +56,20 @@ export default function VendorRegistration({ api, t }) {
   }
 
   return <Card title={t('Vendor registration')}>
-    {error && <div role="alert"><p>{error.message}{error.correlationId && <> · Reference {error.correlationId}</>}</p>
+    {error && <div role="alert"><p>{error.message}{error.correlationId && <>{' '}{tt('vendorRegistration.reference', { correlationId: error.correlationId ?? '' })}</>}</p>
       {error.details?.length > 0 && <ul>{error.details.map(({ field, message }, i) => <li key={i}>{field} {message}</li>)}</ul>}
     </div>}
     {status && <div role="status">
       <p>{status.reference} · {status.status}</p>
-      <p>Keep this access receipt private. You’ll need it to check your registration.</p>
+      <p>{tt('vendorRegistration.keepThisAccessReceipt')}</p>
       <output className="portal-reference">{receipt}</output>
     </div>}
     {(!status || status.status === 'RETURNED') && <form className="portal-form" onSubmit={submit}>
       <label>{t('ERP company code')}<input name="companyCode" required maxLength={40} /></label>
       <label>{t('Legal business name')}<input name="legalName" required minLength={3} maxLength={160} /></label>
       <label>{t('Constitution')}<select name="constitution">{CONSTITUTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>PAN<input name="pan" maxLength={10} autoComplete="off" /></label>
-      <label>CIN, if applicable<input name="cin" maxLength={21} autoComplete="off" /></label>
+      <label>{tt('vendorRegistration.pan')}<input name="pan" maxLength={10} autoComplete="off" /></label>
+      <label>{tt('vendorRegistration.cinIfApplicable')}<input name="cin" maxLength={21} autoComplete="off" /></label>
       <label>{t('Contact name')}<input name="contactName" required minLength={2} maxLength={80} /></label>
       <label>{t('Contact email')}<input name="email" type="email" required maxLength={120} /></label>
       <label>{t('Registered address')}<textarea name="address" required minLength={5} maxLength={300} /></label>

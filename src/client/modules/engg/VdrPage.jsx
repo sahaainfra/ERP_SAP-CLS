@@ -37,7 +37,7 @@ export default function VdrPage() {
             <ProjectSelect value={f.projectId} onChange={(v) => set('projectId', v)} required testId="vdr-f-project" error={error} />
             {txt('poRef', t('vdr.po'), { required: true, maxLength: 80 })}{txt('vendor', t('vdr.vendor'), { required: true, maxLength: 160 })}
             <label><input type="checkbox" checked={f.shareWithSupplier}
-              onChange={(event) => set('shareWithSupplier', event.target.checked)} />Share with supplier on the purchase order</label>
+              onChange={(event) => set('shareWithSupplier', event.target.checked)} />{t('vdr.shareWithSupplierOn')}</label>
             <Field label={t('vdr.docType')} name="docType" error={error}><select value={f.docType} onChange={(e) => set('docType', e.target.value)} data-testid="vdr-f-docType">{VDR_TYPES.map((k) => <option key={k} value={k}>{t(`vtype.${k}`)}</option>)}</select></Field>
             {txt('title', t('col.title'), { required: true, maxLength: 200 })}
             <Field label={t('vdr.due')} name="dueDate" error={error}><input type="date" value={f.dueDate} onChange={(e) => set('dueDate', e.target.value)} data-testid="vdr-f-dueDate" /></Field>

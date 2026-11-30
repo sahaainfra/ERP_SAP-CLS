@@ -915,4 +915,15 @@ export default {
   "gl.cat.TRAINING": "प्रशिक्षण",
   "gl.cat.UAT": "UAT",
   "gl.cat.CUTOVER": "कट-ओवर",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "documentationLibrary.english": "अंग्रेज़ी",
+  "documentationLibrary.pdf": "पीडीएफ",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "a11yValidation.px": "{width} px",
+  "a11yValidation.px2": "{w} px",
+  "documentationLibrary.docx": "DOCX",
+  "goLive.min": "मिनट ·",
+  "perfResults.ms": "ms {v}",
+  "securityFindings.cwe": "CWE",
+  "securityFindings.cwe639": "CWE-639",
 };

@@ -162,4 +162,8 @@ export default {
   "by.byCategory": "प्रकार के अनुसार खुले",
   "by.byTeam": "टीम के अनुसार खुले",
   none: "कोई नहीं।",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "supportDesk.finJournals": "fin_journals",
+  "supportDesk.siteDprs": "/site/dprs",
+  "supportDesk.seCm": "SE, CM",
 };

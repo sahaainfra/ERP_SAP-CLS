@@ -981,4 +981,7 @@ export default {
   "r.weekFrom": "पहला सप्ताह",
   "r.weekTo": "अंतिम सप्ताह",
   "r.weeks": "सप्ताह",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "maintenance.mtbf": "MTBF",
+  "maintenance.mttr": "MTTR",
 };

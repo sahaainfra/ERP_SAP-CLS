@@ -62,7 +62,7 @@ function ObjectPanel({ code, board }) {
     </div>}
     <details className="mig-section" open={!o.runs.length}><summary>{t('mapping', { v: o.mappingVersion })}</summary>
       <p className="muted small">{t('mappingHelp')}</p>
-      <Field name="mig-rename" label={t('rename')}><textarea rows={3} value={m.rename} onChange={(e) => edit({ rename: e.target.value })} disabled={!board.canManage} placeholder="GL Code,accountCode" /></Field>
+      <Field name="mig-rename" label={t('rename')}><textarea rows={3} value={m.rename} onChange={(e) => edit({ rename: e.target.value })} disabled={!board.canManage} placeholder={t('migration.glCodeAccountcode')} /></Field>
       {o.columns.map((c) => <fieldset key={c.key} className="mig-col"><legend>{c.label}{c.required ? ' *' : ''} <code>{c.key}</code></legend>
         <Field name={`mig-v-${c.key}`} label={t('codeMap')}><textarea rows={2} value={m.values[c.key]} onChange={(e) => edit({ values: { ...m.values, [c.key]: e.target.value } })} disabled={!board.canManage} placeholder={t('codeMapPh')} /></Field>
         <div className="mig-row">

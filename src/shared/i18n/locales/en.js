@@ -71,6 +71,8 @@ import msg_area from './en/msg.js';
 import mdm_area from './en/mdm.js';
 import hr_area from './en/hr.js';
 import eng_area from './en/eng.js';
+import bi_area from './en/bi.js';
+import portal_area from './en/portal.js';
 
 // One file per area (part 166.4, D-682): the server and the tests read the whole text here; the screens fetch an area when a page first needs it.
 export default {
@@ -146,4 +148,6 @@ export default {
   mdm: mdm_area,
   hr: hr_area,
   eng: eng_area,
+  bi: bi_area,
+  portal: portal_area,
 };

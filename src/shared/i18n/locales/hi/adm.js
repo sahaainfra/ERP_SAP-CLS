@@ -141,4 +141,6 @@ export default {
   noPages: "कोई सेटिंग पेज मेल नहीं खाता।",
   history: "हाल के कॉन्फ़िगरेशन बदलाव",
   noHistory: "अभी कोई कॉन्फ़िगरेशन बदलाव नहीं।",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "control.ffModulePnnnn": "ff.module.pNNNN",
 };

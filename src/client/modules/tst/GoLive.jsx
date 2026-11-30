@@ -169,6 +169,7 @@ function Uat({ t, d, params, n, refresh }) {
 }
 
 function Cutover({ t, d, refresh }) {
+  const tt = useT('tst');
   const { dateTime } = useFormat();
   const R = d.cutover.current; const [detail, setDetail] = useState('');
   const plan = useMutation({ mutationFn: (kind) => post('/tst/golive/cutover/runs', { kind }), onSuccess: refresh });
@@ -182,7 +183,7 @@ function Cutover({ t, d, refresh }) {
       {R.status === 'PLANNED' && d.can.manage && <button type="button" className="btn btn-primary" onClick={() => start.mutate(R.id)} data-testid="gl-start">{t('gl.start')}</button>}
       {R.rollbackPoint && <p className="small">{t('gl.rollbackPoint', { p: R.rollbackPoint })}</p>}
       <ol className="lp-list" data-testid="gl-steps">{R.steps.map((s) => <li key={s.id} data-testid="gl-step" data-code={s.code} data-status={s.status}>
-        <StatusBadge status={TONE[s.status]} label={t(`gl.st.${s.status}`)} size="sm" /> <strong>{s.seq}. {s.title}</strong> <span className="muted small">{s.ownerRole} · {s.plannedMinutes} min · {s.mode === 'AUTO' ? t('gl.auto') : t('gl.manual')}</span>
+        <StatusBadge status={TONE[s.status]} label={t(`gl.st.${s.status}`)} size="sm" /> <strong>{s.seq}. {s.title}</strong> <span className="muted small">{s.ownerRole} · {s.plannedMinutes}{' '}{tt('goLive.min')}{' '}{s.mode === 'AUTO' ? t('gl.auto') : t('gl.manual')}</span>
         {s.detail && <><br /><span className="small">{s.detail}{s.finishedAt ? ` · ${dateTime(s.finishedAt)}` : ''}</span></>}
         {s.status === 'RUNNING' && s.mode === 'MANUAL' && <form className="form-grid" onSubmit={(e) => { e.preventDefault(); done.mutate([s.id, 'DONE']); }}>
           <Field name={`st-${s.id}`} label={t('gl.stepNote')}><input value={detail} onChange={(e) => setDetail(e.target.value)} minLength={5} required data-testid={`gl-step-note-${s.code}`} /></Field>

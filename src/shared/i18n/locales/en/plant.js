@@ -981,4 +981,7 @@ export default {
   "r.weekFrom": "First week",
   "r.weekTo": "Last week",
   "r.weeks": "Weeks",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "maintenance.mtbf": "MTBF",
+  "maintenance.mttr": "MTTR",
 };

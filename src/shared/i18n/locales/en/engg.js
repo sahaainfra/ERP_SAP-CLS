@@ -627,4 +627,12 @@ export default {
   "txs.REJECTED": "Rejected",
   "txs.RETURNED": "Returned for correction",
   "txs.SUBMITTED": "Waiting for approval",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "drawing.user1User2": "user1, user2",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "vdrItem.supplierSubmissions": "Supplier submissions",
+  "vdrItem.stopSharingWithSupplier": "Stop sharing with supplier",
+  "vdrItem.shareWithSupplier": "Share with supplier",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "vdr.shareWithSupplierOn": "Share with supplier on the purchase order",
 };

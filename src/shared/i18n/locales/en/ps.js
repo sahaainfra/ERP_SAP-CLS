@@ -135,4 +135,7 @@ export default {
   "ps.cs.PROCESSING": "Processing",
   "ps.cs.LOCKED": "Locked",
   "ps.cs.PAID": "Paid",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "setupPages.pf": "· PF",
+  "setupPages.esi": "· ESI",
 };

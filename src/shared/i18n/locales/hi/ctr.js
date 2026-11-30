@@ -843,4 +843,6 @@ export default {
   "ld.recordDeduction": "ग्राहक की कटौती दर्ज करें",
   "ld.record": "कटौती दर्ज करें",
   "ld.deductionSaved": "कटौती दर्ज।",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "pvcPages.ld": "LD",
 };

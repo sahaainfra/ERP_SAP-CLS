@@ -189,9 +189,9 @@ function ModelDetail({ id }) {
     </form>}
     {!bt ? <p className="muted">{t('b.none')}</p> : <>
       <KpiRow testid="af-backtest-tiles" label={t('b.title')}>
-        <KpiTile label="MAE" value={number(bt.mae, { decimals: 2 })}>{t('b.naive', { v: bt.naive?.mae ?? '—' })}</KpiTile>
-        <KpiTile testid="af-bt-mape" label="MAPE" value={bt.mape == null ? '—' : `${number(bt.mape, { decimals: 1 })}%`} tone={bt.mape != null && bt.mape <= 10 ? 'success' : 'warning'}>{t('b.points', { n: bt.n })}</KpiTile>
-        <KpiTile label="RMSE" value={number(bt.rmse, { decimals: 2 })}>{t('b.bias', { v: bt.bias })}</KpiTile>
+        <KpiTile label={t('forecasts.mae')} value={number(bt.mae, { decimals: 2 })}>{t('b.naive', { v: bt.naive?.mae ?? '—' })}</KpiTile>
+        <KpiTile testid="af-bt-mape" label={t('forecasts.mape')} value={bt.mape == null ? '—' : `${number(bt.mape, { decimals: 1 })}%`} tone={bt.mape != null && bt.mape <= 10 ? 'success' : 'warning'}>{t('b.points', { n: bt.n })}</KpiTile>
+        <KpiTile label={t('forecasts.rmse')} value={number(bt.rmse, { decimals: 2 })}>{t('b.bias', { v: bt.bias })}</KpiTile>
         <KpiTile label={t('b.coverage')} value={bt.coverage == null ? '—' : `${number(bt.coverage, { decimals: 1 })}%`}>{t('b.skill', { v: bt.skill == null ? '—' : `${Math.round(bt.skill * 100)}%` })}</KpiTile>
       </KpiRow>
       <p className="muted small">{t('b.on', { subject: bt.subject, at: dateTime(bt.at) })}</p>
@@ -249,7 +249,7 @@ function Models({ search }) {
     </form></Card>}
     {!d.rows.length ? <EmptyState title={t('m.none')} message={t('m.noneBody')} /> : <Card title={t('tab.models')} count={{ shown: d.rows.length, total: d.rows.length }} testid="af-card-models">
       <div className="table-scroll"><table className="data-table" data-testid="af-models">
-        <thead><tr><th>{t('m.code')}</th><th>{t('f.useCase')}</th><th>{t('m.method')}</th><th>{t('f.status')}</th><th className="num">MAPE</th></tr></thead>
+        <thead><tr><th>{t('m.code')}</th><th>{t('f.useCase')}</th><th>{t('m.method')}</th><th>{t('f.status')}</th><th className="num">{t('forecasts.mape')}</th></tr></thead>
         <tbody>{d.rows.map((m) => <tr key={m.id} data-testid="af-model-row"><td data-label={t('m.code')}><Link to={`/ai/forecasts?tab=models&id=${m.id}`}>{m.code} v{m.version}</Link></td><td data-label={t('f.useCase')}>{t(`uc.${m.useCase}`)}</td>
           <td data-label={t('m.method')}>{m.methodLabel}</td><td data-label={t('f.status')}><StatusBadge status={TONE[m.status]} label={m.official ? t('m.official') : t(`st.${m.status}`)} size="sm" /></td>
           <td data-label="MAPE" className="num">{m.backtest?.mape == null ? '—' : `${number(m.backtest.mape, { decimals: 1 })}%`}</td></tr>)}</tbody>

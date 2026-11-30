@@ -161,5 +161,9 @@ export default {
   "by.byStatus": "Open by status",
   "by.byCategory": "Open by kind",
   "by.byTeam": "Open by team",
-  "none": "None."
+  "none": "None.",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "supportDesk.finJournals": "fin_journals",
+  "supportDesk.siteDprs": "/site/dprs",
+  "supportDesk.seCm": "SE, CM",
 };

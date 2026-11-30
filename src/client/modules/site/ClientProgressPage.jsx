@@ -26,7 +26,7 @@ export default function ClientProgressPage() {
       <PageHeader id="cli-h" title={t('cnd.cli.title')} />
       <ProjectDay projectId={projectId} onProject={(v) => { setProjectId(v); setPeriodId(''); }} testId="cli" />
       {projectId && <div className="mdm-panel no-print"><div className="form-grid"><Field label={t('cnd.cli.period')} name="periodId"><select value={periodId} onChange={(e) => setPeriodId(e.target.value)} data-testid="cli-period"><option value="">{t('cnd.cli.latest')}</option>{(pq.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.docNo} · {fmtDate(p.periodStart)} – {fmtDate(p.periodEnd)}</option>)}</select></Field></div>
-        {r && <div className="actions-row"><button type="button" className="btn" onClick={() => exp('pdf')} data-testid="cli-pdf">PDF</button><button type="button" className="btn" onClick={() => exp('xlsx')} data-testid="cli-xlsx">XLSX</button><button type="button" className="btn" onClick={() => window.print()} data-testid="cli-print">{t('act.print')}</button></div>}{error && <p className="field-error" role="alert">{error}</p>}</div>}
+        {r && <div className="actions-row"><button type="button" className="btn" onClick={() => exp('pdf')} data-testid="cli-pdf">{t('clientProgress.pdf')}</button><button type="button" className="btn" onClick={() => exp('xlsx')} data-testid="cli-xlsx">{t('clientProgress.xlsx')}</button><button type="button" className="btn" onClick={() => window.print()} data-testid="cli-print">{t('act.print')}</button></div>}{error && <p className="field-error" role="alert">{error}</p>}</div>}
       {q.isPending && projectId && <Skeleton label={t('cnd.cli.title')} rows={5} />}
       {q.isError && q.error?.status !== 403 && <ErrorState error={q.error} onRetry={q.refetch} />}
       {r && (

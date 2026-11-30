@@ -641,4 +641,8 @@ export default {
   "ct.weightFlag": "Weight out of tolerance",
   "ct.noBatch": "No plant batch found for this reference",
   "ct.cubes": "Cube results",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "cubeRegister.fck": "(fck {fck}",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "pourCards.fck": "(fck {fck}",
 };

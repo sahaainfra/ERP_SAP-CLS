@@ -34,12 +34,12 @@ export default function RateSurveyPage() {
         <div className="actions-row"><button type="submit" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={!f.itemId || !f.rate} data-testid="rs-save">{t('x.save')}</button></div></form>
       <div className="mdm-panel" data-testid="rs-index"><h2>{t('i.indexEntry')}</h2>
         {run.error?.form && <p className="field-error" role="alert" data-testid="rs-index-error">{run.error.form}</p>}{run.note && <p className="mdm-banner" role="status" data-testid="rs-index-note">{run.note}</p>}
-        <div className="form-grid"><Field label={t('i.group')} name="group" error={run.error}><input value={x.group} maxLength={40} placeholder="CEMENT" onChange={(ev) => setX({ ...x, group: ev.target.value })} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="rs-group" /></Field>
+        <div className="form-grid"><Field label={t('i.group')} name="group" error={run.error}><input value={x.group} maxLength={40} placeholder={t('rateSurvey.cement')} onChange={(ev) => setX({ ...x, group: ev.target.value })} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="rs-group" /></Field>
           <Field label={t('i.region')} name="region" error={run.error}><input value={x.region} maxLength={30} onChange={(ev) => setX({ ...x, region: ev.target.value })} style={{ minHeight: 'var(--erp-target-min)' }} /></Field>
           <Field label={t('i.month')} name="period" error={run.error}><input value={x.period} maxLength={7} placeholder="2026-09" onChange={(ev) => setX({ ...x, period: ev.target.value })} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="rs-period" /></Field>
           <Field label={t('i.value')} name="value" error={run.error}><input type="number" min="0" step="0.01" value={x.value} onChange={(ev) => setX({ ...x, value: ev.target.value })} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="rs-value" /></Field></div>
         <div className="actions-row"><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={run.busy || !x.group || !x.value} onClick={index} data-testid="rs-index-save">{t('x.save')}</button></div>
-        <label>{t('i.pasteLines')}<textarea rows={4} value={x.paste} onChange={(ev) => setX({ ...x, paste: ev.target.value })} placeholder="STEEL, WEST, 2026-09, 103.5" style={{ width: '100%', boxSizing: 'border-box' }} data-testid="rs-paste" /></label>
+        <label>{t('i.pasteLines')}<textarea rows={4} value={x.paste} onChange={(ev) => setX({ ...x, paste: ev.target.value })} placeholder={t('rateSurvey.steelWest202609')} style={{ width: '100%', boxSizing: 'border-box' }} data-testid="rs-paste" /></label>
         <div className="actions-row"><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={run.busy || !x.paste.trim()} onClick={paste} data-testid="rs-paste-go">{t('i.upload')}</button></div></div>
     </section>
   );

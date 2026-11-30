@@ -24,6 +24,7 @@ function Links({ t, links }) {
 }
 
 function Rfq({ t, id }) {
+  const tt = useT('proc');
   const [fileRevision, setFileRevision] = useState(0);
   const session = useSession();
   const qc = useQueryClient(); const q = useQuery({ queryKey: ['proc', 'rfq', id], queryFn: () => pc.rfq(id), retry: false });
@@ -57,14 +58,14 @@ function Rfq({ t, id }) {
       {r.justification && <p data-testid="rfq-justification"><strong>{t('q.justification')}:</strong> {r.justification}{r.justified && <> <StatusBadge status="APPROVED" label={t('q.justified')} /></>}</p>}
       {error?.form && <p className="field-error" role="alert" data-testid="rfq-error">{error.form}{error.code === 'EXCEPTION_REQUIRED' && <> <Link to="/controls/exceptions">{t('q.raiseException')}</Link></>}</p>}{note && <p className="mdm-banner" role="status" data-testid="rfq-note">{note}</p>}
       <details className="mdm-panel no-print">
-        <summary>RFQ attachments</summary>
+        <summary>{tt('rfqs.rfqAttachments')}</summary>
         {(can.edit || can.remind) && <FileUploader entity="proc_rfq" entityId={r.id} onDone={() => setFileRevision((value) => value + 1)} />}
         <AttachmentList key={fileRevision} entity="proc_rfq" entityId={r.id} renderActions={(f, refetch) =>
           session.data?.permissions?.includes('proc.rfq.edit') && f.current && f.scanStatus === 'CLEAN' &&
           <button type="button" className="link" disabled={busy} onClick={async () => {
             await run(() => pc.rfqAct(r.id, `files/${f.id}/share`, { shared: !f.supplierShared }));
             await refetch();
-          }}>{f.supplierShared ? 'Stop sharing with invited suppliers' : 'Share with invited suppliers'}</button>} />
+          }}>{f.supplierShared ? tt('rfqs.stopSharingWithInvited') : tt('rfqs.shareWithInvitedSuppliers')}</button>} />
       </details>
       {links && <Links t={t} links={links} />}
       <div className="table-scroll"><table className="data-table" data-testid="rfq-lines"><caption>{t('q.lines')}</caption><thead><tr><th>#</th><th>{t('q.item')}</th><th className="num">{t('q.qty')}</th><th>{t('q.requisition')}</th><th>{t('q.requiredBy')}</th>{r.canSeeRates && <th className="num">{t('q.estRate')}</th>}</tr></thead>

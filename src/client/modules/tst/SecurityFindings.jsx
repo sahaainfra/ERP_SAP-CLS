@@ -115,6 +115,7 @@ export function SecurityFindings() {
 }
 
 function RecordFinding({ t, onClose, onDone }) {
+  const tt = useT('tst');
   const [v, setV] = useState({ source: 'PENTEST', severity: 'HIGH', title: '', endpoint: '', cwe: '', description: '' });
   const m = useMutation({ mutationFn: () => post('/tst/security/findings', Object.fromEntries(Object.entries(v).filter(([, x]) => x !== ''))), onSuccess: onDone });
   return <Card title={t('sx.record')} testid="sx-record-form">
@@ -123,7 +124,7 @@ function RecordFinding({ t, onClose, onDone }) {
       <Field name="rf-sev" label={t('sx.severity')}><select value={v.severity} onChange={(e) => setV({ ...v, severity: e.target.value })} data-testid="rf-severity">{SEV.map((s) => <option key={s} value={s}>{t(`sx.sev.${s}`)}</option>)}</select></Field>
       <Field name="rf-title" label={t('sx.titleField')}><input value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} required minLength={5} maxLength={300} data-testid="rf-title" /></Field>
       <Field name="rf-ep" label={t('sx.endpoint')}><input value={v.endpoint} onChange={(e) => setV({ ...v, endpoint: e.target.value })} maxLength={300} data-testid="rf-endpoint" /></Field>
-      <Field name="rf-cwe" label="CWE"><input value={v.cwe} onChange={(e) => setV({ ...v, cwe: e.target.value })} placeholder="CWE-639" pattern="CWE-\d{1,5}" data-testid="rf-cwe" /></Field>
+      <Field name="rf-cwe" label={tt('securityFindings.cwe')}><input value={v.cwe} onChange={(e) => setV({ ...v, cwe: e.target.value })} placeholder={tt('securityFindings.cwe639')} pattern="CWE-\d{1,5}" data-testid="rf-cwe" /></Field>
       <Field name="rf-desc" label={t('sx.description')}><textarea value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} rows={3} maxLength={4000} data-testid="rf-description" /></Field>
       {m.error && <ErrorState error={m.error} />}
       <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={m.isPending} data-testid="rf-save">{t('sx.save')}</button><button type="button" className="btn" onClick={onClose}>{t('cancel')}</button></div>

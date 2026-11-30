@@ -135,4 +135,7 @@ export default {
   "ps.cs.PROCESSING": "प्रक्रिया में",
   "ps.cs.LOCKED": "लॉक",
   "ps.cs.PAID": "भुगतान",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "setupPages.pf": "· PF",
+  "setupPages.esi": "· ESI",
 };

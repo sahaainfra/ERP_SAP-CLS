@@ -331,4 +331,6 @@ export default {
   "pl.dtWhat": "What happened",
   "pl.dtHours": "Hours down",
   "pl.dtResolution": "How it was put right",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "mixPages.fck": "{id} (fck {fck}",
 };

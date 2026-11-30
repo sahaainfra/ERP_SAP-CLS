@@ -7,12 +7,15 @@ import { api } from '../../platform/api/index.js';
 import { Card } from '../../platform/design/Card.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import './portal.css';
+import { useT } from '../../platform/i18n/index.js';
 
 function ErrorNotice({ error }) {
-  return error && <p role="alert">{error.message}{error.correlationId && <> · Reference {error.correlationId}</>}</p>;
+  const t = useT('portal');
+  return error && <p role="alert">{error.message}{error.correlationId && <>{' '}{t('admin.reference', { correlationId: error.correlationId ?? '' })}</>}</p>;
 }
 
 export function InvitePage() {
+  const t = useT('portal');
   const [error, setError] = useState(null);
   const [invitation, setInvitation] = useState(null);
   const [source, setSource] = useState('partner');
@@ -37,25 +40,25 @@ export function InvitePage() {
   }
 
   return <>
-    <PageHeader title="Invite portal user" />
-    <Card title="Partner contact">
+    <PageHeader title={t('admin.invitePortalUser')} />
+    <Card title={t('admin.partnerContact')}>
       <ErrorNotice error={error} />
       <form className="portal-form" onSubmit={invite}>
-        <label>Record type<select value={source} onChange={(event) => setSource(event.target.value)}>
-          <option value="partner">Partner contact</option><option value="stakeholder">Project stakeholder</option>
+        <label>{t('admin.recordType')}<select value={source} onChange={(event) => setSource(event.target.value)}>
+          <option value="partner">{t('admin.partnerContact')}</option><option value="stakeholder">{t('admin.projectStakeholder')}</option>
         </select></label>
-        {source === 'stakeholder' ? <label>Stakeholder ID<input name="stakeholderId" type="number" inputMode="numeric" min="1" required /></label> : <>
-          <label>Partner ID<input name="partnerId" type="number" inputMode="numeric" min="1" required /></label>
-          <label>Contact ID<input name="contactId" type="number" inputMode="numeric" min="1" required /></label>
+        {source === 'stakeholder' ? <label>{t('admin.stakeholderId')}<input name="stakeholderId" type="number" inputMode="numeric" min="1" required /></label> : <>
+          <label>{t('admin.partnerId')}<input name="partnerId" type="number" inputMode="numeric" min="1" required /></label>
+          <label>{t('admin.contactId')}<input name="contactId" type="number" inputMode="numeric" min="1" required /></label>
         </>}
-        <label>Portal role<select name="portalType" key={source}>
-          {source === 'partner' && <><option value="X-SUP">Supplier</option><option value="X-SUB">Subcontractor</option></>}
-          <option value="X-CLI">Client</option><option value="X-CON">Consultant</option>
+        <label>{t('admin.portalRole')}<select name="portalType" key={source}>
+          {source === 'partner' && <><option value="X-SUP">{t('admin.supplier')}</option><option value="X-SUB">{t('admin.subcontractor')}</option></>}
+          <option value="X-CLI">{t('admin.client')}</option><option value="X-CON">{t('admin.consultant')}</option>
         </select></label>
-        <button className="btn btn-primary" disabled={pending}>Create invitation</button>
+        <button className="btn btn-primary" disabled={pending}>{t('admin.createInvitation')}</button>
       </form>
       {invitation && <div role="status">
-        <p>Send this single-use link to the named contact. It expires after 24 hours.</p>
+        <p>{t('admin.sendThisSingleUse')}</p>
         <output className="portal-reference">{`${location.origin}/portal#invite=${invitation.token}`}</output>
       </div>}
     </Card>
@@ -63,6 +66,7 @@ export function InvitePage() {
 }
 
 function AccountActions({ row }) {
+  const t = useT('portal');
   const base = `/portal/admin/accounts/${row.id}`;
   const [error, setError] = useState(null);
   const [requests, setRequests] = useState(null);
@@ -93,28 +97,28 @@ function AccountActions({ row }) {
   }
 
   return <details>
-    <summary>Documents, notices and requests</summary>
+    <summary>{t('admin.documentsNoticesAndRequests')}</summary>
     <ErrorNotice error={error} />
     {result && <p role="status">{result}</p>}
     <form className="portal-form" onSubmit={(event) => submit(event, async ({ versionId }) => {
       await api.post(`${base}/shares`, { versionId: Number(versionId) });
       setResult('Document shared.');
     })}>
-      <label>Issued revision ID<input name="versionId" type="number" min="1" required /></label>
-      <button className="btn" disabled={busy}>Share document</button>
+      <label>{t('admin.issuedRevisionId')}<input name="versionId" type="number" min="1" required /></label>
+      <button className="btn" disabled={busy}>{t('admin.shareDocument')}</button>
     </form>
     <form className="portal-form" onSubmit={(event) => submit(event, async (fields) => {
       await api.post(`${base}/notices`, fields);
       setResult('Notice sent.');
     })}>
-      <label>Subject<input name="subject" required minLength={3} maxLength={120} /></label>
-      <label>Notice<textarea name="body" required minLength={5} maxLength={1500} /></label>
-      <button className="btn" disabled={busy}>Send notice</button>
+      <label>{t('admin.subject')}<input name="subject" required minLength={3} maxLength={120} /></label>
+      <label>{t('admin.notice')}<textarea name="body" required minLength={5} maxLength={1500} /></label>
+      <button className="btn" disabled={busy}>{t('admin.sendNotice')}</button>
     </form>
     <button className="btn" disabled={busy} type="button" onClick={() => run(async () => {
       setRequests((await api.get(`${base}/requests`)).data);
-    })}>Load profile requests</button>
-    {requests?.length === 0 && <p>No profile requests for this account.</p>}
+    })}>{t('admin.loadProfileRequests')}</button>
+    {requests?.length === 0 && <p>{t('admin.noProfileRequestsFor')}</p>}
     {requests?.map((item) => <article key={item.id} className="portal-item">
       <h3>{item.subject}</h3><p>{item.body}</p><p>{item.status}</p>
       {item.status === 'REQUESTED' && <form className="portal-form" onSubmit={(event) => submit(event, async ({ response }) => {
@@ -122,14 +126,15 @@ function AccountActions({ row }) {
         setRequests((await api.get(`${base}/requests`)).data);
         setResult('Request closed and response sent.');
       })}>
-        <label>Response<textarea name="response" required minLength={5} maxLength={1500} /></label>
-        <button className="btn" disabled={busy}>Close request and notify contact</button>
+        <label>{t('admin.response')}<textarea name="response" required minLength={5} maxLength={1500} /></label>
+        <button className="btn" disabled={busy}>{t('admin.closeRequestAndNotify')}</button>
       </form>}
     </article>)}
   </details>;
 }
 
 export function AccountsPage() {
+  const t = useT('portal');
   const session = useSession();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState(null);
@@ -154,8 +159,8 @@ export function AccountsPage() {
   }
 
   return <section>
-    <PageHeader title="Portal users" srOnly />
-    <ListReport listCode="portal.accounts" endpoint={endpoint} title="Portal users" session={session.data}
+    <PageHeader title={t('admin.portalUsers')} srOnly />
+    <ListReport listCode="portal.accounts" endpoint={endpoint} title={t('admin.portalUsers')} session={session.data}
       cardFields={['account', 'role', 'status', 'createdAt']} statusKey="status" dateKey="createdAt"
       newAction={canInvite ? { label: 'Invite portal user', onClick: () => navigateTo('/admin/portal-invite') } : undefined}
       rowActions={canManage ? (row) => [{ label: 'Manage account', onSelect: () => { setError(null); setSelected(row); } }] : undefined}
@@ -164,12 +169,12 @@ export function AccountsPage() {
         run: (ids) => api.post(`${endpoint}/revoke`, { ids }).then((response) => response.data) }]}
       empty={{ title: 'No portal users yet', text: 'Accounts appear here after a partner contact or stakeholder is invited.' }}
     />
-    {selected && <Card title="Manage account" subtitle={selected.role}>
+    {selected && <Card title={t('admin.manageAccount')} subtitle={selected.role}>
       <p className="portal-reference">{selected.account}</p>
       <ErrorNotice error={error} />
       {selected.status === 'ACTIVE' && <AccountActions row={selected} />}
-      {selected.status !== 'REVOKED' && <button className="btn" type="button" disabled={busy} onClick={revoke}>Revoke access</button>}
-      <button className="btn" type="button" onClick={() => setSelected(null)}>Close</button>
+      {selected.status !== 'REVOKED' && <button className="btn" type="button" disabled={busy} onClick={revoke}>{t('admin.revokeAccess')}</button>}
+      <button className="btn" type="button" onClick={() => setSelected(null)}>{t('admin.close')}</button>
     </Card>}
   </section>;
 }

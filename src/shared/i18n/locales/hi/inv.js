@@ -1293,4 +1293,9 @@ export default {
   "md.vsMonthEnd": "पिछले माह-अंत की तुलना में",
   "md.wastageHint": "अनुमत {a} · {n} सामग्री अधिक",
   "md.widestGap": "सबसे बड़ा अंतर",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "gateEntry.kg": "किग्रा",
+  "gateExit.gp": "GP:…",
+  "scrap.kg": "किग्रा",
+  "stockPosting.stACemOpc53": "ST-A, CEM-OPC53, 100, 380, BATCH1",
 };

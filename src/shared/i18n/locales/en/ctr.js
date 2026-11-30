@@ -843,4 +843,6 @@ export default {
   "ld.recordDeduction": "Record a deduction by the client",
   "ld.record": "Record the deduction",
   "ld.deductionSaved": "Deduction recorded.",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "pvcPages.ld": "LD",
 };

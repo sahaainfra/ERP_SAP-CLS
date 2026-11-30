@@ -34,6 +34,7 @@ function Recipient({ t, d, a, busy, run, onUp }) {
 }
 
 function Instruction({ t, id, onGone }) {
+  const tt = useT('site');
   const qc = useQueryClient(); const q = useQuery({ queryKey: ['site', 'instruction', id], queryFn: () => st.instruction(id), retry: false });
   const hq = useQuery({ queryKey: ['site', 'ins-history', id], queryFn: () => st.insHistory(id), enabled: q.isSuccess, retry: false });
   const [error, setError] = useState(null); const [note, setNote] = useState(null); const [busy, setBusy] = useState(false); const [talk, setTalk] = useState(false); const [up, setUp] = useState(0); const [comment, setComment] = useState('');
@@ -73,7 +74,7 @@ function Instruction({ t, id, onGone }) {
         {can.amend && <button type="button" className="btn" onClick={async () => { const x = window.prompt(t('act.why')); if (x) { const n = await run(() => st.insAct(d.id, 'amend', { reason: x })); if (n) navigateTo(`/site/instructions?id=${n.id}`); } }} data-testid="ins-amend">{t('cnd.hin.amend')}</button>}
         {d.status === 'OPEN' && (can.close || d.blockers.length > 0) && <button type="button" className="btn btn-primary" onClick={() => setClosing(!closing)} aria-expanded={closing} data-testid="ins-close-open">{t('cnd.ins.close')}</button>}
         {can.print && <button type="button" className="btn" onClick={() => openPrint(`/instructions/${d.id}/print`).catch(() => null)} data-testid="ins-print">{t('act.print')}</button>}
-        {can.print && <button type="button" className="btn" onClick={() => download(`/instructions/${d.id}/pdf`, `${d.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="ins-pdf">PDF</button>}
+        {can.print && <button type="button" className="btn" onClick={() => download(`/instructions/${d.id}/pdf`, `${d.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="ins-pdf">{tt('instructions.pdf')}</button>}
         <button type="button" className="btn" onClick={() => setTalk(!talk)} aria-expanded={talk}>{t('act.discussion')}</button>
         {d.workflowInstanceId && <Link to={`/workflow/instance?id=${d.workflowInstanceId}`}>{t('act.approval')}</Link>}
       </div>

@@ -627,4 +627,10 @@ export default {
   "txs.REJECTED": "अस्वीकृत",
   "txs.RETURNED": "सुधार के लिए लौटाया",
   "txs.SUBMITTED": "अनुमोदन की प्रतीक्षा",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "drawing.user1User2": "user1, user2",
+  "vdrItem.supplierSubmissions": "आपूर्तिकर्ता प्रस्तुतियाँ",
+  "vdrItem.stopSharingWithSupplier": "आपूर्तिकर्ता से साझा करना बंद करें",
+  "vdrItem.shareWithSupplier": "आपूर्तिकर्ता से साझा करें",
+  "vdr.shareWithSupplierOn": "क्रय आदेश पर आपूर्तिकर्ता से साझा करें",
 };

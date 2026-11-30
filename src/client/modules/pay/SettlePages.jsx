@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
@@ -28,6 +28,7 @@ const PT = { POSTED: 'APPROVED', FAILED: 'REJECTED', RESOLVED: 'APPROVED', SKIPP
 function PostingChip({ p, t }) { return p ? <StatusBadge status={PT[p.status] ?? 'DRAFT'} label={`${t(`pp.ps.${p.status}`)}${p.voucher ? ` · ${p.voucher}` : ''}`} /> : <StatusBadge status="DRAFT" label={t('pp.notPosted')} />; }
 
 function Transfer({ tr, t, run, busy }) {
+  const tt = useT('pp');
   const [open, setOpen] = useState(false); const [rows, setRows] = useState({});
   // PACK-11: releasing a salary transfer sends it to the bank and cannot be called back from here: the person types its number first
   const pack11 = useFlagOn('ff.ui.pack11'); const [ask, setAsk] = useState(false); const tc = useT('common');
@@ -50,7 +51,7 @@ function Transfer({ tr, t, run, busy }) {
       <div style={row}><span>{l.employee}</span><span className="num">{amt(l.amount, t)}</span></div><span className="small">{l.bank} · {t(`pp.ls.${l.status}`)}{l.utr ? ` · UTR ${l.utr}` : ''}{l.reason ? ` · ${l.reason}` : ''}</span>
       {tr.can.confirm && l.status === 'INCLUDED' && <div className="form-grid">
         <Field label={t('pp.outcome')} name={`st${l.id}`} error={null}><select value={rows[l.id]?.status ?? 'PAID'} onChange={(e) => set(l.id, 'status', e.target.value)} style={big} data-testid={`pp-outcome-${l.id}`}><option value="PAID">{t('pp.ls.PAID')}</option><option value="FAILED">{t('pp.ls.FAILED')}</option></select></Field>
-        {(rows[l.id]?.status ?? 'PAID') === 'PAID' ? <Field label="UTR" name={`utr${l.id}`} error={null}><input value={rows[l.id]?.utr ?? ''} onChange={(e) => set(l.id, 'utr', e.target.value.toUpperCase())} style={big} autoCapitalize="characters" inputMode="text" data-testid={`pp-utr-${l.id}`} /></Field>
+        {(rows[l.id]?.status ?? 'PAID') === 'PAID' ? <Field label={tt('settlePages.utr')} name={`utr${l.id}`} error={null}><input value={rows[l.id]?.utr ?? ''} onChange={(e) => set(l.id, 'utr', e.target.value.toUpperCase())} style={big} autoCapitalize="characters" inputMode="text" data-testid={`pp-utr-${l.id}`} /></Field>
           : <Field label={t('pp.returnReason')} name={`rs${l.id}`} error={null}><input value={rows[l.id]?.reason ?? ''} onChange={(e) => set(l.id, 'reason', e.target.value)} style={big} /></Field>}
         <Field label={t('pp.paidOn')} name={`pd${l.id}`} error={null}><input type="date" value={rows[l.id]?.paidOn ?? istToday()} onChange={(e) => set(l.id, 'paidOn', e.target.value)} style={big} /></Field></div>}
     </li>)}</ul>
@@ -59,6 +60,7 @@ function Transfer({ tr, t, run, busy }) {
 }
 
 function Pay({ x, t, run, busy }) {
+  const tt = useT('pp');
   const bq = useQuery({ queryKey: ['gl', 'pp-banks'], queryFn: () => settle.banks(), retry: false, enabled: x.can.transfer }); const [f, setF] = useState({ bankAccountId: '', payDate: istToday(), mode: 'NEFT' });
   const ready = x.unpaid.filter((u) => u.reason === 'READY'); const bank = f.bankAccountId || bq.data?.[0]?.id || '';
   return (<div data-testid="pp-pay"><KpiRow label={t('pp.payState')}><KpiTile label={t('pp.paid')} value={String(x.paid)} valueTestid="pp-paid" /><KpiTile label={t('pp.inTransfer')} value={String(x.inTransfer)} /><KpiTile label={t('pp.toPay')} value={String(ready.length)} valueTestid="pp-topay" /><KpiTile label={t('pp.held')} value={String(x.unpaid.filter((u) => u.hold).length)} /></KpiRow>
@@ -68,7 +70,7 @@ function Pay({ x, t, run, busy }) {
       {bq.data?.length === 0 ? <p className="small">{t('pp.noBank')}</p> : <div className="form-grid">
         <Field label={t('pp.bank')} name="bank" error={null} required><select value={bank} onChange={(e) => setF({ ...f, bankAccountId: e.target.value })} style={big} data-testid="pp-bank">{(bq.data ?? []).map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
         <Field label={t('pp.payDate')} name="payDate" error={null} required><input type="date" value={f.payDate} min={istToday()} onChange={(e) => setF({ ...f, payDate: e.target.value })} style={big} data-testid="pp-paydate" /></Field>
-        <Field label={t('pp.mode')} name="mode" error={null}><select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })} style={big}><option>NEFT</option><option>RTGS</option><option>IMPS</option></select></Field></div>}
+        <Field label={t('pp.mode')} name="mode" error={null}><select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })} style={big}><option>{tt('settlePages.neft')}</option><option>{tt('settlePages.rtgs')}</option><option>{tt('settlePages.imps')}</option></select></Field></div>}
       <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary" style={{ ...big, width: '100%' }} disabled={busy || !bank} onClick={() => run(() => settle.createTransfer({ runId: x.run.id, bankAccountId: Number(bank), payDate: f.payDate, mode: f.mode }), t('pp.prepared'))} data-testid="pp-prepare">{t('pp.prepare', { n: ready.length })}</button></div></div>}
     <h2 className="small" style={{ margin: '12px 0 4px' }}>{t('pp.transfers')}</h2>
     {x.transfers.length === 0 ? <EmptyState compact title={t('pp.noTransfers')} message={t('pp.noTransfersBody')} /> : <ul className="lp-list">{x.transfers.map((tr) => <Transfer key={tr.id} tr={tr} t={t} run={run} busy={busy} />)}</ul>}
@@ -80,7 +82,7 @@ function Payslips({ x, t, run, busy }) {
   return (<div data-testid="pp-slips"><KpiRow label={t('pp.distribution')}><KpiTile label={t('pp.generated')} value={`${s.counts.generated} / ${s.run.employees}`} valueTestid="pp-generated" /><KpiTile label={t('pp.emailed')} value={String(s.counts.emailed)} valueTestid="pp-emailed" /><KpiTile label={t('pp.noAddress')} value={String(s.counts.noAddress)} /><KpiTile label={t('pp.viewed')} value={String(s.counts.viewed)} /></KpiRow>
     <p className="small muted">{t('pp.passwordRule')}</p>
     {s.rows.length === 0 ? <EmptyState compact title={t('pp.noSlips')} message={t('pp.noSlipsBody')} /> : <ul className="lp-list" data-testid="pp-slip-list">{s.rows.map((p) => <li key={p.id} className="mdm-panel" style={card} data-testid={`pp-slip-${p.employeeId}`}><div style={row}><strong>{p.employee}</strong><span className="num">{amt(p.net, t)}</span></div>
-      <span className="small">{p.lang === 'hi' ? 'हिन्दी' : 'English'} · {t(`pp.es.${p.email}`)}{p.emailTo ? ` · ${p.emailTo}` : ''}{p.viewedAt ? ` · ${t('pp.viewedOn', { d: p.viewedAt.slice(0, 10) })}` : ''}</span></li>)}</ul>}
+      <span className="small">{p.lang === 'hi' ? 'हिन्दी' : translate('pp', 'settlePages.english')} · {t(`pp.es.${p.email}`)}{p.emailTo ? ` · ${p.emailTo}` : ''}{p.viewedAt ? ` · ${t('pp.viewedOn', { d: p.viewedAt.slice(0, 10) })}` : ''}</span></li>)}</ul>}
     <div className="actions-row ff-actionbar" style={{ position: 'sticky', bottom: 0 }}>
       {x.can.payslips && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => settle.generate({ runId: x.run.id, lang: 'auto' }), t('pp.slipsMade'))} data-testid="pp-generate">{s.counts.generated ? t('pp.regenerate') : t('pp.generate')}</button>}
       {x.can.email && s.counts.generated > 0 && <button type="button" className="btn" style={big} disabled={busy} onClick={() => run(() => settle.email({ runId: x.run.id }), t('pp.mailed'))} data-testid="pp-email">{t('pp.email')}</button>}

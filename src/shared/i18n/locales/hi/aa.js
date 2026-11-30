@@ -55,4 +55,6 @@ export default {
   stopped: "AI बंद है",
   stoppedBody: "आपकी कंपनी ने सभी AI सुविधाएं अभी रोकी हैं।",
   footer: "AI उत्तर गलत हो सकते हैं: उद्धृत अभिलेखों से जांचें। AI कभी अनुमोदन, पोस्ट, भुगतान या हटाता नहीं।",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "assistant.aiGeneratedVerify": "AI द्वारा बनाया गया — सत्यापित करें",
 };

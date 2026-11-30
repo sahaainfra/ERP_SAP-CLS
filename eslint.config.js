@@ -53,11 +53,10 @@ export default [
   {
     files: [
       'src/client/platform/shell/AppShell.jsx', 'src/client/platform/shell/ShellParts.jsx', 'src/client/platform/shell/CommandPalette.jsx', 'src/client/platform/feedback/states.jsx',
-      'src/client/modules/ui/FieldHomePage.jsx', 'src/client/modules/ui/ScannerPage.jsx', 'src/client/modules/ui/FormatPanel.jsx', 'src/client/platform/device/CodeScanner.jsx', 'src/client/platform/device/LocationNotice.jsx',
+      'src/client/platform/device/CodeScanner.jsx', 'src/client/platform/device/LocationNotice.jsx',
       'src/client/platform/device/PwaBanners.jsx', 'src/client/platform/device/DeviceMenu.jsx',
-      'src/client/modules/mdm/RateAnalysesPage.jsx', 'src/client/modules/mdm/RateAnalysisPage.jsx', // PACK-29 (D-874)
-      // audit AUD-DEF-016: whole modules moved with scripts/i18n_move.mjs
-      'src/client/modules/pol/**/*.jsx', 'src/client/modules/iam/**/*.jsx', 'src/client/modules/core/**/*.jsx', 'src/client/modules/ui/**/*.jsx', 'src/client/modules/msg/**/*.jsx', 'src/client/modules/mdm/**/*.jsx', 'src/client/modules/hr/**/*.jsx', 'src/client/modules/eng/**/*.jsx',
+      // audit AUD-DEF-016: every module screen (moved with scripts/i18n_move.mjs)
+      'src/client/modules/**/*.jsx',
     ],
     plugins: { text: { rules: { 'no-hardcoded-text': noText } } },
     rules: { 'text/no-hardcoded-text': 'error' },

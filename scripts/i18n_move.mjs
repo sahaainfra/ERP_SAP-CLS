@@ -39,9 +39,24 @@ async function loadArea(lang, ns) {
   const src = readFileSync(file, 'utf8');
   const header = src.slice(0, src.indexOf('export default')).trimEnd();
   const mod = await import(`${pathToFileURL(file).href}?v=${Date.now()}`);
-  return { file, data: { ...mod.default }, header };
+  // a file this script wrote itself starts with its own header line and is rewritten whole
+  const generated = /audit AUD-DEF-016: the \w+ screens/.test(header);
+  return { file, data: { ...mod.default }, original: { ...mod.default }, header, generated };
 }
 function writeArea(lang, ns, area, describe) {
+  // an area file written by hand keeps its comments and order: only the new keys are added at its end
+  if (existsSync(area.file) && !area.generated) {
+    const src = readFileSync(area.file, 'utf8');
+    const have = new Set(Object.keys(area.original ?? {}));
+    const add = Object.entries(area.data).filter(([k]) => !have.has(k));
+    if (!add.length) return;
+    const body = add.map(([k, v]) => `  ${str(k)}: ${str(v)},`).join('\n');
+    const at = src.lastIndexOf('}');
+    const before = src.slice(0, at).replace(/\s*$/, '');
+    writeFileSync(area.file, `${before}${before.endsWith(',') || before.endsWith('{') ? '' : ','}\n  // audit AUD-DEF-016 (scripts/i18n_move.mjs)\n${body}\n${src.slice(at)}`);
+    area.original = { ...area.data };
+    return;
+  }
   const header = area.header || `// ${lang === 'en' ? 'English' : 'हिन्दी'} text of the area \`${ns}\` (audit AUD-DEF-016: ${describe}).`;
   const body = Object.entries(area.data).map(([k, v]) => `  ${str(k)}: ${str(v)},`).join('\n');
   writeFileSync(area.file, `${header}\nexport default {\n${body}\n};\n`);

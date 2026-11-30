@@ -196,7 +196,7 @@ function Approvable({ id, kind }) {
   return (
     <div data-testid={`ar-${kind}`} data-status={x.status}>
       <PageHeader id="arx-h" title={<>{x.docNo} <StatusBadge status={JN_TONE[x.status]} label={t(`pm.st.${x.status}`)} /></>} subtitle={x.client} meta={<><Link to={`/finance/receivables?id=${x.invoiceId}`}>{x.invoiceNo ?? x.invoiceDoc ?? t('ar.title')}</Link> · {kind === 'cn' ? t(`ar.r.${x.reason}`) : x.reason}</>} />
-      <KpiRow label={x.docNo}><KpiTile label={t('pm.total')} value={money(x.total ?? x.amount)} amount={x.total ?? x.amount} kind="money" />{kind === 'cn' && <KpiTile label="GST" value={money((x.cgst ?? 0) + (x.sgst ?? 0) + (x.igst ?? 0))} amount={(x.cgst ?? 0) + (x.sgst ?? 0) + (x.igst ?? 0)} kind="money" />}</KpiRow>
+      <KpiRow label={x.docNo}><KpiTile label={t('pm.total')} value={money(x.total ?? x.amount)} amount={x.total ?? x.amount} kind="money" />{kind === 'cn' && <KpiTile label={t('arPages.gst')} value={money((x.cgst ?? 0) + (x.sgst ?? 0) + (x.igst ?? 0))} amount={(x.cgst ?? 0) + (x.sgst ?? 0) + (x.igst ?? 0)} kind="money" />}</KpiRow>
       {kind === 'cn' && <p>{x.description}{x.irnRequired ? ` · ${t('ar.irnBy', { date: x.irnDueDate })}` : ''}</p>}
       <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
       <div className="actions-row no-print">
@@ -211,7 +211,7 @@ function Approvable({ id, kind }) {
 function AgeingTiles() {
   const t = useT('fin'); const q = useQuery({ queryKey: ['gl', 'ar-ageing'], queryFn: () => ar.ageing({}), retry: false });
   if (q.isPending) return <Skeleton label={t('ar.ageing')} rows={1} />; if (q.isError) return null; const a = q.data.totals;
-  return (<KpiRow label={t('ar.ageing')}><KpiTile label={t('ar.totalOpen')} value={money(a.total)} amount={a.total} kind="money" valueTestid="ar-total-open" /><KpiTile label={t('ar.b.current')} value={money(a.current)} amount={a.current} kind="money" /><KpiTile label={t('ar.b.1')} value={money(a.b1)} amount={a.b1} kind="money" /><KpiTile label={t('ar.b.31')} value={money(a.b31)} amount={a.b31} kind="money" /><KpiTile label={t('ar.b.61')} value={money(a.b61)} amount={a.b61} kind="money" /><KpiTile label={t('ar.b.91')} value={money(a.b91)} amount={a.b91} kind="money" /><KpiTile label="DSO" value={q.data.dso == null ? '—' : t('ar.days', { n: q.data.dso })} /></KpiRow>);
+  return (<KpiRow label={t('ar.ageing')}><KpiTile label={t('ar.totalOpen')} value={money(a.total)} amount={a.total} kind="money" valueTestid="ar-total-open" /><KpiTile label={t('ar.b.current')} value={money(a.current)} amount={a.current} kind="money" /><KpiTile label={t('ar.b.1')} value={money(a.b1)} amount={a.b1} kind="money" /><KpiTile label={t('ar.b.31')} value={money(a.b31)} amount={a.b31} kind="money" /><KpiTile label={t('ar.b.61')} value={money(a.b61)} amount={a.b61} kind="money" /><KpiTile label={t('ar.b.91')} value={money(a.b91)} amount={a.b91} kind="money" /><KpiTile label={t('arPages.dso')} value={q.data.dso == null ? '—' : t('ar.days', { n: q.data.dso })} /></KpiRow>);
 }
 function CreditNoteList() {
   const t = useT('fin'); const q = useQuery({ queryKey: ['gl', 'ar-cns'], queryFn: ar.creditNotes, retry: false }); const g = guardOf(q, t('ar.creditNotes'), 'fin.credit_note.view'); if (g) return g;
@@ -281,7 +281,7 @@ function Ageing({ projectId = null } = {}) {
   return (
     <div data-testid="ar-ageing">
       <div className="form-grid"><Field label={t('ar.asOf')} name="asOf" error={null}><input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} style={big} /></Field></div>
-      <KpiRow label={t('ar.ageing')}><KpiTile label="DSO" value={x.dso == null ? '—' : t('ar.days', { n: x.dso })} valueTestid="ar-dso" /><KpiTile label={t('ar.salesOf', { n: x.dsoDays })} value={money(x.sales)} amount={x.sales} kind="money" /><KpiTile label={t('ar.totalOpen')} value={money(x.totals.total)} amount={x.totals.total} kind="money" /></KpiRow>
+      <KpiRow label={t('ar.ageing')}><KpiTile label={t('arPages.dso')} value={x.dso == null ? '—' : t('ar.days', { n: x.dso })} valueTestid="ar-dso" /><KpiTile label={t('ar.salesOf', { n: x.dsoDays })} value={money(x.sales)} amount={x.sales} kind="money" /><KpiTile label={t('ar.totalOpen')} value={money(x.totals.total)} amount={x.totals.total} kind="money" /></KpiRow>
       {x.rows.length === 0 ? <EmptyState compact title={t('ar.nothingOpen')} message={t('ar.nothingOpenBody')} /> : <div className="table-scroll"><table className="data-table" aria-label={t('ar.ageing')}><thead><tr><th scope="col">{t('ar.client')}</th>{['current', 'b1', 'b31', 'b61', 'b91', 'total'].map((k) => <th key={k} scope="col" className="num">{t(`ar.col.${k}`)}</th>)}</tr></thead>
         <tbody>{x.rows.map((r) => <tr key={r.partnerId} data-testid="ar-ageing-row"><td>{r.client}</td>{['current', 'b1', 'b31', 'b61', 'b91', 'total'].map((k) => <td key={k} className="num">{money(r[k])}</td>)}</tr>)}</tbody></table></div>}
     </div>
@@ -292,7 +292,7 @@ function TdsByClients() {
   return (
     <div data-testid="ar-tds-report">
       <KpiRow label={t('ar.tdsTab')}><KpiTile label={t('ar.tds')} value={money(x.tds)} amount={x.tds} kind="money" /><KpiTile label={t('ar.gstTds')} value={money(x.gstTds)} amount={x.gstTds} kind="money" /><KpiTile label={t('ar.not26as')} value={money(x.unmatched)} amount={x.unmatched} kind="money" /></KpiRow>
-      {x.rows.length === 0 ? <EmptyState compact title={t('ar.noTds')} message={t('ar.noTdsBody')} /> : <ul className="lp-list">{x.rows.map((r) => <li key={r.id}><Link to={`/finance/receivables?receipt=${r.id}`}>{r.docNo}</Link> · {r.date} · {r.client} · {r.section ?? ''} {r.quarter ?? ''} · TDS {money(r.tds)} · GST-TDS {money(r.gstTds)} · {r.matched ? t('ar.in26as') : t('ar.not26as')}</li>)}</ul>}
+      {x.rows.length === 0 ? <EmptyState compact title={t('ar.noTds')} message={t('ar.noTdsBody')} /> : <ul className="lp-list">{x.rows.map((r) => <li key={r.id}><Link to={`/finance/receivables?receipt=${r.id}`}>{r.docNo}</Link> · {r.date} · {r.client} · {r.section ?? ''} {r.quarter ?? ''}{' '}{t('arPages.tdsGstTds', { tds: money(r.tds), gstTds: money(r.gstTds) })} · {r.matched ? t('ar.in26as') : t('ar.not26as')}</li>)}</ul>}
     </div>
   );
 }

@@ -156,6 +156,7 @@ function Overview({ data, filters }) {
 }
 
 function ProjectDrill({ projectId }) {
+  const tt = useT('bi');
   const t = useT('ct');
   const figure = useFigure();
   const q = useQuery({ queryKey: ['bi', 'tower-project', projectId], queryFn: () => read(`/bi/control-tower/projects/${projectId}`), retry: false });
@@ -173,7 +174,7 @@ function ProjectDrill({ projectId }) {
     </li>)}</ul>
     <h3>{d.wbs ? t('d.wbs', { doc: d.wbs.docNo }) : t('d.wbsNone')}</h3>
     {d.wbs && d.wbs.rows.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="ct-wbs">
-      <thead><tr><th>WBS</th><th className="num">{t('d.planned')}</th><th className="num">{t('d.physical')}</th><th className="num">{t('m.spi')}</th></tr></thead>
+      <thead><tr><th>{tt('controlTower.wbs')}</th><th className="num">{t('d.planned')}</th><th className="num">{t('d.physical')}</th><th className="num">{t('m.spi')}</th></tr></thead>
       <tbody>{d.wbs.rows.map((w) => <tr key={w.code}><td data-label="WBS"><Link to={w.route}>{w.code} {w.name}</Link></td><td data-label={t('d.planned')} className="num">{w.planned ?? '—'}</td><td data-label={t('d.physical')} className="num">{w.physical ?? '—'}</td><td data-label={t('m.spi')} className="num">{w.spi ?? '—'}</td></tr>)}</tbody>
     </table></div>}
     {d.wbs && <p><Link to={d.wbs.route}>{t('d.source')}: {d.wbs.docNo}</Link></p>}

@@ -140,5 +140,7 @@ export default {
   "searchPages": "Search the settings pages",
   "noPages": "No settings page matches.",
   "history": "Recent configuration changes",
-  "noHistory": "No configuration change yet."
+  "noHistory": "No configuration change yet.",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "control.ffModulePnnnn": "ff.module.pNNNN",
 };

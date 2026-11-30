@@ -20,7 +20,7 @@ export default function GateExitPage() {
     <section aria-labelledby="gx-h" data-testid="gate-exit"><PageHeader id="gx-h" title={t('g.exitTitle')} subtitle={t('g.exitHelp')} meta={<Link to="/inv/gate-register">{t('g.registerTitle')}</Link>} />
       <OfflineNotice t={t} on={online} />
       <div className="mdm-panel"><div className="form-grid">
-        <Field label={t('g.passCode')} name="code" error={error}><input value={code} onChange={(ev) => setCode(ev.target.value.trim())} autoCapitalize="characters" autoComplete="off" placeholder="GP:…" style={{ minHeight: 52, fontSize: 18 }} data-testid="gx-code" /></Field>
+        <Field label={t('g.passCode')} name="code" error={error}><input value={code} onChange={(ev) => setCode(ev.target.value.trim())} autoCapitalize="characters" autoComplete="off" placeholder={t('gateExit.gp')} style={{ minHeight: 52, fontSize: 18 }} data-testid="gx-code" /></Field>
         <Field label={t('g.vehicleNo')} name="vehicleNo" error={error}><input value={vehicle} onChange={(ev) => setVehicle(ev.target.value.toUpperCase())} maxLength={20} style={{ minHeight: 52 }} data-testid="gx-vehicle" /></Field></div>
         {scanning && <video ref={video} className="att-video" playsInline muted aria-label={t('g.cameraLabel')} />}{!scanning && <video ref={video} hidden />}
         <div className="actions-row"><button type="button" className="btn" style={{ minHeight: 52 }} onClick={scan} data-testid="gx-scan">{t('g.scan')}</button><button type="button" className="btn btn-primary" style={{ minHeight: 52 }} disabled={busy || code.length < 6 || !online} onClick={verify} data-testid="gx-verify">{t('g.verify')}</button></div>

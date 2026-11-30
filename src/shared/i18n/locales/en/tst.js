@@ -915,4 +915,18 @@ export default {
   "gl.cat.TRAINING": "Training",
   "gl.cat.UAT": "UAT",
   "gl.cat.CUTOVER": "Cut-over",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "a11yValidation.px": "{width} px",
+  "a11yValidation.px2": "{w} px",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "documentationLibrary.english": "English",
+  "documentationLibrary.pdf": "PDF",
+  "documentationLibrary.docx": "DOCX",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "goLive.min": "min ·",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "perfResults.ms": "ms {v}",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "securityFindings.cwe": "CWE",
+  "securityFindings.cwe639": "CWE-639",
 };
