@@ -200,3 +200,13 @@ test('PACK-38 Tally: our export reads back balanced; a Tally masters file goes t
   assert.equal(r.vouchers[1].entries.find((e) => e.ledger === 'HDFC Bank Current A/c').account.code, '1201');
   assert.equal((await t.api.raw('POST', '/api/v1/fin/journals/tally-xml/preview', { ...se, body: fx('tally-daybook.xml'), headers: { 'content-type': 'application/xml' } })).status, 403);
 });
+
+test('PACK-38 the Tally reader is linear: a file of unclosed tags is refused or read at once, never slow', () => {
+  const hostile = `<ENVELOPE><TALLYMESSAGE>${'<LEDGER NAME="x">'.repeat(200_000)}</TALLYMESSAGE></ENVELOPE>`; // ~3.4 MB, under the 5 MB limit
+  const t0 = Date.now(); const r = readTallyXml(hostile); const ms = Date.now() - t0;
+  assert.deepEqual([r.ledgers.length, r.vouchers.length], [0, 0], 'no ledger closes, so none is read');
+  assert.ok(ms < 1500, `read in ${ms} ms`);
+  // nested names that share a prefix are told apart (LEDGER vs LEDGERENTRIES.LIST)
+  const one = readTallyXml('<ENVELOPE><TALLYMESSAGE><LEDGER NAME="Cash"><PARENT>Cash-in-Hand</PARENT></LEDGER><LEDGERS>no</LEDGERS></TALLYMESSAGE></ENVELOPE>');
+  assert.deepEqual(one.ledgers.map((l) => [l.name, l.parent]), [['Cash', 'Cash-in-Hand']]);
+});

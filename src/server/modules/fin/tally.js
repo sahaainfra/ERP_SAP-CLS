@@ -10,15 +10,24 @@ const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const decode = (s) => [...String(s ?? '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENT[e.toLowerCase()] ?? m))].filter((ch) => { const c = ch.codePointAt(0); return c >= 0x20 || c === 0x09 || c === 0x0a || c === 0x0d; }).join('').trim(); // control characters out
 const MAX = 5_000_000;
 
-/** The elements `<TAG ...>...</TAG>` (not nested in themselves) of a text: [{ attrs, body }]. */
-function elements(xml, tag) {
-  const out = []; const re = new RegExp(`<${tag}(\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g'); let m;
-  while ((m = re.exec(xml))) out.push({ attrs: attrsOf(m[1] ?? ''), body: m[2] });
+/** The elements `<TAG ...>...</TAG>` (not nested in themselves) of a text: [{ attrs, body }]. A scan with indexOf, linear in the text
+ *  (no regular expression over the whole file: a crafted file cannot make it slow). */
+function elements(xml, tag, first = false) {
+  const out = []; const open = `<${tag}`; const close = `</${tag}>`; let i = 0;
+  while ((i = xml.indexOf(open, i)) !== -1) {
+    const next = xml.charAt(i + open.length);
+    if (next !== '>' && next !== ' ' && next !== '\t' && next !== '\n' && next !== '\r') { i += open.length; continue; } // a longer tag name
+    const gt = xml.indexOf('>', i + open.length); if (gt === -1) break;
+    const end = xml.indexOf(close, gt + 1); if (end === -1) break; // no closing tag after this point: none of the rest can close either
+    out.push({ attrs: attrsOf(xml.slice(i + open.length, gt)), body: xml.slice(gt + 1, end) });
+    if (first) break;
+    i = end + close.length;
+  }
   return out;
 }
 const attrsOf = (s) => Object.fromEntries([...s.matchAll(/([A-Za-z_.:-]+)\s*=\s*"([^"]*)"/g)].map((a) => [a[1].toUpperCase(), decode(a[2])]));
 /** The text of the first child `<TAG>` of a body. */
-const child = (body, tag) => { const m = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(body); return m ? decode(m[1]) : null; };
+const child = (body, tag) => { const e = elements(body, tag, true)[0]; return e ? decode(e.body) : null; };
 /** Tally's amounts: "-1,23,456.78", "1234.5", "1234.50 Dr" -> paise (debit positive). */
 function paiseOf(text) {
   const t = String(text ?? '').replace(/,/g, '').trim(); if (!t) return 0;
@@ -42,7 +51,7 @@ export function readTallyXml(text) {
   const groups = elements(xml, 'GROUP').map((g) => ({ name: g.attrs.NAME ?? '', parent: child(g.body, 'PARENT') ?? '' })).filter((g) => g.name);
   const vouchers = elements(xml, 'VOUCHER').map((v, i) => {
     const ref = `voucher ${i + 1}`; const entries = [];
-    for (const tag of ['ALLLEDGERENTRIES.LIST', 'LEDGERENTRIES.LIST']) for (const e of elements(v.body, tag.replace('.', '\\.'))) {
+    for (const tag of ['ALLLEDGERENTRIES.LIST', 'LEDGERENTRIES.LIST']) for (const e of elements(v.body, tag)) {
       const amt = paiseOf(child(e.body, 'AMOUNT')); const ledger = child(e.body, 'LEDGERNAME') ?? '';
       if (amt === null) { problems.push({ ref, message: `The amount of ${ledger || 'an entry'} is not a number.` }); continue; }
       const debit = (child(e.body, 'ISDEEMEDPOSITIVE') ?? '').toLowerCase() === 'yes' || amt < 0;
