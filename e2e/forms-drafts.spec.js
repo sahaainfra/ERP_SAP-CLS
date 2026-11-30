@@ -112,6 +112,8 @@ test('PACK-09 identifier fields on Register Worker tidy and check the value when
   await expect(page.getByTestId('register-worker')).toBeVisible();
 
   const ifsc = page.getByLabel('IFSC (with the account)');
+  // the identifier fields replace the plain inputs once the flag has loaded: type only then (a plain input stops at 11 characters)
+  await expect(ifsc).toHaveAttribute('maxlength', '15');
   await ifsc.fill('sbin 000 1234');
   await ifsc.press('Tab');
   await expect(ifsc).toHaveValue('SBIN0001234');
