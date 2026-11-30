@@ -76,7 +76,8 @@
     "erp:gst-fa-perf": "node scripts/gst_fa_perf.mjs",
     "erp:pay-perf": "node scripts/pay_perf.mjs",
     "erp:tst-perf": "node scripts/tst_perf.mjs",
-    "erp:integration-matrix": "node scripts/integration_matrix.mjs"
+    "erp:integration-matrix": "node scripts/integration_matrix.mjs",
+    "erp:sod-scan": "node scripts/sod_scan.mjs --json reports/sod-scan.json"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",

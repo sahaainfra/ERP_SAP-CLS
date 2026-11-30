@@ -6,6 +6,7 @@ import { countList, defineList, parseListRequest, runList } from '../../platform
 import { notificationsOf } from '../../platform/notify/index.js';
 import { evidenceProviders, workflowOf, workflowResolvers, workflowTypes } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { addDays } from './att-calc.js';
 import { attendanceOf } from './attendance.js';
 import { registerLeaveSource, registerOf } from './att-register.js';
@@ -403,13 +404,18 @@ export function createLeaveService({ db, dep }) {
       if (roles.length && days <= 15 && !same(me.username, r.delegate_user) && r.to_date >= todayIST()) {
         const id = Number(db.prepare("INSERT INTO wf_delegations (company_id, delegator, delegate, doc_types_json, delegator_roles_json, from_date, to_date, reason, status, created_by, source_type, source_id) VALUES (?, ?, ?, '[]', ?, ?, ?, ?, 'ACTIVE', ?, 'lv_application', ?)").run(r.company_id, me.username, r.delegate_user, JSON.stringify(roles), r.from_date > todayIST() ? r.from_date : todayIST(), r.to_date, `On leave: ${r.doc_no}`, actor.user, String(r.id)).lastInsertRowid);
         db.prepare('UPDATE lv_applications SET delegation_id = ? WHERE id = ?').run(id, r.id);
+        // PACK-35 (ff.eng.pack35): the delegation made by the leave is in the audit trail, with the leave that made it
+        if (isEnabled(db, 'ff.eng.pack35', { companyId: r.company_id })) writeAudit(db, { entity: 'wf_delegations', entityId: id, action: 'create', newValues: { delegator: me.username, delegate: r.delegate_user, roles, from: r.from_date, to: r.to_date, source: `lv_application/${r.id}`, docNo: r.doc_no }, reason: `Leave ${r.doc_no} approved`, actor: actor?.user ?? 'system', companyId: r.company_id });
       }
     }
   }
   /** Reverses an approved leave: the ledger gets the days back, the delegation ends, the register is computed again. */
   function undo(actor, r, why) {
     post(r.company_id, { employeeId: r.employee_id, typeId: r.leave_type_id, year: r.leave_year, date: todayIST(), type: 'REVERSAL', days: r.days, refType: 'lv_application', refId: r.id, key: `rev:${r.id}`, note: `${r.doc_no} ${why === 'cancel' ? 'cancelled' : 'replaced by an amendment'}`, by: actor.user });
-    if (r.delegation_id) db.prepare("UPDATE wf_delegations SET status = 'REVOKED', revoked_by = ?, revoked_at = ?, updated_at = ? WHERE id = ? AND status = 'ACTIVE'").run(actor.user, nowIso(), nowIso(), r.delegation_id);
+    if (r.delegation_id) {
+      const ended = db.prepare("UPDATE wf_delegations SET status = 'REVOKED', revoked_by = ?, revoked_at = ?, updated_at = ? WHERE id = ? AND status = 'ACTIVE'").run(actor.user, nowIso(), nowIso(), r.delegation_id).changes;
+      if (ended && isEnabled(db, 'ff.eng.pack35', { companyId: r.company_id })) writeAudit(db, { entity: 'wf_delegations', entityId: r.delegation_id, action: 'revoke', newValues: { source: `lv_application/${r.id}`, docNo: r.doc_no }, reason: `Leave ${r.doc_no} ${why === 'cancel' ? 'cancelled' : 'replaced by an amendment'}`, actor: actor.user, companyId: r.company_id });
+    }
     registerOf(db)?.queueChange(r.company_id, r.employee_id, r.from_date);
   }
   function decide(instance, actor, outcome, comment) {

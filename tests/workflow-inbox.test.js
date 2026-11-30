@@ -270,3 +270,36 @@ test('FR-02 FR-03 BR-01 the task drawer: the document at a glance and the eviden
   assert.equal(mixed.sections.find((s) => s.code === 'pay').items[0].masked, true);
   await api.close();
 });
+
+test('PACK-35 with ff.eng.pack35 on, a link decides with the person as they are now: a deactivated user or a removed role does not decide, and the link stays usable', async () => {
+  const api = await startApi();
+  await setupCompany(api);
+  const pub = (method, path, body) => fetch(api.base + path, { method, headers: json, body: body ? JSON.stringify(body) : undefined }).then(async (r) => ({ status: r.status, json: await r.json().catch(() => null) }));
+  const mkUser = (username, roles) => api.db.prepare('INSERT INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (1, ?, ?, ?, ?)').run(username, username, JSON.stringify(roles), `${username}@example.test`);
+  mkUser('pm1', ['PM']);
+  const linkFor = async (title) => { const wf = await submit(api, pd, await make(api, pd, '10000.00', title)); const r = await api.call('POST', `${W}/tasks/${wf.tasks[0].id}/links`, { ...pm, headers: key('l'), body: {} }); assert.equal(r.status, 201, JSON.stringify(r.json)); return r.json.data.token; };
+  const status = () => api.db.prepare("SELECT status FROM wf_link_tokens ORDER BY id DESC LIMIT 1").get()?.status; // the link issued last
+  // flag off: the person left after the link was sent, and the link still decides (the behaviour before PACK-35)
+  const t0 = await linkFor('Off');
+  api.db.prepare("UPDATE iam_users SET is_active = 0 WHERE username = 'pm1'").run();
+  assert.equal((await pub('POST', `${W}/links/${t0}/decide`, { action: 'approve' })).status, 200, 'flag off: unchanged');
+  api.db.prepare("UPDATE iam_users SET is_active = 1 WHERE username = 'pm1'").run();
+  api.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.eng.pack35', 1, 'PACK-35 test', 0, 1)").run();
+  // deactivated after the link was sent
+  const t1 = await linkFor('Left');
+  api.db.prepare("UPDATE iam_users SET is_active = 0 WHERE username = 'pm1'").run();
+  const left = await pub('POST', `${W}/links/${t1}/decide`, { action: 'approve' });
+  assert.equal(left.status, 403, JSON.stringify(left.json)); assert.match(left.json.error.message, /no longer an active user/);
+  assert.equal(status(), 'ISSUED', 'the refusal does not use the link up');
+  api.db.prepare("UPDATE iam_users SET is_active = 1 WHERE username = 'pm1'").run();
+  // the role was taken away after the link was sent
+  const t2 = await linkFor('Moved');
+  api.db.prepare("UPDATE iam_users SET roles_json = '[\"EMP\"]' WHERE username = 'pm1'").run();
+  const moved = await pub('POST', `${W}/links/${t2}/decide`, { action: 'approve' });
+  assert.equal(moved.status, 403, JSON.stringify(moved.json)); assert.equal(status(), 'ISSUED');
+  // the role is back: the same link decides, once
+  api.db.prepare("UPDATE iam_users SET roles_json = '[\"PM\"]' WHERE username = 'pm1'").run();
+  const ok = await pub('POST', `${W}/links/${t2}/decide`, { action: 'approve', comment: 'from the site' });
+  assert.equal(ok.status, 200, JSON.stringify(ok.json)); assert.equal(status(), 'USED');
+  assert.equal((await pub('POST', `${W}/links/${t2}/decide`, { action: 'approve' })).status, 410, 'used once');
+});
