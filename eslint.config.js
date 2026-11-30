@@ -49,15 +49,9 @@ export default [
     files: ['src/client/platform/design/PageHeader.jsx'],
     rules: { 'ui/page-header-required': 'off' },
   },
-  // part 03.09, BR-01: the screens moved to the translation catalogue carry no text of their own
+  // part 03.09, BR-01: no screen carries text of its own (audit AUD-DEF-016: every screen was moved to the catalogue, with scripts/i18n_move.mjs)
   {
-    files: [
-      'src/client/platform/shell/AppShell.jsx', 'src/client/platform/shell/ShellParts.jsx', 'src/client/platform/shell/CommandPalette.jsx', 'src/client/platform/feedback/states.jsx',
-      'src/client/platform/device/CodeScanner.jsx', 'src/client/platform/device/LocationNotice.jsx',
-      'src/client/platform/device/PwaBanners.jsx', 'src/client/platform/device/DeviceMenu.jsx',
-      // audit AUD-DEF-016: every module screen (moved with scripts/i18n_move.mjs)
-      'src/client/modules/**/*.jsx',
-    ],
+    files: ['src/client/**/*.jsx'],
     plugins: { text: { rules: { 'no-hardcoded-text': noText } } },
     rules: { 'text/no-hardcoded-text': 'error' },
   },

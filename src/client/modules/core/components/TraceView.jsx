@@ -1,7 +1,7 @@
 import { useT } from '../../../platform/i18n/index.js';
 // "Show calculation" (FR-04): how a computed value came about, step by step, with the formula version that produced it.
 export function TraceView({ trace }) {
-  const t = useT('core');
+  const t = useT('plat');
   return (
     <div className="trace" data-testid="trace">
       <p>

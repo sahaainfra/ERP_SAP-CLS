@@ -5,6 +5,7 @@ import field from '../../../shared/i18n/locales/en/field.js';
 import format from '../../../shared/i18n/locales/en/format.js';
 import notify from '../../../shared/i18n/locales/en/notify.js';
 import palette from '../../../shared/i18n/locales/en/palette.js';
+import plat from '../../../shared/i18n/locales/en/plat.js';
 import shell from '../../../shared/i18n/locales/en/shell.js';
 import { LANGS, cleanLang, createTranslator } from '../../../shared/i18n/catalogue.js';
 import { amountInWords } from '../../../shared/i18n/words.js';
@@ -21,7 +22,9 @@ const clean = cleanLang;
 // D-682: of the English text only the areas of the shell and the field home are in the first download (about 22 KB of 570 KB); the area of a module
 // is fetched the first time a screen asks for it (useT suspends the page meanwhile, inside the page's own skeleton), and the remaining areas once the
 // first screen is drawn, so text asked for outside a screen (a toast in a handler) is there too.
-const BUILT_IN = { en: { common, ess, field, format, notify, palette, shell }, hi: null, te: null };
+// audit AUD-DEF-016: `plat` is the text of the shared components (list report, object page, forms, dashboards, chat); they open dialogs and tabs after a page is drawn,
+// so their text is in the first download and opening one never waits (a wait would draw the page's skeleton over it)
+const BUILT_IN = { en: { common, ess, field, format, notify, palette, plat, shell }, hi: null, te: null };
 // D-743: outside Vite (Node's test runner) there is no import.meta.glob; the areas are then not lazily loadable and only the bundled ones exist
 const AREA_LOADERS = Object.fromEntries(Object.entries(import.meta.env ? import.meta.glob('../../../shared/i18n/locales/en/*.js') : {}).map(([path, load]) => [path.replace(/^.*\/|\.js$/g, ''), load]));
 const areaLoading = {};

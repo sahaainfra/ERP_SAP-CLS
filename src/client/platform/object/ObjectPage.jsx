@@ -10,6 +10,7 @@ import { useRefreshObject } from './api.js';
 import { recordVisit, useFavouriteActions, useFavourites, useFlagOn, useShellMode } from '../shell/api.js';
 import { DiscussionTab, TimelineTab, TraceTab } from '../collab/CollabTabs.jsx';
 import PageHeader from '../design/PageHeader.jsx';
+import { useT } from '../i18n/index.js';
 
 // The Object Page (part 03.04): the same look for every record. A sticky header (number, status chips, key figures, owner and dates, the
 // buttons the server allows right now), then the tabs Details, Lines, Attachments, Approvals, Timeline, Discussion, Related (and
@@ -31,6 +32,7 @@ const currentTab = (valid) => {
  */
 /** Keep this record among the person's favourites (part 03.05); nothing is drawn while the shell's favourites are switched off. */
 function RecordFavourite({ type, id, label, enabled }) {
+  const t = useT('plat');
   const favs = useFavourites(enabled);
   const { add, remove } = useFavouriteActions();
   if (!favs.data) return null;
@@ -38,12 +40,13 @@ function RecordFavourite({ type, id, label, enabled }) {
   return (
     <button type="button" className="btn btn-small" aria-pressed={Boolean(mine)} disabled={add.isPending || remove.isPending} data-testid="record-favourite"
       onClick={() => (mine ? remove.mutate(mine.id) : add.mutate({ entity: type, entityId: Number(id) }))}>
-      <Icon name="erp.action.pin" size={14} /> {mine ? 'Remove from favourites' : `Add ${label} to favourites`}
+      <Icon name="erp.action.pin" size={14} /> {mine ? t('object.removeFromFavourites') : `Add ${label} to favourites`}
     </button>
   );
 }
 
 export default function ObjectPage({ type, id, query, heading, subtitle, chips, figures, meta, renderDetails, renderLines, attachmentEntity, onAction, onEdit, onBack, navigate, title, section = 'Administration', listLabel = 'List', listPath = '/' }) {
+  const tt = useT('plat');
   const toast = useToast();
   const refresh = useRefreshObject(type, id);
   const rec = query.data;
@@ -124,7 +127,7 @@ export default function ObjectPage({ type, id, query, heading, subtitle, chips, 
   if (query.isError) {
     return (
       <section>
-        <button type="button" className="btn" onClick={onBack}>Back to the list</button>
+        <button type="button" className="btn" onClick={onBack}>{tt('object.backToTheList')}</button>
         <QueryError error={query.error} what={`this ${title.toLowerCase()}`} permission="the record's permission" onRetry={query.refetch} />
       </section>
     );
@@ -136,15 +139,15 @@ export default function ObjectPage({ type, id, query, heading, subtitle, chips, 
   const canEditFiles = rec.status === 'DRAFT' || rec.status === 'SUBMITTED';
   return (
     <section className="op" aria-labelledby="op-title" data-testid="object-page">
-      <nav aria-label="Breadcrumb" className="breadcrumb breadcrumb-object"><span className="bc-section">{section} &rsaquo; </span><a href={listPath} onClick={(e) => { e.preventDefault(); onBack(); }}>{listLabel}</a> &rsaquo; {heading(rec)}</nav>
+      <nav aria-label={tt('object.breadcrumb')} className="breadcrumb breadcrumb-object"><span className="bc-section">{section} &rsaquo; </span><a href={listPath} onClick={(e) => { e.preventDefault(); onBack(); }}>{listLabel}</a> &rsaquo; {heading(rec)}</nav>
       {/* the record's header is the shared page header (part 166.2, U-05): title, status chips, then the key facts, actions and anchor tabs */}
       <PageHeader className="op-head" testid="op-header" id="op-title" title={heading(rec)} status={<span className="op-chips">{chips(rec).map((c, i) => <StatusBadge key={c.label} status={c.status} label={c.label} variant={i === 0 ? "soft" : "outline"} />)}</span>}>
         {subtitle && <p className="op-subtitle" data-testid="op-subtitle">{subtitle(rec)}</p>}
-        <dl className="op-figures" aria-label="Key figures">
+        <dl className="op-figures" aria-label={tt('object.keyFigures')}>
           {figures(rec).map((f) => <div key={f.label}><dt>{f.label}</dt><dd data-testid={`fig-${f.label.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`}>{f.value}</dd></div>)}
         </dl>
         <p className="op-meta muted small">{meta(rec).map((m) => `${m.label}: ${m.value}`).join(' · ')}</p>
-        <div className="op-actions" role="toolbar" aria-label="Actions">
+        <div className="op-actions" role="toolbar" aria-label={tt('object.actions')}>
           {ordered.map((a) => (
             <button key={a.id} type="button" data-testid={`action-${a.id}`} className={`btn ${a.kind === 'primary' ? 'btn-primary' : a.kind === 'danger' ? 'btn-danger' : ''}`} aria-disabled={!a.allowed} title={a.reason ?? undefined} onClick={() => start(a)}>
               {a.id === 'print' && <Icon name="erp.action.print" size={16} />}{a.id === 'edit' && <Icon name="erp.action.edit" size={16} />}{a.label}
@@ -153,7 +156,7 @@ export default function ObjectPage({ type, id, query, heading, subtitle, chips, 
           <RecordFavourite type={type} id={id} label={title.toLowerCase()} enabled={shellOn} />
         </div>
         {off.length > 0 && (
-          <details className="op-why"><summary>Why are some actions off?</summary>
+          <details className="op-why"><summary>{tt('object.whyAreSomeActions')}</summary>
             <ul>{off.map((a) => <li key={a.id}><strong>{a.label}:</strong> {a.reason}</li>)}</ul>
           </details>
         )}
@@ -183,7 +186,7 @@ export default function ObjectPage({ type, id, query, heading, subtitle, chips, 
         reasonFor={pending?.confirm.reasonFor} commentOptional={pending?.confirm.commentOptional}
         onCancel={() => setPending(null)}
         onConfirm={async (payload) => { await run(pending, { ...payload, version: pending.id === 'approve' || pending.id === 'reject' || pending.id === 'return' ? rec.approval?.version : rec.version }); setPending(null); }} />
-      <ProgressDialog open={printing} title="Preparing the PDF" message="The record is being written to a PDF. This takes a moment." />
+      <ProgressDialog open={printing} title={tt('object.preparingThePdf')} message="The record is being written to a PDF. This takes a moment." />
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { useContextOptions } from '../shell/api.js';
 import { Banner } from '../feedback/Feedback.jsx';
 import { QueryState, errorInfo, navigateTo } from '../../modules/core/pages/ui.jsx';
 import PageHeader from '../design/PageHeader.jsx';
+import { useT } from '../i18n/index.js';
 
 /** The filters a dashboard opens with: what its layout saved, else this financial year, with the person's working project if they have one. */
 const startFilters = (saved, selected) => ({ projectId: saved.projectId ?? selected?.projectId ?? null, siteId: saved.siteId ?? (saved.projectId ? null : selected?.siteId) ?? null, preset: saved.preset ?? 'this-fy', from: saved.from, to: saved.to });
@@ -17,6 +18,7 @@ const startFilters = (saved, selected) => ({ projectId: saved.projectId ?? selec
  * The copy is kept on the server, so it follows the person to any device (T-03); "Reset" gives it up for the default of their role.
  */
 export default function DashboardView({ code, heading, crumb, intro, embedded = false }) {
+  const t = useT('plat');
   const dash = useDashboard(code);
   const cat = useCatalogue();
   const ctx = useContextOptions(true);
@@ -62,19 +64,18 @@ export default function DashboardView({ code, heading, crumb, intro, embedded = 
     <section aria-labelledby={headId} className={`dash${embedded ? ' dash-embedded' : ''}`} data-testid="dashboard" data-source={view.source}>
       {(() => { const actions = (<>{draft === null ? (
           <>
-            {view.hasPersonal && <button type="button" className="btn" onClick={doReset} disabled={reset.isPending}>Reset to default</button>}
-            <button type="button" className="btn" onClick={() => { setDraft(view.layout); setMessage(null); }} data-testid="customise">Customise</button>
+            {view.hasPersonal && <button type="button" className="btn" onClick={doReset} disabled={reset.isPending}>{t('dashboardView.resetToDefault')}</button>}
+            <button type="button" className="btn" onClick={() => { setDraft(view.layout); setMessage(null); }} data-testid="customise">{t('dashboardView.customise')}</button>
           </>
         ) : (
           <>
-            <label className="dash-add">Add a widget
-              <select value="" onChange={(e) => { const w = cat.data.find((c) => c.code === e.target.value); if (w) setDraft(addWidget(draft, w, w.paramsKey === 'notice.text' ? { text: '' } : w.paramsKey === 'requests.top' ? { limit: 5 } : {})); }} data-testid="add-widget">
-                <option value="">Choose...</option>
+            <label className="dash-add">{t('dashboardView.addAWidget')}<select value="" onChange={(e) => { const w = cat.data.find((c) => c.code === e.target.value); if (w) setDraft(addWidget(draft, w, w.paramsKey === 'notice.text' ? { text: '' } : w.paramsKey === 'requests.top' ? { limit: 5 } : {})); }} data-testid="add-widget">
+                <option value="">{t('dashboardView.choose')}</option>
                 {cat.data.map((w) => <option key={w.code} value={w.code}>{w.title}</option>)}
               </select>
             </label>
-            <button type="button" className="btn btn-primary" onClick={doSave} disabled={!dirty || incomplete || save.isPending} data-testid="save-layout">Save my layout</button>
-            <button type="button" className="btn" onClick={() => { if (!dirty || window.confirm('Discard your changes to the layout?')) setDraft(null); }}>Cancel</button>
+            <button type="button" className="btn btn-primary" onClick={doSave} disabled={!dirty || incomplete || save.isPending} data-testid="save-layout">{t('dashboardView.saveMyLayout')}</button>
+            <button type="button" className="btn" onClick={() => { if (!dirty || window.confirm('Discard your changes to the layout?')) setDraft(null); }}>{t('dashboardView.cancel')}</button>
           </>
         )}</>);
         // on Home (part 166.5) the insight cards are a section of the page: a heading of their own, no filter bar (the person's working project, this year)
@@ -82,11 +83,11 @@ export default function DashboardView({ code, heading, crumb, intro, embedded = 
           ? <div className="dash-embedded-head"><h2 id={headId}>{heading}</h2><span className="dash-embedded-actions">{actions}</span></div>
           : <PageHeader id={headId} title={view.name ?? heading} crumb={crumb} subtitle={intro} actions={actions} />; })()}
       {message && <Banner tone={message.tone === 'error' ? 'error' : 'success'} testId="dash-message" onClose={() => setMessage(null)}>{message.text}</Banner>}
-      {view.omitted > 0 && <p className="muted small" data-testid="dash-omitted">{view.omitted} widget{view.omitted === 1 ? ' is' : 's are'} not shown because your role does not include what {view.omitted === 1 ? 'it needs' : 'they need'}.</p>}
-      {(!embedded || draft !== null) && <p className="muted small" data-testid="dash-origin">Showing {origin}.{draft !== null ? ' Drag a widget by its title, or use the buttons on it, to arrange.' : ''}</p>}
+      {view.omitted > 0 && <p className="muted small" data-testid="dash-omitted">{t('dashboardView.widget', { omitted: view.omitted ?? '' })}{view.omitted === 1 ? " " + t('dashboardView.is') : t('dashboardView.sAre')}{' '}{t('dashboardView.notShownBecauseYour')}{' '}{view.omitted === 1 ? t('dashboardView.itNeeds') : t('dashboardView.theyNeed')}.</p>}
+      {(!embedded || draft !== null) && <p className="muted small" data-testid="dash-origin">{t('dashboardView.showing', { origin: origin ?? '' })}.{draft !== null ? " " + t('dashboardView.dragAWidgetBy') : ''}</p>}
       {!embedded && <FilterBar filters={filters} onChange={setFilters} options={ctx.data} presets={presets} />}
       {layout.length === 0
-        ? <p className="muted" data-testid="dash-empty">This dashboard has no widgets. Choose Customise, then Add a widget.</p>
+        ? <p className="muted" data-testid="dash-empty">{t('dashboardView.thisDashboardHasNo')}</p>
         : <DashboardGrid layout={layout} catalogue={cat.data} filters={filters} presets={presets} edit={draft !== null} onChange={setDraft} onDrill={drill} />}
     </section>
   );

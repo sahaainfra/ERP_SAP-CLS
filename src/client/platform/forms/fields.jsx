@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import Markdown from '../Markdown.jsx';
 import { formatNumberInput, parseNumberInput } from '../../../shared/forms/numbers.js';
 import { formatBusinessDate } from './dates.js';
+import { useT } from '../i18n/index.js';
 
 // The field components of the data-entry framework (part 03.02, FR-01). Every field is controlled (value, onChange(value)), has a
 // visible label, an optional hint, an error shown under it and announced (aria-invalid, aria-describedby), and a read-only form
@@ -9,6 +10,7 @@ import { formatBusinessDate } from './dates.js';
 
 /** Label, hint, error and read-only text around a control. */
 export function FieldShell({ id, label, required = false, hint, error, readOnly = false, text, children, group = false, className = '' }) {
+  const t = useT('plat');
   const hintId = hint ? `${id}-hint` : undefined;
   const errId = error ? `${id}-err` : undefined;
   const Tag = group ? 'fieldset' : 'div';
@@ -16,10 +18,10 @@ export function FieldShell({ id, label, required = false, hint, error, readOnly 
   return (
     <Tag className={`ff ${error ? 'ff-invalid' : ''} ${readOnly ? 'ff-readonly' : ''} ${className}`} data-field={id}>
       <Title className="ff-label" {...(group ? {} : { htmlFor: readOnly ? undefined : id })} id={`${id}-label`}>
-        {label}{required && !readOnly && <span className="ff-req" aria-hidden="true"> *</span>}{required && !readOnly && <span className="visually-hidden"> (required)</span>}
+        {label}{required && !readOnly && <span className="ff-req" aria-hidden="true"> *</span>}{required && !readOnly && <span className="visually-hidden">{' '}{t('fields.required')}</span>}
       </Title>
       {readOnly
-        ? <div className="ff-text" id={id} aria-labelledby={`${id}-label`}>{text === '' || text === null || text === undefined ? <span className="muted">Not given</span> : text}</div>
+        ? <div className="ff-text" id={id} aria-labelledby={`${id}-label`}>{text === '' || text === null || text === undefined ? <span className="muted">{t('fields.notGiven')}</span> : text}</div>
         : (typeof children === 'function' ? children({ 'aria-describedby': [hintId, errId].filter(Boolean).join(' ') || undefined, 'aria-invalid': error ? true : undefined }) : children)}
       {hint && !readOnly && <span className="ff-hint" id={hintId}>{hint}</span>}
       {error && <span className="ff-error" id={errId} role="alert">{error}</span>}
@@ -91,6 +93,7 @@ export function SelectField({ id, label, value, onChange, onBlur, error, hint, r
 
 /** Several choices from a short list: checkboxes, with select all / none. The value is an array. */
 export function MultiSelectField({ id, label, value = [], onChange, error, hint, required, disabled, readOnly, options, demo }) {
+  const t = useT('plat');
   const chosen = new Set((value ?? []).map(String));
   const toggle = (v) => onChange(chosen.has(String(v)) ? value.filter((x) => String(x) !== String(v)) : [...value, v]);
   const text = options.filter(([v]) => chosen.has(String(v))).map(([, l]) => l).join(', ');
@@ -99,8 +102,8 @@ export function MultiSelectField({ id, label, value = [], onChange, error, hint,
       {(aria) => (
         <div className={`ff-multi${demoClass(demo)}`} id={id} role="group" {...aria}>
           <div className="ff-multi-actions">
-            <button type="button" className="btn btn-small" disabled={disabled} onClick={() => onChange(options.map(([v]) => v))}>Select all</button>
-            <button type="button" className="btn btn-small" disabled={disabled} onClick={() => onChange([])}>Clear</button>
+            <button type="button" className="btn btn-small" disabled={disabled} onClick={() => onChange(options.map(([v]) => v))}>{t('fields.selectAll')}</button>
+            <button type="button" className="btn btn-small" disabled={disabled} onClick={() => onChange([])}>{t('fields.clear')}</button>
           </div>
           {options.map(([v, l]) => (
             <label key={v} className="ff-check"><input type="checkbox" checked={chosen.has(String(v))} disabled={disabled} onChange={() => toggle(v)} /> {l}</label>
@@ -112,7 +115,8 @@ export function MultiSelectField({ id, label, value = [], onChange, error, hint,
 }
 
 export function CheckboxField({ id, label, value, onChange, onBlur, error, hint, disabled, readOnly, demo }) {
-  if (readOnly) return <FieldShell id={id} label={label} readOnly text={value ? 'Yes' : 'No'} />;
+  const t = useT('plat');
+  if (readOnly) return <FieldShell id={id} label={label} readOnly text={value ? t('fields.yes') : t('fields.no')} />;
   return (
     <div className={`ff ${error ? 'ff-invalid' : ''}`} data-field={id}>
       <label className="ff-check" htmlFor={id}>
@@ -142,12 +146,13 @@ export function RadioGroupField({ id, label, value, onChange, onBlur, error, hin
 
 /** An on/off setting that takes effect in the form at once (role="switch"). */
 export function SwitchField({ id, label, value, onChange, onBlur, error, hint, disabled, readOnly, demo }) {
-  if (readOnly) return <FieldShell id={id} label={label} readOnly text={value ? 'On' : 'Off'} />;
+  const t = useT('plat');
+  if (readOnly) return <FieldShell id={id} label={label} readOnly text={value ? t('fields.on') : t('fields.off')} />;
   return (
     <div className={`ff ff-switch ${error ? 'ff-invalid' : ''}`} data-field={id}>
       <span className="ff-label" id={`${id}-label`}>{label}</span>
       <button id={id} type="button" role="switch" aria-checked={Boolean(value)} aria-labelledby={`${id}-label`} className={`switch ${value ? 'switch-on' : ''}${demoClass(demo)}`} disabled={disabled} onClick={() => onChange(!value)} onBlur={onBlur}>
-        {value ? 'On' : 'Off'}
+        {value ? t('fields.on') : t('fields.off')}
       </button>
       {hint && <span className="ff-hint">{hint}</span>}
       {error && <span className="ff-error" role="alert">{error}</span>}
@@ -156,8 +161,9 @@ export function SwitchField({ id, label, value, onChange, onBlur, error, hint, d
 }
 
 export function TimeField({ id, label, value, onChange, onBlur, error, hint, required, disabled, readOnly, demo }) {
+  const t = useT('plat');
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint ?? '24-hour time, for example 07:30'} error={error} readOnly={readOnly} text={value}>
+    <FieldShell id={id} label={label} required={required} hint={hint ?? t('fields.n24HourTimeFor')} error={error} readOnly={readOnly} text={value}>
       {(aria) => <input id={id} name={id} type="time" className={`ff-input${demoClass(demo)}`} value={value ?? ''} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} required={required} disabled={disabled} {...aria} />}
     </FieldShell>
   );
@@ -168,6 +174,7 @@ export function TimeField({ id, label, value, onChange, onBlur, error, hint, req
  * stored, so nothing can be injected). Write and Preview tabs.
  */
 export function RichTextField({ id, label, value, onChange, onBlur, error, hint, required, disabled, readOnly, maxLength = 2000, demo }) {
+  const t = useT('plat');
   const [preview, setPreview] = useState(false);
   const area = useRef(null);
   const wrap = (before, after = before) => {
@@ -192,15 +199,15 @@ export function RichTextField({ id, label, value, onChange, onBlur, error, hint,
       {(aria) => (
         <div className={`ff-rich${demoClass(demo)}`}>
           <div className="ff-rich-bar" role="toolbar" aria-label={`Format ${label}`}>
-            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => wrap('**')} aria-label="Bold"><strong>B</strong></button>
-            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => linePrefix('## ')}>Heading</button>
-            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => linePrefix('- ')}>Bullets</button>
-            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => linePrefix('1. ')}>Numbered</button>
+            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => wrap('**')} aria-label={t('fields.bold')}><strong>B</strong></button>
+            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => linePrefix('## ')}>{t('fields.heading')}</button>
+            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => linePrefix('- ')}>{t('fields.bullets')}</button>
+            <button type="button" className="btn btn-small" disabled={disabled || preview} onClick={() => linePrefix('1. ')}>{t('fields.numbered')}</button>
             <span className="spacer" />
-            <button type="button" className="btn btn-small" aria-pressed={preview} disabled={disabled} onClick={() => setPreview(!preview)}>{preview ? 'Write' : 'Preview'}</button>
+            <button type="button" className="btn btn-small" aria-pressed={preview} disabled={disabled} onClick={() => setPreview(!preview)}>{preview ? t('fields.write') : t('fields.preview')}</button>
           </div>
           {preview
-            ? <div className="ff-rich-preview" id={id} tabIndex={0}>{value ? <Markdown source={value} /> : <span className="muted">Nothing written yet</span>}</div>
+            ? <div className="ff-rich-preview" id={id} tabIndex={0}>{value ? <Markdown source={value} /> : <span className="muted">{t('fields.nothingWrittenYet')}</span>}</div>
             : <textarea ref={area} id={id} name={id} className="ff-input" rows={4} value={value ?? ''} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} disabled={disabled} required={required} {...aria} />}
         </div>
       )}

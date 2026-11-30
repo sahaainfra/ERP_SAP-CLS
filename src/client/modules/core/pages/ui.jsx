@@ -95,7 +95,7 @@ export function formChanged(form) {
  * cancelled and never shows up the next time it opens, for this or another record. Escape with something typed asks first, inside the dialog.
  */
 export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, submitLabel = 'Save', reason = true }) {
-  const tt = useT('core');
+  const tt = useT('common'); // a dialog every module opens: its text is in the area of the first download, so opening it never waits for a module's text
   const titleId = useId();
   const formRef = useRef(null);
   const keepRef = useRef(null);
@@ -125,28 +125,28 @@ export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, 
         <h2 id={titleId}>{title}</h2>
         {children}
         {reason && (
-          <Field label={tt('ui.reasonRequiredMin5')} name="reason" error={error}>
+          <Field label={tt('formDialog.reasonRequiredMin5')} name="reason" error={error}>
             <textarea name="reason" rows="2" required minLength={5} maxLength={500} aria-invalid={Boolean(error?.fields?.reason)} />
           </Field>
         )}
         {error?.form && (
           <p className="field-error" role="alert">
             {error.form}
-            {error.correlationId && <>{' '}{tt('ui.correlationId')}{' '}<code>{error.correlationId}</code>)</>}
+            {error.correlationId && <>{' '}{tt('formDialog.correlationId')}{' '}<code>{error.correlationId}</code>)</>}
           </p>
         )}
         {asking && (
           <div className="state state-warning dialog-discard" role="alert" data-testid="discard-ask">
-            <span>{tt('ui.youHaveTypedSomething')}</span>
+            <span>{tt('formDialog.youHaveTypedSomething')}</span>
             <div className="actions">
-              <button type="button" className="btn" ref={keepRef} onClick={() => setAsking(false)}>{tt('ui.keepEditing')}</button>
-              <button type="button" className="btn btn-danger" onClick={() => dialogRef.current?.close()}>{tt('ui.discardChanges')}</button>
+              <button type="button" className="btn" ref={keepRef} onClick={() => setAsking(false)}>{tt('formDialog.keepEditing')}</button>
+              <button type="button" className="btn btn-danger" onClick={() => dialogRef.current?.close()}>{tt('formDialog.discardChanges')}</button>
             </div>
           </div>
         )}
         <div className="actions">
-          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{tt('ui.cancel')}</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? tt('ui.saving') : submitLabel}</button>
+          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{tt('formDialog.cancel')}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? tt('formDialog.saving') : submitLabel}</button>
         </div>
       </form>
     </dialog>

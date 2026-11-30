@@ -1,4 +1,7 @@
+import { useEffect as useEffectP40, useSyncExternalStore as useStoreP40 } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createOutbox } from './outbox.js';
+import { onConnectionState } from '../realtime/socket.js';
 import { api, authHeaders } from '../api/index.js';
 import { browserTransport, uploadFile } from '../files/upload.js';
 
@@ -91,3 +94,29 @@ export const configApi = {
   place: async (id, reason) => (await api.post(`/msg/conversations/${id}/hold`, { reason }, idem())).data,
   release: async (id, reason) => (await api.post(`/msg/holds/${id}/release`, { reason }, idem())).data,
 };
+
+// ---- PACK-40 (ff.msg.pack40): the outbox ----
+const outboxes = new Map();
+/** The outbox of the person signed in (one per tab and person); a send carries an idempotency key made from its client id, so a resend replays the first answer. */
+export function outboxOf(user, qc) {
+  if (!user) return null;
+  if (!outboxes.has(user)) {
+    const box = createOutbox({ user, storage: globalThis.localStorage, send: async (convId, body) => (await api.post(`/msg/conversations/${convId}/messages`, body, { headers: { 'idempotency-key': `msg-${body.clientId}` } })).data });
+    const flush = (force) => box.flush({ force }).then(() => qc?.invalidateQueries({ queryKey: MSG }));
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => flush(true));
+      onConnectionState((s) => { if (s === 'online') flush(true); });
+      setInterval(() => { if (box.pending().some((i) => i.state === 'WAITING')) flush(false); }, 2_000);
+    }
+    outboxes.set(user, box);
+  }
+  return outboxes.get(user);
+}
+/** The messages of a conversation still in the outbox (shown as "sending" or "not sent" bubbles). */
+export function useOutbox(user, convId, enabled) {
+  const qc = useQueryClient();
+  const box = enabled ? outboxOf(user, qc) : null;
+  const snapshot = useStoreP40((f) => (box ? box.subscribe(f) : () => {}), () => (box ? JSON.stringify(box.pending(convId)) : '[]'));
+  useEffectP40(() => { if (box) box.flush({ force: true }).then(() => qc.invalidateQueries({ queryKey: MSG })); }, [box, qc]);
+  return { box, items: JSON.parse(snapshot) };
+}

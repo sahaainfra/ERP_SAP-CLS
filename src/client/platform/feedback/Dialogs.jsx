@@ -8,20 +8,21 @@ import { useT } from '../i18n/index.js';
 
 /** The reason codes the server holds for an action ('cancel', 'reject', 'return'), as a picker with a text box for the explanation. */
 export function ReasonCodePicker({ forAction, code, text, onCode, onText, error, textLabel = 'Explain in a few words' }) {
+  const t = useT('common');
   const id = useId();
   const codes = useQuery({ queryKey: ['ui', 'reason-codes', forAction], queryFn: async () => (await api.get(`/ui/reason-codes?for=${forAction}`)).data, staleTime: 10 * 60_000, retry: false });
   const chosen = (codes.data ?? []).find((c) => c.code === code);
   return (
     <div className="fb-reason" data-testid="reason-picker">
-      <label className="field" htmlFor={`${id}-code`}><span>Reason</span>
+      <label className="field" htmlFor={`${id}-code`}><span>{t('dialogs.reason')}</span>
         <select id={`${id}-code`} value={code} onChange={(e) => onCode(e.target.value)} aria-invalid={error?.fields?.reasonCode ? true : undefined} disabled={codes.isPending}>
-          <option value="">{codes.isPending ? 'Loading...' : 'Choose a reason...'}</option>
+          <option value="">{codes.isPending ? t('dialogs.loading') : t('dialogs.chooseAReason')}</option>
           {(codes.data ?? []).map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
         </select>
         {error?.fields?.reasonCode && <span className="field-error">{error.fields.reasonCode}</span>}
       </label>
-      {codes.isError && <p className="field-error" role="alert">The reasons could not be loaded: {codes.error.message}</p>}
-      <label className="field" htmlFor={`${id}-text`}><span>{textLabel}{chosen?.needsText ? ' (required)' : ''}</span>
+      {codes.isError && <p className="field-error" role="alert">{t('dialogs.theReasonsCouldNot')}{' '}{codes.error.message}</p>}
+      <label className="field" htmlFor={`${id}-text`}><span>{textLabel}{chosen?.needsText ? " " + t('dialogs.required') : ''}</span>
         <textarea id={`${id}-text`} rows="3" value={text} maxLength={500} onChange={(e) => onText(e.target.value)} aria-invalid={error?.fields?.reason || error?.fields?.comment ? true : undefined} />
         {(error?.fields?.reason || error?.fields?.comment) && <span className="field-error">{error.fields.reason ?? error.fields.comment}</span>}
       </label>
@@ -78,7 +79,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel = 'Confirm', dan
         {text && <p>{text}</p>}
         {reasonFor && <ReasonCodePicker forAction={reasonFor} code={code} text={reason} onCode={setCode} onText={setReason} error={error} />}
         {!reasonFor && commentOptional && (
-          <label className="field"><span>Comment (optional)</span><textarea rows="2" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+          <label className="field"><span>{tc('dialogs.commentOptional')}</span><textarea rows="2" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
         )}
         {typeToConfirm && (
           <label className="field" data-testid="confirm-typed">
@@ -87,10 +88,10 @@ export function ConfirmDialog({ open, title, text, confirmLabel = 'Confirm', dan
             {error?.fields?.typed && <span className="field-error" id={`${titleId}-typed`} role="alert">{error.fields.typed}</span>}
           </label>
         )}
-        {error?.form && <p className="field-error" role="alert" data-testid="confirm-error">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
+        {error?.form && <p className="field-error" role="alert" data-testid="confirm-error">{error.form}{error.correlationId && <>{' '}{tc('dialogs.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
         <div className="actions">
-          <button type="button" className="btn" onClick={onCancel} disabled={busy}>Keep as it is</button>
-          <button type="submit" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy || !typedOk} aria-disabled={!typedOk || undefined}>{busy ? 'Working...' : confirmLabel}</button>
+          <button type="button" className="btn" onClick={onCancel} disabled={busy}>{tc('dialogs.keepAsItIs')}</button>
+          <button type="submit" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy || !typedOk} aria-disabled={!typedOk || undefined}>{busy ? tc('dialogs.working') : confirmLabel}</button>
         </div>
       </form>
     </dialog>
@@ -99,6 +100,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel = 'Confirm', dan
 
 /** A progress dialog for work that takes a while: a bar (a value from 0 to 1, or none while the length is unknown) and what is happening. */
 export function ProgressDialog({ open, title, message, value = null, onCancel = null }) {
+  const t = useT('common');
   const ref = useRef(null);
   const titleId = useId();
   useEffect(() => {
@@ -116,7 +118,7 @@ export function ProgressDialog({ open, title, message, value = null, onCancel = 
         <div className={`fb-progress-bar${pct === null ? ' is-indeterminate' : ''}`} style={pct === null ? undefined : { width: `${pct}%` }} />
       </div>
       {pct !== null && <p className="muted small">{pct}%</p>}
-      {onCancel && <div className="actions"><button type="button" className="btn" onClick={onCancel}>Cancel</button></div>}
+      {onCancel && <div className="actions"><button type="button" className="btn" onClick={onCancel}>{t('dialogs.cancel')}</button></div>}
     </dialog>
   );
 }

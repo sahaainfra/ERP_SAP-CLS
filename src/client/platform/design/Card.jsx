@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { navigateTo } from '../../modules/core/pages/ui.jsx';
+import { useT } from '../i18n/index.js';
 
 // Cards and sections (part 166.2, U-03; UI v3 standard §3, overview page; the Fiori overview cards of the references R07–R09, R14, R15, R19).
 // A Card is one widget of a dashboard: a title, a subtitle, "n of N" when it shows the top of a longer list, a menu, the body and a footer
@@ -10,6 +11,7 @@ import { navigateTo } from '../../modules/core/pages/ui.jsx';
  * `menu` is a node (a small button row) shown at the top right; `footer` replaces the "View all" link; `level` is the heading level (2).
  */
 export function Card({ title, subtitle, count, menu, footer, viewAll, viewAllLabel = 'View all', level = 2, testid, className = '', children, as: Tag = 'section', ...rest }) {
+  const t = useT('common');
   const id = useId();
   const H = `h${level}`;
   const hasHead = title || subtitle || menu || count;
@@ -21,7 +23,7 @@ export function Card({ title, subtitle, count, menu, footer, viewAll, viewAllLab
             {title && <H id={id} className="ui-card-title">{title}</H>}
             {subtitle && <p className="muted small ui-card-subtitle">{subtitle}</p>}
           </div>
-          {count && <span className="ui-card-count muted small" data-testid={testid ? `${testid}-count` : undefined}>{count.shown} of {count.total}</span>}
+          {count && <span className="ui-card-count muted small" data-testid={testid ? `${testid}-count` : undefined}>{t('card.of', { shown: count.shown ?? '', total: count.total ?? '' })}</span>}
           {menu && <div className="ui-card-menu">{menu}</div>}
         </div>
       )}

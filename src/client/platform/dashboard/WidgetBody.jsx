@@ -1,4 +1,4 @@
-import { currentPrefs } from '../i18n/index.js';
+import { currentPrefs, useT } from '../i18n/index.js';
 import { formatCompact, formatMoney, formatNumber } from '../../../shared/i18n/format.js';
 import Chart from '../charts/Chart.jsx';
 import Icon from '../design/Icon.jsx';
@@ -37,20 +37,21 @@ const deviation = (d) => {
 };
 
 function Kpi({ data, onDrill }) {
-  if (data.empty) return <EmptyState compact title={data.emptyTitle ?? 'Nothing to show'} message={data.emptyText ?? ''} />;
-  if (data.masked) return <p className="muted wd-masked"><Icon name="erp.action.lock" size={16} /> Hidden for your role.</p>;
+  const t = useT('plat');
+  if (data.empty) return <EmptyState compact title={data.emptyTitle ?? t('widgetBody.nothingToShow')} message={data.emptyText ?? ''} />;
+  if (data.masked) return <p className="muted wd-masked"><Icon name="erp.action.lock" size={16} />{' '}{t('widgetBody.hiddenForYourRole')}</p>;
   const up = data.trendPct !== null && data.trendPct !== undefined && data.trendPct >= 0;
   const number = (value) => data.decimals == null ? formatCount(value)
     : formatNumber(String(value), { decimals: data.decimals, grouping: currentPrefs().grouping });
   return (
     <Open to={data.drill} onDrill={onDrill} className="wd-kpi">
       {data.subtitle && <span className="wd-kpi-sub muted small" data-testid="kpi-subtitle">{data.subtitle}</span>}
-      <span className="wd-kpi-value" data-testid="kpi-value" title={data.kind === 'money' && data.value !== null && data.value !== undefined ? moneyFull(data) : undefined}>{data.value === null || data.value === undefined ? <><span aria-hidden="true">—</span><span className="sr-only">Not measured</span></> : data.kind === 'money' ? <><span aria-hidden="true">{money(data)}</span><span className="sr-only">{moneyFull(data)}</span></> : number(data.value)}</span>
+      <span className="wd-kpi-value" data-testid="kpi-value" title={data.kind === 'money' && data.value !== null && data.value !== undefined ? moneyFull(data) : undefined}>{data.value === null || data.value === undefined ? <><span aria-hidden="true">—</span><span className="sr-only">{t('widgetBody.notMeasured')}</span></> : data.kind === 'money' ? <><span aria-hidden="true">{money(data)}</span><span className="sr-only">{moneyFull(data)}</span></> : number(data.value)}</span>
       {data.kind !== 'money' && data.unit && <span className="wd-kpi-unit">{data.unit}</span>}
       {data.trendPct !== null && data.trendPct !== undefined && (
-        <span className={`wd-trend ${up ? 'is-up' : 'is-down'}`}>{up ? '▲' : '▼'} {Math.abs(data.trendPct)}% <span className="muted">vs the period before ({data.kind === 'money' ? money({ ...data, value: data.previous }) : formatCount(data.previous)})</span></span>
+        <span className={`wd-trend ${up ? 'is-up' : 'is-down'}`}>{up ? '▲' : '▼'} {Math.abs(data.trendPct)}% <span className="muted">{t('widgetBody.vsThePeriodBefore')}{data.kind === 'money' ? money({ ...data, value: data.previous }) : formatCount(data.previous)})</span></span>
       )}
-      {data.target !== null && data.target !== undefined && <span className="muted small" data-testid="kpi-target">Target {data.kind === 'money' ? money({ value: data.target }) : formatCount(data.target)}{deviation(data)}</span>}
+      {data.target !== null && data.target !== undefined && <span className="muted small" data-testid="kpi-target">{t('widgetBody.target')}{' '}{data.kind === 'money' ? money({ value: data.target }) : formatCount(data.target)}{deviation(data)}</span>}
       {STATUS_WORD[data.status] && <span className={`wd-rag is-${data.status}`}><Icon name={STATUS_ICON[data.status]} size={14} /> {STATUS_WORD[data.status]}</span>}
       {data.note && <span className="muted small">{data.note}</span>}
     </Open>
@@ -58,6 +59,7 @@ function Kpi({ data, onDrill }) {
 }
 
 function Rows({ code, data, onDrill }) {
+  const tt = useT('plat');
   if (data.rows.length === 0) { const [t, m] = EMPTY[code] ?? ['Nothing to show', 'There is nothing in this list for you now.']; return <EmptyState compact title={t} message={m} />; }
   return (
     <>
@@ -67,18 +69,19 @@ function Rows({ code, data, onDrill }) {
             <Open to={r.drill} onDrill={onDrill} className="wd-row">
               <span className="wd-row-title">{r.title}</span>
               <span className="wd-row-sub muted small">{r.subtitle}{r.days > 0 ? ` (${r.days} day${r.days === 1 ? '' : 's'} late)` : ''}</span>
-              {r.due && <span className={`wd-due small${r.overdue ? ' is-late' : ''}`}>{r.overdue ? 'Past its time' : `Due ${new Date(r.due).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`}</span>}
+              {r.due && <span className={`wd-due small${r.overdue ? ' is-late' : ''}`}>{r.overdue ? tt('widgetBody.pastItsTime') : `Due ${new Date(r.due).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`}</span>}
             </Open>
           </li>
         ))}
       </ul>
-      {data.total > data.rows.length && data.drill && <Open to={data.drill} onDrill={onDrill} className="small">See all {data.total}</Open>}
+      {data.total > data.rows.length && data.drill && <Open to={data.drill} onDrill={onDrill} className="small">{tt('widgetBody.seeAll', { total: data.total ?? '' })}</Open>}
     </>
   );
 }
 
 function Table({ data, onDrill }) {
-  if (data.rows.length === 0) return <EmptyState compact title="Nothing in this period" message="Change the period or project above to see more." />;
+  const t = useT('plat');
+  if (data.rows.length === 0) return <EmptyState compact title={t('widgetBody.nothingInThisPeriod')} message="Change the period or project above to see more." />;
   return (
     <div className="table-scroll">
       <table className="wd-table">
@@ -91,14 +94,15 @@ function Table({ data, onDrill }) {
           ))}
         </tbody>
       </table>
-      {data.masked && <p className="muted small">Values are hidden for your role; the rows are ordered by the date needed.</p>}
+      {data.masked && <p className="muted small">{t('widgetBody.valuesAreHiddenFor')}</p>}
     </div>
   );
 }
 
 /** Sites as a plain plot of their positions (no map tiles are downloaded): each point is a link to the site's project. */
 function SiteMap({ data, onDrill }) {
-  if (data.points.length === 0) return <EmptyState compact title="No site positions" message="Sites appear here once they have a latitude and longitude." />;
+  const t = useT('plat');
+  if (data.points.length === 0) return <EmptyState compact title={t('widgetBody.noSitePositions')} message="Sites appear here once they have a latitude and longitude." />;
   const lats = data.points.map((p) => p.lat);
   const lngs = data.points.map((p) => p.lng);
   const [la0, la1] = [Math.min(...lats), Math.max(...lats)];
@@ -126,6 +130,7 @@ const monthLabel = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-I
 const shiftMonth = (m, by) => { const d = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5)) - 1 + by, 1)); return d.toISOString().slice(0, 7); };
 
 function Calendar({ data, onDrill, setLocal }) {
+  const t = useT('plat');
   const first = new Date(`${data.month}-01T00:00:00Z`);
   const lead = (first.getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
@@ -134,9 +139,9 @@ function Calendar({ data, onDrill, setLocal }) {
   return (
     <div className="wd-cal">
       <div className="wd-cal-head">
-        <button type="button" className="btn btn-small" aria-label="Previous month" onClick={() => setLocal({ month: shiftMonth(data.month, -1) })}><Icon name="erp.action.previous" size={14} /></button>
+        <button type="button" className="btn btn-small" aria-label={t('widgetBody.previousMonth')} onClick={() => setLocal({ month: shiftMonth(data.month, -1) })}><Icon name="erp.action.previous" size={14} /></button>
         <strong>{monthLabel(data.month)}</strong>
-        <button type="button" className="btn btn-small" aria-label="Next month" onClick={() => setLocal({ month: shiftMonth(data.month, 1) })}><Icon name="erp.action.next" size={14} /></button>
+        <button type="button" className="btn btn-small" aria-label={t('widgetBody.nextMonth')} onClick={() => setLocal({ month: shiftMonth(data.month, 1) })}><Icon name="erp.action.next" size={14} /></button>
       </div>
       <div className="wd-cal-grid" role="grid" aria-label={monthLabel(data.month)}>
         <div className="wd-cal-row" role="row">{WEEK.map((d) => <span key={d} className="wd-cal-dow" role="columnheader">{d}</span>)}</div>
@@ -148,7 +153,7 @@ function Calendar({ data, onDrill, setLocal }) {
           </div>
         ))}
       </div>
-      {data.events.length === 0 ? <p className="muted small">Nothing is scheduled this month.</p> : (
+      {data.events.length === 0 ? <p className="muted small">{t('widgetBody.nothingIsScheduledThis')}</p> : (
         <ul className="wd-events small">
           {data.events.map((e, i) => <li key={`${e.date}-${i}`} className={`is-${e.kind}`}><span className="muted">{e.date.slice(8)} {WEEK[(new Date(`${e.date}T00:00:00Z`).getUTCDay() + 6) % 7]}</span> <Open to={e.drill} onDrill={onDrill}>{e.label}</Open></li>)}
         </ul>
@@ -158,13 +163,15 @@ function Calendar({ data, onDrill, setLocal }) {
 }
 
 function Actions({ data, onDrill }) {
-  if (data.actions.length === 0) return <EmptyState compact title="No quick actions" message="Actions you can start appear here." />;
+  const t = useT('plat');
+  if (data.actions.length === 0) return <EmptyState compact title={t('widgetBody.noQuickActions')} message="Actions you can start appear here." />;
   return <div className="wd-actions">{data.actions.map((a) => <a key={a.route} className="btn" href={a.route} onClick={(e) => { e.preventDefault(); onDrill(a.route); }}>{a.icon && <Icon name={a.icon} size={16} />}{a.label}</a>)}</div>;
 }
 
 /** Top-N (part 166.5): rows with a name, a value and a bar against the largest; each row opens its record or list. */
 function TopN({ data, onDrill }) {
-  if (data.rows.length === 0) return <EmptyState compact title={data.emptyTitle ?? 'Nothing to rank'} message={data.emptyText ?? 'Rows appear here once there are figures in the period.'} />;
+  const t = useT('plat');
+  if (data.rows.length === 0) return <EmptyState compact title={data.emptyTitle ?? t('widgetBody.nothingToRank')} message={data.emptyText ?? t('widgetBody.rowsAppearHereOnce')} />;
   const max = Math.max(...data.rows.map((r) => Math.abs(Number(r.value) || 0)), 1);
   const show = (v) => (data.kind === 'money' ? money({ value: v }) : data.kind === 'pct' ? `${formatCount(v)}%` : formatCount(v));
   return (
@@ -184,11 +191,12 @@ function TopN({ data, onDrill }) {
 
 /** To-do and approvals (part 166.5): what waits for the person's decision, with its key facts; Approve, or Return with a reason. */
 function Todo({ data, onDrill }) {
+  const t = useT('plat');
   const decide = useDecideTask();
   const [returning, setReturning] = useState(null);
   const [reason, setReason] = useState('');
   const [done, setDone] = useState(null);
-  if (data.rows.length === 0) return <EmptyState compact title="Nothing is waiting for you" message="Approvals that need your decision appear here." />;
+  if (data.rows.length === 0) return <EmptyState compact title={t('widgetBody.nothingIsWaitingFor')} message="Approvals that need your decision appear here." />;
   const act = (row, action, comment) => decide.mutate({ taskId: row.taskId, action, comment }, { onSuccess: () => { setDone(`${row.title}: ${action === 'approve' ? 'approved' : 'returned'}.`); setReturning(null); setReason(''); } });
   return (
     <>
@@ -201,20 +209,20 @@ function Todo({ data, onDrill }) {
             {r.facts?.length > 0 && <span className="wd-todo-facts muted small">{r.facts.join(' · ')}</span>}
             {returning === r.taskId ? (
               <form className="wd-todo-return" onSubmit={(e) => { e.preventDefault(); if (reason.trim()) act(r, 'return', reason.trim()); }}>
-                <label className="small">Reason for returning<input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} aria-invalid={!reason.trim()} /></label>
-                <button type="submit" className="btn btn-small" disabled={!reason.trim() || decide.isPending}>Return</button>
-                <button type="button" className="btn btn-small" onClick={() => { setReturning(null); setReason(''); }}>Cancel</button>
+                <label className="small">{t('widgetBody.reasonForReturning')}<input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} aria-invalid={!reason.trim()} /></label>
+                <button type="submit" className="btn btn-small" disabled={!reason.trim() || decide.isPending}>{t('widgetBody.return')}</button>
+                <button type="button" className="btn btn-small" onClick={() => { setReturning(null); setReason(''); }}>{t('widgetBody.cancel')}</button>
               </form>
             ) : (
               <span className="wd-todo-actions">
-                <button type="button" className="btn btn-small btn-primary" disabled={decide.isPending} onClick={() => act(r, 'approve')} aria-label={`Approve ${r.title}`}>Approve</button>
-                <button type="button" className="btn btn-small" disabled={decide.isPending} onClick={() => setReturning(r.taskId)} aria-label={`Return ${r.title}`}>Return</button>
+                <button type="button" className="btn btn-small btn-primary" disabled={decide.isPending} onClick={() => act(r, 'approve')} aria-label={`Approve ${r.title}`}>{t('widgetBody.approve')}</button>
+                <button type="button" className="btn btn-small" disabled={decide.isPending} onClick={() => setReturning(r.taskId)} aria-label={`Return ${r.title}`}>{t('widgetBody.return')}</button>
               </span>
             )}
           </li>
         ))}
       </ul>
-      {data.total > data.rows.length && data.drill && <Open to={data.drill} onDrill={onDrill} className="small">See all {data.total}</Open>}
+      {data.total > data.rows.length && data.drill && <Open to={data.drill} onDrill={onDrill} className="small">{t('widgetBody.seeAll', { total: data.total ?? '' })}</Open>}
     </>
   );
 }
@@ -229,13 +237,14 @@ const CHART_TYPES = new Set(['bar', 'stacked', 'line', 'area', 'donut', 'gauge',
 
 /** The body of a widget by its type. `setLocal` merges settings of the widget's own into its request (the calendar's month). */
 export default function WidgetBody({ widget, result, onDrill, setLocal }) {
+  const t = useT('plat');
   const v5 = useFlagOn('ff.ui.p16605'); // part 166.5: "Show as table" on every chart
   const d = result.data;
   const { type, code, title } = widget;
-  if (d?.masked && type !== 'kpi') return <p className="muted wd-masked"><Icon name="erp.action.lock" size={16} /> Hidden for your role.</p>;
+  if (d?.masked && type !== 'kpi') return <p className="muted wd-masked"><Icon name="erp.action.lock" size={16} />{' '}{t('widgetBody.hiddenForYourRole')}</p>;
   if (type === 'kpi') return <Kpi data={d} onDrill={onDrill} />;
   if (CHART_TYPES.has(type)) {
-    if (isEmptyChart(type, d)) return <EmptyState compact title={type === 'gauge' ? 'Nothing decided yet' : 'Nothing in this period'} message={type === 'gauge' ? 'The gauge appears once approvals are decided in the period.' : 'Change the period or project above to see more.'} />;
+    if (isEmptyChart(type, d)) return <EmptyState compact title={type === 'gauge' ? t('widgetBody.nothingDecidedYet') : t('widgetBody.nothingInThisPeriod')} message={type === 'gauge' ? t('widgetBody.theGaugeAppearsOnce') : t('widgetBody.changeThePeriodOr')} />;
     return <Chart type={type} data={d} title={title} onDrill={onDrill} exportName={code.replace(/\./g, '-')} tableSwitch={v5} />;
   }
   if (type === 'list' || type === 'alerts') return <Rows code={code} data={d} onDrill={onDrill} />;
@@ -245,6 +254,6 @@ export default function WidgetBody({ widget, result, onDrill, setLocal }) {
   if (type === 'map') return <SiteMap data={d} onDrill={onDrill} />;
   if (type === 'calendar') return <Calendar data={d} onDrill={onDrill} setLocal={setLocal} />;
   if (type === 'actions') return <Actions data={d} onDrill={onDrill} />;
-  if (type === 'notice') return d.text ? <div className="wd-notice">{d.title && <strong>{d.title}</strong>}<p>{d.text}</p></div> : <EmptyState compact title="No notice written" message="Open the layout editor and write the notice." />;
-  return <p className="muted">This widget type is not available.</p>;
+  if (type === 'notice') return d.text ? <div className="wd-notice">{d.title && <strong>{d.title}</strong>}<p>{d.text}</p></div> : <EmptyState compact title={t('widgetBody.noNoticeWritten')} message="Open the layout editor and write the notice." />;
+  return <p className="muted">{t('widgetBody.thisWidgetTypeIs')}</p>;
 }

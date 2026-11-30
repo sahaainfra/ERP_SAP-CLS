@@ -18,7 +18,7 @@ const size = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1
  * Props: entity, entityId (the record), disabled, supersedes (a file to replace with a new version), onDone.
  */
 export function FileUploader({ entity, entityId, disabled = false, supersedes = null, stripExif = false, onDone = () => {} }) {
-  const t = useT('core');
+  const t = useT('plat');
   const qc = useQueryClient();
   const [items, setItems] = useState([]);
   const [over, setOver] = useState(false);
@@ -132,7 +132,7 @@ function Thumb({ file }) {
 
 /** The files attached to a record: preview, open, download, replace with a new version, remove (unless the record is approved). */
 export function AttachmentList({ entity, entityId, canEdit = false, onReplace = () => {}, renderActions = null }) {
-  const t = useT('core');
+  const t = useT('plat');
   const files = useFiles({ entity, entityId });
   const remove = useDeleteFile();
   const [message, setMessage] = useState('');

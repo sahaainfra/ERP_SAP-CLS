@@ -113,6 +113,7 @@ function Cartesian({ kind, data, onDrill, setTip, denseOk = false }) {
 }
 
 function Donut({ data, onDrill, setTip }) {
+  const t = useT('plat');
   const angles = sliceAngles(data.slices.map((s) => s.value));
   const total = data.slices.reduce((a, s) => a + s.value, 0);
   return (
@@ -123,7 +124,7 @@ function Donut({ data, onDrill, setTip }) {
         </Mark>
       ))}
       <text y="2" textAnchor="middle" fontSize="28" fontWeight="700" fill="var(--erp-color-text-primary)" aria-hidden="true">{formatCount(total)}</text>
-      <text y="22" textAnchor="middle" fontSize="12" fill={TEXT} aria-hidden="true">{data.unit ?? 'total'}</text>
+      <text y="22" textAnchor="middle" fontSize="12" fill={TEXT} aria-hidden="true">{data.unit ?? t('chart.total')}</text>
     </g>
   );
 }
@@ -227,15 +228,16 @@ function Scatter({ data, onDrill, setTip }) {
 
 /** The legend: what each colour means, with the value where the chart has one per colour. */
 function Legend({ type, data }) {
+  const t = useT('plat');
   const items = type === 'donut' ? data.slices.map((s, i) => ({ label: s.label, value: s.value, i }))
     : type === 'heatmap' || type === 'gauge' || type === 'scatter' ? []
       : type === 'gantt' ? [...new Set(data.rows.map((r) => r.status ?? 'Open'))].map((label) => ({ label, i: GANTT_STATUS[label] ?? 1 }))
         : data.series.length > 1 ? data.series.map((s, i) => ({ label: s.name, i, colour: s.colour })) : [];
   if (type === 'gauge') return <p className="ch-legend muted small"><span className="ch-rag" style={{ background: RAG[data.status] }} aria-hidden="true" />{RAG_WORD[data.status] ?? ''}{data.decided ? `, from ${data.decided} decided approval${data.decided === 1 ? '' : 's'}` : ''}</p>;
-  if (type === 'heatmap') return <p className="ch-legend muted small">Darker means more.</p>;
+  if (type === 'heatmap') return <p className="ch-legend muted small">{t('chart.darkerMeansMore')}</p>;
   if (items.length === 0) return null;
   return (
-    <ul className="ch-legend" aria-label="Legend">
+    <ul className="ch-legend" aria-label={t('chart.legend')}>
       {items.map((it) => <li key={it.label}><span className="ch-swatch" style={{ background: it.colour ?? seriesColour(it.i) }} aria-hidden="true" />{it.label}{it.value !== undefined ? <strong>{formatCount(it.value)}</strong> : null}</li>)}
     </ul>
   );
@@ -271,6 +273,7 @@ export async function exportPng(svg, filename) {
  * `onDrill(address)` is called for a mark that has one.
  */
 export default function Chart({ type, data, title, onDrill, exportName = 'chart', tableSwitch = false }) {
+  const t = useT('plat');
   const id = useId();
   const svgRef = useRef(null);
   const [tip, setTip] = useState(null);
@@ -280,7 +283,7 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
   const pack12 = useFlagOn('ff.charts.pack12'); const tc = useT('common');
   const [tableOpen, setTableOpen] = useState(false); // PACK-12: the "View as table" rows are drawn when it is opened, not with every chart
   // nothing to draw: the empty state of the chart theme, not an empty frame with axes (part 166.2, U-08)
-  if (isEmptyChart(type, data)) return <figure className="ch ch-empty" data-chart={type} data-testid="chart-empty"><EmptyState compact title={title ? `No data for ${title}` : 'No data to chart'} message="Change the filters or the period to see figures here." /></figure>;
+  if (isEmptyChart(type, data)) return <figure className="ch ch-empty" data-chart={type} data-testid="chart-empty"><EmptyState compact title={title ? `No data for ${title}` : t('chart.noDataToChart')} message="Change the filters or the period to see figures here." /></figure>;
   const table = chartTable(type, data);
   const pointCount = table.rows.length;
   const body = type === 'donut' ? <Donut data={data} onDrill={onDrill} setTip={setTip} />
@@ -317,10 +320,10 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
       <figure className="ch ch-as-table" data-chart={type} data-testid="chart-as-table">
         <div className="table-scroll" data-no-cards="" {...tableRegion}>{rowsTable}</div>
         <figcaption className="ch-foot">
-          <span className="muted">Shown as a table to save data.</span>
+          <span className="muted">{t('chart.shownAsATable')}</span>
           <span className="ch-export">
-            <button type="button" className="btn btn-small" onClick={() => setDrawAnyway(true)}>Draw the chart</button>
-            <button type="button" className="btn btn-small" onClick={() => downloadCsv(`${exportName}.csv`, `\uFEFF${toCsv(table)}`)}>CSV</button>
+            <button type="button" className="btn btn-small" onClick={() => setDrawAnyway(true)}>{t('chart.drawTheChart')}</button>
+            <button type="button" className="btn btn-small" onClick={() => downloadCsv(`${exportName}.csv`, `\uFEFF${toCsv(table)}`)}>{t('chart.csv')}</button>
           </span>
         </figcaption>
       </figure>
@@ -329,9 +332,9 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
   const box = type === 'donut' ? '0 0 240 240' : type === 'gauge' ? '0 0 240 150' : `0 0 ${W} ${H}`;
   const exports = (
     <span className="ch-export">
-      <button type="button" className="btn btn-small" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)} data-testid="chart-show-table">{asTable ? 'Show as chart' : 'Show as table'}</button>
-      <button type="button" className="btn btn-small" onClick={() => downloadCsv(`${exportName}.csv`, `\uFEFF${toCsv(table)}`)}>CSV</button>
-      {!asTable && <button type="button" className="btn btn-small" onClick={() => exportPng(svgRef.current, `${exportName}.png`)}>PNG</button>}
+      <button type="button" className="btn btn-small" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)} data-testid="chart-show-table">{asTable ? t('chart.showAsChart') : t('chart.showAsTable')}</button>
+      <button type="button" className="btn btn-small" onClick={() => downloadCsv(`${exportName}.csv`, `\uFEFF${toCsv(table)}`)}>{t('chart.csv')}</button>
+      {!asTable && <button type="button" className="btn btn-small" onClick={() => exportPng(svgRef.current, `${exportName}.png`)}>{t('chart.png')}</button>}
     </span>
   );
   if (tableSwitch && asTable) {
@@ -365,12 +368,12 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
       <Legend type={type} data={data} />
       <figcaption className="ch-foot">
         <details className="ch-table" onToggle={(e) => setTableOpen(e.currentTarget.open)}>
-          <summary>View as table</summary>
+          <summary>{t('chart.viewAsTable')}</summary>
           {(!pack12 || tableOpen) && <div className="table-scroll" data-no-cards="" {...tableRegion}>{rowsTable}</div>}
         </details>
         <span className="ch-export">
-          <button type="button" className="btn btn-small" onClick={() => downloadCsv(`${exportName}.csv`, `\uFEFF${toCsv(table)}`)}>CSV</button>
-          <button type="button" className="btn btn-small" onClick={() => exportPng(svgRef.current, `${exportName}.png`)}>PNG</button>
+          <button type="button" className="btn btn-small" onClick={() => downloadCsv(`${exportName}.csv`, `\uFEFF${toCsv(table)}`)}>{t('chart.csv')}</button>
+          <button type="button" className="btn btn-small" onClick={() => exportPng(svgRef.current, `${exportName}.png`)}>{t('chart.png')}</button>
         </span>
       </figcaption>
     </figure>

@@ -73,6 +73,7 @@ import hr_area from './en/hr.js';
 import eng_area from './en/eng.js';
 import bi_area from './en/bi.js';
 import portal_area from './en/portal.js';
+import plat_area from './en/plat.js';
 
 // One file per area (part 166.4, D-682): the server and the tests read the whole text here; the screens fetch an area when a page first needs it.
 export default {
@@ -150,4 +151,5 @@ export default {
   eng: eng_area,
   bi: bi_area,
   portal: portal_area,
+  plat: plat_area,
 };

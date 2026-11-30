@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/index.js';
 import { FieldShell } from './fields.jsx';
+import { useT } from '../i18n/index.js';
 
 const PAGE = 20;
 
@@ -35,6 +36,7 @@ export function useLookupLabel(lookup, value, valueKey = 'id') {
  * can fill defaults from it.
  */
 export function LookupField({ id, label, lookup, value, onChange, onPick, onBlur, error, hint, required, disabled, readOnly, parent, parentLabel, valueKey = 'id', compact = false, demo }) {
+  const tt = useT('plat');
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [typed, setTyped] = useState(null);
@@ -118,13 +120,12 @@ export function LookupField({ id, label, lookup, value, onChange, onPick, onBlur
                   </li>
                 ))}
                 {more && (
-                  <li role="option" aria-selected={false} id={`${id}-opt-${rows.length}`} className={`ff-opt-more ${active === rows.length ? 'is-active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPages(pages + 1)}>
-                    Show more ({rows.length} of {meta.total})
+                  <li role="option" aria-selected={false} id={`${id}-opt-${rows.length}`} className={`ff-opt-more ${active === rows.length ? 'is-active' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPages(pages + 1)}>{tt('lookupField.showMoreOf', { rowsCount: rows.length ?? '', total: meta.total ?? '' })})
                   </li>
                 )}
               </ul>
               <div className="ff-pop-foot" aria-live="polite">
-                {results.isFetching ? 'Searching...' : results.isError ? <span className="ff-error">{results.error.message}</span> : rows.length === 0 ? `Nothing matches "${debounced}".` : `${meta.total} found`}
+                {results.isFetching ? tt('lookupField.searching') : results.isError ? <span className="ff-error">{results.error.message}</span> : rows.length === 0 ? `Nothing matches "${debounced}".` : `${meta.total} found`}
               </div>
             </div>
           )}

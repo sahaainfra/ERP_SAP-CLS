@@ -5,38 +5,37 @@ import WidgetBody from './WidgetBody.jsx';
 import { useWidgetData } from './api.js';
 import { useFlagOn } from '../shell/api.js';
 import { moveBy, moveTo, removeItem, resizeItem, setParams, spanAt, updatedText, widgetQuery, withDashFilters } from './layout.js';
+import { useT, translate } from '../i18n/index.js';
 
 // The pieces a dashboard is made of (part 03.07): the global filter bar, a widget in its frame and the grid that lays the frames out.
 // Used by My Work, the Requests Overview and the Dashboard Designer's preview.
 
 /** Project, site and period (financial-year presets) that every widget of the dashboard follows (FR-04). */
 export function FilterBar({ filters, onChange, options, presets }) {
+  const t = useT('plat');
   const sites = (options?.sites ?? []).filter((s) => s.projectId === filters.projectId);
   const set = (patch) => onChange({ ...filters, ...patch });
   return (
-    <form className="dash-filters" aria-label="Dashboard filters" onSubmit={(e) => e.preventDefault()}>
-      <label>Project
-        <select value={filters.projectId ?? ''} onChange={(e) => set({ projectId: e.target.value ? Number(e.target.value) : null, siteId: null })}>
-          <option value="">All my projects</option>
+    <form className="dash-filters" aria-label={t('dashboard.dashboardFilters')} onSubmit={(e) => e.preventDefault()}>
+      <label>{t('dashboard.project')}<select value={filters.projectId ?? ''} onChange={(e) => set({ projectId: e.target.value ? Number(e.target.value) : null, siteId: null })}>
+          <option value="">{t('dashboard.allMyProjects')}</option>
           {(options?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}
         </select>
       </label>
-      <label>Site
-        <select value={filters.siteId ?? ''} disabled={!filters.projectId} onChange={(e) => set({ siteId: e.target.value ? Number(e.target.value) : null })}>
-          <option value="">All sites</option>
+      <label>{t('dashboard.site')}<select value={filters.siteId ?? ''} disabled={!filters.projectId} onChange={(e) => set({ siteId: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">{t('dashboard.allSites')}</option>
           {sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
         </select>
       </label>
-      <label>Period
-        <select value={filters.preset} onChange={(e) => set({ preset: e.target.value })}>
+      <label>{t('dashboard.period')}<select value={filters.preset} onChange={(e) => set({ preset: e.target.value })}>
           {presets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-          <option value="custom">Custom dates</option>
+          <option value="custom">{t('dashboard.customDates')}</option>
         </select>
       </label>
       {filters.preset === 'custom' && (
         <>
-          <label>From<input type="date" value={filters.from ?? ''} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
-          <label>To<input type="date" value={filters.to ?? ''} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
+          <label>{t('dashboard.from')}<input type="date" value={filters.from ?? ''} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
+          <label>{t('dashboard.to')}<input type="date" value={filters.to ?? ''} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
         </>
       )}
     </form>
@@ -46,13 +45,13 @@ export function FilterBar({ filters, onChange, options, presets }) {
 const SETTINGS = {
   'notice.text': (params, set) => (
     <>
-      <label>Title (optional)<input value={params.title ?? ''} maxLength={80} onChange={(e) => set({ ...params, title: e.target.value })} /></label>
-      <label>Notice<textarea value={params.text ?? ''} maxLength={1000} rows={3} aria-invalid={!params.text} onChange={(e) => set({ ...params, text: e.target.value })} /></label>
-      {!params.text && <span className="field-error">Write the notice</span>}
+      <label>{translate('plat', 'dashboard.titleOptional')}<input value={params.title ?? ''} maxLength={80} onChange={(e) => set({ ...params, title: e.target.value })} /></label>
+      <label>{translate('plat', 'dashboard.notice')}<textarea value={params.text ?? ''} maxLength={1000} rows={3} aria-invalid={!params.text} onChange={(e) => set({ ...params, text: e.target.value })} /></label>
+      {!params.text && <span className="field-error">{translate('plat', 'dashboard.writeTheNotice')}</span>}
     </>
   ),
   'requests.top': (params, set) => (
-    <label>How many rows<input type="number" min={3} max={20} value={params.limit ?? 5} onChange={(e) => set({ ...params, limit: Math.min(20, Math.max(3, Number(e.target.value) || 5)) })} /></label>
+    <label>{translate('plat', 'dashboard.howManyRows')}<input type="number" min={3} max={20} value={params.limit ?? 5} onChange={(e) => set({ ...params, limit: Math.min(20, Math.max(3, Number(e.target.value) || 5)) })} /></label>
   ),
 };
 
@@ -60,7 +59,7 @@ const SETTINGS = {
 class CardBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
   static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <p className="muted small" role="status" data-testid="card-failed">This card could not be drawn. Refresh it, or open the list behind it.</p> : this.props.children; }
+  render() { return this.state.failed ? <p className="muted small" role="status" data-testid="card-failed">{translate('plat', 'dashboard.thisCardCouldNot')}</p> : this.props.children; }
 }
 
 /** Card sizes on the 12-column grid (part 166.5, FR-01): S a quarter, M a half, L two thirds, XL the whole width. */
@@ -68,6 +67,7 @@ export const CARD_SIZES = [['S', 3], ['M', 6], ['L', 8], ['XL', 12]];
 
 /** One widget: title, when it was last read, refresh and open, and its body in the standard states. In edit mode it also carries the move, size and remove controls. */
 function WidgetFrame({ item, widget, filters, presets, edit, index, count, onChange, layout, onDrill, drag }) {
+  const tt = useT('plat');
   const [local, setLocal] = useState({});
   const [, tick] = useState(0);
   const params = useMemo(() => ({ ...item.params, ...local }), [item.params, local]);
@@ -92,7 +92,7 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
       draggable={edit} onDragStart={edit ? (e) => drag.start(e, item.id) : undefined} onDragOver={edit ? (e) => drag.over_(e, item.id) : undefined} onDrop={edit ? (e) => drag.drop(e, index) : undefined} onDragEnd={edit ? drag.end : undefined}
     >
       <header className="wd-head ui-card-head">
-        {edit && <span className="wd-grip" aria-hidden="true" title="Drag to move">⠿</span>}
+        {edit && <span className="wd-grip" aria-hidden="true" title={tt('dashboard.dragToMove')}>⠿</span>}
         <h2 id={`wd-${item.id}`} className="wd-title">{label}</h2>
         <span className="wd-meta small muted" data-testid="widget-updated">{q.data ? updatedText(q.data.asOf) : ''}</span>
         <button type="button" className="btn btn-small wd-refresh" aria-label={`Refresh ${label}`} onClick={() => q.refetch()} disabled={q.isFetching}><Icon name="erp.action.refresh" size={14} /></button>
@@ -111,14 +111,14 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
           {btn('Shorter', () => onChange(resizeItem(layout, item.id, { h: item.h - 1 })), item.h <= 1)}
           {btn('Taller', () => onChange(resizeItem(layout, item.id, { h: item.h + 1 })), item.h >= 4)}
           {btn('Remove', () => onChange(removeItem(layout, item.id)))}
-          <span className="muted small">{item.w} wide, {item.h} tall</span>
-          {settings && <fieldset className="wd-settings"><legend>Settings</legend>{settings(item.params ?? {}, (p) => onChange(setParams(layout, item.id, p)))}</fieldset>}
+          <span className="muted small">{tt('dashboard.wideTall', { w: item.w ?? '', h: item.h ?? '' })}</span>
+          {settings && <fieldset className="wd-settings"><legend>{tt('dashboard.settings')}</legend>{settings(item.params ?? {}, (p) => onChange(setParams(layout, item.id, p)))}</fieldset>}
         </div>
       )}
       <div className="wd-body ui-card-body">{body}</div>
       {/* the Fiori card footer (part 166.2, U-03): "View all" opens the list behind the widget with the dashboard's project and site */}
-      {v5 && q.data?.data?.source && <p className="wd-source small muted" data-testid="widget-source">Source: {q.data.data.source}</p>}
-      {widget.drillRoute && !edit && <div className="ui-card-foot wd-foot"><a href={viewAll} onClick={(e) => { e.preventDefault(); onDrill(viewAll); }} aria-label={`Open ${label}`} data-testid="widget-view-all">View all <span aria-hidden="true">›</span></a></div>}
+      {v5 && q.data?.data?.source && <p className="wd-source small muted" data-testid="widget-source">{tt('dashboard.source', { source: q.data.data.source ?? '' })}</p>}
+      {widget.drillRoute && !edit && <div className="ui-card-foot wd-foot"><a href={viewAll} onClick={(e) => { e.preventDefault(); onDrill(viewAll); }} aria-label={`Open ${label}`} data-testid="widget-view-all">{tt('dashboard.viewAll')}{' '}<span aria-hidden="true">›</span></a></div>}
     </article>
   );
 }
