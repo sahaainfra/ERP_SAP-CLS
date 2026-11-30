@@ -6,6 +6,8 @@ import { publishEvent } from '../../../platform/events/index.js';
 import { HttpError, badRequest, conflict, notFound, unauthorized, unprocessable } from '../../../platform/http/errors.js';
 import { CFO_TYPES, CONNECTOR_TYPES, IntegrationError, TYPE_INTERFACES } from '../../../platform/integrations/index.js';
 import { deliveryIdOf, verifyWebhook } from '../../../platform/integrations/webhooks.js';
+import { deliveryIdFor, verifyFor } from '../../../platform/integrations/verifiers.js';
+import { ipAllowed } from '../../../platform/integrations/ipallow.js';
 import { logText } from '../../../platform/integrations/hub.js';
 import { likePattern, orderBySql, pageResponse } from '../../../platform/pagination/index.js';
 
@@ -42,7 +44,8 @@ export function configProblems(providers, type, providerName, config, environmen
   const provider = providers.get(type, providerName);
   if (!provider) return [`There is no provider "${providerName}" for ${type} connectors.`];
   const problems = [];
-  const known = new Set(provider.configFields.map((f) => f.name));
+  // PACK-38: the inbound webhook settings belong to every connector (checked by the validators)
+  const known = new Set([...provider.configFields.map((f) => f.name), 'webhookProvider', 'allowedIps']);
   for (const key of Object.keys(config)) {
     if (SECRETISH.test(key)) problems.push(`"${key}" looks like a credential. Credentials go in the secrets, not the settings.`);
     else if (!known.has(key)) problems.push(`"${key}" is not a setting of ${provider.label}.`);
@@ -280,7 +283,7 @@ export function createConnectorService({ db, integrations, approvals, isFlagOn }
     },
 
     /** An inbound webhook (FR-06). Public: its proof of origin is the signature. Unknown, off or unconfigured connectors all answer 404. */
-    receiveWebhook(code, { rawBody, body, headers }) {
+    receiveWebhook(code, { rawBody, body, headers, ip = null }) {
       const c = db.prepare('SELECT * FROM core_connectors WHERE code = ? AND is_active = 1 AND deleted_at IS NULL').get(code);
       if (!c || c.status !== 'ENABLED' || !isFlagOn({ companyId: c.company_id, roles: [] }, 'ff.core.p0108')) throw notFound('There is no such webhook.');
       const started = Date.now();
@@ -295,13 +298,20 @@ export function createConnectorService({ db, integrations, approvals, isFlagOn }
       if (!rawBody) throw badRequest('Send the webhook as a JSON body.');
       const signature = headers['x-signature'];
       const timestamp = headers['x-timestamp'];
-      const verdict = verifyWebhook({ secret, rawBody, signature, timestamp });
+      // PACK-38 (ff.core.pack38): the addresses the connector allows, and the provider's own signature check
+      const pack38 = isFlagOn({ companyId: c.company_id, roles: [] }, 'ff.core.pack38'); const cfg = (() => { try { return JSON.parse(c.config_json || '{}'); } catch { return {}; } })();
+      const provider = pack38 ? String(cfg.webhookProvider ?? 'erp') : 'erp';
+      if (pack38 && !ipAllowed(ip, String(cfg.allowedIps ?? '').split(','))) {
+        hub.logInbound(c, { operation: 'webhook', status: 'rejected', error: `The address ${ip ?? 'unknown'} is not on the allow-list of the connector.`, durationMs: Date.now() - started });
+        throw new HttpError(403, 'FORBIDDEN', 'This address may not send to this webhook.');
+      }
+      const verdict = pack38 ? verifyFor(provider, { secret, rawBody, headers }) : verifyWebhook({ secret, rawBody, signature, timestamp });
       const base = { operation: 'webhook', durationMs: Date.now() - started };
       if (verdict.ok === false) {
         hub.logInbound(c, { ...base, status: 'rejected', error: `Signature check failed: ${verdict.reason}.`, request: logText(body, [secret]) });
         throw unauthorized('The webhook signature is not valid.');
       }
-      const deliveryId = deliveryIdOf(headers['x-delivery-id'], signature, timestamp);
+      const deliveryId = pack38 ? deliveryIdFor(provider, headers, rawBody) : deliveryIdOf(headers['x-delivery-id'], signature, timestamp);
       try {
         transaction(db, () => {
           db.prepare('INSERT INTO core_webhook_receipts (connector_id, delivery_id) VALUES (?, ?)').run(c.id, deliveryId);

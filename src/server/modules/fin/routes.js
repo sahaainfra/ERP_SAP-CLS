@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { toCsv } from '../../platform/export/index.js';
-import { parseAccountCreate, parseAccountUpdate, parseBlock, parseChangeList, parseChart, parseCodeCreate, parseCodeUpdate, parseDimensionRules, parseGroupCreate, parseGroupUpdate, parseHeadCreate, parseHeadUpdate, parseId, parseImportPreview, parseImportSubmit, parseMapping, parsePosting, parseReason, parseRuleList } from './validators.js';
+import { parseAccountCreate, parseAccountUpdate, parseBlock, parseChangeList, parseChart, parseCodeCreate, parseCodeUpdate, parseDimensionRules, parseGroupCreate, parseGroupUpdate, parseHeadCreate, parseHeadUpdate, parseId, parseImportPreview, parseTallyXml, parseImportSubmit, parseMapping, parsePosting, parseReason, parseRuleList } from './validators.js';
 
 /** Part 06.05: the finance master API (chart of accounts, cost heads and cost codes, dimension rules, item category mapping). A new or changed record is a change sent for approval (202); the rights are checked in the service. */
 export function finRoutes({ fin: s }, { idempotent }) {
@@ -37,6 +37,10 @@ export function finRoutes({ fin: s }, { idempotent }) {
   r.post('/changes/:id/resubmit', idempotent, (req, res) => ok(res, s.changes.resubmit(req.actor, parseId(req.params.id), parseReason(req.body)), 202));
   r.post('/changes/:id/withdraw', idempotent, (req, res) => ok(res, s.changes.withdraw(req.actor, parseId(req.params.id), parseReason(req.body))));
   r.post('/import/preview', (req, res) => ok(res, s.importPreview(req.actor, parseImportPreview(req.body))));
+  // PACK-38: the Tally file is sent as it is (Content-Type application/xml, up to 5 MB): the JSON body limit of the API is 50 KB
+  const tallyBody = express.text({ type: ['application/xml', 'text/xml'], limit: '5mb' }); const xmlOf = (req) => parseTallyXml({ xml: typeof req.body === 'string' ? req.body : '' });
+  r.post('/import/tally-xml/preview', tallyBody, (req, res) => ok(res, s.tallyMastersPreview(req.actor, xmlOf(req))));
+  r.post('/journals/tally-xml/preview', tallyBody, (req, res) => ok(res, s.tallyVouchersPreview(req.actor, xmlOf(req))));
   r.post('/import', idempotent, (req, res) => ok(res, s.importSubmit(req.actor, parseImportSubmit(req.body)), 202));
   return r;
 }

@@ -1,0 +1,6 @@
+{
+  "about": "PACK-38 fixture: webhook bodies in the shape each provider documents (Razorpay payment.captured, WhatsApp Cloud API message status, Cashfree PAYMENT_SUCCESS_WEBHOOK); ids and amounts invented. The tests sign them with a test secret by each provider's documented method.",
+  "razorpay": { "entity": "event", "account_id": "acc_TEST000001", "event": "payment.captured", "contains": ["payment"], "payload": { "payment": { "entity": { "id": "pay_TEST000001", "amount": 118000, "currency": "INR", "status": "captured", "method": "upi" } } }, "created_at": 1764460800 },
+  "meta": { "object": "whatsapp_business_account", "entry": [{ "id": "100000000000001", "changes": [{ "field": "messages", "value": { "messaging_product": "whatsapp", "statuses": [{ "id": "wamid.TEST", "status": "delivered", "timestamp": "1764460800", "recipient_id": "910000000000" }] } }] }] },
+  "cashfree": { "data": { "order": { "order_id": "order_TEST_1", "order_amount": 1180.0, "order_currency": "INR" }, "payment": { "cf_payment_id": 1000001, "payment_status": "SUCCESS", "payment_amount": 1180.0 } }, "event_time": "2026-11-30T05:30:00+05:30", "type": "PAYMENT_SUCCESS_WEBHOOK" }
+}

@@ -6,6 +6,7 @@ import { eventTypes, publishEvent } from '../../platform/events/index.js';
 import { FORMATS, writeExport } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { integrationsOf } from '../../platform/integrations/index.js';
+import { ipAllowed, validEntry } from '../../platform/integrations/ipallow.js';
 import { cashOf } from '../fin/index.js';
 import { punchesOf } from '../hr/punches.js';
 import { plantOf } from '../plant/index.js';
@@ -62,6 +63,12 @@ export function registerBusinessProviders(db) {
   if (!reg.get('biometric', 'biometric_http')) reg.register({ type: 'biometric', provider: 'biometric_http', label: 'Biometric devices (ZKTeco/eSSL bridge)', description: 'The punch log of attendance devices through their vendor bridge.', ...base,
     configFields: [{ name: 'baseUrl', label: 'Base URL', required: true }, { name: 'siteId', label: 'Site id of the devices', required: true }],
     operations: { pullPunches: op(['since'], '/punches', (d) => ({ punches: Array.isArray(d.punches) ? d.punches : [] })) } });
+  // PACK-38: ZKTeco and eSSL devices that push their punches themselves (the ADMS "iclock" protocol), with no bridge in between
+  if (!reg.get('biometric', 'zk_adms')) reg.register({ type: 'biometric', provider: 'zk_adms', label: 'Biometric devices pushing directly (ZKTeco/eSSL ADMS)', description: 'The devices post their attendance log to /iclock/cdata (ADMS push protocol); a device is accepted by its registered serial number, from an allowed address.',
+    secrets: [], health: async () => ({ message: 'Push only: the devices call in.' }),
+    configFields: [{ name: 'siteId', label: 'Site id of the devices', required: true }, { name: 'serials', label: 'Serial numbers of the devices (comma-separated)', required: true }, { name: 'allowedIps', label: 'Addresses the devices call from (comma-separated, CIDR allowed)', required: false }, { name: 'utcOffsetMinutes', label: 'Device clock offset from UTC in minutes (India: 330)', required: false }],
+    validateConfig: (c) => [...(String(c.serials ?? '').split(',').map((x) => x.trim()).filter(Boolean).length ? [] : ['Give the serial number of at least one device.']), ...(String(c.allowedIps ?? '').split(',').map((x) => x.trim()).filter(Boolean).every(validEntry) ? [] : ['allowedIps: addresses or CIDR blocks separated by commas.'])],
+    operations: {} });
   if (!reg.get('maps', 'telematics_http')) reg.register({ type: 'maps', provider: 'telematics_http', label: 'Telematics (GPS and engine hours)', description: 'Equipment positions, engine hours, ignition and fuel from a telematics provider.', ...base,
     configFields: [{ name: 'baseUrl', label: 'Base URL', required: true }],
     operations: { readings: op(['since'], '/readings', (d) => ({ readings: Array.isArray(d.readings) ? d.readings : [] })) } });
@@ -277,14 +284,65 @@ export function createBusinessConnectors(context, { jobs, scheduler } = {}) {
     return hub().testConnection(c.id, { actor });
   }
 
-  const svc = { list, health, mappings, sync, runs, engine };
+  // ---------------------------------------------------------------- PACK-38: the ADMS push of ZKTeco/eSSL devices (ff.core.pack38)
+  /** The connector of a device: enabled, provider zk_adms, the serial number registered, the company's flags on; else null (the device is not told why). */
+  const deviceConnector = (sn) => {
+    const serial = String(sn ?? '').trim(); if (!/^[A-Za-z0-9_-]{4,40}$/.test(serial)) return null;
+    for (const c of db.prepare("SELECT * FROM core_connectors WHERE type = 'biometric' AND provider = 'zk_adms' AND status = 'ENABLED' AND is_active = 1 AND deleted_at IS NULL").all()) {
+      const cfg = JSON.parse(c.config_json || '{}');
+      if (!String(cfg.serials ?? '').split(',').map((x) => x.trim()).includes(serial)) continue;
+      const actor = { companyId: c.company_id, user: `device:${serial}`, roles: ['HRMGR', 'ITADM'] };
+      if (!context.flags.isOn(actor, CONNECTORS_FLAG) || !context.flags.isOn(actor, 'ff.core.pack38')) return null;
+      return { c, cfg, actor, serial };
+    }
+    return null;
+  };
+  /** Refuse a device not registered (404) or calling from an address the connector does not allow (403); the refusal is in the connector's log. */
+  const deviceOrThrow = (sn, ip) => {
+    const d = deviceConnector(sn); if (!d) throw notFound('Unknown device.');
+    if (!ipAllowed(ip, String(d.cfg.allowedIps ?? '').split(','))) { integrationsOf(db).hub.logInbound(d.c, { operation: 'adms', status: 'rejected', error: `Device ${d.serial} called from ${ip ?? 'an unknown address'}, which is not allowed.` }); throw forbidden('This address may not send attendance.'); }
+    return d;
+  };
+  const adms = {
+    /** The device's first call (GET /iclock/cdata?SN=…&options=all): the options it is to use, in the protocol's text. */
+    handshake(sn, ip) {
+      const d = deviceOrThrow(sn, ip);
+      const stamp = db.prepare("SELECT MAX(started_at) AS t FROM int_sync_runs WHERE company_id = ? AND connector_code = ? AND kind = 'BIOMETRIC'").get(d.c.company_id, d.c.code).t;
+      return [`GET OPTION FROM: ${d.serial}`, `ATTLOGStamp=${stamp ? Math.floor(Date.parse(stamp) / 1000) : 'None'}`, 'OPERLOGStamp=9999', 'ATTPHOTOStamp=None', 'ErrorDelay=60', 'Delay=30', 'TransTimes=00:00;14:05', 'TransInterval=1', 'TransFlag=TransData AttLog', `TimeZone=${Math.round(Number(d.cfg.utcOffsetMinutes ?? 330) / 60 * 10) / 10}`, 'Realtime=1', 'Encrypt=None'].join('\n');
+    },
+    /** What the device has to do (GET /iclock/getrequest): nothing is asked of it. */
+    poll(sn, ip) { deviceOrThrow(sn, ip); return 'OK'; },
+    /** The device's upload (POST /iclock/cdata?SN=…&table=ATTLOG): each line a punch into the 07.05 device punch, by its stable id, so a line sent again is a replay. */
+    async push(sn, ip, table, text) {
+      const d = deviceOrThrow(sn, ip);
+      if (String(table).toUpperCase() !== 'ATTLOG') return 'OK: 0'; // OPERLOG, ATTPHOTO, USERINFO: acknowledged and not kept
+      const punches = punchesOf(db); if (!punches?.punches?.device) throw unprocessable('Attendance (07.05) is not installed.');
+      const lines = String(text ?? '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 5000);
+      const map = active(d.c.company_id, d.c.code, 'biometric_user'); const off = Number(d.cfg.utcOffsetMinutes ?? 330);
+      const sign = off < 0 ? '-' : '+'; const tz = `${sign}${String(Math.floor(Math.abs(off) / 60)).padStart(2, '0')}:${String(Math.abs(off) % 60).padStart(2, '0')}`;
+      const id = startRun(d.actor, d.c.code, 'BIOMETRIC', 'INBOUND', { push: true, serial: d.serial, lines: lines.length });
+      const errors = []; let stored = 0; let replayed = 0; let refused = 0;
+      for (const line of lines) {
+        const [pin, at, status] = line.split('\t'); const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})$/.exec(String(at ?? '').trim());
+        if (!pin || !m) { errors.push({ ref: line.slice(0, 60), message: 'Not an attendance line (PIN, date and time, status).' }); continue; }
+        const st = Number(status ?? 0); const direction = [1, 2, 5].includes(st) ? 'OUT' : 'IN'; // 0 check-in, 1 check-out, 2 break out, 3 break in, 4 OT in, 5 OT out
+        try {
+          const r = await punches.punches.device(d.actor, { siteId: Number(d.cfg.siteId), employeeCode: map.get(String(pin).trim()) ?? String(pin).trim(), punchType: direction, deviceTime: `${m[1]}T${m[2]}${tz}`, deviceSerial: d.serial, clientUuid: `adms-${d.serial}-${String(pin).trim()}-${m[1]}T${m[2]}` });
+          if (r.replayed) replayed += 1; else if (r.result && r.result !== 'ACCEPTED') refused += 1; else stored += 1;
+        } catch (e) { errors.push({ ref: `${pin} ${m[1]} ${m[2]}`, message: String(e?.message ?? e).slice(0, 300) }); }
+      }
+      finishRun(d.actor, id, { records: stored, errors, detail: { serial: d.serial, lines: lines.length, stored, replayed, refusedByRules: refused, route: '/att/daily' } });
+      return `OK: ${lines.length}`;
+    },
+  };
+  const svc = { list, health, mappings, sync, runs, engine, adms };
   services.set(db, svc);
   if (jobs) {
     // the daily pull of the connectors set to sync on their own, as the role that owns their data (the same rules as a person's entry)
     jobs.register('admin.connectors.sync', async () => {
       let n = 0;
       for (const c of db.prepare("SELECT * FROM core_connectors WHERE status = 'ENABLED' AND is_active = 1 AND deleted_at IS NULL AND type IN ('biometric', 'maps')").all()) {
-        const cfg = JSON.parse(c.config_json); if (!cfg.autoSync) continue;
+        const cfg = JSON.parse(c.config_json); if (!cfg.autoSync || c.provider === 'zk_adms') continue; // a pushing device has nothing to pull
         const since = db.prepare("SELECT MAX(started_at) AS t FROM int_sync_runs WHERE company_id = ? AND connector_code = ? AND status IN ('SUCCEEDED', 'PARTIAL')").get(c.company_id, c.code).t ?? new Date(Date.now() - 86_400_000).toISOString();
         const actor = { companyId: c.company_id, user: `connector:${c.code}`, roles: [c.type === 'biometric' ? 'HRMGR' : 'PLANTMGR', 'ITADM'] };
         try { if (!context.flags.isOn(actor, CONNECTORS_FLAG)) continue; await (c.type === 'biometric' ? sync.biometric(actor, { connector: c.code, since }) : c.provider === 'telematics_http' ? sync.telematics(actor, { connector: c.code, since }) : null); n += 1; } catch { /* the run records the failure */ }

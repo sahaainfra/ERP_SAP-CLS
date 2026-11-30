@@ -1,7 +1,8 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { idempotency } from '../../platform/http/idempotency.js';
 import { parse } from '../../platform/validation/index.js';
+import { clientIp } from '../../platform/integrations/ipallow.js';
 import { createFlagService } from '../core/api.js';
 import { AREAS, createControlCenter } from './control.js';
 import { MAP_ENTITIES, createBusinessConnectors } from './connectors.js';
@@ -24,7 +25,7 @@ export const admin = {
   code: 'admin', name: 'Administration & Data Operations', routePrefix: '/api/v1/admin', ownerPart: '29.01',
   status: 'Enterprise Control Center: governance dashboard, maker-checker configuration changes, emergency controls, configuration snapshots and diff, onboarding checklist.',
   tables: ['adm_controls', 'adm_emergency_actions', 'adm_config_snapshots', 'int_mappings', 'int_sync_runs', 'api_clients', 'api_tokens', 'api_webhooks', 'api_webhook_deliveries', 'api_usage', 'xl_packs', 'xl_bulk_batches', 'mig_objects', 'mig_runs', 'mig_cutovers', 'ops_backups', 'ops_restore_tests', 'ops_backup_alerts', 'ops_restore_requests', 'arc_policies', 'arc_jobs', 'arc_records', 'arc_holds', 'arc_disposals', 'arc_erasures', 'hd_tickets', 'hd_ticket_notes', 'hd_corrections', 'hd_articles', 'hd_tour_views'], companyOptional: ['ops_backups', 'ops_restore_tests', 'ops_backup_alerts'], resources: ['dashboard', 'catalogue', 'areas', 'changes', 'emergency', 'snapshots', 'onboarding', 'connectors', 'api', 'bulk', 'migration', 'backups', 'archive', 'help'],
-  mount(api, { db, config, storagePath }) {
+  mount(api, { db, config, storagePath, publicApi }) {
     if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'adm_controls'").get()) return;
     const context = { db, environment: config.environment ?? 'development', flags: createFlagService({ db, environment: config.environment }) };
     const cc = createControlCenter(context);
@@ -72,6 +73,16 @@ export const admin = {
       r.post('/connectors/:code/validate-account', idem, wrap(async (req, res) => ok(res, await bc.sync.validateAccount(req.actor, { connector: code(req.params.code), ...parse(z.object({ ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/), accountNo: z.string().regex(/^\d{6,18}$/), name: z.string().trim().min(2).max(120) }).strict(), req.body) }), 201)));
       r.post('/connectors/:code/biometric', idem, wrap(async (req, res) => ok(res, await bc.sync.biometric(req.actor, { connector: code(req.params.code), ...parse(z.object({ since: z.string().max(40) }).strict(), req.body) }), 201)));
       r.post('/connectors/:code/telematics', idem, wrap(async (req, res) => ok(res, await bc.sync.telematics(req.actor, { connector: code(req.params.code), ...parse(z.object({ since: z.string().max(40) }).strict(), req.body) }), 201)));
+      // PACK-38 (ff.core.pack38): ZKTeco/eSSL devices push their punches (ADMS); no sign-in: a registered serial number from an allowed address is the proof.
+      // nginx forwards /iclock/ (the path the devices use) to /api/v1/integrations/iclock/ (infra/nginx/erp.conf).
+      if (publicApi) {
+        const iclock = Router(); const text = express.text({ type: () => true, limit: '2mb' }); const sn = (q) => parse(z.object({ SN: z.string().regex(/^[A-Za-z0-9_-]{4,40}$/) }).passthrough(), q).SN;
+        const plain = (res, body) => res.status(200).type('text/plain').send(body);
+        iclock.get('/cdata', (req, res) => plain(res, bc.adms.handshake(sn(req.query), clientIp(req))));
+        iclock.post('/cdata', text, wrap(async (req, res) => plain(res, await bc.adms.push(sn(req.query), clientIp(req), String(req.query.table ?? ''), typeof req.body === 'string' ? req.body : ''))));
+        iclock.get('/getrequest', (req, res) => plain(res, bc.adms.poll(sn(req.query), clientIp(req))));
+        publicApi.use('/integrations/iclock', iclock);
+      }
     }
     // ---- part 29.03: public API clients, webhooks, developer portal and usage (the gateway itself is mounted by app.js at /api/public)
     if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'api_clients'").get()) {

@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { SIGNATURE_HEADERS } from '../../../platform/integrations/verifiers.js';
+import { clientIp } from '../../../platform/integrations/ipallow.js';
 import { requirePermission } from '../../../platform/auth/index.js';
 import { parseChange, parseConnectorList, parseCreate, parseDisable, parseId, parseLogList } from './validators.js';
 
@@ -29,7 +31,7 @@ export function connectorRoutes(service, { idempotentRequired }) {
 export function webhookRoutes(service) {
   const r = Router();
   r.post('/webhooks/:connector', (req, res) =>
-    res.json({ data: service.receiveWebhook(req.params.connector, { rawBody: req.rawBody, body: req.body, headers: { 'x-signature': req.get('x-signature'), 'x-timestamp': req.get('x-timestamp'), 'x-delivery-id': req.get('x-delivery-id') } }) }),
+    res.json({ data: service.receiveWebhook(req.params.connector, { rawBody: req.rawBody, body: req.body, headers: Object.fromEntries(SIGNATURE_HEADERS.map((h) => [h, req.get(h)])), ip: clientIp(req) }) }), // PACK-38: every provider's signature headers and the caller's address
   );
   return r;
 }

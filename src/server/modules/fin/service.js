@@ -7,6 +7,8 @@ import { notificationsOf } from '../../platform/notify/index.js';
 import { workflowOf } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { itemsOf } from '../mdm/items.js';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { readTallyXml, voucherPreview } from './tally.js';
 
 // The chart of accounts, cost heads and cost codes, and the financial dimensions (part 06.05). A company's chart is copied from the template of a construction company (seed of migration 105) the first
 // time it is opened and then changed only through approved changes (fin_master_changes): the accounts manager proposes a new or changed group, account, item category mapping or a block (the project
@@ -474,6 +476,20 @@ export function createFinService({ db }) {
     return { rows: out, total: out.length, mapped: out.filter((r) => r.ok).length, unmapped: out.filter((r) => !r.ok).length, byGroup: Object.entries(groupsUsed).map(([group, n]) => ({ group, accounts: n })), unknownGroups: [...new Set(out.filter((r) => !r.groupId).map((r) => r.parent))] };
   }
   /** The mapped ledgers become one change, approved by the CFO like a new account; ledgers that do not map are left out and listed in the report. */
+  /** PACK-38 (ff.core.pack38): a Tally masters export (XML) through the same mapping report: its ledgers, its groups and what could not be read. */
+  function tallyMastersPreview(actor, { xml }) {
+    view(actor); if (!isEnabled(db, 'ff.core.pack38', { companyId: actor.companyId })) throw notFound('Reading Tally files is not switched on for this company.');
+    let t; try { t = readTallyXml(xml); } catch (e) { throw badRequest(e.message, [{ field: 'xml', message: e.message }]); }
+    if (!t.ledgers.length) throw badRequest('The file has no ledgers: export the masters (List of Accounts) from Tally as XML.', [{ field: 'xml', message: 'no LEDGER' }]);
+    const report = importPreview(actor, { format: 'TALLY', rows: t.ledgers.slice(0, 2000).map((l) => ({ name: l.name, parent: l.parent })) });
+    return { ...report, tally: { ledgers: t.ledgers.length, groups: t.groups.length, openingBalances: t.ledgers.filter((l) => l.openingBalance).map((l) => ({ name: l.name, openingBalance: l.openingBalance })), gstins: t.ledgers.filter((l) => l.gstin).map((l) => ({ name: l.name, gstin: l.gstin })), problems: t.problems } };
+  }
+  /** PACK-38 (ff.core.pack38): a Tally day book (XML) read against this chart: each voucher balanced or not, its ledgers known or not. Nothing is posted (D-897). */
+  function tallyVouchersPreview(actor, { xml }) {
+    view(actor); if (!isEnabled(db, 'ff.core.pack38', { companyId: actor.companyId })) throw notFound('Reading Tally files is not switched on for this company.');
+    let t; try { t = readTallyXml(xml); } catch (e) { throw badRequest(e.message, [{ field: 'xml', message: e.message }]); }
+    return { ...voucherPreview(db, actor.companyId, t.vouchers), problems: t.problems };
+  }
   function importSubmit(actor, { format, rows, reason }) {
     need(actor, 'fin.import', 'import a chart of accounts');
     const rep = importPreview(actor, { format, rows });
@@ -553,7 +569,7 @@ export function createFinService({ db }) {
     },
   };
 
-  return { ensureSetup, chart, account, costTree, dimensionRules, categoryMap, resolveCategory, validatePosting, checkPosting, schedule3, changes, importPreview, importSubmit, exportRows, decisions, may };
+  return { ensureSetup, chart, account, costTree, dimensionRules, categoryMap, resolveCategory, validatePosting, checkPosting, schedule3, changes, importPreview, importSubmit, tallyMastersPreview, tallyVouchersPreview, exportRows, decisions, may };
 }
 
 const services = new WeakMap();

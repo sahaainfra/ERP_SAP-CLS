@@ -577,6 +577,9 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/core/uoms', g: 'permission', k: 'core.calc.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/core/uoms', g: 'permission', k: 'core.calc.manage', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/core/webhooks/:connector', g: 'public', k: null, s: null, scope: 'company', rate: 'webhook', audit: true },
+  { m: 'GET', p: '/api/v1/integrations/iclock/cdata', g: 'public', k: null, s: 'admsSerial', scope: 'company', rate: 'webhook', audit: false }, // PACK-38: ZKTeco/eSSL handshake; proof: a registered serial from an allowed address
+  { m: 'POST', p: '/api/v1/integrations/iclock/cdata', g: 'public', k: null, s: 'admsSerial', scope: 'company', rate: 'webhook', audit: true }, // PACK-38: the device's attendance log (ATTLOG) into the device punch
+  { m: 'GET', p: '/api/v1/integrations/iclock/getrequest', g: 'public', k: null, s: 'admsSerial', scope: 'company', rate: 'webhook', audit: false }, // PACK-38: the device asks for commands; none are sent
   { m: 'GET', p: '/api/v1/iam/access-reviews', g: 'permission', k: 'iam.review.view', s: 'parseCampaignList', scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/iam/access-reviews', g: 'permission', k: 'iam.review.manage', s: 'parseCampaign', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/iam/access-reviews/:id', g: 'permission', k: 'iam.review.view', s: null, scope: 'company', rate: 'read', audit: false },
@@ -4230,6 +4233,8 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/fin/changes/:id/resubmit', g: 'permission', k: ['fin.costcode.edit','fin.coa.edit'], s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/fin/changes/:id/withdraw', g: 'permission', k: ['fin.costcode.edit','fin.coa.edit'], s: 'parseReason', scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/fin/import/preview', g: 'permission', k: 'fin.import', s: 'parseImportPreview', scope: 'company', rate: 'write', audit: true },
+  { m: 'POST', p: '/api/v1/fin/import/tally-xml/preview', g: 'permission', k: 'fin.import', s: 'parseTallyXml', scope: 'company', rate: 'write', audit: false }, // PACK-38: Tally masters XML through the mapping report
+  { m: 'POST', p: '/api/v1/fin/journals/tally-xml/preview', g: 'permission', k: 'fin.import', s: 'parseTallyXml', scope: 'company', rate: 'write', audit: false }, // PACK-38: Tally day book XML read against the chart, nothing posted
   { m: 'POST', p: '/api/v1/fin/import', g: 'permission', k: 'fin.import', s: 'parseImportSubmit', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/mdm/resource-rates', g: 'permission', k: 'mdm.analyse.view', s: 'parseRateList', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/mdm/resource-rates/lookup', g: 'permission', k: 'mdm.analyse.view', s: 'parseRateLookup', scope: 'company', rate: 'read', audit: false },

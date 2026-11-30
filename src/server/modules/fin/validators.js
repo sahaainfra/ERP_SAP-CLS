@@ -262,3 +262,6 @@ export const parseIcRecon = (q) => parse(z.object({ asOf: date.optional() }).str
 export const parseConsolidation = (q) => parse(z.object({ period, basis: z.enum(['MONTH', 'QUARTER', 'YTD', 'YEAR']).optional() }).strict(), q);
 export const parseJvShare = (b) => parse(z.object({ id: id.optional(), projectId: id, partnerName: z.string().trim().min(2).max(200).optional(), partnerId: id.nullable().optional(), partnerCompanyId: id.nullable().optional(), sharePct: z.number().gt(0).lt(100), role: z.enum(['LEAD', 'MEMBER']).optional(), validFrom: date.nullable().optional() }).strict(), b);
 export const parseJvQuery = (q) => parse(z.object({ projectId: id, from: date.optional(), to: date.optional() }).strict(), q);
+
+/** PACK-38: a Tally XML export, as text (the client reads the file; Tally's UTF-16 files are decoded there). */
+export const parseTallyXml = (b) => parse(z.object({ xml: z.string().min(20).max(5_000_000) }).strict(), b);
