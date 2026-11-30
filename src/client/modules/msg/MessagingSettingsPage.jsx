@@ -7,6 +7,7 @@ import { authHeaders } from '../../platform/api/index.js';
 import { Field, can, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Messaging Settings (Administration, part 05.02, section 7.3): the windows for editing and deleting, how long messages are kept, the limits on files, the policy of read receipts and the call provider. A change is a
 // new version that waits for a second person to approve it and is in force from its date; the history of versions stays below. Legal holds on conversations are placed and released here.
@@ -17,6 +18,7 @@ const lines = (a) => (a ?? []).join('\n');
 const split = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
 
 function Holds({ canManage }) {
+  const t = useT('msg');
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['msg', 'holds'], queryFn: configApi.holds, retry: false, enabled: canManage });
   const [conv, setConv] = useState('');
@@ -27,26 +29,27 @@ function Holds({ canManage }) {
   const place = async (e) => { e.preventDefault(); setError(null); try { await configApi.place(Number(conv), reason); setConv(''); setReason(''); refresh(); } catch (er) { setError(errorInfo(er)); } };
   const release = async (h) => { const why = window.prompt('Why is this hold being released? (another person than the one who placed it)') ?? ''; if (why.trim().length < 5) return; try { await configApi.release(h.id, why.trim()); refresh(); } catch (er) { setError(errorInfo(er)); } };
   return (
-    <section aria-labelledby="hold-title" data-testid="holds"><h2 id="hold-title">Legal holds</h2>
-      <p className="muted small">A conversation under hold keeps every message, even deleted ones, whatever the retention settings say.</p>
-      <form className="srch-form" onSubmit={place} noValidate aria-label="Place a legal hold">
-        <Field label="Conversation number" name="conversation" error={error}><input inputMode="numeric" value={conv} onChange={(e) => setConv(e.target.value)} data-testid="hold-conv" /></Field>
-        <Field label="Reason" name="reason" error={error}><input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} data-testid="hold-reason" /></Field>
-        <button type="submit" className="btn btn-primary" disabled={!conv || reason.trim().length < 5} data-testid="hold-place">Place the hold</button>
+    <section aria-labelledby="hold-title" data-testid="holds"><h2 id="hold-title">{t('messagingSettings.legalHolds')}</h2>
+      <p className="muted small">{t('messagingSettings.aConversationUnderHold')}</p>
+      <form className="srch-form" onSubmit={place} noValidate aria-label={t('messagingSettings.placeALegalHold')}>
+        <Field label={t('messagingSettings.conversationNumber')} name="conversation" error={error}><input inputMode="numeric" value={conv} onChange={(e) => setConv(e.target.value)} data-testid="hold-conv" /></Field>
+        <Field label={t('messagingSettings.reason')} name="reason" error={error}><input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} data-testid="hold-reason" /></Field>
+        <button type="submit" className="btn btn-primary" disabled={!conv || reason.trim().length < 5} data-testid="hold-place">{t('messagingSettings.placeTheHold')}</button>
       </form>
       {error?.form && <p className="field-error" role="alert">{error.form}</p>}
-      {q.isPending && <Skeleton label="Loading holds" rows={1} />}
-      {q.data && q.data.length === 0 && <p className="muted">No conversation is under hold.</p>}
+      {q.isPending && <Skeleton label={t('messagingSettings.loadingHolds')} rows={1} />}
+      {q.data && q.data.length === 0 && <p className="muted">{t('messagingSettings.noConversationIsUnder')}</p>}
       {q.data && q.data.length > 0 && (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Holds"><table className="grid"><thead><tr><th>Conversation</th><th>Reason</th><th>Placed</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
-          <tbody>{q.data.map((h) => <tr key={h.id} data-testid="hold-row"><th scope="row" data-label="Conversation">{h.title} (#{h.conversationId})</th><td data-label="Reason">{h.reason}</td><td data-label="Placed">{h.placedBy}, {formatDate(h.placedAt)}</td><td data-label="Status">{h.active ? 'Under hold' : `Released ${formatDate(h.releasedAt)}`}</td><td>{h.active && <button type="button" className="btn btn-small" onClick={() => release(h)}>Release</button>}</td></tr>)}</tbody></table></div>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('messagingSettings.holds')}><table className="grid"><thead><tr><th>{t('messagingSettings.conversation')}</th><th>{t('messagingSettings.reason')}</th><th>{t('messagingSettings.placed')}</th><th>{t('messagingSettings.status')}</th><th><span className="sr-only">{t('messagingSettings.actions')}</span></th></tr></thead>
+          <tbody>{q.data.map((h) => <tr key={h.id} data-testid="hold-row"><th scope="row" data-label="Conversation">{h.title} (#{h.conversationId})</th><td data-label="Reason">{h.reason}</td><td data-label="Placed">{h.placedBy}, {formatDate(h.placedAt)}</td><td data-label="Status">{h.active ? t('messagingSettings.underHold') : `Released ${formatDate(h.releasedAt)}`}</td><td>{h.active && <button type="button" className="btn btn-small" onClick={() => release(h)}>{t('messagingSettings.release')}</button>}</td></tr>)}</tbody></table></div>
       )}
     </section>
   );
 }
 
 export default function MessagingSettingsPage({ session }) {
-  usePageTitle('Messaging Settings');
+  const t = useT('msg');
+  usePageTitle(t('messagingSettings.messagingSettings'));
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['msg', 'config'], queryFn: configApi.get, retry: false });
   const [f, setF] = useState(null);
@@ -55,7 +58,7 @@ export default function MessagingSettingsPage({ session }) {
   useEffect(() => { if (q.data && !f) setF({ ...q.data.config, stunText: lines(q.data.config.stunUrls), turnText: lines(q.data.config.turnUrls), effectiveFrom: new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10), reason: '' }); }, [q.data, f]);
   if (q.error?.status === 403) return <NoPermission what="the messaging settings" permission="msg.settings.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  if (q.isPending || !f) return <Skeleton label="Loading the settings" rows={4} />;
+  if (q.isPending || !f) return <Skeleton label={t('messagingSettings.loadingTheSettings')} rows={4} />;
   const d = q.data;
   const set = (p) => setF((cur) => ({ ...cur, ...p }));
   const submit = async (e) => {
@@ -67,33 +70,33 @@ export default function MessagingSettingsPage({ session }) {
   const editable = d.canEdit && !d.pending;
   return (
     <section aria-labelledby="ms-title" data-testid="messaging-settings">
-      <PageHeader id="ms-title" title={"Messaging Settings"} subtitle={<>Version {d.config.version || 'default'} is in force{d.config.effectiveFrom ? ` since ${formatDate(d.config.effectiveFrom)}` : ''}. A change is approved by a second person and applies from the date you choose.</>} />
-      {d.pending && <p role="status" className="notice" data-testid="ms-pending">Version {d.pending.version} waits for approval (sent by {d.pending.by}). Only one change can wait at a time.</p>}
+      <PageHeader id="ms-title" title={t('messagingSettings.messagingSettings')} subtitle={<>{t('messagingSettings.version')}{' '}{d.config.version || t('messagingSettings.default')}{' '}{t('messagingSettings.isInForce')}{d.config.effectiveFrom ? ` since ${formatDate(d.config.effectiveFrom)}` : ''}{t('messagingSettings.aChangeIsApproved')}</>} />
+      {d.pending && <p role="status" className="notice" data-testid="ms-pending">{t('messagingSettings.versionWaitsForApproval', { version: d.pending.version ?? '', by: d.pending.by ?? '' })}</p>}
       {notice && <p role="status" className="notice" data-testid="ms-notice">{notice}</p>}
-      <form className="card form-grid" onSubmit={submit} noValidate aria-label="Messaging settings" data-testid="ms-form">
-        <fieldset disabled={!editable}><legend>Windows, retention and limits</legend>
+      <form className="card form-grid" onSubmit={submit} noValidate aria-label={t('messagingSettings.messagingSettings2')} data-testid="ms-form">
+        <fieldset disabled={!editable}><legend>{t('messagingSettings.windowsRetentionAndLimits')}</legend>
           {NUM.map(([k, label, min, max]) => <Field key={k} label={label} name={k} error={error}><input type="number" min={min} max={max} value={f[k]} onChange={(e) => set({ [k]: e.target.value })} data-testid={`ms-${k}`} /></Field>)}
-          <label className="field field-inline"><span>Require read receipts (people cannot hide that they read)</span><input type="checkbox" checked={Boolean(f.enforceReadReceipts)} onChange={(e) => set({ enforceReadReceipts: e.target.checked })} data-testid="ms-enforce" /></label>
+          <label className="field field-inline"><span>{t('messagingSettings.requireReadReceiptsPeople')}</span><input type="checkbox" checked={Boolean(f.enforceReadReceipts)} onChange={(e) => set({ enforceReadReceipts: e.target.checked })} data-testid="ms-enforce" /></label>
         </fieldset>
-        <fieldset disabled={!editable}><legend>Calls</legend>
-          <label className="field field-inline"><span>Calls are allowed</span><input type="checkbox" checked={Boolean(f.callsEnabled)} onChange={(e) => set({ callsEnabled: e.target.checked })} /></label>
-          <Field label="Provider" name="callProvider" error={error}><select value={f.callProvider} onChange={(e) => set({ callProvider: e.target.value })} data-testid="ms-provider"><option value="WEBRTC">Built in (WebRTC with your STUN and TURN servers)</option><option value="EXTERNAL">An external meeting provider</option></select></Field>
-          {f.callProvider === 'EXTERNAL' && <Field label="Address of the provider (https://)" name="providerBaseUrl" error={error}><input value={f.providerBaseUrl} onChange={(e) => set({ providerBaseUrl: e.target.value })} data-testid="ms-provider-url" /></Field>}
-          <Field label="STUN servers (one a line)" name="stunUrls" error={error}><textarea rows="2" value={f.stunText} onChange={(e) => set({ stunText: e.target.value })} /></Field>
-          <Field label="TURN servers (one a line)" name="turnUrls" error={error}><textarea rows="2" value={f.turnText} onChange={(e) => set({ turnText: e.target.value })} /></Field>
-          <Field label="TURN shared secret (leave as it is to keep the present one)" name="turnSecret" error={error}><input type="password" autoComplete="off" value={f.turnSecret ?? ''} placeholder={d.config.turnSecret ? '••••••' : ''} onChange={(e) => set({ turnSecret: e.target.value })} /></Field>
-          <p className="muted small">Calls are never recorded.</p>
+        <fieldset disabled={!editable}><legend>{t('messagingSettings.calls')}</legend>
+          <label className="field field-inline"><span>{t('messagingSettings.callsAreAllowed')}</span><input type="checkbox" checked={Boolean(f.callsEnabled)} onChange={(e) => set({ callsEnabled: e.target.checked })} /></label>
+          <Field label={t('messagingSettings.provider')} name="callProvider" error={error}><select value={f.callProvider} onChange={(e) => set({ callProvider: e.target.value })} data-testid="ms-provider"><option value="WEBRTC">{t('messagingSettings.builtInWebrtcWith')}</option><option value="EXTERNAL">{t('messagingSettings.anExternalMeetingProvider')}</option></select></Field>
+          {f.callProvider === 'EXTERNAL' && <Field label={t('messagingSettings.addressOfTheProvider')} name="providerBaseUrl" error={error}><input value={f.providerBaseUrl} onChange={(e) => set({ providerBaseUrl: e.target.value })} data-testid="ms-provider-url" /></Field>}
+          <Field label={t('messagingSettings.stunServersOneA')} name="stunUrls" error={error}><textarea rows="2" value={f.stunText} onChange={(e) => set({ stunText: e.target.value })} /></Field>
+          <Field label={t('messagingSettings.turnServersOneA')} name="turnUrls" error={error}><textarea rows="2" value={f.turnText} onChange={(e) => set({ turnText: e.target.value })} /></Field>
+          <Field label={t('messagingSettings.turnSharedSecretLeave')} name="turnSecret" error={error}><input type="password" autoComplete="off" value={f.turnSecret ?? ''} placeholder={d.config.turnSecret ? '••••••' : ''} onChange={(e) => set({ turnSecret: e.target.value })} /></Field>
+          <p className="muted small">{t('messagingSettings.callsAreNeverRecorded')}</p>
         </fieldset>
-        <fieldset disabled={!editable}><legend>This change</legend>
-          <Field label="In force from" name="effectiveFrom" error={error}><input type="date" value={f.effectiveFrom} onChange={(e) => set({ effectiveFrom: e.target.value })} data-testid="ms-from" /></Field>
-          <Field label="Reason (required)" name="reason" error={error}><textarea rows="2" value={f.reason} maxLength={500} onChange={(e) => set({ reason: e.target.value })} data-testid="ms-reason" /></Field>
+        <fieldset disabled={!editable}><legend>{t('messagingSettings.thisChange')}</legend>
+          <Field label={t('messagingSettings.inForceFrom')} name="effectiveFrom" error={error}><input type="date" value={f.effectiveFrom} onChange={(e) => set({ effectiveFrom: e.target.value })} data-testid="ms-from" /></Field>
+          <Field label={t('messagingSettings.reasonRequired')} name="reason" error={error}><textarea rows="2" value={f.reason} maxLength={500} onChange={(e) => set({ reason: e.target.value })} data-testid="ms-reason" /></Field>
         </fieldset>
-        {error?.form && <p className="field-error" role="alert" data-testid="ms-error">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
-        <div className="actions">{d.canEdit && <button type="submit" className="btn btn-primary btn-large" disabled={!editable || f.reason.trim().length < 5} data-testid="ms-submit">Send for approval</button>}<button type="button" className="btn" onClick={exportJson} data-testid="ms-export">Export the settings</button></div>
+        {error?.form && <p className="field-error" role="alert" data-testid="ms-error">{error.form}{error.correlationId && <>{' '}{t('messagingSettings.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
+        <div className="actions">{d.canEdit && <button type="submit" className="btn btn-primary btn-large" disabled={!editable || f.reason.trim().length < 5} data-testid="ms-submit">{t('messagingSettings.sendForApproval')}</button>}<button type="button" className="btn" onClick={exportJson} data-testid="ms-export">{t('messagingSettings.exportTheSettings')}</button></div>
       </form>
-      <h2>History</h2>
-      {d.history.length === 0 ? <EmptyState compact title="No change yet" message="The defaults are in force. A change you send for approval appears here." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="History of the settings"><table className="grid"><thead><tr><th>Version</th><th>Status</th><th>In force from</th><th>By</th><th>Reason</th><th>Sent</th></tr></thead>
+      <h2>{t('messagingSettings.history')}</h2>
+      {d.history.length === 0 ? <EmptyState compact title={t('messagingSettings.noChangeYet')} message="The defaults are in force. A change you send for approval appears here." /> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('messagingSettings.historyOfTheSettings')}><table className="grid"><thead><tr><th>{t('messagingSettings.version')}</th><th>{t('messagingSettings.status')}</th><th>{t('messagingSettings.inForceFrom')}</th><th>{t('messagingSettings.by')}</th><th>{t('messagingSettings.reason')}</th><th>{t('messagingSettings.sent')}</th></tr></thead>
           <tbody>{d.history.map((h) => <tr key={h.id} data-testid="ms-history-row"><th scope="row" data-label="Version">{h.version}</th><td data-label="Status"><StatusBadge status={STATUS[h.status][0]} label={STATUS[h.status][1]} /></td><td data-label="In force from">{formatDate(h.effectiveFrom)}</td><td data-label="By">{h.by}</td><td data-label="Reason">{h.reason}</td><td data-label="Sent">{formatDateTime(h.at)}</td></tr>)}</tbody></table></div>
       )}
       <Holds canManage={can(session, 'msg.legal_hold.manage')} />

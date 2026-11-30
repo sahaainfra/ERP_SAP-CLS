@@ -67,6 +67,7 @@ import pol_area from './en/pol.js';
 import iam_area from './en/iam.js';
 import core_area from './en/core.js';
 import uix_area from './en/uix.js';
+import msg_area from './en/msg.js';
 
 // One file per area (part 166.4, D-682): the server and the tests read the whole text here; the screens fetch an area when a page first needs it.
 export default {
@@ -138,4 +139,5 @@ export default {
   iam: iam_area,
   core: core_area,
   uix: uix_area,
+  msg: msg_area,
 };
