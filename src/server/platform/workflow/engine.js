@@ -786,5 +786,5 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
   const stepOf = (instanceId, code) => { const i = db.prepare('SELECT steps_json FROM wf_instances WHERE id = ?').get(instanceId); return i ? unpackSteps(i.steps_json).steps.find((x) => x.code === code) ?? null : null; };
   const instanceRow = (id) => db.prepare('SELECT * FROM wf_instances WHERE id = ?').get(id);
 
-  return { clock: () => now(), stepOf, instanceRow, taskDetail, configure: (p) => Object.assign(policy, p), setClock: (fn) => { now = fn; }, taskAccess, submit, resubmit, act, withdraw, cancel, assign, watch, get, forDocument, history, listTasks, openCount, listInstances, monitor, sweepSla, escalateInstance, isLocked, abandon, reassignOriginator, activeDefinition, present, loadInstance, iamMode, holders };
+  return { clock: () => now(), businessDay: () => today(), stepOf, instanceRow, taskDetail, configure: (p) => Object.assign(policy, p), setClock: (fn) => { now = fn; }, taskAccess, submit, resubmit, act, withdraw, cancel, assign, watch, get, forDocument, history, listTasks, openCount, listInstances, monitor, sweepSla, escalateInstance, isLocked, abandon, reassignOriginator, activeDefinition, present, loadInstance, iamMode, holders };
 }
