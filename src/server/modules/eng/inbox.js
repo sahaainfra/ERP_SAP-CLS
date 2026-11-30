@@ -13,7 +13,7 @@ import { todayIST } from '../../../shared/dates.js';
 // in bulk where the policy of the document type allows, approving from a secure link, and the documents I raised or follow. Nothing here decides for anyone: the
 // decision is always the approver's own act, taken through the workflow engine (the same checks as at the Workflow Instance page).
 const iso = () => new Date().toISOString();
-const day = () => todayIST(new Date(iso()));
+const day = () => todayIST();
 const SELF = 'SELF';
 const LARGE = 1_000_000; // rupees: a document this large is always flagged
 export const DEFAULT_POLICIES = [

@@ -13,7 +13,7 @@ import { todayIST } from '../../../shared/dates.js';
 // Authority limits, the escalation hierarchy, SLA settings with the working-hours calendar, and delegations (part 04.02).
 const ROLE_CODES = new Set(ROLE_TEMPLATES.map((r) => r.code));
 const iso = () => new Date().toISOString();
-const day = () => todayIST(new Date(iso()));
+const day = () => todayIST();
 const SCOPES = ['COMPANY', 'DEPARTMENT', 'PROJECT'];
 
 /** The management hierarchy of the reference (FR-07): Site, Project, Regional, Head Office, Director. Each level lists the roles that answer there. */

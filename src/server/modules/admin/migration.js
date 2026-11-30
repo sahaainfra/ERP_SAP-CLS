@@ -202,7 +202,7 @@ export function createMigrationCockpit(context) {
     }
     if (o.kind === 'OPENING_TB') {
       const gl = glOf(db); if (!gl?.journals) throw unprocessable('The general ledger (23.01) is not installed.');
-      const fy = findFinancialYear(db, actor.companyId, controls.date ?? todayIST(new Date(iso())));
+      const fy = findFinancialYear(db, actor.companyId, controls.date ?? todayIST());
       if (!fy) return { records: 0, errors: [{ line: 0, errors: [{ column: null, message: 'There is no financial year to date the opening balances on.' }] }], reconciliation: [] };
       const acc = db.prepare('SELECT id, code FROM fin_accounts WHERE company_id = ? AND code = ? AND deleted_at IS NULL');
       const errors = []; const lines = [];

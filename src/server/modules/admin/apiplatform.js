@@ -226,7 +226,7 @@ export function createApiPlatform(context, { jobs, scheduler, bus } = {}) {
   }
   const usage = db.prepare(`INSERT INTO api_usage (company_id, client_ref, day, endpoint_id, calls, errors, throttled, total_ms, source_type) VALUES (?, ?, ?, ?, 1, ?, ?, ?, 'gateway')
     ON CONFLICT (client_ref, day, endpoint_id) DO UPDATE SET calls = calls + 1, errors = errors + excluded.errors, throttled = throttled + excluded.throttled, total_ms = total_ms + excluded.total_ms`);
-  const record = (c, endpointId, started, status) => { try { usage.run(c.company_id, c.id, todayIST(new Date(iso())), endpointId, status >= 400 && status !== 429 ? 1 : 0, status === 429 ? 1 : 0, Math.round(performance.now() - started)); } catch { /* counting never breaks a call */ } };
+  const record = (c, endpointId, started, status) => { try { usage.run(c.company_id, c.id, todayIST(), endpointId, status >= 400 && status !== 429 ? 1 : 0, status === 429 ? 1 : 0, Math.round(performance.now() - started)); } catch { /* counting never breaks a call */ } };
   const matchRoute = (method, version, path) => {
     for (const e of CATALOGUE) {
       if (e.version !== version || e.method !== method) continue;
@@ -262,7 +262,7 @@ export function createApiPlatform(context, { jobs, scheduler, bus } = {}) {
       const hit = matchRoute(req.method, version, path);
       if (!hit) return fail(404, 'NOT_FOUND', 'No such public API route; see the catalogue in the developer portal.');
       const { entry } = hit; const started = performance.now();
-      if (entry.sunset && entry.sunset < todayIST(new Date(iso()))) { record(c, entry.id, started, 410); return fail(410, 'GONE', `${entry.path} was retired on ${entry.sunset}; use ${entry.replacement}.`); }
+      if (entry.sunset && entry.sunset < todayIST()) { record(c, entry.id, started, 410); return fail(410, 'GONE', `${entry.path} was retired on ${entry.sunset}; use ${entry.replacement}.`); }
       if (entry.deprecated) res.set({ deprecation: `@${Math.floor(Date.parse(entry.deprecated) / 1000)}`, sunset: new Date(`${entry.sunset}T00:00:00Z`).toUTCString(), link: `</api/public${entry.replacement}>; rel="successor-version"` });
       if (!scopes.includes(entry.scope)) { record(c, entry.id, started, 403); return fail(403, 'INSUFFICIENT_SCOPE', `This route needs the scope ${entry.scope}.`, { 'www-authenticate': `Bearer error="insufficient_scope", scope="${entry.scope}"` }); }
       const rl = throttle(c); res.set({ 'ratelimit-limit': String(rl.limit), 'ratelimit-remaining': String(rl.remaining) });

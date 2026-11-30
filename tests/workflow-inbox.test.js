@@ -4,7 +4,7 @@ import '../src/server/modules/registry.js';
 import { evidenceProviders, workflowOf } from '../src/server/platform/workflow/index.js';
 import { setupCompany, startApi } from './helpers.js';
 
-import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
+import { clockNow, todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 04.03: the approval inbox, the task drawer and its evidence, approving in bulk, approving from a secure link, the documents I follow.
 // T-01 the inbox shows a person's own tasks (and what is delegated to them) with the right time colour; T-02 bulk approval refuses what the policy refuses, with reasons;
 // T-03 a link works once, expires, and above the threshold needs the person to sign in.
@@ -69,7 +69,7 @@ test('T-01 FR-01 FR-08 the inbox shows only my tasks (and what is delegated to m
   assert.equal((await api.call('GET', `${W}/inbox?sort=nonsense`, pm)).status, 400);
   assert.equal((await api.call('GET', `${W}/inbox?docType=X&extra=1`, pm)).status, 400);
   // delegations: a person with a delegation sees the delegator's tasks, marked on behalf of
-  const D = (n) => todayIST(new Date(Date.now() + n * 86_400_000));
+  const D = (n) => todayIST(new Date(clockNow().getTime() + n * 86_400_000));
   const del = await api.call('POST', `${W}/delegations`, { ...pm, headers: key('g'), body: { delegate: 'del1', docTypes: ['ENG_SAMPLE_DOC'], from: D(0), to: D(3), reason: 'On site visits' } });
   assert.equal(del.status, 201, JSON.stringify(del.json));
   const cover = await inbox(api, as('SE', 'del1'));

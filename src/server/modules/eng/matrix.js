@@ -19,7 +19,7 @@ const ROLE_CODES = new Set(ROLE_TEMPLATES.map((r) => r.code));
 const roleName = (code) => ROLE_TEMPLATES.find((r) => r.code === code)?.name ?? code;
 const SCOPES = ['COMPANY', 'DEPARTMENT', 'PROJECT'];
 const iso = () => new Date().toISOString();
-const day = () => todayIST(new Date(iso()));
+const day = () => todayIST();
 export const rupees = (paise) => (paise == null ? null : paise / 100);
 const money = (rupeesValue) => formatINR(rupeesValue);
 

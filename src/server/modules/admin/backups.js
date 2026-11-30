@@ -56,7 +56,7 @@ export function createBackupService(context, { jobs, scheduler, storagePath, con
   const offsite = config.backupOffsiteDir ?? join(storagePath, 'backups-offsite');
   const restoreRoot = join(storagePath, 'restore-tests');
   const secret = config.backupKey ?? config.vaultKey ?? 'development-backup-key-not-for-production-use';
-  const param = (key) => Number(createParameterStore(db).get(key, { companyId: null, date: todayIST(new Date(iso())) }));
+  const param = (key) => Number(createParameterStore(db).get(key, { companyId: null, date: todayIST() }));
   const guard = (actor, key) => {
     if (!Number.isSafeInteger(actor?.companyId) || actor.companyId < 1 || !context.flags.isOn(actor, BACKUP_FLAG)) throw notFound('Backup and DR are not enabled for this company.');
     if (key && !hasPermissionAnywhere(actor, key)) throw forbidden(`You may not do this (permission ${key}).`);

@@ -197,7 +197,7 @@ export const ui = {
       runtime.jobs.register(RECONCILE_JOB, (ctx) => { const r = searchApi.index.reconcile(); ctx.log(`Checked ${r.checked}, indexed ${r.indexed}, removed ${r.removed}`); return r; }, { maxAttempts: 2, description: 'Indexes the records that changed or appeared without an event, and drops the ones that are gone.' });
       runtime.jobs.register('ui.search_purge', (ctx) => {
         let removed = 0;
-        for (const c of db.prepare('SELECT id FROM org_companies').all()) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: todayIST(new Date()) })));
+        for (const c of db.prepare('SELECT id FROM org_companies').all()) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: todayIST() })));
         ctx.log(`Removed ${removed} old search(es)`);
         return { removed };
       }, { maxAttempts: 1, description: 'Removes the text of searches older than the retention period.' });

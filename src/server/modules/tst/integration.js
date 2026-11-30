@@ -65,8 +65,8 @@ export function createIntegrationService(context, { jobs, scheduler, bus, root =
   const { db } = context;
   const has = (t) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t));
   const columnsOf = (t) => new Set(db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name));
-  const target = (companyId) => Number(createParameterStore(db).get(TARGET_KEY, { companyId, date: todayIST(new Date(iso())) }));
-  const stuckMinutes = (companyId) => Number(createParameterStore(db).get(STUCK_KEY, { companyId, date: todayIST(new Date(iso())) }));
+  const target = (companyId) => Number(createParameterStore(db).get(TARGET_KEY, { companyId, date: todayIST() }));
+  const stuckMinutes = (companyId) => Number(createParameterStore(db).get(STUCK_KEY, { companyId, date: todayIST() }));
   const guard = (actor, key) => {
     if (!Number.isSafeInteger(actor?.companyId) || actor.companyId < 1 || !context.flags.isOn(actor, INTEGRATION_FLAG)) throw notFound('Integration testing is not enabled for this company.');
     if (key) assertPermissionAnywhere(actor, key);

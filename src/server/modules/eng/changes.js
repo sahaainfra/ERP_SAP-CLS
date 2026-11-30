@@ -13,7 +13,7 @@ export const CONFIG_DOC = 'WF_CONFIG';
 export const DELEGATION_DOC = 'WF_DELEGATION';
 export const BIG_LIMIT_RUPEES = 10_000_000; // above ₹1 Cr the director also approves
 const iso = () => new Date().toISOString();
-const day = () => todayIST(new Date(iso()));
+const day = () => todayIST();
 const dayBefore = (d) => new Date(new Date(`${d}T00:00:00Z`).getTime() - 86_400_000).toISOString().slice(0, 10);
 
 const step = (code, name, approvers, when = null) => ({ code, name, type: 'approval', mode: 'single', approvers, slaHours: 24, requireAttachment: false, checklist: [], when, notify: [], action: null });

@@ -23,7 +23,7 @@ export function registerWeatherProviders(registry) {
       },
     },
     async health() { return { message: 'Sandbox weather ready.' }; },
-    sample: { operation: 'weather', payload: () => ({ siteId: 0, date: todayIST(new Date()) }) },
+    sample: { operation: 'weather', payload: () => ({ siteId: 0, date: todayIST() }) },
   });
   registry.register({
     type: 'maps', provider: 'weather_http', label: 'Weather HTTP API', description: 'Reads a weather observation from a JSON service: GET {base URL}{path}?lat=&lng=&date= with a bearer key. The answer holds rainfallMm, tempMin, tempMax, humidityPct and windKmh.',

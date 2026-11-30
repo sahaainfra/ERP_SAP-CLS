@@ -28,7 +28,7 @@ export const submittalList = defineList({
 
 /** BR-01: what the purchase order should do with an item. Procurement (15.03, 15.05) calls this; the answer is OK, WARN or BLOCK with the reason. */
 export function procurementCheck(db, { companyId, projectId, itemId = null, material = null, make = null }) {
-  const store = createParameterStore(db); const mode = String(store.get('engg.po_mar_control', { companyId, date: todayIST(new Date()) }) ?? 'WARN').toUpperCase();
+  const store = createParameterStore(db); const mode = String(store.get('engg.po_mar_control', { companyId, date: todayIST() }) ?? 'WARN').toUpperCase();
   const where = ["x.company_id = ?", 'x.org_project_id = ?', "x.submittal_type = 'MAR'", 'x.deleted_at IS NULL', "x.status <> 'CANCELLED'"]; const params = [companyId, projectId]; const match = [];
   if (itemId) { match.push('x.item_id = ?'); params.push(itemId); } if (material) { match.push('lower(x.material_ref) = lower(?)'); params.push(material); }
   if (!match.length) return { status: 'OK', reason: 'NO_ITEM', message: 'Name the item or the material to check.', mode, approvedMakes: [] };

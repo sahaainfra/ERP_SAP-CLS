@@ -130,7 +130,7 @@ export function createDocumentOps({ db, service, storage }) {
     if (length === null) throw notFound('The stored file is missing.');
     if (length > WATERMARK_MAX_BYTES) throw unprocessable('The shared revision exceeds the watermark size limit.');
     const out = await watermark(await readAll(storage.createReadStream(revision.storageKey)), revision.extension,
-      'EXTERNAL COPY', `Issued to ${recipient} on ${todayIST(new Date())}`);
+      'EXTERNAL COPY', `Issued to ${recipient} on ${todayIST()}`);
     if (!out.applied) throw unprocessable('The shared revision could not be watermarked.');
     return { buffer: out.buffer, extension: revision.extension };
   }

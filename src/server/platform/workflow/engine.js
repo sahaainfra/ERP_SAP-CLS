@@ -9,7 +9,7 @@ import { sodOf } from '../sod/index.js';
 import { meets, packSteps, unpackSteps } from './definition.js';
 import { systemActions, workflowResolvers, workflowTypes } from './registry.js';
 
-import { todayIST } from '../../../shared/dates.js';
+import { todayIST, clockNow } from '../../../shared/dates.js';
 /**
  * The workflow engine (part 04.01): one engine for every approval-controlled document. A module registers its document type (registry.js) and calls
  * submit(); the engine resolves who must decide, makes the tasks, takes the decisions, and tells the module the outcome through its hooks and through
@@ -34,7 +34,8 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
     if (!iamCache.has(companyId)) iamCache.set(companyId, Boolean(db.prepare('SELECT 1 FROM iam_users WHERE company_id = ? LIMIT 1').get(companyId)));
     return iamCache.get(companyId);
   };
-  const today = () => todayIST(new Date(iso()));
+  // the business day: the shared clock (clockNow, which a test may fix with ERP_TEST_NOW), moved by however far setClock moved this engine's clock
+  const today = () => todayIST(new Date(clockNow().getTime() + (now().getTime() - Date.now())));
 
   /** The people who hold a role in a part of the company now: by an assignment that covers it, or by the roles recorded on their account (the whole company). */
   function holders(companyId, role, scope = {}) {

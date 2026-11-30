@@ -34,7 +34,7 @@ export function accountabilityOf(db) {
 
 function createAccountability(db) {
   const iso = () => new Date().toISOString();
-  const day = () => todayIST(new Date(iso()));
+  const day = () => todayIST();
 
   /** The process a document type belongs to, from the templates (a company's own template overrides the shared one). */
   function processOf(companyId, docType) {
