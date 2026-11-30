@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useT } from '../../../platform/i18n/index.js';
 
 const NEXT = { none: 'allow', allow: 'deny', deny: 'none' };
 const LABEL = { allow: 'Allow', deny: 'Deny', none: '-' };
@@ -9,6 +10,7 @@ const LABEL = { allow: 'Allow', deny: 'Deny', none: '-' };
  * click moves a cell through empty, allow and deny, and `onChange` gets the new map. Marked cells are sensitive permissions.
  */
 export default function PermissionMatrix({ registry, grants, editable = false, onChange }) {
+  const t = useT('iam');
   const [module, setModule] = useState('');
   const [q, setQ] = useState('');
   const modules = useMemo(() => [...new Set(registry.map((p) => p.module))].sort(), [registry]);
@@ -45,25 +47,25 @@ export default function PermissionMatrix({ registry, grants, editable = false, o
   return (
     <div>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search permissions</span><input type="search" placeholder="Search permissions" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <label className="field field-inline"><span className="sr-only">Module</span>
-          <select aria-label="Module" value={module} onChange={(e) => setModule(e.target.value)}>
-            <option value="">All modules</option>
+        <label className="field field-inline"><span className="sr-only">{t('permissionMatrix.searchPermissions')}</span><input type="search" placeholder={t('permissionMatrix.searchPermissions')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('permissionMatrix.module')}</span>
+          <select aria-label={t('permissionMatrix.module')} value={module} onChange={(e) => setModule(e.target.value)}>
+            <option value="">{t('permissionMatrix.allModules')}</option>
             {modules.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
-        <span className="muted" data-testid="matrix-summary">{allowed} allowed, {denied} denied of {registry.length} permissions</span>
+        <span className="muted" data-testid="matrix-summary">{t('permissionMatrix.allowedDeniedOfPermissions', { allowed: allowed ?? '', denied: denied ?? '', registryCount: registry.length ?? '' })}</span>
       </div>
-      {byModule.length === 0 && <div className="state"><h2>No permissions match</h2><p>Clear the search to see them all.</p></div>}
+      {byModule.length === 0 && <div className="state"><h2>{t('permissionMatrix.noPermissionsMatch')}</h2><p>{t('permissionMatrix.clearTheSearchTo')}</p></div>}
       {byModule.map(([mod, m]) => {
         const actions = [...m.actions].sort();
         return (
           <section key={mod} aria-label={`Permissions of ${mod}`} className="card">
-            <h3>{mod}{editable && <> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'allow')}>Allow all</button> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'none')}>Clear all</button></>}</h3>
+            <h3>{mod}{editable && <> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'allow')}>{t('permissionMatrix.allowAll')}</button> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'none')}>{t('permissionMatrix.clearAll')}</button></>}</h3>
             <div className="table-wrap" data-no-cards="">
               <table>
-                <caption className="sr-only">Permissions of {mod}: entities by actions</caption>
-                <thead><tr><th>Entity</th>{actions.map((a) => <th key={a}>{a.replace(/_/g, ' ')}</th>)}</tr></thead>
+                <caption className="sr-only">{t('permissionMatrix.permissionsOfEntitiesBy', { mod: mod ?? '' })}</caption>
+                <thead><tr><th>{t('permissionMatrix.entity')}</th>{actions.map((a) => <th key={a}>{a.replace(/_/g, ' ')}</th>)}</tr></thead>
                 <tbody>
                   {[...m.entities.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([entity, cells]) => (
                     <tr key={entity}>
@@ -91,7 +93,7 @@ export default function PermissionMatrix({ registry, grants, editable = false, o
           </section>
         );
       })}
-      <p className="muted small">* A sensitive permission: a role that holds one is a privileged role, so a change to it needs the director as well.</p>
+      <p className="muted small">{t('permissionMatrix.aSensitivePermissionA')}</p>
     </div>
   );
 }

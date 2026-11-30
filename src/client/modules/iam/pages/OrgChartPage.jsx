@@ -3,6 +3,7 @@ import { Field, FormDialog, QueryState, can, errorInfo, usePageTitle } from '../
 import { useOrgTree, useOrgUpdate } from '../api/org.js';
 import { StatusChip } from '../components/OrgList.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const flatten = (nodes, depth = 0) => nodes.flatMap((n) => [{ ...n, depth }, ...flatten(n.children ?? [], depth + 1)]);
 const descendantIds = (node) => [node.id, ...(node.children ?? []).flatMap(descendantIds)];
@@ -18,6 +19,7 @@ function prune(nodes, q) {
 }
 
 function DeptNode({ node, canMove, closed, toggle, drag, setDrag, onDrop, onMove, searching }) {
+  const t = useT('iam');
   const kids = node.children ?? [];
   const isOpen = searching || !closed.has(node.id);
   const blocked = drag && descendantIds(drag).includes(node.id);
@@ -33,9 +35,9 @@ function DeptNode({ node, canMove, closed, toggle, drag, setDrag, onDrop, onMove
       >
         {kids.length > 0 ? <button type="button" className="btn btn-small" onClick={() => toggle(node.id)} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${node.name}`}>{isOpen ? '−' : '+'}</button> : <span className="chart-leaf" />}
         <strong>{node.code}</strong> <span>{node.name}</span>
-        <span className="muted small">{node.kind === 'DIVISION' ? 'Division' : 'Department'}{node.headName ? ` · Head: ${node.headName}` : ''}</span>
+        <span className="muted small">{node.kind === 'DIVISION' ? t('orgChart.division') : t('orgChart.department')}{node.headName ? ` · Head: ${node.headName}` : ''}</span>
         {node.status !== 'ACTIVE' && <StatusChip status={node.status} />}
-        {canMove && <button type="button" className="btn btn-small" onClick={() => onMove(node)} aria-label={`Move ${node.code}`}>Move</button>}
+        {canMove && <button type="button" className="btn btn-small" onClick={() => onMove(node)} aria-label={`Move ${node.code}`}>{t('orgChart.move')}</button>}
       </div>
       {kids.length > 0 && isOpen && (
         <ul role="group">{kids.map((k) => <DeptNode key={k.id} node={k} canMove={canMove} closed={closed} toggle={toggle} drag={drag} setDrag={setDrag} onDrop={onDrop} onMove={onMove} searching={searching} />)}</ul>
@@ -56,7 +58,8 @@ const Plain = ({ nodes, label }) => (
 );
 
 export default function OrgChartPage({ session }) {
-  usePageTitle('Organisation Chart');
+  const tt = useT('iam');
+  usePageTitle(tt('orgChart.organisationChart'));
   const tree = useOrgTree();
   const update = useOrgUpdate('departments');
   const [view, setView] = useState('departments');
@@ -99,18 +102,18 @@ export default function OrgChartPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Organisation &rsaquo; Chart</nav>
-      <PageHeader id="page-title" title={"Organisation Chart"} actions={<><div className="actions"><button type="button" className="btn" onClick={() => window.print()}>Print or save as PDF</button></div></>} subtitle={<>{t?.company ? `${t.company.name}. ` : ''}Divisions and departments with their heads. {canMove ? 'Drag a department onto another to move it, or use Move. ' : ''}Person-level reporting lines arrive with the user master.</>} />
-      <div role="tablist" aria-label="Chart views" className="actions">
+      <nav aria-label={tt('orgChart.breadcrumb')} className="breadcrumb">{tt('orgChart.administrationOrganisationChart')}</nav>
+      <PageHeader id="page-title" title={tt('orgChart.organisationChart')} actions={<><div className="actions"><button type="button" className="btn" onClick={() => window.print()}>{tt('orgChart.printOrSaveAs')}</button></div></>} subtitle={<>{t?.company ? `${t.company.name}. ` : ''}{tt('orgChart.divisionsAndDepartmentsWith')}{' '}{canMove ? tt('orgChart.dragADepartmentOnto') + " " : ''}{tt('orgChart.personLevelReportingLines')}</>} />
+      <div role="tablist" aria-label={tt('orgChart.chartViews')} className="actions">
         {[['departments', 'Departments'], ['branches', 'Branches & regions'], ['projects', 'Projects & sites'], ['locations', 'Locations']].map(([id, label]) => (
           <button key={id} type="button" role="tab" id={`ctab-${id}`} aria-selected={view === id} className={`btn${view === id ? ' btn-primary' : ''}`} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search the chart</span><input type="search" placeholder="Search code, name or head" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        {view === 'departments' && <button type="button" className="btn" onClick={() => setClosed(new Set())}>Expand all</button>}
-        {view === 'departments' && <button type="button" className="btn" onClick={() => setClosed(new Set(flatten(t?.departments ?? []).filter((n) => n.children?.length).map((n) => n.id)))}>Collapse all</button>}
-        {undo && <button type="button" className="btn" onClick={doUndo}>Undo move</button>}
+        <label className="field field-inline"><span className="sr-only">{tt('orgChart.searchTheChart')}</span><input type="search" placeholder={tt('orgChart.searchCodeNameOr')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        {view === 'departments' && <button type="button" className="btn" onClick={() => setClosed(new Set())}>{tt('orgChart.expandAll')}</button>}
+        {view === 'departments' && <button type="button" className="btn" onClick={() => setClosed(new Set(flatten(t?.departments ?? []).filter((n) => n.children?.length).map((n) => n.id)))}>{tt('orgChart.collapseAll')}</button>}
+        {undo && <button type="button" className="btn" onClick={doUndo}>{tt('orgChart.undoMove')}</button>}
       </div>
       <p role="status" className="notice" data-testid="chart-notice">{notice}</p>
       {error && <p className="field-error" role="alert">{error.form}</p>}
@@ -118,18 +121,18 @@ export default function OrgChartPage({ session }) {
       {t && (
         <div role="tabpanel" aria-labelledby={`ctab-${view}`} className="chart">
           {view === 'departments' && (departments.length === 0
-            ? <div className="state"><h2>{query ? 'Nothing matches' : 'No departments yet'}</h2><p>{query ? 'Try another search.' : 'Add divisions and departments under Organisation.'}</p></div>
+            ? <div className="state"><h2>{query ? tt('orgChart.nothingMatches') : tt('orgChart.noDepartmentsYet')}</h2><p>{query ? tt('orgChart.tryAnotherSearch') : tt('orgChart.addDivisionsAndDepartments')}</p></div>
             : (
               <>
-                <ul role="tree" aria-label="Departments" className="chart-tree">
+                <ul role="tree" aria-label={tt('orgChart.departments')} className="chart-tree">
                   {departments.map((n) => <DeptNode key={n.id} node={n} canMove={canMove} closed={closed} toggle={toggle} drag={drag} setDrag={setDrag} searching={Boolean(query)} onDrop={(d, target) => move(d, target.id)} onMove={(node) => { setMoving(flatten(t.departments).find((d) => d.id === node.id)); setError(null); dialog.current?.showModal(); }} />)}
                 </ul>
-                {canMove && drag && <div className="chart-root-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); move(drag, null); }}>Drop here to make it a top-level unit</div>}
+                {canMove && drag && <div className="chart-root-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); move(drag, null); }}>{tt('orgChart.dropHereToMake')}</div>}
               </>
             ))}
-          {view === 'branches' && (t.branches.length ? <Plain nodes={prune(t.branches, query)} label="Branches and regions" /> : <div className="state"><h2>No branches yet</h2></div>)}
-          {view === 'projects' && (t.projects.length ? <Plain nodes={t.projects.filter((p) => !query || `${p.code} ${p.name}`.toLowerCase().includes(query) || p.sites.some((s) => `${s.code} ${s.name}`.toLowerCase().includes(query)))} label="Projects and sites" /> : <div className="state"><h2>No projects yet</h2></div>)}
-          {view === 'locations' && (t.locations.length ? <Plain nodes={t.locations.filter((l) => !query || `${l.code} ${l.name}`.toLowerCase().includes(query))} label="Locations" /> : <div className="state"><h2>No locations yet</h2></div>)}
+          {view === 'branches' && (t.branches.length ? <Plain nodes={prune(t.branches, query)} label={tt('orgChart.branchesAndRegions')} /> : <div className="state"><h2>{tt('orgChart.noBranchesYet')}</h2></div>)}
+          {view === 'projects' && (t.projects.length ? <Plain nodes={t.projects.filter((p) => !query || `${p.code} ${p.name}`.toLowerCase().includes(query) || p.sites.some((s) => `${s.code} ${s.name}`.toLowerCase().includes(query)))} label={tt('orgChart.projectsAndSites')} /> : <div className="state"><h2>{tt('orgChart.noProjectsYet')}</h2></div>)}
+          {view === 'locations' && (t.locations.length ? <Plain nodes={t.locations.filter((l) => !query || `${l.code} ${l.name}`.toLowerCase().includes(query))} label={tt('orgChart.locations')} /> : <div className="state"><h2>{tt('orgChart.noLocationsYet')}</h2></div>)}
         </div>
       )}
       <FormDialog dialogRef={dialog} title={`Move ${moving?.code ?? ''}`} reason={false} submitLabel="Move" error={error} busy={update.isPending}
@@ -137,9 +140,9 @@ export default function OrgChartPage({ session }) {
           const v = String(f.get('parentId'));
           if (await move(moving, v ? Number(v) : null)) dialog.current?.close();
         }}>
-        <Field label="New parent" name="parentId" error={error} hint="Leave empty to make it a top-level unit. A unit cannot move under itself or one of its own descendants.">
+        <Field label={tt('orgChart.newParent')} name="parentId" error={error} hint="Leave empty to make it a top-level unit. A unit cannot move under itself or one of its own descendants.">
           <select name="parentId" defaultValue={moving?.parentId ?? ''}>
-            <option value="">Top level</option>
+            <option value="">{tt('orgChart.topLevel')}</option>
             {flatten(t?.departments ?? []).filter((d) => !moving || !descendantIds(moving).includes(d.id)).map((d) => <option key={d.id} value={d.id}>{`${'— '.repeat(d.depth)}${d.code} ${d.name}`}</option>)}
           </select>
         </Field>

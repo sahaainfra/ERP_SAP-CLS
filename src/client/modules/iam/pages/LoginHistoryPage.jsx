@@ -3,6 +3,7 @@ import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useAdminSessions, useAdminUsers, useLoginEvents, useRevokeAny, useSignOutUser, useUnlockUser } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const RESULTS = {
   success: 'Signed in', failure: 'Failed', locked: 'Locked', mfa_required: 'Second step asked', mfa_failed: 'Second step failed', suspicious: 'Suspicious', refresh_reuse: 'Token reuse', logout: 'Signed out',
@@ -11,6 +12,7 @@ const RESULTS = {
 const CHIP = { success: 'chip-pass', failure: 'chip-never', locked: 'chip-fail', mfa_failed: 'chip-never', suspicious: 'chip-fail', refresh_reuse: 'chip-fail', forced_logout: 'chip-never' };
 
 function History() {
+  const t = useT('iam');
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState({ q: '', user: '', result: '', from: '', to: '' });
   const events = useLoginEvents({ page, ...filters });
@@ -21,23 +23,23 @@ function History() {
   return (
     <>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search</span><input type="search" placeholder="Search user, address or note" value={filters.q} onChange={set('q')} /></label>
-        <label className="field field-inline"><span className="sr-only">User</span><input placeholder="Exact username" value={filters.user} onChange={set('user')} /></label>
-        <label className="field field-inline"><span className="sr-only">Result</span>
-          <select value={filters.result} onChange={set('result')}><option value="">Any result</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{t('loginHistory.search')}</span><input type="search" placeholder={t('loginHistory.searchUserAddressOr')} value={filters.q} onChange={set('q')} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('loginHistory.user')}</span><input placeholder={t('loginHistory.exactUsername')} value={filters.user} onChange={set('user')} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('loginHistory.result')}</span>
+          <select value={filters.result} onChange={set('result')}><option value="">{t('loginHistory.anyResult')}</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
-        <label className="field field-inline"><span>From</span><input type="date" value={filters.from} onChange={set('from')} /></label>
-        <label className="field field-inline"><span>To</span><input type="date" value={filters.to} onChange={set('to')} /></label>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
+        <label className="field field-inline"><span>{t('loginHistory.from')}</span><input type="date" value={filters.from} onChange={set('from')} /></label>
+        <label className="field field-inline"><span>{t('loginHistory.to')}</span><input type="date" value={filters.to} onChange={set('to')} /></label>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('loginHistory.exportCsv')}</button>
       </div>
       <QueryState query={events} what="the login history" permission="iam.security.view" />
-      {events.data && rows.length === 0 && <div className="state"><h2>No sign-in activity</h2><p>{Object.values(filters).some(Boolean) ? 'Nothing matches those filters.' : 'Nobody has signed in yet.'}</p></div>}
+      {events.data && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noSignInActivity')}</h2><p>{Object.values(filters).some(Boolean) ? t('loginHistory.nothingMatchesThoseFilters') : t('loginHistory.nobodyHasSignedIn')}</p></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Sign-in activity, newest first</caption>
-              <thead><tr><th>When (IST)</th><th>User</th><th>Result</th><th>Address</th><th>Device</th><th>Note</th></tr></thead>
+              <caption className="sr-only">{t('loginHistory.signInActivityNewest')}</caption>
+              <thead><tr><th>{t('loginHistory.whenIst')}</th><th>{t('loginHistory.user')}</th><th>{t('loginHistory.result')}</th><th>{t('loginHistory.address')}</th><th>{t('loginHistory.device')}</th><th>{t('loginHistory.note')}</th></tr></thead>
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.id} data-testid={`event-${e.id}`} className={e.result === 'suspicious' ? 'row-bad' : ''}>
@@ -60,6 +62,7 @@ function History() {
 }
 
 function Sessions({ canManage }) {
+  const t = useT('iam');
   const [page, setPage] = useState(1);
   const sessions = useAdminSessions({ page });
   const revoke = useRevokeAny();
@@ -72,19 +75,19 @@ function Sessions({ canManage }) {
     <>
       <p role="status" className="notice" data-testid="sessions-admin-notice">{notice}</p>
       <QueryState query={sessions} what="active sessions" permission="iam.security.view" />
-      {sessions.data && rows.length === 0 && <div className="state"><h2>No active sessions</h2></div>}
+      {sessions.data && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noActiveSessions')}</h2></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Active sessions of the company</caption>
-              <thead><tr><th>User</th><th>Device</th><th>Address</th><th>Signed in</th><th>Last active</th><th /></tr></thead>
+              <caption className="sr-only">{t('loginHistory.activeSessionsOfThe')}</caption>
+              <thead><tr><th>{t('loginHistory.user')}</th><th>{t('loginHistory.device')}</th><th>{t('loginHistory.address')}</th><th>{t('loginHistory.signedIn')}</th><th>{t('loginHistory.lastActive')}</th><th /></tr></thead>
               <tbody>
                 {rows.map((s) => (
                   <tr key={s.id} data-testid={`admin-session-${s.user}`}>
                     <td data-label="User">{s.user}</td><td data-label="Device">{s.device ?? '-'}</td><td data-label="Address">{s.ip ?? '-'}</td>
                     <td data-label="Signed in">{formatDateTime(s.createdAt)}</td><td data-label="Last active">{formatDateTime(s.lastSeenAt)}</td>
-                    <td data-label="Force"><button type="button" className="btn btn-small" disabled={!canManage} aria-label={`Force sign-out of ${s.user} on ${s.device ?? 'a device'}`} onClick={() => { setTarget(s); setError(null); dialog.current?.showModal(); }}>Force sign-out</button></td>
+                    <td data-label="Force"><button type="button" className="btn btn-small" disabled={!canManage} aria-label={`Force sign-out of ${s.user} on ${s.device ?? 'a device'}`} onClick={() => { setTarget(s); setError(null); dialog.current?.showModal(); }}>{t('loginHistory.forceSignOut')}</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -110,13 +113,14 @@ function Sessions({ canManage }) {
           }
         }}
       >
-        <p className="muted">The session ends at once and is recorded in the audit trail with your reason.</p>
+        <p className="muted">{t('loginHistory.theSessionEndsAt')}</p>
       </FormDialog>
     </>
   );
 }
 
 function Users({ canManage }) {
+  const t = useT('iam');
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const users = useAdminUsers({ page, q });
@@ -129,28 +133,28 @@ function Users({ canManage }) {
   const rows = users.data?.data ?? [];
   return (
     <>
-      <div className="toolbar"><label className="field field-inline"><span className="sr-only">Search users</span><input type="search" placeholder="Search username or name" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label></div>
+      <div className="toolbar"><label className="field field-inline"><span className="sr-only">{t('loginHistory.searchUsers')}</span><input type="search" placeholder={t('loginHistory.searchUsernameOrName')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label></div>
       <p role="status" className="notice" data-testid="users-notice">{notice}</p>
       <QueryState query={users} what="users" permission="iam.security.view" />
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Users with their second-step and lock state</caption>
-              <thead><tr><th>User</th><th>Roles</th><th>Second step</th><th>State</th><th className="num">Sessions</th><th>Last sign-in</th><th /></tr></thead>
+              <caption className="sr-only">{t('loginHistory.usersWithTheirSecond')}</caption>
+              <thead><tr><th>{t('loginHistory.user')}</th><th>{t('loginHistory.roles')}</th><th>{t('loginHistory.secondStep')}</th><th>{t('loginHistory.state')}</th><th className="num">{t('loginHistory.sessions')}</th><th>{t('loginHistory.lastSignIn')}</th><th /></tr></thead>
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.username} data-testid={`user-${u.username}`}>
                     <td data-label="User"><strong>{u.username}</strong><div className="muted small">{u.displayName}</div></td>
                     <td data-label="Roles">{u.roles.join(', ')}</td>
-                    <td data-label="Second step"><span className={`chip ${u.mfaEnrolled ? 'chip-pass' : u.mfaRequired ? 'chip-fail' : 'chip-not_applicable'}`}>{u.mfaEnrolled ? 'Enrolled' : u.mfaRequired ? 'Required, not set up' : 'Not set up'}</span></td>
-                    <td data-label="State">{u.status !== 'ACTIVE' ? 'Disabled' : u.locked ? <span className="chip chip-fail">Locked</span> : 'Active'}</td>
+                    <td data-label="Second step"><span className={`chip ${u.mfaEnrolled ? 'chip-pass' : u.mfaRequired ? 'chip-fail' : 'chip-not_applicable'}`}>{u.mfaEnrolled ? t('loginHistory.enrolled') : u.mfaRequired ? t('loginHistory.requiredNotSetUp') : t('loginHistory.notSetUp')}</span></td>
+                    <td data-label="State">{u.status !== 'ACTIVE' ? t('loginHistory.disabled') : u.locked ? <span className="chip chip-fail">{t('loginHistory.locked')}</span> : t('loginHistory.active')}</td>
                     <td data-label="Sessions" className="num">{u.liveSessions}</td>
-                    <td data-label="Last sign-in">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'Never'}</td>
+                    <td data-label="Last sign-in">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : t('loginHistory.never')}</td>
                     <td data-label="Actions">
                       <div className="actions">
-                        <button type="button" className="btn btn-small" disabled={!canManage || !u.locked} onClick={() => { setTarget({ ...u, kind: 'unlock' }); setError(null); dialog.current?.showModal(); }} aria-label={`Unlock ${u.username}`}>Unlock</button>
-                        <button type="button" className="btn btn-small" disabled={!canManage || u.liveSessions === 0} onClick={() => { setTarget({ ...u, kind: 'signout' }); setError(null); dialog.current?.showModal(); }} aria-label={`Sign out ${u.username} everywhere`}>Sign out everywhere</button>
+                        <button type="button" className="btn btn-small" disabled={!canManage || !u.locked} onClick={() => { setTarget({ ...u, kind: 'unlock' }); setError(null); dialog.current?.showModal(); }} aria-label={`Unlock ${u.username}`}>{t('loginHistory.unlock')}</button>
+                        <button type="button" className="btn btn-small" disabled={!canManage || u.liveSessions === 0} onClick={() => { setTarget({ ...u, kind: 'signout' }); setError(null); dialog.current?.showModal(); }} aria-label={`Sign out ${u.username} everywhere`}>{t('loginHistory.signOutEverywhere')}</button>
                       </div>
                     </td>
                   </tr>
@@ -180,7 +184,7 @@ function Users({ canManage }) {
           }
         }}
       >
-        <p className="muted">Recorded in the audit trail with your reason.</p>
+        <p className="muted">{t('loginHistory.recordedInTheAudit')}</p>
       </FormDialog>
     </>
   );
@@ -189,14 +193,15 @@ function Users({ canManage }) {
 const TABS = [['history', 'Login history'], ['sessions', 'Active sessions'], ['users', 'Users']];
 
 export default function LoginHistoryPage({ session }) {
-  usePageTitle('Login History');
+  const t = useT('iam');
+  usePageTitle(t('loginHistory.loginHistory'));
   const [tab, setTab] = useState('history');
   const canManage = can(session, 'iam.security.manage');
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Security &rsaquo; Login History</nav>
-      <PageHeader id="page-title" title={"Login History"} subtitle={<>Who signed in, from where, and what was refused. Unknown names that failed to sign in are listed too. <Link to="/admin/security/policy">Authentication policy</Link></>} />
-      <div role="tablist" aria-label="Security views" className="actions">
+      <nav aria-label={t('loginHistory.breadcrumb')} className="breadcrumb">{t('loginHistory.administrationSecurityLoginHistory')}</nav>
+      <PageHeader id="page-title" title={t('loginHistory.loginHistory')} subtitle={<>{t('loginHistory.whoSignedInFrom')}{' '}<Link to="/admin/security/policy">{t('loginHistory.authenticationPolicy')}</Link></>} />
+      <div role="tablist" aria-label={t('loginHistory.securityViews')} className="actions">
         {TABS.map(([id, label]) => (
           <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{label}</button>
         ))}

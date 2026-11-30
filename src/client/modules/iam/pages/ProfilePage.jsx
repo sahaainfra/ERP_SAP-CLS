@@ -10,6 +10,7 @@ import AppearancePanel from '../../ui/AppearancePanel.jsx';
 import FormatPanel from '../../ui/FormatPanel.jsx';
 import { useFeatureFlag } from '../../core/api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const CHANNELS = [['email', 'Email'], ['sms', 'Text message'], ['whatsapp', 'WhatsApp'], ['inApp', 'In the application']];
 const transport = browserTransport(authHeaders);
@@ -21,6 +22,7 @@ function useFileUrl(fileId) {
 
 /** A picture kept in the document service: choose it, it is scanned, then it becomes the photo or the signature on prints. */
 function PictureField({ label, kind, userId, fileId, onChange, hint }) {
+  const t = useT('iam');
   const url = useFileUrl(fileId);
   const input = useRef(null);
   const [state, setState] = useState('');
@@ -49,9 +51,9 @@ function PictureField({ label, kind, userId, fileId, onChange, hint }) {
   return (
     <div className="field" data-testid={`picture-${kind}`}>
       <span>{label}</span>
-      {fileId && url.data ? <img src={url.data} alt={`Your ${kind}`} className="profile-picture" /> : <p className="muted">{fileId ? 'Loading the picture...' : `No ${kind} yet.`}</p>}
+      {fileId && url.data ? <img src={url.data} alt={`Your ${kind}`} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : `No ${kind} yet.`}</p>}
       <input ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={`Choose a ${kind}`} onChange={(e) => pick(e.target.files?.[0])} />
-      {fileId && <button type="button" className="btn btn-small" onClick={() => onChange(null)}>Remove the {kind}</button>}
+      {fileId && <button type="button" className="btn btn-small" onClick={() => onChange(null)}>{t('profile.removeThe', { kind: kind ?? '' })}</button>}
       <span className="muted small">{hint}</span>
       {state && <span role="status">{state}</span>}
       {problem && <span className="field-error" role="alert">{problem}</span>}
@@ -61,7 +63,8 @@ function PictureField({ label, kind, userId, fileId, onChange, hint }) {
 
 /** My Profile: personal details, language, appearance (part 03.01), notifications, photo and the signature used on printed documents. */
 export default function ProfilePage({ session }) {
-  usePageTitle('My Profile');
+  const t = useT('iam');
+  usePageTitle(t('profile.myProfile'));
   const appearance = useFeatureFlag('ff.ui.p0301');
   const me = useMe();
   const save = useUpdateMe();
@@ -85,14 +88,14 @@ export default function ProfilePage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Account &rsaquo; My Profile</nav>
-      <PageHeader id="page-title" title={"My Profile"} />
+      <nav aria-label={t('profile.breadcrumb')} className="breadcrumb">{t('profile.accountMyProfile')}</nav>
+      <PageHeader id="page-title" title={t('profile.myProfile')} />
       <QueryState query={me} what="your profile" permission="a signed-in account" />
       {u && (
         <>
-          <p className="muted"><UserStatusChip status={u.lifecycle ?? 'ACTIVE'} /> {typeLabel(u.userType)} account{u.username ? ` · ${u.username}` : ''}</p>
+          <p className="muted"><UserStatusChip status={u.lifecycle ?? 'ACTIVE'} /> {typeLabel(u.userType)}{' '}{t('profile.account')}{u.username ? ` · ${u.username}` : ''}</p>
           <p role="status" className="notice" data-testid="profile-notice">{notice}</p>
-          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
+          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('profile.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
 
           <form
             className="card"
@@ -107,42 +110,42 @@ export default function ProfilePage({ session }) {
               }, 'Your profile was saved.').catch(() => {});
             }}
           >
-            <h2 id="personal-title">Personal settings</h2>
+            <h2 id="personal-title">{t('profile.personalSettings')}</h2>
             <div className="form-grid" key={u.version}>
-              <Field label="Full name *" name="displayName" error={error}><input name="displayName" required maxLength={120} defaultValue={u.displayName} /></Field>
-              <Field label="Preferred language" name="language" error={error} hint="For messages, notifications and printed documents. The language of the screens is under Appearance.">
+              <Field label={t('profile.fullName')} name="displayName" error={error}><input name="displayName" required maxLength={120} defaultValue={u.displayName} /></Field>
+              <Field label={t('profile.preferredLanguage')} name="language" error={error} hint="For messages, notifications and printed documents. The language of the screens is under Appearance.">
                 <select name="language" defaultValue={u.language}>{LANGUAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </Field>
-              <fieldset className="field"><legend>Notify me by</legend>
+              <fieldset className="field"><legend>{t('profile.notifyMeBy')}</legend>
                 {CHANNELS.map(([k, l]) => <label key={k}><input type="checkbox" name={`n_${k}`} defaultChecked={Boolean(u.preferences?.notifications?.[k])} /> {l}</label>)}
-                <span className="muted small">Which messages use these channels is set when the messaging part (04.07) is built; your choice is kept.</span>
+                <span className="muted small">{t('profile.whichMessagesUseThese')}</span>
               </fieldset>
             </div>
-            <div className="actions"><button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving...' : 'Save'}</button></div>
+            <div className="actions"><button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? t('profile.saving') : t('profile.save')}</button></div>
           </form>
 
           {appearance && <AppearancePanel session={session} />}
           {appearance && <FormatPanel />}
 
           <div className="card">
-            <h2>Your details</h2>
-            <p className="muted">Your email, mobile number, employee link, department and roles are changed by an administrator, so they stay trustworthy.</p>
+            <h2>{t('profile.yourDetails')}</h2>
+            <p className="muted">{t('profile.yourEmailMobileNumber')}</p>
             <dl className="facts">
-              {[['Email', u.email], ['Mobile', u.mobile], ['Employee code', u.employeeCode], ['Department', u.departmentName], ['Home project', u.projectName], ['Roles', u.roles?.length ? u.roles.join(', ') : 'None yet']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || <span className="muted">Not set</span>}</dd></div>)}
+              {[['Email', u.email], ['Mobile', u.mobile], ['Employee code', u.employeeCode], ['Department', u.departmentName], ['Home project', u.projectName], ['Roles', u.roles?.length ? u.roles.join(', ') : 'None yet']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || <span className="muted">{t('profile.notSet')}</span>}</dd></div>)}
             </dl>
           </div>
 
           <div className="card">
-            <h2>Photo and signature</h2>
+            <h2>{t('profile.photoAndSignature')}</h2>
             <div className="form-grid">
-              <PictureField label="Photo" kind="photo" userId={u.id} fileId={u.photoFileId} hint="PNG, JPEG or WebP." onChange={(id) => patch({ photoFileId: id }, id ? 'Your photo was saved.' : 'Your photo was removed.')} />
-              <PictureField label="Signature image" kind="signature" userId={u.id} fileId={u.signatureFileId} hint="A PNG or JPEG of your signature, used on printed documents you approve." onChange={(id) => patch({ signatureFileId: id }, id ? 'Your signature was saved.' : 'Your signature was removed.')} />
+              <PictureField label={t('profile.photo')} kind="photo" userId={u.id} fileId={u.photoFileId} hint="PNG, JPEG or WebP." onChange={(id) => patch({ photoFileId: id }, id ? 'Your photo was saved.' : 'Your photo was removed.')} />
+              <PictureField label={t('profile.signatureImage')} kind="signature" userId={u.id} fileId={u.signatureFileId} hint="A PNG or JPEG of your signature, used on printed documents you approve." onChange={(id) => patch({ signatureFileId: id }, id ? 'Your signature was saved.' : 'Your signature was removed.')} />
             </div>
           </div>
 
           <div className="card">
-            <h2>Security</h2>
-            <p><Link to="/account/security">Password and second step</Link> · <Link to="/account/sessions">My sessions and devices</Link></p>
+            <h2>{t('profile.security')}</h2>
+            <p><Link to="/account/security">{t('profile.passwordAndSecondStep')}</Link> · <Link to="/account/sessions">{t('profile.mySessionsAndDevices')}</Link></p>
           </div>
         </>
       )}

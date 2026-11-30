@@ -5,6 +5,7 @@ import { useCreateRole, useMaskFields, usePermissions, useRequestRoleChange, use
 import PermissionMatrix from '../components/PermissionMatrix.jsx';
 import RequestCards from '../components/RequestCards.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const ROLE_STATUS = { DRAFT: ['Draft', 'chip-not_applicable'], ACTIVE: ['Active', 'chip-pass'], RETIRED: ['Retired', 'chip-never'] };
 const CATEGORY = { HEAD_OFFICE: 'Head office', SITE_OFFICE: 'Site office', SUPPORTING: 'Supporting', EXTERNAL: 'External', CUSTOM: 'Custom' };
@@ -12,17 +13,19 @@ const LEVELS = ['public', 'internal', 'confidential', 'restricted'];
 const RULES = [['', 'Field default'], ['hide', 'Hide'], ['partial', 'Partly show'], ['show', 'Show in full']];
 
 const StatusChip = ({ status }) => { const [l, c] = ROLE_STATUS[status] ?? [status, 'chip-not_applicable']; return <span className={`chip ${c}`} data-testid="role-status">{l}</span>; };
-const KindChip = ({ kind }) => <span className={`chip ${kind === 'SYSTEM' ? 'chip-never' : 'chip-pass'}`}>{kind === 'SYSTEM' ? 'System (locked)' : 'Custom'}</span>;
+const KindChip = ({ kind }) => { const t = useT('iam'); return <span className={`chip ${kind === 'SYSTEM' ? 'chip-never' : 'chip-pass'}`}>{kind === 'SYSTEM' ? t('roles.systemLocked') : t('roles.custom')}</span>; };
 
 /** Roles: system templates (locked) and custom copies; clone, compare two, and one role's page with its permission matrix. */
 export default function RolesPage({ session }) {
-  usePageTitle('Roles');
+  const t = useT('iam');
+  usePageTitle(t('roles.roles'));
   const [openId, setOpenId] = useState(null);
   if (openId) return <RolePage id={openId} session={session} onBack={() => setOpenId(null)} />;
   return <RoleList session={session} onOpen={setOpenId} />;
 }
 
 function RoleList({ session, onOpen }) {
+  const t = useT('iam');
   const manage = can(session, 'iam.role.manage');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -46,41 +49,41 @@ function RoleList({ session, onOpen }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Roles</nav>
-      <PageHeader id="page-title" title={"Roles"} subtitle={"A role is a set of permissions, default field masks and a confidentiality clearance. System roles are templates and cannot be changed; clone one into a custom role to adapt it. Any change to a custom role is a request that the IT administrator (and, for a privileged role, the director) approves."} />
+      <nav aria-label={t('roles.breadcrumb')} className="breadcrumb">{t('roles.administrationRoles')}</nav>
+      <PageHeader id="page-title" title={t('roles.roles')} subtitle={t('roles.aRoleIsA')} />
       <p role="status" className="notice" data-testid="roles-notice">{notice}</p>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search roles</span><input type="search" placeholder="Search code or name" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">Kind</span>
-          <select aria-label="Kind" value={filter.kind ?? ''} onChange={(e) => setF('kind', e.target.value)}><option value="">Kind: any</option><option value="SYSTEM">System</option><option value="CUSTOM">Custom</option></select>
+        <label className="field field-inline"><span className="sr-only">{t('roles.searchRoles')}</span><input type="search" placeholder={t('roles.searchCodeOrName')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('roles.kind')}</span>
+          <select aria-label={t('roles.kind')} value={filter.kind ?? ''} onChange={(e) => setF('kind', e.target.value)}><option value="">{t('roles.kindAny')}</option><option value="SYSTEM">{t('roles.system')}</option><option value="CUSTOM">{t('roles.custom')}</option></select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Category</span>
-          <select aria-label="Category" value={filter.category ?? ''} onChange={(e) => setF('category', e.target.value)}><option value="">Category: any</option>{Object.entries(CATEGORY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{t('roles.category')}</span>
+          <select aria-label={t('roles.category')} value={filter.category ?? ''} onChange={(e) => setF('category', e.target.value)}><option value="">{t('roles.categoryAny')}</option>{Object.entries(CATEGORY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Status</span>
-          <select aria-label="Status" value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}><option value="">Status: any</option>{Object.entries(ROLE_STATUS).map(([k, [v]]) => <option key={k} value={k}>{v}</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{t('roles.status')}</span>
+          <select aria-label={t('roles.status')} value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}><option value="">{t('roles.statusAny')}</option>{Object.entries(ROLE_STATUS).map(([k, [v]]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Rows per page</span>
-          <select aria-label="Rows per page" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{t('roles.rowsPerPage')}</span>
+          <select aria-label={t('roles.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('roles.perPage', { n: n ?? '' })}</option>)}</select>
         </label>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
-        {manage && <button type="button" className="btn btn-primary" onClick={() => open(null)}>New role</button>}
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('roles.exportCsv')}</button>
+        {manage && <button type="button" className="btn btn-primary" onClick={() => open(null)}>{t('roles.newRole')}</button>}
       </div>
-      {picked.length > 0 && <p className="muted" data-testid="compare-hint">{picked.length === 2 ? 'Comparing the two selected roles below.' : 'Select one more role to compare.'} <button type="button" className="btn btn-small" onClick={() => setPicked([])}>Clear</button></p>}
+      {picked.length > 0 && <p className="muted" data-testid="compare-hint">{picked.length === 2 ? t('roles.comparingTheTwoSelected') : t('roles.selectOneMoreRole')} <button type="button" className="btn btn-small" onClick={() => setPicked([])}>{t('roles.clear')}</button></p>}
       <QueryState query={list} what="roles" permission="iam.role.view" />
-      {list.data && rows.length === 0 && <div className="state"><h2>No roles</h2><p>Nothing matches those filters.</p></div>}
+      {list.data && rows.length === 0 && <div className="state"><h2>{t('roles.noRoles')}</h2><p>{t('roles.nothingMatchesThoseFilters')}</p></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Roles</caption>
+              <caption className="sr-only">{t('roles.roles')}</caption>
               <thead>
                 <tr>
-                  <th><span className="sr-only">Compare</span></th>
+                  <th><span className="sr-only">{t('roles.compare')}</span></th>
                   {[['code', 'Code'], ['name', 'Name']].map(([k, l]) => <th key={k} aria-sort={sort === k ? 'ascending' : sort === `-${k}` ? 'descending' : undefined}><button type="button" className="th-sort" onClick={() => setSort((s) => (s === k ? `-${k}` : k))}>{l}{sort === k ? ' ▲' : sort === `-${k}` ? ' ▼' : ''}</button></th>)}
-                  <th>Kind</th><th>Category</th><th>Status</th><th>Clearance</th><th>Allowed</th>
-                  <th aria-sort={sort === 'holders' ? 'ascending' : sort === '-holders' ? 'descending' : undefined}><button type="button" className="th-sort" onClick={() => setSort((s) => (s === 'holders' ? '-holders' : 'holders'))}>People{sort === 'holders' ? ' ▲' : sort === '-holders' ? ' ▼' : ''}</button></th>
-                  <th><span className="sr-only">Actions</span></th>
+                  <th>{t('roles.kind')}</th><th>{t('roles.category')}</th><th>{t('roles.status')}</th><th>{t('roles.clearance')}</th><th>{t('roles.allowed')}</th>
+                  <th aria-sort={sort === 'holders' ? 'ascending' : sort === '-holders' ? 'descending' : undefined}><button type="button" className="th-sort" onClick={() => setSort((s) => (s === 'holders' ? '-holders' : 'holders'))}>{t('roles.people')}{sort === 'holders' ? ' ▲' : sort === '-holders' ? ' ▼' : ''}</button></th>
+                  <th><span className="sr-only">{t('roles.actions')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -95,7 +98,7 @@ function RoleList({ session, onOpen }) {
                     <td data-label="Clearance">{r.clearance}</td>
                     <td data-label="Allowed">{r.allowCount}{r.denyCount ? ` (+${r.denyCount} denied)` : ''}</td>
                     <td data-label="People">{r.holders}</td>
-                    <td data-label="Actions">{manage && <button type="button" className="btn btn-small" onClick={() => open(r)} aria-label={`Clone ${r.code}`}>Clone</button>}</td>
+                    <td data-label="Actions">{manage && <button type="button" className="btn btn-small" onClick={() => open(r)} aria-label={`Clone ${r.code}`}>{t('roles.clone')}</button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -108,7 +111,7 @@ function RoleList({ session, onOpen }) {
 
       <FormDialog
         dialogRef={dialog}
-        title={target ? `Clone ${target.code} into a custom role` : 'New custom role'}
+        title={target ? `Clone ${target.code} into a custom role` : t('roles.newCustomRole')}
         reason={false}
         submitLabel="Create role"
         error={error}
@@ -123,18 +126,19 @@ function RoleList({ session, onOpen }) {
         }}
       >
         <div key={target?.id ?? 'new'} className="form-grid">
-          <Field label="Code *" name="code" error={error} hint="Capital letters, for example SITELEAD"><input name="code" required maxLength={20} /></Field>
-          <Field label="Name *" name="name" error={error}><input name="name" required maxLength={80} /></Field>
-          <Field label="Description" name="description" error={error}><textarea name="description" rows="2" maxLength={400} defaultValue={target ? `Copy of ${target.name}` : ''} /></Field>
-          {!target && <Field label="Highest confidentiality it may read" name="clearance" error={error}><select name="clearance" defaultValue="internal">{LEVELS.map((l) => <option key={l}>{l}</option>)}</select></Field>}
+          <Field label={t('roles.code')} name="code" error={error} hint="Capital letters, for example SITELEAD"><input name="code" required maxLength={20} /></Field>
+          <Field label={t('roles.name')} name="name" error={error}><input name="name" required maxLength={80} /></Field>
+          <Field label={t('roles.description')} name="description" error={error}><textarea name="description" rows="2" maxLength={400} defaultValue={target ? `Copy of ${target.name}` : ''} /></Field>
+          {!target && <Field label={t('roles.highestConfidentialityItMay')} name="clearance" error={error}><select name="clearance" defaultValue="internal">{LEVELS.map((l) => <option key={l}>{l}</option>)}</select></Field>}
         </div>
-        <p className="muted">A new role is a draft: it grants nothing until the change that activates it is approved.</p>
+        <p className="muted">{t('roles.aNewRoleIs')}</p>
       </FormDialog>
     </section>
   );
 }
 
 function Comparison({ query }) {
+  const t = useT('iam');
   const d = query.data;
   const [onlyDiff, setOnlyDiff] = useState(true);
   return (
@@ -142,20 +146,20 @@ function Comparison({ query }) {
       <QueryState query={query} what="the comparison" permission="iam.role.view" />
       {d && (
         <>
-          <h2>{d.a.code} compared with {d.b.code}</h2>
-          <p className="muted">{d.both} permissions in both; {d.onlyA} only in {d.a.code}; {d.onlyB} only in {d.b.code}. Clearance: {d.a.clearance} against {d.b.clearance}.</p>
-          <label><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} /> Show only the differences</label>
+          <h2>{t('roles.comparedWith', { code: d.a.code ?? '', code2: d.b.code ?? '' })}</h2>
+          <p className="muted">{t('roles.permissionsInBothOnly', { both: d.both ?? '', onlyA: d.onlyA ?? '', code: d.a.code ?? '' })}; {d.onlyB}{' '}{t('roles.onlyInClearanceAgainst', { code: d.b.code ?? '', clearance: d.a.clearance ?? '', clearance2: d.b.clearance ?? '' })}.</p>
+          <label><input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} />{' '}{t('roles.showOnlyTheDifferences')}</label>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Permissions of the two roles</caption>
-              <thead><tr><th>Permission</th><th>{d.a.code}</th><th>{d.b.code}</th></tr></thead>
+              <caption className="sr-only">{t('roles.permissionsOfTheTwo')}</caption>
+              <thead><tr><th>{t('roles.permission')}</th><th>{d.a.code}</th><th>{d.b.code}</th></tr></thead>
               <tbody>{d.permissions.filter((p) => !onlyDiff || !p.same).map((p) => <tr key={p.key} className={p.same ? '' : 'row-selected'}><td data-label="Permission"><code>{p.key}</code>{p.sensitive ? ' *' : ''}</td><td data-label={d.a.code}>{p.a ?? '-'}</td><td data-label={d.b.code}>{p.b ?? '-'}</td></tr>)}</tbody>
             </table>
           </div>
           {d.masks.length > 0 && (
             <>
-              <h3>Field masks</h3>
-              <div className="table-wrap"><table><caption className="sr-only">Field masks</caption><thead><tr><th>Field</th><th>{d.a.code}</th><th>{d.b.code}</th></tr></thead><tbody>{d.masks.map((m) => <tr key={m.field}><td data-label="Field">{m.field}</td><td data-label={d.a.code}>{m.a}</td><td data-label={d.b.code}>{m.b}</td></tr>)}</tbody></table></div>
+              <h3>{t('roles.fieldMasks')}</h3>
+              <div className="table-wrap"><table><caption className="sr-only">{t('roles.fieldMasks')}</caption><thead><tr><th>{t('roles.field')}</th><th>{d.a.code}</th><th>{d.b.code}</th></tr></thead><tbody>{d.masks.map((m) => <tr key={m.field}><td data-label="Field">{m.field}</td><td data-label={d.a.code}>{m.a}</td><td data-label={d.b.code}>{m.b}</td></tr>)}</tbody></table></div>
             </>
           )}
         </>
@@ -167,9 +171,10 @@ function Comparison({ query }) {
 const TABS = [['permissions', 'Permissions'], ['masks', 'Field masks'], ['users', 'Users holding it'], ['approvals', 'Approvals'], ['details', 'Details']];
 
 function RolePage({ id, session, onBack }) {
+  const t = useT('iam');
   const q = useRole(id);
   const role = q.data;
-  usePageTitle(role ? `Role ${role.code}` : 'Role');
+  usePageTitle(role ? `Role ${role.code}` : t('roles.role'));
   const registry = usePermissions();
   const fields = useMaskFields();
   const request = useRequestRoleChange();
@@ -193,25 +198,25 @@ function RolePage({ id, session, onBack }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); onBack(); }}>Administration &rsaquo; Roles</a> &rsaquo; {role?.code ?? '...'}</nav>
+      <nav aria-label={t('roles.breadcrumb')} className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); onBack(); }}>{t('roles.administrationRoles')}</a> &rsaquo; {role?.code ?? '...'}</nav>
       <QueryState query={q} what="this role" permission="iam.role.view" />
       {role && (
         <>
           <div className="page-head">
             <div>
-              <PageHeader id="page-title" title={role.name} subtitle={<><code>{role.code}</code> · <KindChip kind={role.kind} /> · <StatusChip status={role.status} />{role.privileged ? <> · <span className="chip chip-fail">Privileged</span></> : null} · clearance {role.clearance}{role.parent ? ` · copy of ${role.parent.code}` : ''}</>} />
+              <PageHeader id="page-title" title={role.name} subtitle={<><code>{role.code}</code> · <KindChip kind={role.kind} /> · <StatusChip status={role.status} />{role.privileged ? <> · <span className="chip chip-fail">{t('roles.privileged')}</span></> : null}{' '}{t('roles.clearance2', { clearance: role.clearance ?? '' })}{role.parent ? ` · copy of ${role.parent.code}` : ''}</>} />
             </div>
             <div className="actions">
-              <button type="button" className="btn" onClick={onBack}>Back to the list</button>
-              {editable && dirty && <button type="button" className="btn" onClick={discard}>Discard edits</button>}
-              {editable && <button type="button" className="btn btn-primary" disabled={!dirty && role.status === 'ACTIVE'} onClick={() => { setError(null); dialog.current?.showModal(); }}>{role.status === 'ACTIVE' ? 'Request the change' : 'Request activation'}</button>}
-              {editable && role.status === 'ACTIVE' && !dirty && <button type="button" className="btn" onClick={() => { setError(null); setTab('details'); dialog.current?.showModal(); }}>Retire</button>}
+              <button type="button" className="btn" onClick={onBack}>{t('roles.backToTheList')}</button>
+              {editable && dirty && <button type="button" className="btn" onClick={discard}>{t('roles.discardEdits')}</button>}
+              {editable && <button type="button" className="btn btn-primary" disabled={!dirty && role.status === 'ACTIVE'} onClick={() => { setError(null); dialog.current?.showModal(); }}>{role.status === 'ACTIVE' ? t('roles.requestTheChange') : t('roles.requestActivation')}</button>}
+              {editable && role.status === 'ACTIVE' && !dirty && <button type="button" className="btn" onClick={() => { setError(null); setTab('details'); dialog.current?.showModal(); }}>{t('roles.retire')}</button>}
             </div>
           </div>
           <p role="status" className="notice" data-testid="role-notice">{notice}</p>
-          {!custom && <p className="notice" role="note" data-testid="locked-note">This is a system role. It is locked so every installation means the same by it: clone it from the Roles list to make an editable copy.</p>}
-          {editable && role.status === 'DRAFT' && <p className="notice" role="note">This role is a draft and grants nothing yet. Choose its permissions below, then request activation.</p>}
-          <div role="tablist" aria-label="Role sections" className="actions">
+          {!custom && <p className="notice" role="note" data-testid="locked-note">{t('roles.thisIsASystem')}</p>}
+          {editable && role.status === 'DRAFT' && <p className="notice" role="note">{t('roles.thisRoleIsA')}</p>}
+          <div role="tablist" aria-label={t('roles.roleSections')} className="actions">
             {TABS.map(([k, l]) => <button key={k} type="button" role="tab" id={`rtab-${k}`} aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
           </div>
           <div role="tabpanel" aria-labelledby={`rtab-${tab}`}>
@@ -223,14 +228,14 @@ function RolePage({ id, session, onBack }) {
             )}
             {tab === 'masks' && (
               <div className="card">
-                <h2>Field masks</h2>
-                <p className="muted">A sensitive field is hidden or partly shown unless a role says otherwise. Where a person holds several roles, the most open rule wins.</p>
+                <h2>{t('roles.fieldMasks')}</h2>
+                <p className="muted">{t('roles.aSensitiveFieldIs')}</p>
                 <QueryState query={fields} what="the sensitive fields" permission="iam.role.view" />
                 {fields.data && (
                   <div className="table-wrap">
                     <table>
-                      <caption className="sr-only">Field masks of this role</caption>
-                      <thead><tr><th>Field</th><th>Without a rule of its own</th><th>This role</th></tr></thead>
+                      <caption className="sr-only">{t('roles.fieldMasksOfThis')}</caption>
+                      <thead><tr><th>{t('roles.field')}</th><th>{t('roles.withoutARuleOf')}</th><th>{t('roles.thisRole')}</th></tr></thead>
                       <tbody>
                         {fields.data.map((f) => {
                           const k = `${f.entity}.${f.field}`;
@@ -253,7 +258,7 @@ function RolePage({ id, session, onBack }) {
                   </div>
                 )}
                 {editable && (
-                  <Field label="Highest confidentiality this role may read" name="clearance">
+                  <Field label={t('roles.highestConfidentialityThisRole')} name="clearance">
                     <select value={clearance ?? role.clearance} onChange={(e) => setClearance(e.target.value)}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select>
                   </Field>
                 )}
@@ -261,16 +266,16 @@ function RolePage({ id, session, onBack }) {
             )}
             {tab === 'users' && (
               <div className="card">
-                {role.holders.length === 0 ? <div className="state"><h2>Nobody holds this role</h2><p>People get a role through an assignment (Administration &rsaquo; Assignments).</p></div> : (
+                {role.holders.length === 0 ? <div className="state"><h2>{t('roles.nobodyHoldsThisRole')}</h2><p>{t('roles.peopleGetARole')}</p></div> : (
                   <div className="table-wrap">
                     <table>
-                      <caption className="sr-only">People holding this role</caption>
-                      <thead><tr><th>Person</th><th>Held for</th><th>How</th><th>Dates</th></tr></thead>
-                      <tbody>{role.holders.map((h, i) => <tr key={`${h.userId}-${i}`}><td data-label="Person">{h.displayName} <span className="muted">({h.username})</span></td><td data-label="Held for">{h.scopeType === 'COMPANY' ? 'The whole company' : `${h.scopeType.toLowerCase()} ${h.scopeIds.join(', ')}`}</td><td data-label="How">{h.via}</td><td data-label="Dates">{h.effectiveFrom || h.effectiveTo ? `${h.effectiveFrom ?? 'now'} to ${h.effectiveTo ?? 'no end'}` : 'No end'}</td></tr>)}</tbody>
+                      <caption className="sr-only">{t('roles.peopleHoldingThisRole')}</caption>
+                      <thead><tr><th>{t('roles.person')}</th><th>{t('roles.heldFor')}</th><th>{t('roles.how')}</th><th>{t('roles.dates')}</th></tr></thead>
+                      <tbody>{role.holders.map((h, i) => <tr key={`${h.userId}-${i}`}><td data-label="Person">{h.displayName} <span className="muted">({h.username})</span></td><td data-label="Held for">{h.scopeType === 'COMPANY' ? t('roles.theWholeCompany') : `${h.scopeType.toLowerCase()} ${h.scopeIds.join(', ')}`}</td><td data-label="How">{h.via}</td><td data-label="Dates">{h.effectiveFrom || h.effectiveTo ? `${h.effectiveFrom ?? 'now'} to ${h.effectiveTo ?? 'no end'}` : t('roles.noEnd')}</td></tr>)}</tbody>
                     </table>
                   </div>
                 )}
-                <p className="muted small"><Link to="/admin/assignments">Assignments</Link></p>
+                <p className="muted small"><Link to="/admin/assignments">{t('roles.assignments')}</Link></p>
               </div>
             )}
             {tab === 'approvals' && <RequestCards requests={role.requests} emptyText="A change to this role appears here with each approver's decision." />}
@@ -278,9 +283,9 @@ function RolePage({ id, session, onBack }) {
               <div className="card">
                 <dl className="facts">
                   {[['Code', role.code], ['Name', role.name], ['Description', role.description], ['Department', role.authority.department], ['Default data scope', role.authority.scope], ['Main responsibilities', role.authority.responsibilities], ['Approval authority', role.authority.summary], ['Confidentiality clearance', role.clearance], ['Created', `${formatDateTime(role.createdAt)}${role.createdBy ? ` by ${role.createdBy}` : ''}`]]
-                    .map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || <span className="muted">Not set</span>}</dd></div>)}
+                    .map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || <span className="muted">{t('roles.notSet')}</span>}</dd></div>)}
                 </dl>
-                <p className="muted small">Approval limits (bands) are set in the approval matrix when the workflow engine exists (part 04.01).</p>
+                <p className="muted small">{t('roles.approvalLimitsBandsAre')}</p>
               </div>
             )}
           </div>
@@ -312,7 +317,7 @@ function RolePage({ id, session, onBack }) {
             }}
           >
             <p className="muted">
-              {role.status === 'ACTIVE' && !dirty ? 'The role stops granting anything once the request is approved. It cannot be retired while somebody holds it.'
+              {role.status === 'ACTIVE' && !dirty ? t('roles.theRoleStopsGranting')
                 : `${[...current].filter(([, v]) => v === 'allow').length} permissions allowed and ${[...current].filter(([, v]) => v === 'deny').length} denied will apply once the request is approved${role.status !== 'ACTIVE' ? ', and the role becomes active' : ''}.`}
             </p>
           </FormDialog>

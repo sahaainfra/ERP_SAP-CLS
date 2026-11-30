@@ -3,6 +3,7 @@ import { GST_STATES } from '../../../../shared/gst.js';
 import { can, usePageTitle } from '../../core/pages/ui.jsx';
 import OrgList, { labelOf } from '../components/OrgList.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const STATES = GST_STATES.map((s) => [s.code, `${s.code} ${s.name}`]);
 const BRANCH_KINDS = [['BRANCH', 'Branch'], ['REGION', 'Region']];
@@ -77,14 +78,15 @@ const TABS = {
 };
 
 export default function OrganisationPage({ session }) {
-  usePageTitle('Organisation');
+  const tt = useT('iam');
+  usePageTitle(tt('organisation.organisation'));
   const [tab, setTab] = useState('companies');
   const t = TABS[tab];
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Organisation</nav>
-      <PageHeader id="page-title" title={"Organisation"} />
-      <div role="tablist" aria-label="Organisation lists" className="actions">
+      <nav aria-label={tt('organisation.breadcrumb')} className="breadcrumb">{tt('organisation.administrationOrganisation')}</nav>
+      <PageHeader id="page-title" title={tt('organisation.organisation')} />
+      <div role="tablist" aria-label={tt('organisation.organisationLists')} className="actions">
         {Object.entries(TABS).map(([id, x]) => (
           <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{x.label}</button>
         ))}

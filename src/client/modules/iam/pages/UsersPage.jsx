@@ -9,6 +9,7 @@ import { checkDuplicates, listParams, useBulkUsers, useCreateUser, useUserRoles,
 import { useOrgList } from '../api/org.js';
 import UserPage from './UserPage.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const COLUMNS = [
   { key: 'displayName', label: 'Name', sort: 'displayName' },
@@ -39,11 +40,12 @@ const write = (key, value) => {
 };
 
 function Lookup({ entity, label, value, onChange }) {
+  const t = useT('iam');
   const list = useOrgList(entity, { pageSize: 200 });
   return (
     <label className="field field-inline"><span className="sr-only">{label}</span>
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{label}: any</option>
+        <option value="">{label}{t('users.any')}</option>
         {(list.data?.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
       </select>
     </label>
@@ -52,13 +54,15 @@ function Lookup({ entity, label, value, onChange }) {
 
 /** Users (Administration > Users): a list, and one person's page when a name is opened. */
 export default function UsersPage({ session }) {
-  usePageTitle('Users');
+  const t = useT('iam');
+  usePageTitle(t('users.users'));
   const [openId, setOpenId] = useState(null);
   if (openId) return <UserPage id={openId} session={session} onBack={() => setOpenId(null)} />;
   return <UserList session={session} onOpen={setOpenId} />;
 }
 
 function UserList({ session, onOpen }) {
+  const t = useT('iam');
   const manage = can(session, 'iam.user.manage');
   const suspend = can(session, 'iam.user.suspend');
   const [page, setPage] = useState(1);
@@ -141,88 +145,88 @@ function UserList({ session, onOpen }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Users</nav>
-      <PageHeader id="page-title" title={"Users"} subtitle={"Every person has one account and no access until a role is approved. New people are invited, set their own password, and wait in Onboarding until a role is granted."} />
+      <nav aria-label={t('users.breadcrumb')} className="breadcrumb">{t('users.administrationUsers')}</nav>
+      <PageHeader id="page-title" title={t('users.users')} subtitle={t('users.everyPersonHasOne')} />
       <p role="status" className="notice" data-testid="users-notice">{notice}</p>
       {result?.failed > 0 && (
         <div className="state state-error" role="alert" data-testid="bulk-result">
-          <h3>Not done</h3>
-          <ul>{result.results.filter((r) => !r.ok).map((r) => <li key={r.id}>User {r.id}: {r.error}</li>)}</ul>
+          <h3>{t('users.notDone')}</h3>
+          <ul>{result.results.filter((r) => !r.ok).map((r) => <li key={r.id}>{t('users.user', { id: r.id ?? '' })}: {r.error}</li>)}</ul>
         </div>
       )}
 
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search users</span><input type="search" placeholder="Search name, username, email, employee" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">Status</span>
-          <select aria-label="Status" value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}>
-            <option value="">Status: any</option>
+        <label className="field field-inline"><span className="sr-only">{t('users.searchUsers')}</span><input type="search" placeholder={t('users.searchNameUsernameEmail')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('users.status')}</span>
+          <select aria-label={t('users.status')} value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}>
+            <option value="">{t('users.statusAny')}</option>
             {Object.entries(USER_STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Type</span>
-          <select aria-label="Type" value={filter.type ?? ''} onChange={(e) => setF('type', e.target.value)}>
-            <option value="">Type: any</option>
+        <label className="field field-inline"><span className="sr-only">{t('users.type')}</span>
+          <select aria-label={t('users.type')} value={filter.type ?? ''} onChange={(e) => setF('type', e.target.value)}>
+            <option value="">{t('users.typeAny')}</option>
             {USER_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </label>
-        <Lookup entity="departments" label="Department" value={filter.departmentId ?? ''} onChange={(v) => setF('departmentId', v)} />
-        <Lookup entity="projects" label="Project" value={filter.projectId ?? ''} onChange={(v) => setF('projectId', v)} />
-        <label className="field field-inline"><span className="sr-only">Role</span>
-          <select aria-label="Role" value={filter.role ?? ''} onChange={(e) => setF('role', e.target.value)}>
-            <option value="">Role: any</option>
+        <Lookup entity="departments" label={t('users.department')} value={filter.departmentId ?? ''} onChange={(v) => setF('departmentId', v)} />
+        <Lookup entity="projects" label={t('users.project')} value={filter.projectId ?? ''} onChange={(v) => setF('projectId', v)} />
+        <label className="field field-inline"><span className="sr-only">{t('users.role')}</span>
+          <select aria-label={t('users.role')} value={filter.role ?? ''} onChange={(e) => setF('role', e.target.value)}>
+            <option value="">{t('users.roleAny')}</option>
             {(roles.data ?? []).map((r) => <option key={r.code} value={r.code}>{roleLabel(r.code)}</option>)}
           </select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Rows per page</span>
-          <select aria-label="Rows per page" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{t('users.rowsPerPage')}</span>
+          <select aria-label={t('users.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('users.perPage', { n: n ?? '' })}</option>)}</select>
         </label>
         <details className="col-chooser">
-          <summary className="btn">Columns</summary>
-          <div className="col-chooser-list" role="group" aria-label="Choose columns">
+          <summary className="btn">{t('users.columns')}</summary>
+          <div className="col-chooser-list" role="group" aria-label={t('users.chooseColumns')}>
             {COLUMNS.map((c) => (
               <label key={c.key}><input type="checkbox" checked={visible.includes(c.key)} disabled={visible.length === 1 && visible.includes(c.key)} onChange={(e) => setCols(e.target.checked ? [...visible, c.key] : visible.filter((k) => k !== c.key))} /> {c.label}</label>
             ))}
           </div>
         </details>
         {variants.length > 0 && (
-          <label className="field field-inline"><span className="sr-only">Saved views</span>
-            <select aria-label="Saved views" value="" onChange={(e) => applyVariant(e.target.value)}>
-              <option value="">Saved views</option>
+          <label className="field field-inline"><span className="sr-only">{t('users.savedViews')}</span>
+            <select aria-label={t('users.savedViews')} value="" onChange={(e) => applyVariant(e.target.value)}>
+              <option value="">{t('users.savedViews')}</option>
               {variants.map((v) => <option key={v.name} value={v.name}>{v.name}</option>)}
             </select>
           </label>
         )}
-        <button type="button" className="btn" onClick={() => variantDialog.current?.showModal()}>Save view</button>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
-        {manage && <button type="button" className="btn" onClick={() => importDialog.current?.showModal()}>Import users</button>}
-        {manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>Invite user</button>}
+        <button type="button" className="btn" onClick={() => variantDialog.current?.showModal()}>{t('users.saveView')}</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('users.exportCsv')}</button>
+        {manage && <button type="button" className="btn" onClick={() => importDialog.current?.showModal()}>{t('users.importUsers')}</button>}
+        {manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>{t('users.inviteUser')}</button>}
       </div>
 
       {selected.size > 0 && (
-        <div className="toolbar" role="group" aria-label="Actions for the selected users" data-testid="bulk-bar">
-          <strong>{selected.size} selected</strong>
-          {manage && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => runBulk('invite')}>Send invitations</button>}
-          {suspend && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => suspendDialog.current?.showModal()}>Suspend</button>}
-          <button type="button" className="btn" onClick={() => setSelected(new Set())}>Clear selection</button>
+        <div className="toolbar" role="group" aria-label={t('users.actionsForTheSelected')} data-testid="bulk-bar">
+          <strong>{t('users.selected', { size: selected.size ?? '' })}</strong>
+          {manage && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => runBulk('invite')}>{t('users.sendInvitations')}</button>}
+          {suspend && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => suspendDialog.current?.showModal()}>{t('users.suspend')}</button>}
+          <button type="button" className="btn" onClick={() => setSelected(new Set())}>{t('users.clearSelection')}</button>
         </div>
       )}
 
       <QueryState query={list} what="users" permission="iam.user.view" />
       {list.data && rows.length === 0 && (
         <div className="state">
-          <h2>No users</h2>
-          <p>{q || Object.values(filter).some(Boolean) ? 'Nothing matches those filters.' : manage ? 'Invite the first person to get started.' : 'No users have been set up yet.'}</p>
-          {manage && !q && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>Invite user</button>}
+          <h2>{t('users.noUsers')}</h2>
+          <p>{q || Object.values(filter).some(Boolean) ? t('users.nothingMatchesThoseFilters') : manage ? t('users.inviteTheFirstPerson') : t('users.noUsersHaveBeen')}</p>
+          {manage && !q && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>{t('users.inviteUser')}</button>}
         </div>
       )}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Users</caption>
+              <caption className="sr-only">{t('users.users')}</caption>
               <thead>
                 <tr>
-                  <th><input type="checkbox" aria-label="Select all users on this page" checked={allOnPage} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>
+                  <th><input type="checkbox" aria-label={t('users.selectAllUsersOn')} checked={allOnPage} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>
                   {shown.map((c) => (
                     <th key={c.key} aria-sort={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : undefined}>
                       {c.sort ? <button type="button" className="th-sort" onClick={() => setSort((s) => (s === c.sort ? `-${c.sort}` : c.sort))}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
@@ -241,7 +245,7 @@ function UserList({ session, onOpen }) {
                             <>
                               <UserStatusChip status={r.status} />
                               {r.status === 'INVITED' && r.invitation && <div className="muted small">{r.invitation.status === 'PENDING' ? `Invitation expires ${formatDateTime(r.invitation.expiresAt)}` : `Invitation ${r.invitation.status.toLowerCase()}`}</div>}
-                              {r.status === 'INVITED' && !r.invitation && <div className="muted small">Not invited yet</div>}
+                              {r.status === 'INVITED' && !r.invitation && <div className="muted small">{t('users.notInvitedYet')}</div>}
                             </>
                           ) : c.render ? c.render(r) : (r[c.key] ?? '')}
                       </td>
@@ -257,7 +261,7 @@ function UserList({ session, onOpen }) {
 
       <FormDialog
         dialogRef={createDialog}
-        title="Invite a user"
+        title={t('users.inviteAUser')}
         reason={false}
         submitLabel="Create user"
         error={error}
@@ -277,17 +281,17 @@ function UserList({ session, onOpen }) {
       >
         <div key={formKey} className="form-grid" onBlurCapture={(e) => lookDupes(new FormData(e.currentTarget.closest('form')))}>
           {USER_FIELDS.map((s) => <FieldInput key={s.name} spec={s} row={null} error={error} />)}
-          <Field label="Send the invitation by" name="channel" error={error}>
+          <Field label={t('users.sendTheInvitationBy')} name="channel" error={error}>
             <select name="channel" defaultValue="">
-              <option value="">Email if there is one, else text message</option>
+              <option value="">{t('users.emailIfThereIs')}</option>
               {CHANNELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </Field>
-          <label className="field"><span><input type="checkbox" name="invite" defaultChecked /> Send the invitation now</span></label>
+          <label className="field"><span><input type="checkbox" name="invite" defaultChecked />{' '}{t('users.sendTheInvitationNow')}</span></label>
         </div>
         {dupes.length > 0 && (
           <div className="state state-error" role="alert" data-testid="duplicate-warning">
-            <h3>This person may already have an account</h3>
+            <h3>{t('users.thisPersonMayAlready')}</h3>
             <ul>{dupes.map((d, i) => <li key={i}>{d.otherCompany ? `The ${d.field} is used by an account of another company.` : `The ${d.field} matches ${d.displayName} (${d.username}, ${USER_STATUS[d.status]?.[0].toLowerCase()}).`}</li>)}</ul>
           </div>
         )}
@@ -300,12 +304,12 @@ function UserList({ session, onOpen }) {
         busy={bulk.isPending}
         onSubmit={async (f) => { if (await runBulk('suspend', String(f.get('reason')))) suspendDialog.current?.close(); }}
       >
-        <p className="muted">Their sessions end now and they cannot sign in until reactivated. Only Active and Onboarding accounts can be suspended.</p>
+        <p className="muted">{t('users.theirSessionsEndNow')}</p>
       </FormDialog>
 
-      <FormDialog dialogRef={variantDialog} title="Save this view" reason={false} onSubmit={saveVariant}>
-        <p className="muted">Keeps the search, filters, sort, columns and page size under a name, in this browser.</p>
-        <Field label="Name of the view" name="name"><input name="name" required maxLength={40} /></Field>
+      <FormDialog dialogRef={variantDialog} title={t('users.saveThisView')} reason={false} onSubmit={saveVariant}>
+        <p className="muted">{t('users.keepsTheSearchFilters')}</p>
+        <Field label={t('users.nameOfTheView')} name="name"><input name="name" required maxLength={40} /></Field>
       </FormDialog>
 
       <dialog ref={importDialog} className="dialog dialog-wide" aria-labelledby="import-title">

@@ -4,6 +4,7 @@ import { Pager, QueryState, downloadCsv, usePageTitle } from '../../core/pages/u
 import { useLegacyComparison } from '../api/access.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const RESULT = {
   SAME: ['Same', 'chip-pass', 'Exactly the access they had before'],
@@ -15,7 +16,8 @@ const RESULT = {
 
 /** Legacy Access Comparison: for every user, the access before the role engine and now, with every difference classed. */
 export default function LegacyAccessPage() {
-  usePageTitle('Legacy Access Comparison');
+  const t = useT('iam');
+  usePageTitle(t('legacyAccess.legacyAccessComparison'));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [q, setQ] = useState('');
@@ -28,57 +30,57 @@ export default function LegacyAccessPage() {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Legacy Access Comparison</nav>
-      <PageHeader id="page-title" title={"Legacy Access Comparison"} subtitle={"Before the role engine, access came from a fixed table of nine roles. This compares what each user could do then with what the engine gives them now, so nobody gains or loses access by accident."} />
+      <nav aria-label={t('legacyAccess.breadcrumb')} className="breadcrumb">{t('legacyAccess.administrationLegacyAccessComparison')}</nav>
+      <PageHeader id="page-title" title={t('legacyAccess.legacyAccessComparison')} subtitle={t('legacyAccess.beforeTheRoleEngine')} />
       <QueryState query={query} what="the comparison" permission="iam.role.view" />
       {d && (
         <>
-          <p role="status" className={`notice${d.clean ? '' : ' field-error'}`} data-testid="legacy-verdict">{d.clean ? 'Clean: nobody lost access and nobody gained any that is not new to the role engine.' : `Not clean: ${d.summary.lost} user(s) lost access and ${d.summary.gained} gained access they did not have. Review them below.`}</p>
+          <p role="status" className={`notice${d.clean ? '' : ' field-error'}`} data-testid="legacy-verdict">{d.clean ? t('legacyAccess.cleanNobodyLostAccess') : `Not clean: ${d.summary.lost} user(s) lost access and ${d.summary.gained} gained access they did not have. Review them below.`}</p>
           <KpiRow>
             {[['Users', d.summary.users], ['Same', d.summary.same], ['New permissions only', d.summary.newOnly], ['Lost access', d.summary.lost], ['Gained access', d.summary.gained], ['Role not mapped', d.summary.unmapped]].map(([l, v]) => <div key={l} className="tile"><span className="tile-value" data-testid={`legacy-${l.toLowerCase().replace(/ /g, '-')}`}>{v}</span><span className="tile-label">{l}</span></div>)}
           </KpiRow>
-          <h2>Where each old role went</h2>
+          <h2>{t('legacyAccess.whereEachOldRole')}</h2>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Mapping of the roles that existed before to the system roles</caption>
-              <thead><tr><th>Old role</th><th>Now</th><th>How</th><th>Notes</th></tr></thead>
-              <tbody>{d.mapping.map((m) => <tr key={m.legacyRole}><td data-label="Old role"><code>{m.legacyRole}</code></td><td data-label="Now">{m.roleCode} {m.roleName}</td><td data-label="How">{m.mappingType === 'ALIAS' ? 'Same role, same code' : m.mappingType}</td><td data-label="Notes">{m.notes}</td></tr>)}</tbody>
+              <caption className="sr-only">{t('legacyAccess.mappingOfTheRoles')}</caption>
+              <thead><tr><th>{t('legacyAccess.oldRole')}</th><th>{t('legacyAccess.now')}</th><th>{t('legacyAccess.how')}</th><th>{t('legacyAccess.notes')}</th></tr></thead>
+              <tbody>{d.mapping.map((m) => <tr key={m.legacyRole}><td data-label="Old role"><code>{m.legacyRole}</code></td><td data-label="Now">{m.roleCode} {m.roleName}</td><td data-label="How">{m.mappingType === 'ALIAS' ? t('legacyAccess.sameRoleSameCode') : m.mappingType}</td><td data-label="Notes">{m.notes}</td></tr>)}</tbody>
             </table>
           </div>
-          <h2>Users</h2>
+          <h2>{t('legacyAccess.users')}</h2>
           <div className="toolbar">
-            <label className="field field-inline"><span className="sr-only">Search users</span><input type="search" placeholder="Search users" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-            <label className="field field-inline"><span className="sr-only">Result</span>
-              <select aria-label="Result" value={result} onChange={(e) => { setResult(e.target.value); setPage(1); }}><option value="">Result: any</option>{Object.entries(RESULT).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
+            <label className="field field-inline"><span className="sr-only">{t('legacyAccess.searchUsers')}</span><input type="search" placeholder={t('legacyAccess.searchUsers')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
+            <label className="field field-inline"><span className="sr-only">{t('legacyAccess.result')}</span>
+              <select aria-label={t('legacyAccess.result')} value={result} onChange={(e) => { setResult(e.target.value); setPage(1); }}><option value="">{t('legacyAccess.resultAny')}</option>{Object.entries(RESULT).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
             </label>
-            <label className="field field-inline"><span className="sr-only">Rows per page</span>
-              <select aria-label="Rows per page" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}</select>
+            <label className="field field-inline"><span className="sr-only">{t('legacyAccess.rowsPerPage')}</span>
+              <select aria-label={t('legacyAccess.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('legacyAccess.perPage', { n: n ?? '' })}</option>)}</select>
             </label>
-            <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
+            <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('legacyAccess.exportCsv')}</button>
           </div>
-          {rows.length === 0 && <div className="state"><h2>No users</h2><p>Nobody matches those filters.</p></div>}
+          {rows.length === 0 && <div className="state"><h2>{t('legacyAccess.noUsers')}</h2><p>{t('legacyAccess.nobodyMatchesThoseFilters')}</p></div>}
           {rows.length > 0 && (
             <>
               <div className="table-wrap">
                 <table>
-                  <caption className="sr-only">Access before and now, per user</caption>
-                  <thead><tr><th>User</th><th>Roles</th><th>Before</th><th>Now</th><th>Result</th><th>Differences</th></tr></thead>
+                  <caption className="sr-only">{t('legacyAccess.accessBeforeAndNow')}</caption>
+                  <thead><tr><th>{t('legacyAccess.user')}</th><th>{t('legacyAccess.roles')}</th><th>{t('legacyAccess.before')}</th><th>{t('legacyAccess.now')}</th><th>{t('legacyAccess.result')}</th><th>{t('legacyAccess.differences')}</th></tr></thead>
                   <tbody>
                     {rows.map((r) => {
                       const [label, cls, hint] = RESULT[r.result];
                       return (
                         <tr key={r.userId} data-testid={`legacy-row-${r.username}`}>
                           <td data-label="User">{r.displayName} <span className="muted">({r.username})</span></td>
-                          <td data-label="Roles">{r.roles.length ? r.roles.join(', ') : 'None'}</td>
+                          <td data-label="Roles">{r.roles.length ? r.roles.join(', ') : t('legacyAccess.none')}</td>
                           <td data-label="Before">{r.before}</td>
                           <td data-label="Now">{r.after}</td>
                           <td data-label="Result"><span className={`chip ${cls}`} title={hint}>{label}</span></td>
                           <td data-label="Differences">
-                            {r.lost.length > 0 && <div>Lost: {r.lost.join(', ')}</div>}
-                            {r.gained.length > 0 && <div>Gained: {r.gained.join(', ')}</div>}
-                            {r.newOnly.length > 0 && <div className="muted small">New: {r.newOnly.join(', ')}</div>}
-                            {r.unmapped.length > 0 && <div>Not mapped: {r.unmapped.join(', ')}</div>}
-                            {!r.lost.length && !r.gained.length && !r.newOnly.length && !r.unmapped.length && <span className="muted">None</span>}
+                            {r.lost.length > 0 && <div>{t('legacyAccess.lost', { v: r.lost.join(', ') })}</div>}
+                            {r.gained.length > 0 && <div>{t('legacyAccess.gained', { v: r.gained.join(', ') })}</div>}
+                            {r.newOnly.length > 0 && <div className="muted small">{t('legacyAccess.new', { v: r.newOnly.join(', ') })}</div>}
+                            {r.unmapped.length > 0 && <div>{t('legacyAccess.notMapped', { v: r.unmapped.join(', ') })}</div>}
+                            {!r.lost.length && !r.gained.length && !r.newOnly.length && !r.unmapped.length && <span className="muted">{t('legacyAccess.none')}</span>}
                           </td>
                         </tr>
                       );

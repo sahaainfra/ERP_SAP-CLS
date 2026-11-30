@@ -4,11 +4,13 @@ import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useForgetDevice, useMyDevices, useMyEvents, useMySessions, useRevokeMine, useSetPin, useSignOutOthers } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const RESULT = { success: 'Signed in', failure: 'Wrong details', locked: 'Locked', suspicious: 'Unusual sign-in', mfa_failed: 'Wrong second-step code', refresh_reuse: 'Session ended (token reuse)', password_changed: 'Password changed', password_reset: 'Password reset' };
 
 export default function SessionsPage() {
-  usePageTitle('My Sessions & Devices');
+  const t = useT('iam');
+  usePageTitle(t('sessions.mySessionsDevices'));
   const sessions = useMySessions();
   const devices = useMyDevices();
   const events = useMyEvents();
@@ -33,21 +35,21 @@ export default function SessionsPage() {
   const rows = sessions.data ?? [];
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Account &rsaquo; My Sessions &amp; Devices</nav>
-      <PageHeader id="page-title" title={"My Sessions & Devices"} actions={<><button type="button" className="btn" disabled={rows.length < 2 || others.isPending} onClick={() => act(() => others.mutateAsync(), (o) => `${o.ended} other session(s) signed out.`)}>Sign out all other sessions</button></>} subtitle={<>Every place you are signed in. If you do not recognise one, sign it out and change your password. <Link to="/account/security">Security &amp; MFA</Link></>} />
+      <nav aria-label={t('sessions.breadcrumb')} className="breadcrumb">{t('sessions.accountMySessionsDevices')}</nav>
+      <PageHeader id="page-title" title={t('sessions.mySessionsDevices')} actions={<><button type="button" className="btn" disabled={rows.length < 2 || others.isPending} onClick={() => act(() => others.mutateAsync(), (o) => `${o.ended} other session(s) signed out.`)}>{t('sessions.signOutAllOther')}</button></>} subtitle={<>{t('sessions.everyPlaceYouAre')}{' '}<Link to="/account/security">{t('sessions.securityMfa')}</Link></>} />
       <p role="status" className="notice" data-testid="sessions-notice">{notice}</p>
 
-      <h2>Active sessions</h2>
+      <h2>{t('sessions.activeSessions')}</h2>
       <QueryState query={sessions} what="your sessions" permission="a signed-in account" />
       {sessions.data && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Your active sessions</caption>
-            <thead><tr><th>Device</th><th>Address</th><th>Signed in</th><th>Last active</th><th>Ends</th><th /></tr></thead>
+            <caption className="sr-only">{t('sessions.yourActiveSessions')}</caption>
+            <thead><tr><th>{t('sessions.device')}</th><th>{t('sessions.address')}</th><th>{t('sessions.signedIn')}</th><th>{t('sessions.lastActive')}</th><th>{t('sessions.ends')}</th><th /></tr></thead>
             <tbody>
               {rows.map((s) => (
                 <tr key={s.id} data-testid={`session-${s.current ? 'current' : 'other'}`}>
-                  <td data-label="Device">{s.device ?? 'Unknown'}{s.current && <> <span className="chip chip-pass">This session</span></>}<div className="muted small">{s.method === 'pin' ? 'PIN unlock' : s.mfa ? 'Password and second step' : 'Password'}</div></td>
+                  <td data-label="Device">{s.device ?? t('sessions.unknown')}{s.current && <> <span className="chip chip-pass">{t('sessions.thisSession')}</span></>}<div className="muted small">{s.method === 'pin' ? t('sessions.pinUnlock') : s.mfa ? t('sessions.passwordAndSecondStep') : t('sessions.password')}</div></td>
                   <td data-label="Address">{s.ip ?? '-'}</td>
                   <td data-label="Signed in">{formatDateTime(s.createdAt)}</td>
                   <td data-label="Last active">{formatDateTime(s.lastSeenAt)}</td>
@@ -57,11 +59,9 @@ export default function SessionsPage() {
                       type="button"
                       className="btn btn-small"
                       disabled={revoke.isPending}
-                      aria-label={s.current ? 'Sign out of this session' : `Sign out ${s.device ?? 'this'} session`}
+                      aria-label={s.current ? t('sessions.signOutOfThis') : `Sign out ${s.device ?? 'this'} session`}
                       onClick={() => act(async () => { await revoke.mutateAsync(s.id); if (s.current) clearSession(); }, 'Session signed out.')}
-                    >
-                      Sign out
-                    </button>
+                    >{t('sessions.signOut')}</button>
                   </td>
                 </tr>
               ))}
@@ -70,26 +70,26 @@ export default function SessionsPage() {
         </div>
       )}
 
-      <h2>Devices</h2>
+      <h2>{t('sessions.devices')}</h2>
       <QueryState query={devices} what="your devices" permission="a signed-in account" />
-      {devices.data && devices.data.length === 0 && <p className="muted">No device is registered yet.</p>}
+      {devices.data && devices.data.length === 0 && <p className="muted">{t('sessions.noDeviceIsRegistered')}</p>}
       {devices.data?.length > 0 && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Your registered devices</caption>
-            <thead><tr><th>Device</th><th>First seen</th><th>Last seen</th><th>Remembered until</th><th>PIN</th><th /></tr></thead>
+            <caption className="sr-only">{t('sessions.yourRegisteredDevices')}</caption>
+            <thead><tr><th>{t('sessions.device')}</th><th>{t('sessions.firstSeen')}</th><th>{t('sessions.lastSeen')}</th><th>{t('sessions.rememberedUntil')}</th><th>{t('sessions.pin')}</th><th /></tr></thead>
             <tbody>
               {devices.data.map((d) => (
                 <tr key={d.id} data-testid={`device-${d.id}`}>
                   <td data-label="Device">{d.name}</td>
                   <td data-label="First seen">{formatDateTime(d.registeredAt)}</td>
                   <td data-label="Last seen">{d.lastSeenAt ? formatDateTime(d.lastSeenAt) : '-'}</td>
-                  <td data-label="Remembered until">{d.trustedUntil ? formatDateTime(d.trustedUntil) : 'Not remembered'}</td>
-                  <td data-label="PIN">{d.hasPin ? 'Set' : 'None'}</td>
+                  <td data-label="Remembered until">{d.trustedUntil ? formatDateTime(d.trustedUntil) : t('sessions.notRemembered')}</td>
+                  <td data-label="PIN">{d.hasPin ? t('sessions.set') : t('sessions.none')}</td>
                   <td data-label="Actions">
                     <div className="actions">
-                      <button type="button" className="btn btn-small" disabled={!d.trustedUntil} title={d.trustedUntil ? '' : 'Tick "Remember this device" when you sign in to use a PIN here'} onClick={() => { setPinFor(d); setError(null); pinDialog.current?.showModal(); }}>{d.hasPin ? 'Change PIN' : 'Set PIN'}</button>
-                      <button type="button" className="btn btn-small" disabled={forget.isPending} aria-label={`Forget ${d.name}`} onClick={() => act(() => forget.mutateAsync(d.id), 'Device forgotten; its sessions were signed out.')}>Forget</button>
+                      <button type="button" className="btn btn-small" disabled={!d.trustedUntil} title={d.trustedUntil ? '' : t('sessions.tickRememberThisDevice')} onClick={() => { setPinFor(d); setError(null); pinDialog.current?.showModal(); }}>{d.hasPin ? t('sessions.changePin') : t('sessions.setPin')}</button>
+                      <button type="button" className="btn btn-small" disabled={forget.isPending} aria-label={`Forget ${d.name}`} onClick={() => act(() => forget.mutateAsync(d.id), 'Device forgotten; its sessions were signed out.')}>{t('sessions.forget')}</button>
                     </div>
                   </td>
                 </tr>
@@ -99,13 +99,13 @@ export default function SessionsPage() {
         </div>
       )}
 
-      <h2>Recent sign-in activity</h2>
+      <h2>{t('sessions.recentSignInActivity')}</h2>
       <QueryState query={events} what="your sign-in history" permission="a signed-in account" />
       {events.data && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Your recent sign-in activity</caption>
-            <thead><tr><th>When (IST)</th><th>What</th><th>Device</th><th>Address</th><th>Note</th></tr></thead>
+            <caption className="sr-only">{t('sessions.yourRecentSignIn')}</caption>
+            <thead><tr><th>{t('sessions.whenIst')}</th><th>{t('sessions.what')}</th><th>{t('sessions.device')}</th><th>{t('sessions.address')}</th><th>{t('sessions.note')}</th></tr></thead>
             <tbody>
               {events.data.map((e, i) => (
                 <tr key={i} className={e.result === 'suspicious' ? 'row-bad' : ''}>
@@ -135,8 +135,8 @@ export default function SessionsPage() {
           }
         }}
       >
-        <p className="muted">For quick attendance and daily reports on this device. Five wrong tries remove it. Not available for roles that need a second step.</p>
-        <Field label="PIN (4 to 8 digits)" name="pin" error={error}><input name="pin" type="password" inputMode="numeric" pattern="\d{4,8}" required autoComplete="off" /></Field>
+        <p className="muted">{t('sessions.forQuickAttendanceAnd')}</p>
+        <Field label={t('sessions.pin4To8')} name="pin" error={error}><input name="pin" type="password" inputMode="numeric" pattern="\d{4,8}" required autoComplete="off" /></Field>
       </FormDialog>
     </section>
   );

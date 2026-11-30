@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { publicApi } from '../../../platform/api/index.js';
 import { errorInfo } from '../../core/pages/ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 /** The page an invitation link opens (no sign-in yet): confirm the link, choose a password, then go to the sign-in screen. */
 export default function AcceptInvitePage() {
+  const t = useT('iam');
   const token = new URLSearchParams(window.location.search).get('token') ?? '';
   const [info, setInfo] = useState(null);
   const [gone, setGone] = useState('');
@@ -38,31 +40,31 @@ export default function AcceptInvitePage() {
   return (
     <main className="login-page" id="main">
       <div className="login-card">
-        <PageHeader title={"Welcome to the ERP"} />
-        {!info && !gone && <p role="status">Checking your invitation...</p>}
+        <PageHeader title={t('acceptInvite.welcomeToTheErp')} />
+        {!info && !gone && <p role="status">{t('acceptInvite.checkingYourInvitation')}</p>}
         {gone && !done && <p className="field-error" role="alert" data-testid="invite-gone">{gone}</p>}
         {done && (
           <div role="status" data-testid="invite-done">
-            <p>Your password is set, {info?.displayName}. Your username is <strong>{done.username}</strong>.</p>
-            <p className="muted">{done.status === 'ONBOARDING' ? 'You can sign in now. Until an administrator approves a role for you, you will see only a welcome page and your profile.' : 'You can sign in now.'}</p>
-            <a className="btn btn-primary" href="/">Go to sign-in</a>
+            <p>{t('acceptInvite.yourPasswordIsSet')}{' '}{info?.displayName}{t('acceptInvite.yourUsernameIs')}{' '}<strong>{done.username}</strong>.</p>
+            <p className="muted">{done.status === 'ONBOARDING' ? t('acceptInvite.youCanSignIn') : t('acceptInvite.youCanSignIn2')}</p>
+            <a className="btn btn-primary" href="/">{t('acceptInvite.goToSignIn')}</a>
           </div>
         )}
         {info && !done && !gone && (
-          <form onSubmit={submit} aria-label="Choose your password">
-            <p>Hello {info.displayName}. Choose a password to finish setting up your account <strong>{info.username}</strong>.</p>
-            <label className="field"><span>New password</span>
+          <form onSubmit={submit} aria-label={t('acceptInvite.chooseYourPassword')}>
+            <p>{t('acceptInvite.helloChooseAPassword', { displayName: info.displayName ?? '' })}{' '}<strong>{info.username}</strong>.</p>
+            <label className="field"><span>{t('acceptInvite.newPassword')}</span>
               <input type="password" name="password" autoComplete="new-password" required minLength={info.minPasswordLength} aria-describedby="pw-hint" aria-invalid={Boolean(error?.fields?.password)} />
-              <span id="pw-hint" className="muted small">At least {info.minPasswordLength} characters; not a common password, and not your username.</span>
+              <span id="pw-hint" className="muted small">{t('acceptInvite.atLeastCharactersNot', { minPasswordLength: info.minPasswordLength ?? '' })}</span>
               {error?.fields?.password && <span className="field-error">{error.fields.password}</span>}
             </label>
-            <label className="field"><span>Type it again</span>
+            <label className="field"><span>{t('acceptInvite.typeItAgain')}</span>
               <input type="password" name="again" autoComplete="new-password" required />
               {error?.fields?.again && <span className="field-error">{error.fields.again}</span>}
             </label>
             {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Set my password'}</button>
-            <p className="muted small">If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.</p>
+            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? t('acceptInvite.saving') : t('acceptInvite.setMyPassword')}</button>
+            <p className="muted small">{t('acceptInvite.ifYourRoleNeeds')}</p>
           </form>
         )}
       </div>

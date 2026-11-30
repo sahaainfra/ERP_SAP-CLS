@@ -9,6 +9,7 @@ import { useAccess } from '../../../platform/access/Can.jsx';
 import { canWith } from '../../../platform/access/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 /**
  * What the person may do here (part 02.04): a role held for one project lets them work on that project only, so a button for a record
@@ -88,6 +89,7 @@ function EditDialog({ dialogRef, entity, row, fields, onDone }) {
 }
 
 function ProjectObject({ id, session, back, openSite }) {
+  const t = useT('iam');
   const q = useOrgItem('projects', id);
   const [tab, setTab] = useState('details');
   const [notice, setNotice] = useState('');
@@ -104,42 +106,42 @@ function ProjectObject({ id, session, back, openSite }) {
   const moves = { ACTIVE: [['ON_HOLD', 'Put on hold'], ['COMPLETED', 'Mark completed']], ON_HOLD: [['ACTIVE', 'Resume'], ['COMPLETED', 'Mark completed']], COMPLETED: [['CLOSED', 'Close']] }[p?.status] ?? [];
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); back(); }}>Projects</a> &rsaquo; {p?.code ?? '...'}</nav>
+      <nav aria-label={t('projects.breadcrumb')} className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); back(); }}>{t('projects.projects')}</a> &rsaquo; {p?.code ?? '...'}</nav>
       <QueryState query={q} what="the project" permission="org.view" />
       {p && (
         <>
           <PageHeader id="page-title" title={<>{p.code} <span className="muted">{p.name}</span> <StatusChip status={p.status} /></>} actions={<><div className="actions">
-              {manage && p.status !== 'CLOSED' && <button type="button" className="btn" onClick={() => edit.current?.showModal()}>Edit</button>}
-              {manage && p.status !== 'CLOSED' && <button type="button" className="btn" onClick={() => assign.current?.showModal()}>Change manager</button>}
-              {manage && p.status === 'DRAFT' && <button type="button" className="btn btn-primary" onClick={() => activation.current?.showModal()}>Request activation</button>}
+              {manage && p.status !== 'CLOSED' && <button type="button" className="btn" onClick={() => edit.current?.showModal()}>{t('projects.edit')}</button>}
+              {manage && p.status !== 'CLOSED' && <button type="button" className="btn" onClick={() => assign.current?.showModal()}>{t('projects.changeManager')}</button>}
+              {manage && p.status === 'DRAFT' && <button type="button" className="btn btn-primary" onClick={() => activation.current?.showModal()}>{t('projects.requestActivation')}</button>}
               {manage && moves.map(([to, label]) => <button key={to} type="button" className="btn" onClick={() => { setMove({ to, label }); statusDialog.current?.showModal(); }}>{label}</button>)}
             </div></>} />
           <KpiRow>
-            <div className="tile"><span className="tile-value">{p.siteCount}</span><span className="tile-label">Sites</span></div>
-            <div className="tile"><span className="tile-value">{p.pmName ?? 'Vacant'}</span><span className="tile-label">Project manager</span></div>
-            <div className="tile"><span className="tile-value">{p.startDate ? formatDate(p.startDate) : '-'}</span><span className="tile-label">Start</span></div>
-            <div className="tile"><span className="tile-value">{p.endDate ? formatDate(p.endDate) : '-'}</span><span className="tile-label">End</span></div>
+            <div className="tile"><span className="tile-value">{p.siteCount}</span><span className="tile-label">{t('projects.sites')}</span></div>
+            <div className="tile"><span className="tile-value">{p.pmName ?? t('projects.vacant')}</span><span className="tile-label">{t('projects.projectManager')}</span></div>
+            <div className="tile"><span className="tile-value">{p.startDate ? formatDate(p.startDate) : '-'}</span><span className="tile-label">{t('projects.start')}</span></div>
+            <div className="tile"><span className="tile-value">{p.endDate ? formatDate(p.endDate) : '-'}</span><span className="tile-label">{t('projects.end')}</span></div>
           </KpiRow>
           <p role="status" className="notice" data-testid="object-notice">{notice}</p>
           <Tabs kind="project" tab={tab} setTab={setTab} />
           <div role="tabpanel" aria-labelledby={`otab-${tab}`}>
             {tab === 'details' && (
               <dl className="kv-list">
-                <Row label="Type">{labelOf(PROJECT_TYPES, p.type)}</Row><Row label="Branch">{p.branchName}</Row><Row label="Client">{p.clientName}</Row>
-                <Row label="Project manager">{p.pmName}</Row><Row label="Created by">{p.createdBy}</Row>
+                <Row label={t('projects.type')}>{labelOf(PROJECT_TYPES, p.type)}</Row><Row label={t('projects.branch')}>{p.branchName}</Row><Row label={t('projects.client')}>{p.clientName}</Row>
+                <Row label={t('projects.projectManager')}>{p.pmName}</Row><Row label={t('projects.createdBy')}>{p.createdBy}</Row>
               </dl>
             )}
-            {tab === 'sites' && <OrgList entity="sites" title="Sites" noun="site" newLabel="New site" columns={SITE_COLUMNS} fields={SITE_FIELDS} fixedFilters={{ projectId: String(p.id) }} defaults={{ projectId: p.id }} controlled canManage={may.on('org.site.manage', { projectId: id }) && p.status !== 'CLOSED'} onOpen={(r) => openSite(r.id)} hint="A site belongs to exactly one project. A new site is a draft until it is activated through approval." />}
+            {tab === 'sites' && <OrgList entity="sites" title={t('projects.sites')} noun="site" newLabel="New site" columns={SITE_COLUMNS} fields={SITE_FIELDS} fixedFilters={{ projectId: String(p.id) }} defaults={{ projectId: p.id }} controlled canManage={may.on('org.site.manage', { projectId: id }) && p.status !== 'CLOSED'} onOpen={(r) => openSite(r.id)} hint="A site belongs to exactly one project. A new site is a draft until it is activated through approval." />}
             {tab === 'approvals' && <RequestsPanel entity="projects" id={p.id} />}
             {tab === 'timeline' && <HistoryPanel entity="projects" id={p.id} canManage={manage} />}
           </div>
           <EditDialog dialogRef={edit} entity="projects" row={p} fields={PROJECT_FIELDS} onDone={setNotice} />
           <AssignDialog dialogRef={assign} entity="projects" row={p} role="PROJECT_MANAGER" onDone={setNotice} />
           <ReasonDialog dialogRef={activation} title={`Request activation of ${p.code}`} submitLabel="Send request" onDone={() => setNotice('The activation request was sent to the project director.')} onRun={(reason) => request.mutateAsync({ id: p.id, reason })}>
-            <p className="muted">The project director approves first, then project control. The project stays a draft until both have approved.</p>
+            <p className="muted">{t('projects.theProjectDirectorApproves')}</p>
           </ReasonDialog>
           <ReasonDialog dialogRef={statusDialog} title={`${move?.label ?? ''} ${p.code}`} submitLabel={move?.label} onDone={() => setNotice(`The project is now ${labelOf([], move?.to).toLowerCase()}.`)} onRun={(reason) => status.mutateAsync({ id: p.id, status: move.to, reason, version: p.version })}>
-            <p className="muted">Completing or closing a project is blocked while it still has active sites or other open records.</p>
+            <p className="muted">{t('projects.completingOrClosingA')}</p>
           </ReasonDialog>
         </>
       )}
@@ -148,6 +150,7 @@ function ProjectObject({ id, session, back, openSite }) {
 }
 
 function SiteObject({ id, session, back, openProject }) {
+  const t = useT('iam');
   const q = useOrgItem('sites', id);
   const [tab, setTab] = useState('details');
   const [notice, setNotice] = useState('');
@@ -182,41 +185,41 @@ function SiteObject({ id, session, back, openProject }) {
   };
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); back(); }}>Projects</a> &rsaquo; {s ? <a href="#project" onClick={(e) => { e.preventDefault(); openProject(s.projectId); }}>{s.projectCode}</a> : '...'} &rsaquo; {s?.code ?? '...'}</nav>
+      <nav aria-label={t('projects.breadcrumb')} className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); back(); }}>{t('projects.projects')}</a> &rsaquo; {s ? <a href="#project" onClick={(e) => { e.preventDefault(); openProject(s.projectId); }}>{s.projectCode}</a> : '...'} &rsaquo; {s?.code ?? '...'}</nav>
       <QueryState query={q} what="the site" permission="org.view" />
       {s && (
         <>
           <PageHeader id="page-title" title={<>{s.code} <span className="muted">{s.name}</span> <StatusChip status={s.status} /></>} actions={<><div className="actions">
-              {manage && s.status !== 'INACTIVE' && <button type="button" className="btn" onClick={() => edit.current?.showModal()}>Edit</button>}
-              {manage && s.status !== 'INACTIVE' && <button type="button" className="btn" onClick={() => assign.current?.showModal()}>Change in-charge</button>}
-              {manage && ['DRAFT', 'INACTIVE'].includes(s.status) && <button type="button" className="btn btn-primary" onClick={() => activation.current?.showModal()}>Request activation</button>}
-              {manage && s.status !== 'INACTIVE' && <button type="button" className="btn" onClick={() => deactivate.current?.showModal()}>Deactivate</button>}
+              {manage && s.status !== 'INACTIVE' && <button type="button" className="btn" onClick={() => edit.current?.showModal()}>{t('projects.edit')}</button>}
+              {manage && s.status !== 'INACTIVE' && <button type="button" className="btn" onClick={() => assign.current?.showModal()}>{t('projects.changeInCharge')}</button>}
+              {manage && ['DRAFT', 'INACTIVE'].includes(s.status) && <button type="button" className="btn btn-primary" onClick={() => activation.current?.showModal()}>{t('projects.requestActivation')}</button>}
+              {manage && s.status !== 'INACTIVE' && <button type="button" className="btn" onClick={() => deactivate.current?.showModal()}>{t('projects.deactivate')}</button>}
             </div></>} />
           <KpiRow>
-            <div className="tile"><span className="tile-value">{s.inChargeName ?? 'Vacant'}</span><span className="tile-label">In-charge</span></div>
-            <div className="tile"><span className="tile-value">{s.geofence.type === 'NONE' ? 'None' : s.geofence.type === 'CIRCLE' ? `${s.geofence.radiusM} m circle` : 'Polygon'}</span><span className="tile-label">Geofence</span></div>
-            <div className="tile"><span className="tile-value">{s.workingStart && s.workingEnd ? `${s.workingStart} - ${s.workingEnd}` : '-'}</span><span className="tile-label">Working hours</span></div>
+            <div className="tile"><span className="tile-value">{s.inChargeName ?? t('projects.vacant')}</span><span className="tile-label">{t('projects.inCharge')}</span></div>
+            <div className="tile"><span className="tile-value">{s.geofence.type === 'NONE' ? t('projects.none') : s.geofence.type === 'CIRCLE' ? `${s.geofence.radiusM} m circle` : t('projects.polygon')}</span><span className="tile-label">{t('projects.geofence')}</span></div>
+            <div className="tile"><span className="tile-value">{s.workingStart && s.workingEnd ? `${s.workingStart} - ${s.workingEnd}` : '-'}</span><span className="tile-label">{t('projects.workingHours')}</span></div>
           </KpiRow>
           <p role="status" className="notice" data-testid="object-notice">{notice}</p>
           <Tabs kind="site" tab={tab} setTab={setTab} />
           <div role="tabpanel" aria-labelledby={`otab-${tab}`}>
             {tab === 'details' && (
               <dl className="kv-list">
-                <Row label="Project">{`${s.projectCode} ${s.projectName}`}</Row><Row label="Type">{labelOf(SITE_TYPES, s.siteType)}</Row><Row label="Address">{s.address}</Row>
-                <Row label="Centre">{s.latitude != null ? `${s.latitude}, ${s.longitude}` : ''}</Row><Row label="Time zone">{s.timezone}</Row><Row label="Created by">{s.createdBy}</Row>
+                <Row label={t('projects.project')}>{`${s.projectCode} ${s.projectName}`}</Row><Row label={t('projects.type')}>{labelOf(SITE_TYPES, s.siteType)}</Row><Row label={t('projects.address')}>{s.address}</Row>
+                <Row label={t('projects.centre')}>{s.latitude != null ? `${s.latitude}, ${s.longitude}` : ''}</Row><Row label={t('projects.timeZone')}>{s.timezone}</Row><Row label={t('projects.createdBy')}>{s.createdBy}</Row>
               </dl>
             )}
             {tab === 'geofence' && (
               <>
                 <p className="muted">
-                  {s.status === 'DRAFT' ? 'A draft site takes its geofence directly. After activation, a change needs approval with a reason.' : 'The geofence of an active site changes only through an approved request (maker-checker). You can still draw a proposal and test coordinates.'}
+                  {s.status === 'DRAFT' ? t('projects.aDraftSiteTakes') : t('projects.theGeofenceOfAn')}
                 </p>
                 <GeofenceEditor key={`${s.id}-${s.version}`} value={value} onChange={setDraft} readOnly={!(s.status === 'DRAFT' ? manage : mayRequest)} />
                 {saveError && <p className="field-error" role="alert">{saveError.form}</p>}
                 <div className="actions">
-                  {s.status === 'DRAFT' && manage && <button type="button" className="btn btn-primary" disabled={!dirty || !valid || update.isPending} onClick={saveDirect}>Save geofence</button>}
-                  {s.status !== 'DRAFT' && mayRequest && <button type="button" className="btn btn-primary" disabled={!dirty || !valid} onClick={() => geofenceRequest.current?.showModal()}>Request geofence change</button>}
-                  {dirty && <button type="button" className="btn" onClick={() => setDraft(null)}>Discard changes</button>}
+                  {s.status === 'DRAFT' && manage && <button type="button" className="btn btn-primary" disabled={!dirty || !valid || update.isPending} onClick={saveDirect}>{t('projects.saveGeofence')}</button>}
+                  {s.status !== 'DRAFT' && mayRequest && <button type="button" className="btn btn-primary" disabled={!dirty || !valid} onClick={() => geofenceRequest.current?.showModal()}>{t('projects.requestGeofenceChange')}</button>}
+                  {dirty && <button type="button" className="btn" onClick={() => setDraft(null)}>{t('projects.discardChanges')}</button>}
                 </div>
               </>
             )}
@@ -226,14 +229,14 @@ function SiteObject({ id, session, back, openProject }) {
           <EditDialog dialogRef={edit} entity="sites" row={s} fields={SITE_FIELDS} onDone={setNotice} />
           <AssignDialog dialogRef={assign} entity="sites" row={s} role="IN_CHARGE" onDone={setNotice} />
           <ReasonDialog dialogRef={activation} title={`Request activation of ${s.code}`} submitLabel="Send request" onDone={() => setNotice('The activation request was sent to the project director.')} onRun={(reason) => request.mutateAsync({ id: s.id, reason })}>
-            <p className="muted">The project director approves first, then project control. The project must already be active.</p>
+            <p className="muted">{t('projects.theProjectDirectorApproves2')}</p>
           </ReasonDialog>
           <ReasonDialog dialogRef={deactivate} title={`Deactivate site ${s.code}`} submitLabel="Deactivate" onDone={() => setNotice('The site is now inactive.')} onRun={(reason) => stop.mutateAsync({ id: s.id, version: s.version, reason })}>
-            <p className="muted">A site with open records cannot be deactivated; every blocker is listed so you can clear it.</p>
+            <p className="muted">{t('projects.aSiteWithOpen')}</p>
           </ReasonDialog>
           <ReasonDialog dialogRef={geofenceRequest} title={`Request a geofence change for ${s.code}`} submitLabel="Send request" onDone={() => { setDraft(null); setNotice('The geofence change was sent to the system administrator for approval.'); setTab('approvals'); }}
             onRun={(reason) => geofence.mutateAsync({ id: s.id, reason, geofence: { type: draft.type, latitude: draft.latitude ?? null, longitude: draft.longitude ?? null, radiusM: draft.radiusM ?? null, polygon: draft.polygon ?? null } })}>
-            <p className="muted">The system administrator decides. The current geofence stays in force until then.</p>
+            <p className="muted">{t('projects.theSystemAdministratorDecides')}</p>
           </ReasonDialog>
         </>
       )}
@@ -242,19 +245,20 @@ function SiteObject({ id, session, back, openProject }) {
 }
 
 export default function ProjectsPage({ session }) {
-  usePageTitle('Projects & Sites');
+  const t = useT('iam');
+  usePageTitle(t('projects.projectsSites'));
   const [sel, setSel] = useState(null);
   const may = useMay(session);
   if (sel?.kind === 'project') return <ProjectObject id={sel.id} session={session} back={() => setSel(null)} openSite={(id) => setSel({ kind: 'site', id })} />;
   if (sel?.kind === 'site') return <SiteObject id={sel.id} session={session} back={() => setSel(null)} openProject={(id) => setSel({ kind: 'project', id })} />;
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Projects</nav>
-      <PageHeader id="page-title" title={"Projects & Sites"} />
-      <OrgList entity="projects" title="Projects" noun="project" columns={PROJECT_COLUMNS} fields={PROJECT_FIELDS} controlled canManage={may.company('org.project.manage')} onOpen={(r) => setSel({ kind: 'project', id: r.id })} filters={[{ name: 'type', label: 'Type', options: PROJECT_TYPES }]}
+      <nav aria-label={t('projects.breadcrumb')} className="breadcrumb">{t('projects.administrationProjects')}</nav>
+      <PageHeader id="page-title" title={t('projects.projectsSites')} />
+      <OrgList entity="projects" title={t('projects.projects')} noun="project" columns={PROJECT_COLUMNS} fields={PROJECT_FIELDS} controlled canManage={may.company('org.project.manage')} onOpen={(r) => setSel({ kind: 'project', id: r.id })} filters={[{ name: 'type', label: 'Type', options: PROJECT_TYPES }]}
         hint="The basic project master. A new project is a draft until the project director and project control approve it; later parts enrich it." />
-      <h2>Sites</h2>
-      <OrgList entity="sites" title="Sites" noun="site" columns={[{ key: 'code', label: 'Code', sort: 'code' }, { key: 'projectCode', label: 'Project' }, ...SITE_COLUMNS.slice(1)]} fields={SITE_FIELDS} controlled canManage={false} onOpen={(r) => setSel({ kind: 'site', id: r.id })} filters={[{ name: 'siteType', label: 'Type', options: SITE_TYPES }]} hint="Every site of every project. Add a site from its project." />
+      <h2>{t('projects.sites')}</h2>
+      <OrgList entity="sites" title={t('projects.sites')} noun="site" columns={[{ key: 'code', label: 'Code', sort: 'code' }, { key: 'projectCode', label: 'Project' }, ...SITE_COLUMNS.slice(1)]} fields={SITE_FIELDS} controlled canManage={false} onOpen={(r) => setSel({ kind: 'site', id: r.id })} filters={[{ name: 'siteType', label: 'Type', options: SITE_TYPES }]} hint="Every site of every project. Add a site from its project." />
     </section>
   );
 }
