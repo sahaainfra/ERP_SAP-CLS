@@ -6,6 +6,10 @@ import { logBuffer } from '../src/server/platform/observability/logbuffer.js';
 import { createLogger } from '../src/server/platform/http/logger.js';
 import { signWebhook } from '../src/server/platform/integrations/webhooks.js';
 import { startApi } from './helpers.js';
+import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
+import { deliveryIdFor, verifyFor } from '../src/server/platform/integrations/verifiers.js';
+import { ipAllowed } from '../src/server/platform/integrations/ipallow.js';
 
 const C = '/api/v1/core';
 const SECRET = 'sk-test-API-KEY-9f8e7d6c5b4a'; // secret-scan:allow fake credential for the test
@@ -286,5 +290,47 @@ test('the catalogue lists the types, their providers, settings and credentials, 
   const email = cat[0];
   assert.deepEqual(email.providers.map((p) => p.provider), ['sandbox', 'http_api', 'sendgrid']);
   assert.ok(email.providers[1].secrets.some((s) => s.name === 'api_key' && s.required));
+  await api.close();
+});
+
+// PACK-38 (ff.core.pack38): each provider's own webhook signature, an IP allow-list per connector, recorded provider bodies
+const P38 = JSON.parse(readFileSync(new URL('./fixtures/pack38/webhooks.json', import.meta.url), 'utf8'));
+test('PACK-38 the providers\' signature checks on their recorded bodies: Razorpay, Meta (WhatsApp Cloud), Cashfree, ours; a wrong or stale one is refused', () => {
+  const sec = 'whsec_pack38_test'; const now = Date.now();
+  const raz = Buffer.from(JSON.stringify(P38.razorpay)); const razSig = createHmac('sha256', sec).update(raz).digest('hex');
+  assert.deepEqual(verifyFor('razorpay', { secret: sec, rawBody: raz, headers: { 'x-razorpay-signature': razSig } }), { ok: true });
+  assert.equal(verifyFor('razorpay', { secret: sec, rawBody: raz, headers: { 'x-razorpay-signature': razSig.replace(/.$/, (c) => (c === '0' ? '1' : '0')) } }).reason, 'bad_signature');
+  assert.equal(verifyFor('razorpay', { secret: sec, rawBody: raz, headers: {} }).reason, 'missing_signature');
+  const meta = Buffer.from(JSON.stringify(P38.meta));
+  assert.deepEqual(verifyFor('meta', { secret: sec, rawBody: meta, headers: { 'x-hub-signature-256': `sha256=${createHmac('sha256', sec).update(meta).digest('hex')}` } }), { ok: true });
+  assert.equal(verifyFor('meta', { secret: 'another', rawBody: meta, headers: { 'x-hub-signature-256': `sha256=${createHmac('sha256', sec).update(meta).digest('hex')}` } }).reason, 'bad_signature');
+  const cf = Buffer.from(JSON.stringify(P38.cashfree)); const ts = String(Math.floor(now / 1000));
+  const cfSig = createHmac('sha256', sec).update(ts).update(cf).digest('base64');
+  assert.deepEqual(verifyFor('cashfree', { secret: sec, rawBody: cf, headers: { 'x-webhook-signature': cfSig, 'x-webhook-timestamp': ts }, nowMs: now }), { ok: true });
+  assert.equal(verifyFor('cashfree', { secret: sec, rawBody: cf, headers: { 'x-webhook-signature': cfSig, 'x-webhook-timestamp': ts }, nowMs: now + 3_600_000 }).reason, 'stale_timestamp');
+  const ours = Buffer.from('{"event":"paid"}'); assert.deepEqual(verifyFor('erp', { secret: sec, rawBody: ours, headers: { 'x-signature': signWebhook(sec, ts, ours), 'x-timestamp': ts }, nowMs: now }), { ok: true });
+  assert.equal(verifyFor('stripe', { secret: sec, rawBody: ours, headers: {} }).reason, 'unknown_provider', 'no check is guessed for a provider not in the list');
+  assert.equal(deliveryIdFor('razorpay', { 'x-razorpay-event-id': 'evt_TEST1' }, raz), 'evt_TEST1');
+  assert.deepEqual([ipAllowed('203.0.113.7', ['203.0.113.0/24']), ipAllowed('::ffff:203.0.113.7', ['203.0.113.0/24']), ipAllowed('198.51.100.7', ['203.0.113.0/24']), ipAllowed('2001:db8::1', ['2001:db8::/32']), ipAllowed('anything', [])], [true, true, false, true, true]);
+});
+
+test('PACK-38 a Razorpay webhook to a connector: flag off checked our way; on, by Razorpay\'s signature and only from allowed addresses; a replay is a duplicate', async () => {
+  const api = await startApi({}, { logger: quiet() });
+  const res = await api.call('POST', `${C}/connectors`, { ...itadm, headers: key('c'), body: { code: 'pay.razor', type: 'email', name: 'Razorpay hook', provider: 'sandbox', environment: 'development', config: { fromAddress: 'noreply@example.com', webhookProvider: 'razorpay', allowedIps: '127.0.0.1, ::1, 198.51.100.0/24' }, secrets: { api_key: SECRET, webhook_secret: WHSEC }, enabled: true, reason: 'Razorpay payment events for the test' } });
+  assert.equal(res.status, 201, JSON.stringify(res.json)); assert.equal((await approve(api, res.json.data.request.id, sys, 'a')).status, 200);
+  const bad = await api.call('POST', `${C}/connectors`, { ...itadm, headers: key('c'), body: { code: 'pay.bad', type: 'email', name: 'Bad', provider: 'sandbox', environment: 'development', config: { fromAddress: 'noreply@example.com', webhookProvider: 'paypal', allowedIps: '10.0.0.0/40' }, secrets: { api_key: SECRET }, reason: 'A connector with bad settings' } });
+  assert.equal(bad.status, 400); assert.match(JSON.stringify(bad.json), /webhookProvider is one of/); assert.match(JSON.stringify(bad.json), /allowedIps/);
+  const raw = JSON.stringify(P38.razorpay); const sig = createHmac('sha256', WHSEC).update(raw).digest('hex');
+  const send = (headers) => fetch(`${api.base}${C}/webhooks/pay.razor`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-razorpay-signature': sig, 'x-razorpay-event-id': 'evt_TEST1', ...headers }, body: raw });
+  assert.equal((await send({})).status, 401, 'flag off: our own scheme is asked for (unchanged)');
+  api.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack38', 1, 'PACK-38 test', 0, 1)").run();
+  const ok = await send({}); assert.equal(ok.status, 200, await ok.clone().text()); assert.equal((await ok.json()).data.deliveryId, 'evt_TEST1');
+  assert.equal((await (await send({})).json()).data.duplicate, true, 'the same event id again');
+  assert.equal((await send({ 'x-razorpay-signature': '0'.repeat(64) })).status, 401);
+  assert.equal((await send({ 'x-real-ip': '203.0.113.9', 'x-razorpay-event-id': 'evt_TEST2' })).status, 403, 'an address not on the list (told by the trusted local proxy)');
+  assert.equal((await send({ 'x-real-ip': '198.51.100.20', 'x-razorpay-event-id': 'evt_TEST3' })).status, 200, 'an address in the allowed block');
+  const log = api.db.prepare("SELECT status, error FROM core_integration_logs WHERE operation = 'webhook' ORDER BY id").all();
+  assert.ok(log.some((l) => l.status === 'rejected' && /203\.0\.113\.9 is not on the allow-list/.test(l.error ?? '')));
+  assert.equal(api.db.prepare("SELECT COUNT(*) AS n FROM core_outbox WHERE event_type = 'core.webhook.received'").get().n, 2);
   await api.close();
 });

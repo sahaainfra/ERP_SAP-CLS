@@ -2,11 +2,14 @@ import { calcOf } from '../../platform/calc/index.js';
 import { taxEngineOf } from '../../platform/tax/index.js';
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
-import { conflict, unprocessable } from '../../platform/http/errors.js';
+import { letterheadOf, renderA4 } from '../../platform/export/layout.js';
+import { printLabels } from '../../platform/export/print-labels.js';
+import { formatINR } from '../../../shared/money.js';
+import { conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
-import { todayIST } from '../../../shared/dates.js';
+import { formatBusinessDate, todayIST } from '../../../shared/dates.js';
 import { ctrOf } from '../ctr/index.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
@@ -199,6 +202,23 @@ export function createClientBillService({ db, base, mb }) {
       const sum = (label, amt) => rows.push({ sl: '', item: '', description: label, uom: '', rate: '', prev: '', cur: '', cum: '', prevAmt: '', curAmt: m(amt), cumAmt: '' });
       sum('Value of work done this bill', v.gross); if (v.escalation) sum('Escalation (price variation)', v.escalation); sum(`GST ${v.gstPct}% (${v.supply === 'intra' ? 'CGST + SGST' : 'IGST'})`, v.gst); if (v.securedAdvance) sum(`Add: Secured advance on materials at site (${v.secured?.pct ?? ''}%)`, v.securedAdvance); for (const d of v.deductions) sum(`Less: ${d.label}`, -d.amount); sum('Net payable', v.net);
       return { buffer: toPdf({ columns: [{ key: 'sl', label: 'Sl', type: 'text' }, { key: 'item', label: 'Item', type: 'text' }, { key: 'description', label: 'Description', type: 'text' }, { key: 'uom', label: 'Unit', type: 'text' }, { key: 'rate', label: 'Rate', type: 'number' }, { key: 'prev', label: 'Previous qty', type: 'number' }, { key: 'cur', label: 'This bill qty', type: 'number' }, { key: 'cum', label: 'Upto date qty', type: 'number' }, { key: 'prevAmt', label: 'Previous amount', type: 'number' }, { key: 'curAmt', label: 'This bill amount', type: 'number' }, { key: 'cumAmt', label: 'Upto date amount', type: 'number' }], rows, footer: [`${v.billNo} · ${v.project} · ${v.contractNo} · ${v.periodFrom} to ${v.periodTo}`], title: `${v.typeLabel} ${v.billNo}` }), contentType: 'application/pdf', fileName: `${v.billNo.replaceAll('/', '-')}.pdf`, rows: rows.length };
+    },
+    /** PACK-36 (ff.core.pack36): the RA bill on A4 with the company's letterhead, in English, Hindi or Telugu (ADR-797). */
+    printA4(actor, id, { lang = 'en' } = {}) {
+      if (!isEnabled(db, 'ff.core.pack36', { companyId: actor.companyId })) throw notFound('A4 print layouts are not switched on for this company.');
+      const r = flow.row(actor, id, 'bill.client_bill.print'); const v = bills.get(actor, id); audit(actor, 'bill_client_bills', r.id, 'print', r.company_id, { reason: `A4 ${lang}` });
+      const L = printLabels('bill', lang); const inr = (x) => formatINR(x);
+      const rows = v.items.map((i) => ({ sl: String(i.lineNo), item: `${i.code}${i.voNo ? ` (${i.voNo})` : ''}`, description: i.description, uom: i.uom ?? '', rate: inr(i.rate), prev: String(i.prevQty), cur: String(i.thisQty), cum: String(i.cumQty), curAmt: inr(i.thisAmount), cumAmt: inr(i.cumAmount) }));
+      const totals = [[L.work, inr(v.gross)]]; if (v.escalation) totals.push([L.escalation, inr(v.escalation)]); totals.push([`${L.gst} ${v.gstPct}% (${v.supply === 'intra' ? 'CGST + SGST' : 'IGST'})`, inr(v.gst)]);
+      if (v.securedAdvance) totals.push([`${L.secured} (${v.secured?.pct ?? ''}%)`, inr(v.securedAdvance)]); for (const d of v.deductions) totals.push([`${L.less}: ${d.label}`, inr(-d.amount)]); totals.push([L.net, inr(v.net), true]);
+      const buffer = renderA4({
+        lang, letterhead: letterheadOf(db, r.company_id, db.prepare('SELECT branch_id FROM org_projects WHERE id = ?').get(r.org_project_id)?.branch_id ?? null),
+        title: `${L.title}${v.seqNo ? ` ${v.seqNo}` : ''}`, docNo: v.billNo, date: v.periodTo ? formatBusinessDate(v.periodTo) : '', approved: v.status === 'APPROVED',
+        fields: [[L.project, v.project ?? ''], [L.contract, v.contractNo ?? ''], [L.period, `${formatBusinessDate(v.periodFrom)} ${L.to} ${formatBusinessDate(v.periodTo)}`], [L.client, v.clientRef ?? '']],
+        table: { columns: [{ key: 'sl', label: L.sl, width: 4 }, { key: 'item', label: L.item, width: 8 }, { key: 'description', label: L.description, width: 26, wrap: true }, { key: 'uom', label: L.unit, width: 6 }, { key: 'rate', label: L.rate, width: 10, align: 'right' }, { key: 'prev', label: L.prev, width: 8, align: 'right' }, { key: 'cur', label: L.cur, width: 8, align: 'right' }, { key: 'cum', label: L.cum, width: 8, align: 'right' }, { key: 'curAmt', label: L.curAmt, width: 11, align: 'right' }, { key: 'cumAmt', label: L.cumAmt, width: 11, align: 'right' }], rows },
+        totals, notes: v.notes ? [v.notes] : [], signatures: [L.prepared, L.checked, L.certified], printedOn: formatBusinessDate(todayIST()),
+      });
+      return { buffer, contentType: 'application/pdf', fileName: `${v.billNo.replaceAll('/', '-')}-A4-${lang}.pdf`, rows: rows.length };
     },
   };
   return { clientBills: bills };

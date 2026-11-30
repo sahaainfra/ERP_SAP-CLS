@@ -2,13 +2,17 @@ import { createHash } from 'node:crypto';
 import { transaction } from '../../platform/db/index.js';
 import { publishEvent } from '../../platform/events/index.js';
 import { toPdf } from '../../platform/export/index.js';
+import { letterheadOf, renderA4 } from '../../platform/export/layout.js';
+import { printLabels } from '../../platform/export/print-labels.js';
+import { formatINR } from '../../../shared/money.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { createVault } from '../../platform/integrations/vault.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { runtimeOf } from '../../platform/runtime/index.js';
 import { toCsv } from '../../platform/security/csv.js';
-import { todayIST } from '../../../shared/dates.js';
+import { formatBusinessDate, todayIST } from '../../../shared/dates.js';
 import { templateServiceOf } from '../eng/templates.js';
 import { definePostingEvent } from '../fin/posting.js';
 import { buildBankFile, nameMatch, templateOf, validateBankFile } from '../fin/payments.js';
@@ -443,6 +447,29 @@ export function createSettleService({ db, base, flags, setup, runs, stat, vaultK
       if (own) db.prepare('UPDATE pay_payslips SET viewed_at = COALESCE(viewed_at, ?), view_count = view_count + 1 WHERE id = ?').run(nowIso(), p.id);
       audit(actor, 'pay_payslips', p.id, own ? 'view_own' : 'download', p.company_id);
       return templateServiceOf(db).generated.content(sys(p.company_id), p.generated_doc_id, { download: true });
+    },
+    /** PACK-36 (ff.core.pack36): the payslip on A4 with the company's letterhead, in English, Hindi or Telugu, for the same people as the download (ADR-797). */
+    printA4(actor, id, { lang = 'en' } = {}) {
+      if (!isEnabled(db, 'ff.core.pack36', { companyId: actor.companyId })) throw notFound('A4 print layouts are not switched on for this company.');
+      const p = db.prepare('SELECT * FROM pay_payslips WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!p) throw notFound('That payslip does not exist.');
+      const own = may(actor, 'pay.payslip.own') && myEmployee(actor)?.id === p.employee_id; if (!own && !may(actor, 'pay.payslip.view')) throw notFound('That payslip does not exist.');
+      audit(actor, 'pay_payslips', p.id, own ? 'view_own' : 'download', p.company_id, { reason: `A4 ${lang}` });
+      const l = db.prepare('SELECT * FROM pay_run_lines WHERE id = ?').get(p.run_line_id) ?? {}; const run = db.prepare('SELECT * FROM pay_runs WHERE id = ?').get(p.run_id) ?? {};
+      const e = db.prepare('SELECT e.*, d.name AS dept, g.name AS designation FROM hr_employees e LEFT JOIN org_departments d ON d.id = e.department_id LEFT JOIN org_designations g ON g.id = e.designation_id WHERE e.id = ?').get(p.employee_id) ?? {};
+      const st = db.prepare('SELECT pan_last4 FROM hr_employee_statutory WHERE employee_id = ? AND deleted_at IS NULL').get(p.employee_id); const bk = empBank(p.employee_id);
+      const L = printLabels('slip', lang); const comps = json(l.components_json, []);
+      const earn = comps.filter((c) => (c.type === 'EARNING' || c.type === 'REIMBURSEMENT') && c.amount > 0); const ded = comps.filter((c) => c.type === 'DEDUCTION' && c.amount > 0);
+      const sum = (xs) => xs.reduce((a, c) => a + Math.round(Number(c.amount) * 100), 0) / 100;
+      const rows = []; for (let i = 0; i < Math.max(earn.length, ded.length); i += 1) rows.push({ e: earn[i]?.name ?? '', ea: earn[i] ? formatINR(earn[i].amount) : '', d: ded[i]?.name ?? '', da: ded[i] ? formatINR(ded[i].amount) : '' });
+      rows.push({ e: L.totalEarnings, ea: formatINR(sum(earn)), d: L.totalDeductions, da: formatINR(sum(ded)), _bold: true });
+      const period = p.period ?? run.period ?? '';
+      const buffer = renderA4({
+        lang, letterhead: letterheadOf(db, p.company_id), title: `${L.title} ${period ? monthLabel(period) : ''}`.trim(), docNo: `PSL/${period}/${e.emp_code ?? ''}`, date: period ? formatBusinessDate(`${period}-01`) : '', approved: true,
+        fields: [[L.employee, e.full_name ?? ''], [L.code, e.emp_code ?? ''], [L.designation, e.designation ?? ''], [L.department, e.dept ?? ''], [L.month, period ? monthLabel(period) : ''], [L.daysPaid, String(l.payable_days ?? '')], [L.pan, st?.pan_last4 ? `XXXXXX${st.pan_last4}` : ''], [L.bank, bk ? `XXXXXX${bk.account_last4}` : '']],
+        table: { columns: [{ key: 'e', label: L.earnings, width: 30 }, { key: 'ea', label: L.amount, width: 20, align: 'right' }, { key: 'd', label: L.deductions, width: 30 }, { key: 'da', label: L.amount, width: 20, align: 'right' }], rows },
+        totals: [[L.net, formatINR(rs(p.net_paise)), true]], notes: [L.note], signatures: [], printedOn: formatBusinessDate(todayIST()),
+      });
+      return { buffer, contentType: 'application/pdf', fileName: `payslip-${period}-${e.emp_code ?? p.id}-A4-${lang}.pdf`, rows: rows.length };
     },
   };
 

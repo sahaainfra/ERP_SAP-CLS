@@ -24,6 +24,7 @@ import { commOf } from '../../platform/comm/index.js';
 import { tasksOf } from '../../platform/tasks/index.js';
 import { createTaskService } from './tasks.js';
 import { createAlertService } from './alerts.js';
+import './alert-datasets.js'; // PACK-37: the datasets the library rules waited for (D-224)
 import { bindDraftServices } from './policy-drafts.js';
 import { bind as bindDocuments, createDocumentService } from './documents.js';
 import { createDocumentOps } from './documents-ops.js';

@@ -34,6 +34,8 @@ export const alertDatasets = {
     datasets.set(def.code, { fields: [], ...def });
   },
   get: (code) => datasets.get(code),
+  /** PACK-37: the dataset if it is live for the company: registered, and its optional `available(db, companyId)` says yes (a module behind a flag). */
+  live: (code, db, companyId) => { const d = datasets.get(code); return d && (!d.available || d.available(db, companyId)) ? d : null; },
   list: () => [...datasets.values()].sort((a, b) => a.code.localeCompare(b.code)),
 };
 
@@ -153,7 +155,7 @@ function createAlerts(db) {
     const found = [];
     try {
       if (rule.triggerType === 'SCHEDULE') {
-        const ds = alertDatasets.get(rule.dataset);
+        const ds = alertDatasets.live(rule.dataset, db, rule.companyId);
         if (!ds) return { rows: [], total: 0, error: `Nothing offers "${rule.dataset}" yet: the module that owns it (${rule.ownerModule}) is not live.`, missing: true };
         const rows = ds.query(db, { companyId: rule.companyId, now: clock(), today: today() }).slice(0, MAX_ROWS);
         for (const r of rows) if (matches(rule.condition, r.fields)) found.push({ ...r, entity: ds.entity });
@@ -282,7 +284,7 @@ function createAlerts(db) {
   function runDue() {
     let n = 0;
     for (const rule of activeRules().filter((r) => r.triggerType === 'SCHEDULE')) {
-      if (!alertDatasets.get(rule.dataset)) continue;
+      if (!alertDatasets.live(rule.dataset, db, rule.companyId)) continue;
       if (!isDue(rule.schedule, rule.lastRunAt, clock())) continue;
       run(rule, 'schedule');
       n += 1;
@@ -304,7 +306,7 @@ function createAlerts(db) {
   const listens = (type) => Boolean(db.prepare("SELECT 1 FROM alr_rules WHERE trigger_type = 'EVENT' AND event_type = ? AND status = 'ACTIVE' AND enabled = 1 AND is_active = 1 LIMIT 1").get(type));
 
   function requireDataset(rule) {
-    if (rule.triggerType === 'SCHEDULE' && !alertDatasets.get(rule.dataset)) throw badRequest(`This rule looks at "${rule.dataset}", which no module offers yet. It can be switched on when ${rule.ownerModule} is live.`, [{ field: 'dataset', message: 'The module that owns it is not live yet.' }]);
+    if (rule.triggerType === 'SCHEDULE' && !alertDatasets.live(rule.dataset, db, rule.companyId)) throw badRequest(`This rule looks at "${rule.dataset}", which no module offers yet. It can be switched on when ${rule.ownerModule} is live.`, [{ field: 'dataset', message: 'The module that owns it is not live yet.' }]);
   }
 
   return { ruleOf, evaluate, dryRun, run, apply, runDue, handleEvent, listens, requireDataset, writeAudit, today, nowIso };

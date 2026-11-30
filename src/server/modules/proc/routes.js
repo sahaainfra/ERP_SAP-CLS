@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { parseAnaQ, parseSurvey, parseCorrection, parseRtiIndex, parseRtiIndexImport, parseIntelQ, parsePreqCreate, parsePreqUpdate, parsePreqImport, parseVisitReport, parseSuspCreate, parseScoreCompute, parseScoreInput, parseRankQ, parseAvlCheckQ, parseActionCreate, parseActionRespond, parseActionClose, parseDashQ, parseXpdCreate, parseXpdUpdate, parseXpdImport, parseMilestoneProgress, parseVendorMilestone, parseInspCreate, parseInspUpdate, parseInspResult, parsePunchImport, parseShipCreate, parseShipUpdate, parseShipDispatch, parseShipTrack, parseShipDeliver, parseAvailQ, parseConsolidate, parseId, parseMrCreate, parseMrFulfil, parseMrImport, parseMrUpdate, parsePrCreate, parsePrImport, parsePrUpdate, parseProjectQ, parseRateQ, parseReason, parseStockIngest, parseRunCreate, parseRunUpdate, parseRunImport, parseRunExport, parseProposalModify, parseProposalAccept, parseParamCreate, parseParamUpdate, parseSupplyIngest, parseRfqCreate, parseRfqUpdate, parseRfqAmend, parseRfqOptionsQ, parseVendorsQ, parseReissue, parseRegret, parseAsk, parseAnswer, parseQuoteCreate, parseQuoteUpdate, parseQuoteImport, parseToken, parseVendorQuote, parseVendorDecline, parseVendorAsk, parseCsCreate, parseCsUpdate, parseCsImport, parseCsNegotiate, parsePoCreate, parsePoUpdate, parsePoImport, parsePoOptionsQ, parseAmendCreate, parseAmendId, parseDispatch, parseReceipts, parseAdvance, parseTrackerQ, parsePerfQ, parseVendorAck, parseRcCreate, parseRcUpdate, parseRcImport, parseIndexSet, parseIndexQ, parsePvRequest, parseSoCreate, parseSoUpdate, parseSoImport, parseSeCreate, parseSeUpdate, parseSeImport } from './validators.js';
 import { HttpError } from '../../platform/http/errors.js';
 import { createRateLimiter } from '../../platform/integrations/breaker.js';
+import { parsePrintA4Q } from '../../platform/export/print-labels.js';
 
 /** /api/v1/proc: material requests and purchase requisitions (part 15.01). Rights and scope are checked in the services. */
 export function procRoutes(svc, { idempotent, idempotentRequired }) {
@@ -161,6 +162,7 @@ export function procRoutes(svc, { idempotent, idempotentRequired }) {
   r.post('/purchase-orders/:id/import', idempotentRequired, (req, res) => ok(res, po.importLines(req.actor, pid(req), parsePoImport(req.body))));
   r.get('/purchase-orders/:id/history', (req, res) => ok(res, po.history(req.actor, pid(req))));
   r.get('/purchase-orders/:id/print', (req, res) => file(res, po.print(req.actor, pid(req))));
+  r.get('/purchase-orders/:id/print-a4', (req, res) => file(res, po.printA4(req.actor, pid(req), parsePrintA4Q(req.query)))); // PACK-36
   // rate contracts, price variation (15.06)
   r.get('/rate-contracts/indices', (req, res) => ok(res, ix.list(req.actor, parseIndexQ(req.query).code)));
   r.post('/rate-contracts/indices', idempotentRequired, (req, res) => ok(res, ix.set(req.actor, parseIndexSet(req.body)), 201));

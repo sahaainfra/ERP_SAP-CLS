@@ -9,6 +9,7 @@ import { formatINR, toUnits } from '../../../shared/money.js';
 import { CONFIG_DOC } from './changes.js';
 
 import { todayIST } from '../../../shared/dates.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 // The approval inbox (part 04.03): my pending tasks across every module with the time left, the document at a glance and the evidence before the decision, approving
 // in bulk where the policy of the document type allows, approving from a secure link, and the documents I raised or follow. Nothing here decides for anyone: the
 // decision is always the approver's own act, taken through the workflow engine (the same checks as at the Workflow Instance page).
@@ -284,7 +285,15 @@ export function createInboxService({ db, engine, limits, matrixOptions }) {
       if (l.reauth_required === 1 && !session) throw new HttpError(401, 'REAUTH_REQUIRED', 'This amount needs you to sign in again before you decide. Sign in and open the link again.');
       const used = db.prepare("UPDATE wf_link_tokens SET status = 'USED', used_at = ?, used_action = ?, used_via = ?, updated_at = ?, version = version + 1 WHERE id = ? AND status = 'ISSUED' AND expires_at > ?").run(iso(), action, via, iso(), l.id, iso());
       if (used.changes !== 1) throw GONE();
-      const actor = { user: l.user_ref, roles: JSON.parse(l.roles_json), companyId: l.company_id };
+      let roles = JSON.parse(l.roles_json);
+      // PACK-35 (ff.eng.pack35): the decision is made with the person as they are now, not as they were when the link was sent: a person who
+      // left or was deactivated cannot use a link still in their mailbox, and a role taken away since then is not used (ADR-796)
+      if (isEnabled(db, 'ff.eng.pack35', { companyId: l.company_id })) {
+        const u = db.prepare('SELECT is_active, deleted_at, roles_json FROM iam_users WHERE company_id = ? AND lower(username) = lower(?) ORDER BY id DESC LIMIT 1').get(l.company_id, l.user_ref);
+        if (u && (u.is_active !== 1 || u.deleted_at)) throw forbidden('This person is no longer an active user, so the link cannot be used.');
+        if (u) roles = JSON.parse(u.roles_json ?? '[]');
+      }
+      const actor = { user: l.user_ref, roles, companyId: l.company_id };
       const result = engine.act(actor, l.task_id, { action, comment: comment || undefined });
       writeAudit(db, { entity: 'wf_link_tokens', entityId: l.id, action: `decide_${action}`, newValues: { taskId: l.task_id, via, reauthenticated: Boolean(session) }, reason: comment ?? null, actor: l.user_ref, companyId: l.company_id });
       publishEvent(db, { type: 'workflow.link.used', entity: 'workflow_link', entityId: l.id, actorId: l.user_ref, companyId: l.company_id, data: { taskId: l.task_id, action } });

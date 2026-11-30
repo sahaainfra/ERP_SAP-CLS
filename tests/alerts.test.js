@@ -158,7 +158,7 @@ test('FR-02 the library: the standard rules are there; a company adopts one when
   assert.equal((await post(api, pm, '/rules/library/task.overdue/adopt', { reason: 'Again please' }, 'ad')).status, 409);
   // a rule for a module not live is adopted but off, and cannot be switched on
   const waiting = await post(api, pm, '/rules/library/stock.below_reorder/adopt', { reason: 'For when stores is live' }, 'ad');
-  assert.equal(waiting.status, 201);
+  assert.equal(waiting.status, 201, JSON.stringify(waiting.json));
   assert.equal((await api.call('GET', `${A}/rules/stock.below_reorder`, pm)).json.data.active.enabled, false);
   const on = await post(api, pm, '/rules/stock.below_reorder/enabled', { enabled: true }, 'e');
   assert.equal(on.status, 400);

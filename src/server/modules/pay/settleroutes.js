@@ -1,5 +1,6 @@
 import { notFound } from '../../platform/http/errors.js';
 import { parseFnfCreate, parseFnfImport, parseFnfUpdate, parseHoldAfterLock, parseId, parsePayslipEmail, parsePayslipGenerate, parsePayslipQuery, parsePostingQuery, parseReason, parseTransferConfirm, parseTransferCreate } from './validators.js';
+import { parsePrintA4Q } from '../../platform/export/print-labels.js';
 
 /** Part 24.05: payroll posting, salary transfers, payslips and full-and-final under /api/v1/pay, behind ff.pay.p2405. Rights are checked in the services. */
 export function settleRoutes(r, s, { idempotent, idempotentRequired, flags }) {
@@ -30,6 +31,7 @@ export function settleRoutes(r, s, { idempotent, idempotentRequired, flags }) {
   r.post('/payslips/generate', idempotentRequired, async (req, res) => ok(res, await s.payslips.generate(req.actor, parsePayslipGenerate(req.body)), 202));
   r.post('/payslips/email', idempotentRequired, (req, res) => ok(res, s.payslips.email(req.actor, parsePayslipEmail(req.body)), 202));
   r.get('/payslips/:id/download', async (req, res, next) => { const out = await s.payslips.download(req.actor, pid(req)); res.status(200).set(out.headers); out.stream.on('error', next).pipe(res); });
+  r.get('/payslips/:id/print-a4', (req, res) => file(res, s.payslips.printA4(req.actor, pid(req), parsePrintA4Q(req.query)))); // PACK-36
   // FR-04 full-and-final settlement
   r.get('/fnf', (req, res) => res.json(s.fnf.list(req.actor, req.query)));
   r.get('/fnf/candidates', (req, res) => ok(res, s.fnf.candidates(req.actor)));

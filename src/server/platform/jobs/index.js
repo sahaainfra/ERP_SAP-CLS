@@ -206,6 +206,34 @@ export function createJobRunner({ db, now = () => new Date(), backoffMs = DEFAUL
       });
     },
 
+    /**
+     * PACK-37: the health of the background work for an operator: jobs by state, the ones stuck (running with no heartbeat), retrying (back-off),
+     * the oldest job waiting to start, the dead letters (jobs that used up their attempts, events a consumer could not handle) and failures by type.
+     * `status` is CRITICAL with a stuck job or a dead letter in the window, WARN with retries or a job waiting more than 15 minutes, else OK.
+     * With a company: its jobs and the system's; without: all.
+     */
+    health({ companyId = null, windowHours = 24 } = {}) {
+      const nowMs = now().getTime(); const p = { since: iso(nowMs - windowHours * 3_600_000), stale: iso(nowMs - staleAfterMs), now: iso(nowMs), ...(companyId == null ? {} : { c: companyId }) };
+      const own = companyId == null ? '' : ' AND (company_id = :c OR company_id IS NULL)';
+      const q = (...keys) => Object.fromEntries([...keys, ...(companyId == null ? [] : ['c'])].map((k) => [k, p[k]])); // node:sqlite refuses a parameter a statement does not use
+      const counts = Object.fromEntries(['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED'].map((st) => [st, 0]));
+      for (const r of db.prepare(`SELECT status, COUNT(*) AS n FROM core_jobs WHERE (status IN ('QUEUED', 'RUNNING') OR COALESCE(finished_at, updated_at) >= :since)${own} GROUP BY status`).all(q('since'))) counts[r.status] = r.n;
+      const stuck = db.prepare(`SELECT job_id, type, attempts, started_at, heartbeat_at FROM core_jobs WHERE status = 'RUNNING' AND COALESCE(heartbeat_at, started_at) < :stale${own} ORDER BY started_at`).all(q('stale'))
+        .map((r) => ({ jobId: r.job_id, type: r.type, attempts: r.attempts, startedAt: r.started_at, lastHeartbeat: r.heartbeat_at }));
+      const retrying = db.prepare(`SELECT COUNT(*) AS n FROM core_jobs WHERE status = 'QUEUED' AND attempts > 0${own}`).get(q()).n;
+      const oldest = db.prepare(`SELECT MIN(run_after) AS t FROM core_jobs WHERE status = 'QUEUED' AND run_after <= :now${own}`).get(q('now')).t;
+      const oldestWaitingMinutes = oldest ? Math.max(0, Math.floor((nowMs - Date.parse(oldest)) / 60_000)) : 0;
+      const deadJobs = db.prepare(`SELECT job_id, type, attempts, max_attempts, error, finished_at, company_id FROM core_jobs WHERE status = 'FAILED' AND finished_at >= :since${own} ORDER BY finished_at DESC LIMIT 50`).all(q('since'))
+        .map((r) => ({ jobId: r.job_id, type: r.type, attempts: r.attempts, maxAttempts: r.max_attempts, error: r.error, finishedAt: r.finished_at, companyId: r.company_id }));
+      const failuresByType = db.prepare(`SELECT type, COUNT(*) AS n FROM core_jobs WHERE status = 'FAILED' AND finished_at >= :since${own} GROUP BY type ORDER BY n DESC, type`).all(q('since')).map((r) => ({ type: r.type, failed: r.n }));
+      const hasInbox = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'core_inbox'").get());
+      const deadEvents = hasInbox ? db.prepare(`SELECT id, consumer, event_type, attempts, last_error, updated_at, company_id FROM core_inbox WHERE status = 'DEAD'${own} ORDER BY updated_at DESC LIMIT 50`).all(q())
+        .map((r) => ({ id: r.id, consumer: r.consumer, eventType: r.event_type, attempts: r.attempts, error: r.last_error, at: r.updated_at, companyId: r.company_id })) : [];
+      const eventsRetrying = hasInbox ? db.prepare(`SELECT COUNT(*) AS n FROM core_inbox WHERE status = 'PENDING' AND attempts > 0${own}`).get(q()).n : 0;
+      const status = stuck.length || deadJobs.length || deadEvents.length ? 'CRITICAL' : retrying || eventsRetrying || oldestWaitingMinutes > 15 ? 'WARN' : 'OK';
+      return { status, at: p.now, windowHours, counts, stuck, retrying, oldestWaitingMinutes, deadJobs, failuresByType, deadEvents, eventsRetrying };
+    },
+
     /** Run due jobs until the queue is empty (tests and the single-process worker). */
     async drain(limit = 100) {
       let ran = 0;

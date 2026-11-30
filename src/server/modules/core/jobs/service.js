@@ -3,6 +3,7 @@ import { companyScope } from '../../../platform/db/scope.js';
 import { badRequest, conflict, notFound, unprocessable } from '../../../platform/http/errors.js';
 import { likePattern, pageResponse } from '../../../platform/pagination/index.js';
 import { cronProblem, nextRuns } from '../../../../shared/cron.js';
+import { isEnabled } from '../feature-flags/service.js';
 
 /** Approved schedule changes are applied by the scheduler in the approver's transaction (maker-checker). */
 export const createScheduleChangeHandler = (scheduler) => ({
@@ -25,6 +26,13 @@ export function createJobService({ db, jobs, scheduler, approvals }) {
     types(actor) {
       assertPermission(actor, 'core.jobs.view');
       return jobs.types();
+    },
+
+    /** PACK-37 (ff.eng.pack37): the health of the background work of the company (and the system's): stuck, retrying, dead letters, failures by type. */
+    health(actor, { windowHours = 24 } = {}) {
+      assertPermission(actor, 'core.jobs.view');
+      if (!isEnabled(db, 'ff.eng.pack37', { companyId: companyOf(actor) })) throw notFound('The health of background work is not switched on for this company.');
+      return jobs.health({ companyId: companyOf(actor), windowHours });
     },
 
     list(actor, query) {

@@ -1,0 +1,115 @@
+{
+  "about": "PACK-35: the routes that post, release, pay, certify or approve money directly (not by a workflow decision) and where the maker-is-not-the-checker rule is met in another way, or does not apply. Read by scripts/sod_scan.mjs, which fails on a direct money route that has no guard it can see and no entry here. kind: GUARDED (the guard is at the evidence line; the scan's word list does not see it), APPROVED_UPSTREAM (the money was decided in a workflow, where the engine refuses the maker at every step; this route only carries it out), COUNTERPART (another company decides), NOT_A_MONEY_DECISION (the route records a fact or sends a document; no money is decided). Change by pull request with a reviewer.",
+  "exceptions": {
+    "POST /api/v1/hr/advances/:id/disburse": {
+      "kind": "GUARDED",
+      "evidence": "src/server/modules/hr/expenses.js:487",
+      "reason": "Only an advance approved in the workflow is paid out, and the person recording the payment cannot pay their own advance."
+    },
+    "POST /api/v1/hr/expenses/approvals/bulk": {
+      "kind": "GUARDED",
+      "evidence": "src/server/modules/hr/expenses.js:649",
+      "reason": "Each task is decided through the workflow engine (workflowOf(db).act), which refuses the claimant."
+    },
+    "POST /api/v1/proc/purchase-orders/:id/resend": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/proc/po.js:495",
+      "reason": "Sends a released purchase order to the vendor again; the order was approved and released before."
+    },
+    "POST /api/v1/inv/movements": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/inv/service.js:194",
+      "reason": "Records a physical receipt or issue as it happens at the store; a change of value without a movement is a stock adjustment, approved by another person (SOD-09)."
+    },
+    "POST /api/v1/inv/transfers": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/inv/service.js:204",
+      "reason": "Moves stock between stores of the company at its value; nothing leaves the company."
+    },
+    "POST /api/v1/inv/inspection": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/inv/service.js:217",
+      "reason": "Records the result of the quality inspection of received stock."
+    },
+    "POST /api/v1/inv/ledger/:id/reverse": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/inv/service.js:226",
+      "reason": "Posts the exact opposite of one wrong entry, with the reason, and only once; a correction of value goes through a stock adjustment (SOD-09). A second person for reversals above a value is D-895."
+    },
+    "POST /api/v1/fin/bills/:id/adjust-advance": {
+      "kind": "APPROVED_UPSTREAM",
+      "evidence": "src/server/modules/fin/ap.js:294",
+      "reason": "Sets an approved advance against an approved bill of the same partner; both were decided in the workflow."
+    },
+    "POST /api/v1/fin/project-accounts/overheads/catch-up": {
+      "kind": "APPROVED_UPSTREAM",
+      "evidence": "src/server/modules/fin/projacct.js:264",
+      "reason": "Posts overhead allocation runs that were approved in the workflow and not yet posted."
+    },
+    "POST /api/v1/fin/year-end/:id/close": {
+      "kind": "APPROVED_UPSTREAM",
+      "evidence": "src/server/modules/fin/periodclose.js:311",
+      "reason": "Closes the year only when every month is closed and the closing entries are approved in the workflow."
+    },
+    "POST /api/v1/fin/ic-transactions/:id/accept": {
+      "kind": "COUNTERPART",
+      "evidence": "src/server/modules/fin/intercompany.js:122",
+      "reason": "Only the counterpart company accepts; the company that raised the transaction cannot."
+    },
+    "POST /api/v1/fin/ic-transactions/:id/dispute": {
+      "kind": "COUNTERPART",
+      "evidence": "src/server/modules/fin/intercompany.js:140",
+      "reason": "Only the counterpart company disputes; nothing is posted."
+    },
+    "POST /api/v1/fin/consolidations/:id/finalise": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/fin/intercompany.js:227",
+      "reason": "Fixes the consolidated statements of a period; it posts no journal and is refused while eliminations or balances do not agree."
+    },
+    "POST /api/v1/pay/wage-runs/:id/pay": {
+      "kind": "GUARDED",
+      "evidence": "src/server/modules/pay/wages.js:277",
+      "reason": "Only an approved wage run is paid; with ff.eng.pack35 on, the person who prepared or submitted the run cannot record its payment (PACK-35)."
+    },
+    "POST /api/v1/pay/posting/runs/:id/post": {
+      "kind": "APPROVED_UPSTREAM",
+      "evidence": "src/server/modules/pay/settle.js:254",
+      "reason": "Posts a payroll run approved PAY -> HRMGR -> CFO in the workflow; the money leaves by a salary transfer, released by someone other than its preparer."
+    },
+    "POST /api/v1/pay/posting/wage-runs/:id/post": {
+      "kind": "APPROVED_UPSTREAM",
+      "evidence": "src/server/modules/pay/settle.js:262",
+      "reason": "Posts an approved wage run to the ledger."
+    },
+    "POST /api/v1/pay/transfers/:id/confirm": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/pay/settle.js:344",
+      "reason": "Records the bank's answer (paid with the UTR, or returned) for a transfer released by another person."
+    },
+    "POST /api/v1/fin/receipts/:id/tds-matched": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/fin/ar.js:344",
+      "reason": "Marks the TDS of a posted receipt as found in Form 26AS."
+    },
+    "POST /api/v1/fin/payments/confirm": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/fin/payments.js:508",
+      "reason": "Records the bank's confirmation of payments released by another person (the proposal's release is guarded)."
+    },
+    "POST /api/v1/fin/payments/:id/advice": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/fin/payments.js:514",
+      "reason": "Sends the advice of a paid payment again."
+    },
+    "POST /api/v1/bill/reports/:id/comment": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/bill/cvr.js:89",
+      "reason": "Adds a comment to a cost-value report."
+    },
+    "POST /api/v1/fin/proposals/:id/lines/:lineId/drop": {
+      "kind": "NOT_A_MONEY_DECISION",
+      "evidence": "src/server/modules/fin/payments.js:365",
+      "reason": "Takes a payment out of an approved proposal before release, with the reason in the audit: the amount paid can only fall, and what remains is released only by someone who neither prepared nor approved the proposal (sodOf, payments.js:406)."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { registerOf } from '../src/server/modules/hr/att-register.js';
 import { leaveOf } from '../src/server/modules/hr/leave.js';
 import { accrualsFor, countDays, yearEnd } from '../src/server/modules/hr/lv-calc.js';
 import { setupCompany, startApi } from './helpers.js';
+import { todayIST } from '../src/shared/dates.js';
 
 // Part 07.07: leave. T-01 the sandwich rule and half days; T-02 the accrual of a joiner in the middle of a month is pro-rated. Also: the rules of a type (balance, maximum run, certificate, gender, service, overlap), apply, approve (the ledger is charged,
 // the attendance register shows leave, the approver is delegated), cancel and amend, the approval chain (the HR manager beyond 10 days or for a special type; nobody approves their own), balance adjustments, comp-off, the year-end,
@@ -371,4 +372,30 @@ test('FR-01 FR-07 AC-03 types are configured by HR; the team calendar and the ba
   const one = await t.call(emp(1), 'POST', `${H}/applications`, b, k); const two = await t.call(emp(1), 'POST', `${H}/applications`, b, k);
   assert.equal(one.json.data.id, two.json.data.id);
   assert.equal((await t.call(emp(1), 'POST', `${H}/applications`, b)).status, 400);
+});
+
+test('PACK-35 with ff.eng.pack35 on, the delegation that an approved leave makes, and that its cancellation ends, is written to the audit trail', async () => {
+  const t = await setup(1);
+  const mEmp = t.ids.manager;
+  // a Monday three weeks ahead, so the delegation is still to come whatever the date of the run
+  const base = new Date(`${todayIST()}T00:00:00Z`); base.setUTCDate(base.getUTCDate() + 21 - ((base.getUTCDay() + 6) % 7));
+  const d0 = base.toISOString().slice(0, 10); base.setUTCDate(base.getUTCDate() + 2); const d2 = base.toISOString().slice(0, 10);
+  const audits = () => t.api.db.prepare("SELECT action, actor, reason, new_values FROM core_audit_log WHERE entity = 'wf_delegations' ORDER BY id").all();
+  // flag off: the delegation is made as before, and not audited (unchanged behaviour)
+  const off = (await t.post(mgr, `${H}/applications`, { employeeId: mEmp, leaveTypeId: t.T.LOP, fromDate: d0, toDate: d0, halfDay: 'NONE', reason: 'Off: flag off', delegateUser: 'cover1', submit: true })).json.data;
+  await t.act(hr1, off.workflowInstanceId);
+  assert.equal(t.api.db.prepare("SELECT COUNT(*) AS n FROM wf_delegations WHERE source_type = 'lv_application' AND status = 'ACTIVE'").get().n, 1);
+  assert.equal(audits().length, 0, 'flag off: no new audit rows');
+  assert.equal((await t.post(mgr, `${H}/applications/${off.id}/cancel`, { reason: 'Moved' })).status, 200);
+  // flag on
+  t.api.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.eng.pack35', 1, 'PACK-35 test', 0, 1)").run();
+  const away = (await t.post(mgr, `${H}/applications`, { employeeId: mEmp, leaveTypeId: t.T.LOP, fromDate: d0, toDate: d2, halfDay: 'NONE', reason: 'Wedding in the family', delegateUser: 'cover1', submit: true })).json.data;
+  await t.act(hr1, away.workflowInstanceId);
+  const made = t.api.db.prepare("SELECT id, delegator, delegate, status FROM wf_delegations WHERE source_type = 'lv_application' AND status = 'ACTIVE'").get();
+  assert.deepEqual([made.delegator, made.delegate], ['mgr1', 'cover1']);
+  let a = audits(); assert.equal(a.length, 1); assert.equal(a[0].action, 'create'); assert.equal(a[0].actor, 'hr1', 'the person whose approval made it');
+  const nv = JSON.parse(a[0].new_values); assert.deepEqual([nv.delegator, nv.delegate, nv.from, nv.to, nv.source], ['mgr1', 'cover1', d0, d2, `lv_application/${away.id}`]); assert.match(a[0].reason, /approved/);
+  assert.equal((await t.post(mgr, `${H}/applications/${away.id}/cancel`, { reason: 'The wedding was moved' })).status, 200);
+  a = audits(); assert.equal(a.length, 2); assert.deepEqual([a[1].action, a[1].actor], ['revoke', 'mgr1']); assert.match(a[1].reason, /cancelled/);
+  assert.equal(t.api.db.prepare('SELECT status FROM wf_delegations WHERE id = ?').get(made.id).status, 'REVOKED');
 });

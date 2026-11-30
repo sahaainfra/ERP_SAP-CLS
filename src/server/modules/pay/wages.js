@@ -273,6 +273,8 @@ export function createPayWageService({ db, base, flags, setup, labour, ctr }) {
     /** FR-04: record the payment of workers of an approved run (bank transfer to the worker's account, or cash). A payment after the due date is late. */
     pay(actor, id, b) {
       const r = flow.row(actor, id); if (!may(actor, 'pay.wage_run.disburse', r.org_project_id, r.org_site_id)) throw forbidden('You may not pay wages (permission pay.wage_run.disburse).'); if (r.status !== 'APPROVED') throw unprocessable('Wages are paid once the run is approved.');
+      // PACK-35 (ff.eng.pack35): the person who prepared or submitted the run does not also record its payment (maker is not the checker)
+      if (flags.isOn({ companyId: r.company_id, user: 'system', roles: [] }, 'ff.eng.pack35')) { const by = db.prepare('SELECT submitted_by FROM wf_instances WHERE doc_type = ? AND doc_id = ? ORDER BY id DESC LIMIT 1').get(WAGE_DOC, String(r.id))?.submitted_by; if (same(r.created_by, actor.user) || same(by, actor.user)) throw forbidden('You prepared this wage run: another person records its payment (segregation of duties).'); }
       if (b.paidOn > today() || b.paidOn < r.period_to) throw badRequest('Correct the highlighted fields', [{ field: 'paidOn', message: `Between ${r.period_to} and today.` }]);
       const lines = db.prepare(`SELECT l.*, w.bank_last4 FROM pay_wage_lines l JOIN lab_workers w ON w.id = l.worker_id WHERE l.run_id = ? AND l.deleted_at IS NULL AND l.id IN (${b.lineIds.map(() => '?').join(',')})`).all(r.id, ...b.lineIds.map(rid));
       if (lines.length !== b.lineIds.length) throw notFound('Some of the workers are not in the run.'); const paid = lines.filter((l) => l.paid_on); if (paid.length) throw conflict(`${paid.length} of them are paid already.`);

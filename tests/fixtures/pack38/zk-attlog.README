@@ -1,0 +1,1 @@
+# PACK-38 fixture: the body of a ZKTeco/eSSL ADMS upload (POST /iclock/cdata?SN=...&table=ATTLOG): PIN, date time, status, verify, work code, reserved; tab-separated.

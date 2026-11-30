@@ -10,6 +10,10 @@ import { integrityRegistry } from '../../platform/integrity/index.js';
 import { createApprovalEngine } from '../../platform/approvals/index.js';
 import { createParameterStore, parameterRegistry } from '../../platform/parameters/index.js';
 import { runtimeOf } from '../../platform/runtime/index.js';
+import { configureExport } from '../../platform/export/index.js';
+
+// PACK-36: list and QR PDFs with Telugu, Hindi or the rupee sign are shaped when the company has ff.core.pack36 on (ADR-797)
+configureExport({ shapedFor: ({ db, companyId }) => flagOn(db, 'ff.core.pack36', { companyId }) });
 import { syncEventTypes } from '../../platform/events/index.js';
 import { registerOperations } from './operations.js';
 import { mountFiles } from './files/index.js';
@@ -39,7 +43,7 @@ import { createArchitectureService } from './architecture/service.js';
 import { changeRequestRoutes } from './change-requests/routes.js';
 import { createChangeRequestService } from './change-requests/service.js';
 import { featureFlagRoutes } from './feature-flags/routes.js';
-import { createFlagChanges, createFlagService } from './feature-flags/service.js';
+import { createFlagChanges, createFlagService, isEnabled as flagOn } from './feature-flags/service.js';
 import { financialYearRoutes } from './financial-years/routes.js';
 import { createFinancialYearService, periodReopenHandler } from './financial-years/service.js';
 import { holidayRoutes } from './holidays/routes.js';

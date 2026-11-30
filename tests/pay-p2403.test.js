@@ -90,6 +90,11 @@ test('AC-01 labour wages computed from the punches, approved SACC → PM → HRM
   run = (await call(U.sacc, 'GET', `/wage-runs/${run.id}`)).json.data; assert.equal(run.status, 'APPROVED'); assert.ok(run.lockedAt);
   assert.equal((await call(U.sacc, 'PATCH', `/wage-runs/${run.id}/lines/${l1.id}`, { allowances: 0 })).status, 409, 'an approved run is locked');
   const ev = r.events('pay.wage_run.approved'); assert.equal(ev.length, 1); assert.deepEqual([ev[0].workers, ev[0].net, ev[0].contractorId], [2, run.net, dept]);
+  // PACK-35 (ff.eng.pack35): the person who prepared the run does not record its payment; with the flag on, the accountant who did not prepare it still pays
+  d.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.eng.pack35', 1, 'PACK-35 test', 0, 1)").run();
+  const maker = d.prepare('SELECT created_by FROM pay_wage_runs WHERE id = ?').get(run.id).created_by; d.prepare('UPDATE pay_wage_runs SET created_by = ? WHERE id = ?').run('sacc1', run.id);
+  const own = await call(U.sacc, 'POST', `/wage-runs/${run.id}/pay`, { lineIds: [l1.id], mode: 'BANK', paidOn: '2026-11-08', reference: 'UTR1' }); assert.equal(own.status, 403, JSON.stringify(own.json)); assert.match(own.json.error.message, /segregation of duties/);
+  d.prepare('UPDATE pay_wage_runs SET created_by = ? WHERE id = ?').run(maker, run.id);
   // payment: a bank transfer needs the worker's account; a late payment is recorded as late; the acknowledgement by the worker's card or a photograph
   assert.equal((await call(U.se, 'POST', `/wage-runs/${run.id}/pay`, { lineIds: [l1.id], mode: 'BANK', paidOn: '2026-11-08', reference: 'UTR1' })).status, 403, 'the site engineer does not pay');
   assert.equal((await call(U.sacc, 'POST', `/wage-runs/${run.id}/pay`, { lineIds: [l2.id], mode: 'BANK', paidOn: '2026-11-08', reference: 'UTR1' })).status, 422, 'W2 has no bank account');

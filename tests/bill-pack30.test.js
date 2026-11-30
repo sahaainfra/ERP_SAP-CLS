@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { U as BASE, approvedContract, as, contractBody, fill, key, ready } from './ctr-helpers.js';
 import { billOf } from '../src/server/modules/bill/index.js';
 import { ctrOf } from '../src/server/modules/ctr/index.js';
+import { pdfText, squash } from './helpers/pdf-text.mjs';
+import { formatINR } from '../src/shared/money.js';
 
 // PACK-30 (ff.bill.pack30): the secured advance on materials at site paid by a client RA bill and recovered by the next; the difference between a bill and
 // its certification raised as a cost claim (success, validation, 403, cross-company 404, 409 once and stale version, idempotent replay, flag off).
@@ -50,6 +52,13 @@ test('PACK-30 the secured advance on materials at site is paid by one bill at 75
   assert.equal(ded(b1, 'SECURED_ADVANCE'), undefined, 'nothing to recover on the first bill');
   assert.equal((await w.bc(U.qs, 'PATCH', `/client-bills/${b1.id}`, { notes: 'x', rowVersion: 99 })).status, 409, 'stale version');
   const pdf = await w.bc(U.qs, 'GET', `/client-bills/${b1.id}/print`); assert.equal(pdf.status, 200);
+  // PACK-36 (ff.core.pack36): the RA bill on A4 with the letterhead, in Telugu, with the net payable and the secured advance
+  assert.equal((await w.api.raw('GET', `${B}/client-bills/${b1.id}/print-a4`, { ...U.qs })).status, 404, 'flag off');
+  w.d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack36', 1, 'PACK-36 test', 0, 1)").run();
+  const ra = await w.api.raw('GET', `${B}/client-bills/${b1.id}/print-a4?lang=te`, { ...U.qs }); assert.equal(ra.status, 200); const raText = await pdfText(ra.buffer);
+  assert.ok(raText.all.includes(squash('రన్నింగ్ అకౌంట్ బిల్లు')), 'the Telugu title'); assert.ok(raText.all.includes(squash('చెల్లించవలసిన నికర మొత్తం')), 'net payable'); assert.ok(raText.all.includes(squash(formatINR(b1.net))), 'the net amount, Indian grouping');
+  assert.ok(raText.all.includes(squash('సెక్యూర్డ్ అడ్వాన్స్')), 'the secured advance line');
+  assert.equal((await w.api.raw('GET', `${B}/client-bills/${b1.id}/print-a4`, { ...as('SE', 'nobody') })).status, 403);
   await w.approve(b1.id);
   await w.cert(w.item, 10);
   const b2 = (await w.bc(U.qs, 'POST', '/client-bills', raBody(w))).json.data; assert.equal(ded(b2, 'SECURED_ADVANCE'), 657_750, 'recovered in full by the next bill'); assert.equal(b2.securedAdvance, 0);

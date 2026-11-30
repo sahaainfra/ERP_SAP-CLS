@@ -5,6 +5,7 @@ import { setupCompany, startApi } from './helpers.js';
 import { todayIST } from '../src/shared/dates.js';
 import { runtimeOf } from '../src/server/platform/runtime/index.js';
 import { computeLine, supplyOf } from '../src/server/modules/proc/po.js';
+import { pdfText, squash } from './helpers/pdf-text.mjs';
 
 // Part 15.05: purchase orders, amendments, short-close.
 // T-01 a tokenised vendor link expires and cannot be used again once the quotation is submitted; T-02 the landed rate is right with GST left out when recoverable.
@@ -99,6 +100,12 @@ test('T-01 FR-01 FR-03 FR-04 FR-07 the order from the statement keeps the rates;
   assert.equal((await r.call(ic, 'POST', `/purchase-orders/${p.id}/amendments/${up.json.data.id}/discard`, { reason: 'Not accepted' })).json.data.status, 'CANCELLED');
   assert.ok((await r.call(ic, 'GET', `/purchase-orders/${p.id}/history`)).json.data.audit.some((x) => x.action === 'approve'));
   assert.equal((await r.api.raw('GET', `${P}/purchase-orders/${p.id}/print`, { ...ic })).status, 200);
+  // PACK-36 (ff.core.pack36): the order on A4 with the letterhead, in Telugu; 404 with the flag off; a bad language 400
+  assert.equal((await r.api.raw('GET', `${P}/purchase-orders/${p.id}/print-a4`, { ...ic })).status, 404, 'flag off');
+  r.api.db.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack36', 1, 'PACK-36 test', 0, 1)").run();
+  const a4 = await r.api.raw('GET', `${P}/purchase-orders/${p.id}/print-a4?lang=te`, { ...ic }); assert.equal(a4.status, 200); assert.equal(a4.buffer.subarray(0, 5).toString(), '%PDF-');
+  const a4t = await pdfText(a4.buffer); assert.ok(a4t.all.includes(squash('కొనుగోలు ఆర్డర్')), 'the Telugu title'); assert.ok(a4t.all.includes(squash(p.docNo)), 'the order number');
+  assert.equal((await r.api.raw('GET', `${P}/purchase-orders/${p.id}/print-a4?lang=fr`, { ...ic })).status, 400);
 });
 
 test('T-02 BR-02 FR-08 FR-09 cancel is refused once goods are received; short-close releases the commitment; delivered in full closes; the vendor performance and the delivery tracker', async () => {
@@ -143,7 +150,7 @@ test('FR-05 FR-06 advances by the terms and the three approvers; the tracker lis
   const skv = (await r.call(sk, 'GET', `/purchase-orders/${p.id}`)).json.data; assert.deepEqual([skv.canSeeRates, skv.totalAmount, skv.lines[0].rate, skv.lines[0].qty > 0], [false, null, null, true]); assert.equal((await r.call(se, 'GET', `/purchase-orders/${p.id}`)).status, 403); assert.ok([403, 404].includes((await r.call(other, 'GET', `/purchase-orders/${p.id}`)).status));
   const lst = (await r.call(sk, 'GET', '/purchase-orders')).json.data; assert.equal(lst[0].amount, ''); assert.equal((await r.call(sk, 'POST', '/purchase-orders', { projectId: r.pid, source: 'CS', csId: r.cs.id, vendorId: r.v2, terms: r.terms })).status, 403);
   assert.equal((await r.call(mgr, 'GET', '/purchase-orders?filter[status]=APPROVED')).json.data.length, 2); const k = key(); assert.equal((await r.call(ic, 'POST', `/purchase-orders/${p.id}/resend`, undefined, k)).status, 200); assert.equal((await r.call(ic, 'POST', `/purchase-orders/${p.id}/resend`, undefined, k)).status, 200);
-  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.proc.p1505'").run(); assert.equal((await r.call(ic, 'GET', '/purchase-orders')).status, 404);
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.proc.p1505'").run(); assert.equal((await r.call(ic, 'GET', '/purchase-orders')).status, 404); assert.equal((await r.call(ic, 'GET', '/PURCHASE-ORDERS')).status, 404, 'the flag guard does not depend on the case of the path');
 });
 
 test('PACK-22 thread through the API: requisition → RFQ → quotations → comparative statement → PO approved and committed → GRN approved → vendor invoice matched three ways', async () => {

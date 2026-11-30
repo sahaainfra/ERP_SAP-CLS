@@ -7,6 +7,7 @@ import { runtimeOf } from '../src/server/platform/runtime/index.js';
 import { protocolOf } from '../src/server/platform/protocol/index.js';
 import { todayIST } from '../src/shared/dates.js';
 import { isoOf, ordOf } from '../src/server/modules/plan/cpm.js';
+import { pdfText, squash } from './helpers/pdf-text.mjs';
 
 // Part 14.02: the Daily Progress Report.
 // T-01 the prefill matches the work authorisations and the attendance, and a labour line off the attendance beyond the tolerance is flagged and needs a reason.
@@ -78,4 +79,21 @@ test('PACK-34 share: a PDF in English or Hindi, a message in Telugu; flag off 40
   assert.equal((await t.dpr(other, 'GET', `/${id}/share-text?lang=te`)).status, 404, 'another company');
   assert.equal((await t.dpr(as('EMP', 'demp9'), 'GET', `/${id}/share-text`)).status, 403);
   assert.equal(t.d.prepare("SELECT COUNT(*) AS n FROM core_audit_log WHERE entity = 'site_dprs' AND entity_id = ? AND action IN ('share_pdf', 'share_text')").get(String(id)).n, 4);
+});
+
+// PACK-36 (ff.core.pack36): the report prints on A4 with the letterhead, Telugu included (the PDF D-893 could not give)
+test('PACK-36 DPR on A4: Telugu with the letterhead and the sections; flag off 404; no print right 403; another company 404; a bad language 400', async () => {
+  const t = await boot(); attendYesterday(t); await t.mkWa(Y);
+  const made = await t.dpr(se, 'POST', '', { siteId: t.site, dprDate: Y, usePrefill: true, weatherCode: 'CLOUDY' }); assert.equal(made.status, 201, JSON.stringify(made.json)); const id = made.json.data.id;
+  const raw = (who, q = '') => t.api.raw('GET', `${S}/dprs/${id}/print-a4${q}`, { ...who });
+  assert.equal((await raw(se)).status, 404, 'flag off');
+  t.d.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack36', 1, 'PACK-36 test', 0, 1)").run();
+  const te = await raw(se, '?lang=te'); assert.equal(te.status, 200); assert.equal(te.buffer.subarray(0, 5).toString(), '%PDF-');
+  const x = await pdfText(te.buffer);
+  for (const w of ['రోజువారీ పురోగతి నివేదిక', 'కార్మికులు', 'చేసిన పని', 'ఆమోదించబడలేదు']) assert.ok(x.all.includes(squash(w)), w);
+  assert.ok(x.all.includes(squash(made.json.data.docNo)));
+  assert.equal((await raw(se, '?lang=xx')).status, 400);
+  assert.equal((await raw(as('EMP', 'demp9'))).status, 403);
+  assert.equal((await raw(other)).status, 404, 'another company');
+  assert.equal(t.d.prepare("SELECT COUNT(*) AS n FROM core_audit_log WHERE entity = 'site_dprs' AND entity_id = ? AND action = 'print'").get(String(id)).n, 1);
 });

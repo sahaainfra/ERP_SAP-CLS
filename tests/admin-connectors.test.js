@@ -7,6 +7,8 @@ import { fill } from './qa-helpers.js';
 import { setupCompany, startApi } from './helpers.js';
 
 import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
+import { readFileSync } from 'node:fs';
+import { readTallyXml } from '../src/server/modules/fin/tally.js';
 // Part 29.02: business connectors on the integration hub.
 // T-01 a bank statement sync matches transactions, and biometric duplicates are de-duplicated; FR-01 penny-drop; FR-02 Tally export with
 // approved mappings and reconciliation; FR-03 punches into attendance through its own service (BR-01); FR-05 telematics; FR-07 health, logs,
@@ -142,4 +144,69 @@ test('FR-02 FR-05 FR-07 Tally export with approved mappings and reconciliation; 
   for (let i = 0; i < 100_000; i += 1) ins.run(); t.db.exec('COMMIT');
   const t0 = performance.now(); const v = await t.call(aud, 'GET', `${A}/runs?connector=bio.site1&pageSize=25`); assert.equal(v.status, 200); assert.ok(performance.now() - t0 < 500);
   void runtimeOf;
+});
+
+// PACK-38 (ff.core.pack38): ZKTeco/eSSL devices push their attendance log (ADMS); Tally files read back (recorded fixtures in tests/fixtures/pack38)
+const fx = (name) => readFileSync(new URL(`./fixtures/pack38/${name}`, import.meta.url), 'utf8');
+test('PACK-38 ADMS push: the device is known by its serial and address; its ATTLOG becomes device punches through the mapping; a resend is a replay; flag off 404', async () => {
+  const t = await setup(); const I = '/api/v1/integrations/inbound/iclock';
+  t.db.prepare("INSERT INTO core_connectors (company_id, code, name, type, provider, environment, config_json, status) VALUES (1, 'bio.zk', 'Gate devices (push)', 'biometric', 'zk_adms', 'development', ?, 'ENABLED')").run(JSON.stringify({ siteId: t.site, serials: 'ZKSN0001, ZKSN0002', allowedIps: '127.0.0.1, ::1, 198.51.100.0/24', utcOffsetMinutes: 330 }));
+  const dev = (method, path, { body, ip } = {}) => t.api.raw(method, `${I}${path}`, { user: null, company: null, body, headers: { 'content-type': 'text/plain', ...(ip ? { 'x-real-ip': ip } : {}) } });
+  assert.equal((await dev('GET', '/cdata?SN=ZKSN0001&options=all')).status, 404, 'flag off');
+  t.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack38', 1, 'PACK-38 test', 0, 1)").run();
+  const hs = await dev('GET', '/cdata?SN=ZKSN0001&options=all'); assert.equal(hs.status, 200); const opts = hs.buffer.toString();
+  assert.match(opts, /^GET OPTION FROM: ZKSN0001\n/); assert.match(opts, /TimeZone=5.5/); assert.match(opts, /TransFlag=TransData AttLog/);
+  assert.equal((await dev('GET', '/cdata?SN=ZKSN9999&options=all')).status, 404, 'a serial not registered');
+  assert.equal((await dev('GET', '/cdata?SN=ZKSN0001&options=all', { ip: '203.0.113.9' })).status, 403, 'an address not allowed');
+  assert.equal((await dev('GET', '/getrequest?SN=ZKSN0001', { ip: '198.51.100.40' })).buffer.toString(), 'OK');
+  // the device user 1001 is the employee E-101 once HR approves the mapping
+  const m = (await t.call(it, 'POST', `${A}/mappings`, { connector: 'bio.zk', entity: 'biometric_user', internal: 'E-101', external: '1001', reason: 'Enrolled on the gate device' })).json.data; await t.approveMapping(hr, m);
+  const log = fx('zk-attlog.txt').replaceAll('2026-11-30', today);
+  const up = await dev('POST', '/cdata?SN=ZKSN0001&table=ATTLOG&Stamp=9999', { body: log }); assert.equal(up.status, 200, up.buffer.toString().slice(0, 400)); assert.equal(up.buffer.toString(), 'OK: 4');
+  const run = t.db.prepare("SELECT * FROM int_sync_runs WHERE connector_code = 'bio.zk' AND kind = 'BIOMETRIC' ORDER BY id DESC").get(); const d = JSON.parse(run.detail_json); const errs = JSON.parse(run.errors_json);
+  assert.deepEqual([d.lines, d.stored + d.refusedByRules, d.replayed, run.errors], [4, 2, 0, 2], run.detail_json);
+  assert.ok(errs.some((e) => /2002/.test(e.ref)), 'the device user 2002 has no employee'); assert.ok(errs.some((e) => /Not an attendance line/.test(e.message)));
+  const punches = t.db.prepare("SELECT punch_type, client_uuid FROM att_punches WHERE method = 'DEVICE' ORDER BY id").all();
+  assert.deepEqual(punches.map((p) => [p.punch_type, p.client_uuid]), [['IN', `adms-ZKSN0001-1001-${today}T08:58:12`], ['OUT', `adms-ZKSN0001-1001-${today}T18:05:40`]]);
+  const again = await dev('POST', '/cdata?SN=ZKSN0001&table=ATTLOG', { body: log }); assert.equal(again.buffer.toString(), 'OK: 4');
+  assert.equal(JSON.parse(t.db.prepare("SELECT detail_json FROM int_sync_runs WHERE connector_code = 'bio.zk' ORDER BY id DESC").get().detail_json).replayed, 2, 'the same lines again are replays');
+  assert.equal(t.db.prepare("SELECT COUNT(*) AS n FROM att_punches WHERE method = 'DEVICE'").get().n, 2);
+  assert.equal((await dev('POST', '/cdata?SN=ZKSN0001&table=OPERLOG', { body: 'OPLOG 4\t0\t2026-11-30 10:00:00\t0\t0\t0\t0' })).buffer.toString(), 'OK: 0', 'other tables acknowledged, not kept');
+  assert.equal((await dev('POST', '/cdata?table=ATTLOG', { body: log })).status, 400, 'no serial');
+});
+
+test('PACK-38 Tally: our export reads back balanced; a Tally masters file goes through the mapping report; a day book is reconciled against the chart', async () => {
+  const t = await setup();
+  for (const [internal, external] of [['SBI Current A/c', '1201'], ['Cement Consumption', '5101']]) { const m = (await t.call(it, 'POST', `${A}/mappings`, { connector: 'ACCOUNTING_EXPORT', entity: 'gl_account', internal, external, reason: 'Tally ledger name' })).json.data; await t.approveMapping(acc, m); }
+  const ex = (await t.call(acc, 'POST', `${A}/accounting-export`, { from: today, to: today, companyName: 'Main Infra' })).json.data; assert.ok(ex?.id, JSON.stringify(ex).slice(0, 400));
+  const back = readTallyXml((await t.api.raw('GET', `${A}/runs/${ex.id}/output`, acc)).buffer.toString('utf8'));
+  assert.deepEqual([back.vouchers.length, back.vouchers.every((v) => v.balanced), back.vouchers[0].debitPaise, back.problems.length], [1, true, 500_000, 0], 'round trip: what we export, Tally (and we) read the same way');
+  assert.ok(back.ledgers.some((l) => l.name === 'SBI Current A/c'));
+  { const m = (await t.call(it, 'POST', `${A}/mappings`, { connector: 'ACCOUNTING_EXPORT', entity: 'gl_account', internal: 'HDFC Bank Current A/c', external: '1201', reason: 'The bank ledger in the old Tally books' })).json.data; await t.approveMapping(acc, m); }
+  // a Tally masters export, recorded: ledgers, the group, opening balances turned debit-positive, entities decoded
+  const masters = readTallyXml(fx('tally-masters.xml'));
+  assert.deepEqual(masters.ledgers.map((l) => [l.name, l.parent, l.openingBalance]), [['Sri Venkateswara Traders', 'Sundry Creditors', -125000], ['HDFC Bank Current A/c', 'Bank Accounts', 450000.5], ['Cement & Steel Purchases', 'Purchase Accounts', 0], ['Input CGST 9%', 'Duties & Taxes', 0], ['Mess Charges', 'Site Expenses', 0]]);
+  assert.deepEqual(masters.groups, [{ name: 'Site Expenses', parent: 'Indirect Expenses' }]); assert.equal(masters.ledgers[0].gstin, '36AABCS1234K1Z5');
+  const xmlPost = (path, body) => t.api.raw('POST', `/api/v1/fin${path}`, { ...acc, body, headers: { 'content-type': 'application/xml' } });
+  assert.equal((await xmlPost('/import/tally-xml/preview', fx('tally-masters.xml'))).status, 404, 'flag off');
+  t.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack38', 1, 'PACK-38 test', 0, 1)").run();
+  const pv = await xmlPost('/import/tally-xml/preview', fx('tally-masters.xml')); assert.equal(pv.status, 200, pv.buffer.toString().slice(0, 300));
+  assert.equal(pv.json.data.tally.ledgers, 5); assert.equal(pv.json.data.tally.gstins[0].gstin, '36AABCS1234K1Z5');
+  assert.equal((await xmlPost('/import/tally-xml/preview', '<html>not tally</html>')).status, 400);
+  // a day book: two vouchers balance, one does not; ledgers this chart does not have are named
+  const dbk = await xmlPost('/journals/tally-xml/preview', fx('tally-daybook.xml')); assert.equal(dbk.status, 200, dbk.buffer.toString().slice(0, 300)); const r = dbk.json.data;
+  assert.deepEqual([r.count, r.unbalanced, r.vouchers[0].debit, r.vouchers[0].credit, r.vouchers[2].balanced], [3, 1, 82840, 82840, false]);
+  assert.deepEqual(r.unknownLedgers, ['Cement & Steel Purchases', 'Input CGST 9%', 'Mess Charges', 'Sri Venkateswara Traders'], 'HDFC is known through the export mapping');
+  assert.equal(r.vouchers[1].entries.find((e) => e.ledger === 'HDFC Bank Current A/c').account.code, '1201');
+  assert.equal((await t.api.raw('POST', '/api/v1/fin/journals/tally-xml/preview', { ...se, body: fx('tally-daybook.xml'), headers: { 'content-type': 'application/xml' } })).status, 403);
+});
+
+test('PACK-38 the Tally reader is linear: a file of unclosed tags is refused or read at once, never slow', () => {
+  const hostile = `<ENVELOPE><TALLYMESSAGE>${'<LEDGER NAME="x">'.repeat(200_000)}</TALLYMESSAGE></ENVELOPE>`; // ~3.4 MB, under the 5 MB limit
+  const t0 = Date.now(); const r = readTallyXml(hostile); const ms = Date.now() - t0;
+  assert.deepEqual([r.ledgers.length, r.vouchers.length], [0, 0], 'no ledger closes, so none is read');
+  assert.ok(ms < 1500, `read in ${ms} ms`);
+  // nested names that share a prefix are told apart (LEDGER vs LEDGERENTRIES.LIST)
+  const one = readTallyXml('<ENVELOPE><TALLYMESSAGE><LEDGER NAME="Cash"><PARENT>Cash-in-Hand</PARENT></LEDGER><LEDGERS>no</LEDGERS></TALLYMESSAGE></ENVELOPE>');
+  assert.deepEqual(one.ledgers.map((l) => [l.name, l.parent]), [['Cash', 'Cash-in-Hand']]);
 });

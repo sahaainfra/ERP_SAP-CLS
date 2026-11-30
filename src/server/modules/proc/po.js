@@ -4,12 +4,15 @@ import { taxEngineOf } from '../../platform/tax/index.js';
 import { publishEvent } from '../../platform/events/index.js';
 import { HttpError, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { toPdf } from '../../platform/export/index.js';
+import { letterheadOf, renderA4 } from '../../platform/export/layout.js';
+import { printLabels } from '../../platform/export/print-labels.js';
+import { formatINR } from '../../../shared/money.js';
 import { commOf } from '../../platform/comm/index.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { controlRegistry, protocolOf } from '../../platform/protocol/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { workflowOf } from '../../platform/workflow/index.js';
-import { todayIST } from '../../../shared/dates.js';
+import { formatBusinessDate, todayIST } from '../../../shared/dates.js';
 import { budOf } from '../bud/budgets.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { d3, json, nowIso, q3, rid, rs, same } from './base.js';
@@ -229,6 +232,27 @@ export function createPoService({ db, base, baseUrl = () => '', rc = null }) {
       const rows = v.lines.map((l) => ({ lineNo: String(l.lineNo), item: `${l.itemCode ? `${l.itemCode} ` : ''}${l.description}`, qty: String(l.qty), uom: l.uom, rate: String(l.rate ?? ''), disc: String(l.discountPct), gst: String(l.gstPct), amount: String(l.amount ?? ''), due: l.schedule.map((s) => `${s.dueDate}: ${s.qty}`).join('; ') })); const t = v.terms;
       const footer = [`${v.docNo}${v.amendmentNo ? ` (amendment ${v.amendmentNo})` : ''}: ${v.vendor}. ${v.projectCode}. Date ${v.date}`, v.canSeeRates ? `Basic ${v.totalBasic}; freight ${v.totalFreight}; ${t.supplyType === 'INTRA' ? 'CGST and SGST' : t.supplyType === 'INTER' ? 'IGST' : 'GST'} ${v.totalTax}; total ${v.totalAmount}` : '', `Deliver to: ${t.deliveryAddress ?? ''}. ${t.priceBasisLabel}`, `Payment: ${t.paymentTerms ?? ''}${t.advancePct ? `, advance ${t.advancePct}%` : ''}${t.creditDays ? `, credit ${t.creditDays} days` : ''}`, t.ldTerms ? `Late delivery: ${t.ldTerms}` : '', t.warrantyTerms ? `Warranty: ${t.warrantyTerms}` : '', t.documentsRequired ? `Documents required: ${t.documentsRequired}` : '', t.tcText ?? ''].filter(Boolean);
       return { buffer: toPdf({ columns: cols.map(([key, label]) => ({ key, label, type: 'text' })), rows, footer, title: `Purchase order ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf`, rows: rows.length };
+    },
+    /** PACK-36 (ff.core.pack36): the order on A4 with the company's letterhead, in English, Hindi or Telugu (ADR-797). */
+    printA4(actor, id, { lang = 'en' } = {}) {
+      if (!isEnabled(db, 'ff.core.pack36', { companyId: actor.companyId })) throw notFound('A4 print layouts are not switched on for this company.');
+      const r = row(actor, id, 'proc.purchase_order.print'); const v = view(actor, r, { detail: true }); audit(actor, 'proc_purchase_orders', r.id, 'print', r.company_id, { reason: `A4 ${lang}` });
+      const L = printLabels('po', lang); const t = v.terms; const inr = (x) => (x == null || x === '' ? '' : formatINR(x));
+      const columns = [{ key: 'sl', label: '#', width: 4 }, { key: 'item', label: L.item, width: v.canSeeRates ? 34 : 54, wrap: true }, { key: 'qty', label: L.qty, width: 9, align: 'right' }, { key: 'uom', label: L.unit, width: 7 }];
+      if (v.canSeeRates) columns.push({ key: 'rate', label: L.rate, width: 12, align: 'right' }, { key: 'disc', label: L.disc, width: 6, align: 'right' }, { key: 'gst', label: L.gst, width: 6, align: 'right' }, { key: 'amount', label: L.amount, width: 14, align: 'right' });
+      columns.push({ key: 'due', label: L.due, width: 12, wrap: true });
+      const rows = v.lines.map((l) => ({ sl: String(l.lineNo), item: `${l.itemCode ? `${l.itemCode} ` : ''}${l.description}`, qty: String(l.qty), uom: l.uom, rate: inr(l.rate), disc: String(l.discountPct ?? ''), gst: String(l.gstPct ?? ''), amount: inr(l.amount), due: l.schedule.map((x) => `${formatBusinessDate(x.dueDate)}: ${x.qty}`).join('\n') }));
+      const pay = [t.paymentTerms ?? '', t.advancePct ? `${L.advance} ${t.advancePct}%` : '', t.creditDays ? `${L.credit} ${t.creditDays} ${L.days}` : ''].filter(Boolean).join(', ');
+      const buffer = renderA4({
+        lang, letterhead: letterheadOf(db, r.company_id, db.prepare('SELECT branch_id FROM org_projects WHERE id = ?').get(r.org_project_id)?.branch_id ?? null),
+        title: `${L.title}${v.amendmentNo ? ` (${L.amendment} ${v.amendmentNo})` : ''}`, docNo: v.docNo, date: formatBusinessDate(v.date), approved: ['APPROVED', 'CLOSED'].includes(v.status),
+        fields: [[L.vendor, `${v.vendor}${v.vendorGstin ? ` · GSTIN ${v.vendorGstin}` : ''}`], [L.project, `${v.projectCode ?? ''} ${v.projectName ?? ''}`.trim()], [L.deliverTo, t.deliveryAddress ?? ''], [L.payment, pay], [L.priceBasis, t.priceBasisLabel ?? '']],
+        table: { columns, rows },
+        totals: v.canSeeRates ? [[L.basic, inr(v.totalBasic)], [L.freight, inr(v.totalFreight)], [L.tax, inr(v.totalTax)], [L.total, inr(v.totalAmount), true]] : [],
+        notes: [t.ldTerms ? `${L.ld}: ${t.ldTerms}` : '', t.warrantyTerms ? `${L.warranty}: ${t.warrantyTerms}` : '', t.documentsRequired ? `${L.docs}: ${t.documentsRequired}` : '', t.tcText ?? ''].filter(Boolean),
+        signatures: [L.prepared, L.approved], printedOn: formatBusinessDate(todayIST()),
+      });
+      return { buffer, contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}-A4-${lang}.pdf`, rows: rows.length };
     },
   };
   const currentTerms = (r) => ({ deliveryAddress: r.delivery_address, paymentTerms: r.payment_terms, advancePct: r.advance_pct / 10000, creditDays: r.credit_days, milestoneTerms: r.milestone_terms, priceBasis: r.delivery_basis, freightTerms: r.freight_terms, insuranceTerms: r.insurance_terms, warrantyTerms: r.warranty_terms, ldTerms: r.ld_terms, ldPctPerWeek: r.ld_pct_per_week / 10000, ldCapPct: r.ld_cap_pct / 10000, tcText: r.tc_text, documentsRequired: r.documents_required, approvedMakes: r.approved_makes });

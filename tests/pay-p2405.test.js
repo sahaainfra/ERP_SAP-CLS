@@ -7,6 +7,7 @@ import { finOf } from '../src/server/modules/fin/service.js';
 import { fnfCompute, runPosting, serviceOf, splitPaise } from '../src/server/modules/pay/settle.js';
 import { opensWith } from '../src/server/modules/eng/tpl-protect.js';
 import { todayIST } from '../src/shared/dates.js';
+import { pdfText, squash } from './helpers/pdf-text.mjs';
 
 // Part 24.05: payroll posting, payslips, bank transfers and full-and-final settlement.
 //  T-01 postings balance and allocate by project; the F&F computation matches the worked example.
@@ -144,6 +145,12 @@ test('AC-01 the payroll is posted by project, paid through a checked bank file, 
   assert.ok(opensWith(pdf.buffer, 'E115081990'), 'the employee code and the date of birth open it'); assert.ok(!opensWith(pdf.buffer, 'E1'), 'nothing else does');
   assert.ok(!pdf.buffer.toString('latin1').includes('Ravi Kumar'), 'the content is encrypted');
   const sitaSlip = list.rows.find((x) => x.employeeId === f.e2).id; assert.equal((await r.api.raw('GET', `${P}/payslips/${sitaSlip}/download`, U.emp)).status, 404, 'another employee\'s payslip is not shown');
+  // PACK-36 (ff.core.pack36): the payslip on A4 with the letterhead, for the same people as the download
+  assert.equal((await r.api.raw('GET', `${P}/payslips/${mine.rows[0].id}/print-a4`, U.emp)).status, 404, 'flag off');
+  r.api.db.prepare("INSERT OR IGNORE INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.core.pack36', 1, 'PACK-36 test', 0, 1)").run();
+  const slipA4 = await r.api.raw('GET', `${P}/payslips/${mine.rows[0].id}/print-a4?lang=hi`, U.emp); assert.equal(slipA4.status, 200, String(slipA4.buffer));
+  const slipText = await pdfText(slipA4.buffer); assert.ok(slipText.all.includes(squash('वेतन पर्ची')), 'the Hindi title'); assert.ok(slipText.all.includes(squash('शुद्ध वेतन')), 'net pay');
+  assert.equal((await r.api.raw('GET', `${P}/payslips/${sitaSlip}/print-a4`, U.emp)).status, 404, 'another employee\'s payslip is not printed either');
   assert.ok((await call(U.pay, 'GET', `/payslips?runId=${f.run}`)).json.data.rows.find((x) => x.employeeId === f.e1).viewedAt, 'the view is recorded');
   const mail = await call(U.pay, 'POST', '/payslips/email', { runId: f.run }); assert.equal(mail.status, 202); assert.equal(mail.json.data.sent, 2); assert.equal(mail.json.data.noAddress, 1);
   const msg = d.prepare("SELECT * FROM comm_messages WHERE channel = 'EMAIL' AND to_address = 'e1@example.com'").get(); assert.ok(msg, 'the e-mail is queued'); assert.ok(JSON.parse(msg.attachments_json)[0].url, 'with a signed link to the protected file');

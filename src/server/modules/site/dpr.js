@@ -9,12 +9,13 @@ import { countList, defineList, parseListRequest, runList } from '../../platform
 import { notificationsOf } from '../../platform/notify/index.js';
 import { parameterRegistry, createParameterStore } from '../../platform/parameters/index.js';
 import { workflowOf } from '../../platform/workflow/index.js';
-import { todayIST } from '../../../shared/dates.js';
+import { formatBusinessDate, todayIST } from '../../../shared/dates.js';
 import { issueNumber } from '../core/numbering/service.js';
 import { isoOf, ordOf } from '../plan/cpm.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { renderPdf } from '../eng/tpl-pdf.js';
-import { SHARE_CSS, dprShareHtml, dprShareText } from './dpr-share.js';
+import { DPR_LABELS, SHARE_CSS, dprShareHtml, dprShareText } from './dpr-share.js';
+import { letterheadOf, renderA4 } from '../../platform/export/layout.js';
 
 // The Daily Progress Report (part 14.02): the single daily record of site execution, prefilled from the day's work authorisations (14.01), the attendance (07.06), the material issues and the plant logs
 // booked against them, confirmed or adjusted with a reason, sent by the cut-off, approved by the construction manager or the project manager and locked; a change after approval is an amendment that the
@@ -395,6 +396,26 @@ export function createDprService({ db, dayContext = () => null }) {
     shareText(actor, id, lang = 'en') {
       const r = row(actor, id, 'site.dpr.print'); if (!isEnabled(db, 'ff.site.pack34', { companyId: r.company_id })) throw notFound('Sharing the report is not switched on for this company.');
       const v = view(actor, r, { detail: true }); audit(actor, 'site_dprs', r.id, 'share_text', r.company_id, { newValues: { lang } }); return { lang, text: dprShareText(v, lang) };
+    },
+    /** PACK-36 (ff.core.pack36): the report on A4 with the company's letterhead, in English, Hindi or Telugu; Telugu now prints as a PDF too (D-893, ADR-797). */
+    printA4(actor, id, lang = 'en') {
+      if (!isEnabled(db, 'ff.core.pack36', { companyId: actor.companyId })) throw notFound('A4 print layouts are not switched on for this company.');
+      const r = row(actor, id, 'site.dpr.print'); const v = view(actor, r, { detail: true }); audit(actor, 'site_dprs', r.id, 'print', r.company_id, { newValues: { layout: 'A4', lang } });
+      const t = DPR_LABELS[lang] ?? DPR_LABELS.en; const n = (x) => (x == null ? '' : String(x));
+      const buffer = renderA4({
+        lang, letterhead: letterheadOf(db, r.company_id, db.prepare('SELECT branch_id FROM org_projects WHERE id = ?').get(r.org_project_id)?.branch_id ?? null),
+        title: t.title, docNo: v.docNo, date: formatBusinessDate(v.dprDate), approved: v.status === 'APPROVED',
+        fields: [[t.site, `${n(v.siteCode)} ${n(v.siteName)}`.trim()], [t.by, `${n(v.supervisor)}${v.late ? ` · ${t.late}` : ''}`], [t.weather, `${n(v.weather) || '—'}${v.rainMm != null ? `, ${t.rain} ${v.rainMm} mm` : ''}`], [t.photos, String(v.photos.length)]],
+        tables: [
+          { heading: t.work, empty: t.none, columns: [{ key: 'a', label: t.activity, width: 40, wrap: true }, { key: 'l', label: t.location, width: 22, wrap: true }, { key: 'q', label: t.qty, width: 12, align: 'right' }, { key: 'u', label: t.unit, width: 10 }, { key: 'p', label: t.pct, width: 10, align: 'right' }], rows: v.work.map((x) => ({ a: `${n(x.waNo)} ${n(x.activity)}`.trim(), l: n(x.location), q: n(x.qty), u: n(x.uom), p: n(x.pctOfWa) })) },
+          { heading: t.labour, empty: t.none, columns: [{ key: 'c', label: t.category, width: 22 }, { key: 'k', label: t.contractor, width: 30, wrap: true }, { key: 'tr', label: t.trade, width: 20 }, { key: 'h', label: t.headcount, width: 12, align: 'right' }, { key: 'm', label: t.manDays, width: 12, align: 'right' }], rows: v.labour.map((x) => ({ c: n(x.categoryLabel), k: n(x.contractor), tr: n(x.trade), h: n(x.headcount), m: n(x.manDays) })) },
+          { heading: t.materials, empty: t.none, columns: [{ key: 'i', label: t.item, width: 60, wrap: true }, { key: 'q', label: t.qty, width: 20, align: 'right' }, { key: 'u', label: t.unit, width: 20 }], rows: v.materials.map((x) => ({ i: n(x.item), q: n(x.qty), u: n(x.uom) })) },
+          { heading: t.equipment, empty: t.none, columns: [{ key: 'e', label: t.equipment, width: 40, wrap: true }, { key: 'w', label: t.worked, width: 20, align: 'right' }, { key: 'i', label: t.idle, width: 20, align: 'right' }, { key: 'b', label: t.breakdown, width: 20, align: 'right' }], rows: v.equipment.map((x) => ({ e: n(x.label), w: n(x.hoursWorked), i: n(x.hoursIdle), b: n(x.hoursBreakdown) })) },
+          { heading: t.notes, empty: t.none, columns: [{ key: 'c', label: t.category, width: 25 }, { key: 'x', label: t.notes, width: 75, wrap: true }], rows: v.notes.map((x) => ({ c: n(x.typeLabel), x: n(x.text) })) },
+        ],
+        notes: v.summary ? [v.summary] : [], signatures: [t.preparedBy, t.approvedBy], printedOn: formatBusinessDate(todayIST()),
+      });
+      return { buffer, contentType: 'application/pdf', fileName: `${String(v.docNo).replace(/\W+/g, '-')}-A4-${lang}.pdf` };
     },
     /** The report as a PDF in the company's format (FR-06): a header with the facts of the day, then each section as rows. */
     pdf(actor, id) {
