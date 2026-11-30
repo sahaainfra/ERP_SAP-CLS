@@ -175,7 +175,7 @@ export function createProtocolService({ db, engine }) {
     emergencyAllowed: c.emergency_allowed === 1, observeSince: c.observe_since, pendingChangeId: c.pending_change_id, version: c.version,
   });
   function observeStats(c) {
-    const since = c.observe_since ? `${c.observe_since}T00:00:00.000Z` : null;
+    const since = c.observe_since ? new Date(Date.parse(`${c.observe_since}T00:00:00+05:30`)).toISOString() : null; // the business day starts at midnight in India
     const rows = since ? db.prepare("SELECT result, COUNT(*) AS n, COALESCE(SUM(value_at_risk), 0) AS value, COUNT(DISTINCT user_id) AS users FROM pcs_check_results WHERE control_id = ? AND at >= ? GROUP BY result").all(c.id, since) : [];
     const by = Object.fromEntries(rows.map((r) => [r.result, r.n]));
     const days = c.observe_since ? Math.max(0, Math.floor((Date.parse(`${day()}T00:00:00Z`) - Date.parse(`${c.observe_since}T00:00:00Z`)) / 86_400_000)) : 0;
