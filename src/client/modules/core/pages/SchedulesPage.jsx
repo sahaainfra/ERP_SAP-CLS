@@ -3,8 +3,10 @@ import { useActOnRequest, useChangeRequests, useCronPreview, useRequestScheduleC
 import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, can, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 function Pending({ session }) {
+  const t = useT('core');
   const requests = useChangeRequests({ status: 'SUBMITTED' });
   const act = useActOnRequest();
   const [message, setMessage] = useState('');
@@ -22,19 +24,19 @@ function Pending({ session }) {
   if (rows.length === 0 && !message) return null;
   return (
     <section aria-labelledby="pending-title" className="card">
-      <h2 id="pending-title">Schedule changes waiting for a decision</h2>
+      <h2 id="pending-title">{t('schedules.scheduleChangesWaitingFor')}</h2>
       <ul className="plain">
         {rows.map((r) => {
           const step = r.chain[r.currentStep - 1];
           const mine = roles.includes(step) && r.requestedBy !== session?.user;
           return (
             <li key={r.id} data-testid={`schedule-request-${r.id}`}>
-              <strong>{r.title}</strong>: <code>{r.payload.from.cron}</code> {r.payload.from.enabled ? 'on' : 'off'} &rarr; <code>{r.payload.changes.cron ?? r.payload.from.cron}</code> {(r.payload.changes.enabled ?? r.payload.from.enabled) ? 'on' : 'off'}
-              <div className="muted small">{r.reason} - requested by {r.requestedBy}; waiting for {step}</div>
+              <strong>{r.title}</strong>: <code>{r.payload.from.cron}</code> {r.payload.from.enabled ? t('schedules.on') : t('schedules.off')} &rarr; <code>{r.payload.changes.cron ?? r.payload.from.cron}</code> {(r.payload.changes.enabled ?? r.payload.from.enabled) ? t('schedules.on') : t('schedules.off')}
+              <div className="muted small">{t('schedules.requestedByWaitingFor', { reason: r.reason ?? '', requestedBy: r.requestedBy ?? '', step: step ?? '' })}</div>
               {mine && (
                 <div className="actions">
-                  <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')}>Approve</button>
-                  <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')}>Reject</button>
+                  <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')}>{t('schedules.approve')}</button>
+                  <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')}>{t('schedules.reject')}</button>
                 </div>
               )}
             </li>
@@ -47,7 +49,8 @@ function Pending({ session }) {
 }
 
 export default function SchedulesPage({ session }) {
-  usePageTitle('Scheduled Jobs');
+  const tt = useT('core');
+  usePageTitle(tt('schedules.scheduledJobs2'));
   const schedules = useSchedules();
   const requestChange = useRequestScheduleChange();
   const canManage = can(session, 'core.schedule.manage');
@@ -89,26 +92,26 @@ export default function SchedulesPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Operations &rsaquo; Scheduled Jobs</nav>
-      <PageHeader id="page-title" title={"Scheduled Jobs"} subtitle={<>Times are Indian Standard Time. Only one application instance runs each scheduled slot. Changes are maker-checker: the IT Administrator asks, the System Administrator approves. <Link to="/admin/operations/jobs">See the jobs they started</Link></>} />
+      <nav aria-label={tt('schedules.breadcrumb')} className="breadcrumb">{tt('schedules.administrationOperationsScheduledJobs')}</nav>
+      <PageHeader id="page-title" title={tt('schedules.scheduledJobs2')} subtitle={<>{tt('schedules.timesAreIndianStandard')}{' '}<Link to="/admin/operations/jobs">{tt('schedules.seeTheJobsThey')}</Link></>} />
       <p role="status" className="notice">{notice}</p>
       <QueryState query={schedules} what="schedules" permission="core.schedule.view" />
-      {schedules.data?.length === 0 && <div className="state"><h2>No schedules</h2><p>No module has registered a scheduled job yet.</p></div>}
+      {schedules.data?.length === 0 && <div className="state"><h2>{tt('schedules.noSchedules')}</h2><p>{tt('schedules.noModuleHasRegistered')}</p></div>}
       {schedules.data?.length > 0 && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Scheduled jobs</caption>
-            <thead><tr><th>Schedule</th><th>Cron</th><th>Job</th><th>Status</th><th>Last run (IST)</th><th>Next run (IST)</th><th /></tr></thead>
+            <caption className="sr-only">{tt('schedules.scheduledJobs')}</caption>
+            <thead><tr><th>{tt('schedules.schedule')}</th><th>{tt('schedules.cron')}</th><th>{tt('schedules.job')}</th><th>{tt('schedules.status')}</th><th>{tt('schedules.lastRunIst')}</th><th>{tt('schedules.nextRunIst')}</th><th /></tr></thead>
             <tbody>
               {schedules.data.map((s) => (
                 <tr key={s.id} data-testid={`schedule-${s.code}`}>
                   <td data-label="Schedule"><code>{s.code}</code><div className="muted small">{s.description}</div></td>
                   <td data-label="Cron"><code>{s.cron}</code></td>
                   <td data-label="Job"><code>{s.jobType}</code></td>
-                  <td data-label="Status"><span className={`chip ${s.enabled ? 'chip-on' : 'chip-off'}`}>{s.enabled ? 'Enabled' : 'Disabled'}</span></td>
-                  <td data-label="Last run">{s.lastRunAt ? formatDateTime(s.lastRunAt) : 'Never'}</td>
+                  <td data-label="Status"><span className={`chip ${s.enabled ? 'chip-on' : 'chip-off'}`}>{s.enabled ? tt('schedules.enabled') : tt('schedules.disabled')}</span></td>
+                  <td data-label="Last run">{s.lastRunAt ? formatDateTime(s.lastRunAt) : tt('schedules.never')}</td>
                   <td data-label="Next run">{s.enabled && s.nextRunAt ? formatDateTime(s.nextRunAt) : '-'}</td>
-                  <td>{canManage && <button type="button" className="link" aria-label={`Request a change to ${s.code}`} onClick={() => open(s)}>Request change</button>}</td>
+                  <td>{canManage && <button type="button" className="link" aria-label={`Request a change to ${s.code}`} onClick={() => open(s)}>{tt('schedules.requestChange')}</button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -121,15 +124,15 @@ export default function SchedulesPage({ session }) {
       <FormDialog dialogRef={dialog} title={target ? `Change ${target.code}` : ''} error={error} busy={requestChange.isPending} submitLabel="Send for approval" onSubmit={submit}>
         {target && (
           <>
-            <Field label="Cron expression" name="changes.cron" error={error} hint="minute hour day-of-month month day-of-week, for example 30 1 * * *">
+            <Field label={tt('schedules.cronExpression')} name="changes.cron" error={error} hint="minute hour day-of-month month day-of-week, for example 30 1 * * *">
               <input value={cron} onChange={(e) => setCron(e.target.value)} required aria-describedby="cron-preview" />
             </Field>
             <div id="cron-preview" className="preview" aria-live="polite" data-testid="cron-preview">
               {preview.isError && <span className="field-error">{preview.error.message}</span>}
-              {preview.data && <>Next runs (IST): <ul className="plain">{preview.data.nextRuns.map((t) => <li key={t}>{formatDateTime(t)}</li>)}</ul></>}
-              {preview.isPending && typed.trim() && <span className="muted">Checking...</span>}
+              {preview.data && <>{tt('schedules.nextRunsIst')}{' '}<ul className="plain">{preview.data.nextRuns.map((t) => <li key={t}>{formatDateTime(t)}</li>)}</ul></>}
+              {preview.isPending && typed.trim() && <span className="muted">{tt('schedules.checking')}</span>}
             </div>
-            <label className="check"><input name="enabled" type="checkbox" defaultChecked={target.enabled} /> Enabled</label>
+            <label className="check"><input name="enabled" type="checkbox" defaultChecked={target.enabled} />{' '}{tt('schedules.enabled')}</label>
           </>
         )}
       </FormDialog>

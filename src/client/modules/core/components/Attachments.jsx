@@ -6,6 +6,7 @@ import { formatDateTime } from '../../../platform/format.js';
 import { queryKeys } from '../../../platform/query/keys.js';
 import { fetchFileUrl, useDeleteFile, useFiles } from '../api/index.js';
 import { FormDialog, errorInfo } from '../pages/ui.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const transport = browserTransport(authHeaders);
 const STATUS = { PENDING: ['Scanning...', 'chip-status-soft-closed'], CLEAN: ['Clean', 'chip-on'], INFECTED: ['Quarantined', 'chip-status-closed'], ERROR: ['Scan failed', 'chip-status-closed'] };
@@ -17,6 +18,7 @@ const size = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1
  * Props: entity, entityId (the record), disabled, supersedes (a file to replace with a new version), onDone.
  */
 export function FileUploader({ entity, entityId, disabled = false, supersedes = null, stripExif = false, onDone = () => {} }) {
+  const t = useT('core');
   const qc = useQueryClient();
   const [items, setItems] = useState([]);
   const [over, setOver] = useState(false);
@@ -81,33 +83,33 @@ export function FileUploader({ entity, entityId, disabled = false, supersedes = 
         onDrop={onDrop}
         data-testid="dropzone"
       >
-        <p>{supersedes ? `Drop the new version of ${supersedes.name} here` : 'Drag files here'}, or</p>
+        <p>{supersedes ? `Drop the new version of ${supersedes.name} here` : t('attachments.dragFilesHere')}{t('attachments.or')}</p>
         <div className="actions">
-          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => input.current?.click()}>Choose files</button>
-          <button type="button" className="btn" disabled={disabled} onClick={() => camera.current?.click()}>Take photo</button>
+          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => input.current?.click()}>{t('attachments.chooseFiles')}</button>
+          <button type="button" className="btn" disabled={disabled} onClick={() => camera.current?.click()}>{t('attachments.takePhoto')}</button>
         </div>
-        <input ref={input} type="file" multiple={!supersedes} className="sr-only" aria-label="Choose files to attach" data-testid="file-input" onChange={(e) => { add(e.target.files); e.target.value = ''; }} disabled={disabled} />
-        <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take a photo to attach" data-testid="camera-input" onChange={(e) => { add(e.target.files); e.target.value = ''; }} disabled={disabled} />
-        <p className="muted small">Documents, drawings, photos and videos. Every file is checked and scanned for viruses before it can be opened.</p>
+        <input ref={input} type="file" multiple={!supersedes} className="sr-only" aria-label={t('attachments.chooseFilesToAttach')} data-testid="file-input" onChange={(e) => { add(e.target.files); e.target.value = ''; }} disabled={disabled} />
+        <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" aria-label={t('attachments.takeAPhotoTo')} data-testid="camera-input" onChange={(e) => { add(e.target.files); e.target.value = ''; }} disabled={disabled} />
+        <p className="muted small">{t('attachments.documentsDrawingsPhotosAnd')}</p>
       </div>
       {items.length > 0 && (
-        <ul className="plain upload-list" aria-label="Uploads">
+        <ul className="plain upload-list" aria-label={t('attachments.uploads')}>
           {items.map((i) => (
             <li key={i.id} data-testid={`upload-${i.file.name}`}>
               <div><strong>{i.file.name}</strong> <span className="muted small">{size(i.file.size)}</span></div>
               {['uploading', 'queued'].includes(i.state) && (
                 <div>
                   <progress max="100" value={Math.round(i.progress * 100)} aria-label={`Uploading ${i.file.name}`} /> <span className="small">{Math.round(i.progress * 100)}%</span>{' '}
-                  <button type="button" className="link" onClick={() => controllers.current.get(i.id)?.abort()}>Cancel</button>
+                  <button type="button" className="link" onClick={() => controllers.current.get(i.id)?.abort()}>{t('attachments.cancel')}</button>
                 </div>
               )}
-              {i.state === 'done' && <div className="small" role="status">Uploaded. It is being scanned and will be available in a moment.</div>}
-              {i.state === 'cancelled' && <div className="muted small">Cancelled. <button type="button" className="link" onClick={() => run(i)}>Start again</button></div>}
+              {i.state === 'done' && <div className="small" role="status">{t('attachments.uploadedItIsBeing')}</div>}
+              {i.state === 'cancelled' && <div className="muted small">{t('attachments.cancelled')}{' '}<button type="button" className="link" onClick={() => run(i)}>{t('attachments.startAgain')}</button></div>}
               {i.state === 'failed' && (
                 <div className="field-error" role="alert">
-                  {i.error}{i.correlationId && <> (Correlation ID: <code>{i.correlationId}</code>)</>}{' '}
-                  <button type="button" className="link" onClick={() => run(i)}>Retry</button>{' '}
-                  <button type="button" className="link" onClick={() => setItems((list) => list.filter((x) => x.id !== i.id))}>Dismiss</button>
+                  {i.error}{i.correlationId && <>{' '}{t('attachments.correlationId')}{' '}<code>{i.correlationId}</code>)</>}{' '}
+                  <button type="button" className="link" onClick={() => run(i)}>{t('attachments.retry')}</button>{' '}
+                  <button type="button" className="link" onClick={() => setItems((list) => list.filter((x) => x.id !== i.id))}>{t('attachments.dismiss')}</button>
                 </div>
               )}
             </li>
@@ -130,6 +132,7 @@ function Thumb({ file }) {
 
 /** The files attached to a record: preview, open, download, replace with a new version, remove (unless the record is approved). */
 export function AttachmentList({ entity, entityId, canEdit = false, onReplace = () => {}, renderActions = null }) {
+  const t = useT('core');
   const files = useFiles({ entity, entityId });
   const remove = useDeleteFile();
   const [message, setMessage] = useState('');
@@ -174,39 +177,39 @@ export function AttachmentList({ entity, entityId, canEdit = false, onReplace = 
     }
   };
 
-  if (files.isPending) return <div className="skeleton" aria-busy="true" aria-label="Loading attachments"><div className="skeleton-row" /></div>;
+  if (files.isPending) return <div className="skeleton" aria-busy="true" aria-label={t('attachments.loadingAttachments')}><div className="skeleton-row" /></div>;
   if (files.isError) {
     return (
       <div className="state state-error" role="alert">
-        <p>{files.error.status === 403 ? 'You may not view the files of this record.' : `Could not load the attachments: ${files.error.message}`}</p>
-        {files.error.correlationId && <p className="muted small">Correlation ID: <code>{files.error.correlationId}</code></p>}
-        <button type="button" className="btn" onClick={() => files.refetch()}>Try again</button>
+        <p>{files.error.status === 403 ? t('attachments.youMayNotView') : `Could not load the attachments: ${files.error.message}`}</p>
+        {files.error.correlationId && <p className="muted small">{t('attachments.correlationId2')}{' '}<code>{files.error.correlationId}</code></p>}
+        <button type="button" className="btn" onClick={() => files.refetch()}>{t('attachments.tryAgain')}</button>
       </div>
     );
   }
   return (
     <div>
       <p role="status" className="notice">{message}</p>
-      {files.data.length === 0 && <div className="state"><h3>No attachments yet</h3><p>Drag a file into the box above, or use Choose files or Take photo.</p></div>}
+      {files.data.length === 0 && <div className="state"><h3>{t('attachments.noAttachmentsYet')}</h3><p>{t('attachments.dragAFileInto')}</p></div>}
       {files.data.length > 0 && (
-        <ul className="plain attachment-list" aria-label="Attachments">
+        <ul className="plain attachment-list" aria-label={t('attachments.attachments')}>
           {files.data.map((f) => {
             const [label, chip] = STATUS[f.scanStatus];
             return (
               <li key={f.id} className="attachment" data-testid={`file-${f.name}`}>
                 <Thumb file={f} />
                 <div className="attachment-body">
-                  <strong>{f.name}</strong> {f.versionNo > 1 && <span className="chip chip-off">v{f.versionNo}</span>} {!f.current && <span className="muted small">(replaced)</span>}
+                  <strong>{f.name}</strong> {f.versionNo > 1 && <span className="chip chip-off">v{f.versionNo}</span>} {!f.current && <span className="muted small">{t('attachments.replaced')}</span>}
                   <div className="muted small">{size(f.sizeBytes)} - {f.uploadedBy}, {formatDateTime(f.uploadedAt)}{f.exif?.capturedAt ? ` - taken ${f.exif.capturedAt.replace('T', ' ')}` : ''}{f.exif?.gps ? ` at ${f.exif.gps.lat}, ${f.exif.gps.lon}` : ''}</div>
                   <span className={`chip ${chip}`} data-testid={`scan-${f.name}`}>{label}</span>
-                  {f.scanStatus === 'INFECTED' && <span className="field-error small"> This file failed the virus scan and cannot be opened.</span>}
+                  {f.scanStatus === 'INFECTED' && <span className="field-error small">{' '}{t('attachments.thisFileFailedThe')}</span>}
                 </div>
                 <div className="attachment-actions">
                   {renderActions?.(f, files.refetch)}
-                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, false)} aria-label={`Open ${f.name}`}>Open</button>
-                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, true)} aria-label={`Download ${f.name}`}>Download</button>
-                  {canEdit && f.current && <button type="button" className="link" onClick={() => onReplace(f)} aria-label={`Replace ${f.name} with a new version`}>New version</button>}
-                  {canEdit && <button type="button" className="link" disabled={f.locked} title={f.locked ? 'The record is approved: upload a new version instead' : ''} onClick={() => askRemove(f)} aria-label={`Remove ${f.name}`}>Remove</button>}
+                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, false)} aria-label={`Open ${f.name}`}>{t('attachments.open')}</button>
+                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, true)} aria-label={`Download ${f.name}`}>{t('attachments.download')}</button>
+                  {canEdit && f.current && <button type="button" className="link" onClick={() => onReplace(f)} aria-label={`Replace ${f.name} with a new version`}>{t('attachments.newVersion')}</button>}
+                  {canEdit && <button type="button" className="link" disabled={f.locked} title={f.locked ? t('attachments.theRecordIsApproved') : ''} onClick={() => askRemove(f)} aria-label={`Remove ${f.name}`}>{t('attachments.remove')}</button>}
                 </div>
               </li>
             );
@@ -214,7 +217,7 @@ export function AttachmentList({ entity, entityId, canEdit = false, onReplace = 
         </ul>
       )}
       <FormDialog dialogRef={dialog} title={target ? `Remove ${target.name}` : ''} error={error} busy={remove.isPending} submitLabel="Remove file" onSubmit={submitRemove}>
-        <p>The file is hidden from the record and kept for audit. This is written to the audit trail.</p>
+        <p>{t('attachments.theFileIsHidden')}</p>
       </FormDialog>
     </div>
   );

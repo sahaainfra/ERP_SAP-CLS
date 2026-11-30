@@ -4,6 +4,7 @@ import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, can, errorInfo, navigateTo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const LIMITS = [
   ['timeoutMs', 'Timeout (ms)', 100, 120000, 10000],
@@ -17,10 +18,11 @@ const LIMITS = [
 
 /** Settings, limits and credentials of one connector: the same fields to create one and to ask for a change. */
 function SettingsFields({ provider, current, error, creating }) {
+  const t = useT('core');
   return (
     <>
       <fieldset>
-        <legend>Provider settings</legend>
+        <legend>{t('connectorConfig.providerSettings')}</legend>
         {provider.configFields.map((f) => (
           <Field key={f.name} label={`${f.label}${f.required ? ' *' : ''}`} name="config" error={error} hint={f.help}>
             <input name={`cfg_${f.name}`} defaultValue={current?.config?.[f.name] ?? ''} required={f.required} maxLength={500} />
@@ -28,7 +30,7 @@ function SettingsFields({ provider, current, error, creating }) {
         ))}
       </fieldset>
       <fieldset>
-        <legend>Limits and retry policy</legend>
+        <legend>{t('connectorConfig.limitsAndRetryPolicy')}</legend>
         <div className="row">
           {LIMITS.map(([name, label, min, max, dflt]) => (
             <Field key={name} label={label} name={name} error={error}>
@@ -38,14 +40,14 @@ function SettingsFields({ provider, current, error, creating }) {
         </div>
       </fieldset>
       <fieldset>
-        <legend>Credentials (write-only)</legend>
-        <p className="muted small">{creating ? 'Values are encrypted when saved and can never be shown again.' : 'Leave a box empty to keep the current value. A value entered here replaces it once the request is approved.'}</p>
+        <legend>{t('connectorConfig.credentialsWriteOnly')}</legend>
+        <p className="muted small">{creating ? t('connectorConfig.valuesAreEncryptedWhen') : t('connectorConfig.leaveABoxEmpty')}</p>
         {provider.secrets.map((s) => (
           <div className="row" key={s.name}>
             <Field label={`${s.label}${s.required ? ' *' : ''}`} name={`secrets.${s.name}`} error={error}>
-              <input name={`secret_${s.name}`} type="password" autoComplete="new-password" minLength={4} maxLength={4000} placeholder={current?.secrets?.some((x) => x.key === s.name) ? 'Set - enter a new value to rotate' : ''} required={creating && s.required} />
+              <input name={`secret_${s.name}`} type="password" autoComplete="new-password" minLength={4} maxLength={4000} placeholder={current?.secrets?.some((x) => x.key === s.name) ? t('connectorConfig.setEnterANew') : ''} required={creating && s.required} />
             </Field>
-            <Field label="Expires on" name={`secretExpiry.${s.name}`} error={error}><input name={`expiry_${s.name}`} type="date" /></Field>
+            <Field label={t('connectorConfig.expiresOn')} name={`secretExpiry.${s.name}`} error={error}><input name={`expiry_${s.name}`} type="date" /></Field>
           </div>
         ))}
       </fieldset>
@@ -62,7 +64,8 @@ function readForm(f, provider) {
 }
 
 function CreateConnector() {
-  usePageTitle('New Connector');
+  const tt = useT('core');
+  usePageTitle(tt('connectorConfig.newConnector'));
   const catalog = useConnectorCatalog();
   const create = useCreateConnector();
   const [type, setType] = useState('email');
@@ -86,20 +89,20 @@ function CreateConnector() {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Integrations &rsaquo; New connector</nav>
-      <PageHeader id="page-title" title={"New connector"} subtitle={<>The connector is created switched off. It starts working when the System Administrator approves it{typeInfo?.needsCfo ? ', and then the CFO (bank and GST connectors)' : ''}. <Link to="/admin/integrations">Cancel</Link></>} />
+      <nav aria-label={tt('connectorConfig.breadcrumb')} className="breadcrumb">{tt('connectorConfig.administrationIntegrationsNewConnector')}</nav>
+      <PageHeader id="page-title" title={tt('connectorConfig.newConnector2')} subtitle={<>{tt('connectorConfig.theConnectorIsCreated')}{typeInfo?.needsCfo ? tt('connectorConfig.andThenTheCfo') : ''}. <Link to="/admin/integrations">{tt('connectorConfig.cancel')}</Link></>} />
       <QueryState query={catalog} what="the connector catalogue" permission="core.connectors.view" />
       {typeInfo && provider && (
-        <form onSubmit={submit} className="form-grid" aria-label="New connector">
+        <form onSubmit={submit} className="form-grid" aria-label={tt('connectorConfig.newConnector2')}>
           <fieldset>
-            <legend>Connector</legend>
+            <legend>{tt('connectorConfig.connector')}</legend>
             <div className="row">
-              <Field label="Type *" name="type" error={error}>
+              <Field label={tt('connectorConfig.type')} name="type" error={error}>
                 <select name="type" value={type} onChange={(e) => { setType(e.target.value); setProviderName(''); }}>
                   {catalog.data.map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
                 </select>
               </Field>
-              <Field label="Provider *" name="provider" error={error}>
+              <Field label={tt('connectorConfig.provider2')} name="provider" error={error}>
                 <select name="provider" value={provider.provider} onChange={(e) => setProviderName(e.target.value)}>
                   {typeInfo.providers.map((p) => <option key={p.provider} value={p.provider}>{p.label}</option>)}
                 </select>
@@ -107,20 +110,20 @@ function CreateConnector() {
             </div>
             <p className="muted small">{provider.description}</p>
             <div className="row">
-              <Field label="Code *" name="code" error={error} hint="Lower-case, for example mail.main. Other parts refer to the connector by this code."><input name="code" required minLength={3} maxLength={41} pattern="[a-z][a-z0-9_.\-]{2,40}" /></Field>
-              <Field label="Name *" name="name" error={error}><input name="name" required minLength={2} maxLength={100} /></Field>
-              <Field label="Environment *" name="environment" error={error}>
-                <select name="environment" defaultValue="development"><option>development</option><option>staging</option><option>production</option></select>
+              <Field label={tt('connectorConfig.code')} name="code" error={error} hint="Lower-case, for example mail.main. Other parts refer to the connector by this code."><input name="code" required minLength={3} maxLength={41} pattern="[a-z][a-z0-9_.\-]{2,40}" /></Field>
+              <Field label={tt('connectorConfig.name')} name="name" error={error}><input name="name" required minLength={2} maxLength={100} /></Field>
+              <Field label={tt('connectorConfig.environment')} name="environment" error={error}>
+                <select name="environment" defaultValue="development"><option>{tt('connectorConfig.development')}</option><option>{tt('connectorConfig.staging')}</option><option>{tt('connectorConfig.production')}</option></select>
               </Field>
             </div>
           </fieldset>
           <SettingsFields key={provider.provider} provider={provider} error={error} creating />
-          <label className="check"><input name="enabled" type="checkbox" /> Switch it on as soon as it is approved</label>
-          <Field label="Reason (required, min 5 characters)" name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
-          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
+          <label className="check"><input name="enabled" type="checkbox" />{' '}{tt('connectorConfig.switchItOnAs')}</label>
+          <Field label={tt('connectorConfig.reasonRequiredMin5')} name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
+          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{tt('connectorConfig.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
           <div className="actions">
-            <button type="button" className="btn" onClick={() => navigateTo('/admin/integrations')}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={create.isPending}>{create.isPending ? 'Sending...' : 'Request connector'}</button>
+            <button type="button" className="btn" onClick={() => navigateTo('/admin/integrations')}>{tt('connectorConfig.cancel')}</button>
+            <button type="submit" className="btn btn-primary" disabled={create.isPending}>{create.isPending ? tt('connectorConfig.sending') : tt('connectorConfig.requestConnector')}</button>
           </div>
         </form>
       )}
@@ -129,6 +132,7 @@ function CreateConnector() {
 }
 
 function ViewConnector({ id, session }) {
+  const tt = useT('core');
   const connector = useConnector(id);
   const catalog = useConnectorCatalog();
   const change = useChangeConnector();
@@ -140,7 +144,7 @@ function ViewConnector({ id, session }) {
   const [notice, setNotice] = useState('');
   const canConfigure = can(session, 'core.connectors.configure');
   const c = connector.data;
-  usePageTitle(c ? `Connector ${c.code}` : 'Connector');
+  usePageTitle(c ? `Connector ${c.code}` : tt('connectorConfig.connector'));
   const typeInfo = (catalog.data ?? []).find((t) => t.type === c?.type);
   const [providerName, setProviderName] = useState('');
   const provider = typeInfo?.providers.find((p) => p.provider === (providerName || c?.provider));
@@ -173,79 +177,79 @@ function ViewConnector({ id, session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Integrations &rsaquo; Connector</nav>
-      <PageHeader id="page-title" title={c ? c.code : 'Connector'} subtitle={<><Link to="/admin/integrations">Back to connectors</Link> &middot; <Link to="/admin/integrations/log">Integration log</Link></>} />
+      <nav aria-label={tt('connectorConfig.breadcrumb')} className="breadcrumb">{tt('connectorConfig.administrationIntegrationsConnector')}</nav>
+      <PageHeader id="page-title" title={c ? c.code : tt('connectorConfig.connector')} subtitle={<><Link to="/admin/integrations">{tt('connectorConfig.backToConnectors')}</Link> &middot; <Link to="/admin/integrations/log">{tt('connectorConfig.integrationLog')}</Link></>} />
       <p role="status" className="notice" data-testid="config-notice">{notice}</p>
       <QueryState query={connector} what="the connector" permission="core.connectors.view" />
       {c && (
         <>
-          <KpiRow role="group" aria-label="Connector state">
-            <div className="tile tile-neutral"><span className="tile-value" data-testid="state-status">{{ PENDING: 'Waiting', DISABLED: 'Off', ENABLED: 'On' }[c.status]}</span><span className="tile-label">Status</span></div>
-            <div className={`tile ${c.health.status === 'ok' ? 'tile-ok' : c.health.status ? 'tile-error' : 'tile-neutral'}`}><span className="tile-value" data-testid="state-health">{c.health.status === 'ok' ? 'Healthy' : c.health.status ? 'Failing' : 'Not tested'}</span><span className="tile-label">Health</span>{c.health.message && <span className="muted small">{c.health.message}</span>}</div>
-            <div className={`tile ${c.breaker?.state === 'open' ? 'tile-error' : 'tile-neutral'}`}><span className="tile-value">{c.breaker ? { closed: 'Closed', open: 'Open', half_open: 'Testing' }[c.breaker.state] : '-'}</span><span className="tile-label">Circuit breaker</span></div>
-            <div className="tile tile-neutral"><span className="tile-value">{c.callsLastMinute} / {c.rateLimitPerMinute}</span><span className="tile-label">Calls in the last minute</span></div>
+          <KpiRow role="group" aria-label={tt('connectorConfig.connectorState')}>
+            <div className="tile tile-neutral"><span className="tile-value" data-testid="state-status">{{ PENDING: 'Waiting', DISABLED: 'Off', ENABLED: 'On' }[c.status]}</span><span className="tile-label">{tt('connectorConfig.status')}</span></div>
+            <div className={`tile ${c.health.status === 'ok' ? 'tile-ok' : c.health.status ? 'tile-error' : 'tile-neutral'}`}><span className="tile-value" data-testid="state-health">{c.health.status === 'ok' ? tt('connectorConfig.healthy') : c.health.status ? tt('connectorConfig.failing') : tt('connectorConfig.notTested')}</span><span className="tile-label">{tt('connectorConfig.health')}</span>{c.health.message && <span className="muted small">{c.health.message}</span>}</div>
+            <div className={`tile ${c.breaker?.state === 'open' ? 'tile-error' : 'tile-neutral'}`}><span className="tile-value">{c.breaker ? { closed: 'Closed', open: 'Open', half_open: 'Testing' }[c.breaker.state] : '-'}</span><span className="tile-label">{tt('connectorConfig.circuitBreaker')}</span></div>
+            <div className="tile tile-neutral"><span className="tile-value">{c.callsLastMinute} / {c.rateLimitPerMinute}</span><span className="tile-label">{tt('connectorConfig.callsInTheLast')}</span></div>
           </KpiRow>
           <div className="actions">
-            <button type="button" className="btn" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => run('Test', async () => { const o = await test.mutateAsync(id); return `Test connection: ${o.status === 'ok' ? 'works' : 'failed'} - ${o.message} (${o.durationMs} ms)`; })}>Test connection</button>
-            {c.providerInfo?.canSample && <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED' || sample.isPending} onClick={() => run('Sample', async () => { const o = await sample.mutateAsync(id); return `Sample message sent through the connector (${o.durationMs} ms, ${o.attempts} attempt). See the integration log.`; })}>Send sample message</button>}
-            <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setError(null); dialog.current?.showModal(); }}>Switch off now</button>
+            <button type="button" className="btn" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => run('Test', async () => { const o = await test.mutateAsync(id); return `Test connection: ${o.status === 'ok' ? 'works' : 'failed'} - ${o.message} (${o.durationMs} ms)`; })}>{tt('connectorConfig.testConnection')}</button>
+            {c.providerInfo?.canSample && <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED' || sample.isPending} onClick={() => run('Sample', async () => { const o = await sample.mutateAsync(id); return `Sample message sent through the connector (${o.durationMs} ms, ${o.attempts} attempt). See the integration log.`; })}>{tt('connectorConfig.sendSampleMessage')}</button>}
+            <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setError(null); dialog.current?.showModal(); }}>{tt('connectorConfig.switchOffNow')}</button>
           </div>
-          {c.openRequest && <p className="state state-warn" role="status">A change request for this connector is waiting for approval. <Link to="/admin/approvals">Open Approvals</Link>{c.pendingSecrets.length ? ` (new credential: ${c.pendingSecrets.join(', ')})` : ''}</p>}
+          {c.openRequest && <p className="state state-warn" role="status">{tt('connectorConfig.aChangeRequestFor')}{' '}<Link to="/admin/approvals">{tt('connectorConfig.openApprovals')}</Link>{c.pendingSecrets.length ? ` (new credential: ${c.pendingSecrets.join(', ')})` : ''}</p>}
 
-          <h2>Credentials</h2>
+          <h2>{tt('connectorConfig.credentials')}</h2>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Credentials of this connector. Values are never shown.</caption>
-              <thead><tr><th>Credential</th><th>State</th><th>Last rotated</th><th>Expires</th></tr></thead>
+              <caption className="sr-only">{tt('connectorConfig.credentialsOfThisConnector')}</caption>
+              <thead><tr><th>{tt('connectorConfig.credential')}</th><th>{tt('connectorConfig.state')}</th><th>{tt('connectorConfig.lastRotated')}</th><th>{tt('connectorConfig.expires')}</th></tr></thead>
               <tbody>
-                {c.secrets.length === 0 && <tr><td colSpan="4">No credential is set.</td></tr>}
+                {c.secrets.length === 0 && <tr><td colSpan="4">{tt('connectorConfig.noCredentialIsSet')}</td></tr>}
                 {c.secrets.map((s) => (
                   <tr key={s.key} data-testid={`secret-${s.key}`}>
                     <td data-label="Credential"><code>{s.key}</code></td>
-                    <td data-label="State"><span className={`chip ${s.expired ? 'chip-fail' : 'chip-pass'}`}>{s.expired ? 'Expired' : 'Set (hidden)'}</span></td>
+                    <td data-label="State"><span className={`chip ${s.expired ? 'chip-fail' : 'chip-pass'}`}>{s.expired ? tt('connectorConfig.expired') : tt('connectorConfig.setHidden')}</span></td>
                     <td data-label="Last rotated">{s.rotatedAt ? formatDateTime(s.rotatedAt) : '-'}</td>
-                    <td data-label="Expires">{s.expiresAt ? formatDateTime(s.expiresAt) : 'No expiry'}</td>
+                    <td data-label="Expires">{s.expiresAt ? formatDateTime(s.expiresAt) : tt('connectorConfig.noExpiry')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="muted small">Values are encrypted at rest and returned by no screen or API. Each use is recorded in the audit trail.</p>
+          <p className="muted small">{tt('connectorConfig.valuesAreEncryptedAt')}</p>
 
           <details className="card">
-            <summary><strong>Inbound webhook</strong></summary>
-            <p>Send signed JSON to <code>{c.webhook.path}</code> with <code>x-timestamp</code> (seconds) and <code>x-signature</code> = HMAC-SHA256 of <code>&lt;timestamp&gt;.&lt;body&gt;</code> using the webhook signing secret; <code>x-delivery-id</code> makes a retry harmless. {c.webhook.ready ? 'A signing secret is set.' : 'No signing secret is set, so webhooks are refused.'}</p>
+            <summary><strong>{tt('connectorConfig.inboundWebhook')}</strong></summary>
+            <p>{tt('connectorConfig.sendSignedJsonTo')}{' '}<code>{c.webhook.path}</code>{' '}{tt('connectorConfig.with')}{' '}<code>x-timestamp</code>{' '}{tt('connectorConfig.secondsAnd')}{' '}<code>x-signature</code>{' '}{tt('connectorConfig.hmacSha256Of')}{' '}<code>&lt;timestamp&gt;.&lt;body&gt;</code>{' '}{tt('connectorConfig.usingTheWebhookSigning')}{' '}<code>x-delivery-id</code>{' '}{tt('connectorConfig.makesARetryHarmless')}{' '}{c.webhook.ready ? tt('connectorConfig.aSigningSecretIs') : tt('connectorConfig.noSigningSecretIs')}</p>
           </details>
 
-          <h2>Ask for a change</h2>
-          <p className="muted small">{c.needsCfo ? 'Needs the System Administrator and then the CFO.' : 'Needs the System Administrator.'} Provider {c.providerInfo?.label ?? c.provider}, environment {c.environment}, created by {c.createdBy}.</p>
+          <h2>{tt('connectorConfig.askForAChange')}</h2>
+          <p className="muted small">{c.needsCfo ? tt('connectorConfig.needsTheSystemAdministrator') : tt('connectorConfig.needsTheSystemAdministrator2')}{' '}{tt('connectorConfig.provider')}{' '}{c.providerInfo?.label ?? c.provider}{tt('connectorConfig.environmentCreatedBy', { environment: c.environment ?? '', createdBy: c.createdBy ?? '' })}.</p>
           {canConfigure && provider ? (
-            <form onSubmit={submitChange} className="form-grid" aria-label="Change connector">
+            <form onSubmit={submitChange} className="form-grid" aria-label={tt('connectorConfig.changeConnector')}>
               <fieldset>
-                <legend>Connector</legend>
+                <legend>{tt('connectorConfig.connector')}</legend>
                 <div className="row">
-                  <Field label="Name *" name="name" error={error}><input name="name" defaultValue={c.name} required minLength={2} maxLength={100} /></Field>
-                  <Field label="Provider" name="provider" error={error}>
+                  <Field label={tt('connectorConfig.name')} name="name" error={error}><input name="name" defaultValue={c.name} required minLength={2} maxLength={100} /></Field>
+                  <Field label={tt('connectorConfig.provider')} name="provider" error={error}>
                     <select value={provider.provider} onChange={(e) => setProviderName(e.target.value)}>
                       {typeInfo.providers.map((p) => <option key={p.provider} value={p.provider}>{p.label}</option>)}
                     </select>
                   </Field>
-                  <Field label="Environment" name="environment" error={error}>
-                    <select name="environment" defaultValue={c.environment}><option>development</option><option>staging</option><option>production</option></select>
+                  <Field label={tt('connectorConfig.environment2')} name="environment" error={error}>
+                    <select name="environment" defaultValue={c.environment}><option>{tt('connectorConfig.development')}</option><option>{tt('connectorConfig.staging')}</option><option>{tt('connectorConfig.production')}</option></select>
                   </Field>
                 </div>
               </fieldset>
               <SettingsFields key={provider.provider} provider={provider} current={c} error={error} />
-              <label className="check"><input name="enabled" type="checkbox" defaultChecked={c.status === 'ENABLED'} /> Switched on</label>
-              <Field label="Reason (required, min 5 characters)" name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
-              {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={change.isPending}>{change.isPending ? 'Sending...' : 'Request change'}</button></div>
+              <label className="check"><input name="enabled" type="checkbox" defaultChecked={c.status === 'ENABLED'} />{' '}{tt('connectorConfig.switchedOn')}</label>
+              <Field label={tt('connectorConfig.reasonRequiredMin5')} name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
+              {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{tt('connectorConfig.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
+              <div className="actions"><button type="submit" className="btn btn-primary" disabled={change.isPending}>{change.isPending ? tt('connectorConfig.sending') : tt('connectorConfig.requestChange')}</button></div>
             </form>
-          ) : <p className="muted">Only the IT Administrator can ask for changes.</p>}
+          ) : <p className="muted">{tt('connectorConfig.onlyTheItAdministrator')}</p>}
 
           <FormDialog dialogRef={dialog} title={`Switch off ${c.code}`} error={error} busy={disable.isPending} submitLabel="Switch off"
             onSubmit={async (f) => { setError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice('Switched off. Switching it on again needs an approved request.'); } catch (err) { setError(errorInfo(err)); } }}>
-            <p className="muted">Modules that use it get a clear error until it is switched on again.</p>
+            <p className="muted">{tt('connectorConfig.modulesThatUseIt')}</p>
           </FormDialog>
         </>
       )}
@@ -254,15 +258,16 @@ function ViewConnector({ id, session }) {
 }
 
 export default function ConnectorConfigPage({ session }) {
+  const t = useT('core');
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
   if (params.get('new') === '1') {
     return can(session, 'core.connectors.configure') ? <CreateConnector /> : (
-      <section aria-labelledby="page-title"><PageHeader id="page-title" title={"New connector"} /><div className="state" role="alert"><h2>You do not have access to create connectors</h2><p>This needs the core.connectors.configure permission (IT Administrator). <Link to="/admin/integrations">Back to connectors</Link></p></div></section>
+      <section aria-labelledby="page-title"><PageHeader id="page-title" title={t('connectorConfig.newConnector2')} /><div className="state" role="alert"><h2>{t('connectorConfig.youDoNotHave')}</h2><p>{t('connectorConfig.thisNeedsTheCore')}{' '}<Link to="/admin/integrations">{t('connectorConfig.backToConnectors')}</Link></p></div></section>
     );
   }
   if (!id) {
-    return <section aria-labelledby="page-title"><PageHeader id="page-title" title={"Connector"} /><div className="state"><h2>No connector chosen</h2><p><Link to="/admin/integrations">Choose one from the list</Link>.</p></div></section>;
+    return <section aria-labelledby="page-title"><PageHeader id="page-title" title={t('connectorConfig.connector')} /><div className="state"><h2>{t('connectorConfig.noConnectorChosen')}</h2><p><Link to="/admin/integrations">{t('connectorConfig.chooseOneFromThe')}</Link>.</p></div></section>;
   }
   return <ViewConnector id={id} session={session} />;
 }

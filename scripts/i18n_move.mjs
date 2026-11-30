@@ -217,7 +217,9 @@ for (const file of files) {
     if (hookOf.has(fn)) return hookOf.get(fn).name;
     const have = existingHook(fn);
     if (have) { hookOf.set(fn, { name: have, existing: true }); return have; }
-    const name = ['t', 'tt', 'tx', 'tl', 'tm'].find((n) => nameFree(fn, n));
+    // a name bound to another area anywhere in the file is not reused (one name, one area per file: tests read it that way)
+    const taken = new Set([...src.matchAll(/const (\w+) = useT\('(\w+)'\)/g)].filter((m) => m[2] !== NS).map((m) => m[1]));
+    const name = ['t', 'tt', 'tx', 'tl', 'tm'].find((n) => !taken.has(n) && nameFree(fn, n));
     if (!name) return null;
     hookOf.set(fn, { name, existing: false });
     return name;

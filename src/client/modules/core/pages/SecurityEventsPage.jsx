@@ -4,13 +4,15 @@ import { useSecurityEvents } from '../api/audit.js';
 import { Pager, QueryState, downloadCsv, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const SEVERITY = { CRITICAL: ['chip-bad', 'Critical'], HIGH: ['chip-fail', 'High'], WARNING: ['chip-not_applicable', 'Warning'], INFO: ['chip-never', 'Info'] };
 const detailText = (d) => Object.entries(d ?? {}).filter(([k]) => !['event', 'entity', 'entityId'].includes(k)).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(', ');
 
 /** Sign-in failures, permission changes, elevations, refused requests, sensitive exports and anything that touched the audit trail. */
 export default function SecurityEventsPage() {
-  usePageTitle('Security Events');
+  const tt = useT('core');
+  usePageTitle(tt('securityEvents.securityEvents2'));
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [from, setFrom] = useState('');
@@ -22,38 +24,38 @@ export default function SecurityEventsPage() {
   const set = (name, value) => { setFilters((f) => ({ ...f, [name]: value })); setPage(1); };
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Security events</nav>
-      <PageHeader id="page-title" title={"Security Events"} subtitle={"What happened that matters to security. Entries cannot be edited or deleted. A critical entry means the audit trail itself was tampered with, or a token was reused: look at it now."} />
+      <nav aria-label={tt('securityEvents.breadcrumb')} className="breadcrumb">{tt('securityEvents.administrationSecurityEvents')}</nav>
+      <PageHeader id="page-title" title={tt('securityEvents.securityEvents2')} subtitle={tt('securityEvents.whatHappenedThatMatters')} />
       {s && (
         <KpiRow data-testid="security-summary" role="status">
-          <div className={`tile ${s.critical ? 'tile-bad' : 'tile-ok'}`}><span>Critical, last 24 hours</span><strong>{s.critical}</strong></div>
-          <div className={`tile ${s.high ? 'tile-bad' : ''}`}><span>High</span><strong>{s.high}</strong></div>
-          <div className="tile"><span>Warnings</span><strong>{s.warning}</strong></div>
-          <div className="tile"><span>All events</span><strong>{s.last24h}</strong></div>
+          <div className={`tile ${s.critical ? 'tile-bad' : 'tile-ok'}`}><span>{tt('securityEvents.criticalLast24Hours')}</span><strong>{s.critical}</strong></div>
+          <div className={`tile ${s.high ? 'tile-bad' : ''}`}><span>{tt('securityEvents.high')}</span><strong>{s.high}</strong></div>
+          <div className="tile"><span>{tt('securityEvents.warnings')}</span><strong>{s.warning}</strong></div>
+          <div className="tile"><span>{tt('securityEvents.allEvents')}</span><strong>{s.last24h}</strong></div>
         </KpiRow>
       )}
-      {s?.critical > 0 && <p className="field-error" role="alert">There {s.critical === 1 ? 'is 1 critical event' : `are ${s.critical} critical events`} in the last 24 hours.</p>}
+      {s?.critical > 0 && <p className="field-error" role="alert">{tt('securityEvents.there')}{' '}{s.critical === 1 ? tt('securityEvents.is1CriticalEvent') : `are ${s.critical} critical events`}{' '}{tt('securityEvents.inTheLast24')}</p>}
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search events</span><input type="search" placeholder="Search person, type or address" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">Severity</span>
-          <select aria-label="Severity" value={filters.severity} onChange={(e) => set('severity', e.target.value)}><option value="">Severity: any</option><option value="CRITICAL">Critical</option><option value="HIGH">High</option><option value="WARNING">Warning</option><option value="INFO">Info</option></select>
+        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.searchEvents')}</span><input type="search" placeholder={tt('securityEvents.searchPersonTypeOr')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
+        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.severity')}</span>
+          <select aria-label={tt('securityEvents.severity')} value={filters.severity} onChange={(e) => set('severity', e.target.value)}><option value="">{tt('securityEvents.severityAny')}</option><option value="CRITICAL">{tt('securityEvents.critical')}</option><option value="HIGH">{tt('securityEvents.high')}</option><option value="WARNING">{tt('securityEvents.warning')}</option><option value="INFO">{tt('securityEvents.info')}</option></select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Type</span>
-          <select aria-label="Type" value={filters.type} onChange={(e) => set('type', e.target.value)}><option value="">Type: any</option>{(list.data?.types ?? []).map((t) => <option key={t} value={t}>{t}</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.type')}</span>
+          <select aria-label={tt('securityEvents.type')} value={filters.type} onChange={(e) => set('type', e.target.value)}><option value="">{tt('securityEvents.typeAny')}</option>{(list.data?.types ?? []).map((t) => <option key={t} value={t}>{t}</option>)}</select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Person</span><input aria-label="Person" placeholder="Person" value={filters.user} onChange={(e) => set('user', e.target.value)} /></label>
-        <label className="field field-inline"><span>From</span><input type="date" aria-label="From date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span>To</span><input type="date" aria-label="To date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} /></label>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('security-events.csv', toCsv(['When', 'Severity', 'Type', 'Person', 'Address', 'Details', 'Correlation ID'], rows.map((e) => [e.at, e.severity, e.type, e.username ?? '', e.ip ?? '', detailText(e.details), e.correlationId ?? ''])))}>Export CSV</button>
+        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.person')}</span><input aria-label={tt('securityEvents.person')} placeholder={tt('securityEvents.person')} value={filters.user} onChange={(e) => set('user', e.target.value)} /></label>
+        <label className="field field-inline"><span>{tt('securityEvents.from')}</span><input type="date" aria-label={tt('securityEvents.fromDate')} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} /></label>
+        <label className="field field-inline"><span>{tt('securityEvents.to')}</span><input type="date" aria-label={tt('securityEvents.toDate')} value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} /></label>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('security-events.csv', toCsv(['When', 'Severity', 'Type', 'Person', 'Address', 'Details', 'Correlation ID'], rows.map((e) => [e.at, e.severity, e.type, e.username ?? '', e.ip ?? '', detailText(e.details), e.correlationId ?? ''])))}>{tt('securityEvents.exportCsv')}</button>
       </div>
       <QueryState query={list} what="the security events" permission="core.security.view" />
-      {list.data && rows.length === 0 && <div className="state"><h2>No events</h2><p>Nothing matches those filters.</p></div>}
+      {list.data && rows.length === 0 && <div className="state"><h2>{tt('securityEvents.noEvents')}</h2><p>{tt('securityEvents.nothingMatchesThoseFilters')}</p></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Security events</caption>
-              <thead><tr><th>When</th><th>Severity</th><th>Type</th><th>Person</th><th>Address</th><th>Details</th></tr></thead>
+              <caption className="sr-only">{tt('securityEvents.securityEvents')}</caption>
+              <thead><tr><th>{tt('securityEvents.when')}</th><th>{tt('securityEvents.severity')}</th><th>{tt('securityEvents.type')}</th><th>{tt('securityEvents.person')}</th><th>{tt('securityEvents.address')}</th><th>{tt('securityEvents.details')}</th></tr></thead>
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.id} data-testid={`security-${e.id}`}>
