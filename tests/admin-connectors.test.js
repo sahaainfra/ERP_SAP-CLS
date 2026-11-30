@@ -149,7 +149,7 @@ test('FR-02 FR-05 FR-07 Tally export with approved mappings and reconciliation; 
 // PACK-38 (ff.core.pack38): ZKTeco/eSSL devices push their attendance log (ADMS); Tally files read back (recorded fixtures in tests/fixtures/pack38)
 const fx = (name) => readFileSync(new URL(`./fixtures/pack38/${name}`, import.meta.url), 'utf8');
 test('PACK-38 ADMS push: the device is known by its serial and address; its ATTLOG becomes device punches through the mapping; a resend is a replay; flag off 404', async () => {
-  const t = await setup(); const I = '/api/v1/integrations/iclock';
+  const t = await setup(); const I = '/api/v1/integrations/inbound/iclock';
   t.db.prepare("INSERT INTO core_connectors (company_id, code, name, type, provider, environment, config_json, status) VALUES (1, 'bio.zk', 'Gate devices (push)', 'biometric', 'zk_adms', 'development', ?, 'ENABLED')").run(JSON.stringify({ siteId: t.site, serials: 'ZKSN0001, ZKSN0002', allowedIps: '127.0.0.1, ::1, 198.51.100.0/24', utcOffsetMinutes: 330 }));
   const dev = (method, path, { body, ip } = {}) => t.api.raw(method, `${I}${path}`, { user: null, company: null, body, headers: { 'content-type': 'text/plain', ...(ip ? { 'x-real-ip': ip } : {}) } });
   assert.equal((await dev('GET', '/cdata?SN=ZKSN0001&options=all')).status, 404, 'flag off');

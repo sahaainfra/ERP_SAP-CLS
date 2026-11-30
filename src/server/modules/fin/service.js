@@ -482,13 +482,16 @@ export function createFinService({ db }) {
     let t; try { t = readTallyXml(xml); } catch (e) { throw badRequest(e.message, [{ field: 'xml', message: e.message }]); }
     if (!t.ledgers.length) throw badRequest('The file has no ledgers: export the masters (List of Accounts) from Tally as XML.', [{ field: 'xml', message: 'no LEDGER' }]);
     const report = importPreview(actor, { format: 'TALLY', rows: t.ledgers.slice(0, 2000).map((l) => ({ name: l.name, parent: l.parent })) });
+    writeAudit(db, { entity: 'fin_accounts', entityId: actor.companyId, action: 'tally_masters_read', newValues: { ledgers: t.ledgers.length, groups: t.groups.length, mapped: report.mapped, unmapped: report.unmapped }, actor: actor.user, companyId: actor.companyId }); // who read which file: counts only, nothing written
     return { ...report, tally: { ledgers: t.ledgers.length, groups: t.groups.length, openingBalances: t.ledgers.filter((l) => l.openingBalance).map((l) => ({ name: l.name, openingBalance: l.openingBalance })), gstins: t.ledgers.filter((l) => l.gstin).map((l) => ({ name: l.name, gstin: l.gstin })), problems: t.problems } };
   }
   /** PACK-38 (ff.core.pack38): a Tally day book (XML) read against this chart: each voucher balanced or not, its ledgers known or not. Nothing is posted (D-897). */
   function tallyVouchersPreview(actor, { xml }) {
     view(actor); if (!isEnabled(db, 'ff.core.pack38', { companyId: actor.companyId })) throw notFound('Reading Tally files is not switched on for this company.');
     let t; try { t = readTallyXml(xml); } catch (e) { throw badRequest(e.message, [{ field: 'xml', message: e.message }]); }
-    return { ...voucherPreview(db, actor.companyId, t.vouchers), problems: t.problems };
+    const pv = voucherPreview(db, actor.companyId, t.vouchers);
+    writeAudit(db, { entity: 'fin_accounts', entityId: actor.companyId, action: 'tally_daybook_read', newValues: { vouchers: pv.count, ok: pv.ok, unbalanced: pv.unbalanced, unknownLedgers: pv.unknownLedgers.length }, actor: actor.user, companyId: actor.companyId }); // counts only, nothing posted
+    return { ...pv, problems: t.problems };
   }
   function importSubmit(actor, { format, rows, reason }) {
     need(actor, 'fin.import', 'import a chart of accounts');

@@ -11290,12 +11290,12 @@ paths:
   /api/v1/fin/import/tally-xml/preview:
     post:
       summary: 'POST /fin/import/tally-xml/preview: needs the permission fin.import; scope company'
-      description: 'Generated from the route policy. Rate class write; send an Idempotency-Key. The input is defined by parseTallyXml in the module''s validators.'
+      description: 'Generated from the route policy. Rate class write; audited; send an Idempotency-Key. The input is defined by parseTallyXml in the module''s validators.'
       x-erp-guard: permission
       x-erp-permission: fin.import
       x-erp-scope: company
       x-erp-rate: write
-      x-erp-audited: false
+      x-erp-audited: true
       x-erp-validator: parseTallyXml
       parameters:
         - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 128 } }
@@ -11932,12 +11932,12 @@ paths:
   /api/v1/fin/journals/tally-xml/preview:
     post:
       summary: 'POST /fin/journals/tally-xml/preview: needs the permission fin.import; scope company'
-      description: 'Generated from the route policy. Rate class write; send an Idempotency-Key. The input is defined by parseTallyXml in the module''s validators.'
+      description: 'Generated from the route policy. Rate class write; audited; send an Idempotency-Key. The input is defined by parseTallyXml in the module''s validators.'
       x-erp-guard: permission
       x-erp-permission: fin.import
       x-erp-scope: company
       x-erp-rate: write
-      x-erp-audited: false
+      x-erp-audited: true
       x-erp-validator: parseTallyXml
       parameters:
         - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 128 } }
@@ -18118,9 +18118,9 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
-  /api/v1/integrations/iclock/cdata:
+  /api/v1/integrations/inbound/iclock/cdata:
     get:
-      summary: 'GET /integrations/iclock/cdata: public (no sign-in); scope company'
+      summary: 'GET /integrations/inbound/iclock/cdata: public (no sign-in); scope company'
       description: 'Generated from the route policy. Rate class webhook. The input is defined by admsSerial in the module''s validators.'
       x-erp-guard: public
       x-erp-scope: company
@@ -18134,7 +18134,7 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
     post:
-      summary: 'POST /integrations/iclock/cdata: public (no sign-in); scope company'
+      summary: 'POST /integrations/inbound/iclock/cdata: public (no sign-in); scope company'
       description: 'Generated from the route policy. Rate class webhook; audited; send an Idempotency-Key. The input is defined by admsSerial in the module''s validators.'
       x-erp-guard: public
       x-erp-scope: company
@@ -18152,9 +18152,9 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
-  /api/v1/integrations/iclock/getrequest:
+  /api/v1/integrations/inbound/iclock/getrequest:
     get:
-      summary: 'GET /integrations/iclock/getrequest: public (no sign-in); scope company'
+      summary: 'GET /integrations/inbound/iclock/getrequest: public (no sign-in); scope company'
       description: 'Generated from the route policy. Rate class webhook. The input is defined by admsSerial in the module''s validators.'
       x-erp-guard: public
       x-erp-scope: company

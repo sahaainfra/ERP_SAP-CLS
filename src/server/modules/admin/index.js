@@ -74,14 +74,14 @@ export const admin = {
       r.post('/connectors/:code/biometric', idem, wrap(async (req, res) => ok(res, await bc.sync.biometric(req.actor, { connector: code(req.params.code), ...parse(z.object({ since: z.string().max(40) }).strict(), req.body) }), 201)));
       r.post('/connectors/:code/telematics', idem, wrap(async (req, res) => ok(res, await bc.sync.telematics(req.actor, { connector: code(req.params.code), ...parse(z.object({ since: z.string().max(40) }).strict(), req.body) }), 201)));
       // PACK-38 (ff.core.pack38): ZKTeco/eSSL devices push their punches (ADMS); no sign-in: a registered serial number from an allowed address is the proof.
-      // nginx forwards /iclock/ (the path the devices use) to /api/v1/integrations/iclock/ (infra/nginx/erp.conf).
+      // nginx forwards /iclock/ (the path the devices use) to /api/v1/integrations/inbound/iclock/ (infra/nginx/erp.conf).
       if (publicApi) {
         const iclock = Router(); const text = express.text({ type: () => true, limit: '2mb' }); const sn = (q) => parse(z.object({ SN: z.string().regex(/^[A-Za-z0-9_-]{4,40}$/) }).passthrough(), q).SN;
         const plain = (res, body) => res.status(200).type('text/plain').send(body);
         iclock.get('/cdata', (req, res) => plain(res, bc.adms.handshake(sn(req.query), clientIp(req))));
         iclock.post('/cdata', text, wrap(async (req, res) => plain(res, await bc.adms.push(sn(req.query), clientIp(req), String(req.query.table ?? ''), typeof req.body === 'string' ? req.body : ''))));
         iclock.get('/getrequest', (req, res) => plain(res, bc.adms.poll(sn(req.query), clientIp(req))));
-        publicApi.use('/integrations/iclock', iclock);
+        publicApi.use('/integrations/inbound/iclock', iclock);
       }
     }
     // ---- part 29.03: public API clients, webhooks, developer portal and usage (the gateway itself is mounted by app.js at /api/public)
