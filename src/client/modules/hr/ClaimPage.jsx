@@ -20,6 +20,7 @@ const TONE = { DRAFT: 'DRAFT', SUBMITTED: 'IN_REVIEW', APPROVED: 'APPROVED', PAS
 const blankLine = () => ({ key: Math.random().toString(36).slice(2), category: 'TRAVEL', date: dayIST(0), description: '', amount: '', gst: '', vendorName: '', vendorGstin: '', invoiceNo: '', fileId: null, costCodeId: '', projectId: '', km: '', days: '', justification: '' });
 const inr = (n) => (n == null ? '—' : `₹ ${Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 export default function ClaimPage() {
+  const tt = useT('hr');
   const t = useT('exp');
   const qc = useQueryClient();
   const session = useSession();
@@ -82,7 +83,7 @@ export default function ClaimPage() {
         <h2>{t('claim.lines')}</h2>
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('claim.lines')}>
           <table className="grid exp-lines" data-testid="cl-lines">
-            <thead><tr><th>#</th><th>{t('claim.category')}</th><th>{t('claim.date')}</th><th>{t('claim.description')}</th><th>{t('claim.amount')}</th><th>GST</th><th>{t('claim.invoice')}</th><th>{t('claim.bill')}</th><th><span className="sr-only">{t('claim.flag')}</span></th></tr></thead>
+            <thead><tr><th>#</th><th>{t('claim.category')}</th><th>{t('claim.date')}</th><th>{t('claim.description')}</th><th>{t('claim.amount')}</th><th>{tt('claim.gst')}</th><th>{t('claim.invoice')}</th><th>{t('claim.bill')}</th><th><span className="sr-only">{t('claim.flag')}</span></th></tr></thead>
             <tbody>{lines.map((l, i) => {
               const f = flagOf(i); const computed = ['PER_DIEM', 'MILEAGE'].includes(l.category);
               return (
@@ -94,12 +95,12 @@ export default function ClaimPage() {
                     {l.category === 'PER_DIEM' && <label>{t('claim.days')} <input type="number" min="1" value={l.days} disabled={!editable} onChange={(e) => set(l.key, { days: e.target.value })} data-testid="cl-days" /></label>}
                     {l.category === 'MILEAGE' && <label>{t('claim.km')} <input type="number" min="1" value={l.km} disabled={!editable} onChange={(e) => set(l.key, { km: e.target.value })} data-testid="cl-km" /></label>}
                     {!computed && <input value={l.vendorName} maxLength={120} placeholder={t('claim.vendor')} aria-label={t('claim.vendor')} disabled={!editable} onChange={(e) => set(l.key, { vendorName: e.target.value })} data-testid="cl-vendor" />}
-                    {!computed && <input value={l.vendorGstin} maxLength={15} placeholder="GSTIN" aria-label="GSTIN" disabled={!editable} onChange={(e) => set(l.key, { vendorGstin: e.target.value.toUpperCase() })} data-testid="cl-gstin" />}
+                    {!computed && <input value={l.vendorGstin} maxLength={15} placeholder={tt('claim.gstin')} aria-label={tt('claim.gstin')} disabled={!editable} onChange={(e) => set(l.key, { vendorGstin: e.target.value.toUpperCase() })} data-testid="cl-gstin" />}
                     <LookupField id={`cl-proj-${l.key}`} label={t('claim.project')} lookup="iam/projects" value={l.projectId} onChange={(x) => set(l.key, { projectId: x })} readOnly={!editable} compact />
                     {canCost && <LookupField id={`cl-cc-${l.key}`} label={t('claim.costCode')} lookup="fin/cost-codes" value={l.costCodeId} onChange={(x) => set(l.key, { costCodeId: x })} readOnly={!editable} compact />}
                   </td>
                   <td data-label={t('claim.amount')}>{computed ? <strong data-testid="cl-computed">{f?.amount != null ? inr(f.amount) : '—'}</strong> : <input type="number" min="0" step="0.01" value={l.amount} disabled={!editable} onChange={(e) => set(l.key, { amount: e.target.value })} aria-label={t('claim.amount')} data-testid="cl-amount" />}</td>
-                  <td data-label="GST">{computed ? '—' : <input type="number" min="0" step="0.01" value={l.gst} disabled={!editable} onChange={(e) => set(l.key, { gst: e.target.value })} aria-label="GST" data-testid="cl-gst" />}</td>
+                  <td data-label="GST">{computed ? '—' : <input type="number" min="0" step="0.01" value={l.gst} disabled={!editable} onChange={(e) => set(l.key, { gst: e.target.value })} aria-label={tt('claim.gst')} data-testid="cl-gst" />}</td>
                   <td data-label={t('claim.invoice')}>{computed ? '—' : <input value={l.invoiceNo} maxLength={40} disabled={!editable} onChange={(e) => set(l.key, { invoiceNo: e.target.value })} aria-label={t('claim.invoice')} data-testid="cl-invoice" />}</td>
                   <td data-label={t('claim.bill')}>{computed ? '—' : l.fileId ? <a href={`/api/v1/core/files/${l.fileId}/download`} target="_blank" rel="noreferrer" data-testid="cl-bill">{t('claim.open')}</a> : editable && id ? <label className="btn btn-small">{t('claim.takePhoto')}<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => photo(l.key, e.target.files?.[0])} data-testid="cl-photo" /></label> : <span className="muted small">{editable ? t('claim.saveFirst') : '—'}</span>}</td>
                   <td data-label={t('claim.flag')}>{(f?.flag ?? c?.lines?.[i]?.flag ?? 'NONE') !== 'NONE' && <div><StatusBadge status="AT_RISK" label={t(`flag.${f?.flag ?? c.lines[i].flag}`)} /> <span className="small" data-testid="cl-flag-text">{f?.flagText ?? c?.lines?.[i]?.flagText}</span>
@@ -112,7 +113,7 @@ export default function ClaimPage() {
         </div>
         {editable && <div className="actions"><button type="button" className="btn" onClick={() => setLines((ls) => [...ls, blankLine()])} data-testid="cl-add-line">{t('claim.addLine')}</button></div>}
         <dl className="op-figures" data-testid="cl-totals">
-          <div><dt>{t('claim.total')}</dt><dd data-testid="cl-total">{inr(pv?.total ?? c?.total)}</dd></div><div><dt>GST</dt><dd>{inr(pv?.gst ?? c?.gst)}</dd></div>
+          <div><dt>{t('claim.total')}</dt><dd data-testid="cl-total">{inr(pv?.total ?? c?.total)}</dd></div><div><dt>{tt('claim.gst')}</dt><dd>{inr(pv?.gst ?? c?.gst)}</dd></div>
           <div><dt>{t('claim.adjusted')}</dt><dd data-testid="cl-adjusted">{inr(pv?.advanceAdjusted ?? c?.advanceAdjusted)}</dd></div><div><dt>{t('claim.net')}</dt><dd data-testid="cl-net">{inr(pv?.netPayable ?? c?.netPayable)}</dd></div>
           <div><dt>{t('claim.recoverable')}</dt><dd>{inr(pv?.recoverable ?? c?.recoverable)}</dd></div><div><dt>{t('claim.level')}</dt><dd data-testid="cl-level">{t(`level.${pv?.level ?? c?.level ?? 1}`)}</dd></div>
         </dl>

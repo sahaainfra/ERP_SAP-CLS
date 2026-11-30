@@ -69,6 +69,7 @@ import core_area from './en/core.js';
 import uix_area from './en/uix.js';
 import msg_area from './en/msg.js';
 import mdm_area from './en/mdm.js';
+import hr_area from './en/hr.js';
 
 // One file per area (part 166.4, D-682): the server and the tests read the whole text here; the screens fetch an area when a page first needs it.
 export default {
@@ -142,4 +143,5 @@ export default {
   uix: uix_area,
   msg: msg_area,
   mdm: mdm_area,
+  hr: hr_area,
 };

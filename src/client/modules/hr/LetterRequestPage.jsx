@@ -12,6 +12,7 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 // to verify it; the employee downloads it here. HR sees the approved requests that wait to be issued (a salary certificate states the gross salary HR gives).
 const TONE = { ISSUED: 'COMPLETED' };
 export default function LetterRequestPage() {
+  const tt = useT('hr');
   const t = useT('ess');
   usePageTitle(t('letter.title'));
   const qc = useQueryClient();
@@ -36,11 +37,11 @@ export default function LetterRequestPage() {
         {r.can.delete && <button type="button" className="btn btn-small" onClick={() => act(() => ess.removeLetter(r.id))} data-testid="lr-delete">×</button>}{' '}
         {r.can.withdraw && <button type="button" className="btn btn-small" onClick={() => { const w = window.prompt('Why? (at least 5 characters)'); if (w) act(() => ess.withdrawLetter(r.id, w)); }} data-testid="lr-withdraw">↩</button>}{' '}
         {r.can.download && <a className="btn btn-small" href={`/api/v1/hr/ess/letters/${r.id}/content`} target="_blank" rel="noreferrer" data-testid="lr-download">{t('letter.download')}</a>}
-        {issue && r.can.issue && <>{r.letterType === 'SALARY' && <input type="number" min="1" aria-label="Gross monthly salary" placeholder="₹ / month" value={salary[r.id] ?? ''} onChange={(e) => setSalary({ ...salary, [r.id]: e.target.value })} data-testid="lq-salary" />} <button type="button" className="btn btn-small btn-primary" onClick={() => act(() => ess.issueLetter(r.id, r.letterType === 'SALARY' ? { salaryMonthly: Number(salary[r.id]) } : {}), `${r.docNo} issued.`)} data-testid="lq-issue">Issue</button></>}
+        {issue && r.can.issue && <>{r.letterType === 'SALARY' && <input type="number" min="1" aria-label={tt('letterRequest.grossMonthlySalary')} placeholder={tt('letterRequest.month')} value={salary[r.id] ?? ''} onChange={(e) => setSalary({ ...salary, [r.id]: e.target.value })} data-testid="lq-salary" />} <button type="button" className="btn btn-small btn-primary" onClick={() => act(() => ess.issueLetter(r.id, r.letterType === 'SALARY' ? { salaryMonthly: Number(salary[r.id]) } : {}), `${r.docNo} issued.`)} data-testid="lq-issue">{tt('letterRequest.issue')}</button></>}
       </td>
     </tr>
   );
-  const head = <thead><tr><th>No</th><th>{t('letter.type')}</th><th>{t('letter.purpose')}</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>;
+  const head = <thead><tr><th>{tt('letterRequest.no')}</th><th>{t('letter.type')}</th><th>{t('letter.purpose')}</th><th>{tt('letterRequest.status')}</th><th><span className="sr-only">{tt('letterRequest.actions')}</span></th></tr></thead>;
   return (
     <section aria-labelledby="lr-title" data-testid="letters">
       <PageHeader id="lr-title" title={t('letter.title')} subtitle={t('letter.intro')} />
@@ -56,8 +57,8 @@ export default function LetterRequestPage() {
       {mine.isPending ? <Skeleton label={t('letter.mine')} rows={2} /> : mine.isError ? <ErrorState error={mine.error} onRetry={mine.refetch} /> : mine.data.length === 0 ? <p className="muted" data-testid="lr-none">{t('letter.none')}</p> : <div className="table-wrap" tabIndex={0} role="region" aria-label={t('letter.mine')}><table className="grid" data-testid="lr-table">{head}<tbody>{mine.data.map((r) => row(r, false))}</tbody></table></div>}
       {hr && (
         <>
-          <h2>HR</h2>
-          {queue.isPending ? <Skeleton label="HR" rows={2} /> : queue.isError ? <ErrorState error={queue.error} onRetry={queue.refetch} /> : <div className="table-wrap" tabIndex={0} role="region" aria-label="Requests of everyone"><table className="grid" data-testid="lq-table">{head}<tbody>{queue.data.map((r) => row(r, true))}</tbody></table></div>}
+          <h2>{tt('letterRequest.hr')}</h2>
+          {queue.isPending ? <Skeleton label={tt('letterRequest.hr')} rows={2} /> : queue.isError ? <ErrorState error={queue.error} onRetry={queue.refetch} /> : <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('letterRequest.requestsOfEveryone')}><table className="grid" data-testid="lq-table">{head}<tbody>{queue.data.map((r) => row(r, true))}</tbody></table></div>}
         </>
       )}
       <p className="small"><Link to="/my-hr">{t('home.title')}</Link></p>

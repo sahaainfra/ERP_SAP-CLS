@@ -8,40 +8,42 @@ import { formatDate, formatDateTime } from '../../platform/format.js';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { REQ_STATUS, STAGES, recruit, rupees } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT, translate } from '../../platform/i18n/index.js';
 
 // Requisition (HR, part 07.02): one manpower requisition. Header: number and revision, status, positions and how many joined, the CTC range, against the plan; actions for this status and person: send, correct, withdraw,
 // cancel or close, amend (a new revision, approved again), print. Tabs: Details · Plan check · Candidates (counts by stage, opens the pipeline) · Revisions (comparison) · Approvals · Timeline · Discussion.
 const TABS = [['details', 'Details'], ['candidates', 'Candidates'], ['revisions', 'Revisions'], ['approvals', 'Approvals'], ['timeline', 'Timeline'], ['discussion', 'Discussion']];
 export default function RequisitionPage() {
+  const t = useT('hr');
   const sp = new URLSearchParams(window.location.search);
   const id = Number(sp.get('id')) || null;
   const q = useQuery({ queryKey: ['hr', 'req', id], queryFn: () => recruit.req(id), enabled: Boolean(id), retry: false });
-  usePageTitle(q.data ? `${q.data.docNo} ${q.data.designation ?? ''}` : 'Requisition');
+  usePageTitle(q.data ? `${q.data.docNo} ${q.data.designation ?? ''}` : t('requisition.requisition'));
   const [tab, setTab] = useState(() => sp.get('tab') ?? 'details');
-  if (!id) return <ErrorState title="No requisition chosen" error={{ message: 'Open a requisition from Manpower Requisitions.' }} />;
+  if (!id) return <ErrorState title={t('requisition.noRequisitionChosen')} error={{ message: 'Open a requisition from Manpower Requisitions.' }} />;
   if (q.error?.status === 403) return <NoPermission what="requisitions" permission="hr.requisition.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  if (q.isPending) return <Skeleton label="Loading the requisition" rows={6} />;
+  if (q.isPending) return <Skeleton label={t('requisition.loadingTheRequisition')} rows={6} />;
   const r = q.data;
   const [st, label] = REQ_STATUS[r.status];
   return (
     <section aria-labelledby="rp-title" data-testid="requisition-page">
-      <p><Link to="/hr/requisitions">← Manpower Requisitions</Link></p>
-      {sp.get('sent') === '1' && <p className="mdm-banner" role="status" data-testid="rp-sent">Sent for approval: the department or project head, then the HR manager{r.band === 'BEYOND_PLAN' ? ', then the director (beyond the plan)' : ''}.</p>}
+      <p><Link to="/hr/requisitions">{t('requisition.manpowerRequisitions')}</Link></p>
+      {sp.get('sent') === '1' && <p className="mdm-banner" role="status" data-testid="rp-sent">{t('requisition.sentForApprovalThe')}{r.band === 'BEYOND_PLAN' ? t('requisition.thenTheDirectorBeyond') : ''}.</p>}
       <header className="op-header">
-        <PageHeader id="rp-title" title={<>{r.docNo} · {r.designation}</>} status={<StatusBadge status={st} label={label} />} actions={<>{r.revision > 1 && <span className="muted">revision {r.revision}</span>}</>} />
+        <PageHeader id="rp-title" title={<>{r.docNo} · {r.designation}</>} status={<StatusBadge status={st} label={label} />} actions={<>{r.revision > 1 && <span className="muted">{t('requisition.revision', { revision: r.revision ?? '' })}</span>}</>} />
         <dl className="op-figures">
-          <div><dt>Department</dt><dd>{r.department}</dd></div><div><dt>Positions</dt><dd data-testid="rp-positions">{r.positions} ({r.joined} joined, {r.open} open)</dd></div><div><dt>Reason</dt><dd>{r.reason === 'NEW' ? 'New position' : 'Replacement'}</dd></div>
-          {r.ctcMin && <div><dt>CTC a year</dt><dd>{rupees(r.ctcMin)} to {rupees(r.ctcMax)}</dd></div>}<div><dt>Required by</dt><dd>{formatDate(r.requiredBy)}</dd></div>
-          <div><dt>Against the plan</dt><dd data-testid="rp-band">{r.band === 'BEYOND_PLAN' ? 'Beyond the plan' : 'Within the plan'}</dd></div>
+          <div><dt>{t('requisition.department')}</dt><dd>{r.department}</dd></div><div><dt>{t('requisition.positions')}</dt><dd data-testid="rp-positions">{r.positions} ({r.joined}{' '}{t('requisition.joinedOpen', { open: r.open ?? '' })}</dd></div><div><dt>{t('requisition.reason')}</dt><dd>{r.reason === 'NEW' ? t('requisition.newPosition') : t('requisition.replacement')}</dd></div>
+          {r.ctcMin && <div><dt>{t('requisition.ctcAYear')}</dt><dd>{rupees(r.ctcMin)}{' '}{t('requisition.to')}{' '}{rupees(r.ctcMax)}</dd></div>}<div><dt>{t('requisition.requiredBy')}</dt><dd>{formatDate(r.requiredBy)}</dd></div>
+          <div><dt>{t('requisition.againstThePlan')}</dt><dd data-testid="rp-band">{r.band === 'BEYOND_PLAN' ? t('requisition.beyondThePlan') : t('requisition.withinThePlan')}</dd></div>
         </dl>
         <Actions r={r} />
       </header>
-      <div role="tablist" aria-label="Requisition sections" className="op-tabs">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" id={`rp-tab-${k}`} aria-selected={tab === k} aria-controls={`rp-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`rp-tab-${k}`}>{l}</button>)}</div>
+      <div role="tablist" aria-label={t('requisition.requisitionSections')} className="op-tabs">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" id={`rp-tab-${k}`} aria-selected={tab === k} aria-controls={`rp-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`rp-tab-${k}`}>{l}</button>)}</div>
       <div role="tabpanel" id={`rp-panel-${tab}`} aria-labelledby={`rp-tab-${tab}`} className="op-panel" tabIndex={0}>
         {tab === 'details' && <dl className="kv-list" data-testid="rp-details">{[['Department', r.department], ['Designation', r.designation], ['Project', r.project], ['Employment type', r.employmentType], ['Work location', r.locationType === 'SITE' ? 'Site' : 'Head office'], ['Reports to', r.manager ? `${r.manager.emp_code} ${r.manager.full_name}` : null], ['Raised by', r.requestedBy], ['Why', r.justification],
           ['Plan at submission', r.plan?.planned != null || r.plan?.hasPlan === false ? `planned ${r.plan.hasPlan ? r.plan.planned : 'none'} · in post ${r.plan.filled} · open ${r.plan.open}` : null]].map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x || '—'}</dd></div>)}</dl>}
-        {tab === 'candidates' && <div data-testid="rp-candidates"><ul className="mdm-list">{STAGES.map(([k, l]) => <li key={k}>{l}: <strong>{r.candidates[k] ?? 0}</strong></li>)}</ul><p><Link to={`/hr/recruitment?requisitionId=${r.id}`}>Open the pipeline of this requisition</Link></p></div>}
+        {tab === 'candidates' && <div data-testid="rp-candidates"><ul className="mdm-list">{STAGES.map(([k, l]) => <li key={k}>{l}: <strong>{r.candidates[k] ?? 0}</strong></li>)}</ul><p><Link to={`/hr/recruitment?requisitionId=${r.id}`}>{t('requisition.openThePipelineOf')}</Link></p></div>}
         {tab === 'revisions' && <Revisions r={r} />}
         {tab === 'approvals' && <Approvals r={r} />}
         {tab === 'timeline' && <TimelineTab entity="hr_requisition" id={r.id} />}
@@ -52,6 +54,7 @@ export default function RequisitionPage() {
 }
 
 function Actions({ r }) {
+  const t = useT('hr');
   const qc = useQueryClient();
   const [mode, setMode] = useState(null);
   const [reason, setReason] = useState('');
@@ -61,18 +64,18 @@ function Actions({ r }) {
   return (
     <div data-testid="rp-actions">
       <div className="actions-row">
-        {r.canSubmit && <button type="button" className="btn btn-primary" onClick={() => run(() => recruit.reqSubmit(r.id), 'Sent for approval.')} data-testid="rp-submit">Send for approval</button>}
-        {r.canEdit && <button type="button" className="btn" onClick={() => navigateTo(`/hr/requisitions/new?id=${r.id}`)} data-testid="rp-edit">{r.status === 'RETURNED' ? 'Correct' : 'Edit'}</button>}
-        {r.canWithdraw && <button type="button" className="btn" onClick={() => setMode('withdraw')} data-testid="rp-withdraw">Withdraw</button>}
-        {r.canCancel && <button type="button" className="btn" onClick={() => setMode('cancel')} data-testid="rp-cancel">{r.status === 'APPROVED' ? 'Close' : 'Cancel'}</button>}
-        {r.canDelete && <button type="button" className="btn" onClick={() => { if (window.confirm('Delete this draft?')) run(() => recruit.reqRemove(r.id), 'Deleted.').then(() => navigateTo('/hr/requisitions')); }} data-testid="rp-delete">Delete draft</button>}
-        {r.canAmend && <button type="button" className="btn" onClick={() => setMode('amend')} data-testid="rp-amend">Amend</button>}
-        {r.status === 'APPROVED' && <a className="btn" href={`/hr/recruitment?requisitionId=${r.id}`} data-testid="rp-pipeline">Pipeline</a>}
-        {r.canPrint && <a className="btn" href={`/api/v1/hr/requisitions/${r.id}/print`} target="_blank" rel="noreferrer" data-testid="rp-print">Print</a>}
+        {r.canSubmit && <button type="button" className="btn btn-primary" onClick={() => run(() => recruit.reqSubmit(r.id), 'Sent for approval.')} data-testid="rp-submit">{t('requisition.sendForApproval')}</button>}
+        {r.canEdit && <button type="button" className="btn" onClick={() => navigateTo(`/hr/requisitions/new?id=${r.id}`)} data-testid="rp-edit">{r.status === 'RETURNED' ? t('requisition.correct') : t('requisition.edit')}</button>}
+        {r.canWithdraw && <button type="button" className="btn" onClick={() => setMode('withdraw')} data-testid="rp-withdraw">{t('requisition.withdraw')}</button>}
+        {r.canCancel && <button type="button" className="btn" onClick={() => setMode('cancel')} data-testid="rp-cancel">{r.status === 'APPROVED' ? t('requisition.close') : t('requisition.cancel')}</button>}
+        {r.canDelete && <button type="button" className="btn" onClick={() => { if (window.confirm('Delete this draft?')) run(() => recruit.reqRemove(r.id), 'Deleted.').then(() => navigateTo('/hr/requisitions')); }} data-testid="rp-delete">{t('requisition.deleteDraft')}</button>}
+        {r.canAmend && <button type="button" className="btn" onClick={() => setMode('amend')} data-testid="rp-amend">{t('requisition.amend')}</button>}
+        {r.status === 'APPROVED' && <a className="btn" href={`/hr/recruitment?requisitionId=${r.id}`} data-testid="rp-pipeline">{t('requisition.pipeline')}</a>}
+        {r.canPrint && <a className="btn" href={`/api/v1/hr/requisitions/${r.id}/print`} target="_blank" rel="noreferrer" data-testid="rp-print">{t('requisition.print')}</a>}
       </div>
       {mode && <form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); if (mode === 'amend') run(() => recruit.reqAmend(r.id, reason), 'A new revision was created: change it and send it for approval.').then((o) => o && navigateTo(`/hr/requisitions/new?id=${o.id}`, { force: true })); else run(() => (mode === 'withdraw' ? recruit.reqWithdraw(r.id, reason) : recruit.reqCancel(r.id, reason)), 'Done.'); }}>
-        <Field label="Reason (required)" name="reason" error={error}><textarea rows="2" required minLength={5} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="rp-reason" /></Field>
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>Close</button><button type="submit" className="btn btn-primary" data-testid="rp-reason-go">Confirm</button></div></form>}
+        <Field label={t('requisition.reasonRequired')} name="reason" error={error}><textarea rows="2" required minLength={5} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="rp-reason" /></Field>
+        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('requisition.close')}</button><button type="submit" className="btn btn-primary" data-testid="rp-reason-go">{t('requisition.confirm')}</button></div></form>}
       {note && <p role="status" className="mdm-banner" data-testid="rp-note">{note}</p>}
       {error?.form && !mode && <p className="field-error" role="alert">{error.form}</p>}
     </div>
@@ -81,16 +84,17 @@ function Actions({ r }) {
 
 function Revisions({ r }) {
   const q = useQuery({ queryKey: ['hr', 'req', r.id, 'compare'], queryFn: () => recruit.reqCompare(r.id), enabled: r.revision > 1, retry: false });
-  if (r.revision <= 1) return <p className="muted">This is the first revision. An amendment of an approved requisition is a new revision, compared here with the one before.</p>;
-  if (q.isPending) return <Skeleton label="Comparing" rows={2} />;
+  if (r.revision <= 1) return <p className="muted">{translate('hr', 'requisition.thisIsTheFirst')}</p>;
+  if (q.isPending) return <Skeleton label={translate('hr', 'requisition.comparing')} rows={2} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  return <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison"><table className="grid" data-testid="rp-compare"><thead><tr><th>Field</th><th>Revision {q.data.from.revision}</th><th>Revision {q.data.to.revision}</th></tr></thead><tbody>{q.data.rows.map((x) => <tr key={x.field} className={x.changed ? 'is-soon' : ''}><th scope="row">{x.field}</th><td>{String(x.from ?? '—')}</td><td>{String(x.to ?? '—')}</td></tr>)}</tbody></table></div>;
+  return <div className="table-wrap" tabIndex={0} role="region" aria-label={translate('hr', 'requisition.comparison')}><table className="grid" data-testid="rp-compare"><thead><tr><th>{translate('hr', 'requisition.field')}</th><th>{translate('hr', 'requisition.revision2', { revision: q.data.from.revision ?? '' })}</th><th>{translate('hr', 'requisition.revision2', { revision: q.data.to.revision ?? '' })}</th></tr></thead><tbody>{q.data.rows.map((x) => <tr key={x.field} className={x.changed ? 'is-soon' : ''}><th scope="row">{x.field}</th><td>{String(x.from ?? '—')}</td><td>{String(x.to ?? '—')}</td></tr>)}</tbody></table></div>;
 }
 
 function Approvals({ r }) {
+  const t = useT('hr');
   const h = useQuery({ queryKey: ['hr', 'req', r.id, 'history'], queryFn: async () => (await api.get(`/hr/requisitions/${r.id}/history`)).data, retry: false });
-  if (h.isPending) return <Skeleton label="Loading" rows={2} />;
+  if (h.isPending) return <Skeleton label={t('requisition.loading')} rows={2} />;
   if (h.isError) return <ErrorState error={h.error} onRetry={h.refetch} />;
-  if (!h.data.approvals.length) return <p className="muted">Nothing sent for approval yet.</p>;
+  if (!h.data.approvals.length) return <p className="muted">{t('requisition.nothingSentForApproval')}</p>;
   return <ol className="mdm-list" data-testid="rp-approvals">{h.data.approvals.map((a, i) => <li key={i}>{formatDateTime(a.at)} · {a.event} · {a.actor}{a.comment ? `: ${a.comment}` : ''}</li>)}</ol>;
 }

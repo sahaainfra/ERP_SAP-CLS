@@ -5,22 +5,24 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { LICENCE_STATE, dayIST, lab } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Labour Contractors (HR, part 07.08, FR-01, FR-06 and FR-08): the labour contractors of the partner master with the state of the CLRA licence, the most workers allowed, the workers registered, deployed and punched in on the day,
 // and a state that says which need attention (licence ended or ending, more workers than licensed). A row opens the compliance of the contractor.
 export default function ContractorsPage() {
-  usePageTitle('Labour Contractors');
+  const t = useT('hr');
+  usePageTitle(t('contractors.labourContractors'));
   const [date, setDate] = useState(dayIST(0));
   const q = useQuery({ queryKey: ['lab', 'contractors', date], queryFn: () => lab.contractors({ date }), retry: false });
   if (q.error?.status === 403) return <NoPermission what="labour contractors" permission="hr.worker.view" />;
   const rows = q.data ?? [];
   return (
     <section aria-labelledby="lc-title" data-testid="contractors">
-      <PageHeader id="lc-title" title={"Labour Contractors"} />
-      <form className="srch-form" aria-label="Parameters" onSubmit={(e) => e.preventDefault()}><Field label="Strength on" name="date" error={null}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="lc-date" /></Field></form>
-      {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label="Loading the contractors" rows={4} /> : rows.length === 0 ? <EmptyState title="No labour contractor" message="Add a business partner with the role labour contractor in the partner master (06.04); it appears here." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Labour contractors">
-          <table className="grid" data-testid="lc-table"><thead><tr><th>Contractor</th><th>Licence</th><th>Valid until</th><th className="num">Allowed</th><th className="num">Registered</th><th className="num">Deployed</th><th className="num">Present</th></tr></thead>
+      <PageHeader id="lc-title" title={t('contractors.labourContractors')} />
+      <form className="srch-form" aria-label={t('contractors.parameters')} onSubmit={(e) => e.preventDefault()}><Field label={t('contractors.strengthOn')} name="date" error={null}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="lc-date" /></Field></form>
+      {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('contractors.loadingTheContractors')} rows={4} /> : rows.length === 0 ? <EmptyState title={t('contractors.noLabourContractor')} message="Add a business partner with the role labour contractor in the partner master (06.04); it appears here." /> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('contractors.labourContractors2')}>
+          <table className="grid" data-testid="lc-table"><thead><tr><th>{t('contractors.contractor')}</th><th>{t('contractors.licence')}</th><th>{t('contractors.validUntil')}</th><th className="num">{t('contractors.allowed')}</th><th className="num">{t('contractors.registered')}</th><th className="num">{t('contractors.deployed')}</th><th className="num">{t('contractors.present')}</th></tr></thead>
             <tbody>{rows.map((c) => (
               <tr key={c.id} data-testid="lc-row" data-state={c.state}>
                 <th scope="row" data-label="Contractor"><Link to={`/labour/contractors/contractor?id=${c.id}`}>{c.name}</Link> <span className="muted small">{c.code}</span></th>
@@ -29,7 +31,7 @@ export default function ContractorsPage() {
               </tr>))}</tbody></table>
         </div>
       )}
-      <p className="small"><Link to="/labour/workers">Workers Register</Link> · <Link to="/labour/wages">Wage Rates & Minimum Wages</Link></p>
+      <p className="small"><Link to="/labour/workers">{t('contractors.workersRegister')}</Link> · <Link to="/labour/wages">{t('contractors.wageRatesMinimumWages')}</Link></p>
     </section>
   );
 }
