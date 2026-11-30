@@ -8,6 +8,7 @@ import { fileEntities } from '../../platform/files/entities.js';
 import { enggOf } from './drawings.js';
 import { SUBMITTAL_DOC, SUB_CM_TYPES, SUB_OPEN, SUB_RESPONSE, SUB_STATUS, SUB_TYPES, addDays, diffDays, esc, nowIso, rid, same } from './constants.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // Submittals (part 11.03): material approval requests, method statements, shop drawings, samples, mock-ups, product data and quality plans that must be approved before work or procurement. The preparer sends the submittal for internal approval (the quality control
 // manager for materials, the construction manager for method statements and shop drawings); once approved it goes to the consultant, whose response code A (approved), B (approved as noted), C (revise and resubmit) or D (rejected) is recorded; C starts a new revision.
 // An approved material approval makes its make and model an approved make that procurement (15.03, 15.05) and receiving inspection (18.03) read; at the purchase-order stage an item whose material approval is pending, rejected or for another make warns or blocks (BR-01).
@@ -27,7 +28,7 @@ export const submittalList = defineList({
 
 /** BR-01: what the purchase order should do with an item. Procurement (15.03, 15.05) calls this; the answer is OK, WARN or BLOCK with the reason. */
 export function procurementCheck(db, { companyId, projectId, itemId = null, material = null, make = null }) {
-  const store = createParameterStore(db); const mode = String(store.get('engg.po_mar_control', { companyId, date: new Date().toISOString().slice(0, 10) }) ?? 'WARN').toUpperCase();
+  const store = createParameterStore(db); const mode = String(store.get('engg.po_mar_control', { companyId, date: todayIST() }) ?? 'WARN').toUpperCase();
   const where = ["x.company_id = ?", 'x.org_project_id = ?', "x.submittal_type = 'MAR'", 'x.deleted_at IS NULL', "x.status <> 'CANCELLED'"]; const params = [companyId, projectId]; const match = [];
   if (itemId) { match.push('x.item_id = ?'); params.push(itemId); } if (material) { match.push('lower(x.material_ref) = lower(?)'); params.push(material); }
   if (!match.length) return { status: 'OK', reason: 'NO_ITEM', message: 'Name the item or the material to check.', mode, approvedMakes: [] };

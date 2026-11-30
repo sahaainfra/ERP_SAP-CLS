@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 28.03 (AC-01, T-01, T-UI-01, T-UI-02): Forecasts & Anomalies on a 1280 px desktop and a 360 px phone — the procurement manager sees the
 // official cement rate forecast (labelled, with its range, drivers and the kind of every point) from a model version they back-tested and the
 // project controls manager approved; reviews the flagged purchase rate; and opens the back-testing report. No horizontal scroll, no clipped
@@ -19,7 +20,7 @@ async function checkAppearance(page) {
   }
   await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; document.documentElement.style.removeProperty('font-size'); });
 }
-const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const day = (n) => todayIST(new Date(Date.now() - n * 86_400_000));
 const monthsAgo = (k) => { const d = new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 10); };
 
 test('Forecasts & Anomalies: official rate forecast with range and labels, anomaly review, and the back-testing report', async ({ page, request }, info) => {

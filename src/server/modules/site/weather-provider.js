@@ -1,5 +1,6 @@
 import { ProviderError, httpJson } from '../../platform/integrations/providers.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // Weather connectors for the integration hub (part 14.03, FR-01). There is no connector type of its own (the type list is fixed in the connector table), so a weather service is a connector of type
 // "maps" (location services) with one of these providers; `site.weather.connector` names the connector the site module calls. Operation "weather": { siteId, lat, lng, date } -> { rainfallMm, tempMin, tempMax, humidityPct, windKmh }.
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
@@ -22,7 +23,7 @@ export function registerWeatherProviders(registry) {
       },
     },
     async health() { return { message: 'Sandbox weather ready.' }; },
-    sample: { operation: 'weather', payload: () => ({ siteId: 0, date: new Date().toISOString().slice(0, 10) }) },
+    sample: { operation: 'weather', payload: () => ({ siteId: 0, date: todayIST() }) },
   });
   registry.register({
     type: 'maps', provider: 'weather_http', label: 'Weather HTTP API', description: 'Reads a weather observation from a JSON service: GET {base URL}{path}?lat=&lng=&date= with a bearer key. The answer holds rainfallMm, tempMin, tempMax, humidityPct and windKmh.',

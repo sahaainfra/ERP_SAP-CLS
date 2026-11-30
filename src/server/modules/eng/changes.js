@@ -2,6 +2,7 @@ import { writeAudit } from '../../platform/audit/index.js';
 import { publishEvent } from '../../platform/events/index.js';
 import { workflowResolvers, workflowTypes } from '../../platform/workflow/index.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // The documents the controls of the engine are changed through (part 04.02, section 9): a change of the approval matrix, of the authority limits, of the
 // escalation hierarchy or the SLA settings, and a delegation of more than 15 days. Each is a document of the engine, so the engine's own rules (nobody approves
 // what they raised, one person one step) protect the controls of every other document. A change is a row waiting with status PENDING; the hook of the last
@@ -12,7 +13,7 @@ export const CONFIG_DOC = 'WF_CONFIG';
 export const DELEGATION_DOC = 'WF_DELEGATION';
 export const BIG_LIMIT_RUPEES = 10_000_000; // above ₹1 Cr the director also approves
 const iso = () => new Date().toISOString();
-const day = () => iso().slice(0, 10);
+const day = () => todayIST();
 const dayBefore = (d) => new Date(new Date(`${d}T00:00:00Z`).getTime() - 86_400_000).toISOString().slice(0, 10);
 
 const step = (code, name, approvers, when = null) => ({ code, name, type: 'approval', mode: 'single', approvers, slaHours: 24, requireAttachment: false, checklist: [], when, notify: [], action: null });

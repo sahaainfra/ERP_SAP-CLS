@@ -9,6 +9,7 @@ import { evidenceProviders, workflowOf, workflowResolvers, workflowTypes } from 
 import { fileEntities } from '../../platform/files/entities.js';
 import { formatINR, fromUnits, toUnits } from '../../../shared/money.js';
 
+import { clockNow, todayIST } from '../../../shared/dates.js';
 // The Protocol & Control Engine's module side (part 04.04): the registry of control points a company runs, the exceptions that let an action through a failing control,
 // the reason codes, and the dashboard. The check itself (platform/protocol) runs inside the transaction of the action; what is here decides who may change a control,
 // how a deviation is approved, and what the people who watch the business see.
@@ -107,7 +108,7 @@ workflowTypes.register({
 /** Put a change of a control into effect: the settings of the change replace those of the control, and the mode moves with its dates. */
 function writeControl(db, row, ch, actor) {
   const mode = ch.mode ?? row.mode;
-  const today = iso().slice(0, 10);
+  const today = todayIST();
   const observeSince = mode === 'OFF' ? null : mode === 'OBSERVE' ? (row.observe_since ?? today) : row.observe_since;
   db.prepare(`UPDATE pcs_control_points SET mode = ?, enforcement = ?, thresholds_json = ?, evidence_required = ?, escalation_level = ?, owner_role = ?, emergency_allowed = ?, description = ?,
     observe_since = ?, mode_changed_at = CASE WHEN mode != ? THEN ? ELSE mode_changed_at END, pending_change_id = NULL, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?`)
@@ -174,7 +175,8 @@ export function createProtocolService({ db, engine }) {
     emergencyAllowed: c.emergency_allowed === 1, observeSince: c.observe_since, pendingChangeId: c.pending_change_id, version: c.version,
   });
   function observeStats(c) {
-    const since = c.observe_since ? `${c.observe_since}T00:00:00.000Z` : null;
+    // the business day starts at midnight in India; results are stamped on the real clock, so take away the lead of the shared clock (ERP_TEST_NOW; none in production)
+    const since = c.observe_since ? new Date(Date.parse(`${c.observe_since}T00:00:00+05:30`) - (clockNow().getTime() - Date.now())).toISOString() : null;
     const rows = since ? db.prepare("SELECT result, COUNT(*) AS n, COALESCE(SUM(value_at_risk), 0) AS value, COUNT(DISTINCT user_id) AS users FROM pcs_check_results WHERE control_id = ? AND at >= ? GROUP BY result").all(c.id, since) : [];
     const by = Object.fromEntries(rows.map((r) => [r.result, r.n]));
     const days = c.observe_since ? Math.max(0, Math.floor((Date.parse(`${day()}T00:00:00Z`) - Date.parse(`${c.observe_since}T00:00:00Z`)) / 86_400_000)) : 0;

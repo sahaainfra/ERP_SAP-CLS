@@ -9,6 +9,7 @@ import { notificationsOf, render } from '../notify/index.js';
 import { workflowOf } from '../workflow/index.js';
 import { parseWebhook } from './providers.js';
 
+import { todayIST } from '../../../shared/dates.js';
 /**
  * The communication gateway (part 04.07): the one way a message leaves for, or arrives from, the outside.
  *
@@ -58,7 +59,7 @@ function createComm(db) {
   const engine = workflowOf(db);
   const now = () => engine.clock();
   // a store of its own for each read: the settings are changed through another store, whose cache this one cannot see
-  const param = (key, companyId) => createParameterStore(db).get(key, { companyId, date: now().toISOString().slice(0, 10) });
+  const param = (key, companyId) => createParameterStore(db).get(key, { companyId, date: todayIST(now()) });
   const hubOf = () => integrationsOf(db);
   const notif = notificationsOf(db);
   let pushSender = null;

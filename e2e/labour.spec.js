@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -90,8 +91,8 @@ test('AC-01 register a worker, approve, clear, deploy-ready, print the card, set
   const hErrors = watch(hr.page);
   await expect(hr.page.getByTestId('worker')).toContainText('Not cleared');
   await hr.page.getByTestId('wp-tab-clearance').click();
-  await hr.page.getByTestId('cl-induction').selectOption('CLEARED'); await hr.page.getByTestId('cl-induction-date').fill(new Date().toISOString().slice(0, 10));
-  await hr.page.getByTestId('cl-medical').selectOption('FIT'); await hr.page.getByTestId('cl-medical-until').fill(new Date(Date.now() + 200 * 86_400_000).toISOString().slice(0, 10));
+  await hr.page.getByTestId('cl-induction').selectOption('CLEARED'); await hr.page.getByTestId('cl-induction-date').fill(todayIST());
+  await hr.page.getByTestId('cl-medical').selectOption('FIT'); await hr.page.getByTestId('cl-medical-until').fill(todayIST(new Date(Date.now() + 200 * 86_400_000)));
   await hr.page.getByTestId('cl-save').click();
   await expect(hr.page.getByTestId('wp-note')).toContainText('Clearance recorded');
   await hr.page.getByTestId('ppe-item').fill('Safety helmet'); await hr.page.getByTestId('ppe-add').click();
@@ -102,7 +103,7 @@ test('AC-01 register a worker, approve, clear, deploy-ready, print the card, set
   // the licence of the contractor
   await hr.page.goto(`/labour/contractors/contractor?id=${g.k}`);
   await hr.page.getByTestId('cp-licence').fill('CLRA/2026/77');
-  await hr.page.getByTestId('cp-valid').fill(new Date(Date.now() + 8 * 86_400_000).toISOString().slice(0, 10));
+  await hr.page.getByTestId('cp-valid').fill(todayIST(new Date(Date.now() + 8 * 86_400_000)));
   await hr.page.getByTestId('cp-max').fill('25');
   await hr.page.getByTestId('cp-save').click();
   await expect(hr.page.getByTestId('cp-note')).toContainText('saved');

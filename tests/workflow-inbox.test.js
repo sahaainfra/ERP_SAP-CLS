@@ -4,6 +4,7 @@ import '../src/server/modules/registry.js';
 import { evidenceProviders, workflowOf } from '../src/server/platform/workflow/index.js';
 import { setupCompany, startApi } from './helpers.js';
 
+import { clockNow, todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 04.03: the approval inbox, the task drawer and its evidence, approving in bulk, approving from a secure link, the documents I follow.
 // T-01 the inbox shows a person's own tasks (and what is delegated to them) with the right time colour; T-02 bulk approval refuses what the policy refuses, with reasons;
 // T-03 a link works once, expires, and above the threshold needs the person to sign in.
@@ -68,7 +69,7 @@ test('T-01 FR-01 FR-08 the inbox shows only my tasks (and what is delegated to m
   assert.equal((await api.call('GET', `${W}/inbox?sort=nonsense`, pm)).status, 400);
   assert.equal((await api.call('GET', `${W}/inbox?docType=X&extra=1`, pm)).status, 400);
   // delegations: a person with a delegation sees the delegator's tasks, marked on behalf of
-  const D = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const D = (n) => todayIST(new Date(clockNow().getTime() + n * 86_400_000));
   const del = await api.call('POST', `${W}/delegations`, { ...pm, headers: key('g'), body: { delegate: 'del1', docTypes: ['ENG_SAMPLE_DOC'], from: D(0), to: D(3), reason: 'On site visits' } });
   assert.equal(del.status, 201, JSON.stringify(del.json));
   const cover = await inbox(api, as('SE', 'del1'));
@@ -140,7 +141,7 @@ test('T-02 FR-04 BR-02 bulk approval refuses what the policy refuses and says wh
   assert.equal(stray.json.data.results[0].ok, false);
   assert.equal(stray.json.data.approved, 0);
   // the policy is a setting changed through approval: raise the bulk limit and the large one becomes eligible
-  const pol = await api.call('POST', `${W}/approval-policies/changes`, { ...sys, headers: key('p'), body: { policies: [{ docType: 'ENG_SAMPLE_DOC', bulkEligible: true, bulkMaxAmount: 100000, linkEligible: true, linkReauthAmount: 25000, linkExpiryMinutes: 60 }], effectiveFrom: new Date().toISOString().slice(0, 10), reason: 'Bigger limit for small requests' } });
+  const pol = await api.call('POST', `${W}/approval-policies/changes`, { ...sys, headers: key('p'), body: { policies: [{ docType: 'ENG_SAMPLE_DOC', bulkEligible: true, bulkMaxAmount: 100000, linkEligible: true, linkReauthAmount: 25000, linkExpiryMinutes: 60 }], effectiveFrom: todayIST(), reason: 'Bigger limit for small requests' } });
   assert.equal(pol.status, 202, JSON.stringify(pol.json));
   assert.equal((await api.call('POST', `${W}/approval-policies/changes`, { ...pm, headers: key('p'), body: { policies: [], effectiveFrom: '2030-01-01', reason: 'No' } })).status, 403);
   assert.equal((await inbox(api, pm)).rows.find((x) => x.title === 'Large').bulkEligible, false, 'not before it is approved');

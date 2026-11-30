@@ -13,6 +13,7 @@ import { notificationsOf } from '../../platform/notify/index.js';
 import { createParameterStore, parameterRegistry } from '../../platform/parameters/index.js';
 import { integrityRegistry } from '../../platform/integrity/index.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // integrity: the workflow states of this part's tables (the Data Health check)
 integrityRegistry.register({ statuses: { 'ops_restore_requests': ['SUBMITTED', 'APPROVED', 'REJECTED', 'EXECUTED'] } });
 
@@ -55,7 +56,7 @@ export function createBackupService(context, { jobs, scheduler, storagePath, con
   const offsite = config.backupOffsiteDir ?? join(storagePath, 'backups-offsite');
   const restoreRoot = join(storagePath, 'restore-tests');
   const secret = config.backupKey ?? config.vaultKey ?? 'development-backup-key-not-for-production-use';
-  const param = (key) => Number(createParameterStore(db).get(key, { companyId: null, date: iso().slice(0, 10) }));
+  const param = (key) => Number(createParameterStore(db).get(key, { companyId: null, date: todayIST() }));
   const guard = (actor, key) => {
     if (!Number.isSafeInteger(actor?.companyId) || actor.companyId < 1 || !context.flags.isOn(actor, BACKUP_FLAG)) throw notFound('Backup and DR are not enabled for this company.');
     if (key && !hasPermissionAnywhere(actor, key)) throw forbidden(`You may not do this (permission ${key}).`);

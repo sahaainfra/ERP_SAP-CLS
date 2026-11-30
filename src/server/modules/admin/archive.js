@@ -11,6 +11,7 @@ import { writeExport } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { integrityRegistry } from '../../platform/integrity/index.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // integrity: the workflow states of this part's tables (the Data Health check)
 integrityRegistry.register({ statuses: { 'arc_policies': ['ACTIVE', 'RETIRED'], 'arc_jobs': ['SUBMITTED', 'DONE', 'REJECTED'], 'arc_disposals': ['SUBMITTED', 'DONE', 'REJECTED'], 'arc_erasures': ['SUBMITTED', 'REFUSED', 'REJECTED', 'DONE'] } });
 
@@ -217,7 +218,7 @@ export function createArchiveService(context, { storagePath }) {
     });
     const certNo = `COD-${d.company_id}-${String(d.id).padStart(5, '0')}`;
     const cert = writeExport('pdf', { title: `Certificate of destruction ${certNo}`, sheetName: 'Certificate', columns: [['ref', 'Record'], ['entity', 'Table'], ['id', 'Id'], ['date', 'Record date'], ['how', 'Action'], ['sha256', 'Archive hash']].map(([key, label]) => ({ key, label })), rows: items,
-      footer: [`${c.label}: ${items.length} record(s) past ${p.retention_years} years (${p.legal_basis}). Approved by ${actor.user} on ${iso().slice(0, 10)}. Records on legal hold were excluded.`] });
+      footer: [`${c.label}: ${items.length} record(s) past ${p.retention_years} years (${p.legal_basis}). Approved by ${actor.user} on ${todayIST()}. Records on legal hold were excluded.`] });
     mkdirSync(store, { recursive: true }); writeFileSync(join(store, `${certNo}.pdf`), cert);
     db.prepare("UPDATE arc_disposals SET status = 'DONE', disposed = ?, anonymised = ?, certificate_no = ?, certificate_sha256 = ?, executed_at = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(disposed, anonymised, certNo, sha(cert), iso(), iso(), d.id);
     writeAudit(db, { companyId: d.company_id, entity: 'arc_disposals', entityId: String(d.id), action: 'dispose', actor: actor.user, newValues: { disposed, anonymised, certificate: certNo } });

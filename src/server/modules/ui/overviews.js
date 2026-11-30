@@ -16,6 +16,7 @@ import { registerOf } from '../hr/att-register.js';
 import { trainingOf } from '../hr/training.js';
 import EN from '../../../shared/i18n/locales/en.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // Part 166.5: the overview pages. Each module dashboard of parts 01–166 is drawn as cards on the dashboard framework of 03.07 (a dashboard code,
 // widgets in `ui_widgets`, a provider here per widget). A card never computes a figure of its own: its provider calls the service the old page
 // calls, with the same filters, and returns a slice of that answer (T-01), named in `source` on the card. "View all ›" opens the list behind it.
@@ -314,7 +315,7 @@ function wfExpiring(d) {
   const o = d.overview();
   const rows = o.attention.filter((a) => /document/.test(a.text)).map((a, i) => ({ id: `e${i}`, title: a.text, subtitle: a.kind === 'ERROR' ? 'Expired' : 'Expiring soon', drill: a.link }));
   const soon = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
-  for (const c of d.labour().filter((x) => x.licenceValidUntil && x.licenceValidUntil <= soon)) rows.push({ id: `l${c.id}`, title: `${c.name}: labour licence ${c.licenceValidUntil < new Date().toISOString().slice(0, 10) ? 'expired' : 'expires'} on ${c.licenceValidUntil}`, subtitle: 'Contract labour licence', drill: `/labour/contractors?open=${c.id}` });
+  for (const c of d.labour().filter((x) => x.licenceValidUntil && x.licenceValidUntil <= soon)) rows.push({ id: `l${c.id}`, title: `${c.name}: labour licence ${c.licenceValidUntil < todayIST() ? 'expired' : 'expires'} on ${c.licenceValidUntil}`, subtitle: 'Contract labour licence', drill: `/labour/contractors?open=${c.id}` });
   // certificates and licences of training (07.10) that have expired or expire within their alert days
   const certs = trainingOf(d.db)?.widget(d.actor)?.value ?? 0;
   if (certs > 0) rows.push({ id: 'certs', title: `${certs} training certificate(s) or licence(s) expired or expiring`, subtitle: 'Training', drill: '/training/certifications' });

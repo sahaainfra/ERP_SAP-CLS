@@ -12,6 +12,7 @@ import { workflowOf } from '../../platform/workflow/index.js';
 import { parse } from '../../platform/validation/index.js';
 import { createPathService } from '../eng/controls.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // The Communication Center (part 05.04): instructions that must be acknowledged, announcements with read tracking, the escalation of conversations people flag, and message-to-action. Auto groups are in
 // autogroups.js. Everything here sits on the unified Messages service (05.01): membership of the conversation decides who may see a message, so an instruction can only go to the people of the conversation it is sent in.
 const nowIso = () => new Date().toISOString();
@@ -238,7 +239,7 @@ export function createCommService({ db, base }) {
     const places = a.projectIds.length || a.siteIds.length || a.departmentIds.length;
     if (!a.all && places) {
       set = new Set();
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayIST();
       const sitesOf = a.projectIds.length ? db.prepare(`SELECT id FROM org_sites WHERE company_id = ? AND org_project_id IN (${a.projectIds.map(() => '?').join(',')})`).all(companyId, ...a.projectIds).map((r) => r.id) : [];
       const projectsOfSites = a.siteIds.length ? db.prepare(`SELECT DISTINCT org_project_id AS p FROM org_sites WHERE company_id = ? AND id IN (${a.siteIds.map(() => '?').join(',')})`).all(companyId, ...a.siteIds).map((r) => r.p) : [];
       for (const r of db.prepare("SELECT user_id, scope_type, scope_ids_json FROM iam_assignments WHERE company_id = ? AND status = 'ACTIVE' AND is_active = 1 AND (effective_from IS NULL OR effective_from <= ?) AND (effective_to IS NULL OR effective_to >= ?)").all(companyId, today, today)) {

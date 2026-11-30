@@ -132,7 +132,7 @@ export function createAccountabilityService({ db, engine }) {
   const authz = authzOf(db);
   const acc = accountabilityOf(db);
   const may = (actor, key, scope = {}) => authz.check(actor, key, { companyId: actor.companyId, ...scope }).allowed;
-  const today = () => engine.clock().toISOString().slice(0, 10);
+  const today = () => engine.businessDay();
 
   const templates = (companyId) => {
     const rows = db.prepare('SELECT * FROM acc_raci_templates WHERE (company_id IS NULL OR company_id = ?) AND is_active = 1 AND deleted_at IS NULL ORDER BY sort_order, process_code').all(companyId);

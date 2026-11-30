@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Development-header mode (port 3100). Part 04.02: the approval matrix, rule editor, authority limits, simulator, delegations and the escalation and SLA settings.
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -40,7 +41,7 @@ const approve = async (request, c, instance, who) => {
   for (const [roles, user] of who) wf = await api(request, c, roles, user, 'post', `/workflow/tasks/${wf.tasks.find((t) => t.status === 'OPEN').id}/act`, { action: 'approve' });
   expect(wf.status).toBe('APPROVED');
 };
-const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+const tomorrow = () => todayIST(new Date(Date.now() + 86_400_000));
 
 test('FR-01 FR-09 BR-01 BR-02 AC-02 a new version of a matrix: edit the rules, check for gaps, ask to activate from tomorrow, approve, and the simulator shows the new chain from that date', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'one pass at desktop width');
@@ -88,7 +89,7 @@ test('FR-01 FR-09 BR-01 BR-02 AC-02 a new version of a matrix: edit the rules, c
   await sim.getByRole('button', { name: 'Show the chain' }).click();
   await expect(sim.getByTestId('as-steps')).toContainText('DIR');
   await expect(sim.getByTestId('as-steps')).not.toContainText('CFO');
-  await sim.getByLabel('Date').fill(new Date().toISOString().slice(0, 10));
+  await sim.getByLabel('Date').fill(todayIST());
   await sim.getByRole('button', { name: 'Show the chain' }).click();
   await expect(sim.getByTestId('as-rule')).toContainText('Above');
   await expect(sim.getByTestId('as-steps')).toContainText('CFO');
@@ -150,7 +151,7 @@ test('FR-05 AC-02 delegations from the browser: delegate, see it listed, end it;
   // more than 15 days: waits
   await pm.getByRole('button', { name: 'New delegation' }).first().click();
   await pm.getByLabel('Delegate to (user name)').fill('e2e-cover');
-  const to = new Date(Date.now() + 25 * 86_400_000).toISOString().slice(0, 10);
+  const to = todayIST(new Date(Date.now() + 25 * 86_400_000));
   await pm.getByLabel('To', { exact: true }).fill(to);
   await pm.getByLabel('Reason').fill('A long leave');
   await pm.getByRole('button', { name: 'Delegate', exact: true }).click();

@@ -65,7 +65,7 @@ export function protocolOf(db) {
 function createProtocol(db) {
   const engine = workflowOf(db);
   const params = createParameterStore(db);
-  const today = () => engine.clock().toISOString().slice(0, 10);
+  const today = () => engine.businessDay();
   const nowIso = () => engine.clock().toISOString();
   const param = (key, companyId) => params.get(key, { companyId, date: today() });
   let queue = [];

@@ -9,6 +9,7 @@ import { summariseIfc } from '../../platform/files/ifc.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { HttpError, badRequest, conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // What goes with the register but is not a record (part 04.10): the content of a revision for the viewer and the downloads (a superseded revision carries a watermark), the zip of selected
 // documents, and the Excel sheet that registers many documents at once.
 export const WATERMARK_MAX_BYTES = 60 * 1024 * 1024;
@@ -129,7 +130,7 @@ export function createDocumentOps({ db, service, storage }) {
     if (length === null) throw notFound('The stored file is missing.');
     if (length > WATERMARK_MAX_BYTES) throw unprocessable('The shared revision exceeds the watermark size limit.');
     const out = await watermark(await readAll(storage.createReadStream(revision.storageKey)), revision.extension,
-      'EXTERNAL COPY', `Issued to ${recipient} on ${new Date().toISOString().slice(0, 10)}`);
+      'EXTERNAL COPY', `Issued to ${recipient} on ${todayIST()}`);
     if (!out.applied) throw unprocessable('The shared revision could not be watermarked.');
     return { buffer: out.buffer, extension: revision.extension };
   }

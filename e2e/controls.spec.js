@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 
+import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Development-header mode (port 3100). Part 04.04: the Protocol & Control Engine: a control stops a sample document, the person raises an exception from the dialog, attaches
 // evidence, the project manager approves it, the document goes ahead, and the registry, the dashboard, the reason codes and the control points show it.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHhgCAh6X4CYAAAAASUVORK5CYII=', 'base64');
@@ -48,7 +49,7 @@ test('AC-01 FR-02 FR-03 FR-05 FR-07 a control stops a sample document, an except
   test.skip(info.project.name === 'mobile', 'one pass at desktop width');
   test.setTimeout(180_000);
   const c = await company(request, 'PCA');
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIST();
   // for this company the observation needed before ENFORCE is zero days; then the control is taken to ENFORCE through its approval chain
   await api(request, c, 'SYSADM', 'e2e-sys', 'post', '/core/parameters', { key: 'eng.pcs.observe_days', value: 0, scopeType: 'company', scopeId: c, effectiveFrom: today, reason: 'e2e set-up' });
   const change = await api(request, c, 'SYSADM', 'e2e-sys', 'put', '/pcs/control-points/CP-ENG-01', { mode: 'ENFORCE', reason: 'Observed long enough for this test company.' });

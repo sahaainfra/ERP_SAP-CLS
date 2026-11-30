@@ -573,7 +573,7 @@ export function createExcelService({ db, engine, storage, jobs }) {
       if (rows.length > EXPORT_MAX_ROWS) throw unprocessable(`The export has more than ${EXPORT_MAX_ROWS} rows. Narrow it with a filter.`);
       const unmask = (c) => !c.sensitive || (c.unmaskPermission && may(actor, c.unmaskPermission));
       const shown = rows.map((r) => Object.fromEntries(d.columns.map((c) => [c.key, unmask(c) ? r[c.key] : '••••'])));
-      const day = engine.clock().toISOString().slice(0, 10);
+      const day = engine.businessDay();
       writeAudit(db, { entity: 'xl_exports', entityId: code, action: 'export', newValues: { rows: rows.length, format, filters }, actor: actor.user, companyId: actor.companyId });
       return { buffer: writeExport(format, { columns: d.columns, rows: shown, footer: [`${d.label}. Exported by ${actor.user} at ${formatDateTime(nowIso())}. Only what you may see is listed; sensitive fields are masked.`], sheetName: d.label.slice(0, 30), title: d.label }), type: FORMATS[format], fileName: `${code.replace(/\./g, '-')}-${day}.${format}`, rows: rows.length };
     },

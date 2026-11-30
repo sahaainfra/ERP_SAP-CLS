@@ -9,10 +9,11 @@ import { toUnits } from '../../../shared/money.js';
 import { AUTHORITY_DOC, BIG_LIMIT_RUPEES, CONFIG_DOC, DELEGATION_DOC } from './changes.js';
 import { DEFAULT_LIMITS, DEFAULT_MATRICES } from './matrix-defaults.js';
 
+import { todayIST } from '../../../shared/dates.js';
 // Authority limits, the escalation hierarchy, SLA settings with the working-hours calendar, and delegations (part 04.02).
 const ROLE_CODES = new Set(ROLE_TEMPLATES.map((r) => r.code));
 const iso = () => new Date().toISOString();
-const day = () => iso().slice(0, 10);
+const day = () => todayIST();
 const SCOPES = ['COMPANY', 'DEPARTMENT', 'PROJECT'];
 
 /** The management hierarchy of the reference (FR-07): Site, Project, Regional, Head Office, Director. Each level lists the roles that answer there. */

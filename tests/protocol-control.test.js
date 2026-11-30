@@ -4,6 +4,7 @@ import '../src/server/modules/registry.js';
 import { workflowOf } from '../src/server/platform/workflow/index.js';
 import { createProtocolService } from '../src/server/modules/eng/protocol.js';
 import { setupCompany, startApi } from './helpers.js';
+import { clockNow, todayIST } from '../src/shared/dates.js';
 
 // Part 04.04: the Protocol & Control Engine. T-01 a control in OBSERVE logs but does not block, in ENFORCE it blocks, an approved exception lets the action go ahead;
 // T-02 the same control stops the action on the API path and on the import path; T-03 an emergency exception that is not regularised in time escalates.
@@ -195,7 +196,7 @@ test('BR-01 a control goes to ENFORCE only after 14 days of OBSERVE data and an 
   r = await put(sys, { mode: 'ENFORCE', reason: 'We have seen enough of it.' });
   assert.equal(r.status, 422);
   assert.match(r.json.error.message, /14 days/);
-  api.db.prepare("UPDATE pcs_control_points SET observe_since = date('now', '-20 days') WHERE code = 'CP-ENG-02'").run();
+  api.db.prepare("UPDATE pcs_control_points SET observe_since = ? WHERE code = 'CP-ENG-02'").run(todayIST(new Date(clockNow().getTime() - 20 * 86_400_000))); // 20 business days ago
   assert.equal((await put(sys, { mode: 'ENFORCE' })).status, 400, 'a reason is needed');
   r = await put(sys, { mode: 'ENFORCE', reason: 'Twenty days observed; it would have stopped four requests.' });
   assert.equal(r.status, 202, JSON.stringify(r.json));
