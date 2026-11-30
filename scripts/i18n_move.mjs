@@ -108,7 +108,6 @@ for (const [ns, keys] of Object.entries(CATALOGUE.en)) for (const [k, v] of Obje
 
 const en = await loadArea('en', NS);
 const hi = await loadArea('hi', NS);
-const textToKey = new Map(Object.entries(en.data).map(([k, v]) => [`${v}`, k]).reverse()); // reuse a key for the same English across files of the area? no: keys are per file
 const todo = {};
 let moved = 0; let left = 0;
 
@@ -401,7 +400,6 @@ for (const file of files) {
   if (!dry) writeFileSync(file, out);
 }
 
-void textToKey;
 if (!dry) {
   writeArea('en', NS, en, `the ${NS} screens`);
   // Hindi in the order of the English

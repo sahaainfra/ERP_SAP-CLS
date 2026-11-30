@@ -39,6 +39,7 @@ export async function startApi(configOverrides = {}, appOverrides = {}) {
   // longer keeps the process alive; tests still close their server, preferably in t.after(() => api.close()).
   server.unref(); server.on('connection', (socket) => socket.unref()); // an idle keep-alive connection does not hold the process either
   const base = `http://127.0.0.1:${server.address().port}`;
+  /** @param {string} method @param {string} path @param {{ user?: string, roles?: string, company?: string, body?: any, headers?: Record<string, string> }} [o] */
   const call = async (method, path, { user = 'tester', roles = '', company = '1', body, headers = {} } = {}) => {
     const h = { 'content-type': 'application/json', ...headers };
     if (user) h['x-erp-user'] = user;
@@ -48,6 +49,7 @@ export async function startApi(configOverrides = {}, appOverrides = {}) {
     return { status: res.status, headers: res.headers, json: await res.json().catch(() => null) };
   };
   /** Like call, but with a raw body (a FormData, a Buffer) and a binary response: { status, headers, buffer, json }. */
+  /** @param {string} method @param {string} path @param {{ user?: string, roles?: string, company?: string, body?: any, headers?: Record<string, string> }} [o] */
   const raw = async (method, path, { user = 'tester', roles = '', company = '1', body, headers = {} } = {}) => {
     const h = { ...headers };
     if (user) h['x-erp-user'] = user;
