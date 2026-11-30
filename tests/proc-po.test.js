@@ -150,7 +150,7 @@ test('FR-05 FR-06 advances by the terms and the three approvers; the tracker lis
   const skv = (await r.call(sk, 'GET', `/purchase-orders/${p.id}`)).json.data; assert.deepEqual([skv.canSeeRates, skv.totalAmount, skv.lines[0].rate, skv.lines[0].qty > 0], [false, null, null, true]); assert.equal((await r.call(se, 'GET', `/purchase-orders/${p.id}`)).status, 403); assert.ok([403, 404].includes((await r.call(other, 'GET', `/purchase-orders/${p.id}`)).status));
   const lst = (await r.call(sk, 'GET', '/purchase-orders')).json.data; assert.equal(lst[0].amount, ''); assert.equal((await r.call(sk, 'POST', '/purchase-orders', { projectId: r.pid, source: 'CS', csId: r.cs.id, vendorId: r.v2, terms: r.terms })).status, 403);
   assert.equal((await r.call(mgr, 'GET', '/purchase-orders?filter[status]=APPROVED')).json.data.length, 2); const k = key(); assert.equal((await r.call(ic, 'POST', `/purchase-orders/${p.id}/resend`, undefined, k)).status, 200); assert.equal((await r.call(ic, 'POST', `/purchase-orders/${p.id}/resend`, undefined, k)).status, 200);
-  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.proc.p1505'").run(); assert.equal((await r.call(ic, 'GET', '/purchase-orders')).status, 404);
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.proc.p1505'").run(); assert.equal((await r.call(ic, 'GET', '/purchase-orders')).status, 404); assert.equal((await r.call(ic, 'GET', '/PURCHASE-ORDERS')).status, 404, 'the flag guard does not depend on the case of the path');
 });
 
 test('PACK-22 thread through the API: requisition → RFQ → quotations → comparative statement → PO approved and committed → GRN approved → vendor invoice matched three ways', async () => {
