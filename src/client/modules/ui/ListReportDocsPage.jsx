@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
 import { OPERATOR_LABELS } from '../../platform/list/state.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // The List Report's documentation (part 03.03, section 7): how a register uses the component and the server contract, with the live
 // description of the reference register's columns. The working example is Sample Material Requests.
@@ -36,13 +37,14 @@ const CONTRACT = [
 ];
 
 export default function ListReportDocsPage() {
-  usePageTitle('List Report');
+  const tt = useT('uix');
+  usePageTitle(tt('listReportDocs.listReport'));
   const d = useQuery({ queryKey: ['ui', 'list', 'ui.sample_requests'], queryFn: async () => (await api.get('/ui/lists/ui.sample_requests')).data, retry: false });
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Design System &rsaquo; List Report</nav>
-      <PageHeader id="page-title" title={"List Report"} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests')}>Open the reference register</button></>} subtitle={"One component for every register: the server searches, filters, sorts, pages and totals (nothing is filtered in the browser); the component adds the filter bar, saved views, the column chooser, bulk actions, exports and a card layout on phones. Sample Material Requests uses it."} />
-      <h2>Using it in a page</h2>
+      <nav aria-label={tt('listReportDocs.breadcrumb')} className="breadcrumb">{tt('listReportDocs.administrationDesignSystemList')}</nav>
+      <PageHeader id="page-title" title={tt('listReportDocs.listReport')} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests')}>{tt('listReportDocs.openTheReferenceRegister')}</button></>} subtitle={tt('listReportDocs.oneComponentForEvery')} />
+      <h2>{tt('listReportDocs.usingItInA')}</h2>
       <pre className="doc-code" tabIndex={0}><code>{`import ListReport from '../../platform/list/ListReport.jsx';
 
 <ListReport listCode="ui.sample_requests" endpoint="/ui/sample-requests" title="Requests"
@@ -52,12 +54,12 @@ export default function ListReportDocsPage() {
   bulkActions={[{ id: 'submit', label: 'Submit selected', permission: 'core.sample.use', run: (ids) => bulk('submit', ids) }]} />`}</code></pre>
       <div className="table-wrap">
         <table>
-          <caption>Properties</caption>
-          <thead><tr><th scope="col">Property</th><th scope="col">Type</th><th scope="col">What it does</th></tr></thead>
+          <caption>{tt('listReportDocs.properties')}</caption>
+          <thead><tr><th scope="col">{tt('listReportDocs.property')}</th><th scope="col">{tt('listReportDocs.type')}</th><th scope="col">{tt('listReportDocs.whatItDoes')}</th></tr></thead>
           <tbody>{PROPS.map(([p, t, w]) => <tr key={p}><td data-label="Property"><code>{p}</code></td><td data-label="Type"><code>{t}</code></td><td data-label="What it does">{w}</td></tr>)}</tbody>
         </table>
       </div>
-      <h2>On the server</h2>
+      <h2>{tt('listReportDocs.onTheServer')}</h2>
       <pre className="doc-code" tabIndex={0}><code>{`import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 
 export const myList = defineList({ code: 'mod.things', label: 'Things', permission: 'mod.thing.view',
@@ -70,21 +72,21 @@ list(actor, query) {
 }`}</code></pre>
       <div className="table-wrap">
         <table>
-          <caption>Contract</caption>
-          <thead><tr><th scope="col">Request or answer</th><th scope="col">Rules</th></tr></thead>
+          <caption>{tt('listReportDocs.contract')}</caption>
+          <thead><tr><th scope="col">{tt('listReportDocs.requestOrAnswer')}</th><th scope="col">{tt('listReportDocs.rules')}</th></tr></thead>
           <tbody>{CONTRACT.map(([r, w]) => <tr key={r}><td data-label="Request or answer"><code>{r}</code></td><td data-label="Rules">{w}</td></tr>)}</tbody>
         </table>
       </div>
-      <h2>The reference register's columns (live)</h2>
+      <h2>{tt('listReportDocs.theReferenceRegisterS')}</h2>
       {d.data ? (
         <div className="table-wrap">
           <table>
-            <caption className="visually-hidden">Columns of ui.sample_requests</caption>
-            <thead><tr><th scope="col">Key</th><th scope="col">Label</th><th scope="col">Type</th><th scope="col">Sort</th><th scope="col">Operators</th><th scope="col">Total</th></tr></thead>
-            <tbody>{d.data.columns.map((c) => <tr key={c.key}><td data-label="Key"><code>{c.key}</code></td><td data-label="Label">{c.label}{c.masked ? ' (masked for you)' : ''}</td><td data-label="Type">{c.type}</td><td data-label="Sort">{c.sortable ? 'Yes' : 'No'}</td><td data-label="Operators">{c.operators.join(', ') || '-'}</td><td data-label="Total">{c.total ? 'Yes' : ''}</td></tr>)}</tbody>
+            <caption className="visually-hidden">{tt('listReportDocs.columnsOfUiSample')}</caption>
+            <thead><tr><th scope="col">{tt('listReportDocs.key')}</th><th scope="col">{tt('listReportDocs.label')}</th><th scope="col">{tt('listReportDocs.type')}</th><th scope="col">{tt('listReportDocs.sort')}</th><th scope="col">{tt('listReportDocs.operators')}</th><th scope="col">{tt('listReportDocs.total')}</th></tr></thead>
+            <tbody>{d.data.columns.map((c) => <tr key={c.key}><td data-label="Key"><code>{c.key}</code></td><td data-label="Label">{c.label}{c.masked ? " " + tt('listReportDocs.maskedForYou') : ''}</td><td data-label="Type">{c.type}</td><td data-label="Sort">{c.sortable ? tt('listReportDocs.yes') : tt('listReportDocs.no')}</td><td data-label="Operators">{c.operators.join(', ') || '-'}</td><td data-label="Total">{c.total ? tt('listReportDocs.yes') : ''}</td></tr>)}</tbody>
           </table>
         </div>
-      ) : <p className="muted">{d.isError ? `The column description could not be loaded: ${d.error.message}` : 'Loading the columns...'}</p>}
+      ) : <p className="muted">{d.isError ? `The column description could not be loaded: ${d.error.message}` : tt('listReportDocs.loadingTheColumns')}</p>}
     </section>
   );
 }

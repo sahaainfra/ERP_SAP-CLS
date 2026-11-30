@@ -57,7 +57,7 @@ export default [
       'src/client/platform/device/PwaBanners.jsx', 'src/client/platform/device/DeviceMenu.jsx',
       'src/client/modules/mdm/RateAnalysesPage.jsx', 'src/client/modules/mdm/RateAnalysisPage.jsx', // PACK-29 (D-874)
       // audit AUD-DEF-016: whole modules moved with scripts/i18n_move.mjs
-      'src/client/modules/pol/**/*.jsx', 'src/client/modules/iam/**/*.jsx', 'src/client/modules/core/**/*.jsx',
+      'src/client/modules/pol/**/*.jsx', 'src/client/modules/iam/**/*.jsx', 'src/client/modules/core/**/*.jsx', 'src/client/modules/ui/**/*.jsx',
     ],
     plugins: { text: { rules: { 'no-hardcoded-text': noText } } },
     rules: { 'text/no-hardcoded-text': 'error' },

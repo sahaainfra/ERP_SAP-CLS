@@ -68,5 +68,6 @@ import close from './hi/close.js';
 import pol_area from './hi/pol.js';
 import iam_area from './hi/iam.js';
 import core_area from './hi/core.js';
+import uix_area from './hi/uix.js';
 
-export default { common, shell, palette, field, format, notify, trn, prf, exp, sep, bd, est, engg, bud, plan, proj, ess, site, proc, inv, plant, qa, hse, rmc, ctr, bill, fin, cash, gst, pa, fc, pl, cf, pc, ic, ps, pr, wr, st, fa, pp, ct, mr, ex, mc, why, lk, rd, scn, ai, aa, af, di, cv, adm, con, dev, bk, mig, bkp, arc, hd, tst, close, pol: pol_area, iam: iam_area, core: core_area };
+export default { common, shell, palette, field, format, notify, trn, prf, exp, sep, bd, est, engg, bud, plan, proj, ess, site, proc, inv, plant, qa, hse, rmc, ctr, bill, fin, cash, gst, pa, fc, pl, cf, pc, ic, ps, pr, wr, st, fa, pp, ct, mr, ex, mc, why, lk, rd, scn, ai, aa, af, di, cv, adm, con, dev, bk, mig, bkp, arc, hd, tst, close, pol: pol_area, iam: iam_area, core: core_area, uix: uix_area };

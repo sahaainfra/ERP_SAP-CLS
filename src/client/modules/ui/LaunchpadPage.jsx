@@ -7,7 +7,7 @@ import { QueryState } from '../core/pages/ui.jsx';
 import Icon from '../../platform/design/Icon.jsx';
 import { confirmLeave } from '../../platform/forms/guard.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { labelIn } from '../../platform/i18n/index.js';
+import { labelIn, useT } from '../../platform/i18n/index.js';
 
 const go = (to) => (e) => {
   e.preventDefault();
@@ -18,6 +18,7 @@ const go = (to) => (e) => {
 
 /** Home: the launchpad (FR-06): what is waiting for the person, tiles for the pages their role opens, favourites and recent records. */
 export default function LaunchpadPage({ session }) {
+  const tt = useT('uix');
   const lp = useLaunchpad();
   const insights = useFlagOn('ff.ui.p16605'); // part 166.5, FR-03: the insight cards of the person's role
   const navQuery = useNavigation();
@@ -41,12 +42,12 @@ export default function LaunchpadPage({ session }) {
 
   return (
     <section aria-labelledby="page-title" className="launchpad">
-      <PageHeader id="page-title" title={"Home"} subtitle={<>Welcome{session?.user ? `, ${session.user}` : ''}. Everything below follows what your role may open.</>} />
+      <PageHeader id="page-title" title={tt('launchpad.home')} subtitle={<>{tt('launchpad.welcome')}{session?.user ? `, ${session.user}` : ''}{tt('launchpad.everythingBelowFollowsWhat')}</>} />
       <QueryState query={lp} what="your home page" />
       {lp.data && (
         <>
           {cards.length > 0 && (
-            <ul className="lp-pending" aria-label="What is waiting for you">
+            <ul className="lp-pending" aria-label={tt('launchpad.whatIsWaitingFor')}>
               {cards.map((c) => (
                 <li key={c.code} data-testid={`pending-${c.code}`} data-count={c.n}>
                   <a href={c.to} onClick={go(c.to)}><strong>{c.n}</strong><span>{c.label}</span></a>
@@ -54,9 +55,9 @@ export default function LaunchpadPage({ session }) {
               ))}
             </ul>
           )}
-          <h2>Your pages</h2>
-          {lp.data.tiles.length === 0 ? <EmptyState compact title="No tiles for your role yet" message="Your role opens no pages that are offered as tiles. The menu on the left lists everything you can open." /> : (
-            <ul className="lp-tiles" aria-label="Pages for your role">
+          <h2>{tt('launchpad.yourPages')}</h2>
+          {lp.data.tiles.length === 0 ? <EmptyState compact title={tt('launchpad.noTilesForYour')} message="Your role opens no pages that are offered as tiles. The menu on the left lists everything you can open." /> : (
+            <ul className="lp-tiles" aria-label={tt('launchpad.pagesForYourRole')}>
               {lp.data.tiles.map((t) => (
                 <li key={t.code}>
                   <a href={t.route} onClick={go(t.route)} data-testid={`tile-${t.code}`}><Icon name={t.icon ?? 'erp.action.info'} size={24} /><strong>{text(t)}</strong><span className="muted small">{t.group}</span></a>
@@ -66,16 +67,16 @@ export default function LaunchpadPage({ session }) {
           )}
           <div className="lp-columns">
             <div>
-              <h2>Favourites</h2>
-              {lp.data.favourites.length === 0 ? <p className="muted" data-testid="no-favourites">Nothing pinned yet. Use "Add to favourites" above any page, or on a record, to keep it here.</p> : (
-                <ul className="lp-list" aria-label="Favourites">
+              <h2>{tt('launchpad.favourites')}</h2>
+              {lp.data.favourites.length === 0 ? <p className="muted" data-testid="no-favourites">{tt('launchpad.nothingPinnedYetUse')}</p> : (
+                <ul className="lp-list" aria-label={tt('launchpad.favourites')}>
                   {lp.data.favourites.map((f, i) => (
                     <li key={f.id}>
                       <a href={f.route} onClick={go(f.route)}>{f.title}</a>
                       <span className="lp-actions">
-                        <button type="button" className="btn btn-small" aria-label={`Move ${f.title} up`} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>Up</button>
-                        <button type="button" className="btn btn-small" aria-label={`Move ${f.title} down`} disabled={i === lp.data.favourites.length - 1 || order.isPending} onClick={() => move(i, 1)}>Down</button>
-                        <button type="button" className="btn btn-small" aria-label={`Remove ${f.title} from favourites`} disabled={remove.isPending} onClick={() => remove.mutate(f.id)}>Remove</button>
+                        <button type="button" className="btn btn-small" aria-label={`Move ${f.title} up`} disabled={i === 0 || order.isPending} onClick={() => move(i, -1)}>{tt('launchpad.up')}</button>
+                        <button type="button" className="btn btn-small" aria-label={`Move ${f.title} down`} disabled={i === lp.data.favourites.length - 1 || order.isPending} onClick={() => move(i, 1)}>{tt('launchpad.down')}</button>
+                        <button type="button" className="btn btn-small" aria-label={`Remove ${f.title} from favourites`} disabled={remove.isPending} onClick={() => remove.mutate(f.id)}>{tt('launchpad.remove')}</button>
                       </span>
                     </li>
                   ))}
@@ -83,9 +84,9 @@ export default function LaunchpadPage({ session }) {
               )}
             </div>
             <div>
-              <h2>Recent records</h2>
-              {lp.data.recent.length === 0 ? <p className="muted" data-testid="no-recent">Records you open appear here.</p> : (
-                <ul className="lp-list" aria-label="Recent records">
+              <h2>{tt('launchpad.recentRecords')}</h2>
+              {lp.data.recent.length === 0 ? <p className="muted" data-testid="no-recent">{tt('launchpad.recordsYouOpenAppear')}</p> : (
+                <ul className="lp-list" aria-label={tt('launchpad.recentRecords')}>
                   {lp.data.recent.map((r) => (
                     <li key={`${r.entity}-${r.entityId}`}><a href={r.route} onClick={go(r.route)}>{r.title}</a> <span className="muted small">{r.type}</span></li>
                   ))}

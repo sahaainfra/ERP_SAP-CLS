@@ -5,6 +5,7 @@ import { ConfirmDialog, ProgressDialog } from '../../platform/feedback/Dialogs.j
 import { Banner, useToast } from '../../platform/feedback/Feedback.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // The Object Page and feedback components, documented (part 03.04, section 7): how a record page is built, what the server gives it, and
 // every feedback component working. The reference record is the sample material request.
@@ -26,7 +27,8 @@ const CONTRACT = [
 ];
 
 export default function ObjectPageDocsPage() {
-  usePageTitle('Object Page');
+  const t = useT('uix');
+  usePageTitle(t('objectPageDocs.objectPage'));
   const toast = useToast();
   const [confirm, setConfirm] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -50,10 +52,10 @@ export default function ObjectPageDocsPage() {
   const fakeError = new ApiError({ status: 500, code: 'INTERNAL', message: 'The server could not finish that request.', correlationId: '3f2c1a9e-7b44-4d51-9b58-0c2a6f1d9e10' });
   return (
     <section aria-labelledby="page-title" className="gallery">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Design System &rsaquo; Object Page</nav>
-      <PageHeader id="page-title" title={"Object Page"} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests')}>Open the reference record</button></>} subtitle={"Every record looks and behaves the same: a sticky header with the number, status chips and key figures; the buttons the server allows right now (a button that is off says why); and the tabs Details, Lines, Attachments, Approvals, Timeline, Discussion and Related, plus Amendments once the record has been submitted. A request in Sample Material Requests is the working example."} />
+      <nav aria-label={t('objectPageDocs.breadcrumb')} className="breadcrumb">{t('objectPageDocs.administrationDesignSystemObject')}</nav>
+      <PageHeader id="page-title" title={t('objectPageDocs.objectPage')} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests')}>{t('objectPageDocs.openTheReferenceRecord')}</button></>} subtitle={t('objectPageDocs.everyRecordLooksAnd')} />
 
-      <h2>Using it in a record page</h2>
+      <h2>{t('objectPageDocs.usingItInA')}</h2>
       <pre className="doc-code" tabIndex={0}><code>{`import ObjectPage from '../../platform/object/ObjectPage.jsx';
 
 <ObjectPage type="sample_request" id={id} query={useSampleRequest(id)} title="Request"
@@ -62,42 +64,42 @@ export default function ObjectPageDocsPage() {
   figures={(r) => [{ label: 'Total (₹)', value: r.total }]} meta={(r) => [{ label: 'Requested by', value: r.requestedBy }]}
   renderDetails={(r) => <Details record={r} />} attachmentEntity="sample_request"
   onAction={(action, { reasonCode, reason }) => act(action.id, reasonCode, reason)} onEdit={edit} onBack={back} />`}</code></pre>
-      <div className="table-wrap"><table><caption>Properties</caption><thead><tr><th scope="col">Property</th><th scope="col">What it does</th></tr></thead>
+      <div className="table-wrap"><table><caption>{t('objectPageDocs.properties')}</caption><thead><tr><th scope="col">{t('objectPageDocs.property')}</th><th scope="col">{t('objectPageDocs.whatItDoes')}</th></tr></thead>
         <tbody>{PROPS.map(([p, w]) => <tr key={p}><td data-label="Property"><code>{p}</code></td><td data-label="What it does">{w}</td></tr>)}</tbody></table></div>
-      <h2>What the server provides</h2>
-      <div className="table-wrap"><table><caption>Contract</caption><thead><tr><th scope="col">Request</th><th scope="col">Rules</th></tr></thead>
+      <h2>{t('objectPageDocs.whatTheServerProvides')}</h2>
+      <div className="table-wrap"><table><caption>{t('objectPageDocs.contract')}</caption><thead><tr><th scope="col">{t('objectPageDocs.request')}</th><th scope="col">{t('objectPageDocs.rules')}</th></tr></thead>
         <tbody>{CONTRACT.map(([r, w]) => <tr key={r}><td data-label="Request"><code>{r}</code></td><td data-label="Rules">{w}</td></tr>)}</tbody></table></div>
 
-      <h2>Feedback components</h2>
-      <h3>Toasts</h3>
-      <div className="toolbar" role="group" aria-label="Toasts">
-        <button type="button" className="btn" onClick={() => toast.success('Saved. The request is a draft.')}>Success toast</button>
-        <button type="button" className="btn" onClick={() => toast.info('Your export is being prepared.')}>Info toast</button>
-        <button type="button" className="btn" onClick={() => toast.warning('This record changed while you were reading it.', { action: { label: 'Reload', onClick: () => toast.info('Reloaded.') } })}>Warning toast with an action</button>
-        <button type="button" className="btn" onClick={() => toast.error('The request could not be saved (Correlation ID 3f2c1a9e).')}>Error toast (stays until closed)</button>
+      <h2>{t('objectPageDocs.feedbackComponents')}</h2>
+      <h3>{t('objectPageDocs.toasts')}</h3>
+      <div className="toolbar" role="group" aria-label={t('objectPageDocs.toasts')}>
+        <button type="button" className="btn" onClick={() => toast.success('Saved. The request is a draft.')}>{t('objectPageDocs.successToast')}</button>
+        <button type="button" className="btn" onClick={() => toast.info('Your export is being prepared.')}>{t('objectPageDocs.infoToast')}</button>
+        <button type="button" className="btn" onClick={() => toast.warning('This record changed while you were reading it.', { action: { label: 'Reload', onClick: () => toast.info('Reloaded.') } })}>{t('objectPageDocs.warningToastWithAn')}</button>
+        <button type="button" className="btn" onClick={() => toast.error('The request could not be saved (Correlation ID 3f2c1a9e).')}>{t('objectPageDocs.errorToastStaysUntil')}</button>
       </div>
-      <h3>Banners</h3>
-      {banner && <Banner tone="info" title="Information." onClose={() => setBanner(false)} testId="demo-banner">A banner sits inside the page, at the top of what it is about.</Banner>}
-      <Banner tone="success" title="Done.">The period was closed.</Banner>
-      <Banner tone="warning" title="Careful." action={{ label: 'Review', onClick: () => toast.info('Reviewing.') }}>Three requests are overdue.</Banner>
-      <Banner tone="error" title="Failed.">The connector did not answer.</Banner>
-      <h3>Dialogs</h3>
-      <div className="toolbar" role="group" aria-label="Dialogs">
-        <button type="button" className="btn" onClick={() => setConfirm('plain')}>Confirmation</button>
-        <button type="button" className="btn btn-danger" onClick={() => setConfirm('reason')}>Confirmation with a reason code</button>
-        <button type="button" className="btn" onClick={runProgress}>Progress dialog</button>
-        <button type="button" className="btn" onClick={toggleOffline} aria-pressed={offline}>{offline ? 'Back online' : 'Show the offline banner'}</button>
+      <h3>{t('objectPageDocs.banners')}</h3>
+      {banner && <Banner tone="info" title={t('objectPageDocs.information')} onClose={() => setBanner(false)} testId="demo-banner">{t('objectPageDocs.aBannerSitsInside')}</Banner>}
+      <Banner tone="success" title={t('objectPageDocs.done')}>{t('objectPageDocs.thePeriodWasClosed')}</Banner>
+      <Banner tone="warning" title={t('objectPageDocs.careful')} action={{ label: 'Review', onClick: () => toast.info('Reviewing.') }}>{t('objectPageDocs.threeRequestsAreOverdue')}</Banner>
+      <Banner tone="error" title={t('objectPageDocs.failed')}>{t('objectPageDocs.theConnectorDidNot')}</Banner>
+      <h3>{t('objectPageDocs.dialogs')}</h3>
+      <div className="toolbar" role="group" aria-label={t('objectPageDocs.dialogs')}>
+        <button type="button" className="btn" onClick={() => setConfirm('plain')}>{t('objectPageDocs.confirmation')}</button>
+        <button type="button" className="btn btn-danger" onClick={() => setConfirm('reason')}>{t('objectPageDocs.confirmationWithAReason')}</button>
+        <button type="button" className="btn" onClick={runProgress}>{t('objectPageDocs.progressDialog')}</button>
+        <button type="button" className="btn" onClick={toggleOffline} aria-pressed={offline}>{offline ? t('objectPageDocs.backOnline') : t('objectPageDocs.showTheOfflineBanner')}</button>
       </div>
-      <ConfirmDialog open={confirm === 'plain'} title="Close this period?" text="No more postings can be made to it. A reopen needs an approved request." confirmLabel="Close the period" onCancel={() => setConfirm(null)} onConfirm={async () => { setConfirm(null); toast.success('The period is closed.'); }} />
-      <ConfirmDialog open={confirm === 'reason'} title="Cancel this request?" text="A cancelled request cannot be changed. If it has a number, it keeps it." confirmLabel="Cancel request" danger reasonFor="cancel" onCancel={() => setConfirm(null)} onConfirm={async (p) => { setConfirm(null); toast.success(`Cancelled with the reason ${p.reasonCode}.`); }} />
-      <ProgressDialog open={progress !== null} title="Preparing the report" message="Collecting the figures of the month." value={progress} />
+      <ConfirmDialog open={confirm === 'plain'} title={t('objectPageDocs.closeThisPeriod')} text="No more postings can be made to it. A reopen needs an approved request." confirmLabel="Close the period" onCancel={() => setConfirm(null)} onConfirm={async () => { setConfirm(null); toast.success('The period is closed.'); }} />
+      <ConfirmDialog open={confirm === 'reason'} title={t('objectPageDocs.cancelThisRequest')} text="A cancelled request cannot be changed. If it has a number, it keeps it." confirmLabel="Cancel request" danger reasonFor="cancel" onCancel={() => setConfirm(null)} onConfirm={async (p) => { setConfirm(null); toast.success(`Cancelled with the reason ${p.reasonCode}.`); }} />
+      <ProgressDialog open={progress !== null} title={t('objectPageDocs.preparingTheReport')} message="Collecting the figures of the month." value={progress} />
 
-      <h3>Standard states</h3>
+      <h3>{t('objectPageDocs.standardStates')}</h3>
       <div className="gallery-states">
-        <figure><figcaption>Loading</figcaption><Skeleton label="Loading the sample" rows={2} /></figure>
-        <figure><figcaption>Empty</figcaption><EmptyState title="No requests yet" message="Start one to see the whole flow." action={{ label: 'New request', onClick: () => navigateTo('/admin/sample-requests?new=1') }} /></figure>
-        <figure><figcaption>Error with its correlation ID</figcaption><ErrorState title="Could not load the requests" error={fakeError} onRetry={() => toast.info('Trying again...')} /></figure>
-        <figure><figcaption>No permission</figcaption><NoPermission what="the audit trail" permission="core.audit.view" /></figure>
+        <figure><figcaption>{t('objectPageDocs.loading')}</figcaption><Skeleton label={t('objectPageDocs.loadingTheSample')} rows={2} /></figure>
+        <figure><figcaption>{t('objectPageDocs.empty')}</figcaption><EmptyState title={t('objectPageDocs.noRequestsYet')} message="Start one to see the whole flow." action={{ label: 'New request', onClick: () => navigateTo('/admin/sample-requests?new=1') }} /></figure>
+        <figure><figcaption>{t('objectPageDocs.errorWithItsCorrelation')}</figcaption><ErrorState title={t('objectPageDocs.couldNotLoadThe')} error={fakeError} onRetry={() => toast.info('Trying again...')} /></figure>
+        <figure><figcaption>{t('objectPageDocs.noPermission')}</figcaption><NoPermission what="the audit trail" permission="core.audit.view" /></figure>
       </div>
     </section>
   );

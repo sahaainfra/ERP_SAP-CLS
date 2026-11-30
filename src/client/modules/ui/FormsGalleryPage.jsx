@@ -6,6 +6,7 @@ import {
   SelectField, SignaturePad, SwitchField, TextareaField, TextField, TimeField, newRow, todayIst,
 } from '../../platform/forms/index.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // The Form Components Gallery (part 03.02, AC-01): every field type of the data-entry framework in each state (default, focus, error,
 // disabled, read-only), working, in the current theme and density; a line grid to try keyboard entry and paste from Excel; and what
@@ -63,42 +64,44 @@ const GRID_COLUMNS = [
 ];
 
 function Registry() {
+  const t = useT('uix');
   const reg = useFormRegistry();
   if (!reg.data) return <QueryState query={reg} what="the form registry" permission="a signed-in account" />;
   const { forms, lookups, duplicateChecks, createFrom } = reg.data;
   return (
     <div className="gallery-registry">
-      <div className="table-wrap"><table><caption>Form definitions ({forms.length})</caption><thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Version</th><th scope="col">Module</th></tr></thead>
+      <div className="table-wrap"><table><caption>{t('formsGallery.formDefinitions', { formsCount: forms.length ?? '' })})</caption><thead><tr><th scope="col">{t('formsGallery.code')}</th><th scope="col">{t('formsGallery.name')}</th><th scope="col">{t('formsGallery.version')}</th><th scope="col">{t('formsGallery.module')}</th></tr></thead>
         <tbody>{forms.map((f) => <tr key={f.code}><td data-label="Code"><code>{f.code}</code></td><td data-label="Name">{f.name}</td><td data-label="Version">{f.version}</td><td data-label="Module">{f.module}</td></tr>)}</tbody></table></div>
-      <div className="table-wrap"><table><caption>Lookups ({lookups.length})</caption><thead><tr><th scope="col">Address</th><th scope="col">Lists</th><th scope="col">Extra columns</th><th scope="col">Needs</th></tr></thead>
+      <div className="table-wrap"><table><caption>{t('formsGallery.lookups', { lookupsCount: lookups.length ?? '' })})</caption><thead><tr><th scope="col">{t('formsGallery.address')}</th><th scope="col">{t('formsGallery.lists')}</th><th scope="col">{t('formsGallery.extraColumns')}</th><th scope="col">{t('formsGallery.needs')}</th></tr></thead>
         <tbody>{lookups.map((l) => <tr key={l.path}><td data-label="Address"><code>{l.path}</code></td><td data-label="Lists">{l.label}</td><td data-label="Extra columns">{l.columns.join(', ') || '-'}</td><td data-label="Needs">{l.permission}</td></tr>)}</tbody></table></div>
-      <div className="table-wrap"><table><caption>Duplicate checks ({duplicateChecks.length})</caption><thead><tr><th scope="col">Name</th><th scope="col">Checks</th><th scope="col">Needs</th></tr></thead>
+      <div className="table-wrap"><table><caption>{t('formsGallery.duplicateChecks', { duplicateChecksCount: duplicateChecks.length ?? '' })})</caption><thead><tr><th scope="col">{t('formsGallery.name')}</th><th scope="col">{t('formsGallery.checks')}</th><th scope="col">{t('formsGallery.needs')}</th></tr></thead>
         <tbody>{duplicateChecks.map((d) => <tr key={d.name}><td data-label="Name"><code>{d.name}</code></td><td data-label="Checks">{d.label}</td><td data-label="Needs">{d.permission}</td></tr>)}</tbody></table></div>
-      <div className="table-wrap"><table><caption>Create from ({createFrom.length})</caption><thead><tr><th scope="col">New</th><th scope="col">Started from</th></tr></thead>
+      <div className="table-wrap"><table><caption>{t('formsGallery.createFrom', { createFromCount: createFrom.length ?? '' })})</caption><thead><tr><th scope="col">{t('formsGallery.new')}</th><th scope="col">{t('formsGallery.startedFrom')}</th></tr></thead>
         <tbody>{createFrom.map((c) => <tr key={`${c.target}-${c.source}`}><td data-label="New"><code>{c.target}</code></td><td data-label="Started from">{c.label} (<code>{c.source}</code>)</td></tr>)}</tbody></table></div>
     </div>
   );
 }
 
 export default function FormsGalleryPage() {
-  usePageTitle('Form Components');
+  const t = useT('uix');
+  usePageTitle(t('formsGallery.formComponents'));
   const [rows, setRows] = useState(() => [newRow({ description: 'TMT bar 12 mm', uom: 'MT', quantity: '2.5', unitRate: '58000', neededOn: today }), newRow()]);
   const [filter, setFilter] = useState('');
   const shown = COMPONENTS.map((c, i) => ({ ...c, i })).filter((c) => c.name.toLowerCase().includes(filter.trim().toLowerCase()));
   return (
     <section aria-labelledby="page-title" className="gallery">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Design System &rsaquo; Form Components</nav>
-      <PageHeader id="page-title" title={"Form Components"} subtitle={"Every field of the data-entry framework in each state, working: type, pick, paste and tab through them. They follow the theme and the density you chose under Appearance. Read-only values are shown as text, not as greyed-out boxes."} />
+      <nav aria-label={t('formsGallery.breadcrumb')} className="breadcrumb">{t('formsGallery.administrationDesignSystemForm')}</nav>
+      <PageHeader id="page-title" title={t('formsGallery.formComponents')} subtitle={t('formsGallery.everyFieldOfThe')} />
 
-      <h2 id="states-title">Fields in every state</h2>
+      <h2 id="states-title">{t('formsGallery.fieldsInEveryState')}</h2>
       <div className="toolbar">
-        <input type="search" aria-label="Find a component" placeholder="Find a component" value={filter} onChange={(e) => setFilter(e.target.value)} />
-        <span className="muted small">{shown.length} of {COMPONENTS.length} components</span>
+        <input type="search" aria-label={t('formsGallery.findAComponent')} placeholder={t('formsGallery.findAComponent')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <span className="muted small">{t('formsGallery.ofComponents', { shownCount: shown.length ?? '', COMPONENTSCount: COMPONENTS.length ?? '' })}</span>
       </div>
-      {shown.length === 0 && <div className="state"><h2>No component matches "{filter}"</h2><button type="button" className="btn" onClick={() => setFilter('')}>Show all</button></div>}
+      {shown.length === 0 && <div className="state"><h2>{t('formsGallery.noComponentMatches', { filter: filter ?? '' })}"</h2><button type="button" className="btn" onClick={() => setFilter('')}>{t('formsGallery.showAll')}</button></div>}
       <div className="gallery-table" role="table" aria-labelledby="states-title">
         <div className="gallery-row gallery-head" role="row">
-          <span role="columnheader">Component</span>
+          <span role="columnheader">{t('formsGallery.component')}</span>
           {STATES.map(([k, l]) => <span key={k} role="columnheader">{l}</span>)}
         </div>
         {shown.map((c) => (
@@ -109,25 +112,25 @@ export default function FormsGalleryPage() {
         ))}
       </div>
 
-      <h2 id="grid-title">Line-item grid</h2>
-      <p className="muted small">Tab and Shift+Tab move across, Enter and the arrow keys move down and up, Enter on the last row adds one, Alt+N inserts a row, Alt+D duplicates. Copy a block of rows in Excel and paste it into a cell: each line becomes a row and each column a field. The amount is calculated as you type and the total kept in the footer; the first column stays in view.</p>
-      <LineGrid id="gallery-lines" label="Sample items" columns={GRID_COLUMNS} rows={rows} onChange={setRows} maxRows={500} />
+      <h2 id="grid-title">{t('formsGallery.lineItemGrid')}</h2>
+      <p className="muted small">{t('formsGallery.tabAndShiftTab')}</p>
+      <LineGrid id="gallery-lines" label={t('formsGallery.sampleItems')} columns={GRID_COLUMNS} rows={rows} onChange={setRows} maxRows={500} />
 
-      <h2>Keyboard</h2>
+      <h2>{t('formsGallery.keyboard')}</h2>
       <div className="table-wrap">
         <table>
-          <caption className="visually-hidden">Keyboard use</caption>
-          <thead><tr><th scope="col">Where</th><th scope="col">Keys</th><th scope="col">What happens</th></tr></thead>
+          <caption className="visually-hidden">{t('formsGallery.keyboardUse')}</caption>
+          <thead><tr><th scope="col">{t('formsGallery.where')}</th><th scope="col">{t('formsGallery.keys')}</th><th scope="col">{t('formsGallery.whatHappens')}</th></tr></thead>
           <tbody>
-            <tr><td data-label="Where">Any field</td><td data-label="Keys"><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></td><td data-label="What happens">Next or previous field, in reading order</td></tr>
-            <tr><td data-label="Where">Lookup</td><td data-label="Keys"><kbd>↓</kbd> <kbd>↑</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd> <kbd>Page Down</kbd></td><td data-label="What happens">Open the list, move, choose, close, load more</td></tr>
-            <tr><td data-label="Where">Date</td><td data-label="Keys"><kbd>Alt+↓</kbd>, then arrows, <kbd>Page Up/Down</kbd>, <kbd>Home/End</kbd>, <kbd>Enter</kbd></td><td data-label="What happens">Open the calendar, move by day, week or month, choose; or type 31-10-2026</td></tr>
-            <tr><td data-label="Where">Line grid</td><td data-label="Keys"><kbd>Enter</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>Alt+N</kbd> <kbd>Alt+D</kbd> <kbd>Ctrl+V</kbd></td><td data-label="What happens">Down, up, insert a row, duplicate, paste rows from a spreadsheet</td></tr>
+            <tr><td data-label="Where">{t('formsGallery.anyField')}</td><td data-label="Keys"><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></td><td data-label="What happens">{t('formsGallery.nextOrPreviousField')}</td></tr>
+            <tr><td data-label="Where">{t('formsGallery.lookup')}</td><td data-label="Keys"><kbd>↓</kbd> <kbd>↑</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd> <kbd>Page Down</kbd></td><td data-label="What happens">{t('formsGallery.openTheListMove')}</td></tr>
+            <tr><td data-label="Where">{t('formsGallery.date')}</td><td data-label="Keys"><kbd>Alt+↓</kbd>{t('formsGallery.thenArrows')}{' '}<kbd>Page Up/Down</kbd>, <kbd>Home/End</kbd>, <kbd>Enter</kbd></td><td data-label="What happens">{t('formsGallery.openTheCalendarMove')}</td></tr>
+            <tr><td data-label="Where">{t('formsGallery.lineGrid')}</td><td data-label="Keys"><kbd>Enter</kbd> <kbd>↓</kbd> <kbd>↑</kbd> <kbd>Alt+N</kbd> <kbd>Alt+D</kbd> <kbd>Ctrl+V</kbd></td><td data-label="What happens">{t('formsGallery.downUpInsertA')}</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2>What the framework offers here</h2>
+      <h2>{t('formsGallery.whatTheFrameworkOffers')}</h2>
       <Registry />
     </section>
   );

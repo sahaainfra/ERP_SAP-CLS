@@ -6,6 +6,7 @@ import { Field, FormDialog, QueryState, errorInfo, usePageTitle } from '../core/
 import Icon from '../../platform/design/Icon.jsx';
 import { fmtDateTime } from '../../../shared/dates.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 const PLACEMENT = { sidebar: 'Menu', user_menu: 'Account menu', console: 'Technical Console' };
 const CONTEXT = { '': 'Not needed', project: 'A project', site: 'A site' };
@@ -30,9 +31,10 @@ function changesFrom(entry, data) {
 }
 
 function EditDialog({ entry, options, dialogRef, onDone }) {
+  const t = useT('uix');
   const propose = useProposeChange();
   const [error, setError] = useState(null);
-  if (!entry) return <dialog ref={dialogRef} className="dialog" aria-label="Edit navigation entry" />;
+  if (!entry) return <dialog ref={dialogRef} className="dialog" aria-label={t('navigationRegistry.editNavigationEntry')} />;
   const isGroup = entry.kind === 'group';
   const submit = (data) => {
     const changes = changesFrom(entry, data);
@@ -45,48 +47,49 @@ function EditDialog({ entry, options, dialogRef, onDone }) {
   };
   return (
     <FormDialog dialogRef={dialogRef} title={`Change ${entry.label}`} onSubmit={submit} error={error} busy={propose.isPending} submitLabel="Request change">
-      <p className="muted small">Code <code>{entry.code}</code>{entry.route ? <> opens <code>{entry.route}</code></> : ' (a group)'}. The change applies after another system administrator approves it.</p>
-      <Field label="Label" name="label" error={error}><input name="label" defaultValue={entry.label} required maxLength={60} /></Field>
-      <Field label="Label in Hindi" name="labelHi" error={error}><input name="labelHi" defaultValue={entry.labelHi ?? ''} maxLength={60} /></Field>
-      <Field label="Icon" name="icon" error={error}>
-        <select name="icon" defaultValue={entry.icon ?? ''}><option value="">None</option>{options.icons.map((i) => <option key={i}>{i}</option>)}</select>
+      <p className="muted small">{t('navigationRegistry.code')}{' '}<code>{entry.code}</code>{entry.route ? <>{' '}{t('navigationRegistry.opens')}{' '}<code>{entry.route}</code></> : " " + t('navigationRegistry.aGroup')}{t('navigationRegistry.theChangeAppliesAfter')}</p>
+      <Field label={t('navigationRegistry.label')} name="label" error={error}><input name="label" defaultValue={entry.label} required maxLength={60} /></Field>
+      <Field label={t('navigationRegistry.labelInHindi')} name="labelHi" error={error}><input name="labelHi" defaultValue={entry.labelHi ?? ''} maxLength={60} /></Field>
+      <Field label={t('navigationRegistry.icon')} name="icon" error={error}>
+        <select name="icon" defaultValue={entry.icon ?? ''}><option value="">{t('navigationRegistry.none')}</option>{options.icons.map((i) => <option key={i}>{i}</option>)}</select>
       </Field>
-      <Field label="Order in its group" name="sortOrder" error={error}><input name="sortOrder" type="number" min="0" defaultValue={entry.sortOrder} /></Field>
+      <Field label={t('navigationRegistry.orderInItsGroup')} name="sortOrder" error={error}><input name="sortOrder" type="number" min="0" defaultValue={entry.sortOrder} /></Field>
       {!isGroup && (
         <>
-          <Field label="Group" name="parentCode" error={error}>
+          <Field label={t('navigationRegistry.group')} name="parentCode" error={error}>
             <select name="parentCode" defaultValue={entry.parentCode}>{options.groups.map((g) => <option key={g.code} value={g.code}>{g.label}</option>)}</select>
           </Field>
-          <Field label="Permission key" name="permissionKey" error={error} hint="'self' means any signed-in person. Only Home and Profile may have none.">
+          <Field label={t('navigationRegistry.permissionKey')} name="permissionKey" error={error} hint="'self' means any signed-in person. Only Home and Profile may have none.">
             <select name="permissionKey" defaultValue={entry.permissionKey ?? ''}>
-              {['home', 'profile'].includes(entry.code) && <option value="">None</option>}
+              {['home', 'profile'].includes(entry.code) && <option value="">{t('navigationRegistry.none')}</option>}
               {options.permissions.map((p) => <option key={p}>{p}</option>)}
             </select>
           </Field>
-          <Field label="Feature flag" name="featureFlag" error={error}>
-            <select name="featureFlag" defaultValue={entry.featureFlag ?? ''}><option value="">None</option>{options.flags.map((f) => <option key={f}>{f}</option>)}</select>
+          <Field label={t('navigationRegistry.featureFlag')} name="featureFlag" error={error}>
+            <select name="featureFlag" defaultValue={entry.featureFlag ?? ''}><option value="">{t('navigationRegistry.none')}</option>{options.flags.map((f) => <option key={f}>{f}</option>)}</select>
           </Field>
-          <Field label="Needs a working context" name="requiresContext" error={error}>
+          <Field label={t('navigationRegistry.needsAWorkingContext')} name="requiresContext" error={error}>
             <select name="requiresContext" defaultValue={entry.requiresContext ?? ''}>{Object.entries(CONTEXT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </Field>
-          <Field label="Search keywords" name="keywords" error={error}><input name="keywords" defaultValue={entry.keywords ?? ''} maxLength={300} /></Field>
-          <Field label="Keyboard shortcut (g then a letter)" name="shortcut" error={error}><input name="shortcut" defaultValue={entry.shortcut ?? ''} maxLength={1} pattern="[a-z]" /></Field>
-          <label className="check"><input type="checkbox" name="mobileVisible" defaultChecked={entry.mobileVisible} /> Show in the menu on phones</label>
-          <label className="check"><input type="checkbox" name="tile" defaultChecked={entry.tile} /> Offer as a tile on the launchpad</label>
+          <Field label={t('navigationRegistry.searchKeywords')} name="keywords" error={error}><input name="keywords" defaultValue={entry.keywords ?? ''} maxLength={300} /></Field>
+          <Field label={t('navigationRegistry.keyboardShortcutGThen')} name="shortcut" error={error}><input name="shortcut" defaultValue={entry.shortcut ?? ''} maxLength={1} pattern="[a-z]" /></Field>
+          <label className="check"><input type="checkbox" name="mobileVisible" defaultChecked={entry.mobileVisible} />{' '}{t('navigationRegistry.showInTheMenu')}</label>
+          <label className="check"><input type="checkbox" name="tile" defaultChecked={entry.tile} />{' '}{t('navigationRegistry.offerAsATile')}</label>
         </>
       )}
-      <label className="check"><input type="checkbox" name="isActive" defaultChecked={entry.isActive} /> Active</label>
+      <label className="check"><input type="checkbox" name="isActive" defaultChecked={entry.isActive} />{' '}{t('navigationRegistry.active')}</label>
     </FormDialog>
   );
 }
 
 function HistoryDialog({ code, dialogRef }) {
+  const t = useT('uix');
   const h = useRegistryHistory(code);
   return (
-    <dialog ref={dialogRef} className="dialog" aria-label="Change history">
-      <h2>Change history{code ? `: ${code}` : ''}</h2>
+    <dialog ref={dialogRef} className="dialog" aria-label={t('navigationRegistry.changeHistory')}>
+      <h2>{t('navigationRegistry.changeHistory')}{code ? `: ${code}` : ''}</h2>
       {code && <QueryState query={h} what="the change history" />}
-      {h.data && h.data.length === 0 && <p className="muted">This entry has not been changed since it was seeded.</p>}
+      {h.data && h.data.length === 0 && <p className="muted">{t('navigationRegistry.thisEntryHasNot')}</p>}
       {h.data?.length > 0 && (
         <ol className="history">
           {h.data.map((a) => (
@@ -97,18 +100,19 @@ function HistoryDialog({ code, dialogRef }) {
           ))}
         </ol>
       )}
-      <div className="actions"><button type="button" className="btn" onClick={() => dialogRef.current?.close()}>Close</button></div>
+      <div className="actions"><button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{t('navigationRegistry.close')}</button></div>
     </dialog>
   );
 }
 
 function Pending({ pending, me }) {
+  const t = useT('uix');
   const decide = useDecideChange();
   const [comment, setComment] = useState({});
-  if (pending.length === 0) return <p className="muted">No changes are waiting for approval.</p>;
+  if (pending.length === 0) return <p className="muted">{t('navigationRegistry.noChangesAreWaiting')}</p>;
   return (
-    <table className="grid" aria-label="Changes waiting for approval">
-      <thead><tr><th>Entry</th><th>Change</th><th>Requested by</th><th>Reason</th><th>Decision</th></tr></thead>
+    <table className="grid" aria-label={t('navigationRegistry.changesWaitingForApproval')}>
+      <thead><tr><th>{t('navigationRegistry.entry')}</th><th>{t('navigationRegistry.change')}</th><th>{t('navigationRegistry.requestedBy')}</th><th>{t('navigationRegistry.reason')}</th><th>{t('navigationRegistry.decision')}</th></tr></thead>
       <tbody>
         {pending.map((p) => {
           const own = p.requestedBy === me;
@@ -119,11 +123,11 @@ function Pending({ pending, me }) {
               <td>{p.requestedBy}</td>
               <td>{p.reason}</td>
               <td>
-                {own ? <span className="muted">Waiting for another administrator</span> : (
+                {own ? <span className="muted">{t('navigationRegistry.waitingForAnotherAdministrator')}</span> : (
                   <>
-                    <input aria-label={`Comment for request ${p.id}`} placeholder="Comment (needed to reject)" value={comment[p.id] ?? ''} onChange={(e) => setComment({ ...comment, [p.id]: e.target.value })} />
-                    <button type="button" className="btn btn-small btn-primary" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'approve', comment: comment[p.id] || 'Approved' })}>Approve</button>
-                    <button type="button" className="btn btn-small btn-danger" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'reject', comment: comment[p.id] ?? '' })}>Reject</button>
+                    <input aria-label={`Comment for request ${p.id}`} placeholder={t('navigationRegistry.commentNeededToReject')} value={comment[p.id] ?? ''} onChange={(e) => setComment({ ...comment, [p.id]: e.target.value })} />
+                    <button type="button" className="btn btn-small btn-primary" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'approve', comment: comment[p.id] || 'Approved' })}>{t('navigationRegistry.approve')}</button>
+                    <button type="button" className="btn btn-small btn-danger" disabled={decide.isPending} onClick={() => decide.mutate({ id: p.id, action: 'reject', comment: comment[p.id] ?? '' })}>{t('navigationRegistry.reject')}</button>
                     {decide.isError && decide.variables?.id === p.id && <span className="field-error" role="alert">{errorInfo(decide.error).form}</span>}
                   </>
                 )}
@@ -138,7 +142,8 @@ function Pending({ pending, me }) {
 
 /** Administration: the navigation registry (FR-01, AC-05): order, labels, icons, permissions and flags, changed by request and approval. */
 export default function NavigationRegistryPage({ session }) {
-  usePageTitle('Navigation Registry');
+  const t = useT('uix');
+  usePageTitle(t('navigationRegistry.navigationRegistry'));
   const reg = useRegistry();
   const importer = useImportRegistry();
   const [q, setQ] = useState('');
@@ -182,56 +187,55 @@ export default function NavigationRegistryPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <PageHeader id="page-title" title={"Navigation Registry"} subtitle={"What the menu holds, for every role: each page with its group, order, icon, permission key and feature flag. A change is a request that another system administrator approves; it is audited with the old and new values."} />
+      <PageHeader id="page-title" title={t('navigationRegistry.navigationRegistry')} subtitle={t('navigationRegistry.whatTheMenuHolds')} />
       {notice && <Banner tone="success" onClose={() => setNotice('')} testId="registry-notice">{notice}</Banner>}
       <QueryState query={reg} what="the navigation registry" permission="ui.nav.manage" />
       {reg.data && (
         <>
           <div className="toolbar" role="search">
-            <label className="shell-field"><span>Find an entry</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Label, code, route or permission" /></label>
-            <label className="shell-field"><span>Shown in</span>
-              <select value={placement} onChange={(e) => setPlacement(e.target.value)}><option value="">Everywhere</option>{Object.entries(PLACEMENT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            <label className="shell-field"><span>{t('navigationRegistry.findAnEntry')}</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('navigationRegistry.labelCodeRouteOr')} /></label>
+            <label className="shell-field"><span>{t('navigationRegistry.shownIn')}</span>
+              <select value={placement} onChange={(e) => setPlacement(e.target.value)}><option value="">{t('navigationRegistry.everywhere')}</option>{Object.entries(PLACEMENT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             </label>
-            <button type="button" className="btn" onClick={download}><Icon name="erp.action.export" size={14} /> Export settings</button>
+            <button type="button" className="btn" onClick={download}><Icon name="erp.action.export" size={14} />{' '}{t('navigationRegistry.exportSettings')}</button>
           </div>
           <div className="table-wrap">
-            <table className="grid" aria-label="Navigation entries">
-              <thead><tr><th>Entry</th><th>Where</th><th>Route</th><th>Permission</th><th>Flag</th><th>Order</th><th>Phones</th><th>Status</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
+            <table className="grid" aria-label={t('navigationRegistry.navigationEntries')}>
+              <thead><tr><th>{t('navigationRegistry.entry')}</th><th>{t('navigationRegistry.where')}</th><th>{t('navigationRegistry.route')}</th><th>{t('navigationRegistry.permission')}</th><th>{t('navigationRegistry.flag')}</th><th>{t('navigationRegistry.order')}</th><th>{t('navigationRegistry.phones')}</th><th>{t('navigationRegistry.status')}</th><th><span className="visually-hidden">{t('navigationRegistry.actions')}</span></th></tr></thead>
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.code} data-code={e.code} className={e.kind === 'group' ? 'row-group' : undefined}>
-                    <td>{e.icon && <Icon name={e.icon} size={16} />} <strong>{e.label}</strong><div className="muted small"><code>{e.code}</code>{e.kind === 'page' && e.groupLabel ? ` in ${e.groupLabel}` : ' (group)'}</div></td>
+                    <td>{e.icon && <Icon name={e.icon} size={16} />} <strong>{e.label}</strong><div className="muted small"><code>{e.code}</code>{e.kind === 'page' && e.groupLabel ? ` in ${e.groupLabel}` : " " + t('navigationRegistry.group2')}</div></td>
                     <td>{PLACEMENT[e.placement]}</td>
                     <td>{e.route ? <code>{e.route}</code> : ''}</td>
-                    <td>{e.permissionKey ? <code>{e.permissionKey}</code> : e.kind === 'page' ? 'None (allowed)' : ''}</td>
+                    <td>{e.permissionKey ? <code>{e.permissionKey}</code> : e.kind === 'page' ? t('navigationRegistry.noneAllowed') : ''}</td>
                     <td>{e.featureFlag ? <code>{e.featureFlag}</code> : ''}</td>
                     <td>{e.sortOrder}</td>
-                    <td>{e.kind === 'page' ? (e.mobileVisible ? 'Yes' : 'No') : ''}</td>
-                    <td>{e.isActive ? 'Active' : 'Hidden'}</td>
+                    <td>{e.kind === 'page' ? (e.mobileVisible ? t('navigationRegistry.yes') : t('navigationRegistry.no')) : ''}</td>
+                    <td>{e.isActive ? t('navigationRegistry.active') : t('navigationRegistry.hidden')}</td>
                     <td>
-                      <button type="button" className="btn btn-small" onClick={() => edit(e)} aria-label={`Change ${e.label}`}>Change</button>
-                      <button type="button" className="btn btn-small" onClick={() => history(e)} aria-label={`History of ${e.label}`}>History</button>
+                      <button type="button" className="btn btn-small" onClick={() => edit(e)} aria-label={`Change ${e.label}`}>{t('navigationRegistry.change')}</button>
+                      <button type="button" className="btn btn-small" onClick={() => history(e)} aria-label={`History of ${e.label}`}>{t('navigationRegistry.history')}</button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {rows.length === 0 && <EmptyState title="No entry matches" message="Clear the search to see every entry." />}
+            {rows.length === 0 && <EmptyState title={t('navigationRegistry.noEntryMatches')} message="Clear the search to see every entry." />}
           </div>
-          <h2>Waiting for approval</h2>
+          <h2>{t('navigationRegistry.waitingForApproval')}</h2>
           <Pending pending={reg.data.pending} me={session.user} />
-          <h2>Import settings</h2>
-          <p className="muted small">Choose a file made with Export settings. Nothing is written directly: each difference becomes a change request for another administrator to approve.</p>
+          <h2>{t('navigationRegistry.importSettings')}</h2>
+          <p className="muted small">{t('navigationRegistry.chooseAFileMade')}</p>
           <div className="toolbar">
-            <label className="shell-field"><span>Reason for the import</span><input ref={importReasonRef} maxLength={500} placeholder="At least 5 characters" /></label>
-            <label className="btn" htmlFor="registry-import">Choose a settings file</label>
+            <label className="shell-field"><span>{t('navigationRegistry.reasonForTheImport')}</span><input ref={importReasonRef} maxLength={500} placeholder={t('navigationRegistry.atLeast5Characters')} /></label>
+            <label className="btn" htmlFor="registry-import">{t('navigationRegistry.chooseASettingsFile')}</label>
             <input id="registry-import" ref={fileRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={upload} />
           </div>
           {importError && <p className="field-error" role="alert">{importError}</p>}
           {importResult && (
-            <Banner tone={importResult.errors.length ? 'warning' : 'success'} title="Import result" testId="import-result">
-              {importResult.requested.length} change request(s) raised, {importResult.unchanged.length} entries unchanged, {importResult.errors.length} not accepted.
-              {importResult.errors.length > 0 && <ul>{importResult.errors.map((x) => <li key={x.code}><code>{x.code}</code>: {x.message}</li>)}</ul>}
+            <Banner tone={importResult.errors.length ? 'warning' : 'success'} title={t('navigationRegistry.importResult')} testId="import-result">
+              {t('navigationRegistry.changeRequestSRaised', { requestedCount: importResult.requested.length ?? '', unchangedCount: importResult.unchanged.length ?? '', errorsCount: importResult.errors.length ?? '' })}{importResult.errors.length > 0 && <ul>{importResult.errors.map((x) => <li key={x.code}><code>{x.code}</code>: {x.message}</li>)}</ul>}
             </Banner>
           )}
         </>
