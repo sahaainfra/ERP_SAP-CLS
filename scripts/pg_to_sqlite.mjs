@@ -34,10 +34,11 @@ const db = new DatabaseSync(resolve(out));
 const report = { from: schema, template, out, startedAt: new Date().toISOString(), steps: {}, tables: [], problems: [] };
 const time = async (step, fn) => { const t = performance.now(); const r = await fn(); report.steps[step] = Math.round(performance.now() - t); return r; };
 
-const objects = tpl.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid").all();
+/** @type {{ type: string, name: string, tbl_name: string, sql: string }[]} */
+const objects = /** @type {any} */ (tpl.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid").all());
 const virtual = objects.filter((o) => o.type === 'table' && /CREATE\s+VIRTUAL\s+TABLE/i.test(o.sql));
 const shadow = (n) => virtual.some((v) => n !== v.name && n.startsWith(`${v.name}_`));
-const externalContent = new Map(virtual.map((v) => [v.name, /content\s*=\s*'?(\w+)'?/i.exec(v.sql)?.[1] ?? null]).filter(([, c]) => c));
+const externalContent = new Map(/** @type {[string, string][]} */ (virtual.map((v) => [v.name, /content\s*=\s*'?(\w+)'?/i.exec(v.sql)?.[1] ?? null]).filter(([, c]) => c)));
 
 // 1. schema
 await time('schema', () => {

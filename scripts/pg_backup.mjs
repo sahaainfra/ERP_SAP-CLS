@@ -30,7 +30,7 @@ const words = (s) => s.match(/(?:[^\s"]+|"[^"]*")+/g).map((w) => w.replace(/^"|"
 const dumpCmd = words(opt('pg-dump-cmd', `pg_dump --dbname=${url}`));
 const restoreCmd = words(opt('pg-restore-cmd', 'pg_restore'));
 const sha = (f) => new Promise((ok, no) => { const h = createHash('sha256'); createReadStream(f).on('data', (d) => h.update(d)).on('end', () => ok(h.digest('hex'))).on('error', no); });
-const run = (cmd, extra, { stdin = null, stdout = null } = {}) => new Promise((ok, no) => {
+const run = (cmd, extra, { stdin = null, stdout = null } = {}) => /** @type {Promise<void>} */ (new Promise((ok, no) => {
   const p = spawn(cmd[0], [...cmd.slice(1), ...extra], { stdio: [stdin ? 'pipe' : 'ignore', stdout ? 'pipe' : 'ignore', 'pipe'] });
   let err = '';
   p.stderr.on('data', (d) => { err += d; });
@@ -38,7 +38,7 @@ const run = (cmd, extra, { stdin = null, stdout = null } = {}) => new Promise((o
   if (stdout) waits.push(pipeline(p.stdout, createWriteStream(stdout)));
   if (stdin) waits.push(pipeline(createReadStream(stdin), p.stdin));
   p.on('close', async (code) => { await Promise.all(waits).catch(() => {}); return code === 0 ? ok() : no(new Error(`${cmd[0]} exited ${code}: ${err.trim().slice(0, 400)}`)); });
-});
+}));
 
 const pg = (await import('pg')).default;
 const asText = { getTypeParser: (oid, f) => (oid === 20 ? (v) => v : pg.types.getTypeParser(oid, f)) };
