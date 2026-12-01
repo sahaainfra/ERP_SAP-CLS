@@ -1274,3 +1274,13 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **Phone copies.** The phone keeps two masters: the vehicles waiting for a receipt with their order lines, and the supervisor's crews with their members.
 - **Pages.** The existing Create GRN and Crew Punch pages use these when there is no connection. No new page.
 - **Flag.** Everything is behind `ff.field.pack66`. The command schema now also accepts a list of plain values, such as member ids.
+
+**ADR-819 The business threads are driven through the public API in a job of their own (PACK-67).**
+- **Why.** The 30.01 verifier checks hand-offs on seeded rows. That proves the links, but not that a person can carry a document from one module to the next.
+- **The tests.** `tests/threads/` drives each thread with HTTP calls as the people who do each step. Each approval is acted in the workflow inbox by its approvers. Only masters (and, where noted, an upstream document) are seeded.
+- **What each step checks:**
+  - the business balance: stock, order balance, receivable, bank, TDS;
+  - that the ledger balances, debits = credits, over the approved journals.
+- **The run.** `npm run erp:threads` runs these together with the thread tests that already lived in modules: payroll posting, the WorkChat approval card, plant fuel.
+- **In CI.** The `threads` job runs on every pull request and is required by `verify`, so a broken hand-off fails as a thread, by name.
+- **Coverage.** `docs/erp/threads/API_THREADS.md` marks each step DRIVEN, SEEDED or NOT DRIVEN with its reason. A gap found while driving is a defect, held by a `test.todo` (D-947).
