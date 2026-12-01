@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { isolatedCompany } from './fixtures.js';
 
 // Audit AUD-DEF-009: in staging and production a flag change waits for a second person. The test installation applies changes at once, so a
 // waiting change is put in place as staging would record it; the requester sees it and may cancel, an IT administrator approves it.
-test('a flag change waiting for approval: the requester cannot approve it, an IT administrator applies it', async ({ page }, info) => {
-  // company 1, as the other flag specs; the change switches on the page's own flag (already on), so no other spec is affected
-  const company = 1; const docNo = `FLG/E2E-${info.project.name === 'mobile' ? 'M' : 'D'}`;
+test('a flag change waiting for approval: the requester cannot approve it, an IT administrator applies it', async ({ page, request }, info) => {
+  // D-908: a company of its own; the change switches on the page's own flag for that company only
+  const company = (await isolatedCompany(request, 'FLG', info)).id; const docNo = `FLG/E2E-${info.project.name === 'mobile' ? 'M' : 'D'}`;
   const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;');
   let id;
   try {

@@ -40,7 +40,7 @@ const all = [
   { id: 'golden', title: 'Golden-output comparison', cmd: [node, 'scripts/golden.mjs'] },
   { id: 'secret-scan', title: 'Secret scan', cmd: [node, 'scripts/secret_scan.mjs'] },
   { id: 'guides', title: 'Site role guides and video scripts current with their source (PACK-51)', cmd: [node, 'scripts/build_guides.mjs', '--check'] },
-  { id: 'e2e-isolation', title: 'E2E specs own their data: no more specs share company 1 than today (PACK-48 ratchet)', cmd: [node, 'scripts/e2e_isolation_audit.mjs', '--max', '54'] },
+  { id: 'e2e-isolation', title: 'E2E specs own their data: none writes into the shared company 1, no two reserve the same company id (PACK-48, D-908)', cmd: [node, 'scripts/e2e_isolation_audit.mjs', '--max', '0'] },
   { id: 'scope-probe-fresh', title: 'Cross-company probe of every read and write route on a freshly migrated database (PACK-46)', cmd: [node, 'scripts/scope_probe.mjs', '--fresh', '--out', 'reports/scope-probe-fresh.json'] },
 ];
 if (args.includes('--with-audit')) {
