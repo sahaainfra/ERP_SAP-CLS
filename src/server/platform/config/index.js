@@ -6,6 +6,10 @@ const schema = z.object({
   NODE_ENV: z.enum(ENVIRONMENTS),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_PATH: z.string().min(1),
+  // PACK-54 (ADR-809): the database engine. sqlite is the only one the whole application runs on; postgres is refused until every module is on
+  // the async data access layer (scripts/db_inventory.mjs counts what is left), and is used today only by tests through PG_TEST_URL.
+  DB_ENGINE: z.enum(['sqlite', 'postgres']).default('sqlite'),
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must be a postgres:// connection string').optional(),
   ERP_ENVIRONMENT: z.enum(ENVIRONMENTS).optional(),
   AUTH_MODE: z.enum(['dev-headers', 'iam']).default('dev-headers'),
   ERP_DEMO_SEED: z.enum(['true', 'false']).default('false'),
@@ -57,6 +61,8 @@ export function loadConfig(env = process.env) {
     environment: c.ERP_ENVIRONMENT ?? nodeEnv,
     port: c.PORT,
     databasePath: c.DATABASE_PATH,
+    dbEngine: c.DB_ENGINE,
+    databaseUrl: c.DATABASE_URL ?? null,
     authMode: c.AUTH_MODE,
     demoSeed: c.ERP_DEMO_SEED === 'true',
     sandbox: c.ERP_SANDBOX === 'true',
@@ -101,6 +107,9 @@ export function loadConfig(env = process.env) {
   }
   if (Boolean(c.PUSH_VAPID_PUBLIC_KEY) !== Boolean(c.PUSH_VAPID_PRIVATE_KEY)) {
     problems.push('PUSH_VAPID_PUBLIC_KEY and PUSH_VAPID_PRIVATE_KEY must be set together.');
+  }
+  if (config.dbEngine === 'postgres') {
+    problems.push(`DB_ENGINE=postgres is not available yet: only the holidays module runs on the async data access layer, the rest of the application still reads and writes SQLite directly (ADR-809, scripts/db_inventory.mjs). Set DB_ENGINE=sqlite.${config.databaseUrl ? '' : ' It would also need DATABASE_URL.'}`);
   }
   if (config.databasePath === ':memory:' && nodeEnv !== 'test') {
     problems.push('DATABASE_PATH=:memory: is only allowed when NODE_ENV=test.');
