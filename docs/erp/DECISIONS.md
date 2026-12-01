@@ -1199,3 +1199,14 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
   - its manifest must show 0 residual, and Ansible refuses any other file.
 - **Tooling.** Terraform pins the AWS provider at 5.94.1; Ansible runs from the `ansible` 11 package.
 - **Nothing is provisioned** without the owner's written approval (pack scope).
+
+**ADR-813 Telugu as a full language of a person: data, payslip and notifications; the catalogue grows only through reviewed translation (PACK-59).**
+- **Database.** Migration 476 rebuilds `iam_user_profiles`, `pay_payslips` and `man_manuals` so their language accepts `te`, following migration 454 and ADR-74. No table, trigger or view refers to them; `iam_users` itself holds no language, so its 34 references were never at stake. User management offers Telugu.
+- **Notifications** follow the person's language, as `platform/i18n` does: their screen preference, else their profile, else English (D-932).
+- **Telugu payslip** (`ff.pay.pack59`, off by default):
+  - When the employee's first language is Telugu, or Telugu is asked for, the payslip is drawn by the shaped A4 layout of PACK-36. HarfBuzz with Noto Sans Telugu places vowel signs and conjuncts correctly, which the template renderer cannot do (D-913). It uses the Telugu labels and adds the verification code.
+  - It is then password-protected and recorded through the same `generateOne` path as every official document: version, verification code, storage, audit and event. A caller inside the server may now pass `render`; requests from outside cannot.
+- **Catalogue split.** The Telugu catalogue is split per area like Hindi and English (44 areas, the joined object unchanged), and the client fetches the areas in parallel.
+- **Coverage and glossary.** `scripts/i18n_coverage.mjs` reports coverage per namespace and checks the glossary (`src/shared/i18n/glossary.js`: DPR, GRN, BOQ, GST, PDF and the rest stay in Latin letters). The stage `i18n-coverage` is a ratchet: no namespace may lose translations and no glossary finding may grow. It fixed six Telugu texts that had transliterated PDF, GST and TDS.
+- **No machine translation.** New Telugu text comes only through the translators' workbook. The export of the missing texts of a language and namespace names the glossary terms per row; the import is one change that a second person approves. No machine translation is published.
+- **Hard-coded text.** User-visible English in plain client `.js` files is counted per module and may only go down (`i18n-hardcoded`).
