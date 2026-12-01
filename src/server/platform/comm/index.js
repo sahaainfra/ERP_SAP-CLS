@@ -8,6 +8,7 @@ import { createParameterStore } from '../parameters/index.js';
 import { notificationsOf, render } from '../notify/index.js';
 import { workflowOf } from '../workflow/index.js';
 import { parseWebhook } from './providers.js';
+import { smsParts } from './sms.js';
 
 import { todayIST } from '../../../shared/dates.js';
 /**
@@ -229,6 +230,10 @@ function createComm(db) {
         const t = sentTimes.get(`${row.company_id}:${row.channel}`) ?? [];
         t.push(Date.now());
         sentTimes.set(`${row.company_id}:${row.channel}`, t);
+        // PACK-60: what it cost: the parts of a text message (Unicode goes 70 characters a part), else one; at the company's price of the day
+        const units = row.channel === 'SMS' ? smsParts(payload.body ?? '').parts : row.channel === 'PUSH' ? 0 : 1;
+        const price = row.channel === 'PUSH' ? 0 : Number(param({ EMAIL: 'comm.cost.email_paise', SMS: 'comm.cost.sms_part_paise', WHATSAPP: 'comm.cost.whatsapp_paise' }[row.channel], row.company_id) ?? 0);
+        db.prepare('INSERT OR REPLACE INTO comm_message_costs (message_id, company_id, channel, units, cost_paise, sent_on) VALUES (?, ?, ?, ?, ?, ?)').run(row.id, row.company_id, row.channel, units, units * price, todayIST(now()));
         db.prepare("UPDATE comm_messages SET status = 'SENT', connector_code = ?, provider_msg_id = ?, attempts = ?, last_error = NULL, payload_json = NULL, route_json = ?, sent_at = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(done.connector, done.providerMsgId, row.attempts + 1, JSON.stringify(trail), stamp, stamp, row.id);
         event('comm.message.sent', { ...row, connector_code: done.connector }, { connector: done.connector, failover: trail.length > 1 });
         result.sent += 1;
@@ -288,6 +293,8 @@ function createComm(db) {
           if (status && setStatus(row, status, ev.at, ev.error)) out.updated += 1; else out.ignored += 1;
           continue;
         }
+        // PACK-60: the provider says the person unsubscribed or reported the e-mail as spam: no more e-mail to that address until they opt in again
+        if (ev.kind === 'optout') { setConsent({ companyId, address: normaliseAddress(channel, ev.from), channel, status: 'OPT_OUT', source: 'API', actor: `webhook:${connectorCode}` }); out.consents += 1; continue; }
         const from = normaliseAddress(channel, ev.from);
         const text = ev.body.trim();
         if (channel !== 'EMAIL' && STOP.test(text)) { setConsent({ companyId, address: from, channel, status: 'OPT_OUT', source: 'STOP_KEYWORD', actor: `webhook:${connectorCode}` }); out.consents += 1; }

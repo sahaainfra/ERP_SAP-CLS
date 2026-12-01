@@ -1,0 +1,9 @@
+{
+  "delivered": { "msgid": "3a6b9c2e-1f0d-4e8a-9b7c-2d5e8f1a0c3b", "number": "919812345678", "status": "DELIVRD", "done_date": "2026-12-01T10:15:04+05:30", "err": "000" },
+  "batch": { "data": [
+    { "message_id": "msg-0001", "number": "919812345678", "status": "UNDELIV", "error_code": "002" },
+    { "message_id": "msg-0002", "number": "919812345679", "status": "EXPIRED", "error_code": "027" },
+    { "message_id": "msg-0003", "number": "919812345670", "status": "REJECTD", "error_code": "DLT-TEMPLATE-MISMATCH" },
+    { "message_id": "msg-0004", "number": "919812345671", "status": "SUBMITTED" }
+  ] }
+}

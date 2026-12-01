@@ -1,0 +1,15 @@
+{
+  "note": "Postfix 3.x submission service on port 587; the replies a client receives, in order, for EHLO / STARTTLS / EHLO / AUTH PLAIN / MAIL / RCPT / DATA / message / QUIT",
+  "greeting": "220 smtp.example.com ESMTP Postfix (Ubuntu)",
+  "ehloBeforeTls": ["250-smtp.example.com", "250-PIPELINING", "250-SIZE 10240000", "250-VRFY", "250-ETRN", "250-STARTTLS", "250-ENHANCEDSTATUSCODES", "250-8BITMIME", "250-DSN", "250-SMTPUTF8", "250 CHUNKING"],
+  "starttls": "220 2.0.0 Ready to start TLS",
+  "ehloAfterTls": ["250-smtp.example.com", "250-PIPELINING", "250-SIZE 10240000", "250-VRFY", "250-ETRN", "250-AUTH PLAIN LOGIN", "250-ENHANCEDSTATUSCODES", "250-8BITMIME", "250-DSN", "250-SMTPUTF8", "250 CHUNKING"],
+  "auth": "235 2.7.0 Authentication successful",
+  "mailFrom": "250 2.1.0 Ok",
+  "rcptTo": "250 2.1.5 Ok",
+  "rcptUnknown": "550 5.1.1 <nobody@example.com>: Recipient address rejected: User unknown in virtual mailbox table",
+  "rcptGreylisted": "450 4.7.1 <later@example.com>: Recipient address rejected: Greylisted, see http://postgrey.schweikert.ch/help/example.com.html",
+  "data": "354 End data with <CR><LF>.<CR><LF>",
+  "queued": "250 2.0.0 Ok: queued as 4ZKX8M1abcz9",
+  "quit": "221 2.0.0 Bye"
+}

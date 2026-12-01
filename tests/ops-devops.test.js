@@ -69,7 +69,7 @@ test('FR-04 FR-05 AC-01 runbooks: every file synced as a version; submitted by D
   const t = await boot();
   const s = await t.call(devops, 'POST', '/runbooks/sync', {}); assert.equal(s.status, 201); assert.ok(s.json.data.files >= 13); assert.equal(s.json.data.drafts, s.json.data.files);
   assert.equal((await t.call(devops, 'POST', '/runbooks/sync', {})).json.data.drafts, 0, 'nothing changed');
-  for (const code of ['deploy', 'rollback', 'restore', 'scale', 'rotate-secrets', 'certificate-renewal', 'incident-response', 'period-end-support', 'payroll-day-support', 'support-model', 'environments', 'dead-letter-drill', 'postgres-cutover', 'object-storage', 'provision-hosting']) { // PACK-57: object-storage
+  for (const code of ['deploy', 'rollback', 'restore', 'scale', 'rotate-secrets', 'certificate-renewal', 'incident-response', 'period-end-support', 'payroll-day-support', 'support-model', 'environments', 'dead-letter-drill', 'postgres-cutover', 'object-storage', 'provision-hosting', 'email-deliverability']) { // PACK-57: object-storage
     const sub = await t.call(devops, 'POST', `/runbooks/${code}/submit`, { reason: 'Reviewed with the operations team' }); assert.equal(sub.status, 201, `${code}: ${JSON.stringify(sub.json)}`);
     assert.equal((await t.call(devops, 'POST', `/runbook-requests/${sub.json.data.request.id}/act`, { action: 'approve' })).status, 403, 'the submitter never approves');
     assert.equal((await t.call(sys, 'POST', `/runbook-requests/${sub.json.data.request.id}/act`, { action: 'approve', comment: 'Approved' })).json.data.status, 'APPROVED');

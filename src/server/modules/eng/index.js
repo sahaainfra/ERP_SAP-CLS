@@ -223,8 +223,13 @@ for (const [key, def, min, max, description] of [
   ['comm.otp.max_per_hour', 5, 1, 100, 'The one-time codes sent to one address for one purpose in an hour.'],
   ['comm.otp.max_attempts', 5, 1, 10, 'BR-02: the wrong tries allowed on one code before it is locked.'],
   ['comm.retention_days', 365, 30, 3650, 'The days a message and its status are kept in the communication log (DPDP Act: no longer than the purpose needs).'],
+  // PACK-60: what the company pays its providers, in paise, to cost the messages sent (0 until set from the contract)
+  ['comm.cost.email_paise', 0, 0, 100000, 'The price of one e-mail, in paise (from the provider contract); the communication costs report multiplies it by the e-mails sent.'],
+  ['comm.cost.sms_part_paise', 0, 0, 100000, 'The price of one text-message part, in paise; a Telugu or Hindi text goes as Unicode, 70 characters a part.'],
+  ['comm.cost.whatsapp_paise', 0, 0, 100000, 'The price of one WhatsApp message (template or session), in paise.'],
 ]) parameterRegistry.define({ key, dataType: 'integer', default: def, min, max, scopes: ['system', 'company'], description });
 integrityRegistry.register({
+  technicalTables: ['comm_message_costs'], // PACK-60: one cost line per message sent, keyed by the message
   uniqueKeys: [{ table: 'comm_consents', columns: ['company_id', 'address', 'channel'] }],
   statuses: { comm_consents: ['OPT_IN', 'OPT_OUT'], comm_messages: ['QUEUED', 'SENDING', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'BLOCKED', 'RECEIVED', 'CANCELLED'], comm_channels: ['PENDING', 'ACTIVE', 'RETIRED', 'REJECTED'], comm_dlt_templates: ['PENDING', 'ACTIVE', 'RETIRED', 'REJECTED'], comm_otps: ['PENDING', 'VERIFIED', 'EXPIRED', 'LOCKED', 'REPLACED', 'UNDELIVERED'] },
 });

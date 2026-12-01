@@ -908,6 +908,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/ntf/deliveries', g: 'permission', k: 'ntf.delivery.view', s: 'parseDeliveryQuery', scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/ntf/deliveries/:id/retry', g: 'permission', k: 'ntf.delivery.retry', s: 'parseId', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/comm/messages/summary', g: 'permission', k: 'comm.log.view', s: 'parseMessageSummary', scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/comm/costs', g: 'permission', k: 'comm.log.view', s: 'parseCommCosts', scope: 'company', rate: 'read', audit: false }, // PACK-60 (ff.core.pack60)
   { m: 'GET', p: '/api/v1/comm/messages/export', g: 'permission', k: 'comm.log.view', s: 'parseMessageExport', scope: 'company', rate: 'read', audit: true },
   { m: 'GET', p: '/api/v1/comm/messages', g: 'permission', k: 'comm.log.view', s: 'parseMessageQuery', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/comm/messages/:id', g: 'permission', k: 'comm.log.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },

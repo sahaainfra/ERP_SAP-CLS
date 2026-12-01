@@ -6,6 +6,7 @@ import { publishEvent } from '../../platform/events/index.js';
 import { HttpError, badRequest, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { integrationsOf } from '../../platform/integrations/index.js';
 import { workflowTypes } from '../../platform/workflow/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
 // The communication gateway's module side (part 04.07): the log, the consent register, Channel Settings (a change is approved by someone else), the WhatsApp template sync, the
 // receipts and replies that arrive by webhook, and the one-time codes a person asks for. The sending itself is platform/comm.
@@ -99,6 +100,20 @@ export function createCommunicationService({ db, engine }) {
       const t = { total: 0, failed: 0, blocked: 0, waiting: 0, received: 0 };
       for (const g of Object.values(grid)) { t.total += g.total; t.failed += g.FAILED; t.blocked += g.BLOCKED; t.waiting += g.QUEUED + g.SENDING; t.received += g.RECEIVED; }
       return { grid, totals: t };
+    },
+    /**
+     * PACK-60 (ff.core.pack60): what the messages sent cost the company, per month and channel: the messages, their parts (a Telugu or Hindi text
+     * message goes as Unicode, 70 characters a part) and the cost at the company's prices of the day they were sent (parameters comm.cost.*).
+     */
+    costs(actor, q = {}) {
+      need(actor, 'comm.log.view', 'see the communication costs');
+      if (!isEnabled(db, 'ff.core.pack60', { companyId: actor.companyId })) throw notFound('The communication costs are not switched on for this company.');
+      const p = { c: actor.companyId, from: q.from ?? '0000-01-01', to: q.to ?? '9999-12-31' };
+      const rows = db.prepare(`SELECT substr(sent_on, 1, 7) AS month, channel, COUNT(*) AS messages, SUM(units) AS units, SUM(cost_paise) AS cost_paise
+        FROM comm_message_costs WHERE company_id = :c AND sent_on >= :from AND sent_on <= :to GROUP BY substr(sent_on, 1, 7), channel ORDER BY month, channel`).all(p)
+        .map((r) => ({ month: r.month, channel: r.channel, messages: r.messages, units: r.units, costPaise: r.cost_paise, cost: (r.cost_paise / 100).toFixed(2) }));
+      const total = rows.reduce((a, r) => ({ messages: a.messages + r.messages, units: a.units + r.units, costPaise: a.costPaise + r.costPaise }), { messages: 0, units: 0, costPaise: 0 });
+      return { from: q.from ?? null, to: q.to ?? null, rows, totals: { ...total, cost: (total.costPaise / 100).toFixed(2) } };
     },
     retry(actor, id) {
       need(actor, 'comm.channel.edit', 'send a message again');

@@ -75,7 +75,8 @@ export async function httpJson(ctx, /** @type {{ method?: string, path: string, 
   } catch {
     data = text ? { raw: text.slice(0, 500) } : null;
   }
-  if (res.ok) return { httpStatus: res.status, data };
+  // PACK-60: the response headers too (lower-case names): some providers answer the message id only in a header (SendGrid's X-Message-Id)
+  if (res.ok) return { httpStatus: res.status, data, headers: typeof res.headers?.entries === 'function' ? Object.fromEntries(res.headers.entries()) : { ...(res.headers ?? {}) } };
   const retryable = res.status >= 500 || res.status === 429 || res.status === 408;
   throw new ProviderError(`The provider answered HTTP ${res.status}.`, { retryable, httpStatus: res.status, response: data });
 }

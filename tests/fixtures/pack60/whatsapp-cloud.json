@@ -1,0 +1,5 @@
+{
+  "send": { "status": 200, "body": { "messaging_product": "whatsapp", "contacts": [{ "input": "919812345678", "wa_id": "919812345678" }], "messages": [{ "id": "wamid.HBgMOTE5ODEyMzQ1Njc4FQIAERgSNkQ0QjVBQjFFMkMzRDREQjk5AA==", "message_status": "accepted" }] } },
+  "statusWebhook": { "object": "whatsapp_business_account", "entry": [{ "id": "102290129340398", "changes": [{ "field": "messages", "value": { "messaging_product": "whatsapp", "metadata": { "display_phone_number": "15550783881", "phone_number_id": "106540352242922" },
+    "statuses": [{ "id": "wamid.HBgMOTE5ODEyMzQ1Njc4FQIAERgSNkQ0QjVBQjFFMkMzRDREQjk5AA==", "status": "delivered", "timestamp": "1764573700", "recipient_id": "919812345678", "conversation": { "id": "c0a1b2", "origin": { "type": "utility" } }, "pricing": { "billable": true, "pricing_model": "CBP", "category": "utility" } }] } }] }] }
+}
