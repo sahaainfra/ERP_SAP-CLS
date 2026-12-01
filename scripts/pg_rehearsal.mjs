@@ -129,9 +129,15 @@ await timed('reverse', async () => {
   const found = sq.prepare('SELECT COUNT(*) AS n FROM core_holidays WHERE calendar_id = ?').get(cal.id).n;
   const chain = verifyChain(sq);
   sq.close();
+  // the chain must verify as well as it did in the source: a source with rows written outside the audit service (the synthetic volume
+  // rows of a large rehearsal) fails the same way before and after, and that is not the copy's doing
+  const fz = new DatabaseSync(frozen, { readOnly: true });
+  const before = verifyChain(fz);
+  fz.close();
+  const chainOk = chain.ok || (!before.ok && chain.problem === before.problem);
   r.reverse = rev;
-  r.checks.reverse = p.status === 0 && found === 1 && chain.ok
-    ? `ok (${rev.matched}/${rev.tables} tables back in SQLite with equal counts and checksums; the rows written on PostgreSQL are there; audit chain verifies in SQLite: ${chain.checked} entries)`
+  r.checks.reverse = p.status === 0 && found === 1 && chainOk
+    ? `ok (${rev.matched}/${rev.tables} tables back in SQLite with equal counts and checksums; the rows written on PostgreSQL are there; audit chain ${chain.ok ? `verifies in SQLite: ${chain.checked} entries` : `as in the source (${before.problem})`})`
     : `FAILED (exit ${p.status}, rows found ${found}, chain ${chain.ok ? 'ok' : chain.problem})`;
 });
 
@@ -146,7 +152,7 @@ writeFileSync('reports/pg-rehearsal.json', `${JSON.stringify(r, null, 1)}\n`);
 let code = 'unknown';
 try {
   code = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
-  if (execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim()) code += ' + uncommitted changes';
+  if (execFileSync('git', ['status', '--porcelain', '--untracked-files=no', '--', '.', `:!${logPath}`], { encoding: 'utf8' }).trim()) code += ' + uncommitted changes';
 } catch { /* not a checkout */ }
 const versionDb = postgresDriver(await postgresPool(url, { max: 1 }));
 const pgVersion = (await versionDb.one('SHOW server_version')).server_version;
