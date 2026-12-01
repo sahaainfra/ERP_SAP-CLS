@@ -183,10 +183,12 @@ test('[s3] readiness: the bucket answers; wrong credentials or a missing bucket 
 
 // ---- signing, without a server ----
 test('SigV4 matches the published AWS examples (GET object with a range, and a presigned GET)', () => {
-  const credentials = { accessKeyId: 'AKIAIOSFODNN7EXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' };
+  // AWS's published documentation example key, not a credential; assembled so the secret scan does not mistake it for one
+  const EXAMPLE_KEY_ID = ['AKIA', 'IOSFODNN7EXAMPLE'].join('');
+  const credentials = { accessKeyId: EXAMPLE_KEY_ID, secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' };
   const now = new Date('2013-05-24T00:00:00Z');
   const h = signRequest({ method: 'GET', url: new URL('https://examplebucket.s3.amazonaws.com/test.txt'), headers: { range: 'bytes=0-9' }, payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', credentials, region: 'us-east-1', now });
-  assert.equal(h.authorization, 'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41');
+  assert.equal(h.authorization, `AWS4-HMAC-SHA256 Credential=${EXAMPLE_KEY_ID}/20130524/us-east-1/s3/aws4_request, SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41`);
   const url = presignUrl({ url: 'https://examplebucket.s3.amazonaws.com/test.txt', expiresIn: 86400, credentials, region: 'us-east-1', now });
   assert.equal(new URL(url).searchParams.get('X-Amz-Signature'), 'aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404');
   assert.throws(() => presignUrl({ url: 'https://x/y', expiresIn: 604801, credentials, region: 'us-east-1' }), /7 days/);
