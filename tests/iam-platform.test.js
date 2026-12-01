@@ -115,7 +115,7 @@ test('the policy validates its own limits, and a partial change keeps every othe
 });
 
 test('configuration: AUTH_MODE=iam needs AUTH_SECRET in staging and production, and is accepted now', () => {
-  const base = { DATABASE_PATH: 'x', AUTH_MODE: 'iam', FILE_URL_SECRET: 'f'.repeat(32), VAULT_KEY: 'v'.repeat(32) };
+  const base = { DATABASE_PATH: 'x', AUTH_MODE: 'iam', FILE_URL_SECRET: 'f'.repeat(32), VAULT_KEY: 'v'.repeat(32), CLAMAV_HOST: 'clamav' }; // PACK-57: ClamAV is required in production
   assert.throws(() => loadConfig({ ...base, NODE_ENV: 'production' }), /AUTH_SECRET is required/);
   assert.equal(loadConfig({ ...base, NODE_ENV: 'production', AUTH_SECRET: 'a'.repeat(32) }).authMode, 'iam');
   assert.throws(() => loadConfig({ ...base, NODE_ENV: 'production', AUTH_SECRET: 'short' }), /AUTH_SECRET/);

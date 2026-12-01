@@ -27,6 +27,24 @@ const schema = z.object({
   APP_URL: z.string().url('must be a full URL such as https://erp.example.com').optional(),
   CLAMAV_HOST: z.string().min(1).optional(),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+  // PACK-57 (ADR-811): where stored files live. local = the folder STORAGE_PATH/files (the default); s3 = an S3-compatible bucket (AWS S3,
+  // MinIO, Wasabi, an Indian-region provider) with server-side encryption. FILE_DELIVERY=redirect sends a download to a short-lived
+  // presigned link of the bucket instead of streaming it through the application (s3 only; default proxy).
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  S3_ENDPOINT: z.string().url('must be the address of the object store, such as https://s3.ap-south-1.amazonaws.com').optional(),
+  S3_PUBLIC_ENDPOINT: z.string().url('must be the address browsers use to reach the object store').optional(),
+  S3_REGION: z.string().regex(/^[a-z0-9-]{2,40}$/, 'must be a region name such as ap-south-1').default('ap-south-1'),
+  S3_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, 'must be a bucket name (3 to 63 lower-case letters, digits, dots and hyphens)').optional(),
+  S3_PREFIX: z.string().regex(/^[A-Za-z0-9_\-./]{1,100}$/, 'must be a key prefix of letters, digits, _ - . /').optional(),
+  S3_ACCESS_KEY_ID: z.string().min(3).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(8).optional(),
+  S3_SESSION_TOKEN: z.string().min(8).optional(),
+  S3_FORCE_PATH_STYLE: z.enum(['true', 'false']).optional(),
+  S3_SSE: z.enum(['AES256', 'aws:kms', 'none']).default('AES256'),
+  S3_SSE_KMS_KEY_ID: z.string().min(1).optional(),
+  S3_PART_SIZE_MB: z.coerce.number().int().min(5).max(512).default(16),
+  S3_MULTIPART_THRESHOLD_MB: z.coerce.number().int().min(5).max(5120).default(32),
+  FILE_DELIVERY: z.enum(['proxy', 'redirect']).default('proxy'),
   PUSH_VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{86,90}$/, 'must be the public VAPID key (65 bytes, base64url)').optional(),
   PUSH_VAPID_PRIVATE_KEY: z.string().regex(/^[A-Za-z0-9_-]{42,46}$/, 'must be the private VAPID key (32 bytes, base64url)').optional(),
   PUSH_SUBJECT: z.string().min(8).optional(),
@@ -76,6 +94,17 @@ export function loadConfig(env = process.env) {
     authSecret: c.AUTH_SECRET ?? null,
     appUrl: (c.APP_URL ?? '').replace(/\/+$/, '') || null,
     clamav: c.CLAMAV_HOST ? { host: c.CLAMAV_HOST, port: c.CLAMAV_PORT } : null,
+    storage: {
+      driver: c.STORAGE_DRIVER,
+      delivery: c.FILE_DELIVERY,
+      s3: c.STORAGE_DRIVER === 's3' ? {
+        endpoint: c.S3_ENDPOINT ?? null, publicEndpoint: c.S3_PUBLIC_ENDPOINT ?? null, region: c.S3_REGION, bucket: c.S3_BUCKET ?? null, prefix: c.S3_PREFIX ?? '',
+        accessKeyId: c.S3_ACCESS_KEY_ID ?? null, secretAccessKey: c.S3_SECRET_ACCESS_KEY ?? null, sessionToken: c.S3_SESSION_TOKEN ?? null,
+        forcePathStyle: c.S3_FORCE_PATH_STYLE === undefined ? null : c.S3_FORCE_PATH_STYLE === 'true',
+        sse: c.S3_SSE, kmsKeyId: c.S3_SSE_KMS_KEY_ID ?? null,
+        partSize: c.S3_PART_SIZE_MB * 1024 * 1024, multipartThreshold: c.S3_MULTIPART_THRESHOLD_MB * 1024 * 1024,
+      } : null,
+    },
     // Web Push (part 03.06): the application's VAPID key pair; without it a production system offers no push, development makes its own
     push: c.PUSH_VAPID_PUBLIC_KEY && c.PUSH_VAPID_PRIVATE_KEY ? { publicKey: c.PUSH_VAPID_PUBLIC_KEY, privateKey: c.PUSH_VAPID_PRIVATE_KEY, subject: c.PUSH_SUBJECT ?? c.APP_URL ?? 'mailto:admin@example.com' } : null,
   };
@@ -105,6 +134,20 @@ export function loadConfig(env = process.env) {
   if (prodLike && !config.vaultKey) {
     problems.push(`VAULT_KEY is required ${where}: it encrypts the credentials of external connectors and must be the same on every instance (at least 32 characters). Losing it makes the stored credentials unreadable.`);
   }
+  // PACK-57 (D-031): staging and production never accept uploads without a real anti-virus; the readiness check fails while clamd does not answer
+  if (prodLike && !config.clamav) {
+    problems.push(`CLAMAV_HOST is required ${where}: uploads are scanned by ClamAV (clamd), and without it every file stays unavailable. Run the clamav service (docker-compose.yml) and set CLAMAV_HOST and CLAMAV_PORT.`);
+  }
+  if (config.storage.driver === 's3') {
+    const s3 = config.storage.s3;
+    if (!s3.bucket) problems.push('S3_BUCKET is required when STORAGE_DRIVER=s3.');
+    if (!s3.accessKeyId || !s3.secretAccessKey) problems.push('S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY are required when STORAGE_DRIVER=s3 (from the vault, never a file).');
+    if (prodLike && s3.sse === 'none') problems.push(`S3_SSE=none is not allowed ${where}: stored files must be encrypted at rest (AES256 or aws:kms).`);
+    if (s3.sse !== 'aws:kms' && s3.kmsKeyId) problems.push('S3_SSE_KMS_KEY_ID is only used with S3_SSE=aws:kms.');
+    if (s3.multipartThreshold < s3.partSize) problems.push('S3_MULTIPART_THRESHOLD_MB must be at least S3_PART_SIZE_MB.');
+    if (prodLike && s3.endpoint && !s3.endpoint.startsWith('https://')) problems.push(`S3_ENDPOINT must use https ${where}.`);
+  }
+  if (config.storage.delivery === 'redirect' && config.storage.driver !== 's3') problems.push('FILE_DELIVERY=redirect needs STORAGE_DRIVER=s3: only a bucket can issue presigned links.');
   if (Boolean(c.PUSH_VAPID_PUBLIC_KEY) !== Boolean(c.PUSH_VAPID_PRIVATE_KEY)) {
     problems.push('PUSH_VAPID_PUBLIC_KEY and PUSH_VAPID_PRIVATE_KEY must be set together.');
   }

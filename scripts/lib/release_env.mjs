@@ -9,6 +9,9 @@ export const LIVE = Object.freeze(['staging', 'production']);
 export const PASS_THROUGH = Object.freeze([
   'AUTH_SECRET', 'FILE_URL_SECRET', 'VAULT_KEY', 'HEALTH_TOKEN', 'PUBLIC_URL', 'APP_URL', 'STORAGE_PATH', 'CLAMAV_HOST', 'CLAMAV_PORT',
   'BACKUP_OFFSITE_DIR', 'BACKUP_KEY', 'PUSH_VAPID_PUBLIC_KEY', 'PUSH_VAPID_PRIVATE_KEY', 'PUSH_SUBJECT', 'REDIS_URL',
+  // PACK-57: the object store (the keys come from the vault)
+  'STORAGE_DRIVER', 'FILE_DELIVERY', 'S3_ENDPOINT', 'S3_PUBLIC_ENDPOINT', 'S3_REGION', 'S3_BUCKET', 'S3_PREFIX', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY',
+  'S3_SESSION_TOKEN', 'S3_FORCE_PATH_STYLE', 'S3_SSE', 'S3_SSE_KMS_KEY_ID', 'S3_PART_SIZE_MB', 'S3_MULTIPART_THRESHOLD_MB',
 ]);
 
 const DEV_SMOKE = Object.freeze({ 'x-erp-user': 'smoke-test', 'x-erp-roles': 'ITADM', 'x-erp-company': '1' });

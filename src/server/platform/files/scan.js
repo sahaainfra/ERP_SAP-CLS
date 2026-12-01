@@ -151,3 +151,28 @@ export async function runScanners(scanners, openStream) {
   }
   return { status: 'CLEAN', detail: null, scanners: names };
 }
+
+/**
+ * PACK-57 (D-031): ask clamd for its version (`zVERSION`), which only a running daemon with loaded signatures answers, for example
+ * "ClamAV 1.4.7/28196/Sun Nov 29 06:25:42 2026". Resolves { engine, signatures, signaturesDate } or rejects when clamd does not answer.
+ */
+export function clamdVersion({ host, port = 3310 }, { timeoutMs = 3000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect({ host, port });
+    let reply = '';
+    let settled = false;
+    const done = (fn, value) => { if (settled) return; settled = true; socket.destroy(); fn(value); };
+    socket.setTimeout(timeoutMs, () => done(reject, new Error('ClamAV did not answer in time')));
+    socket.on('error', (/** @type {NodeJS.ErrnoException} */ err) => done(reject, new Error(`ClamAV is not reachable: ${err.code ?? err.message}`)));
+    socket.on('connect', () => socket.write('zVERSION\0'));
+    socket.on('data', (d) => {
+      reply += d.toString('latin1');
+      if (!reply.includes('\0') && !reply.includes('\n')) return;
+      const text = reply.replace(/\0/g, '').trim();
+      const m = /^ClamAV ([^/]+)(?:\/(\d+)\/(.+))?$/.exec(text);
+      if (!m) return done(reject, new Error(`ClamAV gave an unexpected answer: ${text.slice(0, 80)}`));
+      const date = m[3] ? new Date(m[3]) : null;
+      done(resolve, { engine: m[1], signatures: m[2] ? Number(m[2]) : null, signaturesDate: date && !Number.isNaN(date.getTime()) ? date.toISOString() : null });
+    });
+  });
+}

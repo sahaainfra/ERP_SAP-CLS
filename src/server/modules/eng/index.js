@@ -36,7 +36,7 @@ import { bind as bindCollab, createCollabService, RELATIONS as TRACE_RELATIONS }
 import { bindAdapters } from './xl-adapters.js';
 import { bind as bindSignatures, createSignatureService } from './signatures.js';
 import { bind as bindTemplates, createTemplateService } from './templates.js';
-import { createLocalStorage } from '../../platform/files/storage.js';
+import { createStorage } from '../../platform/files/factory.js';
 import { alertsOf } from '../../platform/alerts/index.js';
 import { registerCommProviders } from '../../platform/comm/providers.js';
 import { integrationsOf } from '../../platform/integrations/index.js';
@@ -619,7 +619,7 @@ export const eng = {
     // part 04.10: the document register, its revisions, folders, sharing, distribution, markups and expiry
     const docService = createDocumentService({ db, engine });
     bindDocuments(db, docService);
-    const docStorage = createLocalStorage({ root: join(storagePath ?? join(process.cwd(), 'data'), 'files') });
+    const docStorage = createStorage(config, { localRoot: join(storagePath ?? join(process.cwd(), 'data'), 'files') }); // PACK-57: local or S3
     const docOps = createDocumentOps({ db, service: docService, storage: docStorage });
     const docConfig = createDocumentConfig({ db, engine, service: docService });
     runtime.jobs.register('doc.sweep', (ctx) => { const expiring = docService.expirySweep(); const reminded = docService.distribution.remind(); ctx.log(`Told ${expiring} owner(s) of expiring documents, reminded ${reminded} recipient(s)`); return { expiring, reminded }; }, { maxAttempts: 1, description: 'Tells the owners of documents that are about to expire and reminds the recipients who have not yet acknowledged a distributed document.' });

@@ -54,7 +54,7 @@ export const fileSettingsChangeHandler = {
  * The attachment service: resumable and multipart uploads, type and content checks, scan jobs, thumbnails, signed links
  * and permission-checked access. Access to a file is always access to the record it is attached to (BR-02).
  */
-export function createFileService({ db, storage, scanners, jobs, signer, approvals, tmpRoot = join(storage.root ?? tmpdir(), '_uploads'), now = () => Date.now() }) {
+export function createFileService({ db, storage, scanners, jobs, signer, approvals, tmpRoot = join(storage.root ?? tmpdir(), '_uploads'), delivery = 'proxy', now = () => Date.now() }) {
   const companyOf = (actor) => companyScope(actor).params._company_scope;
 
   const settingsFor = (companyId) => {
@@ -398,6 +398,16 @@ export function createFileService({ db, storage, scanners, jobs, signer, approva
       const thumb = query.v === 'thumbnail';
       const key = thumb ? r.thumbnail_key : r.storage_key;
       if (!key) throw notFound('This file has no thumbnail.');
+      // PACK-57: with FILE_DELIVERY=redirect the application has checked the link and sends the browser to a presigned link of the
+      // bucket that lasts at most 60 s (never longer than the application's link), so large drawings do not stream through the server
+      if (delivery === 'redirect' && typeof storage.presignGet === 'function') {
+        const type = thumb ? { mime: 'image/webp' } : FILE_TYPES[r.extension];
+        const name = thumb ? `thumbnail-${r.id}.webp` : r.original_name;
+        const safe = name.replace(/[^\w.\- ]+/g, '_');
+        const left = Math.max(1, Math.min(60, Number(query.exp) - Math.floor(now() / 1000)));
+        const location = storage.presignGet(key, { expiresIn: left, contentType: type.mime, contentDisposition: `${query.d}; filename="${safe}"; filename*=UTF-8''${encodeURIComponent(name)}` });
+        return Promise.resolve({ status: 302, headers: { location, 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' }, stream: null });
+      }
       return (async () => {
         const total = await storage.size(key);
         if (total === null) throw notFound('The stored file is missing. Tell an administrator.');
