@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -56,7 +57,7 @@ const open = async (browser, info, c, roles, user, path, extra = {}) => {
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
-const OUT = 'docs/erp/screenshots/leave';
+const OUT = evidence('docs/erp/screenshots/leave');
 
 // Part 07.07: leave. HR runs the accrual; Asha applies for two days in December on the page, sees the days, the balance after and that Bhanu is away on one of them; the manager approves from the worklist; My Leave shows the leave and the
 // balance; the team calendar shows both; Asha cancels it before it starts and the days go back; HR sees the balance report, edits a leave type and previews the year-end. On a computer and a phone; screenshots for the report.

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, noOverflow, open, watch, world, worker } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.07 in the browser: the camp in-charge makes a camp and a room; the supervisor gives a bed by badge, checks the worker in, enters meals and makes the month recovery; the HSE engineer fails a welfare area; occupancy and muster show the result. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-camp';
+const OUT = evidence('docs/erp/screenshots/hse-camp');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 test('Camp: set-up, bed by badge, check-in, muster, meals, welfare inspection, month recovery', async ({ browser, request }, info) => {

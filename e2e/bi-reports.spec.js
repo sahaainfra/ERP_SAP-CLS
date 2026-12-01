@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 async function checkAppearance(page) {
   const originalTheme = await page.locator('html').getAttribute('data-theme') ?? 'light';
@@ -104,7 +105,7 @@ test('BI reports, subscriptions and metric catalogue work on desktop and phone',
   const noOverflow = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.01/${info.project.name}-report-catalogue.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.01/${info.project.name}-report-catalogue.png`), fullPage: true });
   await checkAppearance(page);
 
   await page.goto('/bi/builder');
@@ -126,7 +127,7 @@ test('BI reports, subscriptions and metric catalogue work on desktop and phone',
   await expect(page.getByLabel('Group project count by')).toHaveValue('state');
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.02/${info.project.name}-report-builder.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.02/${info.project.name}-report-builder.png`), fullPage: true });
   await checkAppearance(page);
   await page.goto('/bi/subscriptions');
   await expect(page.getByRole('heading', { name: 'Report Subscriptions', exact: true })).toBeVisible();
@@ -144,7 +145,7 @@ test('BI reports, subscriptions and metric catalogue work on desktop and phone',
   await expect(page.getByText('Monthly on the first day · CSV · In-app notification')).toBeVisible();
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.01/${info.project.name}-report-subscriptions.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.01/${info.project.name}-report-subscriptions.png`), fullPage: true });
   await checkAppearance(page);
   const auditPage = await page.context().newPage();
   auditPage.on('pageerror', (error) => errors.push(error.message));
@@ -157,7 +158,7 @@ test('BI reports, subscriptions and metric catalogue work on desktop and phone',
   await auditPage.getByRole('combobox', { name: 'Period' }).selectOption('7');
   await expect(auditPage.getByText('Project Status Builder · CSV · 1', { exact: true })).toBeVisible();
   await expect.poll(() => auditPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  await auditPage.screenshot({ path: `docs/erp/screenshots/27.01/${info.project.name}-report-usage.png`, fullPage: true });
+  await auditPage.screenshot({ path: evidence(`docs/erp/screenshots/27.01/${info.project.name}-report-usage.png`), fullPage: true });
   await checkAppearance(auditPage);
   await auditPage.close();
   const metricPath = '/api/v1/bi/metrics';
@@ -215,7 +216,7 @@ test('BI reports, subscriptions and metric catalogue work on desktop and phone',
   expect(historyFile.suggestedFilename()).toMatch(/^bi-project_history-.+\.csv$/);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.03/${info.project.name}-metric-catalogue-with-lineage-view.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.03/${info.project.name}-metric-catalogue-with-lineage-view.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByRole('combobox', { name: 'Metric', exact: true }).selectOption('spi');
   await page.getByRole('combobox', { name: 'Metric project', exact: true }).selectOption(String(projectId));
@@ -228,7 +229,7 @@ test('BI reports, subscriptions and metric catalogue work on desktop and phone',
   await page.getByText('Metric lineage', { exact: true }).click();
   await expect(page.getByText('Project Controls', { exact: true })).toBeVisible();
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.03/${info.project.name}-domain-metrics.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.03/${info.project.name}-domain-metrics.png`), fullPage: true });
   await checkAppearance(page);
   expect(errors).toEqual([]);
 });

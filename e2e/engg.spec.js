@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -33,7 +34,7 @@ const open = async (browser, info, c, roles, user, path) => {
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
-const OUT = 'docs/erp/screenshots/engg';
+const OUT = evidence('docs/erp/screenshots/engg');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const PNG2 = Buffer.concat([PNG, Buffer.from('rev-b')]);
 const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);

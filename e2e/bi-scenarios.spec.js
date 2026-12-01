@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 // Part 27.11 (AC-01, T-UI-01, T-UI-02): the Scenario Builder on a 1280 px desktop and a 360 px phone — scope, drivers and live results (EAC from
 // the approved forecast, completion from a recalculated copy of the schedule), save, then compare two saved scenarios side by side; the live
@@ -85,7 +86,7 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await page.getByTestId('scn-drivers').getByRole('button', { name: 'Next' }).click();
   await expect(page.getByTestId('scn-lines')).toContainText('Reinforcement steel');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.11/${phone ? 'mobile' : 'desktop'}-scenario-builder.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.11/${phone ? 'mobile' : 'desktop'}-scenario-builder.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByTestId('scn-save').click();
   await expect(page.getByTestId('scn-record')).toContainText('Steel up 10 %');
@@ -99,7 +100,7 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await expect(page.getByRole('heading', { name: 'Scenario Comparison', level: 1 })).toBeVisible();
   await expect(page.getByTestId('scn-compare-table')).toContainText('Wages and late collections');
   await noOverflow();
-  if (!phone) await page.screenshot({ path: 'docs/erp/screenshots/27.11/desktop-scenario-comparison.png', fullPage: true });
+  if (!phone) await page.screenshot({ path: evidence('docs/erp/screenshots/27.11/desktop-scenario-comparison.png'), fullPage: true });
   // BR-01: the live forecast is unchanged
   const check = new DatabaseSync('data/e2e.sqlite');
   try { expect(check.prepare('SELECT eac_total_paise AS v FROM fc_forecasts WHERE org_project_id = ?').get(project).v).toBe(forecastEac); } finally { check.close(); }

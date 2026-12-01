@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 // Part 27.05 (T-UI-01, T-UI-02, AC-01, AC-07): the morning management report on a 1280 px desktop and a 360 px phone — the summary, the
 // exceptions, the sections with drill links, the reproducibility check, the archive and the maker-checker settings; no horizontal scroll,
@@ -82,7 +83,7 @@ test('Morning report: summary, exceptions, sections, reproducibility, archive an
   await expect(page.getByTestId('mr-verified')).toContainText('identical');
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.05/${phone ? 'mobile' : 'desktop'}-morning-report.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.05/${phone ? 'mobile' : 'desktop'}-morning-report.png`), fullPage: true });
   await checkAppearance(page);
   await checkWidths();
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('mr-export').click()]);
@@ -93,7 +94,7 @@ test('Morning report: summary, exceptions, sections, reproducibility, archive an
   await expect(page.getByRole('heading', { name: 'Report Archive', level: 1 })).toBeVisible();
   await expect(page.getByTestId('mr-archive-row')).toHaveCount(1);
   await checkWidths();
-  await page.screenshot({ path: `docs/erp/screenshots/27.05/${phone ? 'mobile' : 'desktop'}-report-archive.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.05/${phone ? 'mobile' : 'desktop'}-report-archive.png`), fullPage: true });
   await page.getByTestId('mr-archive-row').getByRole('link').click();
   await expect(page.getByTestId('mr-summary-lines')).toContainText('1 missing');
 
@@ -107,6 +108,6 @@ test('Morning report: summary, exceptions, sections, reproducibility, archive an
   await expect(page.getByTestId('mr-settings-pending').getByText('Morning report for role DIR')).toBeVisible();
   await expect(page.getByTestId('mr-settings-pending').getByRole('button', { name: 'Approve' })).toHaveCount(0);
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.05/${phone ? 'mobile' : 'desktop'}-morning-report-settings.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.05/${phone ? 'mobile' : 'desktop'}-morning-report-settings.png`), fullPage: true });
   expect(errors).toEqual([]);
 });

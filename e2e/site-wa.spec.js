@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 14.01 in the browser (development-header mode, port 3100): the site engineer builds the daily plan of 7 April from the approved weekly plan and issues it, which raises a work authorisation;
 // sends it; the construction manager approves it on the phone screen; the stores and the DPR book against it; the board shows it on its front; the site engineer closes it with the DPR quantity and
@@ -34,7 +35,7 @@ const open = async (browser, info, c, roles, user, path) => {
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/site-wa';
+const OUT = evidence('docs/erp/screenshots/site-wa');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const DAY = '2026-04-07';
 function seed(c, t) {

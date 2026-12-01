@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 17.08 in the browser (development-header mode, port 3100): the capacity heat-map shows a shortage of masons in one project and a surplus in another, the shortage report points to the surplus, a plan that moves masons is evaluated,
 // saved, sent and approved by the project controls manager, the project directors and the director, and raises its requests. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/plant-capacity';
+const OUT = evidence('docs/erp/screenshots/plant-capacity');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const plus = (n) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);

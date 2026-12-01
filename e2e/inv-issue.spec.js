@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -24,7 +25,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 16.04 in the browser (development-header mode, port 3100): the storekeeper issues material against a work authorisation, the receiver acknowledges with a code and the stock goes out at the average rate; an issue beyond the authorisation is stopped;
 // unused material comes back on a site return approved by the store manager; the quantity surveyor reconciles a subcontractor free issue against the norms and the certified quantity. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/inv-issue';
+const OUT = evidence('docs/erp/screenshots/inv-issue');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const here = (p) => p.url().replace(/^https?:\/\/[^/]+/, '');
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10); const otpHash = (id, otp) => createHash('sha256').update(`${id}:${otp}`).digest('hex');

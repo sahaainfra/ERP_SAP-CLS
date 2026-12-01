@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 // Part 27.04 (T-UI-01, T-UI-02, AC-01, AC-07): the enterprise control tower on a 1280 px desktop and a 360 px phone — certified tiles, the health
 // matrix and its drill to the project and its source records, the early warnings raised by the checks and settled from the worklist, the
@@ -126,7 +127,7 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   expect((await chart.boundingBox()).height).toBeGreaterThanOrEqual(phone ? 220 : 150);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-enterprise-control-tower.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-enterprise-control-tower.png`), fullPage: true });
   await checkAppearance(page);
   await checkWidths();
   await page.goto('/bi/control-tower?sector=BUILDINGS');
@@ -156,7 +157,7 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   await expect(drill.getByRole('link', { name: 'Open Project 360' })).toHaveAttribute('href', `/proj/project-360?projectId=${projects.ring}`);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-health-matrix-drill.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-health-matrix-drill.png`), fullPage: true });
 
   // the worklist: acknowledge one alert, resolve the other with a note
   await page.getByRole('tab', { name: /Executive alerts/ }).click();
@@ -170,7 +171,7 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   await eacRow.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.locator('[data-testid="ct-alert-row"][data-rule="EAC_GROWTH"]')).toHaveCount(0);
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-executive-alerts.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-executive-alerts.png`), fullPage: true });
 
   // the settings: a director proposes a change; it waits for another approver
   await page.getByRole('tab', { name: 'Early-warning settings' }).click();
@@ -181,6 +182,6 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   await expect(page.getByTestId('ct-settings-pending').getByText('Early warning: Collections overdue')).toBeVisible();
   await expect(page.getByTestId('ct-settings-pending').getByRole('button', { name: 'Approve' })).toHaveCount(0);
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-early-warning-settings.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-early-warning-settings.png`), fullPage: true });
   expect(errors).toEqual([]);
 });

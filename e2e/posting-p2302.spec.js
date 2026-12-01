@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Development-header mode. Part 23.02 in the browser (ff.fin.p2302 is ON in test), on the desktop and on a 360 px phone:
 //  AC-01 / FR-03 history before the engine (two goods receipts and a vendor invoice, already in the outbox) replayed: the dry run (3 events, 2 would post, 1 would not),
 //  sent by IT administration, approved by the accounts manager and the CFO, posted; FR-04 the one that could not post waits in Failed Postings and is closed with a
 //  reason; FR-05 the sub-ledgers agree with the ledger; FR-01 the GRN rule tested against a sample event. Screenshots (docs/erp/screenshots/23.02).
-const SHOTS = 'docs/erp/screenshots/23.02';
+const SHOTS = evidence('docs/erp/screenshots/23.02');
 const shot = (page, info, name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png`, fullPage: false });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const as = async (browser, info, { user, roles, company }) => {

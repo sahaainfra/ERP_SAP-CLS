@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.07 (AC-01, T-01, T-UI-01, T-UI-02): Retention & Archival on a 1280 px desktop and a 360 px phone. SYSADM sets the retention
 // policy of daily progress reports; the auditor places a legal hold on one report; SYSADM previews and raises an archival job that skips it;
@@ -60,7 +61,7 @@ test('Retention & archival: a policy, a legal hold, an approved archival job tha
   await card.getByTestId('arc-save-policy').click();
   await expect(card).toContainText('Policy set');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/29.07/${phone ? 'mobile' : 'desktop'}-retention-policies.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/29.07/${phone ? 'mobile' : 'desktop'}-retention-policies.png`), fullPage: true });
   await checkAppearance(page);
 
   // FR-04 the auditor places a legal hold on one report

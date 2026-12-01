@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 16.05 in the browser (development-header mode, port 3100): a transfer is requested by the source keeper, approved, dispatched (stock in transit with a gate pass), part received at the destination with a damaged bag and a shortage,
 // the in-transit report shows it, and the store manager resolves both discrepancies. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/inv-transfer';
+const OUT = evidence('docs/erp/screenshots/inv-transfer');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const here = (p) => p.url().replace(/^https?:\/\/[^/]+/, '');
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 20.02 in the browser: the site engineer raises a requisition and the construction manager approves it; the plant in-charge schedules it on the board; the operator records a batch and dispatches a truck; the site engineer receives it on the phone screen; the plant in-charge approves the ticket; the consumption report shows the weights. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/rmc-production';
+const OUT = evidence('docs/erp/screenshots/rmc-production');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const local = (h = 0) => new Date(Date.now() + 5.5 * 3600_000 + h * 3_600_000).toISOString().slice(0, 16);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 17.04 in the browser (development-header mode, port 3100): the fuel attendant issues fuel on the phone (meter prefilled from the last issue, photograph), the rules flag consumption above the norm, the plant supervisor verifies, a tank dip is
 // set against the book, the anomaly is explained and accepted by the plant supervisor and the project manager, and the reports show the figures. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/plant-fuel';
+const OUT = evidence('docs/erp/screenshots/plant-fuel');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const plus = (n) => new Date(Date.parse(`${today}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);

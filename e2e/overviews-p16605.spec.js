@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100). Part 166.5 in the browser (ff.ui.p16605 is ON in test): the module dashboards as overview pages of cards,
 // "View all ›" with the dashboard's filters, "Show as table" on a chart, Home insight cards by role, sizes S/M/L/XL, and on a phone one column,
 // no sideways scroll, charts at least 220 px tall and legends readable at a large text size (T-03).
-const SHOTS = 'docs/erp/screenshots/166.5';
+const SHOTS = evidence('docs/erp/screenshots/166.5');
 const shot = (page, info, name, fullPage = true) => page.screenshot({ path: `${SHOTS}/after-${name}-${info.project.name}.png`, fullPage });
 const open = async (page, { user, roles, path }) => {
   await page.addInitScript(([v]) => {

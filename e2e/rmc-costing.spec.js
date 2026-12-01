@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 20.03 in the browser: accounts open a month of plant cost, collect it and enter labour and depreciation; the plant in-charge and the CFO approve a transfer rate; accounts close the month; the dashboard and the cost-per-m3 report show the figures. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/rmc-costing';
+const OUT = evidence('docs/erp/screenshots/rmc-costing');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const local = (h = 0) => new Date(Date.now() + 5.5 * 3600_000 + h * 3_600_000).toISOString().slice(0, 16);
 const now = new Date(Date.now() + 5.5 * 3600_000); const thisMonth = now.toISOString().slice(0, 7); const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);

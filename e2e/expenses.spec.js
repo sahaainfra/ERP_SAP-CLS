@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -57,7 +58,7 @@ const open = async (browser, info, c, roles, user, path, extra = {}) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 
-const OUT = 'docs/erp/screenshots/expenses';
+const OUT = evidence('docs/erp/screenshots/expenses');
 const W = '/workflow';
 const decide = async (request, c, roles, user, instanceId, action) => {
   const tasks = await api(request, c, roles, user, 'get', `${W}/tasks?mine=assigned`);

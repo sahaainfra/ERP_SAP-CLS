@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.05 in the browser: the HSE engineer enters the month's data; a factor is made and activated by the HSE officer; the carbon report and the dashboard show the emissions; waste and consents are recorded. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-esg';
+const OUT = evidence('docs/erp/screenshots/hse-esg');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 test('ESG: monthly data, factor maker-checker, carbon report, waste, consents, dashboard', async ({ browser, request }, info) => {

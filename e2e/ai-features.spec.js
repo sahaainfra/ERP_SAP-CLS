@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 28.01 (AC-01, T-UI-01, T-UI-02): AI Features & Enablement on a 1280 px desktop and a 360 px phone — the system administrator prepares a
 // version of the variance narrative, runs its evaluation and sends it; the director approves it in the inbox; a project manager's call is
@@ -66,7 +67,7 @@ test('AI features: evaluate, approve SYSADM → DIR, a governed call, the kill s
   await page.getByTestId('ai-evaluate').click();
   await expect(page.getByTestId('ai-eval').getByText('Pass')).toHaveCount(3);
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/28.01/${phone ? 'mobile' : 'desktop'}-ai-features-enablement.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.01/${phone ? 'mobile' : 'desktop'}-ai-features-enablement.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByTestId('ai-submit').click();
   await expect(page.getByTestId('ai-feature')).toContainText('Waiting for the director');
@@ -96,6 +97,6 @@ test('AI features: evaluate, approve SYSADM → DIR, a governed call, the kill s
   await page.locator('[data-testid="ai-log-row"][data-outcome="OK"]').first().getByRole('link').click();
   await expect(page.getByTestId('ai-log-prompt')).toContainText('<data>');
   await noOverflow();
-  if (!phone) await page.screenshot({ path: 'docs/erp/screenshots/28.01/desktop-ai-log.png', fullPage: true });
+  if (!phone) await page.screenshot({ path: evidence('docs/erp/screenshots/28.01/desktop-ai-log.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

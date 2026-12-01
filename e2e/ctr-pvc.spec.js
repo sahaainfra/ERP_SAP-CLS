@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 21.07 in the browser: the QS enters the index values with their documents and sets the PVC formula of a contract; the commercial manager computes the escalation of a bill with an exclusion and sees the workings; it is approved by the QS, another commercial manager and the project director; the LD exposure shows the contract running late, is assessed with a forecast date and a deduction by the client is recorded.
-const OUT = 'docs/erp/screenshots/ctr-pvc';
+const OUT = evidence('docs/erp/screenshots/ctr-pvc');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

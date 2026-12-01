@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.03 in the browser: the quantity surveyor prepares an RA bill from the certified measurements (the form shows the abstract, the deductions, the GST and the net before saving), sends it; the second QS, the project manager and the commercial manager approve; the commercial manager records it as sent to the client; the abstract in the client format and its PDF.
-const OUT = 'docs/erp/screenshots/bill-client';
+const OUT = evidence('docs/erp/screenshots/bill-client');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

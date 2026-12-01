@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -67,7 +68,7 @@ const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISO
 const R = (() => { let n = 1; while (![1, 2, 3, 4].includes(new Date(`${day(n)}T00:00:00Z`).getUTCDay())) n += 1; return n; })();
 
 
-const OUT = 'docs/erp/screenshots/attendance';
+const OUT = evidence('docs/erp/screenshots/attendance');
 
 // Part 07.04: shifts, policies, assignment, roster. HR makes a day shift and a night shift on the editor (the summary says the night shift ends the next day), writes a policy whose examples are worked out by the server and sends it;
 // the HR manager and the director approve; HR assigns it with a shift and the Sunday off to the company and sees who gets what; the project manager plans a rotating pattern on the roster planner, asks for a change of one day (it waits,

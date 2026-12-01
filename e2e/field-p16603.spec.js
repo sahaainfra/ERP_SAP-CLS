@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100). Part 166.3 in the browser, on the mobile project (360 px):
 //  T-01 each field role reaches its daily task in one tap from Home (a field tile, or the bottom bar for a manager), the task's first screen has its
@@ -43,7 +44,7 @@ const open = async (browser, info, c, roles, user, path, { language = 'en', geol
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/166.3';
+const OUT = evidence('docs/erp/screenshots/166.3');
 
 // role, the tile (or bottom-bar slot) of the daily task, where it opens, the heading there
 const ROLES = [

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { api, company, jpeg, noOverflow, open, watch, world, iso } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.03 in the browser: a supervisor reports an injury on the phone layout with a photograph; the HSE engineer upgrades it to a lost-time injury, investigates, sets an action, records the statutory notification;
 // the action is done, the closure is approved by the HSE engineer, the project manager and the director; the lesson is shared and shows in the bulletin. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-incidents';
+const OUT = evidence('docs/erp/screenshots/hse-incidents');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 test('Incident: report, classify, investigate, actions, statutory, closure approval, lesson shared', async ({ browser, request }, info) => {
   test.setTimeout(300_000);

@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { buildThreads } from '../tests/tst-fixtures.js';
+import { evidence } from './output.js';
 
 // Parts 30.01-30.03 (AC-01, AC-02, AC-07, T-UI-01, T-UI-02): the go-live consoles on a 1280 px desktop and a 360 px phone, on a company with
 // every business thread built. The QA lead runs the integration check (all threads green) and a latency probe (within 2 s) and reads the matrix;
@@ -68,7 +69,7 @@ test('Go-live consoles: integration matrix green with a latency probe, reconcili
   await expect(page.locator('[data-testid="im-handoff"][data-code="IT-02.10"]')).toHaveAttribute('data-status', 'PASS');
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.01/${phone ? 'mobile' : 'desktop'}-integration-matrix-test-results.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.01/${phone ? 'mobile' : 'desktop'}-integration-matrix-test-results.png`), fullPage: false });
   await checkAppearance(page);
   await page.getByTestId('im-tabs').getByRole('tab', { name: 'Matrix' }).click();
   await expect(page.getByTestId('im-matrix')).toBeVisible();
@@ -95,7 +96,7 @@ test('Go-live consoles: integration matrix green with a latency probe, reconcili
   await cardsOnPhone('rh-exception-table');
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.02/${phone ? 'mobile' : 'desktop'}-reconciliation-health.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.02/${phone ? 'mobile' : 'desktop'}-reconciliation-health.png`), fullPage: false });
   await checkAppearance(page);
   await page.getByTestId('rh-check').filter({ hasText: 'Sub-ledgers' }).getByRole('link', { name: /View all/ }).click();
   await expect(page.getByTestId('rh-exception').first()).toHaveAttribute('data-check', 'SUBLEDGER_GL');
@@ -111,7 +112,7 @@ test('Go-live consoles: integration matrix green with a latency probe, reconcili
   await cardsOnPhone('pa-table');
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.03/${phone ? 'mobile' : 'desktop'}-page-completion-audit.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.03/${phone ? 'mobile' : 'desktop'}-page-completion-audit.png`), fullPage: false });
   await checkAppearance(page);
   await page.locator('[data-testid="pa-row"][data-code="admin.page-audit"]').getByRole('link').click();
   await expect(page.getByTestId('pa-panel')).toBeVisible();

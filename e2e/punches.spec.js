@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -58,7 +59,7 @@ test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) awai
 
 
 
-const OUT = 'docs/erp/screenshots/punches';
+const OUT = evidence('docs/erp/screenshots/punches');
 const north = (m) => LAT + m / 111_000;
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const geo = (m, accuracy = 10) => ({ geolocation: { latitude: north(m), longitude: LNG, accuracy }, permissions: ['geolocation'] });

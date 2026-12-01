@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -62,7 +63,7 @@ const act = async (request, c, roles, user, instanceId, action = 'approve') => {
   await api(request, c, roles, user, 'post', `/workflow/tasks/${task.id}/act`, { action, comment: 'checked it' });
 };
 const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
-const OUT = 'docs/erp/screenshots/deployments';
+const OUT = evidence('docs/erp/screenshots/deployments');
 
 // Part 07.03: deployment. HR deploys an employee on the form (the plan check shown as it is typed) and sends it; the project manager approves; the board shows the person against the plan and a move to another crew waits for approval
 // (Undo withdraws it); crews are made and filled; a transfer to another project goes through both project managers and HR, and the handover is ticked. On a computer and a phone; screenshots for the report.

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { evidence } from './output.js';
 
 // Part 30.07 FR-01 FR-02 FR-03 T-01: the device matrix journeys. Each emulated device of the matrix (tst_devices: low-end and mid-range Android
 // with CPU slowdown and a throttled network, an iPhone SE size, a 10-inch tablet, desktop at 1280 and 1920) runs the same journeys in Chromium:
@@ -131,7 +132,7 @@ test('T-01 FR-01 FR-03 the device matrix: field, language, offline, approvals, k
     expect(res.status(), await res.text()).toBe(201);
   }
 
-  mkdirSync('docs/erp/a11y', { recursive: true }); writeFileSync('docs/erp/a11y/devices.json', JSON.stringify({ at: new Date().toISOString(), report }, null, 1));
+  mkdirSync(evidence('docs/erp/a11y'), { recursive: true }); writeFileSync(evidence('docs/erp/a11y/devices.json'), JSON.stringify({ at: new Date().toISOString(), report }, null, 1));
   const failed = report.flatMap((r) => r.journeys.filter((j) => j.result === 'FAIL').map((j) => `${r.device}: ${j.journey}: ${j.steps.filter((s) => s.result === 'FAIL').map((s) => `${s.step} — ${s.note ?? ''}`).join('; ')}`));
   for (const f of failed) info.annotations.push({ type: 'failed journey', description: f });
   expect(failed).toEqual([]);

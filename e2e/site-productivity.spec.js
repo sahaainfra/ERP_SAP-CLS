@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 14.06 in the browser (development-header mode, port 3100): project controls enter a productivity norm and the project manager approves it (maker-checker); the records of three days are scored against it, the
 // dashboard shows the efficiency, the weekly trend, the worst performer, the alert and the loss reasons; the site engineer records a loss and the report puts the shortfall to it; a quantity surveyor reads only.
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/site-productivity';
+const OUT = evidence('docs/erp/screenshots/site-productivity');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const ist = (n) => new Date(Date.now() + 19_800_000 - n * 86_400_000).toISOString().slice(0, 10);
 

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { api, certify, company, location, noOverflow, open, watch, world, worker } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.02 in the browser: the HSE officer defines a permit type; the site engineer requests a permit on the phone layout; the HSE engineer decides in the worklist; the board shows it active;
 // a failed gas reading suspends it; the permit is closed with the handback. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-permits';
+const OUT = evidence('docs/erp/screenshots/hse-permits');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 test('Permit to work: type, request, issue, board, gas-test suspension, resume and closure with handback', async ({ browser, request }, info) => {
   test.setTimeout(120_000);

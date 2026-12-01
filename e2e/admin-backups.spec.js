@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.06 (AC-01, T-01, T-UI-01, T-UI-02): Backup & DR on a 1280 px desktop and a 360 px phone. IT takes a full backup (verified,
 // encrypted off site) and runs a DR drill that restores within the RTO with loss within the RPO; the status turns healthy; a production
@@ -56,7 +57,7 @@ test('Backup & DR: a verified backup, a drill within RPO and RTO, and a producti
   await expect(page.getByTestId('bkp-k-drill')).toContainText('Passed');
   await expect(page.getByTestId('bkp-k-offsite')).toContainText('In place');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/29.06/${phone ? 'mobile' : 'desktop'}-backup-dr-status.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/29.06/${phone ? 'mobile' : 'desktop'}-backup-dr-status.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByRole('tab', { name: 'Restore tests & drills' }).click();
   await expect(page.getByTestId('bkp-testrow').first()).toContainText('DR drill');

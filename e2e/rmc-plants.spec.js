@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 20.01 in the browser: the plant in-charge makes a plant with a silo and a scale and sends it; the project manager approves; a mix design is made with a live volume check, trials and effective date; the plant quality engineer and the quality control manager approve it. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/rmc-plants';
+const OUT = evidence('docs/erp/screenshots/rmc-plants');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 test('Batching plant and mix design: plant with silo and scale, approval, mix proportions checked live, two-level quality approval', async ({ browser, request }, info) => {

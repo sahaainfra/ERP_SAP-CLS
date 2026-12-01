@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 13.03 in the browser (development-header mode, port 3100): the planner takes a baseline of the schedule and sends it; the project manager and then the project director approve it and it is the
 // current, frozen baseline; the schedule moves on and the variance report shows what slipped, with its chart, filter, totals and export; the quality check lists its fourteen points and opens what a
@@ -35,7 +36,7 @@ const open = async (browser, info, c, roles, user, path) => {
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/plan-baselines';
+const OUT = evidence('docs/erp/screenshots/plan-baselines');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 function seed(c, t) {
   const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;');

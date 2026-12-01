@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode. Part 24.03 in the browser (ff.pay.p2403 ON in test), desktop and 360 px phone:
 //  AC-01 a week's labour wages computed from the workers' punches, a worker's allowance entered, sent by the site engineer, approved by the site accountant,
 //  the project manager and the HR manager; the workers paid in cash and the acknowledgement taken on the phone by the worker's card; the wage register;
 //  a contractor's wage sheet with variances on the verification worklist, held from the card's detail; AC-07 no overflow at 360 px.
 //  Screenshots (docs/erp/screenshots/24.03).
-const SHOTS = 'docs/erp/screenshots/24.03';
+const SHOTS = evidence('docs/erp/screenshots/24.03');
 const shot = (page, info, name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png`, fullPage: false });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const as = async (browser, info, { user, roles, company }) => {

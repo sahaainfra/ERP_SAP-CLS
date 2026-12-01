@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 27.09 (AC-01, T-UI-01, T-UI-02): the Leakage & Controls Tower on a 1280 px desktop and a 360 px phone — the detection rules run as a
@@ -81,7 +82,7 @@ test('Leakage & Controls Tower: rules run, tower, finding closed with an outcome
   await expect(page.getByTestId('lk-modes')).toContainText('Observe: 1');
   await expect(page.getByTestId('lk-card-top').getByRole('link').first()).toBeVisible();
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.09/${phone ? 'mobile' : 'desktop'}-leakage-controls-tower.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.09/${phone ? 'mobile' : 'desktop'}-leakage-controls-tower.png`), fullPage: true });
   await checkAppearance(page);
 
   // the worklist and one finding taken into review and closed as prevented
@@ -97,12 +98,12 @@ test('Leakage & Controls Tower: rules run, tower, finding closed with an outcome
   await expect(page.getByTestId('lk-finding')).toContainText('Closed');
   await expect(page.getByTestId('lk-finding')).toContainText('Prevented');
   await noOverflow();
-  if (!phone) await page.screenshot({ path: 'docs/erp/screenshots/27.09/desktop-finding.png', fullPage: true });
+  if (!phone) await page.screenshot({ path: evidence('docs/erp/screenshots/27.09/desktop-finding.png'), fullPage: true });
 
   // the rules
   await page.goto('/bi/leakage?tab=rules');
   await expect(page.locator('[data-testid="lk-rules"] tbody tr')).toHaveCount(13);
   await noOverflow();
-  if (!phone) await page.screenshot({ path: 'docs/erp/screenshots/27.09/desktop-detection-rules.png', fullPage: true });
+  if (!phone) await page.screenshot({ path: evidence('docs/erp/screenshots/27.09/desktop-detection-rules.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { api, company, jpeg, noOverflow, open, watch, world, worker } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.01 in the browser (development-header mode, port 3100): the HSE engineer makes the HSE plan and a HIRA, the project manager (and the HSE head) approve; a JSA is built, released by another person and acknowledged;
 // the induction is recorded on the phone layout with the quiz; a toolbox talk takes attendance by badge; the library and the compliance report show it. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-plans';
+const OUT = evidence('docs/erp/screenshots/hse-plans');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const QUIZ = [{ q: 'Is a helmet worn on site?', options: ['Always', 'Sometimes'], correct: 0 }, { q: 'Who may stop unsafe work?', options: ['Only the engineer', 'Anyone'], correct: 1 }];
 test('HSE: plan and HIRA with their approvals, JSA, induction by badge with the quiz, toolbox talk attendance, library and compliance', async ({ browser, request }, info) => {

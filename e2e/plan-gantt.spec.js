@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 13.02 in the browser (development-header mode, port 3100): the planner moves a bar on the Gantt and the successors follow (server recalculation), undoes it, links two bars by dragging, meets a
 // conflict that is shown before anything is saved, edits an activity from the panel, assigns resources; the histogram shows the masons over-allocated against the deployments and opens the activities
@@ -35,7 +36,7 @@ const open = async (browser, info, c, roles, user, path) => {
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/plan-gantt';
+const OUT = evidence('docs/erp/screenshots/plan-gantt');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 function seed(c, t) {
   const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;');

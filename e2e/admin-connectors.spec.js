@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 29.02 (AC-01, T-01, T-UI-01, T-UI-02): business connectors on a 1280 px desktop and a 360 px phone. The connectors with their health;
@@ -88,7 +89,7 @@ test('Business connectors: health, a bank statement sync that matches, an approv
     await expect(bankCard).toContainText('Not checked');
     await expect(page.getByTestId('con-tally')).toBeVisible();
     await noOverflow();
-    await page.screenshot({ path: `docs/erp/screenshots/29.02/${phone ? 'mobile' : 'desktop'}-business-connectors-with-health.png`, fullPage: true });
+    await page.screenshot({ path: evidence(`docs/erp/screenshots/29.02/${phone ? 'mobile' : 'desktop'}-business-connectors-with-health.png`), fullPage: true });
     await checkAppearance(page);
     await bankCard.getByTestId('con-fetch').click();
     await expect(bankCard.getByTestId('con-result')).toContainText('1 matched, 1 to reconcile');

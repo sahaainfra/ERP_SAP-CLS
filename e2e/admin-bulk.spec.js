@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.04 (AC-01, T-01, T-UI-01, T-UI-02): template packs and the bulk entry workspace on a 1280 px desktop and a 360 px phone. An HR
 // manager opens the Masters pack, pastes rows copied from Excel into the grid, sees the cells in error highlighted, corrects them, saves the
@@ -47,7 +48,7 @@ test('Bulk entry: paste from Excel, cells in error highlighted, a batch submitte
   const masters = page.locator('[data-testid="bk-pack"][data-code="masters"]');
   await expect(masters).toContainText('Version 1');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/29.04/${phone ? 'mobile' : 'desktop'}-template-packs-by-module.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/29.04/${phone ? 'mobile' : 'desktop'}-template-packs-by-module.png`), fullPage: true });
   await checkAppearance(page);
 
   // FR-02 T-01 paste rows from Excel; the cells in error are highlighted with the reason

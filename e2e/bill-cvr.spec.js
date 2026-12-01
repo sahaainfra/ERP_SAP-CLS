@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.09 in the browser: the quantity surveyor builds the monthly CVR of a project in the workbench (the lines come from the owners, the accrual is assessed with a note), saves and submits it; the project manager, the commercial manager and (a loss) the project director approve it and it is locked; the contract control tower shows the margin to the director and hides it from the surveyor.
-const OUT = 'docs/erp/screenshots/bill-cvr';
+const OUT = evidence('docs/erp/screenshots/bill-cvr');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.05 (AC-01, T-UI-01, T-UI-02): the Migration Cockpit on a 1280 px desktop and a 360 px phone. IT plans an object and its mapping
 // workbook; the HR manager runs two trial loads (rolled back, reconciled); IT asks for the sign-off and a second HR manager signs; IT plans
@@ -72,7 +73,7 @@ test('Migration cockpit: plan, map, two trial loads, sign-off, freeze and a reco
   await expect(page.getByTestId('mig-runrow').first().locator('.mig-recon')).toContainText('Rows loaded');
   await expect(page.locator(`[data-testid="mig-tile"][data-code="${code}"]`)).toContainText('2 of 2 trials passed');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/29.05/${phone ? 'mobile' : 'desktop'}-migration-cockpit.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/29.05/${phone ? 'mobile' : 'desktop'}-migration-cockpit.png`), fullPage: true });
   await checkAppearance(page);
 
   // FR-05 IT asks for the sign-off; the second HR manager signs

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.08 in the browser: the project manager reads the HSE dashboard (LTIFR, TRIR, safe man-hours, leading indicators, trend, sites), filters it, exports the figures and the monthly PDF; the HSE engineer sees the same site. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-kpi';
+const OUT = evidence('docs/erp/screenshots/hse-kpi');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 test('HSE dashboard: rates from man-hours and incidents, safe man-hours, leading indicators, trend, sites, export and monthly report', async ({ browser, request }, info) => {

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 16.02 in the browser (development-header mode, port 3100): a delivery with an open PO is recorded, weighed (a 5% difference is flagged), handed over to stores and leaves; an unexpected delivery is held until the store manager accepts it;
 // a returnable gate pass is requested by the storekeeper, approved by the construction manager, verified once at the gate by its QR code, shown overdue and marked back. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/inv-gate';
+const OUT = evidence('docs/erp/screenshots/inv-gate');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const here = (p) => p.url().replace(/^https?:\/\/[^/]+/, '');
 const plus = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);

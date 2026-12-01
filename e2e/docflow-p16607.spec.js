@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100). Part 166.7 in the browser (ff.ui.p16607 is ON in test):
 //  T-02 the document flow of a purchase order: MR, PR, PO, GRN and vendor invoice in the order of the chain, with their statuses, each a link;
 //  FR-01 a list's title with its count, and group-by; FR-04 the filters of a list in a sheet on a phone.
-const SHOTS = 'docs/erp/screenshots/166.7';
+const SHOTS = evidence('docs/erp/screenshots/166.7');
 const shot = (page, info, name, fullPage = false) => page.screenshot({ path: `${SHOTS}/after-${name}-${info.project.name}.png`, fullPage });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const open = async (page, { user, roles, company, path }) => {

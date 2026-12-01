@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100). Part 05.01: the Messages app: a direct conversation started from the New page, messages with a file and a record card, the other person's list with an unread count, a reply
 // that arrives without a reload, the three-pane layout on a computer and the single pane on a phone, the pop-out window and the dock over another page.
@@ -37,7 +38,7 @@ test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) awai
 
 // Screenshots of the 05.02 pages for docs/erp/screenshots/messaging. Only with SHOTS=1 (npm run shots:messaging); the normal run skips it.
 test.skip(!process.env.SHOTS, 'screenshots are taken on request only');
-const OUT = 'docs/erp/screenshots/messaging';
+const OUT = evidence('docs/erp/screenshots/messaging');
 
 test('screenshots of the messaging feature pages', async ({ browser, request }, info) => {
   test.setTimeout(180_000);

@@ -1,8 +1,9 @@
 import { test, expect as playwrightExpect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.02 in the browser: the quantity chain of an item with its drill-down, the forecast typed by the QS, the items approaching their limit, a deviation statement prepared from the items beyond the allowance, approved by the commercial manager and the project manager, sent to the client and accepted into a change request; an extra item decided by the project manager.
-const OUT = 'docs/erp/screenshots/bill-recon';
+const OUT = evidence('docs/erp/screenshots/bill-recon');
 const expect = playwrightExpect.configure({ timeout: 20_000 });
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

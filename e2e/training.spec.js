@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -57,7 +58,7 @@ const open = async (browser, info, c, roles, user, path, extra = {}) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 
-const OUT = 'docs/erp/screenshots/training';
+const OUT = evidence('docs/erp/screenshots/training');
 
 // Part 07.10: training, certifications, skills. HR sets up a mandatory course and plans a session for today, nominates two people; Asha signs in with the code of the session on her phone; HR marks the score and completes the session; the compliance
 // report shows her compliant; a draft session is moved on the calendar; an expired operator licence shows in the register; a manager assesses a skill in the matrix; Hindi labels. On a computer and a phone, no console errors, no horizontal scroll.

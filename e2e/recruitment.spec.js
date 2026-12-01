@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -51,7 +52,7 @@ const act = async (request, c, roles, user, instanceId, action = 'approve') => {
   await api(request, c, roles, user, 'post', `/workflow/tasks/${task.id}/act`, { action, comment: 'checked it' });
 };
 const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
-const OUT = 'docs/erp/screenshots/recruitment';
+const OUT = evidence('docs/erp/screenshots/recruitment');
 
 // Part 07.02: recruitment. A hiring manager raises a requisition (the plan check shown as it is typed); the project head and the HR manager approve; HR adds a candidate on the board and moves it; interviews and the pass by the
 // panel; the offer builder shows the breakup and who approves; the candidate accepts through the link and gives the joining details; HR converts the candidate to an employee, and the joining checklist reaches the departments.

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 // Part 27.06 (T-UI-01, T-UI-02, AC-01, AC-07): daily execution intelligence and the work-done valuation on a 1280 px desktop and a 360 px phone —
 // the hero tile is the day's work done at contract rates, the site comparison and the valuation are cards on a phone, the budget cost is hidden from
@@ -88,7 +89,7 @@ test('Daily execution intelligence: work done, WIP, site comparison and valuatio
   expect((await chart.boundingBox()).height).toBeGreaterThanOrEqual(phone ? 220 : 150);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.06/${phone ? 'mobile' : 'desktop'}-daily-execution-intelligence.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.06/${phone ? 'mobile' : 'desktop'}-daily-execution-intelligence.png`), fullPage: true });
   await checkAppearance(page);
 
   // the site opens its valuation: item × rate with the DPR behind it
@@ -101,7 +102,7 @@ test('Daily execution intelligence: work done, WIP, site comparison and valuatio
   expect(file.suggestedFilename()).toBe(`work-done-${today}.xlsx`);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.06/${phone ? 'mobile' : 'desktop'}-work-done-valuation.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.06/${phone ? 'mobile' : 'desktop'}-work-done-valuation.png`), fullPage: true });
   await checkAppearance(page);
   expect(errors).toEqual([]);
 });

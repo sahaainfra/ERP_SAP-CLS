@@ -6,6 +6,7 @@ import { trackPageRequests } from './page-requests.js';
 import { allRegisteredPages } from './pages.js';
 import { postSweep } from './a11y-post.js';
 import { TEMPLATE_PERMISSIONS } from '../src/server/platform/authz/templates.js';
+import { evidence } from './output.js';
 
 // Part 30.07 FR-02 FR-03 T-01: the accessibility and responsive sweep. Every registered page is opened, in a company with every feature on, by a
 // user holding every internal role, at one width per run (A11Y_WIDTH: 360 by default, also 768, 1280 and 1920). At each page it records the axe
@@ -14,7 +15,7 @@ import { TEMPLATE_PERMISSIONS } from '../src/server/platform/authz/templates.js'
 // and to docs/erp/a11y/a11y-<width>.json (A11Y_OUT changes the folder). A11Y_ROUTES limits the sweep to a file of routes (a re-test after fixes).
 const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const OUT = process.env.A11Y_OUT ?? 'docs/erp/a11y';
+const OUT = process.env.A11Y_OUT ?? evidence('docs/erp/a11y');
 const WIDTH = Number(process.env.A11Y_WIDTH ?? 360);
 const HEIGHT = WIDTH <= 400 ? 740 : WIDTH <= 800 ? 1024 : WIDTH <= 1300 ? 800 : 1080;
 const AXE_ON = process.env.A11Y_AXE !== '0';

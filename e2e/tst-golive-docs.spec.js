@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { postSweep } from './a11y-post.js';
+import { evidence } from './output.js';
 
 // Parts 30.07-30.09 (AC-01, AC-02, AC-07, T-UI-01, T-UI-02) on a 1280 px desktop and a 360 px phone:
 //  - Accessibility & Device Validation Results: the committed sweeps (docs/erp/a11y) and device journeys loaded into the company, a screen
@@ -52,7 +53,7 @@ test('Accessibility validation, operations runbooks and the documentation librar
   await page.addInitScript((identity) => { if (!localStorage.getItem('erp.dev.identity')) localStorage.setItem('erp.dev.identity', JSON.stringify(identity)); }, { user: qa, roles: 'ITADM', company: String(company) });
   const noOverflow = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   const cardsOnPhone = async (testid) => { if (phone) expect(await page.getByTestId(testid).evaluate((t) => getComputedStyle(t).display)).toBe('block'); };
-  const shot = (part, name) => page.screenshot({ path: `docs/erp/screenshots/${part}/${phone ? 'mobile' : 'desktop'}-${name}.png`, fullPage: false });
+  const shot = (part, name) => page.screenshot({ path: evidence(`docs/erp/screenshots/${part}/${phone ? 'mobile' : 'desktop'}-${name}.png`), fullPage: false });
 
   // ---- 30.07: the sweeps and device journeys of the build, a screen-reader session, the verdict and the sign-off
   const H = headers('ITADM', company, qa);
