@@ -1,4 +1,4 @@
-import { createHash, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { localisationOf } from '../../platform/i18n/index.js';
 import { transaction } from '../../platform/db/index.js';
 import { recordSecurityEvent, writeAudit } from '../../platform/audit/index.js';
@@ -64,7 +64,8 @@ export function createAuthService({ db, identity, users, mfa, notifier }) {
     issue() {
       const a = randomInt(10, 60);
       const b = randomInt(10, 60);
-      return { token: signJwt({ t: 'captcha', h: captchaMark(a + b) }, secret, { expiresInSec: 300, nowMs: now() }), question: `What is ${a} + ${b}?` };
+      // a nonce: two questions with the same sum issued in the same second must not be the same token, or solving one spends the other (D-912)
+      return { token: signJwt({ t: 'captcha', h: captchaMark(a + b), n: randomBytes(9).toString('base64url') }, secret, { expiresInSec: 300, nowMs: now() }), question: `What is ${a} + ${b}?` };
     },
     /** A right answer is accepted once: the token is spent, so one solved question does not carry every guess for five minutes. */
     check: (token, answer) => {

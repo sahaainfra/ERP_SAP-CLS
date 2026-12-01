@@ -118,7 +118,7 @@ async function main() {
     at: iso(disaster), host: `${process.platform} ${process.arch}, Node ${process.version}`, commit, databaseMB: Math.round(dbBytes / 104857.6) / 10, snapshotEverySeconds: snapEvery, ranSeconds: runFor,
     backups, restoredFrom: { name: m.name, type: m.type, consistentAt: m.consistentAt, migration: m.migration },
     rtoSeconds: Math.round((ready - disaster) / 100) / 10, rpoSeconds: Math.round((disaster - Date.parse(m.consistentAt)) / 100) / 10,
-    marks: { lastWritten: lastWritten?.id ?? null, lastRestored: kept.id, lost: (lastWritten?.id ?? 0) - (kept.id ?? 0), lastRestoredAt: kept.at },
+    marks: { lastWritten: lastWritten?.id ?? null, lastRestored: kept.id, lost: (lastWritten?.id ?? 0) - Number(kept.id ?? 0), lastRestoredAt: kept.at },
     apiAfterRestore: { status: api.status, user: session?.data?.user ?? null }, checks, steps, install: installNote,
   };
   mkdirSync(join(root, 'reports'), { recursive: true }); writeFileSync(join(root, 'reports', 'dr-drill.json'), `${JSON.stringify(report, null, 1)}\n`);
