@@ -1262,3 +1262,15 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **Corrections.** A seeded value contradicted by the issuer's own site is corrected by a reversible migration with a test that recomputes it, for example the January-March TDS statement due 31 May (D-946).
 - **Tests per date.** Every change is tested on each side of its effective date (`tests/statutory-pack65.test.js`).
 - **No portals.** No government portal is called. E-invoice and e-way bill certification follows `docs/erp/runbooks/gsp-sandbox-certification.md` with the company's GSP.
+
+**ADR-818 Every offline form declares its conflict rule; the GRN count and the crew punch go offline on the existing engine (PACK-66).**
+- **Conflict rules.** The offline engine (04.15) already replayed commands by their client id and raised field-level conflicts on edits. PACK-66 makes each form's rule explicit:
+  - **APPEND_ONLY:** a punch is never edited.
+  - **FIELD_MERGE:** an edit carries its base version; fields changed by both sides are a conflict a person resolves.
+  - **SERVER_WINS:** an edit made offline is refused once the record is on the server.
+- **Where the rules live.** In `CONFLICT_RULES`. The engine refuses at start-up a form without a rule, the phone reads the rule with the form, and `docs/erp/offline/CONFLICT_RULES.md` documents every form. A test keeps the document and the code in step.
+- **GRN count (`grn_count`, FIELD_MERGE).** It is replayed through the GRN service of 16.03 as a DRAFT receipt, so the order balance, the tolerance and one receipt per gate entry are decided by the server. A second count of the same vehicle is refused.
+- **Crew punch (`crew_punch`, APPEND_ONLY).** It is replayed through the same crew checks as the online punch (crew, supervisor, members on the day). Each member's punch is keyed by the command id. The group photo follows as the punch's attachment, and the punches are flagged until it arrives.
+- **Phone copies.** The phone keeps two masters: the vehicles waiting for a receipt with their order lines, and the supervisor's crews with their members.
+- **Pages.** The existing Create GRN and Crew Punch pages use these when there is no connection. No new page.
+- **Flag.** Everything is behind `ff.field.pack66`. The command schema now also accepts a list of plain values, such as member ids.
