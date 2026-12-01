@@ -104,7 +104,7 @@ export function postgresDriver(pool) {
 export async function postgresPool(url, { schema = null, max = Number(process.env.DB_POOL_MAX ?? 10) } = {}) {
   const pg = (await import('pg')).default;
   pg.types.setTypeParser(20, (v) => (v === null ? null : Number(v))); // int8
-  return new pg.Pool({ connectionString: url, max, ...(schema ? { options: `-c search_path=${schema}` } : {}) });
+  return new pg.Pool({ connectionString: url, max, ...(schema ? { options: `-c search_path=${schema},public` } : {}) });
 }
 
 const layers = new WeakMap();
