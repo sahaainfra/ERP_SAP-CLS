@@ -5,6 +5,8 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import { applyAppearance, deviceDefaults, LANGUAGES, THEMES } from '../../platform/design/appearance.js';
 import { portalLabel } from './labels.js';
 import SupplierWorkspace from './SupplierWorkspace.jsx';
+import SubcontractorWorkspace, { SUBCONTRACTOR_SECTIONS } from './SubcontractorWorkspace.jsx';
+import ClientWorkspace, { CLIENT_SECTIONS } from './ClientWorkspace.jsx';
 import VendorRegistration from './VendorRegistration.jsx';
 import './portal.css';
 import { useT } from '../../platform/i18n/index.js';
@@ -115,13 +117,19 @@ export default function Portal({ invitationToken }) {
           ...(profile.supplierInvoices ? [['invoices', 'Invoices and payments']] : []),
           ...(profile.supplierVdr ? [['vendor-documents', 'Vendor document review']] : []),
           ...(profile.supplierCompliance ? [['compliance', 'Compliance documents']] : []),
-          ...(profile.supplierScorecards ? [['scorecards', 'My Scorecard']] : [])].map(([key, label]) =>
+          ...(profile.supplierScorecards ? [['scorecards', 'My Scorecard']] : []),
+          ...(profile.subcontractorEnabled ? SUBCONTRACTOR_SECTIONS : []),
+          ...(profile.clientEnabled ? CLIENT_SECTIONS : [])].map(([key, label]) =>
           <button key={key} className="btn" type="button" aria-current={section === key ? 'page' : undefined}
             disabled={pending} onClick={() => openSection(key)}>{t(label)}</button>)}
       </nav>
       <ErrorNotice error={error} />
       {profile.supplierEnabled && ['rfqs', 'orders', 'invoices', 'vendor-documents', 'scorecards', 'compliance'].includes(section) &&
         <SupplierWorkspace key={section} kind={section} api={api} session={session} language={language} />}
+      {profile.subcontractorEnabled && section.startsWith('sub-') &&
+        <SubcontractorWorkspace key={section} kind={section} api={api} session={session} language={language} />}
+      {profile.clientEnabled && section.startsWith('cli-') &&
+        <ClientWorkspace key={section} kind={section} api={api} session={session} language={language} consultant={Boolean(profile.consultant)} />}
       {section === 'home' && <Card title={profile.partnerName} subtitle={profile.contactName}>
         <p>{tt('portal.signedInAs', { role: profile.role ?? '' })}</p>
         <p className="portal-reference">{profile.account}</p>
