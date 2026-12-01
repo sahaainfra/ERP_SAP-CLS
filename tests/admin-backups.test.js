@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import '../src/server/modules/registry.js';
 import { backupsOf, executeApprovedRestore } from '../src/server/modules/admin/backups.js';
+import { compareWithManifest, decryptFile, sha256File } from '../src/server/platform/backup/index.js';
 import { setupCompany, startApi } from './helpers.js';
 
 // Part 29.06: backup, restore and disaster recovery.
@@ -122,4 +123,24 @@ test('BR-01 a production restore needs a tested backup, a documented incident, I
   const restored = new DatabaseSync(file, { readOnly: true });
   try { assert.equal(restored.prepare('SELECT status FROM ops_restore_requests WHERE id = ?').get(ok.id).status, 'EXECUTED'); } finally { restored.close(); }
   assert.equal(executeApprovedRestore({ dbPath: file, requestId: ok.id, secret: DEV_KEY, storagePath: t.storage, by: 'ops' }).ok, false, 'an approval is used once');
+});
+
+test('PACK-49 every off-site copy has its manifest beside it, enough to verify and restore it with nothing from this host; retention removes both', async () => {
+  const t = await setup();
+  const b = (await t.call(it, 'POST', B, { type: 'SNAPSHOT' })).json.data;
+  const row = t.db.prepare('SELECT * FROM ops_backups WHERE id = ?').get(b.id);
+  const manifestPath = row.offsite_location.replace(/\.sqlite\.enc$/, '.manifest.json');
+  const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  assert.deepEqual([m.name, m.type, m.encryption, m.consistentAt], [row.name, 'SNAPSHOT', 'AES-256-GCM', row.started_at]);
+  assert.equal(m.encryptedSha256, sha256File(row.offsite_location)); assert.equal(m.plainSha256, row.checksum);
+  assert.match(String(m.migration), /^2026/, 'the schema version of the copy');
+  // the host is lost: only the off-site folder and the key are left
+  const restored = join(t.storage, 'clean', 'restored.sqlite');
+  decryptFile(row.offsite_location, restored, DEV_KEY);
+  assert.equal(sha256File(restored), m.plainSha256);
+  const r = new DatabaseSync(restored, { readOnly: true }); try { assert.deepEqual(compareWithManifest(r, m), []); } finally { r.close(); }
+  // an expired snapshot takes its manifest with it
+  t.db.prepare("UPDATE ops_backups SET started_at = '2020-01-01T00:00:00.000Z' WHERE id = ?").run(b.id);
+  await t.call(it, 'POST', `${B}/retention`, {});
+  assert.equal(existsSync(row.offsite_location), false); assert.equal(existsSync(manifestPath), false);
 });

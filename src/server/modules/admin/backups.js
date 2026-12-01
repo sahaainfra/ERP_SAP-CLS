@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { createApprovalEngine } from '../../platform/approvals/index.js';
@@ -83,6 +83,11 @@ export function createBackupService(context, { jobs, scheduler, storagePath, con
       const rows = Object.values(sums.tables).reduce((a, t) => a + t.rows, 0);
       const files = type === 'FULL' ? replicateFiles() : null;
       const manifest = { format: 1, name, schemaSha256: sums.schemaSha256, tables: sums.tables };
+      // PACK-49: the manifest goes off site with the copy, so a restore on a clean machine (scripts/dr_clean_restore.mjs) can verify the copy
+      // with nothing from this host: the hashes of the encrypted and the plain file, the tables' checksums, the schema version and the moment
+      // the copy is consistent to (the start of VACUUM INTO).
+      const migration = (() => { try { return db.prepare('SELECT MAX(id) AS v FROM core_schema_migrations').get().v; } catch { return null; } })();
+      writeFileSync(join(offsite, `${name}.manifest.json`), `${JSON.stringify({ ...manifest, type, consistentAt: started, plainSha256: plainSha, encryptedSha256: encSha, encryption: 'AES-256-GCM', migration }, null, 1)}\n`);
       const tiers = type === 'FULL' ? tiersOf(new Date(started)) : [];
       db.prepare(`UPDATE ops_backups SET finished_at = ?, size_bytes = ?, location = ?, offsite_location = ?, checksum = ?, offsite_checksum = ?, encrypted = 1, table_count = ?, row_count = ?, manifest_json = ?, tiers_json = ?, files_json = ?, status = 'VERIFIED', updated_at = ? WHERE id = ?`)
         .run(iso(), statSync(file).size, file, encPath, plainSha, encSha, Object.keys(sums.tables).length, rows, JSON.stringify(manifest), JSON.stringify(tiers), files ? JSON.stringify(files) : null, iso(), id);
@@ -118,7 +123,7 @@ export function createBackupService(context, { jobs, scheduler, storagePath, con
     let expired = 0;
     for (const b of db.prepare("SELECT * FROM ops_backups WHERE status = 'VERIFIED'").all()) {
       if (keep.has(b.id)) continue;
-      for (const f of [b.location, b.offsite_location]) if (f) rmSync(f, { force: true });
+      for (const f of [b.location, b.offsite_location, b.offsite_location?.replace(/\.sqlite\.enc$/, '.manifest.json')]) if (f) rmSync(f, { force: true });
       db.prepare("UPDATE ops_backups SET status = 'EXPIRED', expired_at = ?, updated_at = ? WHERE id = ?").run(iso(), iso(), b.id); expired += 1;
     }
     return { kept: keep.size, expired };
