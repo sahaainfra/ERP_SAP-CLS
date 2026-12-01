@@ -106,8 +106,8 @@ test('PACK-47 formatINR and parseINR are inverse; grouping is Indian (2-digit gr
 test('PACK-47 GST split of a purchase order line: CGST equals SGST, the pair is within a paisa of the full tax, IGST is the full tax rounded; no GST without a GSTIN', () => {
   const RATES = [0, 2500, 50000, 120000, 180000, 280000]; // 0.25 %, 5 %, 12 %, 18 %, 28 % (x10000)
   forAll('po-gst', (g) => {
-    // lines up to Rs 10 crore of basic value: above that the order's floating-point product can be a paisa off (D-907, the todo test below)
-    const qty = g.int(1, 50_000_000); const r = Math.max(1, Math.floor((g.next() * 1e9 * 1000) / qty)); const discountPct = g.pick([0, 0, 25000, 100000, g.int(0, 999_999)]); const gstPct = g.pick(RATES);
+    // any line up to 50,000 units at Rs 5 lakh (Rs 2,500 crore): exact since D-907
+    const qty = g.int(1, 50_000_000); const r = g.int(1, 50_000_000); const discountPct = g.pick([0, 0, 25000, 100000, g.int(0, 999_999)]); const gstPct = g.pick(RATES);
     // reference basic: qty/1000 x rate x (1 - d/1e6), in paise, half away from zero, on BigInt
     const basicRef = divHalfUp(BigInt(qty) * BigInt(r) * (1_000_000n - BigInt(discountPct)), 1_000_000_000n);
     const intra = computeLine({ qty, rate: r, discountPct, gstPct, supply: 'INTRA' });
@@ -125,7 +125,7 @@ test('PACK-47 GST split of a purchase order line: CGST equals SGST, the pair is 
   });
 });
 
-test('PACK-47 D-907 a purchase order line above Rs 10 crore keeps its exact basic amount', { todo: 'D-907: proc/po.js computeLine multiplies in floating point' }, () => {
+test('PACK-47 D-907 a purchase order line above Rs 10 crore keeps its exact basic amount (fixed: BigInt)', () => {
   // 6,330.918 units at Rs 1,34,044.13 less 87.3122 %: the exact basic is 1,07,67,15,12,28 paise
   assert.equal(computeLine({ qty: 6330918, rate: 13404413, discountPct: 873122 }).basic, 10767151228);
 });

@@ -38,7 +38,9 @@ export class ConfigError extends Error {
 
 /** Validate environment variables; throws ConfigError listing every problem (fail fast). */
 export function loadConfig(env = process.env) {
-  const parsed = schema.safeParse(env);
+  // D-910 (PACK-50): an empty variable is an unset one. Compose passes `${BACKUP_KEY:-}` as "" when the host has no value, and the minimum
+  // length then refused it and the container restarted in a loop; a secret that is required is still required below.
+  const parsed = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, v]) => v !== '')));
   const problems = [];
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
