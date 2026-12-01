@@ -204,5 +204,21 @@ export function createSubService({ db, base, mb, flags = null }) {
       return { buffer: toPdf({ columns: [{ key: 'sl', label: 'Sl', type: 'text' }, { key: 'description', label: 'Description', type: 'text' }, { key: 'uom', label: 'Unit', type: 'text' }, { key: 'rate', label: 'Rate', type: 'number' }, { key: 'prev', label: 'Previous qty', type: 'number' }, { key: 'cur', label: 'This bill qty', type: 'number' }, { key: 'cum', label: 'Upto date qty', type: 'number' }, { key: 'curAmt', label: 'This bill amount', type: 'number' }, { key: 'cumAmt', label: 'Upto date amount', type: 'number' }], rows, footer: [`${v.billNo} · ${v.project} · ${v.woNo} · ${v.subcontractor} · ${v.periodFrom} to ${v.periodTo}`], title: `Subcontractor bill ${v.billNo}` }), contentType: 'application/pdf', fileName: `${v.billNo.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
   };
+  /** PACK-61 (ff.portal.pack61): the subcontractor signs its own joint measurement from the portal (method PORTAL). The grant is the
+   *  portal session's (company, partner, project, site); the measurement must be the partner's own, recorded and at the version the
+   *  subcontractor saw. The verifier is still an internal user (BR: the subcontractor's signature comes before the engineer's). */
+  measures.portalSign = (grant, id, { version, signer }) => {
+    const r = db.prepare('SELECT * FROM bill_sub_measurements WHERE id = ? AND company_id = ? AND subcontractor_id = ? AND deleted_at IS NULL').get(rid(id), grant.companyId, grant.partnerId);
+    if (!r || (grant.projectId != null && r.org_project_id !== grant.projectId) || (grant.siteId != null && r.org_site_id != null && r.org_site_id !== grant.siteId)) throw notFound('That measurement is unavailable.');
+    if (r.version !== version) throw conflict('The measurement has changed; reload it.');
+    if (r.meas_status !== 'RECORDED') throw conflict('The measurement is signed already.');
+    const actor = { user: `portal:${grant.accountId}`, companyId: grant.companyId };
+    return transaction(db, () => {
+      db.prepare("UPDATE bill_sub_measurements SET sub_signer = ?, sub_signed_on = ?, sign_method = 'PORTAL', meas_status = 'SIGNED', updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(signer, today(), actor.user, nowIso(), r.id);
+      audit(actor, 'bill_sub_measurements', r.id, 'sign', r.company_id, { newValues: { signer, method: 'PORTAL' } });
+      evt('bill.sub.signed', actor, r.company_id, 'bill_sub_measurements', r.id, { measurementId: r.id, docNo: r.doc_no, projectId: r.org_project_id, woId: r.wo_id, subcontractorId: r.subcontractor_id, method: 'PORTAL' });
+      return db.prepare('SELECT * FROM bill_sub_measurements WHERE id = ?').get(r.id);
+    });
+  };
   return { subMeasures: measures, subBills: bills };
 }
