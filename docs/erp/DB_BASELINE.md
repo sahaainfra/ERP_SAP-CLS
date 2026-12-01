@@ -21739,6 +21739,51 @@ Indexes:
 - ix_mig_objects_board: company_id, phase, sequence
 - ux_mig_objects_code (unique): company_id, code
 
+## mig_opening_items
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| object_code | TEXT | yes |  |  |
+| item_kind | TEXT | yes |  |  |
+| side | TEXT |  |  |  |
+| party_key | TEXT | yes |  |  |
+| partner_id | INTEGER |  |  |  |
+| org_project_id | INTEGER |  |  |  |
+| ref_no | TEXT | yes |  |  |
+| ref_date | TEXT |  |  |  |
+| due_date | TEXT |  |  |  |
+| boq_line_id | INTEGER |  |  |  |
+| qty_th | INTEGER |  |  |  |
+| amount | INTEGER | yes |  |  |
+| settled | INTEGER | yes |  | 0 |
+| outstanding | INTEGER | yes |  |  |
+| extra_json | TEXT |  |  |  |
+| as_of | TEXT | yes |  |  |
+| created_by | TEXT | yes |  | 'system' |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| deleted_at | TEXT |  |  |  |
+| is_active | INTEGER | yes |  | 1 |
+| version | INTEGER | yes |  | 1 |
+| source_type | TEXT | yes |  | 'migration' |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+
+Foreign keys: boq_line_id -> proj_boq_lines(id), org_project_id -> org_projects(id), partner_id -> mdm_partners(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_mig_opening_items_boq: boq_line_id
+- ix_mig_opening_items_project: org_project_id
+- ix_mig_opening_items_partner: partner_id
+- ix_mig_opening_items_object: company_id, object_code
+- ux_mig_opening_items_ref (unique): company_id, item_kind, party_key, ref_no
+
 ## mig_runs
 
 | Column | Type | Not null | Key | Default |

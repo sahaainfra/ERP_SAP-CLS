@@ -24,6 +24,9 @@ const go = (patch) => {
 const TONE = { PLANNED: 'DRAFT', TRIAL: 'IN_REVIEW', READY: 'IN_REVIEW', SIGNOFF: 'SUBMITTED', SIGNED_OFF: 'APPROVED', LOADED: 'COMPLETED' };
 const RUN = { PASSED: 'APPROVED', FAILED: 'REJECTED', LOADED: 'COMPLETED', ROLLED_BACK: 'RETURNED' };
 const toMap = (text) => Object.fromEntries(String(text).split('\n').map((l) => l.split(/[,\t]/).map((x) => x.trim())).filter((p) => p.length >= 2 && p[0]).map((p) => [p[0], p[1]]));
+// PACK-64 (ff.admin.pack64): the opening registers and their legacy controls
+const OPENING = new Set(['AP_OPEN_ITEMS', 'AR_OPEN_ITEMS', 'ADVANCES', 'RETENTIONS', 'BOQ_EXECUTED', 'RA_BILLS_TO_DATE']);
+const SIDES = { ADVANCES: ['GIVEN', 'RECEIVED'], RETENTIONS: ['HELD', 'CLIENT'] };
 const fromMap = (m) => Object.entries(m ?? {}).map(([a, b]) => `${a},${b}`).join('\n');
 
 function ObjectPanel({ code, board }) {
@@ -32,22 +35,25 @@ function ObjectPanel({ code, board }) {
   const cache = useQueryClient();
   const q = useQuery({ queryKey: ['mig', 'obj', code], queryFn: () => read(`/admin/migration/objects/${code}`), retry: false });
   const [map, setMap] = useState(null);
-  const [run, setRun] = useState({ type: 'TRIAL', csv: '', delta: false, count: '', totalDebit: '', totalCredit: '', stockValue: '' });
+  const [run, setRun] = useState({ type: 'TRIAL', csv: '', delta: false, count: '', totalDebit: '', totalCredit: '', stockValue: '', total: '', asOf: '', account: '', accounts: {} });
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
   const done = () => cache.invalidateQueries({ queryKey: ['mig'] });
   const saveMap = useMutation({ mutationFn: (m) => send('put', `/admin/migration/objects/${code}/mapping`, m), onSuccess: () => { setMap(null); done(); } });
-  const doRun = useMutation({ mutationFn: () => send('post', `/admin/migration/objects/${code}/runs`, { type: run.type, csv: run.csv, delta: run.delta, controls: Object.fromEntries(Object.entries({ count: run.count === '' ? undefined : Number(run.count), totalDebit: run.totalDebit || undefined, totalCredit: run.totalCredit || undefined, stockValue: run.stockValue || undefined }).filter(([, v]) => v !== undefined)) }), onSuccess: done });
+  const doRun = useMutation({ mutationFn: () => send('post', `/admin/migration/objects/${code}/runs`, { type: run.type, csv: run.csv, delta: run.delta, controls: Object.fromEntries(Object.entries({ count: run.count === '' ? undefined : Number(run.count), totalDebit: run.totalDebit || undefined, totalCredit: run.totalCredit || undefined, stockValue: run.stockValue || undefined,
+    total: run.total || undefined, asOf: run.asOf || undefined, controlAccount: run.account || (Object.values(run.accounts).some(Boolean) ? Object.fromEntries(Object.entries(run.accounts).filter(([, v]) => v)) : undefined) }).filter(([, v]) => v !== undefined)) }), onSuccess: done });
   const ask = useMutation({ mutationFn: () => send('post', `/admin/migration/objects/${code}/sign-off`, { reason }), onSuccess: done });
   const act = useMutation({ mutationFn: (action) => send('post', `/admin/migration/objects/${code}/sign-off/act`, { action, comment: comment || undefined }), onSuccess: done });
   const xls = useMutation({ mutationFn: () => downloadReport(`/api/v1/admin/migration/objects/${code}/mapping/export`, `mapping-${code}.xlsx`) });
+  const tpl = useMutation({ mutationFn: (kind) => downloadReport(`/api/v1/admin/migration/templates/${kind}?format=xlsx`, `template-${kind.toLowerCase()}.xlsx`) });
+  const report = useMutation({ mutationFn: (id) => downloadReport(`/api/v1/admin/migration/runs/${id}/report?format=xlsx`, `migration-run-${id}.xlsx`) });
   if (q.isPending) return <Skeleton label={code} rows={5} />;
   if (q.error) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const o = q.data;
   const m = map ?? { rename: fromMap(Object.fromEntries(Object.entries(o.mapping.rename))), values: Object.fromEntries(o.columns.map((c) => [c.key, fromMap(o.mapping.values[c.key])])), upper: o.mapping.upper, dropBlank: o.mapping.dropBlank, defaults: Object.fromEntries(o.columns.map((c) => [c.key, o.mapping.defaults[c.key] ?? ''])) };
   const edit = (patch) => setMap({ ...m, ...patch });
   const file = (e) => { const f = e.target.files?.[0]; if (f) f.text().then((text) => setRun({ ...run, csv: text })); };
-  const err = saveMap.error ?? doRun.error ?? ask.error ?? act.error ?? xls.error;
+  const err = saveMap.error ?? doRun.error ?? ask.error ?? act.error ?? xls.error ?? tpl.error ?? report.error;
   return <Card title={`${o.name} · ${o.code}`} subtitle={t('objSub', { kind: o.kindLabel, phase: t(`ph.${o.phase}`), seq: o.sequence, owner: o.ownerRole })} testid="mig-object">
     <p className="small"><StatusBadge status={TONE[o.status]} label={t(`st.${o.status}`)} size="sm" /> · {t('trials', { n: o.trialsPassed, of: o.trialsNeeded, v: o.mappingVersion })}{o.signedOffBy ? ` · ${t('signedBy', { who: o.signedOffBy })}` : ''}</p>
     {err && <ErrorState error={err} />}
@@ -74,6 +80,7 @@ function ObjectPanel({ code, board }) {
       <div className="actions-row">
         {board.canManage && <button type="button" className="btn btn-primary" disabled={saveMap.isPending || !map} onClick={() => saveMap.mutate({ rename: Object.fromEntries(Object.entries(toMap(m.rename))), upper: m.upper, dropBlank: m.dropBlank, defaults: Object.fromEntries(Object.entries(m.defaults).filter(([, v]) => v !== '')), values: Object.fromEntries(Object.entries(m.values).map(([k, v]) => [k, toMap(v)]).filter(([, v]) => Object.keys(v).length)) })} data-testid="mig-save-map">{t('saveMapping')}</button>}
         <button type="button" className="btn" onClick={() => xls.mutate()}>{t('mappingXlsx')}</button>
+        {board.openings && <button type="button" className="btn" onClick={() => tpl.mutate(o.kind)} disabled={tpl.isPending} data-testid="mig-template">{t('op.template')}</button>}
       </div>
     </details>
     {o.canRun ? <div className="mig-section" data-testid="mig-run">
@@ -90,6 +97,10 @@ function ObjectPanel({ code, board }) {
         {o.kind === 'OPENING_TB' && <><Field name="mig-dr" label={t('cDebit')}><input inputMode="decimal" value={run.totalDebit} onChange={(e) => setRun({ ...run, totalDebit: e.target.value })} /></Field>
           <Field name="mig-cr" label={t('cCredit')}><input inputMode="decimal" value={run.totalCredit} onChange={(e) => setRun({ ...run, totalCredit: e.target.value })} /></Field></>}
         {o.kind === 'OPENING_STOCK' && <Field name="mig-sv" label={t('cStock')}><input inputMode="decimal" value={run.stockValue} onChange={(e) => setRun({ ...run, stockValue: e.target.value })} /></Field>}
+        {OPENING.has(o.kind) && <><Field name="mig-total" label={t('op.total')}><input inputMode="decimal" value={run.total} onChange={(e) => setRun({ ...run, total: e.target.value })} /></Field>
+          <Field name="mig-asof" label={t('op.asOf')}><input type="date" value={run.asOf} onChange={(e) => setRun({ ...run, asOf: e.target.value })} /></Field></>}
+        {['AP_OPEN_ITEMS', 'AR_OPEN_ITEMS'].includes(o.kind) && <Field name="mig-acct" label={t('op.account')}><input value={run.account} maxLength={40} onChange={(e) => setRun({ ...run, account: e.target.value })} /></Field>}
+        {(SIDES[o.kind] ?? []).map((side) => <Field key={side} name={`mig-acct-${side}`} label={t(`op.account.${side}`)}><input value={run.accounts[side] ?? ''} maxLength={40} onChange={(e) => setRun({ ...run, accounts: { ...run.accounts, [side]: e.target.value } })} /></Field>)}
       </div>
       <button type="button" className="btn btn-primary" disabled={doRun.isPending || run.csv.trim().length < 3} onClick={() => doRun.mutate()} data-testid="mig-go">{run.type === 'TRIAL' ? t('runTrial') : t('runFinal')}</button>
     </div> : null}
@@ -100,7 +111,24 @@ function ObjectPanel({ code, board }) {
       {r.reconciliation.length > 0 && <table className="mig-recon"><thead><tr><th scope="col">{t('check')}</th><th scope="col">{t('legacy')}</th><th scope="col">{t('migrated')}</th><th scope="col"><span className="sr-only">{t('result')}</span></th></tr></thead>
         <tbody>{r.reconciliation.map((x) => <tr key={x.check} className={x.ok ? '' : 'mig-off'}><td>{x.check}</td><td>{x.legacy}</td><td>{x.migrated}</td><td>{x.ok ? '✓' : '✗'}</td></tr>)}</tbody></table>}
       {r.problems.slice(0, 5).map((p, i) => <p key={i} className="small mig-problem">{p.line ? t('rowN', { n: p.line }) : ''}{p.errors.map((e) => e.message).join(' ')}</p>)}
+      {board.openings && <button type="button" className="btn btn-sm" onClick={() => report.mutate(r.id)} disabled={report.isPending} data-testid="mig-run-report">{t('op.report')}</button>}
     </li>)}</ul>}
+  </Card>;
+}
+
+/** PACK-64: the reconciliation sign-off sheet of a module, to print and sign. */
+function SignoffSheet({ board }) {
+  const t = useT('mig');
+  const [module, setModule] = useState('');
+  const dl = useMutation({ mutationFn: (format) => downloadReport(`/api/v1/admin/migration/signoff-sheet?format=${format}${module ? `&module=${module}` : ''}`, `migration-signoff-${(module || 'all').toLowerCase()}.${format}`) });
+  if (!board.openings) return null;
+  return <Card title={t('op.sheet')} subtitle={t('op.sheetSub')} testid="mig-sheet">
+    <div className="mig-form">
+      <Field name="mig-sheet-module" label={t('op.module')}><select value={module} onChange={(e) => setModule(e.target.value)}><option value="">{t('op.allModules')}</option>{board.modules.map((m) => <option key={m} value={m}>{t(`op.mod.${m}`)}</option>)}</select></Field>
+    </div>
+    <div className="actions-row"><button type="button" className="btn" onClick={() => dl.mutate('xlsx')} disabled={dl.isPending} data-testid="mig-sheet-xlsx">{t('op.sheetXlsx')}</button>
+      <button type="button" className="btn" onClick={() => dl.mutate('pdf')} disabled={dl.isPending} data-testid="mig-sheet-pdf">{t('op.sheetPdf')}</button></div>
+    {dl.error && <ErrorState error={dl.error} />}
   </Card>;
 }
 
@@ -187,6 +215,7 @@ export function MigrationCockpit() {
           </section>; })}</div>}
       {selected && <ObjectPanel key={selected} code={selected} board={q.data} />}
       <Cutover board={q.data} />
+      <SignoffSheet board={q.data} />
     </>}
   </section>;
 }

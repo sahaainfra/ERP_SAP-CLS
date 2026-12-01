@@ -4,7 +4,7 @@ import { writeAudit } from '../../platform/audit/index.js';
 import { hasPermissionAnywhere } from '../../platform/auth/index.js';
 import { transaction } from '../../platform/db/index.js';
 import { publishEvent } from '../../platform/events/index.js';
-import { writeExport } from '../../platform/export/index.js';
+import { FORMATS as FORMATS_OF, writeExport } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { findFinancialYear } from '../core/api.js';
 import { excelOf, importTypes } from '../eng/excel.js';
@@ -13,6 +13,8 @@ import { invOf } from '../inv/index.js';
 import { integrityRegistry } from '../../platform/integrity/registry.js';
 
 import { todayIST } from '../../../shared/dates.js';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { MODULE_LABELS, OPENING_KINDS, loadOpenings, moduleOfKind, openingTemplate } from './openings.js';
 // integrity: the workflow states of this part's tables (the Data Health check)
 integrityRegistry.register({ statuses: { 'mig_objects': ['PLANNED', 'TRIAL', 'READY', 'SIGNOFF', 'SIGNED_OFF', 'LOADED'], 'mig_runs': ['PASSED', 'FAILED', 'LOADED', 'ROLLED_BACK'], 'mig_cutovers': ['PLANNED', 'FROZEN', 'CLOSED'] } });
 
@@ -32,12 +34,16 @@ integrityRegistry.register({ statuses: { 'mig_objects': ['PLANNED', 'TRIAL', 'RE
  * rollback point). A delta load skips records that already exist.
  */
 export const MIGRATION_FLAG = 'ff.admin.p2905';
+/** PACK-64: the opening registers (open items, advances, retentions, BOQ executed, RA bills to date), the templates, the dry-run report and the sign-off sheet. */
+export const OPENINGS_FLAG = 'ff.admin.pack64';
 export const SIGNOFF_TYPE = 'mig_object_signoff';
 export const PHASES = Object.freeze({ MASTERS: 1, OPEN_DOCUMENTS: 2, BALANCES: 3 });
 export const TRIALS_NEEDED = 2;
 export const RUNBOOK = Object.freeze(['Freeze the legacy system and announce the window', 'Take the final extracts from the legacy system', 'Load the masters', 'Load the open documents', 'Load the balances', 'Reconcile every object against the legacy reports', 'Go / no-go decision with the business owners', 'Lift the freeze and start on the ERP']);
 const FIXED = {
-  OPENING_TB: { label: 'Opening trial balance', financial: true, columns: [{ key: 'accountCode', label: 'Account code', required: true }, { key: 'debit', label: 'Debit', type: 'money' }, { key: 'credit', label: 'Credit', type: 'money' }] },
+  // D-943 (PACK-64): receivables, retentions and client advances need a project on every posting, so a construction company's trial balance
+  // carries the project (and the partner, for a control account that wants one) of each line
+  OPENING_TB: { label: 'Opening trial balance', financial: true, columns: [{ key: 'accountCode', label: 'Account code', required: true }, { key: 'debit', label: 'Debit', type: 'money' }, { key: 'credit', label: 'Credit', type: 'money' }, { key: 'projectCode', label: 'Project' }, { key: 'partnerCode', label: 'Partner' }] },
   OPENING_STOCK: { label: 'Opening stock', financial: true, columns: [{ key: 'storeCode', label: 'Store code', required: true }, { key: 'itemCode', label: 'Item code', required: true }, { key: 'qty', label: 'Quantity', type: 'decimal', required: true }, { key: 'rate', label: 'Rate', type: 'money', required: true }, { key: 'binCode', label: 'Bin' }, { key: 'projectCode', label: 'Project' }, { key: 'batchNo', label: 'Batch' }, { key: 'date', label: 'Date' }] },
 };
 const iso = () => new Date().toISOString();
@@ -71,8 +77,10 @@ export function createMigrationCockpit(context) {
     if (!Number.isSafeInteger(actor?.companyId) || actor.companyId < 1 || !context.flags.isOn(actor, MIGRATION_FLAG)) throw notFound('The migration cockpit is not enabled for this company.');
     if (key && !hasPermissionAnywhere(actor, key)) throw forbidden(`You may not do this (permission ${key}).`);
   };
+  const openingsOn = (actor) => { try { return isEnabled(db, OPENINGS_FLAG, { companyId: actor.companyId }); } catch { return false; } };
   const kindOf = (kind) => {
     if (FIXED[kind]) return { kind, ...FIXED[kind] };
+    if (OPENING_KINDS[kind]) return { kind, opening: true, ...OPENING_KINDS[kind] };
     const m = /^TEMPLATE:([A-Z][A-Z0-9_]{1,39})$/.exec(kind ?? ''); const d = m && importTypes.get(m[1]);
     if (!d) throw unprocessable(`Unknown object kind ${kind}. Use OPENING_TB, OPENING_STOCK or TEMPLATE:<an import type>.`);
     return { kind, template: d.code, label: d.label, financial: ['master data'].includes(d.module) && /CURRENCY|EXCHANGE|BANK|GST|TDS|PAYMENT/.test(d.code), columns: d.columns.map((c) => ({ key: c.key, label: c.label, required: Boolean(c.required), type: c.type })) };
@@ -105,8 +113,8 @@ export function createMigrationCockpit(context) {
       const mine = new Set(engine.awaiting(actor).map((x) => x.id));
       const rows = db.prepare("SELECT * FROM mig_objects WHERE company_id = ? AND deleted_at IS NULL ORDER BY CASE phase WHEN 'MASTERS' THEN 1 WHEN 'OPEN_DOCUMENTS' THEN 2 ELSE 3 END, sequence, id").all(actor.companyId).map((o) => view(o, actor, mine));
       const cut = db.prepare("SELECT * FROM mig_cutovers WHERE company_id = ? AND deleted_at IS NULL AND status <> 'CLOSED' ORDER BY id DESC LIMIT 1").get(actor.companyId);
-      return { rows, columns: ['PLANNED', 'TRIAL', 'READY', 'SIGNOFF', 'SIGNED_OFF', 'LOADED'], cutover: cut ? cutView(cut) : null, canManage: hasPermissionAnywhere(actor, 'adm.migration.manage'), canRun: hasPermissionAnywhere(actor, 'adm.migration.load'),
-        kinds: [...Object.keys(FIXED).map((k) => ({ code: k, label: FIXED[k].label })), ...[...importTypes.values()].map((d) => ({ code: `TEMPLATE:${d.code}`, label: d.label }))],
+      return { rows, openings: openingsOn(actor), modules: openingsOn(actor) ? Object.keys(MODULE_LABELS) : [], columns: ['PLANNED', 'TRIAL', 'READY', 'SIGNOFF', 'SIGNED_OFF', 'LOADED'], cutover: cut ? cutView(cut) : null, canManage: hasPermissionAnywhere(actor, 'adm.migration.manage'), canRun: hasPermissionAnywhere(actor, 'adm.migration.load'),
+        kinds: [...Object.keys(FIXED).map((k) => ({ code: k, label: FIXED[k].label })), ...(openingsOn(actor) ? Object.entries(OPENING_KINDS).map(([code, k]) => ({ code, label: k.label })) : []), ...[...importTypes.values()].map((d) => ({ code: `TEMPLATE:${d.code}`, label: d.label }))],
         totals: { objects: rows.length, signedOff: rows.filter((r) => ['SIGNED_OFF', 'LOADED'].includes(r.status)).length, loaded: rows.filter((r) => r.status === 'LOADED').length } };
     },
     get(actor, code) {
@@ -118,8 +126,9 @@ export function createMigrationCockpit(context) {
     create(actor, { code, name, kind, phase, sequence, ownerRole, ownerUser = null }) {
       guard(actor, 'adm.migration.manage');
       const k = kindOf(kind);
+      if (k.opening && !openingsOn(actor)) throw unprocessable(`${k.label} is not switched on for this company.`);
       if (db.prepare('SELECT 1 FROM mig_objects WHERE company_id = ? AND code = ? AND deleted_at IS NULL').get(actor.companyId, code)) throw conflict(`${code} is already planned.`);
-      if (k.template === undefined && phase !== 'BALANCES') throw unprocessable('Opening balances and stock are loaded in the balances phase.');
+      if (k.opening ? !['OPEN_DOCUMENTS', 'BALANCES'].includes(phase) : k.template === undefined && phase !== 'BALANCES') throw unprocessable(k.opening ? 'Open items and balances are loaded in the open documents or the balances phase.' : 'Opening balances and stock are loaded in the balances phase.');
       const id = Number(db.prepare("INSERT INTO mig_objects (company_id, code, name, kind, phase, sequence, owner_role, owner_user, financial, mapping_json, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'migration_plan')")
         .run(actor.companyId, code, name, kind, phase, sequence, ownerRole, ownerUser, k.financial ? 1 : 0, JSON.stringify({ rename: {}, upper: [], defaults: {}, values: {}, dropBlank: [] }), actor.user).lastInsertRowid);
       writeAudit(db, { companyId: actor.companyId, entity: 'mig_objects', entityId: String(id), action: 'create', actor: actor.user, newValues: { code, kind, phase, sequence, ownerRole } });
@@ -192,6 +201,7 @@ export function createMigrationCockpit(context) {
   /** The real load through the owner's service; returns { records, errors, reconciliation, refs }. Throws nothing for a refused row: errors are returned. */
   function load(actor, o, rows, controls, { delta }) {
     const k = kindOf(o.kind); const items = [];
+    if (k.opening) return loadOpenings(db, actor, o.code, o.kind, rows, controls, { delta });
     if (k.template) {
       const x = excelOf(db); if (!x?.grid) throw unprocessable('The Excel engine (04.13) is not installed.');
       const out = x.grid.commit(actor, k.template, rows, { onExisting: delta ? 'SKIP' : 'ERROR' });
@@ -206,7 +216,14 @@ export function createMigrationCockpit(context) {
       if (!fy) return { records: 0, errors: [{ line: 0, errors: [{ column: null, message: 'There is no financial year to date the opening balances on.' }] }], reconciliation: [] };
       const acc = db.prepare('SELECT id, code FROM fin_accounts WHERE company_id = ? AND code = ? AND deleted_at IS NULL');
       const errors = []; const lines = [];
-      rows.forEach((r, i) => { const a = acc.get(actor.companyId, r.accountCode); if (!a) errors.push({ line: i + 1, errors: [{ column: 'accountCode', message: `${r.accountCode} is not an account of the chart (map the legacy code).` }] }); else lines.push({ accountId: a.id, debit: r.debit === '' ? undefined : Number(String(r.debit).replace(/,/g, '')), credit: r.credit === '' ? undefined : Number(String(r.credit).replace(/,/g, '')) }); });
+      const prj = db.prepare('SELECT id FROM org_projects WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL');
+      const ptn = db.prepare('SELECT id FROM mdm_partners WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL');
+      rows.forEach((r, i) => {
+        const a = acc.get(actor.companyId, r.accountCode); const p = r.projectCode ? prj.get(actor.companyId, r.projectCode) : null; const q = r.partnerCode ? ptn.get(actor.companyId, r.partnerCode) : null;
+        const e = [...(!a ? [{ column: 'accountCode', message: `${r.accountCode} is not an account of the chart (map the legacy code).` }] : []), ...(r.projectCode && !p ? [{ column: 'projectCode', message: `${r.projectCode} is not a project.` }] : []), ...(r.partnerCode && !q ? [{ column: 'partnerCode', message: `${r.partnerCode} is not a business partner.` }] : [])];
+        if (e.length) errors.push({ line: i + 1, errors: e });
+        else lines.push({ accountId: a.id, debit: r.debit === '' ? undefined : Number(String(r.debit).replace(/,/g, '')), credit: r.credit === '' ? undefined : Number(String(r.credit).replace(/,/g, '')), ...(p ? { projectId: p.id } : {}), ...(q ? { partnerId: q.id } : {}) });
+      });
       if (errors.length) return { records: 0, errors, reconciliation: [] };
       let j; try { j = gl.journals.create(actor, { kind: 'OPENING', voucherDate: fy.start_date, narration: `Opening balances migrated (${o.code})`, lines, sourceType: 'mig_objects', sourceId: o.id }); } catch (e) { return { records: 0, errors: [{ line: 0, errors: (e.details?.length ? e.details : [{ field: null, message: e.message }]).map((d) => ({ column: d.field ?? null, message: d.message })) }], reconciliation: [] }; }
       // T-01: the loaded trial balance by account against the legacy closing trial balance
@@ -215,7 +232,7 @@ export function createMigrationCockpit(context) {
       let diff = 0; for (const code of new Set([...got.keys(), ...want.keys()])) { const d = (got.get(code) ?? 0) - (want.get(code) ?? 0); if (d) { diff += 1; items.push(recon(`Account ${code}`, rs(want.get(code) ?? 0), rs(got.get(code) ?? 0))); } }
       const dr = [...got.values()].filter((v) => v > 0).reduce((a, b) => a + b, 0); const cr = -[...got.values()].filter((v) => v < 0).reduce((a, b) => a + b, 0);
       items.unshift(recon('Accounts tied out', want.size, want.size - diff, diff === 0), recon('Total debit', rs(controls.totalDebit != null ? paise(controls.totalDebit) : [...want.values()].filter((v) => v > 0).reduce((a, b) => a + b, 0)), rs(dr)), recon('Total credit', rs(controls.totalCredit != null ? paise(controls.totalCredit) : -[...want.values()].filter((v) => v < 0).reduce((a, b) => a + b, 0)), rs(cr)));
-      return { records: lines.length, errors: [], reconciliation: items, refs: [{ ref: j.docNo ?? j.doc_no ?? `journal ${j.id}`, id: j.id }], detail: { journalId: j.id, date: fy.start_date } };
+      return { records: lines.length, errors: [], reconciliation: items, refs: [{ ref: j.docNo ?? j.doc_no ?? `journal ${j.id}`, id: j.id }], detail: { journalId: j.id, date: fy.start_date, ...(openingsOn(actor) ? { balances: Object.fromEntries(got) } : {}) } };
     }
     // OPENING_STOCK
     const inv = invOf(db)?.invSvc?.movements; if (!inv?.openingImport) throw unprocessable('Stores (16.x) is not installed.');
@@ -302,7 +319,54 @@ export function createMigrationCockpit(context) {
     },
   };
 
-  const svc = { objects, run, cutovers, engine, transform };
+  // ---------------------------------------------------------------- PACK-64: templates, the dry-run validation report, the sign-off sheet
+  const needOpenings = (actor) => { if (!openingsOn(actor)) throw notFound('The migration reports are not switched on for this company.'); };
+  const stamp = () => todayIST();
+  const reports = {
+    /** The template of a kind: the columns (required ones marked) and an example row; the 29.04 import types keep their own templates. */
+    template(actor, kind, format) {
+      guard(actor, 'adm.migration.view'); needOpenings(actor);
+      const k = kindOf(kind);
+      const t = k.opening ? openingTemplate(kind) : { columns: k.columns, example: {} };
+      const columns = t.columns.map((c) => ({ key: c.key, label: `${c.label}${c.required ? ' *' : ''}` }));
+      return { buffer: writeExport(format, { title: `${k.label}: migration template`, sheetName: 'Template', columns, rows: [t.example], footer: ['* required. Dates as 31-03-2026; amounts in rupees with up to 2 decimals, no currency sign.'] }), contentType: format === 'csv' ? 'text/csv; charset=utf-8' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', fileName: `template-${kind.toLowerCase()}.${format}` };
+    },
+    /** The dry-run validation report of a run: every refused row with its column and reason, then the reconciliation, legacy against migrated. */
+    run(actor, runId, format) {
+      guard(actor, 'adm.migration.view'); needOpenings(actor);
+      const r = db.prepare('SELECT * FROM mig_runs WHERE id = ? AND company_id = ?').get(Number(runId), actor.companyId); if (!r) throw notFound('That run does not exist.');
+      const v = runView(r);
+      const rows = [...v.problems.flatMap((p) => p.errors.map((e) => ({ section: 'Row refused', line: String(p.line), item: e.column ?? '', legacy: '', migrated: '', result: e.message }))),
+        ...v.reconciliation.map((x) => ({ section: 'Reconciliation', line: '', item: x.check, legacy: x.legacy, migrated: x.migrated, result: x.ok ? 'OK' : 'DIFFERENCE' }))];
+      const columns = [['section', 'Section'], ['line', 'Line'], ['item', 'Column or check'], ['legacy', 'Legacy'], ['migrated', 'Migrated'], ['result', 'Result']].map(([key, label]) => ({ key, label }));
+      writeAudit(db, { companyId: actor.companyId, entity: 'mig_runs', entityId: String(r.id), action: 'report', actor: actor.user, newValues: { format } });
+      return { buffer: writeExport(format, { title: `${r.run_type === 'TRIAL' ? 'Dry run (trial load, rolled back)' : 'Final load'} ${r.object_code} #${r.id}: ${r.status}`, sheetName: 'Validation', columns, rows,
+        footer: [`${v.legacyRows} legacy rows, ${v.dropped} dropped by the mapping, ${v.records} loaded, ${v.errors} refused; mapping v${v.mappingVersion}; input sha256 ${String(v.inputHash).slice(0, 16)}; ${v.startedAt}`] }), contentType: FORMATS_OF[format], fileName: `migration-run-${r.id}.${format}` };
+    },
+    /** The reconciliation sign-off sheet of a module: each object, its last run's reconciliation, legacy against migrated, who signed off, and lines to sign. */
+    signoffSheet(actor, { module = null, format }) {
+      guard(actor, 'adm.migration.view'); needOpenings(actor);
+      const objs = db.prepare("SELECT * FROM mig_objects WHERE company_id = ? AND deleted_at IS NULL ORDER BY CASE phase WHEN 'MASTERS' THEN 1 WHEN 'OPEN_DOCUMENTS' THEN 2 ELSE 3 END, sequence, id").all(actor.companyId)
+        .map((o) => ({ o, module: moduleOfKind(o.kind, /^TEMPLATE:/.test(o.kind) ? importTypes.get(o.kind.slice(9))?.module : null) })).filter((x) => !module || x.module === module);
+      const rows = []; let open = 0;
+      for (const { o, module: m } of objs) {
+        const last = db.prepare("SELECT * FROM mig_runs WHERE company_id = ? AND object_code = ? ORDER BY CASE WHEN run_type = 'FINAL' AND status = 'LOADED' THEN 0 ELSE 1 END, id DESC LIMIT 1").get(o.company_id, o.code);
+        const steps = o.request_id ? db.prepare('SELECT role_code, decision, decided_by, decided_at FROM core_change_request_steps WHERE request_id = ? ORDER BY id').all(o.request_id) : [];
+        const signed = steps.filter((x) => x.decision === 'APPROVED').map((x) => `${x.role_code} ${x.decided_by} ${String(x.decided_at ?? '').slice(0, 10)}`).join('; ') || (o.signed_off_by ? `${o.signed_off_by} ${String(o.signed_off_at ?? '').slice(0, 10)}` : 'not signed');
+        const rec = last ? JSON.parse(last.reconciliation_json ?? '[]') : [];
+        if (!rec.length) { open += 1; rows.push({ module: m, object: `${o.code} ${o.name}`, status: o.status, run: last ? `${last.run_type} #${last.id} ${last.status}` : 'no run', check: '-', legacy: '', migrated: '', result: 'NOT RECONCILED', signed }); continue; }
+        for (const x of rec) { if (!x.ok) open += 1; rows.push({ module: m, object: `${o.code} ${o.name}`, status: o.status, run: `${last.run_type} #${last.id} ${last.status}`, check: x.check, legacy: x.legacy, migrated: x.migrated, result: x.ok ? 'OK' : 'DIFFERENCE', signed }); }
+      }
+      const columns = [['module', 'Module'], ['object', 'Object'], ['status', 'Status'], ['run', 'Run'], ['check', 'Check'], ['legacy', 'Legacy'], ['migrated', 'Migrated'], ['result', 'Result'], ['signed', 'Signed off']].map(([key, label]) => ({ key, label }));
+      const company = db.prepare('SELECT legal_name FROM org_companies WHERE id = ?').get(actor.companyId)?.legal_name ?? '';
+      writeAudit(db, { companyId: actor.companyId, entity: 'mig_objects', entityId: '0', action: 'signoff_sheet', actor: actor.user, newValues: { module, format, objects: objs.length, open } });
+      return { buffer: writeExport(format, { title: `${company}: migration reconciliation sign-off${module ? ` - ${MODULE_LABELS[module] ?? module}` : ''} (${stamp()})`, sheetName: 'Sign-off', columns, rows,
+        footer: [`${objs.length} objects; ${open ? `${open} check(s) not reconciled` : 'every check reconciled'}.`, 'Module owner: name ______________ signature ______________ date __________', 'CFO (financial objects): name ______________ signature ______________ date __________', 'Migration lead: name ______________ signature ______________ date __________'] }),
+        contentType: FORMATS_OF[format], fileName: `migration-signoff-${(module ?? 'all').toLowerCase()}-${stamp()}.${format}` };
+    },
+  };
+
+  const svc = { objects, run, cutovers, engine, transform, reports };
   services.set(db, svc);
   return svc;
 }

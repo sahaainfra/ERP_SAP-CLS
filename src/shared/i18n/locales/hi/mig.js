@@ -99,4 +99,23 @@ export default {
   close: "कट-ओवर बंद करें",
   // audit AUD-DEF-016 (scripts/i18n_move.mjs)
   "migration.glCodeAccountcode": "GL Code,accountCode",
+  "op.template": "टेम्पलेट डाउनलोड करें",
+  "op.report": "सत्यापन रिपोर्ट",
+  "op.total": "पुराना नियंत्रण योग",
+  "op.asOf": "कट-ओवर तिथि",
+  "op.account": "लेजर नियंत्रण खाता",
+  "op.account.GIVEN": "लेजर खाता: दिए गए अग्रिम",
+  "op.account.RECEIVED": "लेजर खाता: प्राप्त अग्रिम",
+  "op.account.HELD": "लेजर खाता: रोकी गई प्रतिधारण राशि",
+  "op.account.CLIENT": "लेजर खाता: ग्राहकों के पास प्रतिधारण",
+  "op.sheet": "मिलान साइन-ऑफ शीट",
+  "op.sheetSub": "किसी मॉड्यूल की हर माइग्रेट की गई वस्तु, उसका अंतिम मिलान (पुराना बनाम माइग्रेट), किसने साइन-ऑफ किया, और हस्ताक्षर की पंक्तियाँ।",
+  "op.module": "मॉड्यूल",
+  "op.allModules": "सभी मॉड्यूल",
+  "op.mod.FIN": "वित्त",
+  "op.mod.INV": "स्टोर",
+  "op.mod.PROJ": "परियोजनाएँ (BOQ और RA बिल)",
+  "op.mod.MASTER_DATA": "मास्टर डेटा",
+  "op.sheetXlsx": "Excel के रूप में डाउनलोड करें",
+  "op.sheetPdf": "PDF के रूप में डाउनलोड करें"
 };

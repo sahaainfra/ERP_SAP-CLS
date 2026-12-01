@@ -307,6 +307,9 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/admin/bulk/batches/:id/act', g: 'permission', k: 'adm.bulk.use', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/admin/bulk/batches/:id/cancel', g: 'permission', k: 'adm.bulk.use', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/admin/migration', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/admin/migration/templates/:kind', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'export', audit: false }, // PACK-64 (ff.admin.pack64)
+  { m: 'GET', p: '/api/v1/admin/migration/runs/:id/report', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'export', audit: true }, // PACK-64 (ff.admin.pack64)
+  { m: 'GET', p: '/api/v1/admin/migration/signoff-sheet', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'export', audit: true }, // PACK-64 (ff.admin.pack64)
   { m: 'POST', p: '/api/v1/admin/migration/objects', g: 'permission', k: 'adm.migration.manage', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/admin/migration/objects/:code', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'PUT', p: '/api/v1/admin/migration/objects/:code/mapping', g: 'permission', k: 'adm.migration.manage', s: null, scope: 'company', rate: 'write', audit: true },
