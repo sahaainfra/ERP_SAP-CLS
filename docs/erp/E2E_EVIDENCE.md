@@ -7,13 +7,15 @@ tracked files by an ordinary run, and a visual baseline never changes without a 
 
 | What | Spec writes to (by default) | Belongs in (after review) |
 |---|---|---|
-| Screenshots of a part | `test-results/evidence/screenshots/<part>/` | `docs/erp/screenshots/<part>/` |
-| Accessibility sweep, device matrix | `test-results/evidence/a11y/` | `docs/erp/a11y/` |
-| Manual capture summary | `test-results/evidence/manuals/` | `docs/erp/manuals/` |
+| Screenshots of a part | `reports/e2e-evidence/screenshots/<part>/` | `docs/erp/screenshots/<part>/` |
+| Accessibility sweep, device matrix | `reports/e2e-evidence/a11y/` | `docs/erp/a11y/` |
+| Manual capture summary | `reports/e2e-evidence/manuals/` | `docs/erp/manuals/` |
 | Failure traces and screenshots | `test-results/`, `playwright-report/` | not kept |
 
+Playwright empties `test-results/` at the start of every run, so the evidence is kept in `reports/e2e-evidence/` instead (D-914 follow-up, 2026-12-01).
+
 Each spec names the tracked place its evidence belongs to through `evidence('docs/erp/…')` (`e2e/output.js`); the helper puts it under
-`test-results/evidence/` (ignored by git). `ERP_E2E_WRITE_DOCS=1` writes straight to `docs/erp/` for a one-off run of one spec.
+`reports/e2e-evidence/` (ignored by git). `ERP_E2E_WRITE_DOCS=1` writes straight to `docs/erp/` for a one-off run of one spec.
 `ERP_E2E_OUT` moves the evidence folder.
 
 CI checks it: after each E2E shard, `node scripts/git_clean_check.mjs` fails the job if any tracked file changed or an untracked file

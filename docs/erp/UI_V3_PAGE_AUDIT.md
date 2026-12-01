@@ -10,23 +10,129 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 ## Totals
 | | Pages |
 |---|---|
-| Registered | 739 |
-| With PageHeader | 739 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 446 |
-| Migrated (partly) | 219 |
-| Exception | 74 |
+| Registered | 755 |
+| With PageHeader | 755 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
+| Migrated | 457 |
+| Migrated (partly) | 223 |
+| Exception | 75 |
 
 | Pattern | Pages |
 |---|---|
-| List report | 234 |
+| List report | 236 |
 | Object page | 2 |
-| Form | 328 |
+| Form | 339 |
 | Overview page | 49 |
-| Report | 126 |
+| Report | 129 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
 |---|---|---|---|---|---|---|---|---|
+| `/admin/control` | Enterprise Control Center | admin | Overview page | PageHeader, Dashboard, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
+| `/admin/connectors` | Business Connectors | admin | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/api` | API Clients & Webhooks | admin | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/bulk` | Template Packs & Bulk Entry | admin | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/data-migration` | Migration Cockpit | admin | Overview page | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/backups` | Backup & DR | admin | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/archive` | Retention & Archival | admin | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/help` | Help & Support | admin | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/support` | Support Desk | admin | Overview page | PageHeader, Dashboard, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ai/features` | AI Features & Enablement | ai | Report | PageHeader, KpiRow, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ai/forecasts` | Forecasts & Anomalies | ai | Report | PageHeader, KpiRow, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ai/documents` | Extraction Review | ai | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ai/vision` | Vision Suggestions | ai | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ai/assistant` | AI Assistant | ai | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd` | Business Development | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/leads` | Leads | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/lead` | Lead | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bd/lead/new` | New Lead | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/pipeline` | Opportunity Pipeline | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/opportunities` | Opportunities | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/opportunity` | Opportunity | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bd/opportunity/new` | New Opportunity | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/clients` | Clients | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/client` | Client 360 | bd | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/bd/tender-dashboard` | Tender Dashboard | bd | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/bd/tenders` | Tender Register | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/tender` | Tender | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bd/tender/new` | New Tender | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/bid-decisions` | Bid / No-Bid | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/bid-decision` | Bid / No-Bid Evaluation | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bd/tender-calendar` | Tender Calendar | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/credentials` | Credentials Library | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/emd` | EMD & Fee Register | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/emd/record` | EMD / Tender Fee | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bd/submission` | Bid Submission | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/bid-results` | Bid Opening Results | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/competitors` | Competitor Analysis | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bd/award` | Award / Loss | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bd/awards` | Awards & Losses | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/control-tower` | Enterprise Control Tower | bi | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
+| `/bi/exec-alerts` | Executive Alerts | bi | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/scenarios` | Scenario Builder | bi | Report | PageHeader, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bi/role-dashboard` | My Role Dashboard | bi | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/dashboard-inventory` | Dashboard Inventory | bi | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/leakage` | Leakage & Controls Tower | bi | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/explain` | Variance Explainer | bi | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bi/monthly-close` | Monthly Close Status | bi | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bi/execution` | Daily Execution Intelligence | bi | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/morning-report` | Morning Report | bi | Report | PageHeader, KpiRow, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bi/morning-reports` | Report Archive | bi | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/metrics` | Metric Catalogue | bi | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/reports` | Report Catalogue | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/builder` | Report Builder | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/subscriptions` | Report Subscriptions | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/usage` | Report Usage | bi | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/mb-record` | Record Measurement | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/mb-entries` | Measurement Book | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/mb-abstract` | MB Abstract | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/qty-recon` | Quantity Reconciliation | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/qty-limits` | Items Approaching Limit | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/deviations` | Deviation Statements | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/client-bills` | Client Bills | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/client-bill-new` | Prepare RA Bill | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/client-bill-abstract` | Bill Abstract | bill | Report | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/certification-new` | Record Certification | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/certifications` | Certifications | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/tax-invoices` | Tax Invoices | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/cert-analysis` | Submitted vs Certified | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/sub-measure` | Subcontractor Measurement | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/sub-bills` | Subcontractor Bills | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/sub-bill-new` | Prepare Subcontractor Bill | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/vendor-invoices` | Invoice Matching Queue | bill | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/vendor-invoice-new` | Register Vendor Invoice | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/invoice-hub` | Invoice Management Hub | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/cvr` | CVR Workbench | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/control-tower` | Contract Control Tower | bill | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
+| `/bill/qs-dashboard` | QS Management Dashboard | bill | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
+| `/bill/retention` | Retention Summary | bill | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bill/advances` | Advances | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/releases` | Release Requests | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bud/budgets` | Budget Versions | bud | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/budget` | Budget Workbench | bud | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bud/generate` | Generate Budget from Baseline | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/changes` | Budget Change Requests | bud | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/change` | Budget Change Request | bud | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bud/compare` | Budget Version Comparison | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/ledger` | Budget vs Committed vs Actual | bud | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/check-settings` | Budget Check Settings | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/dept-budgets` | Department Budget Workbench | bud | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/dept-budget` | Department Budget | bud | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bud/dept-report` | Department Budget vs Actual | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bud/alloc` | Overhead Allocation Rules | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/commissioning` | Commissioning | close | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/commissioning/system` | Commissioning System | close | Form | PageHeader, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/close/test-packs` | Test Packs | close | Report | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/certificates` | Commissioning Certificates | close | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/handovers` | Handovers | close | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/handover` | Handover | close | Form | PageHeader, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/close/client-assets` | Client Asset Register | close | List report | PageHeader, Card | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/close/dlp` | Defects Liability | close | Report | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/dlp/period` | Defects Liability Period | close | Form | PageHeader, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/close/dlp/complaints` | DLP Complaints | close | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/closures` | Project Closeout | close | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/closure` | Project Closeout Record | close | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/close/lessons` | Lessons Learned | close | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/benchmarks` | Benchmarks | close | Report | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/feature-flags` | Feature Flags | core | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/audit` | Audit Explorer | core | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/security-events` | Security Events | core | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
@@ -54,47 +160,25 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/formulas/shadow` | Shadow Report | core | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/sample-bills` | Sample Bills | core | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/approvals` | Approvals | core | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/welcome` | Welcome | iam | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/account/profile` | My Profile | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/account/security` | Security & MFA | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/account/sessions` | My Sessions | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/users` | Users | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/roles` | Roles | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/assignments` | Assignments | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/effective-access` | Effective Permissions | iam | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/legacy-access` | Legacy Access Comparison | iam | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/sod/rules` | SoD Rules | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/sod/violations` | SoD Violations | iam | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/account/elevation` | Request Elevated Access | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/elevation-approvals` | Elevation Approvals | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/access-reviews` | Access Reviews | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/account/access-review` | My Access Review | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/security/policy` | Authentication Policy | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/organisation` | Organisation | iam | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/projects` | Projects & Sites | iam | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/org-chart` | Organisation Chart | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/cost-centres` | Cost & Profit Centres | iam | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/security/login-history` | Login History | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/search` | Advanced Search | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/search` | Search Administration | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/translations` | Translations | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/migration` | Screen Migration Tracker | ui | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/work` | My Work | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/sample-requests/overview` | Requests Overview | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/dashboards` | Dashboard Designer | ui | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/field` | Field Home | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/field/scan` | Scan | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/home` | Home | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js | [before-home-desktop.png](screenshots/166.2/before-home-desktop.png) |
-| `/admin/navigation` | Navigation Registry | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/console` | Technical Console | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/design-system` | Design System | ui | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/design-system/forms` | Form Components | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/account/drafts` | My Drafts | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/design-system/lists` | List Report | ui | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/design-system/object-page` | Object Page | ui | Object page | PageHeader, ObjectPage | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/design-system/patterns` | Page Patterns | ui | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js | [page-patterns-desktop.png](screenshots/166.2/page-patterns-desktop.png) [page-patterns-mobile.png](screenshots/166.2/page-patterns-mobile.png) |
-| `/account/exports` | My Exports | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/sample-requests` | Sample Material Requests | ui | Object page | PageHeader, ListReport, ObjectPage | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ctr/contracts` | Contract Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/obligations` | Obligations Calendar | ctr | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/amendments` | Contract Amendments | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/bank-guarantees` | Bank Guarantee Register | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/insurances` | Insurance Policies | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/securities` | Securities Exposure | ctr | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ctr/work-orders` | Work Orders | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/wo-margin` | Back-to-Back Margin | ctr | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ctr/subcontractors` | Subcontractor Workspace | ctr | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ctr/sub-compliance` | Monthly Compliance Verification | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/sub-strength` | Labour Strength vs Committed | ctr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ctr/variations` | Variation Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/variation-summary` | Variation Summary | ctr | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/ctr/claims` | Claims Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/claim-watchlist` | Time-bar Watchlist | ctr | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/disputes` | Disputes | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/pvc` | PVC Formulas and Price Indices | ctr | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/escalations` | Escalation Computations | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/ctr/ld-exposure` | LD Exposure | ctr | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/workflows` | Workflow Definitions | eng | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/workflows/editor` | Workflow Definition Editor | eng | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/workflows/monitor` | Workflow Monitor | eng | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -148,57 +232,43 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/devices` | Devices | eng | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/projects/activity` | Project Activity Feed | eng | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/engine/sample-docs` | Sample Documents | eng | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/messages` | Messages | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/call` | Call | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/messaging` | Messaging Settings | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/safety-number` | Safety Number Verification | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/secure-messaging` | Secure Messaging Policy | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/licences` | Open-Source Licence Register | msg | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/collab/center` | Communication Center | msg | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/acknowledgements` | Pending Acknowledgements | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/instructions` | Instruction Register | msg | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/collab/announcements` | Announcements | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/announcements/new` | New Announcement | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/auto-groups` | Auto Groups | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/messages/new` | New conversation | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/policies` | Policy Register | pol | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/collab/policies/edit` | Policy Editor | pol | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/collab/my-policies` | My Policies | pol | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/policy-drafts` | Policy-to-Protocol Drafts | pol | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/master-data` | Master Data Governance | mdm | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/change-requests` | Master Change Requests | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/duplicates` | Duplicate Candidates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/quality` | Data Quality Rules & Stewards | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/records` | Master Records | mdm | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/uom` | Units of Measure | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/gst-rates` | GST Rates | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/hsn-sac` | HSN/SAC Codes | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/tds-sections` | TDS/TCS Sections | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/states` | States & Places of Supply | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/currencies` | Currencies & Exchange Rates | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/banks` | Banks & IFSC | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/payment-terms` | Payment & Delivery Terms | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/lookups` | Lookup Lists | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/statutory` | Statutory Changes | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/tds-forms` | TDS Forms | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/statutory-calendar` | Statutory Calendar | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/labour-rules` | Labour Code Rules | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/common/pay-components` | Pay Components | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/master-data/lookup-manager` | Lookup List Manager | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/items` | Item Master | mdm | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/items/item` | Item | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/items/new` | New Item | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/items/categories` | Item Categories & Attribute Templates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/items/migration` | Item Migration | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/rate-library` | Resource Rate Library | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/schedule-of-rates` | Schedule of Rates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/rate-analyses` | Rate Analyses | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/rate-analyses/analysis` | Rate Analysis | mdm | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/rate-analyses/impact` | Rate Change Impact | mdm | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/partners` | Business Partners | mdm | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/partners/partner` | Partner 360 | mdm | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/admin/partners/new` | Partner Registration | mdm | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/partners/approvals` | Partner Approvals & Bank Changes | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/dashboard` | Drawings Dashboard | engg | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
+| `/engg/drawings` | Drawing Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/drawing` | Drawing | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/transmittals` | Transmittals | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/transmittal` | Transmittal | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/site` | Current Drawings for my Site | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/rfi-dashboard` | RFI Dashboard | engg | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/engg/rfis` | RFI Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/rfi` | RFI | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/rfi-raise` | Raise RFI | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/submittals` | Submittal Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/submittal` | Submittal | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/submittal-schedule` | Submittal Schedule | engg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/progress` | Engineering Progress | engg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/deliverables` | Deliverable Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/deliverable` | Deliverable | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/vdr` | VDR Tracker | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/vdr-item` | VDR item | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/letters` | Correspondence Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/letter` | Letter | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/engg/letter-draft` | Draft Outward Letter | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/engg/time-bars` | Notices and Time Bars | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/estimates` | Estimates | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/estimate` | Estimate | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/estimate/new` | New Estimate | est | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/import` | Import Client BOQ | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/compare` | Version Comparison | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/resources` | Resource Summary | est | Overview page | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/takeoffs` | Take-off Sheets | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/takeoff` | Take-off Sheet | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/bbs` | Bar Bending Schedules | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/bbs/sheet` | BBS Editor | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/bbs-summary` | BBS Summary by Diameter | est | Overview page | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/mto-delta` | Revision Delta Report | est | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/mto-explosion` | Material Requirement Explosion | est | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/review` | Estimate Review | est | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/bid-price` | Bid Price Finalisation | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/chart-of-accounts` | Chart of Accounts | fin | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/accounts/account` | Account | fin | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/cost-codes` | Cost Heads & Cost Codes | fin | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -336,187 +406,68 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/grievances/grievance` | Grievance | hr | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/disciplinary` | Disciplinary Cases | hr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/disciplinary/mine` | My Disciplinary Cases | hr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd` | Business Development | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/leads` | Leads | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/lead` | Lead | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bd/lead/new` | New Lead | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/pipeline` | Opportunity Pipeline | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/opportunities` | Opportunities | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/opportunity` | Opportunity | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bd/opportunity/new` | New Opportunity | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/clients` | Clients | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/client` | Client 360 | bd | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/bd/tender-dashboard` | Tender Dashboard | bd | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/bd/tenders` | Tender Register | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/tender` | Tender | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bd/tender/new` | New Tender | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/bid-decisions` | Bid / No-Bid | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/bid-decision` | Bid / No-Bid Evaluation | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bd/tender-calendar` | Tender Calendar | bd | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/credentials` | Credentials Library | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/emd` | EMD & Fee Register | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/emd/record` | EMD / Tender Fee | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bd/submission` | Bid Submission | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/bid-results` | Bid Opening Results | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/competitors` | Competitor Analysis | bd | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bd/award` | Award / Loss | bd | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bd/awards` | Awards & Losses | bd | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/estimates` | Estimates | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/estimate` | Estimate | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/estimate/new` | New Estimate | est | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/import` | Import Client BOQ | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/compare` | Version Comparison | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/resources` | Resource Summary | est | Overview page | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/takeoffs` | Take-off Sheets | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/takeoff` | Take-off Sheet | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/bbs` | Bar Bending Schedules | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/bbs/sheet` | BBS Editor | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/bbs-summary` | BBS Summary by Diameter | est | Overview page | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/mto-delta` | Revision Delta Report | est | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/mto-explosion` | Material Requirement Explosion | est | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/review` | Estimate Review | est | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/bid-price` | Bid Price Finalisation | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/projects` | Project Portfolio | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/project` | Project | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/wizard` | Project Setup Wizard | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/from-award` | Project from Award | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/baseline-packs` | Commercial Baseline | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/baseline-pack` | Commercial Baseline Pack | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/baseline-compare` | Baseline vs Current | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/wbs` | WBS Editor | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/locations` | Location Breakdown | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/work-packages` | Work Packages | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/work-package` | Work Package | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/versions` | BOQ Versions | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/version` | BOQ | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/boq-import` | Import BOQ | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/boq-mapping` | WBS and Location Mapping | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/boq-reports` | BOQ Reports | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/team` | Project Team | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/stakeholders` | Stakeholders | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/meetings` | Meetings | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/meeting` | Meeting | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/action-tracker` | Action Item Tracker | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/risk-dashboard` | Risk Dashboard | proj | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/proj/risks` | Risk and Opportunity Register | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/risk` | Risk | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/issues` | Issue Log | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/issue` | Issue | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proj/map` | Project Map | proj | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/strip-chart` | Chainage Progress Strip Chart | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/gis-config` | Layers and Overlays | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proj/project-360` | Project 360 | proj | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/proj/portfolio` | Portfolio Overview | proj | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/engg/dashboard` | Drawings Dashboard | engg | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
-| `/engg/drawings` | Drawing Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/drawing` | Drawing | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/transmittals` | Transmittals | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/transmittal` | Transmittal | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/site` | Current Drawings for my Site | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/rfi-dashboard` | RFI Dashboard | engg | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/engg/rfis` | RFI Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/rfi` | RFI | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/rfi-raise` | Raise RFI | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/submittals` | Submittal Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/submittal` | Submittal | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/submittal-schedule` | Submittal Schedule | engg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/progress` | Engineering Progress | engg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/deliverables` | Deliverable Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/deliverable` | Deliverable | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/vdr` | VDR Tracker | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/vdr-item` | VDR item | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/letters` | Correspondence Register | engg | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/letter` | Letter | engg | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/engg/letter-draft` | Draft Outward Letter | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/engg/time-bars` | Notices and Time Bars | engg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/budgets` | Budget Versions | bud | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/budget` | Budget Workbench | bud | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bud/generate` | Generate Budget from Baseline | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/changes` | Budget Change Requests | bud | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/change` | Budget Change Request | bud | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bud/compare` | Budget Version Comparison | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/ledger` | Budget vs Committed vs Actual | bud | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/check-settings` | Budget Check Settings | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/dept-budgets` | Department Budget Workbench | bud | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/dept-budget` | Department Budget | bud | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bud/dept-report` | Department Budget vs Actual | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bud/alloc` | Overhead Allocation Rules | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/schedules` | Schedules | plan | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/activities` | Activities | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/generate` | Generate Activities from Template | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/critical` | Critical Path & Float Report | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/gantt` | Gantt Planner | plan | Form | PageHeader, data-no-cards | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/histogram` | Resource Histogram | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/programme` | Printable Programme | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/import` | Import Schedule | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/baselines` | Baselines | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plan/variance` | Variance and Quality | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/lookahead` | Look-ahead Board | plan | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/constraints` | Constraint Log | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plan/weekly` | Weekly Work Plan | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plan/delays` | Delay Register | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plan/tia` | Time Impact Analysis | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plan/delay-summary` | Delay Summary | plan | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/plan/calendars` | Work Calendars | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/board` | Site Work Board | site | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
-| `/site/work-authorisations` | Work Authorisations | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/daily-plans` | Daily Work Plan | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/wa-mobile` | Approve and Close WA | site | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/dpr-entry` | Daily Progress Report Entry | site | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/dprs` | DPR Register | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/dpr-report` | Daily Site and Progress Reports | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/dpr-compliance` | DPR Compliance | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/weather` | Weather Log | site | List report | PageHeader, ListReport, KpiRow, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/hindrances` | Hindrance Register | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/diary` | Site Diary | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/visitors` | Visitor Log | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/instructions` | Site Instructions | site | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/instruction-issue` | Issue Instruction | site | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/progress` | Progress Dashboard | site | Overview page | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/progress-report` | Progress by WBS and Activity | site | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/periods` | Progress Period Close | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/client-progress` | Client Progress Report | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/productivity` | Productivity Dashboard | site | Overview page | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/productivity-report` | Productivity Variance and Loss Reasons | site | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/productivity-norms` | Productivity Norms | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/site/productivity-records` | Productivity Records | site | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/control` | Project Cost Control | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
-| `/site/control-variance` | Quantity and Rate Variance Analysis | site | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/site/control-unallocated` | Unallocated Costs | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/material-requests/new` | New Material Request | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/material-requests` | Material Requests | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/requisitions` | Purchase Requisitions | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/consolidate` | Consolidate MRs into PR | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/mrp` | Run MRP | proc | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/mrp-proposals` | PR Proposals | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/mrp-heatmap` | Shortage Heat-map and Long-Lead Items | proc | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/item-params` | Item Planning Parameters | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/rfqs` | RFQs | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/rfq-new` | Create RFQ from PRs | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/quotation-entry` | Quotation Entry | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/comparative-statements` | Comparative Statements | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/purchase-orders` | Purchase Orders | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/po-new` | Create Purchase Order | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/po-amend` | Purchase Order Amendment | proc | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/po-tracker` | Open PO and Delivery Tracker | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/rate-contracts` | Rate Contracts | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/service-orders` | Service Orders | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/service-entries` | Service Entry Sheets | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/expediting` | Expediting Dashboard | proc | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/expediting-plans` | Expediting Plans | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/inspections` | Vendor Inspections | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/shipments` | Shipments Tracker | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/prequalifications` | Vendor Prequalifications | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/avl` | Approved Vendor List | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/vendor-scorecards` | Vendor Scorecards | proc | Overview page | PageHeader, ListReport | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/proc/vendor-ranking` | Vendor Ranking | proc | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/rate-intelligence` | Rate Intelligence | proc | List report | PageHeader, ListReport, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/rate-exposure` | Project Rate Exposure | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/rate-survey` | Market Survey and Index Upload | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/dashboard` | Procurement Dashboard | proc | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
-| `/proc/spend-analysis` | Spend Analysis | proc | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/cycle-time` | Procurement Cycle Time | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/procurement-compliance` | Procurement Compliance | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/dashboard` | HSE Dashboard | hse | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
+| `/hse/plans` | HSE Plans | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/hira` | HIRA Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/jsa` | JSA Builder | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/induction` | Site Induction | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/toolbox` | Toolbox Talks | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/library` | Induction Content and Talk Topics | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/compliance` | Induction and Toolbox Compliance | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/permit-request` | Request Permit | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/permit-approvals` | Permit Approvals | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/permit-board` | Active Permits Board | hse | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/permits` | Permit Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/permit-types` | Permit Types | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/incident-report` | Report Incident | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/incidents` | Incident Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/lessons` | Lessons Learned | hse | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/observation` | Safety Observation | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/observations` | Observations | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/ppe-issue` | PPE Issue by QR | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/ppe-register` | PPE Register by Person | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/equipment` | Safety Equipment Register | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/inspection-schedules` | Inspection Schedules | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/contractor-scores` | Contractor Safety Scorecard | hse | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/hse/esg` | Environment and ESG Dashboard | hse | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/esg-entry` | Monthly Environmental Data Entry | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/waste` | Waste Register | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/carbon` | Carbon Emissions | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/consents` | Environmental Consents | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/emission-factors` | Emission Factors | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/visitor-gate` | Visitor Check-in and Check-out | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/visitors` | Visitors | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/patrol-scan` | Patrol Scan | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/patrol-compliance` | Patrol Compliance | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/rosters` | Guard Roster | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/security-incidents` | Security Incidents | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/camp` | Camp Occupancy | hse | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/camp-setup` | Camps, Rooms and Assets | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/camp-allocation` | Room and Bed Allocation | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/camp-inspections` | Camp Welfare Inspections | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/camp-mess` | Mess and Recovery | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/security-posts` | Security Posts and Checkpoints | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/welcome` | Welcome | iam | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/account/profile` | My Profile | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/account/security` | Security & MFA | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/account/sessions` | My Sessions | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/users` | Users | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/roles` | Roles | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/assignments` | Assignments | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/effective-access` | Effective Permissions | iam | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/legacy-access` | Legacy Access Comparison | iam | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/sod/rules` | SoD Rules | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/sod/violations` | SoD Violations | iam | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/account/elevation` | Request Elevated Access | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/elevation-approvals` | Elevation Approvals | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/access-reviews` | Access Reviews | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/account/access-review` | My Access Review | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/security/policy` | Authentication Policy | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/organisation` | Organisation | iam | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/projects` | Projects & Sites | iam | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/org-chart` | Organisation Chart | iam | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/cost-centres` | Cost & Profit Centres | iam | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/security/login-history` | Login History | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/dashboard` | Stores Dashboard | inv | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
 | `/inv/stores` | Stores and Bins | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/balances` | Stock Balances | inv | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -559,6 +510,85 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/inv/wastage-trend` | Wastage Trend | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/materials-dashboard` | Materials Management Dashboard | inv | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/material-funnel` | Material Lifecycle Funnel | inv | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data` | Master Data Governance | mdm | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/change-requests` | Master Change Requests | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/duplicates` | Duplicate Candidates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/quality` | Data Quality Rules & Stewards | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/records` | Master Records | mdm | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/uom` | Units of Measure | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/gst-rates` | GST Rates | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/hsn-sac` | HSN/SAC Codes | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/tds-sections` | TDS/TCS Sections | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/states` | States & Places of Supply | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/currencies` | Currencies & Exchange Rates | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/banks` | Banks & IFSC | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/payment-terms` | Payment & Delivery Terms | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/lookups` | Lookup Lists | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/statutory` | Statutory Changes | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/tds-forms` | TDS Forms | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/statutory-calendar` | Statutory Calendar | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/labour-rules` | Labour Code Rules | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/common/pay-components` | Pay Components | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/master-data/lookup-manager` | Lookup List Manager | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/items` | Item Master | mdm | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/items/item` | Item | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/items/new` | New Item | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/items/categories` | Item Categories & Attribute Templates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/items/migration` | Item Migration | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/rate-library` | Resource Rate Library | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/schedule-of-rates` | Schedule of Rates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/rate-analyses` | Rate Analyses | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/rate-analyses/analysis` | Rate Analysis | mdm | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/rate-analyses/impact` | Rate Change Impact | mdm | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/partners` | Business Partners | mdm | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/partners/partner` | Partner 360 | mdm | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/admin/partners/new` | Partner Registration | mdm | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/partners/approvals` | Partner Approvals & Bank Changes | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/collab/messages` | Messages | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/call` | Call | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/messaging` | Messaging Settings | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/safety-number` | Safety Number Verification | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/secure-messaging` | Secure Messaging Policy | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/licences` | Open-Source Licence Register | msg | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/collab/center` | Communication Center | msg | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/acknowledgements` | Pending Acknowledgements | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/instructions` | Instruction Register | msg | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/collab/announcements` | Announcements | msg | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/announcements/new` | New Announcement | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/auto-groups` | Auto Groups | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/messages/new` | New conversation | msg | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/components` | Pay Components & Salary Structures | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/assignments` | Employee Pay Assignments & Revisions | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/payroll/statutory` | Statutory Parameters | pay | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/payroll/calendar` | Payroll Calendar | pay | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/runs` | Payroll Run | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/payroll/register` | Payroll Register & Variance | pay | Form | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/wage-runs` | Wage Run | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/payroll/wage-register` | Wage Register & Muster Roll | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/contractor-wages` | Contractor Wage Verification | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/payroll/compliance` | Statutory Calendar & Filings | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/registers` | Labour Registers, Form 16 & Bonus / Gratuity | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/posting` | Post Payroll & Create Payment | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/fnf` | Full & Final Settlement | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/payroll/my-payslips` | My Payslips | pay | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/declarations` | Tax Declarations | pay | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/schedules` | Schedules | plan | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/activities` | Activities | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/generate` | Generate Activities from Template | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/critical` | Critical Path & Float Report | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/gantt` | Gantt Planner | plan | Form | PageHeader, data-no-cards | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/histogram` | Resource Histogram | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/programme` | Printable Programme | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/import` | Import Schedule | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/baselines` | Baselines | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plan/variance` | Variance and Quality | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/lookahead` | Look-ahead Board | plan | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/constraints` | Constraint Log | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plan/weekly` | Weekly Work Plan | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plan/delays` | Delay Register | plan | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plan/tia` | Time Impact Analysis | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plan/delay-summary` | Delay Summary | plan | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/plan/calendars` | Work Calendars | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/dashboard` | Plant Dashboard | plant | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
 | `/plant/equipment` | Equipment Register | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/plant/equipment/new` | New Equipment | plant | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
@@ -589,6 +619,77 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/plant/capacity` | Resource Capacity Heat-map | plant | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/shortage-surplus` | Shortage and Surplus | plant | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/resource-plans` | Resource Plan Scenario | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/collab/policies` | Policy Register | pol | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/collab/policies/edit` | Policy Editor | pol | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/collab/my-policies` | My Policies | pol | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/policy-drafts` | Policy-to-Protocol Drafts | pol | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/portal-users` | Portal users | portal | List report | PageHeader, ListReport, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/portal-invite` | Invite portal user | portal | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/material-requests/new` | New Material Request | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/material-requests` | Material Requests | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/requisitions` | Purchase Requisitions | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/consolidate` | Consolidate MRs into PR | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/mrp` | Run MRP | proc | Report | PageHeader, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/mrp-proposals` | PR Proposals | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/mrp-heatmap` | Shortage Heat-map and Long-Lead Items | proc | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/item-params` | Item Planning Parameters | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/rfqs` | RFQs | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/rfq-new` | Create RFQ from PRs | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/quotation-entry` | Quotation Entry | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/comparative-statements` | Comparative Statements | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/purchase-orders` | Purchase Orders | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/po-new` | Create Purchase Order | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/po-amend` | Purchase Order Amendment | proc | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/po-tracker` | Open PO and Delivery Tracker | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/rate-contracts` | Rate Contracts | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/service-orders` | Service Orders | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/service-entries` | Service Entry Sheets | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/expediting` | Expediting Dashboard | proc | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/expediting-plans` | Expediting Plans | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/inspections` | Vendor Inspections | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/shipments` | Shipments Tracker | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/prequalifications` | Vendor Prequalifications | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/avl` | Approved Vendor List | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proc/vendor-scorecards` | Vendor Scorecards | proc | Overview page | PageHeader, ListReport | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/proc/vendor-ranking` | Vendor Ranking | proc | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/rate-intelligence` | Rate Intelligence | proc | List report | PageHeader, ListReport, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/rate-exposure` | Project Rate Exposure | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/rate-survey` | Market Survey and Index Upload | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/dashboard` | Procurement Dashboard | proc | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
+| `/proc/spend-analysis` | Spend Analysis | proc | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/cycle-time` | Procurement Cycle Time | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/procurement-compliance` | Procurement Compliance | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/projects` | Project Portfolio | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/project` | Project | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/wizard` | Project Setup Wizard | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/from-award` | Project from Award | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/baseline-packs` | Commercial Baseline | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/baseline-pack` | Commercial Baseline Pack | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/baseline-compare` | Baseline vs Current | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/wbs` | WBS Editor | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/locations` | Location Breakdown | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/work-packages` | Work Packages | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/work-package` | Work Package | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/versions` | BOQ Versions | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/version` | BOQ | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/boq-import` | Import BOQ | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/boq-mapping` | WBS and Location Mapping | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/boq-reports` | BOQ Reports | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/team` | Project Team | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/stakeholders` | Stakeholders | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/meetings` | Meetings | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/meeting` | Meeting | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/action-tracker` | Action Item Tracker | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/risk-dashboard` | Risk Dashboard | proj | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/proj/risks` | Risk and Opportunity Register | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/risk` | Risk | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/issues` | Issue Log | proj | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/issue` | Issue | proj | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/proj/map` | Project Map | proj | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/strip-chart` | Chainage Progress Strip Chart | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/gis-config` | Layers and Overlays | proj | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proj/project-360` | Project 360 | proj | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/proj/portfolio` | Portfolio Overview | proj | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
 | `/qa/itps` | ITP Library | qa | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/qa/templates` | Checklist Templates | qa | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/qa/perform` | Perform Inspection | qa | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -615,47 +716,6 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/qa/control-charts` | Concrete Control Charts | qa | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/qa/ratings` | Quality Ratings | qa | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/qa/inspections` | Inspections | qa | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/dashboard` | HSE Dashboard | hse | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
-| `/hse/plans` | HSE Plans | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/hira` | HIRA Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/jsa` | JSA Builder | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/induction` | Site Induction | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/toolbox` | Toolbox Talks | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/library` | Induction Content and Talk Topics | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/compliance` | Induction and Toolbox Compliance | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/permit-request` | Request Permit | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/permit-approvals` | Permit Approvals | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/permit-board` | Active Permits Board | hse | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/permits` | Permit Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/permit-types` | Permit Types | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/incident-report` | Report Incident | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/incidents` | Incident Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/lessons` | Lessons Learned | hse | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/observation` | Safety Observation | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/observations` | Observations | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/ppe-issue` | PPE Issue by QR | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/ppe-register` | PPE Register by Person | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/equipment` | Safety Equipment Register | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/inspection-schedules` | Inspection Schedules | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/contractor-scores` | Contractor Safety Scorecard | hse | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/hse/esg` | Environment and ESG Dashboard | hse | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/esg-entry` | Monthly Environmental Data Entry | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/waste` | Waste Register | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/carbon` | Carbon Emissions | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/consents` | Environmental Consents | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/emission-factors` | Emission Factors | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/visitor-gate` | Visitor Check-in and Check-out | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/visitors` | Visitors | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/patrol-scan` | Patrol Scan | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/patrol-compliance` | Patrol Compliance | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/rosters` | Guard Roster | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/security-incidents` | Security Incidents | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/camp` | Camp Occupancy | hse | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/camp-setup` | Camps, Rooms and Assets | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/camp-allocation` | Room and Bed Allocation | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/camp-inspections` | Camp Welfare Inspections | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/camp-mess` | Mess and Recovery | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/security-posts` | Security Posts and Checkpoints | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/rmc/plants` | Batching Plants | rmc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/rmc/mix-designs` | Mix Designs | rmc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/rmc/requisitions` | Concrete Requisitions | rmc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
@@ -667,95 +727,31 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/rmc/costing` | Batching Plant Costing | rmc | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/rmc/cost-report` | Cost per m3 by Grade | rmc | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/rmc/transfer-rates` | Internal Transfer Rates | rmc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/contracts` | Contract Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/obligations` | Obligations Calendar | ctr | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/amendments` | Contract Amendments | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/bank-guarantees` | Bank Guarantee Register | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/insurances` | Insurance Policies | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/securities` | Securities Exposure | ctr | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/ctr/work-orders` | Work Orders | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/wo-margin` | Back-to-Back Margin | ctr | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/ctr/subcontractors` | Subcontractor Workspace | ctr | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/ctr/sub-compliance` | Monthly Compliance Verification | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/sub-strength` | Labour Strength vs Committed | ctr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/ctr/variations` | Variation Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/variation-summary` | Variation Summary | ctr | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/ctr/claims` | Claims Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/claim-watchlist` | Time-bar Watchlist | ctr | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/disputes` | Disputes | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/pvc` | PVC Formulas and Price Indices | ctr | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/escalations` | Escalation Computations | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ctr/ld-exposure` | LD Exposure | ctr | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/mb-record` | Record Measurement | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/mb-entries` | Measurement Book | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/mb-abstract` | MB Abstract | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/qty-recon` | Quantity Reconciliation | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/qty-limits` | Items Approaching Limit | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/deviations` | Deviation Statements | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/client-bills` | Client Bills | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/client-bill-new` | Prepare RA Bill | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/client-bill-abstract` | Bill Abstract | bill | Report | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/certification-new` | Record Certification | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/certifications` | Certifications | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/tax-invoices` | Tax Invoices | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/cert-analysis` | Submitted vs Certified | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/sub-measure` | Subcontractor Measurement | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/sub-bills` | Subcontractor Bills | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/sub-bill-new` | Prepare Subcontractor Bill | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/vendor-invoices` | Invoice Matching Queue | bill | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/vendor-invoice-new` | Register Vendor Invoice | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/invoice-hub` | Invoice Management Hub | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/cvr` | CVR Workbench | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/control-tower` | Contract Control Tower | bill | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
-| `/bill/qs-dashboard` | QS Management Dashboard | bill | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
-| `/bill/retention` | Retention Summary | bill | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/advances` | Advances | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bill/releases` | Release Requests | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/components` | Pay Components & Salary Structures | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/assignments` | Employee Pay Assignments & Revisions | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/statutory` | Statutory Parameters | pay | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/calendar` | Payroll Calendar | pay | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/runs` | Payroll Run | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/register` | Payroll Register & Variance | pay | Form | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/wage-runs` | Wage Run | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/wage-register` | Wage Register & Muster Roll | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/contractor-wages` | Contractor Wage Verification | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/compliance` | Statutory Calendar & Filings | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/registers` | Labour Registers, Form 16 & Bonus / Gratuity | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/posting` | Post Payroll & Create Payment | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/fnf` | Full & Final Settlement | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/my-payslips` | My Payslips | pay | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/payroll/declarations` | Tax Declarations | pay | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/control-tower` | Enterprise Control Tower | bi | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
-| `/bi/exec-alerts` | Executive Alerts | bi | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/scenarios` | Scenario Builder | bi | Report | PageHeader, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bi/role-dashboard` | My Role Dashboard | bi | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/dashboard-inventory` | Dashboard Inventory | bi | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/leakage` | Leakage & Controls Tower | bi | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/explain` | Variance Explainer | bi | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bi/monthly-close` | Monthly Close Status | bi | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bi/execution` | Daily Execution Intelligence | bi | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/morning-report` | Morning Report | bi | Report | PageHeader, KpiRow, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/bi/morning-reports` | Report Archive | bi | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/metrics` | Metric Catalogue | bi | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/reports` | Report Catalogue | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/builder` | Report Builder | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/subscriptions` | Report Subscriptions | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bi/usage` | Report Usage | bi | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/ai/features` | AI Features & Enablement | ai | Report | PageHeader, KpiRow, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ai/forecasts` | Forecasts & Anomalies | ai | Report | PageHeader, KpiRow, Card, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ai/documents` | Extraction Review | ai | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ai/vision` | Vision Suggestions | ai | Form | PageHeader, KpiRow, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/ai/assistant` | AI Assistant | ai | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/control` | Enterprise Control Center | admin | Overview page | PageHeader, Dashboard, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
-| `/admin/connectors` | Business Connectors | admin | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/api` | API Clients & Webhooks | admin | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/bulk` | Template Packs & Bulk Entry | admin | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/data-migration` | Migration Cockpit | admin | Overview page | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/backups` | Backup & DR | admin | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/archive` | Retention & Archival | admin | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/help` | Help & Support | admin | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/support` | Support Desk | admin | Overview page | PageHeader, Dashboard, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/board` | Site Work Board | site | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
+| `/site/work-authorisations` | Work Authorisations | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/daily-plans` | Daily Work Plan | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/wa-mobile` | Approve and Close WA | site | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/dpr-entry` | Daily Progress Report Entry | site | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/dprs` | DPR Register | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/dpr-report` | Daily Site and Progress Reports | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/dpr-compliance` | DPR Compliance | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/weather` | Weather Log | site | List report | PageHeader, ListReport, KpiRow, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/hindrances` | Hindrance Register | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/diary` | Site Diary | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/visitors` | Visitor Log | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/instructions` | Site Instructions | site | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/instruction-issue` | Issue Instruction | site | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/progress` | Progress Dashboard | site | Overview page | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/progress-report` | Progress by WBS and Activity | site | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/periods` | Progress Period Close | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/client-progress` | Client Progress Report | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/productivity` | Productivity Dashboard | site | Overview page | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/productivity-report` | Productivity Variance and Loss Reasons | site | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/productivity-norms` | Productivity Norms | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/site/productivity-records` | Productivity Records | site | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/control` | Project Cost Control | site | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js | [before-after-control-tower-desktop.png](screenshots/166.2/before-after-control-tower-desktop.png) |
+| `/site/control-variance` | Quantity and Rate Variance Analysis | site | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/site/control-unallocated` | Unallocated Costs | site | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/integration-matrix` | Integration Matrix | tst | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/reconciliation-health` | Reconciliation Health | tst | Overview page | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/page-audit` | Page Completion Audit | tst | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -766,3 +762,23 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/operations-runbooks` | Operations Runbooks & Environments | tst | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/help/documentation` | Documentation Library | tst | List report | PageHeader, Card | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/go-live` | Go-Live Readiness | tst | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/search` | Advanced Search | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/search` | Search Administration | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/translations` | Translations | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/migration` | Screen Migration Tracker | ui | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/work` | My Work | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/sample-requests/overview` | Requests Overview | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/dashboards` | Dashboard Designer | ui | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/field` | Field Home | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/field/scan` | Scan | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/home` | Home | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js | [before-home-desktop.png](screenshots/166.2/before-home-desktop.png) |
+| `/admin/navigation` | Navigation Registry | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/console` | Technical Console | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/design-system` | Design System | ui | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/design-system/forms` | Form Components | ui | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/account/drafts` | My Drafts | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/design-system/lists` | List Report | ui | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/design-system/object-page` | Object Page | ui | Object page | PageHeader, ObjectPage | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/design-system/patterns` | Page Patterns | ui | Report | PageHeader, KpiRow, Card, Chart | Migrated |  | e2e/ui-v3.spec.js | [page-patterns-desktop.png](screenshots/166.2/page-patterns-desktop.png) [page-patterns-mobile.png](screenshots/166.2/page-patterns-mobile.png) |
+| `/account/exports` | My Exports | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/admin/sample-requests` | Sample Material Requests | ui | Object page | PageHeader, ListReport, ObjectPage | Migrated |  | e2e/ui-v3.spec.js |  |

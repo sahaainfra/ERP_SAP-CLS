@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const out = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 if (out.length) {
-  console.error(`The run changed ${out.length} file(s) under version control (E2E evidence belongs in test-results/evidence, e2e/output.js):`);
+  console.error(`The run changed ${out.length} file(s) under version control (E2E evidence belongs in reports/e2e-evidence, e2e/output.js):`);
   for (const l of out.slice(0, 50)) console.error(`  ${l}`);
   process.exit(1);
 }

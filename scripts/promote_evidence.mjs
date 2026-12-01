@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node scripts/promote_evidence.mjs <folder> [<folder> ...] [--dry-run]
-// PACK-48 (AUD-DEF-017): copy the E2E evidence of a completed part from test-results/evidence/<folder> into docs/erp/<folder>
+// PACK-48 (AUD-DEF-017): copy the E2E evidence of a completed part from reports/e2e-evidence/<folder> into docs/erp/<folder>
 // (e.g. `screenshots/23.03`, `a11y`), and list every file that is new or changed, for the reviewer (docs/erp/E2E_EVIDENCE.md).
 // Files that are byte-identical are not touched. Nothing is deleted from docs/erp.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const from = resolve(root, process.env.ERP_E2E_OUT ?? 'test-results/evidence');
+const from = resolve(root, process.env.ERP_E2E_OUT ?? 'reports/e2e-evidence');
 const hash = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
