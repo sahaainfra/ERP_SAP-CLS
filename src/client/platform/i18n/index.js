@@ -46,7 +46,12 @@ const HI_AREAS = import.meta.env ? import.meta.glob('../../../shared/i18n/locale
 const loadHindi = HI_AREAS
   ? () => Promise.all(Object.entries(HI_AREAS).map(([path, load]) => load().then((m) => [path.replace(/^.*\/|\.js$/g, ''), m.default]))).then((areas) => ({ default: Object.fromEntries(areas) }))
   : () => import('../../../shared/i18n/locales/hi.js');
-const LOADERS = { hi: loadHindi, te: () => import('../../../shared/i18n/locales/te.js') };
+// PACK-59: Telugu is one file per area too (it was one 354 KB file); the areas are fetched together, as for Hindi
+const TE_AREAS = import.meta.env ? import.meta.glob('../../../shared/i18n/locales/te/*.js') : null;
+const loadTelugu = TE_AREAS
+  ? () => Promise.all(Object.entries(TE_AREAS).map(([path, load]) => load().then((m) => [path.replace(/^.*\/|\.js$/g, ''), m.default]))).then((areas) => ({ default: Object.fromEntries(areas) }))
+  : () => import('../../../shared/i18n/locales/te.js');
+const LOADERS = { hi: loadHindi, te: loadTelugu };
 const loading = {};
 /** The built-in text of a language: resolves once it is here (at once for English). */
 export function loadLanguage(lang) {

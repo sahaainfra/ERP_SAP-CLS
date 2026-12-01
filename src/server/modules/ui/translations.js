@@ -11,6 +11,7 @@ import { toXlsx } from '../../platform/export/index.js';
 import { parse } from '../../platform/validation/index.js';
 import { LANGS, compareLanguages, placeholdersOf } from '../../../shared/i18n/catalogue.js';
 import { CATALOGUE, NAMESPACES } from '../../../shared/i18n/locales/index.js';
+import { KEEP_IN_ENGLISH } from '../../../shared/i18n/glossary.js';
 import { todayIST } from '../../../shared/dates.js';
 
 // Part 03.09: the text of the screens and messages. The built-in English and Hindi are code (shared/i18n/locales); a company changes the wording of
@@ -34,6 +35,8 @@ export const parseTranslationList = (q) => parse(z.object({
 }).strict(), q ?? {});
 export const parseHistory = (q) => parse(z.object({ namespace: ns, key }).strict(), q);
 export const parseImportQuery = (q) => parse(z.object({ commit: z.enum(['0', '1']).default('0'), reason: z.string().trim().max(500).default('') }).strict(), q ?? {});
+// PACK-59: the translators' export, limited to the texts still missing in one language (and one namespace)
+export const parseTranslationExport = (q) => parse(z.object({ lang: z.enum(['hi', 'te']).optional(), only: z.enum(['missing']).optional(), namespace: z.string().regex(/^[a-z][a-z0-9_]{0,31}$/).optional() }).strict(), q ?? {});
 export const parseLocalePrefs = (b) => parse(z.object({
   numberStyle: z.enum(['indian', 'international']).nullable().optional(), timeFormat: z.enum(['12', '24']).nullable().optional(), version: z.number().int().min(0).optional(),
 }).strict().refine((v) => v.numberStyle !== undefined || v.timeFormat !== undefined, { message: 'Change at least one setting', path: ['numberStyle'] }), b);
@@ -178,11 +181,20 @@ export function createTranslationService({ db, approvals }) {
   }
 
   /** The strings for translators: namespace, key, English, Hindi (the text now in force) and whether it is the company's own wording. */
-  function exportXlsx(actor) {
+  /**
+   * The translators' workbook (FR-03). PACK-59: `lang` and `only=missing` limit it to the texts a translator still has to write in that
+   * language (one namespace with `namespace`); the note of each row names the glossary terms to keep in English (src/shared/i18n/glossary.js).
+   * The file comes back through importXlsx, as one change request a second person approves: nothing is published without that review.
+   */
+  function exportXlsx(actor, { lang = null, only = null, namespace = null } = {}) {
     must(actor);
-    const data = rows(actor).map((r) => ({ namespace: r.namespace, key: r.key, en: r.en, hi: r.hi ?? '', te: r.te ?? '', note: [r.enOverridden && 'English changed by the company', r.hiOverridden && 'Hindi changed by the company', r.teOverridden && 'Telugu changed by the company', !r.hi && 'Hindi missing', !r.te && 'Telugu missing'].filter(Boolean).join('; ') }));
-    writeAudit(db, { entity: 'ui_translations', entityId: 'export', action: 'export', newValues: { strings: data.length }, actor: actor.user, companyId: actor.companyId });
-    return { buffer: toXlsx({ sheetName: 'Translations', columns: [{ key: 'namespace', label: 'Namespace', type: 'text' }, { key: 'key', label: 'Key', type: 'text' }, { key: 'en', label: 'English', type: 'text' }, { key: 'hi', label: 'Hindi', type: 'text' }, { key: 'te', label: 'Telugu', type: 'text' }, { key: 'note', label: 'Note', type: 'text' }], rows: data, footer: ['Change only the English and Hindi columns. Keep every {placeholder} exactly as in the English text. Import the file on the Translations page.'] }), fileName: `translations-${todayIST()}.xlsx` };
+    const keep = (en) => KEEP_IN_ENGLISH.filter((t) => new RegExp(`(^|[^A-Za-z])${t}([^A-Za-z]|$)`).test(en ?? ''));
+    const data = rows(actor)
+      .filter((r) => (!namespace || r.namespace === namespace) && (only !== 'missing' || !lang || !r[lang] || String(r[lang]).trim() === ''))
+      .map((r) => ({ namespace: r.namespace, key: r.key, en: r.en, hi: r.hi ?? '', te: r.te ?? '', note: [r.enOverridden && 'English changed by the company', r.hiOverridden && 'Hindi changed by the company', r.teOverridden && 'Telugu changed by the company', !r.hi && 'Hindi missing', !r.te && 'Telugu missing', keep(r.en).length && `keep in English: ${keep(r.en).join(', ')}`].filter(Boolean).join('; ') }));
+    writeAudit(db, { entity: 'ui_translations', entityId: 'export', action: 'export', newValues: { strings: data.length, lang, only, namespace }, actor: actor.user, companyId: actor.companyId });
+    const suffix = [namespace, lang, only].filter(Boolean).join('-');
+    return { buffer: toXlsx({ sheetName: 'Translations', columns: [{ key: 'namespace', label: 'Namespace', type: 'text' }, { key: 'key', label: 'Key', type: 'text' }, { key: 'en', label: 'English', type: 'text' }, { key: 'hi', label: 'Hindi', type: 'text' }, { key: 'te', label: 'Telugu', type: 'text' }, { key: 'note', label: 'Note', type: 'text' }], rows: data, footer: [`Fill the Hindi or Telugu column; keep every {placeholder} exactly as in the English text, and write the terms of the note's "keep in English" in Latin letters (${KEEP_IN_ENGLISH.slice(0, 8).join(', ')} and the rest of the glossary). Import the file on the Translations page: it becomes one change for a second person to approve.`] }), fileName: `translations-${suffix ? `${suffix}-` : ''}${todayIST()}.xlsx` };
   }
 
   /** Read a translator's file: a preview of what would change and what is wrong; with `commit`, the change request (one for the whole file). */
