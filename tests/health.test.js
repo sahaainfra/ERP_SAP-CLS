@@ -22,7 +22,7 @@ test('ready reports database, queue and storage as ok for an administrator', asy
     const r = await api.call('GET', READY, { roles });
     assert.equal(r.status, 200, roles);
     assert.equal(r.json.status, 'ok');
-    assert.deepEqual(Object.keys(r.json.checks).sort(), ['database', 'eventLoop', 'queue', 'storage'], 'PACK-45 added the event loop');
+    assert.deepEqual(Object.keys(r.json.checks).sort(), ['antivirus', 'database', 'eventLoop', 'queue', 'storage'], 'PACK-45 added the event loop, PACK-57 the anti-virus');
     for (const c of Object.values(r.json.checks)) assert.ok(c.status === 'ok' && Number.isInteger(c.ms) && c.detail);
   }
   await api.close();

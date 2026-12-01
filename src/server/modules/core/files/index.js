@@ -6,7 +6,7 @@ import { fileEntities } from '../../../platform/files/entities.js';
 import { createActiveContentScanner, createClamdScanner, createBuiltinScanner, createNoAntivirusScanner } from '../../../platform/files/scan.js';
 import { createSigner } from '../../../platform/files/signing.js';
 import { bindFiles } from '../../../platform/files/registry.js';
-import { createLocalStorage } from '../../../platform/files/storage.js';
+import { createStorage } from '../../../platform/files/factory.js';
 import { notFound } from '../../../platform/http/errors.js';
 import { fileContentRoutes, fileRoutes } from './routes.js';
 import { SCAN_ATTEMPTS, createFileService } from './service.js';
@@ -40,13 +40,16 @@ fileEntities.register({
 
 /** Build the file service for a database and mount its routes (behind ff.core.p0105) and its signed download route. */
 export function mountFiles({ api, publicApi, db, config, runtime, approvals, opts, isFlagOn, storagePath, persist = true }) {
-  const storage = createLocalStorage({ root: join(storagePath, 'files') });
+  // PACK-57: the local folder or an S3-compatible bucket (STORAGE_DRIVER); temporary uploads stay on the local disk either way
+  const localRoot = join(storagePath, 'files');
+  const storage = createStorage(config, { localRoot });
+  const tmpRoot = join(localRoot, '_uploads');
   const scanners = [createBuiltinScanner(), createActiveContentScanner()];
   if (config.clamav) scanners.push(createClamdScanner(config.clamav));
   // production and staging never release an upload on the built-in test-string check alone (audit Part 03, F03-2)
   else if ([config.nodeEnv, config.environment].some((e) => e === 'production' || e === 'staging')) scanners.push(createNoAntivirusScanner());
   const signer = createSigner(config.fileUrlSecret ?? randomBytes(32).toString('hex'));
-  const service = createFileService({ db, storage, scanners, jobs: runtime.jobs, signer, approvals });
+  const service = createFileService({ db, storage, scanners, jobs: runtime.jobs, signer, approvals, tmpRoot, delivery: config.storage?.delivery ?? 'proxy' });
   bindFiles(db, service);
 
   runtime.jobs.register('core.file_scan', (ctx) => service.scanFile({ fileId: ctx.params.fileId, attempt: ctx.attempt }), {
@@ -67,7 +70,7 @@ export function mountFiles({ api, publicApi, db, config, runtime, approvals, opt
   };
   const router = Router();
   router.use(gate);
-  router.use(fileRoutes(service, opts, { tmpRoot: join(storage.root, '_uploads') }));
+  router.use(fileRoutes(service, opts, { tmpRoot }));
   api.use('/core', router);
   publicApi.use(fileContentRoutes(service));
   return service;

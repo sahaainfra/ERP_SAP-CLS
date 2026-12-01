@@ -16,11 +16,22 @@ services:
     <<: *app
     environment: { PORT: "3301", AUTH_SECRET: "${AUTH_SECRET:?the vault provides AUTH_SECRET}", VAULT_KEY: "${VAULT_KEY}", FILE_URL_SECRET: "${FILE_URL_SECRET}", HEALTH_TOKEN: "${HEALTH_TOKEN}", BACKUP_KEY: "${BACKUP_KEY:-}" }
     expose: [ "3301" ]
+    depends_on: [ clamav ]
   green:
     <<: *app
     environment: { PORT: "3302", AUTH_SECRET: "${AUTH_SECRET:?the vault provides AUTH_SECRET}", VAULT_KEY: "${VAULT_KEY}", FILE_URL_SECRET: "${FILE_URL_SECRET}", HEALTH_TOKEN: "${HEALTH_TOKEN}", BACKUP_KEY: "${BACKUP_KEY:-}" }
     expose: [ "3302" ]
     profiles: [ "deploy" ]
+    depends_on: [ clamav ]
+  # PACK-57 (D-031): ClamAV is a required service in staging and production: the configuration refuses to start without CLAMAV_HOST and
+  # /health/ready fails while clamd does not answer. The image runs clamd and freshclam (signature updates) and keeps them in a volume.
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    expose: [ "3310" ]
+    volumes: [ "clamav-db:/var/lib/clamav" ]
+    deploy: { resources: { limits: { memory: 3g } } }
+    healthcheck: { test: [ "CMD", "clamdcheck.sh" ], interval: 60s, timeout: 10s, retries: 3, start_period: 300s }
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
@@ -32,3 +43,4 @@ services:
     depends_on: [ blue ]
 volumes:
   erp-data: {}
+  clamav-db: {}

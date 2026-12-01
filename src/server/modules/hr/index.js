@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { Router } from 'express';
-import { createLocalStorage } from '../../platform/files/storage.js';
+import { createStorage } from '../../platform/files/factory.js';
 import { eventTypes } from '../../platform/events/index.js';
 import { notFound } from '../../platform/http/errors.js';
 import { idempotency } from '../../platform/http/idempotency.js';
@@ -208,7 +208,7 @@ export const hr = {
       api.use('/hr', ar);
     }
     if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'att_punches'").get()) {
-      const punch = createPunchService({ db, storage: createLocalStorage({ root: join(storagePath ?? join(process.cwd(), 'data'), 'files') }) });
+      const punch = createPunchService({ db, storage: createStorage(appConfig, { localRoot: join(storagePath ?? join(process.cwd(), 'data'), 'files') }) });
       bindPunches(db, punch);
       runtime.jobs.register('att.punch_retention', () => { let removed = 0; for (const c of companies()) removed += punch.retention(c).removed; return { removed }; }, { maxAttempts: 3 });
       runtime.scheduler.define({ code: 'att.punch_retention_daily', cron: '45 0 * * *', jobType: 'att.punch_retention', description: 'Daily (00:45): the coordinates and the selfie of punches older than the retention period are removed; the punch stays as a record of attendance.' });

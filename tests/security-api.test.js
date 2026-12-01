@@ -62,7 +62,7 @@ test('BR-01 a route without a declaration stops a staging or production start; d
   assertDeclared({ undeclared: [], stale: [], routes: [] }, { environment: 'production' });
   // and for real: the application itself refuses to start when a declaration is missing
   const dir = mkdtempSync(join(tmpdir(), 'erp-sec-'));
-  const env = { NODE_ENV: 'staging', DATABASE_PATH: join(dir, 'a.sqlite'), AUTH_MODE: 'iam', AUTH_SECRET: 'a'.repeat(40), FILE_URL_SECRET: 'b'.repeat(40), VAULT_KEY: 'c'.repeat(40) };
+  const env = { NODE_ENV: 'staging', DATABASE_PATH: join(dir, 'a.sqlite'), AUTH_MODE: 'iam', AUTH_SECRET: 'a'.repeat(40), FILE_URL_SECRET: 'b'.repeat(40), VAULT_KEY: 'c'.repeat(40), CLAMAV_HOST: 'clamav' };
   const make = () => { const db = new DatabaseSync(env.DATABASE_PATH); db.exec('PRAGMA foreign_keys = ON;'); migrateUp(db); return createApp({ config: loadConfig(env), db, logger: silentLogger }); };
   assert.ok(make(), 'every route declared: it starts');
   const removed = ROUTE_POLICY.splice(0, 1);

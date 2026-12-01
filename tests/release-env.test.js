@@ -4,7 +4,7 @@ import { defaultNodeEnv, releaseEnv, smokeHeaders } from '../scripts/lib/release
 import { loadConfig } from '../src/server/platform/config/index.js';
 
 // Audit AUD-DEF-007: the environment the deploy scripts start a release with.
-const source = { PATH: '/bin', AUTH_SECRET: 'a'.repeat(40), FILE_URL_SECRET: 'f'.repeat(40), VAULT_KEY: 'v'.repeat(40), UNRELATED: 'x' };
+const source = { PATH: '/bin', AUTH_SECRET: 'a'.repeat(40), FILE_URL_SECRET: 'f'.repeat(40), VAULT_KEY: 'v'.repeat(40), CLAMAV_HOST: 'clamav', UNRELATED: 'x' }; // PACK-57: ClamAV is required live
 
 test('BR-AUD-007 a live release signs people in, names its environment and takes its secrets from the deploying shell', () => {
   const env = releaseEnv({ nodeEnv: 'production', environment: 'production', port: 3300, dbPath: '/srv/erp.sqlite', source });

@@ -20,7 +20,8 @@ import { currentContext, pseudonym } from './platform/observability/context.js';
 import { opsOf } from './platform/observability/ops.js';
 import { tracer } from './platform/observability/tracing.js';
 import { applyPipeline } from './platform/http/pipeline.js';
-import { runReadiness } from './platform/health/index.js';
+import { runReadinessAsync } from './platform/health/index.js';
+import { createStorage } from './platform/files/factory.js';
 import { loadBuildInfo } from './modules/core/about/service.js';
 import { mountModules } from './modules/registry.js';
 import { createFlagService } from './modules/core/api.js';
@@ -71,10 +72,12 @@ export function createApp({ config, db, logger = createLogger(), buildInfo = loa
   app.get('/health/live', (_req, res) => res.json({ status: 'ok' }));
 
   // Readiness shows which dependency is down, so it is restricted: ITADM/SYSADM, or a monitoring token.
+  // PACK-57: readiness also asks ClamAV (required in staging and production) and, with STORAGE_DRIVER=s3, the bucket
+  const fileStore = createStorage(config, { localRoot: join(storage, 'files') });
   app.get('/health/ready', (req, res, next) => {
     const respond = () => {
-      const result = runReadiness({ db, storagePath: storage, metrics });
-      res.status(result.status === 'fail' ? 503 : 200).json(result);
+      runReadinessAsync({ db, storagePath: storage, metrics, config, storage: fileStore })
+        .then((result) => res.status(result.status === 'fail' ? 503 : 200).json(result), next);
     };
     const token = req.get('x-health-token');
     if (config.healthToken && token && sameToken(token, config.healthToken)) return respond();

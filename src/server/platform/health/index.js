@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { clamdVersion } from '../files/scan.js';
 
 export const OUTBOX_MAX_BACKLOG = 1000;
 export const OUTBOX_MAX_AGE_MS = 15 * 60 * 1000;
@@ -62,6 +63,62 @@ const RANK = { ok: 0, degraded: 1, fail: 2 };
 /** Run all dependency checks; the overall status is the worst one. */
 export function runReadiness({ db, storagePath, now = Date.now(), metrics = null }) {
   const checks = { database: checkDatabase(db), queue: checkQueue(db, { now }), storage: checkStorage(storagePath), ...(metrics ? { eventLoop: checkEventLoop(metrics) } : {}) };
+  const status = Object.values(checks).reduce((worst, c) => (RANK[c.status] > RANK[worst] ? c.status : worst), 'ok');
+  return { status, checks };
+}
+
+/** PACK-57: signatures older than this make the anti-virus check "degraded" (freshclam is not updating them). */
+export const SIGNATURES_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+
+const timedAsync = async (fn) => {
+  const t = process.hrtime.bigint();
+  const ms = () => Number((process.hrtime.bigint() - t) / 1_000_000n);
+  try {
+    return { ...(await fn()), ms: ms() };
+  } catch (err) {
+    return { status: 'fail', detail: String(err.message ?? err).slice(0, 200), ms: ms() };
+  }
+};
+
+/**
+ * PACK-57 (D-031): the anti-virus. In staging and production ClamAV is required: no CLAMAV_HOST, or a clamd that does not answer, is
+ * "fail" (503), because every upload would stay unavailable. Elsewhere a missing ClamAV is reported but does not fail readiness.
+ */
+export function checkAntivirus(clamav, { required = false, now = Date.now(), timeoutMs = 3000, version = clamdVersion } = {}) {
+  return timedAsync(async () => {
+    if (!clamav) {
+      if (required) return { status: 'fail', detail: 'no anti-virus configured (CLAMAV_HOST): uploads cannot be released' };
+      return { status: 'ok', detail: 'ClamAV not configured (development: only the built-in test-string scanner runs)', configured: false };
+    }
+    try {
+      const v = await version(clamav, { timeoutMs });
+      const age = v.signaturesDate ? now - Date.parse(v.signaturesDate) : null;
+      const stale = age !== null && age > SIGNATURES_MAX_AGE_MS;
+      return { status: stale ? 'degraded' : 'ok', detail: `ClamAV ${v.engine}, signatures ${v.signatures ?? '?'} of ${v.signaturesDate?.slice(0, 10) ?? 'unknown date'}${stale ? ' (older than 3 days: check freshclam)' : ''}`, configured: true, engine: v.engine, signatures: v.signatures, signaturesDate: v.signaturesDate };
+    } catch (err) {
+      // outside staging and production a configured but stopped ClamAV is degraded: uploads wait for it, the rest works
+      return { status: required ? 'fail' : 'degraded', detail: err.message, configured: true };
+    }
+  });
+}
+
+/** PACK-57: the object store, when files are kept in a bucket (STORAGE_DRIVER=s3): the bucket must answer to these credentials. */
+export function checkObjectStore(storage) {
+  return timedAsync(async () => {
+    const out = await storage.check();
+    return { status: 'ok', detail: `bucket ${out.bucket} at ${out.endpoint} answers` };
+  });
+}
+
+/** PACK-57: readiness with the checks that need the network (anti-virus, object store); the overall status is the worst one. */
+export async function runReadinessAsync({ db, storagePath, now = Date.now(), metrics = null, config = null, storage = null, antivirusVersion = clamdVersion }) {
+  const base = runReadiness({ db, storagePath, now, metrics });
+  const prodLike = config ? [config.nodeEnv, config.environment].some((e) => e === 'production' || e === 'staging') : false;
+  const [antivirus, objectStore] = await Promise.all([
+    checkAntivirus(config?.clamav ?? null, { required: prodLike, now, version: antivirusVersion }),
+    storage && typeof storage.check === 'function' ? checkObjectStore(storage) : null,
+  ]);
+  const checks = { ...base.checks, antivirus, ...(objectStore ? { objectStore } : {}) };
   const status = Object.values(checks).reduce((worst, c) => (RANK[c.status] > RANK[worst] ? c.status : worst), 'ok');
   return { status, checks };
 }

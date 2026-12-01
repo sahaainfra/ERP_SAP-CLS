@@ -2,7 +2,7 @@
 // here is the subset SQLite and PostgreSQL read alike (see platform/db/async.js), and tests/db-async-holidays.test.js runs it on both.
 const list = (ids) => ids.map(() => '?').join(',');
 
-/** @param {ReturnType<import('../../../platform/db/async.js').sqliteDriver>} q the layer, or a transaction handle from it */
+/** @param {ReturnType<typeof import('../../../platform/db/async.js').sqliteDriver>} q the layer, or a transaction handle from it */
 export function createHolidayRepository(q) {
   return {
     calendars: (companyId) =>
