@@ -6,7 +6,8 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
-import { useFormat, useT } from '../../platform/i18n/index.js';
+import { useFormat, useLang, useT } from '../../platform/i18n/index.js';
+import { ROLES, TASKS, inLang } from '../../../shared/guides/site-roles.js';
 import Markdown from '../../platform/Markdown.jsx';
 import { Field, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
@@ -156,20 +157,44 @@ function Releases() {
   return !q.data.rows.length ? <EmptyState title={t('noReleases')} message={t('noReleasesBody')} /> : <>{q.data.rows.map((r) => <Card key={r.version} title={`v${r.version}`} testid="hd-release"><Markdown source={r.body} /></Card>)}</>;
 }
 
+/** PACK-51: the role guides of the site roles (src/shared/guides/site-roles.js), in the person's language; ?role=SE&task=dpr opens one task. */
+function Guides() {
+  const t = useT('hd');
+  const lang = useLang();
+  const search = useSearch();
+  const fromTask = Object.keys(TASKS).includes(search.get('task') ?? '') ? search.get('task') : null;
+  const role = ROLES.find((r) => r.code === search.get('role')) ?? ROLES.find((r) => fromTask && r.tasks.includes(fromTask)) ?? ROLES[0];
+  const taskId = fromTask && role.tasks.includes(fromTask) ? fromTask : null;
+  const task = taskId ? TASKS[taskId] : null;
+  return <Card title={t('guide.title')} testid="hd-guides">
+    <p className="muted small">{t('guide.intro')}{lang !== 'en' ? ` ${t('guide.review')}` : ''}</p>
+    <Field name="hd-guide-role" label={t('guide.role')}>
+      <select value={role.code} onChange={(e) => go({ role: e.target.value, task: '' })} data-testid="hd-guide-role">{ROLES.map((r) => <option key={r.code} value={r.code}>{inLang(r.name, lang)}</option>)}</select>
+    </Field>
+    <ol className="hd-links" data-testid="hd-guide-tasks">{role.tasks.map((id) => <li key={id}><a href={`/help?tab=guide&role=${role.code}&task=${id}`} aria-current={id === taskId ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go({ role: role.code, task: id }); }}>{inLang(TASKS[id].title, lang)}</a></li>)}</ol>
+    {!task ? <p className="muted small">{t('guide.none')}</p> : <section aria-labelledby="hd-guide-task" data-testid="hd-guide-task">
+      <h3 id="hd-guide-task" className="hd-h">{inLang(task.title, lang)}</h3>
+      <ol>{(task.steps[lang] ?? task.steps.en).map((step) => <li key={step}>{step}</li>)}</ol>
+      <a className="btn" href={task.route} onClick={(e) => { e.preventDefault(); navigateTo(task.route); }} data-testid="hd-guide-open">{t('guide.open')}</a>
+    </section>}
+  </Card>;
+}
+
 export function HelpCenter() {
   const t = useT('hd');
   const search = useSearch();
   usePageTitle(t('title'));
   const ctx = useQuery({ queryKey: ['hd', 'options'], queryFn: () => read('/admin/help/options'), retry: false });
-  const tabs = ['raise', 'mine', 'kb', 'releases'];
+  const tabs = ['raise', 'mine', 'kb', 'guide', 'releases'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'raise';
   return <section aria-labelledby="hd-h" data-testid="hd-page">
     <PageHeader id="hd-h" title={t('title')} subtitle={t('subtitle')} />
-    <div role="tablist" aria-label={t('title')} className="tabs" data-testid="hd-tabs">{tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-tab={k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => go({ tab: k === 'raise' ? '' : k, ticket: '', article: '' })}>{t(`tab.${k}`)}</button>)}</div>
+    <div role="tablist" aria-label={t('title')} className="tabs" data-testid="hd-tabs">{tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-tab={k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => go({ tab: k === 'raise' ? '' : k, ticket: '', article: '', role: '', task: '' })}>{t(`tab.${k}`)}</button>)}</div>
     {ctx.error?.status === 403 ? <NoPermission message={ctx.error.message} /> : ctx.error ? <ErrorState error={ctx.error} onRetry={ctx.refetch} /> : <>
       {tab === 'raise' && <Raise />}
       {tab === 'mine' && <Mine />}
       {tab === 'kb' && <Knowledge />}
+      {tab === 'guide' && <Guides />}
       {tab === 'releases' && <Releases />}
     </>}
   </section>;
