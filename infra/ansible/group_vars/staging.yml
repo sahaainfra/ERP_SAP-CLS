@@ -1,0 +1,5 @@
+erp_domain: erp-staging.example.in
+erp_backup_bucket: erp-staging-backups-ap-south-2
+erp_letsencrypt_email: it-support@example.in
+# staging holds anonymised data only (PACK-58): the seed task refuses a database without a passing anonymisation manifest
+erp_requires_anonymised_seed: true

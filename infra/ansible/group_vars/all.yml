@@ -1,0 +1,9 @@
+# PACK-58: settings of every ERP host. Per-environment values are in staging.yml / production.yml; the bucket and secret names are the
+# outputs of infra/terraform for that environment. No secret is ever written here.
+erp_root: /opt/erp
+erp_data: /var/lib/erp
+erp_backup: /backup
+erp_aws_region: ap-south-1
+erp_secret_name: "erp/{{ erp_env }}/app"
+# keys the secret must hold (docs/erp/SECRETS.md); a missing one stops the service instead of starting it half-configured
+erp_required_secrets: [AUTH_SECRET, VAULT_KEY, FILE_URL_SECRET, HEALTH_TOKEN, BACKUP_KEY, REDIS_PASSWORD]

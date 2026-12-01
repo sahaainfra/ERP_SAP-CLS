@@ -35,6 +35,8 @@ const all = [
   { id: 'openapi-check', title: 'OpenAPI: every declared route documented, none stale, the generated file current (audit AUD-DEF-005)', cmd: [node, 'scripts/openapi_routes.mjs', '--check'] },
   { id: 'permission-audit', title: 'Permission audit: every holder of a sensitive permission is reviewed (part 166.1)', cmd: [node, 'scripts/permission_audit.mjs'] },
   { id: 'defects', title: 'Defect register: target part and gate on every open row; the by-part list is current (part 166.1)', cmd: [node, 'scripts/defects_by_part.mjs', '--check'] },
+  { id: 'secrets-check', title: 'Secrets: every one the code reads is registered with a rotation procedure; no environment file holds a value (PACK-58)', cmd: [node, 'scripts/secrets_check.mjs'] },
+  { id: 'hosting-cost', title: 'Hosting cost table current with the price snapshot and sizing (PACK-58)', cmd: [node, 'scripts/hosting_cost.mjs', '--check'] },
   { id: 'db-check', title: 'Data-integrity suite (Critical failures block)', cmd: [node, 'scripts/db_check.mjs', '--fresh'] },
   { id: 'schema-diff', title: 'Schema-diff against locked baseline', cmd: [node, 'scripts/schema_diff.mjs'] },
   { id: 'golden', title: 'Golden-output comparison', cmd: [node, 'scripts/golden.mjs'] },

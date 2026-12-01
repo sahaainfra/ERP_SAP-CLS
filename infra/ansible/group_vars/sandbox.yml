@@ -1,0 +1,4 @@
+erp_domain: erp-sandbox.example.in
+erp_backup_bucket: ""
+erp_letsencrypt_email: it-support@example.in
+erp_requires_anonymised_seed: true

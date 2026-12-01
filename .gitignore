@@ -18,3 +18,10 @@ __pycache__/
 # PACK-00: the scripts that reproduce them are committed (pack-reports/tools/)
 pack-reports/*
 !pack-reports/tools/
+
+# PACK-58: Terraform working files and state (state belongs in the remote backend, never in git)
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.plan
+infra/terraform/.terraform.lock.hcl.bak
