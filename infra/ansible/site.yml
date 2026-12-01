@@ -1,61 +1,144 @@
-# Part 30.08 FR-01: provisions an ERP host from nothing (Ubuntu 24.04 LTS), the same way for staging, production and the sandbox.
+# Part 30.08 FR-01, PACK-58: provisions an ERP host from nothing (Ubuntu 24.04 LTS on the VM infra/terraform creates), the same way for
+# staging, production and the sandbox.
+#   ansible-playbook -i infra/ansible/inventory.ini infra/ansible/site.yml --limit staging --check --diff   # dry run first
 #   ansible-playbook -i infra/ansible/inventory.ini infra/ansible/site.yml --limit staging
-# Secrets are not here: the vault agent writes /etc/erp/secrets.env (0600, root) and the systemd unit reads it.
+#   ... -e erp_seed_file=/path/staging.sqlite --tags staging_seed                                      # staging only, anonymised only
+# Secrets are not here: the host's role reads them from AWS Secrets Manager before every start (files/erp-fetch-secrets).
 - name: ERP application host
   hosts: erp
   become: true
-  vars:
-    erp_root: /opt/erp
-    erp_data: /var/lib/erp
-    erp_backup: /backup
   tasks:
-    - name: Packages (Docker engine and compose plugin, firewall, certbot, unattended upgrades)
+    - name: Packages (Docker engine and compose plugin, firewall, certbot, unattended upgrades, Python for the secret fetcher)
       ansible.builtin.apt:
-        name: [docker.io, docker-compose-v2, ufw, certbot, unattended-upgrades, logrotate, sqlite3]
+        name: [docker.io, docker-compose-v2, ufw, certbot, unattended-upgrades, logrotate, sqlite3, python3, snapd]
         state: present
         update_cache: true
-    - name: Firewall allows SSH, HTTP and HTTPS only
+    - name: Is snap there? (Ubuntu server images have it; in a dry run the package step above only says it would install it)
+      ansible.builtin.stat: { path: /usr/bin/snap }
+      register: erp_snap
+    - name: AWS CLI (reads the secret and copies the backups with the host's role; no keys on disk)
+      community.general.snap: { name: aws-cli, classic: true }
+      when: erp_snap.stat.exists or not ansible_check_mode
+    - name: Security updates are installed automatically
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        mode: "0644"
+        content: "APT::Periodic::Update-Package-Lists \"1\";\nAPT::Periodic::Unattended-Upgrade \"1\";\n"
+
+    # ------------------------------------------------------------ firewall (the security group of infra/terraform is the outer one)
+    - name: Firewall allows HTTP and HTTPS
       community.general.ufw: { rule: allow, port: "{{ item }}", proto: tcp }
-      loop: ["22", "80", "443"]
-    - name: Firewall on, deny by default
-      community.general.ufw: { state: enabled, policy: deny }
+      loop: ["80", "443"]
+    - name: Firewall rate-limits SSH (the security group admits it only from admin_cidrs; Session Manager needs no port)
+      community.general.ufw: { rule: limit, port: "22", proto: tcp }
+    - name: Firewall on, deny incoming by default
+      community.general.ufw: { state: enabled, policy: deny, direction: incoming }
+
+    # ------------------------------------------------------------ the application's files
     - name: Service user
       ansible.builtin.user: { name: erp, system: true, groups: docker, append: true, shell: /usr/sbin/nologin }
     - name: Directories
       ansible.builtin.file: { path: "{{ item }}", state: directory, owner: erp, group: erp, mode: "0750" }
-      loop: ["{{ erp_root }}", "{{ erp_data }}", "{{ erp_backup }}/offsite/{{ erp_env }}", /etc/erp]
-    - name: Compose file, nginx configuration and the environment's settings
+      loop: ["{{ erp_root }}", "{{ erp_data }}", "{{ erp_backup }}/offsite/{{ erp_env }}", "{{ erp_root }}/infra/logging", /var/www/certbot]
+    - name: Secrets folder (root only)
+      ansible.builtin.file: { path: /etc/erp, state: directory, owner: root, group: root, mode: "0700" }
+    - name: Compose file, nginx, log shipping and the environment's settings
       ansible.builtin.copy: { src: "{{ playbook_dir }}/../../{{ item.src }}", dest: "{{ erp_root }}/{{ item.dest }}", owner: erp, group: erp, mode: "0640" }
       loop:
         - { src: docker-compose.yml, dest: docker-compose.yml }
         - { src: infra/nginx/erp.conf, dest: infra/nginx/erp.conf }
+        - { src: infra/logging/fluent-bit.conf, dest: infra/logging/fluent-bit.conf }
+        - { src: infra/logging/parsers.conf, dest: infra/logging/parsers.conf }
         - { src: "infra/environments/{{ erp_env }}.env", dest: "infra/environments/{{ erp_env }}.env" }
     - name: The active slot starts as blue (the deploy rewrites it)
       ansible.builtin.copy: { content: "server 127.0.0.1:3301;\n", dest: "{{ erp_root }}/infra/nginx/active-upstream.conf", force: false, owner: erp, mode: "0640" }
-    - name: systemd unit of the environment (reads the vault's secrets file)
+
+    # ------------------------------------------------------------ secrets from the secret store
+    - name: Secret fetcher (runs before every start of the service)
+      ansible.builtin.copy: { src: files/erp-fetch-secrets, dest: /usr/local/sbin/erp-fetch-secrets, owner: root, group: root, mode: "0750" }
+
+    # ------------------------------------------------------------ TLS
+    - name: Is there a certificate yet?
+      ansible.builtin.stat: { path: /etc/letsencrypt/live/erp/fullchain.pem }
+      register: erp_cert
+    - name: First certificate (standalone, before nginx holds port 80; renewals then use the webroot)
+      ansible.builtin.command: >-
+        certbot certonly --standalone --non-interactive --agree-tos --cert-name erp
+        -d {{ erp_domain }} -m {{ erp_letsencrypt_email }}
+      args: { creates: /etc/letsencrypt/live/erp/fullchain.pem }
+      when: not erp_cert.stat.exists
+    - name: Certificate renewal twice a day (runbook certificate-renewal.md)
+      ansible.builtin.cron: { name: certbot renew, minute: "17", hour: "3,15", job: "certbot renew --quiet --webroot -w /var/www/certbot --deploy-hook 'docker compose -f {{ erp_root }}/docker-compose.yml exec nginx nginx -s reload'" }
+
+    # ------------------------------------------------------------ the service (app, nginx, ClamAV, Redis, log shipping)
+    - name: systemd unit of the environment (fetches the secrets, then starts the hosted profile)
       ansible.builtin.copy:
         dest: /etc/systemd/system/erp.service
         mode: "0644"
         content: |
           [Unit]
           Description=ERP {{ erp_env }}
-          After=docker.service
+          After=docker.service network-online.target
           Requires=docker.service
           [Service]
           Type=oneshot
           RemainAfterExit=true
           WorkingDirectory={{ erp_root }}
-          EnvironmentFile=/etc/erp/secrets.env
-          Environment=ERP_ENV={{ erp_env }}
-          ExecStart=/usr/bin/docker compose --env-file infra/environments/{{ erp_env }}.env up -d blue nginx
+          ExecStartPre=/usr/local/sbin/erp-fetch-secrets {{ erp_secret_name }} {{ erp_aws_region }} {{ erp_required_secrets | join(' ') }}
+          EnvironmentFile=-/etc/erp/secrets.env
+          Environment=ERP_ENV={{ erp_env }} AWS_REGION={{ erp_aws_region }} ERP_BACKUP_HOST_DIR={{ erp_backup }}
+          ExecStart=/usr/bin/docker compose --env-file infra/environments/{{ erp_env }}.env --profile hosted up -d blue nginx clamav redis logship
           ExecStop=/usr/bin/docker compose down
           [Install]
           WantedBy=multi-user.target
-    - name: Certificate renewal twice a day (runbook certificate-renewal.md)
-      ansible.builtin.cron: { name: certbot renew, minute: "17", hour: "3,15", job: "certbot renew --quiet --deploy-hook 'docker compose -f {{ erp_root }}/docker-compose.yml exec nginx nginx -s reload'" }
-    - name: Nightly backup copied off the host (runbook restore.md)
+
+    # ------------------------------------------------------------ backups: nightly, then off the host to the backup region
+    - name: Nightly backup (the application encrypts the off-site copy with BACKUP_KEY and writes its manifest; runbook restore.md)
       ansible.builtin.cron: { name: erp backup, minute: "41", hour: "1", job: "cd {{ erp_root }} && docker compose exec -T blue node scripts/db_backup.mjs >> /var/log/erp-backup.log 2>&1" }
-    - name: Log retention (container logs rotate at 50 MB x 10; system logs kept 90 days)
+    - name: Off-host copy every hour to the backup bucket in Hyderabad (object lock keeps each copy for its retention)
+      ansible.builtin.cron:
+        name: erp offsite sync
+        minute: "7"
+        job: "aws s3 sync {{ erp_backup }}/offsite/{{ erp_env }} s3://{{ erp_backup_bucket }}/{{ erp_env }}/ --region ap-south-2 --no-progress --only-show-errors >> /var/log/erp-offsite.log 2>&1"
+      when: erp_backup_bucket | length > 0
+    - name: Log retention on the host (shipped copies are kept in CloudWatch Logs)
       ansible.builtin.copy: { dest: /etc/logrotate.d/erp, mode: "0644", content: "/var/log/erp-*.log {\n  daily\n  rotate 90\n  compress\n  missingok\n  notifempty\n}\n" }
+
     - name: Start the environment
       ansible.builtin.systemd: { name: erp, enabled: true, state: started, daemon_reload: true }
+
+# Staging holds anonymised data only. The seed is a database made by scripts/anonymise_db.mjs on a copy of production; this play refuses
+# any file whose manifest is missing, does not match the file's SHA-256, or reports personal data left in it.
+- name: Seed staging with an anonymised copy
+  hosts: staging:sandbox
+  become: true
+  tags: [never, staging_seed]
+  tasks:
+    - name: A seed file is required
+      ansible.builtin.assert:
+        that: [erp_seed_file is defined]
+        fail_msg: "Pass -e erp_seed_file=<anonymised .sqlite>; its manifest <file>.anonymised.json must sit beside it."
+    - name: Read the manifest (on the operator's machine)
+      ansible.builtin.set_fact:
+        erp_seed_manifest: "{{ lookup('file', erp_seed_file ~ '.anonymised.json') | from_json }}"
+    - name: Checksum of the seed file (on the operator's machine)
+      ansible.builtin.stat: { path: "{{ erp_seed_file }}", checksum_algorithm: sha256, get_checksum: true }
+      delegate_to: localhost
+      become: false
+      register: erp_seed_stat
+    - name: Only an anonymised database passes
+      ansible.builtin.assert:
+        that:
+          - erp_seed_manifest.anonymised == true
+          - erp_seed_manifest.sha256 == erp_seed_stat.stat.checksum
+          - erp_seed_manifest.residual.total == 0
+        fail_msg: "{{ erp_seed_file }} is not a verified anonymised copy (scripts/anonymise_db.mjs): refusing to load it into {{ erp_env }}."
+    - name: Copy the seed to the host
+      ansible.builtin.copy: { src: "{{ erp_seed_file }}", dest: "{{ erp_data }}/seed.sqlite", owner: erp, group: erp, mode: "0640" }
+    - name: Install it as the environment's database (the service is stopped meanwhile)
+      ansible.builtin.shell: |
+        set -e
+        systemctl stop erp
+        docker run --rm -v erp-{{ erp_env }}_erp-data:/data -v {{ erp_data }}:/seed:ro alpine:3.20 cp /seed/seed.sqlite /data/erp-{{ erp_env }}.sqlite
+        systemctl start erp
+      changed_when: true

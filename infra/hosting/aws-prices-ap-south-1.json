@@ -1,0 +1,69 @@
+{
+ "source": "AWS Price List bulk API (https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/ap-south-1/index.json), on-demand, Linux, shared tenancy; extracted 2026-12-01",
+ "ec2Publication": "2026-12-01T00:46:33Z",
+ "region": "ap-south-1 (Mumbai)",
+ "currency": "USD",
+ "ec2PerHour": {
+  "r7i.large": {
+   "usd": 0.1365,
+   "vcpu": 2,
+   "memory": "16 GiB"
+  },
+  "m7i.xlarge": {
+   "usd": 0.2121,
+   "vcpu": 4,
+   "memory": "16 GiB"
+  },
+  "t3.large": {
+   "usd": 0.0896,
+   "vcpu": 2,
+   "memory": "8 GiB"
+  },
+  "m7i.2xlarge": {
+   "usd": 0.4242,
+   "vcpu": 8,
+   "memory": "32 GiB"
+  },
+  "m7i.large": {
+   "usd": 0.10605,
+   "vcpu": 2,
+   "memory": "8 GiB"
+  },
+  "t3.xlarge": {
+   "usd": 0.1792,
+   "vcpu": 4,
+   "memory": "16 GiB"
+  }
+ },
+ "ebsGp3PerGbMonth": 0.0912,
+ "ebsSnapshotPerGbMonth": 0.05,
+ "publicIpv4PerHour": 0.005,
+ "rdsPostgresPerHour": {
+  "db.m7g.large Single-AZ": 0.24,
+  "db.m7g.large Multi-AZ": 0.479,
+  "db.t4g.medium Single-AZ": 0.084,
+  "db.t4g.large Single-AZ": 0.167,
+  "db.t4g.medium Multi-AZ": 0.167,
+  "db.t4g.large Multi-AZ": 0.334
+ },
+ "rdsGp3PerGbMonth": {
+  "Single-AZ": 0.131,
+  "Multi-AZ": 0.262
+ },
+ "rdsBackupPerGbMonth": 0.095,
+ "s3StandardPerGbMonth": 0.025,
+ "s3StandardIaPerGbMonth": 0.0138,
+ "secretsManagerPerSecretMonth": 0.4,
+ "cloudwatchLogsIngestPerGb": 0.67,
+ "route53HealthCheckAwsEndpoint": 0,
+ "route53HealthCheckOptionalFeature": 1,
+ "dataTransferOutPerGbFirst10Tb": 0.1093,
+ "backupRegion": {
+  "region": "ap-south-2 (Hyderabad)",
+  "s3StandardPerGbMonth": 0.025,
+  "s3StandardIaPerGbMonth": 0.0138,
+  "publication": "2026-11-29T21:33:00Z"
+ },
+ "interRegionTransferPerGb": 0.086,
+ "interRegionTransferNote": "Asia Pacific (Mumbai) to Asia Pacific (Hyderabad), AWSDataTransfer offer, InterRegion Outbound"
+}

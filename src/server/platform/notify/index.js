@@ -114,7 +114,12 @@ function createNotifications(db) {
     }
     return { categories, digest: all?.digest ?? 'INSTANT', quietHours: all?.quiet_hours_json ? JSON.parse(all.quiet_hours_json) : null, version: all?.version ?? null, categoryVersions: Object.fromEntries(rows.map((r) => [r.category, r.version])) };
   }
-  const languageOf = (companyId, user) => db.prepare('SELECT language FROM ui_user_preferences WHERE company_id = ? AND user_ref = ? AND is_active = 1').get(companyId, user)?.language ?? 'en';
+  // The person's language: their saved screen preference, else the language of their user profile, else English, the rule of
+  // platform/i18n languageOf. PACK-59 (D-932): the profile was not consulted, so a person whose profile said Hindi or Telugu (and who had not
+  // saved a screen preference) received English.
+  const languageOf = (companyId, user) => db.prepare('SELECT language FROM ui_user_preferences WHERE company_id = ? AND user_ref = ? AND is_active = 1').get(companyId, user)?.language
+    ?? db.prepare("SELECT p.language FROM iam_user_profiles p JOIN iam_users u ON u.id = p.user_id WHERE u.company_id = ? AND lower(u.username) = lower(?) AND p.deleted_at IS NULL AND p.language IN ('hi', 'te')").get(companyId, user)?.language
+    ?? 'en';
   // PACK-37 (ff.eng.pack37): whole quiet days (a weekly off), as weekdays in India (0 Sunday to 6 Saturday); read here without the module's flag service
   const pack37On = (companyId) => {
     const r = db.prepare("SELECT enabled FROM core_feature_flags WHERE key = 'ff.eng.pack37' AND company_id = ? AND project_id IS NULL AND deleted_at IS NULL ORDER BY id DESC LIMIT 1").get(companyId)

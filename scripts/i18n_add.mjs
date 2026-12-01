@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Add keys to one area of the catalogue: node scripts/i18n_add.mjs <area> <en.json> <hi.json> [te.json]
-// English and Hindi go to src/shared/i18n/locales/<lang>/<area>.js (appended at the end of the file); Telugu, when given, into the area's block of te.js.
-import { readFileSync, writeFileSync } from 'node:fs';
+// English, Hindi and (when given) Telugu go to src/shared/i18n/locales/<lang>/<area>.js, appended at the end of the file (PACK-59: Telugu is split per
+// area too; a new Telugu area gets its file and its line in te.js).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [ns, enF, hiF, teF] = process.argv.slice(2);
 const LOC = join(import.meta.dirname, '../src/shared/i18n/locales');
@@ -21,21 +22,18 @@ function append(file, obj, indent = '  ') {
 }
 console.log('en', append(join(LOC, 'en', `${ns}.js`), en), 'hi', append(join(LOC, 'hi', `${ns}.js`), read(hiF)));
 if (teF) {
-  // te.js: one object per area; add the area when missing, else append inside its block
-  const file = join(LOC, 'te.js');
-  let src = readFileSync(file, 'utf8');
-  const te = read(teF);
-  const open = src.indexOf(`\n  ${ns}: {`);
-  if (open < 0) {
-    const end = src.lastIndexOf('}');
-    src = `${src.slice(0, end).replace(/\s*$/, '')}\n  ${ns}: {\n${Object.entries(te).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}\n  },\n${src.slice(end)}`;
-  } else {
-    // the block ends at the first line that is exactly "  }," after it
-    const close = src.indexOf('\n  },', open);
-    const block = src.slice(open, close);
-    const fresh = Object.entries(te).filter(([k]) => !block.includes(JSON.stringify(k) + ':') && !block.includes(`'${k}':`));
-    src = `${src.slice(0, close)}\n${fresh.map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}${src.slice(close)}`;
+  const file = join(LOC, 'te', `${ns}.js`);
+  if (!existsSync(file)) {
+    writeFileSync(file, `// తెలుగు పాఠం of the area "${ns}" (part 166.3; one file per area since PACK-59).\nexport default {\n};\n`);
+    const index = join(LOC, 'te.js');
+    let src = readFileSync(index, 'utf8');
+    const name = /^[a-z_][a-z0-9_]*$/i.test(ns) ? ns : `area_${ns.replace(/\W/g, '_')}`;
+    const lastImport = src.lastIndexOf('\nimport ');
+    const eol = src.indexOf('\n', lastImport + 1);
+    src = `${src.slice(0, eol)}\nimport ${name} from './te/${ns}.js';${src.slice(eol)}`;
+    const end = src.lastIndexOf('};');
+    src = `${src.slice(0, end)}  ${name === ns ? ns : `${JSON.stringify(ns)}: ${name}`},\n${src.slice(end)}`;
+    writeFileSync(index, src);
   }
-  writeFileSync(file, src);
-  console.log('te ok');
+  console.log('te', append(file, read(teF)));
 }

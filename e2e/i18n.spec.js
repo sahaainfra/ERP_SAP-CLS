@@ -86,7 +86,7 @@ test('AC-05 FR-02 the Translations page: a change of wording is a request anothe
   await expect(page.getByRole('heading', { name: 'Translations', level: 1 })).toBeVisible();
   await expect(page.getByTestId('tr-coverage')).toContainText('Nothing is missing');
   await page.getByRole('searchbox', { name: 'Search' }).fill('field.title');
-  const row = page.getByRole('row', { name: /field\.title/ });
+  const row = page.getByRole('row', { name: /^field\.title / }); // the row of the key itself, not a text that mentions it (uix search hint, AUD-DEF-016)
   await expect(row).toContainText('फ़ील्ड होम');
   await row.getByRole('button', { name: 'Change field.title' }).click();
   const dialog = page.getByRole('dialog');
@@ -110,7 +110,7 @@ test('AC-05 FR-02 the Translations page: a change of wording is a request anothe
   // the first administrator sees it marked as changed, with its history, and can ask for the standard wording back
   await page.reload();
   await page.getByRole('searchbox', { name: 'Search' }).fill('field.title');
-  await expect(page.getByRole('row', { name: /field\.title/ })).toContainText('(changed)');
+  await expect(page.getByRole('row', { name: /^field\.title / })).toContainText('(changed)');
   // the workbook
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /Export for translators/ }).click();

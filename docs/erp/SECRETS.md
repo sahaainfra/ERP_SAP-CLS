@@ -9,6 +9,10 @@ Part 02.07, FR-05. Secrets come from the environment of the server (or a vault t
 | `FILE_URL_SECRET` | Signs the short-lived download links | Yes (at least 32 characters) | Links can be forged: rotate at once |
 | `HEALTH_TOKEN` | Lets monitoring read readiness and metrics | Optional (at least 16 characters) | Readiness details are exposed: rotate |
 | `LOG_PSEUDONYM_SECRET` | Makes log user pseudonyms stable across restarts | Recommended | Pseudonyms can be reversed by guessing user ids: rotate (old log lines no longer match) |
+| `BACKUP_KEY` | Encrypts the off-site backup copies (PACK-49) | Yes, when off-site copies are made (at least 32 characters) | Copies taken from the backup bucket can be decrypted: rotate, and take a new full copy at once |
+| `REDIS_PASSWORD` | Lets the two application slots use Redis for the real-time rooms (PACK-58; the host builds `REDIS_URL` from it) | Yes on hosted environments (Ansible refuses to start without it) | Anyone on the compose network could read or inject real-time events: rotate (restart both slots and Redis together) |
+| `PUSH_VAPID_PRIVATE_KEY` | Signs Web Push messages (with its public half `PUSH_VAPID_PUBLIC_KEY`, which is not secret) | Recommended where push is offered | Push messages can be forged to subscribed devices: rotate the pair; every device subscribes again |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_SESSION_TOKEN` | Access to the object store of uploaded files (PACK-57) | Only for a store outside AWS: on AWS the host's role gives access and these stay empty | Files can be read or deleted in the bucket: rotate the key at the provider, then here |
 
 The application refuses to start in staging or production without the required ones (`platform/config`). Use a different value in each environment, generate each with a password manager or `openssl rand -base64 48`, and give each only to the people who deploy.
 

@@ -6260,6 +6260,23 @@ Indexes:
 - ix_comm_dlt_active: company_id, template_code, status
 - ux_comm_dlt (unique): company_id, template_code, dlt_version
 
+## comm_message_costs
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| message_id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| channel | TEXT | yes |  |  |
+| units | INTEGER | yes |  |  |
+| cost_paise | INTEGER | yes |  |  |
+| sent_on | TEXT | yes |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+
+Foreign keys: company_id -> org_companies(id), message_id -> comm_messages(id)
+
+Indexes:
+- ix_comm_message_costs_company: company_id, sent_on, channel
+
 ## comm_messages
 
 | Column | Type | Not null | Key | Default |

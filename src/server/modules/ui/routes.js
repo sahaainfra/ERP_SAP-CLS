@@ -5,7 +5,7 @@ import { parseSampleRequest } from './sample-requests.js';
 import { parseVersionBody, parseViewCreate, parseViewList, parseViewUpdate } from './lists.js';
 import { parseQr, parseSubscription, parseUnsubscribe } from './device.js';
 import { parseDashboardCode, parseHistory, parsePersonal, parseRoleDefault, parseWidgetCode, parseWidgetQuery } from './widgets.js';
-import { parseCatalogueParams, parseChanges, parseHistory as parseTranslationHistory, parseImportQuery, parseLocalePrefs, parseTranslationList } from './translations.js';
+import { parseCatalogueParams, parseChanges, parseHistory as parseTranslationHistory, parseImportQuery, parseLocalePrefs, parseTranslationExport, parseTranslationList } from './translations.js';
 import { parseDefect, parseExportQuery, parseModuleParam, parsePageCode, parseResolve, parseRouteChange, parseSignoff, parseTrackerQuery, parseTransition } from './page-migration.js';
 import { parseAnalytics, parseClick, parseCommands, parseEntityParam, parseReindex, parseSearch } from './search.js';
 import { parseContext, parseFavourite, parseFavouriteOrder, parseNavChange, parseNavImport, parseVisit } from './shell.js';
@@ -182,7 +182,7 @@ export function translationRoutes(service, { idempotent, xlsxBody }) {
   r.get('/translations/pending', (req, res) => res.json({ data: service.pending(req.actor) }));
   r.get('/translations/history', (req, res) => res.json({ data: service.history(req.actor, parseTranslationHistory(req.query)) }));
   r.get('/translations/export', (req, res) => {
-    const out = service.exportXlsx(req.actor);
+    const out = service.exportXlsx(req.actor, parseTranslationExport(req.query)); // PACK-59: ?lang=te&only=missing&namespace=site
     res.set({ 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'content-disposition': `attachment; filename="${out.fileName}"` }).send(out.buffer);
   });
   r.post('/translations/changes', idempotent, (req, res) => res.status(201).json({ data: service.propose(req.actor, parseChanges(req.body)) }));

@@ -220,6 +220,8 @@ export const parseMessageQuery = (q) => parse(z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
 }).strict(), q);
 export const parseMessageSummary = (q) => parse(z.object({ from: date.optional(), to: date.optional() }).strict(), q);
+// PACK-60: the communication costs per month and channel
+export const parseCommCosts = (q) => parse(z.object({ from: date.optional(), to: date.optional() }).strict(), q);
 export const parseMessageExport = (q) => parse(z.object({ channel: COMM_CHANNEL.optional(), status: z.enum(['QUEUED', 'SENDING', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'BLOCKED', 'RECEIVED', 'CANCELLED']).optional(), from: date.optional(), to: date.optional(), q: text(80).optional(), format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx') }).strict(), q);
 export const parseChannelChange = (b) => parse(z.object({
   channels: z.array(z.object({ channel: COMM_CHANNEL, primaryConnector: connectorCode.nullable().optional(), secondaryConnector: connectorCode.nullable().optional(), senderId: z.string().regex(/^[A-Za-z0-9]{3,11}$/, 'Three to eleven letters or digits').nullable().optional(), dltEntityId: z.string().regex(/^[0-9]{10,25}$/, 'The DLT entity ID is digits').nullable().optional(), ratePerMinute: z.number().int().min(1).max(6000).default(60), enabled: z.boolean().default(true) }).strict()).max(4).default([]),

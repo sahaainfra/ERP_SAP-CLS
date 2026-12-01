@@ -380,8 +380,38 @@ export function createSettleService({ db, base, flags, setup, runs, stat, vaultK
   // ================================================================ FR-03 payslips (04.11 templates, password-protected)
   /** The password of an employee's payslips: the employee code in capitals and the date of birth as DDMMYYYY (told in the e-mail, never sent). */
   const passwordOf = (e) => `${String(e.emp_code).toUpperCase()}${e.dob ? `${e.dob.slice(8, 10)}${e.dob.slice(5, 7)}${e.dob.slice(0, 4)}` : ''}`;
-  const langOf = (e, asked) => { if (asked && asked !== 'auto') return asked; const l = json(e.languages_json, []).map((x) => String(x?.code ?? x).toLowerCase()); return l[0] === 'hi' || (l.includes('hi') && !l.includes('en')) ? 'hi' : 'en'; };
-  async function slipOne(r, l, lang, reason) {
+  // the payslip's language: the one asked for, else the employee's first language when the payslip exists in it (en, hi, te), else Hindi or
+  // Telugu when the employee does not read English, else English (PACK-59: Telugu)
+  const langOf = (e, asked) => {
+    if (asked && asked !== 'auto') return asked;
+    const l = json(e.languages_json, []).map((x) => String(x?.code ?? x).toLowerCase());
+    if (['hi', 'te'].includes(l[0])) return l[0];
+    if (!l.includes('en')) return l.find((x) => x === 'hi' || x === 'te') ?? 'en';
+    return 'en';
+  };
+  /**
+   * PACK-36, PACK-59: the payslip as an A4 document of the shaped layout (platform/export/layout.js), in English, Hindi or Telugu. Used by the
+   * A4 download and, for Telugu, by the payslip itself: the shaped writer places Telugu vowel signs and conjuncts where the template renderer
+   * cannot (D-913). `verifyCode` adds the line a reader checks the payslip with.
+   */
+  function a4SlipDoc({ companyId, e, l, period, netPaise, lang, verifyCode = null }) {
+    const st = db.prepare('SELECT pan_last4 FROM hr_employee_statutory WHERE employee_id = ? AND deleted_at IS NULL').get(e.id); const bk = empBank(e.id);
+    const L = printLabels('slip', lang); const comps = json(l.components_json, []);
+    const earn = comps.filter((c) => (c.type === 'EARNING' || c.type === 'REIMBURSEMENT') && c.amount > 0); const ded = comps.filter((c) => c.type === 'DEDUCTION' && c.amount > 0);
+    const sum = (xs) => xs.reduce((a, c) => a + Math.round(Number(c.amount) * 100), 0) / 100;
+    const rows = []; for (let i = 0; i < Math.max(earn.length, ded.length); i += 1) rows.push({ e: earn[i]?.name ?? '', ea: earn[i] ? formatINR(earn[i].amount) : '', d: ded[i]?.name ?? '', da: ded[i] ? formatINR(ded[i].amount) : '' });
+    rows.push({ e: L.totalEarnings, ea: formatINR(sum(earn)), d: L.totalDeductions, da: formatINR(sum(ded)), _bold: true });
+    const doc = {
+      lang, letterhead: letterheadOf(db, companyId), title: `${L.title} ${period ? monthLabel(period) : ''}`.trim(), docNo: `PSL/${period}/${e.emp_code ?? ''}`, date: period ? formatBusinessDate(`${period}-01`) : '', approved: true,
+      fields: [[L.employee, e.full_name ?? ''], [L.code, e.emp_code ?? ''], [L.designation, e.designation ?? ''], [L.department, e.dept ?? ''], [L.month, period ? monthLabel(period) : ''], [L.daysPaid, String(l.payable_days ?? '')], [L.pan, st?.pan_last4 ? `XXXXXX${st.pan_last4}` : ''], [L.bank, bk ? `XXXXXX${bk.account_last4}` : '']],
+      table: { columns: [{ key: 'e', label: L.earnings, width: 30 }, { key: 'ea', label: L.amount, width: 20, align: 'right' }, { key: 'd', label: L.deductions, width: 30 }, { key: 'da', label: L.amount, width: 20, align: 'right' }], rows },
+      totals: [[L.net, formatINR(rs(netPaise)), true]], notes: [L.note, ...(verifyCode ? [`${L.verify}: ${verifyCode}`] : [])], signatures: [], printedOn: formatBusinessDate(todayIST()),
+    };
+    return { doc, rows };
+  }
+  async function slipOne(r, l, asked, reason) {
+    // PACK-59 (ff.pay.pack59, off by default): a payslip in Telugu; with the flag off Telugu falls back to English, as before
+    const lang = asked === 'te' && !isEnabled(db, 'ff.pay.pack59', { companyId: r.company_id }) ? 'en' : asked;
     const tpl = templateServiceOf(db); if (!tpl) throw unprocessable('The document templates (04.11) are not running.');
     const e = db.prepare('SELECT e.*, d.name AS dept, g.name AS designation FROM hr_employees e LEFT JOIN org_departments d ON d.id = e.department_id LEFT JOIN org_designations g ON g.id = e.designation_id WHERE e.id = ?').get(l.employee_id);
     const st = db.prepare('SELECT pan_last4 FROM hr_employee_statutory WHERE employee_id = ? AND deleted_at IS NULL').get(e.id); const bk = empBank(e.id);
@@ -390,7 +420,9 @@ export function createSettleService({ db, base, flags, setup, runs, stat, vaultK
       lines: comps.filter((c) => (c.type === 'EARNING' || c.type === 'REIMBURSEMENT') && c.amount > 0).map(fmt), deductions: comps.filter((c) => c.type === 'DEDUCTION' && c.amount > 0).map(fmt) };
     const entityId = `PSL-${r.id}-${e.id}`; const s = sys(r.company_id); const docNo = `PSL/${r.period}/${e.emp_code}${r.run_type === 'SUPPLEMENTARY' ? `/S${r.id}` : ''}`;
     tpl.records.publish(s, { docType: 'PAYSLIP', entityId, docNo, approved: true, data, reason });
-    const g = await tpl.generate(s, { docType: 'PAYSLIP', entityId, templateCode: lang === 'hi' ? 'PAYSLIP_HI' : undefined, password: passwordOf(e), reason, purpose: 'OFFICIAL' }, { internal: true });
+    // PACK-59: in Telugu the pages are drawn by the shaped A4 layout (Telugu labels of print-labels.js), then encrypted and recorded like any payslip
+    const render = lang === 'te' ? async ({ code }) => { const buffer = renderA4(a4SlipDoc({ companyId: r.company_id, e, l, period: r.period, netPaise: l.net_paise, lang, verifyCode: code }).doc); return { buffer, pages: 1 }; } : undefined;
+    const g = await tpl.generate(s, { docType: 'PAYSLIP', entityId, templateCode: lang === 'hi' ? 'PAYSLIP_HI' : undefined, password: passwordOf(e), reason, purpose: 'OFFICIAL', render }, { internal: true });
     return transaction(db, () => { db.prepare("UPDATE pay_payslips SET slip_status = 'SUPERSEDED', updated_at = ? WHERE run_id = ? AND employee_id = ? AND slip_status = 'GENERATED'").run(nowIso(), r.id, e.id);
       return Number(db.prepare("INSERT INTO pay_payslips (company_id, run_id, run_line_id, employee_id, period, lang, generated_doc_id, file_id, net_paise, protected, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'system', 'pay_runs')").run(r.company_id, r.id, l.id, e.id, r.period, lang, g.id, g.fileId, l.net_paise).lastInsertRowid); });
   }
@@ -456,19 +488,9 @@ export function createSettleService({ db, base, flags, setup, runs, stat, vaultK
       audit(actor, 'pay_payslips', p.id, own ? 'view_own' : 'download', p.company_id, { reason: `A4 ${lang}` });
       const l = db.prepare('SELECT * FROM pay_run_lines WHERE id = ?').get(p.run_line_id) ?? {}; const run = db.prepare('SELECT * FROM pay_runs WHERE id = ?').get(p.run_id) ?? {};
       const e = db.prepare('SELECT e.*, d.name AS dept, g.name AS designation FROM hr_employees e LEFT JOIN org_departments d ON d.id = e.department_id LEFT JOIN org_designations g ON g.id = e.designation_id WHERE e.id = ?').get(p.employee_id) ?? {};
-      const st = db.prepare('SELECT pan_last4 FROM hr_employee_statutory WHERE employee_id = ? AND deleted_at IS NULL').get(p.employee_id); const bk = empBank(p.employee_id);
-      const L = printLabels('slip', lang); const comps = json(l.components_json, []);
-      const earn = comps.filter((c) => (c.type === 'EARNING' || c.type === 'REIMBURSEMENT') && c.amount > 0); const ded = comps.filter((c) => c.type === 'DEDUCTION' && c.amount > 0);
-      const sum = (xs) => xs.reduce((a, c) => a + Math.round(Number(c.amount) * 100), 0) / 100;
-      const rows = []; for (let i = 0; i < Math.max(earn.length, ded.length); i += 1) rows.push({ e: earn[i]?.name ?? '', ea: earn[i] ? formatINR(earn[i].amount) : '', d: ded[i]?.name ?? '', da: ded[i] ? formatINR(ded[i].amount) : '' });
-      rows.push({ e: L.totalEarnings, ea: formatINR(sum(earn)), d: L.totalDeductions, da: formatINR(sum(ded)), _bold: true });
       const period = p.period ?? run.period ?? '';
-      const buffer = renderA4({
-        lang, letterhead: letterheadOf(db, p.company_id), title: `${L.title} ${period ? monthLabel(period) : ''}`.trim(), docNo: `PSL/${period}/${e.emp_code ?? ''}`, date: period ? formatBusinessDate(`${period}-01`) : '', approved: true,
-        fields: [[L.employee, e.full_name ?? ''], [L.code, e.emp_code ?? ''], [L.designation, e.designation ?? ''], [L.department, e.dept ?? ''], [L.month, period ? monthLabel(period) : ''], [L.daysPaid, String(l.payable_days ?? '')], [L.pan, st?.pan_last4 ? `XXXXXX${st.pan_last4}` : ''], [L.bank, bk ? `XXXXXX${bk.account_last4}` : '']],
-        table: { columns: [{ key: 'e', label: L.earnings, width: 30 }, { key: 'ea', label: L.amount, width: 20, align: 'right' }, { key: 'd', label: L.deductions, width: 30 }, { key: 'da', label: L.amount, width: 20, align: 'right' }], rows },
-        totals: [[L.net, formatINR(rs(p.net_paise)), true]], notes: [L.note], signatures: [], printedOn: formatBusinessDate(todayIST()),
-      });
+      const { doc, rows } = a4SlipDoc({ companyId: p.company_id, e, l, period, netPaise: p.net_paise, lang });
+      const buffer = renderA4(doc);
       return { buffer, contentType: 'application/pdf', fileName: `payslip-${period}-${e.emp_code ?? p.id}-A4-${lang}.pdf`, rows: rows.length };
     },
   };

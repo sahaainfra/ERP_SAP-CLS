@@ -6,7 +6,7 @@ import { ROLE_CODES } from '../../../platform/auth/index.js';
 
 export const USER_TYPES = ['INTERNAL', 'EXTERNAL_PORTAL', 'SERVICE_ACCOUNT'];
 export const LIFECYCLES = ['INVITED', 'ONBOARDING', 'ACTIVE', 'SUSPENDED', 'DEACTIVATED'];
-export const LANGUAGES = ['en', 'hi'];
+export const LANGUAGES = ['en', 'hi', 'te']; // PACK-59: Telugu too (migration 476 lets iam_user_profiles keep it)
 export const CHANNELS = ['email', 'sms', 'whatsapp'];
 export const MAX_BULK = 200;
 export const MAX_IMPORT_ROWS = 2000;

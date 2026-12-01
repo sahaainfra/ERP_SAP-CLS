@@ -1,0 +1,4 @@
+erp_domain: erp.example.in
+erp_backup_bucket: erp-production-backups-ap-south-2
+erp_letsencrypt_email: it-support@example.in
+erp_requires_anonymised_seed: false

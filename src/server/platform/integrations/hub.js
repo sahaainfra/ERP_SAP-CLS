@@ -19,6 +19,11 @@ const HUB_EVENTS = [
 for (const [type, description, schema] of HUB_EVENTS) eventTypes.define({ type, version: 1, schema, owner: 'core', description });
 
 /** A failed call to an outside service. `code` is stable for callers to branch on. */
+/** PACK-60: the connector types that reach people (e-mail, text message, WhatsApp, push). */
+export const MESSAGING_TYPES = new Set(['email', 'sms', 'whatsapp', 'push']);
+/** PACK-60: a sandbox installation (part 30.04, ERP_SANDBOX=true; the configuration refuses it in production) sends nothing to anyone. */
+export const sandboxInstallation = () => process.env.ERP_SANDBOX === 'true';
+
 export class IntegrationError extends Error {
   constructor(code, message, { retryable = false, httpStatus = null, retryAfterMs = null, logId = null, details = [] } = {}) {
     super(message);
@@ -129,6 +134,8 @@ export function createIntegrations({ db, secrets, providers, fetchImpl = (/** @t
       };
       if (c.status === 'PENDING') throw refuse('rejected', 'CONNECTOR_NOT_APPROVED', `Connector "${code}" is waiting for approval.`);
       if (c.status !== 'ENABLED') throw refuse('rejected', 'CONNECTOR_DISABLED', `Connector "${code}" is switched off.`);
+      // PACK-60: a sandbox installation (ERP_SANDBOX=true) never sends a message out: only the sandbox providers of the messaging channels run
+      if (sandboxInstallation() && MESSAGING_TYPES.has(c.type) && c.provider !== 'sandbox') throw refuse('rejected', 'SANDBOX_NO_SEND', `This is a sandbox installation: connector "${code}" (${c.type}/${c.provider}) would send to real people, so nothing is sent. Use a sandbox connector.`);
       const provider = providers.get(c.type, c.provider);
       const op = provider?.operations[operation];
       if (!provider || !op) throw refuse('rejected', 'UNKNOWN_OPERATION', `Connector "${code}" (${c.type}/${c.provider}) does not offer "${operation}".`);

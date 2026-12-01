@@ -1,0 +1,11 @@
+{
+  "send": { "status": 202, "headers": { "x-message-id": "kRnQ3yVHSZ2l0Z6sN7k1Rg", "server": "nginx" }, "body": "" },
+  "events": [
+    { "email": "meera@example.com", "timestamp": 1764573600, "event": "processed", "sg_event_id": "cHJvY2Vzc2VkLTEw", "sg_message_id": "kRnQ3yVHSZ2l0Z6sN7k1Rg.recvd-5f9b8c7d6-abcde-1-6750A1B2-3.0", "smtp-id": "<kRnQ3yVHSZ2l0Z6sN7k1Rg@geopod-ismtpd-1>" },
+    { "email": "meera@example.com", "timestamp": 1764573605, "event": "delivered", "sg_event_id": "ZGVsaXZlcmVkLTEw", "sg_message_id": "kRnQ3yVHSZ2l0Z6sN7k1Rg.recvd-5f9b8c7d6-abcde-1-6750A1B2-3.0", "response": "250 2.0.0 OK  1764573605 x7si123456ejb.12 - gsmtp", "ip": "149.72.0.1", "tls": 1 },
+    { "email": "meera@example.com", "timestamp": 1764573900, "event": "open", "sg_event_id": "b3Blbi0xMA", "sg_message_id": "kRnQ3yVHSZ2l0Z6sN7k1Rg.recvd-5f9b8c7d6-abcde-1-6750A1B2-3.0", "useragent": "Mozilla/5.0", "ip": "203.0.113.9" },
+    { "email": "nobody@example.com", "timestamp": 1764573610, "event": "bounce", "type": "bounce", "status": "5.1.1", "reason": "550 5.1.1 The email account that you tried to reach does not exist.", "sg_event_id": "Ym91bmNlLTEw", "sg_message_id": "Zb7Lq0aPTe2l9mD3c5v8Xw.recvd-5f9b8c7d6-abcde-1-6750A1B2-4.0" },
+    { "email": "ravi@example.com", "timestamp": 1764574000, "event": "unsubscribe", "sg_event_id": "dW5zdWItMTA", "sg_message_id": "Qm9fYxq2T1e7h3Lk8sP4Rw.recvd-5f9b8c7d6-abcde-1-6750A1B2-5.0" },
+    { "email": "spam@example.com", "timestamp": 1764574100, "event": "spamreport", "sg_event_id": "c3BhbS0xMA", "sg_message_id": "Hn2Ue8wQS0aV6c4Jm1tR9Q.recvd-5f9b8c7d6-abcde-1-6750A1B2-6.0" }
+  ]
+}

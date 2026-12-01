@@ -368,7 +368,11 @@ export function createTemplateService({ db, engine, storage, jobs, secret, publi
     const code = newVerifyCode();
     const label = version === 1 ? 'ORIGINAL' : `REGENERATED v${version}`;
     const purpose = b.purpose ?? 'OFFICIAL';
-    const out = await makePdf(tpl, actor.companyId, { ...rec, docNo: rec.docNo }, data, { code, version, label, by: actor.user, pdfa: Boolean(b.pdfa) || purpose === 'ARCHIVAL' });
+    // PACK-59: a caller inside the server may draw the pages itself (the Telugu payslip is drawn by the shaped A4 layout, which places Telugu
+    // marks correctly where this renderer cannot, D-913); numbering, the verification code, storage, audit and events stay the same
+    const out = internal && typeof b.render === 'function'
+      ? await b.render({ code, version, label, data })
+      : await makePdf(tpl, actor.companyId, { ...rec, docNo: rec.docNo }, data, { code, version, label, by: actor.user, pdfa: Boolean(b.pdfa) || purpose === 'ARCHIVAL' });
     // 24.05: a document sent by e-mail with personal data (the payslip) is kept and delivered encrypted, opened only with the password the recipient knows
     if (b.password) out.buffer = await protectPdf(out.buffer, b.password);
     const hash = sha256(out.buffer);
