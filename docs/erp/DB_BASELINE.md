@@ -426,6 +426,38 @@ Indexes:
 - ix_ai_logs_company_created: company_id, created_at
 - sqlite_autoindex_ai_logs_1 (unique): company_id, request_ref
 
+## ai_policies
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| opted_in | INTEGER | yes |  | 0 |
+| opted_in_by | TEXT |  |  |  |
+| opted_in_at | TEXT |  |  |  |
+| notice_version | TEXT |  |  |  |
+| allow_external | INTEGER | yes |  | 0 |
+| internal_providers_json | TEXT | yes |  | '[]' |
+| monthly_cap | INTEGER |  |  |  |
+| created_by | TEXT | yes |  | 'system' |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| deleted_at | TEXT |  |  |  |
+| is_active | INTEGER | yes |  | 1 |
+| version | INTEGER | yes |  | 1 |
+| source_type | TEXT | yes |  | 'api' |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+
+Foreign keys: company_id -> org_companies(id)
+
+Indexes:
+- sqlite_autoindex_ai_policies_1 (unique): company_id
+
 ## ai_providers
 
 | Column | Type | Not null | Key | Default |

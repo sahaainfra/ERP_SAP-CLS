@@ -44,6 +44,38 @@ function KillSwitch() {
   </Card>;
 }
 
+/** PACK-63 (ff.ai.pack63): the company's AI policy. Hidden while the flag is off (the server answers 404). */
+function Policy() {
+  const t = useT('ai');
+  const { money } = useFormat();
+  const cache = useQueryClient();
+  // the controls say whether the policy is switched on (ff.ai.pack63), so a company without it never asks for it
+  const controls = useQuery({ queryKey: ['ai', 'controls'], queryFn: () => read('/ai/controls'), retry: false });
+  const q = useQuery({ queryKey: ['ai', 'policy'], queryFn: () => read('/ai/policy'), retry: false, enabled: controls.data?.policy === true });
+  const [draft, setDraft] = useState(null);
+  const m = useMutation({ mutationFn: (b) => write('put', '/ai/policy', b), onSuccess: () => { setDraft(null); cache.invalidateQueries({ queryKey: ['ai'] }); } });
+  if (!q.data) return null;
+  const p = q.data; const d = draft ?? { optedIn: p.optedIn, allowExternal: p.allowExternal, internal: p.internalProviders.join(', '), cap: p.monthlyCap ?? '', accept: false };
+  const set = (k, v) => setDraft({ ...d, [k]: v });
+  const needNotice = d.optedIn && !p.optedIn;
+  const submit = (e) => { e.preventDefault(); m.mutate({ optedIn: d.optedIn, allowExternal: d.allowExternal, internalProviders: String(d.internal).split(',').map((x) => x.trim()).filter(Boolean), monthlyCap: d.cap === '' ? null : Number(d.cap), rowVersion: p.rowVersion, ...(needNotice && d.accept ? { acceptNotice: p.currentNotice } : {}) }); };
+  return <Card title={t('pol.title')} subtitle={p.optedIn ? t('pol.optedIn', { by: p.optedInBy ?? '—', notice: p.noticeVersion ?? '' }) : t('pol.notOptedIn')} testid="ai-policy">
+    <div className="actions-row"><StatusBadge status={p.optedIn ? 'APPROVED' : 'DRAFT'} label={p.optedIn ? t('pol.on') : t('pol.off')} />
+      <StatusBadge status={p.allowExternal ? 'AT_RISK' : 'APPROVED'} label={p.allowExternal ? t('pol.externalYes') : t('pol.externalNo')} size="sm" /></div>
+    <p className="muted small">{t('pol.withheld', { list: p.withheld.join(', ') })}</p>
+    <p className="muted small" data-testid="ai-policy-spend">{t('pol.spend', { spent: money(p.spentThisMonth), cap: p.monthlyCap == null ? t('pol.noCap') : money(p.monthlyCap) })}</p>
+    {p.can.edit && <form className="form-grid" onSubmit={submit}>
+      <label><input type="checkbox" checked={d.optedIn} onChange={(e) => set('optedIn', e.target.checked)} data-testid="ai-policy-optin" /> {t('pol.optIn')}</label>
+      {needNotice && <label><input type="checkbox" checked={d.accept} onChange={(e) => set('accept', e.target.checked)} data-testid="ai-policy-accept" /> {t('pol.accept', { v: p.currentNotice })}</label>}
+      <label><input type="checkbox" checked={d.allowExternal} onChange={(e) => set('allowExternal', e.target.checked)} data-testid="ai-policy-external" /> {t('pol.allowExternal')}</label>
+      <Field name="ai-policy-internal" label={t('pol.internal')} hint={t('pol.internalHint')}><input value={d.internal} maxLength={400} onChange={(e) => set('internal', e.target.value)} /></Field>
+      <Field name="ai-policy-cap" label={t('pol.cap')} hint={t('pol.capHint')}><input type="number" min={0} step="1" inputMode="decimal" value={d.cap} onChange={(e) => set('cap', e.target.value)} /></Field>
+      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={m.isPending || (needNotice && !d.accept)} data-testid="ai-policy-save">{t('pol.save')}</button></div>
+    </form>}
+    {m.error && <ErrorState error={m.error} />}
+  </Card>;
+}
+
 function FeatureDetail({ id }) {
   const t = useT('ai');
   const { dateTime } = useFormat();
@@ -109,6 +141,7 @@ function Features() {
   if (id) return <FeatureDetail id={id} />;
   return <>
     <KillSwitch />
+    <Policy />
     <p className="muted small">{t('labelNote', { label: q.data.label })}</p>
     {create.error && <ErrorState error={create.error} />}
     <CardGrid testid="ai-features">

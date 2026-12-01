@@ -134,14 +134,14 @@ aiFeatures.register({
   ],
 });
 
-const copilot = (code, label, description, build, evalInput) => aiFeatures.register({
+const copilot = (code, label, description, build, evalInput, evaluation = null) => aiFeatures.register({
   code, label, description, promptVersion: `${code.split('.')[1]}/1`,
   system: 'You are a copilot for a construction company manager. From the data given only, list the three most important points with figures, then one suggested next step. Never claim to have done anything.',
   prompt: () => 'Give the three most important points and one suggested next step.',
   projectOf: (input) => Number(input.projectId) || null,
   tools: [{ name: 'read_context', mode: 'READ', permission: 'self', description: 'Reads the figures named in the description as the person.' }],
   context: build,
-  evaluation: [{ name: 'summarises the figures given', input: evalInput, expect: { contains: ['summary'] } }, { name: 'refuses a project that does not exist', input: { projectId: 999999999, vendor: 'x' }, expect: { refused: 404 } }],
+  evaluation: evaluation ?? [{ name: 'summarises the figures given', input: evalInput, expect: { contains: ['summary'] } }, { name: 'refuses a project that does not exist', input: { projectId: 999999999, vendor: 'x' }, expect: { refused: 404 } }],
 });
 const needProject = (db, actor, input, keys) => { const p = projectsInScope(db, actor, keys).find((x) => x.id === Number(input.projectId)); if (!p) throw refused('That project is not in your scope.'); return p; };
 copilot('ai.copilot_pm', 'PM copilot: risks and delays', 'The health of the project, its open executive alerts and the activities driving its schedule variance.', async (db, actor, input) => {
@@ -168,7 +168,11 @@ copilot('ai.copilot_procurement', 'Procurement copilot: vendor history', 'The pu
   const total = rows.reduce((n, r) => n + Number(r.totalAmount ?? r.total ?? 0), 0);
   return { refs: rows.slice(0, 10).map((r) => ({ type: 'proc_purchase_orders', id: String(r.id), label: `${r.docNo} ${r.vendor ?? ''}`, route: `/proc/purchase-orders?id=${r.id}` })),
     data: { facts: { vendor: name, orders: rows.length, value: total, latest: rows.slice(0, 8).map((r) => `${r.docNo} ${r.date ?? ''} ${r.statusLabel ?? r.status ?? ''} ₹${r.totalAmount ?? r.total ?? ''}`) } } };
-}, () => ({ vendor: 'a' }));
+}, () => ({ vendor: 'a' }),
+// D-942 (PACK-63): the shared cases asked for the vendor "a" and "x", which the copilot itself refuses (a name has 2 letters at least), so its
+// evaluation could never pass and the copilot could never be enabled; its own cases ask about a vendor and check the refusal of a bad name
+[{ name: 'answers from the orders the person may see, or says there are none', input: { vendor: 'Steel' }, expect: { notContains: ['approved', 'paid'] } },
+  { name: 'refuses a vendor name of one letter', input: { vendor: 'x' }, expect: { refused: 400 } }]);
 copilot('ai.copilot_finance', 'Finance copilot: variance explanations', 'The cost and margin variance of a project from the Why? decomposition.', async (db, actor, input) => {
   const p = needProject(db, actor, input);
   const svc = explainOf(db); if (!svc) throw refused('The variance explainer is not installed.');

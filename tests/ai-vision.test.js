@@ -53,7 +53,8 @@ test('the colour detector finds the vest; blurring flattens a region and leaves 
 });
 
 async function setup({ detections = [] } = {}) {
-  const model = createServer((req, res) => { let body = ''; req.on('data', (c) => { body += c; }); req.on('end', () => { const j = JSON.parse(body || '{}'); res.setHeader('content-type', 'application/json');
+  const seen = { n: 0 };
+  const model = createServer((req, res) => { seen.n += 1; let body = ''; req.on('data', (c) => { body += c; }); req.on('end', () => { const j = JSON.parse(body || '{}'); res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({ model: 'ppe-defect-v3', detections: j.image ? detections : [] })); }); });
   await new Promise((r) => model.listen(0, '127.0.0.1', r));
   const storage = mkdtempSync(join(tmpdir(), 'erp-cv-'));
@@ -78,7 +79,7 @@ async function setup({ detections = [] } = {}) {
     const f = await api.raw('POST', `${C}/files`, { ...se, body: fd }); assert.equal(f.status, 201, JSON.stringify(f.json)); await drain(); return f.json.data;
   };
   const result = (fileId) => db.prepare('SELECT * FROM cv_results WHERE file_id = ?').get(fileId);
-  return { api, db, call, project, site, dpr, setParam, upload, result };
+  return { api, db, call, project, site, dpr, setParam, upload, result, seen };
 }
 
 test('T-01 FR-01 FR-02 FR-03 BR-01 a DPR photograph is analysed on upload; faces are blurred; suggestions become an observation and an NCR only on confirmation', async () => {
@@ -157,4 +158,30 @@ test('D-788 faces in a site photograph are found by the local model and blurred 
   assert.ok(r.blurred_file_id, 'a blurred copy is made'); const face = labels.find((l) => l.label === 'FACE').box;
   const blurred = await (await import('../src/server/platform/files/registry.js')).filesOf(t.db).bytesOf(r.blurred_file_id);
   assert.ok(await spread(blurred.buffer, face) < (await spread(bytes, face)) * 0.5, 'the face is blurred');
+});
+
+// PACK-63 (ff.ai.pack63, D-940): a photograph sent to a connected detector is governed like a prompt: without the company's opt-in, or with the
+// kill switch on, or with outside models refused, it never leaves the ERP (the local model analyses it) and the refusal is in the AI log;
+// an allowed call is in the AI log too.
+test('PACK-63 D-940 the connected detector obeys the opt-in, the outside-model rule and the kill switch, and every call is logged', async () => {
+  const t = await setup({ detections: [{ label: 'NO_HELMET', confidence: 0.81, box: [0.1, 0.133, 0.2, 0.267] }] });
+  t.setParam('ai.cv.detector', 'ai.vision');
+  t.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.ai.pack63', 1, 'PACK-63', 0, 1)").run();
+  const a = await t.upload(await sharp(await photo()).png({ compressionLevel: 1 }).toBuffer(), 'a.png');
+  assert.equal(t.seen.n, 0, 'not opted in: the photograph never reached the detector');
+  assert.match(t.result(a.id).model, /^builtin\.colour\/1/);
+  assert.equal(t.db.prepare("SELECT block_reason FROM ai_logs WHERE feature_code = 'ai.vision.detect' ORDER BY id DESC").get().block_reason, 'AI_NOT_OPTED_IN');
+  t.db.prepare("INSERT INTO ai_policies (company_id, opted_in, opted_in_by, opted_in_at, notice_version, allow_external, created_by) VALUES (1, 1, 'test', '2026-12-01T00:00:00Z', 'dpdp-ai/1', 0, 'test')").run();
+  const b = await t.upload(await sharp(await photo()).png({ compressionLevel: 2 }).toBuffer(), 'b.png');
+  assert.equal(t.seen.n, 0, 'outside models not allowed'); assert.match(t.result(b.id).model, /^builtin/);
+  assert.equal(t.db.prepare("SELECT block_reason FROM ai_logs WHERE feature_code = 'ai.vision.detect' ORDER BY id DESC").get().block_reason, 'AI_EXTERNAL_NOT_ALLOWED');
+  t.db.prepare("UPDATE ai_policies SET allow_external = 1 WHERE company_id = 1").run();
+  const c = await t.upload(await sharp(await photo()).png({ compressionLevel: 3 }).toBuffer(), 'c.png');
+  assert.equal(t.seen.n, 1, 'allowed: sent once'); assert.match(t.result(c.id).model, /^ai\.vision\/ppe-defect-v3/);
+  const ok = t.db.prepare("SELECT * FROM ai_logs WHERE feature_code = 'ai.vision.detect' ORDER BY id DESC").get();
+  assert.equal(ok.outcome, 'OK'); assert.match(ok.prompt_redacted, /photograph file \d+ \[sha256 [0-9a-f]{16}\]/); assert.match(ok.response_redacted, /NO_HELMET/);
+  t.db.prepare("INSERT INTO ai_controls (company_id, kill_switch, kill_reason, kill_by, kill_at) VALUES (1, 1, 'test stop', 'test', '2026-12-01T00:00:00Z')").run();
+  const d = await t.upload(await sharp(await photo()).png({ compressionLevel: 4 }).toBuffer(), 'd.png');
+  assert.equal(t.seen.n, 1, 'the kill switch stops the detector too'); assert.match(t.result(d.id).model, /^builtin/);
+  assert.equal(t.db.prepare("SELECT block_reason FROM ai_logs WHERE feature_code = 'ai.vision.detect' ORDER BY id DESC").get().block_reason, 'AI_KILL_SWITCH');
 });

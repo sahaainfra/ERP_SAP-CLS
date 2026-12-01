@@ -23,7 +23,7 @@ const actorKey = ({ companyId, userId, user }) => JSON.stringify([companyId, use
 export const ai = {
   code: 'ai', name: 'AI', routePrefix: '/api/v1/ai', ownerPart: '28.01',
   status: 'AI gateway: providers through the integration hub, features with enablement approval, quotas, kill switch, redacted log.',
-  tables: ['ai_providers', 'ai_features', 'ai_logs', 'ai_controls', 'ai_drafts', 'ai_feedback', 'aif_models', 'aif_forecasts', 'aif_anomalies', 'di_extractions', 'cv_results'], companyOptional: [], resources: ['features', 'providers', 'controls', 'run', 'usage', 'logs', 'assistant', 'copilots', 'drafts', 'feedback', 'forecasts', 'models', 'anomalies', 'documents', 'vision'],
+  tables: ['ai_providers', 'ai_features', 'ai_logs', 'ai_controls', 'ai_policies', 'ai_drafts', 'ai_feedback', 'aif_models', 'aif_forecasts', 'aif_anomalies', 'di_extractions', 'cv_results'], companyOptional: [], resources: ['features', 'providers', 'controls', 'policy', 'run', 'usage', 'logs', 'assistant', 'copilots', 'drafts', 'feedback', 'forecasts', 'models', 'anomalies', 'documents', 'vision'],
   mount(api, { db, config }) {
     if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ai_features'").get()) return;
     const context = { db, flags: createFlagService({ db, environment: config.environment }) };
@@ -61,6 +61,10 @@ export const ai = {
     r.get('/controls', (req, res) => { parse(z.object({}).strict(), req.query); return ok(res, svc.controls.get(req.actor)); });
     r.post('/controls/kill-switch', idem, (req, res) => ok(res, svc.controls.setKill(req.actor, parse(z.object({ on: z.boolean(), reason: z.string().trim().min(5).max(500) }).strict(), req.body))));
     r.patch('/controls', (req, res) => ok(res, svc.controls.setRetention(req.actor, parse(z.object({ retentionDays: z.number().int().min(7).max(3650) }).strict(), req.body))));
+    // PACK-63 (ff.ai.pack63): the AI policy of the company: opt-in with the DPDP notice, outside models, in-house providers, the monthly cap
+    r.get('/policy', (req, res) => { parse(z.object({}).strict(), req.query); return ok(res, svc.policy.get(req.actor)); });
+    r.put('/policy', (req, res) => ok(res, svc.policy.set(req.actor, parse(z.object({ optedIn: z.boolean(), acceptNotice: z.string().max(40).optional(), allowExternal: z.boolean(),
+      internalProviders: z.array(z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/)).max(20).optional(), monthlyCap: z.number().min(0).max(1e9).nullable().optional(), rowVersion: z.number().int().min(0) }).strict(), req.body))));
     r.post('/run/:code', async (req, res, next) => {
       try { ok(res, await svc.run(req.actor, parse(z.string().regex(/^ai\.[a-z_]+$/), req.params.code), parse(z.object({ input: z.record(z.string(), z.union([z.string().max(2000), z.number(), z.boolean()])) }).strict(), req.body).input)); } catch (e) { next(e); }
     });

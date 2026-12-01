@@ -27,6 +27,8 @@ const SLA_TONE = { ON_TIME: 'APPROVED', DUE_SOON: 'AT_RISK', OVERDUE: 'REJECTED'
 const STATUS_TONE = { EXTRACTED: 'IN_REVIEW', NO_TEXT: 'DRAFT', ACCEPTED: 'APPROVED', REJECTED: 'CANCELLED', FAILED: 'REJECTED' };
 const CATS = ['NOTICE', 'TIME_BAR', 'VARIATION', 'PAYMENT', 'TERMINATION', 'LD', 'PVC', 'DISPUTE', 'INSURANCE', 'SECURITY', 'OTHER'];
 const pct = (v) => `${Math.round(Number(v) * 100)}%`;
+// PACK-63: the GST invoice fields are labelled from the catalogue (en, hi, te); the older fields keep the label the server gives
+const GST_FIELDS = new Set(['buyerGstin', 'placeOfSupply', 'hsnCodes', 'cgst', 'sgst', 'igst', 'cgstRate', 'sgstRate', 'igstRate', 'reverseCharge', 'irn', 'ewayBillNo', 'gstCheck']);
 
 /** The text with the source of each suggested field marked. */
 function SourceText({ text, fields, active }) {
@@ -74,7 +76,7 @@ function Review({ id }) {
         {x.status === 'REJECTED' && <p role="status">{t('rejectedBy', { by: x.reviewedBy, note: x.reviewNote })}</p>}
         <form onSubmit={submit} data-testid="di-form">
           {x.fields.map((f) => <div key={f.key} className="di-field" data-testid="di-field" data-key={f.key} onFocus={() => setActive(f.key)}>
-            <Field name={`di-${f.key}`} label={`${f.label}${f.mustConfirm ? ' *' : ''}`} hint={f.quote ? t('from', { quote: f.quote }) : null}>
+            <Field name={`di-${f.key}`} label={`${GST_FIELDS.has(f.key) ? t(`fld.${f.key}`) : f.label}${f.mustConfirm ? ' *' : ''}`} hint={f.quote ? t('from', { quote: f.quote }) : null}>
               <input value={values[f.key] ?? f.value ?? ''} inputMode={typeof f.value === 'number' ? 'decimal' : 'text'} disabled={!x.can.review} onChange={(e) => setValues({ ...values, [f.key]: typeof f.value === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value })} />
             </Field>
             <div className="actions-row"><StatusBadge status={f.mustConfirm ? 'AT_RISK' : 'APPROVED'} label={t('confidence', { pct: pct(f.confidence) })} size="sm" />

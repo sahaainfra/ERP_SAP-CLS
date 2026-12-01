@@ -102,6 +102,8 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/ai/controls', g: 'permission', k: 'ai.feature.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/ai/controls/kill-switch', g: 'permission', k: 'ai.kill_switch.manage', s: 'aiKillSwitch', scope: 'company', rate: 'write', audit: true },
   { m: 'PATCH', p: '/api/v1/ai/controls', g: 'permission', k: 'ai.provider.manage', s: 'aiControls', scope: 'company', rate: 'write', audit: true },
+  { m: 'GET', p: '/api/v1/ai/policy', g: 'permission', k: 'ai.feature.view', s: null, scope: 'company', rate: 'read', audit: false }, // PACK-63 (ff.ai.pack63)
+  { m: 'PUT', p: '/api/v1/ai/policy', g: 'permission', k: 'ai.kill_switch.manage', s: 'aiPolicy', scope: 'company', rate: 'write', audit: true }, // PACK-63 (ff.ai.pack63)
   { m: 'POST', p: '/api/v1/ai/run/:code', g: 'self', k: null, s: 'aiRun', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/ai/usage', g: 'permission', k: 'ai.usage.view', s: 'aiUsage', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/ai/logs', g: 'permission', k: 'ai.log.view', s: 'aiLogList', scope: 'company', rate: 'read', audit: false },
