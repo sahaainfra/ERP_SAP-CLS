@@ -1251,3 +1251,14 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **A delta load** skips rows migrated before, but reconciles the whole extract.
 - **The sign-off sheet** of a module (Excel, PDF, CSV) lists each object's last reconciliation, legacy against migrated, and who signed in the approval chain, with lines for the signatures. The dry-run validation report lists each refused row with its column and reason, then the reconciliation. Templates per kind carry an example row.
 - **Opening trial balance.** It takes a project and a partner per line (D-943), because receivables, retentions and client advances post with a project.
+
+**ADR-817 Statutory rates carry their citation and how it was verified; a new notification enters as a draft (PACK-65).**
+- **Citations.** Every system row of the rate and due-date tables (pay parameters, due-date rules, GST rates, HSN/SAC rates, TDS sections) has one citation in `stat_citations` (migration 480): issuer, notification, an https URL, the effective date and the verification status. The status is one of:
+  - **OFFICIAL**: read on the issuer's own site.
+  - **SECONDARY**: consistent published reports, the official text not reachable from the build environment.
+  - **UNVERIFIED**: the row's own legal reference only.
+- **Coverage check.** `scripts/statutory_citations.mjs` fails when a row has no citation or its date differs from the row's, and writes `docs/erp/statutory/CITATIONS.md`.
+- **No guessing.** A rate is never changed on secondary evidence alone. A newly found notification is seeded as a DRAFT parameter or a TO_CONFIRM due-date rule, which payroll ignores until HR or finance check the official text and approve it through the existing maker-checker. An example is the EPF ceiling of Rs 25,000 from 17-09-2026 (D-945).
+- **Corrections.** A seeded value contradicted by the issuer's own site is corrected by a reversible migration with a test that recomputes it, for example the January-March TDS statement due 31 May (D-946).
+- **Tests per date.** Every change is tested on each side of its effective date (`tests/statutory-pack65.test.js`).
+- **No portals.** No government portal is called. E-invoice and e-way bill certification follows `docs/erp/runbooks/gsp-sandbox-certification.md` with the company's GSP.
