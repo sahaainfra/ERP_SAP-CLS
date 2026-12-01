@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { woffToSfnt } from '../../platform/export/woff.js';
+import { offload } from '../../platform/workers/pool.js';
 import { PDFDocument, PDFName, PDFString, PDFHexString, degrees, rgb } from 'pdf-lib';
 import 'regenerator-runtime/runtime.js'; // the Indic shaper of fontkit needs it
 import fontkit from '@pdf-lib/fontkit';
@@ -205,7 +206,15 @@ export const PAGE = { A4: [595.28, 841.89] };
  * @param {{css?: string, orientation?: 'portrait'|'landscape', title?: string, author?: string, subject?: string, pdfa?: boolean, watermark?: string|null, images?: Record<string, Buffer>, producer?: string, created?: Date}} opts
  * @returns {Promise<{ buffer: Buffer, pages: number }>}
  */
-export async function renderPdf(html, opts = {}) {
+/**
+ * PACK-56: a PDF is drawn on a worker thread of the pool (src/server/platform/workers/pool.js) when the server has workers (ERP_WORKERS),
+ * so the request thread stays free; otherwise here, as before. The result is the same: { buffer, pages }.
+ */
+export function renderPdf(html, opts = {}) {
+  return offload('pdf', [html, opts], renderPdfInline, { companyId: opts.companyId ?? 0 }).then((r) => ({ ...r, buffer: Buffer.from(r.buffer.buffer ?? r.buffer, r.buffer.byteOffset ?? 0, r.buffer.byteLength ?? r.buffer.length) }));
+}
+
+export async function renderPdfInline(html, opts = {}) {
   const rules = parseCss(opts.css ?? '');
   const root = parseHtml(html);
   root.computed = null;

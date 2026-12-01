@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { offload } from '../../platform/workers/pool.js';
 import { writeAudit } from '../../platform/audit/index.js';
 import { hasPermissionAnywhere } from '../../platform/auth/index.js';
 import { authzOf } from '../../platform/authz/index.js';
@@ -110,7 +111,13 @@ async function peopleModel() {
 }
 const box01 = ([x, y, w, h]) => { const x0 = clamp01(x); const y0 = clamp01(y); return [x0, y0, clamp01(x + w) - x0, clamp01(y + h) - y0].map((v) => Math.round(v * 1000) / 1000); };
 /** Faces and people in a photograph: [{ label: FACE | PERSON, confidence, box }] (boxes in 0..1); null when the local model is not installed. */
-export async function peopleDetect(buffer) {
+/** PACK-56: on worker 0 of the pool when the server has workers (the model is loaded once, there), otherwise here as before. */
+export function peopleDetect(buffer) {
+  const copy = Uint8Array.from(buffer);
+  return offload('people', [copy], peopleDetectInline, { transfer: [copy.buffer] });
+}
+
+export async function peopleDetectInline(buffer) {
   const human = await peopleModel();
   if (!human) return null;
   const run = peopleQ.then(async () => {

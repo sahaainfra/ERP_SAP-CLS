@@ -1,4 +1,5 @@
 import './platform/security/routes.js'; // wraps Router.use so mounted routers are recorded: must load before any router is built
+import { workerPool } from './platform/workers/pool.js';
 import express from 'express';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -106,6 +107,8 @@ export function createApp({ config, db, logger = createLogger(), buildInfo = loa
         gauge('erp_process_rss_mb', 'Resident memory in megabytes.', metrics.process().rssMb),
         gauge('erp_event_loop_lag_ms', 'Mean event-loop delay in milliseconds.', metrics.process().eventLoopLagMs),
         gauge('erp_event_loop_lag_p99_last_minute_ms', 'PACK-45: 99th percentile of the event-loop delay over the last full minute, in milliseconds.', metrics.process().eventLoopRecent.p99Ms),
+        gauge('erp_worker_queue', 'PACK-56: heavy tasks (PDF, image detection) waiting for a worker thread.', workerPool().stats().queued),
+        gauge('erp_worker_refused_total', 'PACK-56: heavy tasks refused because the worker queue was full (503).', workerPool().stats().refused),
         { name: 'erp_slo_error_budget_remaining_pct', help: 'Error budget left per journey.', values: slos.map((s) => ({ labels: { journey: s.journey }, value: s.errorBudget.remainingPct })) },
         { name: 'erp_slo_breached', help: '1 when a journey is outside its objective.', values: slos.map((s) => ({ labels: { journey: s.journey }, value: s.status === 'breached' ? 1 : 0 })) },
       ];
