@@ -60,12 +60,16 @@ test('the subcontractor adapter requires a live partner grant and its company ga
   assert.equal(Object.isFrozen(scope), true);
   assert.throws(() => service.subcontractorScope(supplier.secret), { status: 403 });
   assert.throws(() => service.subcontractorScope(newToken()), { status: 401 });
-  assert.equal((await call('GET', '/api/v1/portal/subcontractor/work-orders', {
+  assert.equal((await call('GET', '/api/v1/ctr/work-orders', {
     user: null, company: null, headers: { Authorization: `Bearer ${subcontractor.secret}` },
   })).status, 401, 'the external session cannot fall through to internal authentication');
+  // PACK-61: the workspace itself is behind ff.portal.pack61, off by default
+  assert.equal((await call('GET', '/api/v1/portal/subcontractor/work-orders', {
+    user: null, company: null, headers: { Authorization: `Bearer ${subcontractor.secret}` },
+  })).status, 404, 'the subcontractor workspace is off until ff.portal.pack61 is on');
   assert.equal((await call('GET', '/api/v1/portal/subcontractor/work-orders', {
     user: 'admin-fixture', roles: 'SYSADM', company: String(companyId),
-  })).status, 404, 'the adapter has no mounted business route');
+  })).status, 401, 'PACK-61: the workspace answers only to a portal session, never to an internal user');
 
   db.prepare('UPDATE mdm_partner_contacts SET site_id = NULL WHERE id = ?').run(contactId);
   assert.throws(current, { status: 401 }, 'a stale grant is invalid after the contact scope changes');

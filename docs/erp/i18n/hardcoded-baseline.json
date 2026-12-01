@@ -1,10 +1,10 @@
 {
- "total": 784,
+ "total": 785,
  "byModule": {
   "admin": 10,
   "ai": 4,
   "bd": 26,
-  "bi": 17,
+  "bi": 18,
   "bill": 25,
   "bud": 13,
   "close": 15,

@@ -1,0 +1,22 @@
+-- PACK-62 down: the governed dataset tables (children first) and the flag.
+DROP INDEX IF EXISTS ix_bi_report_deliveries_status;
+DROP INDEX IF EXISTS ix_bi_report_deliveries_message;
+DROP INDEX IF EXISTS ix_bi_report_deliveries_report;
+DROP INDEX IF EXISTS ix_bi_report_deliveries_schedule;
+DROP TABLE IF EXISTS bi_report_deliveries;
+DROP INDEX IF EXISTS ix_bi_report_schedules_due;
+DROP INDEX IF EXISTS ix_bi_report_schedules_report;
+DROP TABLE IF EXISTS bi_report_schedules;
+DROP INDEX IF EXISTS ix_bi_governed_reports_status;
+DROP INDEX IF EXISTS ix_bi_governed_reports_owner;
+DROP TABLE IF EXISTS bi_governed_reports;
+DROP INDEX IF EXISTS ix_bi_dataset_snapshots_company_id;
+DROP INDEX IF EXISTS ix_bi_dataset_snapshots_site;
+DROP INDEX IF EXISTS ix_bi_dataset_snapshots_project;
+DROP INDEX IF EXISTS ix_bi_dataset_snapshots_refresh;
+DROP TABLE IF EXISTS bi_dataset_snapshots;
+DROP TABLE IF EXISTS bi_dataset_refreshes;
+DROP INDEX IF EXISTS ix_bi_dataset_certs_request;
+DROP TABLE IF EXISTS bi_dataset_certs;
+DELETE FROM ui_navigation_entries WHERE code = 'bi-governed-reports' AND source_type = 'reference_seed';
+DELETE FROM core_feature_flags WHERE key = 'ff.bi.pack62';

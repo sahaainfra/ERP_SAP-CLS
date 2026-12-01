@@ -423,7 +423,11 @@ export function createPortalService({ db, flags, vaultKey, authSecret = DEV_AUTH
               supplierCompliance: account.project_id === null && account.site_id === null &&
                 flags.isOn({ companyId: account.company_id }, 'ff.mdm.p0604') && flags.isOn({ companyId: account.company_id }, 'ff.core.p0105'),
               supplierScorecards: account.project_id === null && account.site_id === null &&
-              flags.isOn({ companyId: account.company_id }, 'ff.proc.p1508') } : {}) };
+              flags.isOn({ companyId: account.company_id }, 'ff.proc.p1508') } : {}),
+          // PACK-61: which workspace the account opens (the routes check the same flags on every request)
+          ...(account.portal_type === 'X-SUB' && flags.isOn({ companyId: account.company_id }, 'ff.portal.p2503') && flags.isOn({ companyId: account.company_id }, 'ff.portal.pack61') ? { subcontractorEnabled: true } : {}),
+          ...(['X-CLI', 'X-CON'].includes(account.portal_type) && flags.isOn({ companyId: account.company_id }, 'ff.portal.p2504') && flags.isOn({ companyId: account.company_id }, 'ff.portal.pack61')
+            ? { clientEnabled: true, consultant: account.portal_type === 'X-CON' } : {}) };
       });
     },
 

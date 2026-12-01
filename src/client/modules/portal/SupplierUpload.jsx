@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSupplierLocale } from './SupplierLocale.js';
 
-async function uploadRequest(auth, path, options) {
-  const response = await fetch(`/api/v1/portal/supplier/uploads${path}`, {
+async function uploadRequest(auth, path, options, base = '/portal/supplier') {
+  const response = await fetch(`/api/v1${base}/uploads${path}`, {
     ...options, cache: 'no-store', headers: { Authorization: auth },
   });
   const result = await response.json().catch(() => ({}));
@@ -27,7 +27,7 @@ async function photoPdf(file) {
   return new File([await pdf.save()], 'invoice-photo.pdf', { type: 'application/pdf' });
 }
 
-export default function SupplierUpload({ auth, label, accept, onChange }) {
+export default function SupplierUpload({ auth, label, accept, onChange, base }) {
   const { t } = useSupplierLocale();
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -37,14 +37,14 @@ export default function SupplierUpload({ auth, label, accept, onChange }) {
     if (file?.scanStatus !== 'PENDING' || busy) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      uploadRequest(auth, `/${file.id}`, { signal: controller.signal }).then((fresh) => {
+      uploadRequest(auth, `/${file.id}`, { signal: controller.signal }, base).then((fresh) => {
         if (controller.signal.aborted) return;
         setFile(fresh);
         if (fresh.scanStatus === 'CLEAN') onChange(fresh.id);
       }).catch(() => {});
     }, 1800);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [auth, busy, file, onChange]);
+  }, [auth, base, busy, file, onChange]);
 
   async function run(action) {
     setBusy(true);
@@ -68,7 +68,7 @@ export default function SupplierUpload({ auth, label, accept, onChange }) {
     void run(async () => {
       const body = new FormData();
       body.append('file', camera && accept ? await photoPdf(selected) : selected);
-      return uploadRequest(auth, '', { method: 'POST', body });
+      return uploadRequest(auth, '', { method: 'POST', body }, base);
     });
   }
 
@@ -76,7 +76,7 @@ export default function SupplierUpload({ auth, label, accept, onChange }) {
     setBusy(true);
     setError(null);
     try {
-      if (file?.id) await uploadRequest(auth, `/${file.id}`, { method: 'DELETE' });
+      if (file?.id && !base) await uploadRequest(auth, `/${file.id}`, { method: 'DELETE' });
       setFile(null);
       onChange(null);
     } catch (err) {
@@ -96,7 +96,7 @@ export default function SupplierUpload({ auth, label, accept, onChange }) {
     {file && <>
       <p role="status">{file.name} · {t({ CLEAN: 'Ready to submit', PENDING: 'Scan pending', INFECTED: 'Scan failed', ERROR: 'Scan could not finish' }[file.scanStatus])}</p>
       {file.scanStatus === 'PENDING' && <button type="button" className="btn" disabled={busy}
-        onClick={() => void run(() => uploadRequest(auth, `/${file.id}`))}>{t("Check scan status")}</button>}
+        onClick={() => void run(() => uploadRequest(auth, `/${file.id}`, {}, base))}>{t("Check scan status")}</button>}
     </>}
   </div>;
 }
