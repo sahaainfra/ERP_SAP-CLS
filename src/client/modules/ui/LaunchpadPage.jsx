@@ -18,7 +18,7 @@ const go = (to) => (e) => {
 
 /** Home: the launchpad (FR-06): what is waiting for the person, tiles for the pages their role opens, favourites and recent records. */
 export default function LaunchpadPage({ session }) {
-  const tt = useT('uix');
+  const tt = useT('shell') /* PACK-45: the Home page's text is in the first download, so its header paints without waiting for a text chunk */;
   const lp = useLaunchpad();
   const insights = useFlagOn('ff.ui.p16605'); // part 166.5, FR-03: the insight cards of the person's role
   const navQuery = useNavigation();

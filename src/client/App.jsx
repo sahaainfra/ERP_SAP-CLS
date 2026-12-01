@@ -21,7 +21,7 @@ import { useLegacyRedirect } from './platform/migration/redirect.js';
 import RoutePage from './platform/shell/RoutePage.jsx';
 import { lazyPage } from './platform/shell/lazyPage.js';
 import { Suspense } from 'react';
-import { useT } from './platform/i18n/index.js';
+import { preloadModuleText, useT } from './platform/i18n/index.js';
 
 // The pages reached by a link without signing in, and the chat dock, are fetched when they are used (part 166.4).
 const ApproveLinkPage = lazyPage(() => import('./modules/eng/ApproveLinkPage.jsx'));
@@ -120,6 +120,7 @@ function Shell({ iam, user }) {
   const nav = (s ? routesFor(s.permissions) : []).filter((r) => r.menu !== false).filter((r) => (onboarding ? r.onboarding : !r.onboardingOnly));
   const shellOn = mode === 'on';
   const found = findRoute(path.split('?')[0]);
+  preloadModuleText(found?.module); // PACK-45: the page's text is fetched with its code (the launchpad's largest paint waited for it after the code)
   const field = useFlag('ff.ui.p0306', shellOn);
   const migration = useFlag('ff.ui.p0310', shellOn);
   // the offline field engine (part 04.15) starts for the signed-in person when its flag is on
@@ -133,6 +134,7 @@ function Shell({ iam, user }) {
   useLegacyRedirect({ ready: shellOn && migration.on, go: toNewAddress }); // an old address leads to the page that replaced it (part 03.10)
   const fallback = shellOn ? findRoute(onboarding ? '/welcome' : field.on && landsOnField(s?.roles) ? '/field' : '/home') : allRoutes()[0];
   const route = onboarding ? (found?.onboarding ? found : findRoute('/welcome')) : (found ?? fallback);
+  preloadModuleText(route?.module);
   // the address the person is really on: '/' and, for a person still being onboarded, a page they cannot use are shown as their landing page
   const shown = path === '/' || (found?.onboardingOnly && !onboarding) ? fallback?.path ?? path : onboarding && !found?.onboarding ? '/welcome' : path;
   const landing = shellOn && path === '/' && !onboarding && !field.known; // the landing page depends on a flag that is still being asked
