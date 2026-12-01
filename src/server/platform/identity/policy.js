@@ -12,6 +12,15 @@ export const DEFAULT_POLICY = Object.freeze({
 });
 
 export const MIN_PASSWORD_LENGTH = 10;
+
+/**
+ * PACK-46 (flag ff.iam.pack46): the finance and administration roles that always need a second factor, whatever a company's policy says
+ * (`mfa.enforced` off or a shorter `requiredRoles` list cannot lower it). A person holding one of them enrols at the next sign-in.
+ */
+export const MANDATORY_MFA_ROLES = Object.freeze(['SYSADM', 'ITADM', 'SUPADM', 'DIR', 'CFO', 'ACCMGR', 'FINEX', 'PAY']);
+
+/** PACK-46: the roles a session was opened with, order-free, so a later grant or removal can be told apart from a re-ordering. */
+export const rolesFingerprint = (rolesJson) => JSON.stringify([...new Set(JSON.parse(rolesJson ?? '[]'))].sort());
 const SECTIONS = Object.keys(DEFAULT_POLICY);
 
 /** Stored values over the defaults, section by section, so a new setting added later still has a value. */

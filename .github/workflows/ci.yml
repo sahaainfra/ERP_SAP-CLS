@@ -85,7 +85,7 @@ jobs:
       - run: npm run build
       # desktop and mobile viewports; Chrome is preinstalled on the runner. Each shard starts its own throw-away databases.
       - run: npx playwright test --shard=${{ matrix.shard }}/8 --trace off
-      # audit step 0.2: the cross-company probe on what the shard's tests left in the database
+      # audit step 0.2 and PACK-46: the cross-company probe of every read and write route on what the shard's tests left in the database
       - run: npm run erp:scope-probe
       - if: always()
         uses: actions/upload-artifact@v4

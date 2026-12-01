@@ -17500,6 +17500,16 @@ Indexes:
 - ix_iam_roles_company: company_id, status
 - ux_iam_roles_code (unique): , code
 
+## iam_session_roles
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| session_id | INTEGER |  | PK |  |
+| roles_fingerprint | TEXT | yes |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+
+Foreign keys: session_id -> iam_sessions(id)
+
 ## iam_sessions
 
 | Column | Type | Not null | Key | Default |
