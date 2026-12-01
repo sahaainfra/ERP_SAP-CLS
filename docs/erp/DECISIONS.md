@@ -1229,3 +1229,25 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **Photo detector.** A connected photo detector is governed the same way, and its calls are logged (D-940).
 - **Document intelligence.** It stays local, with no model called. It gains the GST invoice fields of CGST Rules rule 46 and the intra- versus inter-state check (IGST Act sections 7 and 8), shown as suggestions a person must confirm.
 - All of this is behind `ff.ai.pack63`, default off. With the flag off, the gateway behaves as before.
+
+**ADR-816 Opening balances of a running construction company: registers reconciled to the ledger, loaded through the Migration Cockpit (PACK-64).**
+- **Six new kinds.** The cockpit of 29.05 already planned, mapped, dry-ran (a trial load in a savepoint that is rolled back), signed off (owner, then CFO) and loaded in the cut-over freeze (kept only when it reconciles). PACK-64 gives it six more kinds, behind `ff.admin.pack64`, instead of six new import screens:
+  - open payables and receivables bill by bill;
+  - advances given and received;
+  - retentions held and with clients;
+  - the BOQ executed to date;
+  - the RA bills to date.
+- **Where the rows go.** The rows go to one opening register, `mig_opening_items` (migration 479). They do not create AP/AR documents: AP/AR documents would post to the ledger a second time on top of the opening trial balance, which already carries them. Settling payments against them is D-944.
+- **Every row is checked:**
+  - against the masters: partner, project, a line of the approved BOQ;
+  - against its own arithmetic: outstanding = amount - recovered or released; net = gross - retention - advance recovered - other deductions; received ≤ net.
+  - Duplicates in the extract are refused.
+- **The whole load is reconciled:**
+  - count and control total;
+  - the ageing on the cut-over date, against the legacy ageing;
+  - every sub-ledger against its control account in the opening trial balance (the opening journal, or the last passed trial of the trial balance before the freeze, so that dry runs tie out too);
+  - BOQ lines at the BOQ's own rates;
+  - for each project, the RA gross billed to date against the BOQ executed to date (the difference is the unbilled work).
+- **A delta load** skips rows migrated before, but reconciles the whole extract.
+- **The sign-off sheet** of a module (Excel, PDF, CSV) lists each object's last reconciliation, legacy against migrated, and who signed in the approval chain, with lines for the signatures. The dry-run validation report lists each refused row with its column and reason, then the reconciliation. Templates per kind carry an example row.
+- **Opening trial balance.** It takes a project and a partner per line (D-943), because receivables, retentions and client advances post with a project.
