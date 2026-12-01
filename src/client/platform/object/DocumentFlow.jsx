@@ -4,7 +4,7 @@ import { useFlagOn } from '../shell/api.js';
 import StatusBadge from '../design/StatusBadge.jsx';
 import { navigateTo } from '../../modules/core/pages/ui.jsx';
 import { formatMoney } from '../../../shared/i18n/format.js';
-import { currentPrefs } from '../i18n/index.js';
+import { currentPrefs, useT } from '../i18n/index.js';
 
 // Part 166.7, FR-03: the document flow panel of a record. The documents this one came from and those that followed it, in the order of the chain
 // (MR → PR → RFQ → CS → PO → gate entry → GRN → test → issue, vendor invoice; client bill → certification → tax invoice; measurement → sub bill),
@@ -15,18 +15,19 @@ const day = (d) => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00Z`).toLocale
 const rupees = (v) => (v === null || v === undefined ? null : formatMoney(String(v), currentPrefs()));
 
 export default function DocumentFlow({ type, id }) {
+  const t = useT('plat');
   const on = useFlagOn('ff.ui.p16607');
   const q = useQuery({ queryKey: ['doc-flow', type, id], queryFn: async () => (await api.get(`/ui/doc-flow?type=${type}&id=${id}`)).data, enabled: on && Boolean(id), retry: false });
   if (!on || !id) return null;
   return (
     <section className="ui-card doc-flow" aria-labelledby={`flow-${type}-${id}`} data-testid="doc-flow">
-      <h2 id={`flow-${type}-${id}`} className="ui-card-head">Document flow</h2>
+      <h2 id={`flow-${type}-${id}`} className="ui-card-head">{t('documentFlow.documentFlow')}</h2>
       <div className="ui-card-body">
-        {q.isPending && <p className="muted small" role="status">Reading the linked documents…</p>}
-        {q.isError && <p className="field-error small" role="alert">{q.error?.message ?? 'The document flow could not be read.'}</p>}
+        {q.isPending && <p className="muted small" role="status">{t('documentFlow.readingTheLinkedDocuments')}</p>}
+        {q.isError && <p className="field-error small" role="alert">{q.error?.message ?? t('documentFlow.theDocumentFlowCould')}</p>}
         {q.data && (
           <>
-            {q.data.nodes.length <= 1 && q.data.later.length === 0 && <p className="muted small" data-testid="doc-flow-alone">No linked document yet: the documents made from this one, or the one it was made from, appear here.</p>}
+            {q.data.nodes.length <= 1 && q.data.later.length === 0 && <p className="muted small" data-testid="doc-flow-alone">{t('documentFlow.noLinkedDocumentYet')}</p>}
             <ol className="doc-flow-list">
               {q.data.nodes.map((n) => (
                 <li key={n.key} className={`doc-flow-node${n.current ? ' is-current' : ''}${n.visible ? '' : ' is-hidden'}`} data-testid="doc-flow-node" data-type={n.type} aria-current={n.current ? 'step' : undefined}>
@@ -51,10 +52,10 @@ export default function DocumentFlow({ type, id }) {
                 </li>
               ))}
             </ol>
-            {q.data.truncated && <p className="muted small">Only the nearest documents are shown.</p>}
+            {q.data.truncated && <p className="muted small">{t('documentFlow.onlyTheNearestDocuments')}</p>}
             {q.data.related?.length > 1 && (
-              <nav className="doc-flow-related small" aria-label="Related lists" data-testid="doc-flow-related">
-                <span className="muted">Related lists:</span> {q.data.related.map((r, i) => <span key={r.type}>{i > 0 && ' · '}<a href={r.route} onClick={(e) => { e.preventDefault(); navigateTo(r.route); }}>{r.label}s</a></span>)}
+              <nav className="doc-flow-related small" aria-label={t('documentFlow.relatedLists2')} data-testid="doc-flow-related">
+                <span className="muted">{t('documentFlow.relatedLists')}</span> {q.data.related.map((r, i) => <span key={r.type}>{i > 0 && ' · '}<a href={r.route} onClick={(e) => { e.preventDefault(); navigateTo(r.route); }}>{r.label}s</a></span>)}
               </nav>
             )}
           </>

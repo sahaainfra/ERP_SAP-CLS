@@ -18,6 +18,7 @@ const blank = (l) => ({ rfqLineId: l.id, label: `${l.lineNo}. ${l.itemCode ? `${
 const num = (s) => (s === '' || s == null ? undefined : Number(s));
 
 function Quote({ t, id }) {
+  const tt = useT('proc');
   const qc = useQueryClient(); const q = useQuery({ queryKey: ['proc', 'quote', id], queryFn: () => pc.quote(id), retry: false });
   const hq = useQuery({ queryKey: ['proc', 'quote-history', id, q.data?.status], queryFn: () => pc.quoteHistory(id), enabled: q.isSuccess, retry: false });
   const [error, setError] = useState(null); const [note, setNote] = useState(null); const [busy, setBusy] = useState(false);
@@ -39,7 +40,7 @@ function Quote({ t, id }) {
         <tbody>{r.lines.map((l) => <tr key={l.id} data-testid="quote-line"><td>{l.lineNo}</td><td>{l.itemCode ? `${l.itemCode} · ` : ''}{l.itemName}</td><td className="num">{fmtQty(l.offeredQty)} / {fmtQty(l.rfqQty)} {l.uom}</td>
           {r.canSeeRates && <><td className="num">{fmtRs(l.rate)}</td><td className="num">{l.discountPct}%</td><td className="num">{l.gstRate}%</td><td className="num">{fmtRs((l.freight ?? 0) + (l.loading ?? 0) + (l.otherCharges ?? 0))}</td><td className="num" data-testid="quote-landed-rate">{fmtRs(l.landedRate)}</td><td className="num">{fmtRs(l.landedAmount)}</td></>}<td>{l.make ?? ''}</td><td>{l.deviation ?? ''}</td></tr>)}</tbody></table></div>
       {r.hasAttachments && <details className="mdm-panel no-print">
-        <summary>Quotation attachments</summary>
+        <summary>{tt('quotationEntry.quotationAttachments')}</summary>
         <AttachmentList entity="proc_quotation" entityId={r.id} />
       </details>}
       <div className="actions-row no-print">

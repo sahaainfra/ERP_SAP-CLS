@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 28.02 (FR-01, T-01, T-UI-01, T-UI-02): the assistant panel from the shell on a 1280 px desktop and a 360 px phone — a director asks a
 // question (the governed query and the cited records are shown, with the AI label), gives a thumbs-up, drafts an RFI and saves it as a DRAFT of
@@ -77,7 +78,7 @@ test('Assistant panel: governed answer with its query and records, feedback, and
   // the dock sits in the shell's top bar in the DOM: its text must not take the bar's white colour
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.aa-text')).color)).not.toBe('rgb(255, 255, 255)');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/28.02/${phone ? 'mobile' : 'desktop'}-assistant-panel.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.02/${phone ? 'mobile' : 'desktop'}-assistant-panel.png`), fullPage: false });
   await checkAppearance(page);
   // FR-03, T-01: a site engineer (who may raise RFIs) drafts one, reviews it and saves it as a DRAFT of the engineering module
   await page.evaluate((identity) => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), { user: users.se, roles: 'SE', company: String(company) });

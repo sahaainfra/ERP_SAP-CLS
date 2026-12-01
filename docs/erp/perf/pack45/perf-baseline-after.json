@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-12-01T00:02:51.965Z",
+  "note": "Baseline for comparison by the performance tests of part 30.06. Numbers depend on the machine: compare runs from the same kind of machine.",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux 6.18.44-fc-v880",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "memoryGb": 16,
+    "database": "SQLite file on local disk, one connection"
+  },
+  "config": {
+    "durationMsPerJourney": 4000,
+    "concurrency": 8,
+    "standards": {
+      "list": 500,
+      "record": 300,
+      "save": 800
+    }
+  },
+  "dataset": {
+    "documents": 20000,
+    "bills": 20000,
+    "events": 100000
+  },
+  "journeys": [
+    {
+      "id": "session",
+      "label": "Session check (every page load)",
+      "kind": "record",
+      "requests": 1760,
+      "errors": 0,
+      "requestsPerSecond": 439.23,
+      "meanMs": 18.19,
+      "p50Ms": 16.59,
+      "p95Ms": 25.14,
+      "p99Ms": 33.08,
+      "maxMs": 52.28,
+      "standardMs": 300,
+      "meetsStandard": true
+    },
+    {
+      "id": "flags_list",
+      "label": "Feature flags list",
+      "kind": "list",
+      "requests": 1512,
+      "errors": 0,
+      "requestsPerSecond": 377.34,
+      "meanMs": 21.19,
+      "p50Ms": 19.39,
+      "p95Ms": 29.65,
+      "p99Ms": 39.43,
+      "maxMs": 54.85,
+      "standardMs": 500,
+      "meetsStandard": true
+    },
+    {
+      "id": "sample_documents_list",
+      "label": "Sample documents list (20000 rows)",
+      "kind": "list",
+      "requests": 1648,
+      "errors": 0,
+      "requestsPerSecond": 411.18,
+      "meanMs": 19.45,
+      "p50Ms": 17.77,
+      "p95Ms": 26.79,
+      "p99Ms": 35.52,
+      "maxMs": 65.61,
+      "standardMs": 500,
+      "meetsStandard": true
+    },
+    {
+      "id": "sample_bills_list",
+      "label": "Sample bills list (20000 rows)",
+      "kind": "list",
+      "requests": 1471,
+      "errors": 0,
+      "requestsPerSecond": 365.01,
+      "meanMs": 21.87,
+      "p50Ms": 20.62,
+      "p95Ms": 30.71,
+      "p99Ms": 36.3,
+      "maxMs": 44.52,
+      "standardMs": 500,
+      "meetsStandard": true
+    },
+    {
+      "id": "events_list",
+      "label": "Event log (100000 rows)",
+      "kind": "list",
+      "requests": 999,
+      "errors": 0,
+      "requestsPerSecond": 248.57,
+      "meanMs": 32.17,
+      "p50Ms": 30.41,
+      "p95Ms": 41.01,
+      "p99Ms": 45.42,
+      "maxMs": 54.17,
+      "standardMs": 500,
+      "meetsStandard": true
+    },
+    {
+      "id": "formula_detail",
+      "label": "Formula with its versions",
+      "kind": "record",
+      "requests": 1685,
+      "errors": 0,
+      "requestsPerSecond": 420.2,
+      "meanMs": 19.02,
+      "p50Ms": 18.1,
+      "p95Ms": 26.22,
+      "p99Ms": 37.3,
+      "maxMs": 53.63,
+      "standardMs": 300,
+      "meetsStandard": true
+    },
+    {
+      "id": "calc_bench",
+      "label": "Calculation test bench",
+      "kind": "record",
+      "requests": 1506,
+      "errors": 0,
+      "requestsPerSecond": 375.19,
+      "meanMs": 21.29,
+      "p50Ms": 20.12,
+      "p95Ms": 26.31,
+      "p99Ms": 42.46,
+      "maxMs": 70.82,
+      "standardMs": 300,
+      "meetsStandard": true
+    },
+    {
+      "id": "bill_create",
+      "label": "Create a bill (engine, trace, audit, event)",
+      "kind": "save",
+      "requests": 857,
+      "errors": 0,
+      "requestsPerSecond": 213.08,
+      "meanMs": 37.44,
+      "p50Ms": 36.12,
+      "p95Ms": 50.08,
+      "p99Ms": 59.17,
+      "maxMs": 66.12,
+      "standardMs": 800,
+      "meetsStandard": true
+    },
+    {
+      "id": "file_upload",
+      "label": "Attach a small PDF",
+      "kind": "save",
+      "requests": 983,
+      "errors": 0,
+      "requestsPerSecond": 244.83,
+      "meanMs": 32.64,
+      "p50Ms": 31.1,
+      "p95Ms": 43.68,
+      "p99Ms": 49.34,
+      "maxMs": 83.93,
+      "standardMs": 800,
+      "meetsStandard": true
+    }
+  ]
+}

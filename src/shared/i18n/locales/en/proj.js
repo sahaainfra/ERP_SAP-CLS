@@ -1065,4 +1065,9 @@ export default {
   'p3.f.type': 'Type',
   'p3.f.stage': 'Stage',
   'p3.f.any': 'Any',
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "gisConfig.geojson": "GeoJSON",
+  "gisConfig.kml": "KML",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "risk.emv": "· EMV {emv}",
 };

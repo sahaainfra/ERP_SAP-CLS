@@ -952,4 +952,26 @@ export default {
   "cnd.prg.pv": "नियोजित मूल्य (PV)",
   "cnd.prg.ev": "अर्जित मूल्य (EV)",
   "cnd.prg.ac": "वास्तविक लागत (AC)",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "clientProgress.pdf": "पीडीएफ",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "dprs.pdf": "पीडीएफ",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "hindrances.pdf": "पीडीएफ",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "instructions.pdf": "पीडीएफ",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "periods.spi": "SPI",
+  "periods.cpi": "CPI",
+  "periods.eac": "EAC",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "progressDashboard.spi": "SPI",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "clientProgress.xlsx": "XLSX",
+  "dprReport.mm": "मिमी",
+  "periods.pv": "PV",
+  "periods.ev": "EV",
+  "progressReport.spi": "· SPI",
+  "progressReport.pv": "PV",
+  "progressReport.ev": "EV",
 };

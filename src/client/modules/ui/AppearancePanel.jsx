@@ -4,6 +4,7 @@ import { announceAppearance, applyAppearance, storedAppearance } from '../../pla
 import { Field, QueryState, errorInfo } from '../core/pages/ui.jsx';
 import { usePreferences, useSavePreferences } from './api.js';
 import { useFlagOn } from '../../platform/shell/api.js';
+import { useT } from '../../platform/i18n/index.js';
 
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['high-contrast', 'High contrast']];
 const DENSITIES = [['comfortable', 'Comfortable: larger rows and controls, for touch screens'], ['compact', 'Compact: more rows on the screen, for a mouse and keyboard']];
@@ -14,6 +15,7 @@ const LANGUAGES = [['en', 'English'], ['hi', 'हिन्दी (Hindi)'], ['te
  * once as a preview; Save keeps it on the server, so it follows the person to any device; Cancel goes back to what was saved.
  */
 export default function AppearancePanel({ session }) {
+  const t = useT('uix');
   const prefs = usePreferences();
   const teluguOn = useFlagOn('ff.field.p16603');
   const save = useSavePreferences();
@@ -46,34 +48,34 @@ export default function AppearancePanel({ session }) {
         } catch (err) { setError({ ...errorInfo(err), status: err?.status }); }
       }}
     >
-      <h2 id="appearance-title">Appearance</h2>
+      <h2 id="appearance-title">{t('appearancePanel.appearance')}</h2>
       <QueryState query={prefs} what="your appearance settings" permission="a signed-in account" />
       {form && (
         <>
           <div className="form-grid">
             <fieldset className="field">
-              <legend>Theme</legend>
+              <legend>{t('appearancePanel.theme')}</legend>
               {THEMES.map(([v, l]) => <label key={v}><input type="radio" name="appearance-theme" value={v} checked={form.theme === v} onChange={() => preview({ ...form, theme: v })} /> {l}</label>)}
             </fieldset>
             <fieldset className="field">
-              <legend>Density</legend>
+              <legend>{t('appearancePanel.density')}</legend>
               {DENSITIES.map(([v, l]) => <label key={v}><input type="radio" name="appearance-density" value={v} checked={form.density === v} onChange={() => preview({ ...form, density: v })} /> {l}</label>)}
             </fieldset>
-            <Field label="Language of the screens" name="language" error={error} hint="Pages in Hindi use the Devanagari typeface and pages in Telugu the Telugu one; text not yet translated stays in English.">
+            <Field label={t('appearancePanel.languageOfTheScreens')} name="language" error={error} hint="Pages in Hindi use the Devanagari typeface and pages in Telugu the Telugu one; text not yet translated stays in English.">
               <select name="appearance-language" value={form.language} onChange={(e) => preview({ ...form, language: e.target.value })}>{LANGUAGES.filter(([v]) => v !== 'te' || teluguOn || form.language === 'te').map(([v, l]) => <option key={v} value={v} lang={v}>{l}</option>)}</select>
             </Field>
-            <Field label="Open after signing in" name="startPage" error={error}>
+            <Field label={t('appearancePanel.openAfterSigningIn')} name="startPage" error={error}>
               <select name="appearance-start" value={form.startPage} onChange={(e) => setForm({ ...form, startPage: e.target.value })}>
-                <option value="">The first page I may see</option>
+                <option value="">{t('appearancePanel.theFirstPageI')}</option>
                 {pages.map((r) => <option key={r.path} value={r.path}>{r.label}</option>)}
               </select>
             </Field>
           </div>
           <p role="status" className="notice" data-testid="appearance-notice">{notice}</p>
-          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}{error.status === 409 && <> <button type="button" className="btn btn-small" onClick={() => { prefs.refetch(); setForm(null); setError(null); }}>Reload</button></>}</p>}
+          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('appearancePanel.correlationId')}{' '}<code>{error.correlationId}</code>)</>}{error.status === 409 && <> <button type="button" className="btn btn-small" onClick={() => { prefs.refetch(); setForm(null); setError(null); }}>{t('appearancePanel.reload')}</button></>}</p>}
           <div className="actions">
-            <button type="button" className="btn" disabled={!dirty} onClick={() => { const back = p.saved ? { theme: p.theme, density: p.density, language: p.language, startPage: p.startPage ?? '' } : baseline; preview(back); announceAppearance({ ...back, fromServer: true }); }}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={save.isPending || !dirty}>{save.isPending ? 'Saving...' : 'Save appearance'}</button>
+            <button type="button" className="btn" disabled={!dirty} onClick={() => { const back = p.saved ? { theme: p.theme, density: p.density, language: p.language, startPage: p.startPage ?? '' } : baseline; preview(back); announceAppearance({ ...back, fromServer: true }); }}>{t('appearancePanel.cancel')}</button>
+            <button type="submit" className="btn btn-primary" disabled={save.isPending || !dirty}>{save.isPending ? t('appearancePanel.saving') : t('appearancePanel.saveAppearance')}</button>
           </div>
         </>
       )}

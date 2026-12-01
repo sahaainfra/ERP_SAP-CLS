@@ -63,6 +63,17 @@ import pr from './en/pr.js';
 import wr from './en/wr.js';
 import st from './en/st.js';
 import pp from './en/pp.js';
+import pol_area from './en/pol.js';
+import iam_area from './en/iam.js';
+import core_area from './en/core.js';
+import uix_area from './en/uix.js';
+import msg_area from './en/msg.js';
+import mdm_area from './en/mdm.js';
+import hr_area from './en/hr.js';
+import eng_area from './en/eng.js';
+import bi_area from './en/bi.js';
+import portal_area from './en/portal.js';
+import plat_area from './en/plat.js';
 
 // One file per area (part 166.4, D-682): the server and the tests read the whole text here; the screens fetch an area when a page first needs it.
 export default {
@@ -130,4 +141,15 @@ export default {
   hd: hd,
   fc: fc,
   pa: pa,
+  pol: pol_area,
+  iam: iam_area,
+  core: core_area,
+  uix: uix_area,
+  msg: msg_area,
+  mdm: mdm_area,
+  hr: hr_area,
+  eng: eng_area,
+  bi: bi_area,
+  portal: portal_area,
+  plat: plat_area,
 };

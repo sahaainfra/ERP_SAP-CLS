@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.08 (AC-01, T-01, T-UI-01, T-UI-02): help desk on a 1280 px desktop and a 360 px phone. A site engineer opens Help on the home page
 // (its article and an announcement), raises a ticket from it in three steps (the page captured); after a failed call the next ticket carries
@@ -56,7 +57,7 @@ test('Help desk: help on a page, a ticket raised from it, a failed call carried 
   await expect(page.getByTestId('hd-context')).toContainText('From the page');
   await page.getByLabel('In one line').fill('Approvals card does not load');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/29.08/${phone ? 'mobile' : 'desktop'}-raise-ticket.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/29.08/${phone ? 'mobile' : 'desktop'}-raise-ticket.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByTestId('hd-next').click();
   await page.getByLabel(/What did you do/).fill('The approvals card on the home page stays empty since this morning.');

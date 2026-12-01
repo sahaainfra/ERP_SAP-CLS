@@ -96,5 +96,7 @@ export default {
   "cs.FROZEN": "Frozen",
   "cs.CLOSED": "Closed",
   "freeze": "Start the freeze",
-  "close": "Close the cut-over"
+  "close": "Close the cut-over",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "migration.glCodeAccountcode": "GL Code,accountCode",
 };

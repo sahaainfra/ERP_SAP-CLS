@@ -121,4 +121,6 @@ export default {
   "dc.st.SUBMITTED": "वेतन टीम के पास",
   "dc.st.VERIFIED": "सत्यापित",
   "dc.st.RETURNED": "लौटाया गया",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "runPages.tds": "टीडीएस",
 };

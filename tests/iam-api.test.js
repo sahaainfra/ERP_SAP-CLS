@@ -580,3 +580,13 @@ test('the whole sign-in area behind the session is hidden while ff.iam.p0201 is 
   assert.equal((await app.authed(p.accessToken).get('/api/v1/core/session')).status, 200);
   await app.close();
 });
+
+test('D-912 CAPTCHA challenges issued in the same second are distinct tokens, so solving one never spends another', async () => {
+  const app = await boot();
+  await app.mk('pooja', ['PM']);
+  for (let i = 0; i < 3; i += 1) await app.login('pooja', 'wrong-Password-1');
+  const tokens = [];
+  for (let i = 0; i < 25; i += 1) tokens.push((await app.http('POST', `${C}/auth/captcha`, { body: { username: 'pooja' } })).json.data.challenge.token);
+  assert.equal(new Set(tokens).size, 25, 'the clock does not move, and of 25 questions some almost surely share a sum (route limit 30): the tokens still differ');
+  await app.close();
+});

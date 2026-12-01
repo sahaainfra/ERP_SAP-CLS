@@ -5,6 +5,7 @@ import field from '../../../shared/i18n/locales/en/field.js';
 import format from '../../../shared/i18n/locales/en/format.js';
 import notify from '../../../shared/i18n/locales/en/notify.js';
 import palette from '../../../shared/i18n/locales/en/palette.js';
+import plat from '../../../shared/i18n/locales/en/plat.js';
 import shell from '../../../shared/i18n/locales/en/shell.js';
 import { LANGS, cleanLang, createTranslator } from '../../../shared/i18n/catalogue.js';
 import { amountInWords } from '../../../shared/i18n/words.js';
@@ -21,7 +22,7 @@ const clean = cleanLang;
 // D-682: of the English text only the areas of the shell and the field home are in the first download (about 22 KB of 570 KB); the area of a module
 // is fetched the first time a screen asks for it (useT suspends the page meanwhile, inside the page's own skeleton), and the remaining areas once the
 // first screen is drawn, so text asked for outside a screen (a toast in a handler) is there too.
-const BUILT_IN = { en: { common, ess, field, format, notify, palette, shell }, hi: null, te: null };
+const BUILT_IN = { en: { common, ess, field, format, notify, palette, plat, shell }, hi: null, te: null };
 // D-743: outside Vite (Node's test runner) there is no import.meta.glob; the areas are then not lazily loadable and only the bundled ones exist
 const AREA_LOADERS = Object.fromEntries(Object.entries(import.meta.env ? import.meta.glob('../../../shared/i18n/locales/en/*.js') : {}).map(([path, load]) => [path.replace(/^.*\/|\.js$/g, ''), load]));
 const areaLoading = {};
@@ -32,9 +33,12 @@ const AREA_RETRY_MS = 10_000;
 /** The English text of one area: resolves once it is here (at once for an area of the first download or one without a file). */
 export function loadArea(ns) {
   if (BUILT_IN.en[ns] || !AREA_LOADERS[ns]) return Promise.resolve(true);
-  areaLoading[ns] ??= AREA_LOADERS[ns]().then((m) => { BUILT_IN.en = { ...BUILT_IN.en, [ns]: m.default }; emit(); return true; }).catch(() => { areaLoading[ns] = null; areaFailedAt[ns] = Date.now(); setTimeout(() => emit(), AREA_RETRY_MS + 50); return false; }); // when the wait is over, the screens draw again and ask for it anew
+  areaLoading[ns] ??= AREA_LOADERS[ns]().then((m) => { BUILT_IN.en = { ...BUILT_IN.en, [ns]: m.default }; emitArea(ns); return true; }).catch(() => { areaLoading[ns] = null; areaFailedAt[ns] = Date.now(); setTimeout(() => emit(), AREA_RETRY_MS + 50); return false; }); // when the wait is over, the screens draw again and ask for it anew
   return areaLoading[ns];
 }
+/** PACK-45: the area of a module's own pages (the ui module's is uix); fetched when a route of it is resolved, beside the page's code, not after it. */
+export const areaOfModule = (code) => (code === 'ui' ? 'uix' : code);
+export const preloadModuleText = (code) => { if (code) loadArea(areaOfModule(code)); };
 /** Fetch every English area not yet here (after the first screen; a failure is fetched again when a screen asks). */
 export const loadAllAreas = () => Promise.all(Object.keys(AREA_LOADERS).map(loadArea));
 // Audit AUD-DEF-014: the Hindi text is one file per area (each its own chunk, fetched together); one file of it passed the bundle budget
@@ -55,7 +59,11 @@ export function loadLanguage(lang) {
 const active = () => (BUILT_IN[state.lang] ? state.lang : 'en');
 const state = { lang: typeof document === 'undefined' ? 'en' : clean(document.documentElement.lang), overrides: { en: {}, hi: {}, te: {} }, prefs: { grouping: 'indian', hour12: false }, version: 0, merged: null };
 const listeners = new Set();
-const emit = () => { state.version += 1; state.merged = null; listeners.forEach((l) => l()); };
+const emit = () => { state.version += 1; byArea.clear(); listeners.forEach((l) => l()); };
+// PACK-45: an English area arriving changes only the screens that read it. After the first screen every other area is fetched (about 80): one global change
+// each made every translated component draw again and rebuilt the whole merged catalogue 80 times, which doubled the blocking time of the phone pages.
+const areaVersion = {};
+const emitArea = (ns) => { areaVersion[ns] = (areaVersion[ns] ?? 0) + 1; byArea.delete(ns); listeners.forEach((l) => l()); };
 const subscribe = (cb) => { listeners.add(cb); return () => listeners.delete(cb); };
 const snapshot = () => state.version;
 
@@ -68,16 +76,17 @@ if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') 
 export const missingKeys = new Set();
 if (typeof window !== 'undefined') window.__erpMissingKeys = missingKeys; // read by the end-to-end tests: a screen that asked for a text with none in its language
 
-const catalogue = () => {
-  if (state.merged) return state.merged;
-  const merged = {};
-  for (const lang of LANGS) {
-    merged[lang] = {};
-    const builtIn = BUILT_IN[lang] ?? {};
-    for (const ns of new Set([...Object.keys(builtIn), ...Object.keys(state.overrides[lang])])) merged[lang][ns] = { ...(builtIn[ns] ?? {}), ...(state.overrides[lang][ns] ?? {}) };
+// the text of one area in each language, the company's own wording over the built-in text; built when a screen first asks for the area (PACK-45: per area,
+// not the whole catalogue at every change)
+const byArea = new Map();
+const catalogueFor = (ns) => {
+  let c = byArea.get(ns);
+  if (!c) {
+    c = {};
+    for (const lang of LANGS) c[lang] = { [ns]: { ...(BUILT_IN[lang]?.[ns] ?? {}), ...(state.overrides[lang]?.[ns] ?? {}) } };
+    byArea.set(ns, c);
   }
-  state.merged = merged;
-  return merged;
+  return c;
 };
 
 /** Text of the company's own wording, as the server returns it (all areas of one language). */
@@ -98,7 +107,7 @@ export const getLang = () => state.lang;
 /** The language and number and hour preference in force, for code outside a component (the date and money helpers of platform/format.js). */
 export const currentPrefs = () => ({ ...DEFAULT_PREFS, ...state.prefs, lang: state.lang });
 /** Translate outside a component (a toast raised in a handler): same text and fallbacks as useT. */
-export const translate = (ns, key, params) => (loadArea(ns), createTranslator({ catalogue: catalogue(), lang: active(), onMissing: (l, n, k) => missingKeys.add(`${l}.${n}.${k}`) })(ns, key, params));
+export const translate = (ns, key, params) => (loadArea(ns), createTranslator({ catalogue: catalogueFor(ns), lang: active(), onMissing: (l, n, k) => missingKeys.add(`${l}.${n}.${k}`) })(ns, key, params));
 
 /** The label of a registry entry (navigation, field tile, form) in the language of the screens: labelHi / labelTe when there is one, else English. */
 export const labelIn = (item, lang) => (item ? (lang === 'hi' && item.labelHi) || (lang === 'te' && item.labelTe) || item.label : '');
@@ -111,16 +120,16 @@ export function useLang() {
 
 /** t(key, params) for one area of text: `const t = useT('shell'); t('menu.open')`. Plural forms: t('bell.waiting', { count }). */
 export function useT(ns) {
-  useSyncExternalStore(subscribe, snapshot);
+  useSyncExternalStore(subscribe, () => `${state.version}:${areaVersion[ns] ?? 0}`);
   // Reuse the settled promise when React retries a suspended render.
   const failedLately = Date.now() - (areaFailedAt[ns] ?? 0) < AREA_RETRY_MS;
   const area = areaLoading[ns] ?? (!BUILT_IN.en[ns] && AREA_LOADERS[ns] && !failedLately ? loadArea(ns) : null);
   if (area) use(area);
   const lang = active();
   return useMemo(() => {
-    const tr = createTranslator({ catalogue: catalogue(), lang, onMissing: (l, n, k) => missingKeys.add(`${l}.${n}.${k}`) });
+    const tr = createTranslator({ catalogue: catalogueFor(ns), lang, onMissing: (l, n, k) => missingKeys.add(`${l}.${n}.${k}`) });
     return (key, params) => tr(ns, key, params);
-  }, [ns, lang, state.version]);
+  }, [ns, lang, state.version, areaVersion[ns]]);
 }
 
 /** The formatters of the person's language and number and hour preference (FR-03). */
@@ -141,10 +150,20 @@ export function useFormat() {
   }), [prefs.grouping, prefs.hour12, prefs.lang]);
 }
 
+// audit AUD-DEF-016 / PACK-45: `plat` is the text of the shared components (list report, object page, forms, dashboards, chat). It is in the first download:
+// they open dialogs and tabs after a page is drawn (a wait would draw the page's skeleton over the dialog), and the Home page's dashboard needs it before its
+// first paint (fetched beside the page it still put a request in the way of the largest paint on a slow phone).
 // a screen opened in Hindi or Telugu fetches its text at once (part 166.4)
 if (state.lang !== 'en') loadLanguage(state.lang);
 // the other English areas once the first screen is drawn and the browser is idle (D-682)
 if (typeof window !== 'undefined') {
-  const later = () => (window.requestIdleCallback ?? ((f) => setTimeout(f, 1)))(() => loadAllAreas(), { timeout: 10_000 });
+  // PACK-45: one area per idle moment, not all at once: since every screen's text is in the catalogue the areas are large, and fetching and running some 80
+  // of them together made long tasks on a slow phone (the Home page's blocking time doubled)
+  const idle = (f) => (window.requestIdleCallback ?? ((g) => setTimeout(g, 50)))(f, { timeout: 10_000 });
+  const later = () => {
+    const queue = Object.keys(AREA_LOADERS).filter((ns) => !BUILT_IN.en[ns]);
+    const next = () => { const ns = queue.shift(); if (!ns) return; loadArea(ns).finally(() => idle(next)); };
+    idle(next);
+  };
   if (document.readyState === 'complete') setTimeout(later, 3_000); else window.addEventListener('load', () => setTimeout(later, 3_000), { once: true });
 }

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { api, company, jpeg, noOverflow, open, watch, world, worker } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.04 in the browser: a supervisor raises an observation card on the phone layout; the responsible party reports the action; the HSE engineer verifies it; the store keeper issues PPE by badge; the equipment register
 // and the contractor scorecard show it. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-safety';
+const OUT = evidence('docs/erp/screenshots/hse-safety');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 test('Safety: observation card, action and verification, PPE issue by QR, equipment register, contractor scorecard', async ({ browser, request }, info) => {
   test.setTimeout(120_000);

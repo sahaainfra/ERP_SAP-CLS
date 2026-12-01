@@ -9,7 +9,8 @@ import { writeAudit } from '../../../platform/audit/index.js';
 const iso = (s) => s;
 /** The event log browses the most recent events only: scanning every payload of a large outbox cost over a second at 100,000 rows (baseline, part 01.07). Older events stay for replay (D-045). */
 export const EVENT_LOG_WINDOW = 20_000;
-const eventScope = "(json_extract(o.payload, '$.companyId') IS NULL OR json_extract(o.payload, '$.companyId') = :c)";
+const COMPANY_OF = "json_extract(o.payload, '$.companyId')"; // the expression of the index ix_core_outbox_company (PACK-45): written the same way so the index is used
+const eventScope = `(${COMPANY_OF} IS NULL OR ${COMPANY_OF} = :c)`;
 
 const presentEvent = (o) => {
   const e = envelopeOf(o);
@@ -77,11 +78,15 @@ export function createEventService({ db, bus, jobs }) {
       const floor = Math.max(0, db.prepare('SELECT COALESCE(MAX(id), 0) AS m FROM core_outbox').get().m - EVENT_LOG_WINDOW);
       const params = { c: companyOf(actor), floor, q: likePattern(query.q), type: query.filters.type ?? null, published: query.filters.published === undefined ? null : query.filters.published === 'true' ? 1 : 0 };
       const where = `o.id > :floor AND ${eventScope} AND o.event_type LIKE :q ESCAPE '\\' AND (:type IS NULL OR o.event_type = :type) AND (:published IS NULL OR (o.published_at IS NOT NULL) = :published)`;
-      const total = db.prepare(`SELECT COUNT(*) AS n FROM core_outbox o WHERE ${where}`).get(params).n;
+      // PACK-45: counted as two ranges of the expression index ix_core_outbox_company (no company, then this company), which reads the index only;
+      // the OR of eventScope made SQLite parse the JSON payload of every event in the window
+      const rest = "o.id > :floor AND o.event_type LIKE :q ESCAPE '\\' AND (:type IS NULL OR o.event_type = :type) AND (:published IS NULL OR (o.published_at IS NOT NULL) = :published)";
+      const total = db.prepare(`SELECT (SELECT COUNT(*) FROM core_outbox o WHERE ${COMPANY_OF} IS NULL AND ${rest}) + (SELECT COUNT(*) FROM core_outbox o WHERE ${COMPANY_OF} = :c AND ${rest}) AS n`).get(params).n;
       const sort = query.sort[0];
       const column = { id: 'o.id', type: 'o.event_type', occurredAt: 'o.created_at' }[sort?.column] ?? 'o.id';
+      // PACK-45: newest first is a walk down the id range of the window; without NOT INDEXED SQLite took the company index of the count and sorted the window
       const rows = db
-        .prepare(`SELECT o.* FROM core_outbox o WHERE ${where} ORDER BY ${column} ${sort?.dir === 'asc' ? 'ASC' : 'DESC'}, o.id DESC LIMIT :limit OFFSET :offset`)
+        .prepare(`SELECT o.* FROM core_outbox o${column === 'o.id' ? ' NOT INDEXED' : ''} WHERE ${where} ORDER BY ${column} ${sort?.dir === 'asc' ? 'ASC' : 'DESC'}, o.id DESC LIMIT :limit OFFSET :offset`)
         .all({ ...params, limit: query.limit, offset: query.offset });
       return pageResponse(rows.map(presentEvent), total, query);
     },

@@ -6,6 +6,7 @@ import { trackPageRequests } from './page-requests.js';
 import { allRegisteredPages } from './pages.js';
 import { TEMPLATE_PERMISSIONS } from '../src/server/platform/authz/templates.js';
 import { FIELD_ROLES } from '../src/shared/device/breakpoints.js';
+import { evidence } from './output.js';
 
 // Part 30.09 FR-01 FR-03: the screens of the build for the manuals and the drift check. Every registered page is opened (desktop 1280 × 800;
 // the pages a field role can open also at 360 × 740), in a company with every feature on, by a user holding every internal role. Of each
@@ -104,8 +105,8 @@ test('FR-01 FR-03 the screens of the build: signature and image of every page, c
     pkg = (await (await request.get(`/api/v1/tst/manuals/packages/${id}`, { headers: H(company, 'tech-writer') })).json()).data;
     expect(pkg.status).not.toBe('FAILED');
   }
-  mkdirSync('docs/erp/manuals', { recursive: true });
-  writeFileSync('docs/erp/manuals/capture.json', `${JSON.stringify({ at: new Date().toISOString(), company, capture: { ...compared, removedRoutes: compared.removedRoutes?.length ?? 0 }, package: pkg && { packageNo: pkg.packageNo, buildId: pkg.buildId, manuals: pkg.manuals, files: pkg.files, zipBytes: pkg.zipBytes, zipSha256: pkg.zipSha256, status: pkg.status }, errors: shots.filter((s) => s.error), screens: shots.length }, null, 1)}\n`);
+  mkdirSync(evidence('docs/erp/manuals'), { recursive: true });
+  writeFileSync(evidence('docs/erp/manuals/capture.json'), `${JSON.stringify({ at: new Date().toISOString(), company, capture: { ...compared, removedRoutes: compared.removedRoutes?.length ?? 0 }, package: pkg && { packageNo: pkg.packageNo, buildId: pkg.buildId, manuals: pkg.manuals, files: pkg.files, zipBytes: pkg.zipBytes, zipSha256: pkg.zipSha256, status: pkg.status }, errors: shots.filter((s) => s.error), screens: shots.length }, null, 1)}\n`);
   info.annotations.push({ type: 'capture', description: `${shots.length} screens (${shots.filter((s) => s.error).length} errors); changed ${compared.changed}, new ${compared.added}, removed ${compared.removed}${pkg ? `; package ${pkg.packageNo}: ${pkg.manuals} manuals, ${pkg.zipBytes} bytes` : ''}` });
   expect(shots.filter((s) => s.error).length, JSON.stringify(shots.filter((s) => s.error).slice(0, 5))).toBeLessThan(Math.max(5, shots.length * 0.02));
 });

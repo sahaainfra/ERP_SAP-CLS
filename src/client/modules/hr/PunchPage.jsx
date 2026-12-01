@@ -28,9 +28,10 @@ function mapOf(fence, pos) {
   return { shapes, dot, extent };
 }
 function MiniMap({ fence, pos, inside }) {
+  const tt = useT('hr');
   const m = mapOf(fence, pos); const s = m.extent; const sc = (v) => (v / s) * 100;
   return (
-    <svg viewBox="-110 -110 220 220" role="img" aria-label={pos ? (inside ? 'Your position is inside the fence' : 'Your position is outside the fence') : 'The fence of the site'} className="att-map" data-testid="pu-map">
+    <svg viewBox="-110 -110 220 220" role="img" aria-label={pos ? (inside ? tt('punch.yourPositionIsInside') : tt('punch.yourPositionIsOutside')) : tt('punch.theFenceOfThe')} className="att-map" data-testid="pu-map">
       <rect x="-110" y="-110" width="220" height="220" className="att-map-bg" />
       {m.shapes.map((sh, i) => (sh.kind === 'circle' ? <circle key={i} cx="0" cy="0" r={sc(sh.r)} className="att-map-fence" /> : <polygon key={i} points={sh.pts.map(([x, y]) => `${sc(x)},${sc(y)}`).join(' ')} className="att-map-fence" />))}
       {m.dot && <><circle cx={sc(m.dot.x)} cy={sc(m.dot.y)} r={Math.max(2, sc(m.dot.r))} className="att-map-acc" /><circle cx={sc(m.dot.x)} cy={sc(m.dot.y)} r="3" className={inside ? 'att-map-in' : 'att-map-out'} /></>}
@@ -39,7 +40,8 @@ function MiniMap({ fence, pos, inside }) {
 }
 
 export default function PunchPage() {
-  usePageTitle('Punch In/Out');
+  const tt = useT('hr');
+  usePageTitle(tt('punch.punchInOut'));
   const t = useT('field');
   const [consented, setConsented] = useState(false);
   const qc = useQueryClient();
@@ -60,7 +62,7 @@ export default function PunchPage() {
   useEffect(() => { if (ctx.data && !siteId && ctx.data.sites[0]) setSiteId(String(ctx.data.sites[0].id)); }, [ctx.data, siteId]);
   if (ctx.error?.status === 403) return <NoPermission what="attendance" permission="att.punch.own" />;
   if (ctx.isError) return <ErrorState error={ctx.error} onRetry={ctx.refetch} />;
-  if (ctx.isPending) return <Skeleton label="Loading your attendance" rows={5} />;
+  if (ctx.isPending) return <Skeleton label={tt('punch.loadingYourAttendance')} rows={5} />;
   const c = ctx.data;
   const site = c.sites.find((s) => String(s.id) === String(siteId));
   const target = visit ? visitSite : siteId;
@@ -104,24 +106,24 @@ export default function PunchPage() {
   };
   return (
     <section aria-labelledby="pu-title" data-testid="punch-page" className="att-punch">
-      <PageHeader id="pu-title" title={"Punch In/Out"} />
+      <PageHeader id="pu-title" title={tt('punch.punchInOut')} />
       <p className="mdm-banner" role="note" data-testid="pu-notice">{c.notice}</p>
-      <p className={`att-net${offline.online === false || !navigator.onLine ? ' is-off' : ''}`} role="status" data-testid="pu-net">{navigator.onLine ? 'Online' : 'Offline'}{offline.queue?.filter(isWaiting).length ? ` · ${offline.queue.filter(isWaiting).length} waiting to be sent` : ''}</p>
-      {c.sites.length === 0 && !visit && <p className="mdm-banner is-warning" data-testid="pu-nosite">You are not deployed at a site today. Ask your manager, or punch at another site as a visit.</p>}
+      <p className={`att-net${offline.online === false || !navigator.onLine ? ' is-off' : ''}`} role="status" data-testid="pu-net">{navigator.onLine ? tt('punch.online') : tt('punch.offline')}{offline.queue?.filter(isWaiting).length ? ` · ${offline.queue.filter(isWaiting).length} waiting to be sent` : ''}</p>
+      {c.sites.length === 0 && !visit && <p className="mdm-banner is-warning" data-testid="pu-nosite">{tt('punch.youAreNotDeployed')}</p>}
       <div className="mdm-fields">
-        {c.sites.length > 0 && !visit && <Field label="Site" name="siteId" error={error}><select value={siteId} onChange={(e) => { setSiteId(e.target.value); setPos(null); }} data-testid="pu-site">{c.sites.map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}</select></Field>}
-        <label className="check"><input type="checkbox" checked={visit} onChange={(e) => { setVisit(e.target.checked); setPos(null); }} data-testid="pu-visit" /> I am at a site where I am not deployed (a visit)</label>
-        {visit && <LookupField id="pu-visit-site" label="Site of the visit" lookup="iam/sites" value={visitSite} onChange={setVisitSite} required />}
-        {visit && <Field label="Why are you here? (required)" name="reason" error={error}><input value={reason} onChange={(e) => setReason(e.target.value)} data-testid="pu-reason" /></Field>}
+        {c.sites.length > 0 && !visit && <Field label={tt('punch.site')} name="siteId" error={error}><select value={siteId} onChange={(e) => { setSiteId(e.target.value); setPos(null); }} data-testid="pu-site">{c.sites.map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}</select></Field>}
+        <label className="check"><input type="checkbox" checked={visit} onChange={(e) => { setVisit(e.target.checked); setPos(null); }} data-testid="pu-visit" />{' '}{tt('punch.iAmAtA')}</label>
+        {visit && <LookupField id="pu-visit-site" label={tt('punch.siteOfTheVisit')} lookup="iam/sites" value={visitSite} onChange={setVisitSite} required />}
+        {visit && <Field label={tt('punch.whyAreYouHere')} name="reason" error={error}><input value={reason} onChange={(e) => setReason(e.target.value)} data-testid="pu-reason" /></Field>}
       </div>
       {!visit && site && <MiniMap fence={site.geofence} pos={pos} inside={inside} />}
       <p className="att-fence" role="status" data-testid="pu-fence">
-        {pos ? <>Accuracy {pos.accuracyM} m · {inside === null ? 'this site has no fence set' : inside ? <strong className="att-in">Inside the fence</strong> : <strong className="att-out">Outside the fence</strong>}</> : 'Your location has not been read yet.'}
+        {pos ? <>{tt('punch.accuracy', { accuracyM: pos.accuracyM ?? '' })} m · {inside === null ? tt('punch.thisSiteHasNo') : inside ? <strong className="att-in">{tt('punch.insideTheFence')}</strong> : <strong className="att-out">{tt('punch.outsideTheFence')}</strong>}</> : tt('punch.yourLocationHasNot')}
       </p>
       {posError && <p className="field-error" role="alert" data-testid="pu-pos-error">{posError}</p>}
       <div className="actions-row">
-        <button type="button" className="btn" onClick={read} data-testid="pu-locate">Check my location</button>
-        <label className="btn">{selfie ? 'Retake selfie' : needsSelfie ? 'Take a selfie (required)' : 'Take a selfie'}<input type="file" disabled={Boolean(c.selfieNotice) && !consented} accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
+        <button type="button" className="btn" onClick={read} data-testid="pu-locate">{tt('punch.checkMyLocation')}</button>
+        <label className="btn">{selfie ? tt('punch.retakeSelfie') : needsSelfie ? tt('punch.takeASelfieRequired') : tt('punch.takeASelfie')}<input type="file" disabled={Boolean(c.selfieNotice) && !consented} accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
       </div>
       {c.selfieNotice && <div>
         <label className="check"><input type="checkbox" checked={consented} onChange={(e) => {
@@ -130,15 +132,15 @@ export default function PunchPage() {
         }} /> {t('punch.selfieConsent', { months: c.selfieNotice.retentionMonths })}</label>
         <p className="muted">{t('punch.liveSelfie')}</p>
       </div>}
-      {selfie && <img src={selfie} alt="Your selfie for this punch" className="att-thumb" data-testid="pu-thumb" />}
+      {selfie && <img src={selfie} alt={tt('punch.yourSelfieForThis')} className="att-thumb" data-testid="pu-thumb" />}
       {error?.form && <p className="field-error" role="alert" data-testid="pu-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
       {note && <p className={`mdm-banner${note.result === 'REJECTED' ? ' is-warning' : ''}`} role="status" data-testid="pu-note" data-result={note.result}>{note.text}</p>}
-      <button type="button" className="btn btn-primary att-big" disabled={busy || !target || (visit && reason.trim().length < 5)} onClick={punch} data-testid="pu-punch">{busy ? 'Punching...' : `Punch ${c.nextType === 'IN' ? 'IN' : 'OUT'}`}</button>
-      <h2>Your last punches</h2>
-      {c.last.length === 0 ? <p className="muted">No punch yet.</p> : (
-        <ul className="mdm-list" data-testid="pu-last">{c.last.map((p) => <li key={p.id}>{formatDateTime(p.effectiveTime)} · {p.type === 'IN' ? 'In' : 'Out'} · {RESULT[p.result] ? <StatusBadge status={RESULT[p.result][0]} label={RESULT[p.result][1]} /> : p.result}{p.reasonText ? ` · ${p.reasonText}` : ''}{p.offline ? ' · offline' : ''}</li>)}</ul>
+      <button type="button" className="btn btn-primary att-big" disabled={busy || !target || (visit && reason.trim().length < 5)} onClick={punch} data-testid="pu-punch">{busy ? tt('punch.punching') : `Punch ${c.nextType === 'IN' ? 'IN' : 'OUT'}`}</button>
+      <h2>{tt('punch.yourLastPunches')}</h2>
+      {c.last.length === 0 ? <p className="muted">{tt('punch.noPunchYet')}</p> : (
+        <ul className="mdm-list" data-testid="pu-last">{c.last.map((p) => <li key={p.id}>{formatDateTime(p.effectiveTime)} · {p.type === 'IN' ? tt('punch.in') : tt('punch.out')} · {RESULT[p.result] ? <StatusBadge status={RESULT[p.result][0]} label={RESULT[p.result][1]} /> : p.result}{p.reasonText ? ` · ${p.reasonText}` : ''}{p.offline ? " " + tt('punch.offline2') : ''}</li>)}</ul>
       )}
-      <p className="small"><Link to="/att/today">Today's attendance</Link></p>
+      <p className="small"><Link to="/att/today">{tt('punch.todaySAttendance')}</Link></p>
     </section>
   );
 }

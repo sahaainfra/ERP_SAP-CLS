@@ -45,3 +45,6 @@ export const parseHold = (b) => parse(z.object({ reason: text(300).min(5, 'Say w
 export const parseHoldList = (q) => parse(z.object({ conversationId: z.coerce.number().int().min(1).optional() }).strict(), q);
 export const parseCallStart = (b) => parse(z.object({ type: z.enum(['AUDIO', 'VIDEO']) }).strict(), b);
 export const parseSignal = (b) => parse(z.object({ to: USER, kind: z.enum(['offer', 'answer', 'candidate', 'bye']), data: z.any().optional() }).strict(), b);
+
+// ---- PACK-41 ----
+export const parseCardAct = (b) => parse(z.object({ entity: ENTITY, id: z.union([z.string().trim().min(1).max(60), z.number().int()]).transform(String), action: z.enum(['approve', 'reject']), comment: text(2000).optional() }).strict().refine((o) => o.action !== 'reject' || (o.comment ?? '').length >= 5, { message: 'Say why you reject it (at least 5 characters)', path: ['comment'] }), b);

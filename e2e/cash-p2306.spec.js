@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { tableWorkbook } from '../src/server/modules/eng/xl-xlsx.js';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode. Part 23.06 in the browser (ff.fin.p2306 ON in test), desktop and 360 px phone:
 //  AC-01 a bank statement imported and matched by itself to the books; a site imprest voucher with the photo of its bill sent from the phone and posted within the
 //  custodian's band; the daily cash and bank position. Screenshots (docs/erp/screenshots/23.06).
-const SHOTS = 'docs/erp/screenshots/23.06';
+const SHOTS = evidence('docs/erp/screenshots/23.06');
 const shot = (page, info, name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png`, fullPage: false });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const as = async (browser, info, { user, roles, company }) => {

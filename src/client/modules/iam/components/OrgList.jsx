@@ -3,6 +3,7 @@ import { api } from '../../../platform/api/index.js';
 import { toCsv } from '../../../platform/format.js';
 import { Field, FormDialog, Pager, QueryState, downloadCsv, errorInfo } from '../../core/pages/ui.jsx';
 import { useOrgActivate, useOrgCreate, useOrgDeactivate, useOrgList, useOrgUpdate, useOrgUsers } from '../api/org.js';
+import { useT } from '../../../platform/i18n/index.js';
 
 export const STATUS_LABEL = { ACTIVE: 'Active', INACTIVE: 'Inactive', DRAFT: 'Draft', ON_HOLD: 'On hold', COMPLETED: 'Completed', CLOSED: 'Closed' };
 const STATUS_CHIP = { ACTIVE: 'chip-pass', INACTIVE: 'chip-never', DRAFT: 'chip-not_applicable', ON_HOLD: 'chip-fail', COMPLETED: 'chip-never', CLOSED: 'chip-never' };
@@ -12,20 +13,22 @@ const pretty = (v) => String(v ?? '').toLowerCase().replace(/_/g, ' ').replace(/
 export const labelOf = (options, v) => options.find(([value]) => value === v)?.[1] ?? pretty(v);
 
 function RefSelect({ entity, name, defaultValue, required }) {
+  const t = useT('iam');
   const list = useOrgList(entity, { pageSize: 200, filters: { status: 'ACTIVE' } });
   return (
     <select name={name} defaultValue={defaultValue ?? ''} required={required}>
-      <option value="">{required ? 'Choose...' : 'None'}</option>
+      <option value="">{required ? t('orgList.choose') : t('orgList.none')}</option>
       {(list.data?.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.code} - {r.name ?? r.legalName}</option>)}
     </select>
   );
 }
 
 function UserSelect({ name, defaultValue }) {
+  const t = useT('iam');
   const users = useOrgUsers('');
   return (
     <select name={name} defaultValue={defaultValue ?? ''}>
-      <option value="">Nobody yet</option>
+      <option value="">{t('orgList.nobodyYet')}</option>
       {(users.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.displayName} ({u.username})</option>)}
     </select>
   );
@@ -35,21 +38,22 @@ const LINK_TYPES = [['DEPARTMENT', 'Department', 'departments'], ['PROJECT', 'Pr
 
 /** Two linked controls: what a cost centre is mapped to (department, project or site) and which one. */
 function LinkedPicker({ row, error }) {
+  const t = useT('iam');
   const [type, setType] = useState(row?.linkedType ?? '');
   const entity = LINK_TYPES.find(([v]) => v === type)?.[2];
   const list = useOrgList(entity ?? 'projects', { pageSize: 200, enabled: Boolean(entity) });
   return (
     <>
-      <Field label="Mapped to" name="linkedType" error={error}>
+      <Field label={t('orgList.mappedTo')} name="linkedType" error={error}>
         <select name="linkedType" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">Nothing (a general cost centre)</option>
+          <option value="">{t('orgList.nothingAGeneralCost')}</option>
           {LINK_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </Field>
       {entity && (
         <Field label={LINK_TYPES.find(([v]) => v === type)[1]} name="linkedId" error={error}>
           <select name="linkedId" key={type} defaultValue={row?.linkedType === type ? row.linkedId : ''} required>
-            <option value="">Choose...</option>
+            <option value="">{t('orgList.choose')}</option>
             {(list.data?.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.code} - {r.name}</option>)}
           </select>
         </Field>
@@ -60,6 +64,7 @@ function LinkedPicker({ row, error }) {
 
 /** One input of a form, from its description: text, textarea, number, date, time, select, ref (another list) or user. */
 export function FieldInput({ spec, row, error }) {
+  const t = useT('iam');
   if (spec.type === 'link') return <LinkedPicker row={row} error={error} />;
   const value = row?.[spec.name];
   const common = { name: spec.name, required: spec.required, 'aria-invalid': Boolean(error?.fields?.[spec.name]) };
@@ -67,7 +72,7 @@ export function FieldInput({ spec, row, error }) {
   if (spec.type === 'select') {
     input = (
       <select {...common} defaultValue={value ?? spec.default ?? ''}>
-        {!spec.required && <option value="">None</option>}
+        {!spec.required && <option value="">{t('orgList.none')}</option>}
         {spec.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     );
@@ -116,6 +121,7 @@ const loadCols = (entity, columns) => {
  * create, edit, deactivate and activate dialogs. `fields` describes the form; `onOpen` makes the code a link to an object page.
  */
 export default function OrgList({ entity, title, noun, columns, fields, filters = [], fixedFilters = {}, defaults = {}, canManage, controlled = false, onOpen, hint, newLabel }) {
+  const t = useT('iam');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [q, setQ] = useState('');
@@ -163,40 +169,40 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
       {hint && <p className="muted">{hint}</p>}
       <p role="status" className="notice" data-testid={`${entity}-notice`}>{notice}</p>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search {title}</span><input type="search" placeholder={`Search ${title.toLowerCase()}`} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">Status</span>
-          <select value={filter.status ?? ''} onChange={(e) => { setFilter((f) => ({ ...f, status: e.target.value })); setPage(1); }} aria-label="Status">
-            <option value="">Any status</option>
+        <label className="field field-inline"><span className="sr-only">{t('orgList.search')}{' '}{title}</span><input type="search" placeholder={`Search ${title.toLowerCase()}`} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('orgList.status')}</span>
+          <select value={filter.status ?? ''} onChange={(e) => { setFilter((f) => ({ ...f, status: e.target.value })); setPage(1); }} aria-label={t('orgList.status')}>
+            <option value="">{t('orgList.anyStatus')}</option>
             {Object.entries(STATUS_LABEL).filter(([k]) => !(entity !== 'projects' && ['ON_HOLD', 'COMPLETED', 'CLOSED'].includes(k)) && !(!['projects', 'sites'].includes(entity) && k === 'DRAFT')).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
         {filters.map((fl) => (
           <label key={fl.name} className="field field-inline"><span className="sr-only">{fl.label}</span>
             <select aria-label={fl.label} value={filter[fl.name] ?? ''} onChange={(e) => { setFilter((f) => ({ ...f, [fl.name]: e.target.value })); setPage(1); }}>
-              <option value="">{fl.label}: any</option>
+              <option value="">{fl.label}{t('orgList.any')}</option>
               {fl.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
         ))}
-        <label className="field field-inline"><span className="sr-only">Rows per page</span>
-          <select aria-label="Rows per page" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}</select>
+        <label className="field field-inline"><span className="sr-only">{t('orgList.rowsPerPage')}</span>
+          <select aria-label={t('orgList.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('orgList.perPage', { n: n ?? '' })}</option>)}</select>
         </label>
         <details className="col-chooser">
-          <summary className="btn">Columns</summary>
-          <div className="col-chooser-list" role="group" aria-label="Choose columns">
+          <summary className="btn">{t('orgList.columns')}</summary>
+          <div className="col-chooser-list" role="group" aria-label={t('orgList.chooseColumns')}>
             {columns.map((c) => (
               <label key={c.key}><input type="checkbox" checked={visible.includes(c.key)} disabled={visible.length === 1 && visible.includes(c.key)} onChange={(e) => setCols(e.target.checked ? [...visible, c.key] : visible.filter((k) => k !== c.key))} /> {c.label}</label>
             ))}
           </div>
         </details>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('orgList.exportCsv')}</button>
         {canManage && <button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{newLabel ?? `New ${noun}`}</button>}
       </div>
       <QueryState query={list} what={title.toLowerCase()} permission="org.view" />
       {list.data && rows.length === 0 && (
         <div className="state">
-          <h2>No {title.toLowerCase()}</h2>
-          <p>{q || Object.values(filter).some(Boolean) ? 'Nothing matches those filters.' : canManage ? `Add the first ${noun} to get started.` : `No ${title.toLowerCase()} have been set up yet.`}</p>
+          <h2>{t('orgList.no')}{' '}{title.toLowerCase()}</h2>
+          <p>{q || Object.values(filter).some(Boolean) ? t('orgList.nothingMatchesThoseFilters') : canManage ? `Add the first ${noun} to get started.` : `No ${title.toLowerCase()} have been set up yet.`}</p>
           {canManage && !q && <button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{newLabel ?? `New ${noun}`}</button>}
         </div>
       )}
@@ -212,7 +218,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                       {c.sort ? <button type="button" className="th-sort" onClick={() => toggleSort(c.sort)}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
                     </th>
                   ))}
-                  <th><span className="sr-only">Actions</span></th>
+                  <th><span className="sr-only">{t('orgList.actions')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -226,9 +232,9 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                     <td data-label="Actions">
                       {canManage && (
                         <div className="actions">
-                          {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.code}`}>Edit</button>}
-                          {r.status === 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'activate')} aria-label={`Activate ${r.code}`}>Activate</button>}
-                          {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={`Deactivate ${r.code}`}>Deactivate</button>}
+                          {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.code}`}>{t('orgList.edit')}</button>}
+                          {r.status === 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'activate')} aria-label={`Activate ${r.code}`}>{t('orgList.activate')}</button>}
+                          {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={`Deactivate ${r.code}`}>{t('orgList.deactivate')}</button>}
                         </div>
                       )}
                     </td>
@@ -284,10 +290,10 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
           }
         }}
       >
-        <p className="muted">Recorded in the audit trail with your reason. Nothing is deleted.</p>
+        <p className="muted">{t('orgList.recordedInTheAudit')}</p>
         {blockers.length > 0 && (
           <div className="state state-error" role="alert" data-testid="blockers">
-            <h3>Blocked by open records</h3>
+            <h3>{t('orgList.blockedByOpenRecords')}</h3>
             <ul>{blockers.map((b, i) => <li key={i}>{b.message}</li>)}</ul>
           </div>
         )}

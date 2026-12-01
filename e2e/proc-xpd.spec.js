@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 15.07 in the browser (development-header mode, port 3100): an expediting plan is made for an approved order and approved by the procurement manager; the vendor moves a milestone past the date required on site on its order link and the plan is at risk
 // on the dashboard; a dispatch is blocked for want of a release note; an inspection passes, is reviewed by a quality engineer and released by the quality manager; the shipment is then dispatched, tracked and delivered.
-const OUT = 'docs/erp/screenshots/proc-xpd';
+const OUT = evidence('docs/erp/screenshots/proc-xpd');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const iso = (n) => new Date(Date.parse(`${new Date(Date.now() + 19_800_000).toISOString().slice(0, 10)}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 

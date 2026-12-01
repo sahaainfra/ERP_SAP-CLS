@@ -77,7 +77,7 @@ export function ComponentsPage() {
       {TYPES.map((ty) => <div key={ty}><h2 className="small" style={{ margin: '12px 0 4px' }}>{t(`ps.type.${ty}`)}</h2><ul className="lp-list" data-testid={`ps-list-${ty}`}>{x.components.filter((c) => c.type === ty).map((c) => <li key={c.id} className="mdm-panel" style={card}>
         <button type="button" className="btn-link" style={{ display: 'grid', gap: 2, width: '100%', minHeight: 'var(--erp-target-min)', background: 'none', border: 0, color: 'inherit', textAlign: 'left' }} disabled={!x.canConfigure} onClick={() => setEdit(edit === c.id ? null : c.id)}>
           <span style={row}><strong>{c.code} · {c.name}</strong><span className="small">{t(`ps.m.${c.method}`)} ›</span></span>
-          <span className="muted small">{c.method === 'FORMULA' ? c.formula : c.method === 'PERCENT' ? `${c.percent} % × ${c.baseCodes.join(' + ')}` : c.statutoryCode ?? ''} · {t(`ps.wc.${c.wageClass}`)}{c.pf ? ' · PF' : ''}{c.esi ? ' · ESI' : ''}{c.taxable ? '' : ` · ${t('ps.notTaxable')}`}{c.status === 'INACTIVE' ? ` · ${t('ps.inactive')}` : ''}</span></button>
+          <span className="muted small">{c.method === 'FORMULA' ? c.formula : c.method === 'PERCENT' ? `${c.percent} % × ${c.baseCodes.join(' + ')}` : c.statutoryCode ?? ''} · {t(`ps.wc.${c.wageClass}`)}{c.pf ? " " + t('setupPages.pf') : ''}{c.esi ? " " + t('setupPages.esi') : ''}{c.taxable ? '' : ` · ${t('ps.notTaxable')}`}{c.status === 'INACTIVE' ? ` · ${t('ps.inactive')}` : ''}</span></button>
         {edit === c.id && <ComponentForm c={c} t={t} run={run} busy={busy} names={[...x.names, ...x.components.filter((y) => y.type === 'EARNING' && y.sequence < c.sequence).map((y) => y.code)]} />}</li>)}</ul></div>)}</>}
   </section>);
 }

@@ -56,7 +56,7 @@ export default function BbsSheetPage() {
     <section aria-labelledby="bbs-h" data-testid="bbs" data-status={x.status}>
       <header>
         <PageHeader id="bbs-h" title={<>{t('bbs.title')} {x.ref} <StatusBadge status={TONE[x.status]} label={x.statusLabel} /></>} subtitle={<>{x.title} · {x.member} · {x.project?.name} · {t('to.drawingIs', { ref: x.drawingRef, rev: x.drawingRev ?? '–' })}</>} />
-        <dl className="op-figures"><div><dt>{t('bbs.weight')}</dt><dd data-testid="bbs-weight">{qty(x.weightKg)} kg</dd></div><div><dt>{t('bbs.marks')}</dt><dd>{x.lines.length}</dd></div></dl>
+        <dl className="op-figures"><div><dt>{t('bbs.weight')}</dt><dd data-testid="bbs-weight">{qty(x.weightKg)}{' '}{t('bbsSheet.kg')}</dd></div><div><dt>{t('bbs.marks')}</dt><dd>{x.lines.length}</dd></div></dl>
         {errBox}{note && <p className="mdm-banner" role="status" data-testid="bbs-note">{note}</p>}
         <div className="actions-row no-print" data-testid="bbs-actions">
           {x.can.submit && <button type="button" className="btn btn-primary" onClick={() => run(() => mto.bbsAct(id, 'submit'), t('to.sent'))} data-testid="bbs-submit">{t('to.send')}</button>}
@@ -95,8 +95,8 @@ export default function BbsSheetPage() {
         {error?.fields && <ul className="field-error small">{Object.entries(error.fields).slice(0, 20).map(([k, m]) => <li key={k}>{k}: {m}</li>)}</ul>}
       </form>
       <h2>{t('bbs.byDia')}</h2>
-      <div className="table-wrap"><table className="data-table" data-testid="bbs-by-dia"><thead><tr><th scope="col">{t('bbs.dia')}</th><th scope="col">{t('bbs.marks')}</th><th scope="col">{t('bbs.nos')}</th><th scope="col">{t('bbs.total')}</th><th scope="col">{t('bbs.weightKg')}</th><th scope="col">MT</th></tr></thead>
-        <tbody>{x.byDia.map((d) => <tr key={d.dia} data-testid={`bbs-dia-row-${d.dia}`}><th scope="row" data-label={t('bbs.dia')}>{d.dia} mm</th><td data-label={t('bbs.marks')}>{d.marks}</td><td data-label={t('bbs.nos')}>{d.bars}</td><td data-label={t('bbs.total')}>{qty(d.totalLength)}</td><td data-label={t('bbs.weightKg')}>{qty(d.weightKg)}</td><td data-label="MT">{d.weightMt}</td></tr>)}</tbody></table></div>
+      <div className="table-wrap"><table className="data-table" data-testid="bbs-by-dia"><thead><tr><th scope="col">{t('bbs.dia')}</th><th scope="col">{t('bbs.marks')}</th><th scope="col">{t('bbs.nos')}</th><th scope="col">{t('bbs.total')}</th><th scope="col">{t('bbs.weightKg')}</th><th scope="col">{t('bbsSheet.mt')}</th></tr></thead>
+        <tbody>{x.byDia.map((d) => <tr key={d.dia} data-testid={`bbs-dia-row-${d.dia}`}><th scope="row" data-label={t('bbs.dia')}>{t('bbsSheet.mm', { dia: d.dia ?? '' })}</th><td data-label={t('bbs.marks')}>{d.marks}</td><td data-label={t('bbs.nos')}>{d.bars}</td><td data-label={t('bbs.total')}>{qty(d.totalLength)}</td><td data-label={t('bbs.weightKg')}>{qty(d.weightKg)}</td><td data-label="MT">{d.weightMt}</td></tr>)}</tbody></table></div>
       <DrawingViewer entity="mto_bbs" entityId={id} canEdit={edit} />
       <h2>{t('tab.versions')}</h2>
       <ul className="mdm-list" data-testid="bbs-revisions">{x.revisions.map((r) => <li key={r.id}>{r.id === id ? <strong>R{r.revisionNo}</strong> : <Link to={`/est/bbs/sheet?id=${r.id}`}>R{r.revisionNo}</Link>} · {r.drawingRev ?? '–'} · {r.statusLabel} · {r.createdBy}</li>)}</ul>

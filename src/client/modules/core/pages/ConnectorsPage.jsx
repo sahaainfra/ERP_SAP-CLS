@@ -3,22 +3,25 @@ import { useConnectorCatalog, useConnectors, useDisableConnector, useTestConnect
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, navigateTo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const STATUS = { PENDING: ['chip-never', 'Waiting for approval'], DISABLED: ['chip-off', 'Off'], ENABLED: ['chip-on', 'On'] };
 const BREAKER = { closed: 'Closed', open: 'Open (paused)', half_open: 'Testing' };
 
 function Health({ c }) {
-  if (!c.health.status) return <span className="chip chip-never">Not tested</span>;
+  const t = useT('core');
+  if (!c.health.status) return <span className="chip chip-never">{t('connectors.notTested')}</span>;
   return (
     <>
-      <span className={`chip ${c.health.status === 'ok' ? 'chip-pass' : 'chip-fail'}`}>{c.health.status === 'ok' ? 'Healthy' : 'Failing'}</span>
+      <span className={`chip ${c.health.status === 'ok' ? 'chip-pass' : 'chip-fail'}`}>{c.health.status === 'ok' ? t('connectors.healthy') : t('connectors.failing')}</span>
       <div className="muted small">{formatDateTime(c.health.checkedAt)}</div>
     </>
   );
 }
 
 export default function ConnectorsPage({ session }) {
-  usePageTitle('Integrations');
+  const tt = useT('core');
+  usePageTitle(tt('connectors.integrations'));
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const [type, setType] = useState('');
@@ -63,43 +66,43 @@ export default function ConnectorsPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Integrations &rsaquo; Connectors</nav>
-      <PageHeader id="page-title" title={"Connectors"} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : 'Needs core.connectors.configure (IT Administrator)'} onClick={() => navigateTo('/admin/integrations/connector?new=1')}>New connector</button></>} subtitle={<>Outside services the ERP talks to: email, SMS, WhatsApp, GST, banks, biometric devices, maps, OCR and AI. Credentials are encrypted and never shown. New connectors and changes need approval. <Link to="/admin/integrations/log">Integration log</Link> &middot; <Link to="/admin/approvals">Approvals</Link></>} />
+      <nav aria-label={tt('connectors.breadcrumb')} className="breadcrumb">{tt('connectors.administrationIntegrationsConnectors')}</nav>
+      <PageHeader id="page-title" title={tt('connectors.connectors')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('connectors.needsCoreConnectorsConfigure')} onClick={() => navigateTo('/admin/integrations/connector?new=1')}>{tt('connectors.newConnector')}</button></>} subtitle={<>{tt('connectors.outsideServicesTheErp')}{' '}<Link to="/admin/integrations/log">{tt('connectors.integrationLog')}</Link> &middot; <Link to="/admin/approvals">{tt('connectors.approvals')}</Link></>} />
       <p role="status" className="notice">{notice}</p>
 
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search connectors</span>
-          <input type="search" placeholder="Search code, name or provider" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+        <label className="field field-inline"><span className="sr-only">{tt('connectors.searchConnectors')}</span>
+          <input type="search" placeholder={tt('connectors.searchCodeNameOr')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         </label>
-        <label className="field field-inline"><span className="sr-only">Type</span>
+        <label className="field field-inline"><span className="sr-only">{tt('connectors.type')}</span>
           <select value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
-            <option value="">All types</option>
+            <option value="">{tt('connectors.allTypes')}</option>
             {(catalog.data ?? []).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
           </select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Status</span>
+        <label className="field field-inline"><span className="sr-only">{tt('connectors.status')}</span>
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">Any status</option>
-            <option value="ENABLED">On</option><option value="DISABLED">Off</option><option value="PENDING">Waiting for approval</option>
+            <option value="">{tt('connectors.anyStatus')}</option>
+            <option value="ENABLED">{tt('connectors.on')}</option><option value="DISABLED">{tt('connectors.off')}</option><option value="PENDING">{tt('connectors.waitingForApproval')}</option>
           </select>
         </label>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{tt('connectors.exportCsv')}</button>
       </div>
 
       <QueryState query={connectors} what="connectors" permission="core.connectors.view" />
       {connectors.data && rows.length === 0 && (
         <div className="state">
-          <h2>No connectors{q || type || status ? ' match' : ''}</h2>
-          <p>{q || type || status ? 'Nothing matches those filters.' : 'No outside service is connected yet. Add the first one; it starts working once approved.'}</p>
-          {canConfigure && !q && !type && !status && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/integrations/connector?new=1')}>New connector</button>}
+          <h2>{tt('connectors.noConnectors')}{q || type || status ? " " + tt('connectors.match') : ''}</h2>
+          <p>{q || type || status ? tt('connectors.nothingMatchesThoseFilters') : tt('connectors.noOutsideServiceIs')}</p>
+          {canConfigure && !q && !type && !status && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/integrations/connector?new=1')}>{tt('connectors.newConnector')}</button>}
         </div>
       )}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Connectors with their status and health</caption>
-              <thead><tr><th>Connector</th><th>Type</th><th>Provider</th><th>Environment</th><th>Status</th><th>Health</th><th>Circuit</th><th>Actions</th></tr></thead>
+              <caption className="sr-only">{tt('connectors.connectorsWithTheirStatus')}</caption>
+              <thead><tr><th>{tt('connectors.connector')}</th><th>{tt('connectors.type')}</th><th>{tt('connectors.provider')}</th><th>{tt('connectors.environment')}</th><th>{tt('connectors.status')}</th><th>{tt('connectors.health')}</th><th>{tt('connectors.circuit')}</th><th>{tt('connectors.actions')}</th></tr></thead>
               <tbody>
                 {rows.map((c) => {
                   const [chip, label] = STATUS[c.status];
@@ -114,8 +117,8 @@ export default function ConnectorsPage({ session }) {
                       <td data-label="Circuit">{c.breaker ? BREAKER[c.breaker.state] : '-'}</td>
                       <td data-label="Actions">
                         <div className="actions">
-                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => runTest(c)} aria-label={`Test connection ${c.code}`}>Test connection</button>
-                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setTarget(c); setError(null); dialog.current?.showModal(); }} aria-label={`Switch off ${c.code}`}>Switch off</button>
+                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => runTest(c)} aria-label={`Test connection ${c.code}`}>{tt('connectors.testConnection')}</button>
+                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setTarget(c); setError(null); dialog.current?.showModal(); }} aria-label={`Switch off ${c.code}`}>{tt('connectors.switchOff')}</button>
                         </div>
                       </td>
                     </tr>
@@ -129,7 +132,7 @@ export default function ConnectorsPage({ session }) {
       )}
 
       <FormDialog dialogRef={dialog} title={`Switch off ${target?.code ?? ''}`} error={error} busy={disable.isPending} submitLabel="Switch off" onSubmit={submitDisable}>
-        <p className="muted">Modules that use this connector will get a clear error until it is switched on again, which needs an approved request.</p>
+        <p className="muted">{tt('connectors.modulesThatUseThis')}</p>
       </FormDialog>
     </section>
   );

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -43,7 +44,7 @@ test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) awai
 
 // Screenshots of the 06.06 pages for docs/erp/screenshots/rates. Only with SHOTS=1; the normal run skips it.
 test.skip(!process.env.SHOTS, 'screenshots are taken on request only');
-const OUT = 'docs/erp/screenshots/rates';
+const OUT = evidence('docs/erp/screenshots/rates');
 // (setup as in rate-analysis.spec.js) The estimator keeps the rate library and a schedule of rates, starts an M25 analysis from the template (priced from the library), links it to the SOR item and
 // submits it; the director releases it; the released version is locked and amended; the impact report shows the effect of a cement price rise; on a computer and a phone, with no console error and no
 // sideways scroll.

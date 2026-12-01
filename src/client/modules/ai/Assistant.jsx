@@ -84,7 +84,7 @@ function Drafts({ me }) {
     </form>
     {make.error && <ErrorState error={make.error} />}
     {latest && <div className="aa-answer" data-testid="aa-draft-result">
-      <StatusBadge status="AT_RISK" label="AI-generated — verify" size="sm" /> <strong>{latest.title}</strong>
+      <StatusBadge status="AT_RISK" label={t('assistant.aiGeneratedVerify')} size="sm" /> <strong>{latest.title}</strong>
       <pre className="ai-pre">{latest.body}</pre>
       {latest.canSave ? <form onSubmit={(e) => { e.preventDefault(); keep.mutate({ id: latest.id, kind: latest.kind }); }}>
         <p className="muted small">{t('confirmNote')}</p>

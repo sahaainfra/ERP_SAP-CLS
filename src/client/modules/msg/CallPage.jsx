@@ -4,6 +4,7 @@ import { callApi } from '../../platform/messages/api.js';
 import { follow } from '../../platform/realtime/socket.js';
 import { navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Call (part 05.02, FR-08): a voice or video call between the people of a conversation, set up directly between browsers (WebRTC) with the company's STUN and TURN servers; the server only passes the messages
 // that set a call up and never sees the sound or the picture. Mute, camera and (on a computer) screen sharing. Calls are never recorded. With an external provider the meeting opens at the provider's address.
@@ -22,7 +23,8 @@ function Remote({ stream, name, state }) {
 }
 
 export default function CallPage({ session }) {
-  usePageTitle('Call');
+  const tt = useT('msg');
+  usePageTitle(tt('call.call'));
   const id = callId();
   const [info, setInfo] = useState(null);
   const [error, setError] = useState(null);
@@ -112,28 +114,28 @@ export default function CallPage({ session }) {
   };
   const leave = async () => { await hangup.current(); navigateTo(info ? `/collab/messages?c=${info.call.conversationId}` : '/collab/messages', { force: true }); };
 
-  if (!id) return <EmptyState title="No call" message="Start a call from a conversation, or answer one that is ringing." action={{ label: 'Open Messages', onClick: () => navigateTo('/collab/messages') }} />;
-  if (error) return <section data-testid="call-error"><PageHeader title={"Call"} /><ErrorState error={error} onRetry={() => window.location.reload()} /></section>;
+  if (!id) return <EmptyState title={tt('call.noCall')} message="Start a call from a conversation, or answer one that is ringing." action={{ label: 'Open Messages', onClick: () => navigateTo('/collab/messages') }} />;
+  if (error) return <section data-testid="call-error"><PageHeader title={tt('call.call')} /><ErrorState error={error} onRetry={() => window.location.reload()} /></section>;
   const video = info?.call.type === 'VIDEO';
   return (
     <section aria-labelledby="call-title" className="call-screen" data-testid="call-screen" data-over={over}>
-      <PageHeader id="call-title" title={video ? 'Video call' : 'Voice call'} />
-      {!info && <p className="muted" role="status">Connecting...</p>}
-      {over && <p role="status" className="notice" data-testid="call-over">The call is over. <button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${info.call.conversationId}`, { force: true })}>Back to the conversation</button></p>}
-      {info?.joinUrl && <p><a className="btn btn-primary btn-large" href={info.joinUrl} target="_blank" rel="noopener noreferrer" data-testid="call-external">Open the meeting</a> <span className="muted small">at your company's call provider</span></p>}
+      <PageHeader id="call-title" title={video ? tt('call.videoCall') : tt('call.voiceCall')} />
+      {!info && <p className="muted" role="status">{tt('call.connecting')}</p>}
+      {over && <p role="status" className="notice" data-testid="call-over">{tt('call.theCallIsOver')}{' '}<button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${info.call.conversationId}`, { force: true })}>{tt('call.backToTheConversation')}</button></p>}
+      {info?.joinUrl && <p><a className="btn btn-primary btn-large" href={info.joinUrl} target="_blank" rel="noopener noreferrer" data-testid="call-external">{tt('call.openTheMeeting')}</a> <span className="muted small">{tt('call.atYourCompanyS')}</span></p>}
       {info && !info.joinUrl && !over && (
         <>
-          <p className="muted small" data-testid="call-timer">{fmt(secs)} · up to {info.maxParticipants} people · this call is not recorded</p>
+          <p className="muted small" data-testid="call-timer">{tt('call.upToPeopleThis', { secs: fmt(secs), maxParticipants: info.maxParticipants ?? '' })}</p>
           <div className="call-grid">
             {Object.entries(remotes).map(([u, r]) => <Remote key={u} stream={r.stream} name={r.name} state={r.state} />)}
-            {Object.keys(remotes).length === 0 && <p className="muted" data-testid="call-waiting">Waiting for the others to join...</p>}
-            <figure className="call-tile is-self"><video ref={localVideo} autoPlay playsInline muted aria-label="Your picture" /><figcaption>You{muted ? ' · muted' : ''}</figcaption></figure>
+            {Object.keys(remotes).length === 0 && <p className="muted" data-testid="call-waiting">{tt('call.waitingForTheOthers')}</p>}
+            <figure className="call-tile is-self"><video ref={localVideo} autoPlay playsInline muted aria-label={tt('call.yourPicture')} /><figcaption>{tt('call.you')}{muted ? " " + tt('call.muted') : ''}</figcaption></figure>
           </div>
-          <div className="actions call-controls" role="group" aria-label="Call controls">
-            <button type="button" className="btn btn-large" onClick={toggleMute} aria-pressed={muted} data-testid="call-mute">{muted ? 'Unmute' : 'Mute'}</button>
-            {video && <button type="button" className="btn btn-large" onClick={toggleCam} aria-pressed={camOff} data-testid="call-camera">{camOff ? 'Camera on' : 'Camera off'}</button>}
-            {navigator.mediaDevices?.getDisplayMedia && <button type="button" className="btn btn-large" onClick={share} aria-pressed={sharing} data-testid="call-share">{sharing ? 'Stop sharing' : 'Share screen'}</button>}
-            <button type="button" className="btn btn-primary btn-large" onClick={leave} data-testid="call-hangup">Hang up</button>
+          <div className="actions call-controls" role="group" aria-label={tt('call.callControls')}>
+            <button type="button" className="btn btn-large" onClick={toggleMute} aria-pressed={muted} data-testid="call-mute">{muted ? tt('call.unmute') : tt('call.mute')}</button>
+            {video && <button type="button" className="btn btn-large" onClick={toggleCam} aria-pressed={camOff} data-testid="call-camera">{camOff ? tt('call.cameraOn') : tt('call.cameraOff')}</button>}
+            {navigator.mediaDevices?.getDisplayMedia && <button type="button" className="btn btn-large" onClick={share} aria-pressed={sharing} data-testid="call-share">{sharing ? tt('call.stopSharing') : tt('call.shareScreen')}</button>}
+            <button type="button" className="btn btn-primary btn-large" onClick={leave} data-testid="call-hangup">{tt('call.hangUp')}</button>
           </div>
         </>
       )}

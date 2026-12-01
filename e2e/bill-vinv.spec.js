@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.06 in the browser: the accounts executive registers a vendor invoice against an order (the form matches it as it is filled: quantity beyond the goods accepted is an exception, within it the invoice matches; a duplicate is refused), the accounts manager approves it; an invoice with an exception is blocked and the accounts manager resolves it with a debit note; the hub shows every kind of invoice.
-const OUT = 'docs/erp/screenshots/bill-vinv';
+const OUT = evidence('docs/erp/screenshots/bill-vinv');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

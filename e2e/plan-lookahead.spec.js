@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 13.04 in the browser (development-header mode, port 3100): the planner opens the look-ahead board and the constraints found in engineering appear on the cards (an open RFI, a drawing with no IFC
 // revision); the RFI is closed and the card is ready; a constraint is logged by hand, followed in the Constraint Log and cleared; a ready card is taken into a weekly plan, which is sent, approved by the
@@ -35,7 +36,7 @@ const open = async (browser, info, c, roles, user, path) => {
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/plan-lookahead';
+const OUT = evidence('docs/erp/screenshots/plan-lookahead');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const iso = (d) => d.toISOString().slice(0, 10);
 const monday = (() => { const d = new Date(Date.now() + 19_800_000); d.setUTCHours(0, 0, 0, 0); // the week of the India date (the server's), also between 18:30 and 24:00 UTC

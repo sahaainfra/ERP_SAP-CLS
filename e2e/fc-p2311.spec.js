@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode. Part 23.11 in the browser (ff.fin.p2311 ON in test), desktop and 360 px phone:
 //  AC-01 a monthly forecast prepared by the QS from the control facts, a line's method changed, sent and approved by the project controls manager, the PM and
 //  the project director; the forecast reports; AC-07 the pages without overflow at 360 px. Screenshots (docs/erp/screenshots/23.11).
-const SHOTS = 'docs/erp/screenshots/23.11';
+const SHOTS = evidence('docs/erp/screenshots/23.11');
 const shot = (page, info, name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png`, fullPage: false });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const as = async (browser, info, { user, roles, company }) => {

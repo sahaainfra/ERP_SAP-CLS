@@ -641,4 +641,7 @@ export default {
   "ct.weightFlag": "वज़न सहनसीमा से बाहर",
   "ct.noBatch": "इस संदर्भ का कोई प्लांट बैच नहीं मिला",
   "ct.cubes": "क्यूब परिणाम",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "cubeRegister.fck": "(fck {fck}",
+  "pourCards.fck": "(fck {fck}",
 };

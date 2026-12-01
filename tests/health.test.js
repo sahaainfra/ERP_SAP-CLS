@@ -22,7 +22,7 @@ test('ready reports database, queue and storage as ok for an administrator', asy
     const r = await api.call('GET', READY, { roles });
     assert.equal(r.status, 200, roles);
     assert.equal(r.json.status, 'ok');
-    assert.deepEqual(Object.keys(r.json.checks).sort(), ['database', 'queue', 'storage']);
+    assert.deepEqual(Object.keys(r.json.checks).sort(), ['database', 'eventLoop', 'queue', 'storage'], 'PACK-45 added the event loop');
     for (const c of Object.values(r.json.checks)) assert.ok(c.status === 'ok' && Number.isInteger(c.ms) && c.detail);
   }
   await api.close();
@@ -101,4 +101,19 @@ test('a monitoring token opens ready without a user; a wrong or missing token do
 
 test('a too-short HEALTH_TOKEN is refused at start-up', async () => {
   await assert.rejects(fresh({ HEALTH_TOKEN: 'short' }), /at least 16 characters/);
+});
+
+test('PACK-45 the event loop: degraded when the p99 delay of the last full minute reaches the limit; the start-up minute is not judged; the alert says so', async () => {
+  const { checkEventLoop } = await import('../src/server/platform/health/index.js');
+  const fake = (lag) => ({ process: () => ({ eventLoopRecent: lag }) });
+  assert.equal(checkEventLoop(fake({ p99Ms: 35, maxMs: 60, meanMs: 11, startup: false })).status, 'ok');
+  const slow = checkEventLoop(fake({ p99Ms: 420, maxMs: 900, meanMs: 40, startup: false }));
+  assert.equal(slow.status, 'degraded');
+  assert.match(slow.detail, /p99 420 ms/);
+  assert.equal(checkEventLoop(fake({ p99Ms: 3000, maxMs: 3000, meanMs: 900, startup: true })).status, 'ok', 'starting up');
+  const { DEFAULT_ALERT_RULES } = await import('../src/server/platform/observability/ops.js');
+  assert.ok(DEFAULT_ALERT_RULES.some((r) => r.kind === 'event_loop_lag' && r.threshold === 200));
+  const api = await fresh();
+  assert.equal(api.db.prepare("SELECT kind FROM core_alert_rules WHERE code = 'event_loop_lag'").get()?.kind, 'event_loop_lag', 'the rule is seeded (migration 472)');
+  await api.close();
 });

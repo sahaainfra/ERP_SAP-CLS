@@ -51,7 +51,7 @@ export function PerfResults() {
     </KpiRow>
     <CardGrid>
       <Card title={t('pf.slos')} subtitle={t('pf.slosNote')} testid="pf-slos">
-        <ul className="lp-list" data-testid="pf-slo-list">{['LIST', 'RECORD', 'SAVE', 'REPORT', 'REALTIME'].map((k) => <li key={k}><strong>{t(`pf.kind.${k}`)}</strong> ≤ {n(S[k])} ms {t('pf.atP95')}</li>)}<li><strong>{t('pf.kind.BURST')}</strong> {n(S.BURST_PER_MIN)} {t('pf.perMin')}</li><li><strong>{t('pf.soakGrowth')}</strong> ≤ {n(S.SOAK_GROWTH_PCT)} %</li></ul>
+        <ul className="lp-list" data-testid="pf-slo-list">{['LIST', 'RECORD', 'SAVE', 'REPORT', 'REALTIME'].map((k) => <li key={k}><strong>{t(`pf.kind.${k}`)}</strong> ≤ {n(S[k])}{' '}{t('perfResults.ms', { v: t('pf.atP95') })}</li>)}<li><strong>{t('pf.kind.BURST')}</strong> {n(S.BURST_PER_MIN)} {t('pf.perMin')}</li><li><strong>{t('pf.soakGrowth')}</strong> ≤ {n(S.SOAK_GROWTH_PCT)} %</li></ul>
         {d.can.parameters && <p className="small"><Link to="/admin/control?tab=change">{t('pf.changeSlo')}</Link></p>}
       </Card>
       {memChart && <Card title={t('pf.memory')} subtitle={t('pf.memoryNote', { run: sel.runNo })} testid="pf-memory-chart"><Chart type="line" data={memChart} title={t('pf.memory')} exportName={`memory-${sel.runNo}`} /></Card>}

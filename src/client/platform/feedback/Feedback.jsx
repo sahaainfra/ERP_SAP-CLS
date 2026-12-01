@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../design/Icon.jsx';
+import { useT } from '../i18n/index.js';
 
 // Toasts, the banner and the offline banner (part 03.04, FR-07, FR-08). A toast is a short message that goes by itself after a few seconds
 // (errors stay until closed, so they are not missed); both announce themselves to screen readers (aria-live). The provider wraps the shell.
@@ -15,19 +16,21 @@ export function useToast() {
 
 /** A banner inside a page: info, success, warning or error, with an optional action and close. */
 export function Banner({ tone = 'info', title, children, action = null, onClose = null, testId }) {
+  const t = useT('common');
   const role = tone === 'error' || tone === 'warning' ? 'alert' : 'status';
   return (
     <div className={`fb-banner fb-banner-${tone}`} role={role} data-testid={testId}>
       <Icon name={ICON[tone]} size={18} />
       <div className="fb-banner-body">{title && <strong>{title} </strong>}{children}</div>
       {action && <button type="button" className="btn btn-small" onClick={action.onClick}>{action.label}</button>}
-      {onClose && <button type="button" className="btn btn-small" onClick={onClose} aria-label="Dismiss">×</button>}
+      {onClose && <button type="button" className="btn btn-small" onClick={onClose} aria-label={t('feedback.dismiss')}>×</button>}
     </div>
   );
 }
 
 /** "You are offline": shown at the top of the page while the browser has no connection, and gone when it returns. */
 export function OfflineBanner() {
+  const t = useT('common');
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {
     const on = () => setOnline(true);
@@ -37,10 +40,11 @@ export function OfflineBanner() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   if (online) return null;
-  return <div className="fb-offline" role="alert" data-testid="offline-banner"><Icon name="erp.action.offline" size={18} /> You are offline. What you type stays on this page, and drafts are saved again when the connection returns.</div>;
+  return <div className="fb-offline" role="alert" data-testid="offline-banner"><Icon name="erp.action.offline" size={18} />{' '}{t('feedback.youAreOfflineWhat')}</div>;
 }
 
 export function FeedbackProvider({ children }) {
+  const tt = useT('common');
   const [toasts, setToasts] = useState([]);
   const seq = useRef(0);
   const dismiss = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
@@ -62,7 +66,7 @@ export function FeedbackProvider({ children }) {
             <Icon name={ICON[t.tone]} size={18} />
             <div className="fb-toast-body">{t.title && <strong>{t.title}</strong>}<span>{t.message}</span></div>
             {t.action && <button type="button" className="btn btn-small" onClick={() => { t.action.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
-            <button type="button" className="fb-toast-close" aria-label="Dismiss this message" onClick={() => dismiss(t.id)}>×</button>
+            <button type="button" className="fb-toast-close" aria-label={tt('feedback.dismissThisMessage')} onClick={() => dismiss(t.id)}>×</button>
           </div>
         ))}
       </div>

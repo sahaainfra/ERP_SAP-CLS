@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -61,7 +62,7 @@ const body = (g, over = {}) => ({
   employmentType: 'PERMANENT', doj: '2026-04-01', locationType: 'HO', salaryPaymentMode: 'BANK_TRANSFER', languages: ['English', 'Hindi'], skills: ['AutoCAD'], contacts: [{ type: 'EMERGENCY', name: 'Sunita Kulkarni', relation: 'Spouse', phone: '9876500022' }, { type: 'NOMINEE', name: 'Sunita Kulkarni', relation: 'Spouse', sharePct: '100' }],
   education: [{ qualification: 'B.E. Civil', institute: 'COEP Pune', year: 2012 }], experience: [], statutory: { pan: 'ABCPK1234F', aadhaar: '123456789012', uan: '100200300400', pfApplicable: true, esiApplicable: false, ptState: 'MH' }, bank: { accountNo: '123456789012', ifsc: 'SBIN0001234', accountName: 'Rakesh Kulkarni' }, ...over,
 });
-const OUT = 'docs/erp/screenshots/employees';
+const OUT = evidence('docs/erp/screenshots/employees');
 test('screenshots of the HR pages', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
   const phone = info.project.name === 'mobile';

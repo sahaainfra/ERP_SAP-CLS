@@ -1134,6 +1134,11 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/msg/action-types', g: 'self', k: null, s: null, scope: 'own', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/msg/messages/:id/action-draft', g: 'self', k: null, s: 'parseDraftQuery', scope: 'record', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/msg/messages/:id/to-action', g: 'self', k: null, s: 'parseToAction', scope: 'record', rate: 'write', audit: true },
+  // PACK-41 (ff.msg.pack41): an approval step decided from a chat card; the workflow engine's act checks the step, the assignee and the limits
+  { m: 'POST', p: '/api/v1/msg/messages/:id/approval', g: 'self', k: null, s: 'parseCardAct', scope: 'record', rate: 'write', audit: true },
+  // PACK-43 (ff.msg.pack43): the dispute export (msg.compliance.export, checked in the service, audited with its hash) and the retention of each kind of conversation
+  { m: 'GET', p: '/api/v1/msg/conversations/:id/dispute-export', g: 'permission', k: 'msg.compliance.export', s: 'parseId', scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/msg/retention', g: 'self', k: null, s: null, scope: 'own', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/msg/announcements', g: 'self', k: null, s: 'parseAnnouncementList', scope: 'own', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/msg/announcements', g: 'self', k: null, s: 'parseAnnouncement', scope: 'own', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/msg/announcements/audience', g: 'self', k: null, s: 'parseAnnouncement', scope: 'own', rate: 'read', audit: true },

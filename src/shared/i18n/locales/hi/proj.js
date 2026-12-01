@@ -1065,4 +1065,8 @@ export default {
   'p3.f.type': 'प्रकार',
   'p3.f.stage': 'चरण',
   'p3.f.any': 'कोई भी',
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "gisConfig.geojson": "GeoJSON",
+  "gisConfig.kml": "KML",
+  "risk.emv": "· EMV {emv}",
 };

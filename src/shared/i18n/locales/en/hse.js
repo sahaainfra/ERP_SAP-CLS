@@ -889,4 +889,22 @@ export default {
   "kpi.exc.expiredPermits": "{n} permit(s) expired and not closed",
   "kpi.exc.ppeDue": "{n} PPE item(s) due for replacement",
   "kpi.exc.notInducted": "{n} deployed worker(s) without a valid induction",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "esgPages.kg": "kg",
+  "esgPages.kgCo2e": "kg CO2e",
+  "esgPages.kgco2eKwh": "kgCO2e/kWh",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "induction.lab": "LAB:…",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "jsa.lab": "LAB:…",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "permitMisc.hotConf": "HOT, CONF",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "safetyPages.lab": "LAB:…",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "securityPages.vis": "VIS:…",
+  "securityPages.lab": "LAB:…",
+  "securityPages.cp": "CP:…",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "toolbox.lab": "LAB:…",
 };

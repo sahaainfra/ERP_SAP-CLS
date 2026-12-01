@@ -32,8 +32,9 @@ export function FormSection({ title, columns = 2, collapsible = false, defaultOp
 
 /** The action bar stays at the bottom of the screen while the form scrolls (Save Draft, Submit, Cancel and the draft status). */
 export function ActionBar({ children, status }) {
+  const tt = useT('plat');
   return (
-    <div className="ff-actionbar" role="toolbar" aria-label="Form actions">
+    <div className="ff-actionbar" role="toolbar" aria-label={tt('layout.formActions')}>
       <span className="ff-actionbar-status" aria-live="polite">{status}</span>
       <div className="actions">{children}</div>
     </div>
@@ -54,6 +55,7 @@ export function draftStatus(draft, dirty) {
  * appears so a screen reader announces it. `labelOf(path)` turns 'lines.2.quantity' into 'Items, row 3: Quantity'.
  */
 export function ErrorSummary({ formError, errors, labelOf = (p) => p }) {
+  const tt = useT('plat');
   const ref = useRef(null);
   const entries = Object.entries(errors ?? {});
   useEffect(() => { if (formError || entries.length) ref.current?.focus(); }, [formError, entries.length]);
@@ -66,13 +68,13 @@ export function ErrorSummary({ formError, errors, labelOf = (p) => p }) {
   };
   return (
     <div className="ff-summary" role="alert" tabIndex={-1} ref={ref} data-testid="error-summary">
-      <h2 className="ff-summary-title"><Icon name="erp.state.exception" size={18} /> {formError?.form ?? 'Please correct the fields below.'}</h2>
+      <h2 className="ff-summary-title"><Icon name="erp.state.exception" size={18} /> {formError?.form ?? tt('layout.pleaseCorrectTheFields')}</h2>
       {entries.length > 0 && (
         <ul>
           {entries.map(([path, msg]) => <li key={path}><a href={`#${fieldId(path)}`} onClick={go(path)}>{labelOf(path)}: {msg}</a></li>)}
         </ul>
       )}
-      {formError?.correlationId && <p className="muted small">Correlation ID: <code>{formError.correlationId}</code></p>}
+      {formError?.correlationId && <p className="muted small">{tt('layout.correlationId')}{' '}<code>{formError.correlationId}</code></p>}
     </div>
   );
 }
@@ -98,6 +100,7 @@ export function DraftBanner({ draft, onResume, onDiscard }) {
  * named fields change; the person decides whether to go on.
  */
 export function DuplicateWarning({ check, fields, enabled = true }) {
+  const tt = useT('plat');
   const [debounced, setDebounced] = useState(fields);
   const key = JSON.stringify(fields);
   useEffect(() => { const t = setTimeout(() => setDebounced(JSON.parse(key)), 600); return () => clearTimeout(t); }, [key]);
@@ -113,9 +116,9 @@ export function DuplicateWarning({ check, fields, enabled = true }) {
   if (!matches.length) return null;
   return (
     <div className="ff-dup" role="status" data-testid="duplicate-warning">
-      <strong><Icon name="erp.action.info" size={16} /> This may already exist</strong>
+      <strong><Icon name="erp.action.info" size={16} />{' '}{tt('layout.thisMayAlreadyExist')}</strong>
       <ul>{matches.map((m) => <li key={m.id}>{m.link ? <a href={m.link}>{m.label}</a> : m.label} <span className="muted">({m.reason})</span></li>)}</ul>
-      <span className="muted small">Check before saving; you can still go on if it is a different record.</span>
+      <span className="muted small">{tt('layout.checkBeforeSavingYou')}</span>
     </div>
   );
 }

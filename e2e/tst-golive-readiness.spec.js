@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 30.10 (AC-02, AC-07, T-UI-01, T-UI-02): Go-Live Readiness on a 1280 px desktop and a 360 px phone. The programme manager evaluates
 // the checklist (the board: one column at a time with pills on a phone, a criterion moved through its menu), generates the UAT scripts, a
@@ -66,7 +67,7 @@ test('Go-live readiness board, UAT, dry run and the go/no-go decision', async ({
   await expect(page.getByTestId('gl-item-SUPPORT_MODEL')).toBeVisible();
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.10/${phone ? 'mobile' : 'desktop'}-go-live-readiness-checklist.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.10/${phone ? 'mobile' : 'desktop'}-go-live-readiness-checklist.png`), fullPage: false });
   await checkAppearance(page);
 
   // UAT: the scripts from the build, a business user fails one and raises a defect; the defect is taken into triage

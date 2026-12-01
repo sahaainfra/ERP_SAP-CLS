@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 21.03 in the browser: the commercial manager makes an item-rate work order mapped to the client BOQ and sends it; another commercial manager approves; the subcontractor coordinator records the acceptance; the work order is amended with an added item and approved; the back-to-back margin report shows the items; the work order is closed with its final bill.
-const OUT = 'docs/erp/screenshots/ctr-workorders';
+const OUT = evidence('docs/erp/screenshots/ctr-workorders');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

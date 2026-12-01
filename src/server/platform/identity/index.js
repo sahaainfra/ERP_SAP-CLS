@@ -1,10 +1,10 @@
 import { createVault } from '../integrations/vault.js';
 import { unauthorized } from '../http/errors.js';
 import { createPasswordHasher } from './password.js';
-import { DEFAULT_POLICY, mergePolicy } from './policy.js';
+import { DEFAULT_POLICY, mergePolicy, rolesFingerprint } from './policy.js';
 import { DEV_AUTH_SECRET, hashToken, verifyJwt } from './tokens.js';
 
-export { DEFAULT_POLICY, mergePolicy, policyProblems, passwordProblems, isBreached } from './policy.js';
+export { DEFAULT_POLICY, MANDATORY_MFA_ROLES, mergePolicy, policyProblems, passwordProblems, isBreached, rolesFingerprint } from './policy.js';
 export { createPasswordHasher } from './password.js';
 export { userBlockers } from './blockers.js';
 export { hashToken, newPublicId, newToken, signJwt, verifyJwt } from './tokens.js';
@@ -20,8 +20,8 @@ function createResolver({ db, secret, policyFor, now }) {
   let find = null;
   const lookup = () =>
     (find ??= db.prepare(
-      `SELECT s.id, s.public_id, s.user_id, s.company_id, s.last_seen_at, s.expires_at, s.auth_method, u.username, u.roles_json, u.status
-     FROM iam_sessions s JOIN iam_users u ON u.id = s.user_id
+      `SELECT s.id, s.public_id, s.user_id, s.company_id, s.last_seen_at, s.expires_at, s.auth_method, r.roles_fingerprint, u.username, u.roles_json, u.status
+     FROM iam_sessions s JOIN iam_users u ON u.id = s.user_id LEFT JOIN iam_session_roles r ON r.session_id = s.id
      WHERE s.public_id = ? AND s.revoked_at IS NULL`,
     ));
   return {
@@ -36,6 +36,12 @@ function createResolver({ db, secret, policyFor, now }) {
       if (s.expires_at <= stamp || now() - Date.parse(s.last_seen_at) > idleMs) {
         db.prepare("UPDATE iam_sessions SET revoked_at = ?, revoked_reason = ?, revoked_by = 'system' WHERE id = ? AND revoked_at IS NULL").run(stamp, s.expires_at <= stamp ? 'expired' : 'idle', s.id);
         throw unauthorized('You were signed out because the session timed out. Sign in again.');
+      }
+      // PACK-46: a session opened with other roles ends, so a role granted or taken away needs a fresh sign-in (with MFA when the new role needs it).
+      // Only sessions opened while ff.iam.pack46 was on carry the fingerprint.
+      if (s.roles_fingerprint != null && s.roles_fingerprint !== rolesFingerprint(s.roles_json)) {
+        db.prepare("UPDATE iam_sessions SET revoked_at = ?, revoked_reason = 'roles_changed', revoked_by = 'system' WHERE id = ? AND revoked_at IS NULL").run(stamp, s.id);
+        throw unauthorized('Your roles were changed. Sign in again.');
       }
       if (now() - Date.parse(s.last_seen_at) > TOUCH_EVERY_MS) db.prepare('UPDATE iam_sessions SET last_seen_at = ? WHERE id = ?').run(stamp, s.id);
       const roles = JSON.parse(s.roles_json);

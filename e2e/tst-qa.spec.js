@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { evidence } from './output.js';
 
 // Parts 30.04-30.06 (AC-01, AC-02, AC-07, T-UI-01, T-UI-02): Test Coverage & Results with the sandbox tab, Security Findings & Remediation
 // and Performance Test Results on a 1280 px desktop and a 360 px phone. The QA lead syncs the catalogue and records a run, reads the coverage
@@ -71,7 +72,7 @@ test('Test programme, security findings and performance consoles', async ({ page
   await expect(page.getByTestId('tc-workflow')).toContainText('100');
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.04/${phone ? 'mobile' : 'desktop'}-test-coverage-results.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.04/${phone ? 'mobile' : 'desktop'}-test-coverage-results.png`), fullPage: false });
   await checkAppearance(page);
   await page.goto('/admin/test-coverage?part=30.04#tests');
   await expect(page.locator('[data-testid="tc-test"][data-result="PASS"]').first()).toBeVisible();
@@ -90,7 +91,7 @@ test('Test programme, security findings and performance consoles', async ({ page
   await expect(page.getByTestId('sx-blocker')).toHaveCount(1);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.05/${phone ? 'mobile' : 'desktop'}-security-findings-remediation.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.05/${phone ? 'mobile' : 'desktop'}-security-findings-remediation.png`), fullPage: false });
   await checkAppearance(page);
   await cardsOnPhone('sx-table');
   await page.goto(`/admin/security-findings?finding=${finding.id}`);
@@ -115,7 +116,7 @@ test('Test programme, security findings and performance consoles', async ({ page
   await expect(page.getByTestId('pf-memory-chart')).toBeVisible();
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/30.06/${phone ? 'mobile' : 'desktop'}-performance-test-results.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/30.06/${phone ? 'mobile' : 'desktop'}-performance-test-results.png`), fullPage: false });
   await checkAppearance(page);
   await cardsOnPhone('pf-results');
   if (phone) { await page.getByTestId('pf-params-open').click(); await expect(page.getByTestId('pf-params')).toBeVisible(); await page.getByTestId('pf-params-close').click(); }

@@ -74,3 +74,10 @@ test('BR-AUD-007 an installation that calls itself staging or production refuses
   // a test or development installation keeps the headers
   assert.equal(loadConfig({ NODE_ENV: 'test', ERP_ENVIRONMENT: 'test', DATABASE_PATH: 'x' }).authMode, 'dev-headers');
 });
+
+test('D-910 an empty variable is unset: compose passes optional secrets as "" and the configuration accepts that', () => {
+  const c = loadConfig({ NODE_ENV: 'test', DATABASE_PATH: ':memory:', BACKUP_KEY: '', VAULT_KEY: '', FILE_URL_SECRET: '', HEALTH_TOKEN: '' });
+  assert.equal(c.backupKey, null);
+  assert.equal(c.healthToken, null);
+  assert.throws(() => loadConfig({ NODE_ENV: 'test', DATABASE_PATH: ':memory:', BACKUP_KEY: 'short' }), /BACKUP_KEY/, 'a value that is set is still checked');
+});

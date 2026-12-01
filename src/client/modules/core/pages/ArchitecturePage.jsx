@@ -4,21 +4,24 @@ import Markdown from '../../../platform/Markdown.jsx';
 import { headingText, parseMarkdown, slug } from '../../../platform/markdown.js';
 import { toCsv } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const SKELETON = [0, 1, 2, 3, 4];
 
 function Problem({ title, children, error, onRetry }) {
+  const t = useT('core');
   return (
     <div className={`state ${onRetry ? 'state-error' : ''}`} role="alert">
       <h2>{title}</h2>
       {children}
-      {error?.correlationId && <p className="muted">Correlation ID: <code>{error.correlationId}</code></p>}
-      {onRetry && <button type="button" className="btn" onClick={onRetry}>Try again</button>}
+      {error?.correlationId && <p className="muted">{t('architecture.correlationId')}{' '}<code>{error.correlationId}</code></p>}
+      {onRetry && <button type="button" className="btn" onClick={onRetry}>{t('architecture.tryAgain')}</button>}
     </div>
   );
 }
 
 export default function ArchitecturePage() {
+  const t = useT('core');
   const query = useArchitecture();
   const [filter, setFilter] = useState('');
   const d = query.data;
@@ -48,48 +51,48 @@ export default function ArchitecturePage() {
     const e = query.error;
     if (e.status === 403) {
       body = (
-        <Problem title="You do not have access to the architecture guide">
-          <p>It needs the core.arch.view permission (System Administrator or IT Administrator).</p>
+        <Problem title={t('architecture.youDoNotHave')}>
+          <p>{t('architecture.itNeedsTheCore')}</p>
         </Problem>
       );
     } else if (e.status === 404) {
       body = (
-        <Problem title="The architecture guide is not enabled" error={e}>
+        <Problem title={t('architecture.theArchitectureGuideIs')} error={e}>
           <p>{e.message}</p>
         </Problem>
       );
     } else {
       body = (
-        <Problem title="Could not load the architecture guide" error={e} onRetry={() => query.refetch()}>
+        <Problem title={t('architecture.couldNotLoadThe')} error={e} onRetry={() => query.refetch()}>
           <p>{e.message}</p>
         </Problem>
       );
     }
   } else if (!d) {
     body = (
-      <div className="skeleton" aria-busy="true" aria-label="Loading the architecture guide">
+      <div className="skeleton" aria-busy="true" aria-label={t('architecture.loadingTheArchitectureGuide')}>
         {SKELETON.map((i) => <div key={i} className="skeleton-row" />)}
       </div>
     );
   } else {
     body = (
       <>
-        <nav aria-label="On this page" className="toc">
-          <strong>On this page</strong>
+        <nav aria-label={t('architecture.onThisPage')} className="toc">
+          <strong>{t('architecture.onThisPage')}</strong>
           <ul>
             {contents.map((c) => <li key={c.id}><a href={`#${c.id}`}>{c.text}</a></li>)}
-            <li><a href="#modules-in-this-installation">Modules in this installation</a></li>
-            <li><a href="#error-codes">Error codes</a></li>
-            <li><a href="#pagination-contract">Pagination contract</a></li>
+            <li><a href="#modules-in-this-installation">{t('architecture.modulesInThisInstallation')}</a></li>
+            <li><a href="#error-codes">{t('architecture.errorCodes')}</a></li>
+            <li><a href="#pagination-contract">{t('architecture.paginationContract')}</a></li>
           </ul>
         </nav>
 
         <Markdown source={d.markdown} />
 
-        <h2 id="modules-in-this-installation">Modules in this installation</h2>
+        <h2 id="modules-in-this-installation">{t('architecture.modulesInThisInstallation')}</h2>
         <div className="table-wrap">
           <table data-testid="modules-table">
-            <thead><tr><th>Module</th><th>Name</th><th>API prefix</th><th>Resources</th><th>Tables</th><th>Status</th></tr></thead>
+            <thead><tr><th>{t('architecture.module')}</th><th>{t('architecture.name')}</th><th>{t('architecture.apiPrefix')}</th><th>{t('architecture.resources')}</th><th>{t('architecture.tables')}</th><th>{t('architecture.status')}</th></tr></thead>
             <tbody>
               {d.modules.map((m) => (
                 <tr key={m.code}>
@@ -105,23 +108,23 @@ export default function ArchitecturePage() {
           </table>
         </div>
 
-        <h2 id="error-codes">Error codes</h2>
+        <h2 id="error-codes">{t('architecture.errorCodes')}</h2>
         <div className="toolbar">
           <label className="field field-inline">
-            <span className="sr-only">Filter error codes</span>
-            <input type="search" placeholder="Filter by code, status or text" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <span className="sr-only">{t('architecture.filterErrorCodes')}</span>
+            <input type="search" placeholder={t('architecture.filterByCodeStatus')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           </label>
-          <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}>Export CSV</button>
+          <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}>{t('architecture.exportCsv')}</button>
         </div>
         {codes.length === 0 ? (
           <div className="state">
-            <h3>No error code matches</h3>
-            <button type="button" className="btn" onClick={() => setFilter('')}>Clear filter</button>
+            <h3>{t('architecture.noErrorCodeMatches')}</h3>
+            <button type="button" className="btn" onClick={() => setFilter('')}>{t('architecture.clearFilter')}</button>
           </div>
         ) : (
           <div className="table-wrap">
             <table data-testid="error-codes-table">
-              <thead><tr><th>Code</th><th>HTTP</th><th>Meaning</th><th>What to do</th></tr></thead>
+              <thead><tr><th>{t('architecture.code')}</th><th>{t('architecture.http')}</th><th>{t('architecture.meaning')}</th><th>{t('architecture.whatToDo')}</th></tr></thead>
               <tbody>
                 {codes.map((e) => (
                   <tr key={e.code}>
@@ -136,18 +139,18 @@ export default function ArchitecturePage() {
           </div>
         )}
 
-        <h2 id="pagination-contract">Pagination contract</h2>
-        <p>Maximum page size <strong>{d.pagination.limits.maxPageSize}</strong>, default {d.pagination.limits.defaultPageSize}. Query parameters:</p>
+        <h2 id="pagination-contract">{t('architecture.paginationContract')}</h2>
+        <p>{t('architecture.maximumPageSize')}{' '}<strong>{d.pagination.limits.maxPageSize}</strong>{t('architecture.defaultQueryParameters', { defaultPageSize: d.pagination.limits.defaultPageSize ?? '' })}</p>
         <ul>{d.pagination.request.map((r) => <li key={r}>{r}</li>)}</ul>
-        <p>Response: <code>{d.pagination.response}</code></p>
+        <p>{t('architecture.response')}{' '}<code>{d.pagination.response}</code></p>
       </>
     );
   }
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Technical Console &rsaquo; Architecture</nav>
-      <PageHeader id="page-title" title={"Architecture & API Conventions Guide"} subtitle={"For developers and administrators. Rendered from docs/erp/ARCHITECTURE.md."} />
+      <nav aria-label={t('architecture.breadcrumb')} className="breadcrumb">{t('architecture.administrationTechnicalConsoleArchitecture')}</nav>
+      <PageHeader id="page-title" title={t('architecture.architectureApiConventionsGuide')} subtitle={t('architecture.forDevelopersAndAdministrators')} />
       {body}
     </section>
   );

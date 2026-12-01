@@ -8,6 +8,7 @@ import { toCsv } from '../../../platform/format.js';
 import { todayIST } from '../../../../shared/dates.js';
 import { Field, FormDialog, Link, QueryState, can, downloadCsv, errorInfo, navigateTo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const POLICIES = [['half_up', 'Half up (commercial)'], ['bankers', "Banker's (half even, statutory)"], ['down', 'Down'], ['up', 'Up']];
 const OWNERS = ['boq', 'billing', 'stores', 'tax', 'payroll', 'finance', 'projects', 'core'];
@@ -16,30 +17,31 @@ const json = (v) => JSON.stringify(v, null, 2);
 
 /** The fields of a formula version, shared by "new formula", "new version" and "edit draft". Values arrive and leave as text. */
 function VersionFields({ base, error, withCode = false }) {
+  const t = useT('core');
   return (
     <>
       {withCode && (
         <>
-          <Field label="Code" name="code" error={error} hint="module.name in lower case, for example boq.line_amount"><input name="code" required /></Field>
-          <Field label="Owning module" name="ownerModule" error={error}><select name="ownerModule" defaultValue="boq">{OWNERS.map((o) => <option key={o}>{o}</option>)}</select></Field>
-          <label className="check"><input name="financial" type="checkbox" /> Financial formula (the CFO also approves new versions)</label>
+          <Field label={t('formulaRegistry.code')} name="code" error={error} hint="module.name in lower case, for example boq.line_amount"><input name="code" required /></Field>
+          <Field label={t('formulaRegistry.owningModule')} name="ownerModule" error={error}><select name="ownerModule" defaultValue="boq">{OWNERS.map((o) => <option key={o}>{o}</option>)}</select></Field>
+          <label className="check"><input name="financial" type="checkbox" />{' '}{t('formulaRegistry.financialFormulaTheCfo')}</label>
         </>
       )}
-      <Field label="Description" name="description" error={error}><input name="description" required minLength={5} maxLength={300} defaultValue={base?.description ?? ''} /></Field>
-      <Field label="Formula" name="expression" error={error} hint="One step per line: name = expression. Functions: round, min, max, abs, floor, ceil, if, percent, sum. # starts a comment.">
+      <Field label={t('formulaRegistry.description')} name="description" error={error}><input name="description" required minLength={5} maxLength={300} defaultValue={base?.description ?? ''} /></Field>
+      <Field label={t('formulaRegistry.formula')} name="expression" error={error} hint="One step per line: name = expression. Functions: round, min, max, abs, floor, ceil, if, percent, sum. # starts a comment.">
         <textarea name="expression" rows="7" required className="mono" defaultValue={base?.expression ?? ''} />
       </Field>
-      <Field label="Inputs (JSON)" name="inputs" error={error} hint='[{ "name": "quantity", "type": "quantity", "min": "0" }]. Types: money, rate, quantity, percent, decimal, integer, string, boolean'>
+      <Field label={t('formulaRegistry.inputsJson')} name="inputs" error={error} hint='[{ "name": "quantity", "type": "quantity", "min": "0" }]. Types: money, rate, quantity, percent, decimal, integer, string, boolean'>
         <textarea name="inputs" rows="5" required className="mono" defaultValue={json(base?.inputs ?? [])} />
       </Field>
-      <Field label="Outputs (JSON)" name="outputs" error={error} hint='[{ "name": "amount", "type": "money" }] - each must be a step of the formula'>
+      <Field label={t('formulaRegistry.outputsJson')} name="outputs" error={error} hint='[{ "name": "amount", "type": "money" }] - each must be a step of the formula'>
         <textarea name="outputs" rows="3" required className="mono" defaultValue={json(base?.outputs ?? [])} />
       </Field>
       <div className="row">
-        <Field label="Rounding" name="roundingPolicy" error={error}><select name="roundingPolicy" defaultValue={base?.roundingPolicy ?? 'half_up'}>{POLICIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
-        <Field label="Effective from" name="effectiveFrom" error={error} hint="Today or later"><input name="effectiveFrom" type="date" required defaultValue={base?.effectiveFrom && base.effectiveFrom >= todayIST() ? base.effectiveFrom : todayIST()} /></Field>
+        <Field label={t('formulaRegistry.rounding')} name="roundingPolicy" error={error}><select name="roundingPolicy" defaultValue={base?.roundingPolicy ?? 'half_up'}>{POLICIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.effectiveFrom')} name="effectiveFrom" error={error} hint="Today or later"><input name="effectiveFrom" type="date" required defaultValue={base?.effectiveFrom && base.effectiveFrom >= todayIST() ? base.effectiveFrom : todayIST()} /></Field>
       </div>
-      <Field label="Test cases (JSON)" name="tests" error={error} hint='[{ "inputs": { ... }, "expect": { "amount": "1265.43" } }] - a version needs passing tests before it can be compared or activated'>
+      <Field label={t('formulaRegistry.testCasesJson')} name="tests" error={error} hint='[{ "inputs": { ... }, "expect": { "amount": "1265.43" } }] - a version needs passing tests before it can be compared or activated'>
         <textarea name="tests" rows="5" className="mono" defaultValue={json(base?.tests ?? [])} />
       </Field>
     </>
@@ -66,6 +68,7 @@ function readVersionForm(f, withCode) {
 }
 
 function TestBench({ code, version }) {
+  const t = useT('core');
   const test = useTestFormula();
   const [values, setValues] = useState({});
   const [error, setError] = useState(null);
@@ -87,27 +90,27 @@ function TestBench({ code, version }) {
   };
   return (
     <section aria-labelledby="bench-title" className="card">
-      <h3 id="bench-title">Test bench - version {version.version}</h3>
-      <form onSubmit={run} className="form-grid" aria-label="Test bench">
+      <h3 id="bench-title">{t('formulaRegistry.testBenchVersion', { version: version.version ?? '' })}</h3>
+      <form onSubmit={run} className="form-grid" aria-label={t('formulaRegistry.testBench')}>
         {version.inputs.map((i) => (
           <Field key={i.name} label={`${i.label ?? i.name} (${i.type})`} name={i.name} error={error}>
             {i.allowed ? (
-              <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">Select</option>{i.allowed.map((a) => <option key={a}>{a}</option>)}</select>
+              <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">{t('formulaRegistry.select')}</option>{i.allowed.map((a) => <option key={a}>{a}</option>)}</select>
             ) : i.type === 'boolean' ? (
-              <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">Select</option><option>true</option><option>false</option></select>
+              <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">{t('formulaRegistry.select')}</option><option>{t('formulaRegistry.true')}</option><option>{t('formulaRegistry.false')}</option></select>
             ) : (
               <input value={values[i.name] ?? ''} onChange={set(i.name)} inputMode="decimal" data-testid={`bench-${i.name}`} />
             )}
           </Field>
         ))}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={test.isPending}>{test.isPending ? 'Calculating...' : 'Calculate'}</button></div>
+        <div className="actions"><button type="submit" className="btn btn-primary" disabled={test.isPending}>{test.isPending ? t('formulaRegistry.calculating') : t('formulaRegistry.calculate')}</button></div>
       </form>
-      {error && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
+      {error && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('formulaRegistry.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
       {test.data && !error && (
         <div data-testid="bench-result">
-          <h4>Result</h4>
+          <h4>{t('formulaRegistry.result')}</h4>
           <ul className="plain">{Object.entries(test.data.result).map(([k, v]) => <li key={k}><code>{k}</code> = <strong data-testid={`result-${k}`}>{v}</strong></li>)}</ul>
-          <details open><summary>Show calculation</summary><TraceView trace={test.data.trace} /></details>
+          <details open><summary>{t('formulaRegistry.showCalculation')}</summary><TraceView trace={test.data.trace} /></details>
         </div>
       )}
     </section>
@@ -115,6 +118,7 @@ function TestBench({ code, version }) {
 }
 
 function Units({ canManage }) {
+  const t = useT('core');
   const uoms = useUoms();
   const [item, setItem] = useState('');
   const conversions = useConversions(item);
@@ -147,57 +151,58 @@ function Units({ canManage }) {
   };
   return (
     <details className="card" data-testid="units-panel">
-      <summary><strong>Units of measure and conversions</strong></summary>
-      <p className="muted small">An item-specific factor (a bag of cement, a bar of steel by diameter) beats the generic one for the same pair, and conversions chain: BAG to KG with the item factor, then KG to MT with the generic one.</p>
-      <form onSubmit={run} className="row" aria-label="Convert units">
-        <Field label="Quantity" name="quantity" error={error}><input value={bench.quantity} onChange={(e) => setBench({ ...bench, quantity: e.target.value })} inputMode="decimal" /></Field>
-        <Field label="From" name="from" error={error}><select value={bench.from} onChange={(e) => setBench({ ...bench, from: e.target.value })} data-testid="conv-from">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="To" name="to" error={error}><select value={bench.to} onChange={(e) => setBench({ ...bench, to: e.target.value })} data-testid="conv-to">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="Item code (optional)" name="itemCode" error={error}><input value={bench.itemCode} onChange={(e) => setBench({ ...bench, itemCode: e.target.value })} data-testid="conv-item" /></Field>
-        <button type="submit" className="btn btn-primary" disabled={convert.isPending}>Convert</button>
+      <summary><strong>{t('formulaRegistry.unitsOfMeasureAnd')}</strong></summary>
+      <p className="muted small">{t('formulaRegistry.anItemSpecificFactor')}</p>
+      <form onSubmit={run} className="row" aria-label={t('formulaRegistry.convertUnits')}>
+        <Field label={t('formulaRegistry.quantity')} name="quantity" error={error}><input value={bench.quantity} onChange={(e) => setBench({ ...bench, quantity: e.target.value })} inputMode="decimal" /></Field>
+        <Field label={t('formulaRegistry.from')} name="from" error={error}><select value={bench.from} onChange={(e) => setBench({ ...bench, from: e.target.value })} data-testid="conv-from">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.to')} name="to" error={error}><select value={bench.to} onChange={(e) => setBench({ ...bench, to: e.target.value })} data-testid="conv-to">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.itemCodeOptional')} name="itemCode" error={error}><input value={bench.itemCode} onChange={(e) => setBench({ ...bench, itemCode: e.target.value })} data-testid="conv-item" /></Field>
+        <button type="submit" className="btn btn-primary" disabled={convert.isPending}>{t('formulaRegistry.convert')}</button>
       </form>
       {error && <p className="field-error" role="alert">{error.form}</p>}
       {convert.data && !error && (
         <p data-testid="conv-result" role="status">
           <strong>{convert.data.result}</strong> {bench.to}
-          <span className="muted small"> via {convert.data.path.length === 0 ? 'no conversion needed' : convert.data.path.map((p) => `${p.from} x ${p.factor} = ${p.to} (${p.source})`).join(', then ')}</span>
+          <span className="muted small">{' '}{t('formulaRegistry.via')}{' '}{convert.data.path.length === 0 ? t('formulaRegistry.noConversionNeeded') : convert.data.path.map((p) => `${p.from} x ${p.factor} = ${p.to} (${p.source})`).join(', then ')}</span>
         </p>
       )}
       <div className="toolbar">
-        <label className="field field-inline"><span>Show factors for item</span><input value={item} onChange={(e) => setItem(e.target.value)} placeholder="all generic factors" /></label>
-        <button type="button" className="btn" disabled={!canManage} title={canManage ? '' : 'Needs core.calc.manage'} onClick={() => { setError(null); dialog.current?.showModal(); }}>Add conversion</button>
+        <label className="field field-inline"><span>{t('formulaRegistry.showFactorsForItem')}</span><input value={item} onChange={(e) => setItem(e.target.value)} placeholder={t('formulaRegistry.allGenericFactors')} /></label>
+        <button type="button" className="btn" disabled={!canManage} title={canManage ? '' : t('formulaRegistry.needsCoreCalcManage')} onClick={() => { setError(null); dialog.current?.showModal(); }}>{t('formulaRegistry.addConversion')}</button>
       </div>
       <p role="status" className="notice">{notice}</p>
       <QueryState query={conversions} what="conversions" permission="core.calc.view" />
       {conversions.data && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Conversion factors</caption>
-            <thead><tr><th>1 of</th><th>equals</th><th>of</th><th>Applies to</th><th /></tr></thead>
+            <caption className="sr-only">{t('formulaRegistry.conversionFactors')}</caption>
+            <thead><tr><th>{t('formulaRegistry.n1Of')}</th><th>{t('formulaRegistry.equals')}</th><th>{t('formulaRegistry.of')}</th><th>{t('formulaRegistry.appliesTo')}</th><th /></tr></thead>
             <tbody>
               {conversions.data.map((c) => (
                 <tr key={c.id}>
                   <td data-label="1 of">{c.from}</td><td data-label="equals" className="num">{c.factor}</td><td data-label="of">{c.to}</td>
-                  <td data-label="Applies to"><span className={`chip ${c.scope === 'item' ? 'chip-status-open' : 'chip-off'}`}>{c.scope === 'item' ? c.itemCode : 'every item'}</span></td>
-                  <td>{canManage && <button type="button" className="link" onClick={() => remove.mutate(c.id)} aria-label={`Remove ${c.from} to ${c.to} for ${c.itemCode ?? 'every item'}`}>Remove</button>}</td>
+                  <td data-label="Applies to"><span className={`chip ${c.scope === 'item' ? 'chip-status-open' : 'chip-off'}`}>{c.scope === 'item' ? c.itemCode : t('formulaRegistry.everyItem')}</span></td>
+                  <td>{canManage && <button type="button" className="link" onClick={() => remove.mutate(c.id)} aria-label={`Remove ${c.from} to ${c.to} for ${c.itemCode ?? 'every item'}`}>{t('formulaRegistry.remove')}</button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <FormDialog dialogRef={dialog} title="Add a conversion factor" error={error} busy={create.isPending} submitLabel="Add" onSubmit={add}>
-        <Field label="From unit" name="from" error={error}><select name="from">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="To unit" name="to" error={error}><select name="to">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="1 from unit equals (factor)" name="factor" error={error} hint="for example 50 for 1 BAG = 50 KG"><input name="factor" required inputMode="decimal" /></Field>
-        <Field label="Item code (leave empty for every item)" name="itemCode" error={error}><input name="itemCode" maxLength={40} /></Field>
+      <FormDialog dialogRef={dialog} title={t('formulaRegistry.addAConversionFactor')} error={error} busy={create.isPending} submitLabel="Add" onSubmit={add}>
+        <Field label={t('formulaRegistry.fromUnit')} name="from" error={error}><select name="from">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.toUnit')} name="to" error={error}><select name="to">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.n1FromUnitEquals')} name="factor" error={error} hint="for example 50 for 1 BAG = 50 KG"><input name="factor" required inputMode="decimal" /></Field>
+        <Field label={t('formulaRegistry.itemCodeLeaveEmpty')} name="itemCode" error={error}><input name="itemCode" maxLength={40} /></Field>
       </FormDialog>
     </details>
   );
 }
 
 export default function FormulaRegistryPage({ session }) {
-  usePageTitle('Formula Registry');
+  const t = useT('core');
+  usePageTitle(t('formulaRegistry.formulaRegistry'));
   const canManage = can(session, 'core.calc.manage');
   const [q, setQ] = useState('');
   const [owner, setOwner] = useState('');
@@ -269,31 +274,31 @@ export default function FormulaRegistryPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Calculations &rsaquo; Formula Registry</nav>
-      <PageHeader id="page-title" title={"Formula Registry"} actions={<><Link to="/admin/formulas/shadow">Shadow comparison</Link><button type="button" className="btn" onClick={exportCsv} disabled={formulas.length === 0}>Export CSV</button><button type="button" className="btn btn-primary" disabled={!canManage} title={canManage ? '' : 'Needs core.calc.manage (System Administrator)'} onClick={() => openForm('formula')}>New formula</button></>} subtitle={"Every business calculation is registered here once, with exact decimal arithmetic, a rounding policy and versions. A version that is active can never be edited: a new version is drafted, tested, optionally compared in shadow mode, and activated only after approval."} />
+      <nav aria-label={t('formulaRegistry.breadcrumb')} className="breadcrumb">{t('formulaRegistry.administrationCalculationsFormulaRegistry')}</nav>
+      <PageHeader id="page-title" title={t('formulaRegistry.formulaRegistry')} actions={<><Link to="/admin/formulas/shadow">{t('formulaRegistry.shadowComparison')}</Link><button type="button" className="btn" onClick={exportCsv} disabled={formulas.length === 0}>{t('formulaRegistry.exportCsv')}</button><button type="button" className="btn btn-primary" disabled={!canManage} title={canManage ? '' : t('formulaRegistry.needsCoreCalcManage2')} onClick={() => openForm('formula')}>{t('formulaRegistry.newFormula')}</button></>} subtitle={t('formulaRegistry.everyBusinessCalculationIs')} />
       <p role="status" className="notice">{notice}</p>
 
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search formulas</span><input type="search" placeholder="Search code or description" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <label className="field field-inline"><span>Owner</span><select value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">All</option>{OWNERS.map((o) => <option key={o}>{o}</option>)}</select></label>
+        <label className="field field-inline"><span className="sr-only">{t('formulaRegistry.searchFormulas')}</span><input type="search" placeholder={t('formulaRegistry.searchCodeOrDescription')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="field field-inline"><span>{t('formulaRegistry.owner')}</span><select value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">{t('formulaRegistry.all')}</option>{OWNERS.map((o) => <option key={o}>{o}</option>)}</select></label>
       </div>
       <QueryState query={list} what="the formula registry" permission="core.calc.view" />
-      {list.data && formulas.length === 0 && <div className="state"><h2>No formulas match</h2><p>{q || owner ? 'Nothing matches those filters.' : 'No formula is registered yet.'}</p>{(q || owner) && <button type="button" className="btn" onClick={() => { setQ(''); setOwner(''); }}>Clear filters</button>}</div>}
+      {list.data && formulas.length === 0 && <div className="state"><h2>{t('formulaRegistry.noFormulasMatch')}</h2><p>{q || owner ? t('formulaRegistry.nothingMatchesThoseFilters') : t('formulaRegistry.noFormulaIsRegistered')}</p>{(q || owner) && <button type="button" className="btn" onClick={() => { setQ(''); setOwner(''); }}>{t('formulaRegistry.clearFilters')}</button>}</div>}
       {formulas.length > 0 && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Registered formulas</caption>
-            <thead><tr><th>Formula</th><th>Owner</th><th>Rounding</th><th className="num">In force</th><th className="num">Latest</th><th>Pending</th><th /></tr></thead>
+            <caption className="sr-only">{t('formulaRegistry.registeredFormulas')}</caption>
+            <thead><tr><th>{t('formulaRegistry.formula')}</th><th>{t('formulaRegistry.owner')}</th><th>{t('formulaRegistry.rounding')}</th><th className="num">{t('formulaRegistry.inForce')}</th><th className="num">{t('formulaRegistry.latest')}</th><th>{t('formulaRegistry.pending')}</th><th /></tr></thead>
             <tbody>
               {formulas.map((f) => (
                 <tr key={f.code} className={code === f.code ? 'row-selected' : ''} data-testid={`formula-${f.code}`}>
-                  <td data-label="Formula"><code>{f.code}</code>{f.financial && <span className="chip chip-off"> financial</span>}<div className="muted small">{f.description}</div></td>
+                  <td data-label="Formula"><code>{f.code}</code>{f.financial && <span className="chip chip-off">{' '}{t('formulaRegistry.financial')}</span>}<div className="muted small">{f.description}</div></td>
                   <td data-label="Owner">{f.ownerModule}</td>
-                  <td data-label="Rounding">{f.roundingPolicy === 'bankers' ? "Banker's" : f.roundingPolicy.replace('_', ' ')}</td>
+                  <td data-label="Rounding">{f.roundingPolicy === 'bankers' ? t('formulaRegistry.bankerS') : f.roundingPolicy.replace('_', ' ')}</td>
                   <td data-label="In force" className="num">{f.currentVersion ? `v${f.currentVersion}` : '-'}</td>
                   <td data-label="Latest" className="num">v{f.latestVersion}</td>
-                  <td data-label="Pending">{f.hasDraft && <span className="chip chip-status-soft-closed">draft</span>} {f.hasShadow && <span className="chip chip-status-open">shadow</span>}</td>
-                  <td><button type="button" className="link" onClick={() => { setCode(f.code); setVersionNo(null); }} aria-label={`Open ${f.code}`}>Open</button></td>
+                  <td data-label="Pending">{f.hasDraft && <span className="chip chip-status-soft-closed">{t('formulaRegistry.draft')}</span>} {f.hasShadow && <span className="chip chip-status-open">{t('formulaRegistry.shadow')}</span>}</td>
+                  <td><button type="button" className="link" onClick={() => { setCode(f.code); setVersionNo(null); }} aria-label={`Open ${f.code}`}>{t('formulaRegistry.open')}</button></td>
                 </tr>
               ))}
             </tbody>
@@ -308,19 +313,19 @@ export default function FormulaRegistryPage({ session }) {
             <>
               <div className="page-head">
                 <h2 id="detail-title"><code>{detail.data.code}</code></h2>
-                <button type="button" className="btn" disabled={!canManage} onClick={() => openForm('version')} title={canManage ? '' : 'Needs core.calc.manage'}>New version</button>
+                <button type="button" className="btn" disabled={!canManage} onClick={() => openForm('version')} title={canManage ? '' : t('formulaRegistry.needsCoreCalcManage')}>{t('formulaRegistry.newVersion')}</button>
               </div>
-              <p className="muted">{detail.data.description}. Owner: {detail.data.ownerModule}. New versions are approved by <strong>{detail.data.approvalChain.join(', then ')}</strong>.</p>
+              <p className="muted">{detail.data.description}{t('formulaRegistry.ownerNewVersionsAre', { ownerModule: detail.data.ownerModule ?? '' })}{' '}<strong>{detail.data.approvalChain.join(', then ')}</strong>.</p>
               <div className="table-wrap">
                 <table>
-                  <caption className="sr-only">Versions of {detail.data.code}</caption>
-                  <thead><tr><th>Version</th><th>State</th><th>From</th><th>To</th><th>Activated by</th><th /></tr></thead>
+                  <caption className="sr-only">{t('formulaRegistry.versionsOf', { code: detail.data.code ?? '' })}</caption>
+                  <thead><tr><th>{t('formulaRegistry.version')}</th><th>{t('formulaRegistry.state')}</th><th>{t('formulaRegistry.from')}</th><th>{t('formulaRegistry.to')}</th><th>{t('formulaRegistry.activatedBy')}</th><th /></tr></thead>
                   <tbody>
                     {versions.map((v) => (
                       <tr key={v.version} className={v.version === selected.version ? 'row-selected' : ''} data-testid={`version-${v.version}`}>
                         <td data-label="Version"><button type="button" className="link" onClick={() => setVersionNo(v.version)} aria-label={`Show version ${v.version}`}>v{v.version}</button></td>
-                        <td data-label="State"><span className={`chip ${STATE_CHIP[v.state]}`}>{v.state}</span>{v.activationRequestId ? <div className="muted small">activation requested</div> : null}</td>
-                        <td data-label="From">{v.effectiveFrom}</td><td data-label="To">{v.effectiveTo ?? 'open'}</td><td data-label="Activated by">{v.activatedBy ?? '-'}</td>
+                        <td data-label="State"><span className={`chip ${STATE_CHIP[v.state]}`}>{v.state}</span>{v.activationRequestId ? <div className="muted small">{t('formulaRegistry.activationRequested')}</div> : null}</td>
+                        <td data-label="From">{v.effectiveFrom}</td><td data-label="To">{v.effectiveTo ?? t('formulaRegistry.open2')}</td><td data-label="Activated by">{v.activatedBy ?? '-'}</td>
                         <td />
                       </tr>
                     ))}
@@ -328,28 +333,28 @@ export default function FormulaRegistryPage({ session }) {
                 </table>
               </div>
 
-              <h3>Version {selected.version}</h3>
+              <h3>{t('formulaRegistry.version2', { version: selected.version ?? '' })}</h3>
               <p>{selected.description}</p>
               <pre className="payload" data-testid="expression">{selected.expression}</pre>
               <div className="table-wrap">
                 <table>
-                  <caption className="sr-only">Inputs and outputs</caption>
-                  <thead><tr><th>Kind</th><th>Name</th><th>Type</th><th>Rule</th></tr></thead>
+                  <caption className="sr-only">{t('formulaRegistry.inputsAndOutputs')}</caption>
+                  <thead><tr><th>{t('formulaRegistry.kind')}</th><th>{t('formulaRegistry.name')}</th><th>{t('formulaRegistry.type')}</th><th>{t('formulaRegistry.rule')}</th></tr></thead>
                   <tbody>
-                    {selected.inputs.map((i) => <tr key={`i-${i.name}`}><td data-label="Kind">input</td><td data-label="Name"><code>{i.name}</code></td><td data-label="Type">{i.type}</td><td data-label="Rule">{[i.min !== undefined && `min ${i.min}`, i.max !== undefined && `max ${i.max}`, i.allowed && `one of ${i.allowed.join(', ')}`].filter(Boolean).join('; ') || '-'}</td></tr>)}
-                    {selected.outputs.map((o) => <tr key={`o-${o.name}`}><td data-label="Kind">output</td><td data-label="Name"><code>{o.name}</code></td><td data-label="Type">{o.type}</td><td data-label="Rule">{o.label ?? '-'}</td></tr>)}
+                    {selected.inputs.map((i) => <tr key={`i-${i.name}`}><td data-label="Kind">{t('formulaRegistry.input')}</td><td data-label="Name"><code>{i.name}</code></td><td data-label="Type">{i.type}</td><td data-label="Rule">{[i.min !== undefined && `min ${i.min}`, i.max !== undefined && `max ${i.max}`, i.allowed && `one of ${i.allowed.join(', ')}`].filter(Boolean).join('; ') || '-'}</td></tr>)}
+                    {selected.outputs.map((o) => <tr key={`o-${o.name}`}><td data-label="Kind">{t('formulaRegistry.output')}</td><td data-label="Name"><code>{o.name}</code></td><td data-label="Type">{o.type}</td><td data-label="Rule">{o.label ?? '-'}</td></tr>)}
                   </tbody>
                 </table>
               </div>
-              <p className="muted small">{selected.tests.length} test case(s). Rounding: {POLICIES.find(([p]) => p === selected.roundingPolicy)?.[1]}.</p>
+              <p className="muted small">{t('formulaRegistry.testCaseSRounding', { testsCount: selected.tests.length ?? '' })}{' '}{POLICIES.find(([p]) => p === selected.roundingPolicy)?.[1]}.</p>
 
               {canManage && (
                 <div className="actions">
-                  {selected.status === 'DRAFT' && <button type="button" className="btn" onClick={() => openForm('edit')}>Edit draft</button>}
-                  {selected.status === 'DRAFT' && <button type="button" className="btn" onClick={() => askReason('shadow')}>Start shadow mode</button>}
-                  {selected.status === 'SHADOW' && <button type="button" className="btn" onClick={() => askReason('stop')}>Stop shadow mode</button>}
-                  {['DRAFT', 'SHADOW'].includes(selected.status) && <button type="button" className="btn btn-primary" disabled={Boolean(selected.activationRequestId)} onClick={() => askReason('activate')}>Request activation</button>}
-                  {selected.status === 'SHADOW' && <button type="button" className="btn" onClick={() => navigateTo(`/admin/formulas/shadow?code=${detail.data.code}&candidate=${selected.version}`)}>See the comparison</button>}
+                  {selected.status === 'DRAFT' && <button type="button" className="btn" onClick={() => openForm('edit')}>{t('formulaRegistry.editDraft')}</button>}
+                  {selected.status === 'DRAFT' && <button type="button" className="btn" onClick={() => askReason('shadow')}>{t('formulaRegistry.startShadowMode')}</button>}
+                  {selected.status === 'SHADOW' && <button type="button" className="btn" onClick={() => askReason('stop')}>{t('formulaRegistry.stopShadowMode')}</button>}
+                  {['DRAFT', 'SHADOW'].includes(selected.status) && <button type="button" className="btn btn-primary" disabled={Boolean(selected.activationRequestId)} onClick={() => askReason('activate')}>{t('formulaRegistry.requestActivation')}</button>}
+                  {selected.status === 'SHADOW' && <button type="button" className="btn" onClick={() => navigateTo(`/admin/formulas/shadow?code=${detail.data.code}&candidate=${selected.version}`)}>{t('formulaRegistry.seeTheComparison')}</button>}
                 </div>
               )}
               <TestBench key={`${detail.data.code}-${selected.version}`} code={detail.data.code} version={selected} />
@@ -362,7 +367,7 @@ export default function FormulaRegistryPage({ session }) {
 
       <FormDialog
         dialogRef={formDialog}
-        title={dialogKind === 'formula' ? 'New formula' : dialogKind === 'version' ? `New version of ${code}` : `Edit draft version ${selected?.version ?? ''}`}
+        title={dialogKind === 'formula' ? t('formulaRegistry.newFormula') : dialogKind === 'version' ? `New version of ${code}` : `Edit draft version ${selected?.version ?? ''}`}
         error={error}
         busy={createFormula.isPending || createVersion.isPending || updateVersion.isPending}
         submitLabel="Save draft"
@@ -373,15 +378,15 @@ export default function FormulaRegistryPage({ session }) {
 
       <FormDialog
         dialogRef={reasonDialog}
-        title={reasonAction === 'shadow' ? 'Start shadow mode' : reasonAction === 'stop' ? 'Stop shadow mode' : 'Request activation'}
+        title={reasonAction === 'shadow' ? t('formulaRegistry.startShadowMode') : reasonAction === 'stop' ? t('formulaRegistry.stopShadowMode') : t('formulaRegistry.requestActivation')}
         error={error}
         busy={startShadow.isPending || stopShadow.isPending || requestActivation.isPending}
         submitLabel={reasonAction === 'activate' ? 'Send for approval' : 'Confirm'}
         onSubmit={submitReason}
       >
         <p>
-          {reasonAction === 'shadow' && 'The draft runs beside the active version on every calculation from now on. The active version still decides every result; the differences are recorded for the comparison report. The draft can no longer be edited.'}
-          {reasonAction === 'stop' && 'The version stops being compared and can no longer be activated.'}
+          {reasonAction === 'shadow' && t('formulaRegistry.theDraftRunsBeside')}
+          {reasonAction === 'stop' && t('formulaRegistry.theVersionStopsBeing')}
           {reasonAction === 'activate' && `The version must pass its own tests and start today or later. It needs approval by ${detail.data?.approvalChain.join(', then ')}. Nothing changes until the last approver agrees.`}
         </p>
       </FormDialog>

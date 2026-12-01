@@ -952,4 +952,27 @@ export default {
   "cnd.prg.pv": "Planned value (PV)",
   "cnd.prg.ev": "Earned value (EV)",
   "cnd.prg.ac": "Actual cost (AC)",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "clientProgress.pdf": "PDF",
+  "clientProgress.xlsx": "XLSX",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "dprReport.mm": "mm",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "dprs.pdf": "PDF",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "hindrances.pdf": "PDF",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "instructions.pdf": "PDF",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "periods.spi": "SPI",
+  "periods.cpi": "CPI",
+  "periods.eac": "EAC",
+  "periods.pv": "PV",
+  "periods.ev": "EV",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "progressDashboard.spi": "SPI",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "progressReport.spi": "· SPI",
+  "progressReport.pv": "PV",
+  "progressReport.ev": "EV",
 };

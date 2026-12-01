@@ -4,6 +4,7 @@ import { deviceInfo, publicApi, rememberDevice, rememberedDevice, setSession } f
 import { errorInfo } from '../../core/pages/ui.jsx';
 import { STRINGS } from '../strings.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const LANG_KEY = 'erp.lang';
 const loadLang = () => {
@@ -29,6 +30,7 @@ function Problem({ error }) {
  * forgotten password, and PIN unlock on a remembered device. English or Hindi. It never says which part of a sign-in was wrong.
  */
 export default function LoginPage({ notice = '' }) {
+  const tt = useT('iam');
   const qc = useQueryClient();
   const [lang, setLang] = useState(loadLang);
   const t = STRINGS[lang];
@@ -166,7 +168,7 @@ export default function LoginPage({ notice = '' }) {
     <main className="login-page" id="main">
       <section className="login-card" aria-labelledby="login-title">
         <div className="login-lang" role="group" aria-label={t.language}>
-          <button type="button" className={`link${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => chooseLang('en')}>English</button>
+          <button type="button" className={`link${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => chooseLang('en')}>{tt('login.english')}</button>
           <button type="button" className={`link${lang === 'hi' ? ' is-on' : ''}`} aria-pressed={lang === 'hi'} onClick={() => chooseLang('hi')} lang="hi">हिन्दी</button>
         </div>
         <p className="muted">{t.subtitle}</p>
@@ -197,7 +199,7 @@ export default function LoginPage({ notice = '' }) {
               {challenge.factors.some((f) => f.type === 'backup') && method !== 'backup' && <button type="button" className="link" onClick={() => setMethod('backup')}>{t.useBackup}</button>}
               {method !== 'totp' && challenge.factors.some((f) => f.type === 'totp') && <button type="button" className="link" onClick={() => setMethod('totp')}>{t.useApp}</button>}
               {['sms', 'whatsapp'].filter((m) => challenge.factors.some((f) => f.type === m)).map((m) => (
-                <button type="button" className="link" key={m} onClick={() => { setMethod(m); void sendCode(); }}>{t.sendCode} ({m === 'sms' ? 'SMS' : 'WhatsApp'})</button>
+                <button type="button" className="link" key={m} onClick={() => { setMethod(m); void sendCode(); }}>{t.sendCode} ({m === 'sms' ? tt('login.sms') : tt('login.whatsapp')})</button>
               ))}
             </p>
           </form>
@@ -206,7 +208,7 @@ export default function LoginPage({ notice = '' }) {
         {step === 'enrol' && enrol && (
           <form onSubmit={confirmEnrol} aria-labelledby="login-title" className="form-grid">
             <PageHeader id="login-title" title={t.enrolTitle} subtitle={t.enrolHelp} />
-            <img src={enrol.qr} alt="QR code for the authenticator app" width="200" height="200" className="qr" />
+            <img src={enrol.qr} alt={tt('login.qrCodeForThe')} width="200" height="200" className="qr" />
             <p>{t.manualKey}: <code data-testid="totp-secret">{enrol.secret}</code></p>
             <label className="field"><span>{t.code}</span><input name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus /></label>
             <label className="check"><input name="remember" type="checkbox" /> {t.remember}</label>

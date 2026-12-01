@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 27.10 (T-01, T-UI-01, T-UI-02, FR-04): every role of the catalogue opens its role dashboard on a 360 px phone (and a set of roles on a
 // 1280 px desktop) with its cards loaded and no error card, no horizontal scroll and no console errors; the Dashboard Inventory shows every
@@ -64,7 +65,7 @@ test('Every role opens its role dashboard with its cards loaded', async ({ page,
     await expect(dash.getByText(/could not be loaded/), `${role}: no card fails`).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${role} overflow` }).toBeLessThanOrEqual(0);
     if (role === 'PM') {
-      await page.screenshot({ path: `docs/erp/screenshots/27.10/${phone ? 'mobile' : 'desktop'}-role-dashboards-for-every-role-in-06-rol.png`, fullPage: true });
+      await page.screenshot({ path: evidence(`docs/erp/screenshots/27.10/${phone ? 'mobile' : 'desktop'}-role-dashboards-for-every-role-in-06-rol.png`), fullPage: true });
       await checkAppearance(page);
     }
   }
@@ -87,7 +88,7 @@ test('Dashboard Inventory: widgets, role coverage, dashboards and a clean scan',
   expect(await page.getByTestId('inv-widget-row').count()).toBeGreaterThan(100);
   await expect(page.locator('[data-testid="inv-widget-row"][data-code="hse.ltifr"]')).toContainText('Retired');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.10/${phone ? 'mobile' : 'desktop'}-dashboard-inventory.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.10/${phone ? 'mobile' : 'desktop'}-dashboard-inventory.png`), fullPage: false });
   await checkAppearance(page);
   await page.getByTestId('inv-views').getByRole('tab', { name: 'Role coverage' }).click();
   await expect(page.getByTestId('inv-role-row').filter({ hasText: 'SE' }).first()).toBeVisible();

@@ -14,6 +14,7 @@ import { useLowBandwidth } from '../device/lowBandwidth.js';
 
 /** A signature drawn with a finger, a stylus or the mouse. The value is a PNG data URL (empty when cleared). */
 export function SignaturePad({ id, label, value, onChange, error, hint, required, disabled, readOnly }) {
+  const t = useT('plat');
   const canvas = useRef(null);
   const drawing = useRef(false);
   const [empty, setEmpty] = useState(!value);
@@ -61,14 +62,14 @@ export function SignaturePad({ id, label, value, onChange, error, hint, required
   };
   if (readOnly) return <FieldShell id={id} label={label} readOnly text={value ? <img className="ff-signature-img" src={value} alt={`Signature for ${label}`} /> : ''} />;
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint ?? 'Sign inside the box with a finger, a stylus or the mouse.'} error={error} group>
+    <FieldShell id={id} label={label} required={required} hint={hint ?? t('capture.signInsideTheBox')} error={error} group>
       {(aria) => (
         <div className="ff-signature">
           <canvas id={id} ref={canvas} width={480} height={160} className={`ff-signature-pad${disabled ? ' is-disabled' : ''}`} role="img" aria-label={empty ? `${label}: not signed yet` : `${label}: signed`} {...aria}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
           <div className="ff-multi-actions">
-            <button type="button" className="btn btn-small" onClick={clear} disabled={disabled || empty}>Clear</button>
-            <span className="muted small">{empty ? 'Not signed' : 'Signed'}</span>
+            <button type="button" className="btn btn-small" onClick={clear} disabled={disabled || empty}>{t('capture.clear')}</button>
+            <span className="muted small">{empty ? t('capture.notSigned') : t('capture.signed')}</span>
           </div>
         </div>
       )}
@@ -78,6 +79,7 @@ export function SignaturePad({ id, label, value, onChange, error, hint, required
 
 /** The device's position. The value is { lat, lng, accuracy } (strings with 6 decimals), or null. Can be typed when there is no GPS. */
 export function GpsField({ id, label, value, onChange, error, hint, required, disabled, readOnly }) {
+  const t = useT('plat');
   const [state, setState] = useState({ busy: false, message: '', hints: [] });
   const v = value ?? null;
   const text = v?.lat ? `${v.lat}, ${v.lng}${v.accuracy ? ` (within ${v.accuracy} m)` : ''}` : '';
@@ -98,12 +100,12 @@ export function GpsField({ id, label, value, onChange, error, hint, required, di
       {(aria) => (
         <div className="ff-gps" id={id} {...aria}>
           <div className="ff-gps-row">
-            <label className="ff-mini">Latitude<input className="ff-input" inputMode="decimal" value={v?.lat ?? ''} disabled={disabled} onChange={(e) => onChange({ ...(v ?? {}), lat: e.target.value, accuracy: '' })} /></label>
-            <label className="ff-mini">Longitude<input className="ff-input" inputMode="decimal" value={v?.lng ?? ''} disabled={disabled} onChange={(e) => onChange({ ...(v ?? {}), lng: e.target.value, accuracy: '' })} /></label>
+            <label className="ff-mini">{t('capture.latitude')}<input className="ff-input" inputMode="decimal" value={v?.lat ?? ''} disabled={disabled} onChange={(e) => onChange({ ...(v ?? {}), lat: e.target.value, accuracy: '' })} /></label>
+            <label className="ff-mini">{t('capture.longitude')}<input className="ff-input" inputMode="decimal" value={v?.lng ?? ''} disabled={disabled} onChange={(e) => onChange({ ...(v ?? {}), lng: e.target.value, accuracy: '' })} /></label>
           </div>
           <div className="ff-multi-actions">
-            <button type="button" className="btn btn-small" onClick={capture} disabled={disabled || state.busy}><Icon name="erp.action.location" size={16} />{state.busy ? 'Locating...' : 'Use my position'}</button>
-            {v?.lat && <button type="button" className="btn btn-small" onClick={() => onChange(null)} disabled={disabled}>Clear</button>}
+            <button type="button" className="btn btn-small" onClick={capture} disabled={disabled || state.busy}><Icon name="erp.action.location" size={16} />{state.busy ? t('capture.locating') : t('capture.useMyPosition')}</button>
+            {v?.lat && <button type="button" className="btn btn-small" onClick={() => onChange(null)} disabled={disabled}>{t('capture.clear')}</button>}
             <span className="muted small" aria-live="polite">{state.message || (v?.accuracy ? `Within ${v.accuracy} m` : '')}</span>
           </div>
           {state.hints.length > 0 && <ul className="loc-hints small" role="status" data-testid="gps-hints">{state.hints.map((h) => <li key={h.code}>{h.message}</li>)}</ul>}
@@ -119,6 +121,7 @@ export function GpsField({ id, label, value, onChange, error, hint, required, di
  * previewed (value: { name, size, type, preview }); once saved it is uploaded to the record through the file service.
  */
 export function PhotoField({ id, label, value, onChange, error, hint, required, disabled, readOnly, entity, entityId }) {
+  const t = useT('plat');
   const input = useRef(null);
   const preview = useRef(null);
   const tc = useT('common'); // PACK-13: the photo preview's text is in the catalogue (en, hi, te)
@@ -160,14 +163,14 @@ export function PhotoField({ id, label, value, onChange, error, hint, required, 
   ) : '';
   if (readOnly) return <FieldShell id={id} label={label} readOnly text={shown} />;
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint ?? 'Taken with the camera or chosen from the gallery. It is uploaded when the record is saved.'} error={error ?? value?.error} group>
+    <FieldShell id={id} label={label} required={required} hint={hint ?? t('capture.takenWithTheCamera')} error={error ?? value?.error} group>
       {(aria) => (
         <div className="ff-photo" {...aria}>
           <input ref={input} id={id} type="file" accept="image/*" capture="environment" className="visually-hidden" aria-label={label} disabled={disabled} onChange={(e) => pickFile(e.target.files?.[0])} />
           {shown}
           <div className="ff-multi-actions">
-            <button type="button" className="btn btn-small" onClick={() => input.current?.click()} disabled={disabled}><Icon name="erp.action.camera" size={16} />{value?.preview ? 'Retake' : 'Take or choose a photo'}</button>
-            {value?.preview && <button type="button" className="btn btn-small" onClick={() => onChange(null)} disabled={disabled}>Remove</button>}
+            <button type="button" className="btn btn-small" onClick={() => input.current?.click()} disabled={disabled}><Icon name="erp.action.camera" size={16} />{value?.preview ? t('capture.retake') : t('capture.takeOrChooseA')}</button>
+            {value?.preview && <button type="button" className="btn btn-small" onClick={() => onChange(null)} disabled={disabled}>{t('capture.remove')}</button>}
             {value?.size ? <span className="muted small" data-testid="photo-summary">{value.name}: {value.summary ?? `${Math.ceil(value.size / 1024)} KB`}</span> : null}
           </div>
         </div>
@@ -181,6 +184,7 @@ export function PhotoField({ id, label, value, onChange, error, hint, required, 
  * from a photo of the code, or typed (always possible, so a scanner gun that types works too).
  */
 export function QrScanField({ id, label, value, onChange, onBlur, error, hint, required, disabled, readOnly }) {
+  const tt = useT('plat');
   const [scanning, setScanning] = useState(false);
   const [message, setMessage] = useState('');
   const video = useRef(null);
@@ -215,15 +219,15 @@ export function QrScanField({ id, label, value, onChange, onBlur, error, hint, r
     if (codes[0]) { onChange(codes[0].rawValue); setMessage(`Read a ${codes[0].format.replace('_', ' ')} from the photo.`); } else setMessage('No code was found in that photo.');
   };
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint ?? 'Scan with the camera, read from a photo, or type it.'} error={error} readOnly={readOnly} text={value}>
+    <FieldShell id={id} label={label} required={required} hint={hint ?? tt('capture.scanWithTheCamera')} error={error} readOnly={readOnly} text={value}>
       {(aria) => (
         <div className="ff-scan">
           <input id={id} name={id} className="ff-input ff-mono" value={value ?? ''} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} disabled={disabled} required={required} autoComplete="off" {...aria} />
-          {scanning && <video ref={video} className="ff-scan-video" muted playsInline aria-label="Camera view for scanning" />}
+          {scanning && <video ref={video} className="ff-scan-video" muted playsInline aria-label={tt('capture.cameraViewForScanning')} />}
           <div className="ff-multi-actions">
-            <button type="button" className="btn btn-small" onClick={scanning ? stop : scan} disabled={disabled}><Icon name="erp.action.scan" size={16} />{scanning ? 'Stop' : 'Scan with camera'}</button>
-            <button type="button" className="btn btn-small" onClick={() => photo.current?.click()} disabled={disabled}>Read from a photo</button>
-            <input ref={photo} type="file" accept="image/*" className="visually-hidden" tabIndex={-1} aria-label="Photo of the code" onChange={(e) => fromPhoto(e.target.files?.[0])} />
+            <button type="button" className="btn btn-small" onClick={scanning ? stop : scan} disabled={disabled}><Icon name="erp.action.scan" size={16} />{scanning ? tt('capture.stop') : tt('capture.scanWithCamera')}</button>
+            <button type="button" className="btn btn-small" onClick={() => photo.current?.click()} disabled={disabled}>{tt('capture.readFromAPhoto')}</button>
+            <input ref={photo} type="file" accept="image/*" className="visually-hidden" tabIndex={-1} aria-label={tt('capture.photoOfTheCode')} onChange={(e) => fromPhoto(e.target.files?.[0])} />
             <span className="muted small" aria-live="polite">{message}</span>
           </div>
         </div>
@@ -234,11 +238,12 @@ export function QrScanField({ id, label, value, onChange, onBlur, error, hint, r
 
 /** Files on a record through the file service (type allow-list, size limit, virus scan, signed links). Needs a saved record. */
 export function FileField({ id, label, entity, entityId, error, hint, disabled, readOnly }) {
+  const t = useT('plat');
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} group>
       {() => (entity && entityId
         ? <div id={id}><FileUploader entity={entity} entityId={entityId} disabled={disabled || readOnly} /><AttachmentList entity={entity} entityId={entityId} canEdit={!readOnly && !disabled} /></div>
-        : <p className="muted small" id={id}>Files are attached to a saved record. Save the draft first, then attach drawings, photos or documents here.</p>)}
+        : <p className="muted small" id={id}>{t('capture.filesAreAttachedTo')}</p>)}
     </FieldShell>
   );
 }

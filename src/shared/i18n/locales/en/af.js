@@ -121,5 +121,9 @@ export default {
   "b.skill": "{v} better than the last value",
   "b.on": "On {subject}, run {at}",
   "b.oneStep": "Forecast one step ahead",
-  "b.error": "Error"
+  "b.error": "Error",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "forecasts.mape": "MAPE",
+  "forecasts.mae": "MAE",
+  "forecasts.rmse": "RMSE",
 };

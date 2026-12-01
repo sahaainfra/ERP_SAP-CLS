@@ -69,7 +69,7 @@ test('navigation shows Architecture for administrators and hides it from other r
 
 test('turning the feature flag OFF for the company hides the entry and the guide at once', async ({ page }, info) => {
   // Both viewport projects share one database, so each uses its own company.
-  const company = info.project.name === 'desktop' ? '41' : '42';
+  const company = info.project.name === 'desktop' ? '941' : '942'; // D-908: ids of its own (41/42 are the holiday test's, configuration.spec.js)
   await open(page, 'SYSADM', '/admin/architecture', company);
   await expect(page.getByRole('heading', { name: '1. Layers' })).toBeVisible();
   const res = await page.request.patch('/api/v1/core/feature-flags/ff.core.p0101', {

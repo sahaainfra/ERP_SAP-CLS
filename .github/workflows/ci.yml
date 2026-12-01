@@ -18,21 +18,49 @@ concurrency:
   # PACK-W0-01: a newer push cancels an older run on a pull request only; every commit on main keeps its own complete verdict
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Which jobs run where (docs/erp/RELEASE.md, "CI health"): a pull request runs the quick gates (unit, client, security,
+# Which jobs run where (docs/erp/RELEASE.md, "CI health"): a pull request runs the quick gates (unit-tests, unit, client, security,
 # dependency-review) and verify. The long jobs (E2E shards, clock, dast, perf-smoke, container-scan,
 # deploy-rehearsal, codeql) run on every push to main, on a manual run, and on a pull request that carries the label "full-ci".
 
 jobs:
-  # Audit AUD-DEF-020: the whole regression (about 35 minutes of unit tests with coverage, then hours of E2E) cannot finish inside one
-  # 20-minute job, so it runs as four jobs with timeouts that fit them; "verify" is the gate that needs all of them (the required check).
-  unit:
-    name: unit, API and static checks
+  # PACK-47: the unit, API and permission tests run in four shards on their own runners (scripts/test_shard.mjs balances the files), each
+  # with coverage; the "unit" job merges the four reports and runs the static gates and the coverage gate on the merged report.
+  unit-tests:
+    name: unit tests shard ${{ matrix.shard }} of 4
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
-      COVERAGE_MIN: '60'
       # PACK-W0-01: wall-clock budgets in unit tests are tripled under coverage on a shared runner (tests/helpers.js timeBudget)
       ERP_TEST_TIME_FACTOR: '3'
+      ERP_TEST_SHARD: ${{ matrix.shard }}/4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/test_coverage.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcov-${{ matrix.shard }}
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+
+  # Audit AUD-DEF-020: the whole regression cannot finish inside one job, so it runs as several jobs with timeouts that fit them; "verify"
+  # is the gate that needs all of them (the required check).
+  unit:
+    name: unit, API and static checks
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COVERAGE_MIN: '60'
       COVERAGE_BASE: origin/${{ github.base_ref || 'main' }}
     steps:
       - uses: actions/checkout@v4
@@ -43,9 +71,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # lint, type check, unit/API/permission tests with coverage, coverage gate for changed files, migration up/down check, schema
-      # lint and diff, tokens, icons, navigation, routes, permissions, defects, integrity suite, golden outputs, secret scan
-      - run: npm run erp:regression -- --skip-e2e
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lcov-*
+          path: coverage/shards
+      - run: node scripts/lcov_merge.mjs coverage/lcov.info coverage/shards/lcov-1/lcov.info coverage/shards/lcov-2/lcov.info coverage/shards/lcov-3/lcov.info coverage/shards/lcov-4/lcov.info
+      # lint, type check, coverage gate for changed files on the merged report, migration up/down check, schema lint and diff, tokens,
+      # icons, navigation, routes, permissions, defects, integrity suite, golden outputs, secret scan, cross-company probe (PACK-46)
+      - run: npm run erp:regression -- --skip-e2e --skip unit-api
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -66,6 +99,38 @@ jobs:
       - run: npm ci
       - run: npm run erp:regression -- --only build,pwa-check,bundle-budget
 
+  postgres:
+    # PACK-54 (ADR-809): the modules on the async data access layer, run on PostgreSQL as well as SQLite (tests/db-async-*.test.js);
+    # PACK-55 (ADR-810): the whole schema and a data copy on PostgreSQL (tests/db-async-pg-migration.test.js)
+    name: async data layer on PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci_only_not_a_secret
+          POSTGRES_DB: erp
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PG_TEST_URL: postgres://postgres:ci_only_not_a_secret@localhost:5432/erp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # PACK-55: the whole schema is created in one transaction (about 5,000 locks); the default max_locks_per_transaction (64) is too small
+      - name: raise max_locks_per_transaction to 1024 and restart PostgreSQL
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -c "ALTER SYSTEM SET max_locks_per_transaction = 1024"
+          docker restart ${{ job.services.postgres.id }}
+          for i in $(seq 1 30); do docker exec ${{ job.services.postgres.id }} pg_isready -U postgres && break; sleep 1; done
+      - run: node --test --test-reporter=spec tests/db-async-*.test.js tests/pg-schema.test.js
+
   e2e:
     name: E2E shard ${{ matrix.shard }} of 8
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
@@ -85,7 +150,9 @@ jobs:
       - run: npm run build
       # desktop and mobile viewports; Chrome is preinstalled on the runner. Each shard starts its own throw-away databases.
       - run: npx playwright test --shard=${{ matrix.shard }}/8 --trace off
-      # audit step 0.2: the cross-company probe on what the shard's tests left in the database
+      # PACK-48 (AUD-DEF-017): the run writes its evidence to test-results/evidence, never into tracked files
+      - run: node scripts/git_clean_check.mjs
+      # audit step 0.2 and PACK-46: the cross-company probe of every read and write route on what the shard's tests left in the database
       - run: npm run erp:scope-probe
       - if: always()
         uses: actions/upload-artifact@v4
@@ -106,7 +173,7 @@ jobs:
     name: verify
     runs-on: ubuntu-latest
     if: always()
-    needs: [unit, client, e2e, clock, dast, perf-smoke, container-scan, deploy-rehearsal]
+    needs: [unit-tests, unit, client, postgres, e2e, clock, dast, perf-smoke, container-scan, deploy-rehearsal]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

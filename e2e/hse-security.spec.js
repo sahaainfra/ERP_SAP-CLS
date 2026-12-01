@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, fill, db, noOverflow, open, watch, world, worker } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 19.06 in the browser: a guard registers a walk-in visitor at the gate; the host approves; the guard lets the visitor in and out by badge; a patrol scan is recorded; the roster is made and approved; a security incident is reported and investigated. Desktop and mobile.
-const OUT = 'docs/erp/screenshots/hse-security';
+const OUT = evidence('docs/erp/screenshots/hse-security');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 test('Security: visitor gate with host approval, patrol scan, roster board, security incident', async ({ browser, request }, info) => {
   test.setTimeout(150_000);

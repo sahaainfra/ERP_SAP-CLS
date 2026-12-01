@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { MAX_RADIUS_M, MIN_RADIUS_M, geofenceProblems, polygonProblems } from '../../../../shared/geo.js';
 import { testShape } from '../api/org.js';
+import { useT } from '../../../platform/i18n/index.js';
 
 // A map-style canvas to draw and test a site geofence (part 02.02): a metric grid around the site on which a circle is placed or a
 // polygon is drawn point by point, and a coordinate can be tested against the shape. Everything can also be typed in as numbers,
@@ -33,6 +34,7 @@ function startView(value) {
 }
 
 export default function GeofenceEditor({ value, onChange, readOnly = false }) {
+  const tt = useT('iam');
   const [mode, setMode] = useState(readOnly ? 'test' : value?.type === 'POLYGON' ? 'polygon' : 'circle');
   const [view, setView] = useState(() => startView(value));
   const [pts, setPts] = useState(() => (value?.type === 'POLYGON' && value.polygon ? value.polygon.slice(0, -1) : []));
@@ -138,20 +140,20 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
 
   return (
     <div className="geofence" data-testid="geofence-editor">
-      <div className="toolbar" role="group" aria-label="Geofence tools">
-        {!readOnly && <button type="button" className={`btn${mode === 'circle' ? ' btn-primary' : ''}`} aria-pressed={mode === 'circle'} onClick={() => setMode('circle')}>Circle</button>}
-        {!readOnly && <button type="button" className={`btn${mode === 'polygon' ? ' btn-primary' : ''}`} aria-pressed={mode === 'polygon'} onClick={() => setMode('polygon')}>Polygon</button>}
-        <button type="button" className={`btn${mode === 'test' ? ' btn-primary' : ''}`} aria-pressed={mode === 'test'} onClick={() => setMode('test')}>Test a point</button>
-        <button type="button" className="btn" onClick={() => zoom(1 / 1.5)} aria-label="Zoom in">+</button>
-        <button type="button" className="btn" onClick={() => zoom(1.5)} aria-label="Zoom out">&minus;</button>
-        {!readOnly && <button type="button" className="btn" onClick={clear}>Clear</button>}
+      <div className="toolbar" role="group" aria-label={tt('geofenceEditor.geofenceTools')}>
+        {!readOnly && <button type="button" className={`btn${mode === 'circle' ? ' btn-primary' : ''}`} aria-pressed={mode === 'circle'} onClick={() => setMode('circle')}>{tt('geofenceEditor.circle')}</button>}
+        {!readOnly && <button type="button" className={`btn${mode === 'polygon' ? ' btn-primary' : ''}`} aria-pressed={mode === 'polygon'} onClick={() => setMode('polygon')}>{tt('geofenceEditor.polygon')}</button>}
+        <button type="button" className={`btn${mode === 'test' ? ' btn-primary' : ''}`} aria-pressed={mode === 'test'} onClick={() => setMode('test')}>{tt('geofenceEditor.testAPoint')}</button>
+        <button type="button" className="btn" onClick={() => zoom(1 / 1.5)} aria-label={tt('geofenceEditor.zoomIn')}>+</button>
+        <button type="button" className="btn" onClick={() => zoom(1.5)} aria-label={tt('geofenceEditor.zoomOut')}>&minus;</button>
+        {!readOnly && <button type="button" className="btn" onClick={clear}>{tt('geofenceEditor.clear')}</button>}
       </div>
       <p className="muted small" id="gf-help">
-        {mode === 'circle' && 'Click the map to place the centre of the circle, then set its radius. Drag the map to move around.'}
-        {mode === 'polygon' && (closed ? 'The polygon is closed. Edit a corner below, or Reopen it to add corners.' : 'Click the map to add each corner in order, then choose Close shape (at least three corners).')}
-        {mode === 'test' && 'Click the map, or type a coordinate below, to see whether it is inside the fence.'}
+        {mode === 'circle' && tt('geofenceEditor.clickTheMapTo')}
+        {mode === 'polygon' && (closed ? tt('geofenceEditor.thePolygonIsClosed') : tt('geofenceEditor.clickTheMapTo2'))}
+        {mode === 'test' && tt('geofenceEditor.clickTheMapOr')}
       </p>
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="gf-canvas" role="img" aria-label="Geofence canvas: a grid in metres around the site" aria-describedby="gf-help" onPointerDown={down} onPointerMove={move} onPointerUp={up}>
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className="gf-canvas" role="img" aria-label={tt('geofenceEditor.geofenceCanvasAGrid')} aria-describedby="gf-help" onPointerDown={down} onPointerMove={move} onPointerUp={up}>
         <rect width={W} height={H} className="gf-bg" />
         {lines.map((l, i) => (l.v
           ? <g key={`v${i}`}><line x1={l.p} y1="0" x2={l.p} y2={H} className="gf-grid" /><text x={l.p + 3} y={H - 4} className="gf-axis">{fmtM(Math.round(l.m))}</text></g>
@@ -163,19 +165,19 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
       </svg>
 
       <div className="form-grid">
-        <label className="field"><span>Go to latitude</span><input type="number" step="any" aria-label="Go to latitude" value={round6(view.lat)} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setView({ ...view, lat: e.target.valueAsNumber, mpp: view.mpp > 100 ? 2 : view.mpp })} /></label>
-        <label className="field"><span>Go to longitude</span><input type="number" step="any" aria-label="Go to longitude" value={round6(view.lng)} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setView({ ...view, lng: e.target.valueAsNumber, mpp: view.mpp > 100 ? 2 : view.mpp })} /></label>
-        <div className="field"><span>&nbsp;</span><button type="button" className="btn" onClick={here}>Use my location</button></div>
+        <label className="field"><span>{tt('geofenceEditor.goToLatitude')}</span><input type="number" step="any" aria-label={tt('geofenceEditor.goToLatitude')} value={round6(view.lat)} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setView({ ...view, lat: e.target.valueAsNumber, mpp: view.mpp > 100 ? 2 : view.mpp })} /></label>
+        <label className="field"><span>{tt('geofenceEditor.goToLongitude')}</span><input type="number" step="any" aria-label={tt('geofenceEditor.goToLongitude')} value={round6(view.lng)} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setView({ ...view, lng: e.target.valueAsNumber, mpp: view.mpp > 100 ? 2 : view.mpp })} /></label>
+        <div className="field"><span>&nbsp;</span><button type="button" className="btn" onClick={here}>{tt('geofenceEditor.useMyLocation')}</button></div>
       </div>
 
       {mode === 'circle' && (
         <div className="form-grid">
-          <label className="field"><span>Centre latitude</span><input type="number" step="any" readOnly={readOnly} value={value?.type === 'CIRCLE' ? value.latitude ?? '' : ''} onChange={(e) => onChange({ type: 'CIRCLE', latitude: e.target.valueAsNumber, longitude: value?.longitude ?? view.lng, radiusM: value?.radiusM ?? 100, polygon: null })} /></label>
-          <label className="field"><span>Centre longitude</span><input type="number" step="any" readOnly={readOnly} value={value?.type === 'CIRCLE' ? value.longitude ?? '' : ''} onChange={(e) => onChange({ type: 'CIRCLE', longitude: e.target.valueAsNumber, latitude: value?.latitude ?? view.lat, radiusM: value?.radiusM ?? 100, polygon: null })} /></label>
-          <label className="field"><span>Radius (metres, {MIN_RADIUS_M} to {MAX_RADIUS_M})</span>
+          <label className="field"><span>{tt('geofenceEditor.centreLatitude')}</span><input type="number" step="any" readOnly={readOnly} value={value?.type === 'CIRCLE' ? value.latitude ?? '' : ''} onChange={(e) => onChange({ type: 'CIRCLE', latitude: e.target.valueAsNumber, longitude: value?.longitude ?? view.lng, radiusM: value?.radiusM ?? 100, polygon: null })} /></label>
+          <label className="field"><span>{tt('geofenceEditor.centreLongitude')}</span><input type="number" step="any" readOnly={readOnly} value={value?.type === 'CIRCLE' ? value.longitude ?? '' : ''} onChange={(e) => onChange({ type: 'CIRCLE', longitude: e.target.valueAsNumber, latitude: value?.latitude ?? view.lat, radiusM: value?.radiusM ?? 100, polygon: null })} /></label>
+          <label className="field"><span>{tt('geofenceEditor.radiusMetresTo', { MIN_RADIUS_M: MIN_RADIUS_M ?? '', MAX_RADIUS_M: MAX_RADIUS_M ?? '' })})</span>
             <input type="number" min={MIN_RADIUS_M} max={MAX_RADIUS_M} readOnly={readOnly} value={value?.type === 'CIRCLE' ? value.radiusM ?? '' : ''} onChange={(e) => value?.type === 'CIRCLE' && onChange({ ...value, radiusM: e.target.valueAsNumber })} />
           </label>
-          {!readOnly && <label className="field"><span>Radius slider</span><input type="range" min={MIN_RADIUS_M} max="1000" disabled={value?.type !== 'CIRCLE'} value={Math.min(value?.radiusM ?? 100, 1000)} onChange={(e) => onChange({ ...value, radiusM: Number(e.target.value) })} /></label>}
+          {!readOnly && <label className="field"><span>{tt('geofenceEditor.radiusSlider')}</span><input type="range" min={MIN_RADIUS_M} max="1000" disabled={value?.type !== 'CIRCLE'} value={Math.min(value?.radiusM ?? 100, 1000)} onChange={(e) => onChange({ ...value, radiusM: Number(e.target.value) })} /></label>}
         </div>
       )}
 
@@ -183,23 +185,23 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
         <>
           {!readOnly && (
             <div className="actions">
-              <button type="button" className="btn btn-primary" disabled={closed || pts.length < 3} onClick={closeShape}>Close shape</button>
-              <button type="button" className="btn" disabled={closed || pts.length === 0} onClick={() => setPts(pts.slice(0, -1))}>Undo last point</button>
-              <button type="button" className="btn" disabled={!closed} onClick={reopen}>Reopen</button>
+              <button type="button" className="btn btn-primary" disabled={closed || pts.length < 3} onClick={closeShape}>{tt('geofenceEditor.closeShape')}</button>
+              <button type="button" className="btn" disabled={closed || pts.length === 0} onClick={() => setPts(pts.slice(0, -1))}>{tt('geofenceEditor.undoLastPoint')}</button>
+              <button type="button" className="btn" disabled={!closed} onClick={reopen}>{tt('geofenceEditor.reopen')}</button>
             </div>
           )}
           {pts.length > 0 && (
             <div className="table-wrap">
               <table>
-                <caption className="sr-only">Polygon corners</caption>
-                <thead><tr><th>#</th><th>Latitude</th><th>Longitude</th><th><span className="sr-only">Remove</span></th></tr></thead>
+                <caption className="sr-only">{tt('geofenceEditor.polygonCorners')}</caption>
+                <thead><tr><th>#</th><th>{tt('geofenceEditor.latitude')}</th><th>{tt('geofenceEditor.longitude')}</th><th><span className="sr-only">{tt('geofenceEditor.remove')}</span></th></tr></thead>
                 <tbody>
                   {pts.map((p, i) => (
                     <tr key={i}>
                       <td data-label="#">{i + 1}</td>
                       <td data-label="Latitude"><input type="number" step="any" aria-label={`Corner ${i + 1} latitude`} readOnly={readOnly} value={p[0]} onChange={(e) => setPoint(i, 0, e.target.value)} /></td>
                       <td data-label="Longitude"><input type="number" step="any" aria-label={`Corner ${i + 1} longitude`} readOnly={readOnly} value={p[1]} onChange={(e) => setPoint(i, 1, e.target.value)} /></td>
-                      <td>{!readOnly && <button type="button" className="btn btn-small" onClick={() => removePoint(i)} aria-label={`Remove corner ${i + 1}`}>Remove</button>}</td>
+                      <td>{!readOnly && <button type="button" className="btn btn-small" onClick={() => removePoint(i)} aria-label={`Remove corner ${i + 1}`}>{tt('geofenceEditor.remove')}</button>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -212,18 +214,18 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
       {problems.length > 0 && <ul className="field-error" role="alert" data-testid="gf-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
 
       <fieldset className="gf-test">
-        <legend>Test a coordinate</legend>
+        <legend>{tt('geofenceEditor.testACoordinate')}</legend>
         <div className="form-grid">
-          <label className="field"><span>Latitude</span><input type="number" step="any" value={test.lat} onChange={(e) => setTest({ ...test, lat: e.target.value, result: null })} /></label>
-          <label className="field"><span>Longitude</span><input type="number" step="any" value={test.lng} onChange={(e) => setTest({ ...test, lng: e.target.value, result: null })} /></label>
-          <label className="field"><span>Edge tolerance (m)</span><input type="number" min="0" max="100" value={test.tolerance} onChange={(e) => setTest({ ...test, tolerance: e.target.value, result: null })} /></label>
-          <div className="field"><span>&nbsp;</span><button type="button" className="btn" disabled={test.lat === '' || test.lng === ''} onClick={() => run(Number(test.lat), Number(test.lng))}>Test this coordinate</button></div>
+          <label className="field"><span>{tt('geofenceEditor.latitude')}</span><input type="number" step="any" value={test.lat} onChange={(e) => setTest({ ...test, lat: e.target.value, result: null })} /></label>
+          <label className="field"><span>{tt('geofenceEditor.longitude')}</span><input type="number" step="any" value={test.lng} onChange={(e) => setTest({ ...test, lng: e.target.value, result: null })} /></label>
+          <label className="field"><span>{tt('geofenceEditor.edgeToleranceM')}</span><input type="number" min="0" max="100" value={test.tolerance} onChange={(e) => setTest({ ...test, tolerance: e.target.value, result: null })} /></label>
+          <div className="field"><span>&nbsp;</span><button type="button" className="btn" disabled={test.lat === '' || test.lng === ''} onClick={() => run(Number(test.lat), Number(test.lng))}>{tt('geofenceEditor.testThisCoordinate')}</button></div>
         </div>
         <div role="status" data-testid="gf-test-result">
           {test.error && <span className="field-error">{test.error}</span>}
           {test.result && (
             <span className={`chip ${test.result.inside ? 'chip-pass' : 'chip-fail'}`}>
-              {test.result.inside ? (test.result.strictlyInside ? 'Inside the fence' : 'Inside, within the edge tolerance') : 'Outside the fence'}
+              {test.result.inside ? (test.result.strictlyInside ? tt('geofenceEditor.insideTheFence') : tt('geofenceEditor.insideWithinTheEdge')) : tt('geofenceEditor.outsideTheFence')}
               {test.result.edgeDistanceM != null && ` (${Math.abs(test.result.edgeDistanceM)} m ${test.result.edgeDistanceM <= 0 ? 'inside' : 'outside'} the edge)`}
             </span>
           )}

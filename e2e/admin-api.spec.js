@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.03 (AC-01, T-01, T-UI-01, T-UI-02): API clients and webhooks on a 1280 px desktop and a 360 px phone. IT creates a sandbox client
 // (its secret shown once) and a write client that waits for the director, who approves it in the page; IT subscribes a webhook and sends a
@@ -71,7 +72,7 @@ test('API clients and webhooks: a sandbox client, an approved write client, a ve
     await page.getByRole('button', { name: 'I have saved it' }).click();
     await expect(page.getByTestId('dev-client').filter({ hasText: 'Fleet tracker feed' })).toContainText('Waiting for approval');
     await noOverflow();
-    await page.screenshot({ path: `docs/erp/screenshots/29.03/${phone ? 'mobile' : 'desktop'}-api-clients-keys.png`, fullPage: true });
+    await page.screenshot({ path: evidence(`docs/erp/screenshots/29.03/${phone ? 'mobile' : 'desktop'}-api-clients-keys.png`), fullPage: true });
     await checkAppearance(page);
     await asUser(users.dir, 'DIR');
     await page.goto('/admin/api');

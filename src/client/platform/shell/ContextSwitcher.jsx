@@ -110,7 +110,7 @@ export default function ContextSwitcher({ context, onChange }) {
         <span className="sh-chip-text"><span className="muted small">{data.companies[0]?.name}</span> {label}</span>
       </button>
       {open && (
-        <div className="sh-pop sh-context-pop" role="group" aria-label="Working context" onKeyDown={pack07 ? (e) => {
+        <div className="sh-pop sh-context-pop" role="group" aria-label={t('contextSwitcher.workingContext')} onKeyDown={pack07 ? (e) => {
           const options = [...(box.current?.querySelectorAll('[role="option"]') ?? [])];
           const at = options.indexOf(document.activeElement);
           const go = (i) => { e.preventDefault(); options[Math.max(0, Math.min(options.length - 1, i))]?.focus(); };
@@ -120,11 +120,11 @@ export default function ContextSwitcher({ context, onChange }) {
           else if (e.key === 'End' && at >= 0) go(options.length - 1);
           else if (e.key === 'Enter' && e.target === input.current) { e.preventDefault(); (options.find((o) => o.dataset.match === '1') ?? options[0])?.click(); }
         } : undefined}>
-          <p className="muted small">Company: <strong>{data.companies[0]?.name}</strong>. Forms start with this project and site, and lists show only them.</p>
-          <label className="shell-field"><span>Find a project or site</span>
-            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Code or name" />
+          <p className="muted small">{t('contextSwitcher.company')}{' '}<strong>{data.companies[0]?.name}</strong>{t('contextSwitcher.formsStartWithThis')}</p>
+          <label className="shell-field"><span>{t('contextSwitcher.findAProjectOr')}</span>
+            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('contextSwitcher.codeOrName')} />
           </label>
-          <ul className="sh-options" role="listbox" aria-label="Projects and sites">
+          <ul className="sh-options" role="listbox" aria-label={t('contextSwitcher.projectsAndSites')}>
             {pack07 && !q.trim() && recent.length > 0 && (
               <li className="sh-context-recent" data-testid="context-recent">
                 <span className="muted small" id="context-recent-h">{t('context.recent')}</span>
@@ -135,7 +135,7 @@ export default function ContextSwitcher({ context, onChange }) {
                 </ul>
               </li>
             )}
-            <li><button type="button" role="option" aria-selected={!project} onClick={() => choose(null, null)}>All projects</button></li>
+            <li><button type="button" role="option" aria-selected={!project} onClick={() => choose(null, null)}>{t('contextSwitcher.allProjects')}</button></li>
             {rows.map(({ project: p, sitesShown }) => (
               <li key={p.id}>
                 <button type="button" role="option" data-match={q.trim() ? '1' : undefined} aria-selected={project?.id === p.id && !site} onClick={() => choose(p.id, null)}><strong>{p.code}</strong> {p.name}</button>
@@ -148,7 +148,7 @@ export default function ContextSwitcher({ context, onChange }) {
                 )}
               </li>
             ))}
-            {rows.length === 0 && <li className="muted small">Nothing in your scope matches "{q}".</li>}
+            {rows.length === 0 && <li className="muted small">{t('contextSwitcher.nothingInYourScope', { q: q ?? '' })}".</li>}
           </ul>
           {save.isError && <p role="alert" className="field-error">{save.error.message}</p>}
         </div>

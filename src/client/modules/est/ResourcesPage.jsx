@@ -27,8 +27,8 @@ export default function ResourcesPage() {
       </form>
       {!id ? <p className="muted">{t('res.choose')}</p> : rq.isPending ? <Skeleton label={t('res.title')} rows={5} /> : rq.isError ? <ErrorState error={rq.error} onRetry={rq.refetch} /> : (<>
         <dl className="op-figures" data-testid="res-headline">
-          <div><dt>{t('res.cement')}</dt><dd data-testid="res-cement">{qty(r.headline.cementMt)} MT</dd></div>
-          <div><dt>{t('res.steel')}</dt><dd data-testid="res-steel">{qty(r.headline.steelMt)} MT</dd></div>
+          <div><dt>{t('res.cement')}</dt><dd data-testid="res-cement">{qty(r.headline.cementMt)}{' '}{t('resources.mt')}</dd></div>
+          <div><dt>{t('res.steel')}</dt><dd data-testid="res-steel">{qty(r.headline.steelMt)}{' '}{t('resources.mt')}</dd></div>
           <div><dt>{t('res.labour')}</dt><dd data-testid="res-labour">{qty(r.headline.labourManDays)}</dd></div>
           <div><dt>{t('res.plant')}</dt><dd data-testid="res-plant">{qty(r.headline.plantHours)} h · {qty(r.headline.plantDays)} d</dd></div>
         </dl>

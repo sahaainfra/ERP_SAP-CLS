@@ -1,10 +1,11 @@
-import { createHash, randomInt } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { localisationOf } from '../../platform/i18n/index.js';
 import { transaction } from '../../platform/db/index.js';
 import { recordSecurityEvent, writeAudit } from '../../platform/audit/index.js';
 import { publishEvent } from '../../platform/events/index.js';
 import { HttpError, badRequest, unauthorized, unprocessable } from '../../platform/http/errors.js';
-import { hashToken, isBreached, newPublicId, newToken, passwordProblems, signJwt, verifyJwt } from '../../platform/identity/index.js';
+import { MANDATORY_MFA_ROLES, hashToken, isBreached, newPublicId, newToken, passwordProblems, rolesFingerprint, signJwt, verifyJwt } from '../../platform/identity/index.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
 const GENERIC = 'Sign-in failed. Check your details and try again. If you have tried several times, wait a few minutes first.';
 const MFA_FAILED = 'That code is not right or has expired. Try again.';
@@ -63,7 +64,8 @@ export function createAuthService({ db, identity, users, mfa, notifier }) {
     issue() {
       const a = randomInt(10, 60);
       const b = randomInt(10, 60);
-      return { token: signJwt({ t: 'captcha', h: captchaMark(a + b) }, secret, { expiresInSec: 300, nowMs: now() }), question: `What is ${a} + ${b}?` };
+      // a nonce: two questions with the same sum issued in the same second must not be the same token, or solving one spends the other (D-912)
+      return { token: signJwt({ t: 'captcha', h: captchaMark(a + b), n: randomBytes(9).toString('base64url') }, secret, { expiresInSec: 300, nowMs: now() }), question: `What is ${a} + ${b}?` };
     },
     /** A right answer is accepted once: the token is spent, so one solved question does not carry every guess for five minutes. */
     check: (token, answer) => {
@@ -92,7 +94,10 @@ export function createAuthService({ db, identity, users, mfa, notifier }) {
   };
 
   const rolesOf = (user) => JSON.parse(user.roles_json);
-  const privileged = (user, policy) => policy.mfa.enforced && rolesOf(user).some((r) => policy.mfa.requiredRoles.includes(r));
+  const pack46 = (companyId) => isEnabled(db, 'ff.iam.pack46', { companyId });
+  // PACK-46: with the flag on, the finance and administration roles need MFA even where the company's policy would not ask for it
+  const privileged = (user, policy) => (policy.mfa.enforced && rolesOf(user).some((r) => policy.mfa.requiredRoles.includes(r)))
+    || (pack46(user.company_id) && rolesOf(user).some((r) => MANDATORY_MFA_ROLES.includes(r)));
 
   function trustedDevice(user, deviceToken, device) {
     if (!deviceToken) return null;
@@ -159,6 +164,7 @@ export function createAuthService({ db, identity, users, mfa, notifier }) {
       const publicId = newPublicId();
       const sessionId = Number(db.prepare('INSERT INTO iam_sessions (public_id, company_id, user_id, device_id, ip, user_agent, auth_method, mfa_at, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .run(publicId, user.company_id, user.id, deviceId, ctx.ip ?? null, (ctx.userAgent ?? '').slice(0, 300), method, mfaUsed ? stamp : null, stamp, stamp, iso(now() + policy.session.absoluteHours * 3_600_000)).lastInsertRowid);
+      if (pack46(user.company_id)) db.prepare('INSERT INTO iam_session_roles (session_id, roles_fingerprint) VALUES (?, ?)').run(sessionId, rolesFingerprint(user.roles_json));
       const refreshToken = newToken();
       db.prepare('INSERT INTO iam_refresh_tokens (session_id, token_hash) VALUES (?, ?)').run(sessionId, hashToken(refreshToken));
       db.prepare('UPDATE iam_users SET last_login_at = ? WHERE id = ?').run(stamp, user.id);
@@ -319,7 +325,7 @@ export function createAuthService({ db, identity, users, mfa, notifier }) {
 
     /** A new access token for a live refresh token; the refresh token is replaced each time and reuse of an old one ends the session (T-02). */
     refresh(refreshToken, ctx) {
-      const row = refreshToken ? db.prepare('SELECT t.id, t.status, t.session_id, s.public_id, s.user_id, s.company_id, s.expires_at, s.last_seen_at, s.revoked_at FROM iam_refresh_tokens t JOIN iam_sessions s ON s.id = t.session_id WHERE t.token_hash = ?').get(hashToken(refreshToken)) : null;
+      const row = refreshToken ? db.prepare('SELECT t.id, t.status, t.session_id, s.public_id, s.user_id, s.company_id, s.expires_at, s.last_seen_at, s.revoked_at, r.roles_fingerprint FROM iam_refresh_tokens t JOIN iam_sessions s ON s.id = t.session_id LEFT JOIN iam_session_roles r ON r.session_id = s.id WHERE t.token_hash = ?').get(hashToken(refreshToken)) : null;
       if (!row) throw unauthorized('Your sign-in has expired. Sign in again.');
       const user = users.byId(row.user_id);
       const stamp = iso(now());
@@ -338,6 +344,10 @@ export function createAuthService({ db, identity, users, mfa, notifier }) {
       if (row.revoked_at || !user || user.status !== 'ACTIVE' || row.expires_at <= stamp || now() - Date.parse(row.last_seen_at) > policy.session.idleMinutes * 60_000) {
         if (!row.revoked_at) db.prepare("UPDATE iam_sessions SET revoked_at = ?, revoked_reason = 'expired', revoked_by = 'system' WHERE id = ?").run(stamp, row.session_id);
         throw unauthorized('You were signed out because the session timed out. Sign in again.');
+      }
+      if (row.roles_fingerprint != null && row.roles_fingerprint !== rolesFingerprint(user.roles_json)) {
+        db.prepare("UPDATE iam_sessions SET revoked_at = ?, revoked_reason = 'roles_changed', revoked_by = 'system' WHERE id = ?").run(stamp, row.session_id);
+        throw unauthorized('Your roles were changed. Sign in again.');
       }
       const next = newToken();
       transaction(db, () => {

@@ -35,7 +35,7 @@ export default function VdrItemPage() {
           {c.edit && <button type="button" className="btn" onClick={() => run(
             () => ep.updateVdr(v.id, { shareWithSupplier: !v.shareWithSupplier, rowVersion: v.rowVersion }),
             v.shareWithSupplier ? 'Supplier sharing removed' : 'Shared with supplier',
-          )}>{v.shareWithSupplier ? 'Stop sharing with supplier' : 'Share with supplier'}</button>}
+          )}>{v.shareWithSupplier ? t('vdrItem.stopSharingWithSupplier') : t('vdrItem.shareWithSupplier')}</button>}
           {c.receive && <button type="button" className="btn btn-primary" onClick={() => run(() => ep.vdrAct(v.id, 'receive', {}), t('vdr.receivedNote'))} data-testid="vdr-receive">{t('vdr.receive')}</button>}
           {c.withdraw && <button type="button" className="btn" onClick={() => why((x) => ep.vdrAct(v.id, 'withdraw', { reason: x }), t('rev.withdrawn'))} data-testid="vdr-withdraw">{t('act.withdraw')}</button>}
           {c.amend && <button type="button" className="btn" onClick={() => why((x) => ep.vdrAct(v.id, 'amend', { reason: x }), t('vdr.reopened'))} data-testid="vdr-amend">{t('act.amend')}</button>}
@@ -46,7 +46,7 @@ export default function VdrItemPage() {
         </div>
       </header>
       {v.shareWithSupplier && <details className="mdm-panel">
-        <summary>Supplier submissions</summary>
+        <summary>{t('vdrItem.supplierSubmissions')}</summary>
         <AttachmentList entity="engg_vdr_item" entityId={v.id} />
       </details>}
       {c.review && (

@@ -1,0 +1,2 @@
+-- PACK-40 (Work Chat real-time messaging): the feature flag ff.msg.pack40 (off). With it on, the chat writes each message to an outbox with a client id made once and sends it from there; a send that fails for want of a network is retried (back-off, on reconnect) and is never doubled (ADR-800).
+INSERT OR IGNORE INTO core_feature_flags (key, description, default_enabled, enabled, created_by, source_type) VALUES ('ff.msg.pack40', 'PACK-40: chat outbox with client ids, retry on reconnect, pending and refused messages shown', 0, 0, 'migration', 'reference_seed');

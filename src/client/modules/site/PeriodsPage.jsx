@@ -58,6 +58,7 @@ function PeriodForm({ t, editing, onSaved, onCancel }) {
 }
 
 function Period({ t, id, onGone }) {
+  const tt = useT('site');
   const qc = useQueryClient(); const q = useQuery({ queryKey: ['site', 'period', id], queryFn: () => st.period(id), retry: false });
   const hq = useQuery({ queryKey: ['site', 'period-history', id], queryFn: () => st.periodHistory(id), enabled: q.isSuccess, retry: false });
   const [error, setError] = useState(null); const [note, setNote] = useState(null); const [busy, setBusy] = useState(false); const [talk, setTalk] = useState(false); const [comment, setComment] = useState(''); const [editing, setEditing] = useState(false);
@@ -75,7 +76,7 @@ function Period({ t, id, onGone }) {
       <PageHeader id="per-h" title={<>{d.docNo} · {fmtDate(d.periodStart)} – {fmtDate(d.periodEnd)} <StatusBadge status={PRD_TONE[d.status]} label={t(`cnd.per.s.${d.status}`)} /></>} meta={<><Link to="/site/periods">{t('cnd.per.back')}</Link>{d.revisionNo > 1 && <> · {t('dpr.amendmentOf', { n: d.previous?.docNo ?? '' })}</>}</>} />
       <dl className="kv" data-testid="per-figures"><div><dt>{t('cnd.prg.project')}</dt><dd>{d.projectCode} · {d.projectName}</dd></div><div><dt>{t('cnd.per.type')}</dt><dd>{t(`cnd.per.t.${d.periodType}`)}</dd></div>
         <div><dt>{t('cnd.prg.planned')}</dt><dd data-testid="per-planned">{fmtPct(d.planned)}</dd></div><div><dt>{t('cnd.prg.actual')}</dt><dd data-testid="per-physical">{fmtPct(d.physical)}</dd></div>
-        {s?.project && <div><dt>SPI</dt><dd data-testid="per-spi">{fmtRatio(s.project.spi)}</dd></div>}{s?.project?.cpi != null && <div><dt>CPI</dt><dd>{fmtRatio(s.project.cpi)}</dd></div>}{s?.project?.eac != null && <div><dt>EAC</dt><dd>{fmtRs(s.project.eac)}</dd></div>}
+        {s?.project && <div><dt>{tt('periods.spi')}</dt><dd data-testid="per-spi">{fmtRatio(s.project.spi)}</dd></div>}{s?.project?.cpi != null && <div><dt>{tt('periods.cpi')}</dt><dd>{fmtRatio(s.project.cpi)}</dd></div>}{s?.project?.eac != null && <div><dt>{tt('periods.eac')}</dt><dd>{fmtRs(s.project.eac)}</dd></div>}
         {d.actualCost != null && <div><dt>{t('cnd.per.cost')}</dt><dd>{fmtRs(d.actualCost)}</dd></div>}{d.costMasked && <div><dt>{t('cnd.per.cost')}</dt><dd>{t('cnd.ins.amountMasked')}</dd></div>}
         <div><dt>{t('wa.raisedBy')}</dt><dd>{d.requestedBy ?? '—'}</dd></div>{d.closedAt && <div><dt>{t('cnd.per.closedBy')}</dt><dd>{d.closedBy} · {fmtDate(d.closedAt.slice(0, 10))}</dd></div>}</dl>
       {d.status === 'APPROVED' && <p className="muted" data-testid="per-locked">{t('cnd.per.locked')}</p>}
@@ -103,7 +104,7 @@ function Period({ t, id, onGone }) {
         {d.adjustments.length === 0 ? <p className="muted">{t('cnd.per.noAdj')}</p> : <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('cnd.per.adjustments')}</caption><thead><tr><th>{t('cnd.prg.activity')}</th><th className="num">{t('cnd.per.adjQty')}</th><th>{t('cnd.per.reason')}</th></tr></thead><tbody>{d.adjustments.map((a, i) => <tr key={i}><td>{a.activityCode}</td><td className="num">{a.qty}</td><td>{a.reason}</td></tr>)}</tbody></table></div>}
       </div>
       {s && <div className="mdm-panel" data-testid="per-snapshot"><h2>{t('cnd.per.snapshot')}</h2><p className="muted">{t('cnd.per.snapshotHelp', { d: String(s.takenAt).slice(0, 16).replace('T', ' ') })}{s.baseline ? ` · ${s.baseline.docNo}` : ` · ${t('cnd.prg.baselineMissing')}`}</p>
-        <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('cnd.per.snapshot')}</caption><thead><tr><th>{t('cnd.prg.wbs')}</th><th className="num">{t('cnd.prg.planned')}</th><th className="num">{t('cnd.prg.actual')}</th><th className="num">SPI</th>{s.wbs[0]?.bac !== undefined && <><th className="num">PV</th><th className="num">EV</th></>}</tr></thead>
+        <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('cnd.per.snapshot')}</caption><thead><tr><th>{t('cnd.prg.wbs')}</th><th className="num">{t('cnd.prg.planned')}</th><th className="num">{t('cnd.prg.actual')}</th><th className="num">{tt('periods.spi')}</th>{s.wbs[0]?.bac !== undefined && <><th className="num">{tt('periods.pv')}</th><th className="num">{tt('periods.ev')}</th></>}</tr></thead>
           <tbody>{s.wbs.map((n) => <tr key={n.code} data-testid="per-wbs-row"><td style={{ paddingLeft: 8 + n.level * 16 }}>{n.code} {n.name}</td><td className="num">{fmtPct(n.planned)}</td><td className="num">{fmtPct(n.physical)}</td><td className="num">{fmtRatio(n.spi)}</td>{n.bac !== undefined && <><td className="num">{fmtRs(n.pv)}</td><td className="num">{fmtRs(n.ev)}</td></>}</tr>)}</tbody></table></div></div>}
       {hq.data && (hq.data.approvals.length > 0 || hq.data.audit.length > 0) && (
         <div className="table-scroll"><table className="data-table" data-testid="per-history"><caption>{t('wa.history')}</caption><thead><tr><th>{t('wa.when')}</th><th>{t('wa.who')}</th><th>{t('wa.what')}</th><th>{t('wa.note')}</th></tr></thead>

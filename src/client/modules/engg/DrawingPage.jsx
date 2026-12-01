@@ -135,7 +135,7 @@ export default function DrawingPage() {
             <form aria-label={t('copy.distribute')} data-testid="dwg-dist-form" onSubmit={distribute}>
               <div className="form-grid">
                 <Field label={t('f.revision')} name="revisionId" error={error}><select value={dist.revisionId} onChange={(e) => setDist({ ...dist, revisionId: e.target.value })} data-testid="dist-revision"><option value="">—</option>{issued.map((r) => <option key={r.id} value={r.id}>{r.label} · {t(`code.${r.statusCode}`)}</option>)}</select></Field>
-                <Field label={t('copy.holders')} name="holders" error={error}><input value={dist.users} onChange={(e) => setDist({ ...dist, users: e.target.value })} data-testid="dist-users" placeholder="user1, user2" /></Field>
+                <Field label={t('copy.holders')} name="holders" error={error}><input value={dist.users} onChange={(e) => setDist({ ...dist, users: e.target.value })} data-testid="dist-users" placeholder={t('drawing.user1User2')} /></Field>
               </div>
               <div className="actions"><button type="submit" className="btn btn-primary" disabled={!dist.revisionId || !dist.users.trim()} data-testid="dist-send">{t('copy.distribute')}</button></div>
             </form>

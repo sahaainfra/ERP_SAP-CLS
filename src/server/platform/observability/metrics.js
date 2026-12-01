@@ -52,6 +52,16 @@ export function createMetrics({ now = () => Date.now() } = {}) {
   const startedAt = now();
   const loop = monitorEventLoopDelay({ resolution: 20 });
   loop.enable();
+  // PACK-45: the delay of the last full minute as well (the one above counts since the start, so a recent stall is diluted by hours of calm); read by
+  // /health/ready and the event_loop_lag alert
+  const recent = monitorEventLoopDelay({ resolution: 20 });
+  recent.enable();
+  const ms = (ns) => Math.round((ns / 1e6) * 100) / 100;
+  const snap = (h) => ({ meanMs: Number.isFinite(h.mean) ? ms(h.mean) : 0, p99Ms: ms(h.percentile(99)), maxMs: ms(h.max), samples: h.count ?? null });
+  // the first minute holds the start-up of the process (migrations and module loading run before any request): it is kept but marked, and not judged
+  let lastMinute = null; let rolls = 0;
+  const roll = setInterval(() => { rolls += 1; lastMinute = { ...snap(recent), at: new Date(now()).toISOString(), startup: rolls === 1 }; recent.reset(); }, 60_000);
+  roll.unref?.();
 
   const slice = (key) => {
     const minute = Math.floor(now() / MINUTE) * MINUTE;
@@ -191,6 +201,7 @@ export function createMetrics({ now = () => Date.now() } = {}) {
         heapUsedMb: Math.round(mem.heapUsed / 1048576),
         eventLoopLagMs: Math.round((loop.mean / 1e6) * 100) / 100,
         eventLoopLagP99Ms: Math.round((loop.percentile(99) / 1e6) * 100) / 100,
+        eventLoopRecent: lastMinute ?? { ...snap(recent), at: null, startup: true }, // PACK-45: the last full minute (or the minute so far after a start)
         cpuSeconds: Math.round((cpu.user + cpu.system) / 1e4) / 100,
         node: process.version,
       };

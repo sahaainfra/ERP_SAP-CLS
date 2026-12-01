@@ -4,30 +4,32 @@ import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, Pager, QueryState, Tile, can, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const lagStatus = (s) => (s > 300 ? 'error' : s > 60 ? 'warn' : 'ok');
 const seconds = (s) => (s < 120 ? `${s} s` : `${Math.round(s / 60)} min`);
 
 function EventLog() {
+  const t = useT('core');
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
   const events = useEvents({ page, q });
   return (
     <section aria-labelledby="log-title">
-      <h2 id="log-title">Recent events</h2>
+      <h2 id="log-title">{t('operations.recentEvents')}</h2>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Search event types</span>
-          <input type="search" placeholder="Search event type" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+        <label className="field field-inline"><span className="sr-only">{t('operations.searchEventTypes')}</span>
+          <input type="search" placeholder={t('operations.searchEventType')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         </label>
       </div>
       <QueryState query={events} what="events" permission="core.events.view" />
-      {events.data?.data.length === 0 && <div className="state"><h2>No events</h2><p>{q ? 'Nothing matches that search.' : 'No event has been raised yet.'}</p></div>}
+      {events.data?.data.length === 0 && <div className="state"><h2>{t('operations.noEvents')}</h2><p>{q ? t('operations.nothingMatchesThatSearch') : t('operations.noEventHasBeen')}</p></div>}
       {events.data?.data.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Recent events, newest first</caption>
-              <thead><tr><th>Event</th><th>When (IST)</th><th>Entity</th><th>By</th><th>State</th><th>Data (masked)</th></tr></thead>
+              <caption className="sr-only">{t('operations.recentEventsNewestFirst')}</caption>
+              <thead><tr><th>{t('operations.event')}</th><th>{t('operations.whenIst')}</th><th>{t('operations.entity')}</th><th>{t('operations.by')}</th><th>{t('operations.state')}</th><th>{t('operations.dataMasked')}</th></tr></thead>
               <tbody>
                 {events.data.data.map((e) => (
                   <tr key={e.id} data-testid={`event-${e.id}`}>
@@ -35,8 +37,8 @@ function EventLog() {
                     <td data-label="When">{formatDateTime(e.occurredAt)}</td>
                     <td data-label="Entity">{e.entity} {e.entityId}</td>
                     <td data-label="By">{e.actorId}</td>
-                    <td data-label="State"><span className={`chip ${e.published ? 'chip-on' : 'chip-off'}`}>{e.published ? 'Published' : 'Waiting'}</span></td>
-                    <td data-label="Data"><details><summary>Show</summary><pre className="payload">{JSON.stringify(e.data, null, 2)}</pre></details></td>
+                    <td data-label="State"><span className={`chip ${e.published ? 'chip-on' : 'chip-off'}`}>{e.published ? t('operations.published') : t('operations.waiting')}</span></td>
+                    <td data-label="Data"><details><summary>{t('operations.show')}</summary><pre className="payload">{JSON.stringify(e.data, null, 2)}</pre></details></td>
                   </tr>
                 ))}
               </tbody>
@@ -50,16 +52,17 @@ function EventLog() {
 }
 
 function Catalogue() {
+  const tt = useT('core');
   const types = useEventTypes();
   return (
     <details className="card">
-      <summary><strong>Event catalogue</strong> {types.data ? `(${types.data.length} types)` : ''}</summary>
+      <summary><strong>{tt('operations.eventCatalogue')}</strong> {types.data ? `(${types.data.length} types)` : ''}</summary>
       <QueryState query={types} what="the event catalogue" permission="core.events.view" />
       {types.data && (
         <div className="table-wrap">
           <table>
-            <caption className="sr-only">Registered event types and their versions</caption>
-            <thead><tr><th>Type</th><th>Version</th><th>Owner</th><th>Meaning</th></tr></thead>
+            <caption className="sr-only">{tt('operations.registeredEventTypesAnd')}</caption>
+            <thead><tr><th>{tt('operations.type')}</th><th>{tt('operations.version')}</th><th>{tt('operations.owner')}</th><th>{tt('operations.meaning')}</th></tr></thead>
             <tbody>
               {types.data.map((t) => (
                 <tr key={`${t.type}-${t.version}`}><td data-label="Type"><code>{t.type}</code></td><td data-label="Version">{t.version}</td><td data-label="Owner">{t.owner}</td><td data-label="Meaning">{t.description}</td></tr>
@@ -73,7 +76,8 @@ function Catalogue() {
 }
 
 export default function OperationsPage({ session }) {
-  usePageTitle('Events & Jobs Monitor');
+  const tt = useT('core');
+  usePageTitle(tt('operations.eventsJobsMonitor'));
   const metrics = useEventMetrics();
   const replay = useReplay();
   const dialog = useRef(null);
@@ -103,32 +107,31 @@ export default function OperationsPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Operations &rsaquo; Events &amp; Jobs Monitor</nav>
-      <PageHeader id="page-title" title={"Events & Jobs Monitor"} actions={<><button type="button" className="btn" disabled={!canReplay} title={canReplay ? '' : 'Needs core.events.replay (IT Administrator)'} onClick={() => { setError(null); dialog.current?.showModal(); }}>Replay events</button></>} subtitle={"Refreshes every few seconds. Events are written with the business change; the relay hands each one to its consumers, which retry with back-off and end up in the dead-letter queue if they keep failing."} />
+      <nav aria-label={tt('operations.breadcrumb')} className="breadcrumb">{tt('operations.administrationOperationsEventsJobs')}</nav>
+      <PageHeader id="page-title" title={tt('operations.eventsJobsMonitor')} actions={<><button type="button" className="btn" disabled={!canReplay} title={canReplay ? '' : tt('operations.needsCoreEventsReplay')} onClick={() => { setError(null); dialog.current?.showModal(); }}>{tt('operations.replayEvents')}</button></>} subtitle={tt('operations.refreshesEveryFewSeconds')} />
       <p role="status" className="notice">{notice}</p>
       <QueryState query={metrics} what="the monitor" permission="core.events.view" />
       {m && (
         <>
-          <KpiRow role="group" aria-label="Key figures">
-            <Tile label="Events, last hour" value={m.events.lastHour} testId="tile-hour" />
-            <Tile label="Events, last 24 hours" value={m.events.lastDay} testId="tile-day" />
-            <Tile label="Waiting to be relayed" value={m.events.unpublished} status={m.events.unpublished > 0 ? lagStatus(m.events.relayLagSeconds) : 'ok'} hint={`oldest ${seconds(m.events.relayLagSeconds)}`} testId="tile-unpublished" />
-            <Tile label="Deliveries pending" value={m.inbox.pending} status={m.inbox.pending > 0 ? lagStatus(m.inbox.deliveryLagSeconds) : 'ok'} hint={`lag ${seconds(m.inbox.deliveryLagSeconds)}`} testId="tile-pending" />
-            <Tile label="Dead letters" value={m.inbox.dead} status={m.inbox.dead > 0 ? 'error' : 'ok'} to="/admin/operations/dead-letters" hint="open the queue" testId="tile-dead" />
-            <Tile label="Background jobs" value="Open" to="/admin/operations/jobs" hint="status, progress, logs" />
+          <KpiRow role="group" aria-label={tt('operations.keyFigures')}>
+            <Tile label={tt('operations.eventsLastHour')} value={m.events.lastHour} testId="tile-hour" />
+            <Tile label={tt('operations.eventsLast24Hours')} value={m.events.lastDay} testId="tile-day" />
+            <Tile label={tt('operations.waitingToBeRelayed')} value={m.events.unpublished} status={m.events.unpublished > 0 ? lagStatus(m.events.relayLagSeconds) : 'ok'} hint={`oldest ${seconds(m.events.relayLagSeconds)}`} testId="tile-unpublished" />
+            <Tile label={tt('operations.deliveriesPending')} value={m.inbox.pending} status={m.inbox.pending > 0 ? lagStatus(m.inbox.deliveryLagSeconds) : 'ok'} hint={`lag ${seconds(m.inbox.deliveryLagSeconds)}`} testId="tile-pending" />
+            <Tile label={tt('operations.deadLetters')} value={m.inbox.dead} status={m.inbox.dead > 0 ? 'error' : 'ok'} to="/admin/operations/dead-letters" hint="open the queue" testId="tile-dead" />
+            <Tile label={tt('operations.backgroundJobs')} value="Open" to="/admin/operations/jobs" hint="status, progress, logs" />
           </KpiRow>
 
           {m.events.unregisteredTypes.length > 0 && (
-            <p className="state state-warn" role="status">
-              Event types not in the catalogue (their payloads are not validated): {m.events.unregisteredTypes.map((t) => <code key={t}> {t}</code>)}
+            <p className="state state-warn" role="status">{tt('operations.eventTypesNotIn')}{' '}{m.events.unregisteredTypes.map((t) => <code key={t}> {t}</code>)}
             </p>
           )}
 
-          <h2>Consumers</h2>
+          <h2>{tt('operations.consumers')}</h2>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Consumers and their delivery counts</caption>
-              <thead><tr><th>Consumer</th><th>Listens to</th><th className="num">Pending</th><th className="num">Processed</th><th className="num">Dead</th></tr></thead>
+              <caption className="sr-only">{tt('operations.consumersAndTheirDelivery')}</caption>
+              <thead><tr><th>{tt('operations.consumer')}</th><th>{tt('operations.listensTo')}</th><th className="num">{tt('operations.pending')}</th><th className="num">{tt('operations.processed')}</th><th className="num">{tt('operations.dead')}</th></tr></thead>
               <tbody>
                 {m.consumers.map((c) => (
                   <tr key={c.name} data-testid={`consumer-${c.name}`}>
@@ -141,34 +144,34 @@ export default function OperationsPage({ session }) {
             </table>
           </div>
 
-          <h2>Busiest event types, last 24 hours</h2>
-          {m.events.byType.length === 0 ? <p className="muted">No events in the last 24 hours.</p> : (
+          <h2>{tt('operations.busiestEventTypesLast')}</h2>
+          {m.events.byType.length === 0 ? <p className="muted">{tt('operations.noEventsInThe')}</p> : (
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Event type</th><th className="num">Events</th></tr></thead>
+                <thead><tr><th>{tt('operations.eventType')}</th><th className="num">{tt('operations.events')}</th></tr></thead>
                 <tbody>{m.events.byType.map((t) => <tr key={t.type}><td data-label="Event type"><code>{t.type}</code></td><td data-label="Events" className="num">{t.n}</td></tr>)}</tbody>
               </table>
             </div>
           )}
-          <p className="muted small">Generated {formatDateTime(m.generatedAt)}.</p>
+          <p className="muted small">{tt('operations.generated', { generatedAt: formatDateTime(m.generatedAt) })}.</p>
         </>
       )}
 
       <EventLog />
       <Catalogue />
 
-      <FormDialog dialogRef={dialog} title="Replay events" error={error} busy={replay.isPending} submitLabel="Queue replay" onSubmit={submitReplay}>
-        <p className="muted">Re-runs past events through consumers to rebuild a projection, as a background job. Notifications and other outside effects are suppressed.</p>
-        <Field label="Event types" name="types" error={error} hint="Comma separated, for example core.sample_document.* (empty means all)"><input name="types" defaultValue="core.sample_document.*" /></Field>
-        <Field label="From date" name="from" error={error}><input name="from" type="date" /></Field>
-        <Field label="To date" name="to" error={error}><input name="to" type="date" /></Field>
-        <Field label="Consumer" name="consumer" error={error} hint="Leave empty for every consumer">
+      <FormDialog dialogRef={dialog} title={tt('operations.replayEvents')} error={error} busy={replay.isPending} submitLabel="Queue replay" onSubmit={submitReplay}>
+        <p className="muted">{tt('operations.reRunsPastEvents')}</p>
+        <Field label={tt('operations.eventTypes')} name="types" error={error} hint="Comma separated, for example core.sample_document.* (empty means all)"><input name="types" defaultValue="core.sample_document.*" /></Field>
+        <Field label={tt('operations.fromDate')} name="from" error={error}><input name="from" type="date" /></Field>
+        <Field label={tt('operations.toDate')} name="to" error={error}><input name="to" type="date" /></Field>
+        <Field label={tt('operations.consumer')} name="consumer" error={error} hint="Leave empty for every consumer">
           <select name="consumer" defaultValue="">
-            <option value="">All consumers</option>
+            <option value="">{tt('operations.allConsumers')}</option>
             {(m?.consumers ?? []).map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
           </select>
         </Field>
-        <label className="check"><input name="reset" type="checkbox" /> Empty the consumer&apos;s projection first</label>
+        <label className="check"><input name="reset" type="checkbox" />{' '}{tt('operations.emptyTheConsumerS')}</label>
       </FormDialog>
     </section>
   );

@@ -21,6 +21,7 @@ import { useLegacyRedirect } from './platform/migration/redirect.js';
 import RoutePage from './platform/shell/RoutePage.jsx';
 import { lazyPage } from './platform/shell/lazyPage.js';
 import { Suspense } from 'react';
+import { preloadModuleText, useT } from './platform/i18n/index.js';
 
 // The pages reached by a link without signing in, and the chat dock, are fetched when they are used (part 166.4).
 const ApproveLinkPage = lazyPage(() => import('./modules/eng/ApproveLinkPage.jsx'));
@@ -57,6 +58,7 @@ function FlagGate({ flag, children }) {
 
 /** The application shell for a person who is known: navigation, theme, the page. In development mode the person is a chosen identity. */
 function Shell({ iam, user }) {
+  const t = useT('shell');
   const qc = useQueryClient();
   const [look, setLook] = useState(storedAppearance);
   const theme = look.theme;
@@ -118,6 +120,7 @@ function Shell({ iam, user }) {
   const nav = (s ? routesFor(s.permissions) : []).filter((r) => r.menu !== false).filter((r) => (onboarding ? r.onboarding : !r.onboardingOnly));
   const shellOn = mode === 'on';
   const found = findRoute(path.split('?')[0]);
+  preloadModuleText(found?.module); // PACK-45: the page's text is fetched with its code (the launchpad's largest paint waited for it after the code)
   const field = useFlag('ff.ui.p0306', shellOn);
   const migration = useFlag('ff.ui.p0310', shellOn);
   // the offline field engine (part 04.15) starts for the signed-in person when its flag is on
@@ -131,6 +134,7 @@ function Shell({ iam, user }) {
   useLegacyRedirect({ ready: shellOn && migration.on, go: toNewAddress }); // an old address leads to the page that replaced it (part 03.10)
   const fallback = shellOn ? findRoute(onboarding ? '/welcome' : field.on && landsOnField(s?.roles) ? '/field' : '/home') : allRoutes()[0];
   const route = onboarding ? (found?.onboarding ? found : findRoute('/welcome')) : (found ?? fallback);
+  preloadModuleText(route?.module);
   // the address the person is really on: '/' and, for a person still being onboarded, a page they cannot use are shown as their landing page
   const shown = path === '/' || (found?.onboardingOnly && !onboarding) ? fallback?.path ?? path : onboarding && !found?.onboarding ? '/welcome' : path;
   const landing = shellOn && path === '/' && !onboarding && !field.known; // the landing page depends on a flag that is still being asked
@@ -150,34 +154,34 @@ function Shell({ iam, user }) {
   };
 
   const identityBar = devIdentity ? (
-    <div className="devbar" role="group" aria-label="Development identity">
-      <span>Development identity (replaced by sign-in when AUTH_MODE=iam):</span>
-      <label className="shell-field"><span>User</span>
+    <div className="devbar" role="group" aria-label={t('app.developmentIdentity')}>
+      <span>{t('app.developmentIdentityReplacedBy')}</span>
+      <label className="shell-field"><span>{t('app.user')}</span>
         <input value={identity.user} onChange={(e) => setIdentity({ ...identity, user: e.target.value })} />
       </label>
-      <label className="shell-field"><span>Role</span>
+      <label className="shell-field"><span>{t('app.role')}</span>
         <select value={identity.roles} onChange={(e) => setIdentity({ ...identity, roles: e.target.value })}>
           {ROLES.map((r) => <option key={r}>{r}</option>)}
         </select>
       </label>
-      <label className="shell-field"><span>Company</span>
+      <label className="shell-field"><span>{t('app.company')}</span>
         <input type="number" min="1" value={identity.company} onChange={(e) => setIdentity({ ...identity, company: e.target.value })} />
       </label>
     </div>
   ) : null;
   const unreachable = session.isError && (
     <div className="state state-error" role="alert">
-      <h2>Could not reach the server</h2>
+      <h2>{t('app.couldNotReachThe')}</h2>
       <p>{session.error.message}</p>
-      {session.error.correlationId && <p className="muted">Correlation ID: <code>{session.error.correlationId}</code></p>}
-      <button type="button" className="btn" onClick={() => session.refetch()}>Try again</button>
+      {session.error.correlationId && <p className="muted">{t('app.correlationId')}{' '}<code>{session.error.correlationId}</code></p>}
+      <button type="button" className="btn" onClick={() => session.refetch()}>{t('app.tryAgain')}</button>
     </div>
   );
 
   // D-828: until the session has arrived, nothing is drawn that is then thrown away. The old header (skip link, menu, identity bar) used to
   // appear for a moment and be replaced by the shell, and a keyboard user's focus fell back to the page body with it.
-  if (!s && !session.isError) return <FeedbackProvider><main id="main"><Skeleton label="Loading" rows={3} /></main></FeedbackProvider>;
-  if (s && (mode === 'loading' || landing)) return <FeedbackProvider><main id="main"><Skeleton label="Loading" rows={3} /></main></FeedbackProvider>;
+  if (!s && !session.isError) return <FeedbackProvider><main id="main"><Skeleton label={t('app.loading')} rows={3} /></main></FeedbackProvider>;
+  if (s && (mode === 'loading' || landing)) return <FeedbackProvider><main id="main"><Skeleton label={t('app.loading')} rows={3} /></main></FeedbackProvider>;
   if (s && shellOn) {
     return (
       <FeedbackProvider>
@@ -193,10 +197,10 @@ function Shell({ iam, user }) {
 
   return (
     <FeedbackProvider>
-      <a href="#main" className="skip">Skip to content</a>
+      <a href="#main" className="skip">{t('app.skipToContent')}</a>
       <header className="shellbar">
         <strong>ERP</strong>
-        <nav aria-label="Main">
+        <nav aria-label={t('app.main')}>
           {nav.map((r) => {
             const link = (
               <a key={r.path} href={r.path} onClick={go(r.path)} aria-current={r.path === path ? 'page' : undefined}>{r.icon && <Icon name={r.icon} size={16} />}{r.label}</a>
@@ -208,17 +212,17 @@ function Shell({ iam, user }) {
         {!onboarding && <FlagGate flag="ff.iam.p0202"><ContextSwitcher /></FlagGate>}
         {s && <FlagGate flag="ff.ui.p0301"><AppearanceSync /></FlagGate>}
         <label className="shell-field">
-          <span>Theme</span>
+          <span>{t('app.theme')}</span>
           <select value={theme} onChange={(e) => setTheme(e.target.value)}>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="high-contrast">High contrast</option>
+            <option value="light">{t('app.light')}</option>
+            <option value="dark">{t('app.dark')}</option>
+            <option value="high-contrast">{t('app.highContrast')}</option>
           </select>
         </label>
         {iam && user && (
           <span className="shell-user">
             <span data-testid="signed-in-as">{user.displayName}</span>
-            <button type="button" className="btn btn-small" onClick={() => { signOutHere().catch(() => {}); }}>Sign out</button>
+            <button type="button" className="btn btn-small" onClick={() => { signOutHere().catch(() => {}); }}>{t('app.signOut')}</button>
           </span>
         )}
       </header>

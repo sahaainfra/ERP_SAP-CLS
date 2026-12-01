@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 29.01 (AC-01, T-01, T-UI-01, T-UI-02): the Enterprise Control Center on a 1280 px desktop and a 360 px phone. The governance dashboard;
 // the system administrator requests a feature-flag change and IT approves it in the admin approvals (applied only then); IT turns read-only
@@ -53,7 +54,7 @@ test('Enterprise Control Center: governance, a maker-checker change, read-only m
   // backups are platform-wide (29.06): the tile shows the last one, or that there is none yet
   await expect(page.getByTestId('adm-m-backup')).toContainText(/None yet|Verified|Failed/);
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/29.01/${phone ? 'mobile' : 'desktop'}-enterprise-control-center.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/29.01/${phone ? 'mobile' : 'desktop'}-enterprise-control-center.png`), fullPage: true });
   await checkAppearance(page);
 
   // BR-01 the system administrator requests a change; nothing applies until IT approves

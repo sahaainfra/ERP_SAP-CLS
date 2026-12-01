@@ -5,12 +5,14 @@ import { formatBusinessDate } from './dates.js';
 import { SCALES, columnParser, computeCell, newRow, pasteInto } from './grid.js';
 import { LookupField } from './LookupField.jsx';
 import { fieldId } from './useForm.js';
+import { useT } from '../i18n/index.js';
 
 // The line-item grid (part 03.02, FR-06): add, insert, duplicate and delete rows; move with Tab, Enter and the arrow keys; paste a
 // block copied from Excel (T-01); look up inside a cell; see each row's problems on its cells; computed columns and a totals footer;
 // the first column stays in view while the grid scrolls sideways; a comment and attachments per row.
 
 export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxRows = 500, readOnly = false, onBlur, rowExtra }) {
+  const t = useT('plat');
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState(() => new Set());
   const [notice, setNotice] = useState('');
@@ -84,7 +86,7 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
     }
     if (readOnly) {
       const v = row[col.key];
-      if (typeof v === 'string' && /^•+$/.test(v)) return <span className="ff-cell-text num" title="Hidden for your role">{v}</span>;
+      if (typeof v === 'string' && /^•+$/.test(v)) return <span className="ff-cell-text num" title={t('lineGrid.hiddenForYourRole')}>{v}</span>;
       if (['quantity', 'currency', 'number'].includes(col.type)) return <span className="ff-cell-text num">{v === '' || v == null ? '' : formatNumberInput(v, { scale: col.scale ?? SCALES[col.type], trim: col.type === 'currency' && col.scale > 2 })}</span>;
       return <span className="ff-cell-text">{col.type === 'date' ? formatBusinessDate(v) : v}</span>;
     }
@@ -99,7 +101,7 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
     const value = row[col.key] ?? '';
     return (
       <input {...common} className={`ff-input ff-cell${numeric ? ' ff-num' : ''}`} inputMode={numeric ? 'decimal' : undefined} maxLength={col.maxLength} value={col.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatBusinessDate(value) : value}
-        placeholder={col.type === 'date' ? 'DD-MMM-YYYY' : undefined}
+        placeholder={col.type === 'date' ? t('lineGrid.ddMmmYyyy') : undefined}
         onChange={(e) => setCell(r, col.key, e.target.value)}
         onBlur={(e) => { const p = columnParser(col)(e.target.value); if (p.ok && p.value !== e.target.value) setCell(r, col.key, p.value); onBlur?.(e); }} />
     );
@@ -112,11 +114,11 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
     <div className="ff-gridbox" data-field={fieldId(id)}>
       {!readOnly && (
         <div className="toolbar ff-grid-toolbar" role="toolbar" aria-label={`${label} rows`}>
-          <button type="button" className="btn btn-small" onClick={() => add(rows.length)} disabled={rows.length >= maxRows}><Icon name="erp.action.add-row" size={16} />Add row</button>
-          <button type="button" className="btn btn-small" onClick={() => add(current)} disabled={rows.length >= maxRows}>Insert above row {current + 1}</button>
-          <button type="button" className="btn btn-small" onClick={duplicate}><Icon name="erp.action.duplicate" size={16} />Duplicate {selected.size ? `${selected.size} selected` : `row ${current + 1}`}</button>
-          <button type="button" className="btn btn-small" onClick={remove}><Icon name="erp.action.delete" size={16} />Delete {selected.size ? `${selected.size} selected` : `row ${current + 1}`}</button>
-          <span className="muted small">{rows.length} of {maxRows} rows. Enter moves down, Alt+N adds a row, paste a block copied from Excel.</span>
+          <button type="button" className="btn btn-small" onClick={() => add(rows.length)} disabled={rows.length >= maxRows}><Icon name="erp.action.add-row" size={16} />{t('lineGrid.addRow')}</button>
+          <button type="button" className="btn btn-small" onClick={() => add(current)} disabled={rows.length >= maxRows}>{t('lineGrid.insertAboveRow', { v: current + 1 })}</button>
+          <button type="button" className="btn btn-small" onClick={duplicate}><Icon name="erp.action.duplicate" size={16} />{t('lineGrid.duplicate')}{' '}{selected.size ? `${selected.size} selected` : `row ${current + 1}`}</button>
+          <button type="button" className="btn btn-small" onClick={remove}><Icon name="erp.action.delete" size={16} />{t('lineGrid.delete')}{' '}{selected.size ? `${selected.size} selected` : `row ${current + 1}`}</button>
+          <span className="muted small">{t('lineGrid.ofRowsEnterMoves', { rowsCount: rows.length ?? '', maxRows: maxRows ?? '' })}</span>
         </div>
       )}
       <p className="visually-hidden" aria-live="polite" data-testid="grid-notice">{notice}</p>
@@ -125,10 +127,10 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
         <table className="ff-table" ref={table} aria-label={label}>
           <thead>
             <tr>
-              {!readOnly && <th className="ff-col-select" scope="col"><span className="visually-hidden">Select</span></th>}
+              {!readOnly && <th className="ff-col-select" scope="col"><span className="visually-hidden">{t('lineGrid.select')}</span></th>}
               <th className="ff-col-no" scope="col">#</th>
               {columns.map((c) => <th key={c.key} scope="col" className={`${c.freeze ? 'ff-freeze ' : ''}${['quantity', 'currency', 'number'].includes(c.type) ? 'num' : ''}`}>{c.label}{c.required && !readOnly ? <span className="ff-req" aria-hidden="true"> *</span> : null}</th>)}
-              {rowExtra && <th scope="col">Row files</th>}
+              {rowExtra && <th scope="col">{t('lineGrid.rowFiles')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -156,7 +158,7 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
             <tfoot>
               <tr>
                 {!readOnly && <td />}
-                <th scope="row" colSpan={1 + columns.findIndex((c) => c.total)} className="ff-freeze">Total ({rows.length} {rows.length === 1 ? 'row' : 'rows'})</th>
+                <th scope="row" colSpan={1 + columns.findIndex((c) => c.total)} className="ff-freeze">{t('lineGrid.total', { rowsCount: rows.length ?? '' })} {rows.length === 1 ? t('lineGrid.row') : t('lineGrid.rows')})</th>
                 {columns.slice(columns.findIndex((c) => c.total)).map((c) => <td key={c.key} className="num" data-testid={c.total ? `total-${c.key}` : undefined}>{c.total ? <strong>{sums[c.key] === '•••' ? '•••' : formatNumberInput(sums[c.key], { scale: c.scale ?? 2 })}</strong> : ''}</td>)}
                 {rowExtra && <td />}
               </tr>

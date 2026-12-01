@@ -46,7 +46,7 @@ import './modules/ai/index.js';
 import './modules/admin/index.js';
 import './modules/tst/index.js';
 import { initAuth, signedInUser } from './platform/api/index.js';
-import { loadLanguage } from './platform/i18n/index.js';
+import { loadLanguage, translate } from './platform/i18n/index.js';
 import { findRoute } from './platform/shell/registry.js';
 import { storedAppearance } from './platform/design/appearance.js';
 import { installPrintLogging } from './platform/audit/index.js';
@@ -66,7 +66,7 @@ if (['/portal', '/portal/'].includes(window.location.pathname)) {
     window.__erpBooted = true;
     root.render(<StrictMode><Portal invitationToken={invitationToken} /></StrictMode>);
   }).catch(() => {
-    root.render(<main role="alert">The partner portal could not load. Refresh the page to try again.</main>);
+    root.render(<main role="alert">{translate('shell', 'main.thePartnerPortalCould')}</main>);
   });
 } else {
   // the code of the page being opened is fetched with the sign-in check, not after the menu has arrived (part 166.4); '/' lands on Home or the field home

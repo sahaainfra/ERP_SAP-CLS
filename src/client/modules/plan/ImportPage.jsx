@@ -94,7 +94,7 @@ export default function ImportPage() {
         {s && !working && <p className="field-error" role="alert" data-testid="imp-locked">{t('imp.locked', { d: s.docNo, s: t(`st.${s.status}`) })}</p>}
         <div className="form-grid">
           <Field label={t('imp.file')} name="file"><input type="file" accept=".xml,.xer,application/xml,text/xml" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required data-testid="imp-file" /></Field>
-          <Field label={t('imp.format')} name="format"><select value={format} onChange={(e) => setFormat(e.target.value)} data-testid="imp-format"><option value="">{t('imp.format.auto')}</option><option value="MSP_XML">MS Project XML</option><option value="P6_XML">Primavera P6 XML</option><option value="P6_XER">Primavera P6 XER</option></select></Field>
+          <Field label={t('imp.format')} name="format"><select value={format} onChange={(e) => setFormat(e.target.value)} data-testid="imp-format"><option value="">{t('imp.format.auto')}</option><option value="MSP_XML">{t('import.msProjectXml')}</option><option value="P6_XML">{t('import.primaveraP6Xml')}</option><option value="P6_XER">{t('import.primaveraP6Xer')}</option></select></Field>
         </div>
         <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy || !file || !working} data-testid="imp-read">{t('imp.read')}</button></div>
       </form>

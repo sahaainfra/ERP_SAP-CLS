@@ -5,7 +5,7 @@ import { Card, CardGrid, Section } from '../../platform/design/Card.jsx';
 import { KpiTile } from '../../platform/design/Kpi.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
-import { useFormat } from '../../platform/i18n/index.js';
+import { useFormat, useT } from '../../platform/i18n/index.js';
 import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { downloadReport } from './api.js';
 
@@ -16,6 +16,7 @@ const requestKey = ['bi', 'metric-certifications'];
 const freshnessLabels = { MISSING: 'Awaiting first capture', CURRENT: 'Captured this month', STALE: 'Awaiting current month' };
 
 function Certification({ certified, session, code = 'project-count' }) {
+  const t = useT('bi');
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
   const cache = useQueryClient();
@@ -33,20 +34,20 @@ function Certification({ certified, session, code = 'project-count' }) {
   const reviewRole = pending?.chain[pending.currentStep - 1];
   const canDecide = pending && session?.user !== pending.requestedBy
     && reviewRole?.split('|').some((role) => session?.roles?.includes(role));
-  return <Section title="Certification">
-    {requests.isPending && <Skeleton label="Certification requests" />}
+  return <Section title={t('metrics.certification')}>
+    {requests.isPending && <Skeleton label={t('metrics.certificationRequests')} />}
     {requests.error && <ErrorState error={requests.error} onRetry={requests.refetch} />}
     {requests.isSuccess && !pending && <form onSubmit={(event) => { event.preventDefault(); submit.mutate(); }}>
-      <Field name="metric-reason" label="Reason">
+      <Field name="metric-reason" label={t('metrics.reason')}>
         <textarea required minLength={5} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} />
       </Field>
-      <button className="btn btn-primary" disabled={submit.isPending} type="submit">{certified ? 'Request revocation' : 'Request certification'}</button>
+      <button className="btn btn-primary" disabled={submit.isPending} type="submit">{certified ? t('metrics.requestRevocation') : t('metrics.requestCertification')}</button>
     </form>}
     {pending && <Card title={pending.title}>
       <p>{pending.reason}</p>
-      <p>Awaiting review · {pending.requestedBy}</p>
+      <p>{t('metrics.awaitingReview', { requestedBy: pending.requestedBy ?? '' })}</p>
       {canDecide && <>
-        <Field name="metric-comment" label="Review comment">
+        <Field name="metric-comment" label={t('metrics.reviewComment')}>
           <textarea maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} />
         </Field>
         <div className="actions-row">
@@ -59,7 +60,7 @@ function Certification({ certified, session, code = 'project-count' }) {
       </>}
     </Card>}
     {requests.data?.some((request) => request.status !== 'SUBMITTED') && <details>
-      <summary>Decision history</summary>
+      <summary>{t('metrics.decisionHistory')}</summary>
       <ul>{requests.data.filter((request) => request.status !== 'SUBMITTED').map((request) =>
         <li key={request.id}>
           {request.title} · {request.status} · {request.requestedBy}
@@ -71,6 +72,7 @@ function Certification({ certified, session, code = 'project-count' }) {
 }
 
 function DomainMetrics({ session }) {
+  const t = useT('bi');
   const { dateTime, money, number } = useFormat();
   const [code, setCode] = useState('');
   const [search, setSearch] = useState('');
@@ -93,69 +95,69 @@ function DomainMetrics({ session }) {
     const formatted = number(String(value), { decimals: Math.log10(metric.scale) });
     return metric.lineage.aggregate ? `${formatted} ${metric.unit}` : metric.unit === '%' ? `${formatted}%` : formatted;
   };
-  if (list.isPending) return <Skeleton label="Approved source metrics" />;
+  if (list.isPending) return <Skeleton label={t('metrics.approvedSourceMetrics')} />;
   if (list.error) return <ErrorState error={list.error} onRetry={list.refetch} />;
   if (!list.data?.length) return null;
   const info = options.data;
   const data = observation.data;
-  return <Section title="Project metrics">
-    <Field name="domain-metric-code" label="Metric">
+  return <Section title={t('metrics.projectMetrics')}>
+    <Field name="domain-metric-code" label={t('metrics.metric')}>
       <select value={code} onChange={(event) => { setCode(event.target.value); setSearch(''); setProjectId(''); download.reset(); }}>
-        <option value="">Select a metric</option>
+        <option value="">{t('metrics.selectAMetric')}</option>
         {list.data.map((metric) => <option key={metric.code} value={metric.code}>{metric.name}</option>)}
       </select>
     </Field>
-    {code && options.isPending && <Skeleton label="Metric projects" />}
+    {code && options.isPending && <Skeleton label={t('metrics.metricProjects')} />}
     {options.error && <ErrorState error={options.error} onRetry={options.refetch} />}
     {info && <>
       <Card title={info.name} subtitle={info.definition}>
-        <p><strong>{info.certified ? 'Certified' : 'Uncertified'}</strong></p>
+        <p><strong>{info.certified ? t('metrics.certified') : t('metrics.uncertified')}</strong></p>
         <details>
-          <summary>Metric lineage</summary>
+          <summary>{t('metrics.metricLineage')}</summary>
           <dl>
-            <dt>Calculation</dt><dd>{info.formula}</dd>
-            <dt>Owner</dt><dd>{info.owner}</dd>
-            <dt>Refresh</dt><dd>Live on demand · Monthly observations</dd>
-            <dt>Dataset</dt><dd>{info.lineage.dataset} · version {info.lineage.datasetVersion}</dd>
-            <dt>Register</dt><dd>{info.lineage.source}</dd>
+            <dt>{t('metrics.calculation')}</dt><dd>{info.formula}</dd>
+            <dt>{t('metrics.owner')}</dt><dd>{info.owner}</dd>
+            <dt>{t('metrics.refresh')}</dt><dd>{t('metrics.liveOnDemandMonthly')}</dd>
+            <dt>{t('metrics.dataset')}</dt><dd>{t('metrics.version', { dataset: info.lineage.dataset ?? '', datasetVersion: info.lineage.datasetVersion ?? '' })}</dd>
+            <dt>{t('metrics.register')}</dt><dd>{info.lineage.source}</dd>
           </dl>
         </details>
       </Card>
       {info.canRead && <>
-        <Field name="domain-project-search" label="Find a project">
+        <Field name="domain-project-search" label={t('metrics.findAProject')}>
           <input type="search" maxLength={80} value={search}
             onChange={(event) => { setSearch(event.target.value); setProjectId(''); download.reset(); }} />
         </Field>
-        <Field name="domain-project-id" label="Metric project">
+        <Field name="domain-project-id" label={t('metrics.metricProject')}>
           <select value={projectId} onChange={(event) => { setProjectId(event.target.value); download.reset(); }}>
-            <option value="">Select a project</option>
+            <option value="">{t('metrics.selectAProject')}</option>
             {info.projects.map((project) => <option key={project.id} value={project.id}>{project.code} · {project.name}</option>)}
           </select>
         </Field>
-        {!info.projects.length && <EmptyState title="No projects match" />}
+        {!info.projects.length && <EmptyState title={t('metrics.noProjectsMatch')} />}
       </>}
-      {projectId && observation.isPending && <Skeleton label="Metric observations" />}
+      {projectId && observation.isPending && <Skeleton label={t('metrics.metricObservations')} />}
       {observation.error && <ErrorState error={observation.error} onRetry={observation.refetch} />}
       {data && <>
-        {data.live ? <Card title={data.lineage.aggregate ? 'Latest source value' : 'Latest approved value'} subtitle={data.live.sourcePeriod}>
+        {data.live ? <Card title={data.lineage.aggregate ? t('metrics.latestSourceValue') : t('metrics.latestApprovedValue')} subtitle={data.live.sourcePeriod}>
           <p>{describe(data, data.live.value)}{!data.lineage.aggregate && ` · Source revision ${data.live.sourceVersion}`}</p>
-          <Link to={data.live.sourceRoute}>{data.lineage.aggregate ? 'Open source report' : 'Open source record'}</Link>
-        </Card> : <EmptyState title="No eligible source data" />}
-        <Section title="Monthly observations">
+          <Link to={data.live.sourceRoute}>{data.lineage.aggregate ? t('metrics.openSourceReport') : t('metrics.openSourceRecord')}</Link>
+        </Card> : <EmptyState title={t('metrics.noEligibleSourceData')} />}
+        <Section title={t('metrics.monthlyObservations')}>
           {data.canExport && data.periods.length > 0 && <div className="actions-row">
-            <Field name="domain-export-format" label="Metric file format">
+            <Field name="domain-export-format" label={t('metrics.metricFileFormat')}>
               <select value={format} onChange={(event) => setFormat(event.target.value)}>
                 {['csv', 'xlsx', 'pdf'].map((item) => <option value={item} key={item}>{item.toUpperCase()}</option>)}
               </select>
             </Field>
-            <button type="button" className="btn" disabled={download.isPending} onClick={() => download.mutate()}>Export metric history</button>
+            <button type="button" className="btn" disabled={download.isPending} onClick={() => download.mutate()}>{t('metrics.exportMetricHistory')}</button>
           </div>}
           {download.error && <ErrorState error={download.error} />}
-          {download.data === true && <p role="status">Export queued. <Link to="/account/exports">Open My Exports</Link></p>}
-          {!data.periods.length && <EmptyState title="No monthly observations yet" />}
+          {download.data === true && <p role="status">{t('metrics.exportQueued')}{' '}<Link to="/account/exports">{t('metrics.openMyExports')}</Link></p>}
+          {!data.periods.length && <EmptyState title={t('metrics.noMonthlyObservationsYet')} />}
           <CardGrid>{data.periods.map((row) => <Card key={row.period} title={row.period} subtitle={dateTime(row.capturedAt)}>
-            <p>{describe(data, row.value)} · Source period {row.sourcePeriod}{!data.lineage.aggregate && ` · Revision ${row.sourceVersion}`}</p>
-            <Link to={row.sourceRoute}>{data.lineage.aggregate ? 'Open source report' : 'Open captured source'}</Link>
+            <p>{describe(data, row.value)}{' '}{t('metrics.sourcePeriod', { sourcePeriod: row.sourcePeriod ?? '' })}{!data.lineage.aggregate && ` · Revision ${row.sourceVersion}`}</p>
+            <Link to={row.sourceRoute}>{data.lineage.aggregate ? t('metrics.openSourceReport') : t('metrics.openCapturedSource')}</Link>
           </Card>)}</CardGrid>
         </Section>
       </>}
@@ -165,19 +167,21 @@ function DomainMetrics({ session }) {
 }
 
 function DomainQuality() {
+  const t = useT('bi');
   const result = useQuery({ queryKey: ['bi', 'domain-quality'], queryFn: () => read('/bi/metrics/domain-quality'), retry: false });
-  if (result.isPending) return <Skeleton label="Source capture quality" />;
+  if (result.isPending) return <Skeleton label={t('metrics.sourceCaptureQuality')} />;
   if (result.error) return <ErrorState error={result.error} onRetry={result.refetch} />;
   if (!result.data?.length) return null;
   const qualityLabel = { COMPLETE: 'Complete', INCOMPLETE: 'Missing values', MISMATCH: 'Stored row count differs', NO_DATA: 'No approved source records' };
   return <CardGrid>{result.data.map((item) => <Card key={item.code} title={item.name}>
     <p>{freshnessLabels[item.freshness]}</p>
-    {item.completeness && <p>{qualityLabel[item.completeness]} · {item.rows} source rows · {item.missing} missing values</p>}
+    {item.completeness && <p>{qualityLabel[item.completeness]} · {item.rows}{' '}{t('metrics.sourceRowsMissingValues', { missing: item.missing ?? '' })}</p>}
   </Card>)}</CardGrid>;
 }
 
 export function MetricCatalogue({ session }) {
-  usePageTitle('Metric Catalogue');
+  const t = useT('bi');
+  usePageTitle(t('metrics.metricCatalogue'));
   const { dateTime, number } = useFormat();
   const cache = useQueryClient();
   const result = useQuery({ queryKey: catalogueKey, queryFn: () => read('/bi/metrics'), retry: false });
@@ -188,52 +192,52 @@ export function MetricCatalogue({ session }) {
   const metric = data?.metric;
   const count = (value) => number(value, { decimals: 0 });
   return <section>
-    <PageHeader title="Metric Catalogue" />
-    {result.isPending && <Skeleton label="Metric catalogue" />}
+    <PageHeader title={t('metrics.metricCatalogue')} />
+    {result.isPending && <Skeleton label={t('metrics.metricCatalogue2')} />}
     {result.error && <ErrorState error={result.error} onRetry={result.refetch} />}
     {data && <>
       {metric && (
       <Section title={metric.name} description={metric.definition}>
-        <p><strong>{metric.certified ? 'Certified' : 'Uncertified'}</strong></p>
-        {metric.evaluatedAt && <KpiTile label="Visible projects" value={count(metric.value)} unit="projects" to="/bi/reports" />}
+        <p><strong>{metric.certified ? t('metrics.certified') : t('metrics.uncertified')}</strong></p>
+        {metric.evaluatedAt && <KpiTile label={t('metrics.visibleProjects')} value={count(metric.value)} unit="projects" to="/bi/reports" />}
         <details>
-          <summary>Source lineage</summary>
+          <summary>{t('metrics.sourceLineage')}</summary>
           <dl>
-            <dt>Dataset</dt><dd>{metric.lineage.dataset} · version {metric.lineage.datasetVersion}</dd>
-            <dt>Source register</dt><dd>{metric.lineage.source}</dd>
-            <dt>Grouping</dt><dd>{metric.lineage.groupedBy}</dd>
-            <dt>Calculation</dt><dd>Count of visible project records</dd>
+            <dt>{t('metrics.dataset')}</dt><dd>{t('metrics.version', { dataset: metric.lineage.dataset ?? '', datasetVersion: metric.lineage.datasetVersion ?? '' })}</dd>
+            <dt>{t('metrics.sourceRegister')}</dt><dd>{metric.lineage.source}</dd>
+            <dt>{t('metrics.grouping')}</dt><dd>{metric.lineage.groupedBy}</dd>
+            <dt>{t('metrics.calculation')}</dt><dd>{t('metrics.countOfVisibleProject')}</dd>
           </dl>
-          {metric.evaluatedAt && <Link to="/bi/reports">Open source report</Link>}
+          {metric.evaluatedAt && <Link to="/bi/reports">{t('metrics.openSourceReport')}</Link>}
         </details>
       </Section>
       )}
-      {(data.freshness || data.canCapture) && <Section title="Data Freshness & Quality">
+      {(data.freshness || data.canCapture) && <Section title={t('metrics.dataFreshnessQuality')}>
         {data.freshness && <p>{freshnessLabels[data.freshness]}</p>}
         {data.canCapture && <div className="actions-row">
-          <button type="button" className="btn" disabled={snapshot.isPending} onClick={() => snapshot.mutate()}>Queue monthly capture</button>
+          <button type="button" className="btn" disabled={snapshot.isPending} onClick={() => snapshot.mutate()}>{t('metrics.queueMonthlyCapture')}</button>
           <button type="button" className="btn" disabled={result.isFetching} onClick={() => {
             result.refetch();
             cache.invalidateQueries({ queryKey: ['bi', 'domain-quality'] });
             cache.invalidateQueries({ queryKey: ['bi', 'domain-metrics'] });
-          }}>Refresh status</button>
+          }}>{t('metrics.refreshStatus')}</button>
         </div>}
-        {snapshot.isSuccess && <p role="status">Capture queued. <Link to="/admin/operations/jobs">Open jobs</Link></p>}
+        {snapshot.isSuccess && <p role="status">{t('metrics.captureQueued')}{' '}<Link to="/admin/operations/jobs">{t('metrics.openJobs')}</Link></p>}
         {snapshot.error && <ErrorState error={snapshot.error} />}
         {data.canExport && data.periods.length > 0 && <div className="actions-row">
-          <Field name="metric-export-format" label="File format">
+          <Field name="metric-export-format" label={t('metrics.fileFormat')}>
             <select value={format} onChange={(event) => setFormat(event.target.value)}>
               {['csv', 'xlsx', 'pdf'].map((item) => <option value={item} key={item}>{item.toUpperCase()}</option>)}
             </select>
           </Field>
-          <button type="button" className="btn" disabled={download.isPending} onClick={() => download.mutate()}>Export history</button>
+          <button type="button" className="btn" disabled={download.isPending} onClick={() => download.mutate()}>{t('metrics.exportHistory')}</button>
         </div>}
         {download.error && <ErrorState error={download.error} />}
-        {download.data === true && <p role="status">Export queued. <Link to="/account/exports">Open My Exports</Link></p>}
-        {data.freshness && !data.periods.length && <EmptyState title="No monthly captures yet" />}
+        {download.data === true && <p role="status">{t('metrics.exportQueued')}{' '}<Link to="/account/exports">{t('metrics.openMyExports')}</Link></p>}
+        {data.freshness && !data.periods.length && <EmptyState title={t('metrics.noMonthlyCapturesYet')} />}
         <CardGrid>{data.periods.map(({ period, value, capturedAt, completeness }) =>
           <Card key={period} title={period} subtitle={dateTime(capturedAt)}>
-            <p>{value !== undefined && `${count(value)} ${value === 1 ? 'project' : 'projects'} · `}{completeness === 'COMPLETE' ? 'Capture complete' : 'Capture incomplete'}</p>
+            <p>{value !== undefined && `${count(value)} ${value === 1 ? 'project' : 'projects'} · `}{completeness === 'COMPLETE' ? t('metrics.captureComplete') : t('metrics.captureIncomplete')}</p>
           </Card>)}</CardGrid>
         {data.canCapture && <DomainQuality />}
       </Section>}

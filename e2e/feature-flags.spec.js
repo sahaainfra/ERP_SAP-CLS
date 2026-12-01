@@ -6,6 +6,7 @@ test.use({ serviceWorkers: 'block' });
 
 // The database is shared by both viewport projects (run in order), so each test uses its own scope.
 const identity = (roles, company = '1', user = 'e2e-user') => ({ user, roles, company });
+// D-908: each test works in company ids of its own (90x1 here, 21/22 for the override test); company 1 is only the default.
 
 async function open(page, id) {
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), id);
@@ -47,7 +48,7 @@ test('SYSADM sees the flags, toggles one with a reason and the page chip reacts 
 });
 
 test('a too-short reason is blocked and the dialog can be cancelled', async ({ page }) => {
-  await open(page, identity('SYSADM', '31'));
+  await open(page, identity('SYSADM', '9031'));
   await page.getByRole('switch').first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel(/Reason/).fill('abcd'); // below the 5 character minimum; browser validation blocks submit
@@ -58,19 +59,19 @@ test('a too-short reason is blocked and the dialog can be cancelled', async ({ p
 });
 
 test('ITADM can view but the toggles are disabled with a reason', async ({ page }) => {
-  await open(page, identity('ITADM', '41'));
+  await open(page, identity('ITADM', '9041'));
   await expect(page.getByRole('heading', { name: 'Feature Flags' })).toBeVisible();
   await expect(page.getByRole('switch').first()).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Add override' })).toBeDisabled();
 });
 
 test('a role without access sees the no-permission state', async ({ page }) => {
-  await open(page, identity('PM', '51'));
+  await open(page, identity('PM', '9051'));
   await expect(page.getByTestId('no-permission')).toBeVisible();
 });
 
 test('search narrows the list and shows an empty state with a clear action', async ({ page }) => {
-  await open(page, identity('SYSADM', '61'));
+  await open(page, identity('SYSADM', '9061'));
   await page.getByPlaceholder('Search key or description').fill('zzz-no-such-flag');
   await expect(page.getByRole('heading', { name: 'No flags match' })).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
@@ -78,7 +79,7 @@ test('search narrows the list and shows an empty state with a clear action', asy
 });
 
 test('a server failure shows the error state with a correlation id and retry', async ({ page }) => {
-  await open(page, identity('SYSADM', '71'));
+  await open(page, identity('SYSADM', '9071'));
   await page.route('**/api/v1/core/feature-flags?*', (route) =>
     route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on the server.', details: [], correlationId: 'corr-12345678' } }) }),
   );
@@ -91,14 +92,14 @@ test('a server failure shows the error state with a correlation id and retry', a
 });
 
 test('CSV export downloads a file', async ({ page }) => {
-  await open(page, identity('SYSADM', '81'));
+  await open(page, identity('SYSADM', '9081'));
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export CSV' }).click();
   expect((await download).suggestedFilename()).toBe('feature-flags.csv');
 });
 
 test('no horizontal page scroll and themes apply', async ({ page }) => {
-  await open(page, identity('SYSADM', '91'));
+  await open(page, identity('SYSADM', '9091'));
   await expect(page.getByRole('switch').first()).toBeVisible();
   // Wider fonts (as on Linux runners) must not cause sideways scrolling either.
   await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });

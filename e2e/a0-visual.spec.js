@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pageCode, registeredPages } from './pages.js';
 import { trackPageRequests } from './page-requests.js';
 
@@ -16,7 +16,13 @@ const VOLATILE = new Set(['/admin/integration-matrix', '/admin/reconciliation-he
   '/admin/migration', '/account/sessions', '/admin/security/login-history', '/work', '/home', '/admin/console', '/admin/feature-flags', '/admin/formulas/shadow', '/admin/sample-requests/overview', '/field']);
 // VISUAL_ROUTES_FILE (one route a line) limits the run to the pages a part changed: the whole baseline takes longer than one run may last
 const only = process.env.VISUAL_ROUTES_FILE ? new Set(readFileSync(process.env.VISUAL_ROUTES_FILE, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)) : null;
-const pages = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
+// D-914: a page without a recorded baseline is not compared (Playwright would write one and fail): it waits for a reviewed baseline
+// (docs/erp/E2E_EVIDENCE.md, `npm run test:visual:update` with VISUAL_ROUTES_FILE naming it) and is listed in the run's annotations.
+const hasBaseline = (route) => existsSync(new URL(`./a0-visual.spec.js-snapshots/${pageCode(route).replace(/[^A-Za-z0-9-]/g, "-")}-light-1280-desktop-linux.png`, import.meta.url));
+const updating = process.argv.includes('--update-snapshots') || process.argv.includes('-u');
+const candidates = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
+const pages = candidates.filter((p) => updating || hasBaseline(p.route));
+const withoutBaseline = candidates.filter((p) => !updating && !hasBaseline(p.route)).map((p) => p.route);
 
 async function company(request, code) {
   const res = await request.post('/api/v1/iam/org/companies', { headers: H('SYSADM', 1, 'e2e-setup'), data: { code, legalName: `${code} Infra Pvt Ltd`, shortName: code } });
@@ -27,6 +33,7 @@ async function company(request, code) {
 for (const theme of THEMES) {
   test(`T-01 FR-05 visual baseline of every page, ${theme} theme, at 360, 768 and 1280 px`, async ({ browser, request }, info) => {
     test.skip(info.project.name === 'mobile', 'the three widths are set here');
+    if (withoutBaseline.length) info.annotations.push({ type: 'no baseline yet (D-914)', description: withoutBaseline.join(', ') });
     test.setTimeout(7_200_000); // 633 pages x 3 widths at part 166.2: about 1 900 screenshots a theme
     const c = await company(request, `VIS${theme.slice(0, 2).toUpperCase()}`);
     const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: SIZES[2], reducedMotion: 'reduce' });

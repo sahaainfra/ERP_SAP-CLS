@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { pageCode, registeredPages } from './pages.js';
+import { pageCode, onlyRoutes, registeredPages } from './pages.js';
 import { trackPageRequests } from './page-requests.js';
 
 // Development-header mode (port 3100). Part 03.10, FR-01, FR-02, FR-03, BR-02: every page of the application is opened by a super administrator and
@@ -12,7 +12,8 @@ const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles,
 const PLACEHOLDER = /lorem ipsum|\bTODO\b|\bFIXME\b|coming soon|under construction|\bdummy\b|\bplaceholder text\b|undefined|\[object Object\]|NaN\b/i;
 const SIZES = [{ width: 360, height: 740 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }];
 
-const pages = registeredPages().filter((p) => !p.onboardingOnly);
+const only = onlyRoutes();
+const pages = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
 
 async function company(request, code) {
   const post = async (path, data, roles = 'SYSADM') => {
@@ -28,7 +29,7 @@ async function company(request, code) {
 }
 
 test('every registered page is a page of the tracker, and no page is registered twice', () => {
-  const codes = pages.map((p) => pageCode(p.route));
+  const codes = registeredPages().filter((p) => !p.onboardingOnly).map((p) => pageCode(p.route)); // the whole registry, whatever PAGES_ROUTES_FILE limits
   expect(new Set(codes).size).toBe(codes.length);
   expect(codes.length).toBeGreaterThanOrEqual(60);
 });

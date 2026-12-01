@@ -1,7 +1,7 @@
-// npm run erp:regression [-- --skip-e2e] [--only id,id] [--with-audit]
+// npm run erp:regression [-- --skip-e2e] [--only id,id] [--skip id,id] [--with-audit]
 // The local and CI quality gate (FR-01 of 00.02 and 00.03). Stages, in order: lint, type check,
 // unit/API/permission tests with coverage, coverage gate for changed files, migration up/down check, schema lint,
-// data-integrity suite, schema-diff, golden outputs, secret scan, client build and Playwright E2E (desktop + mobile).
+// data-integrity suite, schema-diff, golden outputs, secret scan, cross-company read/write probe on a fresh database (PACK-46), client build and Playwright E2E (desktop + mobile).
 // Dependency audit needs the network: add --with-audit (CI runs `npm run erp:audit` as its own job).
 // Writes reports/regression/report.json and report.html; exits 1 if any stage fails.
 import { spawnSync } from 'node:child_process';
@@ -14,6 +14,9 @@ const args = process.argv.slice(2);
 const skipE2e = args.includes('--skip-e2e');
 const onlyFlag = args.indexOf('--only');
 const only = onlyFlag >= 0 ? new Set(args[onlyFlag + 1].split(',')) : null;
+// PACK-47: CI runs the unit tests in shards on their own runners, then this gate with --skip unit-api over the merged coverage
+const skipFlag = args.indexOf('--skip');
+const skip = skipFlag >= 0 ? new Set(args[skipFlag + 1].split(',')) : new Set();
 const node = process.execPath;
 const bin = (pkg, file) => join(root, 'node_modules', pkg, file);
 
@@ -24,6 +27,7 @@ const all = [
   { id: 'coverage-gate', title: 'Coverage gate for changed files', cmd: [node, 'scripts/coverage_gate.mjs'] },
   { id: 'migration-check', title: 'Migration up/down check on a schema copy', cmd: [node, 'scripts/migration_check.mjs'] },
   { id: 'db-lint', title: 'Schema lint (standard columns, FK indexes, integer money, registry, baseline)', cmd: [node, 'scripts/db_lint.mjs'] },
+  { id: 'pg-baseline', title: 'PostgreSQL baseline schema current with the migrations, everything translated (PACK-55)', cmd: [node, 'scripts/pg_baseline.mjs', '--check'] },
   { id: 'design-tokens', title: 'Design tokens and icon map generated from their sources; contrast passes (part 03.01)', cmd: [node, 'scripts/build_tokens.mjs', '--check'] },
   { id: 'icon-map', title: 'Icon map generated from the icon registry (part 03.01)', cmd: [node, 'scripts/build_icons.mjs', '--check'] },
   { id: 'nav-check', title: 'Navigation registry: every page has an entry, every entry a page (part 03.05)', cmd: [node, 'scripts/nav_check.mjs'] },
@@ -35,6 +39,9 @@ const all = [
   { id: 'schema-diff', title: 'Schema-diff against locked baseline', cmd: [node, 'scripts/schema_diff.mjs'] },
   { id: 'golden', title: 'Golden-output comparison', cmd: [node, 'scripts/golden.mjs'] },
   { id: 'secret-scan', title: 'Secret scan', cmd: [node, 'scripts/secret_scan.mjs'] },
+  { id: 'guides', title: 'Site role guides and video scripts current with their source (PACK-51)', cmd: [node, 'scripts/build_guides.mjs', '--check'] },
+  { id: 'e2e-isolation', title: 'E2E specs own their data: none writes into the shared company 1, no two reserve the same company id (PACK-48, D-908)', cmd: [node, 'scripts/e2e_isolation_audit.mjs', '--max', '0'] },
+  { id: 'scope-probe-fresh', title: 'Cross-company probe of every read and write route on a freshly migrated database (PACK-46)', cmd: [node, 'scripts/scope_probe.mjs', '--fresh', '--out', 'reports/scope-probe-fresh.json'] },
 ];
 if (args.includes('--with-audit')) {
   all.push({ id: 'audit', title: 'Dependency audit (high and critical block)', cmd: [process.platform === 'win32' ? 'npm.cmd' : 'npm', 'audit', '--audit-level=high'], shell: true });
@@ -44,9 +51,9 @@ if (!skipE2e) {
   all.push({ id: 'pwa-check', title: 'Installable app: manifest, icons and the files of the service worker (part 03.06)', cmd: [node, 'scripts/pwa_check.mjs'] });
   all.push({ id: 'bundle-budget', title: 'Bundle budget: first download at most 350 KB gzip, each chunk at most 250 KB gzip; report in reports/ (part 166.4)', cmd: [node, 'scripts/bundle_budget.mjs'] });
   all.push({ id: 'e2e', title: 'Playwright E2E (desktop and mobile)', cmd: [node, bin('@playwright/test', 'cli.js'), 'test'] });
-  all.push({ id: 'scope-probe', title: 'Cross-company probe of every /:id and list route on a copy of the E2E database (audit step 0.2)', cmd: [node, 'scripts/scope_probe.mjs'] });
+  all.push({ id: 'scope-probe', title: 'Cross-company probe of every read and write route on a copy of the E2E database (audit step 0.2, PACK-46)', cmd: [node, 'scripts/scope_probe.mjs'] });
 }
-const steps = only ? all.filter((s) => only.has(s.id)) : all;
+const steps = (only ? all.filter((s) => only.has(s.id)) : all).filter((s) => !skip.has(s.id));
 
 const results = [];
 for (const s of steps) {

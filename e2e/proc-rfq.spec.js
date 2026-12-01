@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 15.03 in the browser (development-header mode, port 3100): procurement makes an RFQ from approved requisition lines, picks vendors (one on hold cannot be chosen), issues it; a vendor opens its own link with no sign-in, sends a quotation and the
 // link then stops working; procurement keys in a second quotation; the comparison marks the lowest landed rate; the project manager sees the RFQ but no rate; a site engineer has no access.
-const OUT = 'docs/erp/screenshots/proc-rfq';
+const OUT = evidence('docs/erp/screenshots/proc-rfq');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const iso = (n) => new Date(Date.parse(`${new Date(Date.now() + 19_800_000).toISOString().slice(0, 10)}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 

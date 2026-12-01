@@ -122,7 +122,7 @@ function Webhooks() {
     {q.data.canManage && <Card title={t('newHook')} subtitle={t('newHookSub')} testid="dev-new-hook">
       <form className="dev-form" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
         <Field name="dev-h-client" label={t('client')}><select value={f.clientRef} onChange={(e) => setF({ ...f, clientRef: e.target.value })} required><option value="">{t('choose')}</option>{usable.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field name="dev-h-url" label={t('url')}><input type="url" inputMode="url" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} required placeholder="https://" /></Field>
+        <Field name="dev-h-url" label={t('url')}><input type="url" inputMode="url" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} required placeholder={t('apiPlatform.https')} /></Field>
         <Field name="dev-h-events" label={t('events')}><input value={f.events} onChange={(e) => setF({ ...f, events: e.target.value })} required list="dev-event-list" /></Field>
         <datalist id="dev-event-list">{(portal.data?.scopes ?? []).flatMap((s) => s.events).map((e) => <option key={e} value={e} />)}{(portal.data?.events ?? []).map((e) => <option key={e.type} value={e.type} />)}</datalist>
         <p className="small muted">{t('eventsHelp')}</p>
@@ -209,7 +209,7 @@ function Portal() {
         <datalist id="dev-sandbox">{p.sandbox.map((c) => <option key={c.id} value={c.clientId}>{c.name}</option>)}</datalist>
         <Field name="dev-t-secret" label={t('clientSecret')}><input type="password" value={tryit.secret} onChange={(e) => setTry({ ...tryit, secret: e.target.value })} required autoComplete="off" /></Field>
         <Field name="dev-t-endpoint" label={t('endpoint')}><select value={tryit.endpoint} onChange={(e) => setTry({ ...tryit, endpoint: e.target.value })} required><option value="">{t('choose')}</option>{p.endpoints.filter((e) => e.method === 'GET').map((e) => <option key={e.id} value={e.id}>{e.method} {e.fullPath}</option>)}</select></Field>
-        <Field name="dev-t-query" label={t('query')}><input value={tryit.query} onChange={(e) => setTry({ ...tryit, query: e.target.value })} placeholder="page=1&pageSize=5" /></Field>
+        <Field name="dev-t-query" label={t('query')}><input value={tryit.query} onChange={(e) => setTry({ ...tryit, query: e.target.value })} placeholder={t('apiPlatform.page1Pagesize5')} /></Field>
         <button type="submit" className="btn btn-primary" disabled={run.isPending} data-testid="dev-t-send">{t('send')}</button>
       </form>
       {run.error && <ErrorState error={run.error} />}

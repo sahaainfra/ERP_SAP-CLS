@@ -889,4 +889,16 @@ export default {
   "kpi.exc.expiredPermits": "{n} परमिट समाप्त, बंद नहीं",
   "kpi.exc.ppeDue": "{n} पीपीई बदलने योग्य",
   "kpi.exc.notInducted": "{n} तैनात श्रमिकों का वैध इंडक्शन नहीं",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "esgPages.kg": "किग्रा",
+  "esgPages.kgCo2e": "किग्रा CO2e",
+  "esgPages.kgco2eKwh": "kgCO2e/kWh",
+  "induction.lab": "LAB:…",
+  "jsa.lab": "LAB:…",
+  "permitMisc.hotConf": "HOT, CONF",
+  "safetyPages.lab": "LAB:…",
+  "securityPages.vis": "VIS:…",
+  "securityPages.lab": "LAB:…",
+  "securityPages.cp": "CP:…",
+  "toolbox.lab": "LAB:…",
 };

@@ -5,12 +5,14 @@ import { useEffective } from '../api/access.js';
 import { useUsers } from '../api/users.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const where = (s) => (s.scopeType === 'COMPANY' ? 'whole company' : s.scopeType === 'OWN' ? 'own records' : `${s.scopeType.toLowerCase()} ${s.scopeIds.join(', ')}`);
 
 /** Effective Permissions: pick a person (and perhaps a record), see what they may do and which grant decides it. */
 export default function EffectivePage() {
-  usePageTitle('Effective Permissions');
+  const tt = useT('iam');
+  usePageTitle(tt('effective.effectivePermissions2'));
   const params = new URLSearchParams(window.location.search);
   const users = useUsers({ pageSize: 200, sort: 'displayName' });
   const [userId, setUserId] = useState(params.get('userId') ?? '');
@@ -27,65 +29,65 @@ export default function EffectivePage() {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Effective Permissions</nav>
-      <PageHeader id="page-title" title={"Effective Permissions"} subtitle={"Why can, or can't, this person do something? Every permission is shown with the roles that grant or deny it and the part of the company they apply to. Name a record to test the answer against that record."} />
-      <div className="toolbar" role="group" aria-label="Who and what">
-        <label className="field field-inline"><span className="sr-only">Person</span>
-          <select aria-label="Person" value={userId} onChange={(e) => setUserId(e.target.value)}>
-            <option value="">Choose a person...</option>
+      <nav aria-label={tt('effective.breadcrumb')} className="breadcrumb">{tt('effective.administrationEffectivePermissions')}</nav>
+      <PageHeader id="page-title" title={tt('effective.effectivePermissions2')} subtitle={tt('effective.whyCanOrCan')} />
+      <div className="toolbar" role="group" aria-label={tt('effective.whoAndWhat')}>
+        <label className="field field-inline"><span className="sr-only">{tt('effective.person')}</span>
+          <select aria-label={tt('effective.person')} value={userId} onChange={(e) => setUserId(e.target.value)}>
+            <option value="">{tt('effective.chooseAPerson')}</option>
             {(users.data?.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.displayName} ({u.username})</option>)}
           </select>
         </label>
-        <label className="field field-inline"><span className="sr-only">Record type</span>
-          <select aria-label="Record type" value={recordType} onChange={(e) => setRecordType(e.target.value)}>
-            <option value="">Any record (no record)</option>
+        <label className="field field-inline"><span className="sr-only">{tt('effective.recordType')}</span>
+          <select aria-label={tt('effective.recordType')} value={recordType} onChange={(e) => setRecordType(e.target.value)}>
+            <option value="">{tt('effective.anyRecordNoRecord')}</option>
             {(d?.recordTypes ?? ['project', 'site', 'department', 'user']).map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </label>
-        {recordType && <label className="field field-inline"><span className="sr-only">Record number</span><input aria-label="Record number" type="number" min="1" placeholder="Record number" value={recordId} onChange={(e) => setRecordId(e.target.value)} /></label>}
+        {recordType && <label className="field field-inline"><span className="sr-only">{tt('effective.recordNumber')}</span><input aria-label={tt('effective.recordNumber')} type="number" min="1" placeholder={tt('effective.recordNumber')} value={recordId} onChange={(e) => setRecordId(e.target.value)} /></label>}
       </div>
-      {!userId && <div className="state"><h2>Choose a person</h2><p>The permissions they hold, and why, appear here.</p></div>}
+      {!userId && <div className="state"><h2>{tt('effective.chooseAPerson2')}</h2><p>{tt('effective.thePermissionsTheyHold')}</p></div>}
       {userId && <QueryState query={query} what="the effective permissions" permission="iam.role.view" />}
       {d && (
         <>
           <KpiRow>
-            <div className="tile"><span className="tile-value" data-testid="eff-allowed">{allowed}</span><span className="tile-label">Allowed{d.record ? ' on this record' : ''}</span></div>
-            <div className="tile"><span className="tile-value">{d.permissions.length - allowed}</span><span className="tile-label">Refused</span></div>
-            <div className="tile"><span className="tile-value">{d.holdings.length}</span><span className="tile-label">Roles held</span></div>
-            <div className="tile"><span className="tile-value">{d.clearance}</span><span className="tile-label">Highest confidentiality read</span></div>
+            <div className="tile"><span className="tile-value" data-testid="eff-allowed">{allowed}</span><span className="tile-label">{tt('effective.allowed')}{d.record ? " " + tt('effective.onThisRecord') : ''}</span></div>
+            <div className="tile"><span className="tile-value">{d.permissions.length - allowed}</span><span className="tile-label">{tt('effective.refused')}</span></div>
+            <div className="tile"><span className="tile-value">{d.holdings.length}</span><span className="tile-label">{tt('effective.rolesHeld')}</span></div>
+            <div className="tile"><span className="tile-value">{d.clearance}</span><span className="tile-label">{tt('effective.highestConfidentialityRead')}</span></div>
           </KpiRow>
           <div className="card">
-            <h2>{d.user.displayName} holds</h2>
-            {d.holdings.length === 0 ? <p className="muted">No role: this person has no access beyond their own profile.</p> : <ul>{d.holdings.map((h, i) => <li key={i}><strong>{h.role}</strong> {h.roleName} for {where(h)} <span className="muted">({h.via})</span></li>)}</ul>}
-            {d.record && <p>Tested against: <strong data-testid="eff-record">{d.record.label}</strong>{d.record.projectId ? ` (project ${d.record.projectId})` : ''}</p>}
+            <h2>{tt('effective.holds', { displayName: d.user.displayName ?? '' })}</h2>
+            {d.holdings.length === 0 ? <p className="muted">{tt('effective.noRoleThisPerson')}</p> : <ul>{d.holdings.map((h, i) => <li key={i}><strong>{h.role}</strong> {h.roleName}{' '}{tt('effective.for')}{' '}{where(h)} <span className="muted">({h.via})</span></li>)}</ul>}
+            {d.record && <p>{tt('effective.testedAgainst')}{' '}<strong data-testid="eff-record">{d.record.label}</strong>{d.record.projectId ? ` (project ${d.record.projectId})` : ''}</p>}
           </div>
           <div className="toolbar">
-            <label className="field field-inline"><span className="sr-only">Search permissions</span><input type="search" placeholder="Search permissions" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-            <label className="field field-inline"><span className="sr-only">Show</span>
-              <select aria-label="Show" value={show} onChange={(e) => setShow(e.target.value)}><option value="all">Show all</option><option value="allowed">Allowed only</option><option value="refused">Refused only</option></select>
+            <label className="field field-inline"><span className="sr-only">{tt('effective.searchPermissions')}</span><input type="search" placeholder={tt('effective.searchPermissions')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+            <label className="field field-inline"><span className="sr-only">{tt('effective.show')}</span>
+              <select aria-label={tt('effective.show')} value={show} onChange={(e) => setShow(e.target.value)}><option value="all">{tt('effective.showAll')}</option><option value="allowed">{tt('effective.allowedOnly')}</option><option value="refused">{tt('effective.refusedOnly')}</option></select>
             </label>
-            <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>Export CSV</button>
+            <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{tt('effective.exportCsv')}</button>
           </div>
-          {rows.length === 0 && <div className="state"><h2>Nothing to show</h2><p>No permission matches that filter.</p></div>}
+          {rows.length === 0 && <div className="state"><h2>{tt('effective.nothingToShow')}</h2><p>{tt('effective.noPermissionMatchesThat')}</p></div>}
           {rows.length > 0 && (
             <div className="table-wrap">
               <table>
-                <caption className="sr-only">Effective permissions</caption>
-                <thead><tr><th>Permission</th><th>Result</th><th>Why</th><th>Granted or denied by</th></tr></thead>
+                <caption className="sr-only">{tt('effective.effectivePermissions')}</caption>
+                <thead><tr><th>{tt('effective.permission')}</th><th>{tt('effective.result')}</th><th>{tt('effective.why')}</th><th>{tt('effective.grantedOrDeniedBy')}</th></tr></thead>
                 <tbody>
                   {rows.map((p) => (
                     <tr key={p.key} data-testid={`eff-${p.key}`}>
                       <td data-label="Permission"><code>{p.key}</code>{p.sensitive ? ' *' : ''}<div className="muted small">{p.description}</div></td>
-                      <td data-label="Result"><span className={`chip ${p.allowed ? 'chip-pass' : 'chip-fail'}`}>{p.allowed ? 'Allowed' : 'Refused'}</span></td>
+                      <td data-label="Result"><span className={`chip ${p.allowed ? 'chip-pass' : 'chip-fail'}`}>{p.allowed ? tt('effective.allowed') : tt('effective.refused')}</span></td>
                       <td data-label="Why">{p.reason}</td>
-                      <td data-label="Granted by">{p.sources.length === 0 ? <span className="muted">No role</span> : p.sources.map((s, i) => <div key={i}><span className={`chip ${s.effect === 'allow' ? 'chip-pass' : 'chip-fail'}`}>{s.effect}</span> {s.role} <span className="muted">({where(s)})</span></div>)}</td>
+                      <td data-label="Granted by">{p.sources.length === 0 ? <span className="muted">{tt('effective.noRole')}</span> : p.sources.map((s, i) => <div key={i}><span className={`chip ${s.effect === 'allow' ? 'chip-pass' : 'chip-fail'}`}>{s.effect}</span> {s.role} <span className="muted">({where(s)})</span></div>)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <Field label="" name="x"><span className="muted small">* A sensitive permission. A deny in any role held overrides an allow in another.</span></Field>
+          <Field label="" name="x"><span className="muted small">{tt('effective.aSensitivePermissionA')}</span></Field>
         </>
       )}
     </section>

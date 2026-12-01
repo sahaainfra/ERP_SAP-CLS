@@ -1,0 +1,180 @@
+name: Release
+
+# PACK-50 (30.08): build the application image once, push it to the registry, deploy that same image (by digest) to staging, smoke-test,
+# wait for a person's approval, then production. A failed smoke test rolls the environment back (down-migrations first) and fails the run.
+# The deploy jobs run only once the owner has set up the environments (D-009): repository variables STAGING_URL / PRODUCTION_URL and the
+# environments "staging" and "production" with their secrets (DEPLOY_SSH_KEY, DEPLOY_HOST, HEALTH_TOKEN, ERP_SMOKE_TOKEN); "production"
+# must have required reviewers, which is the manual approval. Runbook: docs/erp/runbooks/deploy.md, "Image pipeline".
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: 'Roll an environment back to its previous image instead of releasing (staging or production)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: build the image once and push it
+    # only a green CI run on main, or a manual release
+    if: github.event_name == 'workflow_dispatch' && inputs.rollback == '' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+      build: ${{ steps.push.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Build, tag with the commit and push to GitHub Container Registry
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${OWNER,,}/erp"
+          build="sha-${SHA::12}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --build-arg BUILD_ID="$build" -t "$repo:$build" .
+          docker push "$repo:$build"
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$repo:$build")"
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Image $digest" >> "$GITHUB_STEP_SUMMARY"
+
+  notes:
+    name: release notes from the commits
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/release.mjs patch --dry-run | tee release-notes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+
+  staging:
+    name: deploy to staging and smoke-test
+    needs: image
+    if: vars.STAGING_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Deploy the image
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key && printf '%s\n' "$KEY" > ~/deploy_key
+          ssh -i ~/deploy_key -o StrictHostKeyChecking=accept-new "$HOST" 'bash -s' -- deploy staging "$IMAGE" < infra/deploy/deploy_image.sh
+      - name: Smoke test
+        id: smoke
+        env:
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+          ERP_SMOKE_TOKEN: ${{ secrets.ERP_SMOKE_TOKEN }}
+          URL: ${{ vars.STAGING_URL }}
+          BUILD: ${{ needs.image.outputs.build }}
+        run: node scripts/remote_smoke.mjs --url "$URL" --build "$BUILD"
+      - name: Roll back after a failed smoke test
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: ssh -i ~/deploy_key "$HOST" 'bash -s' -- rollback staging < infra/deploy/deploy_image.sh
+
+  production:
+    name: deploy to production (after approval)
+    needs: [image, staging]
+    if: vars.PRODUCTION_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      # required reviewers on this environment are the manual approval (Settings > Environments > production)
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Deploy the image that passed staging
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key && printf '%s\n' "$KEY" > ~/deploy_key
+          ssh -i ~/deploy_key -o StrictHostKeyChecking=accept-new "$HOST" 'bash -s' -- deploy production "$IMAGE" < infra/deploy/deploy_image.sh
+      - name: Smoke test
+        id: smoke
+        env:
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+          ERP_SMOKE_TOKEN: ${{ secrets.ERP_SMOKE_TOKEN }}
+          URL: ${{ vars.PRODUCTION_URL }}
+          BUILD: ${{ needs.image.outputs.build }}
+        run: node scripts/remote_smoke.mjs --url "$URL" --build "$BUILD"
+      - name: Roll back after a failed smoke test
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: ssh -i ~/deploy_key "$HOST" 'bash -s' -- rollback production < infra/deploy/deploy_image.sh
+
+  rollback:
+    name: roll an environment back by hand
+    if: github.event_name == 'workflow_dispatch' && (inputs.rollback == 'staging' || inputs.rollback == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.rollback }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Roll back
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          TARGET: ${{ inputs.rollback }}
+        run: |
+          install -m 600 /dev/null ~/deploy_key && printf '%s\n' "$KEY" > ~/deploy_key
+          ssh -i ~/deploy_key -o StrictHostKeyChecking=accept-new "$HOST" 'bash -s' -- rollback "$TARGET" < infra/deploy/deploy_image.sh
+      - name: Smoke test
+        env:
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+          ERP_SMOKE_TOKEN: ${{ secrets.ERP_SMOKE_TOKEN }}
+          URL: ${{ inputs.rollback == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+        run: node scripts/remote_smoke.mjs --url "$URL"

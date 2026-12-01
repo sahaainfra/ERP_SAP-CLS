@@ -7,13 +7,15 @@ import { useLimitHistory, useLimits, useProposeLimits } from '../../platform/wor
 import { Field, Link, can, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { todayIst } from '../../platform/forms/dates.js';
+import { useT } from '../../platform/i18n/index.js';
 
 // Authority Limits (part 04.02, section 7.3): what each role may finally approve, by document type, in rupees. A change is asked for as a set, takes effect from a date
 // and only after its approval chain (the system administrator, the chief financial officer, and the director when a limit passes ₹1 Cr) has approved it.
 const toText = (v) => (v == null ? '' : String(v));
 
 export default function AuthorityLimitsPage({ session }) {
-  usePageTitle('Authority Limits');
+  const t = useT('eng');
+  usePageTitle(t('authorityLimits.authorityLimits'));
   const grid = useLimits();
   const history = useLimitHistory({ limit: 20 });
   const propose = useProposeLimits();
@@ -41,17 +43,17 @@ export default function AuthorityLimitsPage({ session }) {
   const bad = changes.filter((c) => c.maxAmount !== null && !/^\d{1,13}(\.\d{1,2})?$/.test(c.maxAmount));
   return (
     <section aria-labelledby="al-title" data-testid="authority-limits">
-      <PageHeader id="al-title" title={"Authority Limits"} subtitle={"The most a role may finally approve for each kind of document. When the last step of a chain belongs to a role whose limit is below the amount, the step passes to the next level above that has the authority. An empty box means no limit."} />
-      {grid.isPending && <Skeleton label="Loading the limits" rows={5} />}
-      {grid.isError && grid.error?.status !== 403 && <ErrorState title="The limits could not be loaded" error={grid.error} onRetry={() => grid.refetch()} />}
+      <PageHeader id="al-title" title={t('authorityLimits.authorityLimits')} subtitle={t('authorityLimits.theMostARole')} />
+      {grid.isPending && <Skeleton label={t('authorityLimits.loadingTheLimits')} rows={5} />}
+      {grid.isError && grid.error?.status !== 403 && <ErrorState title={t('authorityLimits.theLimitsCouldNot')} error={grid.error} onRetry={() => grid.refetch()} />}
       {data && (
         <>
-          <form className="srch-form" role="search" aria-label="Filter the grid" onSubmit={(e) => e.preventDefault()}>
-            <label className="field"><span>Document type</span><input type="search" value={filter} placeholder="PO, PAY..." onChange={(e) => setFilter(e.target.value)} /></label>
+          <form className="srch-form" role="search" aria-label={t('authorityLimits.filterTheGrid')} onSubmit={(e) => e.preventDefault()}>
+            <label className="field"><span>{t('authorityLimits.documentType')}</span><input type="search" value={filter} placeholder={t('authorityLimits.poPay')} onChange={(e) => setFilter(e.target.value)} /></label>
           </form>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Limits by role and document type">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('authorityLimits.limitsByRoleAnd')}>
             <table className="grid">
-              <thead><tr><th scope="col">Role</th>{docTypes.map((d) => <th scope="col" key={d} className="num">{d}</th>)}</tr></thead>
+              <thead><tr><th scope="col">{t('authorityLimits.role')}</th>{docTypes.map((d) => <th scope="col" key={d} className="num">{d}</th>)}</tr></thead>
               <tbody>
                 {roles.map((role) => (
                   <tr key={role}>
@@ -64,9 +66,9 @@ export default function AuthorityLimitsPage({ session }) {
                       return (
                         <td key={d} className="num" data-testid={`al-${role}-${d}`}>
                           {canManage ? (
-                            <input aria-label={`Limit of ${role} for ${d} in rupees`} inputMode="decimal" size={9} value={edited ? edits[key] : toText(c?.current)} placeholder="no limit" onChange={(e) => setEdits({ ...edits, [key]: e.target.value })} />
-                          ) : <span>{c?.current == null ? 'No limit' : formatINR(c.current)}</span>}
-                          {c?.pending && <><br /><span className="small muted">asked: {c.pending.maxAmount == null ? 'no limit' : formatINR(c.pending.maxAmount)} from {c.pending.effectiveFrom}</span></>}
+                            <input aria-label={`Limit of ${role} for ${d} in rupees`} inputMode="decimal" size={9} value={edited ? edits[key] : toText(c?.current)} placeholder={t('authorityLimits.noLimit')} onChange={(e) => setEdits({ ...edits, [key]: e.target.value })} />
+                          ) : <span>{c?.current == null ? t('authorityLimits.noLimit2') : formatINR(c.current)}</span>}
+                          {c?.pending && <><br /><span className="small muted">{t('authorityLimits.asked')}{' '}{c.pending.maxAmount == null ? t('authorityLimits.noLimit') : formatINR(c.pending.maxAmount)}{' '}{t('authorityLimits.from', { effectiveFrom: c.pending.effectiveFrom ?? '' })}</span></>}
                         </td>
                       );
                     })}
@@ -77,37 +79,37 @@ export default function AuthorityLimitsPage({ session }) {
           </div>
           {canManage && (
             <>
-              <h2>Give a role a limit it does not have yet</h2>
-              <form className="wf-inline" aria-label="Add a limit" onSubmit={(e) => { e.preventDefault(); if (add.role && add.docType) { setEdits({ ...edits, [`${add.role}|${add.docType}`]: '' }); setAdd({ role: '', docType: '' }); } }}>
-                <label className="field"><span>Role</span><select value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value })}><option value="">Choose</option>{data.allRoles.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
-                <label className="field"><span>Document type</span><select value={add.docType} onChange={(e) => setAdd({ ...add, docType: e.target.value })}><option value="">Choose</option>{data.docTypes.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
-                <button type="submit" className="btn" disabled={!add.role || !add.docType}>Add to the grid</button>
+              <h2>{t('authorityLimits.giveARoleA')}</h2>
+              <form className="wf-inline" aria-label={t('authorityLimits.addALimit')} onSubmit={(e) => { e.preventDefault(); if (add.role && add.docType) { setEdits({ ...edits, [`${add.role}|${add.docType}`]: '' }); setAdd({ role: '', docType: '' }); } }}>
+                <label className="field"><span>{t('authorityLimits.role')}</span><select value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value })}><option value="">{t('authorityLimits.choose')}</option>{data.allRoles.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
+                <label className="field"><span>{t('authorityLimits.documentType')}</span><select value={add.docType} onChange={(e) => setAdd({ ...add, docType: e.target.value })}><option value="">{t('authorityLimits.choose')}</option>{data.docTypes.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
+                <button type="submit" className="btn" disabled={!add.role || !add.docType}>{t('authorityLimits.addToTheGrid')}</button>
               </form>
-              <h2>Ask for the changes</h2>
-              <p className="muted small">{changes.length === 0 ? 'Change a box above to ask for a new limit.' : `${changes.length} change(s) to ask for.`}</p>
+              <h2>{t('authorityLimits.askForTheChanges')}</h2>
+              <p className="muted small">{changes.length === 0 ? t('authorityLimits.changeABoxAbove') : `${changes.length} change(s) to ask for.`}</p>
               <div className="form-grid">
-                <Field label="Takes effect from" name="effectiveFrom" error={error}><input type="date" value={when} min={todayIst()} onChange={(e) => setWhen(e.target.value)} /></Field>
-                <Field label="Reason" name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
+                <Field label={t('authorityLimits.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" value={when} min={todayIst()} onChange={(e) => setWhen(e.target.value)} /></Field>
+                <Field label={t('authorityLimits.reason')} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
               </div>
               {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}{Object.entries(error.fields ?? {}).map(([k, v]) => <span key={k} className="small"> {k}: {v}</span>)}</p>}
-              {bad.length > 0 && <p role="alert" className="error">Write limits as rupees, such as 2500000 or 2500000.50.</p>}
+              {bad.length > 0 && <p role="alert" className="error">{t('authorityLimits.writeLimitsAsRupees')}</p>}
               <div className="actions">
-                <button type="button" className="btn btn-primary" disabled={changes.length === 0 || bad.length > 0 || reason.trim().length < 5} onClick={() => { setError(null); setConfirm(true); }}>Ask for approval</button>
-                <button type="button" className="btn" disabled={changes.length === 0} onClick={() => setEdits({})}>Discard the changes</button>
+                <button type="button" className="btn btn-primary" disabled={changes.length === 0 || bad.length > 0 || reason.trim().length < 5} onClick={() => { setError(null); setConfirm(true); }}>{t('authorityLimits.askForApproval')}</button>
+                <button type="button" className="btn" disabled={changes.length === 0} onClick={() => setEdits({})}>{t('authorityLimits.discardTheChanges')}</button>
               </div>
             </>
           )}
-          <h2>Recent changes</h2>
+          <h2>{t('authorityLimits.recentChanges')}</h2>
           {history.data && history.data.length > 0 ? (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label="Recent limit changes">
-              <table className="grid"><thead><tr><th>Role</th><th>Document type</th><th className="num">Limit</th><th>Status</th><th>From</th><th>Asked by</th></tr></thead>
-                <tbody>{history.data.map((h) => <tr key={h.id}><th scope="row" data-label="Role">{h.role}</th><td data-label="Document type">{h.docType}</td><td className="num" data-label="Limit">{h.maxAmount == null ? 'No limit' : formatINR(h.maxAmount)}</td><td data-label="Status">{h.status.toLowerCase()}</td><td data-label="From">{h.effectiveFrom}</td><td data-label="Asked by">{h.createdBy}</td></tr>)}</tbody></table>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('authorityLimits.recentLimitChanges')}>
+              <table className="grid"><thead><tr><th>{t('authorityLimits.role')}</th><th>{t('authorityLimits.documentType')}</th><th className="num">{t('authorityLimits.limit')}</th><th>{t('authorityLimits.status')}</th><th>{t('authorityLimits.from2')}</th><th>{t('authorityLimits.askedBy')}</th></tr></thead>
+                <tbody>{history.data.map((h) => <tr key={h.id}><th scope="row" data-label="Role">{h.role}</th><td data-label="Document type">{h.docType}</td><td className="num" data-label="Limit">{h.maxAmount == null ? t('authorityLimits.noLimit2') : formatINR(h.maxAmount)}</td><td data-label="Status">{h.status.toLowerCase()}</td><td data-label="From">{h.effectiveFrom}</td><td data-label="Asked by">{h.createdBy}</td></tr>)}</tbody></table>
             </div>
-          ) : <p className="muted">No limit has been changed yet.</p>}
-          <p className="muted small"><Link to="/admin/approval-matrix">Approval Matrix</Link> · <Link to="/admin/approval-simulator">Approval Simulator</Link></p>
+          ) : <p className="muted">{t('authorityLimits.noLimitHasBeen')}</p>}
+          <p className="muted small"><Link to="/admin/approval-matrix">{t('authorityLimits.approvalMatrix')}</Link> · <Link to="/admin/approval-simulator">{t('authorityLimits.approvalSimulator')}</Link></p>
         </>
       )}
-      <ConfirmDialog open={confirm} title="Ask for these limits?" text={`${changes.length} change(s) go to the approval chain together and take effect from ${when} if approved.`} confirmLabel="Ask for approval" onConfirm={() => submit().catch((e) => { setConfirm(false); setError(errorInfo(e)); })} onCancel={() => setConfirm(false)} />
+      <ConfirmDialog open={confirm} title={t('authorityLimits.askForTheseLimits')} text={`${changes.length} change(s) go to the approval chain together and take effect from ${when} if approved.`} confirmLabel="Ask for approval" onConfirm={() => submit().catch((e) => { setConfirm(false); setError(errorInfo(e)); })} onCancel={() => setConfirm(false)} />
     </section>
   );
 }

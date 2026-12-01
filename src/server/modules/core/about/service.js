@@ -6,7 +6,8 @@ import { assertPermission } from '../../../platform/auth/index.js';
 
 /**
  * Build information. A packaged release carries `build-info.json` at its root (written by
- * scripts/package.mjs); a local run reports buildId "dev" with the version from package.json.
+ * scripts/package.mjs); a container image carries BUILD_ID (Dockerfile; PACK-50: it was ignored, D-911); a local run reports buildId "dev"
+ * with the version from package.json.
  */
 export function loadBuildInfo(root = ROOT) {
   const file = join(root, 'build-info.json');
@@ -20,7 +21,7 @@ export function loadBuildInfo(root = ROOT) {
       /* not a git checkout */
     }
   }
-  return { version: pkg.version, buildId: 'dev', commit, builtAt: null };
+  return { version: pkg.version, buildId: process.env.BUILD_ID || 'dev', commit, builtAt: null };
 }
 
 export function createAboutService({ db, config, buildInfo }) {

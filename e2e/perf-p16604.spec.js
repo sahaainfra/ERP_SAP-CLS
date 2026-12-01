@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100). The design-system pages are the system administrator's. Part 166.4 in the browser (ff.perf.p16604 is ON in test):
 //  FR-01 a page's code is fetched when the page is opened, not with the first download; the field home fetches the bottom bar's pages once idle;
@@ -26,7 +27,7 @@ const scripts = (page) => {
   return seen;
 };
 const goInApp = (page, to) => page.evaluate((url) => { window.history.pushState(null, '', url); window.dispatchEvent(new PopStateEvent('popstate')); }, to);
-const SHOTS = 'docs/erp/screenshots/166.4';
+const SHOTS = evidence('docs/erp/screenshots/166.4');
 const shot = (page, info, name) => page.screenshot({ path: `${SHOTS}/after-${name}-${info.project.name}.png`, fullPage: false });
 function errorsOf(page) {
   const errors = [];

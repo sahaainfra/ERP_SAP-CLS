@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 21.05 in the browser: the project manager raises a change request and gives the technical review; the QS evaluates it with a contract rate, a schedule rate and an analysed rate; the QS and the commercial manager approve; the commercial manager sends it to the client and records the approval, which makes the variation order; another commercial manager approves it and the register shows claimed and approved values.
-const OUT = 'docs/erp/screenshots/ctr-variations';
+const OUT = evidence('docs/erp/screenshots/ctr-variations');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
 test('Variation: change request, review, evaluation, approval, client answer, variation order, register', async ({ browser, request }, info) => {

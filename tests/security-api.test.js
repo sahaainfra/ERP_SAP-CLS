@@ -168,7 +168,7 @@ test('FR-04 AC-02 security headers are on every answer: pages, API answers, refu
     assert.equal(h.get('x-frame-options'), 'DENY');
     assert.equal(h.get('x-content-type-options'), 'nosniff');
     assert.equal(h.get('referrer-policy'), 'no-referrer');
-    assert.match(h.get('permissions-policy'), /camera=\(self\).*microphone=\(\)/);
+    assert.match(h.get('permissions-policy'), /camera=\(self\).*microphone=\(self\)/);
     assert.equal(h.get('cross-origin-opener-policy'), 'same-origin');
     assert.equal(h.get('x-powered-by'), null);
   }

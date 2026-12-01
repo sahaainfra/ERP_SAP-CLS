@@ -33,7 +33,7 @@ function Induct() {
               {qn.options.map((opt, j) => <label key={j} style={{ display: 'block', minHeight: 'var(--erp-target-min)' }}><input type="radio" name={`q${i}`} checked={answers[i] === j} onChange={() => setAnswers((a) => { const n = [...a]; n[i] = j; for (let k = 0; k < content.questions.length; k += 1) if (n[k] === undefined) n[k] = -1; return n; })} data-testid={`hse-ind-q${i}-o${j}`} /> {opt}</label>)}</fieldset>
           ))}
           <div className="actions-row"><button type="button" className={`btn ${mode === 'scan' ? 'btn-primary' : ''}`} onClick={() => setMode('scan')} data-testid="hse-ind-mode-scan">{t('ind.scan')}</button><button type="button" className={`btn ${mode === 'search' ? 'btn-primary' : ''}`} onClick={() => setMode('search')} data-testid="hse-ind-mode-search">{t('ind.search')}</button></div>
-          {mode === 'scan' ? <Field label={t('ind.badge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder="LAB:…" autoComplete="off" style={big} data-testid="hse-ind-badge" /></Field> : (
+          {mode === 'scan' ? <Field label={t('ind.badge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('induction.lab')} autoComplete="off" style={big} data-testid="hse-ind-badge" /></Field> : (
             <>
               <Field label={t('ind.person')} name="personId" error={error}><input value={text} onChange={(e) => setText(e.target.value)} style={big} data-testid="hse-ind-search" /></Field>
               <ul data-testid="hse-ind-people">{(pq.data ?? []).map((p) => <li key={`${p.type}${p.id}`}><button type="button" className={`btn ${person?.id === p.id && person?.type === p.type ? 'btn-primary' : ''}`} style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => setPerson(p)}>{p.name} · {p.code} · {t(`ind.${p.type}`)}</button></li>)}</ul>
@@ -48,7 +48,7 @@ function Check() {
   const t = useT('hse'); const [badge, setBadge] = useState(''); const [out, setOut] = useState(null); const [err, setErr] = useState(null);
   const go = async () => { setErr(null); setOut(null); try { setOut(await hse.get(`/inductions/check${qs({ badge })}`)); } catch (e) { setErr(e.message); } };
   return (
-    <div className="mdm-panel no-print" data-testid="hse-ind-check"><h2>{t('ind.check')}</h2><div className="form-grid"><Field label={t('ind.badge')} name="checkBadge" error={null}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder="LAB:…" style={big} data-testid="hse-ind-check-badge" /></Field><button type="button" className="btn" style={big} disabled={badge.length < 3} onClick={go} data-testid="hse-ind-check-go">{t('ind.checkGo')}</button></div>
+    <div className="mdm-panel no-print" data-testid="hse-ind-check"><h2>{t('ind.check')}</h2><div className="form-grid"><Field label={t('ind.badge')} name="checkBadge" error={null}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('induction.lab')} style={big} data-testid="hse-ind-check-badge" /></Field><button type="button" className="btn" style={big} disabled={badge.length < 3} onClick={go} data-testid="hse-ind-check-go">{t('ind.checkGo')}</button></div>
       {err && <p className="field-error" role="alert">{err}</p>}{out && <p role="status" data-testid="hse-ind-check-result" data-valid={String(out.valid)}><StatusBadge status={out.valid ? 'APPROVED' : 'REJECTED'} label={out.valid ? t('ind.valid') : t('ind.notValid')} /> {out.worker.name} ({out.worker.code}) · {out.message}</p>}</div>
   );
 }

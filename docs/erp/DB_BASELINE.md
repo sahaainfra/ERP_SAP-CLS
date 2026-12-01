@@ -7380,6 +7380,7 @@ Indexes:
 | published_at | TEXT |  |  |  |
 
 Indexes:
+- ix_core_outbox_company: , id, event_type, published_at
 - ix_core_outbox_unpublished: published_at
 
 ## core_parameters
@@ -7515,6 +7516,7 @@ Indexes:
 | remarks | TEXT |  |  |  |
 
 Indexes:
+- ix_core_sample_bills_company_list: company_id, deleted_at, id
 - ix_core_sample_bills_company: company_id, status
 
 ## core_sample_documents
@@ -17497,6 +17499,16 @@ Indexes:
 - ix_iam_roles_department: department_id
 - ix_iam_roles_company: company_id, status
 - ux_iam_roles_code (unique): , code
+
+## iam_session_roles
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| session_id | INTEGER |  | PK |  |
+| roles_fingerprint | TEXT | yes |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+
+Foreign keys: session_id -> iam_sessions(id)
 
 ## iam_sessions
 

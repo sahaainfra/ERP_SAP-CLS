@@ -43,6 +43,7 @@ function Photo({ t, dprId, p, canEdit, onSaved }) {
 const Section = ({ title, empty, children, testId }) => <div className="mdm-panel" data-testid={testId}><h2>{title}</h2>{empty ? <p className="muted">{empty}</p> : <div className="table-scroll">{children}</div>}</div>;
 
 function Dpr({ t, id, onGone }) {
+  const tt = useT('site');
   const qc = useQueryClient(); const lang = useLang(); const shareOn = useFlagOn('ff.site.pack34'); const [shared, setShared] = useState(null); // PACK-34
   const q = useQuery({ queryKey: ['site', 'dpr', id], queryFn: () => st.dpr(id), retry: false });
   const hq = useQuery({ queryKey: ['site', 'dpr-history', id], queryFn: () => st.dprHistory(id), enabled: q.isSuccess, retry: false });
@@ -77,7 +78,7 @@ function Dpr({ t, id, onGone }) {
         {can.delete && <button type="button" className="btn" onClick={async () => { if (window.confirm(t('dpr.deleteAsk')) && await run(() => st.removeDpr(d.id))) onGone(); }}>{t('act.delete')}</button>}
         {can.amend && <button type="button" className="btn" onClick={async () => { const x = window.prompt(t('act.why')); if (x) { const n = await run(() => st.dprAct(d.id, 'amend', { reason: x })); if (n) navigateTo(`/site/dpr-entry?id=${n.id}`); } }} data-testid="dpr-amend">{t('dpr.amend')}</button>}
         {can.print && <button type="button" className="btn" onClick={() => openPrint(`/dprs/${d.id}/print`).catch(() => null)} data-testid="dpr-print">{t('act.print')}</button>}
-        {can.print && <button type="button" className="btn" onClick={() => download(`/dprs/${d.id}/pdf`, `${d.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="dpr-pdf">PDF</button>}
+        {can.print && <button type="button" className="btn" onClick={() => download(`/dprs/${d.id}/pdf`, `${d.docNo.replace(/\W+/g, '-')}.pdf`).catch(() => setError({ form: t('bl.fileFailed') }))} data-testid="dpr-pdf">{tt('dprs.pdf')}</button>}
         {shareOn && can.print && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => sharePdf(d.id, lang === 'hi' ? 'hi' : 'en', `${d.docNo.replace(/\W+/g, '-')}.pdf`).then((how) => setShared(how)).catch(() => setShared('error'))} data-testid="dpr-share-pdf">{t('dpr.sharePdf')}</button>}
         {shareOn && can.print && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => shareText(d.id, lang).then((how) => setShared(how)).catch(() => setShared('error'))} data-testid="dpr-share-text">{t('dpr.shareText')}</button>}
         {shared && <span className="muted" role="status" data-testid="dpr-shared" data-how={shared}>{t(`dpr.shared.${shared}`)}</span>}

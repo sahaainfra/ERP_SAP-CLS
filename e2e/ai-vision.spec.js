@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 // Part 28.05 (AC-01, T-01, T-UI-01, T-UI-02): Vision Suggestions on a 1280 px desktop and a 360 px phone. A site engineer attaches a photograph
 // to the daily progress report; the connected model (here a local endpoint) finds a person, a missing helmet and a slab cast; the copy shown
@@ -84,7 +85,7 @@ test('Vision Suggestions: a DPR photograph analysed on upload, faces blurred, a 
   await expect(page.getByTestId('cv-figure').locator('rect')).toHaveCount(3);
   await expect(page.getByTestId('cv-sug')).toHaveCount(3);
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/28.05/${phone ? 'mobile' : 'desktop'}-vision-suggestions-review.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.05/${phone ? 'mobile' : 'desktop'}-vision-suggestions-review.png`), fullPage: true });
   await checkAppearance(page);
   // FR-02: confirm the missing helmet into a safety observation (naming nobody); the slab-cast cue is wrong (FR-04)
   const ppe = page.getByTestId('cv-sug').filter({ hasText: 'No helmet' });

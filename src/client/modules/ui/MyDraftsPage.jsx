@@ -5,6 +5,7 @@ import Icon from '../../platform/design/Icon.jsx';
 import { formatDateTime, toCsv } from '../../platform/format.js';
 import { formPageFor } from '../../platform/forms/index.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 const SAVED_BY = { autosave: 'Kept automatically', blur: 'Kept on leaving a field', manual: 'Saved by you' };
 
@@ -13,7 +14,8 @@ const SAVED_BY = { autosave: 'Kept automatically', blur: 'Kept on leaving a fiel
  * waiting; discard removes drafts (one or many). Only the person's own drafts are ever listed.
  */
 export default function MyDraftsPage() {
-  usePageTitle('My Drafts');
+  const t = useT('uix');
+  usePageTitle(t('myDrafts.myDrafts2'));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [q, setQ] = useState('');
@@ -43,41 +45,41 @@ export default function MyDraftsPage() {
   };
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">My account &rsaquo; My Drafts</nav>
-      <PageHeader id="page-title" title={"My Drafts"} subtitle={"Forms you started and have not saved yet. A draft is kept every 30 seconds while you type and whenever you leave a field, so it survives a closed tab, a crashed browser or a change of device."} />
+      <nav aria-label={t('myDrafts.breadcrumb')} className="breadcrumb">{t('myDrafts.myAccountMyDrafts')}</nav>
+      <PageHeader id="page-title" title={t('myDrafts.myDrafts2')} subtitle={t('myDrafts.formsYouStartedAnd')} />
       <p role="status" className="notice" data-testid="drafts-notice">{notice}</p>
       <div className="toolbar">
-        <input type="search" aria-label="Search drafts" placeholder="Search title or form" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        <select aria-label="Form" value={formCode} onChange={(e) => { setFormCode(e.target.value); setPage(1); }}>
-          <option value="">Form: any</option>
+        <input type="search" aria-label={t('myDrafts.searchDrafts')} placeholder={t('myDrafts.searchTitleOrForm')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+        <select aria-label={t('myDrafts.form')} value={formCode} onChange={(e) => { setFormCode(e.target.value); setPage(1); }}>
+          <option value="">{t('myDrafts.formAny')}</option>
           {forms.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
         </select>
-        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="-savedAt">Most recent first</option><option value="savedAt">Oldest first</option><option value="title">Title</option><option value="formCode">Form</option>
+        <select aria-label={t('myDrafts.sort')} value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="-savedAt">{t('myDrafts.mostRecentFirst')}</option><option value="savedAt">{t('myDrafts.oldestFirst')}</option><option value="title">{t('myDrafts.title')}</option><option value="formCode">{t('myDrafts.form')}</option>
         </select>
-        <select aria-label="Rows per page" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
-          {[25, 50, 100].map((n) => <option key={n} value={n}>{n} per page</option>)}
+        <select aria-label={t('myDrafts.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+          {[25, 50, 100].map((n) => <option key={n} value={n}>{t('myDrafts.perPage', { n: n ?? '' })}</option>)}
         </select>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!rows.length}><Icon name="erp.action.export" size={16} />Export CSV</button>
-        {selected.size > 0 && <button type="button" className="btn" onClick={() => remove([...selected])} disabled={discard.isPending}><Icon name="erp.action.delete" size={16} />Discard {selected.size} selected</button>}
+        <button type="button" className="btn" onClick={exportCsv} disabled={!rows.length}><Icon name="erp.action.export" size={16} />{t('myDrafts.exportCsv')}</button>
+        {selected.size > 0 && <button type="button" className="btn" onClick={() => remove([...selected])} disabled={discard.isPending}><Icon name="erp.action.delete" size={16} />{t('myDrafts.discardSelected', { size: selected.size ?? '' })}</button>}
       </div>
       <QueryState query={list} what="your drafts" permission="a signed-in account" />
       {list.data && rows.length === 0 && (
         <div className="state">
-          <h2>{q || formCode ? 'No drafts match' : 'No drafts'}</h2>
-          <p>{q || formCode ? 'Change the search or the form filter.' : 'When you start a form and leave it unfinished, it waits here.'}</p>
-          {!q && !formCode && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests?new=1')}>Start a sample material request</button>}
+          <h2>{q || formCode ? t('myDrafts.noDraftsMatch') : t('myDrafts.noDrafts')}</h2>
+          <p>{q || formCode ? t('myDrafts.changeTheSearchOr') : t('myDrafts.whenYouStartA')}</p>
+          {!q && !formCode && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests?new=1')}>{t('myDrafts.startASampleMaterial')}</button>}
         </div>
       )}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="visually-hidden">My drafts</caption>
+              <caption className="visually-hidden">{t('myDrafts.myDrafts')}</caption>
               <thead>
                 <tr>
-                  <th scope="col"><input type="checkbox" aria-label="Select every draft on this page" checked={allChosen} onChange={() => setSelected(allChosen ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
-                  <th scope="col">Form</th><th scope="col">Title</th><th scope="col">Record</th><th scope="col">Saved</th><th scope="col"><span className="visually-hidden">Actions</span></th>
+                  <th scope="col"><input type="checkbox" aria-label={t('myDrafts.selectEveryDraftOn')} checked={allChosen} onChange={() => setSelected(allChosen ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
+                  <th scope="col">{t('myDrafts.form')}</th><th scope="col">{t('myDrafts.title')}</th><th scope="col">{t('myDrafts.record')}</th><th scope="col">{t('myDrafts.saved')}</th><th scope="col"><span className="visually-hidden">{t('myDrafts.actions')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -87,13 +89,13 @@ export default function MyDraftsPage() {
                     <tr key={d.id} data-testid={`draft-${d.id}`}>
                       <td data-label="Select"><input type="checkbox" aria-label={`Select the draft ${d.title || d.formName}`} checked={selected.has(d.id)} onChange={() => toggle(d.id)} /></td>
                       <td data-label="Form">{d.formName}</td>
-                      <td data-label="Title">{d.title || <span className="muted">Untitled</span>}</td>
-                      <td data-label="Record">{d.entityKey ? `Changes to #${d.entityKey}` : 'New'}</td>
+                      <td data-label="Title">{d.title || <span className="muted">{t('myDrafts.untitled')}</span>}</td>
+                      <td data-label="Record">{d.entityKey ? `Changes to #${d.entityKey}` : t('myDrafts.new')}</td>
                       <td data-label="Saved">{formatDateTime(d.savedAt)}<br /><span className="muted small">{SAVED_BY[d.savedBy]}</span></td>
                       <td data-label="Actions">
                         <span className="actions">
-                          {to ? <button type="button" className="btn btn-small btn-primary" onClick={() => navigateTo(to)}>Resume</button> : <span className="muted small">Form not available here</span>}
-                          <button type="button" className="btn btn-small" onClick={() => remove([d.id])} aria-label={`Discard the draft ${d.title || d.formName}`}>Discard</button>
+                          {to ? <button type="button" className="btn btn-small btn-primary" onClick={() => navigateTo(to)}>{t('myDrafts.resume')}</button> : <span className="muted small">{t('myDrafts.formNotAvailableHere')}</span>}
+                          <button type="button" className="btn btn-small" onClick={() => remove([d.id])} aria-label={`Discard the draft ${d.title || d.formName}`}>{t('myDrafts.discard')}</button>
                         </span>
                       </td>
                     </tr>

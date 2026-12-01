@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 // Part 15.02 in the browser (development-header mode, port 3100): planning runs MRP for a project from its schedule, BOQ norms, stock and orders; the result is drilled to the activities; the proposals are changed and accepted into a draft requisition;
 // the heat-map shows the shortages and the long-lead list the order-by dates; item planning parameters are proposed by planning and approved by the procurement manager; a site engineer has no access.
-const OUT = 'docs/erp/screenshots/proc-mrp';
+const OUT = evidence('docs/erp/screenshots/proc-mrp');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const iso = (n) => new Date(Date.parse(`${new Date(Date.now() + 19_800_000).toISOString().slice(0, 10)}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
+import { useT } from '../../platform/i18n/index.js';
 
 // Saved variants of a list (part 03.03) for the pages of the engines: a person's own named filters, kept on the server, applied with one choice.
 const unwrap = async (p) => (await p).data;
 
 /** `list` is the code of the saved-view list, `filters` the current filters, `empty` the cleared filters, `apply(filters)` puts a saved variant on screen. */
 export default function Variants({ list, filters, empty, apply }) {
+  const t = useT('eng');
   const qc = useQueryClient();
   const key = ['ui', 'saved-views', list];
   const views = useQuery({ queryKey: key, queryFn: () => unwrap(api.get(`/ui/saved-views?list=${list}`)), retry: false });
@@ -27,11 +29,11 @@ export default function Variants({ list, filters, empty, apply }) {
     apply(f);
   };
   return (
-    <div className="wf-inline" role="group" aria-label="Saved variants">
-      <label className="field"><span>Saved variant</span><select value={chosen} onChange={(e) => pick(e.target.value)}><option value="">None</option>{items.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
-      <label className="field"><span>Name for this filter</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-      <button type="button" className="btn btn-small" disabled={!name.trim() || save.isPending} onClick={() => save.mutate(name.trim(), { onSuccess: () => setName('') })}>Save variant</button>
-      {chosen && <button type="button" className="btn btn-small" onClick={() => { remove.mutate(items.find((x) => String(x.id) === chosen)); setChosen(''); }}>Delete variant</button>}
+    <div className="wf-inline" role="group" aria-label={t('variants.savedVariants')}>
+      <label className="field"><span>{t('variants.savedVariant')}</span><select value={chosen} onChange={(e) => pick(e.target.value)}><option value="">{t('variants.none')}</option>{items.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+      <label className="field"><span>{t('variants.nameForThisFilter')}</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+      <button type="button" className="btn btn-small" disabled={!name.trim() || save.isPending} onClick={() => save.mutate(name.trim(), { onSuccess: () => setName('') })}>{t('variants.saveVariant')}</button>
+      {chosen && <button type="button" className="btn btn-small" onClick={() => { remove.mutate(items.find((x) => String(x.id) === chosen)); setChosen(''); }}>{t('variants.deleteVariant')}</button>}
     </div>
   );
 }

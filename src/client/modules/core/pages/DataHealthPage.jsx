@@ -3,6 +3,7 @@ import { useIntegrityRuns, useIntegritySummary, useRunIntegrity } from '../api/i
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const STATUS_LABEL = { pass: 'Passed', fail: 'Failed', not_applicable: 'Nothing to check yet', never: 'Not run yet' };
 const SKELETON = [0, 1, 2, 3, 4];
@@ -16,14 +17,15 @@ function sampleText(sample) {
 }
 
 function History({ check }) {
+  const t = useT('core');
   const q = useIntegrityRuns({ check });
-  if (q.isPending) return <p className="muted">Loading history...</p>;
-  if (q.isError) return <p className="field-error" role="alert">Could not load the history: {q.error.message}{q.error.correlationId && <> (Correlation ID: <code>{q.error.correlationId}</code>)</>}</p>;
-  if (q.data.data.length === 0) return <p className="muted">This check has not been run yet.</p>;
+  if (q.isPending) return <p className="muted">{t('dataHealth.loadingHistory')}</p>;
+  if (q.isError) return <p className="field-error" role="alert">{t('dataHealth.couldNotLoadThe')}{' '}{q.error.message}{q.error.correlationId && <>{' '}{t('dataHealth.correlationId')}{' '}<code>{q.error.correlationId}</code>)</>}</p>;
+  if (q.data.data.length === 0) return <p className="muted">{t('dataHealth.thisCheckHasNot')}</p>;
   return (
     <div className="table-wrap">
       <table>
-        <thead><tr><th>Run at (IST)</th><th>Result</th><th className="num">Checked</th><th className="num">Failures</th><th>Run by</th></tr></thead>
+        <thead><tr><th>{t('dataHealth.runAtIst')}</th><th>{t('dataHealth.result')}</th><th className="num">{t('dataHealth.checked')}</th><th className="num">{t('dataHealth.failures')}</th><th>{t('dataHealth.runBy')}</th></tr></thead>
         <tbody>
           {q.data.data.map((r) => (
             <tr key={r.id}>
@@ -41,6 +43,7 @@ function History({ check }) {
 }
 
 export default function DataHealthPage({ session }) {
+  const t = useT('core');
   const canRun = session?.permissions?.includes('core.integrity.run');
   const query = useIntegritySummary();
   const run = useRunIntegrity();
@@ -81,42 +84,41 @@ export default function DataHealthPage({ session }) {
     const e = query.error;
     body =
       e.status === 403 ? (
-        <div className="state" role="alert"><h2>You do not have access to Data Health</h2><p>It needs the core.integrity.view permission (System Administrator or IT Administrator).</p></div>
+        <div className="state" role="alert"><h2>{t('dataHealth.youDoNotHave')}</h2><p>{t('dataHealth.itNeedsTheCore')}</p></div>
       ) : e.status === 404 ? (
-        <div className="state" role="alert"><h2>Data Health is not enabled</h2><p>{e.message}</p></div>
+        <div className="state" role="alert"><h2>{t('dataHealth.dataHealthIsNot')}</h2><p>{e.message}</p></div>
       ) : (
         <div className="state state-error" role="alert">
-          <h2>Could not load the integrity report</h2>
+          <h2>{t('dataHealth.couldNotLoadThe2')}</h2>
           <p>{e.message}</p>
-          {e.correlationId && <p className="muted">Correlation ID: <code>{e.correlationId}</code></p>}
-          <button type="button" className="btn" onClick={() => query.refetch()}>Try again</button>
+          {e.correlationId && <p className="muted">{t('dataHealth.correlationId2')}{' '}<code>{e.correlationId}</code></p>}
+          <button type="button" className="btn" onClick={() => query.refetch()}>{t('dataHealth.tryAgain')}</button>
         </div>
       );
   } else if (!d) {
-    body = <div className="skeleton" aria-busy="true" aria-label="Loading the integrity report">{SKELETON.map((i) => <div key={i} className="skeleton-row" />)}</div>;
+    body = <div className="skeleton" aria-busy="true" aria-label={t('dataHealth.loadingTheIntegrityReport')}>{SKELETON.map((i) => <div key={i} className="skeleton-row" />)}</div>;
   } else {
     body = (
       <>
-        <KpiRow aria-label="Summary of the last run">
-          <div className="tile tile-ok"><strong data-testid="count-pass">{counts.pass}</strong><span>Passed</span></div>
-          <div className={`tile ${counts.fail ? 'tile-bad' : ''}`}><strong data-testid="count-fail">{counts.fail}</strong><span>Failed</span></div>
-          <div className="tile"><strong data-testid="count-na">{counts.not_applicable}</strong><span>Nothing to check yet</span></div>
-          {counts.never > 0 && <div className="tile"><strong data-testid="count-never">{counts.never}</strong><span>Not run yet</span></div>}
+        <KpiRow aria-label={t('dataHealth.summaryOfTheLast')}>
+          <div className="tile tile-ok"><strong data-testid="count-pass">{counts.pass}</strong><span>{t('dataHealth.passed')}</span></div>
+          <div className={`tile ${counts.fail ? 'tile-bad' : ''}`}><strong data-testid="count-fail">{counts.fail}</strong><span>{t('dataHealth.failed')}</span></div>
+          <div className="tile"><strong data-testid="count-na">{counts.not_applicable}</strong><span>{t('dataHealth.nothingToCheckYet')}</span></div>
+          {counts.never > 0 && <div className="tile"><strong data-testid="count-never">{counts.never}</strong><span>{t('dataHealth.notRunYet')}</span></div>}
         </KpiRow>
         <p className="muted" data-testid="last-run">
-          {d.runAt ? <>Last run {formatDateTime(d.runAt)} by {d.triggeredBy}.</> : 'The checks have not been run yet.'}
-          {' '}Samples show identifiers only, never amounts or personal data.
-        </p>
+          {d.runAt ? <>{t('dataHealth.lastRunBy', { runAt: formatDateTime(d.runAt), triggeredBy: d.triggeredBy ?? '' })}.</> : t('dataHealth.theChecksHaveNot')}
+          {' '}{t('dataHealth.samplesShowIdentifiersOnly')}</p>
         {!d.runAt && (
           <div className="state">
-            <h2>No integrity run yet</h2>
-            <p>Run the checks to see whether the database is consistent.</p>
-            {canRun && <button type="button" className="btn btn-primary" onClick={runNow} disabled={run.isPending}>Run checks now</button>}
+            <h2>{t('dataHealth.noIntegrityRunYet')}</h2>
+            <p>{t('dataHealth.runTheChecksTo')}</p>
+            {canRun && <button type="button" className="btn btn-primary" onClick={runNow} disabled={run.isPending}>{t('dataHealth.runChecksNow')}</button>}
           </div>
         )}
         <div className="table-wrap">
           <table data-testid="checks-table">
-            <thead><tr><th>Check</th><th>Severity</th><th>Result</th><th className="num">Checked</th><th className="num">Failures</th><th>Details</th></tr></thead>
+            <thead><tr><th>{t('dataHealth.check')}</th><th>{t('dataHealth.severity')}</th><th>{t('dataHealth.result')}</th><th className="num">{t('dataHealth.checked')}</th><th className="num">{t('dataHealth.failures')}</th><th>{t('dataHealth.details')}</th></tr></thead>
             <tbody>
               {d.checks.map((c) => {
                 const status = statusOf(c);
@@ -130,13 +132,13 @@ export default function DataHealthPage({ session }) {
                     <td data-label="Details">
                       {c.last?.samples?.length > 0 && (
                         <details>
-                          <summary>{c.last.failures} failure(s): samples</summary>
+                          <summary>{t('dataHealth.failureSSamples', { failures: c.last.failures ?? '' })}</summary>
                           <ul>{c.last.samples.map((s, i) => <li key={i}><code>{sampleText(s)}</code></li>)}</ul>
                         </details>
                       )}
-                      {status === 'not_applicable' && <span className="muted small">No tables or rules to check yet.</span>}
+                      {status === 'not_applicable' && <span className="muted small">{t('dataHealth.noTablesOrRules')}</span>}
                       <button type="button" className="btn btn-small" aria-expanded={open === c.code} onClick={() => setOpen(open === c.code ? null : c.code)}>
-                        {open === c.code ? 'Hide history' : 'History'}
+                        {open === c.code ? t('dataHealth.hideHistory') : t('dataHealth.history')}
                       </button>
                       {open === c.code && <History check={c.code} />}
                     </td>
@@ -152,8 +154,8 @@ export default function DataHealthPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Data Health</nav>
-      <PageHeader id="page-title" title={"Database Integrity Report"} subtitle={"Finds orphan links, duplicate numbers, totals that do not add up, unbalanced journals, negative quantities, rows without a company and invalid statuses."} />
+      <nav aria-label={t('dataHealth.breadcrumb')} className="breadcrumb">{t('dataHealth.administrationDataHealth')}</nav>
+      <PageHeader id="page-title" title={t('dataHealth.databaseIntegrityReport')} subtitle={t('dataHealth.findsOrphanLinksDuplicate')} />
       <div className="toolbar">
         <button
           type="button"
@@ -161,17 +163,16 @@ export default function DataHealthPage({ session }) {
           onClick={runNow}
           disabled={!canRun || run.isPending}
           aria-busy={run.isPending}
-          title={canRun ? '' : 'Only the IT Administrator can run the checks (core.integrity.run)'}
+          title={canRun ? '' : t('dataHealth.onlyTheItAdministrator')}
         >
-          {run.isPending ? 'Running...' : 'Run checks now'}
+          {run.isPending ? t('dataHealth.running') : t('dataHealth.runChecksNow')}
         </button>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!d}>Export CSV</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={!d}>{t('dataHealth.exportCsv')}</button>
       </div>
       <p role="status" className="notice">{notice}</p>
       {run.isError && (
-        <p className="field-error" role="alert">
-          Could not run the checks: {run.error.message}
-          {run.error.correlationId && <> (Correlation ID: <code>{run.error.correlationId}</code>)</>}
+        <p className="field-error" role="alert">{t('dataHealth.couldNotRunThe')}{' '}{run.error.message}
+          {run.error.correlationId && <>{' '}{t('dataHealth.correlationId')}{' '}<code>{run.error.correlationId}</code>)</>}
         </p>
       )}
       {body}

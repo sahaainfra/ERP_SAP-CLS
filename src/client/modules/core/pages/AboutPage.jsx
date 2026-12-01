@@ -2,8 +2,10 @@ import { useEffect } from 'react';
 import { useAbout } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 export default function AboutPage() {
+  const t = useT('core');
   const query = useAbout();
   const state = query.isError
     ? { status: query.error.status === 403 ? 'forbidden' : 'error', data: null, error: query.error }
@@ -19,43 +21,43 @@ export default function AboutPage() {
   const d = state.data;
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; About</nav>
-      <PageHeader id="page-title" title={"About & Build Information"} subtitle={"Shown to administrators only. Quote the build ID when you report a problem."} />
+      <nav aria-label={t('about.breadcrumb')} className="breadcrumb">{t('about.administrationAbout')}</nav>
+      <PageHeader id="page-title" title={t('about.aboutBuildInformation')} subtitle={t('about.shownToAdministratorsOnly')} />
 
       {state.status === 'loading' && (
-        <div className="skeleton" aria-busy="true" aria-label="Loading build information">
+        <div className="skeleton" aria-busy="true" aria-label={t('about.loadingBuildInformation')}>
           {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton-row" />)}
         </div>
       )}
       {state.status === 'forbidden' && (
         <div className="state" role="alert">
-          <h2>You do not have access to build information</h2>
-          <p>Viewing it needs the core.about.view permission (System Administrator or IT Administrator).</p>
+          <h2>{t('about.youDoNotHave')}</h2>
+          <p>{t('about.viewingItNeedsThe')}</p>
         </div>
       )}
       {state.status === 'error' && (
         <div className="state state-error" role="alert">
-          <h2>Could not load build information</h2>
+          <h2>{t('about.couldNotLoadBuild')}</h2>
           <p>{state.error.message}</p>
-          {state.error.correlationId && <p className="muted">Correlation ID: <code>{state.error.correlationId}</code></p>}
-          <button type="button" className="btn" onClick={load}>Try again</button>
+          {state.error.correlationId && <p className="muted">{t('about.correlationId')}{' '}<code>{state.error.correlationId}</code></p>}
+          <button type="button" className="btn" onClick={load}>{t('about.tryAgain')}</button>
         </div>
       )}
       {d && (
         <>
           <dl className="facts">
-            <div><dt>Version</dt><dd data-testid="about-version">{d.version}</dd></div>
-            <div><dt>Build ID</dt><dd data-testid="about-build"><code>{d.buildId}</code></dd></div>
-            <div><dt>Commit</dt><dd><code>{d.commit}</code></dd></div>
-            <div><dt>Built at</dt><dd>{d.builtAt ? formatDateTime(d.builtAt) : 'Local development run'}</dd></div>
-            <div><dt>Deployed at</dt><dd>{d.deployedAt ? formatDateTime(d.deployedAt) : 'Not a deployed release'}</dd></div>
-            <div><dt>Environment</dt><dd>{d.environment}</dd></div>
-            <div><dt>Runtime</dt><dd>Node {d.node}</dd></div>
+            <div><dt>{t('about.version')}</dt><dd data-testid="about-version">{d.version}</dd></div>
+            <div><dt>{t('about.buildId')}</dt><dd data-testid="about-build"><code>{d.buildId}</code></dd></div>
+            <div><dt>{t('about.commit')}</dt><dd><code>{d.commit}</code></dd></div>
+            <div><dt>{t('about.builtAt')}</dt><dd>{d.builtAt ? formatDateTime(d.builtAt) : t('about.localDevelopmentRun')}</dd></div>
+            <div><dt>{t('about.deployedAt')}</dt><dd>{d.deployedAt ? formatDateTime(d.deployedAt) : t('about.notADeployedRelease')}</dd></div>
+            <div><dt>{t('about.environment')}</dt><dd>{d.environment}</dd></div>
+            <div><dt>{t('about.runtime')}</dt><dd>{t('about.node')}{' '}{d.node}</dd></div>
           </dl>
-          <h2>Migrations applied ({d.migrations.length})</h2>
+          <h2>{t('about.migrationsApplied', { migrationsCount: d.migrations.length ?? '' })})</h2>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Migration</th><th>Applied at</th></tr></thead>
+              <thead><tr><th>{t('about.migration')}</th><th>{t('about.appliedAt')}</th></tr></thead>
               <tbody>
                 {d.migrations.map((m) => (
                   <tr key={m.id}>

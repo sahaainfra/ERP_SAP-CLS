@@ -59,7 +59,7 @@ export default function GisConfigPage() {
             <div className="form-grid">
               <Field label={t('gis.col.name')} name="name" error={error}><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required maxLength={120} data-testid="gisc-f-name" /></Field>
               <Field label={t('f.type')} name="ltype" error={error}><select value={f.ltype} onChange={(e) => setF({ ...f, ltype: e.target.value })} data-testid="gisc-f-type">{GIS_LTYPES.map((k) => <option key={k} value={k}>{t(`gis.lt.${k}`)}</option>)}</select></Field>
-              <Field label={t('gis.format')} name="format" error={error}><select value={f.format} onChange={(e) => setF({ ...f, format: e.target.value })} data-testid="gisc-f-format"><option value="geojson">GeoJSON</option><option value="kml">KML</option></select></Field>
+              <Field label={t('gis.format')} name="format" error={error}><select value={f.format} onChange={(e) => setF({ ...f, format: e.target.value })} data-testid="gisc-f-format"><option value="geojson">{t('gisConfig.geojson')}</option><option value="kml">{t('gisConfig.kml')}</option></select></Field>
               <Field label={t('gis.content')} name="content" error={error}><textarea value={f.content} onChange={(e) => setF({ ...f, content: e.target.value })} rows={6} maxLength={45000} required data-testid="gisc-f-content" /></Field>
             </div>
             <div className="actions"><button type="submit" className="btn btn-primary" disabled={f.name.trim().length < 2 || f.content.trim().length < 2} data-testid="gisc-f-save">{t('gis.propose')}</button></div>

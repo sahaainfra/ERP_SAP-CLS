@@ -55,4 +55,6 @@ export default {
   "stopped": "AI is switched off",
   "stoppedBody": "Your company has stopped all AI features for now.",
   "footer": "AI answers can be wrong: check them against the records cited. AI never approves, posts, pays or deletes.",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "assistant.aiGeneratedVerify": "AI-generated — verify",
 };

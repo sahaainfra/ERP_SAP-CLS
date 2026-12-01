@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.04 in the browser: the QS records what the client certified (a smaller quantity with its reason, a carried-forward dispute), the second QS approves, the QS makes the GST tax invoice from the certification, the accounts manager issues it (the number is given without a gap), records the IRN, and the submitted-against-certified analysis shows the bill.
-const OUT = 'docs/erp/screenshots/bill-cert';
+const OUT = evidence('docs/erp/screenshots/bill-cert');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

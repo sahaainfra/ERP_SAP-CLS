@@ -48,6 +48,7 @@ export function formatCell(col, value) {
 }
 
 function FilterBuilder({ columns, onAdd }) {
+  const t = useT('plat');
   const filterable = columns.filter((c) => c.filterable && c.operators.length);
   const [key, setKey] = useState(filterable[0]?.key ?? '');
   const col = filterable.find((c) => c.key === key);
@@ -57,20 +58,21 @@ function FilterBuilder({ columns, onAdd }) {
   useEffect(() => { if (col && !col.operators.includes(op)) setOp(col.operators[0]); }, [col, op]);
   if (!col) return null;
   const input = (v, set, label) => (col.options
-    ? <select aria-label={label} value={v} onChange={(e) => set(e.target.value)}><option value="">Choose...</option>{col.options.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select>
+    ? <select aria-label={label} value={v} onChange={(e) => set(e.target.value)}><option value="">{t('listReport.choose')}</option>{col.options.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select>
     : <input aria-label={label} type={col.type === 'date' || col.type === 'datetime' ? 'date' : 'text'} inputMode={['money', 'number'].includes(col.type) ? 'decimal' : undefined} value={v} onChange={(e) => set(e.target.value)} />);
   return (
-    <form className="lr-builder" onSubmit={(e) => { e.preventDefault(); onAdd({ key, op, value: NO_VALUE.has(op) ? '1' : op === 'between' ? `${value},${to}` : value }); setValue(''); setTo(''); }} aria-label="Add a filter">
-      <select aria-label="Field" value={key} onChange={(e) => setKey(e.target.value)}>{filterable.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
-      <select aria-label="Operator" value={op} onChange={(e) => setOp(e.target.value)}>{col.operators.map((o) => <option key={o} value={o}>{OPERATOR_LABELS[o]}</option>)}</select>
+    <form className="lr-builder" onSubmit={(e) => { e.preventDefault(); onAdd({ key, op, value: NO_VALUE.has(op) ? '1' : op === 'between' ? `${value},${to}` : value }); setValue(''); setTo(''); }} aria-label={t('listReport.addAFilter')}>
+      <select aria-label={t('listReport.field')} value={key} onChange={(e) => setKey(e.target.value)}>{filterable.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+      <select aria-label={t('listReport.operator')} value={op} onChange={(e) => setOp(e.target.value)}>{col.operators.map((o) => <option key={o} value={o}>{OPERATOR_LABELS[o]}</option>)}</select>
       {!NO_VALUE.has(op) && input(value, setValue, 'Value')}
       {op === 'between' && input(to, setTo, 'Up to')}
-      <button type="submit" className="btn btn-small" disabled={!NO_VALUE.has(op) && (value === '' || (op === 'between' && to === ''))}>Add filter</button>
+      <button type="submit" className="btn btn-small" disabled={!NO_VALUE.has(op) && (value === '' || (op === 'between' && to === ''))}>{t('listReport.addFilter')}</button>
     </form>
   );
 }
 
 function ViewsMenu({ list, views, current, canShare, onApply, onSave, onDelete, roles }) {
+  const t = useT('plat');
   const [name, setName] = useState('');
   const [shared, setShared] = useState(false);
   const [shareRoles, setShareRoles] = useState('');
@@ -86,26 +88,26 @@ function ViewsMenu({ list, views, current, canShare, onApply, onSave, onDelete, 
   };
   return (
     <details className="lr-menu" data-testid="views-menu">
-      <summary className="btn"><Icon name="erp.action.pin" size={16} />{current ? `View: ${current.name}` : 'Views'}</summary>
-      <div className="lr-pop" role="group" aria-label="Saved views">
-        {views.length === 0 && <p className="muted small">No saved views yet. Save the current filters, columns and sort below.</p>}
+      <summary className="btn"><Icon name="erp.action.pin" size={16} />{current ? `View: ${current.name}` : t('listReport.views')}</summary>
+      <div className="lr-pop" role="group" aria-label={t('listReport.savedViews')}>
+        {views.length === 0 && <p className="muted small">{t('listReport.noSavedViewsYet')}</p>}
         <ul className="lr-views">
           {views.map((v) => (
             <li key={v.id}>
               <button type="button" className="link" onClick={() => onApply(v)} aria-current={current?.id === v.id ? 'true' : undefined}>{v.name}</button>
-              <span className="muted small">{v.isShared ? `shared${v.shareScope?.roles?.length ? ` with ${v.shareScope.roles.join(', ')}` : ''}${v.mine ? '' : ` by ${v.owner}`}` : 'personal'}{v.isDefault ? ', default' : ''}</span>
-              {v.mine && <button type="button" className="link" aria-label={`Delete the view ${v.name}`} onClick={() => onDelete(v)}>Delete</button>}
+              <span className="muted small">{v.isShared ? `shared${v.shareScope?.roles?.length ? ` with ${v.shareScope.roles.join(', ')}` : ''}${v.mine ? '' : ` by ${v.owner}`}` : t('listReport.personal')}{v.isDefault ? t('listReport.default') : ''}</span>
+              {v.mine && <button type="button" className="link" aria-label={`Delete the view ${v.name}`} onClick={() => onDelete(v)}>{t('listReport.delete')}</button>}
             </li>
           ))}
         </ul>
         <form onSubmit={save} className="lr-saveview">
-          <label className="ff-mini">Save the current view as<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required aria-label="View name" /></label>
-          <label className="ff-check"><input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} /> Open with this view</label>
-          {canShare && <label className="ff-check"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} /> Share it</label>}
-          {canShare && shared && <label className="ff-mini">With roles (comma separated, empty for everyone)<input value={shareRoles} onChange={(e) => setShareRoles(e.target.value)} placeholder={roles.join(', ')} aria-label="Share with roles" /></label>}
-          <button type="submit" className="btn btn-small btn-primary" disabled={!name.trim()}>Save view</button>
+          <label className="ff-mini">{t('listReport.saveTheCurrentView')}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required aria-label={t('listReport.viewName')} /></label>
+          <label className="ff-check"><input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} />{' '}{t('listReport.openWithThisView')}</label>
+          {canShare && <label className="ff-check"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />{' '}{t('listReport.shareIt')}</label>}
+          {canShare && shared && <label className="ff-mini">{t('listReport.withRolesCommaSeparated')}<input value={shareRoles} onChange={(e) => setShareRoles(e.target.value)} placeholder={roles.join(', ')} aria-label={t('listReport.shareWithRoles')} /></label>}
+          <button type="submit" className="btn btn-small btn-primary" disabled={!name.trim()}>{t('listReport.saveView')}</button>
           {error && <p className="ff-error" role="alert">{error}</p>}
-          <p className="muted small">List {list}. Views keep columns, widths, filters, sort and page size.</p>
+          <p className="muted small">{t('listReport.listViewsKeepColumns', { list: list ?? '' })}</p>
         </form>
       </div>
     </details>
@@ -113,11 +115,12 @@ function ViewsMenu({ list, views, current, canShare, onApply, onSave, onDelete, 
 }
 
 function ColumnChooser({ all, order, hidden, onChange, onReset }) {
+  const t = useT('plat');
   const keys = [...order.filter((k) => all.some((c) => c.key === k)), ...all.map((c) => c.key).filter((k) => !order.includes(k))];
   return (
     <details className="lr-menu" data-testid="column-chooser">
-      <summary className="btn"><Icon name="erp.action.settings" size={16} />Columns</summary>
-      <div className="lr-pop" role="group" aria-label="Choose and order columns">
+      <summary className="btn"><Icon name="erp.action.settings" size={16} />{t('listReport.columns')}</summary>
+      <div className="lr-pop" role="group" aria-label={t('listReport.chooseAndOrderColumns')}>
         {/* the first column is always shown: one moved there is shown, and a saved view whose first column is hidden can show it again */}
         <ul className="lr-cols">
           {keys.map((k, i) => {
@@ -133,7 +136,7 @@ function ColumnChooser({ all, order, hidden, onChange, onReset }) {
             );
           })}
         </ul>
-        <button type="button" className="btn btn-small" onClick={onReset}>Reset columns</button>
+        <button type="button" className="btn btn-small" onClick={onReset}>{t('listReport.resetColumns')}</button>
       </div>
     </details>
   );
@@ -151,13 +154,14 @@ function ColumnChooser({ all, order, hidden, onChange, onReset }) {
  */
 /** A row of the phone's card list: swipe it left (or press Actions) to show what can be done with it, swipe right to hide them. */
 function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, fields, label }) {
+  const t = useT('plat');
   const [shown, setShown] = useState(false);
   const swipe = useSwipe((dir) => setShown(dir === 'left'));
   return (
     <li className={`lr-card ${shown ? 'is-swiped' : ''}`} {...swipe} data-testid="list-card">
       {selectable && <input type="checkbox" aria-label={`Select ${label}`} checked={selected} onChange={onSelect} />}
       <a href={rowHref} onClick={onOpenRow} className="lr-card-link">{fields}</a>
-      {actions.length > 0 && <button type="button" className="btn btn-small lr-card-more" aria-expanded={shown} aria-label={`Actions for ${label}`} onClick={() => setShown((v) => !v)}>Actions</button>}
+      {actions.length > 0 && <button type="button" className="btn btn-small lr-card-more" aria-expanded={shown} aria-label={`Actions for ${label}`} onClick={() => setShown((v) => !v)}>{t('listReport.actions')}</button>}
       {shown && (
         <div className="lr-card-actions" role="group" aria-label={`Actions for ${label}`}>
           {actions.map((a) => <button key={a.label} type="button" className="btn" disabled={a.disabled} onClick={() => { setShown(false); a.onSelect(); }}>{a.label}</button>)}
@@ -168,6 +172,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
 }
 
 export default function ListReport({ listCode, endpoint, exportEndpoint, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [] }) {
+  const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
   const desc = useQuery({ queryKey: ['ui', 'list', listCode], queryFn: () => unwrap(api.get(`/ui/lists/${listCode}`)), staleTime: 5 * 60_000, retry: false });
@@ -389,66 +394,65 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
     <div className="lr" data-testid={`list-${listCode}`}>
       {v7 && <p className="lr-title" data-testid="list-title"><strong>{title}</strong>{meta && <span className="muted" data-testid="list-count"> ({meta.total})</span>}</p>}
       <div className="lr-bar" role="search">
-        <input type="search" className="lr-search" aria-label={`Search ${title}`} placeholder="Search" value={state.q} onChange={(e) => update({ q: e.target.value })} />
+        <input type="search" className="lr-search" aria-label={`Search ${title}`} placeholder={t('listReport.search')} value={state.q} onChange={(e) => update({ q: e.target.value })} />
         <ViewsMenu list={listCode} views={views.data ?? []} current={view} canShare={can('ui.view.share')} roles={session?.roles ?? []}
           onApply={(v) => { setView(v); update({ ...v.config, page: 1 }); setNotice(`View "${v.name}" applied.`); }} onSave={(b) => saveView.mutateAsync(b)} onDelete={(v) => window.confirm(`Delete the view "${v.name}"?`) && deleteView.mutate(v)} />
         <ColumnChooser all={columns} order={state.columns} hidden={state.hidden} onChange={({ order, hidden }) => saveColumns({ columns: order, hidden })} onReset={() => saveColumns({ columns: [], hidden: [], widths: {} })} />
         {canExport && <details className="lr-menu" data-testid="export-menu">
-          <summary className="btn"><Icon name="erp.action.export" size={16} />{exporting ? `Exporting ${exporting.toUpperCase()}...` : 'Export'}</summary>
-          <div className="lr-pop" role="group" aria-label="Export the current view">
-            <p className="muted small">The rows of the current filters and sort, with your masks. {meta ? `${meta.total} rows.` : ''}</p>
+          <summary className="btn"><Icon name="erp.action.export" size={16} />{exporting ? `Exporting ${exporting.toUpperCase()}...` : t('listReport.export')}</summary>
+          <div className="lr-pop" role="group" aria-label={t('listReport.exportTheCurrentView')}>
+            <p className="muted small">{t('listReport.theRowsOfThe')}{' '}{meta ? `${meta.total} rows.` : ''}</p>
             {['xlsx', 'csv', 'pdf'].map((f) => <button key={f} type="button" className="btn btn-small" disabled={Boolean(exporting) || !meta?.total} onClick={() => exportAs(f)}>{f.toUpperCase()}</button>)}
           </div>
         </details>}
         {v7 && groupable.length > 0 && (
-          <label className="lr-group">Group by
-            <select value={groupBy} onChange={(e) => update({ groupBy: e.target.value, ...(e.target.value ? { sort: e.target.value } : {}) })} data-testid="list-group-by">
-              <option value="">None</option>
+          <label className="lr-group">{t('listReport.groupBy')}<select value={groupBy} onChange={(e) => update({ groupBy: e.target.value, ...(e.target.value ? { sort: e.target.value } : {}) })} data-testid="list-group-by">
+              <option value="">{t('listReport.none')}</option>
               {groupable.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
           </label>
         )}
-        {filtersOnSheet && <button type="button" className="btn" ref={sheetOpener} onClick={() => setSheet(true)} aria-haspopup="dialog" data-testid="filter-sheet-open"><Icon name="erp.action.filter" size={16} />Filters{filterCount ? ` (${filterCount})` : ''}</button>}
+        {filtersOnSheet && <button type="button" className="btn" ref={sheetOpener} onClick={() => setSheet(true)} aria-haspopup="dialog" data-testid="filter-sheet-open"><Icon name="erp.action.filter" size={16} />{t('listReport.filters')}{filterCount ? ` (${filterCount})` : ''}</button>}
         <span className="spacer" />
         {newAction && can(newAction.permission) && <button type="button" className="btn btn-primary" onClick={newAction.onClick}><Icon name="erp.action.create" size={16} />{newAction.label}</button>}
       </div>
-      {ctxFilters.length > 0 && <p className="muted small" data-testid="list-context">Showing the working context only: {ctxFilters.map((c) => c.value).join(' / ')}. Choose All projects in the context at the top of the page to see everything.</p>}
+      {ctxFilters.length > 0 && <p className="muted small" data-testid="list-context">{t('listReport.showingTheWorkingContext', { v: ctxFilters.map((c) => c.value).join(' / ') })}</p>}
       {filtersOnSheet && sheet && <div className="lr-sheet-backdrop" onClick={() => setSheet(false)} aria-hidden="true" />}
       <div className={filtersOnSheet ? `lr-sheet${sheet ? ' is-open' : ''}` : 'lr-filters'} role={filtersOnSheet ? 'dialog' : undefined} aria-modal={filtersOnSheet && sheet ? 'true' : undefined} aria-label={filtersOnSheet ? `Filters of ${title}` : undefined} hidden={filtersOnSheet && !sheet} data-testid={filtersOnSheet ? 'filter-sheet' : undefined} ref={sheetRef} onKeyDown={filtersOnSheet ? onSheetKey : undefined}>
-      {filtersOnSheet && <div className="lr-sheet-head"><strong>Filters</strong><button type="button" className="btn btn-small" onClick={() => setSheet(false)} data-testid="filter-sheet-close">Done</button></div>}
-      <div className="lr-quick" role="group" aria-label="Quick filters">
+      {filtersOnSheet && <div className="lr-sheet-head"><strong>{t('listReport.filters')}</strong><button type="button" className="btn btn-small" onClick={() => setSheet(false)} data-testid="filter-sheet-close">{t('listReport.done')}</button></div>}
+      <div className="lr-quick" role="group" aria-label={t('listReport.quickFilters')}>
         {statusCol?.options?.map(([v, l]) => {
           const on = state.filters.some((f) => f.key === statusKey && f.op === 'in' && f.value.split(',').includes(v));
           const values = (state.filters.find((f) => f.key === statusKey && f.op === 'in')?.value ?? '').split(',').filter(Boolean);
           const next = on ? values.filter((x) => x !== v) : [...values, v];
           return <button key={v} type="button" className={`lr-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => update({ filters: setFilter(removeFilter(state.filters, statusKey, 'in'), { key: statusKey, op: 'in', value: next.join(',') }) })}>{l}</button>;
         })}
-        {mineFilter && <button type="button" className={`lr-chip ${mine ? 'is-on' : ''}`} aria-pressed={Boolean(mine)} onClick={() => update({ filters: mine ? removeFilter(state.filters, mineFilter.key, 'eq') : setFilter(state.filters, { key: mineFilter.key, op: 'eq', value: session?.user ?? '' }) })}>My records</button>}
+        {mineFilter && <button type="button" className={`lr-chip ${mine ? 'is-on' : ''}`} aria-pressed={Boolean(mine)} onClick={() => update({ filters: mine ? removeFilter(state.filters, mineFilter.key, 'eq') : setFilter(state.filters, { key: mineFilter.key, op: 'eq', value: session?.user ?? '' }) })}>{t('listReport.myRecords')}</button>}
         {dateKey && (
-          <select aria-label="Date range" value={presets.find((p) => dateFilter?.value === `${p.from},${p.to}`)?.id ?? ''} onChange={(e) => { const p = presets.find((x) => x.id === e.target.value); update({ filters: p ? setFilter(removeFilter(state.filters, dateKey, 'between'), { key: dateKey, op: 'between', value: `${p.from},${p.to}` }) : removeFilter(state.filters, dateKey, 'between') }); }}>
-            <option value="">Any date</option>
+          <select aria-label={t('listReport.dateRange')} value={presets.find((p) => dateFilter?.value === `${p.from},${p.to}`)?.id ?? ''} onChange={(e) => { const p = presets.find((x) => x.id === e.target.value); update({ filters: p ? setFilter(removeFilter(state.filters, dateKey, 'between'), { key: dateKey, op: 'between', value: `${p.from},${p.to}` }) : removeFilter(state.filters, dateKey, 'between') }); }}>
+            <option value="">{t('listReport.anyDate')}</option>
             {presets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         )}
-        <details className="lr-menu"><summary className="btn btn-small"><Icon name="erp.action.filter" size={16} />More filters</summary><div className="lr-pop"><FilterBuilder columns={columns} onAdd={(f) => update({ filters: setFilter(state.filters, f) })} /></div></details>
+        <details className="lr-menu"><summary className="btn btn-small"><Icon name="erp.action.filter" size={16} />{t('listReport.moreFilters')}</summary><div className="lr-pop"><FilterBuilder columns={columns} onAdd={(f) => update({ filters: setFilter(state.filters, f) })} /></div></details>
       </div>
       {state.filters.length > 0 && (
-        <ul className="lr-active" aria-label="Active filters">
+        <ul className="lr-active" aria-label={t('listReport.activeFilters')}>
           {state.filters.map((f, i) => <li key={`${f.key}-${f.op}`} className="lr-chip is-on">{filterWords[i]} <button type="button" className="link" aria-label={`Remove the filter ${filterWords[i]}`} onClick={() => update({ filters: removeFilter(state.filters, f.key, f.op) })}>×</button></li>)}
-          <li><button type="button" className="link" onClick={() => update({ filters: [], q: '' })}>Clear all</button></li>
+          <li><button type="button" className="link" onClick={() => update({ filters: [], q: '' })}>{t('listReport.clearAll')}</button></li>
         </ul>
       )}
       </div>
       <p role="status" className="notice" data-testid="list-notice">{notice}</p>
       {selectable && selected.size > 0 && (
-        <div className="toolbar lr-bulk" role="group" aria-label="Actions for the selected rows" data-testid="bulk-bar">
-          <strong data-testid="selected-count">{selected.size} selected{offPage > 0 ? ` (${offPage} on other pages)` : ''}</strong>
+        <div className="toolbar lr-bulk" role="group" aria-label={t('listReport.actionsForTheSelected')} data-testid="bulk-bar">
+          <strong data-testid="selected-count">{t('listReport.selected', { size: selected.size ?? '' })}{offPage > 0 ? ` (${offPage} on other pages)` : ''}</strong>
           {actions.map((a) => <button key={a.id} type="button" className="btn" disabled={selected.size > MAX_BULK || Boolean(bulkPreview?.loading)} onClick={() => (pack10 && a.preview ? startPreview(a) : a.confirm || a.reasonFor ? setBulkAsk(a) : runBulk(a))}>{a.label}</button>)}
-          {actions.length > 0 && selected.size > MAX_BULK && <span className="muted small" data-testid="bulk-limit">An action takes at most {MAX_BULK} rows at a time; clear some of the {selected.size} selected.</span>}
+          {actions.length > 0 && selected.size > MAX_BULK && <span className="muted small" data-testid="bulk-limit">{t('listReport.anActionTakesAt', { MAX_BULK: MAX_BULK ?? '', size: selected.size ?? '' })}</span>}
           {canExport && (selected.size <= MAX_EXPORT_SELECTED
-            ? ['xlsx', 'csv'].map((f) => <button key={f} type="button" className="btn" disabled={Boolean(exporting)} onClick={() => exportAs(f, [...selected])} data-testid={`export-selected-${f}`}>Export selected ({f.toUpperCase()})</button>)
-            : <span className="muted small">More than {MAX_EXPORT_SELECTED} rows are selected: export the whole filtered list instead.</span>)}
-          <button type="button" className="btn" onClick={() => setSelected(new Set())}>Clear selection</button>
+            ? ['xlsx', 'csv'].map((f) => <button key={f} type="button" className="btn" disabled={Boolean(exporting)} onClick={() => exportAs(f, [...selected])} data-testid={`export-selected-${f}`}>{t('listReport.exportSelected')}{f.toUpperCase()})</button>)
+            : <span className="muted small">{t('listReport.moreThanRowsAre', { MAX_EXPORT_SELECTED: MAX_EXPORT_SELECTED ?? '' })}</span>)}
+          <button type="button" className="btn" onClick={() => setSelected(new Set())}>{t('listReport.clearSelection')}</button>
         </div>
       )}
       {bulkPreview && (
@@ -468,7 +472,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
         onCancel={() => { setBulkAsk(null); setBulkIds(null); }} onConfirm={async (payload) => { const a = bulkAsk; const only = bulkIds; setBulkAsk(null); setBulkIds(null); await runBulk(a, payload, only); }} />
       {bulkResult && (
         <div className={`state ${bulkResult.failed.length ? 'state-error' : ''}`} role="status" data-testid="bulk-result">
-          <strong>{bulkResult.label}: {bulkResult.ok} done{bulkResult.failed.length ? `, ${bulkResult.failed.length} not done` : ''}.</strong>
+          <strong>{bulkResult.label}: {bulkResult.ok}{' '}{t('listReport.done2')}{bulkResult.failed.length ? `, ${bulkResult.failed.length} not done` : ''}.</strong>
           {bulkResult.failed.length > 0 && <ul>{bulkResult.failed.map((f) => <li key={f.id}>{f.label ?? `#${f.id}`}: {f.message}</li>)}</ul>}
         </div>
       )}
@@ -476,11 +480,11 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
       {meta && rows.length === 0 && (
         <div className="state">
           <h2>{state.filters.length || state.q ? `No ${title.toLowerCase()} match` : empty?.title ?? `No ${title.toLowerCase()} yet`}</h2>
-          <p>{state.filters.length || state.q ? 'Change the search or remove a filter.' : empty?.text}</p>
-          {state.filters.length || state.q ? <button type="button" className="btn" onClick={() => update({ filters: [], q: '' })}>Clear the filters</button> : newAction && can(newAction.permission) && <button type="button" className="btn btn-primary" onClick={newAction.onClick}>{newAction.label}</button>}
+          <p>{state.filters.length || state.q ? t('listReport.changeTheSearchOr') : empty?.text}</p>
+          {state.filters.length || state.q ? <button type="button" className="btn" onClick={() => update({ filters: [], q: '' })}>{t('listReport.clearTheFilters')}</button> : newAction && can(newAction.permission) && <button type="button" className="btn btn-primary" onClick={newAction.onClick}>{newAction.label}</button>}
         </div>
       )}
-      {(pull.offset > 0 || pull.refreshing) && <p className="pull-indicator" role="status" style={{ height: pull.offset }}>{pull.refreshing ? 'Refreshing...' : pull.ready ? 'Let go to refresh' : 'Pull down to refresh'}</p>}
+      {(pull.offset > 0 || pull.refreshing) && <p className="pull-indicator" role="status" style={{ height: pull.offset }}>{pull.refreshing ? t('listReport.refreshing') : pull.ready ? t('listReport.letGoToRefresh') : t('listReport.pullDownToRefresh')}</p>}
       {rows.length > 0 && narrow && (
         <ul className="lr-cards" aria-label={title} data-testid="list-cards">
           {rows.map((r) => (
@@ -505,7 +509,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
             <caption className="visually-hidden">{title}</caption>
             <thead>
               <tr>
-                {selectable && <th className="lr-sel" scope="col"><input type="checkbox" aria-label="Select every row on this page" checked={allOnPage} onChange={togglePage} /></th>}
+                {selectable && <th className="lr-sel" scope="col"><input type="checkbox" aria-label={t('listReport.selectEveryRowOn')} checked={allOnPage} onChange={togglePage} /></th>}
                 {shown.map((c, i) => {
                   const dir = state.sort === c.key ? 'ascending' : state.sort === `-${c.key}` ? 'descending' : 'none';
                   return (
@@ -515,7 +519,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
                     </th>
                   );
                 })}
-                {rowActions && <th scope="col"><span className="visually-hidden">Actions</span></th>}
+                {rowActions && <th scope="col"><span className="visually-hidden">{t('listReport.actions')}</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -525,7 +529,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
                 {groupStarts.has(r.id) && (
                   <tr className="lr-group-row" data-testid="list-group">
                     {selectable && <td />}
-                    {shown.map((c, i) => <td key={c.key} className={`${i === 0 ? 'lr-freeze ' : ''}${c.total ? 'num' : ''}`}>{i === 0 ? <strong>{groupCol.label}: {groupLabel(r)} <span className="muted">({groupStarts.get(r.id).length} on this page)</span></strong> : c.total ? <strong>{formatCell(c, groupSum(groupStarts.get(r.id), c))}</strong> : null}</td>)}
+                    {shown.map((c, i) => <td key={c.key} className={`${i === 0 ? 'lr-freeze ' : ''}${c.total ? 'num' : ''}`}>{i === 0 ? <strong>{groupCol.label}: {groupLabel(r)} <span className="muted">({groupStarts.get(r.id).length}{' '}{t('listReport.onThisPage')}</span></strong> : c.total ? <strong>{formatCell(c, groupSum(groupStarts.get(r.id), c))}</strong> : null}</td>)}
                     {rowActions && <td />}
                   </tr>
                 )}
@@ -555,7 +559,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
               <tfoot>
                 <tr data-testid="list-totals">
                   {selectable && <td />}
-                  {shown.map((c, i) => <td key={c.key} className={`${i === 0 ? 'lr-freeze ' : ''}${c.total ? 'num' : ''}`}>{i === 0 ? <strong>Total of {meta.total} rows</strong> : c.total ? <strong data-testid={`total-${c.key}`}>{formatCell(c, meta.totals[c.key])}</strong> : ''}</td>)}
+                  {shown.map((c, i) => <td key={c.key} className={`${i === 0 ? 'lr-freeze ' : ''}${c.total ? 'num' : ''}`}>{i === 0 ? <strong>{t('listReport.totalOfRows', { total: meta.total ?? '' })}</strong> : c.total ? <strong data-testid={`total-${c.key}`}>{formatCell(c, meta.totals[c.key])}</strong> : ''}</td>)}
                   {rowActions && <td />}
                 </tr>
               </tfoot>
@@ -564,17 +568,17 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
         </div>
       )}
       {meta && narrow && Object.keys(meta.totals ?? {}).length > 0 && rows.length > 0 && (
-        <p className="lr-cardtotals" data-testid="list-totals">Total of {meta.total} rows: {columns.filter((c) => c.total).map((c) => `${c.label} ${formatCell(c, meta.totals[c.key])}`).join(', ')}</p>
+        <p className="lr-cardtotals" data-testid="list-totals">{t('listReport.totalOfRows2', { total: meta.total ?? '', v: columns.filter((c) => c.total).map((c) => `${c.label} ${formatCell(c, meta.totals[c.key])}`).join(', ') })}</p>
       )}
       {meta && (
         <div className="pager">
-          <span>{meta.total} {title.toLowerCase()}, page {meta.page} of {meta.totalPages}{list.isFetching ? ' (updating...)' : ''}</span>
-          <label className="shell-field"><span>Rows</span>
-            <select aria-label="Rows per page" value={state.pageSize} onChange={(e) => saveColumns({ pageSize: Number(e.target.value), page: 1 })}>{PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select>
+          <span>{meta.total} {title.toLowerCase()}{t('listReport.pageOf', { page: meta.page ?? '', totalPages: meta.totalPages ?? '' })}{list.isFetching ? " " + t('listReport.updating') : ''}</span>
+          <label className="shell-field"><span>{t('listReport.rows')}</span>
+            <select aria-label={t('listReport.rowsPerPage')} value={state.pageSize} onChange={(e) => saveColumns({ pageSize: Number(e.target.value), page: 1 })}>{PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select>
           </label>
-          <button type="button" className="btn" disabled={state.page <= 1} onClick={() => update({ page: 1 }, { keep: true })}>First</button>
-          <button type="button" className="btn" disabled={state.page <= 1} onClick={() => update({ page: state.page - 1 }, { keep: true })}>Previous</button>
-          <button type="button" className="btn" disabled={state.page >= meta.totalPages} onClick={() => update({ page: state.page + 1 }, { keep: true })}>Next</button>
+          <button type="button" className="btn" disabled={state.page <= 1} onClick={() => update({ page: 1 }, { keep: true })}>{t('listReport.first')}</button>
+          <button type="button" className="btn" disabled={state.page <= 1} onClick={() => update({ page: state.page - 1 }, { keep: true })}>{t('listReport.previous')}</button>
+          <button type="button" className="btn" disabled={state.page >= meta.totalPages} onClick={() => update({ page: state.page + 1 }, { keep: true })}>{t('listReport.next')}</button>
         </div>
       )}
     </div>

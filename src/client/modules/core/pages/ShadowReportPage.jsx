@@ -4,13 +4,15 @@ import { toCsv } from '../../../platform/format.js';
 import { Field, Link, QueryState, Tile, downloadCsv, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 /**
  * Differences between two versions of a formula on sample data (FR-05): the cases you paste plus the inputs of recent real
  * calculations. Below it, what a version running in shadow mode has found on live calculations so far.
  */
 export default function ShadowReportPage() {
-  usePageTitle('Shadow Comparison Report');
+  const t = useT('core');
+  usePageTitle(t('shadowReport.shadowComparisonReport'));
   const params = new URLSearchParams(window.location.search);
   const [code, setCode] = useState(params.get('code') ?? '');
   const [baseline, setBaseline] = useState('');
@@ -55,38 +57,38 @@ export default function ShadowReportPage() {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Calculations &rsaquo; Shadow Comparison</nav>
-      <PageHeader id="page-title" title={"Shadow Comparison Report"} actions={<><Link to="/admin/formulas">Back to the registry</Link></>} subtitle={"Run two versions of a formula on the same inputs and see exactly where they disagree, before the new one is switched on."} />
+      <nav aria-label={t('shadowReport.breadcrumb')} className="breadcrumb">{t('shadowReport.administrationCalculationsShadowComparison')}</nav>
+      <PageHeader id="page-title" title={t('shadowReport.shadowComparisonReport')} actions={<><Link to="/admin/formulas">{t('shadowReport.backToTheRegistry')}</Link></>} subtitle={t('shadowReport.runTwoVersionsOf')} />
 
-      <form onSubmit={run} className="form-grid" aria-label="Comparison parameters">
+      <form onSubmit={run} className="form-grid" aria-label={t('shadowReport.comparisonParameters')}>
         <div className="row">
-          <Field label="Formula" name="code" error={error}>
+          <Field label={t('shadowReport.formula')} name="code" error={error}>
             <select value={code} onChange={(e) => { setCode(e.target.value); setBaseline(''); setCandidate(''); }} data-testid="cmp-code">{(formulas.data?.data ?? []).map((f) => <option key={f.code} value={f.code}>{f.code}</option>)}</select>
           </Field>
-          <Field label="Baseline version" name="baselineVersion" error={error}><select value={baseline} onChange={(e) => setBaseline(e.target.value)} data-testid="cmp-baseline">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
-          <Field label="Candidate version" name="candidateVersion" error={error}><select value={candidate} onChange={(e) => setCandidate(e.target.value)} data-testid="cmp-candidate">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
-          <Field label="Recent real calculations" name="useRecent" error={error} hint="0 to 200"><input type="number" min="0" max="200" value={recent} onChange={(e) => setRecent(e.target.value)} /></Field>
+          <Field label={t('shadowReport.baselineVersion')} name="baselineVersion" error={error}><select value={baseline} onChange={(e) => setBaseline(e.target.value)} data-testid="cmp-baseline">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
+          <Field label={t('shadowReport.candidateVersion')} name="candidateVersion" error={error}><select value={candidate} onChange={(e) => setCandidate(e.target.value)} data-testid="cmp-candidate">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
+          <Field label={t('shadowReport.recentRealCalculations')} name="useRecent" error={error} hint="0 to 200"><input type="number" min="0" max="200" value={recent} onChange={(e) => setRecent(e.target.value)} /></Field>
         </div>
-        <Field label="Sample cases (JSON list of inputs)" name="cases" error={error}><textarea rows="6" className="mono" value={casesText} onChange={(e) => setCasesText(e.target.value)} data-testid="cmp-cases" /></Field>
-        {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={compare.isPending || !code || !baseline || !candidate}>{compare.isPending ? 'Comparing...' : 'Compare'}</button></div>
+        <Field label={t('shadowReport.sampleCasesJsonList')} name="cases" error={error}><textarea rows="6" className="mono" value={casesText} onChange={(e) => setCasesText(e.target.value)} data-testid="cmp-cases" /></Field>
+        {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('shadowReport.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
+        <div className="actions"><button type="submit" className="btn btn-primary" disabled={compare.isPending || !code || !baseline || !candidate}>{compare.isPending ? t('shadowReport.comparing') : t('shadowReport.compare')}</button></div>
       </form>
 
       {r && (
         <section aria-labelledby="result-title" data-testid="cmp-result">
-          <h2 id="result-title">v{r.baselineVersion} against v{r.candidateVersion}</h2>
-          <KpiRow role="group" aria-label="Summary">
-            <Tile label="Cases" value={r.summary.cases} testId="cmp-cases-count" />
-            <Tile label="Identical" value={r.summary.identical} status="ok" testId="cmp-identical" />
-            <Tile label="Different" value={r.summary.differing} status={r.summary.differing ? 'warn' : 'ok'} testId="cmp-differing" />
-            <Tile label="Errors" value={r.summary.errors} status={r.summary.errors ? 'error' : 'ok'} />
-            <Tile label="Largest difference" value={r.summary.maxDifference} />
+          <h2 id="result-title">v{r.baselineVersion}{' '}{t('shadowReport.againstV', { candidateVersion: r.candidateVersion ?? '' })}</h2>
+          <KpiRow role="group" aria-label={t('shadowReport.summary')}>
+            <Tile label={t('shadowReport.cases')} value={r.summary.cases} testId="cmp-cases-count" />
+            <Tile label={t('shadowReport.identical2')} value={r.summary.identical} status="ok" testId="cmp-identical" />
+            <Tile label={t('shadowReport.different')} value={r.summary.differing} status={r.summary.differing ? 'warn' : 'ok'} testId="cmp-differing" />
+            <Tile label={t('shadowReport.errors')} value={r.summary.errors} status={r.summary.errors ? 'error' : 'ok'} />
+            <Tile label={t('shadowReport.largestDifference')} value={r.summary.maxDifference} />
           </KpiRow>
-          <div className="actions"><button type="button" className="btn" onClick={exportCsv}>Export CSV</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={exportCsv}>{t('shadowReport.exportCsv')}</button></div>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Each case with the outputs of both versions</caption>
-              <thead><tr><th className="num">Case</th><th>Inputs</th><th>Field</th><th className="num">v{r.baselineVersion}</th><th className="num">v{r.candidateVersion}</th><th className="num">Difference</th></tr></thead>
+              <caption className="sr-only">{t('shadowReport.eachCaseWithThe')}</caption>
+              <thead><tr><th className="num">{t('shadowReport.case')}</th><th>{t('shadowReport.inputs')}</th><th>{t('shadowReport.field')}</th><th className="num">v{r.baselineVersion}</th><th className="num">v{r.candidateVersion}</th><th className="num">{t('shadowReport.difference')}</th></tr></thead>
               <tbody>
                 {r.results.map((x) => {
                   const inputs = Object.entries(x.inputs).map(([k, v]) => `${k}=${v}`).join(', ');
@@ -94,7 +96,7 @@ export default function ShadowReportPage() {
                     return (
                       <tr key={x.index} data-testid={`case-${x.index}`} className={x.baselineError || x.candidateError ? 'row-bad' : ''}>
                         <td data-label="Case" className="num">{x.index}</td><td data-label="Inputs">{inputs}</td>
-                        <td colSpan="4" data-label="Result">{x.baselineError || x.candidateError ? <span className="field-error">{x.baselineError ?? x.candidateError}</span> : <span className="chip chip-on">identical</span>}</td>
+                        <td colSpan="4" data-label="Result">{x.baselineError || x.candidateError ? <span className="field-error">{x.baselineError ?? x.candidateError}</span> : <span className="chip chip-on">{t('shadowReport.identical')}</span>}</td>
                       </tr>
                     );
                   }
@@ -112,19 +114,19 @@ export default function ShadowReportPage() {
       )}
 
       <section aria-labelledby="live-title" className="card">
-        <h2 id="live-title">Live shadow results {candidate ? `for v${candidate}` : ''}</h2>
+        <h2 id="live-title">{t('shadowReport.liveShadowResults')}{' '}{candidate ? `for v${candidate}` : ''}</h2>
         <QueryState query={live} what="the live shadow results" permission="core.calc.view" />
         {live.data && (
           live.data.runs === 0 ? (
-            <p className="muted" data-testid="live-empty">Nothing has been compared yet. Put a draft in shadow mode on the registry page and the calculations that run from then on are compared here.</p>
+            <p className="muted" data-testid="live-empty">{t('shadowReport.nothingHasBeenCompared')}</p>
           ) : (
             <>
-              <p data-testid="live-summary">{live.data.runs} real calculation(s) compared; <strong>{live.data.differing}</strong> differ{live.data.errors ? `, ${live.data.errors} failed in the candidate` : ''}.</p>
+              <p data-testid="live-summary">{t('shadowReport.realCalculationSCompared', { runs: live.data.runs ?? '' })}{' '}<strong>{live.data.differing}</strong>{' '}{t('shadowReport.differ')}{live.data.errors ? `, ${live.data.errors} failed in the candidate` : ''}.</p>
               {live.data.latestDifferences.length > 0 && (
                 <div className="table-wrap">
                   <table>
-                    <caption className="sr-only">Latest differences found on live calculations</caption>
-                    <thead><tr><th>Inputs</th><th>Active version</th><th>Candidate</th></tr></thead>
+                    <caption className="sr-only">{t('shadowReport.latestDifferencesFoundOn')}</caption>
+                    <thead><tr><th>{t('shadowReport.inputs')}</th><th>{t('shadowReport.activeVersion')}</th><th>{t('shadowReport.candidate')}</th></tr></thead>
                     <tbody>{live.data.latestDifferences.map((d) => <tr key={d.id}><td data-label="Inputs">{Object.entries(d.inputs).map(([k, v]) => `${k}=${v}`).join(', ')}</td><td data-label="Active version"><code>{JSON.stringify(d.baseline)}</code></td><td data-label="Candidate"><code>{d.candidateError ?? JSON.stringify(d.candidate)}</code></td></tr>)}</tbody>
                   </table>
                 </div>

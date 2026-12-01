@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Development-header mode (port 3100).
@@ -52,7 +53,7 @@ const act = async (request, c, roles, user, instanceId, action = 'approve') => {
   expect(task, `${user} has the task`).toBeTruthy();
   await api(request, c, roles, user, 'post', `/workflow/tasks/${task.id}/act`, { action, comment: 'checked it' });
 };
-const OUT = 'docs/erp/screenshots/labour';
+const OUT = evidence('docs/erp/screenshots/labour');
 const yearsAgo = (y) => { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - y); return d.toISOString().slice(0, 10); };
 
 // Part 07.08: contract labour. The coordinator registers a worker on the page (a date of birth under 18 is refused on the screen), the supervisor level and the HR manager approve, HR records the induction and medical clearance,

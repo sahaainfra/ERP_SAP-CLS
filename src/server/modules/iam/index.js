@@ -106,7 +106,7 @@ parameterRegistry.define({ key: 'iam.elevation.max_hours', dataType: 'integer', 
 for (const [type, description, schema] of IAM_EVENTS) eventTypes.define({ type, version: 1, schema, owner: 'iam', description });
 
 integrityRegistry.register({
-  technicalTables: ['iam_sessions', 'iam_refresh_tokens', 'iam_login_events', 'iam_login_throttle', 'iam_password_resets', 'iam_sod_actions', 'iam_elevation_log', 'iam_captcha_uses'],
+  technicalTables: ['iam_sessions', 'iam_session_roles', 'iam_refresh_tokens', 'iam_login_events', 'iam_login_throttle', 'iam_password_resets', 'iam_sod_actions', 'iam_elevation_log', 'iam_captcha_uses'],
   companyOptional: ['org_companies', 'iam_permissions', 'iam_roles', 'iam_role_permissions', 'iam_field_masks', 'iam_role_mapping'],
   statuses: {
     iam_users: ['ACTIVE', 'DISABLED'], iam_invitations: ['PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED', 'SUPERSEDED'], iam_roles: ['DRAFT', 'ACTIVE', 'RETIRED'], iam_assignments: ['ACTIVE', 'ENDED'], iam_sod_violations: ['OPEN', 'RESOLVED', 'ACCEPTED', 'BLOCKED'], iam_elevations: ['REQUESTED', 'ACTIVE', 'REJECTED', 'CANCELLED', 'EXPIRED', 'REVOKED'], iam_access_campaigns: ['OPEN', 'CLOSED', 'CANCELLED'], iam_access_reviews: ['OPEN', 'COMPLETED', 'CANCELLED'], org_companies: ['ACTIVE', 'INACTIVE'], org_branches: ['ACTIVE', 'INACTIVE'], org_departments: ['ACTIVE', 'INACTIVE'], org_designations: ['ACTIVE', 'INACTIVE'],
@@ -147,7 +147,7 @@ export const iam = {
   routePrefix: '/api/v1/iam',
   ownerPart: '02.x',
   status: 'Authentication (02.01) and organisation (02.02)',
-  tables: ['iam_users', 'iam_credentials', 'iam_mfa_factors', 'iam_devices', 'iam_auth_policy', 'iam_sessions', 'iam_refresh_tokens', 'iam_login_events', 'iam_login_throttle', 'iam_password_resets', 'iam_user_profiles', 'iam_invitations', 'iam_role_grants', 'iam_permissions', 'iam_roles', 'iam_role_permissions', 'iam_field_masks', 'iam_assignments', 'iam_role_mapping', 'org_companies', 'org_branches', 'org_departments', 'org_designations', 'org_projects', 'org_sites', 'org_locations', 'org_cost_centres', 'org_assignments', 'iam_sod_rules', 'iam_sod_violations', 'iam_sod_actions', 'iam_elevations', 'iam_elevation_log', 'iam_access_campaigns', 'iam_access_reviews', 'iam_access_review_items'],
+  tables: ['iam_users', 'iam_credentials', 'iam_mfa_factors', 'iam_devices', 'iam_auth_policy', 'iam_sessions', 'iam_session_roles', 'iam_refresh_tokens', 'iam_login_events', 'iam_login_throttle', 'iam_password_resets', 'iam_user_profiles', 'iam_invitations', 'iam_role_grants', 'iam_permissions', 'iam_roles', 'iam_role_permissions', 'iam_field_masks', 'iam_assignments', 'iam_role_mapping', 'org_companies', 'org_branches', 'org_departments', 'org_designations', 'org_projects', 'org_sites', 'org_locations', 'org_cost_centres', 'org_assignments', 'iam_sod_rules', 'iam_sod_violations', 'iam_sod_actions', 'iam_elevations', 'iam_elevation_log', 'iam_access_campaigns', 'iam_access_reviews', 'iam_access_review_items'],
   resources: ['auth', 'me', 'admin', 'org', 'users', 'invitations', 'permissions', 'roles', 'assignments', 'effective', 'legacy-comparison', 'sod-rules', 'sod-violations', 'dormant-accounts', 'elevations', 'access-reviews'],
 
   mount(api, { db, config, publicApi }) {

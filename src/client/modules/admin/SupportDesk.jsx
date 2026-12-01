@@ -34,7 +34,7 @@ function CorrectionForm({ ticketId }) {
     <p className="muted small">{t('correctionRule')}</p>
     <div className="hd-form hd-grid">
       <Field name="hd-c-mod" label={t('module')}><select value={f.module} onChange={set('module')}>{['fin', 'bill', 'pay', 'proc', 'inv', 'hr', 'att', 'site', 'plant', 'proj', 'mdm', 'qa', 'hse', 'ctr', 'bud', 'est', 'bd'].map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
-      <Field name="hd-c-ent" label={t('table')}><input value={f.entity} onChange={set('entity')} placeholder="fin_journals" /></Field>
+      <Field name="hd-c-ent" label={t('table')}><input value={f.entity} onChange={set('entity')} placeholder={t('supportDesk.finJournals')} /></Field>
       <Field name="hd-c-id" label={t('recordId')}><input value={f.entityId} onChange={set('entityId')} /></Field>
       <Field name="hd-c-ref" label={t('recordRef')}><input value={f.recordRef} onChange={set('recordRef')} /></Field>
       <Field name="hd-c-field" label={t('field')}><input value={f.field} onChange={set('field')} /></Field>
@@ -118,8 +118,8 @@ function Articles() {
       <div className="hd-form hd-grid">
         <Field name="hd-a-kind" label={t('kind')}><select value={f.kind} onChange={set('kind')}>{['ARTICLE', 'TOUR', 'ANNOUNCEMENT'].map((k) => <option key={k} value={k}>{t(`k.${k}`)}</option>)}</select></Field>
         <Field name="hd-a-title" label={t('articleTitle')}><input value={f.title} onChange={set('title')} maxLength={160} /></Field>
-        <Field name="hd-a-routes" label={t('routes')}><input value={f.routes} onChange={set('routes')} placeholder="/site/dprs" /></Field>
-        <Field name="hd-a-roles" label={t('roles')}><input value={f.roles} onChange={set('roles')} placeholder="SE, CM" /></Field>
+        <Field name="hd-a-routes" label={t('routes')}><input value={f.routes} onChange={set('routes')} placeholder={t('supportDesk.siteDprs')} /></Field>
+        <Field name="hd-a-roles" label={t('roles')}><input value={f.roles} onChange={set('roles')} placeholder={t('supportDesk.seCm')} /></Field>
         {f.kind === 'ANNOUNCEMENT' && <><Field name="hd-a-from" label={t('from')}><input type="datetime-local" value={f.validFrom} onChange={set('validFrom')} /></Field><Field name="hd-a-to" label={t('to')}><input type="datetime-local" value={f.validTo} onChange={set('validTo')} /></Field></>}
         <Field name="hd-a-status" label={t('status')}><select value={f.status} onChange={set('status')}>{['DRAFT', 'PUBLISHED', 'RETIRED'].map((s) => <option key={s} value={s}>{t(`as.${s}`)}</option>)}</select></Field>
       </div>

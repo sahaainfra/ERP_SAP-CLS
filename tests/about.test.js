@@ -36,3 +36,14 @@ test('the about response never includes secrets or environment variables', async
   const text = JSON.stringify((await api.call('GET', ABOUT, { roles: 'SYSADM' })).json);
   assert.ok(!/DATABASE_PATH|AUTH_MODE|PATH=/i.test(text));
 });
+
+test('PACK-50 a container image without build-info.json reports the BUILD_ID it was built with (D-911)', async () => {
+  const { loadBuildInfo } = await import('../src/server/modules/core/about/service.js');
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'about-')); writeFileSync(join(dir, 'package.json'), '{"version":"1.2.3"}');
+  const before = process.env.BUILD_ID;
+  try {
+    process.env.BUILD_ID = 'sha-0123456789ab'; assert.equal(loadBuildInfo(dir).buildId, 'sha-0123456789ab');
+    delete process.env.BUILD_ID; assert.equal(loadBuildInfo(dir).buildId, 'dev');
+  } finally { if (before === undefined) delete process.env.BUILD_ID; else process.env.BUILD_ID = before; }
+});

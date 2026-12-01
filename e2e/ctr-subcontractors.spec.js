@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 21.04 in the browser: the subcontractor coordinator opens the month, compiles the checklist with the PF challan missing (payment goes on hold), asks for a waiver; the HR manager returns it; the coordinator fixes it and the HR manager verifies it (the hold is lifted); committed manpower and the labour strength; the commercial manager rates the month.
-const OUT = 'docs/erp/screenshots/ctr-subcontractors';
+const OUT = evidence('docs/erp/screenshots/ctr-subcontractors');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 test('Subcontractor workspace: compliance, hold, waiver request, verification, strength, rating', async ({ browser, request }, info) => {

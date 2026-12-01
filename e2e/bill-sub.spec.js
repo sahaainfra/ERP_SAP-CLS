@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.05 in the browser: the site engineer records a joint measurement against a work order item, the subcontractor coordinator records the subcontractor's signature, the QS verifies it; the QS prepares the subcontractor bill (the form shows the items, the recoveries and the net before saving), the chain approves it, and the bill goes out as a PDF.
-const OUT = 'docs/erp/screenshots/bill-sub';
+const OUT = evidence('docs/erp/screenshots/bill-sub');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
 test('Subcontractor measurement, signature, verification, bill with recoveries, approval', async ({ browser, request }, info) => {

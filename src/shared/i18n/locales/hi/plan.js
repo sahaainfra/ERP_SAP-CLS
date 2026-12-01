@@ -807,5 +807,9 @@ export default {
   "wp.weeksClosed": "बंद सप्ताह",
   "wp.wholeProject": "पूरी परियोजना",
   "wp.whyNot": "क्यों नहीं?",
-  "bl.file.xer": "Primavera XER फ़ाइल", // PACK-29 (D-876)
+  "bl.file.xer": "Primavera XER फ़ाइल", // PACK-29 (D-876),
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "import.msProjectXml": "MS Project XML",
+  "import.primaveraP6Xml": "Primavera P6 XML",
+  "import.primaveraP6Xer": "Primavera P6 XER",
 };

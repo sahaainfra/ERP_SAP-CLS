@@ -9,6 +9,7 @@ import { useContextOptions } from '../../platform/shell/api.js';
 import { clickResult, searchQuery, useDeleteSearchView, useSaveSearchView, useSearch, useSearchTypes, useSearchViews } from '../../platform/search/api.js';
 import { downloadCsv, navigateTo } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Advanced Search (part 03.08, FR-05): the same search as the palette with filters for each kind of record, results grouped by kind or listed page by
 // page for one or more kinds, saved filters, and an export of what is listed. The filters are kept in the address, so a search can be shared and the Back
@@ -46,6 +47,7 @@ function Mark({ text, q }) {
 }
 
 function Row({ item, q, position, language }) {
+  const t = useT('uix');
   const client = useQueryClient();
   const open = (e) => {
     e.preventDefault();
@@ -60,16 +62,17 @@ function Row({ item, q, position, language }) {
         <div className="srch-meta muted small">
           {item.code && item.code !== item.title && <span><Mark text={item.code} q={q} /></span>}
           {item.subtitle && <span><Mark text={item.subtitle} q={q} /></span>}
-          {item.projectCode && <span>Project {item.projectCode}</span>}
+          {item.projectCode && <span>{t('advancedSearch.project', { projectCode: item.projectCode ?? '' })}</span>}
         </div>
       </div>
       {item.status && <StatusBadge status={item.status} />}
-      <a className="btn btn-small" href={item.route} onClick={open} aria-label={`Open ${item.title}`}>{language === 'hi' ? 'खोलें' : 'Open'}</a>
+      <a className="btn btn-small" href={item.route} onClick={open} aria-label={`Open ${item.title}`}>{language === 'hi' ? 'खोलें' : t('advancedSearch.open')}</a>
     </li>
   );
 }
 
 export default function AdvancedSearchPage() {
+  const tt = useT('uix');
   useEffect(() => { document.title = 'Advanced Search - ERP'; }, []);
   const [s, setS] = useState(read);
   const [draft, setDraft] = useState(s.q);
@@ -122,43 +125,43 @@ export default function AdvancedSearchPage() {
 
   return (
     <section aria-labelledby="search-title" data-testid="advanced-search">
-      <PageHeader id="search-title" title={"Advanced Search"} subtitle={"Find records, documents and people you may see. Type part of a name or number; a document number such as MR/2026-27/000123 finds that record first. Names also match when spelled in Hindi or with a small mistake."} />
+      <PageHeader id="search-title" title={tt('advancedSearch.advancedSearch')} subtitle={tt('advancedSearch.findRecordsDocumentsAnd')} />
       {notice && <p role="status" className="notice" data-testid="search-notice">{notice}</p>}
       <form className="srch-form" role="search" onSubmit={(e) => { e.preventDefault(); apply({ q: draft }); }}>
-        <label className="field srch-q"><span>Search for</span><input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="A name, a number, a word from the text" autoFocus aria-describedby="search-help" maxLength={200} /></label>
-        <label className="field"><span>Project</span>
-          <select value={s.projectId} onChange={(e) => apply({ projectId: e.target.value, siteId: '' })}><option value="">All my projects</option>{(ctx.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
-        <label className="field"><span>Site</span>
-          <select value={s.siteId} onChange={(e) => apply({ siteId: e.target.value })} disabled={sites.length === 0}><option value="">All sites</option>{sites.map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></label>
-        <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}><legend>Status</legend>
-          <select multiple size={Math.min(4, Math.max(2, statuses.length))} aria-label="Status" value={s.status} onChange={(e) => apply({ status: [...e.target.selectedOptions].map((o) => o.value) })}>{statuses.map((x) => <option key={x} value={x}>{x.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</option>)}</select></fieldset>
-        <label className="field"><span>{dateLabel} from</span><input type="date" value={s.from} onChange={(e) => apply({ from: e.target.value })} /></label>
-        <label className="field"><span>{dateLabel} to</span><input type="date" value={s.to} min={s.from || undefined} onChange={(e) => apply({ to: e.target.value })} /></label>
-        <label className="field"><span>Sort by</span><select value={s.sort} onChange={(e) => apply({ sort: e.target.value })}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <button type="submit" className="btn btn-primary">Search</button>
+        <label className="field srch-q"><span>{tt('advancedSearch.searchFor')}</span><input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={tt('advancedSearch.aNameANumber')} autoFocus aria-describedby="search-help" maxLength={200} /></label>
+        <label className="field"><span>{tt('advancedSearch.project2')}</span>
+          <select value={s.projectId} onChange={(e) => apply({ projectId: e.target.value, siteId: '' })}><option value="">{tt('advancedSearch.allMyProjects')}</option>{(ctx.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
+        <label className="field"><span>{tt('advancedSearch.site')}</span>
+          <select value={s.siteId} onChange={(e) => apply({ siteId: e.target.value })} disabled={sites.length === 0}><option value="">{tt('advancedSearch.allSites')}</option>{sites.map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></label>
+        <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}><legend>{tt('advancedSearch.status')}</legend>
+          <select multiple size={Math.min(4, Math.max(2, statuses.length))} aria-label={tt('advancedSearch.status')} value={s.status} onChange={(e) => apply({ status: [...e.target.selectedOptions].map((o) => o.value) })}>{statuses.map((x) => <option key={x} value={x}>{x.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</option>)}</select></fieldset>
+        <label className="field"><span>{dateLabel}{' '}{tt('advancedSearch.from')}</span><input type="date" value={s.from} onChange={(e) => apply({ from: e.target.value })} /></label>
+        <label className="field"><span>{dateLabel}{' '}{tt('advancedSearch.to')}</span><input type="date" value={s.to} min={s.from || undefined} onChange={(e) => apply({ to: e.target.value })} /></label>
+        <label className="field"><span>{tt('advancedSearch.sortBy')}</span><select value={s.sort} onChange={(e) => apply({ sort: e.target.value })}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <button type="submit" className="btn btn-primary">{tt('advancedSearch.search')}</button>
       </form>
-      <p id="search-help" className="sr-only">Results update as you type.</p>
+      <p id="search-help" className="sr-only">{tt('advancedSearch.resultsUpdateAsYou')}</p>
 
       <div className="srch-tools">
-        <details className="lr-menu"><summary className="btn">Saved filters{views.data?.length ? ` (${views.data.length})` : ''}</summary>
+        <details className="lr-menu"><summary className="btn">{tt('advancedSearch.savedFilters')}{views.data?.length ? ` (${views.data.length})` : ''}</summary>
           <div role="menu" className="srch-menu">
-            {(views.data ?? []).length === 0 && <p className="muted small">No saved filters yet.</p>}
+            {(views.data ?? []).length === 0 && <p className="muted small">{tt('advancedSearch.noSavedFiltersYet')}</p>}
             {(views.data ?? []).map((v) => (
               <div key={v.id} className="srch-meta">
                 <button type="button" className="btn" role="menuitem" onClick={() => { const n = fromView(v); setS(n); setDraft(n.q); window.history.replaceState(null, '', `/search?${searchQuery(stored(n))}`); }}>{v.name}</button>
-                {v.mine && <button type="button" className="btn btn-small" aria-label={`Delete saved filters ${v.name}`} onClick={() => deleteView.mutate(v, { onSuccess: () => setNotice(`Deleted "${v.name}".`) })}>Delete</button>}
+                {v.mine && <button type="button" className="btn btn-small" aria-label={`Delete saved filters ${v.name}`} onClick={() => deleteView.mutate(v, { onSuccess: () => setNotice(`Deleted "${v.name}".`) })}>{tt('advancedSearch.delete')}</button>}
               </div>
             ))}
           </div>
         </details>
-        <button type="button" className="btn" onClick={() => dialog.current?.showModal()} disabled={!s.q && !filtersOn}>Save these filters</button>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!data || data.total === 0}>Export CSV</button>
-        {filtersOn && <button type="button" className="btn" onClick={() => apply({ types: [], status: [], projectId: '', siteId: '', from: '', to: '' })}>Clear filters</button>}
-        {paged && <label className="field field-inline"><span>Per page</span><select value={s.pageSize} onChange={(e) => apply({ pageSize: Number(e.target.value) })}>{SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>}
+        <button type="button" className="btn" onClick={() => dialog.current?.showModal()} disabled={!s.q && !filtersOn}>{tt('advancedSearch.saveTheseFilters')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={!data || data.total === 0}>{tt('advancedSearch.exportCsv')}</button>
+        {filtersOn && <button type="button" className="btn" onClick={() => apply({ types: [], status: [], projectId: '', siteId: '', from: '', to: '' })}>{tt('advancedSearch.clearFilters')}</button>}
+        {paged && <label className="field field-inline"><span>{tt('advancedSearch.perPage')}</span><select value={s.pageSize} onChange={(e) => apply({ pageSize: Number(e.target.value) })}>{SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>}
       </div>
 
-      <ul className="srch-types" aria-label="Kinds of record">
-        <li><button type="button" className={`lr-chip${s.types.length === 0 ? ' is-on' : ''}`} aria-pressed={s.types.length === 0} onClick={() => apply({ types: [] })}>All</button></li>
+      <ul className="srch-types" aria-label={tt('advancedSearch.kindsOfRecord')}>
+        <li><button type="button" className={`lr-chip${s.types.length === 0 ? ' is-on' : ''}`} aria-pressed={s.types.length === 0} onClick={() => apply({ types: [] })}>{tt('advancedSearch.all')}</button></li>
         {typeList.map((t) => (
           <li key={t.type}><button type="button" className={`lr-chip${s.types.includes(t.type) ? ' is-on' : ''}`} aria-pressed={s.types.includes(t.type)} onClick={() => apply({ types: toggle(s.types, t.type) })}>
             <Icon name={t.icon} size={14} />{language === 'hi' && t.labelHi ? t.labelHi : t.label}{s.q && counts[t.type] !== undefined && <span className="srch-count">{counts[t.type]}</span>}</button></li>
@@ -166,15 +169,15 @@ export default function AdvancedSearchPage() {
       </ul>
 
       <div aria-live="polite" aria-busy={result.isFetching}>
-        {types.isSuccess && typeList.length === 0 && <EmptyState title="Nothing to search yet" message="Your role does not include any records that can be searched. Ask a system administrator if you expected to find some." />}
-        {!s.q.trim() && typeList.length > 0 && <EmptyState title="Type to search" message="Try a project code, a person's name, a document number or a word from a request. Pick a kind above to narrow it." />}
-        {s.q.trim() && result.isPending && <Skeleton label="Searching" rows={4} />}
-        {s.q.trim() && result.isError && <ErrorState title="The search could not be completed" error={result.error} onRetry={() => result.refetch()} />}
-        {data && data.total === 0 && <EmptyState title={`Nothing found for "${s.q}"`} message={filtersOn ? 'No record you may see matches with these filters. Clear a filter or check the spelling.' : 'No record you may see matches. Check the spelling, or try fewer letters.'} action={filtersOn ? { label: 'Clear filters', onClick: () => apply({ types: [], status: [], projectId: '', siteId: '', from: '', to: '' }) } : null} />}
+        {types.isSuccess && typeList.length === 0 && <EmptyState title={tt('advancedSearch.nothingToSearchYet')} message="Your role does not include any records that can be searched. Ask a system administrator if you expected to find some." />}
+        {!s.q.trim() && typeList.length > 0 && <EmptyState title={tt('advancedSearch.typeToSearch')} message="Try a project code, a person's name, a document number or a word from a request. Pick a kind above to narrow it." />}
+        {s.q.trim() && result.isPending && <Skeleton label={tt('advancedSearch.searching')} rows={4} />}
+        {s.q.trim() && result.isError && <ErrorState title={tt('advancedSearch.theSearchCouldNot')} error={result.error} onRetry={() => result.refetch()} />}
+        {data && data.total === 0 && <EmptyState title={`Nothing found for "${s.q}"`} message={filtersOn ? tt('advancedSearch.noRecordYouMay') : tt('advancedSearch.noRecordYouMay2')} action={filtersOn ? { label: 'Clear filters', onClick: () => apply({ types: [], status: [], projectId: '', siteId: '', from: '', to: '' }) } : null} />}
         {data?.mode === 'grouped' && data.groups.map((g) => (
           <section key={g.type} className="srch-group" aria-labelledby={`g-${g.type}`}>
             <header><h2 id={`g-${g.type}`}><Icon name={g.icon} size={16} /> {language === 'hi' && g.labelHi ? g.labelHi : g.label} <span className="muted small">({g.total})</span></h2>
-              {g.total > g.items.length && <button type="button" className="btn btn-small" onClick={() => apply({ types: [g.type] })}>Show all {g.total}</button>}</header>
+              {g.total > g.items.length && <button type="button" className="btn btn-small" onClick={() => apply({ types: [g.type] })}>{tt('advancedSearch.showAll', { total: g.total ?? '' })}</button>}</header>
             <ul className="srch-list">{g.items.map((it, n) => <Row key={it.id} item={{ ...it, icon: g.icon }} q={s.q} position={n} language={language} />)}</ul>
           </section>
         ))}
@@ -182,21 +185,21 @@ export default function AdvancedSearchPage() {
           <>
             <ul className="srch-list">{data.items.map((it, n) => <Row key={it.id} item={{ ...it, icon: typeList.find((t) => t.type === it.entity)?.icon }} q={s.q} position={(data.page - 1) * data.pageSize + n} language={language} />)}</ul>
             <div className="pager">
-              <span>{data.total} result{data.total === 1 ? '' : 's'}{data.capped ? ' (the first 500; narrow the search to see others)' : ''}, page {data.page} of {totalPages}</span>
-              <button type="button" className="btn" disabled={s.page <= 1} onClick={() => apply({ page: s.page - 1 }, { reset: false })}>Previous</button>
-              <button type="button" className="btn" disabled={s.page >= totalPages} onClick={() => apply({ page: s.page + 1 }, { reset: false })}>Next</button>
+              <span>{tt('advancedSearch.result', { total: data.total ?? '' })}{data.total === 1 ? '' : 's'}{data.capped ? " " + tt('advancedSearch.theFirst500Narrow') : ''}{tt('advancedSearch.pageOf', { page: data.page ?? '' })}{' '}{totalPages}</span>
+              <button type="button" className="btn" disabled={s.page <= 1} onClick={() => apply({ page: s.page - 1 }, { reset: false })}>{tt('advancedSearch.previous')}</button>
+              <button type="button" className="btn" disabled={s.page >= totalPages} onClick={() => apply({ page: s.page + 1 }, { reset: false })}>{tt('advancedSearch.next')}</button>
             </div>
           </>
         )}
-        {data && <p className="muted small">Found in {data.took} ms. Only records your role and projects allow are searched.</p>}
+        {data && <p className="muted small">{tt('advancedSearch.foundInMsOnly', { took: data.took ?? '' })}</p>}
       </div>
 
       <dialog ref={dialog} className="dialog" aria-labelledby="save-filters-title">
         <form onSubmit={submitView} method="dialog">
-          <h2 id="save-filters-title">Save these filters</h2>
-          <label className="field"><span>Name</span><input value={viewName} onChange={(e) => setViewName(e.target.value)} maxLength={80} required /></label>
-          {saveView.isError && <p role="alert" className="error">{saveView.error.message}{saveView.error.correlationId && <> (Correlation ID: <code>{saveView.error.correlationId}</code>)</>}</p>}
-          <div className="actions"><button type="button" className="btn" onClick={() => dialog.current?.close()}>Cancel</button><button type="submit" className="btn btn-primary" disabled={!viewName.trim() || saveView.isPending}>Save</button></div>
+          <h2 id="save-filters-title">{tt('advancedSearch.saveTheseFilters')}</h2>
+          <label className="field"><span>{tt('advancedSearch.name')}</span><input value={viewName} onChange={(e) => setViewName(e.target.value)} maxLength={80} required /></label>
+          {saveView.isError && <p role="alert" className="error">{saveView.error.message}{saveView.error.correlationId && <>{' '}{tt('advancedSearch.correlationId')}{' '}<code>{saveView.error.correlationId}</code>)</>}</p>}
+          <div className="actions"><button type="button" className="btn" onClick={() => dialog.current?.close()}>{tt('advancedSearch.cancel')}</button><button type="submit" className="btn btn-primary" disabled={!viewName.trim() || saveView.isPending}>{tt('advancedSearch.save')}</button></div>
         </form>
       </dialog>
     </section>

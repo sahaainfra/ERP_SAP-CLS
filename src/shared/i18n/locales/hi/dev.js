@@ -118,4 +118,7 @@ export default {
   byEndpoint: "एंडपॉइंट के अनुसार",
   noUsage: "इस अवधि में कोई कॉल नहीं।",
   clientUse: "{n} कॉल · {e} त्रुटियाँ · {th} सीमित · औसत {ms} ms",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "apiPlatform.https": "https://",
+  "apiPlatform.page1Pagesize5": "page=1&pageSize=5",
 };

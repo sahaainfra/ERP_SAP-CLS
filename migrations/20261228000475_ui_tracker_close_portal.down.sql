@@ -1,0 +1,2 @@
+-- D-914 down: the 16 tracker rows of close and portal (they did not exist before).
+DELETE FROM ui_page_migration WHERE page_code IN ('close.commissioning', 'close.commissioning.system', 'close.test-packs', 'close.certificates', 'close.handovers', 'close.handover', 'close.client-assets', 'close.dlp', 'close.dlp.period', 'close.dlp.complaints', 'close.closures', 'close.closure', 'close.lessons', 'close.benchmarks', 'admin.portal-users', 'admin.portal-invite');

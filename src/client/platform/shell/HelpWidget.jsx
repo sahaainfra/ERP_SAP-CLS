@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api/index.js';
-import { useT } from '../i18n/index.js';
+import { labelIn, useLang, useT } from '../i18n/index.js';
+import { GUIDE_ROUTES } from '../../../shared/guides/routes.js';
+import { findRoute } from './registry.js';
 import { navigateTo } from '../../modules/core/pages/ui.jsx';
 
 // Part 29.08 FR-03 FR-04: the help of every page. A "Help" button opens the articles linked to the page, the tour for the person's roles,
@@ -10,6 +12,7 @@ import { navigateTo } from '../../modules/core/pages/ui.jsx';
 export default function HelpWidget({ path }) {
   const t = useT('hd');
   const route = path.split('?')[0];
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(-1);
   const q = useQuery({ queryKey: ['hd', 'context', route], queryFn: async () => (await api.get(`/admin/help/context?route=${encodeURIComponent(route)}`)).data, retry: false, staleTime: 60_000 });
@@ -26,6 +29,11 @@ export default function HelpWidget({ path }) {
       {tour && <button type="button" className="btn" onClick={() => { setStep(0); setOpen(false); }} data-testid="hd-tour">{tour.title}{d.tourSeen ? '' : ` · ${t('newTour')}`}</button>}
       <h3 className="hd-h">{t('onThisPage')}</h3>
       {!d.articles.length ? <p className="muted small">{t('noArticles')}</p> : <ul className="hd-links">{d.articles.map((a) => <li key={a.id}><a href={`/help?tab=kb&article=${a.id}`} onClick={(e) => { e.preventDefault(); setOpen(false); navigateTo(`/help?tab=kb&article=${a.id}`); }}>{a.title}</a></li>)}</ul>}
+      {/* PACK-51: the role-guide steps done on this page, and the section of its module's manual (the Documentation Library finds the manual by its code) */}
+      {(() => { const guides = GUIDE_ROUTES[route] ?? []; const page = findRoute(route); const link = (href) => (e) => { e.preventDefault(); setOpen(false); navigateTo(href); }; return <>
+        {guides.length > 0 && <p className="small"><a href={`/help?tab=guide&task=${guides[0]}`} onClick={link(`/help?tab=guide&task=${guides[0]}`)} data-testid="hd-guide-here">{t('guideHere')}</a></p>}
+        {page?.module && <p className="small"><a href={`/help/documentation?kind=MODULE&q=module.${page.module}.`} onClick={link(`/help/documentation?kind=MODULE&q=module.${page.module}.`)} data-testid="hd-manual-here">{t('manualHere')}</a> <span className="muted">{t('manualOf', { module: page.module, page: labelIn(page, lang) })}</span></p>}
+      </>; })()}
       {d.release && <p className="small muted">{t('latestRelease', { v: d.release.version })} <a href="/help?tab=releases" onClick={(e) => { e.preventDefault(); setOpen(false); navigateTo('/help?tab=releases'); }}>{t('whatsNew')}</a></p>}
       <button type="button" className="btn btn-primary hd-raise" onClick={raise} data-testid="hd-raise">{t('raise')}</button>
     </div>}

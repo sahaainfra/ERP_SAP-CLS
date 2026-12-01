@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 // Part 27.08 (AC-01, T-UI): the Variance Explainer on a 1280 px desktop and a 360 px phone — the "Why?" waterfall and contributors whose rows
 // add up, with the residual shown, to the total; the margin bridge; the drill-down from the company through the project and its WBS to a
@@ -85,7 +86,7 @@ test('Variance Explainer: Why? waterfall, contributors, margin bridge and drill-
   await expect(page.getByTestId('why-total-row')).toContainText('add up to the total');
   await expect(page.getByTestId('why-method')).toContainText('Deterministic');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.08/${phone ? 'mobile' : 'desktop'}-variance-explainer.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.08/${phone ? 'mobile' : 'desktop'}-variance-explainer.png`), fullPage: true });
   await checkAppearance(page);
 
   // Part 28.02 (closes D-779): with the assistant switched on and the variance narrative approved, the page offers the narrative in words,
@@ -117,7 +118,7 @@ test('Variance Explainer: Why? waterfall, contributors, margin bridge and drill-
   await expect(narrative).toContainText('Material');
   await noOverflow();
   await page.getByTestId('why-narrative').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `docs/erp/screenshots/28.02/${phone ? 'mobile' : 'desktop'}-variance-narrative.png`, fullPage: false });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.02/${phone ? 'mobile' : 'desktop'}-variance-narrative.png`), fullPage: false });
 
   // the margin bridge
   await page.getByTestId('why-kpis').getByRole('tab', { name: 'Margin' }).click();
@@ -138,7 +139,7 @@ test('Variance Explainer: Why? waterfall, contributors, margin bridge and drill-
   await expect(crumbs.locator('li').last()).toHaveAttribute('data-level', 'txn');
   await expect(page.getByTestId('drill-child').first()).toBeVisible();
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/27.08/${phone ? 'mobile' : 'desktop'}-drill-down.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.08/${phone ? 'mobile' : 'desktop'}-drill-down.png`), fullPage: true });
   await crumbs.getByRole('link', { name: /Company/ }).click();
   await expect(page.getByTestId('drill-child').filter({ hasText: 'MTR-02' })).toBeVisible();
   await checkAppearance(page);

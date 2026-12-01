@@ -6,13 +6,15 @@ import { formatDate } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { DAY_TYPES, REQ_STATUS, att, dayIST } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Roster Planner (HR, part 07.04, FR-02): a calendar grid for a site (or one crew): a row for each person deployed there, a column for each day, and in each cell the shift that resolves for the day (the rotating pattern, an approved change,
 // the assignment). A change of one day is asked for with the cell's list (keyboard and phone) or by dragging a shift from the palette onto a cell; dragging one person's cell onto another person's cell on the same day asks for a swap.
 // Every change goes to the supervisor and the project manager and shows as "waiting" until approved; Undo withdraws it. Rotating patterns are made below for the days after today. Legend, zoom, days shown and Print are on the page.
 const SHIFT_CLASS = (i) => `att-s${i % 6}`;
 export default function RosterPlannerPage() {
-  usePageTitle('Roster Planner');
+  const t = useT('hr');
+  usePageTitle(t('rosterPlanner.rosterPlanner'));
   const qc = useQueryClient();
   const sp = new URLSearchParams(window.location.search);
   const [siteId, setSiteId] = useState(sp.get('siteId') ?? '');
@@ -40,29 +42,29 @@ export default function RosterPlannerPage() {
   if (q.error?.status === 403) return <NoPermission what="the roster planner" permission="att.roster.view" />;
   return (
     <section aria-labelledby="rp-title" data-testid="roster-planner">
-      <PageHeader id="rp-title" title={"Roster Planner"} />
-      <form className="srch-form" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
-        <LookupField id="rp-site" label="Site" lookup="iam/sites" value={siteId} onChange={(x) => { setSiteId(x); setCrewId(''); }} required />
-        <Field label="Crew" name="crew" error={null}><select value={crewId} onChange={(e) => setCrewId(e.target.value)} data-testid="rp-crew"><option value="">All people of the site</option>{(b?.crews ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label="From" name="from" error={null}><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} data-testid="rp-from" /></Field>
-        <Field label="Days" name="days" error={null}><select value={days} onChange={(e) => setDays(Number(e.target.value))} data-testid="rp-days">{[7, 14, 28].map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
-        <label className="field"><span>Zoom {zoom}%</span><input type="range" min="80" max="140" step="10" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Zoom" /></label>
-        <button type="button" className="btn" onClick={() => window.print()} data-testid="rp-print">Print</button>
+      <PageHeader id="rp-title" title={t('rosterPlanner.rosterPlanner')} />
+      <form className="srch-form" aria-label={t('rosterPlanner.filters')} onSubmit={(e) => e.preventDefault()}>
+        <LookupField id="rp-site" label={t('rosterPlanner.site')} lookup="iam/sites" value={siteId} onChange={(x) => { setSiteId(x); setCrewId(''); }} required />
+        <Field label={t('rosterPlanner.crew')} name="crew" error={null}><select value={crewId} onChange={(e) => setCrewId(e.target.value)} data-testid="rp-crew"><option value="">{t('rosterPlanner.allPeopleOfThe')}</option>{(b?.crews ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+        <Field label={t('rosterPlanner.from2')} name="from" error={null}><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} data-testid="rp-from" /></Field>
+        <Field label={t('rosterPlanner.days')} name="days" error={null}><select value={days} onChange={(e) => setDays(Number(e.target.value))} data-testid="rp-days">{[7, 14, 28].map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
+        <label className="field"><span>{t('rosterPlanner.zoom', { zoom: zoom ?? '' })}%</span><input type="range" min="80" max="140" step="10" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t('rosterPlanner.zoom2')} /></label>
+        <button type="button" className="btn" onClick={() => window.print()} data-testid="rp-print">{t('rosterPlanner.print')}</button>
       </form>
-      {!siteId ? <EmptyState title="Choose a site" message="The planner shows the people deployed at a site and the shift of each day." /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label="Loading the roster" rows={5} /> : (
+      {!siteId ? <EmptyState title={t('rosterPlanner.chooseASite')} message="The planner shows the people deployed at a site and the shift of each day." /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('rosterPlanner.loadingTheRoster')} rows={5} /> : (
         <>
-          <p className="muted small" data-testid="rp-legend"><span className="att-chip att-s0">A shift</span> the shift of the day, each shift in its own shade · <span className="att-chip att-off">Off</span> off in the roster · <span className="att-chip att-wo">WO</span> weekly off · <span className="att-chip att-ho">Holiday</span> · <span className="att-chip att-pending">Waiting</span> a change waits for approval · * an approved change. Drag a shift from the palette onto a day, or one person's day onto another person's to swap.</p>
+          <p className="muted small" data-testid="rp-legend"><span className="att-chip att-s0">{t('rosterPlanner.aShift')}</span>{' '}{t('rosterPlanner.theShiftOfThe')}{' '}<span className="att-chip att-off">{t('rosterPlanner.off')}</span>{' '}{t('rosterPlanner.offInTheRoster')}{' '}<span className="att-chip att-wo">{t('rosterPlanner.wo')}</span>{' '}{t('rosterPlanner.weeklyOff')}{' '}<span className="att-chip att-ho">{t('rosterPlanner.holiday')}</span> · <span className="att-chip att-pending">{t('rosterPlanner.waiting')}</span>{' '}{t('rosterPlanner.aChangeWaitsFor')}</p>
           {b.canChange && (
-            <div className="mdm-panel" aria-label="Shifts to drag">
-              <Field label="Reason for the changes you make" name="reason" error={null}><input value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} data-testid="rp-reason" /></Field>
-              <p className="att-palette" data-testid="rp-palette">{b.shifts.map((s, i) => <span key={s.id} className={`att-chip ${SHIFT_CLASS(i)}`} draggable onDragStart={() => setDrag({ kind: 'shift', value: String(s.id) })} title={`${s.name} ${s.startTime}-${s.endTime}`}>{s.code} {s.startTime}-{s.endTime}</span>)}<span className="att-chip att-off" draggable onDragStart={() => setDrag({ kind: 'shift', value: 'OFF' })}>Off</span></p>
+            <div className="mdm-panel" aria-label={t('rosterPlanner.shiftsToDrag')}>
+              <Field label={t('rosterPlanner.reasonForTheChanges')} name="reason" error={null}><input value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} data-testid="rp-reason" /></Field>
+              <p className="att-palette" data-testid="rp-palette">{b.shifts.map((s, i) => <span key={s.id} className={`att-chip ${SHIFT_CLASS(i)}`} draggable onDragStart={() => setDrag({ kind: 'shift', value: String(s.id) })} title={`${s.name} ${s.startTime}-${s.endTime}`}>{s.code} {s.startTime}-{s.endTime}</span>)}<span className="att-chip att-off" draggable onDragStart={() => setDrag({ kind: 'shift', value: 'OFF' })}>{t('rosterPlanner.off')}</span></p>
             </div>
           )}
           {error?.form && <p className="field-error" role="alert" data-testid="rp-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
-          {undo && <p className="mdm-banner" role="status" data-testid="rp-undo">{undo.label} sent for approval ({undo.docNo}). <button type="button" className="btn btn-small" onClick={undoIt} data-testid="rp-undo-go">Undo</button></p>}
-          {b.rows.length === 0 ? <EmptyState title="Nobody is deployed here" message="Deploy people to this site first (Deployments), then plan their shifts." /> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label="Roster" style={{ fontSize: `${zoom}%` }}>
-              <table className="grid att-grid" data-testid="rp-grid"><thead><tr><th scope="col">Person</th>{b.dates.map((d) => <th scope="col" key={d}>{formatDate(d)}</th>)}</tr></thead>
+          {undo && <p className="mdm-banner" role="status" data-testid="rp-undo">{undo.label}{' '}{t('rosterPlanner.sentForApproval', { docNo: undo.docNo ?? '' })}). <button type="button" className="btn btn-small" onClick={undoIt} data-testid="rp-undo-go">{t('rosterPlanner.undo')}</button></p>}
+          {b.rows.length === 0 ? <EmptyState title={t('rosterPlanner.nobodyIsDeployedHere')} message="Deploy people to this site first (Deployments), then plan their shifts." /> : (
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('rosterPlanner.roster')} style={{ fontSize: `${zoom}%` }}>
+              <table className="grid att-grid" data-testid="rp-grid"><thead><tr><th scope="col">{t('rosterPlanner.person')}</th>{b.dates.map((d) => <th scope="col" key={d}>{formatDate(d)}</th>)}</tr></thead>
                 <tbody>{b.rows.map((row) => (
                   <tr key={row.employeeId} data-testid="rp-row"><th scope="row">{row.name}<span className="muted small"> {row.code}{row.designation ? ` · ${row.designation}` : ''}</span></th>
                     {row.days.map((d) => {
@@ -71,10 +73,10 @@ export default function RosterPlannerPage() {
                       return (
                         <td key={d.date} data-label={formatDate(d.date)} data-testid="rp-cell" onDragOver={(e) => e.preventDefault()}
                           onDrop={() => { if (!drag || !editable(d.date)) return; if (drag.kind === 'shift') change(row, d.date, drag.value); else if (drag.kind === 'cell' && drag.date === d.date && drag.row.employeeId !== row.employeeId) swap(drag.row, row, d.date); setDrag(null); }}>
-                          <span className={`att-chip ${cls}`} draggable={editable(d.date) && !pending} onDragStart={() => setDrag({ kind: 'cell', row, date: d.date })} title={DAY_TYPES[d.dayType]}>{d.holiday ? d.holiday : d.dayType === 'WEEKLY_OFF' ? 'WO' : d.shift ?? 'Off'}{d.source === 'ROSTER_CHANGE' ? '*' : ''}</span>
+                          <span className={`att-chip ${cls}`} draggable={editable(d.date) && !pending} onDragStart={() => setDrag({ kind: 'cell', row, date: d.date })} title={DAY_TYPES[d.dayType]}>{d.holiday ? d.holiday : d.dayType === 'WEEKLY_OFF' ? t('rosterPlanner.wo') : d.shift ?? t('rosterPlanner.off')}{d.source === 'ROSTER_CHANGE' ? '*' : ''}</span>
                           {editable(d.date) && !pending && (
                             <select aria-label={`Change ${row.name} on ${formatDate(d.date)}`} value="" onChange={(e) => { if (e.target.value) change(row, d.date, e.target.value); }} data-testid="rp-change">
-                              <option value="">…</option>{b.shifts.filter((s) => s.id !== d.shiftId).map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}<option value="OFF">Off</option></select>
+                              <option value="">…</option>{b.shifts.filter((s) => s.id !== d.shiftId).map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}<option value="OFF">{t('rosterPlanner.off')}</option></select>
                           )}
                         </td>
                       );
@@ -83,18 +85,19 @@ export default function RosterPlannerPage() {
           )}
           {b.canEdit && <Patterns b={b} refresh={refresh} />}
           {changes.data?.length > 0 && (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label="Recent changes"><table className="grid" data-testid="rp-changes"><caption>Changes asked for at this site</caption><thead><tr><th>No.</th><th>Day</th><th>Person</th><th>To</th><th>Status</th></tr></thead>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('rosterPlanner.recentChanges')}><table className="grid" data-testid="rp-changes"><caption>{t('rosterPlanner.changesAskedForAt')}</caption><thead><tr><th>{t('rosterPlanner.no')}</th><th>{t('rosterPlanner.day')}</th><th>{t('rosterPlanner.person')}</th><th>{t('rosterPlanner.to')}</th><th>{t('rosterPlanner.status')}</th></tr></thead>
               <tbody>{changes.data.slice(0, 15).map((c) => <tr key={c.id}><td data-label="No.">{c.docNo}</td><td data-label="Day">{formatDate(c.workDate)}</td><td data-label="Person">{c.employee}{c.swapEmployee ? ` ⇄ ${c.swapEmployee}` : ''}</td><td data-label="To">{c.shift}{c.swapShift ? ` / ${c.swapShift}` : ''}</td><td data-label="Status">{REQ_STATUS[c.status]?.[1] ?? c.status}</td></tr>)}</tbody></table></div>
           )}
         </>
       )}
-      <p className="small"><Link to="/hr/attendance/shifts">Shifts</Link> · <Link to="/hr/attendance/assignment">Policy Assignment</Link> · <Link to="/hr/deployments">Deployments</Link></p>
+      <p className="small"><Link to="/hr/attendance/shifts">{t('rosterPlanner.shifts')}</Link> · <Link to="/hr/attendance/assignment">{t('rosterPlanner.policyAssignment')}</Link> · <Link to="/hr/deployments">{t('rosterPlanner.deployments')}</Link></p>
     </section>
   );
 }
 
 /** Rotating patterns: a cycle of days, each a shift or a day off, starting on a date after today and repeating. */
 function Patterns({ b, refresh }) {
+  const t = useT('hr');
   const q = useQuery({ queryKey: ['hr', 'rosters', b.siteId], queryFn: () => att.rosters.list({ siteId: b.siteId }), retry: false });
   const [name, setName] = useState('');
   const [crew, setCrew] = useState('');
@@ -107,16 +110,16 @@ function Patterns({ b, refresh }) {
   };
   return (
     <section className="mdm-panel" aria-labelledby="pt-title" data-testid="rp-patterns">
-      <h2 id="pt-title">Rotating patterns</h2>
-      {q.data?.length > 0 && <ul className="mdm-list">{q.data.map((r) => <li key={r.id}>{r.name}{r.crew ? ` (${r.crew})` : ' (the whole site)'}: {r.cycle.map((x) => b.shifts.find((s) => s.id === x)?.code ?? 'Off').join(' → ')} · from {formatDate(r.fromDate)}{r.toDate ? ` to ${formatDate(r.toDate)}` : ''}</li>)}</ul>}
-      <form className="mdm-fields" onSubmit={create} aria-label="New pattern">
-        <Field label="Name" name="name" error={error}><input value={name} onChange={(e) => setName(e.target.value)} required data-testid="pt-name" /></Field>
-        <Field label="Crew (empty: the whole site)" name="crewId" error={error}><select value={crew} onChange={(e) => setCrew(e.target.value)} data-testid="pt-crew"><option value="">The whole site</option>{b.crews.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label="Starts on (tomorrow or later)" name="fromDate" error={error}><input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} data-testid="pt-from" /></Field>
-        <div role="group" aria-label="The days of the cycle" className="att-cycle">{cycle.map((x, i) => <label key={i} className="field"><span>Day {i + 1}</span><select value={x} onChange={(e) => setCycle(cycle.map((y, j) => (j === i ? e.target.value : y)))} data-testid={`pt-day-${i}`}><option value="">Choose</option><option value="OFF">Off</option>{b.shifts.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}</select></label>)}
-          <button type="button" className="btn btn-small" onClick={() => setCycle([...cycle, ''])} data-testid="pt-add-day">Add a day</button>{cycle.length > 1 && <button type="button" className="btn btn-small" onClick={() => setCycle(cycle.slice(0, -1))}>Remove the last day</button>}</div>
+      <h2 id="pt-title">{t('rosterPlanner.rotatingPatterns')}</h2>
+      {q.data?.length > 0 && <ul className="mdm-list">{q.data.map((r) => <li key={r.id}>{r.name}{r.crew ? ` (${r.crew})` : " " + t('rosterPlanner.theWholeSite2')}: {r.cycle.map((x) => b.shifts.find((s) => s.id === x)?.code ?? 'Off').join(' → ')}{' '}{t('rosterPlanner.from', { fromDate: formatDate(r.fromDate) })}{r.toDate ? ` to ${formatDate(r.toDate)}` : ''}</li>)}</ul>}
+      <form className="mdm-fields" onSubmit={create} aria-label={t('rosterPlanner.newPattern')}>
+        <Field label={t('rosterPlanner.name')} name="name" error={error}><input value={name} onChange={(e) => setName(e.target.value)} required data-testid="pt-name" /></Field>
+        <Field label={t('rosterPlanner.crewEmptyTheWhole')} name="crewId" error={error}><select value={crew} onChange={(e) => setCrew(e.target.value)} data-testid="pt-crew"><option value="">{t('rosterPlanner.theWholeSite')}</option>{b.crews.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+        <Field label={t('rosterPlanner.startsOnTomorrowOr')} name="fromDate" error={error}><input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} data-testid="pt-from" /></Field>
+        <div role="group" aria-label={t('rosterPlanner.theDaysOfThe')} className="att-cycle">{cycle.map((x, i) => <label key={i} className="field"><span>{t('rosterPlanner.day2', { v: i + 1 })}</span><select value={x} onChange={(e) => setCycle(cycle.map((y, j) => (j === i ? e.target.value : y)))} data-testid={`pt-day-${i}`}><option value="">{t('rosterPlanner.choose')}</option><option value="OFF">{t('rosterPlanner.off')}</option>{b.shifts.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}</select></label>)}
+          <button type="button" className="btn btn-small" onClick={() => setCycle([...cycle, ''])} data-testid="pt-add-day">{t('rosterPlanner.addADay')}</button>{cycle.length > 1 && <button type="button" className="btn btn-small" onClick={() => setCycle(cycle.slice(0, -1))}>{t('rosterPlanner.removeTheLastDay')}</button>}</div>
         {error?.form && <p className="field-error" role="alert" data-testid="pt-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" data-testid="pt-create">Make the pattern</button></div>
+        <div className="actions"><button type="submit" className="btn btn-primary" data-testid="pt-create">{t('rosterPlanner.makeThePattern')}</button></div>
       </form>
     </section>
   );

@@ -121,4 +121,6 @@ export default {
   "dc.st.RETURNED": "Returned",
   "pr.computing": "Being computed in the background: {p} % ({msg}). The page refreshes; you are told when it is done.",
   "pr.computeFailed": "The background computation failed: {e}. Compute it again.",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "runPages.tds": "TDS",
 };

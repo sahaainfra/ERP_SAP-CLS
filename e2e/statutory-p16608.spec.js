@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100). Part 166.8 in the browser (ff.mdm.p16608 is ON in test):
 //  T-01 on the Statutory Changes page, cement (HSN 2523) is 28 % on 21-09-2025 and 18 % on 22-09-2025;
 //  T-02 a contractor's TDS is section 393(1) of the 2025 Act from 01-04-2026 with Form 131; the TDS master shows the 2025-Act row with its nature;
 //  FR-03 the statutory calendar; FR-04 a draft vendor invoice at 28 % dated after the change is listed to review;
 //  T-03 / S-04 the employee's Salary tab: basic 40 %, allowances 60 % → wages 50 %; S-05 the wage rates page names the Code on Wages.
-const SHOTS = 'docs/erp/screenshots/166.8';
+const SHOTS = evidence('docs/erp/screenshots/166.8');
 const shot = (page, info, name, fullPage = false) => page.screenshot({ path: `${SHOTS}/after-${name}-${info.project.name}.png`, fullPage });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const open = async (page, { user, roles, company, path }) => {

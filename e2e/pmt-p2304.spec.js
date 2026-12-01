@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { createVault } from '../src/server/platform/integrations/vault.js';
+import { evidence } from './output.js';
 
 // Development-header mode. Part 23.04 in the browser (ff.fin.p2304 ON in test), desktop and 360 px phone:
 //  AC-01 a payment proposal made in three steps by the finance executive (the bill picked from what is due), approved by the accounts manager, released by the CFO
 //  (a third person) with the bank file, confirmed with the bank's UTR; the payments list. Screenshots (docs/erp/screenshots/23.04).
-const SHOTS = 'docs/erp/screenshots/23.04';
+const SHOTS = evidence('docs/erp/screenshots/23.04');
 const shot = (page, info, name) => page.screenshot({ path: `${SHOTS}/${info.project.name}-${name}.png`, fullPage: false });
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 const as = async (browser, info, { user, roles, company }) => {

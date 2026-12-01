@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { isolatedCompany } from './fixtures.js';
 
 // Part 26.01 (audit AUD-DEF-004): the commissioning lead builds a system with a tag, passes its class A check sheet and requests the
 // mechanical completion certificate, which goes for approval; the register and the certificates list show it.
-test('commissioning: a system, its check sheet and the MC certificate request', async ({ page }, info) => {
-  const company = 1; const code = `E2E-SYS-${info.project.name === 'mobile' ? 'M' : 'D'}`;
+test('commissioning: a system, its check sheet and the MC certificate request', async ({ page, request }, info) => {
+  // D-908: a company of its own, not the run's company 1
+  const company = (await isolatedCompany(request, 'TNC', info)).id; const code = `E2E-SYS-${info.project.name === 'mobile' ? 'M' : 'D'}`;
   const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;');
   let project;
   try {
@@ -21,7 +23,7 @@ test('commissioning: a system, its check sheet and the MC certificate request', 
       db.prepare('DELETE FROM tnc_systems WHERE id = ?').run(id);
     }
   } finally { db.close(); }
-  expect(project, 'the E2E company has a project').toBeTruthy();
+  expect(project, 'the spec company has a project').toBeTruthy();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user: 'qce-tnc', roles: 'QCE', company: String(company) });
   await page.goto('/close/commissioning');
   await expect(page.getByTestId('close-commissioning')).toBeVisible();
@@ -51,8 +53,9 @@ test('commissioning: a system, its check sheet and the MC certificate request', 
 
 // Parts 26.02-26.04: the handover, defects liability and closeout pages open with their data for the project manager; a new handover starts
 // with its checklist; a lesson is written as a draft seen by its author.
-test('closeout pages: a handover with its checklist, the defects liability overview, a closeout and a lesson', async ({ page }, info) => {
-  const company = 1; const tag = info.project.name === 'mobile' ? 'M' : 'D';
+test('closeout pages: a handover with its checklist, the defects liability overview, a closeout and a lesson', async ({ page, request }, info) => {
+  const company = (await isolatedCompany(request, 'CLO', info)).id; // D-908: a company of its own, not the run's company 1
+  const tag = info.project.name === 'mobile' ? 'M' : 'D';
   const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;');
   let project;
   try {

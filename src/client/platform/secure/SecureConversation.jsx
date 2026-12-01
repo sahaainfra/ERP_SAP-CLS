@@ -5,6 +5,7 @@ import { QueryError, Skeleton } from '../feedback/states.jsx';
 import { formatDate } from '../format.js';
 import { Card, RecordPicker } from '../messages/Chat.jsx';
 import { KeyChangeError, acceptKeys, ensureDevice, openFile, secApi, send, sendFile, useSecureThread } from './engine.js';
+import { useT } from '../i18n/index.js';
 
 // A secure conversation inside the Messages app (part 05.03, FR-03, FR-04, FR-05, FR-06, FR-08). The words are encrypted on this device before they leave it; this screen shows what this device decrypted and kept.
 // A lock marks the conversation, the safety number is one click away, a change of someone's keys must be accepted before the next message, and a record card is drawn from the record's own permission.
@@ -15,31 +16,34 @@ const dayKey = (iso) => iso.slice(0, 10);
 const errorText = (e) => e?.message ?? 'Something went wrong. Try again.';
 
 function SecureCard({ l }) {
+  const t = useT('plat');
   const q = useQuery({ queryKey: ['sec', 'card', l.entity, l.id], queryFn: () => secApi.card(l.entity, l.id), retry: false, staleTime: 30_000 });
-  if (q.isPending) return <span className="muted small">Checking your access to the record…</span>;
+  if (q.isPending) return <span className="muted small">{t('secureConversation.checkingYourAccessTo')}</span>;
   if (q.isError || q.data?.restricted) return <Card l={{ restricted: true }} />;
   return <Card l={{ ...q.data, typeLabel: l.entity.replace(/_/g, ' ') }} />;
 }
 
 function Bubble({ m, who }) {
+  const t = useT('plat');
   const [err, setErr] = useState('');
   const p = m.payload ?? {};
   return (
     <li className={`msg-bubble${m.mine ? ' is-mine' : ''}`} data-testid="smsg">
       {!m.mine && <span className="msg-sender">{who(m.sender)}</span>}
-      {m.undecryptable && <p className="muted" data-testid="smsg-failed">This message could not be decrypted on this device (for example it was sent before this device was set up, or its key is gone).</p>}
+      {m.undecryptable && <p className="muted" data-testid="smsg-failed">{t('secureConversation.thisMessageCouldNot')}</p>}
       {!m.undecryptable && p.t === 'text' && <p className="msg-body">{p.body}</p>}
       {!m.undecryptable && p.t === 'file' && (
-        <p><button type="button" className="msg-file" data-testid="smsg-file" onClick={() => openFile(p).catch((e) => setErr(errorText(e)))}><Icon name="erp.action.attach" size={14} /> {p.name} <span className="muted small">{Math.max(1, Math.round(p.size / 1024))} KB · encrypted</span></button>{err && <span className="field-error" role="alert"> {err}</span>}</p>
+        <p><button type="button" className="msg-file" data-testid="smsg-file" onClick={() => openFile(p).catch((e) => setErr(errorText(e)))}><Icon name="erp.action.attach" size={14} /> {p.name} <span className="muted small">{Math.max(1, Math.round(p.size / 1024))}{' '}{t('secureConversation.kbEncrypted')}</span></button>{err && <span className="field-error" role="alert"> {err}</span>}</p>
       )}
       {!m.undecryptable && (p.links ?? []).map((l) => <SecureCard key={`${l.entity}:${l.id}`} l={l} />)}
       {!m.undecryptable && p.t === 'file' && p.body && <p className="msg-body">{p.body}</p>}
-      <span className="muted small msg-time">{new Date(m.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{m.expiresAt ? ' · disappears' : ''}</span>
+      <span className="muted small msg-time">{new Date(m.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{m.expiresAt ? " " + t('secureConversation.disappears') : ''}</span>
     </li>
   );
 }
 
 export default function SecureConversation({ id, c, session, compact, onBack, onDetails, onPopOut, onClose, onMinimise }) {
+  const tt = useT('plat');
   const qc = useQueryClient();
   const sec = useQuery({ queryKey: ['sec', 'details', id], queryFn: () => secApi.details(id), retry: false });
   const t = useSecureThread(id, session);
@@ -75,56 +79,54 @@ export default function SecureConversation({ id, c, session, compact, onBack, on
   return (
     <section className={`msg-conv msg-secure${compact ? ' is-compact' : ''}${hidden ? ' is-screen-hidden' : ''}`} aria-label={`Secure conversation with ${c.title}`} data-testid="msg-conversation" data-secure="true">
       <header className="msg-conv-head">
-        {onBack && <button type="button" className="btn" onClick={onBack} aria-label="Back to the conversations" data-testid="msg-back"><Icon name="erp.action.previous" size={18} /></button>}
-        <div className="msg-conv-title"><h2><span className="msg-lock"><Icon name="erp.action.lock" size={16} /></span> {c.title}</h2><span className="muted small" data-testid="secure-banner">End-to-end encrypted · {(sec.data?.members ?? c.members ?? []).length} people</span></div>
-        <button type="button" className="btn" onClick={() => nav(`/collab/safety-number?c=${id}`)} data-testid="safety-link">Safety number</button>
-        {onDetails && <button type="button" className="btn" onClick={onDetails} aria-label="Conversation details" data-testid="msg-details"><Icon name="erp.action.info" size={18} /></button>}
-        {onPopOut && <button type="button" className="btn" onClick={onPopOut} aria-label="Open in a small window" data-testid="msg-popout"><Icon name="erp.action.next" size={18} /></button>}
-        {onMinimise && <button type="button" className="btn" onClick={onMinimise} aria-label="Minimise">–</button>}
-        {onClose && <button type="button" className="btn" onClick={onClose} aria-label="Close this window">×</button>}
+        {onBack && <button type="button" className="btn" onClick={onBack} aria-label={tt('secureConversation.backToTheConversations')} data-testid="msg-back"><Icon name="erp.action.previous" size={18} /></button>}
+        <div className="msg-conv-title"><h2><span className="msg-lock"><Icon name="erp.action.lock" size={16} /></span> {c.title}</h2><span className="muted small" data-testid="secure-banner">{tt('secureConversation.endToEndEncrypted', { nCount: (sec.data?.members ?? c.members ?? []).length ?? '' })}</span></div>
+        <button type="button" className="btn" onClick={() => nav(`/collab/safety-number?c=${id}`)} data-testid="safety-link">{tt('secureConversation.safetyNumber')}</button>
+        {onDetails && <button type="button" className="btn" onClick={onDetails} aria-label={tt('secureConversation.conversationDetails')} data-testid="msg-details"><Icon name="erp.action.info" size={18} /></button>}
+        {onPopOut && <button type="button" className="btn" onClick={onPopOut} aria-label={tt('secureConversation.openInASmall')} data-testid="msg-popout"><Icon name="erp.action.next" size={18} /></button>}
+        {onMinimise && <button type="button" className="btn" onClick={onMinimise} aria-label={tt('secureConversation.minimise')}>–</button>}
+        {onClose && <button type="button" className="btn" onClick={onClose} aria-label={tt('secureConversation.closeThisWindow')}>×</button>}
       </header>
-      <p className="notice small" data-testid="secure-notice">Messages are encrypted on your device. The company and the system administrators cannot read them. If you lose this device, what was on it cannot be recovered.{sec.data?.policy.screenshotWarning && ' Screenshots cannot be blocked in a browser: do not share what you see.'}</p>
-      <label className="field field-inline msg-disappear"><span>Disappearing messages</span>
+      <p className="notice small" data-testid="secure-notice">{tt('secureConversation.messagesAreEncryptedOn')}{sec.data?.policy.screenshotWarning && " " + tt('secureConversation.screenshotsCannotBeBlocked')}</p>
+      <label className="field field-inline msg-disappear"><span>{tt('secureConversation.disappearingMessages')}</span>
         <select value={sec.data?.disappearSeconds ?? 0} onChange={(e) => setDisappear(e.target.value)} disabled={!sec.data || busy} data-testid="disappear">{(sec.data?.allowedDisappearSeconds ?? [0]).map((s) => <option key={s} value={s}>{secLabel(s)}</option>)}</select></label>
       {changes && (
         <div className="notice is-warning" role="alert" data-testid="key-change">
-          <strong>The safety number changed.</strong> {changes.map((ch) => `${ch.name ?? ch.user} ${ch.added.length ? `added a device` : ''}${ch.added.length && ch.removed.length ? ' and ' : ''}${ch.removed.length ? 'removed a device' : ''}${ch.wasVerified ? ' (you had verified this person)' : ''}`).join('; ')}.
-          Check it with them (in person or by phone) before you send anything private.
-          <div className="actions"><button type="button" className="btn" onClick={() => nav(`/collab/safety-number?c=${id}`)} data-testid="key-verify">Verify the safety number</button><button type="button" className="btn btn-primary" onClick={accept} disabled={busy} data-testid="key-accept">Accept the new keys and continue</button></div>
+          <strong>{tt('secureConversation.theSafetyNumberChanged')}</strong> {changes.map((ch) => `${ch.name ?? ch.user} ${ch.added.length ? `added a device` : ''}${ch.added.length && ch.removed.length ? ' and ' : ''}${ch.removed.length ? 'removed a device' : ''}${ch.wasVerified ? ' (you had verified this person)' : ''}`).join('; ')}{tt('secureConversation.checkItWithThem')}<div className="actions"><button type="button" className="btn" onClick={() => nav(`/collab/safety-number?c=${id}`)} data-testid="key-verify">{tt('secureConversation.verifyTheSafetyNumber')}</button><button type="button" className="btn btn-primary" onClick={accept} disabled={busy} data-testid="key-accept">{tt('secureConversation.acceptTheNewKeys')}</button></div>
         </div>
       )}
       {(sec.isError || t.isError) && <QueryError error={sec.error ?? t.error} what="this secure conversation" permission="" onRetry={() => { sec.refetch(); t.refetch(); }} />}
-      {t.isPending && <Skeleton label="Opening the secure conversation" rows={3} />}
+      {t.isPending && <Skeleton label={tt('secureConversation.openingTheSecureConversation')} rows={3} />}
       {noDevice && (
         <div className="card" data-testid="secure-setup">
-          <h3>Set up secure messaging on this device</h3>
-          <p>This browser has no keys yet. Setting up makes a pair of keys that stay on this device; only the public key is sent to the company. Messages sent before this will not appear here.</p>
-          <button type="button" className="btn btn-primary" onClick={setup} disabled={busy} data-testid="secure-setup-go">Set up this device</button>
+          <h3>{tt('secureConversation.setUpSecureMessaging')}</h3>
+          <p>{tt('secureConversation.thisBrowserHasNo')}</p>
+          <button type="button" className="btn btn-primary" onClick={setup} disabled={busy} data-testid="secure-setup-go">{tt('secureConversation.setUpThisDevice')}</button>
         </div>
       )}
       {t.data && !noDevice && (
-        <ol className="msg-thread" aria-label="Messages" tabIndex={0} data-testid="msg-thread">
-          {msgs.length === 0 && <li className="muted msg-empty">No messages on this device yet. What you write is encrypted before it is sent.</li>}
+        <ol className="msg-thread" aria-label={tt('secureConversation.messages')} tabIndex={0} data-testid="msg-thread">
+          {msgs.length === 0 && <li className="muted msg-empty">{tt('secureConversation.noMessagesOnThis')}</li>}
           {msgs.map((m) => {
             const day = dayKey(m.at);
             const sep = day !== lastDay;
             lastDay = day;
-            return <Fragment key={m.uid}>{sep && <li className="msg-day" role="separator"><span>{day === dayKey(new Date().toISOString()) ? 'Today' : formatDate(m.at)}</span></li>}<Bubble m={m} who={nameOf} /></Fragment>;
+            return <Fragment key={m.uid}>{sep && <li className="msg-day" role="separator"><span>{day === dayKey(new Date().toISOString()) ? tt('secureConversation.today') : formatDate(m.at)}</span></li>}<Bubble m={m} who={nameOf} /></Fragment>;
           })}
           <li ref={bottom} aria-hidden="true" />
         </ol>
       )}
       {t.data && !noDevice && (
-        <form className="msg-composer" onSubmit={submit} noValidate aria-label="Write a secure message" data-testid="composer">
-          {links.length > 0 && <ul className="msg-attached" aria-label="Linked records">{links.map((l) => <li key={`${l.entity}:${l.id}`}>{l.label} <button type="button" className="btn btn-small" aria-label={`Remove ${l.label}`} onClick={() => setLinks(links.filter((x) => x !== l))}>×</button></li>)}</ul>}
+        <form className="msg-composer" onSubmit={submit} noValidate aria-label={tt('secureConversation.writeASecureMessage')} data-testid="composer">
+          {links.length > 0 && <ul className="msg-attached" aria-label={tt('secureConversation.linkedRecords')}>{links.map((l) => <li key={`${l.entity}:${l.id}`}>{l.label} <button type="button" className="btn btn-small" aria-label={`Remove ${l.label}`} onClick={() => setLinks(links.filter((x) => x !== l))}>×</button></li>)}</ul>}
           {picker && <RecordPicker onPick={(r) => { setLinks([...links, r]); setPicker(false); }} />}
           <div className="msg-compose-row">
-            <label className="sr-only" htmlFor={`scompose-${id}`}>Secure message</label>
-            <textarea id={`scompose-${id}`} rows="1" value={text} maxLength={4000} placeholder="Write a secure message" onChange={(e) => setText(e.target.value)} data-testid="compose-input" />
+            <label className="sr-only" htmlFor={`scompose-${id}`}>{tt('secureConversation.secureMessage')}</label>
+            <textarea id={`scompose-${id}`} rows="1" value={text} maxLength={4000} placeholder={tt('secureConversation.writeASecureMessage')} onChange={(e) => setText(e.target.value)} data-testid="compose-input" />
             <input ref={file} type="file" hidden multiple data-testid="compose-file" onChange={(e) => { attach([...e.target.files]); e.target.value = ''; }} />
-            <button type="button" className="btn" aria-label="Attach an encrypted file" onClick={() => file.current?.click()} data-testid="compose-attach"><Icon name="erp.action.attach" size={18} /></button>
-            <button type="button" className="btn" aria-label="Link a record" aria-expanded={picker} onClick={() => setPicker(!picker)} data-testid="compose-record"><Icon name="erp.action.drill" size={18} /></button>
-            <button type="submit" className="btn btn-primary" disabled={busy || (!text.trim() && !links.length)} data-testid="compose-send"><Icon name="erp.action.submit" size={18} /> Send</button>
+            <button type="button" className="btn" aria-label={tt('secureConversation.attachAnEncryptedFile')} onClick={() => file.current?.click()} data-testid="compose-attach"><Icon name="erp.action.attach" size={18} /></button>
+            <button type="button" className="btn" aria-label={tt('secureConversation.linkARecord')} aria-expanded={picker} onClick={() => setPicker(!picker)} data-testid="compose-record"><Icon name="erp.action.drill" size={18} /></button>
+            <button type="submit" className="btn btn-primary" disabled={busy || (!text.trim() && !links.length)} data-testid="compose-send"><Icon name="erp.action.submit" size={18} />{' '}{tt('secureConversation.send')}</button>
           </div>
           {error && <p className="field-error" role="alert" data-testid="compose-error">{error}</p>}
         </form>

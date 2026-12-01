@@ -6,17 +6,20 @@ import { useOrgTree } from '../api/org.js';
 import { useUsers } from '../api/users.js';
 import { StatusChip } from '../components/privilegedCommon.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const SCOPES = [['PRIVILEGED', 'Privileged roles only'], ['ALL', 'Every role of everyone'], ['DEPARTMENT', 'One department']];
 const flatten = (nodes) => nodes.flatMap((n) => [n, ...flatten(n.children ?? [])]);
 
 function Progress({ c }) {
+  const t = useT('iam');
   const done = c.total - c.pending;
-  return <><progress max={c.total || 1} value={done} aria-label={`${done} of ${c.total} decided`} /> <span>{done} of {c.total}</span></>;
+  return <><progress max={c.total || 1} value={done} aria-label={`${done} of ${c.total} decided`} /> <span>{t('accessReviews.of', { done: done ?? '', total: c.total ?? '' })}</span></>;
 }
 
 /** One campaign: who must still decide, the lines, and the reassign and close actions. */
 function CampaignDetail({ id, session, onClose, notify }) {
+  const t = useT('iam');
   const q = useCampaign(id);
   const [page, setPage] = useState(1);
   const [decision, setDecision] = useState('');
@@ -34,46 +37,46 @@ function CampaignDetail({ id, session, onClose, notify }) {
   const rows = items.data?.data ?? [];
   return (
     <aside className="card" aria-labelledby="camp-title" data-testid="campaign-detail">
-      <div className="page-head"><h2 id="camp-title">{c ? `${c.code} ${c.name}` : 'Campaign'}</h2><button type="button" className="btn btn-small" onClick={onClose}>Close panel</button></div>
+      <div className="page-head"><h2 id="camp-title">{c ? `${c.code} ${c.name}` : t('accessReviews.campaign')}</h2><button type="button" className="btn btn-small" onClick={onClose}>{t('accessReviews.closePanel')}</button></div>
       <QueryState query={q} what="the campaign" permission="iam.review.view" />
       {c && (
         <>
           <dl className="kv">
-            <dt>Status</dt><dd><StatusChip status={c.status} />{c.overdue ? ' (overdue)' : ''}</dd>
-            <dt>Due</dt><dd>{formatDate(c.dueDate)}</dd>
-            <dt>Progress</dt><dd><Progress c={c} /> ({c.certified} certified, {c.revoked} to revoke)</dd>
-            {c.closedAt && <><dt>Closed</dt><dd>{formatDateTime(c.closedAt)} by {c.closedBy}: {c.summary.applied} change(s) applied</dd></>}
+            <dt>{t('accessReviews.status')}</dt><dd><StatusChip status={c.status} />{c.overdue ? " " + t('accessReviews.overdue') : ''}</dd>
+            <dt>{t('accessReviews.due')}</dt><dd>{formatDate(c.dueDate)}</dd>
+            <dt>{t('accessReviews.progress')}</dt><dd><Progress c={c} /> ({c.certified}{' '}{t('accessReviews.certifiedToRevoke', { revoked: c.revoked ?? '' })}</dd>
+            {c.closedAt && <><dt>{t('accessReviews.closed')}</dt><dd>{t('accessReviews.by', { closedAt: formatDateTime(c.closedAt), closedBy: c.closedBy ?? '' })}: {c.summary.applied}{' '}{t('accessReviews.changeSApplied')}</dd></>}
           </dl>
-          <h3>Reviewers</h3>
-          <div className="table-wrap"><table><caption className="sr-only">Reviewers</caption>
-            <thead><tr><th>Reviewer</th><th>Lines</th><th>Undecided</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+          <h3>{t('accessReviews.reviewers')}</h3>
+          <div className="table-wrap"><table><caption className="sr-only">{t('accessReviews.reviewers')}</caption>
+            <thead><tr><th>{t('accessReviews.reviewer')}</th><th>{t('accessReviews.lines')}</th><th>{t('accessReviews.undecided')}</th><th>{t('accessReviews.status')}</th><th><span className="sr-only">{t('accessReviews.actions')}</span></th></tr></thead>
             <tbody>{c.reviews.map((r) => (
               <tr key={r.id}><td data-label="Reviewer">{r.reviewerName} ({r.reviewer})</td><td data-label="Lines">{r.total}</td><td data-label="Undecided">{r.pending}</td><td data-label="Status"><StatusChip status={r.status} /></td>
-                <td data-label="Actions">{manage && c.status === 'OPEN' && <button type="button" className="btn btn-small" aria-label={`Reassign the lines of ${r.reviewer}`} onClick={() => { setTarget(r); setError(null); reassignDialog.current?.showModal(); }}>Reassign</button>}</td></tr>
+                <td data-label="Actions">{manage && c.status === 'OPEN' && <button type="button" className="btn btn-small" aria-label={`Reassign the lines of ${r.reviewer}`} onClick={() => { setTarget(r); setError(null); reassignDialog.current?.showModal(); }}>{t('accessReviews.reassign')}</button>}</td></tr>
             ))}</tbody></table></div>
           {manage && c.status === 'OPEN' && (
             <div className="actions">
-              <button type="button" className="btn btn-primary" disabled={close.isPending} onClick={async () => { try { await close.mutateAsync(id); notify(`Campaign ${c.code} was closed and the revokes were applied.`); } catch (err) { notify(errorInfo(err).form); } }}>Close the campaign</button>
-              <button type="button" className="btn" onClick={() => { setError(null); cancelDialog.current?.showModal(); }}>Cancel it</button>
+              <button type="button" className="btn btn-primary" disabled={close.isPending} onClick={async () => { try { await close.mutateAsync(id); notify(`Campaign ${c.code} was closed and the revokes were applied.`); } catch (err) { notify(errorInfo(err).form); } }}>{t('accessReviews.closeTheCampaign')}</button>
+              <button type="button" className="btn" onClick={() => { setError(null); cancelDialog.current?.showModal(); }}>{t('accessReviews.cancelIt')}</button>
             </div>
           )}
-          <h3>Lines</h3>
-          <label className="field field-inline"><span className="sr-only">Decision</span>
-            <select aria-label="Decision" value={decision} onChange={(e) => { setDecision(e.target.value); setPage(1); }}><option value="">Decision: any</option><option value="PENDING">Undecided</option><option value="CERTIFY">Certified</option><option value="REVOKE">To revoke</option></select>
+          <h3>{t('accessReviews.lines')}</h3>
+          <label className="field field-inline"><span className="sr-only">{t('accessReviews.decision')}</span>
+            <select aria-label={t('accessReviews.decision')} value={decision} onChange={(e) => { setDecision(e.target.value); setPage(1); }}><option value="">{t('accessReviews.decisionAny')}</option><option value="PENDING">{t('accessReviews.undecided')}</option><option value="CERTIFY">{t('accessReviews.certified')}</option><option value="REVOKE">{t('accessReviews.toRevoke')}</option></select>
           </label>
-          <button type="button" className="btn btn-small" disabled={rows.length === 0} onClick={() => downloadCsv(`${c.code}.csv`, toCsv(['Person', 'Role', 'Held for', 'Privileged', 'Reviewer', 'Decision', 'Comment', 'Applied'], rows.map((i) => [i.user, i.roleCode, i.scope, i.privileged ? 'Yes' : 'No', i.reviewer, i.decision, i.comment ?? '', i.appliedNote ?? ''])))}>Export CSV</button>
+          <button type="button" className="btn btn-small" disabled={rows.length === 0} onClick={() => downloadCsv(`${c.code}.csv`, toCsv(['Person', 'Role', 'Held for', 'Privileged', 'Reviewer', 'Decision', 'Comment', 'Applied'], rows.map((i) => [i.user, i.roleCode, i.scope, i.privileged ? 'Yes' : 'No', i.reviewer, i.decision, i.comment ?? '', i.appliedNote ?? ''])))}>{t('accessReviews.exportCsv')}</button>
           <QueryState query={items} what="the lines" permission="iam.review.view" />
           {rows.length > 0 && (
             <>
-              <div className="table-wrap"><table><caption className="sr-only">Campaign lines</caption>
-                <thead><tr><th>Person</th><th>Role</th><th>Held for</th><th>Reviewer</th><th>Decision</th><th>Applied</th></tr></thead>
-                <tbody>{rows.map((i) => <tr key={i.id}><td data-label="Person">{i.user}</td><td data-label="Role"><code>{i.roleCode}</code>{i.privileged ? ' (privileged)' : ''}</td><td data-label="Held for">{i.scope}</td><td data-label="Reviewer">{i.reviewer}</td><td data-label="Decision"><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td><td data-label="Applied">{i.appliedNote ?? ''}</td></tr>)}</tbody></table></div>
+              <div className="table-wrap"><table><caption className="sr-only">{t('accessReviews.campaignLines')}</caption>
+                <thead><tr><th>{t('accessReviews.person')}</th><th>{t('accessReviews.role')}</th><th>{t('accessReviews.heldFor')}</th><th>{t('accessReviews.reviewer')}</th><th>{t('accessReviews.decision')}</th><th>{t('accessReviews.applied')}</th></tr></thead>
+                <tbody>{rows.map((i) => <tr key={i.id}><td data-label="Person">{i.user}</td><td data-label="Role"><code>{i.roleCode}</code>{i.privileged ? " " + t('accessReviews.privileged') : ''}</td><td data-label="Held for">{i.scope}</td><td data-label="Reviewer">{i.reviewer}</td><td data-label="Decision"><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td><td data-label="Applied">{i.appliedNote ?? ''}</td></tr>)}</tbody></table></div>
               <Pager meta={items.data.meta} page={page} setPage={setPage} noun="lines" />
             </>
           )}
           <FormDialog
             dialogRef={reassignDialog}
-            title={target ? `Reassign the lines of ${target.reviewer}` : 'Reassign'}
+            title={target ? `Reassign the lines of ${target.reviewer}` : t('accessReviews.reassign')}
             submitLabel="Reassign"
             error={error}
             busy={reassign.isPending}
@@ -86,8 +89,8 @@ function CampaignDetail({ id, session, onClose, notify }) {
               } catch (err) { setError(errorInfo(err)); }
             }}
           >
-            <Field label="New reviewer *" name="reviewerId" error={error}>
-              <select name="reviewerId" required defaultValue=""><option value="">Choose a person...</option>{(users.data?.data ?? []).filter((u) => u.status === 'ACTIVE').map((u) => <option key={u.id} value={u.id}>{u.displayName} ({u.username})</option>)}</select>
+            <Field label={t('accessReviews.newReviewer')} name="reviewerId" error={error}>
+              <select name="reviewerId" required defaultValue=""><option value="">{t('accessReviews.chooseAPerson')}</option>{(users.data?.data ?? []).filter((u) => u.status === 'ACTIVE').map((u) => <option key={u.id} value={u.id}>{u.displayName} ({u.username})</option>)}</select>
             </Field>
           </FormDialog>
           <FormDialog
@@ -101,7 +104,7 @@ function CampaignDetail({ id, session, onClose, notify }) {
               try { await cancel.mutateAsync({ id, reason: String(f.get('reason')) }); cancelDialog.current?.close(); notify(`Campaign ${c.code} was cancelled; nothing was changed.`); } catch (err) { setError(errorInfo(err)); }
             }}
           >
-            <p className="muted">Decisions made so far are kept for the record, but no access is taken away.</p>
+            <p className="muted">{t('accessReviews.decisionsMadeSoFar')}</p>
           </FormDialog>
         </>
       )}
@@ -111,7 +114,8 @@ function CampaignDetail({ id, session, onClose, notify }) {
 
 /** Access review campaigns (quarterly): started by the auditor or the director, decided by reviewers, closed when every line is decided. */
 export default function AccessReviewsPage({ session }) {
-  usePageTitle('Access Reviews');
+  const t = useT('iam');
+  usePageTitle(t('accessReviews.accessReviews'));
   const manage = can(session, 'iam.review.manage');
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
@@ -129,32 +133,32 @@ export default function AccessReviewsPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Access reviews</nav>
-      <PageHeader id="page-title" title={"Access Reviews"} actions={<>{manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); dialog.current?.showModal(); }}>Start a campaign</button>}</>} subtitle={<>Each quarter, every reviewer confirms or removes the access of the people in their care. A campaign cannot close until every line is decided; closing applies the removals. Reviewers work on <Link to="/account/access-review">My Access Review</Link>.</>} />
+      <nav aria-label={t('accessReviews.breadcrumb')} className="breadcrumb">{t('accessReviews.administrationAccessReviews')}</nav>
+      <PageHeader id="page-title" title={t('accessReviews.accessReviews')} actions={<>{manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); dialog.current?.showModal(); }}>{t('accessReviews.startACampaign')}</button>}</>} subtitle={<>{t('accessReviews.eachQuarterEveryReviewer')}{' '}<Link to="/account/access-review">{t('accessReviews.myAccessReview')}</Link>.</>} />
       <p role="status" className="notice" data-testid="review-notice">{notice}</p>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Status</span>
-          <select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option value="">Status: any</option><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="CANCELLED">Cancelled</option></select>
+        <label className="field field-inline"><span className="sr-only">{t('accessReviews.status')}</span>
+          <select aria-label={t('accessReviews.status')} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option value="">{t('accessReviews.statusAny')}</option><option value="OPEN">{t('accessReviews.open')}</option><option value="CLOSED">{t('accessReviews.closed')}</option><option value="CANCELLED">{t('accessReviews.cancelled')}</option></select>
         </label>
       </div>
       <QueryState query={list} what="the campaigns" permission="iam.review.view" />
-      {list.data && rows.length === 0 && <div className="state"><h2>No campaigns</h2><p>{manage ? 'Start the first review of the quarter.' : 'No review has been started yet.'}</p></div>}
+      {list.data && rows.length === 0 && <div className="state"><h2>{t('accessReviews.noCampaigns')}</h2><p>{manage ? t('accessReviews.startTheFirstReview') : t('accessReviews.noReviewHasBeen')}</p></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Access review campaigns</caption>
-              <thead><tr><th>Code</th><th>Name</th><th>Scope</th><th>Due</th><th>Progress</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <caption className="sr-only">{t('accessReviews.accessReviewCampaigns')}</caption>
+              <thead><tr><th>{t('accessReviews.code')}</th><th>{t('accessReviews.name')}</th><th>{t('accessReviews.scope')}</th><th>{t('accessReviews.due')}</th><th>{t('accessReviews.progress')}</th><th>{t('accessReviews.status')}</th><th><span className="sr-only">{t('accessReviews.actions')}</span></th></tr></thead>
               <tbody>
                 {rows.map((c) => (
                   <tr key={c.id} data-testid={`campaign-${c.code}`}>
                     <td data-label="Code"><code>{c.code}</code></td>
                     <td data-label="Name">{c.name}</td>
                     <td data-label="Scope">{SCOPES.find(([v]) => v === c.scope)?.[1]}</td>
-                    <td data-label="Due">{formatDate(c.dueDate)}{c.overdue ? ' (overdue)' : ''}</td>
+                    <td data-label="Due">{formatDate(c.dueDate)}{c.overdue ? " " + t('accessReviews.overdue') : ''}</td>
                     <td data-label="Progress"><Progress c={c} /></td>
                     <td data-label="Status"><StatusChip status={c.status} /></td>
-                    <td data-label="Actions"><button type="button" className="btn btn-small" aria-label={`Open campaign ${c.code}`} onClick={() => setSelected(c.id)}>Open</button></td>
+                    <td data-label="Actions"><button type="button" className="btn btn-small" aria-label={`Open campaign ${c.code}`} onClick={() => setSelected(c.id)}>{t('accessReviews.open')}</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -167,7 +171,7 @@ export default function AccessReviewsPage({ session }) {
 
       <FormDialog
         dialogRef={dialog}
-        title="Start a review campaign"
+        title={t('accessReviews.startAReviewCampaign')}
         submitLabel="Start the campaign"
         error={error}
         busy={start.isPending}
@@ -183,12 +187,12 @@ export default function AccessReviewsPage({ session }) {
         }}
       >
         <div className="form-grid">
-          <Field label="Name *" name="name" error={error}><input name="name" required minLength={3} maxLength={120} defaultValue="Quarterly access review" /></Field>
-          <Field label="What to review *" name="scope" error={error}><select name="scope" value={scope} onChange={(e) => setScope(e.target.value)}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
-          {scope === 'DEPARTMENT' && <Field label="Department *" name="departmentId" error={error}><select name="departmentId" required defaultValue=""><option value="">Choose...</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.code} {d.name}</option>)}</select></Field>}
-          <Field label="Due date *" name="dueDate" error={error}><input name="dueDate" type="date" required defaultValue={quarterEnd} /></Field>
+          <Field label={t('accessReviews.name2')} name="name" error={error}><input name="name" required minLength={3} maxLength={120} defaultValue="Quarterly access review" /></Field>
+          <Field label={t('accessReviews.whatToReview')} name="scope" error={error}><select name="scope" value={scope} onChange={(e) => setScope(e.target.value)}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+          {scope === 'DEPARTMENT' && <Field label={t('accessReviews.department')} name="departmentId" error={error}><select name="departmentId" required defaultValue=""><option value="">{t('accessReviews.choose')}</option>{departments.map((d) => <option key={d.id} value={d.id}>{d.code} {d.name}</option>)}</select></Field>}
+          <Field label={t('accessReviews.dueDate')} name="dueDate" error={error}><input name="dueDate" type="date" required defaultValue={quarterEnd} /></Field>
         </div>
-        <p className="muted small">Each person's access goes to their department head; a person never reviews their own, so those lines go to the director.</p>
+        <p className="muted small">{t('accessReviews.eachPersonSAccess')}</p>
       </FormDialog>
     </section>
   );
@@ -196,7 +200,8 @@ export default function AccessReviewsPage({ session }) {
 
 /** The reviewer's worklist: certify or revoke each line, one by one or many at once. */
 export function MyAccessReviewPage() {
-  usePageTitle('My Access Review');
+  const t = useT('iam');
+  usePageTitle(t('accessReviews.myAccessReview'));
   const [page, setPage] = useState(1);
   const [decision, setDecision] = useState('PENDING');
   const [picked, setPicked] = useState([]);
@@ -216,37 +221,37 @@ export function MyAccessReviewPage() {
   };
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">My account &rsaquo; Access review</nav>
-      <PageHeader id="page-title" title={"My Access Review"} />
-      {list.data?.campaigns?.length > 0 && <p className="muted">Open: {list.data.campaigns.map((c) => `${c.code} (due ${formatDate(c.due_date)})`).join(', ')}. Certify what is still needed; revoke what is not. Revokes take effect when the campaign is closed.</p>}
+      <nav aria-label={t('accessReviews.breadcrumb')} className="breadcrumb">{t('accessReviews.myAccountAccessReview')}</nav>
+      <PageHeader id="page-title" title={t('accessReviews.myAccessReview')} />
+      {list.data?.campaigns?.length > 0 && <p className="muted">{t('accessReviews.openCertifyWhatIs', { v: list.data.campaigns.map((c) => `${c.code} (due ${formatDate(c.due_date)})`).join(', ') })}</p>}
       <p role="status" className="notice" data-testid="myreview-notice">{notice}</p>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">Decision</span>
-          <select aria-label="Decision" value={decision} onChange={(e) => { setDecision(e.target.value); setPage(1); setPicked([]); }}><option value="PENDING">Undecided</option><option value="">All lines</option><option value="CERTIFY">Certified</option><option value="REVOKE">To revoke</option></select>
+        <label className="field field-inline"><span className="sr-only">{t('accessReviews.decision')}</span>
+          <select aria-label={t('accessReviews.decision')} value={decision} onChange={(e) => { setDecision(e.target.value); setPage(1); setPicked([]); }}><option value="PENDING">{t('accessReviews.undecided')}</option><option value="">{t('accessReviews.allLines')}</option><option value="CERTIFY">{t('accessReviews.certified')}</option><option value="REVOKE">{t('accessReviews.toRevoke')}</option></select>
         </label>
-        <button type="button" className="btn btn-primary" disabled={picked.length === 0} onClick={() => open('CERTIFY')}>Certify selected ({picked.length})</button>
-        <button type="button" className="btn" disabled={picked.length === 0} onClick={() => open('REVOKE')}>Revoke selected ({picked.length})</button>
+        <button type="button" className="btn btn-primary" disabled={picked.length === 0} onClick={() => open('CERTIFY')}>{t('accessReviews.certifySelected', { pickedCount: picked.length ?? '' })})</button>
+        <button type="button" className="btn" disabled={picked.length === 0} onClick={() => open('REVOKE')}>{t('accessReviews.revokeSelected', { pickedCount: picked.length ?? '' })})</button>
       </div>
       <QueryState query={list} what="your review lines" permission="iam.review.decide" />
-      {list.data && rows.length === 0 && <div className="state"><h2>Nothing to review</h2><p>{decision === 'PENDING' ? 'You have no undecided lines.' : 'No lines match.'}</p></div>}
+      {list.data && rows.length === 0 && <div className="state"><h2>{t('accessReviews.nothingToReview')}</h2><p>{decision === 'PENDING' ? t('accessReviews.youHaveNoUndecided') : t('accessReviews.noLinesMatch')}</p></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Access to review</caption>
-              <thead><tr><th><input type="checkbox" aria-label="Select all lines on this page" checked={rows.filter((r) => !r.appliedAt).every((r) => picked.includes(r.id))} onChange={(e) => setPicked(e.target.checked ? rows.filter((r) => !r.appliedAt).map((r) => r.id) : [])} /></th><th>Person</th><th>Role</th><th>Held for</th><th>Last sign-in</th><th>Decision</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <caption className="sr-only">{t('accessReviews.accessToReview')}</caption>
+              <thead><tr><th><input type="checkbox" aria-label={t('accessReviews.selectAllLinesOn')} checked={rows.filter((r) => !r.appliedAt).every((r) => picked.includes(r.id))} onChange={(e) => setPicked(e.target.checked ? rows.filter((r) => !r.appliedAt).map((r) => r.id) : [])} /></th><th>{t('accessReviews.person')}</th><th>{t('accessReviews.role')}</th><th>{t('accessReviews.heldFor')}</th><th>{t('accessReviews.lastSignIn')}</th><th>{t('accessReviews.decision')}</th><th><span className="sr-only">{t('accessReviews.actions')}</span></th></tr></thead>
               <tbody>
                 {rows.map((i) => (
                   <tr key={i.id} data-testid={`review-line-${i.id}`}>
                     <td data-label="Select"><input type="checkbox" aria-label={`Select ${i.roleCode} of ${i.user}`} checked={picked.includes(i.id)} onChange={() => toggle(i.id)} disabled={Boolean(i.appliedAt)} /></td>
                     <td data-label="Person">{i.displayName} <span className="muted">({i.user})</span></td>
-                    <td data-label="Role"><code>{i.roleCode}</code> {i.roleName}{i.privileged ? ' (privileged)' : ''}</td>
+                    <td data-label="Role"><code>{i.roleCode}</code> {i.roleName}{i.privileged ? " " + t('accessReviews.privileged') : ''}</td>
                     <td data-label="Held for">{i.scope}</td>
-                    <td data-label="Last sign-in">{i.lastLoginAt ? formatDateTime(i.lastLoginAt) : 'Never'}</td>
+                    <td data-label="Last sign-in">{i.lastLoginAt ? formatDateTime(i.lastLoginAt) : t('accessReviews.never')}</td>
                     <td data-label="Decision"><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td>
                     <td data-label="Actions" className="actions">
-                      <button type="button" className="btn btn-small" aria-label={`Certify ${i.roleCode} of ${i.user}`} onClick={async () => { setMode('CERTIFY'); try { const out = await decide.mutateAsync({ ids: [i.id], decision: 'CERTIFY' }); setNotice(`${out.decided} line certified.`); } catch (err) { setNotice(errorInfo(err).form); } }}>Certify</button>
-                      <button type="button" className="btn btn-small" aria-label={`Revoke ${i.roleCode} of ${i.user}`} onClick={() => { setPicked([i.id]); open('REVOKE'); }}>Revoke</button>
+                      <button type="button" className="btn btn-small" aria-label={`Certify ${i.roleCode} of ${i.user}`} onClick={async () => { setMode('CERTIFY'); try { const out = await decide.mutateAsync({ ids: [i.id], decision: 'CERTIFY' }); setNotice(`${out.decided} line certified.`); } catch (err) { setNotice(errorInfo(err).form); } }}>{t('accessReviews.certify')}</button>
+                      <button type="button" className="btn btn-small" aria-label={`Revoke ${i.roleCode} of ${i.user}`} onClick={() => { setPicked([i.id]); open('REVOKE'); }}>{t('accessReviews.revoke')}</button>
                     </td>
                   </tr>
                 ))}
@@ -268,8 +273,8 @@ export function MyAccessReviewPage() {
           try { await submit(picked, String(f.get('comment') ?? '')); dialog.current?.close(); } catch (err) { setError(errorInfo(err)); }
         }}
       >
-        <Field label={mode === 'CERTIFY' ? 'Comment (optional)' : 'Why should this access be removed? (min 5 characters) *'} name="comment" error={error}><textarea name="comment" rows="2" maxLength={500} required={mode === 'REVOKE'} minLength={mode === 'REVOKE' ? 5 : undefined} /></Field>
-        {mode === 'REVOKE' && <p className="muted">The access is taken away when the campaign is closed.</p>}
+        <Field label={mode === 'CERTIFY' ? t('accessReviews.commentOptional') : t('accessReviews.whyShouldThisAccess')} name="comment" error={error}><textarea name="comment" rows="2" maxLength={500} required={mode === 'REVOKE'} minLength={mode === 'REVOKE' ? 5 : undefined} /></Field>
+        {mode === 'REVOKE' && <p className="muted">{t('accessReviews.theAccessIsTaken')}</p>}
       </FormDialog>
     </section>
   );

@@ -161,5 +161,20 @@ export default {
   "by.byStatus": "Open by status",
   "by.byCategory": "Open by kind",
   "by.byTeam": "Open by team",
-  "none": "None."
+  "none": "None.",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "supportDesk.finJournals": "fin_journals",
+  "supportDesk.siteDprs": "/site/dprs",
+  "supportDesk.seCm": "SE, CM",
+  "guideHere": "Guide for this page",
+  "manualHere": "Manual for this page",
+  "manualOf": "Module guide: {module}, section \"{page}\"",
+  "tab.guide": "Guides",
+  "guide.title": "Role guides",
+  "guide.intro": "Short steps for the daily tasks of the site roles. The Help button of each page opens the steps done on it.",
+  "guide.role": "Role",
+  "guide.open": "Open the page",
+  "guide.steps": "Steps",
+  "guide.none": "Choose a task.",
+  "guide.review": "Hindi and Telugu are waiting for a native reader's review.",
 };

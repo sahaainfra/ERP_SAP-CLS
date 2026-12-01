@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 14.04 in the browser (development-header mode, port 3100): the construction manager registers an engineer's instruction with a cost implication on the phone (notice due, variation pending), cannot close it
 // until the commercial manager records the variation decision; issues an internal instruction to a subcontractor; the subcontractor coordinator acknowledges it and records compliance with a photograph; it closes.
@@ -25,7 +26,7 @@ const open = async (browser, info, c, roles, user, path) => {
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/site-instructions';
+const OUT = evidence('docs/erp/screenshots/site-instructions');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const ist = (n) => new Date(Date.now() + 19_800_000 - n * 86_400_000).toISOString().slice(0, 10);
 

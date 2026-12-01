@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 14.03 in the browser (development-header mode, port 3100): the site engineer records a weather shutdown (the page says concrete is not to be poured and that a delay draft was made, and the rainfall chart and
 // table show the month); raises a hindrance, sends it, the construction manager and the project manager approve it from the page; it cannot be closed without evidence, and is closed with an end date once a file is
@@ -35,7 +36,7 @@ const open = async (browser, info, c, roles, user, path) => {
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/site-conditions';
+const OUT = evidence('docs/erp/screenshots/site-conditions');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const ist = (n) => new Date(Date.now() + 19_800_000 - n * 86_400_000).toISOString().slice(0, 10);
 const Y = ist(1);

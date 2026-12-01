@@ -6,6 +6,7 @@ import { formatDateTime } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { SEVERITY, attp } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Attendance Anomalies (HR, part 07.05, FR-08): the worklist of punches that look wrong, the most serious and the oldest first, each with a colour for its age against the service time (green, amber, red). A reviewer accepts or
 // rejects with a note, one at a time or for the rows ticked. Accepting an outside-fence punch makes it count; for a person for whom that was accepted several times lately it also goes to the HR manager (it then shows as waiting).
@@ -13,7 +14,8 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 const TYPES = [['', 'All kinds'], ['OUTSIDE_FENCE', 'Outside the fence'], ['IMPOSSIBLE_TRAVEL', 'Impossible travel'], ['MOCK_LOCATION', 'Mock location'], ['SHARED_DEVICE', 'Phone used by several people'], ['LOW_ACCURACY', 'Low accuracy'], ['REPEATED_LOW_ACCURACY', 'Repeated low accuracy'], ['NEW_DEVICE', 'New phone'], ['CLOCK_SKEW', 'Clock difference'], ['LATE_SYNC', 'Late sync'], ['NO_PRIOR_IN', 'Out without an in'], ['SELFIE_MISMATCH', 'Selfie does not match']];
 const STATUS = [['OPEN', 'Waiting for review'], ['PENDING_APPROVAL', 'Waiting for the HR manager'], ['ACCEPTED', 'Accepted'], ['REJECTED', 'Rejected'], ['ALL', 'All']];
 export default function AnomaliesPage() {
-  usePageTitle('Attendance Anomalies');
+  const t = useT('hr');
+  usePageTitle(t('anomalies.attendanceAnomalies'));
   const qc = useQueryClient();
   const [status, setStatus] = useState('OPEN');
   const [type, setType] = useState('');
@@ -38,21 +40,21 @@ export default function AnomaliesPage() {
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <section aria-labelledby="an-title" data-testid="anomalies">
-      <PageHeader id="an-title" title={"Attendance Anomalies"} />
-      <form className="srch-form" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
-        <Field label="Show" name="status" error={null}><select value={status} onChange={(e) => setStatus(e.target.value)} data-testid="an-status">{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label="Kind" name="type" error={null}><select value={type} onChange={(e) => setType(e.target.value)} data-testid="an-type">{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label="Note for the decision (required)" name="note" error={null}><input value={note} onChange={(e) => setNote(e.target.value)} data-testid="an-note" /></Field>
+      <PageHeader id="an-title" title={t('anomalies.attendanceAnomalies')} />
+      <form className="srch-form" aria-label={t('anomalies.filters')} onSubmit={(e) => e.preventDefault()}>
+        <Field label={t('anomalies.show')} name="status" error={null}><select value={status} onChange={(e) => setStatus(e.target.value)} data-testid="an-status">{STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={t('anomalies.kind')} name="type" error={null}><select value={type} onChange={(e) => setType(e.target.value)} data-testid="an-type">{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={t('anomalies.noteForTheDecision')} name="note" error={null}><input value={note} onChange={(e) => setNote(e.target.value)} data-testid="an-note" /></Field>
       </form>
-      <p className="muted small" data-testid="an-legend"><span className="att-dot att-green" /> within half the service time · <span className="att-dot att-amber" /> past half · <span className="att-dot att-red" /> past the service time · most serious first, then oldest.</p>
+      <p className="muted small" data-testid="an-legend"><span className="att-dot att-green" />{' '}{t('anomalies.withinHalfTheService')}{' '}<span className="att-dot att-amber" />{' '}{t('anomalies.pastHalf')}{' '}<span className="att-dot att-red" />{' '}{t('anomalies.pastTheServiceTime')}</p>
       {error?.form && <p className="field-error" role="alert" data-testid="an-error">{error.form}</p>}
       {done && <p className="mdm-banner" role="status" data-testid="an-done">{done}</p>}
       {status === 'OPEN' && open.length > 0 && (
-        <div className="actions-row" data-testid="an-bulk"><button type="button" className="btn" disabled={!picked.length} onClick={() => decide(picked, 'ACCEPT')} data-testid="an-bulk-accept">Accept {picked.length || ''} ticked</button><button type="button" className="btn" disabled={!picked.length} onClick={() => decide(picked, 'REJECT')} data-testid="an-bulk-reject">Reject {picked.length || ''} ticked</button></div>
+        <div className="actions-row" data-testid="an-bulk"><button type="button" className="btn" disabled={!picked.length} onClick={() => decide(picked, 'ACCEPT')} data-testid="an-bulk-accept">{t('anomalies.accept')}{' '}{picked.length || ''}{' '}{t('anomalies.ticked')}</button><button type="button" className="btn" disabled={!picked.length} onClick={() => decide(picked, 'REJECT')} data-testid="an-bulk-reject">{t('anomalies.reject')}{' '}{picked.length || ''}{' '}{t('anomalies.ticked')}</button></div>
       )}
-      {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label="Loading the anomalies" rows={4} /> : rows.length === 0 ? <EmptyState title="Nothing to review" message="Punches that look wrong appear here: outside the fence, a fake location, travel that cannot be, a phone used by two people." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Anomalies">
-          <table className="grid" data-testid="an-table"><thead><tr><th><span className="sr-only">Pick</span></th><th>Priority</th><th>Age</th><th>Person</th><th>What</th><th>Site</th><th>Punch</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+      {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('anomalies.loadingTheAnomalies')} rows={4} /> : rows.length === 0 ? <EmptyState title={t('anomalies.nothingToReview')} message="Punches that look wrong appear here: outside the fence, a fake location, travel that cannot be, a phone used by two people." /> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('anomalies.anomalies')}>
+          <table className="grid" data-testid="an-table"><thead><tr><th><span className="sr-only">{t('anomalies.pick')}</span></th><th>{t('anomalies.priority')}</th><th>{t('anomalies.age')}</th><th>{t('anomalies.person')}</th><th>{t('anomalies.what')}</th><th>{t('anomalies.site')}</th><th>{t('anomalies.punch')}</th><th>{t('anomalies.status')}</th><th><span className="sr-only">{t('anomalies.actions')}</span></th></tr></thead>
             <tbody>{rows.map((a) => (
               <tr key={a.id} data-testid="an-row" data-type={a.type}>
                 <td data-label="Pick">{a.status === 'OPEN' && <input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} aria-label={`Pick ${a.person}, ${a.typeLabel}`} data-testid="an-pick" />}</td>
@@ -61,13 +63,13 @@ export default function AnomaliesPage() {
                 <td data-label="Person">{a.person} <span className="muted small">{a.code}</span></td>
                 <td data-label="What">{a.typeLabel}<span className="muted small"> {a.detail ?? ''}</span></td>
                 <td data-label="Site">{a.site}</td>
-                <td data-label="Punch">{a.punchType === 'IN' ? 'In' : 'Out'} {formatDateTime(a.effectiveTime)} · {a.result.toLowerCase()}{a.hasSelfie && <> · <a href={`/api/v1/att/punches/${a.punchId}/selfie`} target="_blank" rel="noreferrer">selfie</a></>}</td>
+                <td data-label="Punch">{a.punchType === 'IN' ? t('anomalies.in') : t('anomalies.out')} {formatDateTime(a.effectiveTime)} · {a.result.toLowerCase()}{a.hasSelfie && <> · <a href={`/api/v1/att/punches/${a.punchId}/selfie`} target="_blank" rel="noreferrer">{t('anomalies.selfie')}</a></>}</td>
                 <td data-label="Status">{STATUS.find(([k]) => k === a.status)?.[1] ?? a.status}{a.reviewNote ? ` · ${a.reviewNote}` : ''}</td>
-                <td data-label="Actions">{a.status === 'OPEN' && <><button type="button" className="btn btn-small" onClick={() => decide([a.id], 'ACCEPT')} data-testid="an-accept">Accept</button> <button type="button" className="btn btn-small" onClick={() => decide([a.id], 'REJECT')} data-testid="an-reject">Reject</button></>}</td>
+                <td data-label="Actions">{a.status === 'OPEN' && <><button type="button" className="btn btn-small" onClick={() => decide([a.id], 'ACCEPT')} data-testid="an-accept">{t('anomalies.accept')}</button> <button type="button" className="btn btn-small" onClick={() => decide([a.id], 'REJECT')} data-testid="an-reject">{t('anomalies.reject')}</button></>}</td>
               </tr>))}</tbody></table>
         </div>
       )}
-      <p className="small"><Link to="/att/today">Today's attendance</Link></p>
+      <p className="small"><Link to="/att/today">{t('anomalies.todaySAttendance')}</Link></p>
     </section>
   );
 }

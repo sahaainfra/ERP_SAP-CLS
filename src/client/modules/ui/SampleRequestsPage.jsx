@@ -19,6 +19,7 @@ import {
 import { formatNumberInput, total as sumOf } from '../../../shared/forms/numbers.js';
 import { SAMPLE_REQUEST_FORM, isShown, sampleRequestSchema } from '../../../shared/forms/sample-request.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // The reference form of the data-entry framework (part 03.02, AC-02): a sample material request. It shows context auto-fill, dependent
 // lookups, conditional fields, the line grid with paste from Excel, server drafts, the duplicate warning, "create from" and server
@@ -52,6 +53,7 @@ export function toRequestBody(values, columns) {
 }
 
 function RequestForm({ def, id, onDone, initialNotice = '' }) {
+  const t = useT('uix');
   const ctx = useFormContext();
   const record = useSampleRequest(id);
   const actions = useSampleRequestActions();
@@ -156,8 +158,8 @@ function RequestForm({ def, id, onDone, initialNotice = '' }) {
   const title = rec ? `Change ${rec.docNo ?? `draft request #${rec.id}`}` : 'New sample material request';
   return (
     <section aria-labelledby="form-title" className="ff-form" data-testid="request-form">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Reference &rsaquo; <a href="/admin/sample-requests" onClick={(e) => { e.preventDefault(); onDone(null); }}>Sample Material Requests</a> &rsaquo; {title}</nav>
-      <PageHeader id="form-title" title={title} actions={<>{rec && <StatusBadge status={rec.status} />}<span className="muted small">Financial year {ctx.financialYear}{rec?.submittedAt ? ` · submitted ${formatDateTime(rec.submittedAt)}` : ''}</span></>} />
+      <nav aria-label={t('sampleRequests.breadcrumb')} className="breadcrumb">{t('sampleRequests.administrationReference')}{' '}<a href="/admin/sample-requests" onClick={(e) => { e.preventDefault(); onDone(null); }}>{t('sampleRequests.sampleMaterialRequests')}</a> &rsaquo; {title}</nav>
+      <PageHeader id="form-title" title={title} actions={<>{rec && <StatusBadge status={rec.status} />}<span className="muted small">{t('sampleRequests.financialYear', { financialYear: ctx.financialYear ?? '' })}{rec?.submittedAt ? ` · submitted ${formatDateTime(rec.submittedAt)}` : ''}</span></>} />
       {createdNote && <p className="ff-note" role="status"><Icon name="erp.action.info" size={16} /> {createdNote}</p>}
       {!readOnly && <DraftBanner draft={draft} onResume={() => { const p = draft.resume(); if (p) reset(p, { asSaved: false }); }} onDiscard={() => draft.discard()} />}
       <p role="status" className="notice" data-testid="form-notice">{notice}</p>
@@ -169,8 +171,8 @@ function RequestForm({ def, id, onDone, initialNotice = '' }) {
             <section key={s.id} className="ff-section" aria-labelledby={`${s.id}-title`}>
               <h2 className="ff-section-title" id={`${s.id}-title`}>{s.title}</h2>
               <LineGrid id="lines" label={def.grids.lines.label} columns={columns.map((c) => (c.type === 'lookup' ? { ...c, valueKey: 'code' } : c))} rows={values.lines} onChange={(rows) => set('lines', rows)} errors={errors} maxRows={def.grids.lines.maxRows} readOnly={readOnly} onBlur={draft.onBlur}
-                rowExtra={rec ? (row) => (row.id ? <button type="button" className="btn btn-small" onClick={() => setRowFiles(row)} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />Files</button> : <span className="muted small">Save first</span>) : undefined} />
-              {!readOnly && itemsOn && <p><button type="button" className="btn btn-small" onClick={() => setPicking(true)} data-testid="lines-from-catalogue"><Icon name="erp.action.search" size={16} /> Add items from the catalogue</button></p>}
+                rowExtra={rec ? (row) => (row.id ? <button type="button" className="btn btn-small" onClick={() => setRowFiles(row)} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />{t('sampleRequests.files')}</button> : <span className="muted small">{t('sampleRequests.saveFirst')}</span>) : undefined} />
+              {!readOnly && itemsOn && <p><button type="button" className="btn btn-small" onClick={() => setPicking(true)} data-testid="lines-from-catalogue"><Icon name="erp.action.search" size={16} />{' '}{t('sampleRequests.addItemsFromThe')}</button></p>}
               {itemsOn && <ItemSelector open={picking} onClose={() => setPicking(false)} types={['MATERIAL', 'CONSUMABLE', 'SPARE', 'TOOL', 'RETURNABLE']}
                 onPick={(list) => set('lines', [...values.lines.filter((l) => Object.entries(l).some(([k, x]) => !['_k', 'id'].includes(k) && x !== '' && x != null)), ...list.map((it) => newRow({ description: `${it.code} ${it.name}`.slice(0, 200), uom: it.uom, quantity: '', unitRate: it.standardRate ?? '', neededOn: '', comment: '' }))])} />}
               {errors.total && <p className="ff-error" role="alert" id="f-total">{errors.total}</p>}
@@ -178,19 +180,19 @@ function RequestForm({ def, id, onDone, initialNotice = '' }) {
           )
           : <FormSection key={s.id} id={s.id} title={s.title} columns={s.columns} collapsible={s.collapsible}>{s.fields.map(field)}</FormSection>))}
         <ActionBar status={readOnly ? `This request is ${rec.status.toLowerCase()} and can no longer be changed.` : draftStatus(draft, dirty)}>
-          {!readOnly && <button type="button" className="btn" onClick={saveDraft} disabled={Boolean(busy) || !dirty}><Icon name="erp.state.draft" size={16} />Save draft</button>}
-          {!readOnly && <button type="submit" className="btn" disabled={Boolean(busy)}><Icon name="erp.action.save" size={16} />{busy === 'save' ? 'Saving...' : 'Save'}</button>}
-          {!readOnly && <button type="button" className="btn btn-primary" onClick={() => save({ thenSubmit: true })} disabled={Boolean(busy)}><Icon name="erp.action.submit" size={16} />{busy === 'submit' ? 'Submitting...' : 'Submit'}</button>}
-          <button type="button" className="btn" onClick={leave}>{id ? 'Back to the request' : 'Back to the list'}</button>
+          {!readOnly && <button type="button" className="btn" onClick={saveDraft} disabled={Boolean(busy) || !dirty}><Icon name="erp.state.draft" size={16} />{t('sampleRequests.saveDraft')}</button>}
+          {!readOnly && <button type="submit" className="btn" disabled={Boolean(busy)}><Icon name="erp.action.save" size={16} />{busy === 'save' ? t('sampleRequests.saving') : t('sampleRequests.save')}</button>}
+          {!readOnly && <button type="button" className="btn btn-primary" onClick={() => save({ thenSubmit: true })} disabled={Boolean(busy)}><Icon name="erp.action.submit" size={16} />{busy === 'submit' ? t('sampleRequests.submitting') : t('sampleRequests.submit')}</button>}
+          <button type="button" className="btn" onClick={leave}>{id ? t('sampleRequests.backToTheRequest') : t('sampleRequests.backToTheList')}</button>
         </ActionBar>
       </form>
-      <p className="muted small">Documents, photos and drawings are attached on the request's Attachments tab once it is saved.</p>
+      <p className="muted small">{t('sampleRequests.documentsPhotosAndDrawings')}</p>
       {rowFiles && (
         <dialog open className="dialog" aria-labelledby="row-files-title">
-          <h2 id="row-files-title">Files of row: {rowFiles.description}</h2>
+          <h2 id="row-files-title">{t('sampleRequests.filesOfRow')}{' '}{rowFiles.description}</h2>
           <FileUploader entity="sample_request_line" entityId={rowFiles.id} disabled={readOnly && rec?.status === 'CANCELLED'} />
           <AttachmentList entity="sample_request_line" entityId={rowFiles.id} canEdit={!readOnly} />
-          <div className="actions"><button type="button" className="btn" onClick={() => setRowFiles(null)}>Close</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={() => setRowFiles(null)}>{t('sampleRequests.close')}</button></div>
         </dialog>
       )}
     </section>
@@ -202,6 +204,7 @@ const showMoney = (v) => (/^•+$/.test(String(v)) ? v : formatNumberInput(v));
 
 /** A request on the Object Page (part 03.04, AC-01): header, key figures, the buttons the server allows, and every tab. */
 function RequestObject({ def, id, notice, onEdit, onBack }) {
+  const t = useT('uix');
   const toast = useToast();
   const query = useSampleRequest(id);
   const actions = useSampleRequestActions();
@@ -218,8 +221,8 @@ function RequestObject({ def, id, notice, onEdit, onBack }) {
   };
   const details = (r) => (
     <div data-testid="request-details">
-      {r.status === 'DRAFT' && r.approval?.status === 'RETURNED' && <Banner tone="warning" title="Returned for changes." testId="returned-banner">An approver sent this request back. Read the reason on the Approvals tab, change the request and submit it again; it keeps its number.</Banner>}
-      {r.status === 'CANCELLED' && <Banner tone="info" title="Cancelled." testId="cancelled-banner">{r.docNo ? `${r.docNo} keeps its number.` : 'It never got a number.'} A cancelled request cannot be changed or submitted.</Banner>}
+      {r.status === 'DRAFT' && r.approval?.status === 'RETURNED' && <Banner tone="warning" title={t('sampleRequests.returnedForChanges')} testId="returned-banner">{t('sampleRequests.anApproverSentThis')}</Banner>}
+      {r.status === 'CANCELLED' && <Banner tone="info" title={t('sampleRequests.cancelled')} testId="cancelled-banner">{r.docNo ? `${r.docNo} keeps its number.` : t('sampleRequests.itNeverGotA')}{' '}{t('sampleRequests.aCancelledRequestCannot')}</Banner>}
       {def.sections.filter((x) => !x.grid).map((sec) => (
         <FormSection key={sec.id} id={sec.id} title={sec.title} columns={sec.columns}>
           {sec.fields.map((name) => {
@@ -235,19 +238,19 @@ function RequestObject({ def, id, notice, onEdit, onBack }) {
   const lines = (r) => (
     <div data-testid="request-lines">
       <LineGrid id="lines" label={def.grids.lines.label} columns={columns} rows={r.lines.map((l) => newRow({ id: l.id, description: l.description, uom: l.uom, quantity: l.quantity, unitRate: l.unitRate, amount: l.amount, neededOn: l.neededOn ?? '', comment: l.comment ?? '' }))} onChange={() => {}} readOnly maxRows={def.grids.lines.maxRows}
-        rowExtra={(row) => (row.id ? <button type="button" className="btn btn-small" onClick={() => setRowFiles(row)} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />Files</button> : null)} />
+        rowExtra={(row) => (row.id ? <button type="button" className="btn btn-small" onClick={() => setRowFiles(row)} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />{t('sampleRequests.files')}</button> : null)} />
       {rowFiles && (
         <dialog open className="dialog" aria-labelledby="row-files-title">
-          <h2 id="row-files-title">Files of row: {rowFiles.description}</h2>
+          <h2 id="row-files-title">{t('sampleRequests.filesOfRow')}{' '}{rowFiles.description}</h2>
           <FileUploader entity="sample_request_line" entityId={rowFiles.id} disabled={rec?.status === 'CANCELLED'} />
           <AttachmentList entity="sample_request_line" entityId={rowFiles.id} canEdit={rec?.status !== 'CANCELLED'} />
-          <div className="actions"><button type="button" className="btn" onClick={() => setRowFiles(null)}>Close</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={() => setRowFiles(null)}>{t('sampleRequests.close')}</button></div>
         </dialog>
       )}
     </div>
   );
   return (
-    <ObjectPage type="sample_request" id={id} query={query} title="Request" section="Administration &rsaquo; Reference" listLabel="Sample Material Requests" listPath="/admin/sample-requests"
+    <ObjectPage type="sample_request" id={id} query={query} title={t('sampleRequests.request')} section="Administration &rsaquo; Reference" listLabel="Sample Material Requests" listPath="/admin/sample-requests"
       heading={(r) => r.docNo ?? `Draft request #${r.id}`} subtitle={(r) => r.title}
       chips={(r) => [{ status: r.status, label: r.status === 'DRAFT' ? 'Draft' : r.status === 'SUBMITTED' ? 'Submitted' : 'Cancelled' }, ...(r.approval && r.status !== 'CANCELLED' ? [r.approval.status === 'SUBMITTED' ? { status: 'IN_REVIEW', label: `Awaiting ${r.approval.chain[r.approval.currentStep - 1].replace('|', ' or ')}` } : { status: r.approval.status === 'CANCELLED' ? 'CANCELLED' : r.approval.status, label: APPROVAL_LABEL[r.approval.status] }] : [])]}
       figures={(r) => [{ label: 'Total (₹)', value: showMoney(r.total) }, { label: 'Items', value: r.lineCount }, { label: 'Required by', value: formatBusinessDate(r.requiredBy) }, { label: 'Project / site', value: `${r.projectCode}${r.siteCode ? ` / ${r.siteCode}` : ''}` }]}
@@ -261,15 +264,16 @@ function RequestObject({ def, id, notice, onEdit, onBack }) {
  * saved views, the column chooser, totals of the whole filtered set, bulk submit and cancel, exports and cards on a phone.
  */
 function RequestList({ onOpen, onNew, notice, session }) {
+  const t = useT('uix');
   const bulk = useSampleRequestBulk();
   const contextFilters = contextFiltersFor(useWorkContext());
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Reference &rsaquo; Sample Material Requests</nav>
-      <PageHeader id="page-title" title={"Sample Material Requests"} subtitle={"The reference register of the List Report and of the data-entry framework: filter, save a view, choose columns, select requests to submit or cancel together, and export the current view to Excel, CSV or PDF. A new request fills itself from your working project and site."} />
+      <nav aria-label={t('sampleRequests.breadcrumb')} className="breadcrumb">{t('sampleRequests.administrationReferenceSampleMaterial')}</nav>
+      <PageHeader id="page-title" title={t('sampleRequests.sampleMaterialRequests')} subtitle={t('sampleRequests.theReferenceRegisterOf')} />
       {notice && <p role="status" className="notice">{notice}</p>}
       <ListReport
-        listCode="ui.sample_requests" endpoint="/ui/sample-requests" title="Requests" permission="core.sample.use" session={session} contextFilters={contextFilters}
+        listCode="ui.sample_requests" endpoint="/ui/sample-requests" title={t('sampleRequests.requests')} permission="core.sample.use" session={session} contextFilters={contextFilters}
         rowHref={(r) => `/admin/sample-requests?open=${r.id}`} onOpen={(r) => onOpen(r.id)}
         cardFields={['docNo', 'title', 'status', 'projectCode', 'docDate', 'total']}
         statusKey="status" mineFilter={{ key: 'requestedBy' }} dateKey="docDate"
@@ -298,7 +302,8 @@ const readView = () => {
 };
 
 export default function SampleRequestsPage({ session }) {
-  usePageTitle('Sample Material Requests');
+  const t = useT('uix');
+  usePageTitle(t('sampleRequests.sampleMaterialRequests'));
   const def = useFormDefinition(SAMPLE_REQUEST_FORM);
   const [view, setView] = useState(readView);
   const [notice, setNotice] = useState('');

@@ -65,5 +65,16 @@ import arc from './hi/arc.js';
 import hd from './hi/hd.js';
 import tst from './hi/tst.js';
 import close from './hi/close.js';
+import pol_area from './hi/pol.js';
+import iam_area from './hi/iam.js';
+import core_area from './hi/core.js';
+import uix_area from './hi/uix.js';
+import msg_area from './hi/msg.js';
+import mdm_area from './hi/mdm.js';
+import hr_area from './hi/hr.js';
+import eng_area from './hi/eng.js';
+import bi_area from './hi/bi.js';
+import portal_area from './hi/portal.js';
+import plat_area from './hi/plat.js';
 
-export default { common, shell, palette, field, format, notify, trn, prf, exp, sep, bd, est, engg, bud, plan, proj, ess, site, proc, inv, plant, qa, hse, rmc, ctr, bill, fin, cash, gst, pa, fc, pl, cf, pc, ic, ps, pr, wr, st, fa, pp, ct, mr, ex, mc, why, lk, rd, scn, ai, aa, af, di, cv, adm, con, dev, bk, mig, bkp, arc, hd, tst, close };
+export default { common, shell, palette, field, format, notify, trn, prf, exp, sep, bd, est, engg, bud, plan, proj, ess, site, proc, inv, plant, qa, hse, rmc, ctr, bill, fin, cash, gst, pa, fc, pl, cf, pc, ic, ps, pr, wr, st, fa, pp, ct, mr, ex, mc, why, lk, rd, scn, ai, aa, af, di, cv, adm, con, dev, bk, mig, bkp, arc, hd, tst, close, pol: pol_area, iam: iam_area, core: core_area, uix: uix_area, msg: msg_area, mdm: mdm_area, hr: hr_area, eng: eng_area, bi: bi_area, portal: portal_area, plat: plat_area };

@@ -46,11 +46,22 @@ export function checkStorage(storagePath) {
   });
 }
 
+/** PACK-45: the event loop. A p99 delay of the last minute at or above `limitMs` is "degraded": the process still answers, but every request waits that long first. */
+export const EVENT_LOOP_LIMIT_MS = 200;
+export function checkEventLoop(metrics, { limitMs = EVENT_LOOP_LIMIT_MS } = {}) {
+  return timed(() => {
+    const lag = metrics?.process?.().eventLoopRecent;
+    if (!lag) return { status: 'ok', detail: 'not measured' };
+    if (lag.startup) return { status: 'ok', detail: `starting: p99 ${lag.p99Ms} ms while the process starts (judged from its first full minute)` };
+    return { status: lag.p99Ms >= limitMs ? 'degraded' : 'ok', detail: `p99 ${lag.p99Ms} ms, max ${lag.maxMs} ms, mean ${lag.meanMs} ms over the last minute (limit ${limitMs} ms)`, p99Ms: lag.p99Ms, maxMs: lag.maxMs, meanMs: lag.meanMs };
+  });
+}
+
 const RANK = { ok: 0, degraded: 1, fail: 2 };
 
 /** Run all dependency checks; the overall status is the worst one. */
-export function runReadiness({ db, storagePath, now = Date.now() }) {
-  const checks = { database: checkDatabase(db), queue: checkQueue(db, { now }), storage: checkStorage(storagePath) };
+export function runReadiness({ db, storagePath, now = Date.now(), metrics = null }) {
+  const checks = { database: checkDatabase(db), queue: checkQueue(db, { now }), storage: checkStorage(storagePath), ...(metrics ? { eventLoop: checkEventLoop(metrics) } : {}) };
   const status = Object.values(checks).reduce((worst, c) => (RANK[c.status] > RANK[worst] ? c.status : worst), 'ok');
   return { status, checks };
 }

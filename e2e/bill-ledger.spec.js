@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.07 in the browser: the quantity surveyor sees the retention held back from a subcontractor's bills (deducted, released, balance, ageing), records an advance to the subcontractor and sends it for approval (project manager, commercial manager, CFO), then asks for a release of retention: the checklist shows the checks, a failing check blocks the request unless a reason is given.
-const OUT = 'docs/erp/screenshots/bill-ledger';
+const OUT = evidence('docs/erp/screenshots/bill-ledger');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { todayIST } from '../src/shared/dates.js';
+import { evidence } from './output.js';
 
 // Part 27.07 (T-UI-01, T-UI-02, AC-01, AC-07): the monthly close status board and the project monthly close on a 1280 px desktop and a 360 px
 // phone — start a close from the board, see the step that blocks it, send it when ready, the QS → PM → PD chain, the locked close with its
@@ -89,7 +90,7 @@ test('Monthly close: board, blocked step, chain QS → PM → PD, locked close w
   }
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.07/${phone ? 'mobile' : 'desktop'}-monthly-close-status.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.07/${phone ? 'mobile' : 'desktop'}-monthly-close-status.png`), fullPage: true });
   await checkAppearance(page);
 
   // the stores reconcile; the close is sent from its record
@@ -127,7 +128,7 @@ test('Monthly close: board, blocked step, chain QS → PM → PD, locked close w
   expect(file.suggestedFilename()).toBe(`budget-master-MTR-01-${period}.xlsx`);
   await noOverflow();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `docs/erp/screenshots/27.07/${phone ? 'mobile' : 'desktop'}-project-monthly-close.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.07/${phone ? 'mobile' : 'desktop'}-project-monthly-close.png`), fullPage: true });
   await checkAppearance(page);
   expect(errors).toEqual([]);
 });

@@ -195,4 +195,10 @@ export default {
   "my.none": "अभी कोई वेतन पर्ची नहीं",
   "my.noneBody": "माह का वेतन अनुमोदित होने पर आपकी वेतन पर्ची यहाँ दिखेगी।",
   "my.download": "डाउनलोड",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "settlePages.neft": "NEFT",
+  "settlePages.rtgs": "RTGS",
+  "settlePages.imps": "IMPS",
+  "settlePages.utr": "UTR",
+  "settlePages.english": "अंग्रेज़ी",
 };

@@ -3,18 +3,21 @@ import { formatDateTime } from '../../../platform/format.js';
 import { Field, QueryState, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useChangePassword, useMe, usePhoneBegin, usePhoneConfirm, useRegenerateBackup, useRemoveFactor, useTotpBegin, useTotpConfirm } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 function BackupCodes({ codes }) {
+  const t = useT('iam');
   return (
     <div className="card" data-testid="backup-codes">
-      <h3>Save your backup codes</h3>
-      <p className="muted small">Each works once if you lose your phone. They are shown only now.</p>
+      <h3>{t('security.saveYourBackupCodes')}</h3>
+      <p className="muted small">{t('security.eachWorksOnceIf')}</p>
       <ul className="plain codes">{codes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
     </div>
   );
 }
 
 function Authenticator({ me }) {
+  const t = useT('iam');
   const begin = useTotpBegin();
   const confirm = useTotpConfirm();
   const regenerate = useRegenerateBackup();
@@ -34,19 +37,19 @@ function Authenticator({ me }) {
 
   return (
     <section aria-labelledby="totp-title" className="card">
-      <h2 id="totp-title">Authenticator app</h2>
+      <h2 id="totp-title">{t('security.authenticatorApp')}</h2>
       {totp ? (
         <>
-          <p><span className="chip chip-pass">Set up</span> Confirmed {formatDateTime(totp.verifiedAt)}{totp.lastUsedAt ? `, last used ${formatDateTime(totp.lastUsedAt)}` : ''}. Backup codes left: <strong data-testid="backup-left">{me.mfa.backupCodesLeft}</strong>.</p>
+          <p><span className="chip chip-pass">{t('security.setUp')}</span>{' '}{t('security.confirmed', { verifiedAt: formatDateTime(totp.verifiedAt) })}{totp.lastUsedAt ? `, last used ${formatDateTime(totp.lastUsedAt)}` : ''}{t('security.backupCodesLeft')}{' '}<strong data-testid="backup-left">{me.mfa.backupCodesLeft}</strong>.</p>
           <div className="actions">
-            <button type="button" className="btn" disabled={regenerate.isPending} onClick={() => act(async () => setCodes((await regenerate.mutateAsync()).backupCodes))}>New backup codes</button>
-            <button type="button" className="btn" disabled={remove.isPending} onClick={() => act(() => remove.mutateAsync(totp.id))}>Remove</button>
+            <button type="button" className="btn" disabled={regenerate.isPending} onClick={() => act(async () => setCodes((await regenerate.mutateAsync()).backupCodes))}>{t('security.newBackupCodes')}</button>
+            <button type="button" className="btn" disabled={remove.isPending} onClick={() => act(() => remove.mutateAsync(totp.id))}>{t('security.remove')}</button>
           </div>
         </>
       ) : !setup ? (
         <>
-          <p className="muted">{me.mfaRequired ? 'Your role needs a second step to sign in.' : 'Adds a second step when you sign in. Recommended.'}</p>
-          <button type="button" className="btn btn-primary" disabled={begin.isPending} onClick={() => act(async () => setSetup(await begin.mutateAsync()))}>Set up an authenticator app</button>
+          <p className="muted">{me.mfaRequired ? t('security.yourRoleNeedsA2') : t('security.addsASecondStep')}</p>
+          <button type="button" className="btn btn-primary" disabled={begin.isPending} onClick={() => act(async () => setSetup(await begin.mutateAsync()))}>{t('security.setUpAnAuthenticator')}</button>
         </>
       ) : (
         <form
@@ -60,23 +63,24 @@ function Authenticator({ me }) {
           }}
           className="form-grid"
         >
-          <p className="muted">Scan the picture with an authenticator app, or type the key. Then enter the 6-digit code it shows.</p>
-          <img src={setup.qr} alt="QR code for the authenticator app" width="200" height="200" className="qr" />
-          <p>Key to type by hand: <code data-testid="totp-secret">{setup.secret}</code></p>
-          <Field label="Code from the app" name="code" error={error}><input name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} /></Field>
+          <p className="muted">{t('security.scanThePictureWith')}</p>
+          <img src={setup.qr} alt={t('security.qrCodeForThe')} width="200" height="200" className="qr" />
+          <p>{t('security.keyToTypeBy')}{' '}<code data-testid="totp-secret">{setup.secret}</code></p>
+          <Field label={t('security.codeFromTheApp')} name="code" error={error}><input name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} /></Field>
           <div className="actions">
-            <button type="button" className="btn" onClick={() => setSetup(null)}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={confirm.isPending}>Confirm</button>
+            <button type="button" className="btn" onClick={() => setSetup(null)}>{t('security.cancel')}</button>
+            <button type="submit" className="btn btn-primary" disabled={confirm.isPending}>{t('security.confirm')}</button>
           </div>
         </form>
       )}
-      {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
+      {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('security.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
       {codes && <BackupCodes codes={codes} />}
     </section>
   );
 }
 
 function PhoneCode({ me }) {
+  const t = useT('iam');
   const begin = usePhoneBegin();
   const confirm = usePhoneConfirm();
   const remove = useRemoveFactor();
@@ -95,13 +99,13 @@ function PhoneCode({ me }) {
 
   return (
     <section aria-labelledby="phone-title" className="card">
-      <h2 id="phone-title">Text message or WhatsApp code</h2>
-      <p className="muted small">A code is sent to your phone when you sign in. Sending needs the SMS or WhatsApp connector, set up by an administrator.</p>
+      <h2 id="phone-title">{t('security.textMessageOrWhatsapp')}</h2>
+      <p className="muted small">{t('security.aCodeIsSent')}</p>
       <ul className="plain">
         {phones.map((f) => (
           <li key={f.id} data-testid={`phone-${f.type}`}>
-            {f.type === 'sms' ? 'Text message' : 'WhatsApp'} to <code>{f.phone}</code>
-            <button type="button" className="link" disabled={remove.isPending} onClick={() => act(() => remove.mutateAsync(f.id))}>Remove</button>
+            {f.type === 'sms' ? t('security.textMessage') : t('security.whatsapp')}{' '}{t('security.to')}{' '}<code>{f.phone}</code>
+            <button type="button" className="link" disabled={remove.isPending} onClick={() => act(() => remove.mutateAsync(f.id))}>{t('security.remove')}</button>
           </li>
         ))}
       </ul>
@@ -118,9 +122,9 @@ function PhoneCode({ me }) {
           }}
           className="row"
         >
-          <Field label="Send codes by" name="channel" error={error}><select name="channel"><option value="sms">Text message</option><option value="whatsapp">WhatsApp</option></select></Field>
-          <Field label="Mobile number with country code" name="phone" error={error}><input name="phone" inputMode="tel" placeholder="+919876543210" required /></Field>
-          <button type="submit" className="btn" disabled={begin.isPending}>Send a code</button>
+          <Field label={t('security.sendCodesBy')} name="channel" error={error}><select name="channel"><option value="sms">{t('security.textMessage')}</option><option value="whatsapp">{t('security.whatsapp')}</option></select></Field>
+          <Field label={t('security.mobileNumberWithCountry')} name="phone" error={error}><input name="phone" inputMode="tel" placeholder="+919876543210" required /></Field>
+          <button type="submit" className="btn" disabled={begin.isPending}>{t('security.sendACode')}</button>
         </form>
       ) : (
         <form
@@ -135,18 +139,19 @@ function PhoneCode({ me }) {
           }}
           className="row"
         >
-          <Field label="Code you received" name="code" error={error}><input name="code" inputMode="numeric" required minLength={6} maxLength={8} /></Field>
-          <button type="button" className="btn" onClick={() => setPending(null)}>Cancel</button>
-          <button type="submit" className="btn btn-primary" disabled={confirm.isPending}>Verify</button>
+          <Field label={t('security.codeYouReceived')} name="code" error={error}><input name="code" inputMode="numeric" required minLength={6} maxLength={8} /></Field>
+          <button type="button" className="btn" onClick={() => setPending(null)}>{t('security.cancel')}</button>
+          <button type="submit" className="btn btn-primary" disabled={confirm.isPending}>{t('security.verify')}</button>
         </form>
       )}
       <p role="status" className="notice">{notice}</p>
-      {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
+      {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('security.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
     </section>
   );
 }
 
 function Password({ me }) {
+  const t = useT('iam');
   const change = useChangePassword();
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
@@ -166,13 +171,13 @@ function Password({ me }) {
   };
   return (
     <section aria-labelledby="password-title" className="card">
-      <h2 id="password-title">Password</h2>
-      <p className="muted small">At least {me.policy.minPasswordLength} characters, not a common password, not your username, and not one of your last 5. {me.passwordExpiresAt ? `It expires on ${formatDateTime(me.passwordExpiresAt)}.` : ''}</p>
-      <form onSubmit={submit} className="form-grid" aria-label="Change password">
-        <Field label="Current password" name="currentPassword" error={error}><input name="currentPassword" type="password" autoComplete="current-password" required /></Field>
-        <Field label="New password" name="newPassword" error={error}><input name="newPassword" type="password" autoComplete="new-password" required minLength={me.policy.minPasswordLength} /></Field>
-        {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={change.isPending}>Change password</button></div>
+      <h2 id="password-title">{t('security.password')}</h2>
+      <p className="muted small">{t('security.atLeastCharactersNot', { minPasswordLength: me.policy.minPasswordLength ?? '' })}{' '}{me.passwordExpiresAt ? `It expires on ${formatDateTime(me.passwordExpiresAt)}.` : ''}</p>
+      <form onSubmit={submit} className="form-grid" aria-label={t('security.changePassword')}>
+        <Field label={t('security.currentPassword')} name="currentPassword" error={error}><input name="currentPassword" type="password" autoComplete="current-password" required /></Field>
+        <Field label={t('security.newPassword')} name="newPassword" error={error}><input name="newPassword" type="password" autoComplete="new-password" required minLength={me.policy.minPasswordLength} /></Field>
+        {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('security.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
+        <div className="actions"><button type="submit" className="btn btn-primary" disabled={change.isPending}>{t('security.changePassword')}</button></div>
       </form>
       <p role="status" className="notice" data-testid="password-notice">{notice}</p>
     </section>
@@ -180,16 +185,17 @@ function Password({ me }) {
 }
 
 export default function SecurityPage() {
-  usePageTitle('Security & MFA');
+  const t = useT('iam');
+  usePageTitle(t('security.securityMfa'));
   const me = useMe();
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Account &rsaquo; Security &amp; MFA</nav>
-      <PageHeader id="page-title" title={"Security & MFA"} />
+      <nav aria-label={t('security.breadcrumb')} className="breadcrumb">{t('security.accountSecurityMfa')}</nav>
+      <PageHeader id="page-title" title={t('security.securityMfa')} />
       <QueryState query={me} what="your security settings" permission="a signed-in account" />
       {me.data && (
         <>
-          {me.data.mfaRequired && me.data.mfa.factors.length === 0 && <p className="state state-warn" role="alert">Your role needs a second step. Set up an authenticator app below.</p>}
+          {me.data.mfaRequired && me.data.mfa.factors.length === 0 && <p className="state state-warn" role="alert">{t('security.yourRoleNeedsA')}</p>}
           <Authenticator me={me.data} />
           <PhoneCode me={me.data} />
           <Password me={me.data} />

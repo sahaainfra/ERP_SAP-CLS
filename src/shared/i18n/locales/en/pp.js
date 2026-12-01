@@ -194,5 +194,11 @@ export default {
   "my.hint": "Your payslips open with your employee code in capitals followed by your date of birth as DDMMYYYY.",
   "my.none": "No payslip yet",
   "my.noneBody": "Your payslip appears here once the payroll of the month is approved.",
-  "my.download": "Download"
+  "my.download": "Download",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "settlePages.neft": "NEFT",
+  "settlePages.rtgs": "RTGS",
+  "settlePages.imps": "IMPS",
+  "settlePages.utr": "UTR",
+  "settlePages.english": "English",
 };

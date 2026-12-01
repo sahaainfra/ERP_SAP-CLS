@@ -4,10 +4,11 @@ import { parseAck, parseAnnouncement, parseAnnouncementList, parseAnnouncementUp
 import { parseRules } from './autogroups.js';
 import { parseCallStart, parseDelivered, parseHold, parseHoldList, parseMedia, parseMeSettings, parseOn, parsePaging, parsePresenceBeat, parsePresenceGet, parseSearch, parseSignal } from './validators.js';
 import { parseMsgConfig } from './config.js';
+import { parseCardAct } from './validators.js';
 import { parseAddMembers, parseArchive, parseConvCreate, parseConvList, parseDelete, parseEdit, parseForward, parseId, parseMemberName, parseMemberRole, parseMessages, parsePeople, parseRead, parseRecordSearch, parseReact, parseRename, parseSend, parseSettings } from './validators.js';
 
 /** Part 05.01: the Messages API. Every route needs a signed-in person; membership of the conversation (BR-01) is checked in the service. */
-export function messageRoutes({ service, features, config, comm, groups }, { idempotent, idempotentRequired }) {
+export function messageRoutes({ service, features, config, comm, groups, approvals, retention }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   r.get('/people', (req, res) => ok(res, { rows: service.people(req.actor, parsePeople(req.query).q) }));
@@ -61,6 +62,11 @@ export function messageRoutes({ service, features, config, comm, groups }, { ide
   r.get('/config', (req, res) => ok(res, config.get(req.actor)));
   r.post('/config/changes', idempotentRequired, (req, res) => ok(res, config.propose(req.actor, parseMsgConfig(req.body)), 202));
   r.get('/config/export', (req, res) => { const out = config.export(req.actor); res.status(200).set({ 'content-type': 'application/json', 'content-disposition': `attachment; filename="${out.fileName}"`, 'cache-control': 'private, no-store' }).send(out.text); });
+  // ---- PACK-41: decide an approval step from a chat card (through the workflow engine) ----
+  r.post('/messages/:id/approval', idempotentRequired, (req, res) => ok(res, approvals.act(req.actor, parseId(req.params.id), parseCardAct(req.body))));
+  // ---- PACK-43: a conversation for a dispute (one JSON file with its hash), and the retention of each kind of conversation ----
+  r.get('/conversations/:id/dispute-export', (req, res) => { const out = retention.exportFor(req.actor, parseId(req.params.id)); res.status(200).set({ 'content-type': 'application/json; charset=utf-8', 'content-disposition': `attachment; filename="${out.fileName}"`, 'cache-control': 'private, no-store', 'x-content-sha256': out.sha256 }).send(out.text); });
+  r.get('/retention', (req, res) => ok(res, { byKind: retention.byKind(req.actor) }));
   // ---- part 05.04: the Communication Center ----
   r.get('/center/summary', (req, res) => ok(res, comm.summary(req.actor)));
   r.post('/messages/:id/instruction', idempotent, (req, res) => ok(res, comm.instructions.create(req.actor, parseId(req.params.id), parseInstruction(req.body)), 201));

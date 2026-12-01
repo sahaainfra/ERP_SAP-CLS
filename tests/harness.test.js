@@ -32,9 +32,10 @@ test('T-03 altering an existing column in a scratch migration makes schema-diff 
 });
 
 test('T-03 dropping an existing table and changing an index also fail', () => {
+  // dated after every real migration, so no later migration needs the table it drops (the PACK-45 index on core_outbox does)
   const dir = scratchMigrations({
-    '20261031000002_bad_drop.up.sql': 'DROP TABLE core_outbox; DROP INDEX ix_core_audit_log_entity; CREATE INDEX ix_core_audit_log_entity ON core_audit_log (actor);',
-    '20261031000002_bad_drop.down.sql': 'SELECT 1;',
+    '29991231000002_bad_drop.up.sql': 'DROP TABLE core_outbox; DROP INDEX ix_core_audit_log_entity; CREATE INDEX ix_core_audit_log_entity ON core_audit_log (actor);',
+    '29991231000002_bad_drop.down.sql': 'SELECT 1;',
   });
   const problems = diffSchema(baseline, snapshotFromMigrations(dir));
   assert.ok(problems.includes('DROPPED table:core_outbox'));

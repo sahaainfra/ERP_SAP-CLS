@@ -3,6 +3,7 @@ import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { usePolicy, useRequestPolicyChange } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 /** [section, key, label, kind, hint] */
 const FIELDS = [
@@ -60,7 +61,8 @@ function diffOf(settings, draft) {
 }
 
 export default function PolicyPage({ session }) {
-  usePageTitle('Authentication Policy');
+  const t = useT('iam');
+  usePageTitle(t('policy.authenticationPolicy'));
   const policy = usePolicy();
   const request = useRequestPolicyChange();
   const dialog = useRef(null);
@@ -103,18 +105,18 @@ export default function PolicyPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Security &rsaquo; Authentication Policy</nav>
-      <PageHeader id="page-title" title={"Authentication Policy"} actions={<><div className="actions">
-          <button type="button" className="btn" disabled={!p} onClick={() => downloadCsv('authentication-policy.json', JSON.stringify({ exportedAt: new Date().toISOString(), settings: p.settings }, null, 2), 'application/json')}>Export settings</button>
-          <button type="button" className="btn" disabled={!canManage || !p} onClick={() => fileInput.current?.click()}>Import settings</button>
-          <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label="Import settings file" onChange={(e) => e.target.files[0] && importFile(e.target.files[0])} />
-        </div></>} subtitle={<>Applies to everyone in the company. A change is a request: the other administrator (System Administrator for the IT Administrator, and the reverse) approves it under <Link to="/admin/approvals">Approvals</Link>, and it is audited. <Link to="/admin/security/login-history">Login history</Link></>} />
+      <nav aria-label={t('policy.breadcrumb')} className="breadcrumb">{t('policy.administrationSecurityAuthenticationPolicy')}</nav>
+      <PageHeader id="page-title" title={t('policy.authenticationPolicy')} actions={<><div className="actions">
+          <button type="button" className="btn" disabled={!p} onClick={() => downloadCsv('authentication-policy.json', JSON.stringify({ exportedAt: new Date().toISOString(), settings: p.settings }, null, 2), 'application/json')}>{t('policy.exportSettings')}</button>
+          <button type="button" className="btn" disabled={!canManage || !p} onClick={() => fileInput.current?.click()}>{t('policy.importSettings')}</button>
+          <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label={t('policy.importSettingsFile')} onChange={(e) => e.target.files[0] && importFile(e.target.files[0])} />
+        </div></>} subtitle={<>{t('policy.appliesToEveryoneIn')}{' '}<Link to="/admin/approvals">{t('policy.approvals')}</Link>{t('policy.andItIsAudited')}{' '}<Link to="/admin/security/login-history">{t('policy.loginHistory')}</Link></>} />
       <p role="status" className="notice" data-testid="policy-notice">{notice}</p>
       <QueryState query={policy} what="the authentication policy" permission="iam.security.view" />
       {p && form && (
         <>
-          {p.openRequest && <p className="state state-warn" role="status">A policy change is waiting for approval. <Link to="/admin/approvals">Open Approvals</Link></p>}
-          <form onSubmit={(e) => { e.preventDefault(); review(); }} className="form-grid" aria-label="Authentication policy">
+          {p.openRequest && <p className="state state-warn" role="status">{t('policy.aPolicyChangeIs')}{' '}<Link to="/admin/approvals">{t('policy.openApprovals')}</Link></p>}
+          <form onSubmit={(e) => { e.preventDefault(); review(); }} className="form-grid" aria-label={t('policy.authenticationPolicy2')}>
             {Object.keys(SECTION_TITLE).map((section) => (
               <fieldset key={section} data-testid={`policy-${section}`}>
                 <legend>{SECTION_TITLE[section]}</legend>
@@ -132,24 +134,24 @@ export default function PolicyPage({ session }) {
                   ))}
                 </div>
                 {section === 'sso' && (
-                  <Field label="Providers (JSON)" name="providers" error={null} hint='For example [{"id":"microsoft","type":"oidc","issuer":"https://login.microsoftonline.com/<tenant>/v2.0","clientId":"..."}]'>
+                  <Field label={t('policy.providersJson')} name="providers" error={null} hint='For example [{"id":"microsoft","type":"oidc","issuer":"https://login.microsoftonline.com/<tenant>/v2.0","clientId":"..."}]'>
                     <textarea name="sso.providersJson" rows="4" value={form.sso.providersJson} disabled={!canManage} onChange={(e) => set('sso', 'providersJson', e.target.value)} />
                   </Field>
                 )}
               </fieldset>
             ))}
             <div className="actions">
-              <button type="button" className="btn" disabled={!draft} onClick={() => { setDraft(null); setNotice(''); }}>Discard edits</button>
-              <button type="submit" className="btn btn-primary" disabled={!canManage || request.isPending} title={canManage ? '' : 'Needs iam.security.manage'}>Request change</button>
+              <button type="button" className="btn" disabled={!draft} onClick={() => { setDraft(null); setNotice(''); }}>{t('policy.discardEdits')}</button>
+              <button type="submit" className="btn btn-primary" disabled={!canManage || request.isPending} title={canManage ? '' : t('policy.needsIamSecurityManage')}>{t('policy.requestChange')}</button>
             </div>
           </form>
 
-          <h2>Change history</h2>
-          {p.history.length === 0 ? <p className="muted">The default policy has not been changed yet.</p> : (
+          <h2>{t('policy.changeHistory')}</h2>
+          {p.history.length === 0 ? <p className="muted">{t('policy.theDefaultPolicyHas')}</p> : (
             <div className="table-wrap">
               <table>
-                <caption className="sr-only">Policy change history</caption>
-                <thead><tr><th>When (IST)</th><th>Action</th><th>By</th><th>Reason</th></tr></thead>
+                <caption className="sr-only">{t('policy.policyChangeHistory')}</caption>
+                <thead><tr><th>{t('policy.whenIst')}</th><th>{t('policy.action')}</th><th>{t('policy.by')}</th><th>{t('policy.reason')}</th></tr></thead>
                 <tbody>{p.history.map((h, i) => <tr key={i}><td data-label="When">{formatDateTime(h.at)}</td><td data-label="Action">{h.action.replace('_', ' ')}</td><td data-label="By">{h.actor}</td><td data-label="Reason">{h.reason}</td></tr>)}</tbody>
               </table>
             </div>
@@ -159,7 +161,7 @@ export default function PolicyPage({ session }) {
 
       <FormDialog
         dialogRef={dialog}
-        title="Request a policy change"
+        title={t('policy.requestAPolicyChange')}
         error={error}
         busy={request.isPending}
         submitLabel="Request change"
@@ -175,9 +177,9 @@ export default function PolicyPage({ session }) {
           }
         }}
       >
-        <p className="muted">This changes:</p>
+        <p className="muted">{t('policy.thisChanges')}</p>
         <ul data-testid="policy-diff">
-          {pending && Object.entries(pending).flatMap(([section, values]) => Object.entries(values).map(([k, v]) => <li key={`${section}.${k}`}><code>{section}.{k}</code> from <code>{JSON.stringify(p.settings[section][k])}</code> to <code>{JSON.stringify(v)}</code></li>))}
+          {pending && Object.entries(pending).flatMap(([section, values]) => Object.entries(values).map(([k, v]) => <li key={`${section}.${k}`}><code>{section}.{k}</code>{' '}{t('policy.from')}{' '}<code>{JSON.stringify(p.settings[section][k])}</code>{' '}{t('policy.to')}{' '}<code>{JSON.stringify(v)}</code></li>))}
         </ul>
       </FormDialog>
     </section>

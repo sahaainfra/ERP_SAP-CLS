@@ -117,5 +117,8 @@ export default {
   "byClient": "By client",
   "byEndpoint": "By endpoint",
   "noUsage": "No calls in this period.",
-  "clientUse": "{n} calls · {e} errors · {th} throttled · {ms} ms average"
+  "clientUse": "{n} calls · {e} errors · {th} throttled · {ms} ms average",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "apiPlatform.https": "https://",
+  "apiPlatform.page1Pagesize5": "page=1&pageSize=5",
 };

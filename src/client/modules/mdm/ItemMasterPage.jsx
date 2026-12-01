@@ -5,11 +5,13 @@ import { useSession } from '../core/api/index.js';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { items } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // Item Master (Administration, part 06.03): the category tree beside the List Report of items (search, filters by type, category and status, sort, saved views, column chooser, 25/50/100 a page, export
 // XLSX/CSV/PDF with the rate hidden from people who may not see it). A category narrows the list to itself and its sub-categories. "New item" opens the wizard; bulk entry goes through the Import Center.
 export default function ItemMasterPage() {
-  usePageTitle('Item Master');
+  const t = useT('mdm');
+  usePageTitle(t('itemMaster.itemMaster'));
   const session = useSession();
   const cats = useQuery({ queryKey: ['mdm', 'items', 'categories'], queryFn: items.categories, retry: false });
   const [cat, setCat] = useState(() => Number(new URLSearchParams(window.location.search).get('category')) || null);
@@ -23,16 +25,16 @@ export default function ItemMasterPage() {
   ));
   return (
     <section aria-labelledby="im-title" data-testid="item-master">
-      <PageHeader id="im-title" srOnly title={"Item Master"} />
+      <PageHeader id="im-title" srOnly title={t('itemMaster.itemMaster')} />
       <div className="item-master">
-        <nav aria-label="Categories" className="item-tree-pane">
-          <h2 className="small">Categories</h2>
-          <button type="button" className={`btn btn-small${cat == null ? ' btn-primary' : ''}`} aria-pressed={cat == null} onClick={() => setCat(null)}>All categories</button>
+        <nav aria-label={t('itemMaster.categories')} className="item-tree-pane">
+          <h2 className="small">{t('itemMaster.categories')}</h2>
+          <button type="button" className={`btn btn-small${cat == null ? ' btn-primary' : ''}`} aria-pressed={cat == null} onClick={() => setCat(null)}>{t('itemMaster.allCategories')}</button>
           <ul className="item-tree">{tree(null, 0)}</ul>
-          <p className="small"><Link to="/admin/items/categories">Categories & attribute templates</Link> · <Link to="/import">Import or export</Link>{cats.data && session.data?.permissions?.includes('mdm.item.migrate') ? <> · <Link to="/admin/items/migration">Item migration</Link></> : null}</p>
+          <p className="small"><Link to="/admin/items/categories">{t('itemMaster.categoriesAttributeTemplates')}</Link> · <Link to="/import">{t('itemMaster.importOrExport')}</Link>{cats.data && session.data?.permissions?.includes('mdm.item.migrate') ? <> · <Link to="/admin/items/migration">{t('itemMaster.itemMigration')}</Link></> : null}</p>
         </nav>
         <div className="item-list-pane">
-          <ListReport listCode="mdm.items" endpoint="/mdm/items/register" title="Item Master" session={session.data}
+          <ListReport listCode="mdm.items" endpoint="/mdm/items/register" title={t('itemMaster.itemMaster')} session={session.data}
             rowHref={(r) => `/admin/items/item?id=${r.id}`} onOpen={(r) => navigateTo(`/admin/items/item?id=${r.id}`)}
             cardFields={['code', 'name', 'type', 'status', 'baseUom']} statusKey="status" dateKey="updatedAt"
             contextFilters={cat ? [{ key: 'categoryId', op: 'in', value: below(cat).join(',') }] : []}

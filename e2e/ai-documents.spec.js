@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { evidence } from './output.js';
 
 // Part 28.04 (AC-01, T-01, T-UI-01, T-UI-02): Extraction Review on a 1280 px desktop and a 360 px phone. A vendor invoice and a letter are
 // uploaded to the document register; each is read on upload; the finance executive reviews the invoice beside its suggestions (the
@@ -92,7 +93,7 @@ test('Extraction Review: an invoice and a letter read on upload, reviewed beside
   await expect(page.getByTestId('di-pending')).toContainText('Vendor');
   await expect(page.getByTestId('di-accept')).toBeDisabled();
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/28.04/${phone ? 'mobile' : 'desktop'}-extraction-review-with-side-by-side-docu.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.04/${phone ? 'mobile' : 'desktop'}-extraction-review-with-side-by-side-docu.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByTestId('di-confirm-vendorName').check();
   await page.getByTestId('di-accept').click();

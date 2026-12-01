@@ -3,11 +3,13 @@ import { useDeadLetters, useDiscard, useRedrive } from '../api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const STATUSES = [['DEAD', 'Dead letters'], ['DISCARDED', 'Discarded'], ['PENDING', 'Still retrying']];
 
 export default function DeadLettersPage({ session }) {
-  usePageTitle('Dead-Letter Queue');
+  const t = useT('core');
+  usePageTitle(t('deadLetters.deadLetterQueue'));
   const [status, setStatus] = useState('DEAD');
   const [page, setPage] = useState(1);
   const query = useDeadLetters({ page, status });
@@ -47,27 +49,27 @@ export default function DeadLettersPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Operations &rsaquo; Dead-Letter Queue</nav>
-      <PageHeader id="page-title" title={"Dead-Letter Queue"} subtitle={<>Events a consumer could not process after every attempt. Fix the cause, then re-drive; or discard with a reason if the event no longer matters. Payloads are masked. <Link to="/admin/operations">Back to the monitor</Link></>} />
+      <nav aria-label={t('deadLetters.breadcrumb')} className="breadcrumb">{t('deadLetters.administrationOperationsDeadLetter')}</nav>
+      <PageHeader id="page-title" title={t('deadLetters.deadLetterQueue')} subtitle={<>{t('deadLetters.eventsAConsumerCould')}{' '}<Link to="/admin/operations">{t('deadLetters.backToTheMonitor')}</Link></>} />
       <div className="toolbar">
-        <label className="field field-inline"><span>Show</span>
+        <label className="field field-inline"><span>{t('deadLetters.show')}</span>
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} data-testid="dlq-status">
             {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
-        <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}>Export CSV</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}>{t('deadLetters.exportCsv')}</button>
       </div>
       <p role="status" className="notice">{notice}</p>
       <QueryState query={query} what="the dead-letter queue" permission="core.events.view" />
       {query.data && rows.length === 0 && (
-        <div className="state"><h2>{status === 'DEAD' ? 'No dead letters' : 'Nothing here'}</h2><p>{status === 'DEAD' ? 'Every event has been processed or is still being retried.' : 'No events in this state.'}</p></div>
+        <div className="state"><h2>{status === 'DEAD' ? t('deadLetters.noDeadLetters') : t('deadLetters.nothingHere')}</h2><p>{status === 'DEAD' ? t('deadLetters.everyEventHasBeen') : t('deadLetters.noEventsInThis')}</p></div>
       )}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Failed event deliveries</caption>
-              <thead><tr><th>Consumer</th><th>Event</th><th className="num">Attempts</th><th>Last error</th><th>Updated (IST)</th><th>Payload (masked)</th><th /></tr></thead>
+              <caption className="sr-only">{t('deadLetters.failedEventDeliveries')}</caption>
+              <thead><tr><th>{t('deadLetters.consumer')}</th><th>{t('deadLetters.event')}</th><th className="num">{t('deadLetters.attempts')}</th><th>{t('deadLetters.lastError')}</th><th>{t('deadLetters.updatedIst')}</th><th>{t('deadLetters.payloadMasked')}</th><th /></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`letter-${r.id}`}>
@@ -75,16 +77,16 @@ export default function DeadLettersPage({ session }) {
                     <td data-label="Event"><code>{r.eventType}</code><div className="muted small">{r.eventId}</div></td>
                     <td data-label="Attempts" className="num">{r.attempts}</td>
                     <td data-label="Last error">{r.lastError}</td>
-                    <td data-label="Updated">{formatDateTime(r.updatedAt ?? r.createdAt)}{r.resolvedBy ? <div className="muted small">by {r.resolvedBy}</div> : null}</td>
-                    <td data-label="Payload"><details><summary>Show</summary><pre className="payload">{JSON.stringify(r.event?.data ?? {}, null, 2)}</pre></details></td>
+                    <td data-label="Updated">{formatDateTime(r.updatedAt ?? r.createdAt)}{r.resolvedBy ? <div className="muted small">{t('deadLetters.by', { resolvedBy: r.resolvedBy ?? '' })}</div> : null}</td>
+                    <td data-label="Payload"><details><summary>{t('deadLetters.show')}</summary><pre className="payload">{JSON.stringify(r.event?.data ?? {}, null, 2)}</pre></details></td>
                     <td>
                       {r.status === 'DEAD' && canAct && (
                         <>
-                          <button type="button" className="link" aria-label={`Re-drive the event for ${r.consumer}`} onClick={() => open(r, 'redrive')}>Re-drive</button>
-                          <button type="button" className="link" aria-label={`Discard the event for ${r.consumer}`} onClick={() => open(r, 'discard')}>Discard</button>
+                          <button type="button" className="link" aria-label={`Re-drive the event for ${r.consumer}`} onClick={() => open(r, 'redrive')}>{t('deadLetters.reDrive')}</button>
+                          <button type="button" className="link" aria-label={`Discard the event for ${r.consumer}`} onClick={() => open(r, 'discard')}>{t('deadLetters.discard')}</button>
                         </>
                       )}
-                      {r.status === 'DEAD' && !canAct && <span className="muted small" title="Needs core.events.redrive (IT Administrator)">View only</span>}
+                      {r.status === 'DEAD' && !canAct && <span className="muted small" title={t('deadLetters.needsCoreEventsRedrive')}>{t('deadLetters.viewOnly')}</span>}
                     </td>
                   </tr>
                 ))}
@@ -96,7 +98,7 @@ export default function DeadLettersPage({ session }) {
       )}
 
       <FormDialog dialogRef={dialog} title={target ? `${action === 'redrive' ? 'Re-drive' : 'Discard'} the event for ${target.consumer}` : ''} error={error} busy={redrive.isPending || discard.isPending} submitLabel={action === 'redrive' ? 'Re-drive' : 'Discard'} onSubmit={submit}>
-        <p>{action === 'redrive' ? 'The event is queued again with a fresh set of attempts. Do this after the cause is fixed.' : 'The event stays in the table as discarded, with your name and reason. It will not be processed.'}</p>
+        <p>{action === 'redrive' ? t('deadLetters.theEventIsQueued') : t('deadLetters.theEventStaysIn')}</p>
       </FormDialog>
     </section>
   );

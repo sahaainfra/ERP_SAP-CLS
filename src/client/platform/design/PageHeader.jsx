@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import { useT } from '../i18n/index.js';
 
 // The page header of every page (part 166.2, U-01; UI v3 standard §3): the one level-1 heading, a subtitle, an optional breadcrumb, a status
 // badge, the key facts of a record (status, amount, dates, owner), the primary and secondary actions and a "…" menu for the rest. Every
@@ -49,10 +50,11 @@ function MoreMenu({ items, label = 'More actions' }) {
  * - `children`: anything else that belongs to the header (a tab row, a filter summary).
  */
 export default function PageHeader({ id, title, titleProps, crumb, status, subtitle, meta, facts, actions, secondary, menu, srOnly = false, testid, className = '', children }) {
+  const t = useT('common');
   const hasActions = Boolean(actions || secondary || menu?.length);
   return (
     <header className={`ph${srOnly ? ' ph-sr-only' : ''}${className ? ` ${className}` : ''}`} data-page-header="" data-testid={testid}>
-      {crumb && <nav aria-label="Breadcrumb" className="breadcrumb ph-crumb">{crumb}</nav>}
+      {crumb && <nav aria-label={t('pageHeader.breadcrumb')} className="breadcrumb ph-crumb">{crumb}</nav>}
       <div className="ph-row">
         <div className="ph-title">
           <h1 id={id} {...titleProps}>{title}</h1>
@@ -69,7 +71,7 @@ export default function PageHeader({ id, title, titleProps, crumb, status, subti
       {subtitle && <p className="muted ph-subtitle">{subtitle}</p>}
       {meta && <p className="ph-meta">{meta}</p>}
       {facts?.length ? (
-        <dl className="ph-facts" aria-label="Key facts">
+        <dl className="ph-facts" aria-label={t('pageHeader.keyFacts')}>
           {facts.filter(Boolean).map((f) => <div key={f.label} className="ph-fact"><dt>{f.label}</dt><dd data-testid={f.testid}>{f.value}</dd></div>)}
         </dl>
       ) : null}

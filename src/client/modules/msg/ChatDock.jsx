@@ -4,6 +4,7 @@ import { ConversationView, chatWindows, useChatWindows } from '../../platform/me
 import { beat, callApi, useUnread } from '../../platform/messages/api.js';
 import { useLiveRefresh, follow } from '../../platform/realtime/socket.js';
 import Icon from '../../platform/design/Icon.jsx';
+import { useT } from '../../platform/i18n/index.js';
 
 // The mini chat dock (part 05.01, FR-07) and what must reach a person on any page (part 05.02): the heartbeat that says they are online, and a call that rings. On a computer, small chat windows float over any page
 // (up to three) with a button that shows the unread count; a ringing call shows on every screen with Answer and Decline.
@@ -44,6 +45,7 @@ function useRingtone(on) {
 }
 
 export default function ChatDock({ session }) {
+  const tt = useT('msg');
   const layout = useLayout();
   const wins = useChatWindows();
   const unread = useUnread();
@@ -64,24 +66,24 @@ export default function ChatDock({ session }) {
   return (
     <>
       {ringing.length > 0 && !onCallPage && (
-        <div className="msg-ringing" role="alertdialog" aria-label="Incoming call" aria-live="assertive" data-testid="ringing">
+        <div className="msg-ringing" role="alertdialog" aria-label={tt('chatDock.incomingCall')} aria-live="assertive" data-testid="ringing">
           {ringing.map((c) => (
             <div key={c.id} className="msg-ring-card">
-              <strong>{c.startedBy.name}</strong> is calling you ({c.type === 'VIDEO' ? 'video' : 'voice'})
-              <div className="actions"><button type="button" className="btn btn-primary btn-large" onClick={() => answer(c)} data-testid="ring-answer">Answer</button><button type="button" className="btn btn-large" onClick={() => decline(c)} data-testid="ring-decline">Decline</button></div>
+              <strong>{c.startedBy.name}</strong>{' '}{tt('chatDock.isCallingYou')}{c.type === 'VIDEO' ? tt('chatDock.video') : tt('chatDock.voice')})
+              <div className="actions"><button type="button" className="btn btn-primary btn-large" onClick={() => answer(c)} data-testid="ring-answer">{tt('chatDock.answer')}</button><button type="button" className="btn btn-large" onClick={() => decline(c)} data-testid="ring-decline">{tt('chatDock.decline')}</button></div>
             </div>
           ))}
         </div>
       )}
       {layout === 'desktop' && !window.location.pathname.startsWith('/collab/messages') && !onCallPage && (
-        <div className="msg-dock" data-testid="msg-dock" role="region" aria-label="Chats">
+        <div className="msg-dock" data-testid="msg-dock" role="region" aria-label={tt('chatDock.chats')}>
           {wins.map((w) => (
             <div key={w.id} className={`msg-minichat${w.min ? ' is-min' : ''}`} data-testid="minichat">
-              {w.min ? <button type="button" className="btn" onClick={() => chatWindows.toggle(w.id)}>Chat {w.id}</button> : <ConversationView id={w.id} session={session} compact onClose={() => chatWindows.close(w.id)} onMinimise={() => chatWindows.toggle(w.id)} />}
+              {w.min ? <button type="button" className="btn" onClick={() => chatWindows.toggle(w.id)}>{tt('chatDock.chat', { id: w.id ?? '' })}</button> : <ConversationView id={w.id} session={session} compact onClose={() => chatWindows.close(w.id)} onMinimise={() => chatWindows.toggle(w.id)} />}
             </div>
           ))}
           <a className="btn btn-primary msg-dock-button" href="/collab/messages" data-testid="dock-open" onClick={(e) => { e.preventDefault(); go('/collab/messages'); }}>
-            <Icon name="erp.action.comment" size={18} /> Messages{n > 0 && <span className="op-count" aria-label={`${n} unread`} data-testid="dock-unread">{n}</span>}
+            <Icon name="erp.action.comment" size={18} />{' '}{tt('chatDock.messages')}{n > 0 && <span className="op-count" aria-label={`${n} unread`} data-testid="dock-unread">{n}</span>}
           </a>
         </div>
       )}

@@ -44,9 +44,14 @@ for (const [key, dataType, def, description, extra] of [
 /** BR-03: CGST and SGST when the vendor and the place of supply are in the same state, IGST when they are not; NONE for a vendor with no GSTIN. */
 export const supplyOf = (vendorState, deliveryState) => (!vendorState || !deliveryState ? 'NONE' : String(vendorState) === String(deliveryState) ? 'INTRA' : 'INTER');
 /** One line: quantity in thousandths, rate in paise, percentages x10000. The GST is on the basic amount; intra-state it is halved to CGST and SGST (equal, so the pair always balances). */
+// D-907 (PACK-47): the line is worked out on BigInt and rounded once, as Math.round would round the exact value (a half goes up); the
+// floating-point product used before could be a paisa off on lines above Rs 10 crore.
+const big = (x) => BigInt(Math.round(Number(x) || 0));
+const roundDiv = (n, d) => { const a = 2n * n + d; const b = 2n * d; const q = a / b; return a % b !== 0n && a < 0n ? q - 1n : q; };
 export function computeLine({ qty, rate, discountPct = 0, gstPct = 0, supply = 'INTRA', freight = 0 }) {
-  const basic = Math.round((qty * rate * (1 - discountPct / 1_000_000)) / 1000); const full = (basic * gstPct) / 1_000_000; let cgst = 0; let sgst = 0; let igst = 0;
-  if (supply === 'INTRA') { cgst = Math.round(full / 2); sgst = cgst; } else if (supply === 'INTER') igst = Math.round(full);
+  const basic = Number(roundDiv(big(qty) * big(rate) * (1_000_000n - big(discountPct)), 1_000_000_000n)); const fullX = BigInt(basic) * big(gstPct); // tax x 1e6
+  let cgst = 0; let sgst = 0; let igst = 0;
+  if (supply === 'INTRA') { cgst = Number(roundDiv(fullX, 2_000_000n)); sgst = cgst; } else if (supply === 'INTER') igst = Number(roundDiv(fullX, 1_000_000n));
   const tax = cgst + sgst + igst; return { basic, freight, cgst, sgst, igst, tax, line: basic + freight + tax };
 }
 

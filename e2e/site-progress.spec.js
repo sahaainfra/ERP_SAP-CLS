@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { evidence } from './output.js';
 
 // Part 14.05 in the browser (development-header mode, port 3100): the planner prepares a monthly progress period with an adjustment and the actual cost, sends it; the project manager closes it from the page; the
 // dashboard shows the indexes, the S-curve, the WBS variances and the milestone; the report and the client report agree; a construction manager sees percentages only. Desktop and phone, no console errors.
@@ -23,7 +24,7 @@ const open = async (browser, info, c, roles, user, path) => {
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-const OUT = 'docs/erp/screenshots/site-progress';
+const OUT = evidence('docs/erp/screenshots/site-progress');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const ist = (n) => new Date(Date.now() + 19_800_000 - n * 86_400_000).toISOString().slice(0, 10);
 

@@ -122,4 +122,8 @@ export default {
   "b.on": "{subject} पर, {at} को चलाया",
   "b.oneStep": "एक कदम आगे पूर्वानुमान",
   "b.error": "त्रुटि",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "forecasts.mape": "MAPE",
+  "forecasts.mae": "MAE",
+  "forecasts.rmse": "RMSE",
 };

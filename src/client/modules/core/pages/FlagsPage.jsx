@@ -3,6 +3,7 @@ import { ApiError } from '../../../platform/api/index.js';
 import { fetchAllFlags, useFeatureFlag, useFlagChangeAction, useFlagChanges, useFlagKeys, useFlagList, useSetFlag } from '../api/index.js';
 import { formatDateTime, levelLabel, toCsv } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const ENVIRONMENTS = ['development', 'test', 'staging', 'production'];
 
@@ -14,17 +15,19 @@ function scopeText(row) {
 }
 
 function ErrorBox({ error, onRetry }) {
+  const t = useT('core');
   return (
     <div className="state state-error" role="alert">
-      <h2>Could not load the feature flags</h2>
+      <h2>{t('flags.couldNotLoadThe')}</h2>
       <p>{error.message}</p>
-      {error.correlationId && <p className="muted">Correlation ID: <code>{error.correlationId}</code></p>}
-      <button type="button" className="btn" onClick={onRetry}>Try again</button>
+      {error.correlationId && <p className="muted">{t('flags.correlationId')}{' '}<code>{error.correlationId}</code></p>}
+      <button type="button" className="btn" onClick={onRetry}>{t('flags.tryAgain')}</button>
     </div>
   );
 }
 
 function ReasonDialog({ dialogRef, title, children, onSubmit, error, busy, submitLabel }) {
+  const t = useT('core');
   const titleId = useId();
   return (
     <dialog ref={dialogRef} className="dialog" aria-labelledby={titleId}>
@@ -38,19 +41,19 @@ function ReasonDialog({ dialogRef, title, children, onSubmit, error, busy, submi
         <h2 id={titleId}>{title}</h2>
         {children}
         <label className="field">
-          <span>Reason (required, min 5 characters)</span>
+          <span>{t('flags.reasonRequiredMin5')}</span>
           <textarea name="reason" rows="3" required minLength={5} maxLength={500} aria-invalid={Boolean(error?.reason)} />
           {error?.reason && <span className="field-error">{error.reason}</span>}
         </label>
         {error?.form && (
           <p className="field-error" role="alert">
             {error.form}
-            {error.correlationId && <> (Correlation ID: <code>{error.correlationId}</code>)</>}
+            {error.correlationId && <>{' '}{t('flags.correlationId2')}{' '}<code>{error.correlationId}</code>)</>}
           </p>
         )}
         <div className="actions">
-          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>Cancel</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : submitLabel}</button>
+          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{t('flags.cancel')}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? t('flags.saving') : submitLabel}</button>
         </div>
       </form>
     </dialog>
@@ -71,6 +74,7 @@ function dialogError(err) {
 /** Audit AUD-DEF-009: in staging and production a flag change waits for a second person (an IT administrator; for a financial or security flag
  * the CFO or a director too). Shown only when there are changes; an approver approves or rejects, the requester may cancel. */
 function PendingChanges({ session }) {
+  const t = useT('core');
   const me = String(session?.user ?? session?.username ?? '').toLowerCase();
   const canApprove = session?.permissions?.includes('core.flag.approve');
   const changes = useFlagChanges();
@@ -87,20 +91,20 @@ function PendingChanges({ session }) {
   };
   return (
     <section aria-labelledby="flag-changes-title" className="card" data-testid="flag-changes">
-      <h2 id="flag-changes-title">Changes waiting for approval</h2>
-      <p className="muted">In staging and production a flag changes only when a second person approves: an IT administrator, and for a financial or security flag also the CFO or a director.</p>
+      <h2 id="flag-changes-title">{t('flags.changesWaitingForApproval')}</h2>
+      <p className="muted">{t('flags.inStagingAndProduction')}</p>
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="table-scroll"><table className="data-table">
-        <thead><tr><th>Request</th><th>Flag</th><th>Scope</th><th>New value</th><th>Area</th><th>Reason</th><th>Asked by</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th>{t('flags.request')}</th><th>{t('flags.flag')}</th><th>{t('flags.scope')}</th><th>{t('flags.newValue')}</th><th>{t('flags.area')}</th><th>{t('flags.reason')}</th><th>{t('flags.askedBy')}</th><th>{t('flags.status')}</th><th><span className="sr-only">{t('flags.actions')}</span></th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id} data-testid="flag-change" data-status={r.status}>
             <td data-label="Request">{r.docNo}</td><td data-label="Flag"><code>{r.key}</code></td><td data-label="Scope">{levelLabel[r.level] ?? r.level}{r.projectId ? ` ${r.projectId}` : ''}</td>
-            <td data-label="New value">{r.enabled ? 'ON' : 'OFF'}</td><td data-label="Area">{r.area.toLowerCase()}</td><td data-label="Reason">{r.reason}</td><td data-label="Asked by">{r.requestedBy}</td>
+            <td data-label="New value">{r.enabled ? t('flags.on') : t('flags.off')}</td><td data-label="Area">{r.area.toLowerCase()}</td><td data-label="Reason">{r.reason}</td><td data-label="Asked by">{r.requestedBy}</td>
             <td data-label="Status">{r.status === 'PENDING' && r.firstApprovedBy ? `PENDING (approved by ${r.firstApprovedBy})` : r.status}</td>
             <td data-label="Actions">{r.status === 'PENDING' && (<span className="actions-row">
-              {canApprove && String(r.requestedBy).toLowerCase() !== me && <><button type="button" className="btn btn-primary btn-small" disabled={act.isPending} onClick={() => run(r, 'decide', 'APPROVE')} data-testid="flag-change-approve">Approve</button>
-                <button type="button" className="btn btn-small" disabled={act.isPending} onClick={() => run(r, 'decide', 'REJECT')} data-testid="flag-change-reject">Reject</button></>}
-              {String(r.requestedBy).toLowerCase() === me && <button type="button" className="btn btn-small" disabled={act.isPending} onClick={() => run(r, 'cancel')} data-testid="flag-change-cancel">Cancel</button>}
+              {canApprove && String(r.requestedBy).toLowerCase() !== me && <><button type="button" className="btn btn-primary btn-small" disabled={act.isPending} onClick={() => run(r, 'decide', 'APPROVE')} data-testid="flag-change-approve">{t('flags.approve')}</button>
+                <button type="button" className="btn btn-small" disabled={act.isPending} onClick={() => run(r, 'decide', 'REJECT')} data-testid="flag-change-reject">{t('flags.reject')}</button></>}
+              {String(r.requestedBy).toLowerCase() === me && <button type="button" className="btn btn-small" disabled={act.isPending} onClick={() => run(r, 'cancel')} data-testid="flag-change-cancel">{t('flags.cancel')}</button>}
             </span>)}</td>
           </tr>))}
         </tbody>
@@ -110,6 +114,7 @@ function PendingChanges({ session }) {
 }
 
 export default function FlagsPage({ session }) {
+  const t = useT('core');
   const canConfigure = session?.permissions?.includes('core.flag.configure');
   const pageFlag = useFeatureFlag('ff.prog.p0002');
   const [q, setQ] = useState('');
@@ -186,47 +191,43 @@ export default function FlagsPage({ session }) {
 
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; System &rsaquo; Feature Flags</nav>
-      <PageHeader id="page-title" title={"Feature Flags"} actions={<><span className={`chip ${pageFlag ? 'chip-on' : 'chip-off'}`} data-testid="page-flag-chip">
-          ff.prog.p0002 is {pageFlag ? 'ON' : 'OFF'} for your company
-        </span></>} subtitle={"A flag resolves project override, then company override, then environment default, then the flag default."} />
+      <nav aria-label={t('flags.breadcrumb')} className="breadcrumb">{t('flags.administrationSystemFeatureFlags')}</nav>
+      <PageHeader id="page-title" title={t('flags.featureFlags')} actions={<><span className={`chip ${pageFlag ? 'chip-on' : 'chip-off'}`} data-testid="page-flag-chip">{t('flags.ffProgP0002Is')}{' '}{pageFlag ? t('flags.on') : t('flags.off')}{' '}{t('flags.forYourCompany')}</span></>} subtitle={t('flags.aFlagResolvesProject')} />
 
       <div className="toolbar">
         <label className="field field-inline">
-          <span className="sr-only">Search flags</span>
-          <input type="search" placeholder="Search key or description" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+          <span className="sr-only">{t('flags.searchFlags')}</span>
+          <input type="search" placeholder={t('flags.searchKeyOrDescription')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         </label>
-        <button type="button" className="btn" onClick={exportCsv} disabled={state.status !== 'ready'}>Export CSV</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={state.status !== 'ready'}>{t('flags.exportCsv')}</button>
         <button
           type="button"
           className="btn btn-primary"
           disabled={!canConfigure}
-          title={canConfigure ? '' : 'Your role does not include core.flag.configure'}
+          title={canConfigure ? '' : t('flags.yourRoleDoesNot')}
           onClick={() => { setFormError(null); addDialog.current?.showModal(); }}
-        >
-          Add override
-        </button>
+        >{t('flags.addOverride')}</button>
       </div>
       <p role="status" className="notice">{notice}</p>
       <PendingChanges session={session} />
 
       {state.status === 'loading' && (
-        <div className="skeleton" aria-busy="true" aria-label="Loading feature flags">
+        <div className="skeleton" aria-busy="true" aria-label={t('flags.loadingFeatureFlags')}>
           {[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton-row" />)}
         </div>
       )}
       {state.status === 'forbidden' && (
         <div className="state" role="alert">
-          <h2>You do not have access to feature flags</h2>
-          <p>Viewing flags needs the core.flag.view permission (System Administrator or IT Administrator). Ask a system administrator to grant it.</p>
+          <h2>{t('flags.youDoNotHave')}</h2>
+          <p>{t('flags.viewingFlagsNeedsThe')}</p>
         </div>
       )}
       {state.status === 'error' && <ErrorBox error={state.error} onRetry={load} />}
       {state.status === 'ready' && state.rows.length === 0 && (
         <div className="state">
-          <h2>No flags match</h2>
-          <p>{q ? 'Nothing matches that search.' : 'No flags have been defined yet.'}</p>
-          {q && <button type="button" className="btn" onClick={() => setQ('')}>Clear search</button>}
+          <h2>{t('flags.noFlagsMatch')}</h2>
+          <p>{q ? t('flags.nothingMatchesThatSearch') : t('flags.noFlagsHaveBeen')}</p>
+          {q && <button type="button" className="btn" onClick={() => setQ('')}>{t('flags.clearSearch')}</button>}
         </div>
       )}
       {state.status === 'ready' && state.rows.length > 0 && (
@@ -234,7 +235,7 @@ export default function FlagsPage({ session }) {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Flag</th><th>Level</th><th>Scope</th><th>Value</th><th>Last change</th><th className="num">Ver.</th></tr>
+                <tr><th>{t('flags.flag')}</th><th>{t('flags.level')}</th><th>{t('flags.scope')}</th><th>{t('flags.value')}</th><th>{t('flags.lastChange')}</th><th className="num">{t('flags.ver')}</th></tr>
               </thead>
               <tbody>
                 {state.rows.map((r) => (
@@ -250,14 +251,14 @@ export default function FlagsPage({ session }) {
                         aria-label={`${r.key} ${scopeText(r)}: ${r.enabled ? 'ON' : 'OFF'}`}
                         className={`switch ${r.enabled ? 'switch-on' : ''}`}
                         disabled={!canConfigure}
-                        title={canConfigure ? 'Toggle with a reason' : 'Your role does not include core.flag.configure'}
+                        title={canConfigure ? t('flags.toggleWithAReason') : t('flags.yourRoleDoesNot')}
                         onClick={() => openToggle(r)}
                       >
-                        <span className="switch-label">{r.enabled ? 'ON' : 'OFF'}</span>
+                        <span className="switch-label">{r.enabled ? t('flags.on') : t('flags.off')}</span>
                       </button>
                     </td>
                     <td data-label="Last change">
-                      {r.changedBy ? <>{r.changedBy}<div className="muted small">{formatDateTime(r.changedAt)}{r.remarks ? ` - ${r.remarks}` : ''}</div></> : <span className="muted">Never changed</span>}
+                      {r.changedBy ? <>{r.changedBy}<div className="muted small">{formatDateTime(r.changedAt)}{r.remarks ? ` - ${r.remarks}` : ''}</div></> : <span className="muted">{t('flags.neverChanged')}</span>}
                     </td>
                     <td data-label="Ver." className="num">{r.version}</td>
                   </tr>
@@ -266,40 +267,40 @@ export default function FlagsPage({ session }) {
             </table>
           </div>
           <div className="pager">
-            <span>{state.meta.total} flag rows, page {state.meta.page} of {state.meta.totalPages}</span>
-            <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-            <button type="button" className="btn" disabled={page >= state.meta.totalPages} onClick={() => setPage(page + 1)}>Next</button>
+            <span>{t('flags.flagRowsPageOf', { total: state.meta.total ?? '', page: state.meta.page ?? '', totalPages: state.meta.totalPages ?? '' })}</span>
+            <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('flags.previous')}</button>
+            <button type="button" className="btn" disabled={page >= state.meta.totalPages} onClick={() => setPage(page + 1)}>{t('flags.next')}</button>
           </div>
         </>
       )}
 
       <ReasonDialog dialogRef={toggleDialog} title={target ? `Turn ${target.enabled ? 'OFF' : 'ON'} ${target.key}` : ''} onSubmit={submitToggle} error={formError} busy={saving} submitLabel="Confirm change">
-        {target && <p>Scope: <strong>{levelLabel[target.level]} - {scopeText(target)}</strong>. This is written to the audit trail.</p>}
+        {target && <p>{t('flags.scope2')}{' '}<strong>{levelLabel[target.level]} - {scopeText(target)}</strong>{t('flags.thisIsWrittenTo')}</p>}
       </ReasonDialog>
 
-      <ReasonDialog dialogRef={addDialog} title="Add a flag override" onSubmit={submitAdd} error={formError} busy={saving} submitLabel="Save override">
+      <ReasonDialog dialogRef={addDialog} title={t('flags.addAFlagOverride')} onSubmit={submitAdd} error={formError} busy={saving} submitLabel="Save override">
         <label className="field">
-          <span>Flag</span>
+          <span>{t('flags.flag')}</span>
           <select name="key" required>{keys.map((k) => <option key={k}>{k}</option>)}</select>
         </label>
         <label className="field">
-          <span>Level</span>
+          <span>{t('flags.level')}</span>
           <select name="level" defaultValue="company">
-            <option value="environment">Environment default</option>
-            <option value="company">Company override</option>
-            <option value="project">Project override</option>
+            <option value="environment">{t('flags.environmentDefault')}</option>
+            <option value="company">{t('flags.companyOverride')}</option>
+            <option value="project">{t('flags.projectOverride')}</option>
           </select>
         </label>
-        <label className="field"><span>Environment (environment level)</span>
+        <label className="field"><span>{t('flags.environmentEnvironmentLevel')}</span>
           <select name="environment">{ENVIRONMENTS.map((e) => <option key={e}>{e}</option>)}</select>
         </label>
-        <label className="field"><span>Company ID (company and project levels)</span>
+        <label className="field"><span>{t('flags.companyIdCompanyAnd')}</span>
           <input name="companyId" type="number" min="1" defaultValue={session?.companyId ?? ''} />
         </label>
-        <label className="field"><span>Project ID (project level)</span>
+        <label className="field"><span>{t('flags.projectIdProjectLevel')}</span>
           <input name="projectId" type="number" min="1" />
         </label>
-        <label className="check"><input name="enabled" type="checkbox" /> Enabled</label>
+        <label className="check"><input name="enabled" type="checkbox" />{' '}{t('flags.enabled')}</label>
       </ReasonDialog>
     </section>
   );

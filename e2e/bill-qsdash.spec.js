@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
+import { evidence } from './output.js';
 
 // Part 22.08 in the browser: the quantity surveyor sees the chain in money, the variations and claims in progress, the queues and the leakage indicators for a project; a tile opens the records behind it; the back-to-back margin is hidden from the surveyor and shown to the commercial manager.
-const OUT = 'docs/erp/screenshots/bill-qsdash';
+const OUT = evidence('docs/erp/screenshots/bill-qsdash');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 test('QS dashboard: tiles, drill-down, queues, margin right', async ({ browser, request }, info) => {

@@ -4,6 +4,7 @@ import { api } from '../api/index.js';
 import Icon from '../design/Icon.jsx';
 import { FieldShell } from './fields.jsx';
 import { MONTH_NAMES, addDays, formatBusinessDate, isoOf, monthGrid, parseTypedDate, todayIst } from './dates.js';
+import { useT } from '../i18n/index.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -21,6 +22,7 @@ function useMonthHolidays(year, month, siteId) {
 
 /** A month calendar: holidays marked and named, Sundays shaded, today ringed; arrows, Page Up/Down, Home/End, Enter and Escape. */
 function Calendar({ id, value, min, max, siteId, onPick, onClose }) {
+  const t = useT('plat');
   const start = value || todayIst();
   const [focus, setFocus] = useState(start);
   const year = Number(focus.slice(0, 4));
@@ -50,9 +52,9 @@ function Calendar({ id, value, min, max, siteId, onPick, onClose }) {
   return (
     <div className="cal" role="dialog" aria-modal="false" aria-label={`Choose a date, ${MONTH_NAMES[month]} ${year}`} id={`${id}-calendar`}>
       <div className="cal-head">
-        <button type="button" className="btn btn-small" onClick={() => moveMonth(-1)} aria-label="Previous month"><Icon name="erp.action.previous" size={16} /></button>
+        <button type="button" className="btn btn-small" onClick={() => moveMonth(-1)} aria-label={t('dateField.previousMonth')}><Icon name="erp.action.previous" size={16} /></button>
         <strong aria-live="polite">{MONTH_NAMES[month]} {year}</strong>
-        <button type="button" className="btn btn-small" onClick={() => moveMonth(1)} aria-label="Next month"><Icon name="erp.action.next" size={16} /></button>
+        <button type="button" className="btn btn-small" onClick={() => moveMonth(1)} aria-label={t('dateField.nextMonth')}><Icon name="erp.action.next" size={16} /></button>
       </div>
       <table className="cal-grid" role="grid" ref={grid} onKeyDown={onKey}>
         <thead><tr>{['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => <th key={d} scope="col" abbr={d}>{d}</th>)}</tr></thead>
@@ -77,11 +79,11 @@ function Calendar({ id, value, min, max, siteId, onPick, onClose }) {
       </table>
       <div className="cal-foot">
         {monthHolidays.length > 0
-          ? <ul className="cal-holidays" aria-label="Holidays this month">{monthHolidays.map((h) => <li key={h.date}><span className="cal-dot" aria-hidden="true" /> {formatBusinessDate(h.date)}: {h.name}</li>)}</ul>
-          : <span className="muted small">{holidays.isPending ? 'Loading holidays...' : holidays.isError ? 'Holidays could not be loaded.' : 'No holidays this month.'}</span>}
+          ? <ul className="cal-holidays" aria-label={t('dateField.holidaysThisMonth')}>{monthHolidays.map((h) => <li key={h.date}><span className="cal-dot" aria-hidden="true" /> {formatBusinessDate(h.date)}: {h.name}</li>)}</ul>
+          : <span className="muted small">{holidays.isPending ? t('dateField.loadingHolidays') : holidays.isError ? t('dateField.holidaysCouldNotBe') : t('dateField.noHolidaysThisMonth')}</span>}
         <div className="actions">
-          <button type="button" className="btn btn-small" onClick={() => onPick(today)} disabled={outOfRange(today)}>Today</button>
-          <button type="button" className="btn btn-small" onClick={onClose}>Close</button>
+          <button type="button" className="btn btn-small" onClick={() => onPick(today)} disabled={outOfRange(today)}>{t('dateField.today')}</button>
+          <button type="button" className="btn btn-small" onClick={onClose}>{t('dateField.close')}</button>
         </div>
       </div>
     </div>
@@ -93,6 +95,7 @@ function Calendar({ id, value, min, max, siteId, onPick, onClose }) {
  * YYYY-MM-DD. Holidays of the place (`siteId`) are marked in the calendar. Text that is not a date stays so the error can name it.
  */
 export function DateField({ id, label, value, onChange, onBlur, error, hint, required, disabled, readOnly, min, max, siteId, demo }) {
+  const t = useT('plat');
   const [text, setText] = useState(null);
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
@@ -109,7 +112,7 @@ export function DateField({ id, label, value, onChange, onBlur, error, hint, req
     onChange(iso ?? raw);
   };
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint ?? 'DD-MMM-YYYY, for example 31-Oct-2026'} error={error} readOnly={readOnly} text={formatBusinessDate(value)}>
+    <FieldShell id={id} label={label} required={required} hint={hint ?? t('dateField.ddMmmYyyyFor')} error={error} readOnly={readOnly} text={formatBusinessDate(value)}>
       {(aria) => (
         <div className="ff-date" ref={wrap}>
           <span className={`ff-affix${disabled ? ' is-disabled' : ''}`}>
@@ -130,6 +133,7 @@ export function DateField({ id, label, value, onChange, onBlur, error, hint, req
 
 /** A period: from and to, the end never before the start. The value is { from, to }. */
 export function DateRangeField({ id, label, value = {}, onChange, error, hint, required, disabled, readOnly, siteId, demo }) {
+  const t = useT('plat');
   const v = value ?? {};
   const rangeError = v.from && v.to && /^\d{4}/.test(v.from) && /^\d{4}/.test(v.to) && v.to < v.from ? 'The end date cannot be before the start date' : null;
   if (readOnly) return <FieldShell id={id} label={label} readOnly text={v.from || v.to ? `${formatBusinessDate(v.from) || '...'} to ${formatBusinessDate(v.to) || '...'}` : ''} />;
@@ -137,8 +141,8 @@ export function DateRangeField({ id, label, value = {}, onChange, error, hint, r
     <fieldset className={`ff ff-range ${error || rangeError ? 'ff-invalid' : ''}`} data-field={id}>
       <legend className="ff-label">{label}{required && <span className="ff-req" aria-hidden="true"> *</span>}</legend>
       <div className="ff-range-row">
-        <DateField id={`${id}-from`} label="From" value={v.from} onChange={(from) => onChange({ ...v, from })} disabled={disabled} siteId={siteId} demo={demo} hint=" " />
-        <DateField id={`${id}-to`} label="To" value={v.to} onChange={(to) => onChange({ ...v, to })} min={/^\d{4}/.test(v.from ?? '') ? v.from : undefined} disabled={disabled} siteId={siteId} hint=" " />
+        <DateField id={`${id}-from`} label={t('dateField.from')} value={v.from} onChange={(from) => onChange({ ...v, from })} disabled={disabled} siteId={siteId} demo={demo} hint=" " />
+        <DateField id={`${id}-to`} label={t('dateField.to')} value={v.to} onChange={(to) => onChange({ ...v, to })} min={/^\d{4}/.test(v.from ?? '') ? v.from : undefined} disabled={disabled} siteId={siteId} hint=" " />
       </div>
       {hint && <span className="ff-hint">{hint}</span>}
       {(error || rangeError) && <span className="ff-error" role="alert">{error ?? rangeError}</span>}

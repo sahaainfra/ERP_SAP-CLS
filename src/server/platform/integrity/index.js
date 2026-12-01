@@ -179,6 +179,35 @@ export const CHECKS = [
     },
   },
   {
+    code: 'cross_company_references',
+    name: 'Records point only at their own company',
+    severity: 'Critical',
+    description: 'A row\'s project_id must name a project of the row\'s own company, and a company_id without a foreign key must name a company that exists (PACK-46, D-003).',
+    run({ db, tables }) {
+      const has = (n) => tables.some((t) => t.name === n);
+      if (!has('org_projects') || !has('org_companies')) return { checked: 0, failures: 0, samples: [] };
+      let checked = 0;
+      let failures = 0;
+      const samples = [];
+      for (const t of tables) {
+        if (!t.has('company_id') || t.name === 'org_companies') continue;
+        if (t.has('project_id') && t.name !== 'org_projects') {
+          checked++;
+          const bad = db.prepare(`SELECT COUNT(*) AS n, MIN(x.rowid) AS first FROM ${ident(t.name)} x JOIN org_projects p ON p.id = x.project_id WHERE x.project_id IS NOT NULL AND p.company_id <> x.company_id`).get();
+          failures += bad.n;
+          if (bad.n > 0 && samples.length < SAMPLE_LIMIT) samples.push({ table: t.name, id: bad.first, rows: bad.n, problem: 'project of another company' });
+        }
+        if (!t.fks.some((f) => f.from === 'company_id')) {
+          checked++;
+          const bad = db.prepare(`SELECT COUNT(*) AS n, MIN(rowid) AS first FROM ${ident(t.name)} WHERE company_id IS NOT NULL AND company_id NOT IN (SELECT id FROM org_companies)`).get();
+          failures += bad.n;
+          if (bad.n > 0 && samples.length < SAMPLE_LIMIT) samples.push({ table: t.name, id: bad.first, rows: bad.n, problem: 'no such company' });
+        }
+      }
+      return { checked, failures, samples };
+    },
+  },
+  {
     code: 'invalid_status_values',
     name: 'Status values are valid',
     severity: 'High',

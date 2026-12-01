@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { evidence } from './output.js';
 
 import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 28.03 (AC-01, T-01, T-UI-01, T-UI-02): Forecasts & Anomalies on a 1280 px desktop and a 360 px phone — the procurement manager sees the
@@ -82,7 +83,7 @@ test('Forecasts & Anomalies: official rate forecast with range and labels, anoma
   await expect(page.getByTestId('af-points').locator('tr[data-kind="FORECAST"]')).toHaveCount(6);
   await expect(page.getByTestId('af-points').locator('tr[data-kind="CALCULATED"]').first()).toContainText('Calculated');
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/28.03/${phone ? 'mobile' : 'desktop'}-forecasts-anomalies.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.03/${phone ? 'mobile' : 'desktop'}-forecasts-anomalies.png`), fullPage: true });
   await checkAppearance(page);
 
   // T-01: the purchase rate flagged by the detection; the procurement manager confirms it with a note
@@ -105,6 +106,6 @@ test('Forecasts & Anomalies: official rate forecast with range and labels, anoma
   await expect(page.getByTestId('af-bt-mape')).toContainText('%');
   await expect(page.getByTestId('af-backtest-rows').locator('tbody tr').first()).toBeVisible();
   await noOverflow();
-  await page.screenshot({ path: `docs/erp/screenshots/28.03/${phone ? 'mobile' : 'desktop'}-model-backtesting.png`, fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/28.03/${phone ? 'mobile' : 'desktop'}-model-backtesting.png`), fullPage: true });
   expect(errors).toEqual([]);
 });

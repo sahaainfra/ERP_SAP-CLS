@@ -3,6 +3,7 @@ import { QueryState, can, usePageTitle } from '../../core/pages/ui.jsx';
 import { useOrgTree } from '../api/org.js';
 import OrgList, { StatusChip, labelOf } from '../components/OrgList.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { useT } from '../../../platform/i18n/index.js';
 
 const TYPES = [['COST', 'Cost centre'], ['PROFIT', 'Profit centre']];
 const LINKS = [['DEPARTMENT', 'Department'], ['PROJECT', 'Project'], ['SITE', 'Site']];
@@ -30,31 +31,33 @@ const Branch = ({ nodes }) => (
 );
 
 function Hierarchy() {
+  const t = useT('iam');
   const tree = useOrgTree();
   const nodes = tree.data?.costCentres ?? [];
   return (
     <>
       <QueryState query={tree} what="the hierarchy" permission="org.view" />
-      {tree.data && (nodes.length === 0 ? <div className="state"><h2>No cost or profit centres</h2><p>Add the first one from the list view.</p></div> : <Branch nodes={nodes} />)}
+      {tree.data && (nodes.length === 0 ? <div className="state"><h2>{t('costCentres.noCostOrProfit')}</h2><p>{t('costCentres.addTheFirstOne')}</p></div> : <Branch nodes={nodes} />)}
     </>
   );
 }
 
 export default function CostCentresPage({ session }) {
-  usePageTitle('Cost & Profit Centres');
+  const t = useT('iam');
+  usePageTitle(t('costCentres.costProfitCentres'));
   const [view, setView] = useState('list');
   return (
     <section aria-labelledby="page-title">
-      <nav aria-label="Breadcrumb" className="breadcrumb">Administration &rsaquo; Organisation &rsaquo; Cost &amp; Profit Centres</nav>
-      <PageHeader id="page-title" title={"Cost & Profit Centres"} />
-      <div role="tablist" aria-label="Views" className="actions">
+      <nav aria-label={t('costCentres.breadcrumb')} className="breadcrumb">{t('costCentres.administrationOrganisationCostProfit')}</nav>
+      <PageHeader id="page-title" title={t('costCentres.costProfitCentres')} />
+      <div role="tablist" aria-label={t('costCentres.views')} className="actions">
         {[['list', 'List'], ['hierarchy', 'Hierarchy']].map(([id, label]) => (
           <button key={id} type="button" role="tab" id={`cctab-${id}`} aria-selected={view === id} className={`btn${view === id ? ' btn-primary' : ''}`} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>
       <div role="tabpanel" aria-labelledby={`cctab-${view}`}>
         {view === 'list'
-          ? <OrgList entity="cost-centres" title="Cost centres" noun="cost centre" columns={COLUMNS} fields={FIELDS} canManage={can(session, 'org.costcentre.manage')} filters={[{ name: 'type', label: 'Kind', options: TYPES }, { name: 'linkedType', label: 'Mapped to', options: LINKS }]} hint="Cost and profit centres form a hierarchy and can be mapped to a department, a project or a site." />
+          ? <OrgList entity="cost-centres" title={t('costCentres.costCentres')} noun="cost centre" columns={COLUMNS} fields={FIELDS} canManage={can(session, 'org.costcentre.manage')} filters={[{ name: 'type', label: 'Kind', options: TYPES }, { name: 'linkedType', label: 'Mapped to', options: LINKS }]} hint="Cost and profit centres form a hierarchy and can be mapped to a department, a project or a site." />
           : <Hierarchy />}
       </div>
     </section>

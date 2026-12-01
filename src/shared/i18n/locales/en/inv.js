@@ -1293,4 +1293,12 @@ export default {
   "md.vsMonthEnd": "against last month end",
   "md.wastageHint": "allowed {a} · {n} material(s) over",
   "md.widestGap": "Widest gap",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "gateEntry.kg": "kg",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "gateExit.gp": "GP:…",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "scrap.kg": "kg",
+  // audit AUD-DEF-016 (scripts/i18n_move.mjs)
+  "stockPosting.stACemOpc53": "ST-A, CEM-OPC53, 100, 380, BATCH1",
 };
