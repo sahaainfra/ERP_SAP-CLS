@@ -23,3 +23,21 @@
 
 ## If a step fails
 The pipeline stops before the switch: the active slot keeps serving, the new migrations are undone (down-migrations, else the restore point), and the failed deployment is recorded with its reason. Nothing else to do but read the reason in the deployment's steps.
+
+## Image pipeline (PACK-50)
+
+`.github/workflows/release.yml` runs after a green CI run on `main` (or by hand):
+
+1. **image** builds the Docker image once from that commit (`BUILD_ID=sha-<12 hex>`), pushes it to `ghcr.io/<owner>/erp` and passes on
+   its digest; every later job uses that digest, never a rebuild.
+2. **notes** writes the release notes from the commits (`scripts/release.mjs patch --dry-run`) to the run summary and an artifact.
+3. **staging** runs `infra/deploy/deploy_image.sh deploy staging <digest>` on the staging host over SSH (the script remembers the running
+   image and how many migrations the new one adds), then `scripts/remote_smoke.mjs` (health, readiness with `HEALTH_TOKEN`, the build in
+   `/api/v1/core/about` with `ERP_SMOKE_TOKEN`). A failed smoke test runs `deploy_image.sh rollback staging`: the new image's down
+   scripts revert its migrations, then the previous image starts.
+4. **production** waits for the approval of the reviewers of the `production` environment, then does the same with the same digest.
+5. **rollback** (manual run with `rollback: staging|production`) rolls an environment back to its previous image the same way.
+
+Until the owner creates the hosts and the GitHub environments (D-009), the deploy jobs are skipped (`vars.STAGING_URL` /
+`vars.PRODUCTION_URL` empty) and only the image and the notes are made. The down scripts of a release are proven on a copy of a
+populated database by `node scripts/rollback_drill.mjs` (PACK-50) and the mechanism by `npm run rehearse`.
