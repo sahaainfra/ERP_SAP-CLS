@@ -17,6 +17,7 @@ const MonthlyClose = lazyPage(() => import('./MonthlyClose.jsx'), 'MonthlyClose'
 const ExecutionIntelligence = lazyPage(() => import('./Execution.jsx'), 'ExecutionIntelligence');
 const MorningReport = lazyPage(() => import('./MorningReport.jsx'), 'MorningReport');
 const ReportArchive = lazyPage(() => import('./MorningReport.jsx'), 'ReportArchive');
+const GovernedReports = lazyPage(() => import('./Governed.jsx'), 'GovernedReports');
 
 registerModule({
   code: 'bi', label: 'Reports',
@@ -34,6 +35,7 @@ registerModule({
     { path: '/bi/morning-reports', label: 'Report Archive', labelHi: 'रिपोर्ट संग्रह', icon: 'erp.insights.rb', permission: 'bi.morning_report.view', flag: 'ff.bi.p2705', Page: ReportArchive },
     { path: '/bi/metrics', label: 'Metric Catalogue', icon: 'erp.insights.rb', permission: 'bi.metric.catalogue.view', flag: 'ff.bi.p2703', Page: MetricCatalogue },
     { path: '/bi/reports', label: 'Report Catalogue', icon: 'erp.insights.rb', flag: 'ff.bi.p2701', Page: ReportCatalogue },
+    { path: '/bi/governed', label: 'Governed Reports', labelHi: 'नियंत्रित रिपोर्ट', icon: 'erp.insights.rb', flag: 'ff.bi.pack62', Page: GovernedReports },
     { path: '/bi/builder', label: 'Report Builder', icon: 'erp.insights.rb', permission: 'proj.project.view', flag: 'ff.bi.p2702', Page: ReportBuilder },
     { path: '/bi/subscriptions', label: 'Report Subscriptions', icon: 'erp.insights.rb', permission: 'proj.project.export', flag: 'ff.bi.p2701', Page: ReportSubscriptions },
     { path: '/bi/usage', label: 'Report Usage', icon: 'erp.insights.rb', permission: 'core.audit.view', flag: 'ff.bi.p2701', Page: ReportUsage },
