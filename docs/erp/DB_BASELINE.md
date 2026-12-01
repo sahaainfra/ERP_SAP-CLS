@@ -34429,6 +34429,42 @@ Indexes:
 - ix_stat_bocw_months_filing_id: filing_id
 - ux_stat_bocw_months (unique): company_id, org_project_id, period
 
+## stat_citations
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER |  |  |  |
+| source_table | TEXT | yes |  |  |
+| source_key | TEXT | yes |  |  |
+| title | TEXT | yes |  |  |
+| issuer | TEXT | yes |  |  |
+| notification | TEXT |  |  |  |
+| url | TEXT |  |  |  |
+| effective_from | TEXT | yes |  |  |
+| verification | TEXT | yes |  |  |
+| verified_on | TEXT |  |  |  |
+| notes | TEXT |  |  |  |
+| created_by | TEXT | yes |  | 'system' |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| deleted_at | TEXT |  |  |  |
+| is_active | INTEGER | yes |  | 1 |
+| version | INTEGER | yes |  | 1 |
+| source_type | TEXT | yes |  | 'api' |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+
+Foreign keys: company_id -> org_companies(id)
+
+Indexes:
+- ix_stat_citations_company_id: company_id
+- ux_stat_citations_key (unique): , source_table, source_key
+
 ## stat_filings
 
 | Column | Type | Not null | Key | Default |

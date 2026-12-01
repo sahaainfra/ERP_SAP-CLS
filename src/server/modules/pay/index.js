@@ -53,7 +53,7 @@ for (const [type, description] of [
 ]) eventTypes.define({ type, version: 1, schema, owner: 'pay', description });
 
 integrityRegistry.register({
-  companyOptional: ['pay_components', 'pay_statutory_params', 'stat_rules', 'pay_fnf_rules'],
+  companyOptional: ['pay_components', 'pay_statutory_params', 'stat_rules', 'pay_fnf_rules', 'stat_citations'],
   statuses: { pay_fnf: Object.keys(STATUS), stat_filings: Object.keys(STATUS), pay_assignments: Object.keys(STATUS), pay_statutory_params: Object.keys(STATUS), pay_runs: Object.keys(STATUS), pay_wage_runs: Object.keys(STATUS) },
   uniqueKeys: [{ table: 'pay_fnf', columns: ['company_id', 'doc_no'] }, { table: 'pay_transfers', columns: ['company_id', 'doc_no'] }, { table: 'stat_filings', columns: ['company_id', 'doc_no'] }, { table: 'pay_assignments', columns: ['company_id', 'doc_no'] }, { table: 'pay_runs', columns: ['company_id', 'doc_no'] }, { table: 'pay_wage_runs', columns: ['company_id', 'doc_no'] }, { table: 'pay_contractor_wage_checks', columns: ['company_id', 'doc_no'] }],
 });
@@ -123,7 +123,7 @@ export const pay = {
   routePrefix: '/api/v1/pay',
   ownerPart: '24.01',
   status: 'Pay components with formulas of the calculation engine and Code-on-Wages classes; salary structures with the CTC breakup; employee pay assignments and revisions (HRMGR -> CFO, the director for senior grades) with arrears; statutory parameters by date and state (PAY -> CFO); the payroll calendar.',
-  tables: ['pay_fnf', 'pay_payslips', 'pay_transfers', 'pay_transfer_lines', 'pay_fnf_rules', 'stat_filings', 'stat_registers', 'stat_rules', 'stat_bocw_months', 'pay_components', 'pay_structures', 'pay_assignments', 'pay_arrears', 'pay_statutory_params', 'pay_calendar', 'pay_runs', 'pay_run_lines', 'pay_inputs', 'pay_tax_declarations', 'pay_wage_runs', 'pay_wage_lines', 'pay_contractor_wage_checks'],
+  tables: ['pay_fnf', 'pay_payslips', 'pay_transfers', 'pay_transfer_lines', 'pay_fnf_rules', 'stat_filings', 'stat_registers', 'stat_rules', 'stat_citations', 'stat_bocw_months', 'pay_components', 'pay_structures', 'pay_assignments', 'pay_arrears', 'pay_statutory_params', 'pay_calendar', 'pay_runs', 'pay_run_lines', 'pay_inputs', 'pay_tax_declarations', 'pay_wage_runs', 'pay_wage_lines', 'pay_contractor_wage_checks'],
   resources: ['posting', 'transfers', 'payslips', 'fnf', 'stat', 'components', 'structures', 'assignments', 'arrears', 'statutory-params', 'calendar', 'employees', 'runs', 'inputs', 'declarations', 'wage-runs', 'wage-register', 'wage-checks'],
   mount(api, { db, config: appConfig }) {
     if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pay_components'").get()) return;
