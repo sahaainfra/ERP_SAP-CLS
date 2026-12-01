@@ -2775,6 +2775,96 @@ Indexes:
 - ix_bd_stage_log_opportunity: opportunity_id
 - ix_bd_stage_log_company_id: company_id
 
+## bi_dataset_certs
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| dataset_code | TEXT | yes |  |  |
+| dataset_version | INTEGER | yes |  |  |
+| status | TEXT | yes |  |  |
+| request_id | INTEGER |  |  |  |
+| cert_no | INTEGER | yes |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: request_id -> core_change_requests(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_bi_dataset_certs_request: request_id
+- sqlite_autoindex_bi_dataset_certs_1 (unique): company_id, dataset_code, dataset_version, cert_no
+
+## bi_dataset_refreshes
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| dataset_code | TEXT | yes |  |  |
+| dataset_version | INTEGER | yes |  |  |
+| period | TEXT | yes |  |  |
+| captured_at | TEXT | yes |  |  |
+| row_count | INTEGER | yes |  | 0 |
+| status | TEXT | yes |  | 'COMPLETE' |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: company_id -> org_companies(id)
+
+Indexes:
+- sqlite_autoindex_bi_dataset_refreshes_1 (unique): company_id, dataset_code, dataset_version, period
+
+## bi_dataset_snapshots
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| refresh_id | INTEGER | yes |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| dims_json | TEXT | yes |  |  |
+| measures_json | TEXT | yes |  |  |
+| status | TEXT | yes |  | 'CAPTURED' |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: site_id -> org_sites(id), project_id -> org_projects(id), refresh_id -> bi_dataset_refreshes(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_bi_dataset_snapshots_company_id: company_id
+- ix_bi_dataset_snapshots_site: site_id
+- ix_bi_dataset_snapshots_project: project_id
+- ix_bi_dataset_snapshots_refresh: refresh_id
+
 ## bi_domain_observations
 
 | Column | Type | Not null | Key | Default |
@@ -2836,6 +2926,37 @@ Foreign keys: company_id -> org_companies(id)
 Indexes:
 - ix_bi_domain_refreshes_company_status: company_id, status
 - sqlite_autoindex_bi_domain_refreshes_1 (unique): company_id, metric_code, dataset_version, period
+
+## bi_governed_reports
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| owner_user | TEXT | yes |  |  |
+| name | TEXT | yes |  |  |
+| dataset_code | TEXT | yes |  |  |
+| dataset_version | INTEGER | yes |  |  |
+| definition_json | TEXT | yes |  |  |
+| shared_roles_json | TEXT | yes |  | '[]' |
+| status | TEXT | yes |  | 'ACTIVE' |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: company_id -> org_companies(id)
+
+Indexes:
+- ix_bi_governed_reports_status: company_id, status
+- ix_bi_governed_reports_owner: company_id, owner_user
 
 ## bi_metrics
 
@@ -2924,6 +3045,74 @@ Foreign keys: company_id -> org_companies(id)
 Indexes:
 - ix_bi_refresh_log_company_status: company_id, status
 - sqlite_autoindex_bi_refresh_log_1 (unique): company_id, period, dataset_version
+
+## bi_report_deliveries
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| schedule_id | INTEGER | yes |  |  |
+| report_id | INTEGER | yes |  |  |
+| recipient_user | TEXT | yes |  |  |
+| channel | TEXT | yes |  |  |
+| comm_message_id | INTEGER |  |  |  |
+| row_count | INTEGER | yes |  | 0 |
+| scheduled_for | TEXT | yes |  |  |
+| status | TEXT | yes |  |  |
+| detail | TEXT |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: comm_message_id -> comm_messages(id), report_id -> bi_governed_reports(id), schedule_id -> bi_report_schedules(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_bi_report_deliveries_status: company_id, status
+- ix_bi_report_deliveries_message: comm_message_id
+- ix_bi_report_deliveries_report: report_id
+- ix_bi_report_deliveries_schedule: schedule_id
+
+## bi_report_schedules
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| report_id | INTEGER | yes |  |  |
+| owner_user | TEXT | yes |  |  |
+| target_kind | TEXT | yes |  |  |
+| target_role | TEXT |  |  |  |
+| frequency | TEXT | yes |  |  |
+| channel | TEXT | yes |  |  |
+| next_run_at | TEXT | yes |  |  |
+| last_run_at | TEXT |  |  |  |
+| status | TEXT | yes |  | 'ACTIVE' |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: report_id -> bi_governed_reports(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_bi_report_schedules_due: company_id, status, next_run_at
+- ix_bi_report_schedules_report: report_id
 
 ## bill_advance_recoveries
 
