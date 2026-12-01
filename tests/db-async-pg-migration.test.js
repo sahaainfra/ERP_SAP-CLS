@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { openDatabase, migrateUp } from '../src/server/platform/db/index.js';
 import { writeAudit } from '../src/server/platform/audit/index.js';
+import { verifyChain } from '../src/server/platform/audit/chain.js';
+import { DatabaseSync } from 'node:sqlite';
 import { postgresDriver, postgresPool } from '../src/server/platform/db/async.js';
 import { rlsStatements } from '../scripts/lib/pg_rls.mjs';
 
@@ -76,4 +78,16 @@ test('a migrated database with awkward values copies to PostgreSQL with every ta
   } finally {
     await pg.close();
   }
+
+  // D-921: the way back after writes. The row inserted on PostgreSQL above comes back to SQLite with every table equal.
+  const back = join(dir, 'back.sqlite');
+  const r = spawnSync(process.execPath, ['scripts/pg_to_sqlite.mjs', '--from', PG_URL, '--schema', schema, '--template', file, '--out', back, '--report', join(dir, 'back.json')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const rev = JSON.parse(readFileSync(join(dir, 'back.json'), 'utf8')).summary;
+  assert.equal(rev.matched, rev.tables);
+  const sq = new DatabaseSync(back, { readOnly: true });
+  assert.equal(sq.prepare("SELECT COUNT(*) AS n FROM core_holiday_calendars WHERE code = 'NEW'").get().n, 1, 'the row written on PostgreSQL is back');
+  assert.equal(verifyChain(sq).ok, true, 'the audit chain verifies in SQLite again');
+  assert.equal(sq.prepare("SELECT legal_name FROM org_companies WHERE id = 501").get().legal_name, 'అక్మే నిర్మాణ ప్రైవేట్ లిమిటెడ్');
+  sq.close();
 });

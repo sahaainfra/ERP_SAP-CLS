@@ -7,7 +7,9 @@
 //               so a changed text, number or time breaks it), the holiday service read for every company, the outbox readable
 //  4. rls       (--rls) row-level security by company applied to the copy and checked: a non-owner role with a company set sees no
 //               row of another company in any table
-//  5. rollback  the frozen copy is unchanged (same SHA-256): going back is pointing the application at it again
+//  5. rollback  the frozen copy is unchanged (same SHA-256): going back before writes is pointing the application at it again
+//  6. reverse   (D-921) a holiday calendar written on PostgreSQL as after the switch, then the schema copied back to a new SQLite database
+//               (scripts/pg_to_sqlite.mjs): every table equal, the new rows present, the audit chain verified by the SQLite verifier
 // Downtime = freeze + migrate + smoke (the application restart is added from the DR drill; the application cannot start on PostgreSQL
 // yet, ADR-809). Writes reports/pg-rehearsal.json and appends a row to the log.
 import { createHash } from 'node:crypto';
@@ -17,7 +19,7 @@ import { cpus, platform, arch } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { postgresDriver, postgresPool } from '../src/server/platform/db/async.js';
-import { GENESIS, hashOf } from '../src/server/platform/audit/chain.js';
+import { GENESIS, hashOf, verifyChain } from '../src/server/platform/audit/chain.js';
 import { createHolidayService } from '../src/server/modules/core/holidays/service.js';
 import { rlsStatements } from './lib/pg_rls.mjs';
 
@@ -109,6 +111,30 @@ if (args.includes('--rls')) {
 }
 await adb.close();
 
+// 6. rollback after writes (D-921): changes made on PostgreSQL after the switch, copied back into a new SQLite database and checked there
+await timed('reverse', async () => {
+  const w = postgresDriver(await postgresPool(url, { schema, max: 2 }));
+  const company = (await w.one('SELECT MIN(id) AS id FROM org_companies')).id;
+  const svc = createHolidayService({ db: null, adb: w });
+  const actor = { user: 'rehearsal.after-switch', roles: [], companyId: company, grants: { perms: ['core.holiday.configure'] } };
+  const cal = await svc.createCalendar(actor, { code: `RB-${Date.now().toString(36).toUpperCase()}`, name: 'Written on PostgreSQL after the switch' }, 'rehearsal');
+  await svc.addHoliday(actor, cal.id, { date: '2027-01-26', name: 'Republic Day', type: 'national' }, 'rehearsal');
+  await w.close();
+  const back = resolve(work, 'rolled-back.sqlite');
+  for (const f of [back, `${back}-wal`, `${back}-shm`]) if (existsSync(f)) rmSync(f);
+  const p = spawnSync(process.execPath, ['scripts/pg_to_sqlite.mjs', '--from', url, '--schema', schema, '--template', frozen, '--out', back, '--report', resolve(work, 'reverse.json')], { encoding: 'utf8' });
+  process.stdout.write(p.stdout);
+  const rev = JSON.parse(readFileSync(resolve(work, 'reverse.json'), 'utf8')).summary;
+  const sq = new DatabaseSync(back, { readOnly: true });
+  const found = sq.prepare('SELECT COUNT(*) AS n FROM core_holidays WHERE calendar_id = ?').get(cal.id).n;
+  const chain = verifyChain(sq);
+  sq.close();
+  r.reverse = rev;
+  r.checks.reverse = p.status === 0 && found === 1 && chain.ok
+    ? `ok (${rev.matched}/${rev.tables} tables back in SQLite with equal counts and checksums; the rows written on PostgreSQL are there; audit chain verifies in SQLite: ${chain.checked} entries)`
+    : `FAILED (exit ${p.status}, rows found ${found}, chain ${chain.ok ? 'ok' : chain.problem})`;
+});
+
 // 5. rollback: the frozen copy is the way back
 r.checks.rollback = sha(frozen) === r.frozenSha ? 'ok (frozen SQLite copy unchanged: pointing the application back at it is the rollback)' : 'FAILED (frozen copy changed)';
 
@@ -128,10 +154,10 @@ await versionDb.close();
 if (logPath && !args.includes('--no-log')) {
   if (!existsSync(logPath)) {
     mkdirSync(dirname(logPath), { recursive: true });
-    writeFileSync(logPath, '# PostgreSQL cut-over rehearsal log (PACK-55)\n\nOne row per run of `scripts/pg_rehearsal.mjs`; the full report of the latest is `reports/pg-rehearsal.json`. Runbook: `docs/erp/runbooks/postgres-cutover.md`.\n\n| Date (UTC) | Host | Code | PostgreSQL | Source | DB MB | Rows | Tables matched | FK orphans | Prepare (before) | Freeze | Migrate | Smoke | Downtime | RLS | Result |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n');
+    writeFileSync(logPath, '# PostgreSQL cut-over rehearsal log (PACK-55)\n\nOne row per run of `scripts/pg_rehearsal.mjs`; the full report of the latest is `reports/pg-rehearsal.json`. Runbook: `docs/erp/runbooks/postgres-cutover.md`.\n\n| Date (UTC) | Host | Code | PostgreSQL | Source | DB MB | Rows | Tables matched | FK orphans | Prepare (before) | Freeze | Migrate | Smoke | Downtime | RLS | Way back after writes | Result |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n');
   }
   const s = (ms) => `${(ms / 1000).toFixed(1)} s`;
-  appendFileSync(logPath, `| ${r.startedAt.slice(0, 16).replace('T', ' ')} | ${platform()} ${arch()}, ${cpus().length} CPUs, Node ${process.version} | ${code} | ${pgVersion} | ${opt('label', 'copy of ' + source.replace(`${process.cwd()}/`, ''))} | ${r.sizeMb} | ${r.migration.rows.toLocaleString('en-IN')} | ${r.migration.matched}/${r.migration.tables} | ${r.migration.orphanedForeignKeys} | ${s(r.steps.prepare)} | ${s(r.steps.freeze)} | ${s(r.steps.migrate)} | ${s(r.steps.smoke)} | **${s(r.downtimeMs)}** | ${r.checks.rls ? (r.checks.rls.startsWith('ok') ? 'no leak' : 'LEAK') : 'not run'} | ${r.ok ? 'PASS' : 'FAIL'} |\n`);
+  appendFileSync(logPath, `| ${r.startedAt.slice(0, 16).replace('T', ' ')} | ${platform()} ${arch()}, ${cpus().length} CPUs, Node ${process.version} | ${code} | ${pgVersion} | ${opt('label', 'copy of ' + source.replace(`${process.cwd()}/`, ''))} | ${r.sizeMb} | ${r.migration.rows.toLocaleString('en-IN')} | ${r.migration.matched}/${r.migration.tables} | ${r.migration.orphanedForeignKeys} | ${s(r.steps.prepare)} | ${s(r.steps.freeze)} | ${s(r.steps.migrate)} | ${s(r.steps.smoke)} | **${s(r.downtimeMs)}** | ${r.checks.rls ? (r.checks.rls.startsWith('ok') ? 'no leak' : 'LEAK') : 'not run'} | ${r.checks.reverse?.startsWith('ok') ? `ok, ${s(r.steps.reverse)}` : 'FAILED'} | ${r.ok ? 'PASS' : 'FAIL'} |\n`);
 }
 console.log(JSON.stringify({ ok: r.ok, sizeMb: r.sizeMb, steps: r.steps, downtimeMs: r.downtimeMs, checks: r.checks }, null, 1));
 process.exit(r.ok ? 0 : 1);

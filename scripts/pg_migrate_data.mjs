@@ -7,14 +7,14 @@
 //  2. copy     every table in foreign-key order, in batches, with the foreign-key and other triggers held off for the load
 //              (session_replication_role = replica: rows arrive exactly as they are, identity values included)
 //  3. sequences each identity column continues after the highest id copied
-//  4. verify   per table: the row count and a checksum over every value, computed the same way on both sides (order-independent:
+//  4. verify   per table (read through a cursor, D-922): the row count and a checksum over every value, the same way on both sides (order-independent:
 //              the sum of each row's SHA-256), and every foreign key checked for rows pointing nowhere
 // Each step is timed; the report is the evidence the cut-over runbook (docs/erp/runbooks/postgres-cutover.md) asks for.
-import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { translateSchema } from './lib/pg_schema.mjs';
+import { MOD, copyColumns, fromSqlite, pgChecksum, pgColumns, rowHash } from './lib/pg_copy.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d = null) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
@@ -50,24 +50,8 @@ if (args.includes('--schema-only')) {
   process.exit(0);
 }
 
-// ---- canonical values: the same text whichever side a value comes from
-const canon = (v) => {
-  if (v === null || v === undefined) return '\u0000';
-  if (v instanceof Uint8Array) return `x${Buffer.from(v).toString('hex')}`;
-  if (typeof v === 'bigint' || typeof v === 'number') return `n${String(v)}`;
-  if (typeof v === 'boolean') return `n${v ? 1 : 0}`;
-  return `s${v}`;
-};
-const MOD = 1n << 64n;
-const rowHash = (vals) => BigInt(`0x${createHash('sha256').update(vals.map(canon).join('\u0001')).digest('hex').slice(0, 16)}`);
-
 // PostgreSQL column types decide how a SQLite value is written (a number in a TEXT column becomes its text, as SQLite reads it back)
-const pgTypes = new Map();
-for (const r of (await client.query('SELECT table_name, column_name, data_type, is_generated FROM information_schema.columns WHERE table_schema = $1', [schema])).rows) {
-  if (!pgTypes.has(r.table_name)) pgTypes.set(r.table_name, new Map());
-  pgTypes.get(r.table_name).set(r.column_name, { type: r.data_type, generated: r.is_generated === 'ALWAYS' });
-}
-const numericType = (t) => ['bigint', 'integer', 'smallint', 'double precision', 'numeric', 'real'].includes(t);
+const pgTypes = await pgColumns(client, schema);
 
 // ---- 2. copy
 const tables = translated.tables;
@@ -76,7 +60,7 @@ await time('copy', async () => {
   for (const t of tables) {
     const types = pgTypes.get(t);
     if (!types) { report.problems.push({ step: 'copy', object: t, problem: 'no such table in PostgreSQL' }); continue; }
-    const cols = [...types.entries()].filter(([, c]) => !c.generated).map(([n]) => n);
+    const cols = copyColumns(types);
     const started = performance.now();
     const sel = src.prepare(`SELECT ${cols.map((c) => `"${c}"`).join(', ')} FROM "${t}"`);
     sel.setReadBigInts(true);
@@ -92,7 +76,7 @@ await time('copy', async () => {
     };
     await client.query('BEGIN');
     for (const r of sel.iterate()) {
-      rows += 1; sum = (sum + rowHash(cols.map((c) => normal(r[c], types.get(c).type)))) % MOD;
+      rows += 1; sum = (sum + rowHash(cols.map((c) => fromSqlite(r[c], types.get(c).type)))) % MOD;
       batch.push(r);
       if (batch.length >= per) await flush();
     }
@@ -109,16 +93,6 @@ function toPg(v, type) {
   if (v instanceof Uint8Array) return type === 'bytea' ? Buffer.from(v) : Buffer.from(v).toString('utf8');
   return v;
 }
-/** The value as PostgreSQL will hand it back for that column type, for the source-side checksum. */
-function normal(v, type) {
-  if (v === null || v === undefined) return null;
-  if (numericType(type)) return typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
-  if (type === 'bytea') return v;
-  if (typeof v === 'bigint' || typeof v === 'number') return String(v);
-  if (v instanceof Uint8Array) return Buffer.from(v).toString('utf8');
-  return v;
-}
-
 // ---- 3. sequences
 await time('sequences', async () => {
   const ids = (await client.query("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = $1 AND is_identity = 'YES'", [schema])).rows;
@@ -128,19 +102,8 @@ await time('sequences', async () => {
 // ---- 4. verify
 await time('verify', async () => {
   for (const row of report.tables) {
-    const types = pgTypes.get(row.table);
-    const cols = [...types.entries()].filter(([, c]) => !c.generated).map(([n]) => n);
-    const r = await client.query(`SELECT ${cols.map((c) => `"${c}"`).join(', ')} FROM "${row.table}"`);
-    let sum = 0n;
-    const back = (c, v) => {
-      if (v === null) return null;
-      const t = types.get(c).type;
-      if (t === 'bigint') return BigInt(v);
-      if (t === 'numeric') return Number(v);
-      return v;
-    };
-    for (const x of r.rows) sum = (sum + rowHash(cols.map((c) => back(c, x[c])))) % MOD;
-    row.targetRows = r.rowCount; row.targetChecksum = sum.toString(16);
+    const t = await pgChecksum(client, row.table, pgTypes.get(row.table)); // through a cursor (D-922)
+    row.targetRows = t.rows; row.targetChecksum = t.checksum;
     row.match = row.targetRows === row.rows && row.targetChecksum === row.sourceChecksum;
     if (!row.match) report.problems.push({ step: 'verify', object: row.table, problem: `rows ${row.rows} -> ${row.targetRows}, checksum ${row.sourceChecksum} -> ${row.targetChecksum}` });
   }
