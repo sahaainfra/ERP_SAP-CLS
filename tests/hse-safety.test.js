@@ -74,6 +74,11 @@ test('FR-04 T-01 the contractor safety score from live data: inductions, PPE pas
   await r.call(U.se, 'POST', '/incidents', { projectId: r.A, siteId: r.site, incidentType: 'INJURY', occurredAt: new Date(Date.now() + 5.5 * 3600_000 - 3_600_000).toISOString().slice(0, 16), description: 'Worker B cut a finger on a bar end', persons: [{ kind: 'WORKER', id: b.id, name: 'Worker B', role: 'INJURED' }] }).catch(() => null);
   const res = (await r.call(U.pm, 'GET', '/contractor-scores')).json.data; const row = res.rows.find((x) => x.partnerId === sub); const cl = res.rows.find((x) => x.partnerId === clean);
   assert.deepEqual([row.workers, row.inductionPct, row.ppePct, row.violations], [2, 50, 50, 2]); assert.equal(cl.score, 100, 'inducted, PPE in date, no findings'); assert.equal(row.score, Math.round(50 * 0.3 + 50 * 0.2 + 50 - 10 - 15 * row.incidents), 'score = 0.3 x induction + 0.2 x PPE + 50 - 5 x violations - 15 x incidents'); assert.equal(cl.band, 'A');
+  // D-900: a finding made at 00:30 on 1 December in India (19:00 UTC on 30 November) counts in December, not in November
+  r.d.prepare("UPDATE hse_observations SET created_at = '2026-11-30T19:00:00.000Z' WHERE responsible_id = ?").run(sub);
+  const month = async (p) => (await r.call(U.pm, 'GET', `/contractor-scores?period=${p}`)).json.data.rows.find((x) => x.partnerId === sub).violations;
+  assert.deepEqual([await month('2026-11'), await month('2026-12')], [0, 2]);
+  r.d.prepare("UPDATE hse_observations SET created_at = datetime('now') WHERE responsible_id = ?").run(sub);
   r.setParam('hse.contractor.weight_violation', '10', 'integer'); assert.equal((await r.call(U.pm, 'GET', '/contractor-scores')).json.data.rows.find((x) => x.partnerId === sub).score, row.score - 10);
   const pub = hseOf(r.d).svc.scores.publish(1); assert.ok(pub.published >= 2); assert.equal(hseOf(r.d).svc.scores.publish(1).published, pub.published, 'idempotent'); assert.equal(r.d.prepare('SELECT COUNT(*) AS n FROM hse_contractor_scores').get().n, pub.published); await r.drain(); assert.ok(r.events('hse.contractor_score.published').length >= 2);
   const csv = await r.api.raw('GET', '/api/v1/hse/contractor-scores/export', { ...U.pm }); assert.equal(csv.status, 200); assert.match(csv.buffer.toString('utf8'), /Steel Fixers/); assert.equal((await r.call(U.sk, 'GET', '/contractor-scores')).status, 403);

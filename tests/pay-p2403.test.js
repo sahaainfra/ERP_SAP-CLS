@@ -1,3 +1,4 @@
+import './helpers/mid_month.mjs'; // D-900: never at a month boundary
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ready as qaReady, as, attachFile, fill, key, partnerOf, U as QU } from './qa-helpers.js';

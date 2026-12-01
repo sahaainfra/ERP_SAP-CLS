@@ -11,19 +11,22 @@
 // agree on the day. Timers, performance.now() and SQLite's own datetime('now') keep the real clock. Without ERP_TEST_NOW, or with
 // NODE_ENV=production, it does nothing.
 const fixed = process.env.ERP_TEST_NOW && process.env.NODE_ENV !== 'production' ? Date.parse(process.env.ERP_TEST_NOW) : Number.NaN;
+const clock = { offset: 0 };
 
 if (!Number.isNaN(fixed) && !globalThis.Date.__erpTestClock) {
   const RealDate = globalThis.Date;
   const realNow = RealDate.now.bind(RealDate);
-  const offset = fixed - realNow();
+  clock.offset = fixed - realNow();
+  const offset = { valueOf: () => clock.offset }; // D-900: moveTestClock() changes it later
   const ClockDate = function Date(...args) {
-    if (!new.target) return new RealDate(realNow() + offset).toString(); // Date() called as a function returns a string
-    return args.length === 0 ? new RealDate(realNow() + offset) : new RealDate(...args);
+    if (!new.target) return new RealDate(realNow() + +offset).toString(); // Date() called as a function returns a string
+    return args.length === 0 ? new RealDate(realNow() + +offset) : new RealDate(...args);
   };
   ClockDate.prototype = RealDate.prototype;
-  ClockDate.now = () => realNow() + offset;
+  ClockDate.now = () => realNow() + +offset;
   ClockDate.parse = RealDate.parse;
   ClockDate.UTC = RealDate.UTC;
   Object.defineProperty(ClockDate, '__erpTestClock', { value: true });
+  Object.defineProperty(ClockDate, '__erpMove', { value: (iso) => { clock.offset = Date.parse(iso) - realNow(); } });
   globalThis.Date = ClockDate;
 }
