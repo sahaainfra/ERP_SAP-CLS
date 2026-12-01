@@ -104,8 +104,9 @@ test('T-01 a failing unit test makes the regression run fail and report it', () 
   const r = spawnSync(process.execPath, ['scripts/regression.mjs', '--only', 'unit-api'], {
     cwd: ROOT,
     encoding: 'utf8',
-    // NODE_TEST_CONTEXT is set by the outer test runner; a nested `node --test` must not inherit it.
-    env: { ...process.env, NODE_TEST_CONTEXT: undefined, ERP_TEST_GLOB: join(dir, 'failing.test.js'), ERP_REPORT_DIR: reportDir },
+    // NODE_TEST_CONTEXT is set by the outer test runner; a nested `node --test` must not inherit it. ERP_TEST_SHARD neither: in a CI shard it
+    // took precedence over ERP_TEST_GLOB, so the nested run ran the whole shard again, this file included, until the job's 45-minute limit (D-929)
+    env: { ...process.env, NODE_TEST_CONTEXT: undefined, ERP_TEST_SHARD: undefined, ERP_TEST_GLOB: join(dir, 'failing.test.js'), ERP_REPORT_DIR: reportDir },
   });
   assert.equal(r.status, 1);
   const report = JSON.parse(readFileSync(join(reportDir, 'report.json'), 'utf8'));
