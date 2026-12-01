@@ -150,3 +150,48 @@ test('F01-1 a receipt into a site store is the project cost and consumes the ord
   const rows = r.d.prepare("SELECT src_line_id, amount, wbs_id FROM bud_actuals WHERE src_type = 'inv_grn' AND src_id = ?").all(String(g2.json.data.id));
   assert.deepEqual(rows.map((x) => [x.amount, x.wbs_id]), [[500000, r.wbs]], 'only the direct charge, Rs 5,000 on its WBS; the cement waits for its issue');
 });
+
+// PACK-66 (ff.field.pack66, D-674): the GRN at the gate, counted offline. The phone keeps the unloaded vehicles waiting for a receipt (master
+// grn_ready); the count made without a connection is a command that becomes a DRAFT receipt through 16.03 when it syncs; replaying it makes
+// nothing twice; a second count for the same vehicle is refused (server wins); an edit offline of a draft changed meanwhile is a field conflict.
+test('PACK-66 D-674 the GRN count at the gate works offline: master, sync, replay, server wins on a second count, field conflict on an edit', async () => {
+  const r = await ready(); const st = await r.store('GR-ST');
+  const O = '/api/v1/off'; let k = 0; const ok = () => ({ 'content-type': 'application/json', 'idempotency-key': `off66-${Date.now()}-${(k += 1)}` });
+  const off = (who, method, path, body) => r.api.call(method, `${O}${path}`, { ...who, headers: ok(), body });
+  const cmd = (over) => ({ id: `cmd-grn-${Date.now().toString(36)}-${(k += 1)}`, seq: k, type: 'grn_count', op: 'create', createdAt: new Date().toISOString(), ...over });
+  const gp = r.po([[r.cement, 100_000, 4000]]);
+  const ge = (await r.call(guard, 'POST', '/inward', { siteId: r.site, vehicleNo: 'TS 09 AB 1234', driverName: 'Ravi Kumar', materialDesc: 'Cement', poId: gp.id, vendorId: r.vendor, challanNo: 'GC-66', challanKg: 5000 })).json.data;
+  await r.call(guard, 'POST', `/inward/${ge.id}/submit`); await r.call(sk, 'POST', `/inward/${ge.id}/unloading`, { storeId: st.id });
+  assert.equal((await off(sk, 'POST', '/devices', { deviceId: 'device-gate-0001', name: 'Gate phone', platform: 'Android' })).status, 201);
+  // flag off: the master is empty and a count is refused
+  let m = (await off(sk, 'GET', '/masters')).json.data;
+  assert.deepEqual(m.masters.grn_ready?.rows ?? [], []);
+  assert.equal(m.forms.find((f) => f.code === 'grn_count').conflictRule, 'FIELD_MERGE');
+  const lines = [{ poLineId: gp.lines[0], receivedQty: '98', acceptedQty: '96' }];
+  const sync = (commands) => off(sk, 'POST', '/sync', { deviceId: 'device-gate-0001', deviceTime: new Date().toISOString(), commands });
+  const refused = (await sync([cmd({ values: { gateInwardId: ge.id, lines } })])).json.data.results[0];
+  assert.equal(refused.status, 'REJECTED'); assert.match(refused.error, /not switched on/);
+  r.d.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.field.pack66', 1, 'PACK-66', 0, 1)").run();
+  m = (await off(sk, 'GET', '/masters')).json.data;
+  const ready66 = m.masters.grn_ready.rows; assert.equal(ready66.length, 1); assert.deepEqual([ready66[0].docNo, ready66[0].lines[0].balanceQty, ready66[0].challanNo], [ge.docNo, 100, 'GC-66']);
+  // the count made offline, synced: a DRAFT receipt with the counted quantities
+  const c1 = cmd({ values: { gateInwardId: ge.id, challanNo: 'GC-66', lines } });
+  const res = (await sync([c1])).json.data.results[0]; assert.equal(res.status, 'APPLIED', JSON.stringify(res));
+  const g = (await r.call(sk, 'GET', `/grns/${res.entityId}`)).json.data;
+  assert.deepEqual([g.status, g.gateNo, g.lines[0].receivedQty, g.lines[0].acceptedQty, g.lines[0].rejectedQty], ['DRAFT', ge.docNo, 98, 96, 2]);
+  assert.equal(r.d.prepare('SELECT source_type FROM inv_grns WHERE id = ?').get(g.id).source_type, 'off_command');
+  // the same command again is the same receipt; a second count of the same vehicle is refused (the server wins)
+  assert.equal((await sync([c1])).json.data.results[0].entityId, res.entityId);
+  const second = (await sync([cmd({ values: { gateInwardId: ge.id, lines } })])).json.data.results[0];
+  assert.equal(second.status, 'REJECTED'); assert.match(second.error, /already made for this gate entry/);
+  assert.equal(r.d.prepare('SELECT COUNT(*) AS n FROM inv_grns WHERE gate_inward_id = ? AND deleted_at IS NULL').get(ge.id).n, 1);
+  // validation on the phone's rules: no lines, a zero count
+  assert.equal((await sync([cmd({ values: { gateInwardId: ge.id, lines: [] } })])).json.data.results[0].status, 'REJECTED');
+  // an offline edit of the draft that the store manager changed meanwhile: the challan merges, the line both changed is a conflict
+  const base = (await r.call(sk, 'GET', `/grns/${g.id}`)).json.data;
+  assert.equal((await r.call(sk, 'PATCH', `/grns/${g.id}`, { challanNo: 'GC-66A', lines: [{ poLineId: gp.lines[0], receivedQty: 97, acceptedQty: 97 }], rowVersion: base.rowVersion })).status, 200);
+  const edit = (await sync([cmd({ op: 'update', entityId: String(g.id), baseVersion: base.rowVersion, baseValues: { challanNo: 'GC-66', lines: [{ poLineId: gp.lines[0], receivedQty: 98, acceptedQty: 96 }] }, values: { lines: [{ poLineId: gp.lines[0], receivedQty: '99', acceptedQty: '99' }] } })])).json.data.results[0];
+  assert.equal(edit.status, 'CONFLICT', JSON.stringify(edit));
+  // the storekeeper of another company sees nothing
+  assert.equal((await r.call(other, 'GET', `/grns/${g.id}`)).status, 404);
+});

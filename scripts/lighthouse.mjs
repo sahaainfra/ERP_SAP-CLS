@@ -20,6 +20,9 @@ export const PAGES = Object.freeze([
   { name: 'DPR entry', path: '/site/dpr-entry', user: 'lh-se', roles: 'SE' },
   { name: 'GRN', path: '/inv/grns', user: 'lh-sk', roles: 'SK' },
   { name: 'Approvals', path: '/field/approvals', user: 'lh-pm', roles: 'PM' },
+  // PACK-66: the two forms that work offline at the gate and on site
+  { name: 'GRN count (offline-capable)', path: '/inv/grn-new', user: 'lh-sk', roles: 'SK' },
+  { name: 'Crew punch (offline-capable)', path: '/att/crew-punch', user: 'lh-ws', roles: 'WSUP' },
 ]);
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };

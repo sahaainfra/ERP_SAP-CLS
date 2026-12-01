@@ -1301,4 +1301,5 @@ export default {
   "scrap.kg": "kg",
   // audit AUD-DEF-016 (scripts/i18n_move.mjs)
   "stockPosting.stACemOpc53": "ST-A, CEM-OPC53, 100, 380, BATCH1",
+  "r.savedOffline": "Kept on this phone: the receipt is made as a draft when the connection returns (Sync status shows it)."
 };

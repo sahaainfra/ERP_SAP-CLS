@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { localisationOf } from '../../platform/i18n/index.js';
 import { issueNumber } from '../core/numbering/service.js';
-import { registerOfflineForm } from '../eng/offline.js';
+import { registerOfflineForm, registerOfflineMaster } from '../eng/offline.js';
 import { attendanceOf } from './attendance.js';
 import { deploymentsOf } from './deployments.js';
 
@@ -612,7 +612,32 @@ export function createPunchService({ db, storage }) {
   }
   const widget = (actor) => (may(actor, 'att.anomaly.view') ? { value: db.prepare("SELECT COUNT(*) AS n FROM att_anomalies WHERE company_id = ? AND status = 'OPEN' AND deleted_at IS NULL").get(actor.companyId).n } : { value: 0 });
 
-  return { punches, anomalies, decisions, report, settings, retention, widget, record, recordSync, recordDeviceSync, myEmployee };
+  /**
+   * PACK-66 (ff.field.pack66, D-674): a crew punch made offline by the supervisor and replayed by the offline engine. The same checks as the
+   * online crew punch, run when it reaches the server (BR-01: the server decides): the crew, its supervisor, its members on the day. The group
+   * photo follows through the media upload of the engine (the punches are flagged SELFIE_PENDING until it arrives). Each member's punch is keyed by
+   * the command id, so a replay records nothing twice.
+   */
+  function crewSync(actor, v, ctx) {
+    const crew = db.prepare('SELECT * FROM hr_crews WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(v.crewId), actor.companyId);
+    if (!crew) throw notFound('That crew does not exist.');
+    const site = siteRow(actor.companyId, crew.crew_site_id);
+    if (!site) throw unprocessable('The site of the crew is not active.');
+    need(actor, 'att.punch.crew', 'punch a crew', { projectId: site.org_project_id, siteId: site.id });
+    if (!(crew.supervisor_id && crew.supervisor_id === myEmployee(actor))) throw forbidden('Only the supervisor of the crew punches for it.');
+    const at = ctx.effectiveAt ?? v.deviceTime; const day = istDate(Date.parse(at));
+    const members = (type) => db.prepare('SELECT m.person_id FROM hr_crew_members m WHERE m.crew_id = ? AND m.person_type = ? AND m.deleted_at IS NULL AND m.from_date <= ? AND (m.to_date IS NULL OR m.to_date >= ?)').all(crew.id, type, day, day).map((x) => x.person_id);
+    const emp = members('EMPLOYEE'); const wrk = members('WORKER');
+    const personIds = (v.personIds ?? []).map(Number); const workerIds = (v.workerIds ?? []).map(Number);
+    const outside = [...personIds.filter((id) => !emp.includes(id)), ...workerIds.filter((id) => !wrk.includes(id))];
+    if (outside.length) throw badRequest('Some fields are not valid.', [{ field: 'personIds', message: `Not in this crew on ${day}: ${outside.join(', ')}` }]);
+    const base = { siteId: site.id, punchType: v.punchType, deviceTime: at, lat: v.lat ?? ctx.gps?.lat, lng: v.lng ?? ctx.gps?.lng, accuracyM: v.accuracyM ?? ctx.gps?.accuracy, mockLocation: v.mockLocation === true, deviceId: v.deviceId ?? null, offline: true, groupId: ctx.commandId, selfiePending: v.hasPhoto === true };
+    const ids = [];
+    for (const personId of workerIds) { const r = recordCore(actor, { ...base, personId, clientUuid: `${ctx.commandId}:W${personId}:${v.punchType}` }, { method: 'SUPERVISOR', personType: 'WORKER' }, null); ids.push(r.id); }
+    for (const personId of personIds) { const r = recordCore(actor, { ...base, personId, clientUuid: `${ctx.commandId}:${personId}:${v.punchType}` }, { method: 'SUPERVISOR' }, null); ids.push(r.id); }
+    return { entityId: ids[0], version: 1, projectId: site.org_project_id };
+  }
+  return { punches, anomalies, decisions, report, settings, retention, widget, record, recordSync, recordDeviceSync, myEmployee, crewSync };
 }
 
 const services = new WeakMap();
@@ -620,6 +645,39 @@ export const bindPunches = (db, s) => services.set(db, s);
 export const punchesOf = (db) => services.get(db) ?? null;
 
 // the attendance punch is a form of the offline engine (04.15): the phone queues it with the device time and position, and the engine replays it here in order, with the clock difference corrected
+// PACK-66 (ff.field.pack66, D-674): gang attendance offline. The supervisor's crews and their members are kept on the phone (master my_crews);
+// the punch is replayed through crewSync, the group photo follows as the record's attachment.
+registerOfflineForm({
+  code: 'crew_punch', label: 'Crew (gang) punch', labelHi: 'टोली पंच', module: '07.05', route: '/att/crew-punch', permission: 'att.punch.crew', attachmentEntity: 'att_punch',
+  fields: [{ key: 'crewId', label: 'Crew', labelHi: 'टोली', type: 'text', required: true }, { key: 'punchType', label: 'In or out', labelHi: 'इन या आउट', type: 'text', required: true }, { key: 'deviceTime', label: 'Time', labelHi: 'समय', type: 'text', required: true }],
+  rules: () => ({}),
+  validate(values) {
+    const e = [];
+    if (!Number.isInteger(Number(values.crewId)) || Number(values.crewId) < 1) e.push({ field: 'crewId', message: 'Crew: choose the crew.' });
+    if (!['IN', 'OUT'].includes(values.punchType)) e.push({ field: 'punchType', message: 'In or out: choose one.' });
+    if (!Number.isFinite(Date.parse(values.deviceTime))) e.push({ field: 'deviceTime', message: 'Time: the time of the punch is missing.' });
+    if (!(Array.isArray(values.personIds) && values.personIds.length) && !(Array.isArray(values.workerIds) && values.workerIds.length)) e.push({ field: 'personIds', message: 'Tick at least one member of the crew.' });
+    return e;
+  },
+  create(db, actor, v, ctx) {
+    if (!isEnabled(db, 'ff.field.pack66', { companyId: actor.companyId })) throw unprocessable('Offline crew punches are not switched on for this company.');
+    return punchesOf(db).crewSync(actor, v, ctx);
+  },
+  load: () => null,
+  update() { throw unprocessable('A punch is not changed: it is reviewed.'); },
+});
+registerOfflineMaster({
+  code: 'my_crews', label: 'The crews I supervise', permission: 'att.punch.crew',
+  rows(db, actor) {
+    if (!isEnabled(db, 'ff.field.pack66', { companyId: actor.companyId })) return { rows: [], removed: [] };
+    const me = punchesOf(db)?.myEmployee(actor); if (!me) return { rows: [], removed: [] };
+    const day = istDate(Date.now());
+    const crews = db.prepare('SELECT c.id, c.code, c.name, c.crew_site_id AS siteId FROM hr_crews c WHERE c.company_id = ? AND c.supervisor_id = ? AND c.deleted_at IS NULL ORDER BY c.code').all(actor.companyId, me);
+    const mem = db.prepare(`SELECT m.person_id AS personId, m.person_type AS personType, COALESCE(e.full_name, w.name) AS name, COALESCE(e.emp_code, w.worker_code) AS code FROM hr_crew_members m LEFT JOIN hr_employees e ON m.person_type = 'EMPLOYEE' AND e.id = m.person_id LEFT JOIN lab_workers w ON m.person_type = 'WORKER' AND w.id = m.person_id
+      WHERE m.crew_id = ? AND m.deleted_at IS NULL AND m.from_date <= ? AND (m.to_date IS NULL OR m.to_date >= ?) ORDER BY name`);
+    return { rows: crews.map((c) => ({ ...c, members: mem.all(c.id, day, day) })), removed: [] };
+  },
+});
 registerOfflineForm({
   code: 'attendance_punch', label: 'Attendance punch', labelHi: 'उपस्थिति पंच', module: '07.05', permission: 'att.punch.own', attachmentEntity: 'att_punch',
   fields: [

@@ -23,6 +23,7 @@ import { COUNT_STATUS, DISPOSAL_STATUS, ENTRY_STATUS, INV_COUNT_DOC, INV_SCRAP_D
 import { DISC_STATUS, INV_TRANSFER_DOC, INV_TRDISC_DOC, TRANSFER_STATUS, createTransferService } from './transfer.js';
 import { INV_ISSUE_DOC, INV_RETURN_DOC, ISSUE_STATUS, RETURN_STATUS, createIssueService } from './issue.js';
 import { GRN_STATUS, INV_GRN_DOC, INV_RTV_DOC, RTV_STATUS, createGrnService } from './grn.js';
+import './offline.js'; // PACK-66: the GRN count at the gate, offline
 import { APPT_STATUS, INV_INWARD_DOC, INV_PASS_DOC, INWARD_STATUS, PASS_STATUS, PASS_TYPES, createGateService } from './gate.js';
 
 const services = new WeakMap();
