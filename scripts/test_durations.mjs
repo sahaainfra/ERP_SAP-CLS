@@ -13,7 +13,8 @@ export function durations(text) {
   const per = {};
   // top-level test cases only: a nested one sits inside its parent <testcase> ... </testcase> and is part of its time
   let depth = 0;
-  for (const m of text.matchAll(/<(\/?)testcase\b([^>]*?)(\/?)>/g)) {
+  // attribute values are quoted and may hold '>' (a test named "PAY -> HRMGR"), so a tag is matched attribute by attribute
+  for (const m of text.matchAll(/<(\/?)testcase\b((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g)) {
     if (m[1]) { depth -= 1; continue; }
     if (depth === 0) {
       const time = /\btime="([\d.]+)"/.exec(m[2]); const file = /\bfile="([^"]+)"/.exec(m[2]);
