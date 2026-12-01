@@ -6,12 +6,16 @@ import { FILE_TYPES } from '../../platform/files/types.js';
 import { createFlagService } from '../core/feature-flags/service.js';
 import { createPortalService, PORTAL_ACCOUNTS_LIST } from './service.js';
 import { supplierRouter } from './supplier.js';
+import { subcontractorRouter } from './subcontractor.js';
+import { clientRouter, createReturnsAdmin } from './client.js';
+import { authzOf } from '../../platform/authz/index.js';
 
 integrityRegistry.register({
   technicalTables: ['ptl_sessions', 'ptl_asn_invoices', 'ptl_vdr_orders', 'ptl_rfq_files'],
   statuses: {
     ptl_accounts: ['INVITED', 'ACTIVE', 'REVOKED'],
     ptl_messages: ['UNREAD', 'READ', 'REQUESTED', 'CLOSED'],
+    ptl_reviews: ['OPEN', 'CLOSED'],
   },
 });
 
@@ -26,6 +30,9 @@ for (const [type, description] of [['portal.profile.requested', 'A partner reque
   eventTypes.define({ type, version: 1, owner: 'portal', description, schema: inboxEvent });
 }
 
+eventTypes.define({ type: 'portal.review.returned', version: 1, owner: 'portal', description: 'PACK-61: a client or consultant returned a review or certified figures from the portal.',
+  schema: /** @type {any} */ ({ type: 'object', properties: { reviewId: { type: 'integer' }, accountId: { type: 'integer' }, entity: { type: 'string' }, entityId: { type: 'integer' } }, required: ['reviewId', 'accountId'] }) });
+
 const bearer = (req) => /^Bearer (.+)$/i.exec(req.get('authorization') ?? '')?.[1];
 
 export const portal = {
@@ -34,7 +41,7 @@ export const portal = {
   routePrefix: '/portal',
   ownerPart: '25.01',
   status: 'in-progress',
-  tables: ['ptl_accounts', 'ptl_sessions', 'ptl_messages', 'ptl_shares', 'ptl_registrations', 'ptl_asn_invoices', 'ptl_vdr_orders', 'ptl_rfq_files'],
+  tables: ['ptl_accounts', 'ptl_sessions', 'ptl_messages', 'ptl_shares', 'ptl_registrations', 'ptl_asn_invoices', 'ptl_vdr_orders', 'ptl_rfq_files', 'ptl_reviews'],
   resources: ['invitation', 'session', 'profile', 'accounts', 'messages', 'documents'],
   mount(api, { db, config, publicApi }) {
     const flags = createFlagService({ db, environment: config.environment });
@@ -63,6 +70,9 @@ export const portal = {
     external.post('/registrations/revise', (req, res) => res.status(202).json({ data: service.reviseVendor(bearer(req), req.body) }));
     publicApi.use('/portal', external);
     publicApi.use('/portal/supplier', supplierRouter({ db, service, bearer }));
+    // PACK-61 (ff.portal.pack61): the subcontractor's workspace and the client's and consultant's (ADR-815)
+    publicApi.use('/portal/subcontractor', subcontractorRouter({ db, service, bearer, flags }));
+    publicApi.use('/portal/client', clientRouter({ db, service, bearer, flags }));
 
     const admin = Router();
     const exportsService = listExportsOf(db);
@@ -81,6 +91,9 @@ export const portal = {
     admin.post('/accounts/:id/requests/:requestId/close', (req, res) =>
       res.json({ data: service.closeProfileRequest(req.actor, req.params.id, req.params.requestId, req.body) }));
     admin.post('/accounts/:id/shares', (req, res) => res.status(201).json({ data: service.share(req.actor, req.params.id, req.body) }));
+    const returns = createReturnsAdmin(db, authzOf(db));
+    admin.get('/reviews', (req, res) => res.json({ data: returns.list(req.actor, req.query) }));
+    admin.post('/reviews/:id/close', (req, res) => res.json({ data: returns.close(req.actor, req.params.id, req.body) }));
     api.use('/portal/admin', admin);
   },
 };
