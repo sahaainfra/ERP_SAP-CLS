@@ -1169,3 +1169,8 @@ Data moves by `scripts/pg_migrate_data.mjs`:
 Row-level security by company (`scripts/lib/pg_rls.mjs`) is designed and tested as defence in depth but is not in the baseline. It binds the application's non-owner role through `SET LOCAL erp.company_id` and fails closed without it.
 
 The server needs `max_locks_per_transaction` ≥ 1024, because the schema is created in one transaction. The production cut-over is blocked on D-920 (the application still runs on SQLite) and D-921 (no PostgreSQL backup or way back); it also needs the owner's approval.
+
+**ADR-810 addendum (2026-12-01): owner decisions.**
+- The owner approved the PostgreSQL plan and this ADR, including keeping money in BIGINT minor units, after the PACK-55 report.
+- The way back after writes (`scripts/pg_to_sqlite.mjs`) and the PostgreSQL backup with a restore drill (`scripts/pg_backup.mjs`) were built, closing D-921, so a forward-fix-only cut-over is not needed.
+- The approval does not start the production cut-over. That cannot run until the application runs on PostgreSQL (D-920; `DB_ENGINE=postgres` is refused at start-up). It is run from the runbook when D-920 is closed and a rehearsal on the production-sized copy and the target server has passed.

@@ -1,6 +1,6 @@
 # Runbook: SQLite → PostgreSQL cut-over (PACK-55, ADR-810)
 
-> **Rehearsal only.** The production cut-over needs the owner's written approval and cannot happen yet. The application still reads and
+> **Rehearsal only.** The owner approved the plan and ADR-810 on 2026-12-01. The production cut-over still cannot happen. The application still reads and
 > writes SQLite directly outside the holidays module (ADR-809), and `DB_ENGINE=postgres` is refused at start-up until that changes.
 > Everything below has been rehearsed on copies of synthetic data; the log is `docs/erp/dr/PG_REHEARSAL_LOG.md`.
 
@@ -36,15 +36,23 @@
 | 7 | **Open writes.** Close the read-only verification window (see Rollback) and leave maintenance mode. | open | — |
 
 **Downtime estimate (steps 2–6).**
-- Measured, steps 3–5: **10.7 s** for 26 MB / 26,139 rows; **56.8 s** for 494 MB / 1,526,139 rows. Linux, 4 CPUs, local PostgreSQL 17 in Docker.
+- Measured, steps 3–5: **10.2–13.2 s** for 26 MB / 26,139 rows; **56.8–69.1 s** for 494 MB / 1,526,139 rows. Linux, 4 CPUs, local PostgreSQL 17 in Docker. Since D-922 the verification reads through a cursor, which bounds memory and costs a few seconds. See the log for every run.
 - A straight line through the two runs gives about **8 s + 0.1 s per MB**. This is an extrapolation, not a measurement: about 9 minutes for 5 GB.
 - Add the application restart and the release smoke. The DR drill measured readiness in about 1–2 minutes (`docs/erp/dr/DRILL_LOG.md`).
 - Over a network to a managed server, the copy is slower than on a local socket. Rehearse there before committing to a window.
 
 ## Rollback
-- **Before step 7 (writes still stopped):** stop the application, set `DB_ENGINE=sqlite`, and start it on the original database file. That file is unchanged: the rehearsal checks the frozen copy's SHA-256 before and after. No data is lost, because no write happened on PostgreSQL.
-- **After step 7:** writes made on PostgreSQL exist nowhere else. Going back needs a reverse copy (PostgreSQL → SQLite), which is **not built** (D-921). So the decision point is the end of step 6: verify with the business, in a read-only window, before opening writes. After that, fix forward.
-- Keep the frozen copy and the PostgreSQL schema until the first full backup of PostgreSQL has been restored once (`runbooks/restore.md` needs a PostgreSQL section; D-921).
+- **Before step 7 (writes still stopped):** stop the application, set `DB_ENGINE=sqlite` and start it on the original database file. It is unchanged: the rehearsal checks the frozen copy's SHA-256. Nothing is lost, because nothing was written on PostgreSQL.
+- **After step 7 (writes made on PostgreSQL):**
+  1. Stop writes again.
+  2. Run `node scripts/pg_to_sqlite.mjs --from <url> --schema <s> --template <frozen copy> --out <new.sqlite>`. It must report every table `match: true`, `integrity_check` ok and 0 foreign-key violations.
+  3. Start the application on the new file with `DB_ENGINE=sqlite`.
+
+  Rehearsed with a holiday calendar written on PostgreSQL after the switch: 969/969 tables equal, the new rows present, and the audit chain verified by the SQLite verifier. It took 11.3 s (26 MB) and 44.7 s (494 MB). The external-content search index is rebuilt rather than copied, which is why it is 969 tables and not 970.
+- **Backups once on PostgreSQL:** `node scripts/pg_backup.mjs --url … --schema … --out … --offsite … --drill`. It produces a `pg_dump` with a per-table manifest and an off-site copy encrypted with `BACKUP_KEY`, as for SQLite. The restore drill restores into a new database and compares every table.
+  - Rehearsed on 494 MB / 1.53 M rows: dump 5.7 s (38 MB); restore and compare 45.6 s; 970/970 tables equal.
+  - `pg_dump` must not be older than the server; pass the server's own tools when it is.
+- Keep the frozen copy until the first PostgreSQL backup has been restored by the drill.
 
 ## Row-level security (defence in depth)
 `scripts/lib/pg_rls.mjs` enables a `company_isolation` policy on every table with a `company_id` column (939 tables):
