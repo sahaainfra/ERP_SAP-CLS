@@ -89,7 +89,7 @@ export const parseTransferCreate = (b) => parse(z.object({ runId: id.optional(),
 export const parseTransferConfirm = (b) => parse(z.object({ rows: z.array(z.object({ lineId: id, status: z.enum(['PAID', 'FAILED']), utr: utr.optional(), paidOn: date, reason: z.string().trim().max(200).optional() }).strict()
   .refine((x) => x.status === 'FAILED' || Boolean(x.utr), { message: 'A paid line needs the UTR', path: ['utr'] }).refine((x) => x.status === 'PAID' || (x.reason ?? '').length >= 3, { message: 'Say why the bank returned it', path: ['reason'] })).min(1).max(1000) }).strict(), b);
 export const parseHoldAfterLock = (b) => parse(z.object({ hold: z.boolean(), reason: why }).strict(), b);
-export const parsePayslipGenerate = (b) => parse(z.object({ runId: id, employeeIds: z.array(id).max(5000).optional(), lang: z.enum(['en', 'hi', 'auto']).default('auto') }).strict(), b);
+export const parsePayslipGenerate = (b) => parse(z.object({ runId: id, employeeIds: z.array(id).max(5000).optional(), lang: z.enum(['en', 'hi', 'te', 'auto']).default('auto') }).strict(), b);
 export const parsePayslipEmail = (b) => parse(z.object({ runId: id, employeeIds: z.array(id).max(5000).optional() }).strict(), b);
 export const parsePayslipQuery = (q) => parse(z.object({ runId: id }), q);
 export const parsePostingQuery = (q) => parse(z.object({ period: period.optional() }), q);
