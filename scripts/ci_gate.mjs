@@ -12,7 +12,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Jobs that run on every pull request and must always succeed. */
-export const ALWAYS = ['unit', 'client'];
+export const ALWAYS = ['unit-tests', 'unit', 'client']; // PACK-47: unit-tests are the four shards (one result for the matrix)
 /** Jobs that run on main, on a manual run and with the full-ci label; skipped on an ordinary pull request. */
 export const FULL_ONLY = ['e2e', 'clock', 'dast', 'perf-smoke', 'container-scan', 'deploy-rehearsal'];
 export const EXPECTED = [...ALWAYS, ...FULL_ONLY];

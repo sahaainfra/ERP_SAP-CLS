@@ -1,4 +1,4 @@
-// npm run erp:regression [-- --skip-e2e] [--only id,id] [--with-audit]
+// npm run erp:regression [-- --skip-e2e] [--only id,id] [--skip id,id] [--with-audit]
 // The local and CI quality gate (FR-01 of 00.02 and 00.03). Stages, in order: lint, type check,
 // unit/API/permission tests with coverage, coverage gate for changed files, migration up/down check, schema lint,
 // data-integrity suite, schema-diff, golden outputs, secret scan, cross-company read/write probe on a fresh database (PACK-46), client build and Playwright E2E (desktop + mobile).
@@ -14,6 +14,9 @@ const args = process.argv.slice(2);
 const skipE2e = args.includes('--skip-e2e');
 const onlyFlag = args.indexOf('--only');
 const only = onlyFlag >= 0 ? new Set(args[onlyFlag + 1].split(',')) : null;
+// PACK-47: CI runs the unit tests in shards on their own runners, then this gate with --skip unit-api over the merged coverage
+const skipFlag = args.indexOf('--skip');
+const skip = skipFlag >= 0 ? new Set(args[skipFlag + 1].split(',')) : new Set();
 const node = process.execPath;
 const bin = (pkg, file) => join(root, 'node_modules', pkg, file);
 
@@ -35,6 +38,7 @@ const all = [
   { id: 'schema-diff', title: 'Schema-diff against locked baseline', cmd: [node, 'scripts/schema_diff.mjs'] },
   { id: 'golden', title: 'Golden-output comparison', cmd: [node, 'scripts/golden.mjs'] },
   { id: 'secret-scan', title: 'Secret scan', cmd: [node, 'scripts/secret_scan.mjs'] },
+  { id: 'e2e-isolation', title: 'E2E specs own their data: no more specs share company 1 than today (PACK-48 ratchet)', cmd: [node, 'scripts/e2e_isolation_audit.mjs', '--max', '54'] },
   { id: 'scope-probe-fresh', title: 'Cross-company probe of every read and write route on a freshly migrated database (PACK-46)', cmd: [node, 'scripts/scope_probe.mjs', '--fresh', '--out', 'reports/scope-probe-fresh.json'] },
 ];
 if (args.includes('--with-audit')) {
@@ -47,7 +51,7 @@ if (!skipE2e) {
   all.push({ id: 'e2e', title: 'Playwright E2E (desktop and mobile)', cmd: [node, bin('@playwright/test', 'cli.js'), 'test'] });
   all.push({ id: 'scope-probe', title: 'Cross-company probe of every read and write route on a copy of the E2E database (audit step 0.2, PACK-46)', cmd: [node, 'scripts/scope_probe.mjs'] });
 }
-const steps = only ? all.filter((s) => only.has(s.id)) : all;
+const steps = (only ? all.filter((s) => only.has(s.id)) : all).filter((s) => !skip.has(s.id));
 
 const results = [];
 for (const s of steps) {
