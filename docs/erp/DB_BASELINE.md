@@ -31012,6 +31012,49 @@ Indexes:
 - sqlite_autoindex_ptl_registrations_2 (unique): company_id, doc_no
 - sqlite_autoindex_ptl_registrations_1 (unique): receipt_hash
 
+## ptl_reviews
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| account_id | INTEGER | yes |  |  |
+| doc_no | TEXT | yes |  |  |
+| entity | TEXT | yes |  |  |
+| entity_id | INTEGER | yes |  |  |
+| kind | TEXT | yes |  |  |
+| decision | TEXT | yes |  |  |
+| certified_gross_paise | INTEGER |  |  |  |
+| certified_net_paise | INTEGER |  |  |  |
+| note | TEXT |  |  |  |
+| status | TEXT | yes |  | 'OPEN' |
+| closed_by | TEXT |  |  |  |
+| closed_at | TEXT |  |  |  |
+| close_note | TEXT |  |  |  |
+| submission_key | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: project_id -> org_projects(id), account_id -> ptl_accounts(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_ptl_reviews_entity: company_id, entity, entity_id
+- ix_ptl_reviews_project: project_id
+- ix_ptl_reviews_account: account_id
+- sqlite_autoindex_ptl_reviews_2 (unique): account_id, submission_key
+- sqlite_autoindex_ptl_reviews_1 (unique): company_id, doc_no
+
 ## ptl_rfq_files
 
 | Column | Type | Not null | Key | Default |

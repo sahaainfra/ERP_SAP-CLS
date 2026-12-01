@@ -1219,3 +1219,15 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **Cost.** Each message sent gets one line in `comm_message_costs`: its parts times the company's price of the day (parameters `comm.cost.*`, 0 until set). The report `/api/v1/comm/costs` is behind `ff.core.pack60`.
 - **Sandbox.** A sandbox installation sends to nobody: the hub refuses non-sandbox messaging connectors there (D-938).
 - **Tests.** Contract tests replay the providers' documented answers: a Postfix SMTP session (with a real STARTTLS upgrade), SendGrid's 202 and events, the WhatsApp Cloud API's answer and webhook, and SMS delivery receipts. Live accounts are a go-live step (D-939).
+
+**ADR-815 External portals for the subcontractor, the client and the consultant: projections scoped by the grant, writes through the owning flows, returns as proposals (PACK-61).**
+- **Flag.** Everything new is behind `ff.portal.pack61` (off by default), on top of the identity flags `ff.portal.p2503` (subcontractor) and `ff.portal.p2504` (client and consultant). With the flag off the routes answer 404.
+- **Reads are projections.** `portal/subcontractor.js` and `portal/client.js` read the owning tables through queries that always carry the grant from the portal session: company, partner, project and site. An id outside the grant answers 404, the same as an id that does not exist, so a portal user cannot probe for other records. Lists leave those rows out. Internal columns are not projected, and neither are the worker's Aadhaar number, costs, margins or internal notes.
+- **Writes go through the owner.** The portal does not write module tables itself:
+  - signing a measurement uses `bill.sub.measures.portalSign` (`sign_method = PORTAL`);
+  - the subcontractor's compliance return uses `ctr.subcontractors.compliance.portalSave` and `portalSubmit`, with the same validation as the internal form;
+  - a snag marked rectified uses `qa.snags.portalRectify`, which needs at least one after photo uploaded through the portal's scanned staging.
+  Each one checks the version (409 when stale), is idempotent with a key, and writes audit and an event.
+- **The client and consultant return, they do not decide.** A review of a bill, snag or handover, and a consultant's certification of a bill's amounts, is a row in `ptl_reviews`, which is a proposal. The internal team sees it in `/portal/admin/reviews` if they hold the permission of the owning flow (`bill.certification.create`, `qa.snag.approve`, `ho.sign`), acts in that flow, and closes the return. The portal never certifies a bill, closes a snag or signs a handover. Only a consultant may certify (403 for a client). One open return is allowed per account and record (409).
+- **Not done.** Worker registration requests from the portal need KYC and a privacy review, so the subcontractor only sees approved workers (D-941). The statement shows approved bills and their deductions; payments made are not shown yet (D-940).
+
