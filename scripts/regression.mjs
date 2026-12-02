@@ -29,6 +29,7 @@ const all = [
   { id: 'db-lint', title: 'Schema lint (standard columns, FK indexes, integer money, registry, baseline)', cmd: [node, 'scripts/db_lint.mjs'] },
   { id: 'pg-baseline', title: 'PostgreSQL baseline schema current with the migrations, everything translated (PACK-55)', cmd: [node, 'scripts/pg_baseline.mjs', '--check'] },
   { id: 'design-tokens', title: 'Design tokens and icon map generated from their sources; contrast passes (part 03.01)', cmd: [node, 'scripts/build_tokens.mjs', '--check'] },
+  { id: 'ui-page-audit', title: 'UI page audit matches registered pages', cmd: [node, 'scripts/ui_v3_audit.mjs', '--check'] },
   { id: 'icon-map', title: 'Icon map generated from the icon registry (part 03.01)', cmd: [node, 'scripts/build_icons.mjs', '--check'] },
   { id: 'nav-check', title: 'Navigation registry: every page has an entry, every entry a page (part 03.05)', cmd: [node, 'scripts/nav_check.mjs'] },
   { id: 'route-check', title: 'Route registry: every route declared with its permission (part 02.07)', cmd: [node, 'scripts/route_check.mjs'] },

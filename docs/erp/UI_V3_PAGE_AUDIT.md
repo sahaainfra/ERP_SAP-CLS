@@ -10,9 +10,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 ## Totals
 | | Pages |
 |---|---|
-| Registered | 755 |
-| With PageHeader | 755 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 457 |
+| Registered | 756 |
+| With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
+| Migrated | 458 |
 | Migrated (partly) | 223 |
 | Exception | 75 |
 
@@ -20,7 +20,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 236 |
 | Object page | 2 |
-| Form | 339 |
+| Form | 340 |
 | Overview page | 49 |
 | Report | 129 |
 
@@ -79,6 +79,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/bi/morning-reports` | Report Archive | bi | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bi/metrics` | Metric Catalogue | bi | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bi/reports` | Report Catalogue | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/bi/governed` | Governed Reports | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bi/builder` | Report Builder | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bi/subscriptions` | Report Subscriptions | bi | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bi/usage` | Report Usage | bi | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
