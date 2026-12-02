@@ -35,6 +35,12 @@ export const lg = {
   cancelConfig: async (id, reason) => (await api.post(`/bud/check-config/${id}/cancel`, { reason }, idem())).data,
   configHistory: async (id) => (await api.get(`/bud/check-config/${id}/history`)).data,
 };
+// PACK-69 (ff.bud.pack69): budget control per cost code and its alerts
+export const cc = {
+  view: async (projectId) => (await api.get(`/bud/cost-control?projectId=${projectId}`)).data,
+  alerts: async (projectId) => (await api.get(`/bud/cost-alerts?projectId=${projectId}`)).data,
+  acknowledge: async (id, b) => (await api.post(`/bud/cost-alerts/${id}/acknowledge`, b, idem())).data,
+};
 export async function download(path, name) {
   const { authHeaders } = await import('../../platform/api/index.js');
   const res = await fetch(`/api/v1/bud${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status));

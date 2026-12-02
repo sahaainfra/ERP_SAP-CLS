@@ -48,7 +48,7 @@ test('T-01 every mandatory thread passes end to end: hand-offs linked, nothing r
   const m = await w.api.call('GET', `${I}?pageSize=200&q=bill.sub.approved`, QA);
   assert.equal(m.status, 200, JSON.stringify(m.json));
   const rows = m.json.data.matrix.rows;
-  assert.deepEqual(rows.map((r) => r.consumer).sort(), ['bill.ledger_sub', 'fin.ap_sub_bill', 'fin.posting']);
+  assert.deepEqual(rows.map((r) => r.consumer).sort(), ['bill.ledger_sub', 'bud.sub_bill', 'fin.ap_sub_bill', 'fin.posting'], 'PACK-69: the budget posts the bill as actual cost');
   for (const r of rows) { assert.equal(r.producer, 'bill'); assert.ok(r.threads.includes('IT-07.3'), 'the thread hand-off'); assert.ok(r.tests.length > 0, `${r.consumer}: covered by a test`); }
   assert.ok(m.json.data.totals.edges > 300 && m.json.data.totals.eventTypes > 800);
   // the trace of a purchase order now reaches its AP bill and payment (166.7 listed them as not yet available)

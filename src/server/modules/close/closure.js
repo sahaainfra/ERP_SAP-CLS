@@ -5,6 +5,7 @@ import { toCsv } from '../../platform/security/csv.js';
 import { workflowOf, workflowTypes } from '../../platform/workflow/index.js';
 import { todayIST } from '../../../shared/dates.js';
 import { createBase, nowIso, rid } from '../proc/base.js';
+import { FIN_AUTO, FIN_AUTO_TITLE, createFinLinks } from './finlinks.js';
 
 /**
  * Part 26.04: project closeout, final account, lessons learned and the knowledge base (built on the owner's instruction of 2026-11-25,
@@ -33,6 +34,7 @@ export const CATEGORIES = ['DESIGN', 'PROCUREMENT', 'EXECUTION', 'QUALITY', 'SAF
 
 export function createClosure({ db }) {
   const base = createBase({ db });
+  const finLinks = createFinLinks({ db }); // PACK-69 (ff.close.pack69)
   const { may, need, audit, number } = base;
   const has = (t) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t));
   const count = (sql, ...a) => db.prepare(sql).get(...a).n;
@@ -66,9 +68,10 @@ export function createClosure({ db }) {
     return out;
   }
   const items = (c) => {
-    const auto = autoChecks(c);
+    const auto = autoChecks(c); const fin = finLinks.on(c.company_id) ? finLinks.checks(c) : null; // PACK-69: Billing and Finance read live
     return [
       ...AUTO.map((code) => ({ id: null, code, title: AUTO_TITLE[code], kind: 'AUTO', mandatory: true, status: auto[code].ok ? 'DONE' : 'OPEN', note: auto[code].detail, fileId: null })),
+      ...(fin ? FIN_AUTO.map((code) => ({ id: null, code, title: FIN_AUTO_TITLE[code], kind: 'AUTO', mandatory: true, status: fin[code].ok ? 'DONE' : 'OPEN', note: fin[code].detail, fileId: null })) : []),
       ...db.prepare('SELECT * FROM cls_checklist_items WHERE closure_id = ? AND deleted_at IS NULL ORDER BY id').all(c.id).map((i) => ({ id: i.id, code: i.code, title: i.title, kind: i.kind, mandatory: Boolean(i.mandatory), status: i.status, note: i.note, fileId: i.file_id, doneBy: i.done_by, doneAt: i.done_at, version: i.version })),
     ];
   };
@@ -126,6 +129,11 @@ export function createClosure({ db }) {
         ...(perf.ncrs != null && perf.durationDays ? [{ metricCode: 'NCR_PER_100_DAYS', label: 'NCRs per 100 days', unit: 'count', value: Math.round((perf.ncrs * 100000) / perf.durationDays) / 1000 }] : []),
       ];
       return { ...v, checklist: items(c), readiness: readiness(c), performance: perf, benchmarks: benchmarksOf(c.id), suggestions, lessons: db.prepare("SELECT * FROM kb_lessons WHERE org_project_id = ? AND deleted_at IS NULL AND (status = 'PUBLISHED' OR author = ?) ORDER BY id DESC").all(c.org_project_id, actor.user).map(lessonView), snapshots: may(actor, 'cls.manage', c.org_project_id) && may(actor, 'fin.pl_snapshot.view', c.org_project_id) && has('pl_snapshots') ? db.prepare("SELECT id, doc_no AS docNo, period FROM pl_snapshots WHERE company_id = ? AND org_project_id = ? AND status = 'APPROVED' AND frozen_at IS NOT NULL ORDER BY period DESC LIMIT 36").all(c.company_id, c.org_project_id).map((x) => ({ ...x })) : [], can: { manage: may(actor, 'cls.manage', c.org_project_id), request: may(actor, 'cls.request', c.org_project_id), export: may(actor, 'cls.export', c.org_project_id) } };
+    },
+    /** PACK-69 (ff.close.pack69): the final account against certified billing, retention from Billing, open payables and receivables. */
+    financialLinks(actor, id) {
+      const c = row(actor, id); if (!finLinks.on(c.company_id)) throw notFound('The financial links of the closeout are not enabled for your company yet (feature flag ff.close.pack69 is OFF).');
+      return finLinks.view(actor, c, may);
     },
     /** FR-02 and FR-03: the agreed final account and the approved P&L snapshot. */
     update(actor, id, b) {

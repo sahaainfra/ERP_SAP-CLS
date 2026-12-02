@@ -80,6 +80,7 @@ export function closureRoutes(r, svc, { ok, pid, file, idempotent, idempotentReq
   r.get('/closures/export', (req, res) => file(res, svc.exportCsv(req.actor)));
   r.get('/closures', (req, res) => ok(res, svc.list(req.actor, parseClsQ(req.query))));
   r.post('/closures', idempotentRequired, (req, res) => ok(res, svc.create(req.actor, parseClosureCreate(req.body)), 201));
+  r.get('/closures/:id/financial-links', (req, res) => ok(res, svc.financialLinks(req.actor, pid(req)))); // PACK-69 (ff.close.pack69)
   r.get('/closures/:id', (req, res) => ok(res, svc.get(req.actor, pid(req))));
   r.patch('/closures/:id', idempotent, (req, res) => ok(res, svc.update(req.actor, pid(req), parseClosureUpdate(req.body))));
   r.post('/closures/:id/benchmarks', idempotentRequired, (req, res) => ok(res, svc.addBenchmark(req.actor, pid(req), parseBenchmark(req.body)), 201));

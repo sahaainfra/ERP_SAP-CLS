@@ -2365,6 +2365,9 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/bud/check', g: 'permission', k: 'bud.check.use', s: 'parseCheck', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/bud/availability', g: 'permission', k: 'bud.check.use', s: 'parseAvailability', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bud/ledger', g: 'permission', k: 'bud.ledger.view', s: 'parseLedger', scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/bud/cost-control', g: 'permission', k: 'bud.ledger.view', s: 'parseCostControl', scope: 'company', rate: 'read', audit: false }, // PACK-69 (ff.bud.pack69)
+  { m: 'GET', p: '/api/v1/bud/cost-alerts', g: 'permission', k: 'bud.ledger.view', s: 'parseCostAlerts', scope: 'company', rate: 'read', audit: false }, // PACK-69 (ff.bud.pack69)
+  { m: 'POST', p: '/api/v1/bud/cost-alerts/:id/acknowledge', g: 'permission', k: 'bud.check.view', s: 'parseAlertAck', scope: 'company', rate: 'write', audit: true }, // PACK-69 (ff.bud.pack69)
   { m: 'GET', p: '/api/v1/bud/ledger/documents', g: 'permission', k: 'bud.ledger.view', s: 'parseLedgerDocs', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bud/ledger/export', g: 'permission', k: 'bud.ledger.export', s: 'parseLedger', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/bud/commitments/:id/log', g: 'permission', k: 'bud.ledger.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
@@ -5343,6 +5346,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/close/closures', g: 'permission', k: 'cls.view', s: 'parseClsQ', scope: 'project', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/close/closures', g: 'permission', k: 'cls.manage', s: 'parseClosureCreate', scope: 'project', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/close/closures/:id', g: 'permission', k: 'cls.view', s: null, scope: 'project', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/close/closures/:id/financial-links', g: 'permission', k: 'cls.view', s: null, scope: 'project', rate: 'read', audit: false }, // PACK-69 (ff.close.pack69)
   { m: 'PATCH', p: '/api/v1/close/closures/:id', g: 'permission', k: 'cls.manage', s: 'parseClosureUpdate', scope: 'project', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/close/closures/:id/benchmarks', g: 'permission', k: 'cls.manage', s: 'parseBenchmark', scope: 'project', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/close/closures/:id/request', g: 'permission', k: 'cls.request', s: 'emptyBody', scope: 'project', rate: 'write', audit: true },

@@ -5,6 +5,7 @@ import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/stat
 import { Field, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import AvailabilityPanel from './AvailabilityPanel.jsx';
+import CostControlPanel from './CostControlPanel.jsx';
 import { bd, download, inr, lg } from './api.js';
 import { ProjectSelect, ShareBar, useSearch } from './parts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -62,6 +63,7 @@ function LedgerPageClassic() {
               )}
             </div>
           )}
+          <CostControlPanel projectId={projectId} />
           <h2>{t('led.probe')}</h2>
           <form className="mdm-panel" onSubmit={(e) => e.preventDefault()} aria-label={t('led.probe')} data-testid="led-probe">
             <div className="form-grid">

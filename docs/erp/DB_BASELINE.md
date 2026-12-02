@@ -5391,6 +5391,50 @@ Indexes:
 - ix_bud_commitments_company_id: company_id
 - ux_bud_commitments_src (unique): company_id, src_type, src_id, src_line_id
 
+## bud_cost_alerts
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| org_project_id | INTEGER | yes |  |  |
+| cost_code_id | INTEGER |  |  |  |
+| threshold_pct | INTEGER | yes |  |  |
+| used_pct_x4 | INTEGER | yes |  |  |
+| budget_paise | INTEGER | yes |  |  |
+| committed_paise | INTEGER | yes |  |  |
+| actual_paise | INTEGER | yes |  |  |
+| trigger_type | TEXT |  |  |  |
+| trigger_ref | TEXT |  |  |  |
+| raised_at | TEXT | yes |  |  |
+| acknowledged_by | TEXT |  |  |  |
+| acknowledged_at | TEXT |  |  |  |
+| ack_note | TEXT |  |  |  |
+| cleared_at | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+| status | TEXT | yes |  | 'OPEN' |
+| workflow_instance_id | INTEGER |  |  |  |
+| created_by | TEXT |  |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| version | INTEGER | yes |  | 1 |
+| is_active | INTEGER | yes |  | 1 |
+| deleted_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| source_type | TEXT |  |  |  |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+
+Foreign keys: cost_code_id -> fin_cost_codes(id), org_project_id -> org_projects(id), company_id -> org_companies(id)
+
+Indexes:
+- ux_bud_cost_alerts_live (unique): company_id, org_project_id, , threshold_pct
+- ix_bud_cost_alerts_cost_code: cost_code_id
+- ix_bud_cost_alerts_project: org_project_id
+- ix_bud_cost_alerts_company_status: company_id, status
+
 ## bud_dept_actuals
 
 | Column | Type | Not null | Key | Default |

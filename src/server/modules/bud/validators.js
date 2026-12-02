@@ -87,3 +87,8 @@ export const parseRunPreview = (b) => parse(z.object(run).strict().refine((x) =>
 export const parseRunPost = (b) => parse(z.object({ ...run, expectedPool: money.nullish().transform((v) => (v == null ? null : v)) }).strict().refine((x) => x.fromPeriodNo <= x.toPeriodNo, { message: 'The first month is not after the last', path: ['toPeriodNo'] }), b);
 export const parseRunList = (q) => parse(z.object({ fyId: optId, ruleId: optId }).strict(), q ?? {});
 export const parsePool = (q) => parse(z.object({ projectId: id, fyId: optId }).strict(), q ?? {});
+
+// PACK-69 (ff.bud.pack69): budget control per cost code
+export const parseCostControl = (q) => parse(z.object({ projectId: id }).strict(), q ?? {});
+export const parseCostAlerts = (q) => parse(z.object({ projectId: id, status: z.enum(['OPEN', 'ACKNOWLEDGED', 'CLEARED']).optional() }).strict(), q ?? {});
+export const parseAlertAck = (b) => parse(z.object({ version: z.coerce.number().int().min(1), note: z.string().trim().max(500).optional() }).strict(), b ?? {});
