@@ -1284,3 +1284,11 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **The run.** `npm run erp:threads` runs these together with the thread tests that already lived in modules: payroll posting, the WorkChat approval card, plant fuel.
 - **In CI.** The `threads` job runs on every pull request and is required by `verify`, so a broken hand-off fails as a thread, by name.
 - **Coverage.** `docs/erp/threads/API_THREADS.md` marks each step DRIVEN, SEEDED or NOT DRIVEN with its reason. A gap found while driving is a defect, held by a `test.todo` (D-947).
+
+**ADR-820 Gates G5-G8 come from the same roadmap register as G1-G4; the UAT scripts come in Telugu (PACK-68).**
+- **The criteria.** `scripts/gate_catalogue.mjs` already derived each gate's criteria from the parts `docs/erp/PROGRESS.csv` gives it. PACK-68 adds the four later gates of the roadmap the same way: one criterion per part, with its completion report as evidence, plus one for the open Critical and High defects. G1-G4 are unchanged.
+- **The table.** `hr_gates` is rebuilt to accept G1-G8 (migration 481). SQLite cannot change a CHECK. The criteria are set aside in a temporary table during the rebuild, because a deferred foreign-key check counts the parent's drop and fails at commit. The test caught that.
+- **Behind the flag.** G5-G8 appear only with `ff.hr.pack68` on. Review and sign-off are those of G1-G4: the technical lead, then the director, never the person who sent it.
+- **Go-live.** The readiness criteria GATE_G5-G7 of 30.10 can now be met. G8 is the go/no-go itself.
+- **Telugu UAT scripts.** They are written from the same scenarios as the English ones, into `uat_script_texts`. Screen, role and document names stay as the application shows them.
+- **The UAT pack.** A pack per role, in English or Telugu, prints the scripts with lines for the tester. Results and defects are recorded in the application against the script. No sign-off is made for anyone.
