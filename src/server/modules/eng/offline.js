@@ -29,7 +29,7 @@ const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 // ---- the registers: what modules plug in ----
 export const offlineForms = new Map();
 /**
- * PACK-66 (ADR-818): the conflict rule of every offline form, what happens when a command made offline meets a record the server changed meanwhile
+ * PACK-66 (ADR-820): the conflict rule of every offline form, what happens when a command made offline meets a record the server changed meanwhile
  * (docs/erp/offline/CONFLICT_RULES.md):
  *   APPEND_ONLY  the command only creates; the record is never edited from a phone, so there is nothing to merge. A replay (same command id, or for a
  *                punch the same person, kind and minutes) is the record already there: the server wins.

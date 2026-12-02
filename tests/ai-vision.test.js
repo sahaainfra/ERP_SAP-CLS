@@ -160,10 +160,10 @@ test('D-788 faces in a site photograph are found by the local model and blurred 
   assert.ok(await spread(blurred.buffer, face) < (await spread(bytes, face)) * 0.5, 'the face is blurred');
 });
 
-// PACK-63 (ff.ai.pack63, D-940): a photograph sent to a connected detector is governed like a prompt: without the company's opt-in, or with the
+// PACK-63 (ff.ai.pack63, D-944): a photograph sent to a connected detector is governed like a prompt: without the company's opt-in, or with the
 // kill switch on, or with outside models refused, it never leaves the ERP (the local model analyses it) and the refusal is in the AI log;
 // an allowed call is in the AI log too.
-test('PACK-63 D-940 the connected detector obeys the opt-in, the outside-model rule and the kill switch, and every call is logged', async () => {
+test('PACK-63 D-944 the connected detector obeys the opt-in, the outside-model rule and the kill switch, and every call is logged', async () => {
   const t = await setup({ detections: [{ label: 'NO_HELMET', confidence: 0.81, box: [0.1, 0.133, 0.2, 0.267] }] });
   t.setParam('ai.cv.detector', 'ai.vision');
   t.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.ai.pack63', 1, 'PACK-63', 0, 1)").run();

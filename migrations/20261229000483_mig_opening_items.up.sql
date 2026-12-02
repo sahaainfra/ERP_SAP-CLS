@@ -1,4 +1,4 @@
--- PACK-64 (29.05, ff.admin.pack64): the opening register of a migrated company (ADR-816). One row per open payable or receivable bill, advance
+-- PACK-64 (29.05, ff.admin.pack64): the opening register of a migrated company (ADR-818). One row per open payable or receivable bill, advance
 -- given or received, retention held or with a client, BOQ line executed to date and RA bill to date, as loaded and reconciled by the
 -- Migration Cockpit. Amounts in paise, quantities x1000. party_key (partner:project) and ref_no identify a row for the delta load.
 CREATE TABLE IF NOT EXISTS mig_opening_items (

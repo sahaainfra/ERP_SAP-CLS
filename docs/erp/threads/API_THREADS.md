@@ -33,7 +33,7 @@ The verifier of 30.01 (`tst/integration.js`, `tst/threads.js`) checks the hand-o
 | Thread | Status | Evidence |
 |---|---|---|
 | Payroll → GL | DRIVEN through the API: the payroll run posted by project, paid through a checked bank file | `tests/pay-p2405.test.js` AC-01, in `npm run erp:threads` |
-| Plant fuel → project cost | DRIVEN up to the project: issued, verified, cost by project and machine. **Not posted to the project's ledger or cost control: D-947** | `tests/plant-fuel.test.js` PACK-67 test; a `test.todo` holds the gap |
+| Plant fuel → project cost | DRIVEN up to the project: issued, verified, cost by project and machine. **Not posted to the project's ledger or cost control: D-951** | `tests/plant-fuel.test.js` PACK-67 test; a `test.todo` holds the gap |
 | WorkChat card → approval | DRIVEN: the approver decides from the card in the conversation through the workflow engine | `tests/msg-pack41.test.js`, in `npm run erp:threads` |
 
 ## Still to drive (D-800 stays open)

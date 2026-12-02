@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PACK-65 (ADR-817): every statutory rate and due date of the system rows has a citation with its effective date. Lists each rate table's rows
+// PACK-65 (ADR-819): every statutory rate and due date of the system rows has a citation with its effective date. Lists each rate table's rows
 // against stat_citations and how each is verified; --write writes docs/erp/statutory/CITATIONS.md. Exit 1 when a row has no citation or a
 // citation's effective date differs from its row's.
 import { mkdirSync, writeFileSync } from 'node:fs';

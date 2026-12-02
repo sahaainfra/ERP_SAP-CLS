@@ -41,7 +41,7 @@ export const PHASES = Object.freeze({ MASTERS: 1, OPEN_DOCUMENTS: 2, BALANCES: 3
 export const TRIALS_NEEDED = 2;
 export const RUNBOOK = Object.freeze(['Freeze the legacy system and announce the window', 'Take the final extracts from the legacy system', 'Load the masters', 'Load the open documents', 'Load the balances', 'Reconcile every object against the legacy reports', 'Go / no-go decision with the business owners', 'Lift the freeze and start on the ERP']);
 const FIXED = {
-  // D-943 (PACK-64): receivables, retentions and client advances need a project on every posting, so a construction company's trial balance
+  // D-947 (PACK-64): receivables, retentions and client advances need a project on every posting, so a construction company's trial balance
   // carries the project (and the partner, for a control account that wants one) of each line
   OPENING_TB: { label: 'Opening trial balance', financial: true, columns: [{ key: 'accountCode', label: 'Account code', required: true }, { key: 'debit', label: 'Debit', type: 'money' }, { key: 'credit', label: 'Credit', type: 'money' }, { key: 'projectCode', label: 'Project' }, { key: 'partnerCode', label: 'Partner' }] },
   OPENING_STOCK: { label: 'Opening stock', financial: true, columns: [{ key: 'storeCode', label: 'Store code', required: true }, { key: 'itemCode', label: 'Item code', required: true }, { key: 'qty', label: 'Quantity', type: 'decimal', required: true }, { key: 'rate', label: 'Rate', type: 'money', required: true }, { key: 'binCode', label: 'Bin' }, { key: 'projectCode', label: 'Project' }, { key: 'batchNo', label: 'Batch' }, { key: 'date', label: 'Date' }] },

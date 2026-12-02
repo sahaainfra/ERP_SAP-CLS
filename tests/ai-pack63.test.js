@@ -5,7 +5,7 @@ import { classifyText, isAadhaar, stripClassified, ungroundedNumbers, verhoeffVa
 import { extract, gstInvoiceFields } from '../src/server/modules/ai/docintel.js';
 import { setupCompany, startApi } from './helpers.js';
 
-// PACK-63 (ff.ai.pack63, ADR-815): AI governance on the 28.01 gateway.
+// PACK-63 (ff.ai.pack63, ADR-817): AI governance on the 28.01 gateway.
 // (1) per-company opt-in with the DPDP notice, outside models only when allowed, a company-wide monthly cap, restricted and personal data
 // withheld from every model (also when typed by the person), every call in the AI log; (2) the evaluation of each feature checks that the
 // figures of an answer come from the ERP data given; (3) the GST fields of an Indian tax invoice with the checks a reviewer makes.

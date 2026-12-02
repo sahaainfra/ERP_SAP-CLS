@@ -7,10 +7,10 @@ import { payOf } from '../src/server/modules/pay/index.js';
 import { dueOf, pickRule } from '../src/server/modules/pay/statutory.js';
 import { setupCompany, startApi } from './helpers.js';
 
-// PACK-65 (ADR-817): every statutory rate and due date has a citation with its effective date, and the rates and due dates are recomputed on
+// PACK-65 (ADR-819): every statutory rate and due date has a citation with its effective date, and the rates and due dates are recomputed on
 // each side of their effective dates: GST on cement (Notification 9/2025-CT(Rate), 22-09-2025), the EPF wage ceiling (S.O. 5109(E),
 // 17-09-2026, a draft until HR approves it), ESI from 01-07-2019, Telangana profession tax slabs and its due date, the labour welfare fund of
-// Telangana and Andhra Pradesh, the quarterly TDS statement of January-March (rule 31A: 31 May, D-946).
+// Telangana and Andhra Pradesh, the quarterly TDS statement of January-March (rule 31A: 31 May, D-950).
 const opened = []; after(async () => { for (const a of opened) await a.close(); });
 
 test('every statutory row of the system has a citation with its effective date (scripts/statutory_citations.mjs)', () => {
@@ -54,7 +54,7 @@ test('rates and due dates recomputed on each side of their effective dates', asy
   assert.deepEqual(due('PT', 'TS', '2026-11'), { on: '2026-12-10', status: 'TO_CONFIRM' }); assert.deepEqual(due('PT', 'KA', '2026-11'), { on: '2026-12-15', status: 'TO_CONFIRM' });
   assert.deepEqual(due('LWF', 'TS', '2026-12'), { on: '2027-01-31', status: 'TO_CONFIRM' }); assert.deepEqual(due('LWF', 'AP', '2026-12'), { on: '2027-01-31', status: 'TO_CONFIRM' });
   assert.deepEqual(due('ECR', 'TS', '2026-11'), { on: '2026-12-15', status: 'APPROVED' }); assert.deepEqual(due('TDS_MONTHLY', 'TS', '2026-11'), { on: '2026-12-07', status: 'APPROVED' });
-  // D-946: the January-March statement by 31 May (rule 31A), not 15 May
+  // D-950: the January-March statement by 31 May (rule 31A), not 15 May
   const q4 = pickRule(rules, 'TDS_24Q_Q4', 'ALL', '2026-03-31');
   assert.equal(dueOf('QUARTER', 'Q4 2025-26', JSON.parse(q4.params_json)), '2026-05-31');
   assert.equal(dueOf('QUARTER', 'Q3 2025-26', JSON.parse(pickRule(rules, 'TDS_24Q_Q3', 'ALL', '2025-12-31').params_json)), '2026-01-31');

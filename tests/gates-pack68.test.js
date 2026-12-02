@@ -21,12 +21,12 @@ test('the catalogue has G1-G8, each criterion with evidence that resolves; G1-G4
   assert.equal(CATALOGUE.gates.find((g) => g.code === 'G2').criteria.length, 15, 'G2 unchanged');
 });
 
-test('migration 481: G5-G8 accepted by the schema; the rows and criteria of G1-G4 survive the rebuild both ways', () => {
+test('migration 485: G5-G8 accepted by the schema; the rows and criteria of G1-G4 survive the rebuild both ways', () => {
   const db = memoryDb();
   const gid = Number(db.prepare("INSERT INTO hr_gates (company_id, code, name, catalogue_version) VALUES (1, 'G2', 'Workforce-First Gate', 'x')").run().lastInsertRowid);
   db.prepare("INSERT INTO hr_gate_criteria (company_id, gate_id, code, title, kind, sort_order) VALUES (1, ?, 'G2-DEF', 'Defects', 'DEFECTS', 1)").run(gid);
   db.prepare("INSERT INTO hr_gates (company_id, code, name, catalogue_version) VALUES (1, 'G6', 'Extended Enterprise Gate', 'x')").run();
-  assert.equal(migrateDown(db, 1)[0], '20261229000481_gates_g5_g8');
+  assert.equal(migrateDown(db, 1)[0], '20261229000485_gates_g5_g8');
   assert.deepEqual(db.prepare('SELECT id, code FROM hr_gates').all().map((r) => [r.id, r.code]), [[gid, 'G2']], 'down keeps G1-G4 with their ids, removes G5-G8');
   assert.throws(() => db.prepare("INSERT INTO hr_gates (company_id, code, name, catalogue_version) VALUES (1, 'G6', 'x', 'x')").run(), /CHECK/);
   migrateUp(db);

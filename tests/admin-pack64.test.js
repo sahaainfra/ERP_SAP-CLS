@@ -5,7 +5,7 @@ import '../src/server/modules/registry.js';
 import { ageing, legacyDate } from '../src/server/modules/admin/openings.js';
 import { setupCompany, startApi } from './helpers.js';
 
-// PACK-64 (ff.admin.pack64, ADR-816): legacy migration of a running company's opening position.
+// PACK-64 (ff.admin.pack64, ADR-818): legacy migration of a running company's opening position.
 // (1) templates per opening kind (open payables and receivables, advances, retentions, BOQ executed and RA bills to date) beside the opening
 // trial balance and stock of 29.05; (2) a dry run (trial load, rolled back) with its validation report, then the final load, kept only when
 // it reconciles; (3) the reconciliation sign-off sheet per module. Acceptance: a mock migration of a sample company reconciles

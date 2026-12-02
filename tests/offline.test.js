@@ -339,7 +339,7 @@ test('AC-04 the settings are parameters (limits, audit, effect at once); the fea
   assert.equal((await sync(se, [create()])).status, 404);
 });
 
-// PACK-66 (ADR-818): every offline form has a conflict rule, and docs/erp/offline/CONFLICT_RULES.md documents each one with the same rule.
+// PACK-66 (ADR-820): every offline form has a conflict rule, and docs/erp/offline/CONFLICT_RULES.md documents each one with the same rule.
 test('PACK-66 every offline form declares its conflict rule and the document lists it', async () => {
   const { offlineForms, CONFLICT_RULES } = await import('../src/server/modules/eng/offline.js');
   const { readFileSync } = await import('node:fs');

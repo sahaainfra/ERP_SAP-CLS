@@ -1,4 +1,4 @@
--- PACK-63 (28.01, ff.ai.pack63): the AI policy of a company (ADR-815). Nothing reaches a model until a director or the system administrator
+-- PACK-63 (28.01, ff.ai.pack63): the AI policy of a company (ADR-817). Nothing reaches a model until a director or the system administrator
 -- opts the company in, accepting the DPDP notice of the version recorded here. allow_external says whether a model outside the company
 -- (Anthropic, Azure OpenAI) may be used at all; internal_providers_json names the AI providers of the company that run in-house. monthly_cap
 -- (paise) caps the spend of every AI feature of the company together, on top of the budget of each feature. One row a company.

@@ -169,7 +169,7 @@ copilot('ai.copilot_procurement', 'Procurement copilot: vendor history', 'The pu
   return { refs: rows.slice(0, 10).map((r) => ({ type: 'proc_purchase_orders', id: String(r.id), label: `${r.docNo} ${r.vendor ?? ''}`, route: `/proc/purchase-orders?id=${r.id}` })),
     data: { facts: { vendor: name, orders: rows.length, value: total, latest: rows.slice(0, 8).map((r) => `${r.docNo} ${r.date ?? ''} ${r.statusLabel ?? r.status ?? ''} ₹${r.totalAmount ?? r.total ?? ''}`) } } };
 }, () => ({ vendor: 'a' }),
-// D-942 (PACK-63): the shared cases asked for the vendor "a" and "x", which the copilot itself refuses (a name has 2 letters at least), so its
+// D-946 (PACK-63): the shared cases asked for the vendor "a" and "x", which the copilot itself refuses (a name has 2 letters at least), so its
 // evaluation could never pass and the copilot could never be enabled; its own cases ask about a vendor and check the refusal of a bad name
 [{ name: 'answers from the orders the person may see, or says there are none', input: { vendor: 'Steel' }, expect: { notContains: ['approved', 'paid'] } },
   { name: 'refuses a vendor name of one letter', input: { vendor: 'x' }, expect: { refused: 400 } }]);

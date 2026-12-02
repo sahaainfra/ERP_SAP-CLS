@@ -1,4 +1,4 @@
-# Offline forms: conflict rules (PACK-66, ADR-818)
+# Offline forms: conflict rules (PACK-66, ADR-820)
 
 **The engine.** The offline engine (part 04.15, `src/server/modules/eng/offline.js`) replays each command made on a phone with its client-made id:
 - **Replays:** the same id twice is one record.

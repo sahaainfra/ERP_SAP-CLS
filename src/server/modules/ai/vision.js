@@ -206,7 +206,7 @@ export function createVision(context, { jobs, bus } = {}) {
     try {
       if (detector === 'builtin.colour') { model = 'builtin.colour/1'; found = await colourDetect(buffer); }
       else {
-        // PACK-63 (ff.ai.pack63, D-940): a photograph sent to a connected detector is governed like a prompt: the kill switch, the company's
+        // PACK-63 (ff.ai.pack63, D-944): a photograph sent to a connected detector is governed like a prompt: the kill switch, the company's
         // opt-in and its rule on models outside the company apply, and the call is written to the AI log. A refused photograph is analysed
         // by the local model instead, so nothing leaves the ERP.
         const gw = isGoverned(companyId) ? aiOf(db) : null;

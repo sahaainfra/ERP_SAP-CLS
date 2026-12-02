@@ -13,7 +13,7 @@ import { createFlow } from '../qa/flow.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { AI_NOTICE_VERSION, classifyText, stripClassified, ungroundedNumbers } from './classification.js';
 
-/** PACK-63 (ADR-815): the company opt-in, the data classes withheld from every model, the company cap and the grounding check of evaluations. */
+/** PACK-63 (ADR-817): the company opt-in, the data classes withheld from every model, the company cap and the grounding check of evaluations. */
 export const AI_GOV_FLAG = 'ff.ai.pack63';
 
 /**

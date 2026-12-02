@@ -1,5 +1,5 @@
 /**
- * PACK-64 (ff.admin.pack64, ADR-816): the opening balances a running construction company brings from Tally or Excel, beyond the opening trial
+ * PACK-64 (ff.admin.pack64, ADR-818): the opening balances a running construction company brings from Tally or Excel, beyond the opening trial
  * balance and the opening stock of 29.05: open payables and receivables bill by bill, advances given and received, retentions held and
  * withheld by clients, the BOQ executed to date and the RA bills to date of each running project.
  *
@@ -13,7 +13,7 @@
  *     loaded before it (the opening journal), so the sub-ledgers and the ledger agree on day one;
  *   - for the BOQ, the value at the BOQ's own rates; for the RA bills, the gross to date against the BOQ executed to date of the project.
  * The loaded rows are the migrated opening register `mig_opening_items` (one row a bill, advance, retention, BOQ line or RA bill), read by the
- * reconciliation sign-off sheet. Settling them against payments in AP/AR is D-944.
+ * reconciliation sign-off sheet. Settling them against payments in AP/AR is D-948.
  */
 import { todayIST } from '../../../shared/dates.js';
 

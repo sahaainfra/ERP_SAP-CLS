@@ -5,7 +5,7 @@
 | Scope | The AI gateway (28.01), the assistant and copilots (28.02), document intelligence (28.04), photo analysis (28.05), forecasts (28.03) |
 | Law | Digital Personal Data Protection Act, 2023 (Act 22 of 2023), and the DPDP Rules, 2025 (notified November 2025, most obligations phased in over 18 months) |
 | Prepared | 2026-12-01, by engineering, from the code at the commit of PACK-63 |
-| Status | **Engineering review, not legal advice.** The company's counsel and data protection contact must confirm it before any AI feature goes live (D-941). |
+| Status | **Engineering review, not legal advice.** The company's counsel and data protection contact must confirm it before any AI feature goes live (D-945). |
 
 ## 1. Personal data the AI features could touch
 
@@ -14,7 +14,7 @@
 | Assistant and copilots (28.02) | Project data rarely holds personal data. Worker and payroll data sits in HR and payroll, which the copilots do not read. A person can type personal data into a question or a brief. | Only governed aggregates read as the person (metrics, project status, stock, variance, purchase orders). With PACK-63, restricted and contact values are withheld from the finished prompt, the person's own words included (§3). |
 | Drafting (28.02) | The brief may name people. | Names are kept: a letter needs them. Restricted and contact values are withheld. The draft is stored in the ERP and seen only by its owner. |
 | Document intelligence (28.04) | Vendor invoices (business data; a proprietor's PAN is in their GSTIN), certificates, letters | **Nothing.** Text is read in the ERP (pdfjs, local OCR) and suggestions come from rules in the ERP. No model is called. |
-| Photo analysis (28.05) | Faces and bodies of workers in site photographs | Nothing with the built-in detector. With a connected detector, the photograph is sent to it. With PACK-63 that call is governed: opt-in, outside-model rule, kill switch, AI log (D-940). Faces are blurred in the copy people see, and no one is identified (BR-01). |
+| Photo analysis (28.05) | Faces and bodies of workers in site photographs | Nothing with the built-in detector. With a connected detector, the photograph is sent to it. With PACK-63 that call is governed: opt-in, outside-model rule, kill switch, AI log (D-944). Faces are blurred in the copy people see, and no one is identified (BR-01). |
 | Forecasts (28.03) | Aggregates of projects and stores | Nothing: the statistics run in the ERP. |
 
 ## 2. Lawful basis and notice (sections 4 to 7)
@@ -26,7 +26,7 @@
 
 ## 3. Data minimisation (section 6(1): only the data needed)
 
-Restricted data is withheld from every model, whether outside the company or in-house (`src/server/modules/ai/classification.js`, ADR-815). There are two layers:
+Restricted data is withheld from every model, whether outside the company or in-house (`src/server/modules/ai/classification.js`, ADR-817). There are two layers:
 
 1. **By key:** context fields named for pay (salary, wages, CTC, gross and net pay, earnings, deductions, payslip), bank (bank, IFSC, account number), identity (PAN, Aadhaar, UAN, ESIC number), date of birth and health are dropped before the prompt is built.
 2. **By value, in the finished prompt:** these are replaced by `[CLASS withheld]`:
@@ -62,7 +62,7 @@ The AI log records which classes were withheld and how often, but never the valu
 ## 6. Rights of the people (sections 11 to 13)
 
 - **Access:** the AI log is indexed by user, so a person's requests can be listed for an access request.
-- **Erasure:** the log is purged at retention. An earlier erasure of one person's entries is a manual database task today. It is listed for the owner (D-941), not built.
+- **Erasure:** the log is purged at retention. An earlier erasure of one person's entries is a manual database task today. It is listed for the owner (D-945), not built.
 
 ## 7. Children and significant data fiduciary
 
@@ -75,6 +75,6 @@ The AI log records which classes were withheld and how often, but never the valu
 |---|---|---|---|
 | 1 | No company-level consent to AI existed; enablement per feature only | Opt-in with notice version (PACK-63) | Done |
 | 2 | Restricted values in free text reached the model; only the log was redacted | Withheld from the prompt (PACK-63) | Done |
-| 3 | A connected photo detector bypassed the kill switch and the AI log | Governed (PACK-63, D-940) | Done |
+| 3 | A connected photo detector bypassed the kill switch and the AI log | Governed (PACK-63, D-944) | Done |
 | 4 | Outside models were allowed by default | Refused unless allowed (PACK-63) | Done |
-| 5 | Privacy notice paragraph on AI; processing contract and region with any outside provider; counsel review of this note; erasure of one person's AI log entries on request; evaluation against the real provider | Before go-live | Company (D-941) |
+| 5 | Privacy notice paragraph on AI; processing contract and region with any outside provider; counsel review of this note; erasure of one person's AI log entries on request; evaluation against the real provider | Before go-live | Company (D-945) |

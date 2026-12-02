@@ -1,4 +1,4 @@
-// PACK-63 (ff.ai.pack63): the data-classification rules of the AI gateway (ADR-815).
+// PACK-63 (ff.ai.pack63): the data-classification rules of the AI gateway (ADR-817).
 //
 // RESTRICTED data never reaches a model, outside or in-house: Aadhaar numbers, PAN, bank accounts and IFSC codes, and anything about pay
 // (salary, wages, CTC, gross and net pay, deductions), identity numbers of a worker (UAN, ESIC), the date of birth and health.
