@@ -212,3 +212,36 @@ test('attendance photo consent can be withdrawn before submitting a punch', asyn
   expect(body.selfie).toBeNull();
   expect(body).not.toHaveProperty('selfieConsent');
 });
+
+test('a lost punch acknowledgement replays one accepted punch', async ({ browser, request }, info) => {
+  const code = info.project.name === 'mobile' ? 'RAM' : 'RAD';
+  const companyId = await company(request, code);
+  const g = seed(companyId, code.toLowerCase());
+  const { page, context } = await open(browser, info, companyId, 'EMP', g.u('emp'), '/att/punch', geo(0));
+  const button = page.getByTestId('pu-punch');
+  await expect(button).toHaveText('Punch IN');
+  let punchId;
+  await page.route('**/api/v1/att/punches', async (route) => {
+    punchId = route.request().headers()['idempotency-key'];
+    const recorded = await route.fetch();
+    expect((await recorded.json()).data.result).toBe('ACCEPTED');
+    await context.setOffline(true);
+    await route.abort('connectionreset');
+  }, { times: 1 });
+  await button.click();
+  await expect(page.getByTestId('pu-note')).toHaveAttribute('data-result', 'QUEUED');
+  const [synced] = await Promise.all([
+    page.waitForResponse((res) => res.url().endsWith('/off/sync') &&
+      res.request().postDataJSON()?.commands?.some((cmd) => cmd.type === 'attendance_punch')),
+    context.setOffline(false),
+  ]);
+  const [result] = (await synced.json()).data.results;
+  expect(result.commandId).toBe(punchId);
+  expect(result.status).toBe('APPLIED');
+  await expect(button).toHaveText('Punch OUT');
+  await expect(page.getByTestId('pu-last').locator('li')).toHaveCount(1);
+  await button.click();
+  await expect(page.getByTestId('pu-note')).toContainText('Out punch recorded');
+  await expect(page.getByTestId('pu-last').locator('li')).toHaveCount(2);
+  await page.screenshot({ path: `${OUT}/retry-checkout-${info.project.name}.png`, fullPage: true });
+});

@@ -286,6 +286,12 @@ test('T-02 FR-07 BR-03 a period is locked only after the approvals; a locked day
   // one day of e2 has only an in punch: the period is not ready
   t.punch(e2, '2026-08-20', 'IN', '09:00'); t.api.db.prepare("DELETE FROM att_punches WHERE person_id = ? AND work_date = '2026-08-20' AND punch_type = 'OUT'").run(e2);
   await t.recompute();
+  const payrollAttendance = async () => {
+    const response = await t.call(pay1, 'GET', '/api/v1/pay/runs/readiness?period=2026-08');
+    assert.equal(response.status, 200, JSON.stringify(response.json));
+    return response.json.data.attendance;
+  };
+  assert.deepEqual(await payrollAttendance(), { locked: 0, open: 2, none: 0 });
   const notReady = await t.post(hr1, `${A}/period-locks`, { period: FROM, siteId: t.ids.s1 });
   assert.equal(notReady.status, 409); assert.equal(notReady.json.error?.code ?? notReady.json.code, 'PERIOD_NOT_READY');
   const details = notReady.json.error?.details ?? notReady.json.details;
@@ -300,6 +306,7 @@ test('T-02 FR-07 BR-03 a period is locked only after the approvals; a locked day
   const locked = await t.post(hr1, `${A}/period-locks`, { period: FROM, siteId: t.ids.s1 });
   assert.equal(locked.status, 201, JSON.stringify(locked.json));
   const lock = locked.json.data;
+  assert.deepEqual(await payrollAttendance(), { locked: 2, open: 0, none: 0 });
   assert.equal(lock.status, 'LOCKED'); assert.ok(lock.summary.paidDays > 40);
   assert.equal(t.api.db.prepare("SELECT COUNT(*) AS n FROM att_daily WHERE period_start = ? AND locked = 0").get(FROM).n, 0);
   assert.equal((await t.post(hr1, `${A}/period-locks`, { period: FROM, siteId: t.ids.s1 })).status, 409, 'locked twice');

@@ -124,14 +124,13 @@ async function handleFailure(e) {
  * Queue a command. `values` are checked with the cached rules first; the photos are made smaller and kept encrypted until they are sent.
  * Returns the stored command. Throws { errors } when the rules refuse it.
  */
-export async function enqueue({ type, op = 'create', values, ref, entityId, baseVersion, baseValues, label, photos = [] }) {
+export async function enqueue({ id = uid(), type, op = 'create', values, ref, entityId, baseVersion, baseValues, label, photos = [] }) {
   if (!store) throw new Error('The offline store is not ready.');
   const form = state.forms.find((f) => f.code === type);
   if (state.locked) throw Object.assign(new Error('The offline copy has expired. Connect once to refresh it.'), { errors: [] });
   if (!form || form.available === false) throw Object.assign(new Error('This form is not available to you.'), { errors: [] });
   const errors = validateForm(form, values);
   if (errors.length) throw Object.assign(new Error(errors.map((e) => e.message).join(' ')), { errors });
-  const id = uid();
   const seq = (await store.get('meta', 'seq') ?? 0) + 1;
   await store.put('meta', 'seq', seq);
   let gps = null;
