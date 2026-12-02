@@ -79,6 +79,7 @@ export function Closure() {
         <KpiTile testid="cs-k-delay" label={t('cl.f.delay')} kind="count" value={c.performance.delayDays == null ? '—' : String(c.performance.delayDays)} tone={c.performance.delayDays > 0 ? 'warning' : 'success'}>{t('cl.f.delayBody')}</KpiTile>
       </KpiRow>
       <Checklist t={t} c={c} editable={editable} refresh={refresh} />
+      <FinancialLinks t={t} id={c.id} rs={rs} />
       {editable && <FinalAccount t={t} c={c} refresh={refresh} />}
       <Card title={t('cl.performance')} testid="cs-performance">
         <dl className="small">{['startDate', 'scheduledCompletion', 'handedOverOn', 'durationDays', 'ncrs', 'snags', 'incidents', 'dlpComplaints'].map((k) => <div key={k}><dt>{t(`cl.p.${k}`)}</dt><dd>{c.performance[k] ?? '—'}</dd></div>)}</dl>
@@ -86,6 +87,40 @@ export function Closure() {
       <Benchmarks t={t} c={c} editable={editable} refresh={refresh} />
     </section>;
   }}</Guard>;
+}
+
+// PACK-69 (ff.close.pack69): the closeout against Billing and Finance: the final account against certified billing, retention and deposits
+// held, open payables and receivables. A section the reader may not see comes back hidden; with the flag off the server answers 404 and the
+// card is not shown.
+function FinancialLinks({ t, id, rs }) {
+  const q = useQuery({ queryKey: ['close', 'cls', 'fin', id], queryFn: () => read(`/closures/${id}/financial-links`), retry: false });
+  if (q.error?.status === 404) return null;
+  if (q.isPending) return <Skeleton label={t('fl.title')} rows={3} />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  const f = q.data; const hidden = <p className="muted small" data-testid="fl-hidden">{t('fl.hidden')}</p>;
+  return <Card title={t('fl.title')} subtitle={t('fl.body')} testid="cs-finlinks">
+    <div className="form-grid">
+      <div data-testid="fl-billing"><h3>{t('fl.billing')}</h3>{f.billing.hidden ? hidden : <dl className="small">
+        <div><dt>{t('fl.certifications')}</dt><dd>{f.billing.certifications}</dd></div>
+        <div><dt>{t('fl.certifiedGross')}</dt><dd>{rs(f.billing.certifiedGross)}</dd></div>
+        <div><dt>{t('cl.f.finalAccount')}</dt><dd>{rs(f.billing.finalAccount)}</dd></div>
+        <div><dt>{t('fl.toCertify')}</dt><dd data-testid="fl-to-certify">{rs(f.billing.toCertify)}</dd></div>
+      </dl>}</div>
+      <div data-testid="fl-payables"><h3>{t('fl.payables')}</h3>{f.payables.hidden ? hidden : <dl className="small">
+        <div><dt>{t('fl.open')}</dt><dd>{f.payables.open}</dd></div><div><dt>{t('fl.outstanding')}</dt><dd>{rs(f.payables.outstanding)}</dd></div><div><dt>{t('fl.notApproved')}</dt><dd>{f.payables.notApproved}</dd></div>
+      </dl>}</div>
+      <div data-testid="fl-receivables"><h3>{t('fl.receivables')}</h3>{f.receivables.hidden ? hidden : <dl className="small">
+        <div><dt>{t('fl.open')}</dt><dd>{f.receivables.open}</dd></div><div><dt>{t('fl.outstanding')}</dt><dd>{rs(f.receivables.outstanding)}</dd></div><div><dt>{t('fl.notApproved')}</dt><dd>{f.receivables.notApproved}</dd></div>
+      </dl>}</div>
+    </div>
+    <div data-testid="fl-retention"><h3>{t('fl.retention')}</h3>{f.retention.hidden ? hidden : <>
+      {f.retention.rows.length === 0 ? <p className="muted small">{t('fl.noRetention')}</p> : <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('fl.retention')}</caption>
+        <thead><tr><th scope="col">{t('fl.party')}</th><th scope="col">{t('fl.kind')}</th><th scope="col" className="num">{t('fl.deducted')}</th><th scope="col" className="num">{t('fl.released')}</th><th scope="col" className="num">{t('fl.balance')}</th></tr></thead>
+        <tbody>{f.retention.rows.map((r) => <tr key={`${r.partyType}-${r.kind}`} data-testid="fl-ret-row"><td>{t(`fl.party.${r.partyType}`)}</td><td>{t(`fl.kind.${r.kind}`)}</td><td className="num">{rs(r.deducted)}</td><td className="num">{rs(r.released)}</td><td className="num">{rs(r.balance)}</td></tr>)}</tbody>
+      </table></div>}
+      <p className="small">{t('fl.releases', { n: f.retention.releasesInProgress })}</p>
+    </>}</div>
+  </Card>;
 }
 
 function Checklist({ t, c, editable, refresh }) {

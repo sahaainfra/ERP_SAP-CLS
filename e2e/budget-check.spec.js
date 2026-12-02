@@ -138,3 +138,36 @@ test('AC-01 setting proposed and approved, PO committed, GRN consumed, ledger re
   await expect(n.page.getByText(/permission|not allowed|may not/i).first()).toBeVisible();
   await shot(n.page, 'no-permission', info);
 });
+
+// PACK-69 (ff.bud.pack69): budget control per cost code on the ledger page. A work order of ₹ 1,20,000 on the skilled labour of the
+// foundations crosses 80 % of the cost code's ₹ 1,35,000: the row shows the watch level, the alert is listed, the project manager
+// acknowledges it in the browser. With the flag off the panel is not there.
+test('PACK-69 cost code control: level, alert and acknowledgement in the browser; flag off: no panel', async ({ browser, request }, info) => {
+  test.setTimeout(240_000);
+  const t = info.project.name === 'mobile' ? 'p69m' : 'p69d';
+  const c = await company(request, t.toUpperCase());
+  const s = seed(c, t); const pm = s.u('pm'); await approvedBudget(request, c, s);
+  const sysUser = `${t}-sys`; const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;');
+  db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, sysUser, 'sys', '["SYSADM"]', `${sysUser}@example.com`);
+  const st = await api(request, c, 'PM', pm, 'get', `/bud/structure-options?projectId=${s.project}`); const w2 = st.wbs.find((w) => w.code === 'W2').id; const lab = st.costCodes.find((x) => x.code === 'LAB-SKL').id;
+  const r = await open(browser, info, c, 'PM', pm, `/bud/ledger?view=detail&projectId=${s.project}`);
+  const errors = watch(r.page);
+  await expect(r.page.getByRole('heading', { name: 'Budget vs Committed vs Actual', level: 1 })).toBeVisible();
+  await expect(r.page.getByTestId('led-table')).toBeVisible();
+  await expect(r.page.getByTestId('bud-cost-control')).toHaveCount(0);
+  db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.bud.pack69', ?, 'e2e', 0, 1)").run(c); db.close();
+  await api(request, c, 'SYSADM', sysUser, 'post', '/bud/ingest/commitment', { action: 'UPSERT', projectId: s.project, stage: 'WO', sourceType: 'ctr_work_order', sourceId: 'WO-69', docRef: 'WO/2026/069', lines: [{ lineId: '1', wbsId: w2, costCodeId: lab, resourceType: 'LABOUR', qty: 1, amount: 120000, description: 'Foundation labour' }] });
+  await expect.poll(async () => (await api(request, c, 'PM', pm, 'get', `/bud/cost-alerts?projectId=${s.project}`)).rows.length, { timeout: 20_000 }).toBe(1);
+  await r.page.reload();
+  const panel = r.page.getByTestId('bud-cost-control');
+  await expect(panel.getByRole('heading', { name: 'Budget control by cost code' })).toBeVisible();
+  await expect(panel.locator('[data-testid="cc-row"][data-level="WATCH"]')).toContainText('LAB-SKL');
+  await expect(panel.locator('[data-testid="cc-alert"][data-threshold="80"][data-status="OPEN"]')).toBeVisible();
+  await panel.getByTestId('cc-note').fill('Extra excavation agreed with the client');
+  await shot(r.page, 'pack69-cost-control', info);
+  await noOverflow(r.page);
+  await panel.getByTestId('cc-ack').click();
+  await expect(panel.locator('[data-testid="cc-alert"][data-status="ACKNOWLEDGED"]')).toContainText(pm);
+  await noOverflow(r.page);
+  expect(errors).toEqual([]);
+});
