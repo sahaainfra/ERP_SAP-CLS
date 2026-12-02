@@ -26,6 +26,7 @@ import { createRoleDashboards, registerRoleLayouts } from './role-dashboards.js'
 import { FINDING_STATUSES, OUTCOMES, RULES as DET_RULES, createLeakage } from './leakage.js';
 import { SECTIONS as MR_SECTIONS, CHANNELS as MR_CHANNELS, createMorningReport } from './morning-report.js';
 import { ALERT_STATUSES, RULES, SEVERITIES, DIMENSIONS, bindTower, createControlTower } from './control-tower.js';
+import { certificationInput, createGoverned, decisionInput, querySchema, reportCreate, reportUpdate, scheduleCreate, scheduleUpdate } from './governed.js';
 
 const reportCode = 'bi.project_status';
 const builderExportCode = 'bi.project_status_builder';
@@ -43,7 +44,9 @@ defineList({ code: builderExportCode, label: report.title, from: projectList.fro
 integrityRegistry.register({
   statuses: { rpt_subscriptions: ['ACTIVE', 'PAUSED'], rpt_runs: ['QUEUED', 'READY', 'FAILED', 'SKIPPED'],
     bi_metrics: ['CERTIFIED', 'REVOKED'], bi_refresh_log: ['COMPLETE'], bi_project_snapshots: ['CAPTURED'],
-    bi_domain_refreshes: ['COMPLETE'], bi_domain_observations: ['CAPTURED'], exec_alerts: ALERT_STATUSES, exec_alert_settings: ['APPROVED'], mr_configs: ['APPROVED'], mr_reports: ['GENERATED', 'DELIVERED'], dei_daily: ['CAPTURED'], mc_monthly_closes: ['DRAFT', 'SUBMITTED', 'RETURNED', 'APPROVED', 'REJECTED', 'CANCELLED', 'SUPERSEDED'], det_rules: ['APPROVED'], det_findings: FINDING_STATUSES, scn_scenarios: ['DRAFT', 'SAVED', 'ARCHIVED'] },
+    bi_domain_refreshes: ['COMPLETE'], bi_domain_observations: ['CAPTURED'],
+    bi_dataset_certs: ['CERTIFIED', 'REVOKED'], bi_dataset_refreshes: ['COMPLETE'], bi_dataset_snapshots: ['CAPTURED'], bi_governed_reports: ['ACTIVE'],
+    bi_report_schedules: ['ACTIVE', 'PAUSED'], bi_report_deliveries: ['QUEUED', 'BLOCKED', 'SKIPPED'], exec_alerts: ALERT_STATUSES, exec_alert_settings: ['APPROVED'], mr_configs: ['APPROVED'], mr_reports: ['GENERATED', 'DELIVERED'], dei_daily: ['CAPTURED'], mc_monthly_closes: ['DRAFT', 'SUBMITTED', 'RETURNED', 'APPROVED', 'REJECTED', 'CANCELLED', 'SUPERSEDED'], det_rules: ['APPROVED'], det_findings: FINDING_STATUSES, scn_scenarios: ['DRAFT', 'SAVED', 'ARCHIVED'] },
 });
 
 const configSchema = z.object({
@@ -62,7 +65,7 @@ const actorKey = ({ companyId, userId, user }) => JSON.stringify([companyId, use
 export const bi = {
   code: 'bi', name: 'Reports', routePrefix: '/api/v1/bi', ownerPart: '27.01',
   status: 'Project status catalogue, builder, exports, personal subscriptions and usage.',
-  tables: ['rpt_subscriptions', 'rpt_runs', 'bi_metrics', 'bi_refresh_log', 'bi_project_snapshots', 'bi_domain_refreshes', 'bi_domain_observations', 'exec_alerts', 'exec_alert_settings', 'mr_configs', 'mr_reports', 'dei_daily', 'mc_monthly_closes', 'det_rules', 'det_findings', 'scn_scenarios'], companyOptional: [], resources: ['reports', 'datasets', 'custom-reports', 'subscriptions', 'usage', 'metrics', 'control-tower', 'exec-alerts', 'exec-alert-settings', 'morning-reports', 'morning-report-settings', 'execution', 'monthly-closes', 'explain', 'leakage', 'findings', 'detection-rules', 'detection', 'dashboard-inventory', 'role-dashboard', 'scenarios'],
+  tables: ['bi_dataset_certs', 'bi_dataset_refreshes', 'bi_dataset_snapshots', 'bi_governed_reports', 'bi_report_schedules', 'bi_report_deliveries', 'rpt_subscriptions', 'rpt_runs', 'bi_metrics', 'bi_refresh_log', 'bi_project_snapshots', 'bi_domain_refreshes', 'bi_domain_observations', 'exec_alerts', 'exec_alert_settings', 'mr_configs', 'mr_reports', 'dei_daily', 'mc_monthly_closes', 'det_rules', 'det_findings', 'scn_scenarios'], companyOptional: [], resources: ['reports', 'datasets', 'custom-reports', 'subscriptions', 'usage', 'metrics', 'control-tower', 'exec-alerts', 'exec-alert-settings', 'morning-reports', 'morning-report-settings', 'execution', 'monthly-closes', 'explain', 'leakage', 'findings', 'detection-rules', 'detection', 'dashboard-inventory', 'role-dashboard', 'scenarios'],
   mount(api, { db, config }) {
     // The report background jobs are available once the reporting schema has been installed.
     if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rpt_subscriptions'").get()) return;
@@ -476,6 +479,30 @@ export const bi = {
         GROUP BY status ORDER BY status`).all(company, since);
       return ok(res, { days: Number(days), exports: exportCounts, scheduledRuns: scheduleCounts });
     });
+    // PACK-62 (ADR-816): governed datasets, certification, snapshots, the certified builder, saved reports and their scheduled delivery
+    const gov = createGoverned({ db, environment: config.environment, ...runtime });
+    const code = (v) => parse(z.string().regex(/^[a-z][a-z0-9-]{0,39}$/), v);
+    const noQuery = (req) => parse(z.object({}).strict(), req.query);
+    router.get('/governed/datasets', (req, res) => { noQuery(req); return ok(res, gov.catalogue(req.actor)); });
+    router.get('/governed/datasets/:code', (req, res) => ok(res, gov.dataset(req.actor, code(req.params.code))));
+    router.get('/governed/datasets/:code/certification', (req, res) => ok(res, gov.certification.requests(req.actor, code(req.params.code))));
+    router.post('/governed/datasets/:code/certification', towerIdempotency, (req, res) => ok(res, gov.certification.submit(req.actor, code(req.params.code), parse(certificationInput, req.body)), 201));
+    router.post('/governed/certification-requests/:id/decision', towerIdempotency, (req, res) => ok(res, gov.certification.decide(req.actor, parseId(req.params.id), parse(decisionInput, req.body))));
+    router.get('/governed/datasets/:code/snapshots', (req, res) => ok(res, gov.snapshots.list(req.actor, code(req.params.code))));
+    router.post('/governed/datasets/:code/snapshots', towerIdempotency, (req, res) => ok(res, gov.snapshots.captureNow(req.actor, code(req.params.code))));
+    router.post('/governed/query', (req, res) => ok(res, gov.query(req.actor, parse(querySchema, req.body))));
+    router.get('/governed/reports', (req, res) => { noQuery(req); return ok(res, gov.reports.list(req.actor)); });
+    router.post('/governed/reports', towerIdempotency, (req, res) => ok(res, gov.reports.create(req.actor, parse(reportCreate, req.body)), 201));
+    router.get('/governed/reports/:id', (req, res) => ok(res, gov.reports.get(req.actor, parseId(req.params.id))));
+    router.put('/governed/reports/:id', (req, res) => ok(res, gov.reports.update(req.actor, parseId(req.params.id), parse(reportUpdate, req.body))));
+    router.delete('/governed/reports/:id', (req, res) => ok(res, gov.reports.remove(req.actor, parseId(req.params.id), parse(z.object({ version: z.coerce.number().int().positive() }).strict(), req.query))));
+    router.post('/governed/reports/:id/run', (req, res) => ok(res, gov.reports.run(req.actor, parseId(req.params.id), parse(z.object({
+      page: z.number().int().min(1).max(10000).default(1), pageSize: z.number().int().min(1).max(200).default(50), asOf: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+    }).strict(), req.body ?? {}))));
+    router.get('/governed/schedules', (req, res) => { noQuery(req); return ok(res, gov.schedules.list(req.actor)); });
+    router.post('/governed/schedules', towerIdempotency, (req, res) => ok(res, gov.schedules.create(req.actor, parse(scheduleCreate, req.body)), 201));
+    router.put('/governed/schedules/:id', (req, res) => ok(res, gov.schedules.update(req.actor, parseId(req.params.id), parse(scheduleUpdate, req.body))));
+    router.get('/governed/schedules/:id/deliveries', (req, res) => ok(res, gov.schedules.deliveries(req.actor, parseId(req.params.id))));
     api.use('/bi', router);
   },
 };

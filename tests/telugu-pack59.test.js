@@ -76,7 +76,7 @@ test('an employee whose language is Telugu gets the payslip in Telugu with ff.pa
   const mine = (await call(U.emp2, 'GET', '/payslips/mine')).json.data.rows; assert.equal(mine[0].lang, 'te');
   const pdf = await r.api.raw('GET', `${P}/payslips/${mine[0].id}/download`, U.emp2); assert.equal(pdf.status, 200);
   assert.ok(opensWith(pdf.buffer, 'T205031991'), 'the employee code and the date of birth open it'); assert.ok(!opensWith(pdf.buffer, 'T2'));
-  const text = await pdfText(pdf.buffer, { password: 'T205031991' }); // secret-scan:allow (a made-up test value, not a credential)
+  const text = await pdfText(pdf.buffer, { password: 'T205031991' }); // secret-scan:allow (made-up test fixture, not a credential)
   for (const w of ['జీతం స్లిప్', 'ఉద్యోగి', 'నికర', 'ధృవీకరణ కోడ్']) assert.ok(text.all.includes(squash(w)), `Telugu "${w}" extracts exactly: ${text.all.slice(0, 200)}`);
   assert.ok(text.all.includes(squash('Lakshmi Devi')), 'the name as entered');
   assert.ok(text.all.includes('38,200.00'), 'the net pay in Indian format');

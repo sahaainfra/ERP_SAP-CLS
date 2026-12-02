@@ -97,5 +97,24 @@ export function createSnagService({ db, base, flags }) {
   /** The daily sweep: snags past their date, told to the responsible crews' supervisors. */
   function sweep(companyId) { let told = 0; for (const s of db.prepare("SELECT * FROM qa_snags WHERE company_id = ? AND status IN ('OPEN', 'RECTIFIED') AND due_date < ? AND deleted_at IS NULL").all(companyId, today())) { notify(companyId, 'qa.snag.assigned', ['role:PMSUP', 'role:QCE'], s.doc_no, 'overdue', `${s.doc_no} (${PUNCH[s.punch_class]}) was due on ${s.due_date}.`, `/qa/snags?id=${s.id}`, `${s.id}.overdue.${today()}`, { projectId: s.org_project_id }); told += 1; } return { told }; }
   function exportCsv(actor) { gate(actor, 'qa.snag.export', 'export snags'); const l = snags.list(actor, { page: 1, pageSize: 100 }); const headers = ['Snag', 'Project', 'Area', 'Category', 'Class', 'Priority', 'Responsible', 'Due', 'Age (days)', 'Status']; const rows = l.data.map((s) => [s.docNo, s.project, s.area ?? '', s.categoryLabel, s.punchClass, s.priorityLabel, s.responsible ?? s.responsibleLabel, s.dueDate ?? '', s.ageDays, s.statusLabel]); audit(actor, 'qa_snags', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `snags-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+  /** PACK-61 (ff.portal.pack61): the subcontractor responsible for a snag reports it rectified from the portal. The snag must be assigned to
+   *  the partner of the portal grant, open, at the version seen, and an after-photograph (attached by the caller inside this transaction) is
+   *  required as on the internal path (BR-01). A QC engineer verifies and closes it, never the portal account. */
+  snags.portalRectify = (grant, id, { version, note }, attachAfter) => {
+    const r = db.prepare("SELECT * FROM qa_snags WHERE id = ? AND company_id = ? AND responsible_type = 'SUBCONTRACTOR' AND responsible_id = ? AND deleted_at IS NULL").get(rid(id), grant.companyId, grant.partnerId);
+    if (!r || (grant.projectId != null && r.org_project_id !== grant.projectId) || (grant.siteId != null && r.org_site_id != null && r.org_site_id !== grant.siteId)) throw notFound('That snag is unavailable.');
+    if (r.version !== version) throw conflict('The snag has changed; reload it.');
+    if (r.status !== 'OPEN') throw unprocessable('Only an open snag is rectified.');
+    const actor = { user: `portal:${grant.accountId}`, companyId: grant.companyId };
+    return transaction(db, () => {
+      const fileIds = attachAfter({ entity: 'qa_snags', id: String(r.id), projectId: r.org_project_id, siteId: r.org_site_id });
+      const after = json(r.after_photos_json, []); for (const f of fileIds) if (!after.includes(rid(f))) after.push(rid(f));
+      if (!after.length) fail([{ field: 'fileId', message: 'An after-photograph is needed to report a snag rectified (BR-01)' }]);
+      db.prepare("UPDATE qa_snags SET status = 'RECTIFIED', after_photos_json = ?, rectified_by = ?, rectified_on = ?, rectification_note = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(JSON.stringify(after), actor.user, today(), note ?? null, actor.user, nowIso(), r.id);
+      audit(actor, 'qa_snags', r.id, 'rectify', r.company_id, { reason: 'portal' }); const g = db.prepare('SELECT * FROM qa_snags WHERE id = ?').get(r.id); evt('qa.snag.rectified', actor, r.company_id, 'qa_snags', r.id, dataOf(g), r.org_project_id);
+      notify(r.company_id, 'qa.snag.verified', ['role:QCE'], g.doc_no, 'rectified', `${g.doc_no} was reported rectified by the subcontractor on the portal: verify it.`, `/qa/snags?id=${r.id}`, `${r.id}.rectified.${g.version}`, { projectId: r.org_project_id });
+      return g;
+    });
+  };
   return { snags, status, unitReport, unitPdf, sweep, exportCsv };
 }

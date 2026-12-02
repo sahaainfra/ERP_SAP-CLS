@@ -76,6 +76,12 @@ export function createSubcontractorService({ db, base, flags, workOrders }) {
     return o;
   };
   const compRow = (actor, id, key = 'ctr.sub_compliance.view') => { const r = db.prepare('SELECT * FROM ctr_sub_compliance WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!r || !may(actor, key, r.org_project_id, r.org_site_id)) throw notFound('That compliance record does not exist.'); return r; };
+  /** The items of a compliance record checked and merged (the internal compiler and, PACK-61, the subcontractor on the portal use the same rules). */
+  const prepItems = (r, b) => {
+    const codes = new Set(); for (const [i, x] of b.items.entries()) { if (codes.has(x.code)) fail([{ field: `items.${i}.code`, message: 'An item appears once' }]); codes.add(x.code); if (x.status === 'OK' && mandatoryOf(r.company_id).includes(x.code) && !x.ref) fail([{ field: `items.${i}.ref`, message: `${ITEM_LABEL[x.code]} in order needs its reference (challan, licence or certificate number)` }]); if (x.status === 'OK' && x.validUntil && x.validUntil < lastDay(r.period) && ['CLRA', 'WC_INSURANCE', 'BOCW'].includes(x.code)) fail([{ field: `items.${i}.validUntil`, message: `${ITEM_LABEL[x.code]} ends before the end of ${r.period}` }]); }
+    const merged = SUB_ITEMS.map((code) => b.items.find((x) => x.code === code) ?? itemsOf(r).find((x) => x.code === code) ?? { code, status: 'MISSING', ref: null, validUntil: null, note: null }); const c = calc(r.company_id, merged);
+    return { merged, c };
+  };
   const compliance = {
     list(actor, query) { return runList(db, compList, parseListRequest(compList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.sub_compliance.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => cView(actor, r) }); },
     get: (actor, id) => cView(actor, compRow(actor, id), true),
@@ -93,8 +99,7 @@ export function createSubcontractorService({ db, base, flags, workOrders }) {
     /** FR-01: the coordinator records the state of each item with its reference and validity. */
     saveItems(actor, id, b) {
       const r = compRow(actor, id, 'ctr.sub_compliance.compile'); if (!['OPEN', 'RETURNED'].includes(r.comp_state)) throw conflict('A compliance record waiting for verification or verified is not changed.'); if (b.rowVersion && b.rowVersion !== r.version) throw conflict('Someone changed this; reload it.');
-      const codes = new Set(); for (const [i, x] of b.items.entries()) { if (codes.has(x.code)) fail([{ field: `items.${i}.code`, message: 'An item appears once' }]); codes.add(x.code); if (x.status === 'OK' && mandatoryOf(r.company_id).includes(x.code) && !x.ref) fail([{ field: `items.${i}.ref`, message: `${ITEM_LABEL[x.code]} in order needs its reference (challan, licence or certificate number)` }]); if (x.status === 'OK' && x.validUntil && x.validUntil < lastDay(r.period) && ['CLRA', 'WC_INSURANCE', 'BOCW'].includes(x.code)) fail([{ field: `items.${i}.validUntil`, message: `${ITEM_LABEL[x.code]} ends before the end of ${r.period}` }]); }
-      const merged = SUB_ITEMS.map((code) => b.items.find((x) => x.code === code) ?? itemsOf(r).find((x) => x.code === code) ?? { code, status: 'MISSING', ref: null, validUntil: null, note: null }); const c = calc(r.company_id, merged);
+      const { merged, c } = prepItems(r, b);
       return transaction(db, () => { db.prepare('UPDATE ctr_sub_compliance SET items_json = ?, missing_mandatory = ?, score_bp = ?, compiled_by = ?, compiled_at = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(JSON.stringify(merged), c.missing, c.scoreBp, actor.user, nowIso(), actor.user, nowIso(), r.id); audit(actor, 'ctr_sub_compliance', r.id, 'compile', r.company_id); recomputeHold(r.company_id, r.subcontractor_id, r.org_project_id, actor); return compliance.get(actor, r.id); });
     },
     submit(actor, id) {
@@ -208,5 +213,26 @@ export function createSubcontractorService({ db, base, flags, workOrders }) {
     const sh = strengthSweep(companyId, t); let rated = 0; for (const x of db.prepare("SELECT DISTINCT subcontractor_id AS s, org_project_id AS p FROM ctr_work_orders WHERE company_id = ? AND status = 'APPROVED' AND start_date <= ? AND deleted_at IS NULL").all(companyId, lastDay(period))) { if (!db.prepare('SELECT 1 FROM ctr_sub_ratings WHERE company_id = ? AND subcontractor_id = ? AND org_project_id = ? AND period = ? AND deleted_at IS NULL').get(companyId, x.s, x.p, period)) { rate(companyId, x.s, x.p, period, sysA); rated += 1; } }
     return { opened, holdChanges: holds, shortfalls: sh.told, rated };
   }
+  /** PACK-61 (ff.portal.pack61): the subcontractor compiles and sends its own monthly compliance from the portal. The grant comes from the
+   *  portal session; the record must be the partner's, open or returned, and at the version the subcontractor saw. Verification stays
+   *  internal (the verifier is never the compiler: the compiler is the portal account). */
+  const portalRow = (grant, id, version) => {
+    const r = db.prepare('SELECT * FROM ctr_sub_compliance WHERE id = ? AND company_id = ? AND subcontractor_id = ? AND deleted_at IS NULL').get(rid(id), grant.companyId, grant.partnerId);
+    if (!r || (grant.projectId != null && r.org_project_id !== grant.projectId)) throw notFound('That compliance record is unavailable.');
+    if (!['OPEN', 'RETURNED'].includes(r.comp_state)) throw conflict('A compliance record waiting for verification or verified is not changed.');
+    if (r.version !== version) throw conflict('Someone changed this; reload it.');
+    return r;
+  };
+  const portalActor = (grant) => ({ user: `portal:${grant.accountId}`, companyId: grant.companyId });
+  compliance.portalSave = (grant, id, b) => {
+    const r = portalRow(grant, id, b.version); const actor = portalActor(grant); const { merged, c } = prepItems(r, b);
+    return transaction(db, () => { db.prepare('UPDATE ctr_sub_compliance SET items_json = ?, missing_mandatory = ?, score_bp = ?, compiled_by = ?, compiled_at = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(JSON.stringify(merged), c.missing, c.scoreBp, actor.user, nowIso(), actor.user, nowIso(), r.id); audit(actor, 'ctr_sub_compliance', r.id, 'compile', r.company_id, { reason: 'portal' }); recomputeHold(r.company_id, r.subcontractor_id, r.org_project_id, actor); return db.prepare('SELECT * FROM ctr_sub_compliance WHERE id = ?').get(r.id); });
+  };
+  compliance.portalSubmit = (grant, id, { version }) => {
+    const r = portalRow(grant, id, version); const actor = portalActor(grant); if (!r.compiled_by) throw unprocessable('Record the items first.');
+    return transaction(db, () => { db.prepare("UPDATE ctr_sub_compliance SET comp_state = 'SUBMITTED', updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(actor.user, nowIso(), r.id); audit(actor, 'ctr_sub_compliance', r.id, 'submit', r.company_id, { reason: 'portal' });
+      notify(r.company_id, 'ctr.sub.alert', ['role:COMMGR', 'role:HRMGR'], r.doc_no, 'compliance to verify', `${partner(r.subcontractor_id)} compliance for ${r.period} on ${pcode(r.org_project_id)} waits for verification (sent from the portal).`, `/ctr/sub-compliance?id=${r.id}`, `${r.id}.submitted.${r.version}`, { projectId: r.org_project_id });
+      return db.prepare('SELECT * FROM ctr_sub_compliance WHERE id = ?').get(r.id); });
+  };
   return { subcontractors: { list, workspace, paymentGate, sweep, compliance, waivers, manpower, strength, strengthSweep, ratings, recomputeHold, rate } };
 }

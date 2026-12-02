@@ -23,7 +23,7 @@ async function gateway({ emailProvider = 'sandbox' } = {}) {
     assert.equal(res.status, 201, JSON.stringify(res.json));
     assert.equal((await api.call('POST', `${C}/change-requests/${res.json.data.request.id}/act`, { ...sys, headers: key('a'), body: { action: 'approve', comment: 'ok' } })).status, 200);
   };
-  if (emailProvider === 'smtp') await connector('mail.a', 'email', 'smtp', { host: '127.0.0.1', port: '2525', security: 'starttls', fromAddress: 'noreply@example.com' }, { password: 'test-password-not-real' }); // secret-scan:allow (a made-up test value, not a credential)
+  if (emailProvider === 'smtp') await connector('mail.a', 'email', 'smtp', { host: '127.0.0.1', port: '2525', security: 'starttls', fromAddress: 'noreply@example.com' }, { password: 'test-password-not-real' }); // secret-scan:allow (made-up test fixture, not a credential)
   else await connector('mail.a', 'email', 'sandbox', { fromAddress: 'noreply@example.com' });
   await connector('sms.a', 'sms'); await connector('wa.a', 'whatsapp');
   const r = await api.call('POST', `${M}/channels/changes`, { ...it, headers: key('p'), body: { channels: [{ channel: 'EMAIL', primaryConnector: 'mail.a', ratePerMinute: 600, enabled: true }, { channel: 'SMS', primaryConnector: 'sms.a', senderId: 'ERPSMS', dltEntityId: '1101234567890', ratePerMinute: 600, enabled: true }, { channel: 'WHATSAPP', primaryConnector: 'wa.a', ratePerMinute: 600, enabled: true }], dltTemplates: [{ templateCode: 'workflow.task.assigned', dltTemplateId: '1107161234567890123', bodyPattern: 'Approval needed: {#var#} {#var#} {#var#}' }], reason: 'PACK-60 channels' } });

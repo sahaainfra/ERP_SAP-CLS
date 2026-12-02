@@ -1220,6 +1220,46 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **Sandbox.** A sandbox installation sends to nobody: the hub refuses non-sandbox messaging connectors there (D-938).
 - **Tests.** Contract tests replay the providers' documented answers: a Postfix SMTP session (with a real STARTTLS upgrade), SendGrid's 202 and events, the WhatsApp Cloud API's answer and webhook, and SMS delivery receipts. Live accounts are a go-live step (D-939).
 
+**ADR-815 External portals for the subcontractor, the client and the consultant: projections scoped by the grant, writes through the owning flows, returns as proposals (PACK-61).**
+- **Flag.** Everything new is behind `ff.portal.pack61` (off by default), on top of the identity flags `ff.portal.p2503` (subcontractor) and `ff.portal.p2504` (client and consultant). With the flag off the routes answer 404.
+- **Reads are projections.** `portal/subcontractor.js` and `portal/client.js` read the owning tables through queries that always carry the grant from the portal session: company, partner, project and site. An id outside the grant answers 404, the same as an id that does not exist, so a portal user cannot probe for other records. Lists leave those rows out. Internal columns are not projected, and neither are the worker's Aadhaar number, costs, margins or internal notes.
+- **Writes go through the owner.** The portal does not write module tables itself:
+  - signing a measurement uses `bill.sub.measures.portalSign` (`sign_method = PORTAL`);
+  - the subcontractor's compliance return uses `ctr.subcontractors.compliance.portalSave` and `portalSubmit`, with the same validation as the internal form;
+  - a snag marked rectified uses `qa.snags.portalRectify`, which needs at least one after photo uploaded through the portal's scanned staging.
+  Each one checks the version (409 when stale), is idempotent with a key, and writes audit and an event.
+- **The client and consultant return, they do not decide.** A review of a bill, snag or handover, and a consultant's certification of a bill's amounts, is a row in `ptl_reviews`, which is a proposal. The internal team sees it in `/portal/admin/reviews` if they hold the permission of the owning flow (`bill.certification.create`, `qa.snag.approve`, `ho.sign`), acts in that flow, and closes the return. The portal never certifies a bill, closes a snag or signs a handover. Only a consultant may certify (403 for a client). One open return is allowed per account and record (409).
+- **Not done.** Worker registration requests from the portal need KYC and a privacy review, so the subcontractor only sees approved workers (D-941). The statement shows approved bills and their deductions; payments made are not shown yet (D-940).
+
+**ADR-816 Governed datasets are declared in code, certified by maker-checker, captured monthly with their row scope, and are the only source of the self-service builder and of scheduled reports (PACK-62).**
+- **Flag.** Everything is behind `ff.bi.pack62` (off by default). Each dataset also needs its source module's flag: `ff.bill.p2203`, `ff.bill.p2205` or `ff.qa.p1806`.
+- **Declared, not configured.** A dataset (`bi/governed.js`: client billing, subcontract billing, snags) names:
+  - its source register;
+  - the permission whose project and site scope limits its rows;
+  - its dimensions;
+  - its additive measures, which are counts or sums of integer paise, never floats.
+  A request names keys only, and the SQL fragments come from the declaration. Filter values are bound parameters. A new field or a changed meaning is a new dataset version.
+- **Row-level scope.** Every query adds `authz.scopeFilter(actor, <source permission>, { project, site })`, the same engine and the same grants as the source module's own lists. So a project-scoped person sees only their projects. The route policy opens the routes to anyone holding one of the source permissions, and the service then requires the dataset's own permission (403 otherwise).
+- **Certification.** A dataset version is usable in the builder, in saved reports and in schedules only while certified (409 otherwise).
+  - It is certified or revoked through the approval engine, with the metric catalogue's chain (PCMGR or CFO; the requester cannot approve) and `bi.metric.certify`.
+  - The certifier approves the definition, so they do not need the source permission.
+  - The decision is recorded in `bi_dataset_certs` with audit and the event `bi.dataset.certification_changed`.
+- **Snapshots.** A certified version is captured monthly by the job `bi.dataset_snapshot` (00:15 IST on the 1st), or on demand with `bi.snapshot.run`.
+  - Rows are grouped by every dimension plus project and site, with their measures.
+  - A reading `asOf` a month applies the same scope to the stored project and site, then sums by the requested dimensions. History is therefore never wider than today's access.
+- **Saved reports and schedules.**
+  - A saved report runs as whoever runs it.
+  - Sharing with roles needs `ui.view.share`.
+  - A role schedule needs `ui.view.share` and the report shared with that role.
+  - Each run executes once per recipient, as that recipient, and hands the copy to `commOf(db).send` (PACK-60). The gateway applies channel, consent and template rules.
+  - The outcome per recipient (QUEUED, BLOCKED with the reason, SKIPPED when the recipient lost access or the dataset was revoked) is kept in `bi_report_deliveries`.
+- **Not done.**
+  - Pivots and dashboard publishing (D-767).
+  - Versioned dimensions and consumers (D-768).
+  - Live provider verification (D-766).
+  - File attachments and a WhatsApp report template (D-943).
+  - Telugu text (D-942, by ADR-813).
+
 **ADR-817 AI governance: the company opts in, restricted data never reaches a model, outside models only when allowed, a company cap, and grounded evaluations (PACK-63).**
 - **Opt-in.** No AI call is made for a company until a director or the system administrator opts it in and accepts the AI data notice of a recorded version (`dpdp-ai/1`). Who opted in, when and which version are kept in `ai_policies` (one row per company, migration 482) and audited. Opting out stops every call, like the kill switch.
 - **Restricted data.** Restricted and contact data is withheld from every model, outside or in-house (`ai/classification.js`), in two layers. First, context keys about pay, bank, identity numbers, date of birth and health are dropped. Second, the finished prompt, including what the person typed, is scanned: Aadhaar (12 digits with a valid Verhoeff check digit, so amounts are not mistaken), PAN, IFSC, bank accounts, salary amounts, phone numbers and e-mail addresses become `[CLASS withheld]`. Before PACK-63 only the log copy was redacted. The AI log records the classes withheld, never the values.
