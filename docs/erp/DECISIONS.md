@@ -1340,3 +1340,23 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - **Who acknowledges.** Reading needs `bud.ledger.view`. Acknowledging needs `bud.check.view`, held by the managers who watch the budget check (PM, PD, DIR, PCMGR, COMMGR). No new permission was added, so the sensitive-permission baseline is unchanged; a dedicated permission can follow through its review.
 - **The closeout reads the money where it is kept.** Certified gross comes from approved certifications. Retention comes from Billing's retention ledger, with its release requests. Payables come from AP bills and receivables from AR invoices. These become four automatic, mandatory checks of the closeout's readiness. The checklist names counts only, because every reader of the closeout sees it. The amounts are in a separate view, each section shown only to whoever may see its source (`bill.certification.view`, `bill.retention.view`, `fin.bill.view`, `fin.invoice.view`). The manual items (retention and securities, guarantees, settlements) stay: the automatic checks do not cover bank guarantees or settlements agreed outside the system.
 - **Behind the flags.** `ff.bud.pack69` and `ff.close.pack69`, both default OFF. Off, the routes answer 404, the consumer does nothing and the checklist is as it was. Rollback: the flags off; migration 486 down drops the alerts and their templates, and the ledger is untouched.
+
+**ADR-824 The flag catalogue is generated from the code and checked in CI; the owner approves each go-live setting; the matrix reads live data (PACK-70).**
+- **One catalogue, derived.** `scripts/flag_catalogue.mjs` builds `src/server/modules/core/feature-flags/catalogue.json` and `docs/erp/FLAGS.md` from three sources: the flags the code reads, the rows the migrations seed, and `docs/erp/PROGRESS.csv`. For each flag it records the owner part, the defaults per environment, the migration that introduced it, its dependencies, its go-live setting, and whether it is still read. Nothing in the catalogue is typed twice. The only hand-made fields are the owner's decision, an optional note and any extra dependencies.
+- **Dependencies.** A part flag depends on the flags of the parts its part depends on (`depends_on` in PROGRESS.csv). A pack flag depends on its module's part flags that are read in the same files. A dependency neither shows is added by hand (`extraDeps`).
+- **Go-live, proposed until approved.** The rules:
+  - a part flag is ON when its part is Ready for review, and OFF while it is In progress;
+  - UI-uplift, security and defect-fix packs are ON;
+  - other packs and unnumbered flags are PILOT (a company opts in);
+  - a proposal is held back to the level of what it depends on.
+
+  The owner approves an entry by setting `decision: "APPROVED"`; from then on the value is kept and only checked.
+- **CI.** The regression stage `flag-check` fails when any of these hold:
+  - a flag read by the code is not catalogued, or has no seeded default row (it could never be switched on: D-956);
+  - a dependency is missing or forms a cycle;
+  - a flag ON at go-live depends on one that isn't, or a PILOT flag depends on one that is OFF;
+  - the catalogue or FLAGS.md is stale.
+
+  Every new flag therefore arrives with its seed row and its entry.
+- **The matrix of a company reads live data.** `GET /api/v1/core/feature-flags/go-live` (`ff.core.pack70`) compares the catalogue with what the company has on in this environment. It lists each gap (switch on, switch off, a dependency off) and the flags that can become code. It only reads: flags are still changed through the flag page and its maker-checker.
+- **Retiring a flag into code.** A flag becomes code when it is ON at go-live, ON for every company, and unchanged for more than 60 days. That can only be judged on the production database, so the matrix computes it there and the code change follows as its own commit. Nothing in the repository qualifies today: every seeded default is OFF in staging and production.
