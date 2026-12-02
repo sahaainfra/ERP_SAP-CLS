@@ -110,3 +110,24 @@ test('no horizontal page scroll and themes apply', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   }
 });
+
+// PACK-70 (ff.core.pack70): the go-live card of the company: hidden while the flag is off; with it on, the gaps to close (in test most
+// part flags are on by the environment default, the packs and the parts in progress are off) and the summary; no page scroll on a phone.
+test('PACK-70 the go-live card shows what the company still has to switch on or off; hidden with the flag off', async ({ page, request }, info) => {
+  const company = info.project.name === 'desktop' ? '23' : '24';
+  const errors = await open(page, identity('SYSADM', company));
+  await expect(page.getByRole('heading', { name: 'Feature Flags' })).toBeVisible();
+  await expect(page.getByTestId('flag-golive')).toHaveCount(0);
+  const h = { 'x-erp-user': 'e2e-user', 'x-erp-roles': 'SYSADM', 'x-erp-company': company, 'content-type': 'application/json', 'idempotency-key': `p70-${company}-${Date.now()}` };
+  const res = await request.patch('/api/v1/core/feature-flags/ff.core.pack70', { headers: h, data: { scope: { level: 'company', companyId: Number(company) }, enabled: true, reason: 'go-live matrix for the e2e company' } });
+  expect(res.status(), await res.text()).toBe(200);
+  await page.reload();
+  const card = page.getByTestId('flag-golive');
+  await expect(card.getByRole('heading', { name: 'Go-live enablement' })).toBeVisible();
+  await expect(card.getByTestId('golive-summary')).toContainText('flags');
+  await expect(card.locator('[data-testid="golive-gap"]').first()).toBeVisible();
+  await expect(card.locator('[data-testid="golive-gap"][data-gap="DISABLE"]').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: `reports/e2e-evidence/screenshots/flags/${info.project.name}-pack70-golive.png`, fullPage: false });
+  expect(errors).toEqual([]);
+});

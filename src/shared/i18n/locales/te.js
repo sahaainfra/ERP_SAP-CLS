@@ -8,6 +8,7 @@ import fin from "./te/fin.js";
 import hr from "./te/hr.js";
 import inv from "./te/inv.js";
 import bud from "./te/bud.js";
+import core from "./te/core.js";
 import common from "./te/common.js";
 import shell from "./te/shell.js";
 import palette from "./te/palette.js";
@@ -56,6 +57,7 @@ export default {
   fin,
   inv,
   bud,
+  core,
   hr,
   common,
   shell,
