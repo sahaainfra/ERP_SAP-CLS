@@ -273,6 +273,20 @@ test('T-02 FR-05 BR-02 policy-to-protocol: a requirement becomes a draft that is
   const ok = await req({ clauseRef: '4.2', requirementText: 'A purchase above 5 lakh needs the procurement manager', artifactType: 'CONTROL_POINT', config: control });
   assert.equal(ok.status, 201, JSON.stringify(ok.json));
   const rid = ok.json.data.id;
+  const edit = { version: ok.json.data.rowVersion, clauseRef: '4.2a' };
+  const formerAuthor = as('EMP', hr.user);
+  assert.equal((await t.call(formerAuthor, 'GET', `/policies/${made.json.data.id}`)).json.data.can.tag, false);
+  assert.equal((await t.call(formerAuthor, 'PUT', `/requirements/${rid}`, edit)).status, 403);
+  assert.equal((await t.call(formerAuthor, 'DELETE', `/requirements/${rid}`)).status, 403);
+  const edited = await t.call(hr, 'PUT', `/requirements/${rid}`, edit);
+  assert.equal(edited.status, 200, 'the owner can edit the current version');
+  assert.equal(edited.json.data.rowVersion, edit.version + 1);
+  assert.equal((await t.call(hr, 'PUT', `/requirements/${rid}`, edit)).status, 409, 'a stale edit cannot overwrite the current tag');
+  const updates = t.api.db.prepare("SELECT actor, old_values, new_values FROM core_audit_log WHERE entity = 'pol_requirements' AND entity_id = ? AND action = 'update'").all(String(rid));
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].actor, hr.user);
+  assert.equal(JSON.parse(updates[0].old_values).clauseRef, '4.2');
+  assert.equal(JSON.parse(updates[0].new_values).clauseRef, '4.2a');
   // not before the policy is approved
   const early = await t.call(hr, 'POST', `/requirements/${rid}/convert`, {});
   assert.equal(early.status, 422);
@@ -292,7 +306,7 @@ test('T-02 FR-05 BR-02 policy-to-protocol: a requirement becomes a draft that is
   const checked = protocolOf(t.api.db).check({ user: 'x', companyId: 1, roles: ['PM'] }, 'CP-PROC-90', { entity: 'sample_po', entityId: 1, amount: 900000 });
   assert.equal(checked.outcome === 'pass' || checked.mode === 'OFF', true, 'a control that is OFF never blocks');
   assert.equal((await t.call(hr, 'POST', `/requirements/${rid}/convert`, {})).status, 409, 'once');
-  assert.equal((await t.call(hr, 'PUT', `/requirements/${rid}`, { clauseRef: '4.3' })).status, 409, 'a drafted requirement is not edited');
+  assert.equal((await t.call(hr, 'PUT', `/requirements/${rid}`, { version: edited.json.data.rowVersion, clauseRef: '4.3' })).status, 409, 'a drafted requirement is not edited');
   assert.ok(t.api.db.prepare("SELECT 1 FROM ntf_notifications WHERE template_code = 'pol.requirement.drafted' AND user_ref = 'sys1'").get(), 'the administrators are told');
   // the administrators' worklist: not for others; the state is the engine's own
   assert.equal((await t.call(hr, 'GET', '/drafts')).status, 403);

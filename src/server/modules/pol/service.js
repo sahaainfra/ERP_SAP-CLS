@@ -176,7 +176,7 @@ export function createPolicyService({ db }) {
       const cur = p.current_version_id ? versionRow(p.current_version_id, actor.companyId) : null;
       const mine = isOwner(actor, p);
       return { ...policyView(actor, p), versions: vs.map((v) => versionView(actor, v)), current: cur ? versionView(actor, cur, { full: true }) : null, working: working ? versionView(actor, working, { full: true }) : null,
-        can: { edit: mine && Boolean(working) && working.version_status === 'DRAFT', revise: mine && !working && ['ACTIVE', 'PUBLISHED'].includes(p.policy_status) || (mine && !working && vs[0]?.version_status === 'REJECTED'), archive: mine && !working && p.policy_status !== 'ARCHIVED', tag: mine && p.policy_status !== 'ARCHIVED', owner: mine } };
+        can: { edit: mine && Boolean(working) && working.version_status === 'DRAFT', revise: mine && !working && ['ACTIVE', 'PUBLISHED'].includes(p.policy_status) || (mine && !working && vs[0]?.version_status === 'REJECTED'), archive: mine && !working && p.policy_status !== 'ARCHIVED', tag: mine && mayManageReq(actor) && p.policy_status !== 'ARCHIVED', owner: mine } };
     },
     /** A draft version is edited here; a published one never is (BR-01). */
     updateVersion(actor, vid, b) {
@@ -370,11 +370,12 @@ export function createPolicyService({ db }) {
     return { id: r.id, versionId: r.policy_version_id, version: v?.version_no, versionStatus: v?.version_status, policyId: v?.pid, policyNo: v?.policy_no, policyTitle: v?.title, owner: { username: v?.owner_ref, name: nameOf(actor.companyId, v?.owner_ref) }, clauseRef: r.clause_ref, requirementText: r.requirement_text, artifactType: r.proposed_artifact_type, artifactLabel: def?.label ?? r.proposed_artifact_type,
       engine: def ? { part: def.part, permission: def.permission } : null, config: parse(r.proposed_config_json, {}), status: r.req_status, artifact: r.artifact_id ? { entity: r.artifact_entity, id: r.artifact_id, label: r.artifact_label, route, state: live?.state ?? null, stateLabel: live?.label ?? null } : null, convertedBy: r.converted_by, convertedAt: r.converted_at, dismissReason: r.dismiss_reason, createdAt: r.created_at, rowVersion: r.version };
   };
-  const loadReq = (actor, rid, { own = false } = {}) => {
+  const loadManagedRequirement = (actor, rid) => {
     const r = db.prepare('SELECT * FROM pol_requirements WHERE id = ? AND company_id = ? AND is_active = 1').get(rid, actor.companyId);
     const v = r && versionRow(r.policy_version_id, actor.companyId);
     const p = v && policyRow(v.policy_id, actor.companyId);
-    if (!r || !p || (own ? !isOwner(actor, p) : !seesRegister(actor, p))) throw notFound('That requirement does not exist, or you may not open it.');
+    if (!r || !p || !isOwner(actor, p)) throw notFound('That requirement does not exist, or you may not open it.');
+    if (!mayManageReq(actor)) throw forbidden('You may not manage requirements (permission pol.requirement.manage).');
     return { r, v, p };
   };
   const mayManageReq = (actor) => anywhere(actor, 'pol.requirement.manage');
@@ -401,28 +402,32 @@ export function createPolicyService({ db }) {
       return reqView(actor, db.prepare('SELECT * FROM pol_requirements WHERE id = ?').get(id));
     },
     update(actor, rid, b) {
-      const { r, p } = loadReq(actor, rid, { own: true });
-      void p;
-      if (r.req_status !== 'TAGGED') throw conflict('A requirement that was turned into a draft cannot be changed. Dismiss the draft and tag a new requirement.');
-      const type = b.artifactType ?? r.proposed_artifact_type;
-      const config = b.config ?? parse(r.proposed_config_json, {});
-      const def = policyDrafts.get(type);
-      const problems = def.validate(config);
-      if (problems.length) throw unprocessable(`The ${def.label.toLowerCase()} is not valid.`, problems.map((x) => ({ field: `config.${x.field}`, message: x.message })));
-      db.prepare('UPDATE pol_requirements SET clause_ref = ?, requirement_text = ?, proposed_artifact_type = ?, proposed_config_json = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(b.clauseRef ?? r.clause_ref, b.requirementText ?? r.requirement_text, type, JSON.stringify(config), actor.user, nowIso(), r.id);
-      return reqView(actor, db.prepare('SELECT * FROM pol_requirements WHERE id = ?').get(r.id));
+      return transaction(db, () => {
+        const { r } = loadManagedRequirement(actor, rid);
+        if (r.req_status !== 'TAGGED') throw conflict('A requirement that was turned into a draft cannot be changed. Dismiss the draft and tag a new requirement.');
+        if (r.version !== b.version) throw conflict('This requirement was changed elsewhere. Reload it.');
+        const before = { clauseRef: r.clause_ref, requirementText: r.requirement_text, artifactType: r.proposed_artifact_type, config: parse(r.proposed_config_json, {}) };
+        const after = { clauseRef: b.clauseRef ?? before.clauseRef, requirementText: b.requirementText ?? before.requirementText, artifactType: b.artifactType ?? before.artifactType, config: b.config ?? before.config };
+        const def = policyDrafts.get(after.artifactType);
+        const problems = def.validate(after.config);
+        if (problems.length) throw unprocessable(`The ${def.label.toLowerCase()} is not valid.`, problems.map((x) => ({ field: `config.${x.field}`, message: x.message })));
+        db.prepare('UPDATE pol_requirements SET clause_ref = ?, requirement_text = ?, proposed_artifact_type = ?, proposed_config_json = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(after.clauseRef, after.requirementText, after.artifactType, JSON.stringify(after.config), actor.user, nowIso(), r.id);
+        writeAudit(db, { entity: 'pol_requirements', entityId: r.id, action: 'update', oldValues: before, newValues: after, actor: actor.user, companyId: actor.companyId });
+        return reqView(actor, db.prepare('SELECT * FROM pol_requirements WHERE id = ?').get(r.id));
+      });
     },
     remove(actor, rid) {
-      const { r } = loadReq(actor, rid, { own: true });
-      if (r.req_status !== 'TAGGED') throw conflict('A requirement that was turned into a draft cannot be removed.');
-      db.prepare('UPDATE pol_requirements SET is_active = 0, deleted_at = ?, deleted_by = ? WHERE id = ?').run(nowIso(), actor.user, r.id);
-      writeAudit(db, { entity: 'pol_requirements', entityId: r.id, action: 'delete', actor: actor.user, companyId: actor.companyId });
-      return { id: r.id, deleted: true };
+      return transaction(db, () => {
+        const { r } = loadManagedRequirement(actor, rid);
+        if (r.req_status !== 'TAGGED') throw conflict('A requirement that was turned into a draft cannot be removed.');
+        db.prepare('UPDATE pol_requirements SET is_active = 0, deleted_at = ?, deleted_by = ? WHERE id = ?').run(nowIso(), actor.user, r.id);
+        writeAudit(db, { entity: 'pol_requirements', entityId: r.id, action: 'delete', actor: actor.user, companyId: actor.companyId });
+        return { id: r.id, deleted: true };
+      });
     },
     /** T-02: only a requirement of an approved version is converted, and what it becomes is a draft in the engine that owns it: inactive until an administrator reviews and activates it there (BR-02). */
     convert(actor, rid) {
-      const { r, v, p } = loadReq(actor, rid, { own: true });
-      if (!mayManageReq(actor)) throw forbidden('You may not convert requirements (permission pol.requirement.manage).');
+      const { r, v, p } = loadManagedRequirement(actor, rid);
       if (r.req_status !== 'TAGGED') throw conflict(r.req_status === 'DRAFTED' ? 'This requirement already became a draft.' : 'This requirement was dismissed.');
       if (!['PUBLISHED', 'ACTIVE'].includes(v.version_status)) throw unprocessable('Only a requirement of an approved policy can be turned into a draft. Send the policy for approval first.');
       const def = policyDrafts.get(r.proposed_artifact_type);
