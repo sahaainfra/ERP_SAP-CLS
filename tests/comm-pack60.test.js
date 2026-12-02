@@ -65,7 +65,7 @@ const decodeWords = (h) => h.replace(/=\?UTF-8\?B\?([^?]+)\?=\s*/g, (_, b) => Bu
 
 test('SMTP contract (Postfix session): the dialogue, the message as sent (Telugu subject and text intact), a dot-line escaped', async (t) => {
   const pf = await fakePostfix(); t.after(() => pf.close());
-  const out = await sendMail({ host: '127.0.0.1', port: pf.port, security: 'none', username: 'erp-mailer', password: 'test-password-not-real' },
+  const out = await sendMail({ host: '127.0.0.1', port: pf.port, security: 'none', username: 'erp-mailer', password: 'test-password-not-real' }, // secret-scan:allow (a made-up test value, not a credential)
     { from: 'noreply@example.com', fromName: 'నిర్మాణ ERP', to: ['meera@example.com', 'ravi@example.com'], subject: 'జీతం స్లిప్ అక్టోబర్ 2026', text: 'నమస్కారం,\n.\nమీ జీతం స్లిప్ సిద్ధంగా ఉంది.' });
   assert.equal(out.response, POSTFIX.queued);
   assert.match(out.messageId, /@example\.com$/);
@@ -92,7 +92,7 @@ test('SMTP contract: STARTTLS upgrades the connection before signing in (a throw
   const cert = testCertificate();
   if (!cert) { t.skip('openssl is not installed here: STARTTLS NOT EXECUTED'); return; }
   const pf = await fakePostfix({ tlsOptions: cert }); t.after(() => pf.close());
-  const out = await sendMail({ host: '127.0.0.1', port: pf.port, security: 'starttls', username: 'erp-mailer', password: 'test-password-not-real', rejectUnauthorized: false }, { from: 'noreply@example.com', to: ['meera@example.com'], subject: 'Hello', text: 'Over TLS' });
+  const out = await sendMail({ host: '127.0.0.1', port: pf.port, security: 'starttls', username: 'erp-mailer', password: 'test-password-not-real', rejectUnauthorized: false }, { from: 'noreply@example.com', to: ['meera@example.com'], subject: 'Hello', text: 'Over TLS' }); // secret-scan:allow (a made-up test value, not a credential)
   assert.equal(out.response, POSTFIX.queued);
   assert.deepEqual(pf.heard.map((l) => l.split(/[ :]/)[0]), ['EHLO', 'STARTTLS', 'EHLO', 'AUTH', 'MAIL', 'RCPT', 'DATA', 'QUIT'], 'credentials only after TLS');
   await pf.close();
@@ -109,7 +109,7 @@ test('SendGrid contract: the id is the X-Message-Id header of the 202 (the body 
   const reg = new Map(); registerCommProviders({ register: (p) => reg.set(`${p.type}/${p.provider}`, p) });
   const fetch = async () => new Response(SENDGRID.send.body, { status: SENDGRID.send.status, headers: SENDGRID.send.headers });
   const sg = reg.get('email/sendgrid');
-  const ctx = { config: { baseUrl: 'https://api.sendgrid.test', fromAddress: 'noreply@example.com' }, secrets: { api_key: 'SG.test-not-real' }, fetch, signal: undefined, correlationId: 'c1' };
+  const ctx = { config: { baseUrl: 'https://api.sendgrid.test', fromAddress: 'noreply@example.com' }, secrets: { api_key: 'SG.test-not-real' }, fetch, signal: undefined, correlationId: 'c1' }; // secret-scan:allow (a made-up test value, not a credential)
   const out = await sg.operations.send.run(ctx, { to: ['meera@example.com'], subject: 'S', text: 'T' });
   assert.equal(out.data.messageId, 'kRnQ3yVHSZ2l0Z6sN7k1Rg', 'the header id, which the events report (D-937: it was a made-up id)');
   const ev = parseWebhook('email', SENDGRID.events);
@@ -167,7 +167,7 @@ async function gateway({ emailProvider = 'sandbox' } = {}) {
     assert.equal(res.status, 201, JSON.stringify(res.json));
     assert.equal((await api.call('POST', `${C}/change-requests/${res.json.data.request.id}/act`, { ...sys, headers: key('a'), body: { action: 'approve', comment: 'ok' } })).status, 200);
   };
-  if (emailProvider === 'smtp') await connector('mail.a', 'email', 'smtp', { host: '127.0.0.1', port: '2525', security: 'starttls', fromAddress: 'noreply@example.com' }, { password: 'test-password-not-real' });
+  if (emailProvider === 'smtp') await connector('mail.a', 'email', 'smtp', { host: '127.0.0.1', port: '2525', security: 'starttls', fromAddress: 'noreply@example.com' }, { password: 'test-password-not-real' }); // secret-scan:allow (a made-up test value, not a credential)
   else await connector('mail.a', 'email', 'sandbox', { fromAddress: 'noreply@example.com' });
   await connector('sms.a', 'sms'); await connector('wa.a', 'whatsapp');
   const r = await api.call('POST', `${M}/channels/changes`, { ...it, headers: key('p'), body: { channels: [{ channel: 'EMAIL', primaryConnector: 'mail.a', ratePerMinute: 600, enabled: true }, { channel: 'SMS', primaryConnector: 'sms.a', senderId: 'ERPSMS', dltEntityId: '1101234567890', ratePerMinute: 600, enabled: true }, { channel: 'WHATSAPP', primaryConnector: 'wa.a', ratePerMinute: 600, enabled: true }], dltTemplates: [{ templateCode: 'workflow.task.assigned', dltTemplateId: '1107161234567890123', bodyPattern: 'Approval needed: {#var#} {#var#} {#var#}' }], reason: 'PACK-60 channels' } });
