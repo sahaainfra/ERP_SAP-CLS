@@ -15,6 +15,7 @@ import { backupsOf } from '../admin/backups.js';
 import { checkParity } from './envparity.js';
 import { CLIENT_MODULES, OWNER, registeredPages } from './pageaudit.js';
 import { MODULE_NAMES } from './manuals.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
 /**
  * Part 30.10: UAT, production cut-over and hypercare.
@@ -55,6 +56,7 @@ for (const [key, dataType, def, min, max, description] of [
   [P.window, 'integer', 720, 30, 4320, 'Part 30.10 FR-03: the cut-over window in minutes; a dry run must finish inside it (T-01).'],
 ]) if (!parameterRegistry.get(key)) parameterRegistry.define({ key, dataType, default: def, ...(min != null ? { min, max } : {}), scopes: ['system', 'company'], description });
 integrityRegistry.register({ statuses: { golive_checklist: ['OPEN', 'NOT_MET', 'MET', 'WAIVED'], uat_scripts: ['NOT_RUN', 'PASS', 'FAIL', 'BLOCKED'], uat_defects: ['OPEN', 'TRIAGED', 'FIXED', 'CLOSED', 'DEFERRED'], uat_signoffs: ['SUBMITTED', 'SIGNED', 'REJECTED', 'SUPERSEDED'], golive_cutover_runs: ['PLANNED', 'RUNNING', 'COMPLETED', 'FAILED', 'ROLLED_BACK'], golive_cutover_steps: ['PENDING', 'RUNNING', 'DONE', 'FAILED', 'SKIPPED'], golive_decisions: ['SUBMITTED', 'APPROVED', 'REJECTED', 'RETURNED'], golive_hypercare: ['ACTIVE', 'HANDOVER_REQUESTED', 'HANDED_OVER'], golive_hypercare_days: ['DRAFT', 'PUBLISHED'] } });
+integrityRegistry.register({ technicalTables: ['uat_script_texts'] }); // PACK-68: the Telugu text of a UAT script (keyed by the script, no company of its own)
 for (const [type, description] of [
   ['golive.uat.defect_raised', 'A UAT or hypercare defect was raised (part 30.10): data { defectId, defectNo, module, severity, phase }.'],
   ['golive.uat.module_signed', 'A module was signed off after UAT by its owner (part 30.10): data { signoffId, module }.'],
@@ -236,6 +238,19 @@ export function createGoLiveService(context, { root = process.cwd(), jobs, sched
   // ---------------------------------------------------------------- FR-01 UAT scripts, defects and sign-off
   /** The module of a workflow type: the module of the page its documents open in. */
   const moduleOfRoute = (route) => { if (!route) return null; const path = route.split('?')[0]; return pages().filter((p) => path === p.route || path.startsWith(`${p.route}/`)).sort((a, b) => b.route.length - a.route.length)[0]?.module ?? null; };
+  // PACK-68 (ff.hr.pack68): the same scripts in Telugu for the business users on site. Screen names, role codes and document names stay as the
+  // application shows them (in English, like the glossary of PACK-59); the instructions and the expected result are Telugu.
+  const pack68 = (actor) => { try { return isEnabled(db, 'ff.hr.pack68', { companyId: actor.companyId }); } catch { return false; } };
+  const hasTexts = () => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'uat_script_texts'").get());
+  const TE = {
+    wfTitle: (doc) => `${doc}: తయారు చేయడం, సమర్పించడం, ఆమోదించడం`,
+    wfSteps: (role, page, doc, approvers, names) => [`${role} గా సైన్ ఇన్ చేసి ${page} తెరవండి.`, `మీ ప్రాజెక్ట్ నిజమైన వివరాలతో ఒక ${doc} తయారు చేయండి.`, 'సహాయక పత్రాన్ని జత చేసి సమర్పించండి.',
+      ...approvers.map((a, i) => `దశ ${i + 1} (${names[i]}): ${a} గా సైన్ ఇన్ చేసి, నిర్ణయ ఆధారాలను చూసి ఆమోదించండి; ఒకసారి వ్యాఖ్యతో వెనక్కి పంపి మళ్ళీ సమర్పించబడేలా చూడండి.`)],
+    wfExpected: (doc, n) => `${doc} ${n} ఆమోద దశల ద్వారా వెళ్ళి ఆమోదించబడుతుంది; తయారు చేసిన వ్యక్తి దాన్ని ఆమోదించలేరు; ప్రతి దశ దాని చరిత్రలో ఉంటుంది.`,
+    pageTitle: (label) => `${label}: రోజువారీ ఉపయోగం`,
+    pageSteps: (role, label) => [`${role} గా ఫోన్‌లో మరియు డెస్క్‌టాప్‌లో సైన్ ఇన్ చేయండి.`, `మెనూ నుండి ${label} తెరవండి.`, 'మీ ప్రాజెక్ట్ రికార్డును ఫిల్టర్ చేసి, వెతికి, తెరవండి; జాబితాను ఎగుమతి చేయండి.', 'నిజమైన వివరాలతో పేజీ ముఖ్య చర్య చేసి, అది తర్వాత ఉపయోగించే చోట ఫలితాన్ని చూడండి.'],
+    pageExpected: (label) => `${label} మీ ప్రాజెక్టుల వివరాలను మాత్రమే చూపుతుంది, దాని ముఖ్య చర్య పనిచేస్తుంది, ఎగుమతి తెరపై ఉన్నదే కలిగి ఉంటుంది.`,
+  };
   /** FR-01 the scripts from the business scenarios of the build: one per approval workflow, and the main pages of each module per role. */
   function generateScripts(actor) {
     guard(actor, 'golive.manage');
@@ -247,7 +262,9 @@ export function createGoLiveService(context, { root = process.cwd(), jobs, sched
       const approvers = steps.map((s) => (s.approvers ?? []).map((a) => (a.kind === 'role' ? a.role : a.kind)).join(' or '));
       const page = pages().find((p) => route && (route.split('?')[0] === p.route || route.startsWith(`${p.route}?`))) ?? pages().find((p) => p.module === module);
       const submitter = ROLE_TEMPLATES.find((r) => page?.permission && r.permissions.includes(page.permission) && !['SYSADM', 'ITADM', 'DIR', 'AUD', 'SUPADM'].includes(r.code))?.code ?? w.processOwner ?? 'SYSADM';
-      out.push({ code: `wf.${w.docType}`, module, role: submitter, title: `${w.label ?? w.docType}: create, submit and approve`, source: 'WORKFLOW',
+      const doc = w.label ?? w.docType;
+      const te = { title: TE.wfTitle(doc), steps: TE.wfSteps(submitter, page?.label ?? module, doc, approvers, steps.map((x) => x.name)), expected: TE.wfExpected(doc, approvers.length) };
+      out.push({ te, code: `wf.${w.docType}`, module, role: submitter, title: `${w.label ?? w.docType}: create, submit and approve`, source: 'WORKFLOW',
         steps: [`Sign in as ${submitter} and open ${page?.label ?? module}.`, `Create a ${w.label ?? w.docType} with real data of your project.`, 'Attach the supporting document and submit it.', ...approvers.map((a, i) => `Step ${i + 1} (${steps[i].name}): sign in as ${a}, check the decision evidence and approve; return it once with a comment and resubmit.`), 'Check the history, the notifications and the record in the reports that use it.'],
         expected: `The ${w.label ?? w.docType} moves through ${approvers.length} approval step(s) and is approved; the creator cannot approve it; every step is in its history.` });
     }
@@ -256,7 +273,7 @@ export function createGoLiveService(context, { root = process.cwd(), jobs, sched
       for (const p of list.slice(0, 6)) {
         const role = ROLE_TEMPLATES.find((r) => r.permissions.includes(p.permission) && !['SYSADM', 'ITADM', 'DIR', 'AUD', 'SUPADM'].includes(r.code))?.code;
         if (!role) continue;
-        out.push({ code: `page.${p.route.replace(/^\//, '').replace(/\//g, '.')}`, module: m, role, title: `${p.label}: daily use`, source: 'PAGE',
+        out.push({ te: { title: TE.pageTitle(p.label), steps: TE.pageSteps(role, p.label), expected: TE.pageExpected(p.label) }, code: `page.${p.route.replace(/^\//, '').replace(/\//g, '.')}`, module: m, role, title: `${p.label}: daily use`, source: 'PAGE',
           steps: [`Sign in as ${role} on a phone and on a desktop.`, `Open ${p.label} from the menu.`, 'Filter, search and open a record of your own project; export the list.', 'Do the page\'s main action with real data and check the result where it is used next.'],
           expected: `${p.label} shows only your projects' data, its main action works, and the export holds what the screen shows.` });
       }
@@ -267,6 +284,10 @@ export function createGoLiveService(context, { root = process.cwd(), jobs, sched
         const r = db.prepare("INSERT OR IGNORE INTO uat_scripts (company_id, code, module, role_code, title, scenario_source, steps_json, expected, status, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'NOT_RUN', ?, 'golive')")
           .run(actor.companyId, s.code, s.module, s.role, s.title.slice(0, 200), s.source, JSON.stringify(s.steps), s.expected, actor.user);
         added += Number(r.changes);
+        if (pack68(actor) && hasTexts()) {
+          const sid = db.prepare('SELECT id FROM uat_scripts WHERE company_id = ? AND code = ?').get(actor.companyId, s.code)?.id;
+          if (sid) db.prepare("INSERT OR IGNORE INTO uat_script_texts (script_id, lang, title, steps_json, expected) VALUES (?, 'te', ?, ?, ?)").run(sid, s.te.title.slice(0, 300), JSON.stringify(s.te.steps), s.te.expected);
+        }
       }
       audit(actor, 'uat_scripts', 'generate', 'generate', { scenarios: out.length, added });
       return { scenarios: out.length, added };
@@ -641,6 +662,25 @@ export function createGoLiveService(context, { root = process.cwd(), jobs, sched
       can: { manage: hasPermissionAnywhere(actor, 'golive.manage'), execute: hasPermissionAnywhere(actor, 'uat.execute'), triage: hasPermissionAnywhere(actor, 'uat.triage'), export: hasPermissionAnywhere(actor, 'golive.export') },
     };
   }
+  /**
+   * PACK-68: the UAT pack of a role (or of all roles) in English or Telugu, to print and run on site: each script with its steps, the expected
+   * result, the status and lines for the tester; the defects raised during UAT are recorded in the application against the script (runScript).
+   */
+  function uatPack(actor, { role = null, module = null, lang = 'en' }, format) {
+    guard(actor, 'golive.export');
+    if (lang !== 'en' && !(pack68(actor) && hasTexts())) throw notFound('The Telugu UAT pack is not switched on for this company.');
+    const rows = db.prepare(`SELECT s.*, t.title AS t_title, t.steps_json AS t_steps, t.expected AS t_expected FROM uat_scripts s LEFT JOIN ${hasTexts() ? 'uat_script_texts' : '(SELECT NULL AS script_id, NULL AS lang, NULL AS title, NULL AS steps_json, NULL AS expected)'} t ON t.script_id = s.id AND t.lang = ?
+      WHERE s.company_id = ? AND s.deleted_at IS NULL ${role ? 'AND s.role_code = ?' : ''} ${module ? 'AND s.module = ?' : ''} ORDER BY s.module, s.role_code, s.code`).all(lang, actor.companyId, ...(role ? [role] : []), ...(module ? [module] : []));
+    const te = lang === 'te';
+    const L = te ? { code: 'స్క్రిప్ట్', module: 'మాడ్యూల్', role: 'పాత్ర', title: 'దృశ్యం', steps: 'దశలు', expected: 'ఆశించిన ఫలితం', status: 'స్థితి', tester: 'పరీక్షించినవారు / తేదీ / ఫలితం' }
+      : { code: 'Script', module: 'Module', role: 'Role', title: 'Scenario', steps: 'Steps', expected: 'Expected result', status: 'Status', tester: 'Tester / date / result' };
+    const data = rows.map((r) => ({ code: r.code, module: r.module, role: r.role_code, title: te && r.t_title ? r.t_title : r.title, steps: parse(te && r.t_steps ? r.t_steps : r.steps_json, []).map((x, i) => `${i + 1}. ${x}`).join('\n'), expected: te && r.t_expected ? r.t_expected : r.expected, status: r.status, tester: '' }));
+    const columns = Object.entries(L).map(([key, label]) => ({ key, label }));
+    audit(actor, 'uat_scripts', 'pack', 'export', { role, module, lang, format, scripts: data.length });
+    return { buffer: writeExport(format, { title: te ? `UAT పరీక్ష ప్యాక్${role ? ` (${role})` : ''}` : `UAT pack${role ? ` (${role})` : ''}`, sheetName: 'UAT', columns, rows: data,
+      footer: [te ? `${data.length} స్క్రిప్టులు. ఒక స్క్రిప్ట్ విఫలమైతే, అప్లికేషన్‌లో దాన్ని FAIL గా నమోదు చేసి లోపాన్ని (తీవ్రత S1-S4) నమోదు చేయండి.` : `${data.length} scripts. When a script fails, record it as FAIL in the application with its defect (severity S1-S4).`] }),
+      contentType: FORMATS[format], fileName: `uat-pack-${(role ?? 'all').toLowerCase()}-${lang}.${format}` };
+  }
   function exportReport(actor, { kind }, format) {
     guard(actor, 'golive.export');
     const o = overview(actor, { pageSize: 200 });
@@ -653,6 +693,6 @@ export function createGoLiveService(context, { root = process.cwd(), jobs, sched
     audit(actor, 'report', `golive.${kind}`, 'export', { format, rows: spec.rows.length });
     return { buffer, contentType: FORMATS[format], fileName: `go-live-${kind}.${format}` };
   }
-  return { evaluate, checklist, setItem, generateScripts, runScript, triage, raiseDefect: (actor, b) => { guard(actor, 'uat.execute'); return raiseDefect(actor, b, activeHypercare(actor.companyId) ? 'HYPERCARE' : 'UAT'); }, requestSignoff, decide, planRun, startRun, completeStep, rollBack, submitDecision, startHypercare, buildDay, publishDay, requestHandover, overview, exportReport, measure };
+  return { uatPack, evaluate, checklist, setItem, generateScripts, runScript, triage, raiseDefect: (actor, b) => { guard(actor, 'uat.execute'); return raiseDefect(actor, b, activeHypercare(actor.companyId) ? 'HYPERCARE' : 'UAT'); }, requestSignoff, decide, planRun, startRun, completeStep, rollBack, submitDecision, startHypercare, buildDay, publishDay, requestHandover, overview, exportReport, measure };
 }
 

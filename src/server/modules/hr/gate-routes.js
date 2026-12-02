@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { parse } from '../../platform/validation/index.js';
 
 // Part 07.14 (built in 166.6): the gates G1–G4. Rights are checked in the service (hr.gate.view, hr.gate.review, hr.gate.export).
-const code = z.enum(['G1', 'G2', 'G3', 'G4']);
-const criterion = z.string().regex(/^G[1-4]-(P\d{2}\.\d{2}|DEF)$/, 'A criterion such as G2-P07.01 or G2-DEF');
+const code = z.enum(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']); // PACK-68: G5-G8 (the service answers 404 while ff.hr.pack68 is off)
+const criterion = z.string().regex(/^G[1-8]-(P\d{2,3}\.\d{1,2}|DEF)$/, 'A criterion such as G2-P07.01 or G2-DEF');
 const parseCode = (v) => parse(code, v);
 const parseCriterion = (v) => parse(criterion, v);
 const parseReview = (b) => parse(z.object({ status: z.enum(['OPEN', 'MET', 'NOT_MET']), note: z.string().trim().max(1000).nullish(), version: z.number().int().min(1).optional() }).strict(), b);

@@ -18,7 +18,7 @@ const key = (k) => ({ ...json, 'idempotency-key': `gt-${k}-${Math.random().toStr
 const CATALOGUE = JSON.parse(readFileSync(new URL('../src/server/modules/hr/gate-catalogue.json', import.meta.url), 'utf8'));
 
 test('T-G1 every criterion of every gate has at least one evidence link, and every link resolves to a document of docs/erp', () => {
-  assert.deepEqual(CATALOGUE.gates.map((g) => g.code), ['G1', 'G2', 'G3', 'G4']);
+  assert.deepEqual(CATALOGUE.gates.map((g) => g.code), ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']); // PACK-68: G5-G8
   for (const g of CATALOGUE.gates) {
     assert.ok(g.criteria.length > 1, g.code);
     for (const c of g.criteria) {

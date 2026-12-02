@@ -229,6 +229,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/tst/manuals/captures/:id/compare', g: 'permission', k: 'man.manual.generate', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/tst/manuals/captures/:id/accept', g: 'permission', k: 'man.manual.generate', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/tst/golive', g: 'permission', k: 'golive.view', s: 'goliveQuery', scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/tst/golive/uat/pack', g: 'permission', k: 'golive.export', s: null, scope: 'company', rate: 'export', audit: true }, // PACK-68 (ff.hr.pack68)
   { m: 'GET', p: '/api/v1/tst/golive/export', g: 'permission', k: 'golive.export', s: 'goliveExport', scope: 'company', rate: 'export', audit: true },
   { m: 'POST', p: '/api/v1/tst/golive/evaluate', g: 'permission', k: 'golive.view', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/tst/golive/checklist/:id', g: 'self', k: null, s: 'goliveChecklistItem', scope: 'company', rate: 'write', audit: true },

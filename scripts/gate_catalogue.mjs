@@ -1,4 +1,4 @@
-// Part 166.6: the checklists of the gates G1–G4, derived from what the repository records (the original WG-01…WG-16 of 07.14 and the criteria of
+// Part 166.6 (G1–G4) and PACK-68 (G5–G8): the checklists of the gates, derived from what the repository records (the original WG-01…WG-16 of 07.14 and the criteria of
 // 03_MASTER_ROADMAP.md are not in the repository: D-690). For each gate: one criterion per part that docs/erp/PROGRESS.csv gives the gate, with its
 // completion report and discovery note as evidence, and one criterion for the open Critical and High defects of those parts.
 //   node scripts/gate_catalogue.mjs      writes src/server/modules/hr/gate-catalogue.json and docs/erp/GATES/G1.md … G4.md
@@ -9,6 +9,11 @@ const GATES = [
   { code: 'G2', name: 'Workforce-First Gate', prefix: 'G2' },
   { code: 'G3', name: 'Project Baseline Gate', prefix: 'G3' },
   { code: 'G4', name: 'Execution Gate', prefix: 'G4' },
+  // PACK-68 (D-817): the later gates of the roadmap, from the same register (docs/erp/PROGRESS.csv gives each part its gate)
+  { code: 'G5', name: 'Commercial & Finance Gate', prefix: 'G5' },
+  { code: 'G6', name: 'Extended Enterprise Gate', prefix: 'G6' },
+  { code: 'G7', name: 'Intelligence Gate', prefix: 'G7' },
+  { code: 'G8', name: 'Go-Live Gate', prefix: 'G8' },
 ];
 
 /** A CSV line with quoted fields (commas and doubled quotes inside quotes). */
@@ -90,4 +95,4 @@ for (const g of gates) {
   ].join('\n');
   writeFileSync(`docs/erp/GATES/${g.code}.md`, md);
 }
-console.log('docs/erp/GATES/G1.md … G4.md written');
+console.log('docs/erp/GATES/G1.md … G8.md written');

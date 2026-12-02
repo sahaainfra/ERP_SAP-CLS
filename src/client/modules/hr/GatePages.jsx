@@ -106,13 +106,13 @@ export function GatePage() {
   const t = useT('hr');
   const params = new URLSearchParams(globalThis.location?.search ?? '');
   const code = (params.get('code') ?? '').toUpperCase();
-  const q = useGate(/^G[1-4]$/.test(code) ? code : null);
+  const q = useGate(/^G[1-8]$/.test(code) ? code : null);
   const review = useReviewCriterion(code);
   const submit = useSubmitGate(code);
   const [message, setMessage] = useState(null);
   const [filter, setFilter] = useState('ALL');
   useEffect(() => title(q.data ? `${q.data.code} ${q.data.name}` : 'Gate'), [q.data]);
-  if (!/^G[1-4]$/.test(code)) return <section aria-labelledby="gate-h"><PageHeader id="gate-h" title={t('gatePages.gate')} subtitle="Open a gate from the list of programme gates." meta={<a href="/admin/gates" onClick={go('/admin/gates')}>{t('gatePages.programmeGates')}</a>} /></section>;
+  if (!/^G[1-8]$/.test(code)) return <section aria-labelledby="gate-h"><PageHeader id="gate-h" title={t('gatePages.gate')} subtitle="Open a gate from the list of programme gates." meta={<a href="/admin/gates" onClick={go('/admin/gates')}>{t('gatePages.programmeGates')}</a>} /></section>;
   if (!q.data) return <section aria-labelledby="gate-h"><PageHeader id="gate-h" title={`Gate ${code}`} /><QueryState query={q} what={`gate ${code}`} /></section>;
   const g = q.data;
   const allMet = g.counts.met === g.counts.total;

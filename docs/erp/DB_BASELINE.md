@@ -36920,6 +36920,22 @@ Indexes:
 - ix_uat_defects_open: company_id, status, severity
 - ux_uat_defects_no (unique): company_id, defect_no
 
+## uat_script_texts
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| script_id | INTEGER | yes | PK |  |
+| lang | TEXT | yes | PK |  |
+| title | TEXT | yes |  |  |
+| steps_json | TEXT | yes |  |  |
+| expected | TEXT | yes |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+
+Foreign keys: script_id -> uat_scripts(id)
+
+Indexes:
+- sqlite_autoindex_uat_script_texts_1 (unique): script_id, lang
+
 ## uat_scripts
 
 | Column | Type | Not null | Key | Default |

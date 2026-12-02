@@ -7,8 +7,9 @@ import { conflict, forbidden, notFound, unprocessable } from '../../platform/htt
 import { workflowOf, workflowTypes } from '../../platform/workflow/index.js';
 import CATALOGUE from './gate-catalogue.json' with { type: 'json' };
 import { renderPdf } from '../eng/tpl-pdf.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 
-// Part 07.14 (built in 166.6): the formal closure of the gates G1–G4. A gate is an object page per company: its criteria (derived from the
+// Part 07.14 (built in 166.6): the formal closure of the gates G1–G4 (G5–G8 with ff.hr.pack68, PACK-68). A gate is an object page per company: its criteria (derived from the
 // repository by scripts/gate_catalogue.mjs — D-690), each with its evidence links, a status set by the reviewer (the IT administrator, the
 // technical lead of 07_APPROVAL_WORKFLOW_REFERENCE.md), the reviewer and the date. When every criterion is met the gate is sent for sign-off
 // through the workflow engine (technical lead → director, ADR-622); it passes when the director approves. The report is a PDF with the
@@ -35,12 +36,16 @@ export function createGateService({ db }) {
   const need = (actor, key, what) => { if (!may(actor, key)) throw forbidden(`You may not ${what} (permission ${key}).`); };
   const now = () => new Date().toISOString();
   const byCode = new Map(CATALOGUE.gates.map((g) => [g.code, g]));
+  // PACK-68 (D-817): the gates G5-G8 of the roadmap, shown and kept once ff.hr.pack68 is on for the company; G1-G4 as before
+  const FIRST = new Set(['G1', 'G2', 'G3', 'G4']);
+  const later = (actor) => { try { return isEnabled(db, 'ff.hr.pack68', { companyId: actor.companyId }); } catch { return false; } };
+  const gatesFor = (actor) => CATALOGUE.gates.filter((g) => FIRST.has(g.code) || later(actor));
   const evidenceOfCriterion = new Map(CATALOGUE.gates.flatMap((g) => g.criteria.map((c) => [`${g.code}|${c.code}`, c.evidence])));
 
   /** The gates of the company, made from the catalogue the first time (and any criterion added to the catalogue since). */
   function ensure(actor) {
     transaction(db, () => {
-      for (const g of CATALOGUE.gates) {
+      for (const g of gatesFor(actor)) {
         db.prepare("INSERT OR IGNORE INTO hr_gates (company_id, code, name, catalogue_version, created_by, source_type) VALUES (?, ?, ?, ?, ?, 'catalogue')").run(actor.companyId, g.code, g.name, CATALOGUE.version, actor.user);
         const gate = db.prepare('SELECT id FROM hr_gates WHERE company_id = ? AND code = ?').get(actor.companyId, g.code);
         g.criteria.forEach((c, i) => {
@@ -51,7 +56,7 @@ export function createGateService({ db }) {
     });
   }
   const row = (actor, code) => {
-    if (!byCode.has(code)) throw notFound(`There is no gate ${code}.`);
+    if (!byCode.has(code) || (!FIRST.has(code) && !later(actor))) throw notFound(`There is no gate ${code}.`);
     ensure(actor);
     return db.prepare('SELECT * FROM hr_gates WHERE company_id = ? AND code = ? AND deleted_at IS NULL').get(actor.companyId, code);
   };
@@ -73,7 +78,8 @@ export function createGateService({ db }) {
     list(actor) {
       need(actor, 'hr.gate.view', 'see the gates');
       ensure(actor);
-      return db.prepare('SELECT * FROM hr_gates WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId).map(view);
+      const shown = new Set(gatesFor(actor).map((g) => g.code));
+      return db.prepare('SELECT * FROM hr_gates WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId).filter((g) => shown.has(g.code)).map(view);
     },
     get(actor, code) {
       need(actor, 'hr.gate.view', 'see the gates');

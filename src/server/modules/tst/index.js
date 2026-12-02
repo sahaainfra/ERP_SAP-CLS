@@ -189,6 +189,8 @@ export const tst = {
     const aw = (fn) => async (req, res, next) => { try { await fn(req, res); } catch (err) { next(err); } };
     const day = (v) => parse(z.string().regex(/^\d{4}-\d{2}-\d{2}$/), v);
     r.get('/golive', (req, res) => ok(res, golive.overview(req.actor, parse(z.object({ ...glQ, ...page }).strict(), req.query))));
+    // PACK-68 (ff.hr.pack68): the UAT pack of a role in English or Telugu, to print and run on site
+    r.get('/golive/uat/pack', (req, res) => { const q = parse(z.object({ role: z.string().regex(/^[A-Z][A-Z0-9-]{1,19}$/).optional(), module: z.string().regex(/^[a-z]{2,10}$/).optional(), lang: z.enum(['en', 'te']).default('en'), format: z.enum(['csv', 'xlsx']).default('xlsx') }).strict(), req.query); return send(res, golive.uatPack(req.actor, q, q.format)); });
     r.get('/golive/export', (req, res) => { const q = parse(z.object({ kind: z.enum(['checklist', 'uat', 'hypercare']), format }).strict(), req.query); return send(res, golive.exportReport(req.actor, { kind: q.kind }, q.format)); });
     r.post('/golive/evaluate', idem, (req, res) => { parse(z.object({}).strict(), req.body ?? {}); return ok(res, golive.evaluate(req.actor)); });
     r.post('/golive/checklist/:id', idem, (req, res) => ok(res, golive.setItem(req.actor, id(req.params.id), parse(z.object({ status: z.enum(['MET', 'NOT_MET', 'WAIVED', 'OPEN']), evidence: z.array(z.string().trim().min(3).max(300)).max(10).default([]), note: z.string().trim().max(1000).optional(), ownerId: z.string().trim().min(2).max(80).optional(), version: z.number().int().positive().optional() }).strict(), req.body))));

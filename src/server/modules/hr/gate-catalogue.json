@@ -2486,6 +2486,1470 @@
      ]
     }
    ]
+  },
+  {
+   "code": "G5",
+   "name": "Commercial & Finance Gate",
+   "criteria": [
+    {
+     "code": "G5-P21.01",
+     "kind": "PART",
+     "partId": "21.01",
+     "title": "Part 21.01 Client Contract Register, Clauses, Obligations & Milestones: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.01",
+       "path": "docs/erp/COMPLETION/21.01.md"
+      },
+      {
+       "label": "Discovery note 21.01",
+       "path": "docs/erp/DISCOVERY/21.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P21.02",
+     "kind": "PART",
+     "partId": "21.02",
+     "title": "Part 21.02 Securities — Bank Guarantees, Insurance, Retention & Deposits Tracking: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.02",
+       "path": "docs/erp/COMPLETION/21.02.md"
+      },
+      {
+       "label": "Discovery note 21.02",
+       "path": "docs/erp/DISCOVERY/21.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P21.03",
+     "kind": "PART",
+     "partId": "21.03",
+     "title": "Part 21.03 Subcontract & Work Order Management (Item-Rate and Labour-Rate): built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.03",
+       "path": "docs/erp/COMPLETION/21.03.md"
+      },
+      {
+       "label": "Discovery note 21.03",
+       "path": "docs/erp/DISCOVERY/21.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P21.04",
+     "kind": "PART",
+     "partId": "21.04",
+     "title": "Part 21.04 Subcontractor Workspace — Compliance, Labour Strength & Performance: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.04",
+       "path": "docs/erp/COMPLETION/21.04.md"
+      },
+      {
+       "label": "Discovery note 21.04",
+       "path": "docs/erp/DISCOVERY/21.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P21.05",
+     "kind": "PART",
+     "partId": "21.05",
+     "title": "Part 21.05 Change & Variation Management: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.05",
+       "path": "docs/erp/COMPLETION/21.05.md"
+      },
+      {
+       "label": "Discovery note 21.05",
+       "path": "docs/erp/DISCOVERY/21.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P21.06",
+     "kind": "PART",
+     "partId": "21.06",
+     "title": "Part 21.06 Claims, Notices, EOT & Disputes: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.06",
+       "path": "docs/erp/COMPLETION/21.06.md"
+      },
+      {
+       "label": "Discovery note 21.06",
+       "path": "docs/erp/DISCOVERY/21.06.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P21.07",
+     "kind": "PART",
+     "partId": "21.07",
+     "title": "Part 21.07 Price Escalation (PVC) & Liquidated Damages Computation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 21.07",
+       "path": "docs/erp/COMPLETION/21.07.md"
+      },
+      {
+       "label": "Discovery note 21.07",
+       "path": "docs/erp/DISCOVERY/21.07.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.01",
+     "kind": "PART",
+     "partId": "22.01",
+     "title": "Part 22.01 Measurement Book & Check Measurement: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.01",
+       "path": "docs/erp/COMPLETION/22.01.md"
+      },
+      {
+       "label": "Discovery note 22.01",
+       "path": "docs/erp/DISCOVERY/22.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.02",
+     "kind": "PART",
+     "partId": "22.02",
+     "title": "Part 22.02 Quantity Reconciliation, Deviation Statements & Extra Items: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.02",
+       "path": "docs/erp/COMPLETION/22.02.md"
+      },
+      {
+       "label": "Discovery note 22.02",
+       "path": "docs/erp/DISCOVERY/22.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.03",
+     "kind": "PART",
+     "partId": "22.03",
+     "title": "Part 22.03 Client RA Bill Preparation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.03",
+       "path": "docs/erp/COMPLETION/22.03.md"
+      },
+      {
+       "label": "Discovery note 22.03",
+       "path": "docs/erp/DISCOVERY/22.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.04",
+     "kind": "PART",
+     "partId": "22.04",
+     "title": "Part 22.04 Client Certification, Tax Invoice & Receivable Handoff: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.04",
+       "path": "docs/erp/COMPLETION/22.04.md"
+      },
+      {
+       "label": "Discovery note 22.04",
+       "path": "docs/erp/DISCOVERY/22.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.05",
+     "kind": "PART",
+     "partId": "22.05",
+     "title": "Part 22.05 Subcontractor Measurement & Bills: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.05",
+       "path": "docs/erp/COMPLETION/22.05.md"
+      },
+      {
+       "label": "Discovery note 22.05",
+       "path": "docs/erp/DISCOVERY/22.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.06",
+     "kind": "PART",
+     "partId": "22.06",
+     "title": "Part 22.06 Vendor Invoices, Three-Way/Multi-Way Matching & Invoice Hub: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.06",
+       "path": "docs/erp/COMPLETION/22.06.md"
+      },
+      {
+       "label": "Discovery note 22.06",
+       "path": "docs/erp/DISCOVERY/22.06.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.07",
+     "kind": "PART",
+     "partId": "22.07",
+     "title": "Part 22.07 Retention, Security Deposit & Advance Recovery Ledgers: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.07",
+       "path": "docs/erp/COMPLETION/22.07.md"
+      },
+      {
+       "label": "Discovery note 22.07",
+       "path": "docs/erp/DISCOVERY/22.07.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.08",
+     "kind": "PART",
+     "partId": "22.08",
+     "title": "Part 22.08 QS Management Dashboard: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.08",
+       "path": "docs/erp/COMPLETION/22.08.md"
+      },
+      {
+       "label": "Discovery note 22.08",
+       "path": "docs/erp/DISCOVERY/22.08.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P22.09",
+     "kind": "PART",
+     "partId": "22.09",
+     "title": "Part 22.09 Commercial Control — CVR, Margin Tracking & Contract Control Tower: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 22.09",
+       "path": "docs/erp/COMPLETION/22.09.md"
+      },
+      {
+       "label": "Discovery note 22.09",
+       "path": "docs/erp/DISCOVERY/22.09.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.1",
+     "kind": "PART",
+     "partId": "166.1",
+     "title": "Part 166.1 Verification Fixes & Regression Debt of Parts 01-166: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.1",
+       "path": "docs/erp/COMPLETION/166.1.md"
+      },
+      {
+       "label": "Discovery note 166.1",
+       "path": "docs/erp/DISCOVERY/166.1.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.2",
+     "kind": "PART",
+     "partId": "166.2",
+     "title": "Part 166.2 UI v3 Rollout — Fiori Page Patterns on Every Built Page: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.2",
+       "path": "docs/erp/COMPLETION/166.2.md"
+      },
+      {
+       "label": "Discovery note 166.2",
+       "path": "docs/erp/DISCOVERY/166.2.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.3",
+     "kind": "PART",
+     "partId": "166.3",
+     "title": "Part 166.3 Mobile Site App — Phone-First Workflows for Site Teams (+ Telugu): built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.3",
+       "path": "docs/erp/COMPLETION/166.3.md"
+      },
+      {
+       "label": "Discovery note 166.3",
+       "path": "docs/erp/DISCOVERY/166.3.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.4",
+     "kind": "PART",
+     "partId": "166.4",
+     "title": "Part 166.4 Phone Performance — Code Splitting, Caching, Low-Bandwidth Mode: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.4",
+       "path": "docs/erp/COMPLETION/166.4.md"
+      },
+      {
+       "label": "Discovery note 166.4",
+       "path": "docs/erp/DISCOVERY/166.4.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.5",
+     "kind": "PART",
+     "partId": "166.5",
+     "title": "Part 166.5 Home, Role Dashboards & Overview Pages in Fiori Overview Style: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.5",
+       "path": "docs/erp/COMPLETION/166.5.md"
+      },
+      {
+       "label": "Discovery note 166.5",
+       "path": "docs/erp/DISCOVERY/166.5.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.6",
+     "kind": "PART",
+     "partId": "166.6",
+     "title": "Part 166.6 Build Missing Part 07.14 — HR & Workforce Dashboards and Formal Gate Closure (G1–G4): built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.6",
+       "path": "docs/erp/COMPLETION/166.6.md"
+      },
+      {
+       "label": "Discovery note 166.6",
+       "path": "docs/erp/DISCOVERY/166.6.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.04",
+     "kind": "PART",
+     "partId": "23.04",
+     "title": "Part 23.04 Payments — Proposals, Payment Runs, Bank Files & Cheques: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.04",
+       "path": "docs/erp/COMPLETION/23.04.md"
+      },
+      {
+       "label": "Discovery note 23.04",
+       "path": "docs/erp/DISCOVERY/23.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.05",
+     "kind": "PART",
+     "partId": "23.05",
+     "title": "Part 23.05 Accounts Receivable — Client Ledger, Receipts, Credit Notes & Collections: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.05",
+       "path": "docs/erp/COMPLETION/23.05.md"
+      },
+      {
+       "label": "Discovery note 23.05",
+       "path": "docs/erp/DISCOVERY/23.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.06",
+     "kind": "PART",
+     "partId": "23.06",
+     "title": "Part 23.06 Cash, Bank, Bank Reconciliation, Petty Cash & Site Imprest: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.06",
+       "path": "docs/erp/COMPLETION/23.06.md"
+      },
+      {
+       "label": "Discovery note 23.06",
+       "path": "docs/erp/DISCOVERY/23.06.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.07",
+     "kind": "PART",
+     "partId": "23.07",
+     "title": "Part 23.07 GST Tax Engine, e-Invoice (IRN) & e-Way Bill: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.07",
+       "path": "docs/erp/COMPLETION/23.07.md"
+      },
+      {
+       "label": "Discovery note 23.07",
+       "path": "docs/erp/DISCOVERY/23.07.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.08",
+     "kind": "PART",
+     "partId": "23.08",
+     "title": "Part 23.08 GST Reconciliation, ITC Review & TDS/TCS Compliance: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.08",
+       "path": "docs/erp/COMPLETION/23.08.md"
+      },
+      {
+       "label": "Discovery note 23.08",
+       "path": "docs/erp/DISCOVERY/23.08.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.09",
+     "kind": "PART",
+     "partId": "23.09",
+     "title": "Part 23.09 Fixed Assets & Depreciation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.09",
+       "path": "docs/erp/COMPLETION/23.09.md"
+      },
+      {
+       "label": "Discovery note 23.09",
+       "path": "docs/erp/DISCOVERY/23.09.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.10",
+     "kind": "PART",
+     "partId": "23.10",
+     "title": "Part 23.10 Project Accounting — WIP, Revenue Recognition & Overhead Allocation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.10",
+       "path": "docs/erp/COMPLETION/23.10.md"
+      },
+      {
+       "label": "Discovery note 23.10",
+       "path": "docs/erp/DISCOVERY/23.10.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.11",
+     "kind": "PART",
+     "partId": "23.11",
+     "title": "Part 23.11 Cost Forecast — ETC & EAC Engine: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.11",
+       "path": "docs/erp/COMPLETION/23.11.md"
+      },
+      {
+       "label": "Discovery note 23.11",
+       "path": "docs/erp/DISCOVERY/23.11.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.12",
+     "kind": "PART",
+     "partId": "23.12",
+     "title": "Part 23.12 Project P&L & Profitability: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.12",
+       "path": "docs/erp/COMPLETION/23.12.md"
+      },
+      {
+       "label": "Discovery note 23.12",
+       "path": "docs/erp/DISCOVERY/23.12.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.13",
+     "kind": "PART",
+     "partId": "23.13",
+     "title": "Part 23.13 Cash Flow Forecast & Treasury: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.13",
+       "path": "docs/erp/COMPLETION/23.13.md"
+      },
+      {
+       "label": "Discovery note 23.13",
+       "path": "docs/erp/DISCOVERY/23.13.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.14",
+     "kind": "PART",
+     "partId": "23.14",
+     "title": "Part 23.14 Period Close, Financial Statements & Finance Dashboard: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.14",
+       "path": "docs/erp/COMPLETION/23.14.md"
+      },
+      {
+       "label": "Discovery note 23.14",
+       "path": "docs/erp/DISCOVERY/23.14.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.15",
+     "kind": "PART",
+     "partId": "23.15",
+     "title": "Part 23.15 Multi-Company, Inter-Company & Consolidation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.15",
+       "path": "docs/erp/COMPLETION/23.15.md"
+      },
+      {
+       "label": "Discovery note 23.15",
+       "path": "docs/erp/DISCOVERY/23.15.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P24.01",
+     "kind": "PART",
+     "partId": "24.01",
+     "title": "Part 24.01 Salary Structures, Pay Components & Payroll Setup: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 24.01",
+       "path": "docs/erp/COMPLETION/24.01.md"
+      },
+      {
+       "label": "Discovery note 24.01",
+       "path": "docs/erp/DISCOVERY/24.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P24.02",
+     "kind": "PART",
+     "partId": "24.02",
+     "title": "Part 24.02 Monthly Staff Payroll Processing: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 24.02",
+       "path": "docs/erp/COMPLETION/24.02.md"
+      },
+      {
+       "label": "Discovery note 24.02",
+       "path": "docs/erp/DISCOVERY/24.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P24.03",
+     "kind": "PART",
+     "partId": "24.03",
+     "title": "Part 24.03 Labour Wages & Contract Labour Payroll: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 24.03",
+       "path": "docs/erp/COMPLETION/24.03.md"
+      },
+      {
+       "label": "Discovery note 24.03",
+       "path": "docs/erp/DISCOVERY/24.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P24.04",
+     "kind": "PART",
+     "partId": "24.04",
+     "title": "Part 24.04 Statutory Compliance — PF, ESI, PT, LWF, TDS, Form 16 & Labour Registers: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 24.04",
+       "path": "docs/erp/COMPLETION/24.04.md"
+      },
+      {
+       "label": "Discovery note 24.04",
+       "path": "docs/erp/DISCOVERY/24.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P24.05",
+     "kind": "PART",
+     "partId": "24.05",
+     "title": "Part 24.05 Payroll Posting, Payslips, Bank Transfers & Full-and-Final Settlement: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 24.05",
+       "path": "docs/erp/COMPLETION/24.05.md"
+      },
+      {
+       "label": "Discovery note 24.05",
+       "path": "docs/erp/DISCOVERY/24.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.7",
+     "kind": "PART",
+     "partId": "166.7",
+     "title": "Part 166.7 List Report / Object Page Consistency, Saved Views and Document Flow: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.7",
+       "path": "docs/erp/COMPLETION/166.7.md"
+      },
+      {
+       "label": "Discovery note 166.7",
+       "path": "docs/erp/DISCOVERY/166.7.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P166.8",
+     "kind": "PART",
+     "partId": "166.8",
+     "title": "Part 166.8 Statutory Updates Retrofit — GST 2.0 Rates, Labour Codes, Income-tax Act 2025 References: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 166.8",
+       "path": "docs/erp/COMPLETION/166.8.md"
+      },
+      {
+       "label": "Discovery note 166.8",
+       "path": "docs/erp/DISCOVERY/166.8.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.01",
+     "kind": "PART",
+     "partId": "23.01",
+     "title": "Part 23.01 General Ledger Core — Journals, Vouchers, Periods & Financial Years: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.01",
+       "path": "docs/erp/COMPLETION/23.01.md"
+      },
+      {
+       "label": "Discovery note 23.01",
+       "path": "docs/erp/DISCOVERY/23.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.02",
+     "kind": "PART",
+     "partId": "23.02",
+     "title": "Part 23.02 Posting Engine & Cross-Module Posting Rules: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.02",
+       "path": "docs/erp/COMPLETION/23.02.md"
+      },
+      {
+       "label": "Discovery note 23.02",
+       "path": "docs/erp/DISCOVERY/23.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-P23.03",
+     "kind": "PART",
+     "partId": "23.03",
+     "title": "Part 23.03 Accounts Payable — Vendor Ledger, Bills, Debit Notes, Advances & TDS: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 23.03",
+       "path": "docs/erp/COMPLETION/23.03.md"
+      },
+      {
+       "label": "Discovery note 23.03",
+       "path": "docs/erp/DISCOVERY/23.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G5-DEF",
+     "kind": "DEFECTS",
+     "partId": null,
+     "title": "No open Critical or High defect of the gate's 44 parts is left without a decision",
+     "evidence": [
+      {
+       "label": "Defects by part",
+       "path": "docs/erp/DEFECTS_BY_PART.md"
+      },
+      {
+       "label": "Defect register",
+       "path": "docs/erp/DEFECTS.md"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "G6",
+   "name": "Extended Enterprise Gate",
+   "criteria": [
+    {
+     "code": "G6-P25.01",
+     "kind": "PART",
+     "partId": "25.01",
+     "title": "Part 25.01 Portal Framework — External Identity, Isolation & Branding: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 25.01",
+       "path": "docs/erp/COMPLETION/25.01.md"
+      },
+      {
+       "label": "Discovery note 25.01",
+       "path": "docs/erp/DISCOVERY/25.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P25.02",
+     "kind": "PART",
+     "partId": "25.02",
+     "title": "Part 25.02 Supplier Portal: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 25.02",
+       "path": "docs/erp/COMPLETION/25.02.md"
+      },
+      {
+       "label": "Discovery note 25.02",
+       "path": "docs/erp/DISCOVERY/25.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P25.03",
+     "kind": "PART",
+     "partId": "25.03",
+     "title": "Part 25.03 Vendor & Subcontractor Portal: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 25.03",
+       "path": "docs/erp/COMPLETION/25.03.md"
+      },
+      {
+       "label": "Discovery note 25.03",
+       "path": "docs/erp/DISCOVERY/25.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P25.04",
+     "kind": "PART",
+     "partId": "25.04",
+     "title": "Part 25.04 Client & Consultant Portal: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 25.04",
+       "path": "docs/erp/COMPLETION/25.04.md"
+      },
+      {
+       "label": "Discovery note 25.04",
+       "path": "docs/erp/DISCOVERY/25.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P26.01",
+     "kind": "PART",
+     "partId": "26.01",
+     "title": "Part 26.01 Testing, Pre-Commissioning & Commissioning: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 26.01",
+       "path": "docs/erp/COMPLETION/26.01.md"
+      },
+      {
+       "label": "Discovery note 26.01",
+       "path": "docs/erp/DISCOVERY/26.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P26.02",
+     "kind": "PART",
+     "partId": "26.02",
+     "title": "Part 26.02 Project Handover, As-Builts, O&M Manuals & Asset Register: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 26.02",
+       "path": "docs/erp/COMPLETION/26.02.md"
+      },
+      {
+       "label": "Discovery note 26.02",
+       "path": "docs/erp/DISCOVERY/26.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P26.03",
+     "kind": "PART",
+     "partId": "26.03",
+     "title": "Part 26.03 Defect Liability Period & Warranty Management: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 26.03",
+       "path": "docs/erp/COMPLETION/26.03.md"
+      },
+      {
+       "label": "Discovery note 26.03",
+       "path": "docs/erp/DISCOVERY/26.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-P26.04",
+     "kind": "PART",
+     "partId": "26.04",
+     "title": "Part 26.04 Project Closeout, Final Account, Lessons Learned & Knowledge Base: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 26.04",
+       "path": "docs/erp/COMPLETION/26.04.md"
+      },
+      {
+       "label": "Discovery note 26.04",
+       "path": "docs/erp/DISCOVERY/26.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G6-DEF",
+     "kind": "DEFECTS",
+     "partId": null,
+     "title": "No open Critical or High defect of the gate's 8 parts is left without a decision",
+     "evidence": [
+      {
+       "label": "Defects by part",
+       "path": "docs/erp/DEFECTS_BY_PART.md"
+      },
+      {
+       "label": "Defect register",
+       "path": "docs/erp/DEFECTS.md"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "G7",
+   "name": "Intelligence Gate",
+   "criteria": [
+    {
+     "code": "G7-P27.01",
+     "kind": "PART",
+     "partId": "27.01",
+     "title": "Part 27.01 Report Registry, Scheduler, Exports & Standard Report Catalogue: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.01",
+       "path": "docs/erp/COMPLETION/27.01.md"
+      },
+      {
+       "label": "Discovery note 27.01",
+       "path": "docs/erp/DISCOVERY/27.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.02",
+     "kind": "PART",
+     "partId": "27.02",
+     "title": "Part 27.02 Self-Service Report Builder & Semantic Layer: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.02",
+       "path": "docs/erp/COMPLETION/27.02.md"
+      },
+      {
+       "label": "Discovery note 27.02",
+       "path": "docs/erp/DISCOVERY/27.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.03",
+     "kind": "PART",
+     "partId": "27.03",
+     "title": "Part 27.03 Metric Catalogue, Analytical Data Store & Historical Snapshots: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.03",
+       "path": "docs/erp/COMPLETION/27.03.md"
+      },
+      {
+       "label": "Discovery note 27.03",
+       "path": "docs/erp/DISCOVERY/27.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.04",
+     "kind": "PART",
+     "partId": "27.04",
+     "title": "Part 27.04 Enterprise Project Control Tower & Executive Dashboard: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.04",
+       "path": "docs/erp/COMPLETION/27.04.md"
+      },
+      {
+       "label": "Discovery note 27.04",
+       "path": "docs/erp/DISCOVERY/27.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.05",
+     "kind": "PART",
+     "partId": "27.05",
+     "title": "Part 27.05 Daily Morning Management Report: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.05",
+       "path": "docs/erp/COMPLETION/27.05.md"
+      },
+      {
+       "label": "Discovery note 27.05",
+       "path": "docs/erp/DISCOVERY/27.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.06",
+     "kind": "PART",
+     "partId": "27.06",
+     "title": "Part 27.06 Daily Execution Intelligence & Work-Done / WIP Valuation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.06",
+       "path": "docs/erp/COMPLETION/27.06.md"
+      },
+      {
+       "label": "Discovery note 27.06",
+       "path": "docs/erp/DISCOVERY/27.06.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.07",
+     "kind": "PART",
+     "partId": "27.07",
+     "title": "Part 27.07 Monthly Closing Protocol, Project MIS & Budget Master: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.07",
+       "path": "docs/erp/COMPLETION/27.07.md"
+      },
+      {
+       "label": "Discovery note 27.07",
+       "path": "docs/erp/DISCOVERY/27.07.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.08",
+     "kind": "PART",
+     "partId": "27.08",
+     "title": "Part 27.08 \"Why?\" Variance Explainability & Drill-Down Navigation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.08",
+       "path": "docs/erp/COMPLETION/27.08.md"
+      },
+      {
+       "label": "Discovery note 27.08",
+       "path": "docs/erp/DISCOVERY/27.08.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.09",
+     "kind": "PART",
+     "partId": "27.09",
+     "title": "Part 27.09 Wastage, Leakage & Duplication Detection Tower: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.09",
+       "path": "docs/erp/COMPLETION/27.09.md"
+      },
+      {
+       "label": "Discovery note 27.09",
+       "path": "docs/erp/DISCOVERY/27.09.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.10",
+     "kind": "PART",
+     "partId": "27.10",
+     "title": "Part 27.10 Role Dashboards Consolidation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.10",
+       "path": "docs/erp/COMPLETION/27.10.md"
+      },
+      {
+       "label": "Discovery note 27.10",
+       "path": "docs/erp/DISCOVERY/27.10.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P27.11",
+     "kind": "PART",
+     "partId": "27.11",
+     "title": "Part 27.11 Scenario & What-If Simulation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 27.11",
+       "path": "docs/erp/COMPLETION/27.11.md"
+      },
+      {
+       "label": "Discovery note 27.11",
+       "path": "docs/erp/DISCOVERY/27.11.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P28.01",
+     "kind": "PART",
+     "partId": "28.01",
+     "title": "Part 28.01 AI Gateway & Governance: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 28.01",
+       "path": "docs/erp/COMPLETION/28.01.md"
+      },
+      {
+       "label": "Discovery note 28.01",
+       "path": "docs/erp/DISCOVERY/28.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P28.02",
+     "kind": "PART",
+     "partId": "28.02",
+     "title": "Part 28.02 AI Assistant & Role Copilots: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 28.02",
+       "path": "docs/erp/COMPLETION/28.02.md"
+      },
+      {
+       "label": "Discovery note 28.02",
+       "path": "docs/erp/DISCOVERY/28.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P28.03",
+     "kind": "PART",
+     "partId": "28.03",
+     "title": "Part 28.03 Forecasting, Anomaly Detection & Rate Intelligence AI: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 28.03",
+       "path": "docs/erp/COMPLETION/28.03.md"
+      },
+      {
+       "label": "Discovery note 28.03",
+       "path": "docs/erp/DISCOVERY/28.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P28.04",
+     "kind": "PART",
+     "partId": "28.04",
+     "title": "Part 28.04 Document & Contract Intelligence (OCR, Extraction, Classification): built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 28.04",
+       "path": "docs/erp/COMPLETION/28.04.md"
+      },
+      {
+       "label": "Discovery note 28.04",
+       "path": "docs/erp/DISCOVERY/28.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-P28.05",
+     "kind": "PART",
+     "partId": "28.05",
+     "title": "Part 28.05 Computer Vision Decision Support: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 28.05",
+       "path": "docs/erp/COMPLETION/28.05.md"
+      },
+      {
+       "label": "Discovery note 28.05",
+       "path": "docs/erp/DISCOVERY/28.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G7-DEF",
+     "kind": "DEFECTS",
+     "partId": null,
+     "title": "No open Critical or High defect of the gate's 16 parts is left without a decision",
+     "evidence": [
+      {
+       "label": "Defects by part",
+       "path": "docs/erp/DEFECTS_BY_PART.md"
+      },
+      {
+       "label": "Defect register",
+       "path": "docs/erp/DEFECTS.md"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "G8",
+   "name": "Go-Live Gate",
+   "criteria": [
+    {
+     "code": "G8-P29.01",
+     "kind": "PART",
+     "partId": "29.01",
+     "title": "Part 29.01 Super Admin Enterprise Control Center: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.01",
+       "path": "docs/erp/COMPLETION/29.01.md"
+      },
+      {
+       "label": "Discovery note 29.01",
+       "path": "docs/erp/DISCOVERY/29.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.02",
+     "kind": "PART",
+     "partId": "29.02",
+     "title": "Part 29.02 Business Connectors — Banking, Accounting Export, Biometrics & Maps: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.02",
+       "path": "docs/erp/COMPLETION/29.02.md"
+      },
+      {
+       "label": "Discovery note 29.02",
+       "path": "docs/erp/DISCOVERY/29.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.03",
+     "kind": "PART",
+     "partId": "29.03",
+     "title": "Part 29.03 Public API, Webhooks & Developer Portal: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.03",
+       "path": "docs/erp/COMPLETION/29.03.md"
+      },
+      {
+       "label": "Discovery note 29.03",
+       "path": "docs/erp/DISCOVERY/29.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.04",
+     "kind": "PART",
+     "partId": "29.04",
+     "title": "Part 29.04 Bulk Data Entry Workspace & Module Template Packs: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.04",
+       "path": "docs/erp/COMPLETION/29.04.md"
+      },
+      {
+       "label": "Discovery note 29.04",
+       "path": "docs/erp/DISCOVERY/29.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.05",
+     "kind": "PART",
+     "partId": "29.05",
+     "title": "Part 29.05 Legacy Data Migration & Opening Balances: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.05",
+       "path": "docs/erp/COMPLETION/29.05.md"
+      },
+      {
+       "label": "Discovery note 29.05",
+       "path": "docs/erp/DISCOVERY/29.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.06",
+     "kind": "PART",
+     "partId": "29.06",
+     "title": "Part 29.06 Backup, Restore & DR: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.06",
+       "path": "docs/erp/COMPLETION/29.06.md"
+      },
+      {
+       "label": "Discovery note 29.06",
+       "path": "docs/erp/DISCOVERY/29.06.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.07",
+     "kind": "PART",
+     "partId": "29.07",
+     "title": "Part 29.07 Data Retention & Archival: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.07",
+       "path": "docs/erp/COMPLETION/29.07.md"
+      },
+      {
+       "label": "Discovery note 29.07",
+       "path": "docs/erp/DISCOVERY/29.07.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P29.08",
+     "kind": "PART",
+     "partId": "29.08",
+     "title": "Part 29.08 Help Desk, Knowledge Base & In-App Help: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 29.08",
+       "path": "docs/erp/COMPLETION/29.08.md"
+      },
+      {
+       "label": "Discovery note 29.08",
+       "path": "docs/erp/DISCOVERY/29.08.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.01",
+     "kind": "PART",
+     "partId": "30.01",
+     "title": "Part 30.01 Cross-Module Integration & Real-Time Propagation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.01",
+       "path": "docs/erp/COMPLETION/30.01.md"
+      },
+      {
+       "label": "Discovery note 30.01",
+       "path": "docs/erp/DISCOVERY/30.01.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.02",
+     "kind": "PART",
+     "partId": "30.02",
+     "title": "Part 30.02 Data Traceability & Reconciliation Suite: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.02",
+       "path": "docs/erp/COMPLETION/30.02.md"
+      },
+      {
+       "label": "Discovery note 30.02",
+       "path": "docs/erp/DISCOVERY/30.02.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.03",
+     "kind": "PART",
+     "partId": "30.03",
+     "title": "Part 30.03 Page-by-Page Completion Audit & Placeholder Elimination: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.03",
+       "path": "docs/erp/COMPLETION/30.03.md"
+      },
+      {
+       "label": "Discovery note 30.03",
+       "path": "docs/erp/DISCOVERY/30.03.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.04",
+     "kind": "PART",
+     "partId": "30.04",
+     "title": "Part 30.04 Functional & Regression Test Programme and Simulation Sandbox: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.04",
+       "path": "docs/erp/COMPLETION/30.04.md"
+      },
+      {
+       "label": "Discovery note 30.04",
+       "path": "docs/erp/DISCOVERY/30.04.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.05",
+     "kind": "PART",
+     "partId": "30.05",
+     "title": "Part 30.05 Security Hardening & Penetration Testing: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.05",
+       "path": "docs/erp/COMPLETION/30.05.md"
+      },
+      {
+       "label": "Discovery note 30.05",
+       "path": "docs/erp/DISCOVERY/30.05.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.06",
+     "kind": "PART",
+     "partId": "30.06",
+     "title": "Part 30.06 Performance, Scalability & Load Testing: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.06",
+       "path": "docs/erp/COMPLETION/30.06.md"
+      },
+      {
+       "label": "Discovery note 30.06",
+       "path": "docs/erp/DISCOVERY/30.06.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.07",
+     "kind": "PART",
+     "partId": "30.07",
+     "title": "Part 30.07 Accessibility, Responsive & Device Validation: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.07",
+       "path": "docs/erp/COMPLETION/30.07.md"
+      },
+      {
+       "label": "Discovery note 30.07",
+       "path": "docs/erp/DISCOVERY/30.07.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.08",
+     "kind": "PART",
+     "partId": "30.08",
+     "title": "Part 30.08 DevOps, Environments, Deployment & Operations Runbooks: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.08",
+       "path": "docs/erp/COMPLETION/30.08.md"
+      },
+      {
+       "label": "Discovery note 30.08",
+       "path": "docs/erp/DISCOVERY/30.08.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.09",
+     "kind": "PART",
+     "partId": "30.09",
+     "title": "Part 30.09 User Manuals & Documentation Package: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.09",
+       "path": "docs/erp/COMPLETION/30.09.md"
+      },
+      {
+       "label": "Discovery note 30.09",
+       "path": "docs/erp/DISCOVERY/30.09.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-P30.10",
+     "kind": "PART",
+     "partId": "30.10",
+     "title": "Part 30.10 UAT, Production Cut-over & Hypercare: built, its acceptance criteria and tests reported",
+     "evidence": [
+      {
+       "label": "Completion report 30.10",
+       "path": "docs/erp/COMPLETION/30.10.md"
+      },
+      {
+       "label": "Discovery note 30.10",
+       "path": "docs/erp/DISCOVERY/30.10.md"
+      }
+     ]
+    },
+    {
+     "code": "G8-DEF",
+     "kind": "DEFECTS",
+     "partId": null,
+     "title": "No open Critical or High defect of the gate's 18 parts is left without a decision",
+     "evidence": [
+      {
+       "label": "Defects by part",
+       "path": "docs/erp/DEFECTS_BY_PART.md"
+      },
+      {
+       "label": "Defect register",
+       "path": "docs/erp/DEFECTS.md"
+      }
+     ]
+    }
+   ]
   }
  ]
 }
