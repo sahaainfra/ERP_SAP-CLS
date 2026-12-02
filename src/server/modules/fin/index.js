@@ -43,6 +43,7 @@ import { createInterCompanyService } from './intercompany.js';
 import { interCompanyRoutes } from './intercompanyroutes.js';
 import { finRoutes } from './routes.js';
 import { accountPostings, bindFin, createFinService } from './service.js';
+import { mountSql } from './repository.js';
 
 const glServices = new WeakMap();
 const postingServices = new WeakMap();
@@ -102,14 +103,14 @@ export const fin = {
   resources: ['accounts', 'account-groups', 'cost-heads', 'cost-codes', 'dimension-rules', 'category-mappings', 'schedule-iii', 'postings', 'changes', 'import', 'lookups', 'journals', 'recurring-journals', 'ledger', 'trial-balance', 'gl', 'posting-rules', 'postings', 'replays', 'reconciliation', 'bills', 'debit-notes', 'payables', 'bank-accounts', 'proposals', 'payments', 'invoices', 'receipts', 'credit-notes', 'write-offs', 'receivables', 'bank-profiles', 'bank-statements', 'brs', 'imprests', 'imprest-vouchers', 'imprest-replenishments', 'contras', 'cash-position', 'gst', 'einvoices', 'ewaybills', 'gst-recon', 'itc-reviews', 'gst-returns', 'tds-returns', 'compliance-calendar', 'assets', 'asset-classes', 'cwip', 'depreciation', 'disposals', 'asset-verifications', 'asset-reports', 'tcs-returns', 'revenue-recognition', 'project-accounts', 'cost-forecasts', 'forecast-reports', 'project-pl', 'pl-structure', 'pl-snapshots', 'profitability', 'cash-forecasts', 'treasury', 'periods', 'period-reopens', 'statements', 'year-end', 'finance-dashboard', 'ic-transactions', 'ic-relationships', 'ic-reconciliation', 'consolidations', 'jv-shares', 'jv-statement'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fin_accounts'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const fin = createFinService({ db });
     bindFin(db, fin);
     const router = Router();
     router.use((req, _res, next) => (flags.isOn(req.actor, 'ff.mdm.p0605') ? next() : next(notFound('The chart of accounts and cost codes are not enabled for your company yet (feature flag ff.mdm.p0605 is OFF).'))));
     router.use(finRoutes({ fin }, { idempotent: idempotency(db) }));
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fin_journals'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const base = createBase({ db }); const gl = createGlService({ db, base });
       glServices.set(db, gl);
       accountPostings.register({ code: 'fin.gl', count: (d, companyId, accountId) => (d === db ? gl.postingsOf(companyId, accountId) : 0) });
@@ -118,7 +119,7 @@ export const fin = {
       runtime?.jobs?.register('fin.gl_daily', (jctx) => { const a = gl.jobs.autoReverse(); const r = gl.jobs.recurring(); jctx.log(`${a.reversed} accrual(s) reversed, ${r.made} recurring journal(s) made${[...a.errors, ...r.errors].length ? `; ${[...a.errors, ...r.errors].length} problem(s): ${[...a.errors, ...r.errors].join(' | ')}` : ''}`); return { reversed: a.reversed, made: r.made, errors: [...a.errors, ...r.errors] }; }, { maxAttempts: 3, description: 'Part 23.01 FR-03: reverses the accruals whose date has come and makes the journals of the recurring templates that are due.' });
       runtime?.scheduler?.define({ code: 'fin.gl_daily_morning', cron: '35 0 * * *', jobType: 'fin.gl_daily', description: 'Every morning 06:05 India time: accrual reversals and recurring journals' });
       router.use(glRoutes(gl, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
-      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'gst_einvoices'").get()) {
+      if (mountSql.get(db, 'sqlite_master.select3')) {
         // part 23.07: the GST providers of the integration hub (01.08), the service, its consumers and its daily work
         const { providers } = integrationsOf(db, { vaultKey: appConfig.vaultKey ?? undefined }); providers.register(sandboxGsp()); providers.register(httpGsp());
         const gs = createGstService({ db, base, flags }); gstServices.set(db, gs); bindTaxEngine(db, gs);
@@ -130,14 +131,14 @@ export const fin = {
         listExports.register('fin.ewaybills', { source: (actor, req) => { base.need(actor, 'fin.ewaybill.export', 'export e-way bills'); return gs.ewaybills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
         router.use(gstRoutes(gs, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
       }
-      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fin_posting_rules'").get()) {
+      if (mountSql.get(db, 'sqlite_master.select4')) {
         const pe = createPostingService({ db, base, gl, flags }); postingServices.set(db, pe);
         // FR-02: the engine consumes the outbox (01.04): one inbox row per event, retried by the bus only when the engine itself fails; a posting problem is a failed posting in the log
         runtime?.bus?.subscribe(EVENT_TYPES, (e) => { pe.onEvent(e); }, { consumer: 'fin.posting' });
         listExports.register('fin.postings', { source: (actor, req) => { base.need(actor, 'fin.posting.view', 'export postings'); return pe.postings.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
         router.use(postingRoutes(pe, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
       }
-      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ap_bills'").get()) {
+      if (mountSql.get(db, 'sqlite_master.select5')) {
         const ap = createApService({ db, base, gl, flags }); apServices.set(db, ap);
         // FR-01: the payables of the other modules, by their events (idempotent: one AP bill per source document)
         runtime?.bus?.subscribe('ap.invoice.matched', (e) => { ap.consumers.onInvoice(e); }, { consumer: 'fin.ap_invoice' });
@@ -146,7 +147,7 @@ export const fin = {
         listExports.register('fin.ap_bills', { source: (actor, req) => { base.need(actor, 'fin.bill.export', 'export AP bills'); return ap.bills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
         listExports.register('fin.debit_notes', { source: (actor, req) => { base.need(actor, 'fin.debit_note.export', 'export debit notes'); return ap.notes.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
         router.use(apRoutes(ap, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pmt_proposals'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select6')) {
           const pm = createPaymentService({ db, base, gl, ap, vaultKey: appConfig.vaultKey }); paymentServices.set(db, pm);
           // FR-03: accounts payable settles the bill from the payment's event (and opens it again when the bank returns it)
           runtime?.bus?.subscribe('fin.payment.released', (e) => { ap.consumers.onPaymentReleased(e); }, { consumer: 'fin.ap_payment' });
@@ -155,24 +156,24 @@ export const fin = {
           listExports.register('fin.payments', { source: (actor, req) => { base.need(actor, 'fin.payment.export', 'export payments'); return pm.payments.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(paymentRoutes(pm, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ar_invoices'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select7')) {
           const ar = createArService({ db, base, gl, flags }); arServices.set(db, ar);
           // FR-01: a receivable for each tax invoice issued (22.04), once
           runtime?.bus?.subscribe('bill.invoice.issued', (e) => { ar.consumers.onTaxInvoice(e); }, { consumer: 'fin.ar_invoice' });
-          runtime?.jobs?.register('fin.ar_daily', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) if (flags.isOn({ companyId: c.id, user: 'system', roles: [] }, 'ff.fin.p2305')) n += ar.followups.escalate(c.id); jctx.log(`${n} broken promise(s) escalated`); return { escalated: n }; });
+          runtime?.jobs?.register('fin.ar_daily', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) if (flags.isOn({ companyId: c.id, user: 'system', roles: [] }, 'ff.fin.p2305')) n += ar.followups.escalate(c.id); jctx.log(`${n} broken promise(s) escalated`); return { escalated: n }; });
           runtime?.scheduler?.define({ code: 'fin.ar_daily_morning', cron: '50 2 * * *', jobType: 'fin.ar_daily', description: 'Every morning 08:20 India time: payment promises not kept are escalated to the accounts manager' });
           listExports.register('fin.ar_invoices', { source: (actor, req) => { base.need(actor, 'fin.invoice.export', 'export receivables'); return ar.invoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           listExports.register('fin.ar_receipts', { source: (actor, req) => { base.need(actor, 'fin.receipt.export', 'export receipts'); return ar.receipts.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(arRoutes(ar, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'gst_2b_lines'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select8')) {
           // part 23.08: GST reconciliation, ITC review, returns and TDS (reads the AP bills of 23.03, the sales of 22.04 and 23.05)
           const gr = createGstReconService({ db, base, gl, flags, gst: () => gstServices.get(db) ?? null }); gstReconServices.set(db, gr);
           runtime?.jobs?.register('fin.gst_recon_daily', (jctx) => { const r = gr.jobs.daily(); jctx.log(`${r.followups} follow-up(s) due`); return r; }, { maxAttempts: 3, description: 'Part 23.08: tells the owners of the GST mismatches whose vendor follow-up is due today.' });
           runtime?.scheduler?.define({ code: 'fin.gst_recon_morning', cron: '5 3 * * *', jobType: 'fin.gst_recon_daily', description: 'Every morning 08:35 India time: GST reconciliation follow-ups due' });
           router.use(gstReconRoutes(gr, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fa_assets'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select9')) {
           // part 23.09: fixed assets — drafts from the equipment register (17.01) and small assets (16.09); a sale becomes a receivable (23.05)
           const fa = createAssetService({ db, base, gl, flags, tax: () => gstServices.get(db) ?? null }); assetServices.set(db, fa);
           runtime?.bus?.subscribe('plant.equipment.registered', (e) => { fa.consumers.onEquipment(e); }, { consumer: 'fin.fa_equipment' });
@@ -183,7 +184,7 @@ export const fin = {
           listExports.register('fin.fa_assets', { source: (actor, req) => { base.need(actor, 'fin.asset.export', 'export fixed assets'); return fa.assets.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(assetRoutes(fa, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pa_revenue_recognition'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select10')) {
           // part 23.10: revenue recognition and the project accounts; the overhead pools of 12.04 posted to the projects by their events
           const pa = createProjectAccountingService({ db, base, gl, flags, forecast: () => costForecastServices.get(db) ?? null }); projectAccountServices.set(db, pa);
           runtime?.bus?.subscribe('bud.overhead.allocated', (e) => { pa.consumers.onAllocated(e); }, { consumer: 'fin.pa_overhead' });
@@ -193,7 +194,7 @@ export const fin = {
           listExports.register('fin.revenue_recognition', { source: (actor, req) => { base.need(actor, 'fin.revenue_recognition.export', 'export revenue recognition'); return pa.recognition.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(projectAccountingRoutes(pa, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fc_forecasts'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select11')) {
           // part 23.11: the monthly cost forecast of a project from the facts of 14.07; its approved EAC feeds 23.10, 23.12 and 23.13
           const cf = createCostForecastService({ db, base, flags, projectAccounts: () => projectAccountServices.get(db) ?? null }); costForecastServices.set(db, cf);
           runtime?.jobs?.register('fin.fc_monthly', (jctx) => { const r = cf.jobs.remind(); jctx.log(`${r.reminded} compan(y/ies) reminded`); return r; }, { maxAttempts: 3, description: 'Part 23.11: from the 10th, projects without an approved cost forecast of last month.' });
@@ -201,7 +202,7 @@ export const fin = {
           listExports.register('fin.cost_forecasts', { source: (actor, req) => { base.need(actor, 'fin.forecast.export', 'export cost forecasts'); return cf.forecasts.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(costForecastRoutes(cf, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pl_snapshots'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select12')) {
           // part 23.12: the project P&L from the ledger (with 23.10's revenue), budget and forecast; monthly snapshots frozen equal to the ledger
           const ps = createProjectPlService({ db, base, flags }); projectPlServices.set(db, ps);
           runtime?.jobs?.register('fin.pl_monthly', (jctx) => { const r = ps.jobs.remind(); jctx.log(`${r.reminded} compan(y/ies) reminded`); return r; }, { maxAttempts: 3, description: 'Part 23.12: from the 15th, projects without a frozen P&L snapshot of last month.' });
@@ -209,7 +210,7 @@ export const fin = {
           listExports.register('fin.pl_snapshots', { source: (actor, req) => { base.need(actor, 'fin.pl_snapshot.export', 'export P&L snapshots'); return ps.snapshots.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(projectPlRoutes(ps, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'cf_forecasts'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select13')) {
           // part 23.13: the weekly cash forecast from the source modules, the treasury position and the payment priorities
           const cs = createCashForecastService({ db, base, flags }); cashForecastServices.set(db, cs);
           runtime?.jobs?.register('fin.cf_weekly', (jctx) => { const r = cs.jobs.remind(); jctx.log(`${r.reminded} compan(y/ies) reminded`); return r; }, { maxAttempts: 3, description: 'Part 23.13: on Monday, companies without the cash forecast of the week.' });
@@ -217,7 +218,7 @@ export const fin = {
           listExports.register('fin.cash_forecasts', { source: (actor, req) => { base.need(actor, 'fin.cash_forecast.export', 'export cash forecasts'); return cs.forecasts.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(cashForecastRoutes(cs, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'close_periods'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select14')) {
           // part 23.14: the monthly close with its checklist and locks, the reopen, the statements, the year end and the finance dashboard
           const pc = createPeriodCloseService({ db, base, flags, gl }); periodCloseServices.set(db, pc);
           runtime?.jobs?.register('fin.close_monthly', (jctx) => { const r = pc.jobs.remind(); jctx.log(`${r.reminded} reminder(s)`); return r; }, { maxAttempts: 3, description: 'Part 23.14: from the 3rd, companies whose last month has no close started, and overdue close tasks to their owners.' });
@@ -225,13 +226,13 @@ export const fin = {
           listExports.register('fin.period_closes', { source: (actor, req) => { base.need(actor, 'fin.period.export', 'export period closes'); return pc.closes.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(periodCloseRoutes(pc, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ic_transactions'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select15')) {
           // part 23.15: inter-company transactions mirrored in both companies, their reconciliation, the consolidation of a group and JV shares
           const ic = createInterCompanyService({ db, base, flags, gl, closes: () => periodCloseServices.get(db) ?? null }); interCompanyServices.set(db, ic);
           listExports.register('fin.ic_transactions', { source: (actor, req) => { base.need(actor, 'fin.transaction.export', 'export inter-company transactions'); return ic.transactions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
           router.use(interCompanyRoutes(ic, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fin_imprests'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select16')) {
           const cs = createCashService({ db, base, gl, payments: () => paymentServices.get(db) ?? null }); cashServices.set(db, cs);
           router.use(cashRoutes(cs, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }

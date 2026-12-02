@@ -17,6 +17,8 @@ import { createCostingService } from './costing.js';
 import { costingRoutes } from './costing-routes.js';
 import { widgetRegistry } from '../../platform/widgets/index.js';
 import { rmcRoutes } from './routes.js';
+import { mountSql } from './repository.js';
+import { records } from '../../platform/db/records.js';
 
 // Batching plant and ready-mix concrete (module M20): the plant master and mix designs (20.01), production, dispatch and delivery tickets (20.02), costing (20.03).
 const services = new WeakMap();
@@ -62,7 +64,7 @@ export const rmc = {
   tables: ['bp_plants', 'bp_silos', 'bp_scales', 'bp_mix_designs', 'bp_requisitions', 'bp_batches', 'bp_delivery_tickets', 'bp_silo_moves', 'bp_cost_periods', 'bp_cost_lines', 'bp_cost_grades', 'bp_transfer_rates', 'bp_charges', 'bp_budgets'],
   resources: ['plants', 'silos', 'scales', 'mix-designs', 'requisitions', 'batches', 'delivery-tickets', 'consumption', 'production', 'transfer-rates', 'cost-periods', 'costing', 'cost-report', 'budgets'],
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bp_plants'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment }); const base = createBase({ db });
     const pl = createPlantService({ db, base, flags }); const mx = createMixService({ db, base, flags, plants: pl });
     const pr = createProductionService({ db, base, flags, plants: pl, mixes: mx }); const co = createCostingService({ db, base, flags, plants: pl });
@@ -74,14 +76,14 @@ export const rmc = {
     listExports.register('rmc.mix_designs', { source: (actor, req) => { base.need(actor, 'rmc.mix_design.export', 'export mix designs'); return mx.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime?.bus?.subscribe('fin.ewaybill.generated', (e) => { pr.onEwayBill(e); }, { consumer: 'rmc.ewaybill' }); runtime?.bus?.subscribe('fin.ewaybill.cancelled', (e) => { pr.onEwayBill(e, true); }, { consumer: 'rmc.ewaybill_cancelled' }); // D-734
-    runtime?.jobs?.register('rmc.scale_sweep', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) n += pl.sweep(c.id).told; jctx.log(`${n} calibration reminder(s)`); return { n }; }, { maxAttempts: 2, description: 'Weighing scales whose calibration is due or overdue, told to the plant team' });
+    runtime?.jobs?.register('rmc.scale_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += pl.sweep(c.id).told; jctx.log(`${n} calibration reminder(s)`); return { n }; }, { maxAttempts: 2, description: 'Weighing scales whose calibration is due or overdue, told to the plant team' });
     runtime?.scheduler?.define({ code: 'rmc.scale_sweep_morning', cron: '15 1 * * *', jobType: 'rmc.scale_sweep', description: 'Every morning 06:45 India time: scale calibration reminders' });
     listExports.register('rmc.requisitions', { source: (actor, req) => { base.need(actor, 'rmc.requisition.export', 'export requisitions'); return pr.requisitions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('rmc.delivery_tickets', { source: (actor, req) => { base.need(actor, 'rmc.delivery_ticket.export', 'export delivery tickets'); return pr.tickets.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    runtime?.jobs?.register('rmc.production_sweep', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) n += pr.productionSweep(c.id).told; jctx.log(`${n} unscheduled requisition(s) reported`); return { n }; }, { maxAttempts: 1, description: 'Approved requisitions wanted within four hours and not yet scheduled, told to the plant in-charge' });
+    runtime?.jobs?.register('rmc.production_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += pr.productionSweep(c.id).told; jctx.log(`${n} unscheduled requisition(s) reported`); return { n }; }, { maxAttempts: 1, description: 'Approved requisitions wanted within four hours and not yet scheduled, told to the plant in-charge' });
     runtime?.scheduler?.define({ code: 'rmc.production_sweep_quarter', cron: '*/15 * * * *', jobType: 'rmc.production_sweep', description: 'Every 15 minutes: requisitions that are close and not scheduled' });
     listExports.register('rmc.transfer_rates', { source: (actor, req) => { base.need(actor, 'rmc.transfer_rate.export', 'export transfer rates'); return co.rates.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    runtime?.jobs?.register('rmc.cost_sweep', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) n += co.costSweep(c.id).told; jctx.log(`${n} open cost period(s) reported`); return { n }; }, { maxAttempts: 2, description: 'Plant cost periods of months that have ended and are still open, told to the plant in-charge and accounts' });
+    runtime?.jobs?.register('rmc.cost_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += co.costSweep(c.id).told; jctx.log(`${n} open cost period(s) reported`); return { n }; }, { maxAttempts: 2, description: 'Plant cost periods of months that have ended and are still open, told to the plant in-charge and accounts' });
     runtime?.scheduler?.define({ code: 'rmc.cost_sweep_monthly', cron: '30 3 2 * *', jobType: 'rmc.cost_sweep', description: 'The 2nd of each month 09:00 India time: open cost periods of the month that ended' });
     api.use('/rmc', rmcRoutes(svc, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags, parts: ctx.parts }));
   },
@@ -89,12 +91,12 @@ export const rmc = {
 
 const rmcObject = (table, perm, route, label, { codeCol = 'doc_no' } = {}) => objectTypes.register({
   type: table, label, permission: `${perm}.view`, route: (id) => `${route}${id}`, attachmentEntity: table, approvalTarget: table,
-  access(db, actor, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND company_id = ? AND deleted_at IS NULL`).get(Number(id), actor.companyId); if (!r || !authzOf(db).check(actor, `${perm}.view`, { companyId: r.company_id, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined }).allowed) return null; return { companyId: r.company_id, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined }; },
+  access(db, actor, id) { const r = records.liveOfCompany(db, table, Number(id), actor.companyId); if (!r || !authzOf(db).check(actor, `${perm}.view`, { companyId: r.company_id, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined }).allowed) return null; return { companyId: r.company_id, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined }; },
   auditEntities: (id) => [{ entity: table, id }],
-  summary(db, actor, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND company_id = ?`).get(Number(id), actor.companyId); return r ? { label: `${r[codeCol]} ${r.name ?? r.code ?? ''}`.trim(), status: r.status ?? 'ACTIVE' } : null; },
+  summary(db, actor, id) { const r = records.ofCompany(db, table, Number(id), actor.companyId); return r ? { label: `${r[codeCol]} ${r.name ?? r.code ?? ''}`.trim(), status: r.status ?? 'ACTIVE' } : null; },
   related: () => [],
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, `${perm}.view`).allowed) return []; return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND deleted_at IS NULL AND (${codeCol} LIKE ? OR code LIKE ?) ORDER BY id DESC LIMIT ?`).all(actor.companyId, `%${q}%`, `%${q}%`, limit).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?`).all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, `${perm}.view`).allowed) return []; return records.idsLikeAny(db, table, [codeCol, 'code'], actor.companyId, `%${q}%`, limit).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return records.idsOfProject(db, table, 'org_project_id', companyId, projectId, limit).map((x) => x.id); },
 });
 rmcObject('bp_plants', 'rmc.plant', '/rmc/plants?id=', 'Batching plant');
 rmcObject('bp_mix_designs', 'rmc.mix_design', '/rmc/mix-designs?id=', 'Mix design');
@@ -110,8 +112,8 @@ const decideHook = (docType) => ({ onApproved: (db, { instance, actor, comment }
 export function registerRmcWorkflow({ docType, label, table, route, name, steps, title, fields, owner = 'PLANTMGR' }) {
   workflowTypes.register({
     docType, label, processOwner: owner, route: (id) => `${route}${id}`,
-    describe(db, companyId, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no ?? r.code, title: `${r.doc_no ?? r.code} ${title(r)}`.slice(0, 300), originator: r.requested_by, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined } : null; },
-    summarise(db, _actor, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(Number(id)); return r ? { fields: fields(r) } : null; },
+    describe(db, companyId, id) { const r = records.byId(db, table, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no ?? r.code, title: `${r.doc_no ?? r.code} ${title(r)}`.slice(0, 300), originator: r.requested_by, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined } : null; },
+    summarise(db, _actor, id) { const r = records.byId(db, table, Number(id)); return r ? { fields: fields(r) } : null; },
     defaultDefinition: { name, settings: { resubmit: 'first', distinctApprovers: true }, steps },
     hooks: decideHook(docType),
   });

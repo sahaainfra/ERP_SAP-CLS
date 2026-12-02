@@ -2,20 +2,14 @@ import { Router } from 'express';
 import {
   parseAdvanceCreate, parseAdvanceUpdate, parseAnalysis, parseBulk, parseClaimCreate, parseClaimPreview, parseClaimUpdate, parseDisburse, parseDue, parseId, parsePaid, parsePolicy, parseReason, parseRecover, parseSubmit, parseTravelCreate, parseTravelUpdate,
 } from './exp-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.12: travel requests, advances, expense claims, the policies and the approvals worklist. Rights, the reporting line and the policy checks are in the service. */
 export function expRoutes({ exp, exportsOf }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   const crud = (base, svc, code, parseCreate) => {
     r.get(`/${base}`, (req, res) => res.json(svc.list(req.actor, req.query)));
     r.get(`/${base}/export`, exportOf(code));

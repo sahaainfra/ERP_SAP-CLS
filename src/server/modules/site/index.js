@@ -31,6 +31,8 @@ import { productivityRoutes } from './productivity-routes.js';
 import { ALLOC_DOC, ALLOC_STATUS, createControlService } from './control.js';
 import { controlRoutes } from './control-routes.js';
 import { planOf } from '../plan/index.js';
+import { mountSql } from './repository.js';
+import { records } from '../../platform/db/records.js';
 
 const services = new WeakMap();
 export const siteOf = (db) => services.get(db) ?? null;
@@ -78,7 +80,7 @@ export const site = {
   resources: ['control', 'productivity', 'periods', 'progress', 'instructions', 'weather', 'hindrances', 'diary', 'visitors', 'dprs', 'sites', 'board', 'wa-mobile', 'work-fronts', 'work-authorisations', 'daily-plans', 'wa-uses'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'site_work_authorisations'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const svc = createSiteService({ db }); services.set(db, svc);
     listExports.register('site.work_authorisations', { source: (actor, req) => svc.was.exportSource(actor, req), hidden: () => [] });
@@ -102,7 +104,7 @@ export const site = {
     runtime?.jobs?.register('site.instruction_reminders', (ctx) => { const n = svc.instructionsSvc.instructions.remind(); ctx.log(`Reminded about ${n} instruction(s)`); return { reminded: n }; }, { maxAttempts: 2, description: 'Reminds the construction manager and the project manager of issued instructions past their compliance date.' });
     runtime?.scheduler?.define({ code: 'site.instruction_reminders_daily', cron: '45 1 * * *', jobType: 'site.instruction_reminders', description: 'Daily 07:15 India time: remind about issued instructions past their compliance date' });
     // BR-02: every night the facts are reconciled against the source ledgers; what differs above the tolerance is an alert and is rebuilt
-    runtime?.jobs?.register('site.control_reconcile', (ctx) => { const out = { projects: 0, clean: 0, differing: 0 }; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.site.p1407')) continue; const r = svc.controlSvc.nightly(c.id); out.projects += r.projects; out.clean += r.clean; out.differing += r.differing; } ctx.log(`Reconciled ${out.projects} project(s): ${out.clean} clean, ${out.differing} with differences`); return out; }, { maxAttempts: 2, description: 'Reconciles the project control facts against the budget, commitment and actual cost ledgers and the progress, alerts on differences above the tolerance and rebuilds them.' });
+    runtime?.jobs?.register('site.control_reconcile', (ctx) => { const out = { projects: 0, clean: 0, differing: 0 }; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.site.p1407')) continue; const r = svc.controlSvc.nightly(c.id); out.projects += r.projects; out.clean += r.clean; out.differing += r.differing; } ctx.log(`Reconciled ${out.projects} project(s): ${out.clean} clean, ${out.differing} with differences`); return out; }, { maxAttempts: 2, description: 'Reconciles the project control facts against the budget, commitment and actual cost ledgers and the progress, alerts on differences above the tolerance and rebuilds them.' });
     runtime?.scheduler?.define({ code: 'site.control_reconcile_nightly', cron: '15 21 * * *', jobType: 'site.control_reconcile', description: 'Nightly 02:45 India time: reconcile the project control facts against the source ledgers' });
     const router = Router();
     router.use((req, _res, next) => (flags.isOn(req.actor, 'ff.site.p1401') ? next() : next(notFound('Work authorisation is not enabled for your company yet (feature flag ff.site.p1401 is OFF).'))));
@@ -126,7 +128,7 @@ export const site = {
 };
 
 // ---- the approval of a work authorisation: the construction manager; the project manager too when the work is outside the plan or an emergency (regularisation). Whoever raised it never decides it.
-const wline = (db, id) => db.prepare('SELECT x.*, p.code, s.code AS scode, a.code AS acode, a.name AS aname FROM site_work_authorisations x JOIN org_projects p ON p.id = x.org_project_id JOIN org_sites s ON s.id = x.wa_site_id JOIN plan_activities a ON a.id = x.activity_id WHERE x.id = ?').get(id);
+const wline = (db, id) => mountSql.get(db, 'site_work_authorisations.select', id);
 const approver = (code, name, role, slaHours, when = null) => ({ code, name, type: 'approval', mode: 'single', approvers: [{ kind: 'role', role }], slaHours, requireAttachment: false, checklist: [], when, notify: [], action: null });
 const json = (s, d) => { try { return JSON.parse(s ?? ''); } catch { return d; } };
 workflowTypes.register({
@@ -143,7 +145,7 @@ workflowTypes.register({
 });
 evidenceProviders.register(WA_DOC, ({ db, instance }) => {
   const r = wline(db, Number(instance.docId)); if (!r) return { sections: [] };
-  const res = db.prepare("SELECT resource_type, label, uom, planned_qty, headcount FROM site_wa_resources WHERE wa_id = ? AND deleted_at IS NULL ORDER BY resource_type, id").all(r.id);
+  const res = mountSql.all(db, 'site_wa_resources.select', r.id);
   const tone = { FAIL: 'bad', WARN: 'warn' };
   return { sections: [
     { code: 'site-wa-checks', title: 'Checks before you approve (drawing, budget, permit, hold points, plan)', kind: 'metrics', items: json(r.checks_json, []).map((c) => ({ label: c.code.replace('_', ' ').toLowerCase().replace(/^./, (x) => x.toUpperCase()), value: `${c.result}: ${c.message}`, format: 'text', tone: tone[c.result] })) },
@@ -156,20 +158,20 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'site_work_authorisations', id }],
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.was.get(actor, Number(id)); return { label: `${r.waNo} ${r.siteCode} ${r.planDate}: ${r.activityCode}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = siteOf(db); if (!s) return []; try { const r = s.was.get(actor, Number(id)); return [...(r.dailyPlanId ? [{ kind: 'daily plan', label: 'Daily work plan', to: `/site/daily-plans?id=${r.dailyPlanId}`, direction: 'in' }] : []), ...(r.previous ? [{ kind: 'work authorisation', label: `${r.previous.waNo} (the revision it replaces)`, to: `/site/work-authorisations?id=${r.previous.id}`, direction: 'in' }] : []), ...r.uses.slice(0, 20).map((u) => ({ kind: u.kindLabel.toLowerCase(), label: `${u.source} (${u.result})`, to: null, direction: 'out' }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.work_authorisation.view').allowed) return []; return db.prepare('SELECT id, org_project_id, wa_site_id FROM site_work_authorisations WHERE company_id = ? AND deleted_at IS NULL AND wa_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.work_authorisation.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.wa_site_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM site_work_authorisations WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.work_authorisation.view').allowed) return []; return mountSql.all(db, 'site_work_authorisations.select2', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.work_authorisation.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.wa_site_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'site_work_authorisations.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'site_work_authorisation', label: 'Work authorisation (permit, photographs of the work, the signed sheet)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, wa_site_id, status FROM site_work_authorisations WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'site_work_authorisations.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.wa_site_id }).allowed; if (!at('site.work_authorisation.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.wa_site_id, canView: true, canEdit: at('site.work_authorisation.edit') || at('site.work_authorisation.close'), locked: ['SUPERSEDED', 'CANCELLED', 'REJECTED'].includes(r.status) };
   },
 });
 
 // ---- the approval of a daily progress report (part 14.02): the construction manager or the project manager; an amendment goes to the project manager only. Whoever sent it never decides it. ----------------
-const dline = (db, id) => db.prepare('SELECT x.*, p.code, s.code AS scode FROM site_dprs x JOIN org_projects p ON p.id = x.org_project_id JOIN org_sites s ON s.id = x.dpr_site_id WHERE x.id = ?').get(id);
+const dline = (db, id) => mountSql.get(db, 'site_dprs.select', id);
 workflowTypes.register({
   docType: DPR_DOC, label: 'Daily progress report', processOwner: 'CM', route: (id) => `/site/dprs?id=${id}`,
   describe(db, companyId, id) { const r = dline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}/${r.scode} ${r.dpr_date}: ${r.scope === 'SITE' ? 'site report' : `report of ${r.supervisor}`}${r.parent_dpr_id ? ' (amendment)' : ''}${r.late ? ' (late)' : ''}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.dpr_site_id } : null; },
@@ -183,9 +185,9 @@ workflowTypes.register({
   },
 });
 evidenceProviders.register(DPR_DOC, ({ db, instance }) => {
-  const r = dline(db, Number(instance.docId)); if (!r) return { sections: [] }; const f = json(r.flags_json, {}); const n = (t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE dpr_id = ? AND deleted_at IS NULL`).get(r.id).n;
-  const hin = db.prepare("SELECT note_text FROM site_dpr_notes WHERE dpr_id = ? AND note_type IN ('HINDRANCE', 'SAFETY') AND deleted_at IS NULL ORDER BY id LIMIT 5").all(r.id);
-  const lab = db.prepare('SELECT SUM(man_days) AS md, SUM(att_man_days) AS am FROM site_dpr_labour WHERE dpr_id = ? AND deleted_at IS NULL').get(r.id);
+  const r = dline(db, Number(instance.docId)); if (!r) return { sections: [] }; const f = json(r.flags_json, {}); const n = (t) => records.countLive(db, t, 'dpr_id', r.id);
+  const hin = mountSql.all(db, 'site_dpr_notes.select', r.id);
+  const lab = mountSql.get(db, 'site_dpr_labour.select', r.id);
   return { sections: [{ code: 'site-dpr-checks', title: 'Before you approve the report', kind: 'metrics', items: [
     { label: 'Sent', value: r.submitted_at ? `${String(r.submitted_at).slice(0, 16).replace('T', ' ')} UTC (${r.submitted_via === 'OFFLINE' ? 'from a phone offline' : 'online'})` : '—', format: 'text', tone: r.late ? 'warn' : undefined },
     { label: 'Cut-off', value: r.late ? `${r.late_minutes} minutes late` : 'in time', format: 'text', tone: r.late ? 'warn' : undefined },
@@ -200,13 +202,13 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'site_dprs', id }],
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.dpr.dprs.get(actor, Number(id)); return { label: `${r.docNo} ${r.siteCode} ${r.dprDate}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = siteOf(db); if (!s) return []; try { const r = s.dpr.dprs.get(actor, Number(id)); return [...r.work.map((w) => ({ kind: 'work authorisation', label: `${w.waNo} ${w.activity}`, to: `/site/work-authorisations?id=${w.waId}`, direction: 'in' })), ...(r.previous ? [{ kind: 'daily progress report', label: `${r.previous.docNo} (the report it amends)`, to: `/site/dprs?id=${r.previous.id}`, direction: 'in' }] : [])]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.dpr.view').allowed) return []; return db.prepare('SELECT id, org_project_id, dpr_site_id FROM site_dprs WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.dpr.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.dpr_site_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM site_dprs WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.dpr.view').allowed) return []; return mountSql.all(db, 'site_dprs.select2', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.dpr.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.dpr_site_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'site_dprs.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'site_dpr', label: 'Daily progress report (photographs, the signed sheet, instructions received)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, dpr_site_id, status FROM site_dprs WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'site_dprs.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.dpr_site_id }).allowed; if (!at('site.dpr.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.dpr_site_id, canView: true, canEdit: at('site.dpr.edit') && ['DRAFT', 'RETURNED'].includes(r.status), locked: !['DRAFT', 'RETURNED'].includes(r.status) };
   },
@@ -226,11 +228,11 @@ registerOfflineForm({
 registerOfflineMaster({ code: 'dpr_prefill', label: 'What today and yesterday offer a daily progress report', permission: 'site.dpr.create', rows: (db, actor) => ({ rows: siteOf(db)?.dpr.offline.masterRows(actor) ?? [], removed: [] }) });
 registerOfflineMaster({
   code: 'dpr_contractors', label: 'Contractors with workers', permission: 'site.dpr.create',
-  rows: (db, actor) => ({ rows: db.prepare('SELECT DISTINCT p.id, p.legal_name AS name FROM mdm_partners p JOIN lab_workers w ON w.contractor_id = p.id WHERE p.company_id = ? AND w.deleted_at IS NULL ORDER BY p.legal_name LIMIT 500').all(actor.companyId), removed: [] }),
+  rows: (db, actor) => ({ rows: mountSql.all(db, 'mdm_partners.select', actor.companyId), removed: [] }),
 });
 registerOfflineMaster({
   code: 'dpr_items', label: 'Materials', permission: 'site.dpr.create',
-  rows: (db, actor) => ({ rows: db.prepare("SELECT id, code, name, base_uom AS uom FROM mdm_items WHERE company_id = ? AND item_type = 'MATERIAL' AND deleted_at IS NULL AND item_status = 'ACTIVE' ORDER BY code LIMIT 2000").all(actor.companyId), removed: [] }),
+  rows: (db, actor) => ({ rows: mountSql.all(db, 'mdm_items.select', actor.companyId), removed: [] }),
 });
 widgetRegistry.register({
   code: 'site.dpr_compliance',
@@ -241,7 +243,7 @@ widgetRegistry.register({
 });
 
 // ---- the approval of a hindrance (part 14.03): the site engineer raises it, the construction manager and then the project manager approve it; whoever raised it never decides it. ------------------------
-const hline = (db, id) => db.prepare('SELECT x.*, p.code, s.code AS scode FROM site_hindrances x JOIN org_projects p ON p.id = x.org_project_id JOIN org_sites s ON s.id = x.hin_site_id WHERE x.id = ?').get(id);
+const hline = (db, id) => mountSql.get(db, 'site_hindrances.select', id);
 workflowTypes.register({
   docType: HIN_DOC, label: 'Hindrance', processOwner: 'PM', route: (id) => `/site/hindrances?id=${id}`,
   describe(db, companyId, id) { const r = hline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}/${r.scode}: ${r.title}${r.parent_hindrance_id ? ' (amendment)' : ''}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.hin_site_id } : null; },
@@ -256,8 +258,8 @@ workflowTypes.register({
 });
 evidenceProviders.register(HIN_DOC, ({ db, instance }) => {
   const r = hline(db, Number(instance.docId)); if (!r) return { sections: [] };
-  const files = db.prepare("SELECT COUNT(*) AS n FROM core_files WHERE company_id = ? AND linked_entity = 'site_hindrance' AND linked_id = ? AND deleted_at IS NULL").get(r.company_id, r.id).n;
-  const letter = r.letter_id ? db.prepare('SELECT letter_no, subject FROM engg_letters WHERE id = ?').get(r.letter_id) : null; const aff = json(r.affected_json, {});
+  const files = mountSql.get(db, 'core_files.select', r.company_id, r.id).n;
+  const letter = r.letter_id ? mountSql.get(db, 'engg_letters.select', r.letter_id) : null; const aff = json(r.affected_json, {});
   return { sections: [{ code: 'site-hindrance-checks', title: 'Before you approve the hindrance (it becomes evidence for delays and claims)', kind: 'metrics', items: [
     { label: 'Open since', value: `${r.start_date}${r.end_date ? ` to ${r.end_date}` : ''}`, format: 'text' }, { label: 'Notified by letter', value: letter ? `${letter.letter_no} ${letter.subject}` : 'no letter linked', format: 'text', tone: letter ? undefined : 'warn' },
     { label: 'Evidence files', value: files, format: 'number', tone: files ? undefined : 'warn' }, { label: 'Activities affected', value: (aff.activities ?? []).map((a) => a.code).join(', ') || 'none named', format: 'text', tone: (aff.activities ?? []).length ? undefined : 'warn' },
@@ -269,13 +271,13 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'site_hindrances', id }],
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.conditions.hindrances.get(actor, Number(id)); return { label: `${r.docNo} ${r.siteCode}: ${r.title}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = siteOf(db); if (!s) return []; try { const r = s.conditions.hindrances.get(actor, Number(id)); return [...(r.delay ? [{ kind: 'delay', label: `${r.delay.docNo} (${r.delay.status})`, to: `/plan/delays?id=${r.delay.id}`, direction: 'out' }] : []), ...(r.evidence.letter ? [{ kind: 'letter', label: `${r.evidence.letter.letterNo} ${r.evidence.letter.subject}`, to: `/engg/letters?id=${r.evidence.letter.id}`, direction: 'in' }] : []), ...r.dprs.map((d) => ({ kind: 'daily progress report', label: d.docNo, to: `/site/dprs?id=${d.id}`, direction: 'out' })), ...(r.previous ? [{ kind: 'hindrance', label: `${r.previous.docNo} (the revision it replaces)`, to: `/site/hindrances?id=${r.previous.id}`, direction: 'in' }] : [])]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.hindrance.view').allowed) return []; return db.prepare('SELECT id, org_project_id, hin_site_id FROM site_hindrances WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.hindrance.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.hin_site_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM site_hindrances WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.hindrance.view').allowed) return []; return mountSql.all(db, 'site_hindrances.select2', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.hindrance.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.hin_site_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'site_hindrances.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'site_hindrance', label: 'Hindrance (letters, photographs, minutes: the evidence)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, hin_site_id, status FROM site_hindrances WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'site_hindrances.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.hin_site_id }).allowed; if (!at('site.hindrance.view')) return null;
     // evidence may be added to an open hindrance up to its closure (BR-01); a closed, rejected or cancelled one is sealed
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.hin_site_id, canView: true, canEdit: (at('site.hindrance.edit') || at('site.hindrance.close')) && ['DRAFT', 'RETURNED', 'SUBMITTED', 'APPROVED'].includes(r.status), locked: !['DRAFT', 'RETURNED', 'SUBMITTED', 'APPROVED'].includes(r.status) };
@@ -284,18 +286,18 @@ fileEntities.register({
 fileEntities.register({
   entity: 'site_diary', label: 'Site diary entry (photographs, the signed note)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, dy_site_id, signed_at FROM site_diary WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'site_diary.select', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.dy_site_id }).allowed; if (!at('site.diary.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.dy_site_id, canView: true, canEdit: at('site.diary.edit') && !r.signed_at, locked: Boolean(r.signed_at) };
   },
 });
 
 // ---- the approval of an instruction with a back-charge (part 14.04): the construction manager, then the project manager; whoever raised it never decides it. ----------------------------------------------
-const iline = (db, id) => db.prepare('SELECT x.*, p.code, s.code AS scode FROM site_instructions x JOIN org_projects p ON p.id = x.org_project_id JOIN org_sites s ON s.id = x.ins_site_id WHERE x.id = ?').get(id);
+const iline = (db, id) => mountSql.get(db, 'site_instructions.select', id);
 workflowTypes.register({
   docType: INS_DOC, label: 'Site instruction with a back-charge', processOwner: 'PM', route: (id) => `/site/instructions?id=${id}`,
   describe(db, companyId, id) { const r = iline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}/${r.scode}: ${r.subject}${r.parent_instruction_id ? ' (amendment)' : ''}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.ins_site_id } : null; },
-  summarise(db, _actor, id) { const r = iline(db, Number(id)); if (!r) return null; const sub = r.backcharge_partner_id ? db.prepare('SELECT legal_name FROM mdm_partners WHERE id = ?').get(r.backcharge_partner_id)?.legal_name : null; return { fields: [{ label: 'Site', value: `${r.code} / ${r.scode}` }, { label: 'Type', value: INS_TYPES[r.ins_type] }, { label: 'Subject', value: r.subject }, { label: 'To', value: r.to_party ?? '—' }, { label: 'Back-charge to', value: sub ?? '—' }, { label: 'Compliance due', value: r.due_date ?? '—' }, ...(r.reason ? [{ label: 'Reason for the amendment', value: r.reason }] : [])] }; },
+  summarise(db, _actor, id) { const r = iline(db, Number(id)); if (!r) return null; const sub = r.backcharge_partner_id ? mountSql.get(db, 'mdm_partners.select2', r.backcharge_partner_id)?.legal_name : null; return { fields: [{ label: 'Site', value: `${r.code} / ${r.scode}` }, { label: 'Type', value: INS_TYPES[r.ins_type] }, { label: 'Subject', value: r.subject }, { label: 'To', value: r.to_party ?? '—' }, { label: 'Back-charge to', value: sub ?? '—' }, { label: 'Compliance due', value: r.due_date ?? '—' }, ...(r.reason ? [{ label: 'Reason for the amendment', value: r.reason }] : [])] }; },
   defaultDefinition: { name: 'Instruction with a back-charge: the construction manager, then the project manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('CM', 'Construction manager', 'CM', 12), approver('PM', 'Project manager', 'PM', 24)] },
   hooks: {
     onApproved: (db, { instance, actor }) => siteOf(db)?.instructionDecide(instance, actor, 'APPROVED'),
@@ -305,7 +307,7 @@ workflowTypes.register({
   },
 });
 evidenceProviders.register(INS_DOC, ({ db, instance }) => {
-  const r = iline(db, Number(instance.docId)); if (!r) return { sections: [] }; const par = json(r.parties_json, []); const sub = r.backcharge_partner_id ? db.prepare('SELECT legal_name FROM mdm_partners WHERE id = ?').get(r.backcharge_partner_id)?.legal_name : null;
+  const r = iline(db, Number(instance.docId)); if (!r) return { sections: [] }; const par = json(r.parties_json, []); const sub = r.backcharge_partner_id ? mountSql.get(db, 'mdm_partners.select2', r.backcharge_partner_id)?.legal_name : null;
   return { sections: [{ code: 'site-instruction-checks', title: 'Before you approve the instruction and its back-charge', kind: 'metrics', items: [
     { label: 'Instruction', value: `${INS_TYPES[r.ins_type]}: ${r.subject}`, format: 'text' }, { label: 'Issued to', value: par.map((x) => x.name).join(', ') || '—', format: 'text', tone: par.length ? undefined : 'warn' },
     { label: 'Back-charge to', value: sub ?? 'not named', format: 'text', tone: sub ? undefined : 'warn' }, { label: 'Back-charge amount (Rs)', value: r.backcharge_amount == null ? 'not given' : r.backcharge_amount / 100, format: r.backcharge_amount == null ? 'text' : 'number', tone: r.backcharge_amount == null ? 'warn' : undefined },
@@ -317,13 +319,13 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'site_instructions', id }],
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.instructionsSvc.instructions.get(actor, Number(id)); return { label: `${r.docNo} ${r.siteCode}: ${r.subject}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = siteOf(db); if (!s) return []; try { const r = s.instructionsSvc.instructions.get(actor, Number(id)); return [...(r.letter ? [{ kind: 'letter', label: `${r.letter.letterNo} ${r.letter.subject}`, to: `/engg/letters?id=${r.letter.id}`, direction: 'in' }] : []), ...(r.variationRef ? [{ kind: 'variation', label: r.variationRef, to: null, direction: 'out' }] : []), ...(r.previous ? [{ kind: 'site instruction', label: `${r.previous.docNo} (the revision it replaces)`, to: `/site/instructions?id=${r.previous.id}`, direction: 'in' }] : [])]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.instruction.view').allowed) return []; return db.prepare('SELECT id, org_project_id, ins_site_id FROM site_instructions WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.instruction.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.ins_site_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM site_instructions WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.instruction.view').allowed) return []; return mountSql.all(db, 'site_instructions.select2', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.instruction.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.ins_site_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'site_instructions.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'site_instruction', label: 'Site instruction (the instruction as received, drawings, photographs)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, ins_site_id, status FROM site_instructions WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'site_instructions.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.ins_site_id }).allowed; if (!at('site.instruction.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.ins_site_id, canView: true, canEdit: at('site.instruction.edit') && ['DRAFT', 'RETURNED', 'OPEN'].includes(r.status), locked: ['CLOSED', 'CANCELLED', 'REJECTED', 'SUPERSEDED'].includes(r.status) };
   },
@@ -331,14 +333,14 @@ fileEntities.register({
 fileEntities.register({
   entity: 'site_instruction_ack', label: 'Compliance evidence of an instruction (photographs, the signed sheet)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT a.company_id, a.closed_at, x.org_project_id, x.ins_site_id, x.status FROM site_instruction_acks a JOIN site_instructions x ON x.id = a.instruction_id WHERE a.id = ? AND a.company_id = ? AND a.deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'site_instruction_acks.select', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.ins_site_id }).allowed; if (!at('site.instruction.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.ins_site_id, canView: true, canEdit: at('site.instruction.comply') && r.status === 'OPEN' && !r.closed_at, locked: r.status !== 'OPEN' || Boolean(r.closed_at) };
   },
 });
 
 // ---- the approval of a progress period (part 14.05): the planner prepares and the project manager closes it; whoever sent it never decides it. ------------------------------------------------------
-const pline = (db, id) => db.prepare('SELECT x.*, p.code FROM prs_periods x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const pline = (db, id) => mountSql.get(db, 'prs_periods.select', id);
 workflowTypes.register({
   docType: PRD_DOC, label: 'Progress period close', processOwner: 'PM', route: (id) => `/site/periods?id=${id}`,
   describe(db, companyId, id) { const r = pline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}: ${r.period_type === 'WEEK' ? 'week' : 'month'} to ${r.period_end}${r.parent_period_id ? ' (amendment)' : ''}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
@@ -364,24 +366,24 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'prs_periods', id }],
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.progressSvc.periods.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode} to ${r.periodEnd}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = siteOf(db); if (!s) return []; try { const r = s.progressSvc.periods.get(actor, Number(id)); return r.previous ? [{ kind: 'progress period', label: `${r.previous.docNo} (the period it replaces)`, to: `/site/periods?id=${r.previous.id}`, direction: 'in' }] : []; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.period.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM prs_periods WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.period.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM prs_periods WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'site.period.view').allowed) return []; return mountSql.all(db, 'prs_periods.select2', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'site.period.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'prs_periods.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'prs_period', label: 'Progress period (the signed progress sheet, supporting measurements)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, status FROM prs_periods WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'prs_periods.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id }).allowed; if (!at('site.period.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, canView: true, canEdit: at('site.period.edit') && ['DRAFT', 'RETURNED'].includes(r.status), locked: !['DRAFT', 'RETURNED'].includes(r.status) };
   },
 });
 
 // ---- the approval of a productivity norm (part 14.06): maker-checker; planning or project controls enter it and the project manager approves it; whoever entered it never decides it. -------------------------
-const nline = (db, id) => db.prepare('SELECT x.*, p.code FROM prod_norms x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const nline = (db, id) => mountSql.get(db, 'prod_norms.select', id);
 workflowTypes.register({
   docType: NORM_DOC, label: 'Productivity norm', processOwner: 'PM', route: (id) => `/site/productivity-norms?id=${id}`,
   describe(db, companyId, id) { const r = nline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.activity_code, title: `${r.code}: ${r.activity_code} ${r.resource_type.toLowerCase()} norm from ${r.effective_from}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
-  summarise(db, _actor, id) { const r = nline(db, Number(id)); if (!r) return null; const cur = db.prepare("SELECT output_per_unit, source FROM prod_norms WHERE org_project_id = ? AND activity_code = ? COLLATE NOCASE AND resource_type = ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY (source = 'MANUAL') DESC, effective_from DESC LIMIT 1").get(r.org_project_id, r.activity_code, r.resource_type); return { fields: [{ label: 'Project', value: r.code }, { label: 'Activity', value: `${r.activity_code} (${r.work_type})` }, { label: 'Resource', value: r.resource_type === 'LABOUR' ? 'Labour: output per man-day' : 'Equipment: output per machine-hour' }, { label: 'New norm', value: `${r.output_per_unit / 1000} ${r.uom ?? ''}` }, { label: 'Norm in force', value: cur ? `${cur.output_per_unit / 1000} ${r.uom ?? ''} (${cur.source === 'BOQ' ? 'BOQ norms' : 'entered'})` : 'none' }, { label: 'From', value: r.effective_from }] }; },
+  summarise(db, _actor, id) { const r = nline(db, Number(id)); if (!r) return null; const cur = mountSql.get(db, 'prod_norms.select2', r.org_project_id, r.activity_code, r.resource_type); return { fields: [{ label: 'Project', value: r.code }, { label: 'Activity', value: `${r.activity_code} (${r.work_type})` }, { label: 'Resource', value: r.resource_type === 'LABOUR' ? 'Labour: output per man-day' : 'Equipment: output per machine-hour' }, { label: 'New norm', value: `${r.output_per_unit / 1000} ${r.uom ?? ''}` }, { label: 'Norm in force', value: cur ? `${cur.output_per_unit / 1000} ${r.uom ?? ''} (${cur.source === 'BOQ' ? 'BOQ norms' : 'entered'})` : 'none' }, { label: 'From', value: r.effective_from }] }; },
   defaultDefinition: { name: 'Productivity norm: the project manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PM', 'Project manager', 'PM', 24)] },
   hooks: {
     onApproved: (db, { instance, actor }) => siteOf(db)?.normDecide(instance, actor, 'APPROVED'),
@@ -391,8 +393,8 @@ workflowTypes.register({
   },
 });
 evidenceProviders.register(NORM_DOC, ({ db, instance }) => {
-  const r = nline(db, Number(instance.docId)); if (!r) return { sections: [] }; const cur = db.prepare("SELECT output_per_unit, source FROM prod_norms WHERE org_project_id = ? AND activity_code = ? COLLATE NOCASE AND resource_type = ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY (source = 'MANUAL') DESC, effective_from DESC LIMIT 1").get(r.org_project_id, r.activity_code, r.resource_type);
-  const seen = db.prepare("SELECT COUNT(*) AS n, SUM(qty) AS q, SUM(man_days) AS md FROM prod_actuals WHERE org_project_id = ? AND activity_code = ? COLLATE NOCASE AND deleted_at IS NULL AND outlier = 0 AND man_days > 0").get(r.org_project_id, r.activity_code); const real = seen.md > 0 ? Math.round((seen.q * 1000) / seen.md) / 1000 : null;
+  const r = nline(db, Number(instance.docId)); if (!r) return { sections: [] }; const cur = mountSql.get(db, 'prod_norms.select2', r.org_project_id, r.activity_code, r.resource_type);
+  const seen = mountSql.get(db, 'prod_actuals.select', r.org_project_id, r.activity_code); const real = seen.md > 0 ? Math.round((seen.q * 1000) / seen.md) / 1000 : null;
   return { sections: [{ code: 'site-norm-checks', title: 'Before you approve the norm', kind: 'metrics', items: [{ label: 'New norm', value: `${r.output_per_unit / 1000} ${r.uom ?? ''}`, format: 'text' }, { label: 'Norm in force', value: cur ? `${cur.output_per_unit / 1000} ${r.uom ?? ''} (${cur.source === 'BOQ' ? 'BOQ norms' : 'entered'})` : 'none', format: 'text' }, { label: 'Output per man-day achieved so far', value: real == null ? 'no records' : `${real} (${seen.n} records)`, format: 'text', tone: real != null && r.resource_type === 'LABOUR' && r.output_per_unit / 1000 > real * 1.5 ? 'warn' : undefined }, { label: 'Effective from', value: r.effective_from, format: 'text' }] }] };
 });
 objectTypes.register({
@@ -402,13 +404,13 @@ objectTypes.register({
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.productivitySvc.norms.get(actor, Number(id)); return { label: `${r.projectCode} ${r.activityCode} ${r.resourceType.toLowerCase()} norm`, status: r.status }; } catch { return null; } },
   related: () => [],
   search() { return []; },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM prod_norms WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'prod_norms.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 
 // ---- the approval of the allocation of an unallocated cost (part 14.07): the quantity surveyor or project controls propose, the project manager approves; whoever proposed it never decides it. The ledger row of 12.03 is not changed. -------------------------
-const aline = (db, id) => db.prepare('SELECT x.*, p.code FROM ctl_unallocated x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
-const wbsText = (db, id) => { if (!id) return 'none'; const w = db.prepare('SELECT code, name FROM proj_wbs WHERE id = ?').get(id); return w ? `${w.code} ${w.name}` : String(id); };
-const codeText = (db, id) => { if (!id) return 'none'; const c = db.prepare('SELECT code, name FROM fin_cost_codes WHERE id = ?').get(id); return c ? `${c.code} ${c.name}` : String(id); };
+const aline = (db, id) => mountSql.get(db, 'ctl_unallocated.select', id);
+const wbsText = (db, id) => { if (!id) return 'none'; const w = mountSql.get(db, 'proj_wbs.select', id); return w ? `${w.code} ${w.name}` : String(id); };
+const codeText = (db, id) => { if (!id) return 'none'; const c = mountSql.get(db, 'fin_cost_codes.select', id); return c ? `${c.code} ${c.name}` : String(id); };
 workflowTypes.register({
   docType: ALLOC_DOC, label: 'Allocation of an unallocated cost', processOwner: 'PM', route: (id) => `/site/control-unallocated?id=${id}`,
   describe(db, companyId, id) { const r = aline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_ref ?? r.src_id, title: `${r.code}: ${r.doc_ref ?? r.src_id} ${r.amount / 100} to ${wbsText(db, r.alloc_wbs_id)} / ${codeText(db, r.alloc_cost_code_id)}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
@@ -423,7 +425,7 @@ workflowTypes.register({
 });
 evidenceProviders.register(ALLOC_DOC, ({ db, instance }) => {
   const r = aline(db, Number(instance.docId)); if (!r) return { sections: [] };
-  const left = db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS a FROM ctl_unallocated WHERE org_project_id = ? AND status IN ('OPEN', 'RETURNED', 'SUBMITTED') AND deleted_at IS NULL").get(r.org_project_id);
+  const left = mountSql.get(db, 'ctl_unallocated.select2', r.org_project_id);
   return { sections: [{ code: 'site-alloc-checks', title: 'Before you approve the allocation', kind: 'metrics', items: [{ label: 'Cost', value: `${r.doc_ref ?? r.src_id}: ${r.amount / 100}`, format: 'text' }, { label: 'Allocate to WBS node', value: wbsText(db, r.alloc_wbs_id), format: 'text' }, { label: 'Allocate to cost code', value: codeText(db, r.alloc_cost_code_id), format: 'text' }, { label: 'Still unallocated on the project', value: `${left.n} line(s), ${left.a / 100}`, format: 'text' }] }] };
 });
 objectTypes.register({
@@ -433,5 +435,5 @@ objectTypes.register({
   summary(db, actor, id) { const s = siteOf(db); if (!s) return null; try { const r = s.controlSvc.unallocated.get(actor, Number(id)); return { label: `${r.projectCode} ${r.docRef ?? r.sourceId} unallocated cost`, status: r.status }; } catch { return null; } },
   related: () => [],
   search() { return []; },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM ctl_unallocated WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'ctl_unallocated.select3', companyId, projectId, limit).map((x) => x.id); },
 });

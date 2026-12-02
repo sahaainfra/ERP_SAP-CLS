@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   parseAnalytics, parseAssign, parseCaseCreate, parseCaseRespond, parseCaseStep, parseClearance, parseGrvCreate, parseGrvUpdate, parseId, parseInterview, parseLetter, parseLetterKind, parseNote, parseReason, parseResolve, parseRespond, parseSepCreate, parseSepPreview, parseSepUpdate, parseSubmit, parseTrack, parseTrackRespond,
 } from './exit-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.13: separations, clearances, exit interviews, full-and-final inputs, letters, grievances and disciplinary cases. Rights and scope are checked in the service. */
 export function exitRoutes({ ex, exportsOf }, { idempotent, idempotentRequired }) {
@@ -9,14 +10,7 @@ export function exitRoutes({ ex, exportsOf }, { idempotent, idempotentRequired }
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
   const pipe = (res, out, next) => { res.status(200).set(out.headers); out.stream.on('error', next).pipe(res); };
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   const s = ex.separations;
   r.get('/separations', (req, res) => res.json(s.list(req.actor, req.query)));
   r.get('/separations/export', exportOf('hr.separations'));

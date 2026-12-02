@@ -21,6 +21,7 @@ import { bindRates, createRateService } from './rates.js';
 import './rate-integrations.js';
 import { commonRoutes, itemRoutes, mdmRoutes, partnerRoutes, rateRoutes } from './routes.js';
 import { bindService, createMdmService } from './service.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -64,31 +65,31 @@ export const mdm = {
   resources: ['masters', 'records', 'change-requests', 'duplicates', 'merge', 'quality', 'config', 'common', 'tax', 'exchange-rate', 'uoms', 'lookup-lists', 'lookups', 'items', 'item-categories', 'partners', 'resource-rates', 'sor-books', 'sor-items', 'analyses'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mdm_records'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const service = createMdmService({ db });
     bindService(db, service);
     bindMdm(db, service);
     const runtime = runtimeOf(db);
-    const companies = () => db.prepare('SELECT id FROM org_companies').all().map((r) => r.id);
+    const companies = () => mountSql.all(db, 'org_companies.select').map((r) => r.id);
     runtime.jobs.register('mdm.cycle', () => { const out = { activated: 0, duplicates: 0 }; for (const c of companies()) { const r = service.cycle(c); out.activated += r.activated; out.duplicates += r.duplicates; } return out; });
     runtime.scheduler.define({ code: 'mdm.cycle_hourly', cron: '10 * * * *', jobType: 'mdm.cycle', description: 'Hourly: master record versions whose date has come come into force; duplicates are scanned for' });
     const router = Router();
     router.use(gate('ff.mdm.p0601', 'Master data governance is'));
     router.use(mdmRoutes({ service }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/mdm', router);
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mdm_uoms'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const common = createCommonService({ db, flags });
       bindCommon(db, common);
       setCommonFlag((actor) => flags.isOn(actor, 'ff.mdm.p0602'));
       // the calculation engine's unit tables follow the master (D-042): the system units are written into them once, idempotently
-      for (const u of db.prepare("SELECT * FROM mdm_uoms WHERE company_id IS NULL AND row_status = 'ACTIVE' AND deleted_at IS NULL").all()) syncCoreUom(db, u);
+      for (const u of mountSql.all(db, 'mdm_uoms.select')) syncCoreUom(db, u);
       const c = Router();
       c.use(gate('ff.mdm.p0602', 'The common masters are'));
       c.use(commonRoutes({ common, statutory: createStatutoryService({ db, flags }) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/mdm', c);
-      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mdm_items'").get()) {
+      if (mountSql.get(db, 'sqlite_master.select3')) {
         const items = createItemService({ db });
         bindItems(db, items);
         listExports.register('mdm.items', { source: (actor, req) => items.register.exportSource(actor, req), hidden: (actor) => (items.seesRates(actor) ? [] : ['standardRate']) });
@@ -96,7 +97,7 @@ export const mdm = {
         i.use(gate('ff.mdm.p0603', 'The item master is'));
         i.use(itemRoutes({ items, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
         api.use('/mdm', i);
-        if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ra_analyses'").get()) {
+        if (mountSql.get(db, 'sqlite_master.select4')) {
           const rates = createRateService({ db });
           bindRates(db, rates);
           const ra = Router();
@@ -105,7 +106,7 @@ export const mdm = {
           api.use('/mdm', ra);
         }
       }
-      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mdm_partners'").get()) {
+      if (mountSql.get(db, 'sqlite_master.select5')) {
         const partners = createPartnerService({ db, vaultKey: appConfig.vaultKey });
         bindPartners(db, partners);
         listExports.register('mdm.partners', { source: (actor, req) => partners.register.exportSource(actor, req), hidden: (actor) => (partners.seesIdentity(actor) ? [] : ['pan']) });

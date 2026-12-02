@@ -27,6 +27,7 @@ import { FINDING_STATUSES, OUTCOMES, RULES as DET_RULES, createLeakage } from '.
 import { SECTIONS as MR_SECTIONS, CHANNELS as MR_CHANNELS, createMorningReport } from './morning-report.js';
 import { ALERT_STATUSES, RULES, SEVERITIES, DIMENSIONS, bindTower, createControlTower } from './control-tower.js';
 import { certificationInput, createGoverned, decisionInput, querySchema, reportCreate, reportUpdate, scheduleCreate, scheduleUpdate } from './governed.js';
+import { mountSql } from './repository.js';
 
 const reportCode = 'bi.project_status';
 const builderExportCode = 'bi.project_status_builder';
@@ -68,7 +69,7 @@ export const bi = {
   tables: ['bi_dataset_certs', 'bi_dataset_refreshes', 'bi_dataset_snapshots', 'bi_governed_reports', 'bi_report_schedules', 'bi_report_deliveries', 'rpt_subscriptions', 'rpt_runs', 'bi_metrics', 'bi_refresh_log', 'bi_project_snapshots', 'bi_domain_refreshes', 'bi_domain_observations', 'exec_alerts', 'exec_alert_settings', 'mr_configs', 'mr_reports', 'dei_daily', 'mc_monthly_closes', 'det_rules', 'det_findings', 'scn_scenarios'], companyOptional: [], resources: ['reports', 'datasets', 'custom-reports', 'subscriptions', 'usage', 'metrics', 'control-tower', 'exec-alerts', 'exec-alert-settings', 'morning-reports', 'morning-report-settings', 'execution', 'monthly-closes', 'explain', 'leakage', 'findings', 'detection-rules', 'detection', 'dashboard-inventory', 'role-dashboard', 'scenarios'],
   mount(api, { db, config }) {
     // The report background jobs are available once the reporting schema has been installed.
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rpt_subscriptions'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const context = { db, flags: createFlagService({ db, environment: config.environment }) };
     const exports = listExportsOf(db);
     if (!exports) return;
@@ -471,12 +472,8 @@ export const bi = {
       const { days } = parse(z.object({ days: z.enum(['7', '30', '90']).default('30') }).strict(), req.query);
       const since = new Date(Date.now() - Number(days) * 86_400_000).toISOString();
       const company = req.actor.companyId;
-      const exportCounts = db.prepare(`SELECT a.entity_id AS report, json_extract(a.new_values, '$.format') AS format, COUNT(*) AS total
-        FROM core_audit_log a JOIN core_audit_chain c ON c.audit_id = a.id
-        WHERE c.company_id = ? AND c.occurred_at >= ? AND a.entity = 'report' AND a.action = 'export' AND a.entity_id IN (?, ?)
-        GROUP BY a.entity_id, format ORDER BY a.entity_id, format`).all(company, since, reportCode, builderExportCode);
-      const scheduleCounts = db.prepare(`SELECT status, COUNT(*) AS total FROM rpt_runs WHERE company_id = ? AND scheduled_at >= ?
-        GROUP BY status ORDER BY status`).all(company, since);
+      const exportCounts = mountSql.all(db, 'core_audit_log.select', company, since, reportCode, builderExportCode);
+      const scheduleCounts = mountSql.all(db, 'rpt_runs.select', company, since);
       return ok(res, { days: Number(days), exports: exportCounts, scheduledRuns: scheduleCounts });
     });
     // PACK-62 (ADR-816): governed datasets, certification, snapshots, the certified builder, saved reports and their scheduled delivery

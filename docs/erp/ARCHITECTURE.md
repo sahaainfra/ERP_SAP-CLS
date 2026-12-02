@@ -158,6 +158,7 @@ The rules every table and migration follows. The detail and the commands are in 
 6. Add `src/client/modules/<code>/` and call `registerModule`.
 7. Add tests: success, validation, 403, cross-scope, 409, and a contract snapshot entry if it replaces a legacy route.
 8. Update `docs/erp/DECISIONS.md` for any structural choice.
+9. Keep SQL out of `index.js` (PACK-71, ADR-825): what the mount file runs (job handlers, event consumers, workflow, search and object adapters) is a named statement in the module's `repository.js`, called as `mountSql.get(db, 'name', ...)`; a read over a table chosen at registration uses `platform/db/records.js` (identifiers checked, values bound). Standard document routes come from `platform/http/doc-routes.js`, a list-export handler from `platform/list/export-route.js`. `tests/architecture.test.js` caps the database calls in each mount file (ceiling `{ portal: 2 }`, both false positives) and checks every named statement exists and is used.
 
 ## 12. System configuration, numbering and period control (part 01.03)
 

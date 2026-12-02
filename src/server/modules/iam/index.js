@@ -34,6 +34,7 @@ import { ENTITIES } from './org/entities.js';
 import { orgRoutes } from './org/routes.js';
 import { createOrgService, orgHandlers } from './org/service.js';
 import './forms.js'; // lookups and duplicate checks for forms (part 03.02)
+import { mountSql } from './repository.js';
 
 /** Approved requests of part 02.05: a change to a segregation-of-duties rule, and an elevation of access. */
 export const privilegedHandlers = { ...sodHandlers, ...elevationHandlers };
@@ -120,7 +121,7 @@ fileEntities.register({
   entity: 'iam_user_profile',
   label: 'User profile',
   resolve(db, actor, id) {
-    const u = db.prepare('SELECT id, company_id FROM iam_users WHERE id = ? AND is_active = 1 AND deleted_at IS NULL').get(id);
+    const u = mountSql.get(db, 'iam_users.select', id);
     if (!u) return null;
     const own = actor.userId === u.id;
     return { companyId: u.company_id, projectId: null, siteId: null, canView: own || hasPermission(actor, 'iam.user.view'), canEdit: own || hasPermission(actor, 'iam.user.manage'), locked: false };
@@ -128,10 +129,10 @@ fileEntities.register({
 });
 
 // What the permission explainer can look up (part 02.04): a record's company, project, site, department and owner.
-recordResolvers.register('project', (db, id) => { const p = db.prepare('SELECT id, company_id, branch_id, code, name FROM org_projects WHERE id = ? AND is_active = 1').get(id); return p && { companyId: p.company_id, projectId: p.id, branchId: p.branch_id ?? undefined, label: `Project ${p.code} ${p.name}` }; });
-recordResolvers.register('site', (db, id) => { const s = db.prepare('SELECT s.id, s.company_id, s.org_project_id, s.code, s.name, p.branch_id FROM org_sites s JOIN org_projects p ON p.id = s.org_project_id WHERE s.id = ? AND s.is_active = 1').get(id); return s && { companyId: s.company_id, projectId: s.org_project_id, siteId: s.id, branchId: s.branch_id ?? undefined, label: `Site ${s.code} ${s.name}` }; });
-recordResolvers.register('department', (db, id) => { const d = db.prepare('SELECT id, company_id, branch_id, code, name FROM org_departments WHERE id = ? AND is_active = 1').get(id); return d && { companyId: d.company_id, departmentId: d.id, branchId: d.branch_id ?? undefined, label: `Department ${d.code} ${d.name}` }; });
-recordResolvers.register('user', (db, id) => { const u = db.prepare('SELECT u.id, u.company_id, u.display_name, p.department_id FROM iam_users u LEFT JOIN iam_user_profiles p ON p.user_id = u.id WHERE u.id = ? AND u.is_active = 1').get(id); return u && { companyId: u.company_id, departmentId: u.department_id ?? undefined, ownerUserId: u.id, label: `User ${u.display_name}` }; });
+recordResolvers.register('project', (db, id) => { const p = mountSql.get(db, 'org_projects.select', id); return p && { companyId: p.company_id, projectId: p.id, branchId: p.branch_id ?? undefined, label: `Project ${p.code} ${p.name}` }; });
+recordResolvers.register('site', (db, id) => { const s = mountSql.get(db, 'org_sites.select', id); return s && { companyId: s.company_id, projectId: s.org_project_id, siteId: s.id, branchId: s.branch_id ?? undefined, label: `Site ${s.code} ${s.name}` }; });
+recordResolvers.register('department', (db, id) => { const d = mountSql.get(db, 'org_departments.select', id); return d && { companyId: d.company_id, departmentId: d.id, branchId: d.branch_id ?? undefined, label: `Department ${d.code} ${d.name}` }; });
+recordResolvers.register('user', (db, id) => { const u = mountSql.get(db, 'iam_users.select2', id); return u && { companyId: u.company_id, departmentId: u.department_id ?? undefined, ownerUserId: u.id, label: `User ${u.display_name}` }; });
 
 /** The approval handler for authentication policy changes; the shared approval engine (in core) calls it when a request is approved. */
 export const policyChangeHandlerFor = (db, config) => createPolicyChangeHandler({ identity: identityOf(db, { authSecret: config.authSecret ?? undefined, vaultKey: config.vaultKey ?? undefined }) });
@@ -153,7 +154,7 @@ export const iam = {
   mount(api, { db, config, publicApi }) {
     const identity = identityOf(db, { authSecret: config.authSecret ?? undefined, vaultKey: config.vaultKey ?? undefined });
     const integrations = integrationsOf(db, { vaultKey: config.vaultKey ?? undefined });
-    const migrated = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'iam_users'").get());
+    const migrated = Boolean(mountSql.get(db, 'sqlite_master.select'));
     const flagService = createFlagService({ db, environment: config.environment });
     const users = createUserStore({ db, identity });
     const notifier = createNotifier({ identity, integrations });
@@ -170,11 +171,11 @@ export const iam = {
         'iam.session_purge',
         (ctx) => {
           const cut = new Date(identity.now() - 30 * 86_400_000).toISOString();
-          const tokens = db.prepare('DELETE FROM iam_refresh_tokens WHERE session_id IN (SELECT id FROM iam_sessions WHERE (revoked_at IS NOT NULL AND revoked_at < ?) OR expires_at < ?)').run(cut, cut).changes;
-          const sessions = db.prepare('DELETE FROM iam_sessions WHERE ((revoked_at IS NOT NULL AND revoked_at < ?) OR expires_at < ?) AND id NOT IN (SELECT session_id FROM iam_refresh_tokens)').run(cut, cut).changes;
-          const resets = db.prepare('DELETE FROM iam_password_resets WHERE expires_at < ?').run(cut).changes;
-          const throttle = db.prepare('DELETE FROM iam_login_throttle WHERE last_failed_at < ?').run(cut).changes;
-          const events = db.prepare('DELETE FROM iam_login_events WHERE at < ?').run(new Date(identity.now() - 400 * 86_400_000).toISOString()).changes;
+          const tokens = mountSql.run(db, 'iam_refresh_tokens.delete', cut, cut).changes;
+          const sessions = mountSql.run(db, 'iam_sessions.delete', cut, cut).changes;
+          const resets = mountSql.run(db, 'iam_password_resets.delete', cut).changes;
+          const throttle = mountSql.run(db, 'iam_login_throttle.delete', cut).changes;
+          const events = mountSql.run(db, 'iam_login_events.delete', new Date(identity.now() - 400 * 86_400_000).toISOString()).changes;
           ctx.log(`Removed ${sessions} sessions (${tokens} tokens), ${resets} reset codes, ${throttle} throttles and ${events} login events past their retention`);
           return { sessions, tokens, resets, throttle, events };
         },
@@ -235,7 +236,7 @@ export const iam = {
       runtime.jobs.register('iam.elevation_expiry', (ctx) => { const r = elevations.expireDue(); ctx.log(`Ended ${r.expired} elevation(s), lapsed ${r.lapsed} unanswered request(s)`); return r; }, { maxAttempts: 2, description: 'Marks elevations whose end time has come as expired (access already ends at that moment) and lets unanswered requests lapse after a day.' });
       runtime.jobs.register('iam.sod_scan', (ctx) => {
         const out = [];
-        for (const c of db.prepare('SELECT id FROM org_companies WHERE is_active = 1').all()) out.push({ company: c.id, sod: sodOf(db).scanCompany(c.id), dormant: sodService.scanDormant(c.id) });
+        for (const c of mountSql.all(db, 'org_companies.select')) out.push({ company: c.id, sod: sodOf(db).scanCompany(c.id), dormant: sodService.scanDormant(c.id) });
         ctx.log(`Scanned ${out.length} company(ies) for conflicts and dormant accounts`);
         return { companies: out.length };
       }, { maxAttempts: 2, description: 'Looks for people who hold conflicting duties, and for dormant accounts (suspending them where the policy says so).' });

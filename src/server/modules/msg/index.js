@@ -16,6 +16,7 @@ import { bind, createMessageService } from './messages.js';
 import { messageRoutes } from './routes.js';
 import { createChatApprovals } from './links.js';
 import { applyTypeRetention, disputeExport, retentionByKind } from './retention.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -41,7 +42,7 @@ for (const [key, dataType, def, min, max, description] of [
 ]) parameterRegistry.define({ key, dataType, default: def, min, max, scopes: ['system', 'company'], description });
 integrityRegistry.register({ companyOptional: [], statuses: { msg_messages: ['ACTIVE', 'DELETED'] } });
 
-const todayCompanies = (db) => db.prepare('SELECT id FROM org_companies').all().map((r) => r.id);
+const todayCompanies = (db) => mountSql.all(db, 'org_companies.select').map((r) => r.id);
 
 /** Module "msg": the unified Messages app (part 05.01); later parts add presence, receipts and calls (05.02), secure messaging (05.03) and the communication centre (05.04). */
 export const msg = {
@@ -55,7 +56,7 @@ export const msg = {
   resources: ['conversations', 'messages', 'people', 'unread', 'verify'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'msg_conversations'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const service = createMessageService({ db });

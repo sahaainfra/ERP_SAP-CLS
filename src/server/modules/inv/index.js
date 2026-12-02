@@ -25,6 +25,8 @@ import { INV_ISSUE_DOC, INV_RETURN_DOC, ISSUE_STATUS, RETURN_STATUS, createIssue
 import { GRN_STATUS, INV_GRN_DOC, INV_RTV_DOC, RTV_STATUS, createGrnService } from './grn.js';
 import './offline.js'; // PACK-66: the GRN count at the gate, offline
 import { APPT_STATUS, INV_INWARD_DOC, INV_PASS_DOC, INWARD_STATUS, PASS_STATUS, PASS_TYPES, createGateService } from './gate.js';
+import { mountSql } from './repository.js';
+import { records } from '../../platform/db/records.js';
 
 const services = new WeakMap();
 export const invOf = (db) => services.get(db) ?? null;
@@ -97,7 +99,7 @@ export const inv = {
   resources: ['stores', 'bins', 'balances', 'ledger', 'valuation', 'movements', 'transfers', 'inspection', 'opening-stock', 'reservations', 'adjustments', 'dashboard', 'integrity', 'gate', 'inward', 'passes', 'appointments', 'grns', 'rtvs', 'issues', 'site-returns', 'free-issue', 'transfers', 'in-transit', 'count-plans', 'count-variance', 'scrap-entries', 'scrap-disposals', 'expiry'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'inv_stores'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment }); const base = createBase({ db }); const invSvc = createInvService({ db, base });
     const gateSvc = createGateService({ db, base, invSvc }); const grnSvc = createGrnService({ db, base, invSvc, gate: gateSvc }); const issueSvc = createIssueService({ db, base, invSvc }); const trfSvc = createTransferService({ db, base, invSvc, gate: gateSvc }); const cntSvc = createCountService({ db, base, invSvc, gate: gateSvc }); const mrcSvc = createMrcService({ db, base, invSvc }); const assetSvc = createAssetService({ db, base, invSvc }); const rtaSvc = createRtaService({ db, base, invSvc }); const reorderSvc = createReorderService({ db, base, invSvc, mr: () => procOf(db)?.mrSvc?.mrs ?? null }); const mmdSvc = createMmdService({ db, base, mrc: () => mrcSvc, proc: () => procOf(db), flags }); const svc = { mmd: mmdSvc, mrc: mrcSvc, mrcDecide: mrcSvc.recons.decide, asset: assetSvc, assetDecide: assetSvc.assets.decide, lossDecide: assetSvc.losses.decide, disposeDecide: assetSvc.disposal.decide, rta: rtaSvc, rtaMoveDecide: rtaSvc.movements.decide, rtaRecDecide: rtaSvc.recoveries.decide, reorder: reorderSvc, reorderDecide: reorderSvc.changes.decide, flags, base, invSvc, gate: gateSvc, grn: grnSvc, issue: issueSvc, count: cntSvc, countDecide: cntSvc.plans.decide, scrapDecide: cntSvc.disposals.decide, transfer: trfSvc, transferDecide: trfSvc.transfers.decide, discDecide: trfSvc.transfers.decideWriteOff, issueDecide: issueSvc.issues.decide, returnDecide: issueSvc.siteReturns.decide, grnDecide: grnSvc.grns.decide, rtvDecide: grnSvc.rtvs.decide, inwardDecide: gateSvc.inward.decide, passDecide: gateSvc.passes.decide, storeDecide: invSvc.stores.decide, changeDecide: invSvc.stores.changeDecide, adjDecide: invSvc.adjustments.decide, adjGuard: invSvc.adjustments.guard }; services.set(db, svc);
     listExports.register('inv.stores', { source: (actor, req) => invSvc.stores.exportSource(actor, req), hidden: () => [] });
@@ -113,18 +115,18 @@ export const inv = {
     listExports.register('inv.scrap_disposals', { source: (actor, req) => { base.need(actor, 'inv.scrap_disposal.export', 'export scrap disposals'); return cntSvc.disposals.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);
     // 16.06: every morning the counts that are due and the shelf-life stock that is expiring or expired are told to the store managers
-    runtime?.jobs?.register('inv.count_expiry_daily', (ctx) => { let due = 0; let exp = 0; if (db.prepare('SELECT id FROM org_companies').all().some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1606'))) { due = cntSvc.plans.dueSweep(); exp = cntSvc.expiry.sweep(); } ctx.log(`Told about ${due} count(s) due and ${exp} expiry alert(s)`); return { due, expiry: exp }; }, { maxAttempts: 2, description: 'Cycle counts that are due and shelf-life stock about to expire' });
+    runtime?.jobs?.register('inv.count_expiry_daily', (ctx) => { let due = 0; let exp = 0; if (mountSql.all(db, 'org_companies.select').some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1606'))) { due = cntSvc.plans.dueSweep(); exp = cntSvc.expiry.sweep(); } ctx.log(`Told about ${due} count(s) due and ${exp} expiry alert(s)`); return { due, expiry: exp }; }, { maxAttempts: 2, description: 'Cycle counts that are due and shelf-life stock about to expire' });
     runtime?.scheduler?.define({ code: 'inv.count_expiry_morning', cron: '15 3 * * *', jobType: 'inv.count_expiry_daily', description: 'Every morning 08:45 India time: cycle counts that are due and shelf-life stock about to expire are told to the store managers' });
-    runtime?.jobs?.register('inv.reorder_check', (ctx) => { let made = 0; let closed = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) if (flags.isOn({ companyId: c.id }, 'ff.inv.p1607')) { const r = reorderSvc.suggestions.run({ user: 'system', companyId: c.id, roles: ['SYSADM'] }, { companyId: c.id }); made += r.made; closed += r.closed; } ctx.log(`Made ${made} reorder suggestion(s), closed ${closed}`); return { made, closed }; }, { maxAttempts: 2, description: 'Stock below its reorder level is suggested for a draft material request' });
+    runtime?.jobs?.register('inv.reorder_check', (ctx) => { let made = 0; let closed = 0; for (const c of mountSql.all(db, 'org_companies.select')) if (flags.isOn({ companyId: c.id }, 'ff.inv.p1607')) { const r = reorderSvc.suggestions.run({ user: 'system', companyId: c.id, roles: ['SYSADM'] }, { companyId: c.id }); made += r.made; closed += r.closed; } ctx.log(`Made ${made} reorder suggestion(s), closed ${closed}`); return { made, closed }; }, { maxAttempts: 2, description: 'Stock below its reorder level is suggested for a draft material request' });
     runtime?.scheduler?.define({ code: 'inv.reorder_check_morning', cron: '30 2 * * *', jobType: 'inv.reorder_check', description: 'Every morning 08:00 India time: stock below its reorder level is suggested for a draft material request' });
-    runtime?.jobs?.register('inv.rta_overdue', (ctx) => { let n = 0; if (db.prepare('SELECT id FROM org_companies').all().some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1608'))) n = rtaSvc.dashboard.sweepOverdue(); ctx.log(`Told about ${n} overdue return(s)`); return { overdue: n }; }, { maxAttempts: 2, description: 'Returnable assets that are past their expected return date' });
+    runtime?.jobs?.register('inv.rta_overdue', (ctx) => { let n = 0; if (mountSql.all(db, 'org_companies.select').some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1608'))) n = rtaSvc.dashboard.sweepOverdue(); ctx.log(`Told about ${n} overdue return(s)`); return { overdue: n }; }, { maxAttempts: 2, description: 'Returnable assets that are past their expected return date' });
     runtime?.scheduler?.define({ code: 'inv.rta_overdue_morning', cron: '0 3 * * *', jobType: 'inv.rta_overdue', description: 'Every morning 08:30 India time: returnable assets past their expected return date are told to the store managers' });
-    runtime?.jobs?.register('inv.asset_due', (ctx) => { let n = 0; if (db.prepare('SELECT id FROM org_companies').all().some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1609'))) n = assetSvc.report.sweepDue(); ctx.log(`Told about ${n} calibration or inspection due`); return { due: n }; }, { maxAttempts: 2, description: 'Calibration and inspection of tools that are due or overdue' });
+    runtime?.jobs?.register('inv.asset_due', (ctx) => { let n = 0; if (mountSql.all(db, 'org_companies.select').some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1609'))) n = assetSvc.report.sweepDue(); ctx.log(`Told about ${n} calibration or inspection due`); return { due: n }; }, { maxAttempts: 2, description: 'Calibration and inspection of tools that are due or overdue' });
     runtime?.scheduler?.define({ code: 'inv.asset_due_morning', cron: '15 2 * * *', jobType: 'inv.asset_due', description: 'Every morning 07:45 India time: calibration and inspection due or overdue are told to the store managers' });
     // PACK-29 (D-879): the daily wastage watch, month to date (ff.inv.p1610 and ff.fixes.pack29, checked per company inside)
     runtime?.jobs?.register('inv.mrc_wastage_watch', (ctx) => { const n = mrcSvc.wastageWatchAll((companyId) => flags.isOn({ companyId }, 'ff.inv.p1610')); ctx.log(`Told ${n} wastage alert(s)`); return { told: n }; }, { maxAttempts: 2, description: 'The daily wastage watch of the key materials, month to date (PACK-29)' });
     runtime?.scheduler?.define({ code: 'inv.mrc_wastage_watch_morning', cron: '45 3 * * *', jobType: 'inv.mrc_wastage_watch', description: 'Every morning 09:15 India time: a key material whose consumption at a site passed its theoretical consumption with the allowance this month is told to the QS and the store manager.' });
-    runtime?.jobs?.register('inv.mrc_monthly', (ctx) => { let n = 0; if (db.prepare('SELECT id FROM org_companies').all().some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1610'))) n = mrcSvc.recons.generateMonthly(); ctx.log(`Made ${n} monthly reconciliation(s)`); return { made: n }; }, { maxAttempts: 2, description: 'The monthly material reconciliation of every active site for the month that ended' });
+    runtime?.jobs?.register('inv.mrc_monthly', (ctx) => { let n = 0; if (mountSql.all(db, 'org_companies.select').some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1610'))) n = mrcSvc.recons.generateMonthly(); ctx.log(`Made ${n} monthly reconciliation(s)`); return { made: n }; }, { maxAttempts: 2, description: 'The monthly material reconciliation of every active site for the month that ended' });
     runtime?.scheduler?.define({ code: 'inv.mrc_monthly_second', cron: '30 3 2 * *', jobType: 'inv.mrc_monthly', description: 'On the 2nd of every month at 09:00 India time: the material reconciliation of every active site is made for the month that ended' });
     listExports.register('inv.reconciliations', { source: (actor, req) => { base.need(actor, 'inv.reconciliation.export', 'export reconciliations'); return mrcSvc.recons.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('inv.small_assets', { source: (actor, req) => { base.need(actor, 'inv.small_asset.export', 'export small assets'); return assetSvc.assets.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
@@ -132,14 +134,14 @@ export const inv = {
     listExports.register('inv.rta_movements', { source: (actor, req) => { base.need(actor, 'inv.movement.export', 'export movements'); return rtaSvc.movements.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('inv.reorder_suggestions', { source: (actor, req) => { base.need(actor, 'inv.reorder.export', 'export reorder suggestions'); return reorderSvc.suggestions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     // 16.05: every morning the stock that has been in transit too long is told to the store managers
-    runtime?.jobs?.register('inv.transfer_aged', (ctx) => { let n = 0; if (db.prepare('SELECT id FROM org_companies').all().some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1605'))) n = trfSvc.inTransit.sweepAged(); ctx.log(`Told about ${n} transfer(s) in transit too long`); return { aged: n }; }, { maxAttempts: 2, description: 'Stock transfers in transit for more than the alert days' });
+    runtime?.jobs?.register('inv.transfer_aged', (ctx) => { let n = 0; if (mountSql.all(db, 'org_companies.select').some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1605'))) n = trfSvc.inTransit.sweepAged(); ctx.log(`Told about ${n} transfer(s) in transit too long`); return { aged: n }; }, { maxAttempts: 2, description: 'Stock transfers in transit for more than the alert days' });
     runtime?.scheduler?.define({ code: 'inv.transfer_aged_morning', cron: '45 2 * * *', jobType: 'inv.transfer_aged', description: 'Every morning 08:15 India time: transfers still in transit after the alert days are told to the store managers' });
     // 16.02: a dispatched shipment (15.07) is an expected delivery at the site; every morning the late returnables are told and missed appointments marked
     runtime?.bus?.subscribe(['proc.shipment.dispatched'], (e) => { if (flags.isOn({ companyId: Number(e.companyId ?? e.company_id) }, 'ff.inv.p1602')) gateSvc.appointments.onShipment(e); }, { consumer: 'inv.gate_appointments' });
-    runtime?.jobs?.register('inv.gate_daily', (ctx) => { let late = 0; let missed = 0; if (db.prepare('SELECT 1 FROM org_companies').all().some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1602'))) { late = gateSvc.passes.sweepOverdue(); missed = gateSvc.appointments.markMissed(); } ctx.log(`Told about ${late} overdue returnable pass(es); ${missed} appointment(s) missed`); return { late, missed }; }, { maxAttempts: 2, description: 'Overdue returnable gate passes and missed delivery appointments' });
+    runtime?.jobs?.register('inv.gate_daily', (ctx) => { let late = 0; let missed = 0; if (mountSql.all(db, 'org_companies.select2').some((c) => flags.isOn({ companyId: c.id }, 'ff.inv.p1602'))) { late = gateSvc.passes.sweepOverdue(); missed = gateSvc.appointments.markMissed(); } ctx.log(`Told about ${late} overdue returnable pass(es); ${missed} appointment(s) missed`); return { late, missed }; }, { maxAttempts: 2, description: 'Overdue returnable gate passes and missed delivery appointments' });
     runtime?.scheduler?.define({ code: 'inv.gate_daily_morning', cron: '30 2 * * *', jobType: 'inv.gate_daily', description: 'Every morning 08:00 India time: returnable gate passes past their return date are told; delivery appointments that did not arrive are marked missed' });
     // BR-03: every night at 02:30 India time the balances are checked against the ledger
-    runtime?.jobs?.register('inv.integrity_check', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.inv.p1601')) continue; n = invSvc.nightly(); break; } ctx.log(`Stock books checked: ${n} company(ies) with differences`); return { withDifferences: n }; }, { maxAttempts: 2, description: 'Checks that the stock balances and valuations equal the sum of the stock ledger and tells the store managers of any difference.' });
+    runtime?.jobs?.register('inv.integrity_check', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.inv.p1601')) continue; n = invSvc.nightly(); break; } ctx.log(`Stock books checked: ${n} company(ies) with differences`); return { withDifferences: n }; }, { maxAttempts: 2, description: 'Checks that the stock balances and valuations equal the sum of the stock ledger and tells the store managers of any difference.' });
     runtime?.scheduler?.define({ code: 'inv.integrity_check_nightly', cron: '0 21 * * *', jobType: 'inv.integrity_check', description: 'Every night 02:30 India time: the stock balances are checked against the ledger' });
     const gateRouter = gateRoutes(svc, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags });
     api.use('/inv', gateRouter);
@@ -161,21 +163,21 @@ export const inv = {
 
 const approver = (code, name, role, slaHours, when = null) => ({ code, name, type: 'approval', mode: 'single', approvers: [{ kind: 'role', role }], slaHours, requireAttachment: false, checklist: [], when, notify: [], action: null });
 const hooks = (fn) => ({ onApproved: (db, { instance, actor }) => invOf(db)?.[fn](instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => invOf(db)?.[fn](instance, actor, 'REJECTED', comment), onReturned: (db, { instance, actor, comment }) => invOf(db)?.[fn](instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => invOf(db)?.[fn](instance, actor, 'CANCELLED', comment) });
-const storeLine = (db, id) => db.prepare('SELECT s.*, p.code AS pcode FROM inv_stores s LEFT JOIN org_projects p ON p.id = s.org_project_id WHERE s.id = ?').get(id);
+const storeLine = (db, id) => mountSql.get(db, 'inv_stores.select', id);
 workflowTypes.register({
   docType: INV_STORE_DOC, label: 'Store', processOwner: 'STOREMGR', route: (id) => `/inv/stores?id=${id}`,
   describe(db, companyId, id) { const s = storeLine(db, Number(id)); return s && s.company_id === companyId ? { ref: s.code, title: `${s.code} ${s.name}`, originator: s.requested_by, projectId: s.org_project_id ?? undefined } : null; },
   summarise(db, _actor, id) { const s = storeLine(db, Number(id)); if (!s) return null; return { fields: [{ label: 'Store', value: `${s.code} ${s.name}` }, { label: 'Type', value: s.store_type.toLowerCase().replaceAll('_', ' ') }, { label: 'Project', value: s.pcode ?? 'company pool' }, { label: 'Valuation', value: s.valuation_method === 'FIFO' ? 'first in, first out' : 'weighted average' }, { label: 'Negative stock', value: s.allow_negative ? 'allowed' : 'blocked' }, { label: 'Keepers', value: JSON.parse(s.keeper_ids_json ?? '[]').join(', ') || 'none' }] }; },
   defaultDefinition: { name: 'Store: the store manager approves', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24)] }, hooks: hooks('storeDecide'),
 });
-const chgLine = (db, id) => db.prepare('SELECT c.*, s.code, s.name FROM inv_store_changes c JOIN inv_stores s ON s.id = c.store_id WHERE c.id = ?').get(id);
+const chgLine = (db, id) => mountSql.get(db, 'inv_store_changes.select', id);
 workflowTypes.register({
   docType: INV_CHG_DOC, label: 'Store settings change', processOwner: 'STOREMGR', route: () => '/inv/stores',
   describe(db, companyId, id) { const c = chgLine(db, Number(id)); return c && c.company_id === companyId ? { ref: c.doc_no, title: `${c.doc_no}: ${c.code} ${c.name}`, originator: c.requested_by } : null; },
   summarise(db, _actor, id) { const c = chgLine(db, Number(id)); if (!c) return null; return { fields: [{ label: 'Store', value: `${c.code} ${c.name}` }, { label: 'Change', value: Object.entries(JSON.parse(c.changes_json ?? '{}')).map(([k, v]) => `${k}: ${v}`).join('; ') }, { label: 'Reason', value: c.reason }] }; },
   defaultDefinition: { name: 'Store settings change: the store manager, then the accounts manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24), approver('ACCMGR', 'Accounts manager (valuation and negative stock)', 'ACCMGR', 48)] }, hooks: hooks('changeDecide'),
 });
-const adjLine = (db, id) => db.prepare('SELECT a.*, s.code AS scode FROM inv_adjustments a JOIN inv_stores s ON s.id = a.store_id WHERE a.id = ?').get(id);
+const adjLine = (db, id) => mountSql.get(db, 'inv_adjustments.select', id);
 workflowTypes.register({
   docType: INV_ADJ_DOC, label: 'Stock adjustment', processOwner: 'STOREMGR', route: (id) => `/inv/adjustments?id=${id}`,
   describe(db, companyId, id) { const a = adjLine(db, Number(id)); return a && a.company_id === companyId ? { ref: a.doc_no, title: `${a.doc_no} ${a.scode}: ${a.reason}`, originator: a.requested_by, amount: Math.abs(a.value_delta) / 100 } : null; },
@@ -183,14 +185,14 @@ workflowTypes.register({
   defaultDefinition: { name: 'Stock adjustment: the store manager; the accounts manager for a revaluation or a large value', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24), approver('ACCMGR', 'Accounts manager (revaluation or ₹ 1 lakh and above)', 'ACCMGR', 48, { field: 'needAcc', op: 'eq', value: 'yes' })] }, hooks: hooks('adjDecide'),
 });
 
-const inLine = (db, id) => db.prepare('SELECT x.*, t.name AS sname FROM inv_gate_inward x JOIN org_sites t ON t.id = x.org_site_id WHERE x.id = ?').get(id);
+const inLine = (db, id) => mountSql.get(db, 'inv_gate_inward.select', id);
 workflowTypes.register({
   docType: INV_INWARD_DOC, label: 'Unexpected delivery at the gate', processOwner: 'STOREMGR', route: (id) => `/inv/gate-entry?id=${id}`,
   describe(db, companyId, id) { const r = inLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${r.vehicle_no}: ${r.material_desc}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
   summarise(db, _actor, id) { const r = inLine(db, Number(id)); if (!r) return null; return { fields: [{ label: 'Vehicle', value: `${r.vehicle_no} (${r.driver_name})` }, { label: 'Site', value: r.sname }, { label: 'Material', value: r.material_desc }, { label: 'Challan', value: r.challan_no ?? 'none' }, { label: 'Why it is not expected', value: JSON.parse(r.flags_json ?? '[]').map((f) => f.message).join(' ') }] }; },
   defaultDefinition: { name: 'Unexpected delivery: the store manager accepts or refuses it', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 4)] }, hooks: hooks('inwardDecide'),
 });
-const pLine = (db, id) => db.prepare('SELECT x.*, t.name AS sname FROM inv_gate_passes x JOIN org_sites t ON t.id = x.org_site_id WHERE x.id = ?').get(id);
+const pLine = (db, id) => mountSql.get(db, 'inv_gate_passes.select', id);
 workflowTypes.register({
   docType: INV_PASS_DOC, label: 'Outbound gate pass', processOwner: 'CM', route: (id) => `/inv/gate-pass?id=${id}`,
   describe(db, companyId, id) { const r = pLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${PASS_TYPES[r.pass_type]} to ${r.destination}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
@@ -199,15 +201,15 @@ workflowTypes.register({
     { ...approver('CM', 'Construction manager or store manager', 'CM', 8), approvers: [{ kind: 'role', role: 'CM' }, { kind: 'role', role: 'STOREMGR' }] }, approver('PM', 'Project manager (non-returnable material or scrap)', 'PM', 24, { field: 'needPm', op: 'eq', value: 'yes' })] }, hooks: hooks('passDecide'),
 });
 
-const gLine = (db, id) => db.prepare('SELECT g.*, s.code AS scode, v.legal_name AS vname FROM inv_grns g JOIN inv_stores s ON s.id = g.store_id JOIN mdm_partners v ON v.id = g.vendor_id WHERE g.id = ?').get(id);
+const gLine = (db, id) => mountSql.get(db, 'inv_grns.select', id);
 workflowTypes.register({
   docType: INV_GRN_DOC, label: 'Goods receipt', processOwner: 'STOREMGR', route: (id) => `/inv/grns?id=${id}`,
   describe(db, companyId, id) { const g = gLine(db, Number(id)); return g && g.company_id === companyId ? { ref: g.doc_no, title: `${g.doc_no} ${g.vname} into ${g.scode}`, originator: g.requested_by, projectId: g.org_project_id } : null; },
-  summarise(db, _actor, id) { const g = gLine(db, Number(id)); if (!g) return null; const ls = db.prepare('SELECT l.*, i.code FROM inv_grn_lines l JOIN mdm_items i ON i.id = l.item_id WHERE l.grn_id = ? AND l.deleted_at IS NULL ORDER BY l.line_no').all(g.id); return { fields: [{ label: 'Vendor', value: g.vname }, { label: 'Store', value: g.scode }, { label: 'Challan', value: g.challan_no ?? 'none' }, { label: 'Order', value: g.po_id ? db.prepare('SELECT doc_no FROM proc_purchase_orders WHERE id = ?').get(g.po_id)?.doc_no : `none (emergency: ${g.emergency_why})` }, { label: 'Excess over the order', value: g.excess ? 'yes' : 'no' }, { label: 'Lines', value: ls.map((l) => `${l.code}: received ${l.received_qty / 1000}, accepted ${l.accepted_qty / 1000}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const g = gLine(db, Number(id)); if (!g) return null; const ls = mountSql.all(db, 'inv_grn_lines.select', g.id); return { fields: [{ label: 'Vendor', value: g.vname }, { label: 'Store', value: g.scode }, { label: 'Challan', value: g.challan_no ?? 'none' }, { label: 'Order', value: g.po_id ? mountSql.get(db, 'proc_purchase_orders.select', g.po_id)?.doc_no : `none (emergency: ${g.emergency_why})` }, { label: 'Excess over the order', value: g.excess ? 'yes' : 'no' }, { label: 'Lines', value: ls.map((l) => `${l.code}: received ${l.received_qty / 1000}, accepted ${l.accepted_qty / 1000}`).join('; ') }] }; },
   defaultDefinition: { name: 'Goods receipt: the store manager or construction manager; the procurement manager for an excess or a receipt without an order', settings: { resubmit: 'first', distinctApprovers: true }, steps: [
     { ...approver('STOREMGR', 'Store manager or construction manager', 'STOREMGR', 12), approvers: [{ kind: 'role', role: 'STOREMGR' }, { kind: 'role', role: 'CM' }] }, approver('PROCMGR', 'Procurement manager (excess or no order)', 'PROCMGR', 24, { field: 'needProc', op: 'eq', value: 'yes' })] }, hooks: hooks('grnDecide'),
 });
-const rLine = (db, id) => db.prepare('SELECT r.*, v.legal_name AS vname, g.doc_no AS gno FROM inv_rtvs r JOIN mdm_partners v ON v.id = r.vendor_id JOIN inv_grns g ON g.id = r.grn_id WHERE r.id = ?').get(id);
+const rLine = (db, id) => mountSql.get(db, 'inv_rtvs.select', id);
 workflowTypes.register({
   docType: INV_RTV_DOC, label: 'Return to vendor', processOwner: 'PROCMGR', route: (id) => `/inv/rtvs?id=${id}`,
   describe(db, companyId, id) { const r = rLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${r.vname}: ${r.reason}`, originator: r.requested_by, projectId: r.org_project_id, amount: r.total_value } : null; },
@@ -215,14 +217,14 @@ workflowTypes.register({
   defaultDefinition: { name: 'Return to vendor: the procurement manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24)] }, hooks: hooks('rtvDecide'),
 });
 
-const isLine = (db, id) => db.prepare('SELECT i.*, s.code AS scode FROM inv_issues i JOIN inv_stores s ON s.id = i.store_id WHERE i.id = ?').get(id);
+const isLine = (db, id) => mountSql.get(db, 'inv_issues.select', id);
 workflowTypes.register({
   docType: INV_ISSUE_DOC, label: 'Chargeable issue to a subcontractor', processOwner: 'QS', route: (id) => `/inv/issues?id=${id}`,
   describe(db, companyId, id) { const r = isLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} to ${r.issued_to_name} from ${r.scode}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
-  summarise(db, _actor, id) { const r = isLine(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT l.*, i.code FROM inv_issue_lines l JOIN mdm_items i ON i.id = l.item_id WHERE l.issue_id = ? AND l.deleted_at IS NULL ORDER BY l.line_no').all(r.id); return { fields: [{ label: 'Subcontractor', value: r.issued_to_name }, { label: 'Store', value: r.scode }, { label: 'Lines', value: ls.map((l) => `${l.code}: ${l.qty / 1000} ${l.uom} at ${l.charge_rate == null ? '-' : l.charge_rate / 100}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const r = isLine(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'inv_issue_lines.select', r.id); return { fields: [{ label: 'Subcontractor', value: r.issued_to_name }, { label: 'Store', value: r.scode }, { label: 'Lines', value: ls.map((l) => `${l.code}: ${l.qty / 1000} ${l.uom} at ${l.charge_rate == null ? '-' : l.charge_rate / 100}`).join('; ') }] }; },
   defaultDefinition: { name: 'Chargeable issue: the subcontractor, then the quantity surveyor for the rate', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('SUBCO', 'Subcontractor acknowledges', 'SUBCO', 24), approver('QS', 'Quantity surveyor (the rate)', 'QS', 24)] }, hooks: hooks('issueDecide'),
 });
-const srLine = (db, id) => db.prepare('SELECT r.*, i.doc_no AS ino FROM inv_site_returns r JOIN inv_issues i ON i.id = r.issue_id WHERE r.id = ?').get(id);
+const srLine = (db, id) => mountSql.get(db, 'inv_site_returns.select', id);
 workflowTypes.register({
   docType: INV_RETURN_DOC, label: 'Site return', processOwner: 'STOREMGR', route: (id) => `/inv/site-returns?id=${id}`,
   describe(db, companyId, id) { const r = srLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} against ${r.ino}: ${r.condition.toLowerCase()}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
@@ -230,15 +232,15 @@ workflowTypes.register({
   defaultDefinition: { name: 'Site return: the store manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 12)] }, hooks: hooks('returnDecide'),
 });
 
-const tLine = (db, id) => db.prepare('SELECT t.*, f.code AS fcode, o.code AS tcode FROM inv_transfers t JOIN inv_stores f ON f.id = t.from_store_id JOIN inv_stores o ON o.id = t.to_store_id WHERE t.id = ?').get(id);
+const tLine = (db, id) => mountSql.get(db, 'inv_transfers.select', id);
 workflowTypes.register({
   docType: INV_TRANSFER_DOC, label: 'Stock transfer', processOwner: 'STOREMGR', route: (id) => `/inv/transfers?id=${id}`,
   describe(db, companyId, id) { const t = tLine(db, Number(id)); return t && t.company_id === companyId ? { ref: t.doc_no, title: `${t.doc_no} ${t.fcode} to ${t.tcode}${t.inter_project ? ' (between projects)' : ''}`, originator: t.requested_by, projectId: t.from_project_id ?? t.to_project_id ?? undefined } : null; },
-  summarise(db, _actor, id) { const t = tLine(db, Number(id)); if (!t) return null; const ls = db.prepare('SELECT l.*, i.code FROM inv_transfer_lines l JOIN mdm_items i ON i.id = l.item_id WHERE l.transfer_id = ? AND l.deleted_at IS NULL ORDER BY l.line_no').all(t.id); return { fields: [{ label: 'From', value: t.fcode }, { label: 'To', value: t.tcode }, { label: 'Between projects', value: t.inter_project ? 'yes' : 'no' }, { label: 'Between states', value: t.inter_state ? 'yes' : 'no' }, { label: 'Required by', value: t.required_by ?? '-' }, { label: 'Lines', value: ls.map((l) => `${l.code}: ${l.qty_requested / 1000} ${l.uom}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const t = tLine(db, Number(id)); if (!t) return null; const ls = mountSql.all(db, 'inv_transfer_lines.select', t.id); return { fields: [{ label: 'From', value: t.fcode }, { label: 'To', value: t.tcode }, { label: 'Between projects', value: t.inter_project ? 'yes' : 'no' }, { label: 'Between states', value: t.inter_state ? 'yes' : 'no' }, { label: 'Required by', value: t.required_by ?? '-' }, { label: 'Lines', value: ls.map((l) => `${l.code}: ${l.qty_requested / 1000} ${l.uom}`).join('; ') }] }; },
   defaultDefinition: { name: 'Transfer: the construction manager or store manager of the source; between projects the project managers of both', settings: { resubmit: 'first', distinctApprovers: true }, steps: [
     { ...approver('CM', 'Construction manager or store manager of the source', 'CM', 12), approvers: [{ kind: 'role', role: 'CM' }, { kind: 'role', role: 'STOREMGR' }] }, approver('PM_FROM', 'Project manager (between projects)', 'PM', 24, { field: 'needPm', op: 'eq', value: 'yes' }), approver('PM_TO', 'Second project manager (between projects)', 'PM', 24, { field: 'needPm', op: 'eq', value: 'yes' })] }, hooks: hooks('transferDecide'),
 });
-const dLine = (db, id) => db.prepare('SELECT d.*, t.doc_no, t.company_id AS cid FROM inv_transfer_discrepancies d JOIN inv_transfers t ON t.id = d.transfer_id WHERE d.id = ?').get(id);
+const dLine = (db, id) => mountSql.get(db, 'inv_transfer_discrepancies.select', id);
 workflowTypes.register({
   docType: INV_TRDISC_DOC, label: 'Transfer discrepancy write-off', processOwner: 'STOREMGR', route: () => '/inv/transfers',
   describe(db, companyId, id) { const d = dLine(db, Number(id)); return d && d.cid === companyId ? { ref: d.doc_no, title: `${d.doc_no}: write off ${(d.shortage_qty || d.damaged_qty) / 1000} ${d.shortage_qty ? 'short' : 'damaged'}`, originator: d.resolved_by ?? d.raised_by, amount: d.value } : null; },
@@ -246,7 +248,7 @@ workflowTypes.register({
   defaultDefinition: { name: 'Discrepancy write-off: the store manager, then the procurement manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24), approver('PROCMGR', 'Procurement manager', 'PROCMGR', 48)] }, hooks: hooks('discDecide'),
 });
 
-const cpLine = (db, id) => db.prepare('SELECT p.*, s.code AS scode FROM inv_count_plans p JOIN inv_stores s ON s.id = p.store_id WHERE p.id = ?').get(id);
+const cpLine = (db, id) => mountSql.get(db, 'inv_count_plans.select', id);
 workflowTypes.register({
   docType: INV_COUNT_DOC, label: 'Count plan', processOwner: 'STOREMGR', route: (id) => `/inv/count-plans?id=${id}`,
   describe(db, companyId, id) { const p = cpLine(db, Number(id)); return p && p.company_id === companyId ? { ref: p.doc_no, title: `${p.doc_no} ${p.plan_type === 'FULL' ? 'full count' : `class ${p.abc_class} count`} of ${p.scode}`, originator: p.requested_by, projectId: p.org_project_id ?? undefined } : null; },
@@ -259,35 +261,35 @@ workflowTypes.register({
   summarise(db, _actor, id) { const a = adjLine(db, Number(id)); if (!a) return null; const ls = JSON.parse(a.lines_json ?? '[]'); return { fields: [{ label: 'Store', value: a.scode }, { label: 'Source', value: `physical count ${a.source_id}` }, { label: 'Value effect', value: String(a.value_delta / 100) }, { label: 'Reason', value: a.reason }, { label: 'Lines', value: ls.map((l) => `${l.code}: ${l.qtyDelta / 1000}`).join('; ') }] }; },
   defaultDefinition: { name: 'Adjustment from a count: the store manager; the procurement manager above ₹ 50,000; the CFO above ₹ 5 lakh', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24), approver('PROCMGR', 'Procurement manager (above ₹ 50,000)', 'PROCMGR', 48, { field: 'needProc', op: 'eq', value: 'yes' }), approver('CFO', 'CFO (above ₹ 5 lakh)', 'CFO', 72, { field: 'needCfo', op: 'eq', value: 'yes' })] }, hooks: { ...hooks('adjDecide'), beforeApprove: (db, { instance, actor }) => invOf(db)?.adjGuard(instance, actor) },
 });
-const rcLine = (db, id) => db.prepare('SELECT c.*, s.code AS scode FROM inv_reorder_changes c JOIN inv_stores s ON s.id = c.store_id WHERE c.id = ?').get(id);
+const rcLine = (db, id) => mountSql.get(db, 'inv_reorder_changes.select', id);
 workflowTypes.register({
   docType: INV_REORDER_DOC, label: 'Reorder parameters', processOwner: 'STOREMGR', route: (id) => `/inv/reorder-params?id=${id}`,
   describe(db, companyId, id) { const c = rcLine(db, Number(id)); return c && c.company_id === companyId ? { ref: c.doc_no, title: `${c.doc_no} reorder parameters of ${c.scode}`, originator: c.requested_by, projectId: c.org_project_id ?? undefined } : null; },
   summarise(db, _actor, id) { const c = rcLine(db, Number(id)); if (!c) return null; const ls = JSON.parse(c.lines_json ?? '[]'); return { fields: [{ label: 'Store', value: c.scode }, { label: 'Effective from', value: c.effective_from }, { label: 'Items', value: String(ls.length) }, { label: 'Lines', value: ls.slice(0, 10).map((l) => `${l.code}: level ${l.reorderLevel / 1000}, order ${l.reorderQty / 1000}`).join('; ') }] }; },
   defaultDefinition: { name: 'Reorder parameters: the store manager (maker-checker)', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24)] }, hooks: hooks('reorderDecide'),
 });
-const rmLine = (db, id) => db.prepare('SELECT m.*, i.code AS icode FROM rta_movements m JOIN mdm_items i ON i.id = m.item_id WHERE m.id = ?').get(id);
+const rmLine = (db, id) => mountSql.get(db, 'rta_movements.select', id);
 workflowTypes.register({
   docType: INV_RTA_MOVE_DOC, label: 'Returnable asset movement', processOwner: 'CM', route: (id) => `/inv/rta-movements?id=${id}`,
   describe(db, companyId, id) { const m = rmLine(db, Number(id)); return m && m.company_id === companyId ? { ref: m.doc_no, title: `${m.doc_no} ${MOVE_TYPES[m.movement_type].toLowerCase()}: ${m.icode}`, originator: m.requested_by, projectId: m.org_project_id ?? undefined } : null; },
   summarise(db, _actor, id) { const m = rmLine(db, Number(id)); if (!m) return null; return { fields: [{ label: 'Type', value: MOVE_TYPES[m.movement_type] }, { label: 'Item', value: m.icode }, { label: 'Quantity', value: String(m.qty / 1000) }, { label: 'Date', value: m.movement_date }, { label: 'Expected return', value: m.expected_return ?? '-' }] }; },
   defaultDefinition: { name: 'Returnable asset movement: the construction manager or store manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [{ ...approver('CM', 'Construction manager or store manager', 'CM', 12), approvers: [{ kind: 'role', role: 'CM' }, { kind: 'role', role: 'STOREMGR' }] }] }, hooks: hooks('rtaMoveDecide'),
 });
-const rrLine = (db, id) => db.prepare('SELECT r.*, i.code AS icode FROM rta_damage_recoveries r JOIN mdm_items i ON i.id = r.item_id WHERE r.id = ?').get(id);
+const rrLine = (db, id) => mountSql.get(db, 'rta_damage_recoveries.select', id);
 workflowTypes.register({
   docType: INV_RTA_REC_DOC, label: 'Damage and loss recovery', processOwner: 'PM', route: () => '/inv/rta-hire?tab=recoveries',
   describe(db, companyId, id) { const r = rrLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${r.disposition === 'RECOVER' ? 'recovery' : 'write-off'}: ${r.icode}`, originator: r.requested_by, amount: r.amount, projectId: r.org_project_id ?? undefined } : null; },
   summarise(db, _actor, id) { const r = rrLine(db, Number(id)); if (!r) return null; return { fields: [{ label: 'Kind', value: r.loss_kind }, { label: 'Item', value: r.icode }, { label: 'Quantity', value: String(r.qty / 1000) }, { label: 'Amount', value: String(r.amount / 100) }, { label: 'Disposition', value: r.disposition === 'RECOVER' ? 'recover from the subcontractor' : 'write off' }] }; },
   defaultDefinition: { name: 'Damage and loss: write-off by the construction manager then the project manager; recovery by the quantity surveyor then the project manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('CM', 'Construction manager (write-off)', 'CM', 24, { field: 'disposition', op: 'eq', value: 'WRITE_OFF' }), approver('QS', 'Quantity surveyor (recovery)', 'QS', 24, { field: 'disposition', op: 'eq', value: 'RECOVER' }), approver('PM', 'Project manager', 'PM', 48)] }, hooks: hooks('rtaRecDecide'),
 });
-const mrLine = (db, id) => db.prepare('SELECT r.*, p.code AS pcode, s.code AS scode FROM mrc_reconciliations r JOIN org_projects p ON p.id = r.org_project_id JOIN org_sites s ON s.id = r.org_site_id WHERE r.id = ?').get(id);
+const mrLine = (db, id) => mountSql.get(db, 'mrc_reconciliations.select', id);
 workflowTypes.register({
   docType: INV_MRC_DOC, label: 'Monthly material reconciliation', processOwner: 'QS', route: (id) => `/inv/reconciliations?id=${id}`,
   describe(db, companyId, id) { const r = mrLine(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${r.pcode}/${r.scode} ${r.period}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
-  summarise(db, _actor, id) { const r = mrLine(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT over_allowed AS o, recovery_amount AS a FROM mrc_lines WHERE recon_id = ? AND deleted_at IS NULL').all(r.id); return { fields: [{ label: 'Project and site', value: `${r.pcode} / ${r.scode}` }, { label: 'Month', value: r.period }, { label: 'Materials', value: String(ls.length) }, { label: 'Beyond the allowed wastage', value: String(ls.filter((l) => l.o).length) }, { label: 'Recovery proposed', value: String(ls.reduce((n, l) => n + l.a, 0) / 100) }] }; },
+  summarise(db, _actor, id) { const r = mrLine(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'mrc_lines.select', r.id); return { fields: [{ label: 'Project and site', value: `${r.pcode} / ${r.scode}` }, { label: 'Month', value: r.period }, { label: 'Materials', value: String(ls.length) }, { label: 'Beyond the allowed wastage', value: String(ls.filter((l) => l.o).length) }, { label: 'Recovery proposed', value: String(ls.reduce((n, l) => n + l.a, 0) / 100) }] }; },
   defaultDefinition: { name: 'Monthly material reconciliation: prepared by the QS, then the project manager and the project director', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PM', 'Project manager (review)', 'PM', 48), { ...approver('PD', 'Project director or director (approval)', 'PD', 72), approvers: [{ kind: 'role', role: 'PD' }, { kind: 'role', role: 'DIR' }] }] }, hooks: hooks('mrcDecide'),
 });
-const alLine = (db, id) => db.prepare('SELECT a.*, i.code AS icode FROM ast_small_assets a JOIN mdm_items i ON i.id = a.item_id WHERE a.id = ?').get(id);
+const alLine = (db, id) => mountSql.get(db, 'ast_small_assets.select', id);
 workflowTypes.register({
   docType: INV_ASSET_DOC, label: 'Small asset registration', processOwner: 'STOREMGR', route: (id) => `/inv/small-assets?id=${id}`,
   describe(db, companyId, id) { const a = alLine(db, Number(id)); return a && a.company_id === companyId ? { ref: a.doc_no, title: `${a.doc_no} ${a.tag_code}: ${a.icode}`, originator: a.requested_by, amount: a.asset_value, projectId: a.org_project_id ?? undefined } : null; },
@@ -300,18 +302,18 @@ workflowTypes.register({
   summarise(db, _actor, id) { const a = alLine(db, Number(id)); if (!a) return null; return { fields: [{ label: 'Tag', value: a.tag_code }, { label: 'Method', value: a.dispose_method }, { label: 'Sale amount', value: String((a.dispose_amount ?? 0) / 100) }, { label: 'Book value', value: String(a.asset_value / 100) }, { label: 'Reason', value: a.dispose_reason ?? '-' }] }; },
   defaultDefinition: { name: 'Small asset disposal: the store manager, then the project manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24), approver('PM', 'Project manager', 'PM', 48)] }, hooks: hooks('disposeDecide'),
 });
-const llLine = (db, id) => db.prepare('SELECT l.*, a.tag_code FROM ast_loss_reports l JOIN ast_small_assets a ON a.id = l.asset_id WHERE l.id = ?').get(id);
+const llLine = (db, id) => mountSql.get(db, 'ast_loss_reports.select', id);
 workflowTypes.register({
   docType: INV_ASSET_LOSS_DOC, label: 'Tool loss or damage', processOwner: 'CM', route: () => '/inv/small-assets?tab=loss',
   describe(db, companyId, id) { const l = llLine(db, Number(id)); return l && l.company_id === companyId ? { ref: l.doc_no, title: `${l.doc_no} ${l.loss_kind.toLowerCase()}: ${l.tag_code}`, originator: l.requested_by, amount: l.recovery_amount, projectId: l.org_project_id ?? undefined } : null; },
   summarise(db, _actor, id) { const l = llLine(db, Number(id)); if (!l) return null; return { fields: [{ label: 'Asset', value: l.tag_code }, { label: 'Kind', value: l.loss_kind }, { label: 'Custodian', value: l.custodian_name ?? '-' }, { label: 'What happened', value: l.description }, { label: 'Findings', value: l.investigation ?? '-' }, { label: 'Recovery', value: `${l.recovery_from} ${l.recovery_amount / 100}` }] }; },
   defaultDefinition: { name: 'Tool loss or damage: the construction manager, then the project manager; recovery from salary also the HR manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('CM', 'Construction manager', 'CM', 24), approver('PM', 'Project manager', 'PM', 48), approver('HRMGR', 'HR manager (recovery from salary)', 'HRMGR', 48, { field: 'recoveryFrom', op: 'eq', value: 'SALARY' })] }, hooks: hooks('lossDecide'),
 });
-const sdLine = (db, id) => db.prepare('SELECT d.*, s.code AS scode FROM inv_scrap_disposals d JOIN inv_stores s ON s.id = d.store_id WHERE d.id = ?').get(id);
+const sdLine = (db, id) => mountSql.get(db, 'inv_scrap_disposals.select', id);
 workflowTypes.register({
   docType: INV_SCRAP_DOC, label: 'Scrap disposal', processOwner: 'STOREMGR', route: (id) => `/inv/scrap?id=${id}`,
   describe(db, companyId, id) { const d = sdLine(db, Number(id)); return d && d.company_id === companyId ? { ref: d.doc_no, title: `${d.doc_no} ${d.method.toLowerCase().replace('_', '-')} from ${d.scode}`, originator: d.requested_by, amount: d.method === 'WRITE_OFF' ? d.book_value : d.amount, projectId: d.org_project_id ?? undefined } : null; },
-  summarise(db, _actor, id) { const d = sdLine(db, Number(id)); if (!d) return null; return { fields: [{ label: 'Method', value: d.method }, { label: 'Store', value: d.scode }, { label: 'Buyer', value: d.buyer_partner_id ? db.prepare('SELECT legal_name FROM mdm_partners WHERE id = ?').get(d.buyer_partner_id)?.legal_name : '-' }, { label: 'Invoice', value: d.invoice_no ?? '-' }, { label: 'Weight (kg)', value: String(d.weight_kg / 1000) }, { label: 'Book value', value: String(d.book_value / 100) }, { label: 'Sale amount', value: String(d.amount / 100) }] }; },
+  summarise(db, _actor, id) { const d = sdLine(db, Number(id)); if (!d) return null; return { fields: [{ label: 'Method', value: d.method }, { label: 'Store', value: d.scode }, { label: 'Buyer', value: d.buyer_partner_id ? mountSql.get(db, 'mdm_partners.select', d.buyer_partner_id)?.legal_name : '-' }, { label: 'Invoice', value: d.invoice_no ?? '-' }, { label: 'Weight (kg)', value: String(d.weight_kg / 1000) }, { label: 'Book value', value: String(d.book_value / 100) }, { label: 'Sale amount', value: String(d.amount / 100) }] }; },
   defaultDefinition: { name: 'Scrap disposal: the store manager, the procurement manager and the CFO (a write-off by the value band)', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('STOREMGR', 'Store manager', 'STOREMGR', 24), approver('PROCMGR', 'Procurement manager', 'PROCMGR', 48, { field: 'needProc', op: 'eq', value: 'yes' }), approver('CFO', 'CFO', 'CFO', 72, { field: 'needCfo', op: 'eq', value: 'yes' })] }, hooks: hooks('scrapDecide'),
 });
 
@@ -340,7 +342,7 @@ for (const [type, label, perm, table, get, acc, sum, route, searchCol] of invObj
     access(db, actor, id) { const s = invOf(db); if (!s) return null; try { return { companyId: actor.companyId, ...acc(get(s, actor, Number(id))) }; } catch { return null; } },
     auditEntities: (id) => [{ entity: table, id }],
     summary(db, actor, id) { const s = invOf(db); if (!s) return null; try { return sum(get(s, actor, Number(id))); } catch { return null; } },
-    related: () => [], projectRecords(db, companyId, projectId, limit) { const col = table === 'inv_stores' ? 'org_project_id' : 'project_id'; return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND ${col} = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?`).all(companyId, projectId, limit).map((x) => x.id); },
-    search(db, actor, q, limit) { if (!authzOf(db).check(actor, perm).allowed) return []; return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND deleted_at IS NULL AND ${searchCol} LIKE ? ORDER BY id DESC LIMIT ?`).all(actor.companyId, `%${q}%`, limit).map((x) => x.id); },
+    related: () => [], projectRecords(db, companyId, projectId, limit) { const col = table === 'inv_stores' ? 'org_project_id' : 'project_id'; return records.idsOfProject(db, table, col, companyId, projectId, limit).map((x) => x.id); },
+    search(db, actor, q, limit) { if (!authzOf(db).check(actor, perm).allowed) return []; return records.idsLike(db, table, searchCol, actor.companyId, `%${q}%`, limit).map((x) => x.id); },
   });
 }

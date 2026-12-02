@@ -3,20 +3,14 @@ import { badRequest } from '../../platform/http/errors.js';
 import {
   parseAccrual, parseAdjust, parseAppCreate, parseAppUpdate, parseBalanceQuery, parseBulk, parseCalendar, parseCheck, parseId, parseReason, parseSubmit, parseTypeCreate, parseTypeOptions, parseTypeUpdate, parseYear, parseYearRun,
 } from './lv-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.07: leave. Rights and scope are checked in the service. */
 export function leaveRoutes({ lv, exportsOf }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   const a = lv.applications;
   r.get('/applications', (req, res) => res.json(lv.register.list(req.actor, req.query)));
   r.get('/applications/export', exportOf('hr.leave_applications'));

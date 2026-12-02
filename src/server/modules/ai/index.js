@@ -11,6 +11,7 @@ import { createVision } from './vision.js';
 import { createDocIntel, DI_STATUSES, DI_TYPES } from './docintel.js';
 import { ANOMALY_KINDS, createForecasting, METHODS, USE_CASES } from './forecast.js';
 import { integrityRegistry } from '../../platform/integrity/registry.js';
+import { mountSql } from './repository.js';
 
 // integrity: the workflow states of the AI tables (the Data Health check)
 integrityRegistry.register({ statuses: { ai_providers: ['ACTIVE', 'INACTIVE'], ai_drafts: ['PROPOSED', 'APPLIED', 'DISCARDED'], aif_anomalies: ['OPEN', 'CONFIRMED', 'DISMISSED'], di_extractions: ['EXTRACTED', 'NO_TEXT', 'ACCEPTED', 'REJECTED', 'FAILED'], cv_results: ['PENDING', 'REVIEWED', 'NO_FINDINGS', 'FAILED'] } });
@@ -25,7 +26,7 @@ export const ai = {
   status: 'AI gateway: providers through the integration hub, features with enablement approval, quotas, kill switch, redacted log.',
   tables: ['ai_providers', 'ai_features', 'ai_logs', 'ai_controls', 'ai_policies', 'ai_drafts', 'ai_feedback', 'aif_models', 'aif_forecasts', 'aif_anomalies', 'di_extractions', 'cv_results'], companyOptional: [], resources: ['features', 'providers', 'controls', 'policy', 'run', 'usage', 'logs', 'assistant', 'copilots', 'drafts', 'feedback', 'forecasts', 'models', 'anomalies', 'documents', 'vision'],
   mount(api, { db, config }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ai_features'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const context = { db, flags: createFlagService({ db, environment: config.environment }) };
     const runtime = runtimeOf(db);
     const svc = createAiGateway(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler });
@@ -73,7 +74,7 @@ export const ai = {
     r.get('/logs/export', (req, res) => { const { format, ...q } = parse(logQ.extend({ format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx') }), req.query); return send(res, svc.logs.exportList(req.actor, q, format)); });
     r.get('/logs/:id', (req, res) => ok(res, svc.logs.get(req.actor, id(req.params.id))));
     // ---- part 28.02: the assistant, the role copilots, drafts and feedback (every call through the gateway above)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ai_drafts'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const asst = createAssistant(context);
       const wrap = (fn) => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
       r.get('/assistant/me', (req, res) => { parse(z.object({}).strict(), req.query); return ok(res, asst.me(req.actor)); });
@@ -90,7 +91,7 @@ export const ai = {
       r.get('/feedback', (req, res) => { parse(z.object({}).strict(), req.query); return ok(res, asst.feedbackSummary(req.actor)); });
     }
     // ---- part 28.03: forecasting, the model registry with back-testing and approval, and anomaly detection
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'aif_models'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select3')) {
       const fc = createForecasting(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler });
       const pos = z.coerce.number().int().positive();
       const subject = { itemId: pos.optional(), region: z.string().trim().regex(/^[A-Za-z0-9_-]{1,20}$/).optional(), projectId: pos.optional(), activityId: pos.optional() };
@@ -121,7 +122,7 @@ export const ai = {
       r.post('/anomalies/:id/review', idem, (req, res) => ok(res, fc.anomalies.review(req.actor, id(req.params.id), parse(z.object({ outcome: z.enum(['CONFIRMED', 'DISMISSED']), note: z.string().trim().min(5).max(500) }).strict(), req.body))));
     }
     // ---- part 28.04: document and contract intelligence (extraction on upload, review, apply to the owner modules)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'di_extractions'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select4')) {
       const di = createDocIntel(context, { jobs: runtime?.jobs, bus: runtime?.bus });
       const listQ = z.object({ status: z.enum(['OPEN', 'ALL', ...DI_STATUSES]).default('OPEN'), docType: z.enum(Object.keys(DI_TYPES)).optional(), q: z.string().trim().min(2).max(100).optional(),
         page: z.coerce.number().int().positive().max(10000).default(1), pageSize: z.coerce.number().int().positive().max(100).default(25) }).strict();
@@ -140,7 +141,7 @@ export const ai = {
       r.post('/documents/:id/reject', idem, (req, res) => ok(res, di.reject(req.actor, id(req.params.id), parse(z.object({ reason: z.string().trim().min(5).max(500), rowVersion: z.number().int().positive() }).strict(), req.body))));
     }
     // ---- part 28.05: computer vision decision support (analysis of site photographs, review, blurring, model performance)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'cv_results'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select5')) {
       const cv = createVision(context, { jobs: runtime?.jobs, bus: runtime?.bus });
       const wrapCv = (fn) => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
       const index = (v) => parse(z.coerce.number().int().min(0).max(49), v);

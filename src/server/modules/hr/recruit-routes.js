@@ -5,19 +5,13 @@ import {
   parseBoard, parseCandCreate, parseCandList, parseCheckStatus, parseDocument, parseFeedback, parseId, parseInterviewCreate, parseJoin, parseOfferAccept, parseOfferCreate, parseOfferPreview, parseOfferUpdate, parsePlanSet, parsePrejoining, parseReason, parseReqAmend, parseReqCreate,
   parseReqList, parseReqPlanCheck, parseReqUpdate, parseRespond, parseStage, parseSubmit, parseTaskDone, parseTaskList, parseToken,
 } from './recruit-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.02: requisitions, the pipeline, interviews, offers and the joining checklist. Rights and scope are checked in the service. */
 export function recruitRoutes({ recruit: s, exportsOf }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   r.get('/plans', (req, res) => ok(res, s.plans.list(req.actor)));
   r.put('/plans', idempotent, (req, res) => ok(res, s.plans.set(req.actor, parsePlanSet(req.body))));
   r.get('/requisitions', (req, res) => { parseReqList(req.query); res.json(s.reqRegister.list(req.actor, req.query)); });

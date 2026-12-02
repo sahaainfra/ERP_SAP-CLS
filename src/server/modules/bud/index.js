@@ -15,6 +15,7 @@ import { ACTUAL_EVENTS, COMMIT_EVENTS, GL_EVENT_FAMILY } from './constants.js';
 import { INVENTORY_EVENTS, createInventoryActuals } from './inventory.js';
 import { budRoutes } from './routes.js';
 import { runtimeOf } from '../../platform/runtime/index.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -53,11 +54,11 @@ export const bud = {
   resources: ['budgets', 'lines', 'generate', 'project-options', 'changes', 'change-options', 'compare', 'check', 'availability', 'ledger', 'check-config', 'ingest', 'commitments', 'dept-options', 'dept-budgets', 'dept-report', 'dept-actuals', 'alloc-rules', 'alloc', 'cost-control', 'cost-alerts'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bud_budgets'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (req, _res, next) => (flags.isOn(req.actor, 'ff.bud.p1201') ? next() : next(notFound('The project budget is not enabled for your company yet (feature flag ff.bud.p1201 is OFF).')));
     const b = createBudgetService({ db });
-    const has = (t) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t));
+    const has = (t) => Boolean(mountSql.get(db, 'sqlite_master.select2', t));
     /** @type {any} */ const svc = { ...b, ...(has('bud_changes') ? createChangeService({ db, base: b.budgetBase }) : {}), ...(has('bud_commitments') ? createLedgerService({ db, base: b.budgetBase }) : {}), ...(has('bud_dept_budgets') ? createDeptService({ db, base: b.budgetBase }) : {}) };
     bindBud(db, svc);
     if (svc.ledger) {

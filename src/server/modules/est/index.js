@@ -12,6 +12,7 @@ import { bindMto, createMtoService } from './mto.js';
 import { mtoRoutes } from './mto-routes.js';
 import { bindReview, createReviewService } from './review.js';
 import { reviewRoutes } from './review-routes.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -42,7 +43,7 @@ export const est = {
   resources: ['estimates', 'takeoffs', 'takeoff-templates', 'bbs', 'bbs-shapes', 'bbs-summary'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'est_estimates'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const svc = createEstimateService({ db });
@@ -52,7 +53,7 @@ export const est = {
     router.use(gate('ff.est.p0901', 'The estimate workspace is'));
     router.use(estimateRoutes({ est: svc, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/est', router);
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mto_takeoffs'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const mto = createMtoService({ db });
       bindMto(db, mto);
       listExports.register('est.takeoffs', { source: (actor, req) => mto.takeoffs.exportSource(actor, req), hidden: () => [] });
@@ -62,7 +63,7 @@ export const est = {
       mr.use(mtoRoutes({ mto, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/est', mr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'est_bid_summary'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select3')) {
       const rv = createReviewService({ db });
       bindReview(db, rv);
       const rr = Router();

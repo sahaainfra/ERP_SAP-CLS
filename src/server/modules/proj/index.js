@@ -19,6 +19,7 @@ import { bindMeetings, createMeetingService } from './meetings.js';
 import { bindTeam, createTeamService } from './team.js';
 import { bindBoq, createBoqService } from './boq.js';
 import { bindStructure, createStructureService } from './structure.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -74,7 +75,7 @@ export const proj = {
   resources: ['project-360', 'portfolio-overview', 'gis', 'risks', 'issues', 'risk-dashboard', 'risk-settings', 'risk-reviews', 'projects', 'project-options', 'project-prefill', 'milestones', 'award-candidates', 'award-preview', 'baseline-packs', 'handover-meetings', 'boq', 'baseline-report', 'wbs', 'wbs-versions', 'wbs-changes', 'locations', 'wbs-matrix', 'work-packages', 'versions', 'boq-lines', 'boq-changes', 'boq-projects', 'team', 'stakeholders', 'comm-matrix', 'meetings', 'meeting-actions'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_projects'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const svc = createProjectService({ db });
@@ -90,7 +91,7 @@ export const proj = {
     router.use(gate('ff.proj.p1001', 'The project master is'));
     router.use(projectRoutes({ svc, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/proj', router);
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_baseline_packs'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const bl = createBaselineService({ db });
       bindBaseline(db, bl);
       listExports.register('proj.baseline_packs', { source: (actor, req) => bl.packs.exportSource(actor, req), hidden: () => [] });
@@ -99,7 +100,7 @@ export const proj = {
       router2.use(baselineRoutes(bl, { exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/proj', router2);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_wbs'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select3')) {
       const sv = createStructureService({ db });
       bindStructure(db, sv);
       listExports.register('proj.work_packages', { source: (actor, req) => sv.packages.exportSource(actor, req), hidden: () => [] });
@@ -108,7 +109,7 @@ export const proj = {
       router3.use(structureRoutes(sv, { exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/proj', router3);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_boq_versions'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select4')) {
       const bq = createBoqService({ db });
       bindBoq(db, bq);
       listExports.register('proj.boq_versions', { source: (actor, req) => bq.versions.exportSource(actor, req), hidden: () => [] });
@@ -117,7 +118,7 @@ export const proj = {
       router4.use(boqRoutes(bq, { exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/proj', router4);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_meetings'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select5')) {
       const tm = createTeamService({ db }); const mt = createMeetingService({ db });
       bindTeam(db, tm); bindMeetings(db, mt);
       listExports.register('proj.meetings', { source: (actor, req) => mt.meetings.exportSource(actor, req), hidden: () => [] });
@@ -126,7 +127,7 @@ export const proj = {
       router5.use(teamRoutes(tm, mt, { exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/proj', router5);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_risks'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select6')) {
       const rk = createRiskService({ db });
       bindRisks(db, rk);
       listExports.register('proj.risks', { source: (actor, req) => rk.risks.exportSource(actor, req), hidden: () => [] });
@@ -136,7 +137,7 @@ export const proj = {
       router6.use(riskRoutes(rk, { exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/proj', router6);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'gis_layers'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select7')) {
       const gs = createGisService({ db });
       bindGis(db, gs);
       const router7 = Router();
@@ -144,7 +145,7 @@ export const proj = {
       router7.use(gisRoutes(gs, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/proj', router7);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proj_360_widgets'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select8')) {
       const pv = createP360Service({ db });
       bindP360(db, pv);
       const router8 = Router();

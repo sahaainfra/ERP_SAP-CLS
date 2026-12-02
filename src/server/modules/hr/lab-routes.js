@@ -2,20 +2,14 @@ import { Router } from 'express';
 import {
   parseApplicable, parseCards, parseClearance, parseCompliance, parseContractorQuery, parseId, parsePhoto, parsePpe, parseReason, parseSubmit, parseWageCreate, parseWageUpdate, parseWorkerCreate, parseWorkerUpdate,
 } from './lab-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.08: contract workers, labour contractors, wage rates and ID cards. Rights and scope are checked in the service. */
 export function labourRoutes({ lab, exportsOf }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   const w = lab.workers;
   r.get('/workers', (req, res) => res.json(lab.register.list(req.actor, req.query)));
   r.get('/workers/export', exportOf('hr.workers'));

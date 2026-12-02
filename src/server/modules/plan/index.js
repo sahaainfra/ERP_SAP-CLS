@@ -17,6 +17,7 @@ import { createProgramme } from './programme.js';
 import { CAUSES, DELAY_DOC, DELAY_STATUS, RESPONSIBILITY, createDelayService } from './delays.js';
 import { CONSTRAINT_STATUS, WEEKLY_DOC, WEEKLY_STATUS, createLookaheadService } from './lookahead.js';
 import { BASELINE_DOC, BASELINE_STATUS, REVISION_TYPES, createBaselineService } from './baselines.js';
+import { mountSql } from './repository.js';
 
 const services = new WeakMap();
 export const planOf = (db) => services.get(db) ?? null;
@@ -56,7 +57,7 @@ export const plan = {
   resources: ['projects', 'options', 'current', 'calendars', 'templates', 'schedules', 'activities', 'dependencies', 'resource-options', 'capacity', 'baselines', 'imports', 'lookahead', 'constraints', 'weekly-plans', 'ppc', 'daily-plan', 'delays'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'plan_schedules'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const svc = /** @type {any} */ (createPlanService({ db })); const gantt = createGanttService({ db, plan: svc.plan }); svc.gantt = gantt; services.set(db, svc); const programme = createProgramme({ db, gantt });
     listExports.register('plan.schedules', { source: (actor, req) => svc.plan.schedules.exportSource(actor, req), hidden: () => [] });
@@ -101,7 +102,7 @@ export const plan = {
 };
 
 // ---- the approval of a schedule: the project controls manager (the creator never approves) -----------------------------------------------------------------------
-const sline = (db, id) => db.prepare('SELECT x.*, p.code, p.name AS pname FROM plan_schedules x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const sline = (db, id) => mountSql.get(db, 'plan_schedules.select', id);
 workflowTypes.register({
   docType: SCHEDULE_DOC, label: 'Project schedule', processOwner: 'PCMGR', route: (id) => `/plan/activities?scheduleId=${id}`,
   describe(db, companyId, id) { const r = sline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code} schedule v${r.version_no}: ${r.name}`, originator: r.requested_by } : null; },
@@ -116,9 +117,9 @@ workflowTypes.register({
 });
 evidenceProviders.register(SCHEDULE_DOC, ({ db, instance }) => {
   const r = sline(db, Number(instance.docId)); if (!r) return { sections: [] };
-  const x = db.prepare('SELECT SUM(total_float < 0) AS neg, SUM(constraint_type <> \'NONE\') AS cons, SUM(act_type = \'MILESTONE\') AS ms, (SELECT COUNT(*) FROM plan_dependencies d WHERE d.schedule_id = ? AND d.deleted_at IS NULL) AS links FROM plan_activities WHERE schedule_id = ? AND deleted_at IS NULL').get(r.id, r.id);
-  const open = db.prepare("SELECT COUNT(*) AS n FROM plan_activities a WHERE a.schedule_id = ? AND a.deleted_at IS NULL AND a.act_type IN ('TASK', 'MILESTONE') AND NOT EXISTS (SELECT 1 FROM plan_dependencies d WHERE d.deleted_at IS NULL AND d.succ_id = a.id) AND NOT EXISTS (SELECT 1 FROM plan_dependencies d WHERE d.deleted_at IS NULL AND d.pred_id = a.id)").get(r.id).n;
-  const prev = db.prepare("SELECT doc_no, finish_date FROM plan_schedules WHERE org_project_id = ? AND status = 'APPROVED' AND id <> ? AND deleted_at IS NULL").get(r.org_project_id, r.id);
+  const x = mountSql.get(db, 'plan_dependencies.select', r.id, r.id);
+  const open = mountSql.get(db, 'plan_activities.select', r.id).n;
+  const prev = mountSql.get(db, 'plan_schedules.select2', r.org_project_id, r.id);
   return { sections: [{ code: 'plan-schedule', title: 'Before you approve the schedule', kind: 'metrics', items: [
     { label: 'Start → finish', value: `${r.start_date} → ${r.finish_date ?? 'not calculated'}`, format: 'text' }, { label: 'Activities', value: r.activities_count, format: 'number' }, { label: 'Critical', value: r.critical_count, format: 'number' },
     { label: 'Negative float', value: x.neg ?? 0, format: 'number', tone: (x.neg ?? 0) > 0 ? 'bad' : undefined }, { label: 'Activities with no link at all', value: open, format: 'number', tone: open > 0 ? 'warn' : undefined }, { label: 'Links', value: x.links ?? 0, format: 'number' }, { label: 'Constraints', value: x.cons ?? 0, format: 'number' },
@@ -129,21 +130,21 @@ objectTypes.register({
   access(db, actor, id) { const s = planOf(db); if (!s) return null; try { const r = s.plan.schedules.get(actor, Number(id)); return { companyId: actor.companyId, projectId: r.projectId, siteId: null, status: r.status }; } catch { return null; } },
   auditEntities: (id) => [{ entity: 'plan_schedules', id }],
   summary(db, actor, id) { const s = planOf(db); if (!s) return null; try { const r = s.plan.schedules.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode} v${r.versionNo}`, status: r.status }; } catch { return null; } },
-  related(db, actor, id) { const s = planOf(db); if (!s) return []; try { const r = s.plan.schedules.get(actor, Number(id)); return [{ kind: 'report', label: 'Critical path and float', to: `/plan/critical?scheduleId=${r.id}`, direction: 'out' }, ...db.prepare('SELECT id, doc_no, version_no, status FROM plan_schedules WHERE org_project_id = ? AND id <> ? AND deleted_at IS NULL ORDER BY version_no').all(r.projectId, r.id).map((v) => ({ kind: 'schedule', label: `${v.doc_no} version ${v.version_no} (${SCHEDULE_STATUS[v.status]})`, to: `/plan/activities?scheduleId=${v.id}`, direction: v.version_no < r.versionNo ? 'in' : 'out' }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.schedule.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM plan_schedules WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.schedule.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM plan_schedules WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  related(db, actor, id) { const s = planOf(db); if (!s) return []; try { const r = s.plan.schedules.get(actor, Number(id)); return [{ kind: 'report', label: 'Critical path and float', to: `/plan/critical?scheduleId=${r.id}`, direction: 'out' }, ...mountSql.all(db, 'plan_schedules.select3', r.projectId, r.id).map((v) => ({ kind: 'schedule', label: `${v.doc_no} version ${v.version_no} (${SCHEDULE_STATUS[v.status]})`, to: `/plan/activities?scheduleId=${v.id}`, direction: v.version_no < r.versionNo ? 'in' : 'out' }))]; } catch { return []; } },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.schedule.view').allowed) return []; return mountSql.all(db, 'plan_schedules.select4', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.schedule.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'plan_schedules.select5', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'plan_schedule', label: 'Project schedule (programme, method statement, notes)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, status FROM plan_schedules WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'plan_schedules.select6', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id }).allowed; if (!at('plan.schedule.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: null, canView: true, canEdit: at('plan.schedule.edit'), locked: !['DRAFT', 'RETURNED'].includes(r.status) };
   },
 });
 
 // ---- the approval of a baseline (part 13.03): the project manager reviews, the project director approves; the planner who prepares it holds no approval ----------------------
-const bline = (db, id) => db.prepare('SELECT x.id, x.company_id, x.doc_no, x.name, x.org_project_id, x.schedule_id, x.baseline_no, x.revision_type, x.reason, x.change_summary, x.change_json, x.start_date, x.finish_date, x.activities_count, x.critical_count, x.links_count, x.status, x.requested_by, x.previous_baseline_id, p.code, p.name AS pname FROM plan_baselines x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const bline = (db, id) => mountSql.get(db, 'plan_baselines.select', id);
 const approver = (code, name, role, slaHours) => ({ code, name, type: 'approval', mode: 'single', approvers: [{ kind: 'role', role }], slaHours, requireAttachment: false, checklist: [], when: null, notify: [], action: null });
 workflowTypes.register({
   docType: BASELINE_DOC, label: 'Programme baseline', processOwner: 'PD', route: (id) => `/plan/baselines?id=${id}`,
@@ -159,7 +160,7 @@ workflowTypes.register({
 });
 evidenceProviders.register(BASELINE_DOC, ({ db, instance }) => {
   const r = bline(db, Number(instance.docId)); if (!r) return { sections: [] }; const c = (() => { try { return JSON.parse(r.change_json ?? '{}'); } catch { return {}; } })();
-  const s = db.prepare('SELECT doc_no, version_no, status FROM plan_schedules WHERE id = ?').get(r.schedule_id); const prev = r.previous_baseline_id ? db.prepare('SELECT doc_no, baseline_no, finish_date FROM plan_baselines WHERE id = ?').get(r.previous_baseline_id) : null;
+  const s = mountSql.get(db, 'plan_schedules.select7', r.schedule_id); const prev = r.previous_baseline_id ? mountSql.get(db, 'plan_baselines.select2', r.previous_baseline_id) : null;
   const items = [
     { label: 'Kind', value: REVISION_TYPES[r.revision_type], format: 'text' }, { label: 'Start → finish', value: `${r.start_date ?? '—'} → ${r.finish_date ?? '—'}`, format: 'text' }, { label: 'Activities', value: r.activities_count, format: 'number' }, { label: 'Critical', value: r.critical_count, format: 'number' }, { label: 'Links', value: r.links_count, format: 'number' },
     { label: 'Schedule', value: s ? `${s.doc_no} v${s.version_no} (${SCHEDULE_STATUS[s.status] ?? s.status})` : '—', format: 'text', tone: s && s.status !== 'APPROVED' ? 'warn' : undefined },
@@ -173,21 +174,21 @@ objectTypes.register({
   access(db, actor, id) { const s = planOf(db)?.baselines; if (!s) return null; try { const r = s.baselines.get(actor, Number(id)); return { companyId: actor.companyId, projectId: r.projectId, siteId: null, status: r.status }; } catch { return null; } },
   auditEntities: (id) => [{ entity: 'plan_baselines', id }],
   summary(db, actor, id) { const s = planOf(db)?.baselines; if (!s) return null; try { const r = s.baselines.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode} revision ${r.baselineNo}${r.current ? ' (current)' : ''}`, status: r.status }; } catch { return null; } },
-  related(db, actor, id) { const s = planOf(db)?.baselines; if (!s) return []; try { const r = s.baselines.get(actor, Number(id)); return [{ kind: 'schedule', label: `Schedule ${r.scheduleDocNo}`, to: `/plan/activities?scheduleId=${r.scheduleId}`, direction: 'in' }, { kind: 'report', label: 'Variance against the current programme', to: `/plan/variance?baselineId=${r.id}`, direction: 'out' }, ...db.prepare('SELECT id, doc_no, baseline_no, status, is_current FROM plan_baselines WHERE org_project_id = ? AND id <> ? AND deleted_at IS NULL ORDER BY baseline_no').all(r.projectId, r.id).map((v) => ({ kind: 'baseline', label: `${v.doc_no} revision ${v.baseline_no} (${BASELINE_STATUS[v.status]}${v.is_current ? ', current' : ''})`, to: `/plan/baselines?id=${v.id}`, direction: v.baseline_no < r.baselineNo ? 'in' : 'out' }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.baseline.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM plan_baselines WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.baseline.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM plan_baselines WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  related(db, actor, id) { const s = planOf(db)?.baselines; if (!s) return []; try { const r = s.baselines.get(actor, Number(id)); return [{ kind: 'schedule', label: `Schedule ${r.scheduleDocNo}`, to: `/plan/activities?scheduleId=${r.scheduleId}`, direction: 'in' }, { kind: 'report', label: 'Variance against the current programme', to: `/plan/variance?baselineId=${r.id}`, direction: 'out' }, ...mountSql.all(db, 'plan_baselines.select3', r.projectId, r.id).map((v) => ({ kind: 'baseline', label: `${v.doc_no} revision ${v.baseline_no} (${BASELINE_STATUS[v.status]}${v.is_current ? ', current' : ''})`, to: `/plan/baselines?id=${v.id}`, direction: v.baseline_no < r.baselineNo ? 'in' : 'out' }))]; } catch { return []; } },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.baseline.view').allowed) return []; return mountSql.all(db, 'plan_baselines.select4', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.baseline.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'plan_baselines.select5', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'plan_baseline', label: 'Programme baseline (the letter of the extension of time, the client approval, notes)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, status FROM plan_baselines WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'plan_baselines.select6', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id }).allowed; if (!at('plan.baseline.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: null, canView: true, canEdit: at('plan.baseline.edit'), locked: !['DRAFT', 'RETURNED'].includes(r.status) };
   },
 });
 
 // ---- the approval of a weekly work plan (part 13.04): the construction manager, then the project manager; whoever prepared the plan never decides it -----------------------------
-const wline = (db, id) => db.prepare('SELECT x.*, p.code, p.name AS pname FROM plan_weekly_plans x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const wline = (db, id) => mountSql.get(db, 'plan_weekly_plans.select', id);
 workflowTypes.register({
   docType: WEEKLY_DOC, label: 'Weekly work plan', processOwner: 'PM', route: (id) => `/plan/weekly?id=${id}`,
   describe(db, companyId, id) { const r = wline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code} work plan, week of ${r.week_start}`, originator: r.requested_by } : null; },
@@ -202,8 +203,8 @@ workflowTypes.register({
 });
 evidenceProviders.register(WEEKLY_DOC, ({ db, instance }) => {
   const r = wline(db, Number(instance.docId)); if (!r) return { sections: [] };
-  const blocked = db.prepare("SELECT COUNT(*) AS n FROM plan_weekly_items i WHERE i.plan_id = ? AND i.deleted_at IS NULL AND EXISTS (SELECT 1 FROM plan_constraints c WHERE c.activity_id = i.activity_id AND c.status = 'OPEN' AND c.deleted_at IS NULL)").get(r.id).n;
-  const last = db.prepare("SELECT doc_no, week_start, ppc FROM plan_weekly_plans WHERE org_project_id = ? AND status = 'CLOSED' AND deleted_at IS NULL ORDER BY week_start DESC LIMIT 1").get(r.org_project_id);
+  const blocked = mountSql.get(db, 'plan_weekly_items.select', r.id).n;
+  const last = mountSql.get(db, 'plan_weekly_plans.select2', r.org_project_id);
   return { sections: [{ code: 'plan-weekly', title: 'Before you approve the weekly plan', kind: 'metrics', items: [
     { label: 'Week from', value: r.week_start, format: 'text' }, { label: 'Commitments', value: r.items_count, format: 'number' }, { label: 'Commitments on activities with an open constraint', value: blocked, format: 'number', tone: blocked > 0 ? 'bad' : undefined },
     ...(last?.ppc != null ? [{ label: `PPC of the last closed week (${last.week_start})`, value: `${last.ppc / 100} %`, format: 'text', tone: last.ppc < 7000 ? 'warn' : undefined }] : []), ...(r.reason ? [{ label: 'Reason for the revision', value: r.reason, format: 'text' }] : [])] }] };
@@ -213,21 +214,21 @@ objectTypes.register({
   access(db, actor, id) { const s = planOf(db)?.lookahead; if (!s) return null; try { const r = s.weekly.get(actor, Number(id)); return { companyId: actor.companyId, projectId: r.projectId, siteId: r.siteId, status: r.status }; } catch { return null; } },
   auditEntities: (id) => [{ entity: 'plan_weekly_plans', id }],
   summary(db, actor, id) { const s = planOf(db)?.lookahead; if (!s) return null; try { const r = s.weekly.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode} week of ${r.weekStart}`, status: r.status }; } catch { return null; } },
-  related(db, actor, id) { const s = planOf(db)?.lookahead; if (!s) return []; try { const r = s.weekly.get(actor, Number(id)); return [{ kind: 'schedule', label: `Schedule ${r.scheduleDocNo}`, to: `/plan/activities?scheduleId=${r.scheduleId}`, direction: 'in' }, { kind: 'report', label: 'Look-ahead board', to: `/plan/lookahead?scheduleId=${r.scheduleId}`, direction: 'in' }, ...db.prepare('SELECT id, doc_no, revision_no, status FROM plan_weekly_plans WHERE org_project_id = ? AND week_start = ? AND id <> ? AND deleted_at IS NULL ORDER BY revision_no').all(r.projectId, r.weekStart, r.id).map((v) => ({ kind: 'weekly plan', label: `${v.doc_no} revision ${v.revision_no} (${WEEKLY_STATUS[v.status]})`, to: `/plan/weekly?id=${v.id}`, direction: v.revision_no < r.revisionNo ? 'in' : 'out' }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.weekly_plan.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM plan_weekly_plans WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.weekly_plan.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM plan_weekly_plans WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  related(db, actor, id) { const s = planOf(db)?.lookahead; if (!s) return []; try { const r = s.weekly.get(actor, Number(id)); return [{ kind: 'schedule', label: `Schedule ${r.scheduleDocNo}`, to: `/plan/activities?scheduleId=${r.scheduleId}`, direction: 'in' }, { kind: 'report', label: 'Look-ahead board', to: `/plan/lookahead?scheduleId=${r.scheduleId}`, direction: 'in' }, ...mountSql.all(db, 'plan_weekly_plans.select3', r.projectId, r.weekStart, r.id).map((v) => ({ kind: 'weekly plan', label: `${v.doc_no} revision ${v.revision_no} (${WEEKLY_STATUS[v.status]})`, to: `/plan/weekly?id=${v.id}`, direction: v.revision_no < r.revisionNo ? 'in' : 'out' }))]; } catch { return []; } },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.weekly_plan.view').allowed) return []; return mountSql.all(db, 'plan_weekly_plans.select4', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.weekly_plan.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'plan_weekly_plans.select5', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'plan_weekly_plan', label: 'Weekly work plan (the signed sheet, photographs of the work, notes)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, status FROM plan_weekly_plans WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'plan_weekly_plans.select6', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id }).allowed; if (!at('plan.weekly_plan.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: null, canView: true, canEdit: at('plan.weekly_plan.edit') || at('plan.weekly_plan.record'), locked: ['SUPERSEDED', 'CANCELLED'].includes(r.status) };
   },
 });
 
 // ---- the approval of a delay classification (part 13.05): the planner prepares, the project manager and then the commercial manager approve -----------------------------------------
-const dline = (db, id) => db.prepare('SELECT x.*, p.code, p.name AS pname FROM plan_delays x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const dline = (db, id) => mountSql.get(db, 'plan_delays.select', id);
 workflowTypes.register({
   docType: DELAY_DOC, label: 'Delay classification', processOwner: 'COMMGR', route: (id) => `/plan/delays?id=${id}`,
   describe(db, companyId, id) { const r = dline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code} delay: ${r.title}`, originator: r.requested_by } : null; },
@@ -242,7 +243,7 @@ workflowTypes.register({
 });
 evidenceProviders.register(DELAY_DOC, ({ db, instance }) => {
   const r = dline(db, Number(instance.docId)); if (!r) return { sections: [] };
-  const ev = db.prepare('SELECT entity, COUNT(*) AS n FROM plan_delay_evidence WHERE delay_id = ? AND deleted_at IS NULL GROUP BY entity').all(r.id); const t = r.tia_id ? db.prepare('SELECT completion_before, completion_after, impact_days, schedule_copy_ref FROM plan_tia WHERE id = ?').get(r.tia_id) : null;
+  const ev = mountSql.all(db, 'plan_delay_evidence.select', r.id); const t = r.tia_id ? mountSql.get(db, 'plan_tia.select', r.tia_id) : null;
   const acts = (() => { try { return JSON.parse(r.affected_activities_json ?? '[]'); } catch { return []; } })();
   return { sections: [{ code: 'plan-delay', title: 'Before you approve the classification', kind: 'metrics', items: [
     { label: 'Cause', value: CAUSES[r.cause_category], format: 'text' }, { label: 'Responsibility', value: RESPONSIBILITY[r.responsibility], format: 'text' }, { label: 'Period', value: `${r.start_date} → ${r.end_date} (${r.delay_days} days)`, format: 'text' },
@@ -257,13 +258,13 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'plan_delays', id }],
   summary(db, actor, id) { const s = planOf(db)?.delays; if (!s) return null; try { const r = s.delays.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode}: ${r.title}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = planOf(db)?.delays; if (!s) return []; try { const r = s.delays.get(actor, Number(id)); return [...r.evidence.filter((e) => e.link).map((e) => ({ kind: e.entityLabel.toLowerCase(), label: e.label, to: e.link, direction: 'in' })), ...(r.previous ? [{ kind: 'delay', label: `${r.previous.docNo} (the revision it replaces)`, to: `/plan/delays?id=${r.previous.id}`, direction: 'in' }] : [])]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.delay.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM plan_delays WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.delay.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM plan_delays WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'plan.delay.view').allowed) return []; return mountSql.all(db, 'plan_delays.select2', actor.companyId, `${q}%`, limit).filter((x) => authzOf(db).check(actor, 'plan.delay.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => ({ id: x.id })); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'plan_delays.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'plan_delay', label: 'Delay (photographs, site records, correspondence)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, status FROM plan_delays WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'plan_delays.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id }).allowed; if (!at('plan.delay.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: null, canView: true, canEdit: at('plan.delay.edit'), locked: ['SUPERSEDED', 'CANCELLED', 'REJECTED'].includes(r.status) };
   },

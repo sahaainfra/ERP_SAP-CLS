@@ -9,6 +9,7 @@ import { bindGovernance, createGovernanceService } from './governance.js';
 import { secureRoutes } from './routes.js';
 import { bindSecure, createSecureService } from './service.js';
 import { integrityRegistry } from '../../platform/integrity/index.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -29,7 +30,7 @@ export const sec = {
   resources: ['devices', 'prekeys', 'conversations', 'envelopes', 'policy', 'licences'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sec_devices'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const service = createSecureService({ db });
@@ -37,7 +38,7 @@ export const sec = {
     const gov = createGovernanceService({ db, engine: workflowOf(db) });
     bindGovernance(db, gov);
     const runtime = runtimeOf(db);
-    const companies = () => db.prepare('SELECT id FROM org_companies').all().map((r) => r.id);
+    const companies = () => mountSql.all(db, 'org_companies.select').map((r) => r.id);
     runtime.jobs.register('sec.purge', () => { const out = { expired: 0, metadata: 0, undelivered: 0 }; for (const c of companies()) { const r = service.purge(c); for (const k of Object.keys(out)) out[k] += r[k]; } return out; });
     const router = Router();
     router.use(gate('ff.msg.p0503', 'Secure messaging is'));

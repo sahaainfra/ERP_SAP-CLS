@@ -7,6 +7,7 @@ import { runtimeOf } from '../../platform/runtime/index.js';
 import { createFlagService } from '../core/api.js';
 import { policyRoutes } from './routes.js';
 import { bindPolicies, createPolicyService } from './service.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -32,13 +33,13 @@ export const pol = {
   resources: ['policies', 'versions', 'acknowledgements', 'requirements'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'pol_policies'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const service = createPolicyService({ db });
     bindPolicies(db, service);
     const runtime = runtimeOf(db);
-    const companies = () => db.prepare('SELECT id FROM org_companies').all().map((r) => r.id);
+    const companies = () => mountSql.all(db, 'org_companies.select').map((r) => r.id);
     runtime.jobs.register('pol.cycle', () => { const out = { activated: 0, added: 0, reminded: 0, escalated: 0, reviewNotices: 0 }; for (const c of companies()) { const r = service.cycle(c); for (const k of Object.keys(out)) out[k] += r[k]; } return out; });
     runtime.scheduler.define({ code: 'pol.cycle_hourly', cron: '5 * * * *', jobType: 'pol.cycle', description: 'Hourly: policies that reach their effective date become the one in force, new people get the policies that apply to them, acknowledgement reminders and escalation, review reminders' });
     const router = Router();
