@@ -22,6 +22,12 @@ paths:
       summary: Liveness (public). The process is up.
       responses:
         '200': { description: '{ status: ok }' }
+  /.well-known/assetlinks.json:
+    get:
+      summary: Digital Asset Links (public) naming the Android field app and its signing certificates (PACK-73; ANDROID_APP_PACKAGE and ANDROID_APP_CERT_SHA256)
+      responses:
+        '200': { description: '[{ relation: [delegate_permission/common.handle_all_urls], target: { namespace: android_app, package_name, sha256_cert_fingerprints[] } }]' }
+        '404': { description: no Android app is configured }
   /health/ready:
     get:
       summary: Readiness for ITADM and SYSADM (core.health.view) or a monitoring token in X-Health-Token

@@ -19,7 +19,7 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
 /** A route's identity regardless of how a file spells it: method, full path, parameters as ':'. */
 export const routeKey = (method, path) => `${method.toUpperCase()} ${path.replace(/\{[^}]+\}/g, ':').replace(/:[A-Za-z_][A-Za-z0-9_]*/g, ':').replace(/\/+$/, '')}`;
-const fullPath = (p) => (/^\/(api|health|metrics)(\/|$)/.test(p) ? p : `/api/v1${p}`);
+const fullPath = (p) => (/^\/(api|health|metrics|\.well-known)(\/|$)/.test(p) ? p : `/api/v1${p}`); // PACK-73: /.well-known/assetlinks.json
 
 /** The operations of one OpenAPI file (both the block and the flow styles of the hand-written files). */
 export function operationsOf(text) {

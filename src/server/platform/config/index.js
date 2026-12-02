@@ -48,6 +48,11 @@ const schema = z.object({
   PUSH_VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{86,90}$/, 'must be the public VAPID key (65 bytes, base64url)').optional(),
   PUSH_VAPID_PRIVATE_KEY: z.string().regex(/^[A-Za-z0-9_-]{42,46}$/, 'must be the private VAPID key (32 bytes, base64url)').optional(),
   PUSH_SUBJECT: z.string().min(8).optional(),
+  // PACK-73 (ADR-826): the Android app (Trusted Web Activity) that may open this site full screen. Digital Asset Links at
+  // /.well-known/assetlinks.json name its package and the SHA-256 fingerprints of the certificates that sign it (the Play app-signing key
+  // and, for side-loaded test builds, the upload key). Unset: the route answers 404 and the app shows the browser's address bar.
+  ANDROID_APP_PACKAGE: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,9}$/, 'must be an Android package name such as in.example.erp.field').optional(),
+  ANDROID_APP_CERT_SHA256: z.string().regex(/^([0-9A-F]{2}(:[0-9A-F]{2}){31})(,\s*[0-9A-F]{2}(:[0-9A-F]{2}){31})*$/i, 'must be one or more SHA-256 certificate fingerprints (AA:BB:...: 32 bytes), separated by commas').optional(),
 });
 
 export class ConfigError extends Error {
@@ -106,6 +111,7 @@ export function loadConfig(env = process.env) {
       } : null,
     },
     // Web Push (part 03.06): the application's VAPID key pair; without it a production system offers no push, development makes its own
+    androidApp: c.ANDROID_APP_PACKAGE && c.ANDROID_APP_CERT_SHA256 ? { packageName: c.ANDROID_APP_PACKAGE, fingerprints: c.ANDROID_APP_CERT_SHA256.split(',').map((f) => f.trim().toUpperCase()) } : null,
     push: c.PUSH_VAPID_PUBLIC_KEY && c.PUSH_VAPID_PRIVATE_KEY ? { publicKey: c.PUSH_VAPID_PUBLIC_KEY, privateKey: c.PUSH_VAPID_PRIVATE_KEY, subject: c.PUSH_SUBJECT ?? c.APP_URL ?? 'mailto:admin@example.com' } : null,
   };
   // Audit AUD-DEF-007: an installation is production-like when NODE_ENV or the environment it calls itself (ERP_ENVIRONMENT) is staging
@@ -148,6 +154,9 @@ export function loadConfig(env = process.env) {
     if (prodLike && s3.endpoint && !s3.endpoint.startsWith('https://')) problems.push(`S3_ENDPOINT must use https ${where}.`);
   }
   if (config.storage.delivery === 'redirect' && config.storage.driver !== 's3') problems.push('FILE_DELIVERY=redirect needs STORAGE_DRIVER=s3: only a bucket can issue presigned links.');
+  if (Boolean(c.ANDROID_APP_PACKAGE) !== Boolean(c.ANDROID_APP_CERT_SHA256)) {
+    problems.push('ANDROID_APP_PACKAGE and ANDROID_APP_CERT_SHA256 must be set together (the Android app and the certificates that sign it).');
+  }
   if (Boolean(c.PUSH_VAPID_PUBLIC_KEY) !== Boolean(c.PUSH_VAPID_PRIVATE_KEY)) {
     problems.push('PUSH_VAPID_PUBLIC_KEY and PUSH_VAPID_PRIVATE_KEY must be set together.');
   }
