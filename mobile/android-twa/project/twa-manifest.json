@@ -1,0 +1,60 @@
+{
+  "packageId": "in.example.erp.field",
+  "host": "erp-staging.example.in",
+  "name": "ERP Field",
+  "launcherName": "ERP Field",
+  "display": "standalone",
+  "themeColor": "#1C2530",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#F3F5F7",
+  "enableNotifications": true,
+  "startUrl": "/field?source=twa",
+  "iconUrl": "http://127.0.0.1:4317/icons/icon-512.png",
+  "maskableIconUrl": "http://127.0.0.1:4317/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "erp-field-upload"
+  },
+  "appVersionName": "0.1.0-prototype",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Field Home",
+      "shortName": "Field",
+      "url": "http://127.0.0.1:4317/field",
+      "chosenIconUrl": "http://127.0.0.1:4317/icons/icon-192.png"
+    },
+    {
+      "name": "Scan a code",
+      "shortName": "Scan",
+      "url": "http://127.0.0.1:4317/field/scan",
+      "chosenIconUrl": "http://127.0.0.1:4317/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "unknown",
+  "webManifestUrl": "http://127.0.0.1:4317/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "http://127.0.0.1:4317/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "0.1.0-prototype"
+}
