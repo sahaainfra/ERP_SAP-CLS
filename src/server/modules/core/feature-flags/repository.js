@@ -81,5 +81,15 @@ export function createFlagRepository(db) {
     setDefaultEnabled(id, enabled) {
       db.prepare('UPDATE core_feature_flags SET default_enabled = ? WHERE id = ?').run(enabled ? 1 : 0, id);
     },
+
+    /** PACK-70: the companies of the installation (the go-live matrix asks whether a flag is on for every one of them). */
+    activeCompanyIds() {
+      return db.prepare('SELECT id FROM org_companies WHERE deleted_at IS NULL AND is_active = 1 ORDER BY id').all().map((r) => r.id);
+    },
+
+    /** PACK-70: when a flag's rows last changed (an override made or switched), for the 60-day rule of the go-live matrix. */
+    lastChangedAt(key) {
+      return db.prepare('SELECT MAX(COALESCE(changed_at, created_at)) AS at FROM core_feature_flags WHERE key = ? AND is_active = 1 AND deleted_at IS NULL').get(key)?.at ?? null;
+    },
   };
 }

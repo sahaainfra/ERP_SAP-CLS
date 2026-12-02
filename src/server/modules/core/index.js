@@ -44,6 +44,7 @@ import { createArchitectureService } from './architecture/service.js';
 import { changeRequestRoutes } from './change-requests/routes.js';
 import { createChangeRequestService } from './change-requests/service.js';
 import { featureFlagRoutes } from './feature-flags/routes.js';
+import { createGoLiveMatrix } from './feature-flags/golive.js';
 import { createFlagChanges, createFlagService, isEnabled as flagOn } from './feature-flags/service.js';
 import { financialYearRoutes } from './financial-years/routes.js';
 import { createFinancialYearService, periodReopenHandler } from './financial-years/service.js';
@@ -138,7 +139,7 @@ export const core = {
     api.use('/core', aboutRoutes(createAboutService({ db, config, buildInfo })));
     api.use('/core', architectureRoutes(createArchitectureService({ modules, isFlagOn })));
     api.use('/core', integrityRoutes(createIntegrityService({ db, isFlagOn }), opts));
-    api.use('/core', featureFlagRoutes(flags, { ...opts, changes: createFlagChanges({ db }) }));
+    api.use('/core', featureFlagRoutes(flags, { ...opts, changes: createFlagChanges({ db }), goLive: createGoLiveMatrix({ db, environment: config.environment }) }));
     api.use('/core', displaySettingsRoutes(settings));
 
     // Event bus, jobs and schedules (part 01.04): hidden while ff.core.p0104 is OFF for the company.

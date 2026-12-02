@@ -524,6 +524,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/core/feature-flags/changes/:id/cancel', g: 'permission', k: 'core.flag.configure', s: 'parseCancel', scope: 'company', rate: 'write', audit: true },
   { m: 'PATCH', p: '/api/v1/core/feature-flags/:key', g: 'permission', k: 'core.flag.configure', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/core/feature-flags/evaluate', g: 'self', k: null, s: null, scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/core/feature-flags/go-live', g: 'permission', k: 'core.flag.view', s: 'parseGoLive', scope: 'company', rate: 'read', audit: false }, // PACK-70 (ff.core.pack70)
   { m: 'GET', p: '/api/v1/core/files', g: 'record', k: null, s: null, scope: 'project', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/core/files', g: 'record', k: null, s: null, scope: 'project', rate: 'write', audit: true },
   { m: 'DELETE', p: '/api/v1/core/files/:id', g: 'record', k: null, s: null, scope: 'project', rate: 'write', audit: true },

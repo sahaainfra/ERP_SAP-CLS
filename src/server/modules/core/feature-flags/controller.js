@@ -1,8 +1,13 @@
+import { parseGoLive } from './validators.js';
 import { parseCancel, parseChangeId, parseChangeList, parseDecision, parseEvaluate, parseKey, parseList, parsePatch } from './validators.js';
 
 /** Thin HTTP layer (BR-01): parse input, call the service, format output. No business rules here. */
-export function createFlagController(service, changes = null) {
+export function createFlagController(service, changes = null, goLive = null) {
   return {
+    goLive(req, res) {
+      const q = parseGoLive(req.query);
+      res.json({ data: goLive.matrix(req.actor, { companyId: q.company_id }) });
+    },
     changes(req, res) {
       res.json({ data: changes.list(req.actor, parseChangeList(req.query)) });
     },
