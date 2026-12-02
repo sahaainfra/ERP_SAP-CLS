@@ -4503,6 +4503,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/qa/ratings', g: 'permission', k: 'qa.dashboard.view', s: 'parseRatingsQ', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/qa/projects', g: 'permission', k: 'qa.inspection.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/health/live', g: 'infra', k: null, s: null, scope: 'none', rate: 'read', audit: false },
+  { m: 'GET', p: '/.well-known/assetlinks.json', g: 'infra', k: null, s: null, scope: 'none', rate: 'read', audit: false }, // PACK-73: Digital Asset Links for the Android app
   { m: 'GET', p: '/health/ready', g: 'infra', k: null, s: null, scope: 'none', rate: 'read', audit: false },
   { m: 'GET', p: '/metrics', g: 'infra', k: null, s: null, scope: 'none', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/hira/summary', g: 'permission', k: 'hse.hira.view', s: 'parseProjectQ', scope: 'company', rate: 'read', audit: false },

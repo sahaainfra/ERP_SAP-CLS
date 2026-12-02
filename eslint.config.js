@@ -7,7 +7,7 @@ import kpiInFormGrid from './eslint-rules/kpi-in-form-grid.js';
 import pageHeaderRequired from './eslint-rules/page-header-required.js';
 
 export default [
-  { ignores: ['node_modules/**', 'dist/**', '.deploy*/**', 'artifacts/**', 'coverage/**', 'reports/**', 'data/**', 'test-results/**', 'playwright-report/**'] },
+  { ignores: ['node_modules/**', 'dist/**', '.deploy*/**', 'artifacts/**', 'coverage/**', 'reports/**', 'data/**', 'test-results/**', 'playwright-report/**', 'mobile/capacitor/android/app/src/main/assets/**'] }, // PACK-73: the copy of dist inside the Capacitor prototype
   js.configs.recommended,
   {
     languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { ...globals.node } },

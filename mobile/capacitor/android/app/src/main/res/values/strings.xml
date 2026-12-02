@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ERP Field</string>
+    <string name="title_activity_main">ERP Field</string>
+    <string name="package_name">in.example.erp.field</string>
+    <string name="custom_url_scheme">in.example.erp.field</string>
+</resources>

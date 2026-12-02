@@ -1368,3 +1368,31 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - *Decision 3: the ratchet follows.* `MOUNT_SQL_CEILING` goes from 440 (31 modules) to `{ portal: 2 }`, the two being a `RegExp.exec` and `service.prepare()` counted by the pattern. A new test checks that every statement a mount file names exists in its repository and that none there is unused.
 - *Decision 4: the clones the duplicate report found first go to shared helpers.* `platform/http/doc-routes.js` (the standard document routes, three byte-identical copies in ctr and rmc) and `platform/list/export-route.js` (the list-export handler, 13 identical copies in hr and bd); all 5,326 routes are registered as before, in the same order. jscpd could not be run here (running a downloaded package was refused), so the report comes from a line-window detector without a dependency; it finds fewer clones than a token-based tool.
 - *Consequences.* No behaviour, route, permission, schema or dependency change. A statement used only by a mount file is still SQL in the module, now in the right layer; moving the mount files' adapters into services stays possible one module at a time.
+
+**ADR-826 The field app goes to Android as a Trusted Web Activity of the PWA; Capacitor only if background location becomes a requirement (PACK-73).**
+- *Context.* Site teams install apps from the Play Store more easily than from a browser's install prompt. The field app is already a PWA (03.06): manifest, service worker, offline engine (04.15, PACK-66), camera with EXIF, one-shot location, Web Push and QR scanning. The question is how to package it, Trusted Web Activity (TWA) or Capacitor, and whether a wrapper gives better background location and camera reliability.
+- *Comparison:*
+
+| | TWA (android-browser-helper, Bubblewrap) | Capacitor (WebView with native plugins) |
+|---|---|---|
+| What runs | The PWA itself, in the user's Chrome, full screen once `/.well-known/assetlinks.json` matches the app's key | The web code in the system WebView, bundled or loaded from `server.url`, with native plugins |
+| Offline, service worker | Unchanged; the same service worker and offline engine | Assets bundled in the APK; the PWA's service worker and its update flow are not what Capacitor relies on |
+| Push | Web Push as today (notification delegation to the app) | Web Push does not work in a WebView; needs Firebase Cloud Messaging and a native plugin |
+| Camera | Web camera as today (`platform/device/camera.js`) | Native camera plugin available; the web camera also works |
+| Location | Foreground only (location delegation), as today | Foreground plugin; background location only with a community plugin, a foreground service and a Play declaration |
+| Biometric | WebAuthn / passkeys through Chrome | Native biometric plugins (community) |
+| Files | File input and downloads as in Chrome | Native filesystem plugin |
+| Code and maintenance | About 10 generated files; web changes ship with a web deploy, no store review; a yearly target-SDK bump | A native project, a plugin set and a Capacitor major each year; native changes need a store release; two runtimes to test |
+| Play Store | A TWA is a normal app listing; it must meet quality and policy like any app | The same; background location adds the "access location in the background" declaration, a core-feature justification, an in-app disclosure and review |
+| Licences | Apache-2.0 (android-browser-helper, Bubblewrap) | MIT (Capacitor) |
+
+- *Decision 1: a TWA first.* It ships the PWA site teams already use: one code base, offline and push unchanged, updates without a store release. `/.well-known/assetlinks.json` is served from configuration (`ANDROID_APP_PACKAGE`, `ANDROID_APP_CERT_SHA256`), so each installation names its own package and signing keys. The project is generated from the app's own manifest by `mobile/android-twa/generate.mjs`.
+- *Decision 2: Capacitor only on a real need.* Use it if the business needs location in the background, for example tracking a vehicle or a guard round. That is also an HR, privacy and DPDP decision about tracking people, with explicit consent, and Play reviews it. Until someone owns that requirement, the Capacitor shell in `mobile/capacitor` stays a prototype.
+- *Decision 3: no wrapper for camera reliability.* The camera problems seen in the field are handled in the web layer: downscaling, EXIF, low-bandwidth mode (03.06). Both wrappers use the same Chrome engine for the web camera.
+- *Prototype evidence.*
+  - **Generated:** both projects, from the repository and the npm registry.
+  - **Not built:** both stop where Gradle resolves the Android Gradle Plugin from Google's Maven (`dl.google.com`), which this environment's network refuses (D-971). Build them on a machine with Google Maven access with `./gradlew assembleDebug`, then sign with an upload key.
+  - **Not published:** out of scope.
+- *Consequences.*
+  - **No change by default:** nothing changes for an installation until both settings are configured; the route answers 404 until then.
+  - **Before a listing:** the owner chooses the package name, creates the upload key (Play App Signing), puts both fingerprints in the configuration, and reviews the Play listing and data-safety form.

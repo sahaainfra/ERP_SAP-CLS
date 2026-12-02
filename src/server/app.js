@@ -11,7 +11,7 @@ import { elevationLogger } from './modules/iam/privileged/elevation.js';
 import { recordSecurityEvent } from './platform/audit/index.js';
 import { identityOf } from './platform/identity/index.js';
 import { authzOf } from './platform/authz/index.js';
-import { HttpError, errorHandler, forbidden, unauthorized } from './platform/http/errors.js';
+import { HttpError, errorHandler, forbidden, notFound, unauthorized } from './platform/http/errors.js';
 import { onboardingGate } from './platform/http/onboarding.js';
 import { createLogger, setAppLogger } from './platform/http/logger.js';
 import { instrumentDb } from './platform/observability/dbstats.js';
@@ -70,6 +70,16 @@ export function createApp({ config, db, logger = createLogger(), buildInfo = loa
 
   const storage = storagePath ?? config.storagePath ?? (config.databasePath === ':memory:' ? tmpdir() : join(ROOT, 'data'));
   app.get('/health/live', (_req, res) => res.json({ status: 'ok' }));
+
+  // PACK-73 (ADR-826): Digital Asset Links, so the Android field app (a Trusted Web Activity) may open this site full screen. Public by
+  // nature (Android fetches it without a session); it says only which app package and signing certificates belong to this site.
+  app.get('/.well-known/assetlinks.json', (_req, res, next) => {
+    if (!config.androidApp) return next(notFound('No Android app is linked to this site.'));
+    res.set('cache-control', 'public, max-age=3600').json([{
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: { namespace: 'android_app', package_name: config.androidApp.packageName, sha256_cert_fingerprints: config.androidApp.fingerprints },
+    }]);
+  });
 
   // Readiness shows which dependency is down, so it is restricted: ITADM/SYSADM, or a monitoring token.
   // PACK-57: readiness also asks ClamAV (required in staging and production) and, with STORAGE_DRIVER=s3, the bucket

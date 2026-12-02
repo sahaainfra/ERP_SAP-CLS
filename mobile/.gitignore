@@ -1,0 +1,13 @@
+# PACK-73 prototypes: commit the generated project sources, never build output, copied web assets or signing keys
+node_modules/
+.gradle/
+build/
+local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+capacitor/android/app/src/main/assets/public/
+capacitor/android/app/src/main/assets/capacitor.config.json
+capacitor/android/app/src/main/assets/capacitor.plugins.json
+capacitor/android/capacitor-cordova-android-plugins/

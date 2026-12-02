@@ -1,0 +1,14 @@
+{
+  "appId": "in.example.erp.field",
+  "appName": "ERP Field",
+  "webDir": "../../dist",
+  "server": {
+    "url": "https://erp-staging.example.in/field",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
