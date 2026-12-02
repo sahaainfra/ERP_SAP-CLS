@@ -1,0 +1,30 @@
+✔ T-01 the weeks add up; scenarios move collections later and payments earlier (2.004097ms)
+✔ AC-01 the 13-week forecast from the source modules, published by the CFO; treasury; priorities; variance; project cash curve (3784.527874ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5267.341426
+✔ T-01 the weeks add up; scenarios move collections later and payments earlier (2.070697ms)
+✔ AC-01 the 13-week forecast from the source modules, published by the CFO; treasury; priorities; variance; project cash curve (3122.640883ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5084.363414
+✔ T-01 the weeks add up; scenarios move collections later and payments earlier (2.476808ms)
+✔ AC-01 the 13-week forecast from the source modules, published by the CFO; treasury; priorities; variance; project cash curve (3475.212914ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5118.082103

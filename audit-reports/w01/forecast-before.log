@@ -1,0 +1,30 @@
+✔ T-01 the weeks add up; scenarios move collections later and payments earlier (2.310939ms)
+✖ AC-01 the 13-week forecast from the source modules, published by the CFO; treasury; priorities; variance; project cash curve (3090.935025ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4522.893228
+
+✖ failing tests:
+
+test at tests/cf-p2313.test.js:25:1
+✖ AC-01 the 13-week forecast from the source modules, published by the CFO; treasury; priorities; variance; project cash curve (3090.935025ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(by('PAYROLL').every((l) => l.outflow === 100000))
+  
+      at TestContext.<anonymous> (file:///workspace/ERP_SAP-CLS/tests/cf-p2313.test.js:54:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

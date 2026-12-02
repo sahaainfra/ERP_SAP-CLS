@@ -1,0 +1,69 @@
+
+> erp-sap-cls@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+scripts/anonymise_db.mjs(74,87): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(89,28): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(95,28): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(96,33): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(97,31): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(98,31): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(99,35): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(100,32): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(101,32): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(102,35): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(103,32): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(103,73): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(105,32): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(106,34): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(106,81): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(107,33): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(108,37): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(108,68): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(108,96): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(143,28): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(149,23): error TS2538: Type 'NonSharedUint8Array' cannot be used as an index type.
+scripts/anonymise_db.mjs(149,23): error TS2538: Type 'bigint' cannot be used as an index type.
+scripts/anonymise_db.mjs(160,37): error TS2345: Argument of type 'SQLOutputValue' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+scripts/anonymise_db.mjs(173,7): error TS2554: Expected 0 arguments, but got 1.
+scripts/hosting_cost.mjs(53,38): error TS2365: Operator '+' cannot be applied to types 'number' and 'string | number'.
+scripts/hosting_cost.mjs(54,48): error TS2339: Property 'toFixed' does not exist on type 'string | number'.
+  Property 'toFixed' does not exist on type 'string'.
+scripts/i18n_hardcoded.mjs(34,180): error TS2322: Type '{ meta: { type: string; schema: any[]; }; create(context: any): { Property(node: any): void; CallExpression(node: any): void; }; }' is not assignable to type 'RuleDefinition<RuleDefinitionTypeOptions>'.
+  The types of 'meta.type' are incompatible between these types.
+    Type 'string' is not assignable to type 'RuleType'.
+src/server/modules/ai/gateway.js(397,63): error TS2339: Property 'given' does not exist on type '{ text: any; label: string; aiGenerated: boolean; verify: boolean; unsure: boolean; sources: any; meta: any; feature: any; model: any; tokens: { in: number; out: number; }; cost: number; logId: any; requestRef: `${string}-${string}-${string}-${string}-${string}`; } | { ...; }'.
+  Property 'given' does not exist on type '{ text: any; label: string; aiGenerated: boolean; verify: boolean; unsure: boolean; sources: any; meta: any; feature: any; model: any; tokens: { in: number; out: number; }; cost: number; logId: any; requestRef: `${string}-${string}-${string}-${string}-${string}`; }'.
+src/server/modules/ai/gateway.js(397,103): error TS2339: Property 'given' does not exist on type '{ text: any; label: string; aiGenerated: boolean; verify: boolean; unsure: boolean; sources: any; meta: any; feature: any; model: any; tokens: { in: number; out: number; }; cost: number; logId: any; requestRef: `${string}-${string}-${string}-${string}-${string}`; } | { ...; }'.
+  Property 'given' does not exist on type '{ text: any; label: string; aiGenerated: boolean; verify: boolean; unsure: boolean; sources: any; meta: any; feature: any; model: any; tokens: { in: number; out: number; }; cost: number; logId: any; requestRef: `${string}-${string}-${string}-${string}-${string}`; }'.
+src/server/modules/pay/settle.js(424,82): error TS2345: Argument of type '{ lang: any; letterhead: { legalName: any; gstin: any; pan: any; address: any; }; title: string; docNo: string; date: string; approved: boolean; fields: any[][]; table: { columns: ({ key: string; label: any; width: number; align?: undefined; } | { ...; })[]; rows: any[]; }; totals: any[][]; notes: any[]; signatures:...' is not assignable to parameter of type '{ lang?: string; letterhead: { legalName: string; gstin?: string; pan?: string; address?: string; lines?: string[]; }; title: string; docNo?: string; date?: string; approved?: boolean; fields?: [string, string][]; ... 5 more ...; printedOn?: string; }'.
+  Types of property 'fields' are incompatible.
+    Type 'any[][]' is not assignable to type '[string, string][]'.
+      Type 'any[]' is not assignable to type '[string, string]'.
+        Target requires 2 element(s) but source may have fewer.
+src/server/modules/pay/settle.js(493,31): error TS2345: Argument of type '{ lang: any; letterhead: { legalName: any; gstin: any; pan: any; address: any; }; title: string; docNo: string; date: string; approved: boolean; fields: any[][]; table: { columns: ({ key: string; label: any; width: number; align?: undefined; } | { ...; })[]; rows: any[]; }; totals: any[][]; notes: any[]; signatures:...' is not assignable to parameter of type '{ lang?: string; letterhead: { legalName: string; gstin?: string; pan?: string; address?: string; lines?: string[]; }; title: string; docNo?: string; date?: string; approved?: boolean; fields?: [string, string][]; ... 5 more ...; printedOn?: string; }'.
+  Types of property 'fields' are incompatible.
+    Type 'any[][]' is not assignable to type '[string, string][]'.
+      Type 'any[]' is not assignable to type '[string, string]'.
+        Target requires 2 element(s) but source may have fewer.
