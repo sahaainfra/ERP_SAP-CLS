@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { notFound } from '../../platform/http/errors.js';
 import * as v from './validators.js';
+import { documentRoutes } from '../../platform/http/doc-routes.js';
 
 /** /api/v1/ctr: client contracts, clauses, obligations, milestones and amendments (part 21.01), later the rest of the contracts module. Each part behind its own flag. */
 export function ctrRoutes(svc, { idempotent, idempotentRequired, flags, parts = {} }) {
@@ -8,22 +9,7 @@ export function ctrRoutes(svc, { idempotent, idempotentRequired, flags, parts = 
   const file = (res, out) => res.status(200).set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' }).send(out.buffer);
   const { contracts, clauses, obligations, milestones, amendments } = svc; const q = (req) => req.query;
   r.use((req, _res, next) => (flags.isOn(req.actor, 'ff.ctr.p2101') ? next() : next(notFound('Contract management is not enabled for your company yet.'))));
-  const doc = (path, s, parseCreate, parseUpdate) => {
-    r.get(`${path}/options`, (req, res) => ok(res, s.options(req.actor)));
-    r.get(`${path}/export`, (req, res) => file(res, s.exportCsv(req.actor)));
-    r.post(`${path}/import`, idempotentRequired, (req, res) => ok(res, s.importRows(req.actor, { rows: Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 500) : [] }), 201));
-    r.get(path, (req, res) => res.json(s.list(req.actor, q(req))));
-    r.post(path, idempotentRequired, (req, res) => ok(res, s.create(req.actor, parseCreate(req.body)), 201));
-    r.get(`${path}/:id`, (req, res) => ok(res, s.get(req.actor, pid(req))));
-    r.patch(`${path}/:id`, idempotent, (req, res) => ok(res, s.update(req.actor, pid(req), parseUpdate(req.body))));
-    r.delete(`${path}/:id`, (req, res) => ok(res, s.remove(req.actor, pid(req))));
-    r.post(`${path}/:id/submit`, idempotentRequired, (req, res) => ok(res, s.submit(req.actor, pid(req)), 202));
-    r.post(`${path}/:id/withdraw`, idempotent, (req, res) => ok(res, s.withdraw(req.actor, pid(req), v.parseReason(req.body))));
-    r.post(`${path}/:id/cancel`, idempotent, (req, res) => ok(res, s.cancel(req.actor, pid(req), v.parseReason(req.body))));
-    r.post(`${path}/:id/amend`, idempotent, (req, res) => ok(res, s.amend(req.actor, pid(req), v.parseReason(req.body))));
-    r.get(`${path}/:id/history`, (req, res) => ok(res, s.history(req.actor, pid(req))));
-    r.get(`${path}/:id/print`, (req, res) => file(res, s.print(req.actor, pid(req))));
-  };
+  const doc = documentRoutes(r, { ok, file, pid, idempotent, idempotentRequired, parseReason: v.parseReason });
   r.get('/contracts/prefill', (req, res) => ok(res, contracts.prefill(req.actor, v.parsePrefillQ(q(req)).projectId)));
   doc('/contracts', contracts, v.parseContractCreate, v.parseContractUpdate);
   r.post('/contracts/:id/clauses', idempotentRequired, (req, res) => ok(res, clauses.add(req.actor, pid(req), v.parseClause(req.body)), 201));
