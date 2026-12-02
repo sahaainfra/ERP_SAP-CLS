@@ -1,6 +1,6 @@
 # Threat model
 
-Part 02.07, FR-07; reviewed 2026-11-25 after the technical audit (AUD-DEF-006) for the platform as built through part 30.10. A model of the platform in STRIDE form, with the control that answers each threat and where it is tested. It is reviewed when a part adds an entry point (a socket server, a mobile sync, a public form) or a trust boundary (a new connector, a payment gateway). OWASP ASVS level 2 is the target; the accepted deviations are in `DECISIONS.md` and `DEFECTS.md`.
+Part 02.07, FR-07; reviewed 2026-11-25 after the technical audit (AUD-DEF-006) for the platform as built through part 30.10, and again on 2026-12-02 (PACK-72) for the public repository and the pen-test scope (`security/PENTEST_SCOPE.md`, `security/ASVS_L2_MAPPING.md`). A model of the platform in STRIDE form, with the control that answers each threat and where it is tested. It is reviewed when a part adds an entry point (a socket server, a mobile sync, a public form) or a trust boundary (a new connector, a payment gateway). OWASP ASVS level 2 is the target; the accepted deviations are in `DECISIONS.md` and `DEFECTS.md`.
 
 ## What is protected
 
@@ -14,8 +14,8 @@ People's identities and credentials, the construction, financial and HR records 
 
 ## Entry points
 
-- **The REST API** under `/api/v1`. It has 5,186 routes, each declared in `platform/security/route-policy.js` (`npm run erp:route-check`).
-- **The 42 public routes.** They answer without a session:
+- **The REST API** under `/api/v1`. It has 5,326 routes in 49 modules (2026-12-02), each declared in `platform/security/route-policy.js` (`npm run erp:route-check`): permission 4,806, own account 266, record rules 205, public 45, infrastructure 4.
+- **The 45 public routes** (42 at the 2026-11-25 review; the list is in `security/PENTEST_SCOPE.md` §10). They answer without a session:
   - sign-in, second step and password reset;
   - invitations;
   - portal invitation, activation and supplier registration (25.x);
@@ -25,7 +25,7 @@ People's identities and credentials, the construction, financial and HR records 
     - offer links (07.02);
     - document verification by QR code (04.12);
     - generated files;
-  - incoming connector webhooks (signed).
+  - incoming connector webhooks (signed) and the biometric device endpoint (`iclock`, by device serial).
 - **The real-time socket server** (`platform/realtime/socket.js`, Socket.IO). An optional Redis adapter is used when `REDIS_URL` is set.
 - **The public API for API clients**, with keys, tiers and outgoing webhooks (29.03), and the **business connectors** for banks, Tally, biometrics and telematics (29.02).
 - **The offline field sync** of the phone (04.15).
@@ -57,6 +57,20 @@ People's identities and credentials, the construction, financial and HR records 
 | **Denial of service** and misuse by an API client | A key per client (service account with scopes; write scopes need a director's approval), rate tiers of 60, 300 or 1,200 calls a minute, the secret shown once (a hint is kept), calls, errors and throttles counted per day and endpoint, approvals audited | `admin-api-platform` (29.03) |
 | **Background work**: a job acting for a person with more rights than they have | Work for a person runs with that person's grants and only while they can sign in | `security-api` FR-02 |
 
+## The repository is public (PACK-W0-01 / W0-03, reviewed in PACK-72)
+
+The repository `github.com/sahaainfra/ERP_SAP-CLS` has been **public since about 2026-11-26** (D-010). The design assumes an attacker has the source code, the route policy, the infrastructure code and the full git history. Security must not depend on any of them being secret, and it does not: secrets come from the environment and the vault, and every control is enforced on the server. The decision itself is not recorded as an ADR; this section records what it changes.
+
+| Threat (STRIDE) | Control | Status / where checked |
+|---|---|---|
+| **Information disclosure** of secrets through the code or its **history** | Secrets never in the tree (CI secret scan); `infra/environments/*.env` hold non-secret configuration only (PACK-58 secrets check) | PACK-72 scanned every added line of all 930 commits (5,036,310 lines) with the repository's patterns: 6 hits, all test fixtures or AWS's documentation example key, no real credential. No `.env`, key, certificate or database file was ever committed |
+| **Information disclosure** of the attack surface: route policy, OpenAPI, infrastructure (Terraform, Ansible, nginx), runbooks | Accepted: the surface is the same for anyone; it is also what the tester needs. Host names in `infra/` are placeholders (`example.in`) | Owner: do not commit real host names, IP addresses or account ids |
+| **Tampering** with the code: a direct push or force push to `main` | Branch protection or a ruleset on `main` (required checks, a review, no force push) | **GAP D-010**: `main` is not protected (no rulesets, protection 404 on 2026-12-02); the ruleset is written in `RELEASE.md` §2 |
+| **Elevation of privilege** through CI: a pull request from a fork reaches deploy secrets or registry write | CI runs `pull_request` (not `pull_request_target`) with `contents: read`; `release.yml` runs only for a successful CI run of a **push** to this repository's `main` | **D-968, fixed in PACK-72**: until then the release trusted any successful CI run whose head branch was named `main`, a fork's included, and checked out that commit with `packages: write`. Guarded by `tests/release-workflow.test.js`. The owner also keeps "Require approval for all outside collaborators" on for fork workflows |
+| **Spoofing / tampering** through leaked credentials pushed later | GitHub secret scanning and push protection | **GAP D-970**: secret scanning, push protection and Dependabot security updates are disabled (2026-12-02); the repository's own scan runs in CI only |
+| **Repudiation / disclosure**: no channel to report a vulnerability privately | A `SECURITY.md` with a private reporting route (GitHub private vulnerability reporting or a mailbox) | **GAP D-970**: no `SECURITY.md`; no licence file (an owner decision, not a security control) |
+| **Elevation of privilege** through a dependency | `npm audit` (high and critical block) in CI `security`, lock file, CodeQL; Dependency review on pull requests | `npm audit` 0 (2026-12-02); Dependency review cannot run while Dependency graph is off (D-970) |
+
 ## Known gaps
 
 Recorded in `DEFECTS.md`:
@@ -66,13 +80,21 @@ Recorded in `DEFECTS.md`:
 - **Single instance.** In-memory state, socket rooms included, assumes one instance unless the Redis adapter is configured.
 - **D-031.** No anti-virus (ClamAV) is connected in this environment.
 - **D-815.** The container image is defined but has not been scanned here.
-- **D-812.** No independent penetration test has been done.
+- **D-812.** No independent penetration test has been done; the scope pack for a CERT-In empanelled tester is `security/PENTEST_SCOPE.md` (PACK-72).
+- **D-961, D-964.** The governed BI routes are not audited (`POST /bi/governed/query`, `POST /bi/governed/reports/:id/run`), and the `/bi/governed` page declares no permission.
+- **D-969.** The password policy defaults (minimum length 10, 90-day expiry with history) are below or against ASVS L2 (12 characters, no forced rotation).
+- **D-010, D-970.** Public repository settings: `main` is unprotected; secret scanning, push protection and Dependabot are off; there is no `SECURITY.md`.
 
-**To verify at the next review.** These were not checked in the 2026-11-25 review:
+**Checked on 2026-12-02 (PACK-72), from the schema and the code. The pen test confirms the behaviour:**
 
-- the expiry, single use and storage (hashed or not) of the token links: approval, vendor quotation and purchase order, offer;
-- the isolation of external portal identities from internal ones.
+- **Token links** are stored only as hashes, and each has an expiry:
+  - approval: `wf_link_tokens.token_hash`, `expires_at`, and `status` ISSUED, USED, EXPIRED or REVOKED, so single use;
+  - offer: `hr_offers.token_hash`, `valid_until`, and a `response` once answered;
+  - vendor quotation: `proc_rfq_vendors.token_hash`, `token_expires`, `token_used_at`;
+  - purchase order: `proc_purchase_orders.ack_token_hash`, `ack_expires`. Reusable until it expires, by design: acknowledge, dispatch and milestones;
+  - invitations, password resets and refresh tokens: hashed, with unique indexes.
+- **External portal identities** are a separate store, `ptl_accounts`, with their own password hash, TOTP with a replay counter, lockout and invitation expiry, per company and partner. They use their own hashed bearer sessions (`ptl_sessions`) and their own router under `/api/v1/portal`. The tester checks that a portal token is refused by internal routes and the reverse (`security/PENTEST_SCOPE.md` §3).
 
 ## Review
 
-Next review: before the first production go-live (with the penetration test, D-812), and when a new public route, connector or portal is added.
+Next review: with the penetration test's report (D-812), before the first production go-live, and when a new public route, connector, portal or CI workflow with secrets is added.

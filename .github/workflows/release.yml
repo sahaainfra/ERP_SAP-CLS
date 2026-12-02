@@ -27,8 +27,14 @@ concurrency:
 jobs:
   image:
     name: build the image once and push it
-    # only a green CI run on main, or a manual release
-    if: github.event_name == 'workflow_dispatch' && inputs.rollback == '' || github.event.workflow_run.conclusion == 'success'
+    # only a green CI run of a push to this repository's main, or a manual release. PACK-72 (D-968): `branches: [main]` above matches the
+    # HEAD BRANCH of the CI run, which for a pull request from a fork is the fork's branch name (a fork's "main" passes), and that CI run
+    # executes the fork's own ci.yml; without the event and repository checks a fork's commit was checked out, built and pushed with
+    # packages: write, and deployed with the environment's SSH key once STAGING_URL is set.
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.rollback == '' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
