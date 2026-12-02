@@ -76,12 +76,12 @@ test at tests/client-route-permissions.test.js:23:1
 ✖ BR-AUD-019 every client page either declares a permission or is open by design (4.020633ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  
+
   + [
   +   'bi: /bi/governed'
   + ]
   - []
-  
+
       at TestContext.<anonymous> (file:///workspace/ERP_SAP-CLS/tests/client-route-permissions.test.js:32:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)

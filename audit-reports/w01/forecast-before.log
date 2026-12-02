@@ -14,9 +14,9 @@
 test at tests/cf-p2313.test.js:25:1
 ✖ AC-01 the 13-week forecast from the source modules, published by the CFO; treasury; priorities; variance; project cash curve (3090.935025ms)
   AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
-  
+
     assert.ok(by('PAYROLL').every((l) => l.outflow === 100000))
-  
+
       at TestContext.<anonymous> (file:///workspace/ERP_SAP-CLS/tests/cf-p2313.test.js:54:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
