@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import '../src/server/modules/registry.js';
 import { memoryDb, setupCompany, startApi } from './helpers.js';
 import { migrateDown, migrateUp } from '../src/server/platform/db/index.js';
@@ -26,7 +26,9 @@ test('migration 485: G5-G8 accepted by the schema; the rows and criteria of G1-G
   const gid = Number(db.prepare("INSERT INTO hr_gates (company_id, code, name, catalogue_version) VALUES (1, 'G2', 'Workforce-First Gate', 'x')").run().lastInsertRowid);
   db.prepare("INSERT INTO hr_gate_criteria (company_id, gate_id, code, title, kind, sort_order) VALUES (1, ?, 'G2-DEF', 'Defects', 'DEFECTS', 1)").run(gid);
   db.prepare("INSERT INTO hr_gates (company_id, code, name, catalogue_version) VALUES (1, 'G6', 'Extended Enterprise Gate', 'x')").run();
-  assert.equal(migrateDown(db, 1)[0], '20261229000485_gates_g5_g8');
+  // roll back to before 485, whatever came after it (PACK-69 added 486)
+  const after485 = readdirSync(new URL('../migrations/', import.meta.url)).filter((f) => f.endsWith('.up.sql') && f >= '20261229000485').length;
+  assert.equal(migrateDown(db, after485).at(-1), '20261229000485_gates_g5_g8');
   assert.deepEqual(db.prepare('SELECT id, code FROM hr_gates').all().map((r) => [r.id, r.code]), [[gid, 'G2']], 'down keeps G1-G4 with their ids, removes G5-G8');
   assert.throws(() => db.prepare("INSERT INTO hr_gates (company_id, code, name, catalogue_version) VALUES (1, 'G6', 'x', 'x')").run(), /CHECK/);
   migrateUp(db);
