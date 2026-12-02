@@ -1,4 +1,5 @@
 import { test, after } from 'node:test';
+import { readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import '../src/server/modules/registry.js';
 import { publishEvent } from '../src/server/platform/events/index.js';
@@ -25,7 +26,8 @@ const live = (r) => r.t.api.db.prepare("SELECT threshold_pct AS t, status FROM b
 
 test('migration 486: the alerts table goes down and comes back; one live alert per project, cost code and threshold', () => {
   const db = memoryDb();
-  assert.equal(migrateDown(db, 1)[0], '20261229000486_bud_cost_alerts');
+  const after486 = readdirSync(new URL('../migrations/', import.meta.url)).filter((f) => f.endsWith('.up.sql') && f >= '20261229000486').length; // PACK-70 added 487
+  assert.equal(migrateDown(db, after486).at(-1), '20261229000486_bud_cost_alerts');
   assert.equal(db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'bud_cost_alerts'").get(), undefined);
   migrateUp(db);
   db.exec('PRAGMA foreign_keys = OFF');

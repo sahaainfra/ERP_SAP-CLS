@@ -57,6 +57,10 @@ export function useFeatureFlag(key) {
 export function useFlagChanges(enabled = true) {
   return useQuery({ queryKey: [...queryKeys.core.flags.all, 'changes'], queryFn: async () => (await api.get('/core/feature-flags/changes')).data, enabled });
 }
+/** PACK-70 (ff.core.pack70): the go-live enablement matrix of the company; 404 while the flag is off. */
+export function useGoLiveMatrix() {
+  return useQuery({ queryKey: [...queryKeys.core.flags.all, 'go-live'], queryFn: async () => (await api.get('/core/feature-flags/go-live')).data, retry: false });
+}
 /** Approve or reject a flag change (core.flag.approve, never one's own), or cancel one's own request. */
 export function useFlagChangeAction() {
   const qc = useQueryClient();

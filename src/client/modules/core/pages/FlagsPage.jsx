@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ApiError } from '../../../platform/api/index.js';
-import { fetchAllFlags, useFeatureFlag, useFlagChangeAction, useFlagChanges, useFlagKeys, useFlagList, useSetFlag } from '../api/index.js';
+import { fetchAllFlags, useFeatureFlag, useFlagChangeAction, useFlagChanges, useGoLiveMatrix, useFlagKeys, useFlagList, useSetFlag } from '../api/index.js';
 import { formatDateTime, levelLabel, toCsv } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
@@ -113,6 +113,47 @@ function PendingChanges({ session }) {
   );
 }
 
+/** PACK-70 (ff.core.pack70): what the company still has to switch on or off before go-live, the flags on whose dependencies are off,
+ * and the flags that have been on everywhere long enough to become code. Hidden while the flag is off (the server answers 404). */
+const GAP_ORDER = { DEPENDENCY: 0, ENABLE: 1, DISABLE: 2 };
+function GoLiveMatrix() {
+  const t = useT('core');
+  const q = useGoLiveMatrix();
+  if (q.error?.status === 404 || q.isPending) return null;
+  if (q.isError) return <ErrorBox error={q.error} onRetry={q.refetch} />;
+  const m = q.data; const gaps = m.rows.filter((r) => r.gap).sort((a, b) => GAP_ORDER[a.gap] - GAP_ORDER[b.gap] || a.key.localeCompare(b.key));
+  return (
+    <section aria-labelledby="golive-title" className="card" data-testid="flag-golive" data-ready={m.summary.ready ? '1' : '0'}>
+      <h2 id="golive-title">{t('flags.golive.title')}</h2>
+      <p className="muted">{t('flags.golive.body', { env: m.environment })}</p>
+      <ul className="inline-list" data-testid="golive-summary">
+        <li>{t('flags.golive.flags', { n: m.summary.flags })}</li><li>{t('flags.golive.toEnable', { n: m.summary.toEnable })}</li>
+        <li>{t('flags.golive.toDisable', { n: m.summary.toDisable })}</li><li>{t('flags.golive.dependency', { n: m.summary.dependencyGaps })}</li>
+        <li>{t('flags.golive.approved', { n: m.summary.approved, total: m.summary.flags })}</li>
+      </ul>
+      {gaps.length === 0 ? <p data-testid="golive-ready">{t('flags.golive.ready')}</p> : (
+        <div className="table-scroll"><table className="data-table" data-testid="golive-gaps">
+          <caption className="sr-only">{t('flags.golive.title')}</caption>
+          <thead><tr><th scope="col">{t('flags.flag')}</th><th scope="col">{t('flags.golive.part')}</th><th scope="col">{t('flags.golive.target')}</th><th scope="col">{t('flags.golive.now')}</th><th scope="col">{t('flags.golive.gap')}</th></tr></thead>
+          <tbody>{gaps.map((r) => (
+            <tr key={r.key} data-testid="golive-gap" data-gap={r.gap}>
+              <td data-label={t('flags.flag')}><code>{r.key}</code>{r.description ? <div className="muted small">{r.description}</div> : null}</td>
+              <td data-label={t('flags.golive.part')}>{r.part ?? '—'}</td>
+              <td data-label={t('flags.golive.target')}>{t(`flags.golive.level.${r.goLive}`)}{r.decision === 'PROPOSED' ? ` (${t('flags.golive.proposed')})` : ''}</td>
+              <td data-label={t('flags.golive.now')}>{r.enabled ? t('flags.on') : t('flags.off')}</td>
+              <td data-label={t('flags.golive.gap')}>{t(`flags.golive.gap.${r.gap}`)}{r.dependenciesOff.length ? <div className="small">{r.dependenciesOff.join(', ')}</div> : null}</td>
+            </tr>))}
+          </tbody>
+        </table></div>)}
+      {m.retireCandidates.length > 0 && <>
+        <h3>{t('flags.golive.retireTitle')}</h3>
+        <p className="muted small">{t('flags.golive.retireBody', { days: m.retireAfterDays })}</p>
+        <ul data-testid="golive-retire">{m.retireCandidates.map((r) => <li key={r.key}><code>{r.key}</code> — {t('flags.golive.onSince', { d: r.onSince })}</li>)}</ul>
+      </>}
+    </section>
+  );
+}
+
 export default function FlagsPage({ session }) {
   const t = useT('core');
   const canConfigure = session?.permissions?.includes('core.flag.configure');
@@ -210,6 +251,7 @@ export default function FlagsPage({ session }) {
       </div>
       <p role="status" className="notice">{notice}</p>
       <PendingChanges session={session} />
+      <GoLiveMatrix />
 
       {state.status === 'loading' && (
         <div className="skeleton" aria-busy="true" aria-label={t('flags.loadingFeatureFlags')}>

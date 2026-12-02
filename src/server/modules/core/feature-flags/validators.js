@@ -52,3 +52,6 @@ export const parseChangeId = (value) => parse(idPart, value);
 export const parseChangeList = (query) => parse(z.object({ status: z.enum(['PENDING', 'APPLIED', 'REJECTED', 'CANCELLED']).optional() }).strict(), query ?? {});
 export const parseDecision = (body) => parse(z.object({ decision: z.enum(['APPROVE', 'REJECT']), note: z.string().trim().min(5).max(500).optional() }).strict(), body ?? {});
 export const parseCancel = (body) => parse(z.object({ reason: z.string().trim().min(5).max(500) }).strict(), body ?? {});
+
+// PACK-70 (ff.core.pack70): the go-live matrix of the actor's company
+export const parseGoLive = (query) => parse(z.object({ company_id: idPart.optional() }).strict(), query ?? {});
