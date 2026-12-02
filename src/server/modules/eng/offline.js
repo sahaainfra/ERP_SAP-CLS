@@ -29,6 +29,20 @@ const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 // ---- the registers: what modules plug in ----
 export const offlineForms = new Map();
 /**
+ * PACK-66 (ADR-820): the conflict rule of every offline form, what happens when a command made offline meets a record the server changed meanwhile
+ * (docs/erp/offline/CONFLICT_RULES.md):
+ *   APPEND_ONLY  the command only creates; the record is never edited from a phone, so there is nothing to merge. A replay (same command id, or for a
+ *                punch the same person, kind and minutes) is the record already there: the server wins.
+ *   FIELD_MERGE  an edit carries the version it was based on; the fields nobody else changed are merged, the fields both changed are a field-level
+ *                conflict the person resolves (keep mine, keep the server's, or field by field). A record no longer editable (submitted,
+ *                approved) refuses the edit: the server wins.
+ *   SERVER_WINS  an edit made offline is refused once the record reached the server; the person edits it on its page.
+ */
+export const CONFLICT_RULES = Object.freeze({
+  sample_doc: 'FIELD_MERGE', attendance_punch: 'APPEND_ONLY', crew_punch: 'APPEND_ONLY', grn_count: 'FIELD_MERGE', dpr: 'FIELD_MERGE',
+  inspection_checklist: 'FIELD_MERGE', bill_mb_entry: 'FIELD_MERGE', imprest_voucher: 'SERVER_WINS',
+});
+/**
  * @param {any} def { code, label, labelHi?, module, permission, attachmentEntity, fields: [{ key, label, type, required }], rules(db, actor) -> object,
  *   validate(values, rules) -> [{ field, message }], create(db, actor, values, ctx) -> { entityId, version, projectId },
  *   load(db, actor, entityId) -> { version, values, projectId } | null, update(db, actor, entityId, values, ctx) -> { entityId, version }, projectOf?(values) }
@@ -37,7 +51,8 @@ export function registerOfflineForm(def) {
   if (!/^[a-z][a-z_]{1,40}$/.test(def.code ?? '')) throw new Error(`Offline form code "${def.code}" must be lower-case letters and underscores`);
   if (offlineForms.has(def.code)) throw new Error(`Offline form ${def.code} is already registered`);
   for (const k of ['label', 'module', 'permission', 'fields', 'validate', 'create', 'load', 'update']) if (!def[k]) throw new Error(`Offline form ${def.code} needs ${k}`);
-  offlineForms.set(def.code, { rules: () => ({}), ...def });
+  if (!def.conflictRule && !CONFLICT_RULES[def.code]) throw new Error(`Offline form ${def.code} needs a conflict rule (CONFLICT_RULES or def.conflictRule)`);
+  offlineForms.set(def.code, { rules: () => ({}), conflictRule: CONFLICT_RULES[def.code], ...def });
 }
 export const offlineMasters = new Map();
 /** A subset of master data a phone may keep: `{ code, label, permission, rows(db, actor, sinceIso) -> { rows: object[], removed: (string|number)[] } }`. */
@@ -139,7 +154,7 @@ export function createOfflineService({ db, storage }) {
   const masters = {
     forms(actor) {
       /** @type {any[]} */
-      const forms = [...offlineForms.values()].map((f) => ({ code: f.code, label: f.label, labelHi: f.labelHi ?? null, module: f.module, route: f.route ?? null, fields: f.fields, available: anywhere(actor, f.permission), rules: anywhere(actor, f.permission) ? f.rules(db, actor) : null }));
+      const forms = [...offlineForms.values()].map((f) => ({ code: f.code, label: f.label, labelHi: f.labelHi ?? null, module: f.module, route: f.route ?? null, conflictRule: f.conflictRule ?? null, fields: f.fields, available: anywhere(actor, f.permission), rules: anywhere(actor, f.permission) ? f.rules(db, actor) : null }));
       for (const [code, label, part] of FORM_CODES_PLANNED) if (!offlineForms.has(code)) forms.push({ code, label, labelHi: null, module: part, fields: [], available: false, planned: true, rules: null });
       return forms;
     },

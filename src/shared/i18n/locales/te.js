@@ -5,6 +5,8 @@
 // PACK-59: one file per area (./te/<area>.js) as for Hindi and English; the screens fetch the areas in parallel (src/client/platform/i18n),
 // this file joins them for the server and the tests. Add a new area's file here and in no other place.
 import fin from "./te/fin.js";
+import hr from "./te/hr.js";
+import inv from "./te/inv.js";
 import common from "./te/common.js";
 import shell from "./te/shell.js";
 import palette from "./te/palette.js";
@@ -51,6 +53,8 @@ import plat from "./te/plat.js";
 
 export default {
   fin,
+  inv,
+  hr,
   common,
   shell,
   palette,

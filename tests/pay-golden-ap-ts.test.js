@@ -8,7 +8,8 @@ import { computeBreakup } from '../src/server/modules/pay/engine.js';
 // PACK-27: payroll golden outputs per state (Andhra Pradesh, Telangana) for PF, ESI, PT and LWF. The rates are the platform's seeded statutory
 // parameters (pay_statutory_params, read from the migrated database, not typed here); Part 65 confirms them. The expected deductions come
 // from an independent calculation written from the rules, and are frozen in tests/fixtures/pay-golden-ap-ts.json.
-// Review by the HR/payroll owner: PENDING (the file says so). GOLDEN_CAPTURE=1 rewrites the file.
+// Review by the HR/payroll owner: PENDING (the file says so). GOLDEN_CAPTURE=1 rewrites the file. Only APPROVED rows count, as in payroll
+// (setup.paramsAt): the PACK-65 drafts (PF ceiling ₹ 25,000, the LWF of AP and TS) change nothing until HR approves them (D-952).
 const FILE = new URL('./fixtures/pay-golden-ap-ts.json', import.meta.url);
 const apis = []; after(async () => { for (const a of apis) await a.close(); });
 const C = (code, t, m, x = {}) => ({ code, name: code, comp_type: t, calc_method: m, sequence: x.seq ?? 100, wage_class: 'WAGES', pf_applicable: x.pf ? 1 : 0, esi_applicable: x.esi ? 1 : 0, pt_applicable: x.pt ? 1 : 0, taxable: 1, prorate: 1, statutory_code: x.s });
@@ -27,7 +28,7 @@ function oracle(P, p, month) {
 
 test('PACK-27 payroll golden per state: PF, ESI, PT and LWF for Andhra Pradesh and Telangana from the seeded parameters, against the oracle and the frozen file', async () => {
   const api = await startApi(); apis.push(api); await setupCompany(api); const d = api.db;
-  const param = (code, state) => { const r = d.prepare("SELECT params_json, doc_no, status FROM pay_statutory_params WHERE company_id IS NULL AND code = ? AND state_code = ? AND deleted_at IS NULL ORDER BY effective_from DESC LIMIT 1").get(code, state); return r ? { ...JSON.parse(r.params_json), docNo: r.doc_no, status: r.status } : null; };
+  const param = (code, state) => { const r = d.prepare("SELECT params_json, doc_no, status FROM pay_statutory_params WHERE company_id IS NULL AND code = ? AND state_code = ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY effective_from DESC LIMIT 1").get(code, state); return r ? { ...JSON.parse(r.params_json), docNo: r.doc_no, status: r.status } : null; };
   const out = { reviewedByPayrollOwner: 'PENDING', ratesConfirmedByPart65: 'PENDING', note: 'Monthly amounts in rupees', states: {} };
   for (const state of ['AP', 'TS']) {
     const P = { PF: param('PF', 'ALL'), ESI: param('ESI', 'ALL'), PT: param('PT', state), LWF: param('LWF', state) };

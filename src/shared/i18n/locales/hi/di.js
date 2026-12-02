@@ -82,4 +82,17 @@ export default {
   "cat.INSURANCE": "बीमा",
   "cat.SECURITY": "प्रतिभूति",
   "cat.OTHER": "अन्य",
+  "fld.buyerGstin": "क्रेता GSTIN",
+  "fld.placeOfSupply": "आपूर्ति का स्थान (राज्य कोड)",
+  "fld.hsnCodes": "HSN / SAC कोड",
+  "fld.cgst": "CGST (₹)",
+  "fld.sgst": "SGST (₹)",
+  "fld.igst": "IGST (₹)",
+  "fld.cgstRate": "CGST दर (%)",
+  "fld.sgstRate": "SGST दर (%)",
+  "fld.igstRate": "IGST दर (%)",
+  "fld.reverseCharge": "रिवर्स चार्ज",
+  "fld.irn": "IRN (ई-इनवॉइस)",
+  "fld.ewayBillNo": "ई-वे बिल संख्या",
+  "fld.gstCheck": "GST जाँच"
 };

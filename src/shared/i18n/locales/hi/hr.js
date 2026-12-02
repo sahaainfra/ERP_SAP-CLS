@@ -1567,4 +1567,7 @@ export default {
   "newRequisition.withinTheHeadcountPlan": "कर्मचारी संख्या योजना के भीतर।",
   "newRequisition.saving": "सहेजा जा रहा है...",
   "newRequisition.sendForApproval": "अनुमोदन के लिए भेजें",
+  "crewPunch.offline": "कनेक्शन नहीं: आपके दल इस फ़ोन की प्रति से हैं। पंच यहीं रखा जाता है और कनेक्शन लौटने पर सर्वर जाँचता है।",
+  "crewPunch.chooseCrew": "अपना दल चुनें",
+  "crewPunch.savedOffline": "इस फ़ोन पर रखा गया: समूह फ़ोटो के साथ {count} पंच, कनेक्शन लौटने पर भेजे जाएँगे।"
 };

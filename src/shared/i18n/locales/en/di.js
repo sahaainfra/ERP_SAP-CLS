@@ -81,5 +81,18 @@ export default {
   "cat.DISPUTE": "Dispute resolution",
   "cat.INSURANCE": "Insurance",
   "cat.SECURITY": "Security",
-  "cat.OTHER": "Other"
+  "cat.OTHER": "Other",
+  "fld.buyerGstin": "Buyer GSTIN",
+  "fld.placeOfSupply": "Place of supply (state code)",
+  "fld.hsnCodes": "HSN / SAC codes",
+  "fld.cgst": "CGST (₹)",
+  "fld.sgst": "SGST (₹)",
+  "fld.igst": "IGST (₹)",
+  "fld.cgstRate": "CGST rate (%)",
+  "fld.sgstRate": "SGST rate (%)",
+  "fld.igstRate": "IGST rate (%)",
+  "fld.reverseCharge": "Reverse charge",
+  "fld.irn": "IRN (e-invoice)",
+  "fld.ewayBillNo": "E-way bill number",
+  "fld.gstCheck": "GST checks"
 };

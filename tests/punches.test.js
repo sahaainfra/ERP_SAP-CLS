@@ -379,3 +379,39 @@ test('PACK-28 personal selfie consent is checked before storage and recorded onc
   assert.equal(audit.length, 1);
   assert.equal(JSON.parse(audit[0].new_values).selfieConsent, body.selfieConsent);
 });
+
+// PACK-66 (ff.field.pack66, D-674): gang attendance offline. The supervisor's crews and members are on the phone (master my_crews); a crew punch
+// made without a connection is replayed through the same checks; each member is punched once however often it is replayed; the group photo
+// follows as an attachment (the punches wait flagged SELFIE_PENDING); a member who is not in the crew, or another supervisor, is refused.
+test('PACK-66 D-674 the crew punch works offline: master, sync, replay, server checks, photo pending', async () => {
+  const t = await setup();
+  const O = '/api/v1/off'; let k = 0; const ok = () => ({ ...json, 'idempotency-key': uid('o') });
+  const off = (who, method, path, body) => t.api.call(method, `${O}${path}`, { ...who, headers: ok(), body });
+  const cmd = (values) => ({ id: uid('crew'), seq: (k += 1), type: 'crew_punch', op: 'create', createdAt: new Date().toISOString(), values });
+  assert.equal((await off(ws1, 'POST', '/devices', { deviceId: 'device-ws1-0001', name: 'Supervisor phone', platform: 'Android' })).status, 201);
+  const sync = (who, commands) => off(who, 'POST', '/sync', { deviceId: 'device-ws1-0001', deviceTime: new Date().toISOString(), commands });
+  let m = (await off(ws1, 'GET', '/masters')).json.data;
+  assert.deepEqual(m.masters.my_crews?.rows ?? [], [], 'flag off: nothing kept');
+  assert.equal(m.forms.find((f) => f.code === 'crew_punch').conflictRule, 'APPEND_ONLY');
+  const values = { crewId: t.ids.crew, punchType: 'IN', deviceTime: ago(30), personIds: t.workers, lat: north(0), lng: LNG, accuracyM: 12, deviceId: 'device-ws1-0001', hasPhoto: true };
+  const first = await sync(ws1, [cmd(values)]); assert.equal(first.status, 200, JSON.stringify(first.json)); assert.match(first.json.data.results[0].error, /not switched on/);
+  t.api.db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.field.pack66', 1, 'PACK-66', 0, 1)").run();
+  m = (await off(ws1, 'GET', '/masters')).json.data;
+  const crew = m.masters.my_crews.rows[0]; assert.equal(crew.code, 'C1'); assert.equal(crew.members.length, 3);
+  const c = cmd(values);
+  const r = (await sync(ws1, [c])).json.data.results[0]; assert.equal(r.status, 'APPLIED', JSON.stringify(r));
+  const punches = () => t.api.db.prepare("SELECT * FROM att_punches WHERE method = 'SUPERVISOR' AND deleted_at IS NULL ORDER BY id").all();
+  assert.equal(punches().length, 3);
+  assert.ok(punches().every((p) => p.recorded_by === 'ws1' && JSON.parse(p.flags_json).includes('SELFIE_PENDING') && p.result === 'FLAGGED'), JSON.stringify(punches().map((p) => [p.result, p.flags_json])));
+  // a replay of the same command, and the same command sent again later, record nothing twice
+  await sync(ws1, [c]); await sync(ws1, [{ ...c }]);
+  assert.equal(punches().length, 3);
+  // the server checks: a person not in the crew; another supervisor
+  const bad = (await sync(ws1, [cmd({ ...values, personIds: [t.emps[0]], deviceTime: ago(5) })])).json.data.results[0];
+  assert.equal(bad.status, 'REJECTED'); assert.match(bad.error, /valid|Not in this crew/);
+  assert.equal((await off(hr2, 'POST', '/devices', { deviceId: 'device-hr2-0001', name: 'HR phone', platform: 'Android' })).status, 201);
+  const notMine = (await off(hr2, 'POST', '/sync', { deviceId: 'device-hr2-0001', deviceTime: new Date().toISOString(), commands: [cmd({ ...values, deviceTime: ago(4) })] })).json.data.results[0];
+  assert.equal(notMine.status, 'REJECTED');
+  // validation on the phone's rules: nobody ticked
+  assert.equal((await sync(ws1, [cmd({ ...values, personIds: [] })])).json.data.results[0].status, 'REJECTED');
+});

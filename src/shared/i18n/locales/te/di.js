@@ -82,4 +82,17 @@ export default {
     "cat.INSURANCE": "బీమా",
     "cat.SECURITY": "భద్రత",
     "cat.OTHER": "ఇతరం",
+    "fld.buyerGstin": "కొనుగోలుదారు GSTIN",
+    "fld.placeOfSupply": "సరఫరా స్థలం (రాష్ట్ర కోడ్)",
+    "fld.hsnCodes": "HSN / SAC కోడ్‌లు",
+    "fld.cgst": "CGST (₹)",
+    "fld.sgst": "SGST (₹)",
+    "fld.igst": "IGST (₹)",
+    "fld.cgstRate": "CGST రేటు (%)",
+    "fld.sgstRate": "SGST రేటు (%)",
+    "fld.igstRate": "IGST రేటు (%)",
+    "fld.reverseCharge": "రివర్స్ ఛార్జ్",
+    "fld.irn": "IRN (ఇ-ఇన్‌వాయిస్)",
+    "fld.ewayBillNo": "ఇ-వే బిల్లు సంఖ్య",
+    "fld.gstCheck": "GST తనిఖీలు"
 };

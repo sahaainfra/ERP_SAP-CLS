@@ -1567,4 +1567,7 @@ export default {
   "newRequisition.withinTheHeadcountPlan": "Within the headcount plan.",
   "newRequisition.saving": "Saving...",
   "newRequisition.sendForApproval": "Send for approval",
+  "crewPunch.offline": "No connection: your crews are from this phone's copy. The punch is kept here and checked by the server when the connection returns.",
+  "crewPunch.chooseCrew": "Choose your crew",
+  "crewPunch.savedOffline": "Kept on this phone: {count} punches with the group photo, sent when the connection returns."
 };

@@ -1260,3 +1260,75 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
   - File attachments and a WhatsApp report template (D-943).
   - Telugu text (D-942, by ADR-813).
 
+**ADR-817 AI governance: the company opts in, restricted data never reaches a model, outside models only when allowed, a company cap, and grounded evaluations (PACK-63).**
+- **Opt-in.** No AI call is made for a company until a director or the system administrator opts it in and accepts the AI data notice of a recorded version (`dpdp-ai/1`). Who opted in, when and which version are kept in `ai_policies` (one row per company, migration 482) and audited. Opting out stops every call, like the kill switch.
+- **Restricted data.** Restricted and contact data is withheld from every model, outside or in-house (`ai/classification.js`), in two layers. First, context keys about pay, bank, identity numbers, date of birth and health are dropped. Second, the finished prompt, including what the person typed, is scanned: Aadhaar (12 digits with a valid Verhoeff check digit, so amounts are not mistaken), PAN, IFSC, bank accounts, salary amounts, phone numbers and e-mail addresses become `[CLASS withheld]`. Before PACK-63 only the log copy was redacted. The AI log records the classes withheld, never the values.
+- **Outside models.** A provider is outside the company unless it is the sandbox or the company names it as in-house. Outside providers are refused unless the policy allows them. This is a company decision taken after a processing contract (DPDP Act section 8(2)).
+- **Company cap.** A monthly cap on all AI features together, on top of each feature's budget.
+- **Grounded evaluations.** An evaluation case whose answer has a figure that is not in the data given to the model fails (28.01 FR-06), so a feature that invents numbers cannot be approved. The evaluation set per copilot (`tests/ai-pack63-eval.test.js`) produces `docs/erp/ai/EVAL_REPORT.md`.
+- **Photo detector.** A connected photo detector is governed the same way, and its calls are logged (D-944).
+- **Document intelligence.** It stays local, with no model called. It gains the GST invoice fields of CGST Rules rule 46 and the intra- versus inter-state check (IGST Act sections 7 and 8), shown as suggestions a person must confirm.
+- All of this is behind `ff.ai.pack63`, default off. With the flag off, the gateway behaves as before.
+
+**ADR-818 Opening balances of a running construction company: registers reconciled to the ledger, loaded through the Migration Cockpit (PACK-64).**
+- **Six new kinds.** The cockpit of 29.05 already planned, mapped, dry-ran (a trial load in a savepoint that is rolled back), signed off (owner, then CFO) and loaded in the cut-over freeze (kept only when it reconciles). PACK-64 gives it six more kinds, behind `ff.admin.pack64`, instead of six new import screens:
+  - open payables and receivables bill by bill;
+  - advances given and received;
+  - retentions held and with clients;
+  - the BOQ executed to date;
+  - the RA bills to date.
+- **Where the rows go.** The rows go to one opening register, `mig_opening_items` (migration 483). They do not create AP/AR documents: AP/AR documents would post to the ledger a second time on top of the opening trial balance, which already carries them. Settling payments against them is D-948.
+- **Every row is checked:**
+  - against the masters: partner, project, a line of the approved BOQ;
+  - against its own arithmetic: outstanding = amount - recovered or released; net = gross - retention - advance recovered - other deductions; received ≤ net.
+  - Duplicates in the extract are refused.
+- **The whole load is reconciled:**
+  - count and control total;
+  - the ageing on the cut-over date, against the legacy ageing;
+  - every sub-ledger against its control account in the opening trial balance (the opening journal, or the last passed trial of the trial balance before the freeze, so that dry runs tie out too);
+  - BOQ lines at the BOQ's own rates;
+  - for each project, the RA gross billed to date against the BOQ executed to date (the difference is the unbilled work).
+- **A delta load** skips rows migrated before, but reconciles the whole extract.
+- **The sign-off sheet** of a module (Excel, PDF, CSV) lists each object's last reconciliation, legacy against migrated, and who signed in the approval chain, with lines for the signatures. The dry-run validation report lists each refused row with its column and reason, then the reconciliation. Templates per kind carry an example row.
+- **Opening trial balance.** It takes a project and a partner per line (D-947), because receivables, retentions and client advances post with a project.
+
+**ADR-819 Statutory rates carry their citation and how it was verified; a new notification enters as a draft (PACK-65).**
+- **Citations.** Every system row of the rate and due-date tables (pay parameters, due-date rules, GST rates, HSN/SAC rates, TDS sections) has one citation in `stat_citations` (migration 484): issuer, notification, an https URL, the effective date and the verification status. The status is one of:
+  - **OFFICIAL**: read on the issuer's own site.
+  - **SECONDARY**: consistent published reports, the official text not reachable from the build environment.
+  - **UNVERIFIED**: the row's own legal reference only.
+- **Coverage check.** `scripts/statutory_citations.mjs` fails when a row has no citation or its date differs from the row's, and writes `docs/erp/statutory/CITATIONS.md`.
+- **No guessing.** A rate is never changed on secondary evidence alone. A newly found notification is seeded as a DRAFT parameter or a TO_CONFIRM due-date rule, which payroll ignores until HR or finance check the official text and approve it through the existing maker-checker. An example is the EPF ceiling of Rs 25,000 from 17-09-2026 (D-949).
+- **Corrections.** A seeded value contradicted by the issuer's own site is corrected by a reversible migration with a test that recomputes it, for example the January-March TDS statement due 31 May (D-950).
+- **Tests per date.** Every change is tested on each side of its effective date (`tests/statutory-pack65.test.js`).
+- **No portals.** No government portal is called. E-invoice and e-way bill certification follows `docs/erp/runbooks/gsp-sandbox-certification.md` with the company's GSP.
+
+**ADR-820 Every offline form declares its conflict rule; the GRN count and the crew punch go offline on the existing engine (PACK-66).**
+- **Conflict rules.** The offline engine (04.15) already replayed commands by their client id and raised field-level conflicts on edits. PACK-66 makes each form's rule explicit:
+  - **APPEND_ONLY:** a punch is never edited.
+  - **FIELD_MERGE:** an edit carries its base version; fields changed by both sides are a conflict a person resolves.
+  - **SERVER_WINS:** an edit made offline is refused once the record is on the server.
+- **Where the rules live.** In `CONFLICT_RULES`. The engine refuses at start-up a form without a rule, the phone reads the rule with the form, and `docs/erp/offline/CONFLICT_RULES.md` documents every form. A test keeps the document and the code in step.
+- **GRN count (`grn_count`, FIELD_MERGE).** It is replayed through the GRN service of 16.03 as a DRAFT receipt, so the order balance, the tolerance and one receipt per gate entry are decided by the server. A second count of the same vehicle is refused.
+- **Crew punch (`crew_punch`, APPEND_ONLY).** It is replayed through the same crew checks as the online punch (crew, supervisor, members on the day). Each member's punch is keyed by the command id. The group photo follows as the punch's attachment, and the punches are flagged until it arrives.
+- **Phone copies.** The phone keeps two masters: the vehicles waiting for a receipt with their order lines, and the supervisor's crews with their members.
+- **Pages.** The existing Create GRN and Crew Punch pages use these when there is no connection. No new page.
+- **Flag.** Everything is behind `ff.field.pack66`. The command schema now also accepts a list of plain values, such as member ids.
+
+**ADR-821 The business threads are driven through the public API in a job of their own (PACK-67).**
+- **Why.** The 30.01 verifier checks hand-offs on seeded rows. That proves the links, but not that a person can carry a document from one module to the next.
+- **The tests.** `tests/threads/` drives each thread with HTTP calls as the people who do each step. Each approval is acted in the workflow inbox by its approvers. Only masters (and, where noted, an upstream document) are seeded.
+- **What each step checks:**
+  - the business balance: stock, order balance, receivable, bank, TDS;
+  - that the ledger balances, debits = credits, over the approved journals.
+- **The run.** `npm run erp:threads` runs these together with the thread tests that already lived in modules: payroll posting, the WorkChat approval card, plant fuel.
+- **In CI.** The `threads` job runs on every pull request and is required by `verify`, so a broken hand-off fails as a thread, by name.
+- **Coverage.** `docs/erp/threads/API_THREADS.md` marks each step DRIVEN, SEEDED or NOT DRIVEN with its reason. A gap found while driving is a defect, held by a `test.todo` (D-951).
+
+**ADR-822 Gates G5-G8 come from the same roadmap register as G1-G4; the UAT scripts come in Telugu (PACK-68).**
+- **The criteria.** `scripts/gate_catalogue.mjs` already derived each gate's criteria from the parts `docs/erp/PROGRESS.csv` gives it. PACK-68 adds the four later gates of the roadmap the same way: one criterion per part, with its completion report as evidence, plus one for the open Critical and High defects. G1-G4 are unchanged.
+- **The table.** `hr_gates` is rebuilt to accept G1-G8 (migration 485). SQLite cannot change a CHECK. The criteria are set aside in a temporary table during the rebuild, because a deferred foreign-key check counts the parent's drop and fails at commit. The test caught that.
+- **Behind the flag.** G5-G8 appear only with `ff.hr.pack68` on. Review and sign-off are those of G1-G4: the technical lead, then the director, never the person who sent it.
+- **Go-live.** The readiness criteria GATE_G5-G7 of 30.10 can now be met. G8 is the go/no-go itself.
+- **Telugu UAT scripts.** They are written from the same scenarios as the English ones, into `uat_script_texts`. Screen, role and document names stay as the application shows them.
+- **The UAT pack.** A pack per role, in English or Telugu, prints the scripts with lines for the tester. Results and defects are recorded in the application against the script. No sign-off is made for anyone.

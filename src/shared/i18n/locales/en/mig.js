@@ -99,4 +99,23 @@ export default {
   "close": "Close the cut-over",
   // audit AUD-DEF-016 (scripts/i18n_move.mjs)
   "migration.glCodeAccountcode": "GL Code,accountCode",
+  "op.template": "Download the template",
+  "op.report": "Validation report",
+  "op.total": "Legacy control total",
+  "op.asOf": "Cut-over date",
+  "op.account": "Ledger control account",
+  "op.account.GIVEN": "Ledger account: advances given",
+  "op.account.RECEIVED": "Ledger account: advances received",
+  "op.account.HELD": "Ledger account: retention held",
+  "op.account.CLIENT": "Ledger account: retention with clients",
+  "op.sheet": "Reconciliation sign-off sheet",
+  "op.sheetSub": "Every migrated object of a module with its last reconciliation, legacy against migrated, who signed off, and lines for the signatures.",
+  "op.module": "Module",
+  "op.allModules": "All modules",
+  "op.mod.FIN": "Finance",
+  "op.mod.INV": "Stores",
+  "op.mod.PROJ": "Projects (BOQ and RA bills)",
+  "op.mod.MASTER_DATA": "Master data",
+  "op.sheetXlsx": "Download as Excel",
+  "op.sheetPdf": "Download as PDF"
 };

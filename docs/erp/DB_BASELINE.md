@@ -426,6 +426,38 @@ Indexes:
 - ix_ai_logs_company_created: company_id, created_at
 - sqlite_autoindex_ai_logs_1 (unique): company_id, request_ref
 
+## ai_policies
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| opted_in | INTEGER | yes |  | 0 |
+| opted_in_by | TEXT |  |  |  |
+| opted_in_at | TEXT |  |  |  |
+| notice_version | TEXT |  |  |  |
+| allow_external | INTEGER | yes |  | 0 |
+| internal_providers_json | TEXT | yes |  | '[]' |
+| monthly_cap | INTEGER |  |  |  |
+| created_by | TEXT | yes |  | 'system' |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| deleted_at | TEXT |  |  |  |
+| is_active | INTEGER | yes |  | 1 |
+| version | INTEGER | yes |  | 1 |
+| source_type | TEXT | yes |  | 'api' |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+
+Foreign keys: company_id -> org_companies(id)
+
+Indexes:
+- sqlite_autoindex_ai_policies_1 (unique): company_id
+
 ## ai_providers
 
 | Column | Type | Not null | Key | Default |
@@ -21896,6 +21928,51 @@ Indexes:
 - ix_mig_objects_board: company_id, phase, sequence
 - ux_mig_objects_code (unique): company_id, code
 
+## mig_opening_items
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER | yes |  |  |
+| object_code | TEXT | yes |  |  |
+| item_kind | TEXT | yes |  |  |
+| side | TEXT |  |  |  |
+| party_key | TEXT | yes |  |  |
+| partner_id | INTEGER |  |  |  |
+| org_project_id | INTEGER |  |  |  |
+| ref_no | TEXT | yes |  |  |
+| ref_date | TEXT |  |  |  |
+| due_date | TEXT |  |  |  |
+| boq_line_id | INTEGER |  |  |  |
+| qty_th | INTEGER |  |  |  |
+| amount | INTEGER | yes |  |  |
+| settled | INTEGER | yes |  | 0 |
+| outstanding | INTEGER | yes |  |  |
+| extra_json | TEXT |  |  |  |
+| as_of | TEXT | yes |  |  |
+| created_by | TEXT | yes |  | 'system' |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| deleted_at | TEXT |  |  |  |
+| is_active | INTEGER | yes |  | 1 |
+| version | INTEGER | yes |  | 1 |
+| source_type | TEXT | yes |  | 'migration' |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+
+Foreign keys: boq_line_id -> proj_boq_lines(id), org_project_id -> org_projects(id), partner_id -> mdm_partners(id), company_id -> org_companies(id)
+
+Indexes:
+- ix_mig_opening_items_boq: boq_line_id
+- ix_mig_opening_items_project: org_project_id
+- ix_mig_opening_items_partner: partner_id
+- ix_mig_opening_items_object: company_id, object_code
+- ux_mig_opening_items_ref (unique): company_id, item_kind, party_key, ref_no
+
 ## mig_runs
 
 | Column | Type | Not null | Key | Default |
@@ -34584,6 +34661,42 @@ Indexes:
 - ix_stat_bocw_months_filing_id: filing_id
 - ux_stat_bocw_months (unique): company_id, org_project_id, period
 
+## stat_citations
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| id | INTEGER |  | PK |  |
+| company_id | INTEGER |  |  |  |
+| source_table | TEXT | yes |  |  |
+| source_key | TEXT | yes |  |  |
+| title | TEXT | yes |  |  |
+| issuer | TEXT | yes |  |  |
+| notification | TEXT |  |  |  |
+| url | TEXT |  |  |  |
+| effective_from | TEXT | yes |  |  |
+| verification | TEXT | yes |  |  |
+| verified_on | TEXT |  |  |  |
+| notes | TEXT |  |  |  |
+| created_by | TEXT | yes |  | 'system' |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+| updated_by | TEXT |  |  |  |
+| updated_at | TEXT |  |  |  |
+| deleted_by | TEXT |  |  |  |
+| deleted_at | TEXT |  |  |  |
+| is_active | INTEGER | yes |  | 1 |
+| version | INTEGER | yes |  | 1 |
+| source_type | TEXT | yes |  | 'api' |
+| source_id | TEXT |  |  |  |
+| remarks | TEXT |  |  |  |
+| project_id | INTEGER |  |  |  |
+| site_id | INTEGER |  |  |  |
+
+Foreign keys: company_id -> org_companies(id)
+
+Indexes:
+- ix_stat_citations_company_id: company_id
+- ux_stat_citations_key (unique): , source_table, source_key
+
 ## stat_filings
 
 | Column | Type | Not null | Key | Default |
@@ -37038,6 +37151,22 @@ Indexes:
 - ix_uat_defects_module: company_id, module
 - ix_uat_defects_open: company_id, status, severity
 - ux_uat_defects_no (unique): company_id, defect_no
+
+## uat_script_texts
+
+| Column | Type | Not null | Key | Default |
+|---|---|---|---|---|
+| script_id | INTEGER | yes | PK |  |
+| lang | TEXT | yes | PK |  |
+| title | TEXT | yes |  |  |
+| steps_json | TEXT | yes |  |  |
+| expected | TEXT | yes |  |  |
+| created_at | TEXT | yes |  | strftime('%Y-%m-%dT%H:%M:%fZ','now') |
+
+Foreign keys: script_id -> uat_scripts(id)
+
+Indexes:
+- sqlite_autoindex_uat_script_texts_1 (unique): script_id, lang
 
 ## uat_scripts
 

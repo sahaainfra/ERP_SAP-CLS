@@ -23,6 +23,7 @@
     "erp:discover": "python scripts/erp_discover.py",
     "erp:schema-diff": "node scripts/schema_diff.mjs",
     "erp:route-check": "node scripts/route_check.mjs",
+    "erp:threads": "node --test --test-reporter=spec tests/threads/*.test.js tests/plant-fuel.test.js tests/pay-p2405.test.js tests/msg-pack41.test.js",
     "erp:permission-audit": "node scripts/permission_audit.mjs",
     "erp:tokens": "node scripts/build_tokens.mjs && node scripts/build_icons.mjs",
     "erp:rotate-vault-key": "node scripts/rotate_vault_key.mjs",

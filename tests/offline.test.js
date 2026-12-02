@@ -54,7 +54,8 @@ test('FR-08 the engine lists the offline forms, available or planned, and regist
   assert.deepEqual([forms.attendance_punch.available, forms.attendance_punch.planned], [true, undefined]); // built in 07.05
   assert.deepEqual([forms.dpr.available, forms.dpr.planned], [true, undefined]); // built in 14.02
   assert.deepEqual([forms.inspection_checklist.available, forms.inspection_checklist.planned], [true, undefined]); // built in 18.01
-  for (const c of ['material_request', 'grn_count', 'hse_observation', 'log_book_entry']) assert.deepEqual([forms[c].available, forms[c].planned], [false, true], c);
+  assert.deepEqual([forms.grn_count.planned, forms.grn_count.conflictRule], [undefined, 'FIELD_MERGE']); // built in PACK-66 (D-674)
+  for (const c of ['material_request', 'hse_observation', 'log_book_entry']) assert.deepEqual([forms[c].available, forms[c].planned], [false, true], c);
   assert.equal(api.db.prepare('SELECT COUNT(*) AS n FROM off_devices').get().n, 1);
 });
 
@@ -336,4 +337,20 @@ test('AC-04 the settings are parameters (limits, audit, effect at once); the fea
   assert.ok(api.db.prepare("SELECT 1 FROM core_audit_log WHERE new_values LIKE '%off.sync.batch_max%'").get());
   api.db.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.eng.p0415'").run();
   assert.equal((await sync(se, [create()])).status, 404);
+});
+
+// PACK-66 (ADR-820): every offline form has a conflict rule, and docs/erp/offline/CONFLICT_RULES.md documents each one with the same rule.
+test('PACK-66 every offline form declares its conflict rule and the document lists it', async () => {
+  const { offlineForms, CONFLICT_RULES } = await import('../src/server/modules/eng/offline.js');
+  const { readFileSync } = await import('node:fs');
+  const doc = readFileSync(new URL('../docs/erp/offline/CONFLICT_RULES.md', import.meta.url), 'utf8');
+  const t = await setup(); void t; // the sample form registers with the services
+  assert.ok(offlineForms.size >= 8);
+  for (const [code, f] of offlineForms) {
+    assert.ok(['APPEND_ONLY', 'FIELD_MERGE', 'SERVER_WINS'].includes(f.conflictRule), `${code} has a rule`);
+    assert.match(doc, new RegExp(`\\| \`${code}\`[^|]*\\| [^|]+\\| ${f.conflictRule} \\|`), `${code} is documented as ${f.conflictRule}`);
+  }
+  assert.deepEqual(Object.keys(CONFLICT_RULES).sort(), [...offlineForms.keys()].sort());
+  const { registerOfflineForm } = await import('../src/server/modules/eng/offline.js');
+  assert.throws(() => registerOfflineForm({ code: 'no_rule_form', label: 'x', module: 'x', permission: 'x', fields: [], validate: () => [], create: () => ({}), load: () => null, update: () => ({}) }), /needs a conflict rule/);
 });

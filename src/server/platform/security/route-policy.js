@@ -122,6 +122,8 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/ai/controls', g: 'permission', k: 'ai.feature.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/ai/controls/kill-switch', g: 'permission', k: 'ai.kill_switch.manage', s: 'aiKillSwitch', scope: 'company', rate: 'write', audit: true },
   { m: 'PATCH', p: '/api/v1/ai/controls', g: 'permission', k: 'ai.provider.manage', s: 'aiControls', scope: 'company', rate: 'write', audit: true },
+  { m: 'GET', p: '/api/v1/ai/policy', g: 'permission', k: 'ai.feature.view', s: null, scope: 'company', rate: 'read', audit: false }, // PACK-63 (ff.ai.pack63)
+  { m: 'PUT', p: '/api/v1/ai/policy', g: 'permission', k: 'ai.kill_switch.manage', s: 'aiPolicy', scope: 'company', rate: 'write', audit: true }, // PACK-63 (ff.ai.pack63)
   { m: 'POST', p: '/api/v1/ai/run/:code', g: 'self', k: null, s: 'aiRun', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/ai/usage', g: 'permission', k: 'ai.usage.view', s: 'aiUsage', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/ai/logs', g: 'permission', k: 'ai.log.view', s: 'aiLogList', scope: 'company', rate: 'read', audit: false },
@@ -247,6 +249,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/tst/manuals/captures/:id/compare', g: 'permission', k: 'man.manual.generate', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/tst/manuals/captures/:id/accept', g: 'permission', k: 'man.manual.generate', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/tst/golive', g: 'permission', k: 'golive.view', s: 'goliveQuery', scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/tst/golive/uat/pack', g: 'permission', k: 'golive.export', s: null, scope: 'company', rate: 'export', audit: true }, // PACK-68 (ff.hr.pack68)
   { m: 'GET', p: '/api/v1/tst/golive/export', g: 'permission', k: 'golive.export', s: 'goliveExport', scope: 'company', rate: 'export', audit: true },
   { m: 'POST', p: '/api/v1/tst/golive/evaluate', g: 'permission', k: 'golive.view', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/tst/golive/checklist/:id', g: 'self', k: null, s: 'goliveChecklistItem', scope: 'company', rate: 'write', audit: true },
@@ -325,6 +328,9 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/admin/bulk/batches/:id/act', g: 'permission', k: 'adm.bulk.use', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'POST', p: '/api/v1/admin/bulk/batches/:id/cancel', g: 'permission', k: 'adm.bulk.use', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/admin/migration', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/admin/migration/templates/:kind', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'export', audit: false }, // PACK-64 (ff.admin.pack64)
+  { m: 'GET', p: '/api/v1/admin/migration/runs/:id/report', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'export', audit: true }, // PACK-64 (ff.admin.pack64)
+  { m: 'GET', p: '/api/v1/admin/migration/signoff-sheet', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'export', audit: true }, // PACK-64 (ff.admin.pack64)
   { m: 'POST', p: '/api/v1/admin/migration/objects', g: 'permission', k: 'adm.migration.manage', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/admin/migration/objects/:code', g: 'permission', k: 'adm.migration.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'PUT', p: '/api/v1/admin/migration/objects/:code/mapping', g: 'permission', k: 'adm.migration.manage', s: null, scope: 'company', rate: 'write', audit: true },

@@ -11,6 +11,8 @@ import { conflict, forbidden, notFound, unprocessable } from '../../platform/htt
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { widgetRegistry } from '../../platform/widgets/index.js';
 import { todayIST } from '../../../shared/dates.js';
+import { GST_STATES } from '../../../shared/gst.js';
+import { isEnabled } from '../core/feature-flags/service.js';
 import { billOf } from '../bill/index.js';
 import { parseViCreate } from '../bill/validators.js';
 import { ctrOf } from '../ctr/index.js';
@@ -201,6 +203,59 @@ function invoiceFields(text) {
   if (f.total && f.taxable && f.gst) { const ok = Math.abs(f.taxable.value + f.gst.value - f.total.value) <= 1; for (const k of ['total', 'taxable', 'gst']) f[k].confidence = Math.round(Math.min(0.99, f[k].confidence + (ok ? 0.07 : -0.2)) * 100) / 100; }
   return f;
 }
+/**
+ * PACK-63 (ff.ai.pack63): the fields of an Indian GST tax invoice beyond the header (CGST Rules 2017, rule 46): the recipient's GSTIN, the
+ * place of supply, the HSN or SAC codes, CGST, SGST and IGST separately, reverse charge, the IRN of an e-invoice and the e-way bill number.
+ * Then the GST checks a reviewer would make, as one more suggestion (`gstCheck`): a supply within one state is charged CGST and SGST in
+ * equal halves, a supply between states IGST (IGST Act 2017, sections 7 and 8; place of supply against the supplier's state from the first two
+ * digits of the GSTIN); the taxable value and the taxes add up to the total. A failed check has a low confidence, so the reviewer must confirm
+ * or correct it before accepting (BR-01).
+ */
+export function gstInvoiceFields(text) {
+  const f = {};
+  const gstins = [...text.matchAll(/\b(\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d])\b/g)];
+  const supplier = gstins[0]?.[1] ?? null;
+  const buyerLed = first(/(?:bill(?:ed)?\s+to|buyer|recipient|consignee|ship(?:ped)?\s+to)[^\n]{0,200}?\b(\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d])\b/is, text);
+  const buyer = buyerLed && buyerLed[1] !== supplier ? buyerLed : gstins.find((m) => m[1] !== supplier) ?? null;
+  if (buyer) f.buyerGstin = field(buyer[1], gstinValid(buyer[1]) ? (buyerLed ? 0.95 : 0.8) : 0.55, buyer, text, 'Buyer GSTIN');
+  const names = GST_STATES.map((st) => st.name.replace(/[()]/g, '')).sort((a, b) => b.length - a.length).join('|');
+  const pos = first(new RegExp(`place\\s+of\\s+supply\\s*[:\\-]?\\s*(?:(\\d{2})\\s*[-–:]?\\s*)?(${names})?`, 'i'), text);
+  if (pos && (pos[1] || pos[2])) {
+    const code = pos[1] && GST_STATES.some((st) => st.code === pos[1]) ? pos[1] : GST_STATES.find((st) => st.name.toLowerCase() === String(pos[2] ?? '').toLowerCase())?.code ?? null;
+    if (code) f.placeOfSupply = field(code, pos[1] && pos[2] ? 0.95 : 0.85, pos, text, 'Place of supply (state code)');
+  }
+  const hsn = [...text.matchAll(/\b(?:hsn|sac)(?:\s*\/\s*sac)?(?:\s*code)?\s*[:-]?\s*(\d{4}(?:\d{2}){0,2})\b/gi)];
+  if (hsn.length) f.hsnCodes = field([...new Set(hsn.map((m) => m[1]))].join(', '), 0.85, hsn[0], text, 'HSN / SAC codes');
+  const amt = '(?:rs\\.?|inr|₹)?\\s*([\\d,]+(?:\\.\\d{1,2})?)';
+  for (const k of ['cgst', 'sgst', 'igst']) {
+    const m = find(new RegExp(`\\b${k}\\b[^\\n\\d]{0,20}(?:(\\d{1,2}(?:\\.\\d+)?)\\s*%)?[^\\n\\d]{0,10}${amt}`, 'i'), text);
+    if (m) { f[k] = field(parseAmount(m[2]), 0.85, m, text, `${k.toUpperCase()} (₹)`); if (m[1]) f[`${k}Rate`] = field(Number(m[1]), 0.85, m, text, `${k.toUpperCase()} rate (%)`); }
+  }
+  const rc = first(/reverse\s+charge\s*(?:applicable)?\s*[:-]?\s*(yes|no|y|n)\b/i, text);
+  if (rc) f.reverseCharge = field(/^y/i.test(rc[1]) ? 'YES' : 'NO', 0.9, rc, text, 'Reverse charge');
+  const irn = first(/\bIRN\s*(?:no\.?)?\s*[:-]?\s*([0-9a-f]{64})\b/i, text);
+  if (irn) f.irn = field(irn[1].toLowerCase(), 0.95, irn, text, 'IRN (e-invoice)');
+  const ewb = first(/e-?\s?way\s*bill\s*(?:no\.?|number)?\s*[:-]?\s*(\d{12})\b/i, text);
+  if (ewb) f.ewayBillNo = field(ewb[1], 0.9, ewb, text, 'E-way bill number');
+  // the checks
+  const problems = [];
+  const from = supplier?.slice(0, 2) ?? null; const to = f.placeOfSupply?.value ?? null;
+  const has = (k) => Number(f[k]?.value ?? 0) > 0;
+  if (from && to) {
+    if (from === to && has('igst')) problems.push(`supply within state ${to} is charged IGST`);
+    if (from === to && !(has('cgst') && has('sgst')) && (has('cgst') || has('sgst'))) problems.push('only one of CGST and SGST is charged');
+    if (from !== to && (has('cgst') || has('sgst'))) problems.push(`supply from state ${from} to ${to} is charged CGST/SGST instead of IGST`);
+  }
+  if (has('cgst') && has('sgst') && Math.abs(f.cgst.value - f.sgst.value) > 1) problems.push('CGST and SGST are not equal');
+  if (f.cgstRate && f.sgstRate && f.cgstRate.value !== f.sgstRate.value) problems.push('the CGST and SGST rates differ');
+  const taxable = invoiceFields(text);
+  const taxSum = ['cgst', 'sgst', 'igst'].reduce((n, k) => n + Number(f[k]?.value ?? 0), 0);
+  if (taxable.taxable && taxable.total && taxSum && Math.abs(taxable.taxable.value + taxSum - taxable.total.value) > 1) problems.push('the taxable value and the taxes do not add up to the total');
+  if (supplier && !gstinValid(supplier)) problems.push('the supplier GSTIN check digit is wrong');
+  if (f.buyerGstin && !gstinValid(f.buyerGstin.value)) problems.push('the buyer GSTIN check digit is wrong');
+  if (from || taxSum) f.gstCheck = field(problems.length ? problems.join('; ') : 'OK', problems.length ? 0.4 : (from && to ? 0.95 : 0.7), null, text, 'GST checks');
+  return f;
+}
 function certificateFields(text) {
   const f = {};
   const no = first(/certificate\s*(?:no|number)\.?\s*[:-]?\s*([A-Z0-9][A-Z0-9/-]{2,39})/i, text);
@@ -246,8 +301,8 @@ export function contractClauses(text) {
   });
 }
 /** The suggestions for a type: { fields, clauses?, summary? }. */
-export function extract(type, text) {
-  if (type === 'INVOICE') return { fields: invoiceFields(text) };
+export function extract(type, text, { gst = false } = {}) {
+  if (type === 'INVOICE') return { fields: gst ? { ...invoiceFields(text), ...gstInvoiceFields(text) } : invoiceFields(text) };
   if (type === 'CERTIFICATE') return { fields: certificateFields(text) };
   if (type === 'LETTER') return { fields: letterFields(text) };
   if (type === 'CONTRACT') {
@@ -287,6 +342,7 @@ export function createDocIntel(context, { jobs, bus } = {}) {
   const authz = authzOf(db);
   const guard = (actor, key) => { requireDocIntel(context, actor); if (key && !hasPermissionAnywhere(actor, key)) throw forbidden(`You may not do this (permission ${key}).`); };
   const audit = (actor, id, action, extra = {}) => writeAudit(db, { companyId: actor.companyId, entity: 'di_extractions', entityId: String(id), action, actor: actor.user, ...extra });
+  const gstOn = (companyId) => { try { return isEnabled(db, 'ff.ai.pack63', { companyId }); } catch { return false; } };
   const threshold = (companyId) => Number(base.param(companyId, 'ai.docintel.confirm_below') ?? 0.85);
   const flagOn = (companyId) => { try { return context.flags.isOn({ companyId, user: 'system', roles: [] }, DI_FLAG); } catch { return false; } };
 
@@ -299,7 +355,7 @@ export function createDocIntel(context, { jobs, bus } = {}) {
     let t;
     try { t = await textOf(buffer, file.extension); } catch (e) { t = { text: '', engine: 'NONE', pages: 0, confidence: 0, reason: `The file could not be read: ${String(e?.message ?? e).slice(0, 200)}` }; }
     const cls = t.text ? classify(t.text) : { type: 'OTHER', confidence: 0, scores: {} };
-    const sug = t.text ? extract(cls.type, t.text) : { fields: {} };
+    const sug = t.text ? extract(cls.type, t.text, { gst: gstOn(companyId) }) : { fields: {} };
     const hash = t.text ? simhash(t.text) : null;
     const exact = db.prepare('SELECT x.id, x.file_id, f.original_name FROM di_extractions x JOIN core_files f ON f.id = x.file_id WHERE x.company_id = ? AND x.file_id <> ? AND x.sha256 = ? AND x.deleted_at IS NULL ORDER BY x.id LIMIT 1').get(companyId, file.id, file.sha256);
     let dup = exact ? { fileId: exact.file_id, name: exact.original_name, similarity: 1, kind: 'EXACT' } : null;

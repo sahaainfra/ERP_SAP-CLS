@@ -1298,4 +1298,5 @@ export default {
   "gateExit.gp": "GP:…",
   "scrap.kg": "किग्रा",
   "stockPosting.stACemOpc53": "ST-A, CEM-OPC53, 100, 380, BATCH1",
+  "r.savedOffline": "इस फ़ोन पर रखा गया: कनेक्शन लौटने पर प्राप्ति ड्राफ़्ट के रूप में बनेगी (सिंक स्थिति में दिखेगा)।"
 };

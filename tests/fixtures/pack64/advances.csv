@@ -1,0 +1,3 @@
+partnerCode,side,docNo,docDate,amount,recovered,outstanding,projectCode
+V-002,GIVEN,MOB-KS-1,10-06-2025,"5,00,000.00","2,00,000.00","3,00,000.00",P-001
+C-001,RECEIVED,MOB-C1,01-05-2025,"20,00,000.00","8,00,000.00","12,00,000.00",P-001

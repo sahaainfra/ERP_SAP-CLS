@@ -14,6 +14,9 @@ import { hseOf } from '../hse/index.js';
 import { parseObsCreate } from '../hse/validators.js';
 import { createBase, nowIso } from '../proc/base.js';
 import { qaOf } from '../qa/index.js';
+import { aiOf } from './gateway.js';
+import { isEnabled } from '../core/feature-flags/service.js';
+import { randomUUID, createHash } from 'node:crypto';
 import { parseNcrCreate } from '../qa/validators.js';
 
 /**
@@ -188,6 +191,7 @@ export function createVision(context, { jobs, bus } = {}) {
   const base = createBase({ db });
   const authz = authzOf(db);
   const guard = (actor, key) => { requireVision(context, actor); if (key && !hasPermissionAnywhere(actor, key)) throw forbidden(`You may not do this (permission ${key}).`); };
+  const isGoverned = (companyId) => { try { return isEnabled(db, 'ff.ai.pack63', { companyId }); } catch { return false; } };
   const flagOn = (companyId) => { try { return context.flags.isOn({ companyId, user: 'system', roles: [] }, CV_FLAG); } catch { return false; } };
   const param = (companyId, key) => base.param(companyId, key) ?? parameterRegistry.get(key)?.default;
 
@@ -202,10 +206,27 @@ export function createVision(context, { jobs, bus } = {}) {
     try {
       if (detector === 'builtin.colour') { model = 'builtin.colour/1'; found = await colourDetect(buffer); }
       else {
+        // PACK-63 (ff.ai.pack63, D-944): a photograph sent to a connected detector is governed like a prompt: the kill switch, the company's
+        // opt-in and its rule on models outside the company apply, and the call is written to the AI log. A refused photograph is analysed
+        // by the local model instead, so nothing leaves the ERP.
+        const gw = isGoverned(companyId) ? aiOf(db) : null;
+        if (gw?.policy) {
+          const kind = db.prepare('SELECT provider FROM core_connectors WHERE company_id = ? AND code = ? AND deleted_at IS NULL').get(companyId, detector)?.provider ?? 'unknown';
+          const killed = db.prepare('SELECT kill_switch FROM ai_controls WHERE company_id = ?').get(companyId)?.kill_switch === 1;
+          const refusal = killed ? { code: 'AI_KILL_SWITCH' } : gw.policy.check(companyId, { providerKind: kind, providerCode: detector });
+          if (refusal) {
+            gw.writeLog({ companyId, user: by, roles: [] }, { feature: 'ai.vision.detect', ref: randomUUID(), provider: detector, outcome: 'BLOCKED', reason: refusal.code, prompt: `photograph file ${file.id} [sha256 ${createHash('sha256').update(buffer).digest('hex').slice(0, 16)}]`, projectId: projectId ?? null });
+            throw Object.assign(new Error(refusal.code), { governed: true });
+          }
+        }
         const out = await integrationsOf(db).hub.call(detector, 'detect', { image: buffer.toString('base64'), mime: file.mime, labels: Object.keys(CV_LABELS) }, { companyId, actor: { companyId, user: by, roles: [] }, idempotencyKey: `cv:${file.id}` });
         model = `${detector}/${out.data?.model ?? 'model'}`; found = out.data?.detections ?? [];
+        if (isGoverned(companyId)) aiOf(db)?.writeLog?.({ companyId, user: by, roles: [] }, { feature: 'ai.vision.detect', ref: randomUUID(), provider: detector, model, outcome: 'OK', prompt: `photograph file ${file.id} [sha256 ${createHash('sha256').update(buffer).digest('hex').slice(0, 16)}]`, response: JSON.stringify(found.map((d) => d?.label)).slice(0, 2000), projectId: projectId ?? null });
       }
-    } catch (e) { model = detector; found = []; failure = String(e?.message ?? e).slice(0, 300); }
+    } catch (e) {
+      if (e?.governed) { model = 'builtin.colour/1'; found = await colourDetect(buffer); } // refused by the AI policy: the local model only
+      else { model = detector; found = []; failure = String(e?.message ?? e).slice(0, 300); }
+    }
     // D-788 FR-03: faces and people found by the local model are added to any detector's findings (a connected model's own are kept)
     if (!failure && !found.some((d) => ['FACE', 'PERSON'].includes(String(d?.label).toUpperCase()))) {
       try { const people = await peopleDetect(buffer); if (people) { found = [...found, ...people]; model = `${model}+builtin.people/1`; } } catch { /* the photograph is still analysed by its detector */ }

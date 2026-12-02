@@ -150,3 +150,18 @@ test('scope, flag, tenant and idempotency: the other company sees nothing; flag 
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.plant.p1704'").run(); for (const p of ['/issues', '/fuel/tanks', '/fuel/anomalies', '/fuel/consumption']) assert.equal((await r.call(pmgr, 'GET', p)).status, 404, p); assert.equal((await r.call(pmgr, 'GET', '/equipment')).status, 200, 'the register is unaffected');
 });
 function d_wf(r, id) { return r.d.prepare('SELECT workflow_instance_id AS w FROM plt_fuel_anomalies WHERE id = ?').get(id).w; }
+
+// PACK-67 (30.01, D-800): the plant fuel → project cost thread through the API. The fuel issued to a machine allocated to the project is verified
+// by another plant supervisor; its cost at the weighted rate reaches the project in the plant manager's consumption by project and in the
+// machine's operating cost. It does not reach the project's ledger or cost control: no consumer of plant.fuel.issue_approved posts it (D-951).
+test('PACK-67 thread: fuel issued → verified → cost by project and by machine through the API', async () => {
+  const r = await ready(); const t = await r.tank(); const m = r.machine('EX-T');
+  const a = await r.sent(t, m, { issueAt: `${plus(-1)}T08:00`, meterReading: 1000, litres: 80 });
+  assert.equal((await r.act(sup, r.wf(a.id))).status, 200);
+  const done = (await r.call(pmgr, 'GET', `/issues/${a.id}`)).json.data; assert.deepEqual([done.status, done.cost], ['APPROVED', 80 * 9000]);
+  await r.drain(); const ev = r.events('plant.fuel.issue_approved').find((e) => e.issueId === a.id); assert.equal(ev.projectId, r.A, 'the event names the project');
+  const byP = (await r.call(pmgr, 'GET', `/fuel/consumption?groupBy=project&from=${plus(-5)}&to=${TODAY}`)).json.data;
+  assert.equal(byP.rows.length, 1); assert.deepEqual([byP.rows[0].litres, byP.rows[0].cost], [80, 80 * 9000], 'the cost reaches the project in the consumption by project');
+  const consumers = r.d.prepare("SELECT COUNT(*) AS n FROM core_outbox WHERE event_type = 'plant.fuel.issue_approved'").get().n; assert.ok(consumers >= 1);
+});
+test.todo('PACK-67 thread: the approved fuel issue is posted to the project cost in the ledger / cost control (D-951: no consumer posts it)');

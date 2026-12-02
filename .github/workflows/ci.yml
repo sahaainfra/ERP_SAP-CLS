@@ -52,6 +52,21 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: ignore
 
+  # PACK-67 (30.01, D-800): the cross-module business threads driven end to end through the public API, with the balances asserted at each step
+  # (tests/threads/ and the thread tests of the modules; docs/erp/threads/API_THREADS.md). Its own job, so a broken hand-off is named as such.
+  threads:
+    name: integration threads through the API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run erp:threads
+
   # Audit AUD-DEF-020: the whole regression cannot finish inside one job, so it runs as several jobs with timeouts that fit them; "verify"
   # is the gate that needs all of them (the required check).
   unit:
@@ -227,7 +242,7 @@ jobs:
     name: verify
     runs-on: ubuntu-latest
     if: always()
-    needs: [unit-tests, unit, client, postgres, object-storage, e2e, clock, dast, perf-smoke, container-scan, deploy-rehearsal]
+    needs: [unit-tests, unit, client, postgres, object-storage, threads, e2e, clock, dast, perf-smoke, container-scan, deploy-rehearsal]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
