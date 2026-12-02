@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { parseAlertAck, parseCostAlerts, parseCostControl } from './validators.js';
 import { parseAvailability, parseCheck, parseConfigImport, parseConfigPropose, parseIngestActual, parseIngestCommitment, parseLedger, parseLedgerDocs } from './validators.js';
 import { parseChangeCreate, parseChangeImport, parseChangePreview, parseChangeUpdate, parseCompare } from './validators.js';
 import { parseDeptActual, parseDeptCompare, parseDeptCreate, parseDeptDocs, parseDeptImport, parseDeptReport, parseDeptSpread, parseDeptUpdate, parsePool, parseRuleCreate, parseRuleList, parseRuleUpdate, parseRunList, parseRunPost, parseRunPreview } from './validators.js';
@@ -92,6 +93,13 @@ export function budRoutes(svc, { exportsOf }, { idempotent, idempotentRequired }
     r.post('/check-config', idempotentRequired, (req, res) => ok(res, l.config.propose(req.actor, parseConfigPropose(req.body)), 201));
     r.post('/check-config/:id/cancel', idempotent, (req, res) => ok(res, l.config.cancel(req.actor, pid(req), parseReason(req.body))));
     r.get('/check-config/:id/history', (req, res) => ok(res, l.config.history(req.actor, pid(req))));
+  }
+  // ---- PACK-69 (ff.bud.pack69): budget control per cost code and its alerts ----
+  const cc = svc.costControl;
+  if (cc) {
+    r.get('/cost-control', (req, res) => ok(res, cc.view(req.actor, parseCostControl(req.query))));
+    r.get('/cost-alerts', (req, res) => ok(res, cc.alerts(req.actor, parseCostAlerts(req.query))));
+    r.post('/cost-alerts/:id/acknowledge', idempotentRequired, (req, res) => ok(res, cc.acknowledge(req.actor, pid(req), parseAlertAck(req.body))));
   }
   // ---- part 12.04: head-office and department budgets, ledger actuals, the report and the overhead allocation ----
   const d = svc.dept;
