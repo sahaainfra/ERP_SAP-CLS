@@ -21,6 +21,7 @@ export const SIZING = {
 function lines(env, option) {
   const s = SIZING[env];
   const vm = option === 'A' ? s.vm : s.rdsVm;
+  /** @type {[string, number][]} */
   const L = [
     [`EC2 ${vm} (${P.ec2PerHour[vm].vcpu} vCPU, ${P.ec2PerHour[vm].memory}), 730 h`, P.ec2PerHour[vm].usd * HOURS],
     [`EBS gp3 ${s.diskGb} GB (encrypted)`, P.ebsGp3PerGbMonth * s.diskGb],
