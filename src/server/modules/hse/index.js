@@ -31,6 +31,8 @@ import { kpiRoutes } from './kpi-routes.js';
 import { registerProject360Widget } from '../proj/p360.js';
 import { widgetRegistry } from '../../platform/widgets/index.js';
 import { hseRoutes } from './routes.js';
+import { mountSql } from './repository.js';
+import { records } from '../../platform/db/records.js';
 
 const services = new WeakMap();
 export const hseOf = (db) => services.get(db) ?? null;
@@ -110,7 +112,7 @@ export const hse = {
   /** Later parts of the module add their routes and services here. */
   parts: new Map(),
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hse_plans'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment }); const base = createBase({ db });
     const pl = createPlanService({ db, base, flags }); const ind = createInductionService({ db, base, flags });
     pl.setLabour((actor, badge) => labourOf(db)?.byToken(actor.companyId, badge) ?? null);
@@ -130,25 +132,25 @@ export const hse = {
     listExports.register('hse.inductions', { source: (actor, req) => { base.need(actor, 'hse.induction.export', 'export inductions'); return ind.inductions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('hse.toolbox_talks', { source: (actor, req) => { base.need(actor, 'hse.toolbox_talk.export', 'export toolbox talks'); return ind.talks.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);
-    runtime?.jobs?.register('hse.induction_sweep', (jctx) => { let expired = 0; let told = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { const r = ind.sweep(c.id); expired += r.expired; told += r.told; } jctx.log(`${expired} induction(s) expired, ${told} person(s) told`); return { expired, told }; }, { maxAttempts: 2, description: 'Inductions past their date clear the worker no more; the HSE officers are told of those about to expire' });
+    runtime?.jobs?.register('hse.induction_sweep', (jctx) => { let expired = 0; let told = 0; for (const c of mountSql.all(db, 'org_companies.select')) { const r = ind.sweep(c.id); expired += r.expired; told += r.told; } jctx.log(`${expired} induction(s) expired, ${told} person(s) told`); return { expired, told }; }, { maxAttempts: 2, description: 'Inductions past their date clear the worker no more; the HSE officers are told of those about to expire' });
     runtime?.scheduler?.define({ code: 'hse.induction_sweep_morning', cron: '30 0 * * *', jobType: 'hse.induction_sweep', description: 'Every morning 06:00 India time: expired and expiring inductions' });
     listExports.register('hse.permits', { source: (actor, req) => { base.need(actor, 'hse.permit.export', 'export permits'); return pm.permits.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    runtime?.jobs?.register('hse.permit_sweep', (jctx) => { let expired = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) expired += pm.permits.sweep(c.id).expired; jctx.log(`${expired} permit(s) expired`); return { expired }; }, { maxAttempts: 2, description: 'Permits past their end are no longer valid for a work authorisation; the requester and the HSE engineer are told' });
+    runtime?.jobs?.register('hse.permit_sweep', (jctx) => { let expired = 0; for (const c of mountSql.all(db, 'org_companies.select')) expired += pm.permits.sweep(c.id).expired; jctx.log(`${expired} permit(s) expired`); return { expired }; }, { maxAttempts: 2, description: 'Permits past their end are no longer valid for a work authorisation; the requester and the HSE engineer are told' });
     runtime?.scheduler?.define({ code: 'hse.permit_sweep_quarter', cron: '*/15 * * * *', jobType: 'hse.permit_sweep', description: 'Every 15 minutes: permits past their end expire' });
     listExports.register('hse.incidents', { source: (actor, req) => { base.need(actor, 'hse.incident.export', 'export incidents'); return inc.incidents.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    runtime?.jobs?.register('hse.incident_sweep', (jctx) => { let told = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) told += inc.incidentSweep(c.id).told; jctx.log(`${told} overdue action(s) told`); return { told }; }, { maxAttempts: 2, description: 'Corrective and preventive actions past their date, told to their owners and the HSE engineers' });
+    runtime?.jobs?.register('hse.incident_sweep', (jctx) => { let told = 0; for (const c of mountSql.all(db, 'org_companies.select')) told += inc.incidentSweep(c.id).told; jctx.log(`${told} overdue action(s) told`); return { told }; }, { maxAttempts: 2, description: 'Corrective and preventive actions past their date, told to their owners and the HSE engineers' });
     runtime?.scheduler?.define({ code: 'hse.incident_sweep_morning', cron: '45 2 * * *', jobType: 'hse.incident_sweep', description: 'Every morning 08:15 India time: overdue incident actions are told' });
     listExports.register('hse.observations', { source: (actor, req) => { base.need(actor, 'hse.observation.export', 'export observations'); return sf.observations.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    runtime?.jobs?.register('hse.safety_daily', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { n += sf.obsSweep(c.id).escalated + sf.schedules.sweep(c.id).told + sf.ppe.sweep(c.id).told + sf.equipment.sweep(c.id).told; } jctx.log(`${n} escalation(s) and reminder(s)`); return { n }; }, { maxAttempts: 2, description: 'Observations past their time escalate; inspections, PPE replacements and equipment expiries due are told' });
+    runtime?.jobs?.register('hse.safety_daily', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { n += sf.obsSweep(c.id).escalated + sf.schedules.sweep(c.id).told + sf.ppe.sweep(c.id).told + sf.equipment.sweep(c.id).told; } jctx.log(`${n} escalation(s) and reminder(s)`); return { n }; }, { maxAttempts: 2, description: 'Observations past their time escalate; inspections, PPE replacements and equipment expiries due are told' });
     runtime?.scheduler?.define({ code: 'hse.safety_daily_hourly', cron: '20 * * * *', jobType: 'hse.safety_daily', description: 'Every hour: observation escalation, due inspections, PPE and equipment reminders' });
-    runtime?.jobs?.register('hse.contractor_scores', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) n += sf.scores.publish(c.id).published; jctx.log(`Published ${n} contractor safety score(s)`); return { published: n }; }, { maxAttempts: 2, description: 'The safety score of each subcontractor, published for the vendor scorecards' });
+    runtime?.jobs?.register('hse.contractor_scores', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += sf.scores.publish(c.id).published; jctx.log(`Published ${n} contractor safety score(s)`); return { published: n }; }, { maxAttempts: 2, description: 'The safety score of each subcontractor, published for the vendor scorecards' });
     runtime?.scheduler?.define({ code: 'hse.contractor_scores_night', cron: '40 21 * * *', jobType: 'hse.contractor_scores', description: 'Every night 03:10 India time: contractor safety scores are published' });
-    runtime?.jobs?.register('hse.esg_daily', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) n += es.esgSweep(c.id).told; jctx.log(`${n} consent(s) told`); return { n }; }, { maxAttempts: 2, description: 'Environmental consents ending or ended, told to the HSE team' });
+    runtime?.jobs?.register('hse.esg_daily', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += es.esgSweep(c.id).told; jctx.log(`${n} consent(s) told`); return { n }; }, { maxAttempts: 2, description: 'Environmental consents ending or ended, told to the HSE team' });
     runtime?.scheduler?.define({ code: 'hse.esg_daily_morning', cron: '35 2 * * *', jobType: 'hse.esg_daily', description: 'Every morning 08:05 India time: consent expiry is told' });
     listExports.register('hse.visitors', { source: (actor, req) => { base.need(actor, 'hse.visitor.export', 'export visitors'); return sc.visitors.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    runtime?.jobs?.register('hse.security_sweep', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { const r = sc.securitySweep(c.id); n += r.overstay + r.noShow + r.missed; } jctx.log(`${n} overstay, no-show or missed checkpoint alert(s)`); return { n }; }, { maxAttempts: 1, description: 'Missed patrol checkpoints and visitors who overstay, told to the security team' });
+    runtime?.jobs?.register('hse.security_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { const r = sc.securitySweep(c.id); n += r.overstay + r.noShow + r.missed; } jctx.log(`${n} overstay, no-show or missed checkpoint alert(s)`); return { n }; }, { maxAttempts: 1, description: 'Missed patrol checkpoints and visitors who overstay, told to the security team' });
     runtime?.scheduler?.define({ code: 'hse.security_sweep_quarter', cron: '*/10 * * * *', jobType: 'hse.security_sweep', description: 'Every 10 minutes: missed checkpoints and visitor overstay' });
-    runtime?.jobs?.register('hse.kpi_daily', (jctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) n += kp.breachCheck(c.id).told; jctx.log(`${n} rate alert(s)`); return { n }; }, { maxAttempts: 2, description: 'The lost-time injury frequency rate of the year against its target; the HSE head and the project director are told once a month' });
+    runtime?.jobs?.register('hse.kpi_daily', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += kp.breachCheck(c.id).told; jctx.log(`${n} rate alert(s)`); return { n }; }, { maxAttempts: 2, description: 'The lost-time injury frequency rate of the year against its target; the HSE head and the project director are told once a month' });
     runtime?.scheduler?.define({ code: 'hse.kpi_daily_night', cron: '50 21 * * *', jobType: 'hse.kpi_daily', description: 'Every night 03:20 India time: the safety rates are checked against their targets' });
     api.use('/hse', hseRoutes(svc, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags, parts: ctx.parts }));
   },
@@ -166,8 +168,8 @@ const decideHook = (docType) => ({ onApproved: (db, { instance, actor, comment }
 export function registerHseWorkflow({ docType, label, table, route, name, steps, title, fields }) {
   workflowTypes.register({
     docType, label, processOwner: 'HSEO', route: (id) => `${route}${id}`,
-    describe(db, companyId, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no ?? r.code, title: `${r.doc_no ?? r.code} ${title(r)}`.slice(0, 300), originator: r.requested_by, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined } : null; },
-    summarise(db, _actor, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(Number(id)); return r ? { fields: fields(r) } : null; },
+    describe(db, companyId, id) { const r = records.byId(db, table, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no ?? r.code, title: `${r.doc_no ?? r.code} ${title(r)}`.slice(0, 300), originator: r.requested_by, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined } : null; },
+    summarise(db, _actor, id) { const r = records.byId(db, table, Number(id)); return r ? { fields: fields(r) } : null; },
     defaultDefinition: { name, settings: { resubmit: 'first', distinctApprovers: true }, steps },
     hooks: decideHook(docType),
   });
@@ -178,12 +180,12 @@ registerHseWorkflow({ docType: HSE_DOCS.hira, label: 'Risk assessment (HIRA)', t
 /** Registers a table of the module as a record that the universal search, the related tab and the attachments know. */
 export const hseObject = (table, perm, route, label, { codeCol = 'doc_no', projectCol = 'org_project_id', siteCol = 'org_site_id' } = {}) => objectTypes.register({
   type: table, label, permission: `${perm}.view`, route: (id) => `${route}${id}`, attachmentEntity: table, approvalTarget: table,
-  access(db, actor, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND company_id = ? AND deleted_at IS NULL`).get(Number(id), actor.companyId); if (!r || !authzOf(db).check(actor, `${perm}.view`, { companyId: r.company_id, projectId: r[projectCol] ?? undefined, siteId: r[siteCol] ?? undefined }).allowed) return null; return { companyId: r.company_id, projectId: r[projectCol] ?? undefined, siteId: r[siteCol] ?? undefined, status: r.status ?? r[`${table.split('_').pop()}_status`] }; },
+  access(db, actor, id) { const r = records.liveOfCompany(db, table, Number(id), actor.companyId); if (!r || !authzOf(db).check(actor, `${perm}.view`, { companyId: r.company_id, projectId: r[projectCol] ?? undefined, siteId: r[siteCol] ?? undefined }).allowed) return null; return { companyId: r.company_id, projectId: r[projectCol] ?? undefined, siteId: r[siteCol] ?? undefined, status: r.status ?? r[`${table.split('_').pop()}_status`] }; },
   auditEntities: (id) => [{ entity: table, id }],
-  summary(db, actor, id) { const r = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND company_id = ?`).get(Number(id), actor.companyId); return r ? { label: `${r[codeCol]} ${r.title ?? r.task ?? r.person_name ?? r.topic_text ?? ''}`.trim(), status: r.status ?? 'ACTIVE' } : null; },
+  summary(db, actor, id) { const r = records.ofCompany(db, table, Number(id), actor.companyId); return r ? { label: `${r[codeCol]} ${r.title ?? r.task ?? r.person_name ?? r.topic_text ?? ''}`.trim(), status: r.status ?? 'ACTIVE' } : null; },
   related: () => [],
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, `${perm}.view`).allowed) return []; return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND deleted_at IS NULL AND ${codeCol} LIKE ? ORDER BY id DESC LIMIT ?`).all(actor.companyId, `%${q}%`, limit).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND ${projectCol} = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?`).all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, `${perm}.view`).allowed) return []; return records.idsLike(db, table, codeCol, actor.companyId, `%${q}%`, limit).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return records.idsOfProject(db, table, projectCol, companyId, projectId, limit).map((x) => x.id); },
 });
 hseObject('hse_plans', 'hse.plan', '/hse/plans?id=', 'HSE plan');
 hseObject('hse_hira', 'hse.hira', '/hse/hira?id=', 'Risk assessment (HIRA)');
@@ -200,7 +202,7 @@ hseObject('scy_visitors', 'hse.visitor', '/hse/visitors?id=', 'Visitor', { codeC
 
 /** The files of an HSE record: who may see them and who may add. */
 export const hseFiles = (table, label, perm, editKeys, locked) => fileEntities.register({ entity: table, label, resolve: (db, actor, id) => {
-  const r = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND company_id = ? AND deleted_at IS NULL`).get(Number(id), actor.companyId); if (!r) return null; const a = authzOf(db); const scope = { companyId: r.company_id, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined }; const at = (k) => a.check(actor, k, scope).allowed; if (!at(`${perm}.view`)) return null;
+  const r = records.liveOfCompany(db, table, Number(id), actor.companyId); if (!r) return null; const a = authzOf(db); const scope = { companyId: r.company_id, projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined }; const at = (k) => a.check(actor, k, scope).allowed; if (!at(`${perm}.view`)) return null;
   return { ...scope, canView: true, canEdit: editKeys.some((k) => at(`${perm}.${k}`)) && !locked(r), locked: locked(r) };
 } });
 hseFiles('hse_plans', 'HSE plan (document)', 'hse.plan', ['edit'], (r) => !['DRAFT', 'RETURNED'].includes(r.status));

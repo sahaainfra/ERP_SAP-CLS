@@ -29,6 +29,8 @@ import { createRtiService } from './rti.js';
 import { createAnaService } from './ana.js';
 import { registerProject360Widget } from '../proj/p360.js';
 import { procRoutes, vendorQuoteRoutes } from './routes.js';
+import { mountSql } from './repository.js';
+import { records } from '../../platform/db/records.js';
 
 const services = new WeakMap();
 export const procOf = (db) => services.get(db) ?? null;
@@ -117,7 +119,7 @@ export const proc = {
   resources: ['material-requests', 'requisitions', 'stock', 'runs', 'proposals', 'item-params', 'supply', 'mrp', 'rfqs', 'quotations', 'comparative-statements', 'purchase-orders', 'rate-contracts', 'service-orders', 'service-entries', 'expediting-plans', 'inspections', 'shipments', 'expediting', 'prequalifications', 'avl', 'avl-suspensions', 'vendor-scorecards', 'vendor-ranking', 'vendor-actions', 'rate-intelligence', 'rate-exposure', 'rate-observations', 'rate-indices', 'analytics'],
 
   mount(api, { db, config: appConfig, publicApi }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proc_requisitions'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const base = createBase({ db }); const stockSvc = createStockService({ db, base }); const mrSvc = createMrService({ db, base, stock: stockSvc }); const prSvc = createPrService({ db, base, stock: stockSvc, mr: mrSvc });
     const mrpSvc = createMrpService({ db, base, stock: stockSvc, pr: prSvc }); const paramSvc = createItemParamService({ db, base });
@@ -144,22 +146,22 @@ export const proc = {
     const runtime = runtimeOf(db);
     // FR-01 (15.09): the rate history takes in the approved quotations, awards, orders and contracts as they happen and again every night as a catch-up
     runtime?.bus?.subscribe(['proc.quotation.received', 'proc.cs.approved', 'proc.po.approved', 'proc.rc.approved'], (e) => { const cid = Number(e.companyId ?? e.company_id); if (flags.isOn({ companyId: cid }, 'ff.proc.p1509')) rtiSvc.harvest(cid); }, { consumer: 'proc.rate_history' });
-    runtime?.jobs?.register('proc.rti_harvest', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1509')) continue; const r = rtiSvc.harvest(c.id); n += r.QUOTATION + r.CS + r.PO + r.RATE_CONTRACT; } ctx.log(`Added ${n} observation(s) to the rate history`); return { added: n }; }, { maxAttempts: 2, description: 'Adds the rates of approved quotations, awards, purchase orders and rate contracts that are not yet in the rate history.' });
+    runtime?.jobs?.register('proc.rti_harvest', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1509')) continue; const r = rtiSvc.harvest(c.id); n += r.QUOTATION + r.CS + r.PO + r.RATE_CONTRACT; } ctx.log(`Added ${n} observation(s) to the rate history`); return { added: n }; }, { maxAttempts: 2, description: 'Adds the rates of approved quotations, awards, purchase orders and rate contracts that are not yet in the rate history.' });
     runtime?.scheduler?.define({ code: 'proc.rti_harvest_daily', cron: '45 20 * * *', jobType: 'proc.rti_harvest', description: 'Every night 02:15 India time: the rate history catches up with procurement' });
     // FR-05 (15.08): every morning at 08:45 India time the entries of the approved vendor list that end soon are told and last quarter's scorecards are worked out
-    runtime?.jobs?.register('proc.vnd_reeval', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1508')) continue; n += vndSvc.sweep(); break; } ctx.log(`Told ${n} re-evaluation alert(s) or scorecard(s)`); return { items: n }; }, { maxAttempts: 2, description: 'Reminds procurement of approved vendor list entries that end soon and works out last quarter\'s vendor scorecards, suggesting a suspension where a score is below the threshold.' });
+    runtime?.jobs?.register('proc.vnd_reeval', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1508')) continue; n += vndSvc.sweep(); break; } ctx.log(`Told ${n} re-evaluation alert(s) or scorecard(s)`); return { items: n }; }, { maxAttempts: 2, description: 'Reminds procurement of approved vendor list entries that end soon and works out last quarter\'s vendor scorecards, suggesting a suspension where a score is below the threshold.' });
     runtime?.scheduler?.define({ code: 'proc.vnd_reeval_daily', cron: '15 3 * * *', jobType: 'proc.vnd_reeval', description: 'Every day 08:45 India time: vendor re-evaluation reminders and scorecards' });
     // FR-05 (15.07): every morning at 08:30 India time milestones past their date are told and the plans at risk are worked out again
-    runtime?.jobs?.register('proc.xpd_sweep', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1507')) continue; n += xpdSvc.sweep(); break; } ctx.log(`Told ${n} expediting alert(s)`); return { alerts: n }; }, { maxAttempts: 2, description: 'Marks milestones past their date as delayed, works out the date each ordered item reaches the site and tells procurement, the project manager and the planner of items expected after the date required.' });
+    runtime?.jobs?.register('proc.xpd_sweep', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1507')) continue; n += xpdSvc.sweep(); break; } ctx.log(`Told ${n} expediting alert(s)`); return { alerts: n }; }, { maxAttempts: 2, description: 'Marks milestones past their date as delayed, works out the date each ordered item reaches the site and tells procurement, the project manager and the planner of items expected after the date required.' });
     runtime?.scheduler?.define({ code: 'proc.xpd_sweep_daily', cron: '0 3 * * *', jobType: 'proc.xpd_sweep', description: 'Every day 08:30 India time: expediting delay alerts' });
     // FR-06 (15.05): every morning at 09:00 India time the buyer is told of orders with a delivery past its date
-    runtime?.jobs?.register('proc.po_overdue', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1505')) continue; n += poSvc.extra.sweep(); break; } ctx.log(`Told the buyers of ${n} order(s) with a delivery past its date`); return { orders: n }; }, { maxAttempts: 2, description: 'Tells the buyer of each approved purchase order that has a delivery past its date.' });
+    runtime?.jobs?.register('proc.po_overdue', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1505')) continue; n += poSvc.extra.sweep(); break; } ctx.log(`Told the buyers of ${n} order(s) with a delivery past its date`); return { orders: n }; }, { maxAttempts: 2, description: 'Tells the buyer of each approved purchase order that has a delivery past its date.' });
     runtime?.scheduler?.define({ code: 'proc.po_overdue_daily', cron: '30 3 * * *', jobType: 'proc.po_overdue', description: 'Every day 09:00 India time: purchase orders with overdue deliveries are told to the buyer' });
     // FR-03 (15.06): every morning at 09:30 India time contracts near their ceiling or end are told, and a new index value without a revision
-    runtime?.jobs?.register('proc.rc_alerts', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1506')) continue; n += rcSvc.sweep(); break; } ctx.log(`Told ${n} alert(s) on rate contracts`); return { alerts: n }; }, { maxAttempts: 2, description: 'Tells procurement of rate contracts that reached 80 or 100 percent of their ceiling, end soon, or have a new index value waiting for a price-variation revision.' });
+    runtime?.jobs?.register('proc.rc_alerts', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1506')) continue; n += rcSvc.sweep(); break; } ctx.log(`Told ${n} alert(s) on rate contracts`); return { alerts: n }; }, { maxAttempts: 2, description: 'Tells procurement of rate contracts that reached 80 or 100 percent of their ceiling, end soon, or have a new index value waiting for a price-variation revision.' });
     runtime?.scheduler?.define({ code: 'proc.rc_alerts_daily', cron: '0 4 * * *', jobType: 'proc.rc_alerts', description: 'Every day 09:30 India time: rate contract ceiling, expiry and price-variation alerts' });
     // FR-07: every morning at 08:00 India time vendors who have not answered are reminded and the issuer is told what is due
-    runtime?.jobs?.register('proc.rfq_reminders', (ctx) => { let n = 0; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1503')) continue; n += rfqSvc.rfqs.sweep(); break; } ctx.log(`Told the issuers of ${n} RFQ(s) that are due with vendors who have not answered`); return { rfqs: n }; }, { maxAttempts: 2, description: 'Reminds the vendors who have not answered an RFQ that closes soon and tells the buyer what is due.' });
+    runtime?.jobs?.register('proc.rfq_reminders', (ctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1503')) continue; n += rfqSvc.rfqs.sweep(); break; } ctx.log(`Told the issuers of ${n} RFQ(s) that are due with vendors who have not answered`); return { rfqs: n }; }, { maxAttempts: 2, description: 'Reminds the vendors who have not answered an RFQ that closes soon and tells the buyer what is due.' });
     runtime?.scheduler?.define({ code: 'proc.rfq_reminders_daily', cron: '30 2 * * *', jobType: 'proc.rfq_reminders', description: 'Every day 08:00 India time: reminders to vendors of RFQs that close soon' });
     // the orders of 15.04 tell the balance to order
     runtime?.bus?.subscribe(['proc.po.approved', 'proc.po.cancelled', 'proc.po.amended'], (e) => { if (flags.isOn({ companyId: Number(e.companyId ?? e.company_id) }, 'ff.proc.p1501')) prSvc.onPoEvent(e); }, { consumer: 'proc.pr_balance' });
@@ -171,7 +173,7 @@ export const proc = {
     runtime?.jobs?.register('proc.emergency_regularisation', (ctx) => { const n = prSvc.sweepEmergencies(); ctx.log(`Told about ${n} emergency purchase(s) not regularised in time`); return { overdue: n }; }, { maxAttempts: 2, description: 'Tells the project manager, the project director and the procurement manager of emergency purchases (CP-PROC-06) that were not regularised within the hours the company allows.' });
     runtime?.scheduler?.define({ code: 'proc.emergency_regularisation_hourly', cron: '10 * * * *', jobType: 'proc.emergency_regularisation', description: 'Hourly: emergency purchases past their regularisation time are told to the project manager and the procurement manager' });
     // FR-01: every Monday at 01:00 India time a run for each active project that has an approved schedule
-    runtime?.jobs?.register('proc.mrp_weekly', (ctx) => { const out = { runs: 0, skipped: 0 }; for (const c of db.prepare('SELECT id FROM org_companies').all()) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1502')) continue; const r = mrpSvc.mrp.weekly(c.id); out.runs += r.runs; out.skipped += r.skipped; } ctx.log(`Made ${out.runs} MRP run(s), skipped ${out.skipped} project(s) with no approved schedule`); return out; }, { maxAttempts: 2, description: 'Makes the weekly MRP run of every active project that has an approved schedule and tells the planners how many proposals wait for them.' });
+    runtime?.jobs?.register('proc.mrp_weekly', (ctx) => { const out = { runs: 0, skipped: 0 }; for (const c of mountSql.all(db, 'org_companies.select')) { if (!flags.isOn({ companyId: c.id }, 'ff.proc.p1502')) continue; const r = mrpSvc.mrp.weekly(c.id); out.runs += r.runs; out.skipped += r.skipped; } ctx.log(`Made ${out.runs} MRP run(s), skipped ${out.skipped} project(s) with no approved schedule`); return out; }, { maxAttempts: 2, description: 'Makes the weekly MRP run of every active project that has an approved schedule and tells the planners how many proposals wait for them.' });
     runtime?.scheduler?.define({ code: 'proc.mrp_weekly_monday', cron: '30 19 * * 0', jobType: 'proc.mrp_weekly', description: 'Every Monday 01:00 India time: the weekly MRP run of each project with an approved schedule' });
     const router = Router();
     router.use((req, _res, next) => (flags.isOn(req.actor, 'ff.proc.p1501') ? next() : next(notFound('Material requests and purchase requisitions are not enabled for your company yet (feature flag ff.proc.p1501 is OFF).'))));
@@ -187,8 +189,8 @@ export const proc = {
     router.use(procRoutes(svc, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/proc', router);
     // the vendor's page: no sign-in, the link is the proof; switched off with the flag of the company that issued it
-    publicApi.use('/proc', (req, res, next) => { const t = String(req.path).match(/^\/vendor-quote\/([A-Za-z0-9_-]+)/)?.[1]; if (!t) return next(); const v = db.prepare('SELECT company_id FROM proc_rfq_vendors WHERE token_hash = ?').get(createHash('sha256').update(t).digest('hex')); return v && flags.isOn({ companyId: v.company_id }, 'ff.proc.p1503') ? next() : next(notFound('This link is not valid.')); }, vendorQuoteRoutes({ portal: rfqSvc.portal, po: poSvc, xpd: xpdSvc }));
-    publicApi.use('/proc', (req, res, next) => { const tk = String(req.path).match(/^\/vendor-po\/([A-Za-z0-9_-]+)/)?.[1]; if (!tk) return next(); const v = db.prepare('SELECT company_id FROM proc_purchase_orders WHERE ack_token_hash = ?').get(createHash('sha256').update(tk).digest('hex')); return v && flags.isOn({ companyId: v.company_id }, /\/milestones/.test(req.path) ? 'ff.proc.p1507' : 'ff.proc.p1505') ? next() : next(notFound('This link is not valid.')); });
+    publicApi.use('/proc', (req, res, next) => { const t = String(req.path).match(/^\/vendor-quote\/([A-Za-z0-9_-]+)/)?.[1]; if (!t) return next(); const v = mountSql.get(db, 'proc_rfq_vendors.select', createHash('sha256').update(t).digest('hex')); return v && flags.isOn({ companyId: v.company_id }, 'ff.proc.p1503') ? next() : next(notFound('This link is not valid.')); }, vendorQuoteRoutes({ portal: rfqSvc.portal, po: poSvc, xpd: xpdSvc }));
+    publicApi.use('/proc', (req, res, next) => { const tk = String(req.path).match(/^\/vendor-po\/([A-Za-z0-9_-]+)/)?.[1]; if (!tk) return next(); const v = mountSql.get(db, 'proc_purchase_orders.select', createHash('sha256').update(tk).digest('hex')); return v && flags.isOn({ companyId: v.company_id }, /\/milestones/.test(req.path) ? 'ff.proc.p1507' : 'ff.proc.p1505') ? next() : next(notFound('This link is not valid.')); });
   },
 };
 
@@ -196,12 +198,12 @@ const approver = (code, name, role, slaHours, when = null) => ({ code, name, typ
 const json = (s, d) => { try { return JSON.parse(s ?? ''); } catch { return d; } };
 
 // ---- the approval of a material request: the construction manager (the site engineer, storekeeper or planner raised it) ------------------------------------------------------------------------------
-const mline = (db, id) => db.prepare('SELECT x.*, p.code, s.code AS scode FROM proc_material_requests x JOIN org_projects p ON p.id = x.org_project_id JOIN org_sites s ON s.id = x.mr_site_id WHERE x.id = ?').get(id);
+const mline = (db, id) => mountSql.get(db, 'proc_material_requests.select', id);
 workflowTypes.register({
   docType: MR_DOC, label: 'Material request', processOwner: 'CM', route: (id) => `/proc/material-requests?id=${id}`,
   describe(db, companyId, id) { const r = mline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}/${r.scode}: ${r.doc_no}, required by ${r.required_by}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.mr_site_id } : null; },
   summarise(db, _actor, id) {
-    const r = mline(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT l.qty, l.uom, i.code, i.name FROM proc_mr_lines l JOIN mdm_items i ON i.id = l.item_id WHERE l.mr_id = ? AND l.deleted_at IS NULL ORDER BY l.line_no').all(r.id);
+    const r = mline(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'proc_mr_lines.select', r.id);
     return { fields: [{ label: 'Site', value: `${r.code} / ${r.scode}` }, { label: 'Required by', value: r.required_by }, { label: 'Priority', value: r.priority.toLowerCase() }, { label: 'Requested by', value: r.requested_by }, { label: 'Lines', value: ls.map((l) => `${l.code} ${l.name}: ${l.qty / 1000} ${l.uom}`).join('; ') }, { label: 'Purpose', value: r.purpose ?? '' }] };
   },
   defaultDefinition: { name: 'Material request: the construction manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('CM', 'Construction manager', 'CM', 8)] },
@@ -213,8 +215,8 @@ workflowTypes.register({
   },
 });
 evidenceProviders.register(MR_DOC, ({ db, instance }) => {
-  const r = mline(db, Number(instance.docId)); if (!r) return { sections: [] }; const wa = r.wa_id ? db.prepare('SELECT wa_no FROM site_work_authorisations WHERE id = ?').get(r.wa_id) : null; const ls = db.prepare('SELECT l.id, l.item_id, l.qty, l.uom, i.code, i.name FROM proc_mr_lines l JOIN mdm_items i ON i.id = l.item_id WHERE l.mr_id = ? AND l.deleted_at IS NULL ORDER BY l.line_no').all(r.id);
-  const free = (itemId) => db.prepare("SELECT COALESCE(SUM(free_qty), 0) AS n FROM proc_stock_levels WHERE item_id = ? AND (store_site_id = ? OR store_kind = 'NEARBY') AND deleted_at IS NULL").get(itemId, r.mr_site_id).n;
+  const r = mline(db, Number(instance.docId)); if (!r) return { sections: [] }; const wa = r.wa_id ? mountSql.get(db, 'site_work_authorisations.select', r.wa_id) : null; const ls = mountSql.all(db, 'proc_mr_lines.select2', r.id);
+  const free = (itemId) => mountSql.get(db, 'proc_stock_levels.select', itemId, r.mr_site_id).n;
   return { sections: [{ code: 'proc-mr-checks', title: 'Before you approve the request', kind: 'metrics', items: [{ label: 'Work authorisation', value: wa?.wa_no ?? 'none named', format: 'text', tone: wa ? undefined : 'warn' }, { label: 'Required by', value: r.required_by, format: 'text' }, ...ls.map((l) => ({ label: `${l.code} ${l.name}`, value: `${l.qty / 1000} ${l.uom} asked; ${free(l.item_id) / 1000} free at the site and nearby stores`, format: 'text', tone: free(l.item_id) >= l.qty ? 'warn' : undefined }))] }] };
 });
 objectTypes.register({
@@ -223,25 +225,25 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'proc_material_requests', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.mrSvc.mrs.get(actor, Number(id)); return { label: `${r.docNo} ${r.siteCode}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const r = s.mrSvc.mrs.get(actor, Number(id)); return [...(r.waNo ? [{ kind: 'work authorisation', label: r.waNo, route: `/site/work-authorisations?id=${r.waId}` }] : []), ...r.lines.flatMap((l) => l.requisitions.map((x) => ({ kind: 'purchase requisition', label: `${x.docNo} (line ${l.lineNo})`, route: `/proc/requisitions?id=${x.id}` })))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.material_request.view').allowed) return []; return db.prepare('SELECT id, org_project_id, mr_site_id FROM proc_material_requests WHERE company_id = ? AND deleted_at IS NULL AND (doc_no LIKE ? OR purpose LIKE ?) ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.material_request.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.mr_site_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_material_requests WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.material_request.view').allowed) return []; return mountSql.all(db, 'proc_material_requests.select2', actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.material_request.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.mr_site_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_material_requests.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'proc_material_request', label: 'Material request (specifications, drawings, photographs)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, mr_site_id, status FROM proc_material_requests WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'proc_material_requests.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.mr_site_id }).allowed; if (!at('proc.material_request.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.mr_site_id, canView: true, canEdit: at('proc.material_request.edit') && ['DRAFT', 'RETURNED'].includes(r.status), locked: !['DRAFT', 'RETURNED'].includes(r.status) };
   },
 });
 
 // ---- the approval of a purchase requisition by value (section 9): the project manager always, the project director above the first band, the procurement manager above the second; an emergency one the project manager alone --------------------
-const pline = (db, id) => db.prepare('SELECT x.*, p.code, s.code AS scode FROM proc_requisitions x JOIN org_projects p ON p.id = x.org_project_id LEFT JOIN org_sites s ON s.id = x.pr_site_id WHERE x.id = ?').get(id);
+const pline = (db, id) => mountSql.get(db, 'proc_requisitions.select', id);
 workflowTypes.register({
   docType: PR_DOC, label: 'Purchase requisition', processOwner: 'PM', route: (id) => `/proc/requisitions?id=${id}`,
   describe(db, companyId, id) { const r = pline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}${r.scode ? `/${r.scode}` : ''}: ${r.doc_no} ${r.total_amount / 100}${r.is_emergency ? ' (emergency)' : ''}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.pr_site_id ?? undefined, amount: r.total_amount / 100 } : null; },
   summarise(db, _actor, id) {
-    const r = pline(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT l.qty, l.uom, l.est_amount, l.service_desc, i.code, i.name FROM proc_pr_lines l LEFT JOIN mdm_items i ON i.id = l.item_id WHERE l.pr_id = ? AND l.deleted_at IS NULL ORDER BY l.line_no').all(r.id);
+    const r = pline(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'proc_pr_lines.select', r.id);
     return { fields: [{ label: 'Project', value: r.code }, { label: 'Source', value: r.pr_source === 'MR' ? 'Material requests' : r.pr_source === 'MRP' ? 'MRP proposal' : `Direct: ${r.direct_reason ?? ''}` }, { label: 'Estimated value', value: String(r.total_amount / 100) }, { label: 'Required by', value: r.required_by }, { label: 'Budget check', value: r.budget_check_status.toLowerCase().replace('_', ' ') }, ...(r.is_emergency ? [{ label: 'Emergency', value: r.emergency_reason ?? '' }] : []), { label: 'Lines', value: ls.map((l) => `${l.code ? `${l.code} ${l.name}` : l.service_desc}: ${l.qty / 1000} ${l.uom} (${l.est_amount / 100})`).join('; ') }] };
   },
   defaultDefinition: { name: 'Purchase requisition: the project manager; the project director above ₹ 5 lakh; the procurement manager above ₹ 25 lakh; an emergency one the project manager alone', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PM', 'Project manager', 'PM', 24), approver('PD', 'Project director (above ₹ 5 lakh)', 'PD', 24, { field: 'bandPd', op: 'eq', value: 'yes' }), approver('PROCMGR', 'Procurement manager (above ₹ 25 lakh)', 'PROCMGR', 24, { field: 'bandProc', op: 'eq', value: 'yes' })] },
@@ -265,24 +267,24 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'proc_requisitions', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.prSvc.prs.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const r = s.prSvc.prs.get(actor, Number(id)); const seen = new Map(); for (const l of r.lines) for (const x of l.sources) seen.set(x.mrId, x.mrNo); return [...seen.entries()].map(([mrId, mrNo]) => ({ kind: 'material request', label: mrNo, route: `/proc/material-requests?id=${mrId}` })); } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.requisition.view').allowed) return []; return db.prepare('SELECT id, org_project_id, pr_site_id FROM proc_requisitions WHERE company_id = ? AND deleted_at IS NULL AND (doc_no LIKE ? OR purpose LIKE ?) ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.requisition.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.pr_site_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_requisitions WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.requisition.view').allowed) return []; return mountSql.all(db, 'proc_requisitions.select2', actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.requisition.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.pr_site_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_requisitions.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'proc_requisition', label: 'Purchase requisition (specifications, quotations, justification)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, pr_site_id, status FROM proc_requisitions WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'proc_requisitions.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.pr_site_id }).allowed; if (!at('proc.requisition.view')) return null;
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.pr_site_id ?? undefined, canView: true, canEdit: at('proc.requisition.edit') && ['DRAFT', 'RETURNED'].includes(r.status), locked: !['DRAFT', 'RETURNED'].includes(r.status) };
   },
 });
 
 // ---- the approval of an item's planning parameters (part 15.02, section 9): maker-checker; the planner or the procurement officer proposes, the procurement manager approves; the one who proposed never decides it --------------------------
-const iline = (db, id) => db.prepare('SELECT x.*, i.code, i.name FROM proc_item_params x JOIN mdm_items i ON i.id = x.item_id WHERE x.id = ?').get(id);
+const iline = (db, id) => mountSql.get(db, 'proc_item_params.select', id);
 workflowTypes.register({
   docType: PARAM_DOC, label: 'Item planning parameters', processOwner: 'PROCMGR', route: (id) => `/proc/item-params?id=${id}`,
   describe(db, companyId, id) { const r = iline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.code, title: `${r.code}: lead time ${r.lead_time_days} days from ${r.effective_from}`, originator: r.requested_by } : null; },
-  summarise(db, _actor, id) { const r = iline(db, Number(id)); if (!r) return null; const cur = db.prepare("SELECT lead_time_days, moq, safety_stock FROM proc_item_params WHERE company_id = ? AND item_id = ? AND COALESCE(vendor_id, 0) = ? AND status = 'APPROVED' AND effective_from <= ? AND deleted_at IS NULL ORDER BY effective_from DESC LIMIT 1").get(r.company_id, r.item_id, r.vendor_id ?? 0, r.effective_from); return { fields: [{ label: 'Item', value: `${r.code} ${r.name}` }, { label: 'Lead time', value: `${r.lead_time_days} days${cur ? ` (now ${cur.lead_time_days})` : ''}` }, { label: 'Minimum order / pack', value: `${r.moq / 1000} / ${r.pack_size / 1000}` }, { label: 'Safety stock', value: `${r.safety_stock / 1000}${cur ? ` (now ${cur.safety_stock / 1000})` : ''}` }, { label: 'Long lead', value: r.long_lead ? 'yes' : 'no' }, { label: 'Effective from', value: r.effective_from }, { label: 'Supplier capacity', value: r.capacity_note ?? '' }] }; },
+  summarise(db, _actor, id) { const r = iline(db, Number(id)); if (!r) return null; const cur = mountSql.get(db, 'proc_item_params.select2', r.company_id, r.item_id, r.vendor_id ?? 0, r.effective_from); return { fields: [{ label: 'Item', value: `${r.code} ${r.name}` }, { label: 'Lead time', value: `${r.lead_time_days} days${cur ? ` (now ${cur.lead_time_days})` : ''}` }, { label: 'Minimum order / pack', value: `${r.moq / 1000} / ${r.pack_size / 1000}` }, { label: 'Safety stock', value: `${r.safety_stock / 1000}${cur ? ` (now ${cur.safety_stock / 1000})` : ''}` }, { label: 'Long lead', value: r.long_lead ? 'yes' : 'no' }, { label: 'Effective from', value: r.effective_from }, { label: 'Supplier capacity', value: r.capacity_note ?? '' }] }; },
   defaultDefinition: { name: 'Item planning parameters: the procurement manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24)] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.paramDecide(instance, actor, 'APPROVED'),
@@ -303,18 +305,18 @@ objectTypes.register({
   access(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.mrpSvc.mrp.get(actor, Number(id)); return { companyId: actor.companyId, projectId: r.projectId, status: r.status }; } catch { return null; } },
   auditEntities: (id) => [{ entity: 'proc_mrp_runs', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.mrpSvc.mrp.get(actor, Number(id)); return { label: `${r.docNo} ${r.projectCode}`, status: r.status }; } catch { return null; } },
-  related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const rows = db.prepare('SELECT DISTINCT pr_id FROM proc_mrp_proposals WHERE run_id = ? AND pr_id IS NOT NULL').all(Number(id)); return rows.map((x) => { const pr = s.prSvc.prs.get(actor, x.pr_id); return { kind: 'purchase requisition', label: pr.docNo, route: `/proc/requisitions?id=${pr.id}` }; }); } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.run.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM proc_mrp_runs WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.run.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_mrp_runs WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const rows = mountSql.all(db, 'proc_mrp_proposals.select', Number(id)); return rows.map((x) => { const pr = s.prSvc.prs.get(actor, x.pr_id); return { kind: 'purchase requisition', label: pr.docNo, route: `/proc/requisitions?id=${pr.id}` }; }); } catch { return []; } },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.run.view').allowed) return []; return mountSql.all(db, 'proc_mrp_runs.select', actor.companyId, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.run.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_mrp_runs.select2', companyId, projectId, limit).map((x) => x.id); },
 });
 
 // ---- the approval of a single-source RFQ justification (part 15.03, BR-01): fewer vendors than the minimum on a value above the threshold; the procurement manager, then the project director ----------------------------------
-const fline = (db, id) => db.prepare('SELECT x.*, p.code FROM proc_rfqs x JOIN org_projects p ON p.id = x.org_project_id WHERE x.id = ?').get(id);
+const fline = (db, id) => mountSql.get(db, 'proc_rfqs.select', id);
 workflowTypes.register({
   docType: RFQ_DOC, label: 'Single-source RFQ justification', processOwner: 'PROCMGR', route: (id) => `/proc/rfqs?id=${id}`,
   describe(db, companyId, id) { const r = fline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}: ${r.doc_no} ${r.title}`, originator: r.requested_by, projectId: r.org_project_id, amount: r.est_total / 100 } : null; },
   summarise(db, _actor, id) {
-    const r = fline(db, Number(id)); if (!r) return null; const vs = db.prepare('SELECT vendor_id FROM proc_rfq_vendors WHERE rfq_id = ? AND deleted_at IS NULL').all(r.id).map((v) => db.prepare('SELECT COALESCE(trade_name, legal_name) AS n FROM mdm_partners WHERE id = ?').get(v.vendor_id)?.n);
+    const r = fline(db, Number(id)); if (!r) return null; const vs = mountSql.all(db, 'proc_rfq_vendors.select2', r.id).map((v) => mountSql.get(db, 'mdm_partners.select', v.vendor_id)?.n);
     return { fields: [{ label: 'Project', value: r.code }, { label: 'RFQ', value: `${r.doc_no}: ${r.title}` }, { label: 'Estimated value', value: String(r.est_total / 100) }, { label: 'Vendors invited', value: vs.join(', ') || 'none' }, { label: 'Due', value: r.due_date }, { label: 'Why fewer vendors', value: r.justification ?? '' }] };
   },
   defaultDefinition: { name: 'Single-source RFQ justification: the procurement manager, then the project director', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24), approver('PD', 'Project director', 'PD', 24)] },
@@ -331,8 +333,8 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'proc_rfqs', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.rfqSvc.rfqs.get(actor, Number(id)); return { label: `${r.docNo} ${r.title}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const r = s.rfqSvc.rfqs.get(actor, Number(id)); const prs = new Map(r.lines.map((l) => [l.prId, l.prNo])); return [...[...prs.entries()].map(([prId, prNo]) => ({ kind: 'purchase requisition', label: prNo, route: `/proc/requisitions?id=${prId}` })), ...r.quotations.map((q) => ({ kind: 'quotation', label: `${q.docNo} (${q.vendor})`, route: `/proc/quotation-entry?id=${q.id}` }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.rfq.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM proc_rfqs WHERE company_id = ? AND deleted_at IS NULL AND (doc_no LIKE ? OR title LIKE ?) ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.rfq.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_rfqs WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.rfq.view').allowed) return []; return mountSql.all(db, 'proc_rfqs.select2', actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.rfq.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_rfqs.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 objectTypes.register({
   type: 'proc_quotation', label: 'Vendor quotation', permission: 'proc.quotation.view', route: (id) => `/proc/quotation-entry?id=${id}`, attachmentEntity: 'proc_quotation', approvalTarget: 'proc_quotation',
@@ -340,14 +342,14 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'proc_quotations', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.rfqSvc.quotes.get(actor, Number(id)); return { label: `${r.docNo} ${r.vendor}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const r = s.rfqSvc.quotes.get(actor, Number(id)); return [{ kind: 'request for quotation', label: r.rfqNo, route: `/proc/rfqs?id=${r.rfqId}` }]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.quotation.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM proc_quotations WHERE company_id = ? AND deleted_at IS NULL AND (doc_no LIKE ? OR quote_ref LIKE ?) ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.quotation.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_quotations WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.quotation.view').allowed) return []; return mountSql.all(db, 'proc_quotations.select', actor.companyId, `%${q}%`, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.quotation.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_quotations.select2', companyId, projectId, limit).map((x) => x.id); },
 });
 for (const [entity, table, view, edit, label] of [['proc_rfq', 'proc_rfqs', 'proc.rfq.view', 'proc.rfq.edit', 'RFQ (specifications, drawings, terms)'], ['proc_quotation', 'proc_quotations', 'proc.quotation.view', 'proc.quotation.edit', 'Vendor quotation (the quotation, catalogues, test certificates)']]) {
   fileEntities.register({
     entity, label,
     resolve(db, actor, id) {
-      const r = db.prepare(`SELECT company_id, org_project_id, status FROM ${table} WHERE id = ? AND company_id = ? AND deleted_at IS NULL`).get(Number(id), actor.companyId); if (!r) return null;
+      const r = records.liveColumnsOfCompany(db, table, 'company_id, org_project_id, status', Number(id), actor.companyId); if (!r) return null;
       const supplier = supplierFileScope(actor);
       if (supplier && entity === 'proc_rfq') {
         procOf(db)?.rfqSvc.supplier.check(supplier, Number(id));
@@ -360,12 +362,12 @@ for (const [entity, table, view, edit, label] of [['proc_rfq', 'proc_rfqs', 'pro
 }
 
 // ---- the approval of a comparative statement (part 15.04, section 9): the procurement manager, the project manager, the project director above the first band, the direction above the second; one level higher when the vendor is not the L1 -------------
-const csline = (db, id) => db.prepare('SELECT x.*, p.code, f.doc_no AS rfq_no, f.title FROM proc_comparative_statements x JOIN org_projects p ON p.id = x.org_project_id JOIN proc_rfqs f ON f.id = x.rfq_id WHERE x.id = ?').get(id);
+const csline = (db, id) => mountSql.get(db, 'proc_comparative_statements.select', id);
 workflowTypes.register({
   docType: CS_DOC, label: 'Comparative statement', processOwner: 'PROCMGR', route: (id) => `/proc/comparative-statements?id=${id}`,
   describe(db, companyId, id) { const r = csline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}: ${r.doc_no} for ${r.rfq_no} ${r.total_value / 100}${r.non_l1 ? ' (not L1)' : ''}`, originator: r.requested_by, projectId: r.org_project_id, amount: r.total_value / 100 } : null; },
   summarise(db, _actor, id) {
-    const r = csline(db, Number(id)); if (!r) return null; const vs = db.prepare('SELECT DISTINCT vendor_id FROM proc_cs_lines WHERE cs_id = ? AND selected_qty > 0 AND deleted_at IS NULL').all(r.id).map((v) => db.prepare('SELECT COALESCE(trade_name, legal_name) AS n FROM mdm_partners WHERE id = ?').get(v.vendor_id)?.n);
+    const r = csline(db, Number(id)); if (!r) return null; const vs = mountSql.all(db, 'proc_cs_lines.select', r.id).map((v) => mountSql.get(db, 'mdm_partners.select', v.vendor_id)?.n);
     return { fields: [{ label: 'Project', value: r.code }, { label: 'RFQ', value: `${r.rfq_no}: ${r.title}` }, { label: 'Recommendation', value: r.recommendation_type }, { label: 'Selected vendors', value: vs.join(', ') }, { label: 'Value', value: String(r.total_value / 100) }, { label: 'Against the estimate', value: String(r.savings_vs_budget / 100) }, ...(r.non_l1 ? [{ label: 'Not the L1', value: `${r.reason_code}: ${r.justification}` }] : [])] };
   },
   defaultDefinition: { name: 'Comparative statement: the procurement manager, the project manager, the project director above ₹ 5 lakh, the direction above ₹ 50 lakh; one level higher when the vendor is not the L1', settings: { resubmit: 'first', distinctApprovers: true },
@@ -378,7 +380,7 @@ workflowTypes.register({
   },
 });
 evidenceProviders.register(CS_DOC, ({ db, instance }) => {
-  const r = csline(db, Number(instance.docId)); if (!r) return { sections: [] }; const l1 = db.prepare('SELECT COALESCE(SUM(ROUND(l.qty * c.landed_rate / 1000.0)), 0) AS v FROM proc_cs_lines c JOIN proc_rfq_lines l ON l.id = c.rfq_line_id WHERE c.cs_id = ? AND c.is_l1 = 1 AND c.selected_qty > 0 AND c.deleted_at IS NULL').get(r.id);
+  const r = csline(db, Number(instance.docId)); if (!r) return { sections: [] }; const l1 = mountSql.get(db, 'proc_cs_lines.select2', r.id);
   return { sections: [{ code: 'proc-cs-evidence', title: 'Before you approve the vendor selection', kind: 'metrics', items: [{ label: 'Selected value', value: String(r.total_value / 100), format: 'text' }, { label: 'Against the estimate on the requisitions', value: String(r.savings_vs_budget / 100), format: 'text', tone: r.savings_vs_budget < 0 ? 'bad' : undefined }, { label: 'Recommendation', value: r.recommendation_type.toLowerCase().replace('_', ' '), format: 'text' }, { label: 'Not the L1', value: r.non_l1 ? `yes: ${r.reason_code}: ${r.justification}` : 'no', format: 'text', tone: r.non_l1 ? 'warn' : undefined }, { label: 'Negotiation rounds', value: String(r.round_no), format: 'text' }, { label: 'L1 lines selected', value: l1.v ? 'yes' : 'no', format: 'text' }] }] };
 });
 objectTypes.register({
@@ -387,26 +389,26 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'proc_comparative_statements', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.csSvc.css.get(actor, Number(id)); return { label: `${r.docNo} ${r.rfqNo}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const r = s.csSvc.css.get(actor, Number(id)); return [{ kind: 'request for quotation', label: r.rfqNo, route: `/proc/rfqs?id=${r.rfqId}` }, ...r.vendors.map((v) => ({ kind: 'quotation', label: `${v.quotationNo} (${v.name})`, route: `/proc/quotation-entry?id=${v.quotationId}` }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.comparative_statement.view').allowed) return []; return db.prepare('SELECT id, org_project_id FROM proc_comparative_statements WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.comparative_statement.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_comparative_statements WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.comparative_statement.view').allowed) return []; return mountSql.all(db, 'proc_comparative_statements.select2', actor.companyId, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.comparative_statement.view', { companyId: actor.companyId, projectId: x.org_project_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_comparative_statements.select3', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'proc_comparative_statement', label: 'Comparative statement (negotiation minutes, technical evaluation, justification)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, status FROM proc_comparative_statements WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'proc_comparative_statements.select4', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id }).allowed; if (!at('proc.comparative_statement.view')) return null; const open = ['DRAFT', 'RETURNED', 'PLANNED'].includes(r.status);
     return { companyId: r.company_id, projectId: r.org_project_id, canView: true, canEdit: at('proc.comparative_statement.edit') && open, locked: !open };
   },
 });
 
 // ---- purchase orders (part 15.05, section 9): the procurement manager; the project manager above ₹ 5 lakh (or a rate above the benchmark, or an emergency); the project director above ₹ 25 lakh; the direction above ₹ 1 crore ------------------------
-const poline = (db, id) => db.prepare('SELECT x.*, p.code, COALESCE(v.trade_name, v.legal_name) AS vname FROM proc_purchase_orders x JOIN org_projects p ON p.id = x.org_project_id JOIN mdm_partners v ON v.id = x.vendor_id WHERE x.id = ?').get(id);
+const poline = (db, id) => mountSql.get(db, 'proc_purchase_orders.select2', id);
 const banded = (name) => [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24), approver('PM', 'Project manager (above ₹ 5 lakh, a rate above the benchmark, or an emergency)', 'PM', 24, { field: 'needPm', op: 'eq', value: 'yes' }), approver('PD', 'Project director (above ₹ 25 lakh)', 'PD', 24, { field: 'needPd', op: 'eq', value: 'yes' }), approver('DIR', 'Direction (above ₹ 1 crore)', 'DIR', 48, { field: 'needDir', op: 'eq', value: 'yes' })].map((s) => ({ ...s, name: `${s.name}${name ? ` — ${name}` : ''}` }));
 workflowTypes.register({
   docType: PO_DOC, label: 'Purchase order', processOwner: 'PROCMGR', route: (id) => `/proc/purchase-orders?id=${id}`,
   describe(db, companyId, id) { const r = poline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}: ${r.doc_no} to ${r.vname} ${r.total_amount / 100}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.po_site_id ?? undefined, amount: r.total_amount / 100 } : null; },
   summarise(db, _actor, id) {
-    const r = poline(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT description, qty, uom, rate, cs_rate FROM proc_po_lines WHERE po_id = ? AND deleted_at IS NULL ORDER BY line_no').all(r.id);
+    const r = poline(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'proc_po_lines.select', r.id);
     return { fields: [{ label: 'Project', value: r.code }, { label: 'Vendor', value: r.vname }, { label: 'Source', value: r.po_source === 'CS' ? 'Comparative statement' : `Direct: ${r.direct_reason ?? ''}` }, { label: 'Basic', value: String(r.total_basic / 100) }, { label: 'GST', value: `${r.total_tax / 100} (${r.supply_type})` }, { label: 'Total', value: String(r.total_amount / 100) }, { label: 'Payment', value: `${r.payment_terms ?? ''}${r.advance_pct ? `, advance ${r.advance_pct / 10000}%` : ''}` }, { label: 'Lines', value: ls.map((l) => `${l.description}: ${l.qty / 1000} ${l.uom} at ${l.rate / 100}${l.cs_rate != null && l.rate > l.cs_rate ? ' (above the statement)' : ''}`).join('; ') }] };
   },
   defaultDefinition: { name: 'Purchase order: the procurement manager; the project manager above ₹ 5 lakh; the project director above ₹ 25 lakh; the direction above ₹ 1 crore', settings: { resubmit: 'first', distinctApprovers: true }, steps: banded('') },
@@ -415,7 +417,7 @@ workflowTypes.register({
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.poDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.poDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const aline = (db, id) => db.prepare('SELECT a.*, x.doc_no, x.company_id AS cid, x.org_project_id, x.total_amount AS po_total FROM proc_po_amendments a JOIN proc_purchase_orders x ON x.id = a.po_id WHERE a.id = ?').get(id);
+const aline = (db, id) => mountSql.get(db, 'proc_po_amendments.select', id);
 workflowTypes.register({
   docType: AMEND_DOC, label: 'Purchase order amendment', processOwner: 'PROCMGR', route: () => '/proc/purchase-orders',
   describe(db, companyId, id) { const a = aline(db, Number(id)); return a && a.cid === companyId ? { ref: `${a.doc_no}/A${a.amendment_no}`, title: `${a.doc_no} amendment ${a.amendment_no}: ${a.delta_amount / 100}`, originator: a.requested_by, projectId: a.org_project_id, amount: Math.abs(a.delta_amount) / 100 } : null; },
@@ -429,18 +431,18 @@ workflowTypes.register({
 workflowTypes.register({
   docType: CLOSE_DOC, label: 'Purchase order short-close or cancel', processOwner: 'PROCMGR', route: () => '/proc/purchase-orders',
   describe(db, companyId, id) { const a = aline(db, Number(id)); return a && a.cid === companyId ? { ref: `${a.doc_no}/${a.kind}`, title: `${a.doc_no} ${a.kind === 'CANCEL' ? 'cancel' : 'short-close'}: ${a.reason}`, originator: a.requested_by, projectId: a.org_project_id } : null; },
-  summarise(db, _actor, id) { const a = aline(db, Number(id)); if (!a) return null; const ls = db.prepare('SELECT description, qty, received_qty, balance_qty, uom FROM proc_po_lines WHERE po_id = ? AND deleted_at IS NULL ORDER BY line_no').all(a.po_id); return { fields: [{ label: 'Order', value: a.doc_no }, { label: 'Request', value: a.kind === 'CANCEL' ? 'Cancel (nothing is received)' : 'Short-close (the rest is given up and the commitment released)' }, { label: 'Reason', value: a.reason }, { label: 'Lines', value: ls.map((l) => `${l.description}: ordered ${l.qty / 1000}, received ${l.received_qty / 1000}, left ${l.balance_qty / 1000} ${l.uom}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const a = aline(db, Number(id)); if (!a) return null; const ls = mountSql.all(db, 'proc_po_lines.select2', a.po_id); return { fields: [{ label: 'Order', value: a.doc_no }, { label: 'Request', value: a.kind === 'CANCEL' ? 'Cancel (nothing is received)' : 'Short-close (the rest is given up and the commitment released)' }, { label: 'Reason', value: a.reason }, { label: 'Lines', value: ls.map((l) => `${l.description}: ordered ${l.qty / 1000}, received ${l.received_qty / 1000}, left ${l.balance_qty / 1000} ${l.uom}`).join('; ') }] }; },
   defaultDefinition: { name: 'Purchase order short-close or cancel: the procurement manager, the project manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24), approver('PM', 'Project manager', 'PM', 24)] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.amendDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.amendDecide(instance, actor, 'REJECTED', comment),
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.amendDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.amendDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const advline = (db, id) => db.prepare('SELECT a.*, x.doc_no AS po_no, x.company_id AS cid, x.org_project_id, x.vendor_id FROM proc_po_advances a JOIN proc_purchase_orders x ON x.id = a.po_id WHERE a.id = ?').get(id);
+const advline = (db, id) => mountSql.get(db, 'proc_po_advances.select', id);
 workflowTypes.register({
   docType: ADV_DOC, label: 'Advance payment against a purchase order', processOwner: 'PROCMGR', route: () => '/proc/purchase-orders',
   describe(db, companyId, id) { const a = advline(db, Number(id)); return a && a.cid === companyId ? { ref: a.doc_no, title: `${a.doc_no} against ${a.po_no}: ${a.advance_amount / 100}`, originator: a.requested_by, projectId: a.org_project_id, amount: a.advance_amount / 100 } : null; },
-  summarise(db, _actor, id) { const a = advline(db, Number(id)); if (!a) return null; return { fields: [{ label: 'Order', value: a.po_no }, { label: 'Vendor', value: db.prepare('SELECT COALESCE(trade_name, legal_name) AS n FROM mdm_partners WHERE id = ?').get(a.vendor_id)?.n }, { label: 'Advance', value: String(a.advance_amount / 100) }, { label: 'Needed by', value: a.needed_by ?? '' }, { label: 'Reason', value: a.reason }] }; },
+  summarise(db, _actor, id) { const a = advline(db, Number(id)); if (!a) return null; return { fields: [{ label: 'Order', value: a.po_no }, { label: 'Vendor', value: mountSql.get(db, 'mdm_partners.select', a.vendor_id)?.n }, { label: 'Advance', value: String(a.advance_amount / 100) }, { label: 'Needed by', value: a.needed_by ?? '' }, { label: 'Reason', value: a.reason }] }; },
   defaultDefinition: { name: 'Advance against a purchase order: the procurement manager, the commercial manager, the CFO', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24), approver('COMMGR', 'Commercial manager', 'COMMGR', 24), approver('CFO', 'CFO', 'CFO', 48)] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.advanceDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.advanceDecide(instance, actor, 'REJECTED', comment),
@@ -448,7 +450,7 @@ workflowTypes.register({
   },
 });
 evidenceProviders.register(PO_DOC, ({ db, instance }) => {
-  const r = poline(db, Number(instance.docId)); if (!r) return { sections: [] }; const ls = db.prepare('SELECT description, rate, cs_rate, benchmark_rate FROM proc_po_lines WHERE po_id = ? AND deleted_at IS NULL').all(r.id); const above = ls.filter((l) => l.cs_rate != null && l.rate > l.cs_rate); const hi = ls.filter((l) => l.benchmark_rate && l.rate > l.benchmark_rate);
+  const r = poline(db, Number(instance.docId)); if (!r) return { sections: [] }; const ls = mountSql.all(db, 'proc_po_lines.select3', r.id); const above = ls.filter((l) => l.cs_rate != null && l.rate > l.cs_rate); const hi = ls.filter((l) => l.benchmark_rate && l.rate > l.benchmark_rate);
   return { sections: [{ code: 'proc-po-evidence', title: 'Before you approve the order', kind: 'metrics', items: [{ label: 'Value (basic / GST / total)', value: `${r.total_basic / 100} / ${r.total_tax / 100} / ${r.total_amount / 100}`, format: 'text' }, { label: 'GST', value: r.supply_type === 'INTRA' ? 'CGST and SGST (same state)' : r.supply_type === 'INTER' ? 'IGST (another state)' : 'none: the vendor has no GSTIN', format: 'text', tone: r.supply_type === 'NONE' ? 'warn' : undefined }, { label: 'Source', value: r.po_source === 'CS' ? 'approved comparative statement' : `direct: ${r.direct_reason ?? ''}`, format: 'text' }, { label: 'Lines above the statement rate', value: String(above.length), format: 'text', tone: above.length ? 'bad' : undefined }, { label: 'Lines above the benchmark', value: String(hi.length), format: 'text', tone: hi.length ? 'warn' : undefined }, { label: 'Payment terms', value: `${r.payment_terms ?? 'not stated'}${r.advance_pct ? `, advance ${r.advance_pct / 10000}%` : ''}`, format: 'text' }] }] };
 });
 objectTypes.register({
@@ -457,31 +459,31 @@ objectTypes.register({
   auditEntities: (id) => [{ entity: 'proc_purchase_orders', id }],
   summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { const r = s.poSvc.pos.get(actor, Number(id)); return { label: `${r.docNo} ${r.vendor}`, status: r.status }; } catch { return null; } },
   related(db, actor, id) { const s = procOf(db); if (!s) return []; try { const r = s.poSvc.pos.get(actor, Number(id)); const prs = new Map(r.lines.filter((l) => l.prId).map((l) => [l.prId, l.prNo])); return [...(r.csId ? [{ kind: 'comparative statement', label: r.csNo, route: `/proc/comparative-statements?id=${r.csId}` }] : []), ...[...prs.entries()].map(([prId, prNo]) => ({ kind: 'purchase requisition', label: prNo, route: `/proc/requisitions?id=${prId}` }))]; } catch { return []; } },
-  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.purchase_order.view').allowed) return []; return db.prepare('SELECT id, org_project_id, po_site_id FROM proc_purchase_orders WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?').all(actor.companyId, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.purchase_order.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.po_site_id }).allowed).map((x) => x.id); },
-  projectRecords(db, companyId, projectId, limit) { return db.prepare('SELECT id FROM proc_purchase_orders WHERE company_id = ? AND org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?').all(companyId, projectId, limit).map((x) => x.id); },
+  search(db, actor, q, limit) { if (!authzOf(db).check(actor, 'proc.purchase_order.view').allowed) return []; return mountSql.all(db, 'proc_purchase_orders.select3', actor.companyId, `%${q}%`, limit).filter((x) => authzOf(db).check(actor, 'proc.purchase_order.view', { companyId: actor.companyId, projectId: x.org_project_id, siteId: x.po_site_id }).allowed).map((x) => x.id); },
+  projectRecords(db, companyId, projectId, limit) { return mountSql.all(db, 'proc_purchase_orders.select4', companyId, projectId, limit).map((x) => x.id); },
 });
 fileEntities.register({
   entity: 'proc_purchase_order', label: 'Purchase order (drawings, specifications, test certificates, signed copy)',
   resolve(db, actor, id) {
-    const r = db.prepare('SELECT company_id, org_project_id, po_site_id, status FROM proc_purchase_orders WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(Number(id), actor.companyId); if (!r) return null;
+    const r = mountSql.get(db, 'proc_purchase_orders.select5', Number(id), actor.companyId); if (!r) return null;
     const a = authzOf(db); const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: r.org_project_id, siteId: r.po_site_id }).allowed; if (!at('proc.purchase_order.view')) return null; const open = ['DRAFT', 'RETURNED', 'PLANNED'].includes(r.status);
     return { companyId: r.company_id, projectId: r.org_project_id, siteId: r.po_site_id ?? undefined, canView: true, canEdit: at('proc.purchase_order.edit') && (open || r.status === 'APPROVED'), locked: !open && r.status !== 'APPROVED' };
   },
 });
 
 // ---- rate contracts (part 15.06, section 9): procurement manager, commercial manager, the direction above a ceiling of ₹ 1 crore; a price-variation revision: procurement manager, commercial manager ----------------------------------------
-const rline = (db, id) => db.prepare('SELECT x.*, COALESCE(v.trade_name, v.legal_name) AS vname FROM proc_rate_contracts x JOIN mdm_partners v ON v.id = x.vendor_id WHERE x.id = ?').get(id);
+const rline = (db, id) => mountSql.get(db, 'proc_rate_contracts.select', id);
 workflowTypes.register({
   docType: RC_DOC, label: 'Rate contract', processOwner: 'PROCMGR', route: () => '/proc/rate-contracts',
   describe(db, companyId, id) { const r = rline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${r.title} with ${r.vname}`, originator: r.requested_by, amount: (r.ceiling_value || 0) / 100 } : null; },
-  summarise(db, _actor, id) { const r = rline(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT description, uom, rate, ceiling_qty FROM proc_rc_lines WHERE rc_id = ? AND deleted_at IS NULL ORDER BY line_no').all(r.id); return { fields: [{ label: 'Vendor', value: r.vname }, { label: 'Valid', value: `${r.valid_from} to ${r.valid_to}` }, { label: 'Ceiling value', value: r.ceiling_value ? String(r.ceiling_value / 100) : 'none' }, { label: 'Price variation', value: r.pv_json ? 'yes' : 'no' }, { label: 'Lines', value: ls.map((l) => `${l.description}: ${l.rate / 100} per ${l.uom}${l.ceiling_qty ? `, up to ${l.ceiling_qty / 1000}` : ''}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const r = rline(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'proc_rc_lines.select', r.id); return { fields: [{ label: 'Vendor', value: r.vname }, { label: 'Valid', value: `${r.valid_from} to ${r.valid_to}` }, { label: 'Ceiling value', value: r.ceiling_value ? String(r.ceiling_value / 100) : 'none' }, { label: 'Price variation', value: r.pv_json ? 'yes' : 'no' }, { label: 'Lines', value: ls.map((l) => `${l.description}: ${l.rate / 100} per ${l.uom}${l.ceiling_qty ? `, up to ${l.ceiling_qty / 1000}` : ''}`).join('; ') }] }; },
   defaultDefinition: { name: 'Rate contract: the procurement manager, the commercial manager, the direction above a ceiling of ₹ 1 crore', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24), approver('COMMGR', 'Commercial manager', 'COMMGR', 24), approver('DIR', 'Direction (ceiling above ₹ 1 crore)', 'DIR', 48, { field: 'needDir', op: 'eq', value: 'yes' })] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.rcDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.rcDecide(instance, actor, 'REJECTED', comment),
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.rcDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.rcDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const pvline = (db, id) => db.prepare('SELECT v.*, x.doc_no, x.company_id AS cid FROM proc_rc_revisions v JOIN proc_rate_contracts x ON x.id = v.rc_id WHERE v.id = ?').get(id);
+const pvline = (db, id) => mountSql.get(db, 'proc_rc_revisions.select', id);
 workflowTypes.register({
   docType: PV_DOC, label: 'Price-variation revision', processOwner: 'PROCMGR', route: () => '/proc/rate-contracts',
   describe(db, companyId, id) { const v = pvline(db, Number(id)); return v && v.cid === companyId ? { ref: `${v.doc_no}/PV${v.revision_no}`, title: `${v.doc_no} price variation ${v.index_code} ${v.period}`, originator: v.requested_by } : null; },
@@ -492,22 +494,22 @@ workflowTypes.register({
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.pvDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.pvDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const soline = (db, id) => db.prepare('SELECT x.*, p.code, COALESCE(v.trade_name, v.legal_name) AS vname FROM proc_service_orders x JOIN org_projects p ON p.id = x.org_project_id JOIN mdm_partners v ON v.id = x.vendor_id WHERE x.id = ?').get(id);
+const soline = (db, id) => mountSql.get(db, 'proc_service_orders.select', id);
 workflowTypes.register({
   docType: SO_DOC, label: 'Service order', processOwner: 'PROCMGR', route: (id) => `/proc/service-orders?id=${id}`,
   describe(db, companyId, id) { const r = soline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.code}: ${r.doc_no} ${r.title} with ${r.vname} ${r.total_value / 100}`, originator: r.requested_by, projectId: r.org_project_id, siteId: r.so_site_id ?? undefined, amount: r.total_value / 100 } : null; },
-  summarise(db, _actor, id) { const r = soline(db, Number(id)); if (!r) return null; const ls = db.prepare('SELECT description, pricing_kind, qty, uom, rate FROM proc_so_lines WHERE so_id = ? AND deleted_at IS NULL ORDER BY line_no').all(r.id); return { fields: [{ label: 'Project', value: r.code }, { label: 'Vendor', value: r.vname }, { label: 'Period', value: `${r.start_date} to ${r.end_date}` }, { label: 'Scope', value: r.scope }, { label: 'Value', value: String(r.total_value / 100) }, { label: 'Lines', value: ls.map((l) => `${l.description}: ${l.qty / 1000} ${l.uom} at ${l.rate / 100} (${l.pricing_kind.toLowerCase().replace('_', ' ')})`).join('; ') }] }; },
+  summarise(db, _actor, id) { const r = soline(db, Number(id)); if (!r) return null; const ls = mountSql.all(db, 'proc_so_lines.select', r.id); return { fields: [{ label: 'Project', value: r.code }, { label: 'Vendor', value: r.vname }, { label: 'Period', value: `${r.start_date} to ${r.end_date}` }, { label: 'Scope', value: r.scope }, { label: 'Value', value: String(r.total_value / 100) }, { label: 'Lines', value: ls.map((l) => `${l.description}: ${l.qty / 1000} ${l.uom} at ${l.rate / 100} (${l.pricing_kind.toLowerCase().replace('_', ' ')})`).join('; ') }] }; },
   defaultDefinition: { name: 'Service order: as purchase orders, by value', settings: { resubmit: 'first', distinctApprovers: true }, steps: banded('') },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.soDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.soDecide(instance, actor, 'REJECTED', comment),
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.soDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.soDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const seline = (db, id) => db.prepare('SELECT e.*, o.doc_no AS so_no, o.title FROM proc_service_entries e JOIN proc_service_orders o ON o.id = e.so_id WHERE e.id = ?').get(id);
+const seline = (db, id) => mountSql.get(db, 'proc_service_entries.select', id);
 workflowTypes.register({
   docType: SES_DOC, label: 'Service entry sheet', processOwner: 'PM', route: (id) => `/proc/service-entries?id=${id}`,
   describe(db, companyId, id) { const e = seline(db, Number(id)); return e && e.company_id === companyId ? { ref: e.doc_no, title: `${e.doc_no} for ${e.so_no}: ${e.entry_amount / 100}`, originator: e.requested_by, projectId: e.org_project_id, amount: e.entry_amount / 100 } : null; },
-  summarise(db, _actor, id) { const e = seline(db, Number(id)); if (!e) return null; const ls = db.prepare('SELECT l.qty, l.rate, o.description, o.uom FROM proc_se_lines l JOIN proc_so_lines o ON o.id = l.so_line_id WHERE l.se_id = ? AND l.deleted_at IS NULL').all(e.id); return { fields: [{ label: 'Order', value: `${e.so_no} ${e.title}` }, { label: 'Period', value: `${e.period_from} to ${e.period_to}` }, { label: 'Amount', value: String(e.entry_amount / 100) }, { label: 'Services', value: ls.map((l) => `${l.description}: ${l.qty / 1000} ${l.uom}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const e = seline(db, Number(id)); if (!e) return null; const ls = mountSql.all(db, 'proc_se_lines.select', e.id); return { fields: [{ label: 'Order', value: `${e.so_no} ${e.title}` }, { label: 'Period', value: `${e.period_from} to ${e.period_to}` }, { label: 'Amount', value: String(e.entry_amount / 100) }, { label: 'Services', value: ls.map((l) => `${l.description}: ${l.qty / 1000} ${l.uom}`).join('; ') }] }; },
   defaultDefinition: { name: 'Service entry sheet: a site engineer certifies, then the project manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('SE', 'Site engineer (certifies the work)', 'SE', 24), approver('PM', 'Project manager', 'PM', 24)] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.sesDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.sesDecide(instance, actor, 'REJECTED', comment),
@@ -515,18 +517,18 @@ workflowTypes.register({
   },
 });
 // ---- expediting plan (15.07) and the inspection release note ------------------------------------------------------------------------------------------------------------------------------------
-const xline = (db, id) => db.prepare('SELECT x.*, o.doc_no AS ono, p.code AS pcode, COALESCE(v.trade_name, v.legal_name) AS vname FROM xpd_expediting_plans x JOIN proc_purchase_orders o ON o.id = x.po_id JOIN org_projects p ON p.id = x.org_project_id JOIN mdm_partners v ON v.id = o.vendor_id WHERE x.id = ?').get(id);
+const xline = (db, id) => mountSql.get(db, 'xpd_expediting_plans.select', id);
 workflowTypes.register({
   docType: XPD_DOC, label: 'Expediting plan', processOwner: 'PROCMGR', route: (id) => `/proc/expediting-plans?id=${id}`,
   describe(db, companyId, id) { const r = xline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.pcode}: ${r.doc_no} for ${r.ono} with ${r.vname}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
-  summarise(db, _actor, id) { const r = xline(db, Number(id)); if (!r) return null; const ms = db.prepare('SELECT name, planned_date FROM xpd_milestones WHERE plan_id = ? AND deleted_at IS NULL ORDER BY seq_no').all(r.id); return { fields: [{ label: 'Order', value: `${r.ono} ${r.vname}` }, { label: 'Required on site', value: r.required_on_site }, { label: 'Long lead', value: r.long_lead ? 'yes' : 'no' }, { label: 'Inspection before dispatch', value: r.inspection_required ? 'required' : 'not required' }, { label: 'Milestones', value: ms.map((m) => `${m.name} ${m.planned_date}`).join('; ') }] }; },
+  summarise(db, _actor, id) { const r = xline(db, Number(id)); if (!r) return null; const ms = mountSql.all(db, 'xpd_milestones.select', r.id); return { fields: [{ label: 'Order', value: `${r.ono} ${r.vname}` }, { label: 'Required on site', value: r.required_on_site }, { label: 'Long lead', value: r.long_lead ? 'yes' : 'no' }, { label: 'Inspection before dispatch', value: r.inspection_required ? 'required' : 'not required' }, { label: 'Milestones', value: ms.map((m) => `${m.name} ${m.planned_date}`).join('; ') }] }; },
   defaultDefinition: { name: 'Expediting plan: the procurement manager', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 24)] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.xpdDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.xpdDecide(instance, actor, 'REJECTED', comment),
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.xpdDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.xpdDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const irnline = (db, id) => db.prepare('SELECT x.*, o.doc_no AS ono, p.code AS pcode, COALESCE(v.trade_name, v.legal_name) AS vname FROM xpd_inspections x JOIN proc_purchase_orders o ON o.id = x.po_id JOIN org_projects p ON p.id = x.org_project_id JOIN mdm_partners v ON v.id = o.vendor_id WHERE x.id = ?').get(id);
+const irnline = (db, id) => mountSql.get(db, 'xpd_inspections.select', id);
 workflowTypes.register({
   docType: IRN_DOC, label: 'Inspection release note', processOwner: 'QCMGR', route: (id) => `/proc/inspections?id=${id}`,
   describe(db, companyId, id) { const r = irnline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.pcode}: ${r.doc_no} on ${r.ono} with ${r.vname}`, originator: r.requested_by, projectId: r.org_project_id } : null; },
@@ -538,18 +540,18 @@ workflowTypes.register({
   },
 });
 // ---- vendor prequalification and suspension from the approved vendor list (15.08) ---------------------------------------------------------------------------------------------------------------------
-const pqline = (db, id) => db.prepare('SELECT x.*, COALESCE(v.trade_name, v.legal_name) AS vname FROM vnd_prequalifications x JOIN mdm_partners v ON v.id = x.partner_id WHERE x.id = ?').get(id);
+const pqline = (db, id) => mountSql.get(db, 'vnd_prequalifications.select', id);
 workflowTypes.register({
   docType: PREQ_DOC, label: 'Vendor prequalification', processOwner: 'PROCMGR', route: (id) => `/proc/prequalifications?id=${id}`,
   describe(db, companyId, id) { const r = pqline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} ${r.vname}: ${(r.score / 10000).toFixed(1)}%`, originator: r.requested_by } : null; },
-  summarise(db, _actor, id) { const r = pqline(db, Number(id)); if (!r) return null; const cats = JSON.parse(r.category_ids_json ?? '[]').map((c) => db.prepare('SELECT name FROM mdm_item_categories WHERE id = ?').get(c)?.name).filter(Boolean); return { fields: [{ label: 'Vendor', value: r.vname }, { label: 'Categories', value: cats.join(', ') }, { label: 'Score', value: `${(r.score / 10000).toFixed(1)}% (${r.result.toLowerCase().replaceAll('_', ' ')})` }, { label: 'Visit', value: r.visit_date ? `${r.visit_date}: ${r.visit_notes ?? ''}` : 'none' }, { label: 'Valid until', value: r.valid_until ?? '' }, { label: 'Strategic category', value: r.strategic ? 'yes' : 'no' }] }; },
+  summarise(db, _actor, id) { const r = pqline(db, Number(id)); if (!r) return null; const cats = JSON.parse(r.category_ids_json ?? '[]').map((c) => mountSql.get(db, 'mdm_item_categories.select', c)?.name).filter(Boolean); return { fields: [{ label: 'Vendor', value: r.vname }, { label: 'Categories', value: cats.join(', ') }, { label: 'Score', value: `${(r.score / 10000).toFixed(1)}% (${r.result.toLowerCase().replaceAll('_', ' ')})` }, { label: 'Visit', value: r.visit_date ? `${r.visit_date}: ${r.visit_notes ?? ''}` : 'none' }, { label: 'Valid until', value: r.valid_until ?? '' }, { label: 'Strategic category', value: r.strategic ? 'yes' : 'no' }] }; },
   defaultDefinition: { name: 'Vendor prequalification: procurement manager, quality manager (technical), the direction for strategic categories', settings: { resubmit: 'first', distinctApprovers: true }, steps: [approver('PROCMGR', 'Procurement manager', 'PROCMGR', 48), approver('QCMGR', 'Quality manager (technical)', 'QCMGR', 48), approver('DIR', 'Direction (strategic category)', 'DIR', 72, { field: 'needDir', op: 'eq', value: 'yes' })] },
   hooks: {
     onApproved: (db, { instance, actor }) => procOf(db)?.preqDecide(instance, actor, 'APPROVED'), onRejected: (db, { instance, actor, comment }) => procOf(db)?.preqDecide(instance, actor, 'REJECTED', comment),
     onReturned: (db, { instance, actor, comment }) => procOf(db)?.preqDecide(instance, actor, 'RETURNED', comment), onCancelled: (db, { instance, actor, comment }) => procOf(db)?.preqDecide(instance, actor, 'CANCELLED', comment),
   },
 });
-const suline = (db, id) => db.prepare('SELECT x.*, COALESCE(v.trade_name, v.legal_name) AS vname FROM vnd_suspensions x JOIN mdm_partners v ON v.id = x.partner_id WHERE x.id = ?').get(id);
+const suline = (db, id) => mountSql.get(db, 'vnd_suspensions.select', id);
 workflowTypes.register({
   docType: SUSP_DOC, label: 'Suspension from the approved vendor list', processOwner: 'PROCMGR', route: (id) => `/proc/avl?suspension=${id}`,
   describe(db, companyId, id) { const r = suline(db, Number(id)); return r && r.company_id === companyId ? { ref: r.doc_no, title: `${r.doc_no} suspend ${r.vname}`, originator: r.requested_by } : null; },
@@ -577,13 +579,13 @@ for (const [type, label, perm, table, , get, acc, sum, route] of reg3) {
     access(db, actor, id) { const s = procOf(db); if (!s) return null; try { return { companyId: actor.companyId, ...acc(get(s, actor, Number(id))) }; } catch { return null; } },
     auditEntities: (id) => [{ entity: table, id }],
     summary(db, actor, id) { const s = procOf(db); if (!s) return null; try { return sum(get(s, actor, Number(id))); } catch { return null; } },
-    related: () => [], projectRecords(db, companyId, projectId, limit) { const col = ['proc_rate_contracts', 'vnd_prequalifications', 'vnd_suspensions'].includes(table) ? null : 'org_project_id'; if (!col) return []; return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND ${col} = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT ?`).all(companyId, projectId, limit).map((x) => x.id); },
-    search(db, actor, q, limit) { if (!authzOf(db).check(actor, perm).allowed) return []; return db.prepare(`SELECT id FROM ${table} WHERE company_id = ? AND deleted_at IS NULL AND doc_no LIKE ? ORDER BY id DESC LIMIT ?`).all(actor.companyId, `%${q}%`, limit).map((x) => x.id); },
+    related: () => [], projectRecords(db, companyId, projectId, limit) { const col = ['proc_rate_contracts', 'vnd_prequalifications', 'vnd_suspensions'].includes(table) ? null : 'org_project_id'; if (!col) return []; return records.idsOfProject(db, table, col, companyId, projectId, limit).map((x) => x.id); },
+    search(db, actor, q, limit) { if (!authzOf(db).check(actor, perm).allowed) return []; return records.idsLike(db, table, 'doc_no', actor.companyId, `%${q}%`, limit).map((x) => x.id); },
   });
   fileEntities.register({
     entity: type, label: `${label} (documents, scans, certificates)`,
     resolve(db, actor, id) {
-      const r = db.prepare(`SELECT * FROM ${table} WHERE id = ? AND company_id = ? AND deleted_at IS NULL`).get(Number(id), actor.companyId); if (!r) return null; const a = authzOf(db); const pj = r.org_project_id ?? undefined; const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: pj }).allowed; if (!at(perm)) return null; const open = ['DRAFT', 'RETURNED', 'PLANNED'].includes(r.status);
+      const r = records.liveOfCompany(db, table, Number(id), actor.companyId); if (!r) return null; const a = authzOf(db); const pj = r.org_project_id ?? undefined; const at = (k) => a.check(actor, k, { companyId: r.company_id, projectId: pj }).allowed; if (!at(perm)) return null; const open = ['DRAFT', 'RETURNED', 'PLANNED'].includes(r.status);
       return { companyId: r.company_id, projectId: pj, canView: true, canEdit: at(String(perm).replace('.view', '.edit')) && (open || r.status === 'APPROVED'), locked: !open && r.status !== 'APPROVED' };
     },
   });

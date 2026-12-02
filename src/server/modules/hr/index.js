@@ -45,6 +45,7 @@ import { employeeRoutes } from './routes.js';
 import { bindTransfers, createTransferService } from './transfers.js';
 import { bindGates, createGateService } from './gates.js';
 import { gateRoutes } from './gate-routes.js';
+import { mountSql } from './repository.js';
 
 
 /** @type {any} */
@@ -146,14 +147,14 @@ export const hr = {
   resources: ['separations', 'clearances', 'grievances', 'disciplinary', 'claims', 'advances', 'travel-requests', 'expenses', 'reviews', 'performance', 'sessions', 'training', 'employees', 'plans', 'requisitions', 'candidates', 'interviews', 'offers', 'offer-link', 'onboarding', 'deployments', 'deployment-board', 'crews', 'transfers', 'site-plans', 'att', 'regularisations', 'overtime-requests', 'manual-entries', 'applications', 'leave', 'workers', 'labour', 'ess'],
 
   mount(api, { db, config: appConfig, publicApi, storagePath }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hr_employees'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const employees = createEmployeeService({ db, vaultKey: appConfig.vaultKey });
     bindEmployees(db, employees);
     const runtime = runtimeOf(db);
     listExports.register('hr.employees', { source: (actor, req) => employees.register.exportSource(actor, req), hidden: () => [] });
-    const companies = () => db.prepare('SELECT id FROM org_companies').all().map((r) => r.id);
+    const companies = () => mountSql.all(db, 'org_companies.select').map((r) => r.id);
     runtime.jobs.register('hr.employee_cycle', () => { const out = { applied: 0, documentsDue: 0, documentsExpired: 0 }; for (const c of companies()) { const r = employees.cycle(c); for (const k of Object.keys(out)) out[k] += r[k]; } return out; });
     runtime.scheduler.define({ code: 'hr.employee_cycle_daily', cron: '15 0 * * *', jobType: 'hr.employee_cycle', description: 'Daily (00:15): approved changes whose effective date has come are applied (a separation removes the user account), documents that expire soon or have expired are reported to HR' });
     try {
@@ -163,7 +164,7 @@ export const hr = {
     router.use(gate('ff.hr.p0701', 'The employee master is'));
     router.use(employeeRoutes({ employees, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/hr', router);
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hr_requisitions'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const recruit = createRecruitmentService({ db, vaultKey: appConfig.vaultKey, baseUrl: () => appConfig.appUrl ?? `http://localhost:${appConfig.port ?? 3000}` });
       bindRecruitment(db, recruit);
       listExports.register('hr.requisitions', { source: (actor, req) => recruit.reqRegister.exportSource(actor, req), hidden: () => [] });
@@ -177,7 +178,7 @@ export const hr = {
       // the candidate's own link: no sign-in, the link is the proof (and the feature flag is the company's: the link names no company, so it follows the flag of the default environment)
       publicApi.use('/hr', offerLinkRoutes({ recruit }));
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hr_deployments'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select3')) {
       const dep = createDeploymentService({ db });
       bindDeployments(db, dep);
       const trf = createTransferService({ db, dep });
@@ -194,7 +195,7 @@ export const hr = {
       dr.use(deployRoutes({ dep, trf, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', dr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'att_shifts'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select4')) {
       const att = createAttendanceService({ db, validRules: parseRules });
       bindAttendance(db, att);
       listExports.register('att.shifts', { source: (actor, req) => att.shifts.exportSource(actor, req), hidden: () => [] });
@@ -207,7 +208,7 @@ export const hr = {
       ar.use(attRoutes({ att, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', ar);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'att_punches'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select5')) {
       const punch = createPunchService({ db, storage: createStorage(appConfig, { localRoot: join(storagePath ?? join(process.cwd(), 'data'), 'files') }) });
       bindPunches(db, punch);
       runtime.jobs.register('att.punch_retention', () => { let removed = 0; for (const c of companies()) removed += punch.retention(c).removed; return { removed }; }, { maxAttempts: 3 });
@@ -220,7 +221,7 @@ export const hr = {
       pr.use(punchRoutes({ punch }, { idempotent: idempotency(db) }));
       api.use('/att', pr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'att_daily'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select6')) {
       const dep = deploymentsOf(db);
       const regsvc = createRegisterService({ db, dep });
       bindRegister(db, regsvc);
@@ -247,7 +248,7 @@ export const hr = {
       const hrR = Router(); hrR.use(gate('ff.hr.p0706', 'The attendance register is')); hrR.use(hrRoutes); api.use('/hr', hrR);
       const attR = Router(); attR.use(gate('ff.hr.p0706', 'The attendance register is')); attR.use(attRoutes2); api.use('/att', attR);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lv_applications'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select7')) {
       const lv = createLeaveService({ db, dep: deploymentsOf(db) });
       bindLeave(db, lv);
       listExports.register('hr.leave_applications', { source: (actor, req) => lv.register.exportSource(actor, req), hidden: () => [] });
@@ -261,7 +262,7 @@ export const hr = {
       lr.use(leaveRoutes({ lv, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', lr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lab_workers'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select8')) {
       const lab = createLabourService({ db, dep: deploymentsOf(db), vaultKey: appConfig.vaultKey });
       bindLabour(db, lab);
       listExports.register('hr.workers', { source: (actor, req) => lab.register.exportSource(actor, req), hidden: () => [] });
@@ -275,7 +276,7 @@ export const hr = {
       br.use(labourRoutes({ lab, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', br);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ess_requests'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select9')) {
       const ess = createEssService({ db, dep: deploymentsOf(db) });
       bindEss(db, ess);
       try {
@@ -286,14 +287,14 @@ export const hr = {
       api.use('/hr', er);
     }
     // part 07.14 (built in 166.6): the gates G1–G4 and their sign-off (the workforce dashboard's cards are in modules/ui/overviews.js)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hr_gates'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select10')) {
       const gs = createGateService({ db });
       bindGates(db, gs);
       const gr = Router(); gr.use(gate('ff.hr.p0714', 'The gates are'));
       gr.use(gateRoutes({ gates: gs.gates }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', gr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'trn_sessions'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select11')) {
       const trn = createTrainingService({ db, dep: deploymentsOf(db) });
       bindTraining(db, trn);
       listExports.register('hr.training_sessions', { source: (actor, req) => trn.sessions.exportSource(actor, req), hidden: () => [] });
@@ -307,7 +308,7 @@ export const hr = {
       tr.use(trainingRoutes({ trn, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', tr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'perf_reviews'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select12')) {
       const perf = createPerformanceService({ db, dep: deploymentsOf(db) });
       bindPerformance(db, perf);
       listExports.register('hr.reviews', { source: (actor, req) => perf.reviews.exportSource(actor, req), hidden: () => [] });
@@ -320,7 +321,7 @@ export const hr = {
       pr.use(perfRoutes({ perf, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', pr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'exp_claims'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select13')) {
       const exp = createExpenseService({ db, dep: deploymentsOf(db) });
       bindExpenses(db, exp);
       listExports.register('hr.claims', { source: (actor, req) => exp.claims.exportSource(actor, req), hidden: () => [] });
@@ -333,7 +334,7 @@ export const hr = {
       xr.use(expRoutes({ exp, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/hr', xr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hr_separations'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select14')) {
       const ex = createExitService({ db, dep: deploymentsOf(db) });
       bindExit(db, ex);
       listExports.register('hr.separations', { source: (actor, req) => ex.separations.exportSource(actor, req), hidden: () => [] });

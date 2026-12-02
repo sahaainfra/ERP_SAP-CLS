@@ -14,6 +14,7 @@ import { createBackupService } from './backups.js';
 import { CLASSES, createArchiveService } from './archive.js';
 import { CATEGORIES, PRIORITIES, createHelpdesk } from './helpdesk.js';
 import { fileURLToPath } from 'node:url';
+import { mountSql } from './repository.js';
 
 // Module M29 (admin): administration, integration and data operations. Part 29.01 mounts the Enterprise Control Center; the later parts of
 // the module (connectors, public API, bulk entry, migration, backups, archival, help desk) add their routes here behind their own flags.
@@ -26,7 +27,7 @@ export const admin = {
   status: 'Enterprise Control Center: governance dashboard, maker-checker configuration changes, emergency controls, configuration snapshots and diff, onboarding checklist.',
   tables: ['adm_controls', 'adm_emergency_actions', 'adm_config_snapshots', 'int_mappings', 'int_sync_runs', 'api_clients', 'api_tokens', 'api_webhooks', 'api_webhook_deliveries', 'api_usage', 'xl_packs', 'xl_bulk_batches', 'mig_objects', 'mig_runs', 'mig_cutovers', 'mig_opening_items', 'ops_backups', 'ops_restore_tests', 'ops_backup_alerts', 'ops_restore_requests', 'arc_policies', 'arc_jobs', 'arc_records', 'arc_holds', 'arc_disposals', 'arc_erasures', 'hd_tickets', 'hd_ticket_notes', 'hd_corrections', 'hd_articles', 'hd_tour_views'], companyOptional: ['ops_backups', 'ops_restore_tests', 'ops_backup_alerts'], resources: ['dashboard', 'catalogue', 'areas', 'changes', 'emergency', 'snapshots', 'onboarding', 'connectors', 'api', 'bulk', 'migration', 'backups', 'archive', 'help'],
   mount(api, { db, config, storagePath, publicApi }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'adm_controls'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const context = { db, environment: config.environment ?? 'development', flags: createFlagService({ db, environment: config.environment }) };
     const cc = createControlCenter(context);
     const r = Router();
@@ -53,7 +54,7 @@ export const admin = {
     r.post('/snapshots/import', idem, (req, res) => ok(res, cc.snapshots.importChanges(req.actor, parse(z.object({ file, keys: z.array(z.string().max(120)).min(1).max(200), reason: reasonText }).strict(), req.body)), 201));
     r.get('/onboarding', (req, res) => ok(res, cc.onboarding(req.actor, parse(z.object({ companyId: z.coerce.number().int().positive().optional() }).strict(), req.query).companyId)));
     // ---- part 29.02: business connectors (banking, accounting export, biometrics, telematics) on the integration hub
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'int_sync_runs'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const runtime = runtimeOf(db);
       const bc = createBusinessConnectors(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler });
       const code = (v) => parse(z.string().regex(/^[a-z][a-z0-9._-]{1,39}$/), v);
@@ -85,7 +86,7 @@ export const admin = {
       }
     }
     // ---- part 29.03: public API clients, webhooks, developer portal and usage (the gateway itself is mounted by app.js at /api/public)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'api_clients'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select3')) {
       const runtime = runtimeOf(db);
       const ap = createApiPlatform(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler, bus: runtime?.bus });
       const wrap = (fn) => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
@@ -110,7 +111,7 @@ export const admin = {
       r.get('/api/usage', (req, res) => ok(res, ap.usage(req.actor, parse(z.object({ days: z.coerce.number().int().min(1).max(90).default(30) }).strict(), req.query))));
     }
     // ---- part 29.04: template packs and the bulk data entry workspace (on the Excel engine of 04.13)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'xl_bulk_batches'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select4')) {
       const bw = createBulkWorkspace(context);
       const tcode = z.string().regex(/^[A-Z][A-Z0-9_]{1,39}$/);
       const rows = z.array(z.record(z.string().max(60), z.union([z.string().max(2000), z.number(), z.boolean(), z.null()]))).max(2000);
@@ -131,7 +132,7 @@ export const admin = {
       r.post('/bulk/batches/:id/cancel', idem, (req, res) => ok(res, bw.batches.cancel(req.actor, id(req.params.id))));
     }
     // ---- part 29.05: the migration cockpit (plan, mapping, trial and final loads with reconciliation, sign-off, cut-over runbook)
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mig_objects'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select5')) {
       const mc = createMigrationCockpit(context);
       const ocode = (v) => parse(z.string().regex(/^[A-Z][A-Z0-9_-]{1,39}$/), v);
       const role = z.string().regex(/^[A-Z][A-Z0-9_-]{1,19}$/);
@@ -159,7 +160,7 @@ export const admin = {
       r.post('/migration/cutovers/:id/steps/:no', idem, (req, res) => ok(res, mc.cutovers.step(req.actor, id(req.params.id), parse(z.coerce.number().int().min(1).max(20), req.params.no), parse(z.object({ done: z.boolean(), note: z.string().trim().max(300).optional() }).strict(), req.body))));
     }
     // ---- part 29.06: backup, restore and disaster recovery
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ops_backups'").get() && storagePath) {
+    if (mountSql.get(db, 'sqlite_master.select6') && storagePath) {
       const runtime = runtimeOf(db);
       const bk = createBackupService(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler, storagePath, config });
       const fmt = z.enum(['pdf', 'xlsx']).default('pdf');
@@ -175,7 +176,7 @@ export const admin = {
       r.post('/backups/restores/:id/act', idem, (req, res) => ok(res, bk.decide(req.actor, id(req.params.id), parse(z.object({ action: z.enum(['approve', 'reject', 'return']), comment: z.string().trim().max(500).optional() }).strict(), req.body))));
     }
     // ---- part 29.07: retention, archival, legal holds, disposal and DPDP erasure
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'arc_records'").get() && storagePath) {
+    if (mountSql.get(db, 'sqlite_master.select7') && storagePath) {
       const ar = createArchiveService(context, { storagePath });
       const klass = z.enum(Object.keys(CLASSES));
       const decision = z.object({ action: z.enum(['approve', 'reject', 'return']), comment: z.string().trim().max(500).optional() }).strict();
@@ -202,7 +203,7 @@ export const admin = {
       r.get('/archive/report', (req, res) => { parse(z.object({}).strict(), req.query); return ok(res, ar.report(req.actor)); });
     }
     // ---- part 29.08: help desk, data corrections, knowledge base and in-app help
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hd_tickets'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select8')) {
       const runtime = runtimeOf(db);
       const hd = createHelpdesk(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler, releaseDir: fileURLToPath(new URL('../../../../docs/erp/releases', import.meta.url)) });
       const txt = (n) => z.string().trim().max(n);

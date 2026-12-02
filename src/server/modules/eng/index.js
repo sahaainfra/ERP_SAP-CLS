@@ -48,6 +48,7 @@ import { createInboxService } from './inbox.js';
 import { defineList } from '../../platform/list/index.js';
 import { widgetRegistry } from '../../platform/widgets/index.js';
 import './changes.js';
+import { mountSql } from './repository.js';
 
 // Part 04.01: the events of the workflow engine. A module that submits a document hears the outcome from its hooks (same transaction) and the rest of
 // the system from these.
@@ -275,7 +276,7 @@ workSources.register({
   label: 'Tasks',
   list: (db, actor) => {
     if (!actor.companyId) return [];
-    return db.prepare("SELECT t.id, t.task_no, t.title, t.due_date FROM tsk_tasks t JOIN tsk_assignees a ON a.task_id = t.id AND a.role = 'ASSIGNEE' AND a.is_active = 1 WHERE t.company_id = ? AND a.user_ref = ? AND t.is_active = 1 AND t.status NOT IN ('DONE', 'VERIFIED', 'CLOSED', 'CANCELLED') ORDER BY t.due_date IS NULL, t.due_date, t.id LIMIT 50").all(actor.companyId, actor.user)
+    return mountSql.all(db, 'tsk_tasks.select', actor.companyId, actor.user)
       .map((t) => ({ id: `tsk-${t.id}`, title: `${t.task_no} ${t.title}`, due: t.due_date, route: `/tasks/task?id=${t.id}` }));
   },
 });
@@ -303,7 +304,7 @@ workSources.register({
   label: 'Alerts',
   list: (db, actor) => {
     if (!actor.companyId) return [];
-    return db.prepare("SELECT a.id, a.message, a.route FROM alr_alerts a WHERE a.company_id = ? AND a.status = 'OPEN' AND a.is_active = 1 AND (a.owner_user_ref = ? OR EXISTS (SELECT 1 FROM json_each(a.recipients_json) j WHERE j.value = ?)) ORDER BY CASE a.severity WHEN 'CRITICAL' THEN 0 WHEN 'WARNING' THEN 1 ELSE 2 END, a.id DESC LIMIT 20").all(actor.companyId, actor.user, actor.user)
+    return mountSql.all(db, 'alr_alerts.select', actor.companyId, actor.user, actor.user)
       .map((a) => ({ id: `alr-${a.id}`, title: a.message.slice(0, 120), due: null, route: '/alerts' }));
   },
 });
@@ -341,7 +342,7 @@ workSources.register({
   label: 'Documents to acknowledge',
   list: (db, actor) => {
     if (!actor.companyId) return [];
-    return db.prepare("SELECT x.id, x.document_id, x.due_at, d.doc_no, d.title, v.revision FROM doc_distributions x JOIN doc_documents d ON d.id = x.document_id JOIN doc_versions v ON v.id = x.version_id WHERE x.company_id = ? AND x.recipient_type = 'USER' AND x.recipient_id = ? AND x.acknowledged_at IS NULL AND x.is_active = 1 ORDER BY x.due_at IS NULL, x.due_at LIMIT 20").all(actor.companyId, actor.user)
+    return mountSql.all(db, 'doc_distributions.select', actor.companyId, actor.user)
       .map((x) => ({ id: `doc-${x.id}`, title: `Acknowledge ${x.doc_no} rev ${x.revision}: ${x.title}`, due: x.due_at ? x.due_at.slice(0, 10) : null, route: `/documents/document?id=${x.document_id}` }));
   },
 });
@@ -456,7 +457,7 @@ export const eng = {
 
   mount(api, { db, config, publicApi, storagePath }) {
     // a database that has not been migrated this far (the contract recording of part 01.x) has no engine to mount
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'wf_definitions'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: config.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const engine = workflowOf(db);
@@ -509,8 +510,8 @@ export const eng = {
     runtime.jobs.register('comm.purge', (ctx) => {
       const days = Number(createParameterStore(db).get('comm.retention_days', { date: todayIST() }));
       const cut = new Date(Date.now() - days * 86_400_000).toISOString();
-      const m = db.prepare("DELETE FROM comm_messages WHERE created_at < ? AND status NOT IN ('QUEUED', 'SENDING')").run(cut).changes;
-      const o = db.prepare("DELETE FROM comm_otps WHERE created_at < ? AND status != 'PENDING'").run(new Date(Date.now() - 30 * 86_400_000).toISOString()).changes;
+      const m = mountSql.run(db, 'comm_messages.delete', cut).changes;
+      const o = mountSql.run(db, 'comm_otps.delete', new Date(Date.now() - 30 * 86_400_000).toISOString()).changes;
       ctx.log(`Removed ${m} message(s) and ${o} old code record(s)`);
       return { messages: Number(m), otps: Number(o) };
     }, { maxAttempts: 1, description: 'Removes messages older than the retention period and spent one-time code records.' });
@@ -575,10 +576,10 @@ export const eng = {
     runtime.scheduler.define({ code: 'tsk.sweep_hourly', cron: '5 * * * *', jobType: 'tsk.sweep', description: 'Hourly at :05: recurring tasks, reminders and escalation of overdue tasks' });
     // a document of the sample module that is sent back or rejected leaves a task for the person who wrote it (FR-02)
     runtime.bus.subscribe(['workflow.instance.rejected', 'workflow.instance.returned'], (event) => {
-      const inst = db.prepare('SELECT * FROM wf_instances WHERE id = ?').get(Number(event.data.instanceId));
+      const inst = mountSql.get(db, 'wf_instances.select', Number(event.data.instanceId));
       if (!inst || inst.doc_type !== SAMPLE_DOC_TYPE || !flags.isOn({ companyId: inst.company_id }, 'ff.eng.p0408')) return;
       const returned = event.type.endsWith('returned');
-      const author = db.prepare("SELECT 1 FROM iam_users WHERE company_id = ? AND username = ? AND is_active = 1").get(inst.company_id, inst.submitted_by);
+      const author = mountSql.get(db, 'iam_users.select', inst.company_id, inst.submitted_by);
       if (!author) return;
       tasksOf(db).create({ companyId: inst.company_id, title: `${returned ? 'Correct and resubmit' : 'Review the rejection of'} ${inst.doc_ref ?? inst.doc_id}`, description: `${inst.title ?? ''} was ${returned ? 'returned' : 'rejected'}. Read the reason in its approval history.`, entity: 'workflow_instance', entityId: inst.id, entityLabel: `${inst.doc_ref ?? inst.doc_id}`, projectId: inst.project_id, siteId: inst.site_id, priority: 'MEDIUM', dueDate: new Date(Date.parse(tasksOf(db).today()) + 3 * 86_400_000).toISOString().slice(0, 10), assignees: [inst.submitted_by], origin: 'auto', assigner: 'system', actor: 'system', notify: false, source: { type: 'workflow_instance', id: `${inst.id}:${event.type}` } });
     }, { consumer: 'tsk.auto' });
@@ -598,7 +599,7 @@ export const eng = {
     const alertService = createAlertService({ db, engine });
     bindDraftServices(db, { matrix, alerts: alertService }); // part 05.05: the policy module drafts into these engines
     const alertCore = alertsOf(db);
-    const listenTo = () => { for (const r of db.prepare("SELECT DISTINCT event_type FROM alr_rules WHERE trigger_type = 'EVENT' AND status IN ('ACTIVE', 'PENDING') AND event_type IS NOT NULL").all()) runtime.bus.subscribe(r.event_type, (event) => { alertCore.handleEvent(event); }, { consumer: 'alr.events' }); };
+    const listenTo = () => { for (const r of mountSql.all(db, 'alr_rules.select')) runtime.bus.subscribe(r.event_type, (event) => { alertCore.handleEvent(event); }, { consumer: 'alr.events' }); };
     listenTo();
     runtime.bus.subscribe('alr.rule.changed', () => { listenTo(); }, { consumer: 'alr.listen' });
     runtime.jobs.register('alr.run', (ctx) => { const n = alertCore.runDue(); ctx.log(`Ran ${n} schedule rule(s)`); return { ran: n }; }, { maxAttempts: 1, description: 'Runs the alert rules whose schedule has come: hourly, daily at an hour or weekly on a day.' });

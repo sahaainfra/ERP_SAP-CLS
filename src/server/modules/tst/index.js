@@ -15,6 +15,7 @@ import { createA11yService } from './a11y.js';
 import { ENV_CODES, createOpsService } from './ops.js';
 import { KINDS, createManualsService } from './manuals.js';
 import { SEVERITIES as UAT_SEVERITIES, createGoLiveService } from './golive.js';
+import { mountSql } from './repository.js';
 
 // Module M30 (tst): system integration, quality assurance and go-live. The module code `qa` belongs to site quality (M18), so the go-live
 // testing parts use `tst` (the table prefix of the pack, tst_page_audit). Part 30.01 mounts the integration matrix and the latency probe,
@@ -34,7 +35,7 @@ export const tst = {
   status: 'Integration matrix and real-time latency (30.01), reconciliation suite and trace completeness (30.02), page completion audit (30.03), test catalogue, coverage and simulation sandbox (30.04), security findings and remediation (30.05), performance test results (30.06), accessibility and device validation (30.07), operations runbooks and environments (30.08).',
   tables: ['tst_integration_runs', 'tst_latency_probes', 'tst_recon_runs', 'tst_recon_results', 'tst_page_audit', 'tst_page_audit_runs', 'tst_test_catalogue', 'tst_test_runs', 'tst_sandbox_runs', 'sct_findings', 'sct_scan_runs', 'sct_reviews', 'tst_perf_runs', 'tst_perf_results', 'tst_devices', 'tst_a11y_runs', 'tst_a11y_results', 'ops_environments', 'ops_deployments', 'ops_runbooks', 'ops_oncall', 'ops_pages', 'man_captures', 'man_screens', 'man_packages', 'man_manuals', 'golive_checklist', 'uat_scripts', 'uat_defects', 'uat_signoffs', 'golive_cutover_runs', 'golive_cutover_steps', 'golive_decisions', 'golive_hypercare', 'golive_hypercare_days'], resources: ['ops', 'a11y', 'integration', 'reconciliation', 'page-audits', 'tests', 'sandbox', 'security', 'perf'],
   mount(api, { db, config, storagePath, buildInfo }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tst_integration_runs'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const context = { db, environment: config.environment ?? 'development', flags: createFlagService({ db, environment: config.environment }) };
     const runtime = runtimeOf(db);
     const integration = createIntegrationService(context, { jobs: runtime?.jobs, scheduler: runtime?.scheduler, bus: runtime?.bus });

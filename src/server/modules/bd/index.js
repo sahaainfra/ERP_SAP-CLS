@@ -16,6 +16,7 @@ import { tenderRoutes } from './tender-routes.js';
 import { bindAwards, createAwardService } from './award.js';
 import './award-integrations.js';
 import { awardRoutes } from './award-routes.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -70,7 +71,7 @@ export const bd = {
   resources: ['leads', 'opportunities', 'interactions', 'clients', 'contacts', 'reports', 'tenders', 'eligibility', 'addenda', 'queries', 'team-tasks', 'bid-decisions', 'tender-reports', 'credentials', 'emd', 'submissions', 'competitors', 'competitor-reports', 'awards'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bd_leads'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const crm = createCrmService({ db });
@@ -78,7 +79,7 @@ export const bd = {
     const runtime = runtimeOf(db);
     listExports.register('bd.leads', { source: (actor, req) => crm.leads.exportSource(actor, req), hidden: () => [] });
     listExports.register('bd.opportunities', { source: (actor, req) => crm.opportunities.exportSource(actor, req), hidden: () => [] });
-    const companies = () => db.prepare('SELECT id FROM org_companies').all().map((r) => r.id);
+    const companies = () => mountSql.all(db, 'org_companies.select').map((r) => r.id);
     runtime.jobs.register('bd.daily', () => { const out = { reminded: 0 }; for (const c of companies()) out.reminded += crm.cycle(c).reminded; return out; }, { maxAttempts: 3 });
     runtime.scheduler.define({ code: 'bd.daily_followups', cron: '40 1 * * *', jobType: 'bd.daily', description: 'Daily (01:40): the next actions of the interactions that are due (or due soon, by the setting) are told to their owners once.' });
     try {
@@ -88,7 +89,7 @@ export const bd = {
     router.use(gate('ff.bd.p0801', 'Business development is'));
     router.use(crmRoutes({ crm, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
     api.use('/bd', router);
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tdr_tenders'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select2')) {
       const tdr = createTenderService({ db });
       bindTenders(db, tdr);
       listExports.register('bd.tenders', { source: (actor, req) => tdr.tenders.exportSource(actor, req), hidden: () => [] });
@@ -103,7 +104,7 @@ export const bd = {
       tr.use(tenderRoutes({ tdr, exportsOf: () => listExportsOf(db) }, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }) }));
       api.use('/bd', tr);
     }
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tdr_awards'").get()) {
+    if (mountSql.get(db, 'sqlite_master.select3')) {
       const aw = createAwardService({ db });
       bindAwards(db, aw);
       listExports.register('bd.emd', { source: (actor, req) => aw.emd.exportSource(actor, req), hidden: () => [] });

@@ -62,6 +62,7 @@ import { sessionRoutes } from './session/routes.js';
 import { displaySettingsRoutes, settingsRoutes } from './settings/routes.js';
 import { createSettingsService } from './settings/service.js';
 import './forms.js'; // lookups and create-from for forms (part 03.02)
+import { mountSql } from './repository.js';
 
 // Platform parameters this module owns (part 01.03). Others are defined by the modules that use them.
 parameterRegistry.define({ key: 'core.session.timeout_minutes', dataType: 'integer', default: 30, min: 5, max: 480, scopes: ['system', 'company'], description: 'Minutes of inactivity before a user is signed out.' });
@@ -129,7 +130,7 @@ export const core = {
     const store = createParameterStore(db, parameterRegistry);
     const runtime = runtimeOf(db);
     // A database older than part 01.04 (the frozen legacy dataset of the contract test) has no tables to write to yet.
-    const migrated = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'core_schedules'").get());
+    const migrated = Boolean(mountSql.get(db, 'sqlite_master.select'));
     if (migrated) syncEventTypes(db);
     registerOperations({ db, ...runtime, persist: migrated });
     const approvals = createApprovalEngine({ db, handlers: { period_reopen: periodReopenHandler, number_series_change: seriesChangeHandler, schedule_change: createScheduleChangeHandler(runtime.scheduler), file_settings_change: fileSettingsChangeHandler, formula_activation: formulaActivationHandler, ops_config_change: opsConfigChangeHandler, connector_change: connectorChangeHandlerFor(db, config), auth_policy_change: policyChangeHandlerFor(db, config), ...orgHandlers, ...userHandlers, ...accessHandlers, ...privilegedHandlers, ...securityHandlers, ...sampleRequestHandlers, ...navHandlers, ...dashboardHandlers, ...translationHandlers, ...pageRouteHandlers, ...metricApprovalHandlers(config.environment), ...datasetApprovalHandlers(), ...towerApprovalHandlers(config.environment), ...morningApprovalHandlers(config.environment), ...leakageApprovalHandlers(config.environment) } });

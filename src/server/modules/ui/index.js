@@ -36,6 +36,7 @@ import './search-entities.js';
 import './search-commands.js';
 
 import { todayIST } from '../../../shared/dates.js';
+import { mountSql } from './repository.js';
 // Part 03.01: events this module publishes.
 /** @type {any} */
 const schema = { type: 'object', properties: { theme: { type: 'string' }, density: { type: 'string' }, language: { type: 'string' } }, required: ['theme'] };
@@ -135,7 +136,7 @@ export const ui = {
     const requests = createSampleRequestService({ db, drafts, approvals, objects });
     const idempotentRequired = idempotency(db, { required: true });
     // Part 03.03: the List Report's routes come first, so /sample-requests/export is not read as a record id.
-    const migrated = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ui_export_jobs'").get());
+    const migrated = Boolean(mountSql.get(db, 'sqlite_master.select'));
     const runtime = runtimeOf(db);
     const exports = createExportService({ db, storagePath: storagePath ?? 'data', jobs: runtime.jobs, devHeaders: config.authMode === 'dev-headers' });
     exports.register('ui.sample_requests', (actor, req) => requests.exportSource(actor, req));
@@ -189,7 +190,7 @@ export const ui = {
     localeRouter.use(translationRoutes(createTranslationService({ db, approvals }), { idempotent: idempotency(db), xlsxBody: express.raw({ type: ['application/octet-stream', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], limit: '4mb' }) }));
     router.use(localeRouter);
     // Part 03.08: global search and the command palette.
-    const searchReady = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'core_search_index'").get());
+    const searchReady = Boolean(mountSql.get(db, 'sqlite_master.select2'));
     const searchApi = createSearchApi({ db, flags, runtime });
     if (searchReady) {
       runtime.bus.subscribe(searchEntities.eventPatterns(), (event) => searchApi.index.onEvent(event), { consumer: 'ui.search_index', reset: () => searchApi.index.clear() });
@@ -197,14 +198,14 @@ export const ui = {
       runtime.jobs.register(RECONCILE_JOB, (ctx) => { const r = searchApi.index.reconcile(); ctx.log(`Checked ${r.checked}, indexed ${r.indexed}, removed ${r.removed}`); return r; }, { maxAttempts: 2, description: 'Indexes the records that changed or appeared without an event, and drops the ones that are gone.' });
       runtime.jobs.register('ui.search_purge', (ctx) => {
         let removed = 0;
-        for (const c of db.prepare('SELECT id FROM org_companies').all()) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: todayIST() })));
+        for (const c of mountSql.all(db, 'org_companies.select')) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: todayIST() })));
         ctx.log(`Removed ${removed} old search(es)`);
         return { removed };
       }, { maxAttempts: 1, description: 'Removes the text of searches older than the retention period.' });
       runtime.scheduler.define({ code: 'ui.search_reconcile_5min', cron: '*/5 * * * *', jobType: RECONCILE_JOB, description: 'Every five minutes: index what changed without an event' });
       runtime.scheduler.define({ code: 'ui.search_purge_daily', cron: '30 1 * * *', jobType: 'ui.search_purge', description: 'Daily removal of old search text (01:30 IST)' });
       // a first build for records that existed before search did, without holding up the start
-      if (config.environment !== 'test' && searchEntities.list().some((d) => searchApi.index.stale(d.type, 1).length > 0) && !db.prepare("SELECT 1 FROM core_jobs WHERE type = ? AND status IN ('QUEUED', 'RUNNING')").get(RECONCILE_JOB)) runtime.jobs.enqueue(RECONCILE_JOB, {}, { createdBy: 'system' });
+      if (config.environment !== 'test' && searchEntities.list().some((d) => searchApi.index.stale(d.type, 1).length > 0) && !mountSql.get(db, 'core_jobs.select', RECONCILE_JOB)) runtime.jobs.enqueue(RECONCILE_JOB, {}, { createdBy: 'system' });
     }
     const searchRouter = Router();
     searchRouter.use('/search', gate('ff.ui.p0308', 'Search and the command palette are'));

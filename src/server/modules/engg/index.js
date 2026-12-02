@@ -14,6 +14,7 @@ import { createDeliverableService } from './deliverables.js';
 import { createVdrService } from './vdr.js';
 import { createLetterService } from './letters.js';
 import { enggRoutes } from './routes.js';
+import { mountSql } from './repository.js';
 
 /** @type {any} */
 const schema = { type: 'object', properties: {}, required: [] };
@@ -62,7 +63,7 @@ export const engg = {
   resources: ['letters', 'time-bars', 'letter-templates', 'deliverables', 'comments', 'holds', 'vdr-items', 'engineering-progress', 'submittals', 'submittal-schedule', 'approved-makes', 'rfis', 'rfi-dashboard', 'project-options', 'structure-options', 'dashboard', 'schedule', 'site-drawings', 'drawings', 'revisions', 'copies', 'transmittals'],
 
   mount(api, { db, config: appConfig }) {
-    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'engg_drawings'").get()) return;
+    if (!mountSql.get(db, 'sqlite_master.select')) return;
     const flags = createFlagService({ db, environment: appConfig.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const base = createEnggService({ db });
@@ -77,7 +78,7 @@ export const engg = {
     listExports.register('engg.letters', { source: (actor, req) => svc.letters.exportSource(actor, req), hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime.jobs.register('engg.rfi_sweep', (job) => {
-      const companies = db.prepare("SELECT id FROM org_companies WHERE status = 'ACTIVE' AND is_active = 1 AND deleted_at IS NULL").all();
+      const companies = mountSql.all(db, 'org_companies.select');
       let escalated = 0;
       for (const { id } of companies) {
         if (flags.isOn({ companyId: id }, 'ff.engg.p1102')) escalated += svc.sweepRfis(id).escalated;
