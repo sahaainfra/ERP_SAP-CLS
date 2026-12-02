@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   parseCalibrate, parseCompute, parseCycle, parseCycleQuery, parseDispute, parseDisputeQuery, parseFeedback, parseFeedbackQuery, parseGoalCreate, parseGoalUpdate, parseId, parseKpi, parseLaunch, parseManager, parseManual, parseProgress, parseReason, parseResolve, parseSelf, parseSubmit,
 } from './perf-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.11: performance management: reviews, KPIs, goals, feedback. Rights, the reporting line and the masks are checked in the service. */
 export function perfRoutes({ perf, exportsOf }, { idempotent, idempotentRequired }) {
@@ -9,14 +10,7 @@ export function perfRoutes({ perf, exportsOf }, { idempotent, idempotentRequired
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
   const pipe = (res, out, next) => { res.status(200).set(out.headers); out.stream.on('error', next).pipe(res); };
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   const v = perf.reviews;
   r.get('/reviews', (req, res) => res.json(v.list(req.actor, req.query)));
   r.get('/reviews/export', exportOf('hr.reviews'));

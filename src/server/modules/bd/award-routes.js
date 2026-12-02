@@ -2,20 +2,14 @@ import { Router } from 'express';
 import {
   parseAnalysis, parseAwardCreate, parseAwardUpdate, parseCredentialCreate, parseCredentialLink, parseCredentialUpdate, parseEmdAmend, parseEmdCreate, parseEmdIssue, parseEmdRefund, parseEmdUpdate, parseId, parseNegotiation, parseReason, parseResults, parseSubmissionAmend, parseSubmissionCreate, parseSubmissionRecord, parseSubmissionUpdate
 } from './award-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 08.03: credentials, EMD and fees, the submission, the opening results, the competitors, negotiation and the award. Rights and scope are checked in the service. */
 export function awardRoutes({ aw, exportsOf }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   const pid = (req) => parseId(req.params.id);
   const c = aw.credentials;
   r.get('/credentials', (req, res) => res.json(c.list(req.actor, req.query)));

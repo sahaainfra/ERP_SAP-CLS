@@ -3,20 +3,14 @@ import {
   parseBoard, parseCrewCreate, parseCrewUpdate, parseDepAmend, parseDepCreate, parseDepPlanCheck, parseDepUpdate, parseEligibility, parseHandover, parseId, parseMember, parseMemberEnd, parseMove, parseReason, parseSitePlan, parseSitePlanQuery,
   parseSubmit, parseTrfAmend, parseTrfCreate, parseTrfUpdate,
 } from './deploy-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.03: deployments, the board, crews and gangs, the site manpower plan and transfers. Rights and scope are checked in the service. */
 export function deployRoutes({ dep: s, trf, exportsOf }, { idempotent, idempotentRequired }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   r.get('/site-plans', (req, res) => ok(res, s.sitePlans.list(req.actor, parseSitePlanQuery(req.query))));
   r.put('/site-plans', idempotent, (req, res) => ok(res, s.sitePlans.set(req.actor, parseSitePlan(req.body))));
   r.get('/deployment-board', (req, res) => ok(res, s.board.get(req.actor, parseBoard(req.query))));

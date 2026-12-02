@@ -3,20 +3,14 @@ import {
   parseArrearsQuery, parseBulk, parseDayQuery, parseId, parseLock, parseLockStatus, parsePeriodLock, parsePeriodReopen, parseManualCreate, parseManualUpdate, parseMusterQuery, parseOtCreate, parseOtUpdate, parseReason, parseRecompute, parseRegCreate, parseRegUpdate,
   parseRegisterQuery, parseReopen, parseSubmit,
 } from './reg-validators.js';
+import { exportRouteOf } from '../../platform/list/export-route.js';
 
 /** Part 07.06: the attendance register, regularisation, overtime and manual entries, the period lock and arrears. Rights and scope are checked in the services. */
 export function registerRoutes({ reg, req: rq, exportsOf }, { idempotent, idempotentRequired }) {
   const hr = Router(); const att = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
   const html = (res, body) => res.status(200).set({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).send(body);
-  const exportOf = (code) => (req, res) => {
-    const svc = exportsOf();
-    if (!svc) throw new Error('The list export service is not running');
-    const out = svc.start(req.actor, code, req.query);
-    if (out.kind === 'job') return res.status(202).json({ data: out });
-    res.set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'x-export-rows': String(out.rows), 'cache-control': 'no-store' });
-    return res.send(out.buffer);
-  };
+  const exportOf = exportRouteOf(exportsOf);
   // the three kinds of request share one set of routes
   const doc = (path, kind, create, update, exportCode) => {
     const s = rq[kind]; const list = rq.registers[kind];
