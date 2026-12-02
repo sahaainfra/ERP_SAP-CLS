@@ -1,3 +1,5 @@
+import { hasRoutePermission } from '../access/index.js';
+
 // Pure helpers of the application shell (part 03.05): they work on the payload of GET /api/v1/ui/navigation and are unit-tested in Node.
 
 const pathOf = (route) => route.split('?')[0];
@@ -48,7 +50,7 @@ export function guard(nav, path, { knownRoute, context = {}, route = null, permi
   const denied = deniedFor(nav, path);
   if (denied) return { ok: false, reason: denied.reason, permissionKey: denied.permissionKey, featureFlag: denied.featureFlag, label: denied.label };
   // a record or create page (menu: false) has no navigation entry, so the server's menu says nothing about it: its own registered permission decides
-  if (knownRoute && route?.permission && Array.isArray(permissions) && !permissions.includes(route.permission)) return { ok: false, reason: 'permission', permissionKey: route.permission, label: route.label };
+  if (knownRoute && route?.permission && Array.isArray(permissions) && !hasRoutePermission(permissions, route.permission)) return { ok: false, reason: 'permission', permissionKey: [route.permission].flat().join(' / '), label: route.label };
   return knownRoute ? { ok: true } : { ok: false, reason: 'unknown' };
 }
 

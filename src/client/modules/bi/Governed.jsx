@@ -1,6 +1,8 @@
 // PACK-62 (27.01-27.03, ADR-816): governed reports. The datasets the person may use, their certification (maker-checker) and snapshots, a
 // builder that runs only certified datasets (live or as of a captured month), saved reports, and schedules delivered through the outbound
 // gateway with their delivery log. The server limits every row to the person's scope of the dataset's source permission.
+import { reportSourcePermissions } from './governedAccess.js';
+import { hasRoutePermission } from '../../platform/access/index.js';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -172,7 +174,8 @@ export function GovernedReports({ session }) {
   usePageTitle(t('pages.governedReports'));
   const cache = useQueryClient();
   const datasets = useQuery({ queryKey: ['bi', 'governed', 'datasets'], queryFn: () => read(`${G}/datasets`) });
-  const reports = useQuery({ queryKey: ['bi', 'governed', 'reports'], queryFn: () => read(`${G}/reports`) });
+  const canReadReports = hasRoutePermission(session?.permissions, reportSourcePermissions);
+  const reports = useQuery({ queryKey: ['bi', 'governed', 'reports'], enabled: canReadReports, queryFn: () => read(`${G}/reports`) });
   const reload = () => cache.invalidateQueries({ queryKey: ['bi', 'governed'] });
   return <div className="page">
     <PageHeader title={t('pages.governedReports')} subtitle={t('governed.subtitle')} />
@@ -187,11 +190,13 @@ export function GovernedReports({ session }) {
           {d.canCertify && <Certification dataset={d} session={session} />}
         </Card>)}</div>}
       </Section>
-      <Section title={t('governed.builder')}><Builder datasets={datasets.data} onSaved={reload} /></Section>
-      <Section title={t('governed.savedReports')}>
-        {reports.error ? <ErrorState error={reports.error} onRetry={reports.refetch} /> : reports.data && <SavedReports reports={reports.data} onChange={reload} />}
-      </Section>
-      <Section title={t('governed.schedules')}>{reports.data && <Schedules reports={reports.data} />}</Section>
+      {canReadReports && <>
+        <Section title={t('governed.builder')}><Builder datasets={datasets.data.filter((dataset) => session.permissions.includes(dataset.sourcePermission))} onSaved={reload} /></Section>
+        <Section title={t('governed.savedReports')}>
+          {reports.error ? <ErrorState error={reports.error} onRetry={reports.refetch} /> : reports.data && <SavedReports reports={reports.data} onChange={reload} />}
+        </Section>
+        <Section title={t('governed.schedules')}>{reports.data && <Schedules reports={reports.data} />}</Section>
+      </>}
     </>}
   </div>;
 }

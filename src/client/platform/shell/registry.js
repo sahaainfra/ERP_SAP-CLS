@@ -1,3 +1,5 @@
+import { hasRoutePermission } from '../access/index.js';
+
 // Module route registration (FR-07). A module calls registerModule once; the shell builds navigation and
 // routing from the registry. Pure JavaScript (no JSX) so it is unit-tested in Node.
 const modules = new Map();
@@ -27,7 +29,7 @@ export const findRoute = (path) => allRoutes().find((r) => r.path === path);
 export const defaultRoute = () => allRoutes()[0]?.path ?? '/';
 
 /** Routes whose permission the user holds (the flag is checked per entry in the UI, as it needs a query). */
-export const routesFor = (permissions) => allRoutes().filter((r) => !r.permission || permissions.includes(r.permission));
+export const routesFor = (permissions) => allRoutes().filter((r) => hasRoutePermission(permissions, r.permission));
 
 /** Test helper: forget every registration. */
 export const resetRegistry = () => modules.clear();
