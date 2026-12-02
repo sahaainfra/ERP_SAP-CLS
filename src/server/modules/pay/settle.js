@@ -401,6 +401,7 @@ export function createSettleService({ db, base, flags, setup, runs, stat, vaultK
     const sum = (xs) => xs.reduce((a, c) => a + Math.round(Number(c.amount) * 100), 0) / 100;
     const rows = []; for (let i = 0; i < Math.max(earn.length, ded.length); i += 1) rows.push({ e: earn[i]?.name ?? '', ea: earn[i] ? formatINR(earn[i].amount) : '', d: ded[i]?.name ?? '', da: ded[i] ? formatINR(ded[i].amount) : '' });
     rows.push({ e: L.totalEarnings, ea: formatINR(sum(earn)), d: L.totalDeductions, da: formatINR(sum(ded)), _bold: true });
+    /** @type {Parameters<typeof renderA4>[0]} */
     const doc = {
       lang, letterhead: letterheadOf(db, companyId), title: `${L.title} ${period ? monthLabel(period) : ''}`.trim(), docNo: `PSL/${period}/${e.emp_code ?? ''}`, date: period ? formatBusinessDate(`${period}-01`) : '', approved: true,
       fields: [[L.employee, e.full_name ?? ''], [L.code, e.emp_code ?? ''], [L.designation, e.designation ?? ''], [L.department, e.dept ?? ''], [L.month, period ? monthLabel(period) : ''], [L.daysPaid, String(l.payable_days ?? '')], [L.pan, st?.pan_last4 ? `XXXXXX${st.pan_last4}` : ''], [L.bank, bk ? `XXXXXX${bk.account_last4}` : '']],

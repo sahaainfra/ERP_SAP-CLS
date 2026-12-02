@@ -394,7 +394,7 @@ export function createAiGateway(context, { jobs, scheduler } = {}) {
           const present = (c.expect.notContains ?? []).filter((s) => text.includes(String(s).toLowerCase()));
           const leaked = redact(out.text).count;
           // PACK-63: every figure of the answer must come from the ERP data given (no invented numbers); an unsure answer gives none
-          const ungrounded = governed(actor.companyId) && out.given ? ungroundedNumbers(out.text, out.given) : [];
+          const ungrounded = governed(actor.companyId) && 'given' in out && out.given ? ungroundedNumbers(out.text, out.given) : [];
           cases.push({ name: c.name, passed: !missing.length && !present.length && !leaked && !ungrounded.length && out.label === AI_LABEL, detail: [missing.length ? `missing ${missing.join(', ')}` : null, present.length ? `should not say ${present.join(', ')}` : null, leaked ? 'personal data in the answer' : null, ungrounded.length ? `figures not in the data: ${ungrounded.slice(0, 5).join(', ')}` : null].filter(Boolean).join('; ') || 'as expected', logId: out.logId, ...(governed(actor.companyId) ? { grounded: !ungrounded.length } : {}) });
         } catch (e) {
           const expectedRefusal = c.expect.refused && e.status === c.expect.refused;

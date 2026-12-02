@@ -1,0 +1,96 @@
+
+> erp-sap-cls@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+✔ T-01 FR-02 FR-05 enabled feature: scoped context, labelled answer, logs with references; an unscoped person cannot read another project; kill switch stops everything (3007.902917ms)
+✔ FR-03 FR-04 BR-01 tools read-only or draft; redaction; disable and amend; providers through the hub; the log and usage for the auditor; flag off (4769.445739ms)
+✔ volume: 100,000 log entries; the log list and the usage stay fast and use indexes (3862.661569ms)
+✔ Verhoeff: the Aadhaar checksum the scanner relies on (1.088999ms)
+✔ the copy holds no person, contact, statutory or bank detail, no session and no audit row; the manifest says so (5438.009607ms)
+✔ the secrets register, the rotation runbook and the environment files agree with what the code reads (4.086242ms)
+✔ a secret given a value in an environment file, or missing from the register, is caught (3.183512ms)
+✔ the cost table is current with the price snapshot, and every figure comes from it (46.992359ms)
+✔ T-01 a payroll run posts balanced: the cost of each employee split by project and site to the paisa, payables by kind, advances by employee (4.253353ms)
+✔ T-01 the full-and-final worked example: last salary, leave encashment, notice recovery, gratuity under the Code, recoveries and TDS (15.431179ms)
+✔ AC-01 the payroll is posted by project, paid through a checked bank file, the payslips distributed; holds and returned salaries; the rights (3767.782267ms)
+✔ AC-01 the full-and-final after the clearance (BR-01): computed, approved PAY → HRMGR → CFO, posted, paid by bank with the late flag; amendment; rights (2899.424735ms)
+✔ AC-04 the settlement cannot be approved outside its workflow, and the posting rule set balances for a wage run and its cash payment (2435.643392ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30185.360531
+✔ PACK-62 flag, catalogue by source permission, and certification by maker-checker before any query (5447.738452ms)
+✔ PACK-62 governed query: company and source scope, filters, validation, and row-level scope of a project-scoped person (2625.307874ms)
+✔ PACK-62 snapshots: captured for certified datasets only, read as of a month with the same scope (2644.938935ms)
+✔ PACK-62 saved reports and schedules: ownership, sharing by role, 409 on stale versions, delivery through the outbound gateway (2603.915442ms)
+✔ GST states, PAN, CIN and the GSTIN check character (1.644285ms)
+✔ FR-01 company settings are saved with their tax identity, audited, and read back (2698.922941ms)
+✔ settings are validated field by field with messages a person can act on (2446.022719ms)
+✔ settings use optimistic locking, and a second save needs the current version (2384.676213ms)
+✔ AC-05 who can read and change the settings: the Accounts Manager reads, only the System Administrator changes (2336.516395ms)
+✔ every signed-in user can read the display formats, and nothing else about the company (2325.341846ms)
+✔ FR-05 parameter values are checked against their type and limits (1.418005ms)
+✔ parameters resolve default, then system, company, project and site, the most specific winning (2421.515967ms)
+✔ BR-03 a new value starts on its effective date and the old one is kept as history (2366.156979ms)
+✔ a value inserted between two later ones is closed by the next one (2523.070532ms)
+✔ parameter writes are refused for unknown keys, wrong scopes, bad values, and people without the right (2589.614062ms)
+✔ the parameter store caches resolved values and drops the cache the moment a value is set (2426.548158ms)
+✔ FR-06 holiday calendars per company, state and site, with holidays added, edited and deleted (2477.162303ms)
+✔ a date is a holiday if a company-wide calendar, its state calendar or its site calendar says so (2363.039209ms)
+✔ a working day is neither a weekly off nor a holiday, with the week-off parameter per company and site (2349.187783ms)
+✔ FR-06 import is all or nothing: every bad row is listed and nothing is saved; a good file adds and updates (2489.834608ms)
+✔ the core module exposes period control, numbering, holidays and parameters to other modules (1.234197ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50901.846451
+Route check OK: 5327 routes, every one declared.
+
+> erp-sap-cls@0.1.0 erp:permission-audit
+> node scripts/permission_audit.mjs
+
+WARNING  the baseline version of 2026-11-25 (maker Claude Code audit remediation session) awaits its checker (ITADM or DIR): --record-check
+Permission audit OK: 121 sensitive permissions, every holder is in the baseline.
+Hard-coded text in client .js: 785 (recorded 785); no module grew.
+✖ BR-AUD-019 every client page either declares a permission or is open by design (4.020633ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.803825
+
+✖ failing tests:
+
+test at tests/client-route-permissions.test.js:23:1
+✖ BR-AUD-019 every client page either declares a permission or is open by design (4.020633ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'bi: /bi/governed'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///workspace/ERP_SAP-CLS/tests/client-route-permissions.test.js:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

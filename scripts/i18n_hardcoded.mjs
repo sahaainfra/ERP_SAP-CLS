@@ -11,7 +11,7 @@ import { ESLint } from 'eslint';
 const SHOWN = new Set(['label', 'title', 'placeholder', 'message', 'description', 'heading', 'help', 'hint', 'tooltip', 'empty', 'emptyText', 'caption', 'subtitle', 'confirm', 'confirmText', 'ariaLabel', 'text', 'summary', 'success', 'error']);
 const looksLikeText = (s) => typeof s === 'string' && /[A-Za-z]{2,}/.test(s) && /[A-Za-z]{3,}\s|^[A-Z][a-z]{2,}/.test(s) && !/^[a-z0-9_.:-]+$/.test(s) && !/^(https?:|\/|#|[a-z]+\.[a-z_.]+$)/.test(s);
 const shownText = {
-  meta: { type: 'problem', schema: [] },
+  meta: { type: /** @type {const} */ ('problem'), schema: [] },
   create(context) {
     const report = (node) => context.report({ node, message: 'User-visible text belongs in the catalogue' });
     return {

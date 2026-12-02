@@ -15,5 +15,14 @@ export function canWith(access, permission, record = null) {
   return (record.projectId != null && s.projects.includes(record.projectId)) || (record.siteId != null && s.sites.includes(record.siteId));
 }
 
+export function hasRoutePermission(permissions, required) {
+  if (!required) return true;
+  const alternatives = Array.isArray(required) ? required : [required];
+  return alternatives.some((key) => permissions?.includes(key));
+}
+
 /** Keep the menu entries the person may open (a permission held anywhere shows the entry; the page limits what it lists). */
-export const menuFor = (access, routes) => routes.filter((r) => !r.permission || canWith(access, r.permission));
+export function menuFor(access, routes) {
+  const permissions = [...(access?.companyWide ?? []), ...(access?.anywhere ?? [])];
+  return routes.filter((route) => hasRoutePermission(permissions, route.permission));
+}

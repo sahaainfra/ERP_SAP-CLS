@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { governedPagePermissions } from '../src/client/modules/bi/governedAccess.js';
+import { guard } from '../src/client/platform/shell/nav.js';
 import { canWith, menuFor } from '../src/client/platform/access/index.js';
 
 const access = {
@@ -25,4 +27,15 @@ test('menu filtering by permission keeps entries the person holds anywhere', () 
   const routes = [{ path: '/a', permission: 'org.view' }, { path: '/b', permission: 'iam.role.view' }, { path: '/c' }, { path: '/d', permission: 'org.project.manage' }];
   assert.deepEqual(menuFor(access, routes).map((r) => r.path), ['/a', '/c', '/d']);
   assert.deepEqual(menuFor(null, routes).map((r) => r.path), ['/c']);
+});
+
+test('Governed Reports admits source readers and certifiers through the menu and the route', () => {
+  const route = { path: '/bi/governed', permission: governedPagePermissions };
+  for (const permission of governedPagePermissions) {
+    const access = { companyWide: [], anywhere: [permission] };
+    assert.deepEqual(menuFor(access, [route]), [route]);
+    assert.equal(guard({ groups: [] }, route.path, { knownRoute: true, route, permissions: [permission] }).ok, true);
+  }
+  assert.deepEqual(menuFor({ companyWide: [], anywhere: ['proj.project.view'] }, [route]), []);
+  assert.equal(guard({ groups: [] }, route.path, { knownRoute: true, route, permissions: [] }).reason, 'permission');
 });

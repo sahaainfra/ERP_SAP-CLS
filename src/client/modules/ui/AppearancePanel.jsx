@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { allRoutes } from '../../platform/shell/registry.js';
+import { routesFor } from '../../platform/shell/registry.js';
 import { announceAppearance, applyAppearance, storedAppearance } from '../../platform/design/appearance.js';
 import { Field, QueryState, errorInfo } from '../core/pages/ui.jsx';
 import { usePreferences, useSavePreferences } from './api.js';
@@ -27,7 +27,7 @@ export default function AppearancePanel({ session }) {
   useEffect(() => {
     if (p && !form) setForm(p.saved ? { theme: p.theme, density: p.density, language: p.language, startPage: p.startPage ?? '' } : baseline);
   }, [p, form, baseline]);
-  const pages = allRoutes().filter((r) => !r.permission || session?.permissions?.includes(r.permission)).filter((r) => !r.onboardingOnly && r.menu !== false);
+  const pages = routesFor(session?.permissions).filter((r) => !r.onboardingOnly && r.menu !== false);
   const preview = (next) => { setForm(next); applyAppearance(next, { remember: false }); setNotice(''); };
   const dirty = form && p && (!p.saved || form.theme !== p.theme || form.density !== p.density || form.language !== p.language || (form.startPage || null) !== (p.startPage ?? null));
 

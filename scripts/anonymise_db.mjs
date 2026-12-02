@@ -62,6 +62,7 @@ export const PATTERNS = {
   aadhaar: (s) => [...s.matchAll(/(?<![A-Za-z0-9])([2-9]\d{3})[ -]?(\d{4})[ -]?(\d{4})(?![A-Za-z0-9])/g)].filter((m) => verhoeffValid(m[1] + m[2] + m[3])).length,
 };
 
+/** @param {string} from @param {string} out @param {{log?: (message: string) => void}} [options] */
 export function anonymise(from, out, { log = () => {} } = {}) {
   if (existsSync(out)) throw new Error(`${out} exists: choose a new file (nothing is overwritten).`);
   const src = new DatabaseSync(resolve(from), { readOnly: true });
@@ -71,9 +72,9 @@ export function anonymise(from, out, { log = () => {} } = {}) {
   db.exec('PRAGMA foreign_keys = OFF');
   const manifest = { anonymised: false, rulesVersion: RULES_VERSION, createdAt: new Date().toISOString(), replaced: {}, cleared: {}, swept: 0, residual: null };
   const objects = db.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'").all();
-  const virtual = objects.filter((o) => o.type === 'table' && /VIRTUAL\s+TABLE/i.test(o.sql)).map((o) => o.name);
+  const virtual = objects.filter((o) => o.type === 'table' && /VIRTUAL\s+TABLE/i.test(String(o.sql))).map((o) => String(o.name));
   const isShadow = (n) => virtual.some((v) => n !== v && n.startsWith(`${v}_`));
-  const tables = objects.filter((o) => o.type === 'table' && !virtual.includes(o.name) && !isShadow(o.name)).map((o) => o.name);
+  const tables = objects.filter((o) => o.type === 'table' && !virtual.includes(String(o.name)) && !isShadow(o.name)).map((o) => String(o.name));
   const triggers = objects.filter((o) => o.type === 'trigger');
   for (const t of triggers) db.exec(`DROP TRIGGER "${t.name}"`);
 
@@ -90,7 +91,7 @@ export function anonymise(from, out, { log = () => {} } = {}) {
       const cols = db.prepare('SELECT name, type, "notnull" AS nn FROM pragma_table_info(?)').all(t);
       const plan = [];
       for (const c of cols) {
-        const n = c.name;
+        const n = String(c.name);
         let kind = null;
         if (EMAIL_COL.test(n)) kind = 'email';
         else if (PHONE_COL.test(n)) kind = 'phone';
@@ -141,7 +142,7 @@ export function anonymise(from, out, { log = () => {} } = {}) {
     const regexes = groups.map((g) => ({ re: new RegExp(g.map(([o]) => esc(o)).join('|'), 'g'), map: new Map(g) }));
     for (const t of tables) {
       if (CLEAR_TABLE.test(t)) continue;
-      const textCols = db.prepare('SELECT name FROM pragma_table_info(?) WHERE type = \'TEXT\' OR type = \'\' OR type LIKE \'%CHAR%\' OR type LIKE \'%CLOB%\'').all(t).map((c) => c.name);
+      const textCols = db.prepare('SELECT name FROM pragma_table_info(?) WHERE type = \'TEXT\' OR type = \'\' OR type LIKE \'%CHAR%\' OR type LIKE \'%CLOB%\'').all(t).map((c) => String(c.name));
       if (!textCols.length || !regexes.length) continue;
       const rows = db.prepare(`SELECT rowid AS _r, ${textCols.map((c) => `"${c}"`).join(', ')} FROM "${t}"`).all();
       for (const r of rows) {
@@ -157,7 +158,7 @@ export function anonymise(from, out, { log = () => {} } = {}) {
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 
-  for (const t of triggers) db.exec(t.sql);
+  for (const t of triggers) db.exec(String(t.sql));
   for (const v of virtual) { try { db.exec(`INSERT INTO "${v}" ("${v}") VALUES ('rebuild')`); } catch { db.exec(`DELETE FROM "${v}"`); } }
 
   // ---- 3. scan
@@ -180,7 +181,7 @@ export function scan(db, tables, names = []) {
   const nameSet = new Set(names);
   for (const t of tables) {
     let cols;
-    try { cols = db.prepare('SELECT name FROM pragma_table_info(?)').all(t).map((c) => c.name); } catch { continue; }
+    try { cols = db.prepare('SELECT name FROM pragma_table_info(?)').all(t).map((c) => String(c.name)); } catch { continue; }
     for (const r of db.prepare(`SELECT ${cols.map((c) => `"${c}"`).join(', ')} FROM "${t}"`).all()) {
       for (const c of cols) {
         const v = r[c];
