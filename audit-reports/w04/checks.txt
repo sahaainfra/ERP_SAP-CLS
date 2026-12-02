@@ -1,0 +1,117 @@
+Baseline fixture Git blob IDs at 45fe041
+100644 blob 6852f04978895784eb8d3e7683618cd506254c6a	e2e/attendance.spec.js
+100644 blob 47b12a59d1ba8ef89b49b048b3d946671a1de5d7	e2e/employees.spec.js
+100644 blob 2ed8718646e7c0ff8eeb7dbdf2cc07949222b180	e2e/pay-p2402.spec.js
+100644 blob 50b65b9d052c8e1110078777b8f96c2b5724db6d	e2e/punches.spec.js
+100644 blob 26cc2099c62f3d5e696f1056e11bfa62798f7669	e2e/register.spec.js
+100644 blob dafc538eaa5770d7e44146f11f64a8a608a8ae9d	tests/attendance-register.test.js
+100644 blob f223bcb0e0c34f418be1be30cac347799b7e1c12	tests/attendance.test.js
+100644 blob 1bc1db2ad2515097ec132fd4252689e1f8d21eec	tests/employees.test.js
+100644 blob 5ea907b1743528606ad55b6a39c34a121877b099	tests/pay-p2402.test.js
+100644 blob 105c26557c07726f6f4f5e24fb340745a3cddb15	tests/punches.test.js
+
+Lost acknowledgement on W03, Chromium desktop
+POST committed with result ACCEPTED. Expected pu-note data-result QUEUED.
+Actual result: element not found after 5000 ms.
+
+Production build: npm run build passed.
+TypeScript: npm run typecheck passed.
+Scoped ESLint: PunchPage.jsx, engine.js, punches.spec.js and attendance-register.test.js passed.
+> erp-sap-cls@0.1.0 erp:route-check
+> node scripts/route_check.mjs
+
+Route check OK: 5327 routes, every one declared.
+
+node --test --test-concurrency=2 tests/{employees,punches,attendance,attendance-register,pay-p2402,offline,offline-scope}.test.js
+✔ T-01 FR-01 FR-02 BR-01 the totals of the monthly register equal an independent recomputation for a 30-day sample, recomputing changes nothing, and a cell explains itself (4310.857068ms)
+✔ FR-01 the status engine: the third late mark takes half a day, a missing punch waits, the weekly off worked is paid, a visit is on duty, a holiday and a day without a shift are handled (3543.295203ms)
+✔ FR-03 BR-02 regularisation: the employee asks, the supervisor approves, the day is recomputed; nobody approves their own; the fourth in a month goes to the HR manager as well (3585.881771ms)
+✔ FR-04 overtime is paid up to the hours approved: unapproved hours are not paid, the project manager also approves beyond 4 hours a day, a policy exception goes to the HR manager (4304.539296ms)
+✔ FR-05 a manual entry is made by one person and approved by another; it decides the day and the register says so (3240.358828ms)
+✔ T-02 FR-07 BR-03 a period is locked only after the approvals; a locked day is never rewritten and a later change becomes arrears; reopening needs the HR manager and the finance head (3763.230017ms)
+✔ FR-02 FR-08 FR-09 scope and files: the register is scoped to the sites a person sees, the muster roll lists contract labour, and the register, daily and muster files are produced (2888.595992ms)
+✔ FR-03 the approvals worklist lists the attendance tasks of the person and decides many at once; one refusal does not stop the others (2546.112667ms)
+✔ T-03 FR-06 an imported device file with duplicates stores each event once, rejects bad rows one by one, and the register counts the punches (2846.817801ms)
+✔ BR-01 the register follows its inputs: a punch recorded now reaches the register without anybody asking, and the burst of a morning is worked off together (2382.970044ms)
+✔ T-02 FR-01 a night shift that crosses midnight: the length, the lates, the early going, the hours worked and the overtime are right (2.702228ms)
+✔ FR-04 the calculations: three lates are half a day, overtime is capped by day and week and limited by grade, a missing punch follows the policy, comp-off on a day off, rounding (0.867776ms)
+✔ FR-03 FR-06 weekly offs (fixed, second and fourth Saturday, rotational) and the attendance period (calendar month, or the 26th to the 25th) (18.323814ms)
+✔ T-01 BR-01 FR-05 policy, shift and weekly off resolve from the employee override, then the crew, the site and the company default, as of the date; a new version takes effect from its date only (4232.813058ms)
+✔ FR-04 BR-02 a policy version: the HR manager approves, the director too when it touches pay; the maker never approves; effective date after a closed period; returned and amended (3680.532112ms)
+✔ FR-01 a shift: the code is unique, a night shift is flagged by its times, a shift in use keeps its times, only HR keeps shifts (3181.366501ms)
+✔ FR-02 rosters: a rotating pattern per crew shows on the planner, a change of one day and a swap go to the supervisor and the project manager, and the approved change resolves (3250.709493ms)
+✔ FR-06 the attendance period: calendar month or the 26th to the 25th, periods are closed in order and after their last day, and idempotent replay (3607.265924ms)
+✔ FR-01 FR-02 AC-01 an employee is entered, sent for approval, approved by another HR manager and seen in Employee 360 with its history (3454.074491ms)
+✔ T-01 BR-01 statutory and bank details are masked in the API, the list and the export for a manager, and shown to HR, payroll and the employee (2709.159323ms)
+✔ T-02 FR-09 a duplicate PAN or Aadhaar is blocked, the same mobile or name and date of birth warns, a rehire is allowed with confirmation (2411.190175ms)
+✔ FR-10 AC-04 T-02 an import of 500 employees with 20 errors gives the right error file; every valid row is a new employee waiting for approval (7853.877896ms)
+✔ T-03 BR-02 FR-08 a user is created from the employee; a separation approved for a later date is scheduled and, on its effective date, deactivates the access (2968.416627ms)
+✔ FR-02 FR-04 FR-07 AC-04 statutory, bank and employment changes go through their chains, are effective-dated and write the history (2982.440789ms)
+✔ FR-01 self-service: an employee sees their own record and asks for a change of contact details, which HR approves; they cannot ask for more (2759.995106ms)
+✔ AC-04 FR-01 the approval chain: return and resubmit, reject, withdraw, cancel, delete a draft; the creator never approves; a replay with the same key does nothing twice (2875.004173ms)
+✔ FR-06 FR-05 documents with expiry are reported to HR, the directory filters, the overview counts the live records, the worklist and the lookup work (2962.434256ms)
+✔ AC-03 cross-project isolation of the offline engine: commands, masters, files and confirmations stay inside the person's projects (2976.145569ms)
+✔ FR-08 the engine lists the offline forms, available or planned, and registers a device once (3246.301091ms)
+✔ T-01 BR-01 a duplicate replay creates one record; the answer to the second send is the first answer (2929.742764ms)
+✔ T-01 FR-03 commands arrive out of order: a change before the record it belongs to waits, and is applied when it is sent again (2775.206609ms)
+✔ FR-04 the server validates again; a form that does not exist, a person without the right and a bad amount are refused with a reason (2876.541156ms)
+✔ T-02 FR-06 a conflict is found field by field; changes to other fields merge by themselves; mine, the server's or a mix resolves it (2764.314594ms)
+✔ BR-02 a command older than the configured age waits for a supervisor, who cannot be its author and acts for the author's rights (2821.138131ms)
+✔ T-03 BR-03 a revoked device is told to wipe itself at its next contact, whatever it asks; it cannot come back (2787.629861ms)
+✔ FR-09 the difference between the device clock and the server clock is measured and the time of a command is corrected by it (3119.336382ms)
+✔ FR-02 masters: the subsets a role needs, a delta since the last time, removed rows, and nothing for a role with no form (2998.832259ms)
+✔ AC-01 FR-05 a photo goes up in chunks, resumes after a break, is checked (type, virus, size) and is attached to the record the command made (2598.837375ms)
+✔ FR-07 the person sees their own commands and what became of them; the auditor sees all; the supervisor list is for supervisors (2501.117937ms)
+✔ AC-04 the settings are parameters (limits, audit, effect at once); the feature flag switches the API off (3026.170615ms)
+✔ PACK-66 every offline form declares its conflict rule and the document lists it (2685.499249ms)
+✔ T-01 the TDS of a month spreads the tax of the projected year over the months left (0.89727ms)
+✔ AC-01 payroll from locked inputs: computed, checked, approved PAY → HRMGR → CFO and locked; T-01 gross to net and LOP (3683.219108ms)
+✔ D-745 a large payroll run is computed as a background job with progress: refused for approval while it runs, the preparer told when it is done (3184.949622ms)
+✔ T-01 FR-02 BR-01 BR-03 spoofed, stale, low-accuracy and out-of-fence payloads are rejected or flagged exactly as specified; a rejected punch is kept with its reason and never counts (3724.310371ms)
+✔ T-02 BR-02 FR-06 the same punch replayed five times is one record; the same kind within the window is the same punch; an offline sync in any order is ordered by device time with the skew flags (2698.600617ms)
+✔ FR-08 anomalies: impossible travel, repeated low accuracy, a phone used by two people, a new phone; review: accept makes an outside-fence punch count, reject takes it out, repeated acceptance goes to the HR manager too, nobody reviews their own (2577.155183ms)
+✔ FR-01 FR-03 FR-04 FR-05 the selfie rules, the crew punch with a group photo, the kiosk and the device interface (2641.488443ms)
+✔ FR-07 a punch at a site where the person is not deployed asks for a visit, approved by the reporting manager and the site project manager; until then it does not count (3107.496969ms)
+✔ T-03 FR-02 a morning burst: 2,000 punches in a minute are processed without error and each is a record (7801.682921ms)
+✔ FR-09 AC-03 the report of the day, the retention of locations and selfies, scope and the site settings (4307.692218ms)
+✔ PACK-28 personal selfie consent is checked before storage and recorded once with the punch (3219.081558ms)
+✔ PACK-66 D-674 the crew punch works offline: master, sync, replay, server checks, photo pending (3737.055901ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96763.345774
+
+PW_EXE=/usr/bin/chromium ./node_modules/.bin/playwright test --config playwright.local.config.js e2e/{punches,employees,employees-screenshots,attendance,register,pay-p2402,offline}.spec.js --trace off
+✓   1 [desktop] › e2e/attendance.spec.js:76:1 › AC-01 shifts, policy with examples, assignment and who gets what, roster planner with a change, in the browser (12.2s)
+✓   2 [desktop] › e2e/attendance.spec.js:178:1 › AC-03 a site engineer reads shifts and cannot change them; the pages show no console errors (2.3s)
+✓   3 [desktop] › e2e/employees-screenshots.spec.js:66:1 › screenshots of the HR pages (13.6s)
+✓   4 [desktop] › e2e/employees.spec.js:77:1 › FR-01 FR-02 FR-06 FR-09 AC-01 the wizard: the duplicate PAN shown while typing, the documents, sent for approval, approved by another HR manager, Employee 360 with history and masking (7.5s)
+✓   5 [desktop] › e2e/employees.spec.js:161:1 › FR-02 FR-07 BR-02 an employment change asked for on Employee 360 is approved and applied on its date; the overview and the directory show the live figures; the employee asks for a change of their own (6.6s)
+✓   6 [desktop] › e2e/offline.spec.js:38:1 › AC-01 FR-01 FR-03 FR-04 FR-05 FR-07 FR-08 a form captured offline with a photo, kept encrypted, sent when the connection returns; T-03 a revoked device wipes its local store (4.0s)
+✓   7 [desktop] › e2e/offline.spec.js:142:1 › AC-03 a person without the right sees the no-permission state on the Devices page (1.3s)
+✓   8 [desktop] › e2e/pay-p2402.spec.js:46:1 › AC-01 the payroll of a month computed from locked attendance, a salary held, approved and locked; the register; a declaration, on desktop and phone (5.0s)
+✓   9 [desktop] › e2e/punches.spec.js:69:1 › AC-01 punch in and out, the fence decides, crew punch, kiosk, anomalies and the report, in the browser (13.6s)
+✓  10 [desktop] › e2e/punches.spec.js:149:1 › AC-03 a worker has no report, no anomalies and no kiosk; the pages show no console errors (1.8s)
+✓  11 [desktop] › e2e/punches.spec.js:166:1 › a punch after location permission is withdrawn discards the earlier reading (742ms)
+✓  12 [desktop] › e2e/punches.spec.js:184:1 › attendance photo consent can be withdrawn before submitting a punch (918ms)
+✓  13 [desktop] › e2e/punches.spec.js:216:1 › a lost punch acknowledgement replays one accepted punch (1.2s)
+✓  14 [desktop] › e2e/register.spec.js:69:1 › AC-01 the register, a regularisation from the employee to the supervisor, the overtime request and the lock of the period, in the browser (10.8s)
+✓  15 [mobile] › e2e/attendance.spec.js:76:1 › AC-01 shifts, policy with examples, assignment and who gets what, roster planner with a change, in the browser (12.6s)
+✓  16 [mobile] › e2e/attendance.spec.js:178:1 › AC-03 a site engineer reads shifts and cannot change them; the pages show no console errors (1.2s)
+✓  17 [mobile] › e2e/employees-screenshots.spec.js:66:1 › screenshots of the HR pages (9.3s)
+✓  18 [mobile] › e2e/employees.spec.js:77:1 › FR-01 FR-02 FR-06 FR-09 AC-01 the wizard: the duplicate PAN shown while typing, the documents, sent for approval, approved by another HR manager, Employee 360 with history and masking (5.8s)
+✓  19 [mobile] › e2e/employees.spec.js:161:1 › FR-02 FR-07 BR-02 an employment change asked for on Employee 360 is approved and applied on its date; the overview and the directory show the live figures; the employee asks for a change of their own (4.7s)
+✓  20 [mobile] › e2e/offline.spec.js:38:1 › AC-01 FR-01 FR-03 FR-04 FR-05 FR-07 FR-08 a form captured offline with a photo, kept encrypted, sent when the connection returns; T-03 a revoked device wipes its local store (2.8s)
+✓  21 [mobile] › e2e/offline.spec.js:142:1 › AC-03 a person without the right sees the no-permission state on the Devices page (484ms)
+✓  22 [mobile] › e2e/pay-p2402.spec.js:46:1 › AC-01 the payroll of a month computed from locked attendance, a salary held, approved and locked; the register; a declaration, on desktop and phone (3.5s)
+✓  23 [mobile] › e2e/punches.spec.js:69:1 › AC-01 punch in and out, the fence decides, crew punch, kiosk, anomalies and the report, in the browser (12.5s)
+✓  24 [mobile] › e2e/punches.spec.js:149:1 › AC-03 a worker has no report, no anomalies and no kiosk; the pages show no console errors (1.6s)
+✓  25 [mobile] › e2e/punches.spec.js:166:1 › a punch after location permission is withdrawn discards the earlier reading (1.3s)
+✓  26 [mobile] › e2e/punches.spec.js:184:1 › attendance photo consent can be withdrawn before submitting a punch (1.1s)
+✓  27 [mobile] › e2e/punches.spec.js:216:1 › a lost punch acknowledgement replays one accepted punch (1.3s)
+✓  28 [mobile] › e2e/register.spec.js:69:1 › AC-01 the register, a regularisation from the employee to the supervisor, the overtime request and the lock of the period, in the browser (10.5s)
+28 passed (2.8m)
