@@ -40,7 +40,11 @@ test('AC-01 the 13-week forecast from the source modules, published by the CFO; 
   const apb = (p, no, due, amt, msme = 0) => fill(d, 'ap_bills', { company_id: 1, doc_no: `AP/${no}`, bill_source: 'DIRECT', partner_id: p, payee_name: no, bill_no: no, bill_date: today, due_date: due, msme, msme_due_date: msme ? due : null, org_project_id: r.A, gross_paise: amt, total_paise: amt, net_payable_paise: amt, status: 'APPROVED' });
   apb(vO, 'OTH-1', addDays(today, 2), 3000000); apb(vC, 'CEM-1', addDays(today, 4), 4000000); apb(vM, 'MSME-1', addDays(today, 5), 10000000, 1);
   fill(d, 'bud_commitments', { company_id: 1, org_project_id: r.A, doc_ref: 'PO/9', amount: 40000000, status: 'OPEN', commit_date: today, src_type: 'PO', src_id: '9' });
-  for (const k of [1, 2, 3]) post(`${addDays(today, -31 * k).slice(0, 7)}-15`, [['530002', 100000, 0, r.A, r.site], ['150002', 0, 100000]]);
+  const [year, month] = wk.split('-').map(Number);
+  for (const monthsBack of [1, 2, 3]) {
+    const payDate = new Date(Date.UTC(year, month - 1 - monthsBack, 15)).toISOString().slice(0, 10);
+    post(payDate, [['530002', 100000, 0, r.A, r.site], ['150002', 0, 100000]]);
+  }
   post(today, [['510001', 10000, 0, r.A], ['230004', 0, 10000]]);
   const ok = await call(U.acc, 'POST', '/treasury/facilities', { bankName: 'SBI', limitType: 'TERM_LOAN', limit: 5000000, utilised: 2000000, emi: 50000 }); assert.equal(ok.status, 400, 'an instalment needs its day');
   assert.equal((await call(U.acc, 'POST', '/treasury/facilities', { bankName: 'SBI', limitType: 'TERM_LOAN', limit: 5000000, utilised: 2000000, emi: 50000, emiDay: 10 })).status, 200);
@@ -51,6 +55,7 @@ test('AC-01 the 13-week forecast from the source modules, published by the CFO; 
   const by = (cat) => f.lines.filter((l) => l.category === cat);
   assert.deepEqual(by('AR_OPEN').map((l) => [l.inflow, l.dueDate]), [[200000, addDays(today, 30)]], 'T-01: the due date plus the client\'s 20 days');
   assert.deepEqual(by('AP_DUE').map((l) => l.outflow).sort((a, b) => a - b), [30000, 40000, 100000]); assert.deepEqual(by('COMMITMENTS').map((l) => l.outflow), [200000, 200000]);
+  assert.ok(by('PAYROLL').length > 0);
   assert.ok(by('PAYROLL').every((l) => l.outflow === 100000)); assert.equal(by('STATUTORY')[0].outflow, 10000); assert.ok(by('LOAN_EMI').every((l) => l.outflow === 50000));
   assert.equal(Math.round(f.weeksTable.reduce((a, x) => a + x.inflow - x.outflow, 0) * 100) / 100, Math.round((f.closing - f.opening) * 100) / 100, 'the weeks add up to the closing');
   // BR-01: an adjustment needs its reason
