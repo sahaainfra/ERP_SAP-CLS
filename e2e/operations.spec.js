@@ -58,7 +58,10 @@ test('Replay: ITADM queues a replay, it runs in the background and the job page 
   await expect(row.getByText('Done')).toBeVisible({ timeout: 15_000 });
   await row.getByText(/\d+ lines/).click();
   await expect(row.locator('pre')).toContainText('Replaying core.*');
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  if (await filters.isVisible()) await filters.click();
   await page.getByTestId('job-status').selectOption('FAILED');
+  if (await filters.isVisible()) await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('heading', { name: 'No jobs' })).toBeVisible();
   await noOverflow(page);
   expect(errors).toEqual([]);

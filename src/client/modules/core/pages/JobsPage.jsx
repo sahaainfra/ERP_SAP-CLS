@@ -5,6 +5,10 @@ import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePa
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
+import AuditListFilters from './AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from './useAuditListLocation.js';
+import './JobsPage.css';
+
 const STATUSES = ['', 'QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED'];
 const LABEL = { QUEUED: 'Queued', RUNNING: 'Running', SUCCEEDED: 'Done', FAILED: 'Failed', CANCELLED: 'Cancelled' };
 const CHIP = { QUEUED: 'chip-status-soft-closed', RUNNING: 'chip-status-open', SUCCEEDED: 'chip-on', FAILED: 'chip-status-closed', CANCELLED: 'chip-off' };
@@ -13,9 +17,15 @@ const duration = (ms) => (ms == null ? '-' : ms < 1000 ? `${ms} ms` : ms < 60_00
 export default function JobsPage({ session }) {
   const t = useT('core');
   usePageTitle(t('jobs.backgroundJobs'));
-  const [status, setStatus] = useState('');
-  const [page, setPage] = useState(1);
-  const query = useJobs({ page, status });
+  const { page, value, update } = useAuditListLocation();
+  const status = STATUSES.includes(value('filter[status]')) ? value('filter[status]') : '';
+  const sort = value('sort') === 'id' ? 'id' : '-id';
+  const entry = value('entry');
+  const query = useJobs({ page, status, sort });
+  useAuditPageBounds(query, page, update);
+  const loading = query.isPlaceholderData || (query.isSuccess && page > Math.max(1, query.data.meta.totalPages));
+  const result = query.isSuccess && !loading ? query.data : null;
+  const setFilter = (key, next) => update({ [key]: next, page: 1, entry: '' });
   const cancel = useCancelJob();
   const retry = useRetryJob();
   const [target, setTarget] = useState(null);
@@ -24,7 +34,7 @@ export default function JobsPage({ session }) {
   const [notice, setNotice] = useState('');
   const dialog = useRef(null);
   const canManage = can(session, 'core.jobs.manage');
-  const rows = query.data?.data ?? [];
+  const rows = result?.data ?? [];
 
   const open = (job, kind) => {
     setTarget(job);
@@ -46,28 +56,38 @@ export default function JobsPage({ session }) {
     downloadCsv('background-jobs.csv', toCsv(
       ['ID', 'Type', 'Status', 'Progress %', 'Attempts', 'Started (IST)', 'Duration', 'Started by', 'Error'],
       rows.map((j) => [j.id, j.type, LABEL[j.status], j.progress, `${j.attempts}/${j.maxAttempts}`, j.startedAt ? formatDateTime(j.startedAt) : '', duration(j.durationMs), j.createdBy, j.error]),
-    ));
+    ), undefined, rows.length);
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="audit-list jobs-list" aria-labelledby="page-title">
       <nav aria-label={t('jobs.breadcrumb')} className="breadcrumb">{t('jobs.administrationOperationsBackgroundJobs')}</nav>
       <PageHeader id="page-title" title={t('jobs.backgroundJobs')} subtitle={<>{t('jobs.heavyAndScheduledWork')}{' '}<Link to="/admin/operations">{t('jobs.backToTheMonitor')}</Link></>} />
       <div className="toolbar">
-        <label className="field field-inline"><span>{t('jobs.status')}</span>
-          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} data-testid="job-status">
-            {STATUSES.map((s) => <option key={s} value={s}>{s ? LABEL[s] : t('jobs.all')}</option>)}
-          </select>
-        </label>
+        <AuditListFilters>
+          <div className="toolbar">
+            <label className="field field-inline"><span>{t('jobs.status')}</span>
+              <select value={status} onChange={(e) => setFilter('filter[status]', e.target.value)} data-testid="job-status">
+                {STATUSES.map((s) => <option key={s} value={s}>{s ? LABEL[s] : t('jobs.all')}</option>)}
+              </select>
+            </label>
+            <label className="field field-inline"><span>{t('integrationLog.sortBy')}</span>
+              <select value={sort} onChange={(e) => setFilter('sort', e.target.value)}>
+                <option value="-id">{t('integrationLog.newest')}</option>
+                <option value="id">{t('integrationLog.oldest')}</option>
+              </select>
+            </label>
+          </div>
+        </AuditListFilters>
         <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}>{t('jobs.exportCsv')}</button>
       </div>
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={query} what="background jobs" permission="core.jobs.view" />
-      {query.data && rows.length === 0 && <div className="state"><h2>{t('jobs.noJobs')}</h2><p>{status ? t('jobs.noJobsInThis') : t('jobs.noBackgroundJobHas')}</p></div>}
+      <QueryState query={loading ? { isPending: true } : query} what="background jobs" permission="core.jobs.view" />
+      {result && rows.length === 0 && <div className="state"><h2>{t('jobs.noJobs')}</h2><p>{status ? t('jobs.noJobsInThis') : t('jobs.noBackgroundJobHas')}</p></div>}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" tabIndex={0} aria-label={t('jobs.backgroundJobs')}>
             <table>
-              <caption className="sr-only">{t('jobs.backgroundJobsNewestFirst')}</caption>
+              <caption className="sr-only">{t('jobs.backgroundJobs')}</caption>
               <thead><tr><th className="num">{t('jobs.id')}</th><th>{t('jobs.job')}</th><th>{t('jobs.status')}</th><th>{t('jobs.progress')}</th><th className="num">{t('jobs.attempts')}</th><th>{t('jobs.startedIst')}</th><th>{t('jobs.took')}</th><th>{t('jobs.log')}</th><th /></tr></thead>
               <tbody>
                 {rows.map((j) => (
@@ -81,7 +101,11 @@ export default function JobsPage({ session }) {
                     <td data-label="Took">{duration(j.durationMs)}</td>
                     <td data-label="Log">
                       {j.error && <div className="field-error">{j.error}</div>}
-                      <details><summary>{t('jobs.lines', { logCount: j.log.length ?? '' })}</summary><pre className="payload">{j.log.join('\n') || 'No log lines.'}{j.result ? `\n\nResult: ${JSON.stringify(j.result)}` : ''}</pre></details>
+                      <details open={entry === String(j.id)}><summary onClick={(event) => {
+                        event.preventDefault();
+                        const next = entry === String(j.id) ? '' : String(j.id);
+                        update({ entry: next }, Boolean(next));
+                      }}>{t('jobs.lines', { logCount: j.log.length ?? '' })}</summary><pre className="payload">{j.log.join('\n') || 'No log lines.'}{j.result ? `\n\nResult: ${JSON.stringify(j.result)}` : ''}</pre></details>
                     </td>
                     <td>
                       {canManage && ['QUEUED', 'RUNNING'].includes(j.status) && <button type="button" className="link" aria-label={`Cancel job ${j.id}`} onClick={() => open(j, 'cancel')}>{t('jobs.cancel')}</button>}
@@ -92,9 +116,10 @@ export default function JobsPage({ session }) {
               </tbody>
             </table>
           </div>
-          <Pager meta={query.data.meta} page={page} setPage={setPage} noun="jobs" />
         </>
       )}
+
+      {result && <Pager meta={result.meta} page={page} setPage={(next) => update({ page: next, entry: '' })} noun="jobs" />}
 
       <FormDialog dialogRef={dialog} title={target ? `${action === 'cancel' ? 'Cancel' : 'Retry'} job ${target.id}` : ''} error={error} busy={cancel.isPending || retry.isPending} submitLabel={action === 'cancel' ? 'Cancel job' : 'Retry job'} onSubmit={submit}>
         <p>{action === 'cancel' ? t('jobs.aQueuedJobStops') : t('jobs.theJobIsQueued')}</p>
