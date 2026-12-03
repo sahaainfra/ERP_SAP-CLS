@@ -121,7 +121,8 @@ test('Financial Years: menu and direct link enforce permission and company flag'
 });
 
 test('Numbering: the live preview shows the number and flags a format that would repeat', async ({ page }, info) => {
-  const errors = await open(page, 'SYSADM', '/admin/numbering', company(info, '37', '38'));
+  const fixture = await isolatedCompany(page.request, 'P011LIVE', info);
+  const errors = await open(page, 'SYSADM', '/admin/numbering', String(fixture.id));
   await expect(page.getByRole('heading', { name: 'Document Types & Numbering' })).toBeVisible();
   await expect(page.getByTestId('type-SAMPLE_DOC')).toBeVisible();
   await page.getByRole('button', { name: 'Add number series' }).click();

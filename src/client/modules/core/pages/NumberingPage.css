@@ -1,0 +1,12 @@
+.numbering-page :is(button, select, input:not([type="checkbox"]), .check) {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+.numbering-page .check {
+  display: flex;
+  align-items: center;
+}
+.numbering-page .preview {
+  overflow-wrap: anywhere;
+}
