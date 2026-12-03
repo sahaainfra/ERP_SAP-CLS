@@ -1,0 +1,8 @@
+.parameters-page :is(button, input, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.parameters-page td code,
+.parameters-page .dialog h2 {
+  overflow-wrap: anywhere;
+}

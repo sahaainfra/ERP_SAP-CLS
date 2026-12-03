@@ -143,7 +143,7 @@ test('Numbering: the live preview shows the number and flags a format that would
 });
 
 test('Parameters: set a company value and see it in the history; PM has no access', async ({ page }, info) => {
-  await open(page, 'SYSADM', '/admin/parameters', company(info, '39', '40'));
+  await open(page, 'SYSADM', '/admin/parameters', String((await isolatedCompany(page.request, 'P012CFG', info)).id));
   await expect(page.getByRole('heading', { name: 'System Parameters' })).toBeVisible();
   await page.getByRole('button', { name: 'Set a value for core.ui.default_page_size' }).click();
   const dlg = page.getByRole('dialog', { name: /core.ui.default_page_size/ });
