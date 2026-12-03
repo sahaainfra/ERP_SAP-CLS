@@ -45,3 +45,5 @@ A separate diagnostic compared all three snapshots per device at the repository 
 Production build, TypeScript, scoped ESLint, route check (5,327 declarations), bundle budget (216.1 KB gzip first download) and permission audit (121 sensitive permissions) passed. The permission baseline still awaits its independent ITADM or DIR checker.
 
 The first secure mobile run reached the four-minute timeout during the whole-database plaintext check. The revised check skips empty tables and searches every column of each populated table in one query per marker. A matching value still fails the test. The browser then verifies matching safety numbers, device changes and the encrypted reply.
+
+The [final combined browser run](browser-results.txt) recorded 26 passes and two portal visual failures across 28 cases. The [portal functional rerun](portal-functional.txt) passed on both profiles. All 56 API and client assertions passed.
