@@ -1,5 +1,8 @@
 // English text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "fileSettings.typeRequired": "Allow at least one file type.",
+  "fileSettings.changeRequired": "Change a file setting before sending for approval.",
+  "fileSettings.queueingScan": "Queuing the file for another scan…",
   "schedules.changeRequired": "Change the cron expression or enabled status before sending for approval.",
   "connectors.testingConnection": "Testing connection for {code}…",
   "connectors.notTested": "Not tested",

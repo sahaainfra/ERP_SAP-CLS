@@ -1,5 +1,8 @@
 // हिन्दी text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "fileSettings.typeRequired": "कम से कम एक फ़ाइल प्रकार की अनुमति दें।",
+  "fileSettings.changeRequired": "अनुमोदन के लिए भेजने से पहले कोई फ़ाइल सेटिंग बदलें।",
+  "fileSettings.queueingScan": "फ़ाइल को दोबारा स्कैन करने के लिए कतार में जोड़ा जा रहा है…",
   "schedules.changeRequired": "अनुमोदन के लिए भेजने से पहले क्रॉन एक्सप्रेशन या सक्षम स्थिति बदलें।",
   "connectors.testingConnection": "{code} के लिए कनेक्शन की जाँच हो रही है…",
   "connectors.notTested": "परीक्षण नहीं हुआ",

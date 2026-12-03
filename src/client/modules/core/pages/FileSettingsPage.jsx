@@ -3,10 +3,12 @@ import {
   useActOnRequest, useChangeRequests, useFileOverview, useFileSettings, useRequestFileSettingsChange, useRescanFile,
 } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, QueryState, Tile, can, downloadCsv, errorInfo, usePageTitle } from './ui.jsx';
+import { Field, FieldError, FormDialog, QueryState, Tile, can, downloadCsv, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+
+import './FileSettingsPage.css';
 
 const CATEGORIES = ['image', 'document', 'drawing', 'video'];
 const RETENTION = ['permanent', 'statutory', 'standard', 'short'];
@@ -14,10 +16,10 @@ const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
 
 function Requests({ session }) {
   const t = useT('core');
-  const requests = useChangeRequests({});
+  const requests = useChangeRequests({ type: 'file_settings_change' });
   const act = useActOnRequest();
   const [message, setMessage] = useState('');
-  const rows = (requests.data?.data ?? []).filter((r) => r.type === 'file_settings_change');
+  const rows = requests.data?.data ?? [];
   const roles = [session?.roles ?? []].flat().join(',').split(',');
   const decide = async (r, action) => {
     setMessage('');
@@ -28,7 +30,7 @@ function Requests({ session }) {
       setMessage(errorInfo(err).form);
     }
   };
-  if (rows.length === 0 && !message) return null;
+  if (rows.length === 0 && !message) return <QueryState query={requests} what={t('fileSettings.changeRequestsAndHistory')} />;
   return (
     <section aria-labelledby="hist-title" className="card">
       <h2 id="hist-title">{t('fileSettings.changeRequestsAndHistory')}</h2>
@@ -89,6 +91,20 @@ export default function FileSettingsPage({ session }) {
       retention: Object.fromEntries(CATEGORIES.map((c) => [c, String(f.get(`ret-${c}`))])),
       urlTtlSeconds: Number(f.get('ttl')),
     };
+    const firstType = dialog.current?.querySelector('input[type="checkbox"]');
+    if (!allowed.length) {
+      setError({ form: tt('fileSettings.typeRequired'), fields: { extensions: tt('fileSettings.typeRequired') } });
+      firstType?.focus();
+      return;
+    }
+    const sameTypes = allowed.length === s.allowedExtensions.length && allowed.every((ext) => s.allowedExtensions.includes(ext));
+    const sameCategories = CATEGORIES.every((category) =>
+      changes.maxSizeMb[category] === s.maxSizeMb[category] && changes.retention[category] === s.retention[category]);
+    if (sameTypes && sameCategories && changes.urlTtlSeconds === s.urlTtlSeconds) {
+      setError({ form: tt('fileSettings.changeRequired'), fields: {} });
+      firstType?.focus();
+      return;
+    }
     try {
       await request.mutateAsync({ changes, reason: String(f.get('reason')) });
       dialog.current?.close();
@@ -97,9 +113,9 @@ export default function FileSettingsPage({ session }) {
       setError(errorInfo(err));
     }
   };
-  const exportSettings = () => downloadCsv('file-settings.json', JSON.stringify(s, null, 2));
+  const exportSettings = () => downloadCsv('file-settings.json', JSON.stringify(s, null, 2), 'application/json;charset=utf-8');
   const doRescan = async (id) => {
-    setNotice('');
+    setNotice(tt('fileSettings.queueingScan'));
     try {
       await rescan.mutateAsync(id);
       setNotice('The file was queued for another scan.');
@@ -109,7 +125,7 @@ export default function FileSettingsPage({ session }) {
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="file-settings-page" aria-labelledby="page-title" onInput={() => { if (error) setError(null); }}>
       <nav aria-label={tt('fileSettings.breadcrumb')} className="breadcrumb">{tt('fileSettings.administrationConfigurationFileStorage')}</nav>
       <PageHeader id="page-title" title={tt('fileSettings.fileStorageSettings')} actions={<><button type="button" className="btn" onClick={exportSettings} disabled={!s}>{tt('fileSettings.exportSettings')}</button><button type="button" className="btn btn-primary" disabled={!canConfigure || !s} title={canConfigure ? '' : tt('fileSettings.needsCoreFilesConfigure')} onClick={() => { setError(null); dialog.current?.showModal(); }}>{tt('fileSettings.requestAChange')}</button></>} subtitle={tt('fileSettings.whichFilesMayBe')} />
       <p role="status" className="notice">{notice}</p>
@@ -170,8 +186,8 @@ export default function FileSettingsPage({ session }) {
               <tbody>
                 {CATEGORIES.map((c) => (
                   <tr key={c} data-testid={`setting-${c}`}>
-                    <td data-label="Category">{c}</td><td data-label="Size limit" className="num">{s.maxSizeMb[c]}</td><td data-label="Retention">{s.retention[c]}</td>
-                    <td data-label="Allowed types">{settings.data.types.filter((t) => t.category === c).map((t) => <span key={t.extension} className={`chip ${s.allowedExtensions.includes(t.extension) ? 'chip-on' : 'chip-off'}`} title={s.allowedExtensions.includes(t.extension) ? tt('fileSettings.allowed') : tt('fileSettings.notAllowed')}>.{t.extension}</span>)}</td>
+                    <td data-label="Category">{c}</td><td data-label={tt('fileSettings.sizeLimitMb')} className="num">{s.maxSizeMb[c]}</td><td data-label="Retention">{s.retention[c]}</td>
+                    <td data-label={tt('fileSettings.allowedTypes')}><span className="file-type-list">{settings.data.types.filter((t) => t.category === c).map((t) => <span key={t.extension} className={`chip ${s.allowedExtensions.includes(t.extension) ? 'chip-on' : 'chip-off'}`} title={s.allowedExtensions.includes(t.extension) ? tt('fileSettings.allowed') : tt('fileSettings.notAllowed')}>.{t.extension}</span>)}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -185,12 +201,13 @@ export default function FileSettingsPage({ session }) {
       <FormDialog dialogRef={dialog} title={tt('fileSettings.requestAChangeTo')} error={error} busy={request.isPending} submitLabel="Send for approval" onSubmit={submit}>
         {s && (
           <>
-            <fieldset>
+            <fieldset aria-invalid={error?.fields?.extensions ? true : undefined} aria-describedby={error?.fields?.extensions ? 'file-extensions-error' : undefined}>
               <legend>{tt('fileSettings.allowedFileTypes')}</legend>
               <div className="checks">
                 {settings.data.types.map((t) => <label key={t.extension} className="check"><input type="checkbox" name={`ext-${t.extension}`} defaultChecked={s.allowedExtensions.includes(t.extension)} /> .{t.extension}</label>)}
               </div>
-              <FieldError name="changes" error={error} />
+              <FieldError error={error} name="extensions" id="file-extensions-error" />
+              <FieldError error={error} name="changes" />
             </fieldset>
             {CATEGORIES.map((c) => (
               <div className="row" key={c}>
@@ -206,9 +223,4 @@ export default function FileSettingsPage({ session }) {
       </FormDialog>
     </section>
   );
-}
-
-function FieldError({ error }) {
-  const msgs = (error?.fields ? Object.values(error.fields) : []).filter(Boolean);
-  return msgs.length ? <span className="field-error">{msgs[0]}</span> : null;
 }
