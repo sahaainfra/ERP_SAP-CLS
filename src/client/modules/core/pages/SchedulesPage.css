@@ -1,5 +1,5 @@
 .schedule-page :is(button, input:not([type=checkbox]), .check, [data-page-header] a) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .schedule-page .check, .schedule-page [data-page-header] a {
   display: inline-flex;

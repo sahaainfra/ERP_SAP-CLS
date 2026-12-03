@@ -25,3 +25,7 @@ The registered Operations form at `/admin/operations/schedules` requires `core.s
 Visual sign-off is pending. Production build, TypeScript, scoped ESLint, whitespace and route verification passed. [Check results](checks.txt).
 
 All nine route scenarios and all 72 unit and API checks passed. The neighboring suite passed 46 browser cases and skipped three duplicate mobile visual runs. Its light, dark and high-contrast screenshot checks passed at 360 and 768 px and failed at 1280 px. An independent run on the original main commit reproduced the three desktop differences in the shared shell. The page is masked in this visual suite. The unmasked SYSADM and ITADM screenshots above are available for owner review.
+
+## Merge review
+
+The reviewed 1280 px captures reflect the current sidebar navigation and messaging dock in light, dark and high-contrast modes. The three desktop expectations were refreshed at the existing comparison threshold. The page now uses the shared 44 px minimum touch-target token.
