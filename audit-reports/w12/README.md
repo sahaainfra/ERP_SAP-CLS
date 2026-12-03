@@ -47,3 +47,7 @@ Production build, TypeScript, scoped ESLint, route check (5,327 declarations), b
 The first secure mobile run reached the four-minute timeout during the whole-database plaintext check. The revised check skips empty tables and searches every column of each populated table in one query per marker. A matching value still fails the test. The browser then verifies matching safety numbers, device changes and the encrypted reply.
 
 The [final combined browser run](browser-results.txt) recorded 26 passes and two portal visual failures across 28 cases. The [portal functional rerun](portal-functional.txt) passed on both profiles. All 56 API and client assertions passed.
+
+## Merge verification
+
+W10 merged in PR #46. Side-by-side review of all six expected and actual portal images showed the login controls, supplier fields and actions on both profiles. Font rendering, wrapping and vertical spacing differed. The reviewed captures now serve as the expected images. A fresh Chromium run with standard image comparisons enabled passed both complete portal scenarios, including all six comparisons, uploads and live revocation. The pixel counts above document the superseded baseline. The scope of the merge is W10 and W12.
