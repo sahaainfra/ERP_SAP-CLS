@@ -25,6 +25,6 @@ P005 is stacked on the local P004 review branch at `19559df6`. The attachment di
 | Tablet | 768 × 1024, touch | [Before](screens/before-tablet.png) | [Retry](screens/tablet-retry.png) · [Pending](screens/tablet-pending.png) |
 | Phone | 360 × 740, touch | [Before](screens/before-mobile.png) | [Retry](screens/mobile-retry.png) · [Pending](screens/mobile-pending.png) |
 
-The phone actions stay in normal document flow. Submit measured at least 44 px, the page had no horizontal overflow, and focus moved to validation errors and the successful submission message. Data came from disposable companies and SQLite databases under /tmp. Visual approval is pending. Revert `2caa277d` to roll back the route change.
+The phone actions stay in normal document flow. Submit measured at least 44 px, the page had no horizontal overflow, and focus moved to validation errors and the successful submission message. Data came from disposable companies and SQLite databases under /tmp. The requester approved the P005 visual evidence on 2026-12-03 in this conversation. Revert `2caa277d` to roll back the route change.
 
 The final pass covered 34 unit/API checks, nine Security Settings browser scenarios across all three viewports, and 28 About and Architecture browser checks on desktop and phone. The production build, TypeScript, scoped lint and all 5,327 route declarations passed. The initial tablet approval fixture reused the phone's threshold against a shared settings record. The final fixture gives each profile its own threshold. [Check results](checks.txt)
