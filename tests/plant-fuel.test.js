@@ -4,6 +4,7 @@ import '../src/server/modules/registry.js';
 import { setupCompany, startApi } from './helpers.js';
 import { todayIST } from '../src/shared/dates.js';
 import { runtimeOf } from '../src/server/platform/runtime/index.js';
+import { publishEvent } from '../src/server/platform/events/index.js';
 import { plantOf } from '../src/server/modules/plant/index.js';
 
 // Part 17.04: fuel issues, tanks, reconciliation, consumption against the norm and the anti-leakage rules.
@@ -153,7 +154,7 @@ function d_wf(r, id) { return r.d.prepare('SELECT workflow_instance_id AS w FROM
 
 // PACK-67 (30.01, D-800): the plant fuel → project cost thread through the API. The fuel issued to a machine allocated to the project is verified
 // by another plant supervisor; its cost at the weighted rate reaches the project in the plant manager's consumption by project and in the
-// machine's operating cost. It does not reach the project's ledger or cost control: no consumer of plant.fuel.issue_approved posts it (D-951).
+// project actual-cost ledger and cost control (D-951).
 test('PACK-67 thread: fuel issued → verified → cost by project and by machine through the API', async () => {
   const r = await ready(); const t = await r.tank(); const m = r.machine('EX-T');
   const a = await r.sent(t, m, { issueAt: `${plus(-1)}T08:00`, meterReading: 1000, litres: 80 });
@@ -162,6 +163,27 @@ test('PACK-67 thread: fuel issued → verified → cost by project and by machin
   await r.drain(); const ev = r.events('plant.fuel.issue_approved').find((e) => e.issueId === a.id); assert.equal(ev.projectId, r.A, 'the event names the project');
   const byP = (await r.call(pmgr, 'GET', `/fuel/consumption?groupBy=project&from=${plus(-5)}&to=${TODAY}`)).json.data;
   assert.equal(byP.rows.length, 1); assert.deepEqual([byP.rows[0].litres, byP.rows[0].cost], [80, 80 * 9000], 'the cost reaches the project in the consumption by project');
-  const consumers = r.d.prepare("SELECT COUNT(*) AS n FROM core_outbox WHERE event_type = 'plant.fuel.issue_approved'").get().n; assert.ok(consumers >= 1);
+  const actuals = () => r.d.prepare("SELECT qty, amount FROM bud_actuals WHERE company_id = 1 AND org_project_id = ? AND src_type = 'plant_fuel_issue' AND src_id = ? AND status = 'POSTED'").all(r.A, String(a.id)).map((row) => [row.qty, row.amount]);
+  const projectCost = () => r.d.prepare("SELECT COALESCE(SUM(actual_cost), 0) AS cost FROM ctl_facts WHERE org_project_id = ? AND resource_type = 'EQUIPMENT'").get(r.A).cost;
+  assert.deepEqual(actuals(), [[80000, 720000]]);
+  await r.drain();
+  assert.equal(projectCost(), 720000);
+
+  const previousApproval = r.wf(a.id);
+  const amended = await r.call(pmgr, 'POST', `/issues/${a.id}/amend`, { reason: 'Correct the litres' });
+  assert.equal(amended.status, 200);
+  await r.drain();
+  assert.deepEqual(actuals(), []);
+  assert.equal((await r.call(sk, 'PATCH', `/issues/${a.id}`, { litres: 60, rowVersion: amended.json.data.version })).status, 200);
+  const resubmitted = await r.call(sk, 'POST', `/issues/${a.id}/submit`);
+  assert.equal(resubmitted.status, 202, JSON.stringify(resubmitted.json));
+  assert.equal(r.d.prepare('SELECT previous_instance_id FROM wf_instances WHERE id = ?').get(r.wf(a.id)).previous_instance_id, previousApproval);
+  assert.equal((await r.act(sup, r.wf(a.id))).status, 200);
+  await r.drain();
+  await r.drain();
+  // A late delivery of the original approval must preserve the corrected charge.
+  publishEvent(r.d, { type: 'plant.fuel.issue_approved', entity: 'plt_fuel_issues', entityId: String(a.id), companyId: 1, projectId: r.A, actorId: 'system', data: ev });
+  await r.drain();
+  assert.deepEqual(actuals(), [[60000, 540000]]);
+  assert.equal(projectCost(), 540000);
 });
-test.todo('PACK-67 thread: the approved fuel issue is posted to the project cost in the ledger / cost control (D-951: no consumer posts it)');

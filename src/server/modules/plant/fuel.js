@@ -182,13 +182,29 @@ export function createFuelService({ db, base, flags, equipment, logsvc }) {
       return transaction(db, () => { db.prepare('UPDATE plt_fuel_issues SET prev_issue_id = ?, prev_meter = ?, rate = ?, cost_amount = ?, consumption = ?, norm = ?, deviation_pct = ? WHERE id = ?').run(d.prev?.id ?? null, d.prev?.meter_reading ?? null, d.rate, d.cost, d.consumption, d.norm, d.dev, r.id);
         const ctx = { projectId: r.org_project_id ?? undefined, siteId: r.org_site_id ?? undefined };
         if (r.status === 'RETURNED' && r.workflow_instance_id && !db.prepare("SELECT 1 FROM wf_instances WHERE id = ? AND status IN ('APPROVED', 'REJECTED')").get(r.workflow_instance_id)) workflowOf(db).resubmit(actor, r.workflow_instance_id, { comment: 'Corrected', context: ctx });
-        else { const inst = workflowOf(db).submit(actor, { docType: PLANT_FUEL_ISSUE_DOC, docId: String(r.id), comment: `${r.doc_no} ${d.e.asset_code} ${d3(r.litres)} l`.slice(0, 300), context: ctx }); db.prepare('UPDATE plt_fuel_issues SET workflow_instance_id = ? WHERE id = ?').run(inst.id, r.id); }
+        else {
+          const previousApproval = r.status === 'RETURNED' ? r.workflow_instance_id : null;
+          const inst = workflowOf(db).submit(actor, {
+            docType: PLANT_FUEL_ISSUE_DOC, docId: String(r.id), amendsDocId: previousApproval ? String(r.id) : null,
+            comment: `${r.doc_no} ${d.e.asset_code} ${d3(r.litres)} l`.slice(0, 300), context: ctx,
+          }, previousApproval);
+          db.prepare('UPDATE plt_fuel_issues SET workflow_instance_id = ? WHERE id = ?').run(inst.id, r.id);
+        }
         db.prepare("UPDATE plt_fuel_issues SET status = 'SUBMITTED', requested_by = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(actor.user, actor.user, nowIso(), r.id); audit(actor, 'plt_fuel_issues', r.id, 'submit', r.company_id);
         detectIssue(db.prepare('SELECT * FROM plt_fuel_issues WHERE id = ?').get(r.id)); return issues.get(actor, r.id); });
     },
     withdraw(actor, id, { reason }) { const r = irow(actor, id); if (r.status !== 'SUBMITTED') throw unprocessable('Only an issue waiting for verification is withdrawn.'); if (!same(r.requested_by, actor.user)) throw forbidden('Only the person who sent it withdraws it.'); workflowOf(db).withdraw(actor, r.workflow_instance_id, { comment: reason }); return issues.get(actor, r.id); },
     cancel(actor, id, { reason }) { const r = irow(actor, id, 'plant.issue.cancel'); if (!['DRAFT', 'RETURNED', 'SUBMITTED'].includes(r.status)) throw unprocessable('Only an issue that is not yet verified is cancelled.'); return transaction(db, () => { if (r.status === 'SUBMITTED') workflowOf(db).abandon(actor.companyId, r.workflow_instance_id, actor.user, 'CANCELLED', reason); db.prepare("UPDATE plt_fuel_issues SET status = 'CANCELLED', cancel_reason = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(reason, actor.user, nowIso(), r.id); db.prepare("UPDATE plt_fuel_anomalies SET anomaly_status = 'VOID', updated_at = ? WHERE issue_id = ? AND anomaly_status IN ('OPEN', 'SUBMITTED')").run(nowIso(), r.id); audit(actor, 'plt_fuel_issues', r.id, 'cancel', r.company_id, { reason }); return issues.get(actor, r.id); }); },
-    amend(actor, id, { reason }) { const r = irow(actor, id, 'plant.issue.amend'); if (r.status !== 'APPROVED') throw unprocessable('Only a verified issue is amended.'); db.prepare("UPDATE plt_fuel_issues SET status = 'RETURNED', updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(actor.user, nowIso(), r.id); audit(actor, 'plt_fuel_issues', r.id, 'amend', r.company_id, { reason }); return issues.get(actor, r.id); },
+    amend(actor, id, { reason }) {
+      const r = irow(actor, id, 'plant.issue.amend');
+      if (r.status !== 'APPROVED') throw unprocessable('Only a verified issue is amended.');
+      return transaction(db, () => {
+        db.prepare("UPDATE plt_fuel_issues SET status = 'RETURNED', updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(actor.user, nowIso(), r.id);
+        audit(actor, 'plt_fuel_issues', r.id, 'amend', r.company_id, { reason });
+        evt('plant.fuel.issue_amended', actor, r.company_id, 'plt_fuel_issues', r.id, { issueId: r.id }, r.org_project_id);
+        return issues.get(actor, r.id);
+      });
+    },
     history(actor, id) { const r = irow(actor, id); return { approvals: r.workflow_instance_id ? db.prepare('SELECT event, actor, comment, at, step_code FROM wf_history WHERE instance_id = ? ORDER BY id').all(r.workflow_instance_id) : [], audit: db.prepare("SELECT action, actor, reason, created_at AS at FROM core_audit_log WHERE entity = 'plt_fuel_issues' AND entity_id = ? ORDER BY id").all(String(r.id)) }; },
     print(actor, id) { const r = irow(actor, id, 'plant.issue.print'); const v = iview(actor, r, { detail: true }); audit(actor, 'plt_fuel_issues', r.id, 'print', r.company_id); const cols = [['k', 'Particular'], ['v', 'Value']].map(([key, label]) => ({ key, label, type: 'text' }));
       const rows = [['Equipment', v.assetCode], ['Tank', v.tank], ['Issued at', v.issueAt.replace('T', ' ')], ['Litres', v.litres], ['Meter now / before', `${v.meterReading} / ${v.previousMeter ?? '-'}`], ['Consumption / norm', v.consumption == null ? '-' : `${v.consumption} / ${v.norm ?? '-'} ${v.normUnit}`], ['Issued by / received by', `${v.issuedBy} / ${v.receivedBy}`], ...v.anomalies.map((a) => ['Flag', a.label])].map(([k, val]) => ({ k, v: String(val) }));

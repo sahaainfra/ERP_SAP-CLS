@@ -64,6 +64,9 @@ export const bud = {
     if (svc.ledger) {
       const types = [...Object.keys(COMMIT_EVENTS).flatMap((k) => ['approved', 'amended', 'closed', 'short_closed', 'cancelled'].map((v) => `${k}.${v}`)), ...ACTUAL_EVENTS.flatMap((k) => ['posted', 'reversed'].map((v) => `${k}.${v}`))];
       runtimeOf(db)?.bus?.subscribe(types, (e) => { svc.ledger.onEvent(e); }, { consumer: 'bud.ledger' });
+      runtimeOf(db)?.bus?.subscribe(['plant.fuel.issue_approved', 'plant.fuel.issue_amended'], (e) => {
+        svc.ledger.syncFuelIssue(Number(e.companyId), Number(e.data.issueId));
+      }, { consumer: 'bud.plant_fuel' });
       // F01-1: material cost from the inventory events as they are published (receipt, return to vendor, issue, return from site)
       const material = createInventoryActuals({ db, ledger: svc.ledger });
       runtimeOf(db)?.bus?.subscribe(INVENTORY_EVENTS, (e) => { material.onEvent(e); }, { consumer: 'bud.material' });

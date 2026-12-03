@@ -33,8 +33,23 @@ The verifier of 30.01 (`tst/integration.js`, `tst/threads.js`) checks the hand-o
 | Thread | Status | Evidence |
 |---|---|---|
 | Payroll → GL | DRIVEN through the API: the payroll run posted by project, paid through a checked bank file | `tests/pay-p2405.test.js` AC-01, in `npm run erp:threads` |
-| Plant fuel → project cost | DRIVEN up to the project: issued, verified, cost by project and machine. **Not posted to the project's ledger or cost control: D-951** | `tests/plant-fuel.test.js` PACK-67 test; a `test.todo` holds the gap |
+| Plant fuel → project cost | DRIVEN through approval, equipment actual in the project budget ledger, site cost control, amendment and reapproval. Replaying the original event preserves the revised charge. | `tests/plant-fuel.test.js` PACK-67 thread (D-951) |
 | WorkChat card → approval | DRIVEN: the approver decides from the card in the conversation through the workflow engine | `tests/msg-pack41.test.js`, in `npm run erp:threads` |
+
+The fuel thread posts to the project budget actual-cost ledger. Site control reads the same posting for its cost report. The following query lists historical approvals for comparison with manual bookings before posting a correction.
+
+```sql
+SELECT f.company_id, f.org_project_id, f.doc_no, f.issue_at, f.cost_amount AS cost_paise
+FROM plt_fuel_issues AS f
+WHERE f.company_id = :company_id AND f.org_project_id = :project_id
+  AND f.status = 'APPROVED' AND f.deleted_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM bud_actuals AS a
+    WHERE a.company_id = f.company_id AND a.src_type = 'plant_fuel_issue'
+      AND a.src_id = CAST(f.id AS TEXT) AND a.status = 'POSTED' AND a.deleted_at IS NULL
+  )
+ORDER BY f.issue_at, f.id;
+```
 
 ## Still to drive (D-800 stays open)
 - **PO steps:** PR → RFQ → CS → PO chained into the receipt.

@@ -281,7 +281,7 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
 
   // ---- submit ----
   /** @param {any} actor @param {any} o */
-  function submit(actor, { docType, docId, context = {}, amendsDocId = null, comment = null, startAt = 0 }) {
+  function submit(actor, { docType, docId, context = {}, amendsDocId = null, comment = null, startAt = 0 }, previousApprovalId = null) {
     const t = typeOf(docType);
     docId = String(docId);
     return inTransaction(db, () => {
@@ -290,7 +290,9 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
       if (doc.originator && doc.originator !== actor.user) throw forbidden(`Only ${doc.originator}, who raised this ${t.label ?? 'document'}, can submit it.`);
       const last = db.prepare('SELECT * FROM wf_instances WHERE company_id = ? AND doc_type = ? AND doc_id = ? AND is_active = 1 ORDER BY id DESC LIMIT 1').get(actor.companyId, docType, docId);
       if (last?.status === 'RUNNING') throw conflict('This document is already in approval.');
-      if (last?.status === 'APPROVED') throw unprocessable('This document is approved and locked. Amend it to start a new approval linked to this one.');
+      // An owning module may reopen a record in place. Link its new workflow to the exact approval it reopened.
+      const sameRecordAmendment = last && last.id === previousApprovalId && String(amendsDocId) === docId;
+      if (last?.status === 'APPROVED' && !sameRecordAmendment) throw unprocessable('This document is approved and locked. Amend it to start a new approval linked to this one.');
       if (last?.status === 'RETURNED') return resubmit(actor, last.id, { comment, context });
       let previous = null;
       if (amendsDocId != null) {

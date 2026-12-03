@@ -19,4 +19,10 @@ The original fixture identifiers are in [fixtures.txt](fixtures.txt). Browser ru
 | Plant supervisor, approved plant log | [desktop](screens/plant-log-desktop-3-log.png) | [mobile](screens/plant-log-mobile-3-log.png) |
 | Plant manager, material consumption after dispatch and receipt | [desktop](screens/rmc-production-desktop-8-consumption.png) | [mobile](screens/rmc-production-mobile-8-consumption.png) |
 
-The six-module run passed 197 tests and retained one existing TODO, D-951. The approved plant fuel issue still lacks a verified posting to project cost. The stock and tank reconciliation tests passed. The final five RMC API tests and eight W08 desktop/mobile scenarios passed. Production build, typecheck, route validation (5,327 routes) and scoped lint passed. The early API and browser assertions reproduced the units defect on the original server. Fresh server runs verified the fix on both devices.
+The six-module run passed 197 tests and retained one existing TODO, D-951. The subsequent D-951 fix verifies posting an approved fuel issue to the project actual-cost ledger and site cost control, including amendment and reapproval. The stock and tank reconciliation tests passed. The final five RMC API tests and eight W08 desktop/mobile scenarios passed. Production build, typecheck, route validation (5,327 routes) and scoped lint passed. The early API and browser assertions reproduced the units defect on the original server. Fresh server runs verified the fix on both devices.
+
+## D-951 follow-up
+
+The regression initially found zero project actuals for 80 litres approved at ₹90 per litre. With the fix, the project ledger and site cost control both showed ₹7,200. Reopening the issue reversed the actual. Independently approving the amended 60 litres produced ₹5,400 and linked the new approval to the original. Redelivery of the original event preserved the corrected total.
+
+All 54 tests across plant fuel, budget checks, site control and the five workflow suites passed with zero TODOs. TypeScript, scoped ESLint, the defect register check and validation of all 5,327 routes passed. Historical issues may already have manual postings. The [fuel thread handover](../../docs/erp/threads/API_THREADS.md) includes a read-only reconciliation query.

@@ -277,6 +277,21 @@ export function createLedgerService({ db, base }) {
       return bad;
     },
     commitments: { commit, release, ledgerLog: (actor, id) => { const c = commitRow(rid(id)); if (!c || c.company_id !== actor.companyId || !may(actor, 'bud.ledger.view', c.org_project_id)) throw notFound('That commitment does not exist.'); return db.prepare('SELECT * FROM bud_commitment_log WHERE commitment_id = ? ORDER BY id').all(c.id).map((x) => ({ id: x.id, action: x.action, amountDelta: signed(x.amount_delta), refType: x.ref_type, refId: x.ref_id, note: x.note, at: x.created_at, by: x.created_by })); } },
+    // Read the current approval so a delayed or replayed event cannot reinstate an old cost.
+    syncFuelIssue(companyId, issueId) {
+      const issue = db.prepare('SELECT status, org_project_id, workflow_instance_id, cost_amount, litres, issue_at, doc_no FROM plt_fuel_issues WHERE company_id = ? AND id = ? AND deleted_at IS NULL').get(companyId, issueId);
+      if (!issue) return;
+      const source = { sourceType: 'plant_fuel_issue', sourceId: String(issueId) };
+      const actor = { companyId, user: 'system', roles: ['SYSTEM'] };
+      const approval = issue.status === 'APPROVED' && issue.org_project_id ? String(issue.workflow_instance_id) : null;
+      const posted = db.prepare("SELECT src_line_id FROM bud_actuals WHERE company_id = ? AND src_type = ? AND src_id = ? AND status = 'POSTED' AND deleted_at IS NULL").get(companyId, source.sourceType, source.sourceId);
+      if (posted && posted.src_line_id === approval) return;
+      if (posted) reverseActual(actor, source);
+      if (approval) postActual(actor, {
+        ...source, projectId: issue.org_project_id, docRef: issue.doc_no, date: issue.issue_at.slice(0, 10),
+        lines: [{ lineId: approval, resourceType: 'EQUIPMENT', amount: issue.cost_amount / 100, qty: issue.litres / 1000, description: `Fuel issue ${issue.doc_no}` }],
+      });
+    },
     actuals: { post: postActual, reverse: reverseActual, reduce: reduceActual },
     ingestCommitment(actor, b) {
       need(actor, 'bud.ledger.post', 'post to the commitment ledger', b.projectId);
