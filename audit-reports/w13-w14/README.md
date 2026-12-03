@@ -1,6 +1,6 @@
 # W12–W14 integration handover
 
-**Merge status** — Hold for visual review, W11 acceptance and owner UAT. The candidate is local. GitHub returned HTTP 401 to the authenticated API client and the branch push requested credentials.
+**Merge status** — Hold for visual review, W11 acceptance and owner UAT. The integration branch is published on GitHub. The original HTTP 401 was resolved after connecting the GitHub account.
 
 The tested code is `c96d06d3039104669f74f358131f008647990961` on `review/w13-w14-integration`. Main was `3fedd682519295dba302fdb41a595996ec6955a8` and already included W12. W11 was still a draft at `896576558320145ef3a1ca0e699ae36ad183e4bc`. Merge commit `66e23d3c` brings both histories together for verification. The scoped W13 diff is `git diff 66e23d3c..c96d06d3`. The wave attachments referenced four unavailable documents. The substitute execution scope came from the audit catalogue, repository CI, checked-in fixtures and prior wave handovers. [W11 PR](https://github.com/sahaainfra/ERP_SAP-CLS/pull/47) · [W12 handover](../w12/README.md) · [Fixture revisions](fixtures.txt)
 
