@@ -504,6 +504,8 @@ export default {
   "deadLetters.administrationOperationsDeadLetter": "Administration › Operations › Dead-Letter Queue",
   "deadLetters.eventsAConsumerCould": "Events a consumer could not process after every attempt. Fix the cause, then re-drive; or discard with a reason if the event no longer matters. Payloads are masked.",
   "deadLetters.backToTheMonitor": "Back to the monitor",
+  "deadLetters.updatedLatest": "Recently updated",
+  "deadLetters.updatedEarliest": "Least recently updated",
   "deadLetters.show": "Show",
   "deadLetters.exportCsv": "Export CSV",
   "deadLetters.failedEventDeliveries": "Failed event deliveries",

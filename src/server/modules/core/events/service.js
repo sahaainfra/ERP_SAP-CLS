@@ -3,7 +3,7 @@ import { companyScope } from '../../../platform/db/scope.js';
 import { envelopeOf } from '../../../platform/events/bus.js';
 import { maskPayload } from '../../../platform/events/mask.js';
 import { notFound } from '../../../platform/http/errors.js';
-import { likePattern, pageResponse } from '../../../platform/pagination/index.js';
+import { likePattern, orderBySql, pageResponse } from '../../../platform/pagination/index.js';
 import { writeAudit } from '../../../platform/audit/index.js';
 
 const iso = (s) => s;
@@ -98,7 +98,8 @@ export function createEventService({ db, bus, jobs }) {
       const params = { c: companyOf(actor), status, consumer: query.filters.consumer ?? null };
       const where = "(company_id IS NULL OR company_id = :c) AND status = :status AND (:consumer IS NULL OR consumer = :consumer)";
       const total = db.prepare(`SELECT COUNT(*) AS n FROM core_inbox WHERE ${where}`).get(params).n;
-      const rows = db.prepare(`SELECT * FROM core_inbox WHERE ${where} ORDER BY id DESC LIMIT :limit OFFSET :offset`).all({ ...params, limit: query.limit, offset: query.offset });
+      const order = orderBySql(query.sort, { id: 'id', updatedAt: 'COALESCE(updated_at, created_at)' }, 'id DESC');
+      const rows = db.prepare(`SELECT * FROM core_inbox WHERE ${where} ${order} LIMIT :limit OFFSET :offset`).all({ ...params, limit: query.limit, offset: query.offset });
       const outbox = db.prepare('SELECT * FROM core_outbox WHERE id = ?');
       return pageResponse(rows.map((r) => presentLetter(r, outbox.get(r.outbox_id))), total, query);
     },

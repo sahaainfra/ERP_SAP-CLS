@@ -1,0 +1,13 @@
+.dead-letters :is(.btn, .link, select, input, summary) {
+  min-height: 44px;
+}
+.dead-letters summary {
+  align-content: center;
+  cursor: pointer;
+}
+.dead-letters td, .dead-letters .payload {
+  overflow-wrap: anywhere;
+}
+.dead-letters .payload {
+  white-space: pre-wrap;
+}

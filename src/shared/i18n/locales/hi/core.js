@@ -504,6 +504,8 @@ export default {
   "deadLetters.administrationOperationsDeadLetter": "प्रशासन › संचालन › डेड-लेटर कतार",
   "deadLetters.eventsAConsumerCould": "वे घटनाएँ जिन्हें उपभोक्ता हर प्रयास के बाद भी संसाधित नहीं कर सका। कारण ठीक करें, फिर दोबारा भेजें; या यदि घटना का अब महत्व नहीं है तो कारण सहित त्यागें। पेलोड छिपाए जाते हैं।",
   "deadLetters.backToTheMonitor": "मॉनिटर पर वापस",
+  "deadLetters.updatedLatest": "हाल में अपडेट हुए पहले",
+  "deadLetters.updatedEarliest": "पहले अपडेट हुए पहले",
   "deadLetters.show": "दिखाएँ",
   "deadLetters.exportCsv": "CSV निर्यात",
   "deadLetters.failedEventDeliveries": "विफल घटना वितरण",

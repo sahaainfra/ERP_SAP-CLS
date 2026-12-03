@@ -68,7 +68,10 @@ test('Dead-letter queue: empty state, filters, and view-only for a role that can
   const errors = await open(page, 'SYSADM', '/admin/operations/dead-letters', company(info, '55', '56'), 'e2e-sys');
   await expect(page.getByRole('heading', { name: 'Dead-Letter Queue' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No dead letters' })).toBeVisible();
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  if (await filters.isVisible()) await filters.click();
   await page.getByTestId('dlq-status').selectOption('DISCARDED');
+  if (await page.getByRole('dialog', { name: 'Filters' }).isVisible()) await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the monitor' }).click();
   await expect(page.getByRole('heading', { name: 'Events & Jobs Monitor' })).toBeVisible();

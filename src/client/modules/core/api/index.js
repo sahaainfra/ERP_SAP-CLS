@@ -196,7 +196,7 @@ export const useEvents = (params) =>
 export const useDeadLetters = (params) =>
   useQuery({
     queryKey: queryKeys.core.ops.dlq(params),
-    queryFn: () => api.get(`/core/events/dlq?page=${params.page}&pageSize=25&filter[status]=${params.status}`),
+    queryFn: () => api.get(`/core/events/dlq?page=${params.page}&pageSize=25&filter[status]=${params.status}&sort=${encodeURIComponent(params.sort)}${params.consumer ? `&filter[consumer]=${encodeURIComponent(params.consumer)}` : ''}`),
     placeholderData: (previous) => previous,
     refetchInterval: LIVE,
     retry: false,
