@@ -1,0 +1,142 @@
+Production build, typecheck, scoped ESLint and route check (5,327 routes) passed.
+Baseline: the real AP row existed but its approved billing source had [NOT_POSTED, null] instead of [POSTED, APB/000001].
+
+node --test --test-concurrency=2 tests/{bill-sub,attendance-register,gl-p2301,posting-p2302,ap-p2303,pmt-p2304,ar-p2305,gst-p2307,gstrecon-p2308,cl-p2314,pl-p2312,pay-p2401,pay-p2402,pay-p2403,pay-p2404,pay-p2405,statutory-p16608,statutory-pack65,pay-golden-ap-ts}.test.js
+✔ T-01 BR-01 the TDS threshold crossed mid-year: the whole year taxed on the crossing bill, the next at the rate; the 2025 Act section; no PAN; MSME due date flagged (4290.926833ms)
+✔ FR-01 §9 sources: vendor invoice, subcontractor bill, expense claim; a direct expense bill through the head of the department, the accounts manager and the CFO, then posted (4197.111157ms)
+✔ FR-05 BR-02 holds keep a bill out of payment; FR-03 a debit note approved, posted and set against the bill; FR-04 an advance set against a bill; FR-06 the vendor ledger and ageing; rights (5111.430383ms)
+✔ PACK-24 the MSME overdue report on seeded data: 15 days without an agreement, the agreed days at most 45, medium and other vendors left out, part payments counted, paid bills gone (10140.191216ms)
+✔ T-01 a receipt with deductions allocates correctly (BR-01); the ageing buckets are right (6615.451828ms)
+✔ FR-01 other income; FR-04 a credit note through the accounts manager and the CFO; a write-off through three; FR-05 follow-ups and escalation; rights (5958.053223ms)
+✔ T-01 FR-01 FR-02 BR-01 the totals of the monthly register equal an independent recomputation for a 30-day sample, recomputing changes nothing, and a cell explains itself (18407.386247ms)
+✔ FR-01 the status engine: the third late mark takes half a day, a missing punch waits, the weekly off worked is paid, a visit is on duty, a holiday and a day without a shift are handled (11030.168777ms)
+✔ FR-03 BR-02 regularisation: the employee asks, the supervisor approves, the day is recomputed; nobody approves their own; the fourth in a month goes to the HR manager as well (11006.933682ms)
+✔ FR-04 overtime is paid up to the hours approved: unapproved hours are not paid, the project manager also approves beyond 4 hours a day, a policy exception goes to the HR manager (12092.326377ms)
+✔ FR-05 a manual entry is made by one person and approved by another; it decides the day and the register says so (4415.830963ms)
+✔ T-02 FR-07 BR-03 a period is locked only after the approvals; a locked day is never rewritten and a later change becomes arrears; reopening needs the HR manager and the finance head (7247.770489ms)
+✔ FR-02 FR-08 FR-09 scope and files: the register is scoped to the sites a person sees, the muster roll lists contract labour, and the register, daily and muster files are produced (6903.961248ms)
+✔ FR-03 the approvals worklist lists the attendance tasks of the person and decides many at once; one refusal does not stop the others (5273.64871ms)
+✔ T-03 FR-06 an imported device file with duplicates stores each event once, rejects bad rows one by one, and the register counts the punches (7377.477366ms)
+✔ BR-01 the register follows its inputs: a punch recorded now reaches the register without anybody asking, and the burst of a morning is worked off together (5795.791984ms)
+✔ FR-01 the joint measurement: formulas, the order quantity, the signature of the subcontractor, verification by someone else (11752.769508ms)
+✔ FR-02 FR-03 BR-01 T-01 the bill from the verified measurements: previous + this = cumulative, and every recovery source of the other modules is a deduction (8710.260262ms)
+✔ FR-05 AC-01 the chain of approval, the claims, the payable handoff and the next bill (previous + this = cumulative) (9944.203637ms)
+✔ FR-04 the compliance hold stops the approval when configured; the bands of the amount add the commercial manager (12455.276773ms)
+✔ FR-06 the back-to-back warning; GST under reverse charge is not paid; roles, scope and the flag (6941.9728ms)
+✔ T-01 the cash flow (indirect) equals the change in cash; the frames of a basis (4.646054ms)
+✔ AC-01 statements tied to the ledger; the month closed through its checklist and locks; reopened ACCMGR → CFO → DIR; dashboard; rights (7387.770369ms)
+✔ PACK-29 month-end agrees to a paisa and excludes a later AP bill (5195.207258ms)
+✔ PACK-29 reconciliation uses the settlement and reversal dates on both sides of month-end (5348.583653ms)
+✔ PACK-29 a debit note reduces AP once, including when billed after the note date (4699.041534ms)
+✔ T-01 an unbalanced journal is rejected; a balanced one is approved and posted with its voucher number; the trial balance balances; a reversal links both ways and nets to zero (7991.255466ms)
+✔ FR-02 the account rules of 06.05: no control account by hand, mandatory and not-allowed dimensions, the site of the project; the period must be open; FR-07 branch (6665.882111ms)
+✔ §9 approval: the accounts manager up to ₹5 lakh, then the CFO; the maker never approves; return and resubmit; rights and isolation; idempotent replay (5969.028181ms)
+✔ FR-03 an accrual reverses itself on its date; a recurring template makes a journal sent for approval; FR-06 the balances carry to the next year as an opening journal (9257.80134ms)
+✔ the posting engine entry: one journal per source document, control accounts allowed, dimension rules still checked (6497.515952ms)
+✔ T-01 tax lines: intra- and inter-state, reverse charge, SEZ, export, works contract, GST 2.0 by time of supply; deterministic (6935.724073ms)
+✔ T-01 the IRN sandbox round trip: settings approved, IRN made by itself, QR, case-insensitive number, window, retry, cancel; GSTIN checks; rights (7223.896103ms)
+✔ e-way bills: validity by distance, vehicle update, extension window, cancellation; the transfer takes the number; rights (6050.215281ms)
+✔ T-01 matching categories are right for seeded mismatches; the rate change by time of supply is matched; resolution and follow-ups (9773.447501ms)
+✔ ITC review: eligible, held, blocked, override with a reason, reversal beyond 180 days; the accounts manager prepares, the CFO approves; GSTR-1/3B; TDS; 26AS; calendar (5278.380913ms)
+✔ D-738 ITC reversed for an unpaid vendor is claimed again once paid; GSTR-3B set-off by head with interest and late fee (7055.837491ms)
+✔ D-735 GSTR-2B fetched from the GSP of the GST settings and matched (8003.176217ms)
+✔ PACK-27 payroll golden per state: PF, ESI, PT and LWF for Andhra Pradesh and Telangana from the seeded parameters, against the oracle and the frozen file (5823.033097ms)
+✔ T-01 PF on min(wages, ceiling); wages under the Code add back the excess of the exclusions; the first month of a revision by its days (25.345851ms)
+✔ AC-01 components, structures, statutory parameters and assignments configured with approvals; arrears of a retro revision; masking and rights (9441.890002ms)
+✔ T-01 the TDS of a month spreads the tax of the projected year over the months left (1.231253ms)
+✔ AC-01 payroll from locked inputs: computed, checked, approved PAY → HRMGR → CFO and locked; T-01 gross to net and LOP (12573.14014ms)
+✔ D-745 a large payroll run is computed as a background job with progress: refused for approval while it runs, the preparer told when it is done (9289.938827ms)
+✔ T-01 a worker's day from the punches: full, half, overtime in blocks beyond the day and the rest interval; no OUT is a flagged full day (7.275562ms)
+✔ T-01 wages: overtime at twice the ordinary hourly rate, PF to the ceiling of the period, ESI, piece work topped up to the minimum, a rate below the minimum and deductions above the cap block (5.958139ms)
+✔ T-01 contractor variance detection: missing, short days, below minimum, late or unpaid are blocking; extra days and unknown workers warn (0.733374ms)
+✔ AC-01 labour wages computed from the punches, approved SACC → PM → HRMGR, paid with acknowledgement; slips, muster and register; BR-01 below-minimum refused (10027.506536ms)
+✔ AC-01 contractor wage compliance: the sheet against the attendance, held for variances (21.04 hold), corrected and verified (hold lifted); the compiler cannot verify (13215.289847ms)
+✔ T-01 the due dates come from the dated rules: ECR on the 15th of the next month; TDS on the 7th, March on 30 April; quarterly statements; Form 16 and Form 130 (3.00241ms)
+✔ T-01 the ECR record: eleven fields, a twelve-digit UAN, whole rupees; a bad record is refused (5.813561ms)
+✔ AC-01 the statutory chain on a locked payroll: the ECR file tied to the payroll, a filing approved PAY → ACCMGR → CFO, the challan, a late payment flagged, duplicates refused, the rights (9414.617013ms)
+✔ AC-02 BOCW cess at the rate of the month, the filing and the challan; a rule of the cess not confirmed; the bonus and gratuity computations; the rules (10236.41823ms)
+✔ T-01 a payroll run posts balanced: the cost of each employee split by project and site to the paisa, payables by kind, advances by employee (2.465852ms)
+✔ T-01 the full-and-final worked example: last salary, leave encashment, notice recovery, gratuity under the Code, recoveries and TDS (38.426326ms)
+✔ AC-01 the payroll is posted by project, paid through a checked bank file, the payslips distributed; holds and returned salaries; the rights (12602.691226ms)
+✔ AC-01 the full-and-final after the clearance (BR-01): computed, approved PAY → HRMGR → CFO, posted, paid by bank with the late flag; amendment; rights (7901.972103ms)
+✔ AC-04 the settlement cannot be approved outside its workflow, and the posting rule set balances for a wage run and its cash payment (4410.44096ms)
+✔ T-01 the structure maps every account once; the lines and subtotals add up (3.370413ms)
+✔ AC-01 the project P&L (actual, budget, forecast) equal to the ledger, frozen by the CFO; masked for the PM; the portfolio; rights (5014.162252ms)
+✔ 26.04 closeout reads the scoped reference to the current Finance-approved snapshot (7945.96647ms)
+✔ T-01 duplicate payments blocked; the bank file validated; SoD: preparer ≠ approver ≠ releaser; settlement, confirmation and advice (8082.368115ms)
+✔ T-01 the bank file check: a file that does not match its run is refused; the name match (1.618416ms)
+✔ §9 approval by band (CFO above ₹10 lakh); a payment returned by the bank reversed; an advance by cheque from the series, the register, a cheque cancelled; rights (4621.541369ms)
+✔ T-01 FR-02 FR-06 a duplicate event makes one journal; the GRN and the vendor invoice post by the default rules; the sub-ledgers reconcile with no difference (4750.279155ms)
+✔ T-01 FR-03 the replay of history: the dry run equals the commit; approved by the accounts manager and the CFO; the maker does not approve (3806.222771ms)
+✔ FR-01 BR-01 a rule change is a new version, approved by the CFO, in force from its date only; FR-04 a closed period fails and re-posts when it opens; rights (4035.258272ms)
+✔ PACK-23 stock ledger = GL inventory: a receipt and an issue post by the default rules and the inventory row reconciles to the paisa (an outgoing value is negative in the stock ledger) (3780.769717ms)
+✔ FR-02 resolution by date: cement 28 % to 21-09-2025 and 18 % from 22-09-2025; the 40 % slab; TDS 194C to 31-03-2026 and 393(1) from 01-04-2026 with its payment code; forms 16A and 131 (4650.760489ms)
+✔ T-01 a vendor invoice for cement: dated 21-09-2025 at 28 % it matches; dated 22-09-2025 at 28 % the rate is not in force; at 18 % it is (4219.457202ms)
+✔ T-02 a sub bill credited on 31-03-2026 deducts under 194C, on 01-04-2026 under s.393(1); each names its certificate form (3829.087909ms)
+✔ T-03 wagesUnderCode: basic 40 % and allowances 60 % make wages 50 % of the remuneration; before the Code (October 2025) wages are the basic; rights (3119.835706ms)
+✔ T-04 the migration report lists draft documents that cross an effective date; approved ones are not listed and do not change (hash compare); the calendar and its alert (3943.244175ms)
+✔ every statutory row of the system has a citation with its effective date (scripts/statutory_citations.mjs) (2799.48599ms)
+✔ rates and due dates recomputed on each side of their effective dates (3652.431676ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272440.467882
+
+Final W10 cutoff with W11 AP consumer: node --test tests/bill-sub.test.js
+✔ FR-01 the joint measurement: formulas, the order quantity, the signature of the subcontractor, verification by someone else (7852.352712ms)
+✔ FR-02 FR-03 BR-01 T-01 the bill from the verified measurements: previous + this = cumulative, and every recovery source of the other modules is a deduction (12514.955258ms)
+✔ FR-05 AC-01 the chain of approval, the claims, the payable handoff and the next bill (previous + this = cumulative) (9997.761304ms)
+✔ FR-04 the compliance hold stops the approval when configured; the bands of the amount add the commercial manager (19189.313992ms)
+✔ FR-06 the back-to-back warning; GST under reverse charge is not paid; roles, scope and the flag (5395.74083ms)
+✔ back-to-back quantities use client certification through the bill period end (8466.637027ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69132.930132
+
+After stacking on the completed W10 handover: handoff and cutoff assertions
+✔ FR-05 AC-01 the chain of approval, the claims, the payable handoff and the next bill (previous + this = cumulative) (3996.859975ms)
+✔ back-to-back quantities use client certification through the bill period end (3286.725791ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9069.152029
+
+playwright.local.config.js e2e/{bill-sub,ap-p2303,gl-p2301,posting-p2302,pmt-p2304,gst-p2307,cl-p2314,pl-p2312,pay-p2402,pay-p2404,pay-p2405}.spec.js
+✓   1 [desktop] › e2e/ap-p2303.spec.js:50:1 › AC-01 a direct expense bill with its TDS, approved and posted, held; the AP bills list; the vendor ledger and the payables reports (4.9s)
+✓   2 [desktop] › e2e/bill-sub.spec.js:9:1 › Subcontractor measurement, signature, verification, bill with recoveries, approval (8.9s)
+✓   3 [desktop] › e2e/cl-p2314.spec.js:44:1 › AC-01 the month closed through its checklist and locks, the statements and the dashboard on desktop and phone (6.6s)
+✓   4 [desktop] › e2e/gl-p2301.spec.js:28:1 › AC-01 T-01 a manual journal typed with its dimensions, balanced live, approved and posted; the ledger and the trial balance (5.8s)
+✓   5 [desktop] › e2e/gst-p2307.spec.js:54:1 › AC-01 an IRN from the worklist through the sandbox with its QR; an e-way bill for the invoice; the register and the settings on desktop and phone (3.3s)
+✓   6 [desktop] › e2e/pay-p2402.spec.js:46:1 › AC-01 the payroll of a month computed from locked attendance, a salary held, approved and locked; the register; a declaration, on desktop and phone (4.5s)
+✓   7 [desktop] › e2e/pay-p2404.spec.js:46:1 › AC-01 the statutory payment of a month: the ECR prepared from the locked payroll, sent, approved by the accounts manager and the CFO, the challan recorded; the registers and the Form 16 batch (3.0s)
+✓   8 [desktop] › e2e/pay-p2405.spec.js:58:1 › AC-01 the payroll posted, paid by bank file and its payslips distributed; the full-and-final of a cleared leaver approved (5.8s)
+✓   9 [desktop] › e2e/pay-p2405.spec.js:99:1 › PACK-11 releasing a salary transfer asks for its number to be typed; Escape gives focus back; axe passes on the dialog (2.5s)
+✓  10 [desktop] › e2e/pl-p2312.spec.js:42:1 › AC-01 the project P&L equal to the ledger, drilled to its journal lines, its snapshot frozen; the profitability overview on desktop and phone (3.1s)
+✓  11 [desktop] › e2e/pmt-p2304.spec.js:53:1 › AC-01 a payment proposal in three steps, approved, released with the bank file by a third person, confirmed with the UTR; the payments list (4.9s)
+✓  12 [desktop] › e2e/posting-p2302.spec.js:50:1 › AC-01 FR-03 FR-04 FR-05 FR-01 history replayed after a dry run and its approval; the failed posting closed; the sub-ledgers agree; a rule tested (5.7s)
+✓  13 [mobile] › e2e/ap-p2303.spec.js:50:1 › AC-01 a direct expense bill with its TDS, approved and posted, held; the AP bills list; the vendor ledger and the payables reports (2.8s)
+✓  14 [mobile] › e2e/bill-sub.spec.js:9:1 › Subcontractor measurement, signature, verification, bill with recoveries, approval (6.8s)
+✓  15 [mobile] › e2e/cl-p2314.spec.js:44:1 › AC-01 the month closed through its checklist and locks, the statements and the dashboard on desktop and phone (14.3s)
+✓  16 [mobile] › e2e/gl-p2301.spec.js:28:1 › AC-01 T-01 a manual journal typed with its dimensions, balanced live, approved and posted; the ledger and the trial balance (5.1s)
+✓  17 [mobile] › e2e/gst-p2307.spec.js:54:1 › AC-01 an IRN from the worklist through the sandbox with its QR; an e-way bill for the invoice; the register and the settings on desktop and phone (2.6s)
+✓  18 [mobile] › e2e/pay-p2402.spec.js:46:1 › AC-01 the payroll of a month computed from locked attendance, a salary held, approved and locked; the register; a declaration, on desktop and phone (4.1s)
+✓  19 [mobile] › e2e/pay-p2404.spec.js:46:1 › AC-01 the statutory payment of a month: the ECR prepared from the locked payroll, sent, approved by the accounts manager and the CFO, the challan recorded; the registers and the Form 16 batch (2.5s)
+✓  20 [mobile] › e2e/pay-p2405.spec.js:58:1 › AC-01 the payroll posted, paid by bank file and its payslips distributed; the full-and-final of a cleared leaver approved (4.3s)
+✓  21 [mobile] › e2e/pay-p2405.spec.js:99:1 › PACK-11 releasing a salary transfer asks for its number to be typed; Escape gives focus back; axe passes on the dialog (2.4s)
+✓  22 [mobile] › e2e/pl-p2312.spec.js:42:1 › AC-01 the project P&L equal to the ledger, drilled to its journal lines, its snapshot frozen; the profitability overview on desktop and phone (5.7s)
+✓  23 [mobile] › e2e/pmt-p2304.spec.js:53:1 › AC-01 a payment proposal in three steps, approved, released with the bank file by a third person, confirmed with the UTR; the payments list (5.1s)
+✓  24 [mobile] › e2e/posting-p2302.spec.js:50:1 › AC-01 FR-03 FR-04 FR-05 FR-01 history replayed after a dry run and its approval; the failed posting closed; the sub-ledgers agree; a rule tested (5.5s)
+24 passed (2.3m)
