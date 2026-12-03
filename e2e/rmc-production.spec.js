@@ -27,6 +27,13 @@ test('Production and dispatch: requisition, schedule board, batch, ticket, recei
   await r.getByTestId('rmc-rc-slump').fill('105'); await r.getByTestId('rmc-rc-returned').fill('0.5'); await r.getByTestId('rmc-rc-reason').fill('Pump blocked'); await noOverflow(r); await shot(r, '6-receipt-form', info); await r.getByTestId('rmc-rc-save').click(); await expect(r.getByTestId('rmc-receipt-done')).toContainText('5.5');
   await o.goto(turl); await expect(o.getByTestId('rmc-tk-net')).toHaveText('5.5'); await o.getByTestId('rmc-submit').click(); await expect(o.getByTestId('rmc-ticket-object')).toHaveAttribute('data-status', 'SUBMITTED');
   const pa = await open(browser, info, c, 'PLANTMGR', s.u('pl'), turl); await pa.page.getByTestId('rmc-approve').click(); await expect(pa.page.getByTestId('rmc-ticket-object')).toHaveAttribute('data-status', 'APPROVED'); await shot(pa.page, '7-ticket-approved', info);
-  await pa.page.goto('/rmc/consumption'); await expect(pa.page.getByTestId('rmc-consumption')).toBeVisible(); await expect(pa.page.getByTestId('rmc-co-row').first()).toBeVisible(); await expect(pa.page.getByTestId('rmc-co-flagged')).toBeVisible(); await expect(pa.page.getByTestId('rmc-co-returns')).toContainText('0.5'); await noOverflow(pa.page); await shot(pa.page, '8-consumption', info);
+  await pa.page.goto('/rmc/consumption'); await expect(pa.page.getByTestId('rmc-consumption')).toBeVisible();
+  const cement = pa.page.getByTestId('rmc-co-row').filter({ has: pa.page.getByRole('cell', { name: 'Cement', exact: true }) });
+  await expect(cement).toHaveAttribute('data-flagged', 'true');
+  // The approved mix calls for 340 kg/m³ across 8 m³. The operator recorded 2790 kg.
+  await expect(cement.getByRole('cell').nth(1)).toHaveText('2720');
+  await expect(cement.getByRole('cell').nth(2)).toHaveText('2790');
+  await expect(cement.getByRole('cell').nth(3)).toHaveText('70');
+  await expect(pa.page.getByTestId('rmc-co-flagged')).toBeVisible(); await expect(pa.page.getByTestId('rmc-co-returns')).toContainText('0.5'); await noOverflow(pa.page); await shot(pa.page, '8-consumption', info);
   expect(errors, errors.join('\n')).toEqual([]);
 });
