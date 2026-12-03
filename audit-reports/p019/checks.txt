@@ -1,0 +1,37 @@
+baseline
+3 passed (14.3s)
+
+final-build
+✓ built in 24.00s
+
+routes
+Route check OK: 5327 routes, every one declared.
+
+unit
+ℹ tests 55
+ℹ pass 55
+ℹ fail 0
+
+verified
+✓  1 [desktop] › e2e/dead-letters.spec.js:41:1 › SYSADM filters and exports the exact page and restores the masked payload with browser history (4.2s)
+✓  2 [desktop] › e2e/dead-letters.spec.js:98:1 › ITADM can discard and re-drive with a reason, audit and outbox event (2.2s)
+✓  3 [desktop] › e2e/dead-letters.spec.js:118:1 › read failures recover and empty, denied and disabled companies see the correct state (5.2s)
+✓  4 [mobile] › e2e/dead-letters.spec.js:41:1 › SYSADM filters and exports the exact page and restores the masked payload with browser history (3.5s)
+✓  5 [mobile] › e2e/dead-letters.spec.js:98:1 › ITADM can discard and re-drive with a reason, audit and outbox event (1.1s)
+✓  6 [mobile] › e2e/dead-letters.spec.js:118:1 › read failures recover and empty, denied and disabled companies see the correct state (4.7s)
+✓  7 [tablet] › e2e/dead-letters.spec.js:41:1 › SYSADM filters and exports the exact page and restores the masked payload with browser history (3.7s)
+✓  8 [tablet] › e2e/dead-letters.spec.js:98:1 › ITADM can discard and re-drive with a reason, audit and outbox event (2.5s)
+✓  9 [tablet] › e2e/dead-letters.spec.js:118:1 › read failures recover and empty, denied and disabled companies see the correct state (4.6s)
+9 passed (44.6s)
+
+siblings
+Error: expect(locator).toBeDisabled() failed
+Error: expect(locator).toBeVisible() failed
+4 failed
+71 passed (3.3m)
+
+recheck
+6 passed (58.5s)
+
+schedule
+1 passed (16.2s)
