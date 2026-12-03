@@ -173,12 +173,20 @@ test('AC-02 FR-02 FR-03 FR-04 FR-06 FR-08 T-01 T-02 T-03 a secure conversation a
   // T-01: neither the words nor the file's content are anywhere in the database
   const db = new DatabaseSync('data/e2e.sqlite', { readOnly: true });
   db.exec('PRAGMA busy_timeout = 8000;');
-  for (const table of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((r) => r.name)) {
-    for (const col of db.prepare(`PRAGMA table_info(${table})`).all().map((x) => x.name)) {
-      for (const needle of [words, mark, 'confidential 9912']) expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE CAST("${col}" AS TEXT) LIKE ?`).get(`%${needle}%`).n, `${table}.${col}`).toBe(0);
+  const markers = [words, mark, 'confidential 9912'];
+  const identifier = (name) => '"' + name.replaceAll('"', '""') + '"';
+  try {
+    for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all()) {
+      const table = identifier(name);
+      if (!db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).get()) continue;
+      const columns = db.prepare(`PRAGMA table_info(${table})`).all();
+      const predicate = columns.map((col) => `CAST(${identifier(col.name)} AS TEXT) LIKE $pattern`).join(' OR ');
+      const match = db.prepare(`SELECT 1 FROM ${table} WHERE ${predicate} LIMIT 1`);
+      for (const marker of markers) expect(match.get({ pattern: `%${marker}%` }), name).toBeUndefined();
     }
+  } finally {
+    db.close();
   }
-  db.close();
 
   // safety numbers: both people see the same 60 digits
   const conv = new URL(a.page.url()).searchParams.get('c');

@@ -124,12 +124,13 @@ test('external portal sign-in, account workflows and supplier transactions fit t
         elements.every((element) => element.scrollWidth <= element.clientWidth + 1))).toBe(true);
     }
     await page.getByLabel('Theme').selectOption('light');
-    await page.getByLabel('Language').selectOption('hi');
+    const languagePicker = page.getByRole('combobox').filter({ has: page.getByRole('option', { name: 'English', exact: true }) });
+    await languagePicker.selectOption('hi');
     await expect(page.getByRole('heading', { name: 'साझेदार पोर्टल' })).toBeVisible();
-    await page.getByLabel('Language').selectOption('te');
+    await languagePicker.selectOption('te');
     await expect(page.getByRole('heading', { name: 'భాగస్వామి పోర్టల్' })).toBeVisible();
     await assertFits();
-    await page.getByLabel('Language').selectOption('en');
+    await languagePicker.selectOption('en');
     await page.getByLabel('Large text').uncheck();
 
     await page.getByRole('button', { name: 'Register as a vendor' }).click();
@@ -191,11 +192,11 @@ test('external portal sign-in, account workflows and supplier transactions fit t
     await page.getByLabel('Theme').selectOption('light');
     await page.getByLabel('Large text').uncheck();
     for (const [language, heading] of [['hi', 'मूल्य अनुरोध और कोटेशन'], ['te', 'ధర అభ్యర్థనలు మరియు కొటేషన్లు']]) {
-      await page.getByLabel('Language').selectOption(language);
+      await languagePicker.selectOption(language);
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
       await assertFits();
     }
-    await page.getByLabel('Language').selectOption('en');
+    await languagePicker.selectOption('en');
     await page.getByLabel('Quotation reference').fill('BROWSER-QUOTE');
     await page.getByLabel('Valid until').fill('2099-12-01');
     await page.getByLabel('Offered quantity').fill('2.5');
@@ -264,6 +265,18 @@ test('external portal sign-in, account workflows and supplier transactions fit t
     await expect(page.getByText('93% · A', { exact: true })).toBeVisible();
     await assertFits();
     await screenshot(page, info, 'supplier-scorecard');
+
+    const adminHeaders = { 'x-erp-user': 'portal-admin', 'x-erp-roles': 'SYSADM', 'x-erp-company': String(companyId) };
+    const accounts = await request.get(`${portal}/admin/accounts`, { headers: adminHeaders });
+    expect(accounts.status()).toBe(200);
+    const account = (await accounts.json()).data.find((row) => row.account === invitation.account);
+    const revoke = await request.post(`${portal}/admin/accounts/${account.id}/revoke`, {
+      headers: adminHeaders, data: { version: account.version },
+    });
+    expect(revoke.status()).toBe(200);
+    const inbox = page.waitForResponse((response) => response.url().endsWith(`${portal}/messages`));
+    await page.getByRole('button', { name: 'Inbox', exact: true }).click();
+    expect((await inbox).status()).toBe(401);
 
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 

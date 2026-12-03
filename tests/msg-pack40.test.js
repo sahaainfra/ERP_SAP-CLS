@@ -86,3 +86,24 @@ test('PACK-40 the server orders messages by its own sequence, and a reader who h
   assert.ok(!pm.readAt, 'the read time is hidden by the reader\'s setting');
   void api;
 });
+
+test('reconnect clears the memory fallback after browser storage recovers', async () => {
+  const storage = memory();
+  const persist = storage.setItem;
+  storage.setItem = () => { throw new Error('Storage full'); };
+  let online = false;
+  const delivered = [];
+  const box = createOutbox({ user: 'pm1', storage, send: async (_conv, body) => {
+    if (!online) throw netError();
+    delivered.push(body.clientId);
+  } });
+  await box.enqueue(1, { body: 'Queued offline' });
+  const [queued] = box.pending(1);
+  assert.equal(queued.state, 'WAITING');
+  storage.setItem = persist;
+  online = true;
+  await box.flush({ force: true });
+  assert.deepEqual(box.pending(1), []);
+  await box.flush({ force: true });
+  assert.deepEqual(delivered, [queued.clientId]);
+});
