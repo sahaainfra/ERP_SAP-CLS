@@ -24,6 +24,6 @@ Chromium used desktop 1280 × 800, tablet 768 × 1024 touch, and phone 360 × 74
 | Tablet | [Baseline](screens/before-tablet.png) | [Report](screens/tablet-filtered.png) | [Retry](screens/tablet-retry.png) |
 | Phone | [Baseline](screens/before-mobile.png) | [Report](screens/mobile-filtered.png) | [Retry](screens/mobile-retry.png) |
 
-Visual approval is pending. Revert `f932bd47` to roll back the report change.
+The requester approved the P006 visual evidence on 2026-12-03 in this conversation. Revert `f932bd47` to roll back the report change.
 
 The final run passed 15 unit and API checks, 24 About browser checks across all three viewports, and 16 Architecture browser checks on desktop and phone. The production build, TypeScript, scoped lint and all 5,327 route declarations passed. The first browser run found that the report and results region shared an accessible name. The results region now has its own label. [Check results](checks.txt)
