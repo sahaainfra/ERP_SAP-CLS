@@ -124,12 +124,13 @@ test('external portal sign-in, account workflows and supplier transactions fit t
         elements.every((element) => element.scrollWidth <= element.clientWidth + 1))).toBe(true);
     }
     await page.getByLabel('Theme').selectOption('light');
-    await page.getByLabel('Language').selectOption('hi');
+    const languagePicker = page.getByRole('combobox').filter({ has: page.getByRole('option', { name: 'English', exact: true }) });
+    await languagePicker.selectOption('hi');
     await expect(page.getByRole('heading', { name: 'साझेदार पोर्टल' })).toBeVisible();
-    await page.getByLabel('Language').selectOption('te');
+    await languagePicker.selectOption('te');
     await expect(page.getByRole('heading', { name: 'భాగస్వామి పోర్టల్' })).toBeVisible();
     await assertFits();
-    await page.getByLabel('Language').selectOption('en');
+    await languagePicker.selectOption('en');
     await page.getByLabel('Large text').uncheck();
 
     await page.getByRole('button', { name: 'Register as a vendor' }).click();
@@ -191,11 +192,11 @@ test('external portal sign-in, account workflows and supplier transactions fit t
     await page.getByLabel('Theme').selectOption('light');
     await page.getByLabel('Large text').uncheck();
     for (const [language, heading] of [['hi', 'मूल्य अनुरोध और कोटेशन'], ['te', 'ధర అభ్యర్థనలు మరియు కొటేషన్లు']]) {
-      await page.getByLabel('Language').selectOption(language);
+      await languagePicker.selectOption(language);
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
       await assertFits();
     }
-    await page.getByLabel('Language').selectOption('en');
+    await languagePicker.selectOption('en');
     await page.getByLabel('Quotation reference').fill('BROWSER-QUOTE');
     await page.getByLabel('Valid until').fill('2099-12-01');
     await page.getByLabel('Offered quantity').fill('2.5');
