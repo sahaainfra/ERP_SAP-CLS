@@ -166,6 +166,7 @@ export default {
   'to.apply': "Apply the quantities",
   'to.applyHint': "The quantities go to the items with the same BOQ item number; they are priced again.",
   'to.applyTitle': "Feed an estimate",
+  'to.location': "Grid / location",
   'to.boqRef': "BOQ item",
   'to.byItem': "By BOQ item",
   'to.create': "Create",

@@ -1,0 +1,99 @@
+Baseline W03 fixtures at 45fe041
+100644 blob 55e18591175e1952dcf2fdb3910a7fcca5d954bf	e2e/award.spec.js
+100644 blob 45194816bee60b3ed7895917facd9a3552061fb9	e2e/estimate.spec.js
+100644 blob ee22c11577f7bda9ca84ce4a5c159c04b7e32443	e2e/mto.spec.js
+100644 blob 1e5d27bf310f6d642a54b4b40edf7901e43d6bd9	e2e/rate-analysis.spec.js
+100644 blob c509204276c614c4074f25de12815ad49de8354c	e2e/tender.spec.js
+100644 blob d8bf2fdec527f61c7801849354729f5214a9b55e	tests/award.test.js
+100644 blob 6e0e61d20252c5d68505bb0f75940b845dc5ca11	tests/bbs-golden.test.js
+100644 blob afc445311e5adc7dfccbbb4e6dbeb64fe98d4719	tests/estimate.test.js
+100644 blob edbf3e8aa3b345a666a7083065e57ca36103e36b	tests/mto.test.js
+100644 blob b0160ad6db2bd604543aa233e91f2dce420549a4	tests/rate-analysis.test.js
+100644 blob 8c80b77571acfb7af45c4dedb7fbf8c3983fe38a	tests/tender.test.js
+100644 blob a21190cbcbc62cb29bf4ba7dba3ceeaba207e3c9	tests/fixtures/bbs.golden.json
+
+Regression control on W03: tests/mto.test.js with the W05 print assertions.
+3 executed, 1 passed, 2 failed. Released values were available on the API. The BBS print lacked Members and Bars each; the take-off print lacked Grid A &amp; B.
+
+Final checks
+npm run build: passed
+npm run typecheck: passed
+ESLint on all eight changed JS/JSX files: passed
+> erp-sap-cls@0.1.0 erp:route-check
+> node scripts/route_check.mjs
+
+Route check OK: 5327 routes, every one declared.
+
+node --test --test-concurrency=2 tests/{rate-analysis,estimate,mto,bbs-golden,tender,award,i18n-api,i18n-lint,i18n-words}.test.js
+✔ T-01 the ranks of the opening are worked out by the server; the refund ageing of an EMD is right (3.46015ms)
+✔ FR-02 FR-03 BR-01 the EMD and the fee go through estimation, accounts and the CFO; the final bid needs the checklist, the security and the estimate (the director approves a difference) (5700.502708ms)
+✔ FR-04 FR-05 FR-06 FR-07 the opening is ranked; the award is accepted by the director, wins the opportunity and tells project set-up; the loss closes it; the competitors are analysed; EMD refunds are followed up (BR-02) (6022.88193ms)
+✔ PACK-19 BBS golden: every shape code and the unit weights of 6 to 40 mm match the oracle and the frozen golden file to the gram (5620.115963ms)
+✔ T-01 the item selling rates and the totals reproduce the hand calculation; the BOQ is pasted and checked; sections, resources and the comparison of versions (4526.212002ms)
+✔ BR-01 an item priced from an analysis that gets a newer released version is flagged and re-priced; the chain approves (the commercial manager, then the director); conflicts and replays (5075.367339ms)
+✔ BR-02 roles and masking: QS and project managers see quantities and selling rates only; costs and margins for estimation, management and commercial; project isolation, another company, the flag, a tender estimate (4524.37748ms)
+✔ FR-01 any signed-in person reads the text of a language; an unknown area or language is refused (5846.091594ms)
+✔ AC-04 AC-05 only the system administrator manages wording; a change is a request another administrator approves, audited with old and new text (3699.801604ms)
+✔ FR-02 the translator's spreadsheet: export, a preview with problems, import as one request; the missing-key report (3845.879461ms)
+✔ FR-03 a person's number grouping and hour format: own choice over the company default, version-checked, audited (3334.830102ms)
+✔ FR-04 messages are written in the language of their recipient, with the company's wording (4287.047655ms)
+✔ BR-01 the rule refuses text in JSX, in the attributes people read and in a literal shown as a child, and allows code, symbols and the brand (54.139736ms)
+✔ T-01 FR-01 every text key the field, shell and common screens ask for exists in English and Hindi, and every key of the field area is used (2.932895ms)
+✔ T-02 BR-02 amount in words, Indian system, English and Hindi (2.855418ms)
+✔ FR-03 money, compact amounts, quantities, dates and times follow the Indian formats and the preference (1.527219ms)
+✔ FR-01 the translator interpolates, picks plural forms, falls back to English and reports what is missing (1.827651ms)
+✔ T-01 FR-01 every English text has a Hindi text with the same placeholders, and none is empty (120.828783ms)
+✔ T-01 the weight of a bar mark: 100 bars of 12 mm x 6 m = 532.8 kg; stirrups and hooked bars by their shape codes; the summary by diameter; T-02 the BBS delta between revisions (3744.943897ms)
+✔ T-02 the take-off delta by BOQ item between revisions; formula templates; the explosion through the bill of resources with wastage; the quantities into a draft estimate; an engineering MTO (4281.283168ms)
+✔ roles, conflicts, replays and isolation: EST, QS and SE prepare, PM and DESIGN release, the director and commercial read; a project manager of another project sees nothing; another company; the flag (3517.920471ms)
+✔ T-01 the M25 concrete analysis reproduces the hand calculation exactly, through the calculation engine, with the trace stored (3185.730293ms)
+✔ approvals: the director releases a standard analysis, the project manager a project one, the commercial manager a variation; return, withdraw, reject; the maker never approves (3263.892508ms)
+✔ T-03 a released version cannot be edited or recalculated; an amendment is a new version that supersedes it from its date; versions compare (2659.324664ms)
+✔ T-02 a resource rate change lists every affected analysis with its delta; the library picks the project, then the region, then the general rate (2449.877925ms)
+✔ FR-02 FR-06 schedules of rates in editions; an analysis is compared with its SOR item; templates and the bill of resources start an analysis (2699.781021ms)
+✔ roles and isolation: QS and project controls read, a site engineer sees nothing, a project manager of another project does not see its analyses, another company gets 404, the flag hides it all (2951.276321ms)
+✔ PACK-19 "Show calculation" of a rate analysis: the stored traces are read back with the flag, for those who may see the analysis (2706.918621ms)
+✔ T-01 BR-02 the bid capacity is A x N x 2 - B by the calculation engine, and the capacity criterion follows it (3317.669334ms)
+✔ FR-01 the tender is registered from the form, checked by a colleague of the estimation team; the authority comes from the partner master (2797.491894ms)
+✔ FR-02 FR-03 BR-01 eligibility and the bid decision (a colleague, then the director); readiness is blocked until both are done (2988.119963ms)
+✔ FR-04 FR-05 FR-06 addenda move dates and send a ready tender back to preparation; pre-bid queries and clarifications; the team tasks; the documents (2791.039313ms)
+✔ T-02 FR-07 the deadline reminders fire at the configured offsets, once for each date (2665.436593ms)
+✔ FR-01 an opportunity converted to a tender makes the draft tender; roles and scope (2854.237476ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61405.534151
+
+Playwright, playwright.local.config.js with /usr/bin/chromium. Both projects used a scratch database.
+Initial suite: e2e/{rate-analysis,rate-analysis-screenshots,tender,award,estimate,mto}.spec.js
+✓   1 [desktop] › e2e/award.spec.js:59:1 › AC-01 credentials, EMD, submission, opening results, award and EMD refund, in the browser (17.6s)
+✓   2 [desktop] › e2e/estimate.spec.js:61:1 › AC-01 an estimate built from the pasted client BOQ with analyses, indirects and the resource summary; versions compared; approved; masked for QS, in the browser (16.8s)
+✓   3 [desktop] › e2e/mto.spec.js:62:1 › AC-01 take-off and BBS sheets give quantities with revisions and deltas; the explosion gives the material requirements, in the browser (12.1s)
+✓   5 [desktop] › e2e/rate-analysis.spec.js:69:1 › FR-01 FR-02 the rate library and a schedule of rates: filters, a new rate, items pasted and the edition put in use (1.7s)
+✓   6 [desktop] › e2e/rate-analysis.spec.js:97:1 › FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended (2.7s)
+✓   7 [desktop] › e2e/rate-analysis.spec.js:136:1 › FR-05 T-02 the impact of a cement price rise on the analyses, read by the quantity surveyor (1.2s)
+✓   8 [desktop] › e2e/rate-analysis.spec.js:160:3 › PACK-29 the rate analysis register in te (1.5s)
+✓   9 [desktop] › e2e/rate-analysis.spec.js:160:3 › PACK-29 the rate analysis register in hi (1.7s)
+✓  10 [desktop] › e2e/tender.spec.js:60:1 › AC-01 a tender is registered, evaluated, worked on (eligibility, addenda, queries, tasks, documents) and made ready, with the calendar, the dashboard and Hindi, in the browser (14.3s)
+✓  11 [mobile] › e2e/award.spec.js:59:1 › AC-01 credentials, EMD, submission, opening results, award and EMD refund, in the browser (10.4s)
+✓  12 [mobile] › e2e/estimate.spec.js:61:1 › AC-01 an estimate built from the pasted client BOQ with analyses, indirects and the resource summary; versions compared; approved; masked for QS, in the browser (11.6s)
+✓  13 [mobile] › e2e/mto.spec.js:62:1 › AC-01 take-off and BBS sheets give quantities with revisions and deltas; the explosion gives the material requirements, in the browser (10.6s)
+✓  15 [mobile] › e2e/rate-analysis.spec.js:69:1 › FR-01 FR-02 the rate library and a schedule of rates: filters, a new rate, items pasted and the edition put in use (4.5s)
+✓  16 [mobile] › e2e/rate-analysis.spec.js:97:1 › FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended (4.3s)
+✓  17 [mobile] › e2e/rate-analysis.spec.js:136:1 › FR-05 T-02 the impact of a cement price rise on the analyses, read by the quantity surveyor (1.4s)
+✓  18 [mobile] › e2e/rate-analysis.spec.js:160:3 › PACK-29 the rate analysis register in te (2.2s)
+✓  19 [mobile] › e2e/rate-analysis.spec.js:160:3 › PACK-29 the rate analysis register in hi (2.3s)
+✓  20 [mobile] › e2e/tender.spec.js:60:1 › AC-01 a tender is registered, evaluated, worked on (eligibility, addenda, queries, tasks, documents) and made ready, with the calendar, the dashboard and Hindi, in the browser (20.0s)
+2 skipped
+18 passed (2.6m)
+
+Final print and rate evidence run with SHOTS=1: e2e/{mto,rate-analysis-screenshots}.spec.js
+✓  1 [desktop] › e2e/mto.spec.js:62:1 › AC-01 take-off and BBS sheets give quantities with revisions and deltas; the explosion gives the material requirements, in the browser (31.8s)
+✓  2 [desktop] › e2e/rate-analysis-screenshots.spec.js:74:1 › screenshots of the rate analysis pages (14.4s)
+✓  3 [mobile] › e2e/mto.spec.js:62:1 › AC-01 take-off and BBS sheets give quantities with revisions and deltas; the explosion gives the material requirements, in the browser (36.2s)
+✓  4 [mobile] › e2e/rate-analysis-screenshots.spec.js:74:1 › screenshots of the rate analysis pages (12.1s)
+4 passed (1.8m)
