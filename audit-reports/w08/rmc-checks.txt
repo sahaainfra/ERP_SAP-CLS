@@ -1,0 +1,13 @@
+✔ FR-01 FR-02 the requisition: raised by the site engineer, approved by the construction manager, scheduled by the plant in-charge only on a plant with an approved mix design in force (7001.487814ms)
+✔ FR-02 FR-04 BR-01 T-01 a batch: weights against the mix design, variance beyond the tolerance flagged, the silos reduced, scales in calibration, a batch reference seen twice changes nothing (4563.71513ms)
+✔ FR-03 FR-05 FR-06 BR-01 delivery tickets: the quantity limit of the requisition, e-way bill, the receipt at site into the pour card, slump flag, returned and wasted concrete, approval by the plant in-charge, external supplier trucks (5752.466187ms)
+✔ AC-03 roles, scope and the flag; import and export of requisitions (5375.502972ms)
+✔ PACK-26 traceability from a batch to its cube results: batch → delivery ticket → pour card → cubes cast from that truck → 7- and 28-day results, searched by the batch number (4711.909744ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32069.994308
