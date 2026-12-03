@@ -1,5 +1,8 @@
 // हिन्दी text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "sampleDocuments.noMatches": "इस स्थिति का कोई दस्तावेज़ नहीं है",
+  "sampleDocuments.submitting": "जमा किया जा रहा है…",
+  "sampleDocuments.actions": "कार्रवाइयाँ",
   "schedules.changeRequired": "अनुमोदन के लिए भेजने से पहले क्रॉन एक्सप्रेशन या सक्षम स्थिति बदलें।",
   "connectors.testingConnection": "{code} के लिए कनेक्शन की जाँच हो रही है…",
   "connectors.notTested": "परीक्षण नहीं हुआ",

@@ -48,7 +48,7 @@ export function createSampleDocumentService({ db }) {
   return {
     list(actor, query) {
       assertPermissionAnywhere(actor, 'core.sample.use');
-      const { rows, total } = repo.list(companyOf(actor), query.limit, query.offset, authz.scopeFilter(actor, 'core.sample.use', { project: 'project_id' }).sql);
+      const { rows, total } = repo.list(companyOf(actor), query, authz.scopeFilter(actor, 'core.sample.use', { project: 'project_id' }).sql);
       return pageResponse(rows.map(present), total, query);
     },
 

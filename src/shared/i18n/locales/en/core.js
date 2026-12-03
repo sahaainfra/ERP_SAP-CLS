@@ -1,5 +1,8 @@
 // English text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "sampleDocuments.noMatches": "No documents match this status",
+  "sampleDocuments.submitting": "Submitting…",
+  "sampleDocuments.actions": "Actions",
   "schedules.changeRequired": "Change the cron expression or enabled status before sending for approval.",
   "connectors.testingConnection": "Testing connection for {code}…",
   "connectors.notTested": "Not tested",

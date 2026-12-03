@@ -14,7 +14,7 @@ const realDate = z.string().refine((d) => {
 const projectCode = z.string().trim().regex(/^[A-Za-z0-9-]{1,20}$/, 'Use up to 20 letters, digits or "-"').optional();
 
 export const parseId = (v) => parse(z.coerce.number().int().positive(), v);
-export const parseSampleList = (q) => parseListQuery(q, {});
+export const parseSampleList = (q) => parseListQuery(q, { sortable: ['id'], filterable: ['status'] });
 export const parseCreate = (b) =>
   parse(z.object({ title: z.string().trim().min(2).max(200), docDate: realDate, projectId: z.number().int().positive().optional(), projectCode }), b);
 export const parseSubmit = (b) => parse(z.object({ version: z.number().int().positive(), projectCode }), b);
