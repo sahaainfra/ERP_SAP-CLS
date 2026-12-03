@@ -1,0 +1,98 @@
+P008 Architecture at 58086a6c
+TypeScript and scoped ESLint passed.
+
+baseline
+✓  1 [desktop] › e2e/p008-baseline.spec.js:2:1 › Architecture baseline (2.4s)
+✓  2 [mobile] › e2e/p008-baseline.spec.js:2:1 › Architecture baseline (1.7s)
+✓  3 [tablet] › e2e/p008-baseline.spec.js:2:1 › Architecture baseline (2.0s)
+3 passed (22.4s)
+
+verified-build
+✓ 3580 modules transformed.
+✓ built in 19.67s
+
+unit
+✔ AC-04 SYSADM and ITADM see version, build, commit and the applied migrations (140.780684ms)
+✔ AC-04 everyone else is refused: no identity 401, other roles 403, no role 403 (19.957322ms)
+✔ the about response never includes secrets or environment variables (5.725577ms)
+✔ PACK-50 a container image without build-info.json reports the BUILD_ID it was built with (D-911) (18.904098ms)
+✔ AC-06 the architecture guide is for SYSADM and ITADM only (157.577302ms)
+✔ the guide serves the markdown, the module map, the error codes and the pagination contract (24.266737ms)
+✔ AC-01 the folder structure in the guide matches the repository (8.664418ms)
+✔ BR-01 controllers hold no SQL and no business rules: no database access outside repositories and services (8.859372ms)
+✔ BR-01 the mount file of a module does not gain database calls (audit AUD-DEF-003) (4.023435ms)
+✔ BR-01 every statement a mount file calls by name exists in its repository.js, and none there is unused (PACK-71) (10.68509ms)
+✔ the shared record reads put only plain identifiers into SQL and bind every value (PACK-71) (1.976244ms)
+✔ BR-02 no list endpoint can return an unbounded page (17.420565ms)
+✔ BR-02 no request validator lets a page be larger than 200 rows (audit AUD-DEF-011) (2.568936ms)
+✔ the list endpoint now also sorts and filters through the shared helper, and rejects unknown columns (16.852631ms)
+✔ service-level guard: calling a service without the permission is refused even without HTTP (2594.872734ms)
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+
+routes
+Route check OK: 5327 routes, every one declared.
+
+verified-browser
+✓   1 [desktop] › e2e/about.spec.js:15:1 › administrators see version, build, commit, environment and applied migrations (1.4s)
+✓   2 [desktop] › e2e/about.spec.js:26:1 › IT administrators can view it too (821ms)
+✓   3 [desktop] › e2e/about.spec.js:31:1 › other roles get the no-permission state and no build data (909ms)
+✓   4 [desktop] › e2e/about.spec.js:38:1 › the shell navigation moves between Feature Flags and About without a reload (1.4s)
+✓   5 [desktop] › e2e/about.spec.js:48:1 › the build ID never appears on the business-facing flags page (890ms)
+✓   6 [desktop] › e2e/about.spec.js:54:1 › no horizontal scroll and the migrations table adapts on a phone (1.1s)
+✓   7 [desktop] › e2e/about.spec.js:80:1 › P006 reconciles totals, migration IDs and inclusive IST date boundaries (1.7s)
+✓   8 [desktop] › e2e/about.spec.js:124:1 › P006 shows a timed load, recovers a failed read and shows an empty ledger (2.1s)
+✓   9 [desktop] › e2e/architecture.spec.js:20:1 › administrators read the guide: sections, module map, error codes and the pagination contract (1.9s)
+✓  10 [desktop] › e2e/architecture.spec.js:32:1 › the error-code table filters, shows an empty state and exports a CSV (2.2s)
+✓  11 [desktop] › e2e/architecture.spec.js:47:1 › the table of contents links jump to a section (1.8s)
+✓  12 [desktop] › e2e/architecture.spec.js:59:1 › other roles get the no-permission state (877ms)
+✓  13 [desktop] › e2e/architecture.spec.js:65:1 › navigation shows Architecture for administrators and hides it from other roles (1.9s)
+✓  14 [desktop] › e2e/architecture.spec.js:78:1 › turning the feature flag OFF for the company hides the entry and the guide at once (2.0s)
+✓  15 [desktop] › e2e/architecture.spec.js:93:1 › a server failure shows an error with the correlation id and a retry (2.8s)
+✓  16 [desktop] › e2e/architecture.spec.js:109:1 › no horizontal scroll with wide fonts, in every theme (2.9s)
+✓  17 [desktop] › e2e/architecture.spec.js:132:1 › P008 reconciles filtered counts, installed modules and exact CSV output (1.7s)
+✓  18 [desktop] › e2e/architecture.spec.js:168:1 › P008 announces loading and distinguishes an empty installation catalog (1.7s)
+✓  19 [mobile] › e2e/about.spec.js:15:1 › administrators see version, build, commit, environment and applied migrations (1.5s)
+✓  20 [mobile] › e2e/about.spec.js:26:1 › IT administrators can view it too (1.7s)
+✓  21 [mobile] › e2e/about.spec.js:31:1 › other roles get the no-permission state and no build data (1.6s)
+✓  22 [mobile] › e2e/about.spec.js:38:1 › the shell navigation moves between Feature Flags and About without a reload (2.0s)
+✓  23 [mobile] › e2e/about.spec.js:48:1 › the build ID never appears on the business-facing flags page (1.2s)
+✓  24 [mobile] › e2e/about.spec.js:54:1 › no horizontal scroll and the migrations table adapts on a phone (1.6s)
+✓  25 [mobile] › e2e/about.spec.js:80:1 › P006 reconciles totals, migration IDs and inclusive IST date boundaries (1.7s)
+✓  26 [mobile] › e2e/about.spec.js:124:1 › P006 shows a timed load, recovers a failed read and shows an empty ledger (1.8s)
+✓  27 [mobile] › e2e/architecture.spec.js:20:1 › administrators read the guide: sections, module map, error codes and the pagination contract (2.1s)
+✓  28 [mobile] › e2e/architecture.spec.js:32:1 › the error-code table filters, shows an empty state and exports a CSV (1.9s)
+✓  29 [mobile] › e2e/architecture.spec.js:47:1 › the table of contents links jump to a section (1.9s)
+✓  30 [mobile] › e2e/architecture.spec.js:59:1 › other roles get the no-permission state (587ms)
+✓  31 [mobile] › e2e/architecture.spec.js:65:1 › navigation shows Architecture for administrators and hides it from other roles (1.7s)
+✓  32 [mobile] › e2e/architecture.spec.js:78:1 › turning the feature flag OFF for the company hides the entry and the guide at once (1.9s)
+✓  33 [mobile] › e2e/architecture.spec.js:93:1 › a server failure shows an error with the correlation id and a retry (2.1s)
+✓  34 [mobile] › e2e/architecture.spec.js:109:1 › no horizontal scroll with wide fonts, in every theme (2.7s)
+✓  35 [mobile] › e2e/architecture.spec.js:132:1 › P008 reconciles filtered counts, installed modules and exact CSV output (1.2s)
+✓  36 [mobile] › e2e/architecture.spec.js:168:1 › P008 announces loading and distinguishes an empty installation catalog (607ms)
+✓  37 [tablet] › e2e/about.spec.js:15:1 › administrators see version, build, commit, environment and applied migrations (1.4s)
+✓  38 [tablet] › e2e/about.spec.js:26:1 › IT administrators can view it too (815ms)
+✓  39 [tablet] › e2e/about.spec.js:31:1 › other roles get the no-permission state and no build data (938ms)
+✓  40 [tablet] › e2e/about.spec.js:38:1 › the shell navigation moves between Feature Flags and About without a reload (1.3s)
+✓  41 [tablet] › e2e/about.spec.js:48:1 › the build ID never appears on the business-facing flags page (992ms)
+✓  42 [tablet] › e2e/about.spec.js:54:1 › no horizontal scroll and the migrations table adapts on a phone (933ms)
+✓  43 [tablet] › e2e/about.spec.js:80:1 › P006 reconciles totals, migration IDs and inclusive IST date boundaries (1.5s)
+✓  44 [tablet] › e2e/about.spec.js:124:1 › P006 shows a timed load, recovers a failed read and shows an empty ledger (1.8s)
+✓  45 [tablet] › e2e/architecture.spec.js:20:1 › administrators read the guide: sections, module map, error codes and the pagination contract (1.8s)
+✓  46 [tablet] › e2e/architecture.spec.js:32:1 › the error-code table filters, shows an empty state and exports a CSV (3.0s)
+✓  47 [tablet] › e2e/architecture.spec.js:47:1 › the table of contents links jump to a section (2.7s)
+✓  48 [tablet] › e2e/architecture.spec.js:59:1 › other roles get the no-permission state (806ms)
+✓  49 [tablet] › e2e/architecture.spec.js:65:1 › navigation shows Architecture for administrators and hides it from other roles (1.6s)
+✓  50 [tablet] › e2e/architecture.spec.js:78:1 › turning the feature flag OFF for the company hides the entry and the guide at once (1.8s)
+✓  51 [tablet] › e2e/architecture.spec.js:93:1 › a server failure shows an error with the correlation id and a retry (2.3s)
+✓  52 [tablet] › e2e/architecture.spec.js:109:1 › no horizontal scroll with wide fonts, in every theme (2.8s)
+✓  53 [tablet] › e2e/architecture.spec.js:132:1 › P008 reconciles filtered counts, installed modules and exact CSV output (1.5s)
+✓  54 [tablet] › e2e/architecture.spec.js:168:1 › P008 announces loading and distinguishes an empty installation catalog (1.1s)
+54 passed (1.7m)
+
+updated
+✓  1 [desktop] › e2e/p008-updated.spec.js:2:1 › Architecture updated (3.3s)
+✓  2 [mobile] › e2e/p008-updated.spec.js:2:1 › Architecture updated (3.1s)
+✓  3 [tablet] › e2e/p008-updated.spec.js:2:1 › Architecture updated (3.3s)
+3 passed (28.4s)
