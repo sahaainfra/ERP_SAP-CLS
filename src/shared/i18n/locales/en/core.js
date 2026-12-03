@@ -771,6 +771,8 @@ export default {
   "flags.ffProgP0002Is": "ff.prog.p0002 is",
   "flags.forYourCompany": "for your company",
   "flags.searchFlags": "Search flags",
+  "flags.exportFailed": "CSV export failed. Select Export CSV to retry.",
+  "flags.exporting": "Exporting CSV…",
   "flags.exportCsv": "Export CSV",
   "flags.addOverride": "Add override",
   "flags.youDoNotHave": "You do not have access to feature flags",

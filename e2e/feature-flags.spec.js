@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { setTheme } from './shell-helpers.js';
 
 // page.route does not see requests that the application's service worker handles: block it so that the answers given here are the ones the page gets.
@@ -91,11 +92,18 @@ test('a server failure shows the error state with a correlation id and retry', a
   await expect(page.getByRole('switch').first()).toBeVisible();
 });
 
-test('CSV export downloads a file', async ({ page }) => {
+test('CSV export downloads the filtered rows and existing columns', async ({ page }) => {
   await open(page, identity('SYSADM', '9081'));
+  await page.getByPlaceholder('Search key or description').fill('ff.prog.p0002');
+  await expect(page.getByRole('switch').first()).toHaveAccessibleName(/ff.prog.p0002/);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export CSV' }).click();
-  expect((await download).suggestedFilename()).toBe('feature-flags.csv');
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('feature-flags.csv');
+  const [header, ...rows] = (await readFile(await file.path(), 'utf8')).trimEnd().split('\r\n');
+  expect(header).toBe('Key,Level,Scope,Value,Default,Changed by,Changed at (IST),Version,Last reason');
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.every(row => row.startsWith('ff.prog.p0002,'))).toBe(true);
 });
 
 test('no horizontal page scroll and themes apply', async ({ page }) => {
@@ -130,4 +138,65 @@ test('PACK-70 the go-live card shows what the company still has to switch on or 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.screenshot({ path: `reports/e2e-evidence/screenshots/flags/${info.project.name}-pack70-golive.png`, fullPage: false });
   expect(errors).toEqual([]);
+});
+
+test('project override requires its project and retains the draft after a conflict', async ({ page }) => {
+  await open(page, identity('SYSADM', '9031'));
+  await page.getByRole('button', { name: 'Add override' }).click();
+  const dialog = page.getByRole('dialog');
+  const project = dialog.locator('[name=projectId]');
+  const level = dialog.locator('[name=level]');
+  await expect(project).toBeHidden();
+  await level.selectOption('project');
+  await expect(dialog.locator('[name=environment]')).toBeHidden();
+  await dialog.getByLabel(/Reason/).fill('Synthetic project override');
+  const save = dialog.getByRole('button', { name: 'Save override' });
+  await save.click();
+  await expect(project).toBeFocused();
+  await project.fill('7');
+  await page.route('**/api/v1/core/feature-flags/*', async route => {
+    if (route.request().method() !== 'PATCH') return route.continue();
+    await route.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'Version conflict', details: [] } } });
+  });
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('Version conflict');
+  await expect(project).toHaveValue('7');
+  await expect(dialog.getByLabel(/Reason/)).toHaveValue('Synthetic project override');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Add override' }).click();
+  await expect(level).toHaveValue('company');
+  await expect(dialog.getByLabel(/Reason/)).toHaveValue('');
+});
+
+test('a failed CSV download can be retried', async ({ page }) => {
+  await open(page, identity('SYSADM', '9081'));
+  const pattern = '**/api/v1/core/feature-flags?*pageSize=200*';
+  await page.route(pattern, route => route.abort('failed'));
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'CSV export failed' })).toBeVisible();
+  await page.unroute(pattern);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  expect((await download).suggestedFilename()).toBe('feature-flags.csv');
+});
+
+test('SYSADM opens Feature Flags from the Technical Console and cancels an untouched override', async ({ page }) => {
+  await open(page, identity('SYSADM', '1'));
+  await page.goto('/admin/console');
+  await page.getByTestId('console-admin-feature-flags').click();
+  await expect(page).toHaveURL(/\/admin\/feature-flags$/);
+  const add = page.getByRole('button', { name: 'Add override' });
+  await add.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel(/Reason/)).toHaveValue('');
+  await expect(dialog.locator('[name=companyId]')).toHaveValue('1');
+  await expect(dialog.locator('[name=enabled]')).not.toBeChecked();
+  for (const button of await dialog.getByRole('button').all()) {
+    const box = await button.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+  }
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(add).toBeFocused();
 });

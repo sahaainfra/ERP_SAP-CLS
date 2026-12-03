@@ -771,6 +771,8 @@ export default {
   "flags.ffProgP0002Is": "ff.prog.p0002 है",
   "flags.forYourCompany": "आपकी कंपनी के लिए",
   "flags.searchFlags": "फ़्लैग खोजें",
+  "flags.exportFailed": "CSV निर्यात विफल हुआ। फिर से प्रयास करने के लिए CSV निर्यात चुनें।",
+  "flags.exporting": "CSV निर्यात हो रहा है…",
   "flags.exportCsv": "CSV निर्यात",
   "flags.addOverride": "ओवरराइड जोड़ें",
   "flags.youDoNotHave": "आपको फ़ीचर फ़्लैग की पहुँच नहीं है",

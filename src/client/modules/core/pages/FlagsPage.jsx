@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ApiError } from '../../../platform/api/index.js';
 import { fetchAllFlags, useFeatureFlag, useFlagChangeAction, useFlagChanges, useGoLiveMatrix, useFlagKeys, useFlagList, useSetFlag } from '../api/index.js';
 import { formatDateTime, levelLabel, toCsv } from '../../../platform/format.js';
+import './FlagsPage.css';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
@@ -29,21 +30,22 @@ function ErrorBox({ error, onRetry }) {
 function ReasonDialog({ dialogRef, title, children, onSubmit, error, busy, submitLabel }) {
   const t = useT('core');
   const titleId = useId();
+  const reasonErrorId = useId();
   return (
-    <dialog ref={dialogRef} className="dialog" aria-labelledby={titleId}>
+    <dialog ref={dialogRef} className="dialog" aria-labelledby={titleId} onCancel={(event) => { if (busy) event.preventDefault(); }}>
       <form
         method="dialog"
         onSubmit={(e) => {
           e.preventDefault();
-          onSubmit(new FormData(e.currentTarget));
+          if (!busy) onSubmit(new FormData(e.currentTarget));
         }}
       >
         <h2 id={titleId}>{title}</h2>
         {children}
         <label className="field">
           <span>{t('flags.reasonRequiredMin5')}</span>
-          <textarea name="reason" rows="3" required minLength={5} maxLength={500} aria-invalid={Boolean(error?.reason)} />
-          {error?.reason && <span className="field-error">{error.reason}</span>}
+          <textarea name="reason" rows="3" required minLength={5} maxLength={500} aria-describedby={error?.reason ? reasonErrorId : undefined} aria-invalid={Boolean(error?.reason)} />
+          {error?.reason && <span id={reasonErrorId} className="field-error" role="alert">{error.reason}</span>}
         </label>
         {error?.form && (
           <p className="field-error" role="alert">
@@ -52,7 +54,7 @@ function ReasonDialog({ dialogRef, title, children, onSubmit, error, busy, submi
           </p>
         )}
         <div className="actions">
-          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{t('flags.cancel')}</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => dialogRef.current?.close()}>{t('flags.cancel')}</button>
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? t('flags.saving') : submitLabel}</button>
         </div>
       </form>
@@ -167,6 +169,9 @@ export default function FlagsPage({ session }) {
   const [notice, setNotice] = useState('');
   const toggleDialog = useRef(null);
   const addDialog = useRef(null);
+  const [level, setLevel] = useState('company');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
 
   // The shape the template below renders: loading, forbidden, error or ready.
   const state = query.isError
@@ -195,6 +200,7 @@ export default function FlagsPage({ session }) {
   };
 
   const openToggle = (row) => {
+    toggleDialog.current.querySelector('form').reset();
     setTarget(row);
     setFormError(null);
     toggleDialog.current?.showModal();
@@ -207,7 +213,6 @@ export default function FlagsPage({ session }) {
   };
 
   const submitAdd = (form) => {
-    const level = String(form.get('level'));
     const scope = { level };
     if (level === 'environment') scope.environment = String(form.get('environment'));
     if (level === 'company' || level === 'project') scope.companyId = Number(form.get('companyId'));
@@ -216,22 +221,30 @@ export default function FlagsPage({ session }) {
   };
 
   const exportCsv = async () => {
-    const all = await fetchAllFlags(q);
-    const csv = toCsv(
-      ['Key', 'Level', 'Scope', 'Value', 'Default', 'Changed by', 'Changed at (IST)', 'Version', 'Last reason'],
-      all.map((r) => [r.key, levelLabel[r.level], scopeText(r), r.enabled ? 'ON' : 'OFF', r.defaultEnabled ? 'ON' : 'OFF', r.changedBy, formatDateTime(r.changedAt), r.version, r.remarks]),
-    );
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'feature-flags.csv' });
-    a.click();
-    URL.revokeObjectURL(url);
+    setExporting(true);
+    setExportError('');
+    try {
+      const all = await fetchAllFlags(q);
+      const csv = toCsv(
+        ['Key', 'Level', 'Scope', 'Value', 'Default', 'Changed by', 'Changed at (IST)', 'Version', 'Last reason'],
+        all.map((r) => [r.key, levelLabel[r.level], scopeText(r), r.enabled ? 'ON' : 'OFF', r.defaultEnabled ? 'ON' : 'OFF', r.changedBy, formatDateTime(r.changedAt), r.version, r.remarks]),
+      );
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'feature-flags.csv' });
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setExportError(err.message || t('flags.exportFailed'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const allKeys = useFlagKeys();
   const keys = allKeys.data ?? [...new Set(state.rows.map((r) => r.key))];
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="feature-flags-page" aria-labelledby="page-title">
       <nav aria-label={t('flags.breadcrumb')} className="breadcrumb">{t('flags.administrationSystemFeatureFlags')}</nav>
       <PageHeader id="page-title" title={t('flags.featureFlags')} actions={<><span className={`chip ${pageFlag ? 'chip-on' : 'chip-off'}`} data-testid="page-flag-chip">{t('flags.ffProgP0002Is')}{' '}{pageFlag ? t('flags.on') : t('flags.off')}{' '}{t('flags.forYourCompany')}</span></>} subtitle={t('flags.aFlagResolvesProject')} />
 
@@ -240,15 +253,16 @@ export default function FlagsPage({ session }) {
           <span className="sr-only">{t('flags.searchFlags')}</span>
           <input type="search" placeholder={t('flags.searchKeyOrDescription')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         </label>
-        <button type="button" className="btn" onClick={exportCsv} disabled={state.status !== 'ready'}>{t('flags.exportCsv')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={exporting || state.status !== 'ready'}>{t(exporting ? 'flags.exporting' : 'flags.exportCsv')}</button>
         <button
           type="button"
           className="btn btn-primary"
           disabled={!canConfigure}
           title={canConfigure ? '' : t('flags.yourRoleDoesNot')}
-          onClick={() => { setFormError(null); addDialog.current?.showModal(); }}
+          onClick={() => { setFormError(null); setLevel('company'); addDialog.current.querySelector('form').reset(); addDialog.current.showModal(); }}
         >{t('flags.addOverride')}</button>
       </div>
+      {exportError && <p role="alert">{t('flags.exportFailed')} {exportError}</p>}
       <p role="status" className="notice">{notice}</p>
       <PendingChanges session={session} />
       <GoLiveMatrix />
@@ -327,20 +341,20 @@ export default function FlagsPage({ session }) {
         </label>
         <label className="field">
           <span>{t('flags.level')}</span>
-          <select name="level" defaultValue="company">
+          <select name="level" value={level} onChange={(event) => setLevel(event.target.value)}>
             <option value="environment">{t('flags.environmentDefault')}</option>
             <option value="company">{t('flags.companyOverride')}</option>
             <option value="project">{t('flags.projectOverride')}</option>
           </select>
         </label>
-        <label className="field"><span>{t('flags.environmentEnvironmentLevel')}</span>
-          <select name="environment">{ENVIRONMENTS.map((e) => <option key={e}>{e}</option>)}</select>
+        <label className="field" hidden={level !== 'environment'}><span>{t('flags.environmentEnvironmentLevel')}</span>
+          <select name="environment" disabled={level !== 'environment'}>{ENVIRONMENTS.map((e) => <option key={e}>{e}</option>)}</select>
         </label>
-        <label className="field"><span>{t('flags.companyIdCompanyAnd')}</span>
-          <input name="companyId" type="number" min="1" defaultValue={session?.companyId ?? ''} />
+        <label className="field" hidden={level === 'environment'}><span>{t('flags.companyIdCompanyAnd')}</span>
+          <input name="companyId" disabled={level === 'environment'} required type="number" min="1" defaultValue={session?.companyId ?? ''} />
         </label>
-        <label className="field"><span>{t('flags.projectIdProjectLevel')}</span>
-          <input name="projectId" type="number" min="1" />
+        <label className="field" hidden={level !== 'project'}><span>{t('flags.projectIdProjectLevel')}</span>
+          <input name="projectId" disabled={level !== 'project'} required type="number" min="1" />
         </label>
         <label className="check"><input name="enabled" type="checkbox" />{' '}{t('flags.enabled')}</label>
       </ReasonDialog>
