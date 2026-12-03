@@ -2,9 +2,13 @@
 export function createSampleDocumentRepository(db) {
   return {
     /** `scope` is a SQL condition from the permission engine limiting the list to the actor's projects (never user text). */
-    list(companyId, limit, offset, scope = '1 = 1') {
-      const total = db.prepare(`SELECT COUNT(*) AS n FROM core_sample_documents WHERE company_id = ? AND is_active = 1 AND ${scope}`).get(companyId).n;
-      const rows = db.prepare(`SELECT * FROM core_sample_documents WHERE company_id = ? AND is_active = 1 AND ${scope} ORDER BY id DESC LIMIT ? OFFSET ?`).all(companyId, limit, offset);
+    list(companyId, query, scope = '1 = 1') {
+      const status = query.filters.status;
+      const where = `company_id = ? AND is_active = 1 AND ${scope}${status ? ' AND status = ?' : ''}`;
+      const params = status ? [companyId, status] : [companyId];
+      const order = query.sort[0]?.dir === 'asc' ? 'ASC' : 'DESC';
+      const total = db.prepare(`SELECT COUNT(*) AS n FROM core_sample_documents WHERE ${where}`).get(...params).n;
+      const rows = db.prepare(`SELECT * FROM core_sample_documents WHERE ${where} ORDER BY id ${order} LIMIT ? OFFSET ?`).all(...params, query.limit, query.offset);
       return { rows, total };
     },
     find: (id, companyId) => db.prepare('SELECT * FROM core_sample_documents WHERE id = ? AND company_id = ? AND is_active = 1').get(id, companyId),

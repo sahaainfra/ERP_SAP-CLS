@@ -254,8 +254,11 @@ export const useRescanFile = () => useWrite((id) => unwrap(api.post(`/core/files
 export const useRequestFileSettingsChange = () =>
   useWrite((body) => unwrap(api.post('/core/files/settings/change-requests', body, idem())), [queryKeys.core.requests.all, queryKeys.core.files.all]);
 
-export const useSampleDocuments = (page) =>
-  useQuery({ queryKey: queryKeys.core.sampleDocs.list({ page }), queryFn: () => api.get(`/core/sample-documents?page=${page}&pageSize=10`), placeholderData: (previous) => previous, retry: false });
+export const useSampleDocuments = ({ page, status, sort }) => {
+  const params = new URLSearchParams({ page: String(page), pageSize: '10', sort });
+  if (status) params.set('filter[status]', status);
+  return useQuery({ queryKey: queryKeys.core.sampleDocs.list({ page, status, sort }), queryFn: () => api.get(`/core/sample-documents?${params}`), placeholderData: previous => previous, retry: false });
+};
 export const useCreateSampleDocument = () => useWrite((body) => unwrap(api.post('/core/sample-documents', body, idem())), [queryKeys.core.sampleDocs.all]);
 export const useSubmitSampleDocument = () => useWrite(({ id, version }) => unwrap(api.post(`/core/sample-documents/${id}/submit`, { version }, idem())), [queryKeys.core.sampleDocs.all, queryKeys.core.files.all]);
 
