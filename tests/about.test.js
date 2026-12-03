@@ -21,6 +21,8 @@ test('AC-04 SYSADM and ITADM see version, build, commit and the applied migratio
     assert.equal(d.environment, 'test');
     assert.ok(d.migrations.length >= 4);
     assert.ok(d.migrations.every((m) => m.id && m.appliedAt));
+    const applied = api.db.prepare('SELECT id, applied_at AS appliedAt FROM core_schema_migrations ORDER BY id').all();
+    assert.deepEqual(d.migrations, applied.map((row) => ({ ...row })));
   }
 });
 

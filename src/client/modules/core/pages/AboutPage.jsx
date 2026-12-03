@@ -1,48 +1,60 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAbout } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { Field, usePageTitle } from './ui.jsx';
+import { EmptyState, NoPermission, Skeleton } from '../../../platform/feedback/states.jsx';
+import { todayIST } from '../../../../shared/dates.js';
+import './about-page.css';
 import { useT } from '../../../platform/i18n/index.js';
 
 export default function AboutPage() {
   const t = useT('core');
   const query = useAbout();
-  const state = query.isError
-    ? { status: query.error.status === 403 ? 'forbidden' : 'error', data: null, error: query.error }
-    : query.data
-      ? { status: 'ready', data: query.data, error: null }
-      : { status: 'loading', data: null, error: null };
-  const load = () => query.refetch();
-
+  usePageTitle(t('about.aboutTitle'));
+  const [search, setSearch] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const retried = useRef(false);
+  const reportTitle = useRef(null);
+  const d = query.isError ? null : query.data;
+  const badRange = Boolean(from && to && from > to);
+  const term = search.trim().toLowerCase();
+  const filtered = Boolean(term || from || to);
+  const rows = badRange ? [] : (d?.migrations ?? []).filter((migration) => {
+    if (term && !migration.id.toLowerCase().includes(term)) return false;
+    if (!from && !to) return true;
+    const stamp = new Date(migration.appliedAt);
+    if (!Number.isFinite(stamp.getTime())) return false;
+    const day = todayIST(stamp);
+    return (!from || day >= from) && (!to || day <= to);
+  });
+  const load = () => {
+    retried.current = true;
+    void query.refetch();
+  };
   useEffect(() => {
-    document.title = 'About - Administration - ERP';
-  }, []);
-
-  const d = state.data;
+    if (d && retried.current) {
+      retried.current = false;
+      reportTitle.current?.focus();
+    }
+  }, [d]);
   return (
-    <section aria-labelledby="page-title">
+    <section className="about-page" aria-labelledby="page-title">
       <nav aria-label={t('about.breadcrumb')} className="breadcrumb">{t('about.administrationAbout')}</nav>
       <PageHeader id="page-title" title={t('about.aboutBuildInformation')} subtitle={t('about.shownToAdministratorsOnly')} />
 
-      {state.status === 'loading' && (
-        <div className="skeleton" aria-busy="true" aria-label={t('about.loadingBuildInformation')}>
-          {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton-row" />)}
-        </div>
-      )}
-      {state.status === 'forbidden' && (
-        <div className="state" role="alert">
-          <h2>{t('about.youDoNotHave')}</h2>
-          <p>{t('about.viewingItNeedsThe')}</p>
-        </div>
-      )}
-      {state.status === 'error' && (
-        <div className="state state-error" role="alert">
+      {query.isPending && <Skeleton label={t('about.loadingBuildInformation')} rows={4} />}
+      {query.isError && (query.error.status === 403 ? (
+        <NoPermission what={t('about.aboutBuildInformation')} permission="core.about.view" />
+      ) : (
+        <div className="state state-error" role="alert" aria-busy={query.isFetching}>
           <h2>{t('about.couldNotLoadBuild')}</h2>
-          <p>{state.error.message}</p>
-          {state.error.correlationId && <p className="muted">{t('about.correlationId')}{' '}<code>{state.error.correlationId}</code></p>}
-          <button type="button" className="btn" onClick={load}>{t('about.tryAgain')}</button>
+          <p>{query.error.message}</p>
+          {query.error.correlationId && <p className="muted">{t('about.correlationId')}{' '}<code>{query.error.correlationId}</code></p>}
+          <button type="button" className="btn" onClick={load} disabled={query.isFetching}>{query.isFetching ? t('about.loadingBuildInformation') : t('about.tryAgain')}</button>
         </div>
-      )}
+      ))}
       {d && (
         <>
           <dl className="facts">
@@ -54,20 +66,44 @@ export default function AboutPage() {
             <div><dt>{t('about.environment')}</dt><dd>{d.environment}</dd></div>
             <div><dt>{t('about.runtime')}</dt><dd>{t('about.node')}{' '}{d.node}</dd></div>
           </dl>
-          <h2>{t('about.migrationsApplied', { migrationsCount: d.migrations.length ?? '' })})</h2>
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>{t('about.migration')}</th><th>{t('about.appliedAt')}</th></tr></thead>
-              <tbody>
-                {d.migrations.map((m) => (
-                  <tr key={m.id}>
-                    <td data-label="Migration"><code>{m.id}</code></td>
-                    <td data-label="Applied at">{formatDateTime(m.appliedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <section aria-labelledby="about-migrations">
+            <h2 id="about-migrations" ref={reportTitle} tabIndex={-1}>{t('about.migrationsApplied', { migrationsCount: d.migrations.length })}</h2>
+            {d.migrations.length === 0 ? <EmptyState compact title={t('about.noMigrations')} /> : (
+              <>
+                <div className="toolbar about-migration-filters">
+                  <Field label={t('about.searchMigrations')} name="migrationSearch">
+                    <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+                  </Field>
+                  <Field label={t('about.appliedFrom')} name="migrationFrom">
+                    <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={badRange || undefined} aria-describedby={badRange ? 'about-invalid-range' : undefined} />
+                  </Field>
+                  <Field label={t('about.appliedThrough')} name="migrationTo">
+                    <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={badRange || undefined} aria-describedby={badRange ? 'about-invalid-range' : undefined} />
+                  </Field>
+                  {filtered && <button type="button" className="btn" onClick={() => { setSearch(''); setFrom(''); setTo(''); }}>{t('about.clearFilters')}</button>}
+                </div>
+                <p className="muted small">{t('about.dateScope')}</p>
+                {badRange ? <p id="about-invalid-range" role="alert" className="field-error">{t('about.invalidRange')}</p> : (
+                  <>
+                    <p role="status" data-testid="about-migration-total">{t('about.filteredTotal', { matches: rows.length, total: d.migrations.length })}</p>
+                    {rows.length === 0 ? <EmptyState compact title={t('about.noMatches')} /> : (
+                      <div className="table-wrap about-migration-table" role="region" aria-label={t('about.migrationResults')} tabIndex={0}>
+                        <table>
+                          <thead><tr><th scope="col">{t('about.migration')}</th><th scope="col">{t('about.appliedAt')}</th></tr></thead>
+                          <tbody>{rows.map((m) => (
+                            <tr key={m.id}>
+                              <td data-label={t('about.migration')}><code>{m.id}</code></td>
+                              <td data-label={t('about.appliedAt')}><time dateTime={m.appliedAt}>{formatDateTime(m.appliedAt)}</time></td>
+                            </tr>
+                          ))}</tbody>
+                        </table>
+                      </div>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </section>
         </>
       )}
     </section>
