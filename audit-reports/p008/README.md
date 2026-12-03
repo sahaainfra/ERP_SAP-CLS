@@ -25,4 +25,4 @@ The original phone capture showed the shell header covering the error-codes head
 | Tablet 768 × 1024 touch | [Before](screens/before-tablet.png) | [After](screens/after-tablet.png) | [Two matches](screens/tablet-filtered.png) |
 | Phone 360 × 740 touch | [Before](screens/before-mobile.png) | [After](screens/after-mobile.png) | [Two matches](screens/mobile-filtered.png) |
 
-Visual approval is pending. [Check results](checks.txt)
+The requester approved the visual evidence on 2026-12-03. [Check results](checks.txt)

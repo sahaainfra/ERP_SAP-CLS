@@ -26,4 +26,4 @@ Chromium used registered synthetic companies and the SYSADM shell for these capt
 | Tablet 768 × 1024 touch | [Before](screens/before-tablet.png) | [Saved](screens/tablet-saved.png) | [Conflict](screens/tablet-conflict.png) |
 | Phone 360 × 740 touch | [Before](screens/before-mobile.png) | [Saved](screens/mobile-saved.png) | [Conflict](screens/mobile-conflict.png) |
 
-One preliminary phone run failed to render during a rebuild of the test assets. Verification used the completed production build and a fresh database. Visual approval is pending. [Verification results](checks.txt)
+One preliminary phone run failed to render during a rebuild of the test assets. Verification used the completed production build and a fresh database. The requester approved the visual evidence on 2026-12-03. [Verification results](checks.txt)
