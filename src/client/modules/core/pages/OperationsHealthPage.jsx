@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import {
-  useOpsAcknowledge, useOpsAlertRules, useOpsBaseline, useOpsChangeRequest, useOpsEvaluate, useOpsFollow, useOpsForceError, useOpsSlos, useOpsSummary, useOpsTrace, useOpsTraces,
+  useOpsAcknowledge, useOpsAlertRules, useOpsBaseline, useOpsChangeRequest, useOpsEvaluate, useOpsExportTrace, useOpsFollow, useOpsForceError, useOpsSlos, useOpsSummary, useOpsTrace, useOpsTraces,
 } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, Tile, can, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import './OperationsHealthPage.css';
 
 const SLO_STATUS = { ok: ['chip-pass', 'Within objective'], at_risk: ['chip-never', 'At risk'], breached: ['chip-fail', 'Breached'], no_data: ['chip-not_applicable', 'No data yet'] };
 const tileStatus = (s) => (s === 'breached' ? 'error' : s === 'at_risk' ? 'warn' : s === 'ok' ? 'ok' : 'neutral');
@@ -21,6 +22,7 @@ function Sloes({ summary, canManage, onChange }) {
     <section aria-labelledby="slo-title">
       <h2 id="slo-title">{t('operationsHealth.serviceObjectivesForCritical')}</h2>
       <p className="muted small">{t('operationsHealth.availabilityCountsServerErrors')}</p>
+      <QueryState query={slos} what="the objective definitions" permission="core.ops.view" />
       <div className="table-wrap">
         <table>
           <caption className="sr-only">{t('operationsHealth.serviceLevelObjectivesAnd')}</caption>
@@ -55,7 +57,8 @@ function Alerts({ summary, canManage }) {
   return (
     <section aria-labelledby="alert-title">
       <h2 id="alert-title">{t('operationsHealth.alertsAndRecentIncidents')}</h2>
-      {summary.alerts.open.length === 0 && <p className="state state-warn" role="status" data-testid="no-open-alerts">{t('operationsHealth.noOpenAlertsRules', { nCount: (rules.data ?? []).filter((r) => r.enabled).length ?? '' })}</p>}
+      {ack.isError && <p role="alert" className="field-error">{ack.error.message}</p>}
+      {summary.alerts.open.length === 0 && <p className="state state-warn" role="status" data-testid="no-open-alerts">{rules.data ? t('operationsHealth.noOpenAlertsRules', { nCount: rules.data.filter((r) => r.enabled).length }) : t('operationsHealth.noOpenAlerts')}</p>}
       {summary.alerts.recent.length > 0 && (
         <div className="table-wrap">
           <table>
@@ -70,7 +73,7 @@ function Alerts({ summary, canManage }) {
                   <td data-label="What happened">{a.message}</td>
                   <td data-label="Told">{a.notified.length === 0 ? '-' : a.notified.map((n) => `${n.channel}: ${n.status.replace('_', ' ')}`).join(', ')}</td>
                   <td data-label="State">{a.status === 'OPEN' ? (a.acknowledgedBy ? `Open, seen by ${a.acknowledgedBy}` : t('operationsHealth.open')) : `Resolved ${formatDateTime(a.resolvedAt)}`}</td>
-                  <td data-label="Acknowledge">{a.status === 'OPEN' && !a.acknowledgedBy && <button type="button" className="btn btn-small" disabled={!canManage || ack.isPending} onClick={() => ack.mutate(a.id)}>{t('operationsHealth.acknowledge')}</button>}</td>
+                  <td data-label="Acknowledge">{a.status === 'OPEN' && !a.acknowledgedBy && <button type="button" className="btn btn-small" aria-busy={ack.isPending && ack.variables === a.id} disabled={!canManage || ack.isPending} onClick={() => ack.mutate(a.id)}>{t('operationsHealth.acknowledge')}</button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -117,23 +120,34 @@ function RuleList({ canManage, onChange }) {
 function Waterfall({ traceId }) {
   const tt = useT('core');
   const trace = useOpsTrace(traceId);
+  const download = useOpsExportTrace();
   if (trace.isPending) return <p className="muted">{tt('operationsHealth.loadingTrace')}</p>;
-  if (trace.isError) return <p className="field-error" role="alert">{trace.error.message}</p>;
+  if (trace.isError) return <QueryState query={trace} what="the trace" permission="core.ops.view" />;
   const t = trace.data;
   const total = Math.max(1, t.durationMs);
   return (
     <div data-testid="waterfall">
-      <p className="muted small">{tt('operationsHealth.trace')}{' '}<code>{t.traceId}</code>, {t.spans.length}{' '}{tt('operationsHealth.spansMsExport', { durationMs: t.durationMs ?? '' })}{' '}<a href={`/api/v1/core/ops/traces/${t.traceId}/otlp`} target="_blank" rel="noreferrer">{tt('operationsHealth.otlpJson')}</a></p>
-      <ul className="plain">
-        {t.spans.map((s) => (
-          <li key={s.spanId}>
-            <span className="small">{s.name} ({s.kind}) {s.durationMs}{' '}{tt('operationsHealth.ms')}{' '}{s.status === 'error' ? tt('operationsHealth.failed') : ''}</span>
-            <div style={{ background: 'var(--erp-color-status-neutral-bg)', borderRadius: 3, height: 8 }} aria-hidden="true">
-              <div style={{ marginLeft: `${Math.min(99, (s.offsetMs / total) * 100)}%`, width: `${Math.max(1, Math.min(100, (s.durationMs / total) * 100))}%`, height: 8, borderRadius: 3, background: s.status === 'error' ? 'var(--erp-color-status-error-solid)' : 'var(--erp-color-status-success-solid)' }} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <p className="muted small">{tt('operationsHealth.trace')}{' '}<code>{t.traceId}</code>, {t.spans.length}{' '}{tt('operationsHealth.spansMsExport', { durationMs: t.durationMs ?? '' })}{' '}<button type="button" className="btn" disabled={download.isPending} aria-busy={download.isPending} onClick={() => download.mutate(t.traceId)}>{tt('operationsHealth.otlpJson')}</button></p>
+      {download.isError && <p role="alert" className="field-error">{download.error.message}</p>}
+      <div className="table-wrap">
+        <table>
+          <caption className="sr-only">{tt('operationsHealth.waterfall')}</caption>
+          <thead><tr><th>{tt('operationsHealth.span')}</th><th>{tt('operationsHealth.offset')}</th><th>{tt('operationsHealth.duration')}</th><th>{tt('operationsHealth.status')}</th><th>{tt('operationsHealth.timeline', { ms: t.durationMs })}</th></tr></thead>
+          <tbody>{t.spans.map(span => (
+            <tr key={span.spanId}>
+              <td data-label={tt('operationsHealth.span')}>{span.name} ({span.kind})</td>
+              <td data-label={tt('operationsHealth.offset')}>{ms(span.offsetMs)}</td>
+              <td data-label={tt('operationsHealth.duration')}>{ms(span.durationMs)}</td>
+              <td data-label={tt('operationsHealth.status')}>{span.status}</td>
+              <td data-label={tt('operationsHealth.timeline', { ms: t.durationMs })}>
+                <div className="health-track" aria-hidden="true">
+                  <span className={span.status === 'error' ? 'health-span-error' : ''} style={{ left: `${100 * span.offsetMs / total}%`, width: `${100 * span.durationMs / total}%` }} />
+                </div>
+              </td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -147,7 +161,7 @@ function Traces() {
     <details className="card">
       <summary><strong>{tt('operationsHealth.recentTraces')}</strong></summary>
       <label className="field field-inline"><span>{tt('operationsHealth.show')}</span>
-        <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{tt('operationsHealth.allTraces')}</option><option value="error">{tt('operationsHealth.failedOnly')}</option></select>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setOpen(''); }}><option value="">{tt('operationsHealth.allTraces')}</option><option value="error">{tt('operationsHealth.failedOnly')}</option></select>
       </label>
       <QueryState query={traces} what="traces" permission="core.ops.view" />
       {traces.data?.length === 0 && <p className="muted">{tt('operationsHealth.noTracesHeldThey')}</p>}
@@ -168,7 +182,7 @@ function Traces() {
           </table>
         </div>
       )}
-      {open && <Waterfall traceId={open} />}
+      {open && <Waterfall key={open} traceId={open} />}
     </details>
   );
 }
@@ -199,7 +213,7 @@ function Follow({ initial }) {
               <tbody>{f.data.logs.map((l, i) => <tr key={i}><td data-label="Time">{l.time}</td><td data-label="Level">{l.level}</td><td data-label="Message">{l.msg}{l.error ? ` - ${l.error}` : ''}</td></tr>)}</tbody>
             </table>
           </div>
-          {f.data.traces[0] && <Waterfall traceId={f.data.traces[0].traceId} />}
+          {f.data.traces[0] && <Waterfall key={f.data.traces[0].traceId} traceId={f.data.traces[0].traceId} />}
         </div>
       )}
     </section>
@@ -280,31 +294,35 @@ export default function OperationsHealthPage({ session }) {
     try {
       await forceError.mutateAsync();
     } catch (err) {
-      setForced(err.correlationId ?? '');
+      if (err.status === 500 && err.correlationId) setForced(err.correlationId);
     }
   };
 
   const i = target?.item;
   return (
-    <section aria-labelledby="page-title">
+    <section className="ops-health" aria-labelledby="page-title">
       <nav aria-label={t('operationsHealth.breadcrumb')} className="breadcrumb">{t('operationsHealth.administrationOperationsOperationsHealth')}</nav>
-      <PageHeader id="page-title" title={t('operationsHealth.operationsHealth')} actions={<><button type="button" className="btn" disabled={!canManage || evaluate.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={() => evaluate.mutate()}>{t('operationsHealth.checkAlertsNow')}</button></>} subtitle={<>{t('operationsHealth.refreshesEvery10Seconds')}{' '}<Link to="/admin/operations">{t('operationsHealth.eventsJobsMonitor')}</Link></>} />
+      <PageHeader id="page-title" title={t('operationsHealth.operationsHealth')} actions={<><button type="button" className="btn" disabled={!canManage || evaluate.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={() => evaluate.mutate()}>{t('operationsHealth.checkAlertsNow')}</button></>} subtitle={<>{t('operationsHealth.refreshesEvery10Seconds')}{' '}{can(session, 'core.events.view') && <Link to="/admin/operations">{t('operationsHealth.eventsJobsMonitor')}</Link>}</>} />
+      {evaluate.isError && <p className="field-error" role="alert">{evaluate.error.message}</p>}
+      <p role="status" className="notice">{evaluate.isPending ? t('operationsHealth.checking') : evaluate.isSuccess ? t('operationsHealth.checked') : ''}</p>
       <p role="status" className="notice">{notice}</p>
       <QueryState query={summary} what="operations health" permission="core.ops.view" />
       {s && (
         <>
+
           <KpiRow role="group" aria-label={t('operationsHealth.keyFigures')}>
             <Tile label={t('operationsHealth.requestsPerMinute5')} value={s.http.last5m.perMinute} testId="tile-rpm" />
-            <Tile label={t('operationsHealth.serverErrors5Min')} value={`${s.http.last5m.errorRatePct}%`} status={s.http.last5m.serverErrors > 0 ? 'error' : 'ok'} hint={`${s.http.last5m.serverErrors} of ${s.http.last5m.requests}`} testId="tile-errors" />
+            <Tile label={t('operationsHealth.serverErrors5Min')} value={s.http.last5m.requests ? pct(s.http.last5m.errorRatePct) : t('operationsHealth.noData')} status={!s.http.last5m.requests ? 'neutral' : s.http.last5m.serverErrors > 0 ? 'error' : 'ok'} hint={`${s.http.last5m.serverErrors} of ${s.http.last5m.requests}`} testId="tile-errors" />
             <Tile label={t('operationsHealth.latencyP955Min')} value={ms(s.http.last5m.p95)} hint={`p50 ${ms(s.http.last5m.p50)}`} testId="tile-p95" />
             <Tile label={t('operationsHealth.openAlerts')} value={s.alerts.open.length} status={s.alerts.open.length > 0 ? 'error' : 'ok'} testId="tile-alerts" />
             <Tile label={t('operationsHealth.eventsWaiting')} value={s.system.queues.outboxUnpublished} status={s.system.queues.outboxUnpublished > 100 ? 'warn' : 'ok'} testId="tile-outbox" />
-            <Tile label={t('operationsHealth.deadLetters')} value={s.system.queues.deadLetters} status={s.system.queues.deadLetters > 0 ? 'error' : 'ok'} to="/admin/operations/dead-letters" testId="tile-dlq" />
-            <Tile label={t('operationsHealth.jobsQueuedRunning')} value={`${s.system.queues.jobsQueued} / ${s.system.queues.jobsRunning}`} to="/admin/operations/jobs" testId="tile-jobs" />
+            <Tile label={t('operationsHealth.deadLetters')} value={s.system.queues.deadLetters} status={s.system.queues.deadLetters > 0 ? 'error' : 'ok'} to={can(session, 'core.events.view') ? '/admin/operations/dead-letters' : undefined} testId="tile-dlq" />
+            <Tile label={t('operationsHealth.jobsQueuedRunning')} value={`${s.system.queues.jobsQueued} / ${s.system.queues.jobsRunning}`} hint={t('operationsHealth.jobScope')} to={can(session, 'core.jobs.view') ? '/admin/operations/jobs' : undefined} testId="tile-jobs" />
             <Tile label={t('operationsHealth.database')} value={`${s.system.database.sizeMb} MB`} hint={`${s.system.database.queries} queries, ${s.system.database.slowQueries} slow`} testId="tile-db" />
-            <Tile label={t('operationsHealth.diskFree')} value={s.system.disk ? `${s.system.disk.freePct}%` : '-'} status={s.system.disk && s.system.disk.freePct < 15 ? 'error' : 'ok'} testId="tile-disk" />
+            <Tile label={t('operationsHealth.diskFree')} value={s.system.disk ? `${s.system.disk.freePct}%` : '-'} status={!s.system.disk ? 'neutral' : s.system.disk.freePct < 15 ? 'error' : 'ok'} testId="tile-disk" />
             <Tile label={t('operationsHealth.browserErrors1H')} value={s.clientReports.lastHour.js_error ?? 0} status={(s.clientReports.lastHour.js_error ?? 0) > 0 ? 'warn' : 'ok'} hint={`${s.clientReports.lastHour.api_failure ?? 0} failed calls`} testId="tile-browser" />
           </KpiRow>
+          <p className="muted small">{t('operationsHealth.generatedUptime', { generatedAt: formatDateTime(s.generatedAt) })}{' '}{Math.round(s.process.uptimeSeconds / 60)}{' '}{t('operationsHealth.minMemoryMbEvent', { rssMb: s.process.rssMb ?? '', eventLoopLagMs: s.process.eventLoopLagMs ?? '' })}</p>
           <KpiRow role="group" aria-label={t('operationsHealth.objectivesAtAGlance')}>
             {s.slos.filter((x) => x.enabled).map((x) => <Tile key={x.journey} label={x.label} value={SLO_STATUS[x.status][1]} status={tileStatus(x.status)} />)}
           </KpiRow>
@@ -345,33 +363,36 @@ export default function OperationsHealthPage({ session }) {
           <section aria-labelledby="diag-title" className="card">
             <h2 id="diag-title">{t('operationsHealth.testTheTrail')}</h2>
             <p className="muted small">{t('operationsHealth.failsOnPurposeWith')}</p>
-            <button type="button" className="btn" disabled={!canManage || forceError.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={runForce}>{t('operationsHealth.forceATestError')}</button>
+            <button type="button" className="btn" aria-busy={forceError.isPending} disabled={!canManage || forceError.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={runForce}>{t('operationsHealth.forceATestError')}</button>
+            {forceError.isError && !forced && <p className="field-error" role="alert">{forceError.error.message}</p>}
             {forced && <p role="status" data-testid="forced-id">{t('operationsHealth.testErrorRaisedCorrelation')}{' '}<code>{forced}</code></p>}
           </section>
-          <p className="muted small">{t('operationsHealth.generatedUptime', { generatedAt: formatDateTime(s.generatedAt) })}{' '}{Math.round(s.process.uptimeSeconds / 60)}{' '}{t('operationsHealth.minMemoryMbEvent', { rssMb: s.process.rssMb ?? '', eventLoopLagMs: s.process.eventLoopLagMs ?? '' })}</p>
+
         </>
       )}
 
       <FormDialog dialogRef={dialog} title={target?.kind === 'alert_rule' ? `Request a change to ${i?.code}` : `Request a change to ${i?.label}`} error={error} busy={change.isPending} submitLabel="Request change" onSubmit={submitChange}>
-        <p className="muted">{t('operationsHealth.theSystemAdministratorMust')}</p>
-        {target?.kind === 'alert_rule' && i && (
-          <>
-            <Field label={`Threshold (${i.unit})`} name="threshold" error={error}><input name="threshold" type="number" min="0" defaultValue={i.threshold} /></Field>
-            <Field label={t('operationsHealth.windowMinutes')} name="windowMinutes" error={error}><input name="windowMinutes" type="number" min="1" defaultValue={i.windowMinutes} /></Field>
-            <fieldset><legend>{t('operationsHealth.tell')}</legend>
-              <label className="check"><input name="ch_email" type="checkbox" defaultChecked={i.channels.includes('email')} />{' '}{t('operationsHealth.email')}</label>
-              <label className="check"><input name="ch_whatsapp" type="checkbox" defaultChecked={i.channels.includes('whatsapp')} />{' '}{t('operationsHealth.whatsapp')}</label>
-            </fieldset>
-          </>
-        )}
-        {target?.kind === 'slo' && i && (
-          <>
-            <Field label={t('operationsHealth.targetLatencyMs')} name="targetLatencyMs" error={error}><input name="targetLatencyMs" type="number" min="10" defaultValue={i.targetLatencyMs} /></Field>
-            <Field label={t('operationsHealth.targetAvailability')} name="targetAvailabilityPct" error={error}><input name="targetAvailabilityPct" type="number" min="50" max="100" step="0.01" defaultValue={i.targetAvailabilityBp / 100} /></Field>
-            <Field label={t('operationsHealth.windowDays')} name="windowDays" error={error}><input name="windowDays" type="number" min="1" max="90" defaultValue={i.windowDays} /></Field>
-          </>
-        )}
-        {i && <label className="check"><input name="enabled" type="checkbox" defaultChecked={i.enabled} />{' '}{t('operationsHealth.enabled')}</label>}
+        <div key={target?.item?.journey ?? target?.item?.code}>
+          <p className="muted">{t('operationsHealth.theSystemAdministratorMust')}</p>
+          {target?.kind === 'alert_rule' && i && (
+            <>
+              <Field label={`Threshold (${i.unit})`} name="threshold" error={error}><input name="threshold" type="number" min="0" defaultValue={i.threshold} /></Field>
+              <Field label={t('operationsHealth.windowMinutes')} name="windowMinutes" error={error}><input name="windowMinutes" type="number" min="1" defaultValue={i.windowMinutes} /></Field>
+              <fieldset><legend>{t('operationsHealth.tell')}</legend>
+                <label className="check"><input name="ch_email" type="checkbox" defaultChecked={i.channels.includes('email')} />{' '}{t('operationsHealth.email')}</label>
+                <label className="check"><input name="ch_whatsapp" type="checkbox" defaultChecked={i.channels.includes('whatsapp')} />{' '}{t('operationsHealth.whatsapp')}</label>
+              </fieldset>
+            </>
+          )}
+          {target?.kind === 'slo' && i && (
+            <>
+              <Field label={t('operationsHealth.targetLatencyMs')} name="targetLatencyMs" error={error}><input name="targetLatencyMs" type="number" min="10" defaultValue={i.targetLatencyMs} /></Field>
+              <Field label={t('operationsHealth.targetAvailability')} name="targetAvailabilityPct" error={error}><input name="targetAvailabilityPct" type="number" min="50" max="100" step="0.01" defaultValue={i.targetAvailabilityBp / 100} /></Field>
+              <Field label={t('operationsHealth.windowDays')} name="windowDays" error={error}><input name="windowDays" type="number" min="1" max="90" defaultValue={i.windowDays} /></Field>
+            </>
+          )}
+          {i && <label className="check"><input name="enabled" type="checkbox" defaultChecked={i.enabled} />{' '}{t('operationsHealth.enabled')}</label>}
+        </div>
       </FormDialog>
     </section>
   );

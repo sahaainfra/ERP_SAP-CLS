@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { saveBlob } from '../../../platform/documents/api.js';
 import { api } from '../../../platform/api/index.js';
 import { queryKeys } from '../../../platform/query/keys.js';
 import { lowBandwidthSaves } from '../../../platform/device/lowBandwidth.js';
@@ -320,6 +321,13 @@ export const useOpsTraces = ({ status = '' } = {}) =>
 
 export const useOpsTrace = (traceId) =>
   useQuery({ queryKey: queryKeys.core.observe.trace(traceId), queryFn: async () => (await api.get(`/core/ops/traces/${traceId}`)).data, enabled: Boolean(traceId), retry: false });
+
+export const useOpsExportTrace = () => useMutation({
+  mutationFn: async (traceId) => {
+    const trace = await api.get(`/core/ops/traces/${encodeURIComponent(traceId)}/otlp`);
+    await saveBlob(JSON.stringify(trace), 'application/json', `trace-${traceId}.json`);
+  },
+});
 
 export const useOpsFollow = (correlationId) =>
   useQuery({ queryKey: queryKeys.core.observe.follow(correlationId), queryFn: async () => (await api.get(`/core/ops/follow?correlationId=${encodeURIComponent(correlationId)}`)).data, enabled: Boolean(correlationId), retry: false });

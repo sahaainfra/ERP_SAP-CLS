@@ -1,0 +1,30 @@
+.ops-health :is(button, select, summary, input:not([type=checkbox]), .check) {
+  min-height: 44px;
+}
+.ops-health summary {
+  align-content: center;
+}
+.ops-health td, .ops-health code {
+  overflow-wrap: anywhere;
+}
+.health-track {
+  position: relative;
+  height: 8px;
+  min-width: 5rem;
+  overflow: hidden;
+  background: var(--erp-color-status-neutral-bg);
+}
+.health-track span {
+  position: absolute;
+  height: 100%;
+  min-width: 1px;
+  background: var(--erp-color-status-success-solid);
+}
+.health-track .health-span-error {
+  background: var(--erp-color-status-error-solid);
+}
+.ops-health .notice:empty {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
