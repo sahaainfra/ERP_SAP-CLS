@@ -734,12 +734,12 @@ paths:
   /api/v1/bi/governed/query:
     post:
       summary: 'POST /bi/governed/query: needs the permission bill.client_bill.view,bill.sub_bill.view,qa.snag.view; scope project'
-      description: 'Generated from the route policy. Rate class read; send an Idempotency-Key. The input is defined by biGovernedQuery in the module''s validators.'
+      description: 'Generated from the route policy. Rate class read; audited; send an Idempotency-Key. The input is defined by biGovernedQuery in the module''s validators.'
       x-erp-guard: permission
       x-erp-permission: bill.client_bill.view,bill.sub_bill.view,qa.snag.view
       x-erp-scope: project
       x-erp-rate: read
-      x-erp-audited: false
+      x-erp-audited: true
       x-erp-validator: biGovernedQuery
       parameters:
         - { name: Idempotency-Key, in: header, required: false, schema: { type: string, minLength: 8, maxLength: 128 } }
@@ -849,12 +849,12 @@ paths:
   /api/v1/bi/governed/reports/{id}/run:
     post:
       summary: 'POST /bi/governed/reports/:id/run: needs the permission bill.client_bill.view,bill.sub_bill.view,qa.snag.view; scope project'
-      description: 'Generated from the route policy. Rate class read; send an Idempotency-Key. The input is defined by biGovernedRun in the module''s validators.'
+      description: 'Generated from the route policy. Rate class read; audited; send an Idempotency-Key. The input is defined by biGovernedRun in the module''s validators.'
       x-erp-guard: permission
       x-erp-permission: bill.client_bill.view,bill.sub_bill.view,qa.snag.view
       x-erp-scope: project
       x-erp-rate: read
-      x-erp-audited: false
+      x-erp-audited: true
       x-erp-validator: biGovernedRun
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }

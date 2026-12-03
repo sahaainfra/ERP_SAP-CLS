@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
+import { evidence } from './output.js';
 import { trackPageRequests } from './page-requests.js';
 
 // Development-header mode (port 3100). Part 03.09, FR-06 and T-03: the axe engine scans the component gallery and the key pages against WCAG 2.1 A and
@@ -131,3 +133,27 @@ test('FR-05 focus returns to what opened the palette, a person who asked for les
   expect(ring.width).toBeGreaterThanOrEqual(2);
 });
 
+test('role-specific floorplans fit the shell and pass the accessibility scan', async ({ browser, request }, info) => {
+  test.setTimeout(180_000);
+  const pm = 'floorplan-pm';
+  const w = await world(request, pick(info, 'PILOTD', 'PILOTM'), pm);
+  const fixtures = [
+    ['list', 'PM', '/admin/sample-requests', 'Sample Material Requests'],
+    ['object', 'PM', `/admin/sample-requests?open=${w.request.id}`, null],
+    ['form', 'SYSADM', '/admin/design-system/forms', 'Form Components'],
+    ['overview', 'PM', '/admin/sample-requests/overview', 'Requests Overview'],
+    ['worklist', 'PM', '/approvals', 'My Approvals'],
+    ['report', 'ITADM', '/admin/migration', 'Screen Migration Tracker'],
+  ];
+  for (const [pattern, role, route, heading] of fixtures) {
+    await test.step(`${role} · ${pattern}`, async () => {
+      const page = await open(browser, info, w.company, role, role === 'PM' ? pm : `floorplan-${role}`, route);
+      if (heading) await ready(page, heading);
+      else await expect(page.getByTestId('op-header')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      expect(await scan(page, pattern)).toEqual([]);
+      await page.screenshot({ path: join(evidence('docs/erp/screenshots/floorplans'), `${pattern}-${role}-${info.project.name}.png`), animations: 'disabled' });
+      await page.context().close();
+    });
+  }
+});

@@ -1,0 +1,139 @@
+100644 blob b0579d402148bef5ecf59a6ab24bd69550206a68	e2e/pages.js
+100644 blob 84bf308b3dc2e35231ec4db0f1c057133227a364	src/client/design-tokens.css
+100644 blob 2730fd292609cad56d8128cdc8a6c4669c72a466	tests/migration-api.test.js
+Baseline tracker 755 registered 756 missing: /bi/governed
+After migration and repeat: 756 matched routes.
+Existing independent tracker record survives upgrade and rollback.
+✔ the rule finds lengths written as values in style objects and style strings, and leaves tokens, 0 and 1 px alone (111.206714ms)
+✔ the stylesheet scan finds literal colours and px values outside comments and token definitions (1.064493ms)
+✔ the ratchet: no file has more literal colours or lengths than the baseline, and no new file brings any (15610.417268ms)
+✔ the compare logic: more is worse, fewer is better, a new file with literals is worse (0.622707ms)
+✔ every --erp- variable the client reads is defined by the tokens or a stylesheet (53.74205ms)
+✔ T-01 BR-02 every text and background pair in every theme meets WCAG AA; the high-contrast theme meets AAA (18.54703ms)
+✔ FR-01 AC-01 the CSS variables and the Tailwind preset are generated from the one JSON source and are in step with it (8.491493ms)
+✔ FR-01 the scales: brand colours, an eight-hue chart palette, type from caption 12 to display 32, a 4-point spacing grid, radius, shadows, layers and motion (0.555447ms)
+✔ FR-06 status semantics: one tone for each kind of status (0.339822ms)
+✔ FR-05 the icon registry: every key resolves to one glyph of the chosen set, or to an original construction drawing (150.10198ms)
+✔ T-03 BR-01 the lint rule flags a hard-coded colour and leaves tokens alone (113.779376ms)
+✔ BR-01 the stylesheets of the client use tokens only (3.035569ms)
+✔ AC-01 FR-01 FR-06 every page the client registers has a row, with a page type, an owner and a status; nothing else is tracked (6401.825139ms)
+✔ AC-04 who sees and who signs: the tracker is for SYSADM, ITADM and the project controls manager; a project manager has no access (3355.600082ms)
+✔ BR-02 AC-02 a page is verified by its owner, not by the person who migrated it, and not while a High or Critical defect is open; a module is signed off as a whole (3563.62905ms)
+✔ T-03 FR-04 AC-05 the old address of a page is a redirect that another system administrator approves; an address of a real page is refused (2701.360795ms)
+✔ FR-07 the export honours the filters and is audited; an idempotent replay of a sign-off changes nothing twice (3342.825221ms)
+✔ T-01 three roles see exactly the entries their permissions and flags allow; the technical console stays out of business groups (3253.317396ms)
+✔ BR-01 AC-02 every page has a permission key but Home and Profile; the registry holds every application page once (2949.65984ms)
+✔ T-02 the registry and its changes are for the system administrator; a forbidden page is refused by the API as well as hidden (4402.780604ms)
+✔ AC-05 a registry change is a request another administrator approves, then audited with old and new values; mistakes are refused (3682.436138ms)
+✔ AC-05 settings export and import: import only raises requests, unchanged and unknown entries are reported (3581.017023ms)
+✔ FR-06 favourites: pages and records, only what the person may open, their own, in the order they set (3177.027808ms)
+✔ FR-06 recent records: newest first, one entry per record, only records the person can open (2844.033087ms)
+✔ T-03 FR-03 the working context: choices come from the person's scope, are remembered per person, and wrong ones are refused (2909.291494ms)
+✔ FR-06 the launchpad gathers tiles by role, favourites, recent records and what is waiting; the bell counts approvals for the approver (3172.16766ms)
+✔ PACK-07 recent working contexts: newest first, at most five, a repeat moves up, per person and company, and only what is still in scope (2782.181794ms)
+✔ FR-05 breadcrumbs name Home, the group and the page; titles follow one pattern (6.054273ms)
+✔ FR-08 a route guard says why a page cannot be drawn: permission, flag, context, or no such page (0.879794ms)
+✔ FR-07 search ranks label starts, label contains, keywords and groups; shortcuts map one letter to a page (14.561689ms)
+✔ FR-02 FR-09 the sidebar holds the business groups only, on phones without the pages hidden there; the console and account stay apart (0.492071ms)
+✔ a person still being onboarded sees the welcome page and the pages onboarding allows; everyone else does not see the welcome page (0.294393ms)
+✔ FR-07 a page is found by the name the screen shows: its Hindi and Telugu names and its group in those languages (0.560173ms)
+✔ U-02 a rupee figure is shortened in lakh and crore, the exact amount is kept (1.442091ms)
+✔ U-02 the trend against the previous period says which way and whether that is good (1.019895ms)
+✔ U-07 every kind of key figure has a semantic icon in the registry, with a glyph the icon map draws (0.977081ms)
+✔ U-08 one chart theme: the UI v3 colours, Indian numbers, an empty state (14.326665ms)
+✔ FR-03 erp/kpi-in-form-grid refuses a figure in the form grid, also through a map, and allows a KpiRow (149.683269ms)
+✔ FR-03 erp/page-header-required refuses an <h1> of the page's own (7.897708ms)
+✔ T-01 T-02 no client file draws its own <h1> or lays a key figure out in the form grid (11221.658917ms)
+✔ U-03 "View all" of a dashboard card keeps the dashboard's project and site (4.197198ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51189.878043
+[WebServer] (node:8171) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 36 tests using 1 worker
+
+(node:8198) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (light) (24.4s)
+  ✓   2 [desktop] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (dark) (22.1s)
+  ✓   3 [desktop] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (high-contrast) (16.3s)
+  ✓   4 [desktop] › e2e/a11y.spec.js:76:1 › FR-06 the key pages have no serious or critical findings (1.0m)
+  ✓   5 [desktop] › e2e/a11y.spec.js:96:1 › FR-06 the open palette and the shortcut list have no serious or critical findings, and a dialog traps focus and returns it (5.4s)
+  ✓   6 [desktop] › e2e/a11y.spec.js:113:1 › FR-05 focus returns to what opened the palette, a person who asked for less motion gets none, and the focus ring is visible (2.5s)
+  ✓   7 [desktop] › e2e/a11y.spec.js:138:1 › role-specific floorplans fit the shell and pass the accessibility scan (32.7s)
+  ✓   8 [desktop] › e2e/migration.spec.js:30:1 › FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect blocks verification, the owner verifies, the module is signed off, the export (5.7s)
+  ✓   9 [desktop] › e2e/migration.spec.js:95:1 › T-03 FR-04 an old address leads to its page with its query and fragment, after another administrator approves it; an unknown address goes Home (5.4s)
+  -  10 [desktop] › e2e/migration.spec.js:123:1 › FR-06 the tracker on a phone: progress, chart, filters and the table fit the screen and open a page's details
+  ✓  11 [desktop] › e2e/shell.spec.js:64:1 › T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups (2.4s)
+  ✓  12 [desktop] › e2e/shell.spec.js:100:1 › T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403 (1.3s)
+  ✓  13 [desktop] › e2e/shell.spec.js:116:1 › T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work (3.6s)
+  ✓  14 [desktop] › e2e/shell.spec.js:170:1 › FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver (3.2s)
+  ✓  15 [desktop] › e2e/shell.spec.js:215:1 › FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu (3.9s)
+  -  16 [desktop] › e2e/shell.spec.js:280:1 › FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu
+  ✓  17 [desktop] › e2e/shell.spec.js:304:1 › AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow (11.2s)
+  ✓  18 [desktop] › e2e/shell.spec.js:374:1 › PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person (2.4s)
+(node:11887) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  19 [mobile] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (light) (13.8s)
+  ✓  20 [mobile] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (dark) (13.9s)
+  ✓  21 [mobile] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (high-contrast) (13.6s)
+  ✓  22 [mobile] › e2e/a11y.spec.js:76:1 › FR-06 the key pages have no serious or critical findings (48.4s)
+  ✓  23 [mobile] › e2e/a11y.spec.js:96:1 › FR-06 the open palette and the shortcut list have no serious or critical findings, and a dialog traps focus and returns it (3.2s)
+  ✓  24 [mobile] › e2e/a11y.spec.js:113:1 › FR-05 focus returns to what opened the palette, a person who asked for less motion gets none, and the focus ring is visible (2.3s)
+  ✓  25 [mobile] › e2e/a11y.spec.js:138:1 › role-specific floorplans fit the shell and pass the accessibility scan (26.0s)
+  -  26 [mobile] › e2e/migration.spec.js:30:1 › FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect blocks verification, the owner verifies, the module is signed off, the export
+  ✓  27 [mobile] › e2e/migration.spec.js:95:1 › T-03 FR-04 an old address leads to its page with its query and fragment, after another administrator approves it; an unknown address goes Home (5.8s)
+  ✓  28 [mobile] › e2e/migration.spec.js:123:1 › FR-06 the tracker on a phone: progress, chart, filters and the table fit the screen and open a page's details (1.9s)
+  ✓  29 [mobile] › e2e/shell.spec.js:64:1 › T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups (2.4s)
+  ✓  30 [mobile] › e2e/shell.spec.js:100:1 › T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403 (1.1s)
+  ✓  31 [mobile] › e2e/shell.spec.js:116:1 › T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work (2.7s)
+  ✓  32 [mobile] › e2e/shell.spec.js:170:1 › FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver (8.4s)
+  ✓  33 [mobile] › e2e/shell.spec.js:215:1 › FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu (2.8s)
+  ✓  34 [mobile] › e2e/shell.spec.js:280:1 › FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu (1.1s)
+  -  35 [mobile] › e2e/shell.spec.js:304:1 › AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow
+  ✓  36 [mobile] › e2e/shell.spec.js:374:1 › PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person (1.7s)
+
+  4 skipped
+  32 passed (6.2m)
+
+> erp-sap-cls@0.1.0 erp:regression
+> node scripts/regression.mjs --only ui-page-audit,design-tokens,icon-map,nav-check,pg-baseline
+
+PASS  PostgreSQL baseline schema current with the migrations, everything translated (PACK-55) (4093 ms)
+PASS  Design tokens and icon map generated from their sources; contrast passes (part 03.01) (38 ms)
+PASS  UI page audit matches registered pages (301 ms)
+PASS  Icon map generated from the icon registry (part 03.01) (88 ms)
+PASS  Navigation registry: every page has an entry, every entry a page (part 03.05) (2553 ms)
+
+Regression PASSED. Report: /tmp/w03-checkout/reports/regression
+Migration check OK: every migration applies, reverses cleanly and re-applies.
+Schema-diff OK: 809 locked objects unchanged, 4193 new.
+/admin/sample-requests
+/admin/design-system/forms
+/admin/sample-requests/overview
+/approvals
+/admin/migration
+/bi/governed
+[WebServer] (node:15423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:15450) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › e2e/ui-v3.spec.js:51:1 › T-01 T-02 T-03 T-04 every registered page has the page header, no key figure in a form grid, and fits the screen (14.1s)
+(node:15620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [mobile] › e2e/ui-v3.spec.js:51:1 › T-01 T-02 T-03 T-04 every registered page has the page header, no key figure in a form grid, and fits the screen (12.7s)
+
+  2 passed (48.0s)
