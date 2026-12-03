@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
+import { evidence } from './output.js';
 import { menu } from './shell-helpers.js';
 
 test.use({ serviceWorkers: 'block' });
@@ -47,6 +48,13 @@ test('Connectors: create by request, approve, test, send a sample through the ab
   await page.locator('input[name=secret_api_key]').fill(KEY);
   await page.locator('input[name=enabled]').check();
   await page.locator('textarea[name=reason]').fill('office email for notices');
+  const codeField = page.locator('input[name=code]');
+  await codeField.fill('Bad code');
+  await page.getByRole('button', { name: 'Request connector' }).click();
+  await expect(codeField).toBeFocused();
+  expect(await codeField.evaluate((input) => input.validity.patternMismatch)).toBe(true);
+  await expect(page.locator('textarea[name=reason]')).toHaveValue('office email for notices');
+  await codeField.fill(code);
   await page.getByRole('button', { name: 'Request connector' }).click();
 
   const row = page.getByTestId(`connector-${code}`);
@@ -113,19 +121,57 @@ test('Connectors: create by request, approve, test, send a sample through the ab
 test('Connector configuration: a change and a key rotation are requests; the connector can be switched off at once', async ({ page, request }, info) => {
   const companyId = String((await isolatedCompany(page.request, 'HUB', info)).id);
   const code = 'mail.' + companyId;
-  await request.post('/api/v1/core/connectors', { headers: headers('ITADM', companyId, 'e2e-itadm'), data: { code, type: 'email', name: 'Config mail', provider: 'sandbox', config: { fromAddress: 'noreply@example.com' }, secrets: { api_key: KEY }, enabled: true, reason: 'set up for the test' } }).then((r) => expect(r.status()).toBe(201));
+  await request.post('/api/v1/core/connectors', { headers: headers('ITADM', companyId, 'e2e-itadm'), data: { code, type: 'email', name: 'Config mail', provider: 'sandbox', config: { fromAddress: 'noreply@example.com', allowedIps: '192.0.2.8' }, secrets: { api_key: KEY }, enabled: true, reason: 'set up for the test' } }).then((r) => expect(r.status()).toBe(201));
   await approvePending(request, companyId, code);
 
   await open(page, 'ITADM', '/admin/integrations', companyId, 'e2e-itadm');
   await page.getByTestId(`connector-${code}`).getByRole('link', { name: code }).click();
+  const form = page.getByRole('form', { name: 'Change connector' });
+  const submit = form.getByRole('button', { name: 'Request change' });
+  const reason = form.locator('textarea[name=reason]');
+  const expiry = form.locator('input[name=expiry_api_key]');
+  const writes = [];
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && req.url().endsWith('/change-requests')) writes.push(req.postDataJSON().changes);
+  });
+  await reason.fill('Review current configuration');
+  await submit.click();
+  await expect(page.getByTestId('config-notice')).toHaveText('No settings have changed.');
+  expect(writes).toEqual([]);
+  await expect(expiry).toBeDisabled();
+  await page.getByRole('button', { name: 'Test connection', exact: true }).click();
+  await expect(page.getByTestId('config-notice')).toContainText('connection: works');
+  await form.locator('[name=cfg_fromAddress]').fill('updated@example.com');
   await page.locator('input[name=rateLimitPerMinute]').fill('120');
   await page.locator('input[name=secret_api_key]').fill('rotated-key-ZZZ-123456');
   await page.locator('form[aria-label="Change connector"] textarea[name=reason]').fill('raise the limit and rotate the key');
-  await page.getByRole('button', { name: 'Request change' }).click();
+  await expect(expiry).toBeEnabled();
+  await expiry.fill('2035-12-31');
+  await page.route('**/connectors/*/change-requests', (route) => route.fulfill({
+    status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporarily unavailable', correlationId: 'p017-retry' } },
+  }), { times: 1 });
+  await submit.click();
+  const alert = form.getByRole('alert');
+  await expect(alert).toBeFocused();
+  await expect(alert).toContainText('p017-retry');
+  await expect(reason).toHaveValue('raise the limit and rotate the key');
+  await expect(expiry).toHaveValue('2035-12-31');
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p017/' + info.project.name + '-retry.png') });
+  await submit.click();
   await expect(page.getByTestId('config-notice')).toContainText('Change requested');
   await expect(page.getByText('waiting for approval')).toBeVisible();
   await expect(page.locator('input[name=rateLimitPerMinute]')).toHaveValue('120');
 
+  await expect(submit).toBeDisabled();
+  await expect(expiry).toBeDisabled();
+  await expect(expiry).toHaveValue('');
+  await expect(form.locator('[name=secret_api_key]')).toHaveValue('');
+  await expect(reason).toHaveValue('');
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual({ config: { fromAddress: 'updated@example.com', allowedIps: '192.0.2.8' }, rateLimitPerMinute: 120 });
+  expect((await submit.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await noOverflow(page);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p017/' + info.project.name + '-pending.png') });
   await approvePending(request, companyId, code);
   await page.reload();
   await expect(page.locator('input[name=rateLimitPerMinute]')).toHaveValue('120');
@@ -162,4 +208,35 @@ test('Integrations: SYSADM can view but not act; a project manager has no access
   await open(cfo, 'CFO', '/admin/approvals', companyId, 'e2e-cfo');
   await expect(cfo.getByText(`Create connector ${code}`)).toBeVisible();
   await cfo.close();
+});
+
+test('P017 SYSADM menu and direct links respect view, configure and the company flag', async ({ page, context, request }, info) => {
+  const co = await isolatedCompany(request, 'P017', info);
+  const path = '/admin/integrations/connector';
+  await open(page, 'SYSADM', '/admin/about', String(co.id));
+  await (await menu(page)).getByRole('link', { name: 'Connector Configuration', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No connector chosen' })).toBeVisible();
+  await page.goto(path + '?new=1');
+  await expect(page.getByRole('alert')).toContainText('core.connectors.configure');
+  const res = await request.post('/api/v1/core/connectors', { headers: co.headers('ITADM'), data: {
+    code: 'mail.fixture.' + co.id, name: 'Fixture', type: 'email', provider: 'sandbox', config: { fromAddress: 'fixture@example.com' }, reason: 'Test viewing',
+  } });
+  expect(res.status()).toBe(201);
+  const url = path + '?id=' + (await res.json()).data.connector.id;
+  await page.goto(url);
+  await expect(page.getByTestId('state-status')).toHaveText('Waiting');
+  await expect(page.getByRole('button', { name: 'Test connection' })).toBeDisabled();
+  await expect(page.getByRole('form', { name: 'Change connector' })).toHaveCount(0);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p017/' + info.project.name + '-viewer.png') });
+  const pm = await context.newPage();
+  await open(pm, 'PM', url, String(co.id));
+  await expect(pm.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(pm)).getByRole('link', { name: 'Connector Configuration', exact: true })).toHaveCount(0);
+  const flag = await request.patch('/api/v1/core/feature-flags/ff.core.p0108', { headers: co.headers(), data: {
+    scope: { level: 'company', companyId: co.id }, enabled: false, reason: 'Test company flag',
+  } });
+  expect(flag.ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).getByRole('link', { name: 'Connector Configuration', exact: true })).toHaveCount(0);
 });

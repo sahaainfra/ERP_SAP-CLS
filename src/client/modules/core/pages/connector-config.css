@@ -1,0 +1,20 @@
+.connector-config :is(.btn, summary, input:not([type="checkbox"]), select, textarea),
+.connector-config label.check {
+  min-height: 44px;
+}
+.connector-config .field {
+  min-width: 0;
+  max-width: 100%;
+}
+.connector-config summary {
+  align-content: center;
+}
+.connector-config [role="alert"] {
+  scroll-margin-block: 5rem;
+}
+.connector-config .form-grid > .connector-draft {
+  display: grid;
+  gap: var(--erp-space-4);
+  border: 0;
+  padding: 0;
+}

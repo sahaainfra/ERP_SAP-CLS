@@ -902,6 +902,8 @@ export default {
   "connectorConfig.needsTheSystemAdministrator2": "सिस्टम प्रशासक आवश्यक।",
   "connectorConfig.changeConnector": "कनेक्टर बदलें",
   "connectorConfig.environment2": "परिवेश",
+  "connectorConfig.noChanges": "सेटिंग में कोई बदलाव नहीं हुआ है।",
+  "connectorConfig.testing": "कनेक्शन की जाँच हो रही है…",
   "connectorConfig.requestChange": "बदलाव का अनुरोध करें",
   "architecture.correlationId": "कोरिलेशन ID:",
   "architecture.tryAgain": "फिर कोशिश करें",

@@ -902,6 +902,8 @@ export default {
   "connectorConfig.needsTheSystemAdministrator2": "Needs the System Administrator.",
   "connectorConfig.changeConnector": "Change connector",
   "connectorConfig.environment2": "Environment",
+  "connectorConfig.noChanges": "No settings have changed.",
+  "connectorConfig.testing": "Testing connection…",
   "connectorConfig.requestChange": "Request change",
   "architecture.correlationId": "Correlation ID:",
   "architecture.tryAgain": "Try again",
