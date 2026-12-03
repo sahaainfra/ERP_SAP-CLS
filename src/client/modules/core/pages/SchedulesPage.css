@@ -1,0 +1,10 @@
+.schedule-page :is(button, input:not([type=checkbox]), .check, [data-page-header] a) {
+  min-height: 44px;
+}
+.schedule-page .check, .schedule-page [data-page-header] a {
+  display: inline-flex;
+  align-items: center;
+}
+.schedule-page td {
+  overflow-wrap: anywhere;
+}

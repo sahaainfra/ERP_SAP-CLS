@@ -1,5 +1,6 @@
 // English text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "schedules.changeRequired": "Change the cron expression or enabled status before sending for approval.",
   "connectors.testingConnection": "Testing connection for {code}…",
   "connectors.notTested": "Not tested",
   "connectors.administrationIntegrationsConnectors": "Administration › Integrations › Connectors",

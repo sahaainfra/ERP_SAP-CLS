@@ -3,14 +3,16 @@ import { useActOnRequest, useChangeRequests, useCronPreview, useRequestScheduleC
 import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, can, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
+import { cronProblem } from '../../../../shared/cron.js';
+import './SchedulesPage.css';
 import { useT } from '../../../platform/i18n/index.js';
 
 function Pending({ session }) {
   const t = useT('core');
-  const requests = useChangeRequests({ status: 'SUBMITTED' });
+  const requests = useChangeRequests({ status: 'SUBMITTED', type: 'schedule_change' });
   const act = useActOnRequest();
   const [message, setMessage] = useState('');
-  const rows = (requests.data?.data ?? []).filter((r) => r.type === 'schedule_change');
+  const rows = requests.data?.data ?? [];
   const roles = [session?.roles ?? []].flat().join(',').split(',');
   const decide = async (r, action) => {
     setMessage('');
@@ -21,6 +23,7 @@ function Pending({ session }) {
       setMessage(errorInfo(err).form);
     }
   };
+  if (requests.isError) return <QueryState query={requests} what="pending schedule changes" permission="core.requests.view" />;
   if (rows.length === 0 && !message) return null;
   return (
     <section aria-labelledby="pending-title" className="card">
@@ -60,6 +63,7 @@ export default function SchedulesPage({ session }) {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const dialog = useRef(null);
+  const cronInput = useRef(null);
 
   // The preview asks the server (same cron code as the scheduler) once typing pauses.
   useEffect(() => {
@@ -77,10 +81,21 @@ export default function SchedulesPage({ session }) {
   };
   const submit = async (f) => {
     setError(null);
+    const problem = cronProblem(cron.trim());
+    if (problem) {
+      setError({ form: problem, fields: { 'changes.cron': problem } });
+      cronInput.current?.focus();
+      return;
+    }
     const changes = {};
     if (cron.trim() !== target.cron) changes.cron = cron.trim();
     const enabled = f.get('enabled') === 'on';
     if (enabled !== target.enabled) changes.enabled = enabled;
+    if (!Object.keys(changes).length) {
+      setError({ form: tt('schedules.changeRequired') });
+      cronInput.current?.focus();
+      return;
+    }
     try {
       await requestChange.mutateAsync({ id: target.id, changes, reason: String(f.get('reason')) });
       dialog.current?.close();
@@ -91,14 +106,14 @@ export default function SchedulesPage({ session }) {
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="schedule-page" aria-labelledby="page-title">
       <nav aria-label={tt('schedules.breadcrumb')} className="breadcrumb">{tt('schedules.administrationOperationsScheduledJobs')}</nav>
       <PageHeader id="page-title" title={tt('schedules.scheduledJobs2')} subtitle={<>{tt('schedules.timesAreIndianStandard')}{' '}<Link to="/admin/operations/jobs">{tt('schedules.seeTheJobsThey')}</Link></>} />
       <p role="status" className="notice">{notice}</p>
       <QueryState query={schedules} what="schedules" permission="core.schedule.view" />
       {schedules.data?.length === 0 && <div className="state"><h2>{tt('schedules.noSchedules')}</h2><p>{tt('schedules.noModuleHasRegistered')}</p></div>}
       {schedules.data?.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label={tt('schedules.scheduledJobs')} tabIndex={0}>
           <table>
             <caption className="sr-only">{tt('schedules.scheduledJobs')}</caption>
             <thead><tr><th>{tt('schedules.schedule')}</th><th>{tt('schedules.cron')}</th><th>{tt('schedules.job')}</th><th>{tt('schedules.status')}</th><th>{tt('schedules.lastRunIst')}</th><th>{tt('schedules.nextRunIst')}</th><th /></tr></thead>
@@ -119,18 +134,18 @@ export default function SchedulesPage({ session }) {
         </div>
       )}
 
-      <Pending session={session} />
+      {can(session, 'core.requests.view') && <Pending session={session} />}
 
       <FormDialog dialogRef={dialog} title={target ? `Change ${target.code}` : ''} error={error} busy={requestChange.isPending} submitLabel="Send for approval" onSubmit={submit}>
         {target && (
           <>
             <Field label={tt('schedules.cronExpression')} name="changes.cron" error={error} hint="minute hour day-of-month month day-of-week, for example 30 1 * * *">
-              <input value={cron} onChange={(e) => setCron(e.target.value)} required aria-describedby="cron-preview" />
+              <input ref={cronInput} key={target.id} name="changes.cron" defaultValue={target.cron} onChange={(e) => { setCron(e.target.value); setError(null); }} required />
             </Field>
             <div id="cron-preview" className="preview" aria-live="polite" data-testid="cron-preview">
-              {preview.isError && <span className="field-error">{preview.error.message}</span>}
-              {preview.data && <>{tt('schedules.nextRunsIst')}{' '}<ul className="plain">{preview.data.nextRuns.map((t) => <li key={t}>{formatDateTime(t)}</li>)}</ul></>}
-              {preview.isPending && typed.trim() && <span className="muted">{tt('schedules.checking')}</span>}
+              {typed === cron && preview.isError && <span className="field-error">{preview.error.message}</span>}
+              {typed === cron && preview.data && <>{tt('schedules.nextRunsIst')}{' '}<ul className="plain">{preview.data.nextRuns.map((t) => <li key={t}>{formatDateTime(t)}</li>)}</ul></>}
+              {(typed !== cron || preview.isPending) && cron.trim() && <span className="muted">{tt('schedules.checking')}</span>}
             </div>
             <label className="check"><input name="enabled" type="checkbox" defaultChecked={target.enabled} />{' '}{tt('schedules.enabled')}</label>
           </>
