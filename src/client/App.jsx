@@ -161,6 +161,7 @@ function Shell({ iam, user }) {
       </label>
       <label className="shell-field"><span>{t('app.role')}</span>
         <select value={identity.roles} onChange={(e) => setIdentity({ ...identity, roles: e.target.value })}>
+          {identity.roles && !ROLES.includes(identity.roles) && <option>{identity.roles}</option>}
           {ROLES.map((r) => <option key={r}>{r}</option>)}
         </select>
       </label>

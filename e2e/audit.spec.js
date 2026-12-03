@@ -41,6 +41,7 @@ test('Audit Explorer: changes made through the application appear with their dif
   await open(page, company, 'AUD', '/admin/audit', 'e2e-auditor');
   await expect(page.getByRole('heading', { name: 'Audit Explorer' })).toBeVisible();
   await expect(page).toHaveTitle(/Audit Explorer/);
+  await expect(page.getByRole('combobox', { name: 'Role', exact: true })).toHaveValue('AUD');
   await expect(page.getByTestId('chain-status')).toContainText('Audit chain');
   await expect(page.getByRole('cell', { name: /org_projects/ }).first()).toBeVisible();
   await noOverflow(page);
