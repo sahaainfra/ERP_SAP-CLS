@@ -76,7 +76,7 @@ test('FR-01 FR-03 FR-05 the register, validation, the comment resolution sheet a
   const t = await setup();
   assert.equal((await t.call(bd, 'POST', '/deliverables', del(t))).status, 403); assert.equal((await t.call(se, 'POST', '/deliverables', del(t))).status, 403); assert.equal((await t.call(pm, 'POST', '/deliverables', del(t))).status, 403, 'the project manager views');
   for (const bad of [{ discipline: 'PLUMBING' }, { type: 'LETTER' }, { weight: 0 }, { deliverableNo: 'x' }, { planIfr: '2026-03-01', planIfa: '2026-02-01' }, { drawingId: 99999 }, { documentId: 99999 }, { ownerUser: 'ghost' }, { extra: 1 }]) assert.equal((await t.call(plan, 'POST', '/deliverables', del(t, bad))).status, 400, JSON.stringify(bad));
-  const d = await make(t, { planIfr: '2026-12-01', planIfa: '2026-12-15', planIfc: '2027-01-15', ownerUser: 'edes1' }); assert.deepEqual([d.milestone, d.progress, d.overdue, d.weight], ['NOT_STARTED', '0.00', false, 100]);
+  const d = await make(t, { planIfr: plus(7), planIfa: plus(21), planIfc: plus(52), ownerUser: 'edes1' }); assert.deepEqual([d.milestone, d.progress, d.overdue, d.weight], ['NOT_STARTED', '0.00', false, 100]);
   assert.equal((await t.call(plan, 'POST', '/deliverables', del(t))).status, 409, 'the number is in the register');
   assert.equal((await t.call(plan, 'PATCH', `/deliverables/${d.id}`, { weight: 150 })).json.data.weight, 150); assert.equal((await t.call(plan, 'PATCH', `/deliverables/${d.id}`, { weight: 160, rowVersion: 1 })).status, 409, 'stale');
   // milestone rules
