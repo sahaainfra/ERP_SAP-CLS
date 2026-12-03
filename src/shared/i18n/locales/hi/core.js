@@ -1,5 +1,6 @@
 // हिन्दी text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "connectors.testingConnection": "{code} के लिए कनेक्शन की जाँच हो रही है…",
   "connectors.notTested": "परीक्षण नहीं हुआ",
   "connectors.administrationIntegrationsConnectors": "प्रशासन › एकीकरण › कनेक्टर",
   "connectors.newConnector": "नया कनेक्टर",

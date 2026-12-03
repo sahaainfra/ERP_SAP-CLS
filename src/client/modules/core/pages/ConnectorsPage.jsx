@@ -4,6 +4,9 @@ import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, navigateTo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import AuditListFilters from './AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from './useAuditListLocation.js';
+import './ConnectorsPage.css';
 
 const STATUS = { PENDING: ['chip-never', 'Waiting for approval'], DISABLED: ['chip-off', 'Off'], ENABLED: ['chip-on', 'On'] };
 const BREAKER = { closed: 'Closed', open: 'Open (paused)', half_open: 'Testing' };
@@ -22,11 +25,12 @@ function Health({ c }) {
 export default function ConnectorsPage({ session }) {
   const tt = useT('core');
   usePageTitle(tt('connectors.integrations'));
-  const [page, setPage] = useState(1);
-  const [q, setQ] = useState('');
-  const [type, setType] = useState('');
-  const [status, setStatus] = useState('');
+  const { page, setPage, value, set, update } = useAuditListLocation();
+  const q = value('q');
+  const type = value('type');
+  const status = value('status');
   const connectors = useConnectors({ page, q, type, status });
+  useAuditPageBounds(connectors, page, update);
   const catalog = useConnectorCatalog();
   const test = useTestConnector();
   const disable = useDisableConnector();
@@ -35,10 +39,12 @@ export default function ConnectorsPage({ session }) {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const canConfigure = can(session, 'core.connectors.configure');
-  const rows = connectors.data?.data ?? [];
+  const loadingPage = connectors.isPlaceholderData || (connectors.isSuccess && page > Math.max(1, connectors.data.meta.totalPages));
+  const result = connectors.isSuccess && !loadingPage ? connectors.data : undefined;
+  const rows = result?.data ?? [];
 
   const runTest = async (c) => {
-    setNotice('');
+    setNotice(tt('connectors.testingConnection', { code: c.code }));
     try {
       const out = await test.mutateAsync(c.id);
       setNotice(`${c.code}: ${out.status === 'ok' ? 'connection works' : 'connection failed'} - ${out.message} (${out.durationMs} ms)`);
@@ -62,35 +68,38 @@ export default function ConnectorsPage({ session }) {
     downloadCsv('connectors.csv', toCsv(
       ['Code', 'Name', 'Type', 'Provider', 'Environment', 'Status', 'Health', 'Last tested (IST)'],
       rows.map((c) => [c.code, c.name, c.type, c.provider, c.environment, c.status, c.health.status ?? 'not tested', c.health.checkedAt ? formatDateTime(c.health.checkedAt) : '']),
-    ));
+    ), undefined, rows.length);
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="connectors-list audit-list" aria-labelledby="page-title">
       <nav aria-label={tt('connectors.breadcrumb')} className="breadcrumb">{tt('connectors.administrationIntegrationsConnectors')}</nav>
       <PageHeader id="page-title" title={tt('connectors.connectors')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('connectors.needsCoreConnectorsConfigure')} onClick={() => navigateTo('/admin/integrations/connector?new=1')}>{tt('connectors.newConnector')}</button></>} subtitle={<>{tt('connectors.outsideServicesTheErp')}{' '}<Link to="/admin/integrations/log">{tt('connectors.integrationLog')}</Link> &middot; <Link to="/admin/approvals">{tt('connectors.approvals')}</Link></>} />
       <p role="status" className="notice">{notice}</p>
 
+      <QueryState query={catalog} what="connector types" permission="core.connectors.view" />
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{tt('connectors.searchConnectors')}</span>
-          <input type="search" placeholder={tt('connectors.searchCodeNameOr')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        </label>
-        <label className="field field-inline"><span className="sr-only">{tt('connectors.type')}</span>
-          <select value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
-            <option value="">{tt('connectors.allTypes')}</option>
-            {(catalog.data ?? []).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
-          </select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{tt('connectors.status')}</span>
-          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">{tt('connectors.anyStatus')}</option>
-            <option value="ENABLED">{tt('connectors.on')}</option><option value="DISABLED">{tt('connectors.off')}</option><option value="PENDING">{tt('connectors.waitingForApproval')}</option>
-          </select>
-        </label>
+        <AuditListFilters>
+          <label className="field field-inline"><span className="sr-only">{tt('connectors.searchConnectors')}</span>
+            <input type="search" maxLength={100} placeholder={tt('connectors.searchCodeNameOr')} value={q} onChange={(e) => set('q', e.target.value)} />
+          </label>
+          <label className="field field-inline"><span className="sr-only">{tt('connectors.type')}</span>
+            <select value={type} onChange={(e) => set('type', e.target.value)}>
+              <option value="">{tt('connectors.allTypes')}</option>
+              {(catalog.data ?? []).map((t) => <option key={t.type} value={t.type}>{t.label}</option>)}
+            </select>
+          </label>
+          <label className="field field-inline"><span className="sr-only">{tt('connectors.status')}</span>
+            <select value={status} onChange={(e) => set('status', e.target.value)}>
+              <option value="">{tt('connectors.anyStatus')}</option>
+              <option value="ENABLED">{tt('connectors.on')}</option><option value="DISABLED">{tt('connectors.off')}</option><option value="PENDING">{tt('connectors.waitingForApproval')}</option>
+            </select>
+          </label>
+        </AuditListFilters>
         <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{tt('connectors.exportCsv')}</button>
       </div>
 
-      <QueryState query={connectors} what="connectors" permission="core.connectors.view" />
-      {connectors.data && rows.length === 0 && (
+      <QueryState query={loadingPage ? { isPending: true } : connectors} what="connectors" permission="core.connectors.view" />
+      {result && rows.length === 0 && (
         <div className="state">
           <h2>{tt('connectors.noConnectors')}{q || type || status ? " " + tt('connectors.match') : ''}</h2>
           <p>{q || type || status ? tt('connectors.nothingMatchesThoseFilters') : tt('connectors.noOutsideServiceIs')}</p>
@@ -99,7 +108,7 @@ export default function ConnectorsPage({ session }) {
       )}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={tt('connectors.connectorsWithTheirStatus')} tabIndex={0}>
             <table>
               <caption className="sr-only">{tt('connectors.connectorsWithTheirStatus')}</caption>
               <thead><tr><th>{tt('connectors.connector')}</th><th>{tt('connectors.type')}</th><th>{tt('connectors.provider')}</th><th>{tt('connectors.environment')}</th><th>{tt('connectors.status')}</th><th>{tt('connectors.health')}</th><th>{tt('connectors.circuit')}</th><th>{tt('connectors.actions')}</th></tr></thead>
@@ -127,7 +136,7 @@ export default function ConnectorsPage({ session }) {
               </tbody>
             </table>
           </div>
-          <Pager meta={connectors.data.meta} page={page} setPage={setPage} noun="connectors" />
+          <Pager meta={result.meta} page={page} setPage={setPage} noun="connectors" />
         </>
       )}
 

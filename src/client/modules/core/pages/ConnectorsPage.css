@@ -1,0 +1,17 @@
+.connectors-list td a,
+.connectors-list .ph-subtitle a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.connectors-list td {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .connectors-list .table-wrap table {
+    min-width: 56rem;
+  }
+}

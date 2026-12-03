@@ -1,5 +1,6 @@
 // English text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "connectors.testingConnection": "Testing connection for {code}…",
   "connectors.notTested": "Not tested",
   "connectors.administrationIntegrationsConnectors": "Administration › Integrations › Connectors",
   "connectors.newConnector": "New connector",

@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
+import { menu } from './shell-helpers.js';
 
-// Both viewport projects share one database, so each test uses its own company and connector codes per project.
-const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
+test.use({ serviceWorkers: 'block' });
+
 const KEY = 'e2e-secret-key-777-ABCDEF';
 
 async function open(page, roles, path, companyId, user = 'e2e-hub') {
@@ -30,8 +32,8 @@ async function approvePending(request, companyId, code) {
 }
 
 test('Connectors: create by request, approve, test, send a sample through the abstraction and read the redacted log', async ({ page, request }, info) => {
-  const companyId = pick(info, '111', '112');
-  const code = pick(info, 'mail.desk', 'mail.mob');
+  const companyId = String((await isolatedCompany(page.request, 'HUB', info)).id);
+  const code = 'mail.' + companyId;
   const errors = await open(page, 'ITADM', '/admin/integrations', companyId);
   await expect(page.getByRole('heading', { name: 'Connectors', exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/Integrations/);
@@ -55,7 +57,17 @@ test('Connectors: create by request, approve, test, send a sample through the ab
   await approvePending(request, companyId, code);
   await page.reload();
   await expect(row).toContainText('On');
-  await row.getByRole('button', { name: `Test connection ${code}` }).click();
+  let releaseTest;
+  const gate = new Promise(resolve => { releaseTest = resolve; });
+  await page.route('**/core/connectors/*/test', async route => {
+    await gate;
+    await route.continue();
+  });
+  const testButton = row.getByRole('button', { name: `Test connection ${code}` });
+  await testButton.click();
+  await expect(testButton).toBeDisabled();
+  await expect(page.getByRole('status').filter({ hasText: 'Testing connection for ' + code })).toBeVisible();
+  releaseTest();
   await expect(page.getByRole('status').filter({ hasText: 'connection works' })).toBeVisible();
   await expect(row).toContainText('Healthy');
 
@@ -80,13 +92,27 @@ test('Connectors: create by request, approve, test, send a sample through the ab
   await page.keyboard.press('Escape');
   await page.getByLabel('Status').first().selectOption('failure');
   await expect(page.getByRole('heading', { name: 'No calls logged' })).toBeVisible();
+  await page.goto('/admin/integrations');
+  await row.getByRole('button', { name: `Switch off ${code}` }).click();
+  const disable = page.getByRole('dialog');
+  await disable.getByLabel(/Reason/).fill('pause this sandbox connector');
+  await page.route('**/core/connectors/*/disable', route => route.fulfill({
+    status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporarily unavailable' } },
+  }), { times: 1 });
+  const submit = disable.getByRole('button', { name: 'Switch off', exact: true });
+  await submit.click();
+  await expect(disable.getByRole('alert')).toContainText('Temporarily unavailable');
+  await expect(disable.getByLabel(/Reason/)).toHaveValue('pause this sandbox connector');
+  await submit.click();
+  await expect(row.getByRole('button', { name: `Switch off ${code}` })).toBeDisabled();
+  await expect(row.getByText('Off', { exact: true })).toBeVisible();
   await noOverflow(page);
-  expect(errors).toEqual([]);
+  expect(errors.filter(e => !e.includes('status of 503'))).toEqual([]);
 });
 
 test('Connector configuration: a change and a key rotation are requests; the connector can be switched off at once', async ({ page, request }, info) => {
-  const companyId = pick(info, '113', '114');
-  const code = pick(info, 'mail.cfgd', 'mail.cfgm');
+  const companyId = String((await isolatedCompany(page.request, 'HUB', info)).id);
+  const code = 'mail.' + companyId;
   await request.post('/api/v1/core/connectors', { headers: headers('ITADM', companyId, 'e2e-itadm'), data: { code, type: 'email', name: 'Config mail', provider: 'sandbox', config: { fromAddress: 'noreply@example.com' }, secrets: { api_key: KEY }, enabled: true, reason: 'set up for the test' } }).then((r) => expect(r.status()).toBe(201));
   await approvePending(request, companyId, code);
 
@@ -115,8 +141,8 @@ test('Connector configuration: a change and a key rotation are requests; the con
 });
 
 test('Integrations: SYSADM can view but not act; a project manager has no access; CFO sees the bank request in Approvals', async ({ page, context, request }, info) => {
-  const companyId = pick(info, '115', '116');
-  const code = pick(info, 'bank.desk', 'bank.mob');
+  const companyId = String((await isolatedCompany(page.request, 'HUB', info)).id);
+  const code = 'bank.' + companyId;
   const create = await request.post('/api/v1/core/connectors', { headers: headers('ITADM', companyId, 'e2e-itadm'), data: { code, type: 'bank', name: 'Bank file feed', provider: 'http_json', config: { baseUrl: 'https://api.bank.example.com' }, secrets: { api_key: KEY }, reason: 'bank payment files' } });
   expect(create.status()).toBe(201);
   expect((await create.json()).data.request.chain).toEqual(['SYSADM', 'CFO']);
@@ -129,6 +155,7 @@ test('Integrations: SYSADM can view but not act; a project manager has no access
   const pm = await context.newPage();
   await open(pm, 'PM', '/admin/integrations', companyId, 'e2e-pm');
   await expect(pm.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(pm)).getByRole('link', { name: 'Connectors', exact: true })).toHaveCount(0);
   await pm.close();
 
   const cfo = await context.newPage();
