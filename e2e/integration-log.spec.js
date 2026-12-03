@@ -41,7 +41,8 @@ test('filtered pages, audited CSV, redacted detail, and Back agree with company 
   await enter(page, co, 'SYSADM', '/admin/about');
   await (await menu(page)).getByRole('link', { name: 'Integration Log', exact: true }).click();
   const trigger = page.getByRole('button', { name: /^Filters/ });
-  const phone = await trigger.isVisible();
+  await expect(page.getByRole('heading', { name: 'Integration Log', exact: true })).toBeVisible();
+  const phone = page.viewportSize().width < 768;
   if (phone) { await trigger.focus(); await page.keyboard.press('Enter'); }
   await page.getByLabel('Connector', { exact: true }).selectOption(fixture.code);
   await page.getByLabel('Direction', { exact: true }).selectOption('outbound');
