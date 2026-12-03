@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import '../src/server/modules/msg/index.js';
+import { createMessageService } from '../src/server/modules/msg/messages.js';
 
 // Development-header mode (port 3100). Part 05.01: the Messages app: a direct conversation started from the New page, messages with a file and a record card, the other person's list with an unread count, a reply
 // that arrives without a reload, the three-pane layout on a computer and the single pane on a phone, the pop-out window and the dock over another page.
@@ -95,4 +97,34 @@ test('AC-05 FR-09 Messaging Settings: a change waits for a second person, the hi
   await expect(a.page.getByTestId('ms-history-row').first()).toContainText('Retain conversations');
   await noOverflow(a.page);
   expect(errors).toEqual([]);
+});
+
+test('members see the retained message and the deletion after retention runs', async ({ browser, request }, info) => {
+  const c = await company(request, `RET-${info.project.name}`);
+  const author = `author-${c}`;
+  const reader = `reader-${c}`;
+  people(c, [[author, ['PD'], 'Project Director'], [reader, ['PM'], 'Project Manager']]);
+  const conv = await api(request, c, 'PD', author, 'post', '/msg/conversations', { type: 'DIRECT', members: [reader] });
+  const path = `/msg/conversations/${conv.id}/messages`;
+  const older = await api(request, c, 'PD', author, 'post', path, { body: 'Superseded plan' });
+  await api(request, c, 'PD', author, 'post', path, { body: 'Current plan' });
+  const { page } = await open(browser, info, c, 'PM', reader, `/collab/messages?c=${conv.id}`);
+  await expect(page.getByTestId('msg').filter({ hasText: 'Superseded plan' })).toBeVisible();
+
+  const db = new DatabaseSync('data/e2e.sqlite');
+  try {
+    db.exec('PRAGMA busy_timeout = 8000');
+    db.prepare(`INSERT INTO msg_config (company_id, config_version, config_json, status, reason, created_by, source_type)
+      VALUES (?, 1, ?, 'ACTIVE', 'Approved fixture policy', 'fixture', 'test')`).run(c, JSON.stringify({ retentionDays: 365 }));
+    const oldDate = new Date(Date.now() - 400 * 86_400_000).toISOString();
+    db.prepare('UPDATE msg_messages SET created_at = ? WHERE company_id = ? AND id = ?').run(oldDate, c, older.id);
+    expect(createMessageService({ db }).admin.purge(c).expired).toBe(1);
+  } finally {
+    db.close();
+  }
+
+  await page.reload();
+  await expect(page.getByTestId('msg').filter({ hasText: 'Current plan' })).toBeVisible();
+  await expect(page.getByTestId('msg').filter({ hasText: 'Superseded plan' })).toHaveCount(0);
+  await expect(page.getByText('message deleted').first()).toBeVisible();
 });
