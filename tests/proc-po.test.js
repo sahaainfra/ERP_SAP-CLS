@@ -153,7 +153,7 @@ test('FR-05 FR-06 advances by the terms and the three approvers; the tracker lis
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.proc.p1505'").run(); assert.equal((await r.call(ic, 'GET', '/purchase-orders')).status, 404); assert.equal((await r.call(ic, 'GET', '/PURCHASE-ORDERS')).status, 404, 'the flag guard does not depend on the case of the path');
 });
 
-test('PACK-22 thread through the API: requisition → RFQ → quotations → comparative statement → PO approved and committed → GRN approved → vendor invoice matched three ways', async () => {
+test('PACK-22 thread through the API: requisition → RFQ → quotations → comparative statement → PO approved and committed → gate entry → GRN approved → vendor invoice matched three ways', async () => {
   const r = await approvedCs(); const d = r.d;
   for (const [n, role] of [['tsk1', 'SK'], ['tmgr1', 'STOREMGR'], ['tmgr2', 'STOREMGR'], ['tfin1', 'FINEX'], ['tacc1', 'ACCMGR']]) d.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (1, ?, ?, ?, ?)').run(n, n, JSON.stringify([role]), `${n}@example.com`);
   const sk = as('SK', 'tsk1'); const smgr = as('STOREMGR', 'tmgr1'); const smgr2 = as('STOREMGR', 'tmgr2'); const fin = as('FINEX', 'tfin1');
@@ -169,9 +169,31 @@ test('PACK-22 thread through the API: requisition → RFQ → quotations → com
   const ss = await inv(smgr, 'POST', `/stores/${st.json.data.id}/submit`); await act(smgr2, ss.json.data.workflowInstanceId);
   const lines = d.prepare('SELECT id, qty FROM proc_po_lines WHERE po_id = ? ORDER BY line_no').all(po.id);
   const wbs = Number(d.prepare("INSERT INTO proj_wbs (company_id, project_id, code, name, level, created_by) VALUES (1, ?, 'TH-1', 'Slab', 1, 'test')").run(r.pid).lastInsertRowid);
-  const g = await inv(sk, 'POST', '/grns', { storeId: st.json.data.id, poId: po.id, lines: lines.map((l) => ({ poLineId: l.id, receivedQty: l.qty / 1000, wbsId: wbs })) }); assert.equal(g.status, 201, JSON.stringify(g.json));
+  // Receive cement into stock and retain steel as a direct WBS charge.
+  d.prepare('UPDATE mdm_items SET stock_tracked = 1 WHERE id = ?').run(r.cement);
+  const guard = as('GUARD', 'gate1');
+  const entry = await inv(guard, 'POST', '/inward', {
+    siteId: r.s1, vehicleNo: 'TS 09 TH 1001', driverName: 'Ravi', materialDesc: 'Cement and steel',
+    poId: po.id, vendorId: r.v2, challanNo: 'TH-IN-1', challanKg: 5000,
+  });
+  assert.equal(entry.status, 201, JSON.stringify(entry.json));
+  const inward = `/inward/${entry.json.data.id}`;
+  assert.equal((await inv(guard, 'POST', `${inward}/submit`)).status, 202);
+  assert.equal((await inv(sk, 'POST', `${inward}/unloading`, { storeId: st.json.data.id })).status, 200);
+  const g = await inv(sk, 'POST', '/grns', { gateInwardId: entry.json.data.id, lines: lines.map((l) => ({ poLineId: l.id, receivedQty: l.qty / 1000, wbsId: wbs })) }); assert.equal(g.status, 201, JSON.stringify(g.json));
   const gs = await inv(sk, 'POST', `/grns/${g.json.data.id}/submit`); assert.equal(gs.status, 202, JSON.stringify(gs.json)); await act(smgr, gs.json.data.workflowInstanceId);
   assert.equal(d.prepare('SELECT status FROM inv_grns WHERE id = ?').get(g.json.data.id).status, 'APPROVED');
+  await runtimeOf(d).bus.drain();
+  await runtimeOf(d).jobs.drain();
+  await runtimeOf(d).bus.drain();
+  assert.equal(r.committed(), 0, 'the full receipt exhausts the PO commitment before invoicing');
+  const consumption = d.prepare("SELECT SUM(consumed_amount) AS amount FROM bud_commitments WHERE src_type = 'proc_po'").get();
+  assert.equal(consumption.amount, before, 'the receipt consumed the full committed amount');
+  const cementLine = d.prepare('SELECT qty, received_qty, accepted_qty, balance_qty FROM proc_po_lines WHERE po_id = ? AND item_id = ?').get(po.id, r.cement);
+  assert.ok(cementLine.qty > 0);
+  assert.deepEqual([cementLine.received_qty, cementLine.accepted_qty, cementLine.balance_qty], [cementLine.qty, cementLine.qty, 0]);
+  const balance = d.prepare('SELECT SUM(qty_on_hand) AS qty FROM inv_balances WHERE store_id = ? AND item_id = ?').get(st.json.data.id, r.cement);
+  assert.equal(balance.qty, cementLine.accepted_qty, 'stock agrees with the approved receipt before invoicing');
   // the vendor's invoice, matched against the order and the goods accepted
   const pl = d.prepare('SELECT id, qty, rate, gst_pct FROM proc_po_lines WHERE po_id = ? ORDER BY line_no').all(po.id);
   const vi = await bill(fin, 'POST', '/vendor-invoices', { invoiceKind: 'PO', vendorId: r.v2, poId: po.id, vendorGstin: '27BBBBB0000B1Z5', invoiceNo: 'TH/INV/1', invoiceDate: TODAY, source: 'MANUAL', lines: pl.map((l) => ({ poLineId: l.id, qty: l.qty / 1000, rate: l.rate / 100, gstPct: l.gst_pct / 10000 })) });
