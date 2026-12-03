@@ -9,8 +9,17 @@ export const BACKOFF_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
 export function createOutbox({ user, storage, send, now = () => Date.now(), newId = () => globalThis.crypto.randomUUID().replace(/-/g, '') }) {
   const listeners = new Set();
   const read = () => { try { return JSON.parse(storage.getItem(KEY(user)) ?? '[]'); } catch { return []; } };
-  const write = (items) => { try { if (items.length) storage.setItem(KEY(user), JSON.stringify(items)); else storage.removeItem(KEY(user)); } catch { /* kept in memory for this page */ mem = items; } listeners.forEach((f) => f()); };
   let mem = null;
+  const write = (items) => {
+    try {
+      if (items.length) storage.setItem(KEY(user), JSON.stringify(items));
+      else storage.removeItem(KEY(user));
+      mem = null;
+    } catch {
+      mem = items;
+    }
+    listeners.forEach((f) => f());
+  };
   const all = () => mem ?? read();
   let flushing = null;
   // a send cut off by a reload or a closed tab is waiting again (its client id makes a second send harmless)

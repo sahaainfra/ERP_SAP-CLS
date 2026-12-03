@@ -265,6 +265,18 @@ test('external portal sign-in, account workflows and supplier transactions fit t
     await assertFits();
     await screenshot(page, info, 'supplier-scorecard');
 
+    const adminHeaders = { 'x-erp-user': 'portal-admin', 'x-erp-roles': 'SYSADM', 'x-erp-company': String(companyId) };
+    const accounts = await request.get(`${portal}/admin/accounts`, { headers: adminHeaders });
+    expect(accounts.status()).toBe(200);
+    const account = (await accounts.json()).data.find((row) => row.account === invitation.account);
+    const revoke = await request.post(`${portal}/admin/accounts/${account.id}/revoke`, {
+      headers: adminHeaders, data: { version: account.version },
+    });
+    expect(revoke.status()).toBe(200);
+    const inbox = page.waitForResponse((response) => response.url().endsWith(`${portal}/messages`));
+    await page.getByRole('button', { name: 'Inbox', exact: true }).click();
+    expect((await inbox).status()).toBe(401);
+
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 
     await page.addInitScript((company) => {
