@@ -208,7 +208,7 @@ export const useReplay = () => useWrite((body) => unwrap(api.post('/core/events/
 export const useJobs = (params) =>
   useQuery({
     queryKey: queryKeys.core.ops.jobs(params),
-    queryFn: () => api.get(`/core/jobs?page=${params.page}&pageSize=25${params.status ? `&filter[status]=${params.status}` : ''}`),
+    queryFn: () => api.get(`/core/jobs?page=${params.page}&pageSize=25&sort=${encodeURIComponent(params.sort)}${params.status ? `&filter[status]=${params.status}` : ''}`),
     placeholderData: (previous) => previous,
     refetchInterval: LIVE,
     retry: false,

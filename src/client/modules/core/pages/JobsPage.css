@@ -1,0 +1,16 @@
+.jobs-list [data-page-header] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
+.jobs-list summary {
+  min-height: var(--erp-target-min);
+  align-content: center;
+  cursor: pointer;
+}
+.jobs-list td, .jobs-list .payload {
+  overflow-wrap: anywhere;
+}
+.jobs-list .payload {
+  white-space: pre-wrap;
+}
