@@ -1,0 +1,27 @@
+.audit-explorer :is(button, input, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.audit-explorer .audit-filter-sheet {
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  height: auto;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.audit-filter-sheet .field {
+  display: grid;
+  margin-block: 0.75rem;
+}
+
+.audit-filter-sheet .field > .sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  clip-path: none;
+}

@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
+
+test.use({ serviceWorkers: 'block' });
 
 // Development-header mode (port 3100); each project works in its own company, created through the API first.
 const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
@@ -42,11 +45,21 @@ test('Audit Explorer: changes made through the application appear with their dif
   await expect(page.getByRole('cell', { name: /org_projects/ }).first()).toBeVisible();
   await noOverflow(page);
 
-  await page.getByLabel('Person', { exact: true }).fill('e2e-pm');
+  const filterButton = page.getByRole('button', { name: 'Filters', exact: true });
+  const phone = await filterButton.isVisible();
+  async function filterPerson(person) {
+    if (phone) await filterButton.click();
+    await page.getByLabel('Person', { exact: true }).fill(person);
+    if (phone) {
+      await page.getByRole('button', { name: 'Done' }).click();
+      await expect(filterButton).toBeFocused();
+    }
+  }
+  await filterPerson('e2e-pm');
   await expect(page.getByRole('cell', { name: 'e2e-pm' }).first()).toBeVisible();
-  await page.getByLabel('Person', { exact: true }).fill('nobody-here');
+  await filterPerson('nobody-here');
   await expect(page.getByRole('heading', { name: 'No entries' })).toBeVisible();
-  await page.getByLabel('Person', { exact: true }).fill('');
+  await filterPerson('e2e-pm');
 
   // a record timeline
   await page.getByRole('button', { name: new RegExp(`Show the timeline of org_projects ${id}`) }).first().click();
@@ -66,6 +79,60 @@ test('Audit Explorer: changes made through the application appear with their dif
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
   expect(download.suggestedFilename()).toBe('audit-trail.csv');
   await expect.poll(async () => (await (await request.get('/api/v1/core/audit?entity=report&action=export', { headers: H('AUD', company, 'e2e-auditor') })).json()).meta.total).toBeGreaterThanOrEqual(1);
+});
+
+test('Audit Explorer restores the filtered page after a record timeline and exports only that page', async ({ page, request }, info) => {
+  const company = await newCompany(request, 'PG' + info.project.name.toUpperCase());
+  const actor = 'audit-page-fixture';
+  for (let n = 1; n <= 26; n++) {
+    const made = await request.post('/api/v1/iam/org/projects', {
+      headers: H('PM', company, actor), data: { code: 'AUD' + n, name: 'Audit road ' + n, type: 'ROAD' },
+    });
+    expect(made.status(), await made.text()).toBe(201);
+  }
+  await open(page, company, 'AUD', '/admin/audit?user=' + actor + '&entity=org_projects&page=99', 'route-auditor');
+  const headers = H('AUD', company, 'route-auditor');
+  const res = await request.get('/api/v1/core/audit?user=' + actor + '&entity=org_projects&page=2&pageSize=25', { headers });
+  const { data, meta } = await res.json();
+  expect(meta.total).toBe(26);
+  const entry = data[0];
+  await expect(page.getByTestId('audit-' + entry.id)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await expect(page.locator('.pager')).toContainText('26');
+  const listUrl = page.url();
+  await page.getByRole('button', { name: 'Show the timeline of org_projects ' + entry.entityId, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp('id=' + entry.entityId));
+  await page.goBack();
+  await expect(page).toHaveURL(listUrl);
+  await expect(page.getByTestId('audit-' + entry.id)).toBeVisible();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const csv = await readFile(await (await pending).path(), 'utf8');
+  const lines = csv.trimEnd().split('\r\n');
+  expect(lines).toHaveLength(2);
+  expect(lines[0]).toBe('Seq,When,Person,Record kind,Record,Action,Reason,Changes,Address,Correlation ID');
+  expect(lines[1]).toContain([entry.seq, entry.at, actor, 'org_projects', entry.entityId, entry.action].join(','));
+});
+
+test('Audit Explorer retries a failed list and respects the company feature flag in the menu and direct link', async ({ page, request }, info) => {
+  const company = await newCompany(request, 'NET' + info.project.name.toUpperCase());
+  const pattern = '**/api/v1/core/audit?*';
+  await page.route(pattern, route => route.abort('failed'));
+  await open(page, company, 'AUD', '/admin/audit', 'route-auditor');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await page.unroute(pattern);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  const nav = await menu(page);
+  await nav.getByRole('link', { name: 'Audit Explorer', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Audit Explorer' })).toBeVisible();
+  const changed = await request.patch('/api/v1/core/feature-flags/ff.iam.p0206', {
+    headers: H('SYSADM', company, 'audit-fixture'), data: { scope: { level: 'company', companyId: company }, enabled: false, reason: 'Check the disabled audit route' },
+  });
+  expect(changed.status()).toBe(200);
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).getByRole('link', { name: 'Audit Explorer' })).toHaveCount(0);
 });
 
 test('Security Events: severity filters, the refused request appears, and people without the right are told', async ({ page, request }, info) => {
