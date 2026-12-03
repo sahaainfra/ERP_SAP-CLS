@@ -1,7 +1,7 @@
 // PACK-62 (27.01-27.03, ADR-816): governed reports. The datasets the person may use, their certification (maker-checker) and snapshots, a
 // builder that runs only certified datasets (live or as of a captured month), saved reports, and schedules delivered through the outbound
 // gateway with their delivery log. The server limits every row to the person's scope of the dataset's source permission.
-import { reportSourcePermissions } from './governedAccess.js';
+import { reportSourcePermissions } from '../../../shared/governedAccess.js';
 import { hasRoutePermission } from '../../platform/access/index.js';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

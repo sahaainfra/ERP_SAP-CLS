@@ -62,6 +62,18 @@ async function setup({ flag = true } = {}) {
 
 const totals = (rows, k = 'project') => Object.fromEntries(rows.map((r) => [r[k], r]));
 
+test('Governed Reports navigation matches catalogue access for readers, certifiers and employees', async () => {
+  const { api, get } = await setup();
+  for (const [who, allowed] of [[qs, true], [qce, true], [pcm, true], [as('EMP', 'g-worker'), false]]) {
+    const response = await api.call('GET', '/api/v1/ui/navigation', who);
+    assert.equal(response.status, 200);
+    const { groups, denied } = response.json.data;
+    assert.equal((await get(who, '/datasets')).status, allowed ? 200 : 403);
+    assert.equal(groups.some((group) => group.pages.some((page) => page.route === '/bi/governed')), allowed, who.roles);
+    assert.equal(denied.some((entry) => entry.route === '/bi/governed' && entry.reason === 'permission'), !allowed);
+  }
+});
+
 test('PACK-62 flag, catalogue by source permission, and certification by maker-checker before any query', async () => {
   const off = await setup({ flag: false });
   assert.equal((await off.get(qs, '/datasets')).status, 404, 'the flag is off by default: nothing is there');
