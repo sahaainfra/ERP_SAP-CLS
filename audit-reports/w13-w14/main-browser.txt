@@ -1,0 +1,66 @@
+[WebServer] (node:1418) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 52 tests using 1 worker
+
+(node:1638) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (light) (27.9s)
+  ✓   2 [desktop] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (dark) (24.7s)
+  ✓   3 [desktop] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (high-contrast) (23.7s)
+  ✓   4 [desktop] › e2e/a11y.spec.js:76:1 › FR-06 the key pages have no serious or critical findings (1.5m)
+  ✓   5 [desktop] › e2e/a11y.spec.js:96:1 › FR-06 the open palette and the shortcut list have no serious or critical findings, and a dialog traps focus and returns it (9.3s)
+  ✓   6 [desktop] › e2e/a11y.spec.js:113:1 › FR-05 focus returns to what opened the palette, a person who asked for less motion gets none, and the focus ring is visible (5.1s)
+  ✓   7 [desktop] › e2e/a11y.spec.js:136:1 › role-specific floorplans fit the shell and pass the accessibility scan (1.8m)
+  ✓   8 [desktop] › e2e/admin-backups.spec.js:23:1 › Backup & DR: a verified backup, a drill within RPO and RTO, and a production restore approved by IT and a director (20.2s)
+  ✓   9 [desktop] › e2e/ai-assistant.spec.js:23:1 › Assistant panel: governed answer with its query and records, feedback, and an RFI saved as a DRAFT (10.9s)
+  ✓  10 [desktop] › e2e/ai-policy.spec.js:9:1 › AI policy: opt-in with the notice, the company cap, read-only for the auditor (8.5s)
+  ✓  11 [desktop] › e2e/bi-governed.spec.js:9:1 › Governed reports: certified dataset, builder, saved report and schedule on desktop and phone (6.4s)
+  ✓  12 [desktop] › e2e/bi-morning-report.spec.js:25:1 › Morning report: summary, exceptions, sections, reproducibility, archive and settings on desktop and phone (14.4s)
+  ✓  13 [desktop] › e2e/messages.spec.js:46:1 › AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversation, a file and a record card, unread counts, a reply in real time, panes by width, the pop-out window and the dock (25.8s)
+  ✓  14 [desktop] › e2e/messages.spec.js:132:1 › AC-01 a person who is not in a conversation does not see it, and cannot open it by its address (3.7s)
+  ✓  15 [desktop] › e2e/messaging-features.spec.js:47:1 › AC-01 AC-03 AC-04 FR-02 FR-03 FR-05 receipts, search with a jump to the message, a star, a pin, and no page overflow (18.0s)
+  ✓  16 [desktop] › e2e/messaging-features.spec.js:84:1 › AC-05 FR-09 Messaging Settings: a change waits for a second person, the history lists it (3.9s)
+  ✓  17 [desktop] › e2e/messaging-features.spec.js:102:1 › members see the retained message and the deletion after retention runs (6.8s)
+  -  18 [desktop] › e2e/messaging-screenshots.spec.js:43:1 › screenshots of the messaging feature pages
+  ✓  19 [desktop] › e2e/msg-pack39.spec.js:21:1 › PACK-39 a long conversation: grouped bubbles, the new-messages line, older pages at the top, the jump to the newest, and full screen on a phone (19.2s)
+  ✓  20 [desktop] › e2e/msg-packs.spec.js:41:1 › PACK-40 PACK-43 a message written offline waits under the connection banner and is sent once when the connection returns (7.3s)
+  ✓  21 [desktop] › e2e/msg-packs.spec.js:72:1 › PACK-41 an approval step is decided from the record card in a conversation, through the workflow engine (4.8s)
+  ✓  22 [desktop] › e2e/msg-packs.spec.js:94:1 › PACK-42 a voice note is recorded with the microphone and sent as one Opus recording (5.6s)
+  ✓  23 [desktop] › e2e/portal-p2501.spec.js:21:1 › external portal sign-in, account workflows and supplier transactions fit the viewport (27.3s)
+  ✓  24 [desktop] › e2e/secure-messaging.spec.js:62:1 › AC-01 AC-05 FR-01 FR-07 the licence register and the policy: the gate is closed until the review is approved by the IT administrator and the director, then the policy is switched on by an approved change (11.7s)
+  ✓  25 [desktop] › e2e/secure-messaging.spec.js:120:1 › AC-02 FR-02 FR-03 FR-04 FR-06 FR-08 T-01 T-02 T-03 a secure conversation across two devices: encrypted text and file, safety numbers that match, a warning when a device is added, only ciphertext in the database (23.2s)
+  -  26 [desktop] › e2e/secure-screenshots.spec.js:58:1 › screenshots of the secure messaging pages
+(node:8421) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  27 [mobile] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (light) (25.1s)
+  ✓  28 [mobile] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (dark) (22.8s)
+  ✓  29 [mobile] › e2e/a11y.spec.js:62:3 › T-03 FR-06 the component gallery and the design system have no serious or critical findings (high-contrast) (19.3s)
+  ✓  30 [mobile] › e2e/a11y.spec.js:76:1 › FR-06 the key pages have no serious or critical findings (1.0m)
+  ✓  31 [mobile] › e2e/a11y.spec.js:96:1 › FR-06 the open palette and the shortcut list have no serious or critical findings, and a dialog traps focus and returns it (3.9s)
+  ✓  32 [mobile] › e2e/a11y.spec.js:113:1 › FR-05 focus returns to what opened the palette, a person who asked for less motion gets none, and the focus ring is visible (2.8s)
+  ✓  33 [mobile] › e2e/a11y.spec.js:136:1 › role-specific floorplans fit the shell and pass the accessibility scan (28.9s)
+  ✓  34 [mobile] › e2e/admin-backups.spec.js:23:1 › Backup & DR: a verified backup, a drill within RPO and RTO, and a production restore approved by IT and a director (6.2s)
+  ✓  35 [mobile] › e2e/ai-assistant.spec.js:23:1 › Assistant panel: governed answer with its query and records, feedback, and an RFI saved as a DRAFT (3.0s)
+  ✓  36 [mobile] › e2e/ai-policy.spec.js:9:1 › AI policy: opt-in with the notice, the company cap, read-only for the auditor (1.5s)
+  ✓  37 [mobile] › e2e/bi-governed.spec.js:9:1 › Governed reports: certified dataset, builder, saved report and schedule on desktop and phone (1.4s)
+  ✓  38 [mobile] › e2e/bi-morning-report.spec.js:25:1 › Morning report: summary, exceptions, sections, reproducibility, archive and settings on desktop and phone (3.1s)
+  ✓  39 [mobile] › e2e/messages.spec.js:46:1 › AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversation, a file and a record card, unread counts, a reply in real time, panes by width, the pop-out window and the dock (5.8s)
+  ✓  40 [mobile] › e2e/messages.spec.js:132:1 › AC-01 a person who is not in a conversation does not see it, and cannot open it by its address (1.3s)
+  ✓  41 [mobile] › e2e/messaging-features.spec.js:47:1 › AC-01 AC-03 AC-04 FR-02 FR-03 FR-05 receipts, search with a jump to the message, a star, a pin, and no page overflow (3.5s)
+  ✓  42 [mobile] › e2e/messaging-features.spec.js:84:1 › AC-05 FR-09 Messaging Settings: a change waits for a second person, the history lists it (2.7s)
+  ✓  43 [mobile] › e2e/messaging-features.spec.js:102:1 › members see the retained message and the deletion after retention runs (1.2s)
+  -  44 [mobile] › e2e/messaging-screenshots.spec.js:43:1 › screenshots of the messaging feature pages
+  ✓  45 [mobile] › e2e/msg-pack39.spec.js:21:1 › PACK-39 a long conversation: grouped bubbles, the new-messages line, older pages at the top, the jump to the newest, and full screen on a phone (13.1s)
+  ✓  46 [mobile] › e2e/msg-packs.spec.js:41:1 › PACK-40 PACK-43 a message written offline waits under the connection banner and is sent once when the connection returns (1.4s)
+  ✓  47 [mobile] › e2e/msg-packs.spec.js:72:1 › PACK-41 an approval step is decided from the record card in a conversation, through the workflow engine (1.1s)
+  ✓  48 [mobile] › e2e/msg-packs.spec.js:94:1 › PACK-42 a voice note is recorded with the microphone and sent as one Opus recording (2.9s)
+  ✓  49 [mobile] › e2e/portal-p2501.spec.js:21:1 › external portal sign-in, account workflows and supplier transactions fit the viewport (16.3s)
+  ✓  50 [mobile] › e2e/secure-messaging.spec.js:62:1 › AC-01 AC-05 FR-01 FR-07 the licence register and the policy: the gate is closed until the review is approved by the IT administrator and the director, then the policy is switched on by an approved change (8.3s)
+  ✓  51 [mobile] › e2e/secure-messaging.spec.js:120:1 › AC-02 FR-02 FR-03 FR-04 FR-06 FR-08 T-01 T-02 T-03 a secure conversation across two devices: encrypted text and file, safety numbers that match, a warning when a device is added, only ciphertext in the database (9.9s)
+  -  52 [mobile] › e2e/secure-screenshots.spec.js:58:1 › screenshots of the secure messaging pages
+
+  4 skipped
+  48 passed (13.2m)

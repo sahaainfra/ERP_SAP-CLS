@@ -1,3 +1,4 @@
+import { governedPagePermissions } from '../../../shared/governedAccess.js';
 import { notificationsOf } from '../../platform/notify/index.js';
 import { workflowOf } from '../../platform/workflow/index.js';
 import { readFileSync } from 'node:fs';
@@ -160,10 +161,12 @@ export function createShellService({ db, flags, approvals }) {
     for (const r of rows.filter((x) => x.kind === 'page')) {
       const group = byParent.get(r.parent_code);
       if (!group) continue;
-      const permitted = allowedBy(actor, r.permission_key);
+      // The editable registry stores one key. The governed catalogue also requires one of its source or certification rights.
+      const missingCatalogueAccess = r.route === '/bi/governed' && !governedPagePermissions.some((key) => hasPermissionAnywhere(actor, key));
+      const permitted = allowedBy(actor, r.permission_key) && !missingCatalogueAccess;
       const flagged = !r.feature_flag || on[r.feature_flag] === true;
       if (!permitted || !flagged) {
-        denied.push({ route: r.route, label: r.label, reason: permitted ? 'flag' : 'permission', permissionKey: permitted ? null : r.permission_key, featureFlag: permitted ? r.feature_flag : null });
+        denied.push({ route: r.route, label: r.label, reason: permitted ? 'flag' : 'permission', permissionKey: permitted ? null : missingCatalogueAccess ? governedPagePermissions.join(' / ') : r.permission_key, featureFlag: permitted ? r.feature_flag : null });
         continue;
       }
       const page = presentEntry(r);

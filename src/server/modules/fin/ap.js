@@ -8,6 +8,7 @@ import { createParameterStore, parameterRegistry } from '../../platform/paramete
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { findFinancialYear } from '../core/financial-years/service.js';
+import { billOf } from '../bill/index.js';
 import { statutoryResolver } from '../mdm/statutory.js';
 import { nowIso, rid } from '../proc/base.js';
 import { STATUS, createFlow } from '../qa/flow.js';
@@ -176,10 +177,22 @@ export function createApService({ db, base, gl, flags }) {
     /** A subcontractor bill approved (22.05): its TDS was computed and posted with the bill (166.8 and the SUB rule of 23.02); the AP bill takes it as it is. */
     onSubBill(e) {
       const c = Number(e.companyId); const d = e.data ?? {}; if (!c || !on(c) || !d.billId) return null;
-      if (db.prepare("SELECT 1 FROM ap_bills WHERE company_id = ? AND bill_source = 'SUB_BILL' AND source_ref = ? AND status != 'CANCELLED'").get(c, String(d.billId))) return null;
-      const p = partnerOf(c, d.subcontractorId); const t = statutoryResolver(db).tds(c, { nature: 'CONTRACTOR', date: d.periodTo, constitution: p?.constitution ?? null });
       return transaction(db, () => {
+        const linkSource = (ref) => {
+          const bills = billOf(db)?.svc?.subBills;
+          if (bills && db.prepare('SELECT 1 FROM bill_sub_bills WHERE company_id = ? AND id = ? AND deleted_at IS NULL').get(c, d.billId)) {
+            bills.linkPayable(c, { billId: d.billId, payableRef: ref });
+          }
+        };
+        const existing = db.prepare("SELECT doc_no FROM ap_bills WHERE company_id = ? AND bill_source = 'SUB_BILL' AND source_ref = ? AND status != 'CANCELLED'").get(c, String(d.billId));
+        if (existing) {
+          linkSource(existing.doc_no);
+          return null;
+        }
+        const p = partnerOf(c, d.subcontractorId);
+        const t = statutoryResolver(db).tds(c, { nature: 'CONTRACTOR', date: d.periodTo, constitution: p?.constitution ?? null });
         const b = insertBill(c, { source: 'SUB_BILL', sourceRef: String(d.billId), sourceType: 'bill_sub_bills', sourceId: d.billId, projectId: d.projectId, partnerId: d.subcontractorId, payee: p?.legal_name ?? `Subcontractor ${d.subcontractorId}`, billNo: d.billNo, billDate: d.periodTo, dueDate: d.dueDate ?? addDays(d.periodTo, 30), noAgreement: !d.dueDate, gross: paise(d.gross ?? 0), gst: paise(d.gst ?? 0), total: paise((d.net ?? 0) + (d.tds ?? 0)), tds: { nature: 'CONTRACTOR', section: t?.section ?? null, act: t?.act ?? null, rate: t ? Math.round(Number(t.pct) * 10000) : 0, base: paise(d.gross ?? 0), amount: paise(d.tds ?? 0), paymentCode: t?.paymentCode ?? null, certificate: t?.certificate ?? null, basis: 'SUB_BILL' }, status: 'APPROVED', user: 'system' });
+        linkSource(b.doc_no);
         audit({ user: 'system' }, 'ap_bills', b.id, 'create', c, { newValues: { source: 'SUB_BILL', net: rs(b.net_payable_paise) } });
         return b;
       });

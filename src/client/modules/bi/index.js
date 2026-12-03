@@ -1,4 +1,4 @@
-import { governedPagePermissions } from './governedAccess.js';
+import { governedPagePermissions } from '../../../shared/governedAccess.js';
 import { registerModule } from '../../platform/shell/registry.js';
 import { lazyPage } from '../../platform/shell/lazyPage.js';
 

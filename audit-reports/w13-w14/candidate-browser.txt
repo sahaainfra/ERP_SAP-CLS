@@ -1,0 +1,19 @@
+[WebServer] (node:6267) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:6573) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › e2e/bi-governed.spec.js:9:1 › Governed reports: certified dataset, builder, saved report and schedule on desktop and phone (13.5s)
+  ✓  2 [desktop] › e2e/bi-morning-report.spec.js:25:1 › Morning report: summary, exceptions, sections, reproducibility, archive and settings on desktop and phone (18.5s)
+  ✓  3 [desktop] › e2e/bill-sub.spec.js:9:1 › Subcontractor measurement, signature, verification, bill with recoveries, approval (37.9s)
+  ✓  4 [desktop] › e2e/tst-golive-readiness.spec.js:24:1 › Go-live readiness board, UAT, dry run and the go/no-go decision (29.2s)
+(node:8017) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 [mobile] › e2e/bi-governed.spec.js:9:1 › Governed reports: certified dataset, builder, saved report and schedule on desktop and phone (3.2s)
+  ✓  6 [mobile] › e2e/bi-morning-report.spec.js:25:1 › Morning report: summary, exceptions, sections, reproducibility, archive and settings on desktop and phone (5.5s)
+  ✓  7 [mobile] › e2e/bill-sub.spec.js:9:1 › Subcontractor measurement, signature, verification, bill with recoveries, approval (14.6s)
+  ✓  8 [mobile] › e2e/tst-golive-readiness.spec.js:24:1 › Go-live readiness board, UAT, dry run and the go/no-go decision (16.7s)
+
+  8 passed (2.8m)

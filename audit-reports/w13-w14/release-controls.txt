@@ -1,0 +1,36 @@
+✔ FR-07 the generator is deterministic: the same seed gives byte-identical data, a different seed does not (51.063921ms)
+✔ FR-07 generated data has the requested volumes and passes every integrity check (referential integrity, totals, keys) (38.824051ms)
+✔ FR-07 the integrity suite catches damage done to generated data (9.836033ms)
+✔ FR-07 / section 14 list and record queries use indexes (no full scan) and are fast on thousands of rows (69.05302ms)
+✔ FR-08 a backup is a verified file plus a manifest with per-table checksums (75.196412ms)
+✔ T-04 restoring a backup produces databases with identical checksums, even after the live data changed or was lost (216.459782ms)
+✔ T-04 restoring over a different database replaces it completely (57.328022ms)
+✔ a tampered backup file or manifest is detected and nothing is restored (40.561347ms)
+✔ a backup can be taken while the database is open and being written to (41.687164ms)
+✔ the backup CLIs: db:backup then db:restore round-trip, and restore refuses to overwrite without --yes (282.040482ms)
+✔ 27.04 control tower: certified tiles reconcile to the metric catalogue, the health matrix and the drill path (6453.400793ms)
+✔ 27.04 early warnings raise owned alerts with tasks, clear themselves, respect scope and settle with locking and replay (4317.814795ms)
+✔ 27.04 thresholds change only by maker-checker, audited, and drive the RAG (3318.787058ms)
+✔ 27.04 volume: 60 projects and 100,000 executive alerts stay within the list and record targets and use indexes (8962.448971ms)
+✔ T-01 BR-01 the scan finds no hard-coded figure or sample data in the dashboards, and finds one planted (205.7544ms)
+✔ T-01 FR-02 every role of the catalogue has a default dashboard of widgets it may use, and each widget loads (6539.376046ms)
+✔ FR-02 the new widgets read the owners' records; FR-01 the inventory; roles; flag off (8393.64801ms)
+✔ BR-AUD-015 a table written during the copy may hold any count between its two counts; a quiet table must match exactly (1.357657ms)
+✔ BR-AUD-015 a real copy of a database passes, with the tables and the rows it holds (37.081489ms)
+✔ BR-AUD-007 a live release signs people in, names its environment and takes its secrets from the deploying shell (6.581407ms)
+✔ BR-AUD-007 a rehearsal uses the development headers and never calls itself staging or production (0.483986ms)
+✔ BR-AUD-007 the deploy command starts staging and production live unless --rehearsal (0.197206ms)
+✔ D-968 the release image is built only from a push to this repository's main (never from a fork's pull request) or a manual run (1.276125ms)
+✔ D-968 the deploy jobs depend on the guarded image job, and the workflow never runs on pull_request_target (2.175175ms)
+✔ T-01 a clean company is GREEN; a seeded discrepancy in each check is found as a Critical difference (4970.758368ms)
+✔ BR-01 a difference within the tolerance passes; the tolerance is a financial parameter changed through ITADM then the CFO (3364.667014ms)
+✔ FR-01 trace completeness: every derived record of the threads finds its source; a source that disappears is found (6165.237364ms)
+✔ AC-03 roles and safety: the CFO sees amounts, the QA lead the same differences masked, SE 403, AUD cannot run, another company and replay (4112.562703ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66928.175274

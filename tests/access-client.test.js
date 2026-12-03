@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { governedPagePermissions } from '../src/client/modules/bi/governedAccess.js';
+import { governedPagePermissions } from '../src/shared/governedAccess.js';
 import { guard } from '../src/client/platform/shell/nav.js';
 import { canWith, menuFor } from '../src/client/platform/access/index.js';
 

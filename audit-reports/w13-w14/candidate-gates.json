@@ -1,0 +1,56 @@
+[
+  {
+    "id": "lint",
+    "title": "ESLint",
+    "passed": true,
+    "durationMs": 107278
+  },
+  {
+    "id": "typecheck",
+    "title": "TypeScript check (incremental, non-strict)",
+    "passed": true,
+    "durationMs": 19195
+  },
+  {
+    "id": "nav-check",
+    "title": "Navigation registry: every page has an entry, every entry a page (part 03.05)",
+    "passed": true,
+    "durationMs": 5760
+  },
+  {
+    "id": "route-check",
+    "title": "Route registry: every route declared with its permission (part 02.07)",
+    "passed": true,
+    "durationMs": 10081
+  },
+  {
+    "id": "openapi-check",
+    "title": "OpenAPI: every declared route documented, none stale, the generated file current (audit AUD-DEF-005)",
+    "passed": true,
+    "durationMs": 384
+  },
+  {
+    "id": "permission-audit",
+    "title": "Permission audit: every holder of a sensitive permission is reviewed (part 166.1)",
+    "passed": true,
+    "durationMs": 96
+  },
+  {
+    "id": "build",
+    "title": "Client build",
+    "passed": true,
+    "durationMs": 45987
+  },
+  {
+    "id": "pwa-check",
+    "title": "Installable app: manifest, icons and the files of the service worker (part 03.06)",
+    "passed": true,
+    "durationMs": 100
+  },
+  {
+    "id": "bundle-budget",
+    "title": "Bundle budget: first download at most 350 KB gzip, each chunk at most 250 KB gzip; report in reports/ (part 166.4)",
+    "passed": true,
+    "durationMs": 1852
+  }
+]

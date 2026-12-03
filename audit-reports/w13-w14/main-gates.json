@@ -1,0 +1,146 @@
+[
+  {
+    "id": "lint",
+    "title": "ESLint",
+    "passed": true,
+    "durationMs": 57164
+  },
+  {
+    "id": "typecheck",
+    "title": "TypeScript check (incremental, non-strict)",
+    "passed": true,
+    "durationMs": 12225
+  },
+  {
+    "id": "migration-check",
+    "title": "Migration up/down check on a schema copy",
+    "passed": true,
+    "durationMs": 146209
+  },
+  {
+    "id": "db-lint",
+    "title": "Schema lint (standard columns, FK indexes, integer money, registry, baseline)",
+    "passed": true,
+    "durationMs": 5869
+  },
+  {
+    "id": "pg-baseline",
+    "title": "PostgreSQL baseline schema current with the migrations, everything translated (PACK-55)",
+    "passed": true,
+    "durationMs": 3869
+  },
+  {
+    "id": "design-tokens",
+    "title": "Design tokens and icon map generated from their sources; contrast passes (part 03.01)",
+    "passed": true,
+    "durationMs": 46
+  },
+  {
+    "id": "ui-page-audit",
+    "title": "UI page audit matches registered pages",
+    "passed": true,
+    "durationMs": 374
+  },
+  {
+    "id": "icon-map",
+    "title": "Icon map generated from the icon registry (part 03.01)",
+    "passed": true,
+    "durationMs": 119
+  },
+  {
+    "id": "nav-check",
+    "title": "Navigation registry: every page has an entry, every entry a page (part 03.05)",
+    "passed": true,
+    "durationMs": 2635
+  },
+  {
+    "id": "route-check",
+    "title": "Route registry: every route declared with its permission (part 02.07)",
+    "passed": true,
+    "durationMs": 4926
+  },
+  {
+    "id": "flag-check",
+    "title": "Feature flags: every flag read is catalogued and seeded, dependencies exist without cycles, go-live consistent, FLAGS.md current (PACK-70)",
+    "passed": true,
+    "durationMs": 2287
+  },
+  {
+    "id": "openapi-check",
+    "title": "OpenAPI: every declared route documented, none stale, the generated file current (audit AUD-DEF-005)",
+    "passed": true,
+    "durationMs": 131
+  },
+  {
+    "id": "permission-audit",
+    "title": "Permission audit: every holder of a sensitive permission is reviewed (part 166.1)",
+    "passed": true,
+    "durationMs": 79
+  },
+  {
+    "id": "defects",
+    "title": "Defect register: target part and gate on every open row; the by-part list is current (part 166.1)",
+    "passed": true,
+    "durationMs": 91
+  },
+  {
+    "id": "i18n-coverage",
+    "title": "Translation coverage per namespace not below its baseline; glossary terms kept in English (PACK-59)",
+    "passed": true,
+    "durationMs": 590
+  },
+  {
+    "id": "i18n-hardcoded",
+    "title": "Hard-coded English in client .js files does not grow in any module (PACK-59 ratchet)",
+    "passed": true,
+    "durationMs": 1994
+  },
+  {
+    "id": "secrets-check",
+    "title": "Secrets: every one the code reads is registered with a rotation procedure; no environment file holds a value (PACK-58)",
+    "passed": true,
+    "durationMs": 71
+  },
+  {
+    "id": "hosting-cost",
+    "title": "Hosting cost table current with the price snapshot and sizing (PACK-58)",
+    "passed": true,
+    "durationMs": 44
+  },
+  {
+    "id": "db-check",
+    "title": "Data-integrity suite (Critical failures block)",
+    "passed": true,
+    "durationMs": 5449
+  },
+  {
+    "id": "schema-diff",
+    "title": "Schema-diff against locked baseline",
+    "passed": true,
+    "durationMs": 3155
+  },
+  {
+    "id": "golden",
+    "title": "Golden-output comparison",
+    "passed": true,
+    "durationMs": 8914
+  },
+  {
+    "id": "secret-scan",
+    "title": "Secret scan",
+    "passed": false,
+    "durationMs": 147
+  },
+  {
+    "id": "guides",
+    "title": "Site role guides and video scripts current with their source (PACK-51)",
+    "passed": true,
+    "durationMs": 45
+  },
+  {
+    "id": "e2e-isolation",
+    "title": "E2E specs own their data: none writes into the shared company 1, no two reserve the same company id (PACK-48, D-908)",
+    "passed": true,
+    "durationMs": 99
+  }
+]

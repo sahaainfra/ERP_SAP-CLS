@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import express from 'express';
+import { redactText } from '../observability/redact.js';
 import { runWithContext } from '../observability/context.js';
 import { pseudonym } from '../observability/context.js';
 import { metrics as defaultMetrics } from '../observability/metrics.js';
@@ -7,10 +8,12 @@ import { formatTraceparent, parseTraceparent, tracer as defaultTracer } from '..
 
 export const BODY_LIMIT = '50kb';
 
-/** Accept a well-formed X-Correlation-Id from the caller, otherwise generate one; echo it back. */
+/** Echo a correlation ID that will survive log redaction, generating a replacement when needed. */
 export function correlationMiddleware(req, res, next) {
   const incoming = req.get('x-correlation-id');
-  req.correlationId = incoming && /^[\w-]{8,64}$/.test(incoming) ? incoming : randomUUID();
+  let id = incoming && /^[\w-]{8,64}$/.test(incoming) ? incoming : randomUUID();
+  while (redactText(id) !== id) id = randomUUID();
+  req.correlationId = id;
   res.set('x-correlation-id', req.correlationId);
   next();
 }
