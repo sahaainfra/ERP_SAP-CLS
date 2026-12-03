@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { fill } from './hse-helpers.js';
+import { evidence } from './output.js';
 import { isolatedCompany } from './fixtures.js';
+
+const screens = evidence('docs/erp/screenshots/closeout');
+const capture = (page, info, name) => page.screenshot({ path: `${screens}/${info.project.name}-${name}.png`, fullPage: true });
 
 // Part 26.01 (audit AUD-DEF-004): the commissioning lead builds a system with a tag, passes its class A check sheet and requests the
 // mechanical completion certificate, which goes for approval; the register and the certificates list show it.
@@ -45,6 +50,7 @@ test('commissioning: a system, its check sheet and the MC certificate request', 
   await expect(page.getByTestId('sys-ready-MC')).toHaveAttribute('data-ready', 'yes');
   await page.getByTestId('sys-request-MC').click();
   await expect(page.getByTestId('sys-ready-MC')).toContainText('In approval');
+  await capture(page, info, 'commissioning');
   await page.goto('/close/certificates');
   await expect(page.getByTestId('ce-row').filter({ hasText: code })).toHaveAttribute('data-status', 'SUBMITTED');
   await page.goto('/close/commissioning');
@@ -85,6 +91,7 @@ test('closeout pages: a handover with its checklist, the defects liability overv
   await expect(page.getByTestId('close-handover')).toHaveAttribute('data-status', 'DRAFT');
   await expect(page.getByTestId('hd-item').first()).toBeVisible();
   await expect(page.getByTestId('hd-ready')).toHaveAttribute('data-ready', 'no');
+  await capture(page, info, 'handover');
 
   await page.goto('/close/dlp');
   await expect(page.getByTestId('close-dlp')).toBeVisible();
@@ -96,6 +103,9 @@ test('closeout pages: a handover with its checklist, the defects liability overv
   await page.getByTestId('cl-start').click();
   await expect(page.getByTestId('close-closure')).toHaveAttribute('data-status', 'DRAFT');
   await expect(page.locator('[data-testid="cs-item"][data-code="HANDOVER"]')).toHaveAttribute('data-status', 'OPEN');
+  const snapshot = page.locator('[data-testid="cs-item"][data-code="PL_SNAPSHOT"]');
+  await expect(snapshot).toHaveAttribute('data-status', 'OPEN');
+  await capture(page, info, 'closure');
 
   await page.goto('/close/lessons');
   await page.getByTestId('ll-add').click();
@@ -106,4 +116,35 @@ test('closeout pages: a handover with its checklist, the defects liability overv
   await expect(page.getByTestId('ll-card').filter({ hasText: `Freeze MEP routes early ${tag}` }).first()).toBeVisible();
   await page.goto('/close/benchmarks');
   await expect(page.getByTestId('close-benchmarks')).toBeVisible();
+});
+
+
+test('a project manager records and assigns a complaint against an issued handover', async ({ page, request }, info) => {
+  const tenant = await isolatedCompany(request, 'DLP', info);
+  const db = new DatabaseSync('data/e2e.sqlite');
+  let handoverId;
+  try {
+    db.exec('PRAGMA busy_timeout = 8000');
+    db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES ('ff.close.p2603', ?, 'DLP browser fixture', 0, 1)").run(tenant.id);
+    const project = fill(db, 'org_projects', { company_id: tenant.id, code: 'DLP', name: 'Handover tower', type: 'BUILDING', status: 'ACTIVE' });
+    handoverId = fill(db, 'ho_handovers', { company_id: tenant.id, org_project_id: project, doc_no: 'HO/DLP/1', title: 'Tower handover', scope_type: 'PROJECT', status: 'ISSUED', effective_on: '2026-01-01', dlp_months: 12 });
+  } finally { db.close(); }
+  const period = await request.post('/api/v1/close/dlp/periods', { headers: tenant.headers('PM', 'pm-dlp'), data: { handoverId } });
+  expect(period.status(), await period.text()).toBe(201);
+  await page.addInitScript((identity) => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), tenant.identity('PM', 'pm-dlp'));
+  await page.goto('/close/dlp');
+  await page.getByTestId('dl-row').getByRole('link').click();
+  await page.getByTestId('dc-on').fill('2026-06-15');
+  await page.getByTestId('dc-by').fill('Client facilities team');
+  await page.getByTestId('dc-desc').fill('Water seepage in the lobby');
+  await page.getByTestId('dc-add').click();
+  const row = page.getByTestId('dc-row').filter({ hasText: 'Water seepage in the lobby' });
+  await expect(row).toHaveAttribute('data-status', 'OPEN');
+  await row.getByTestId(/^dc-assign-/).click();
+  await row.getByTestId(/^dc-save-/).click();
+  await expect(row).toHaveAttribute('data-status', 'ASSIGNED');
+  await page.reload();
+  await expect(row).toHaveAttribute('data-status', 'ASSIGNED');
+  await expect(page.getByTestId('dp-ready')).toHaveAttribute('data-ready', 'no');
+  await capture(page, info, 'dlp-assigned');
 });
