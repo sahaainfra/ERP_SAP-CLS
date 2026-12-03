@@ -101,7 +101,7 @@ test('Parameters: set a company value and see it in the history; PM has no acces
 });
 
 test('Holidays: add a calendar and a holiday, a duplicate date is refused, then delete it', async ({ page }, info) => {
-  await open(page, 'SYSADM', '/admin/holidays', company(info, '41', '42'));
+  await open(page, 'SYSADM', '/admin/holidays', String((await isolatedCompany(page.request, 'P013CFG', info)).id));
   await expect(page.getByRole('heading', { name: 'Holiday Calendars' })).toBeVisible();
   await page.getByRole('button', { name: 'Add calendar' }).click();
   const cal = page.getByRole('dialog', { name: 'Add holiday calendar' });

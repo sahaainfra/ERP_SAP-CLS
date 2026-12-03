@@ -345,7 +345,17 @@ test('FR-06 import is all or nothing: every bad row is listed and nothing is sav
   assert.equal((await imp([])).status, 400);
   assert.equal((await imp(Array.from({ length: 401 }, (_, i) => ({ date: '2026-01-01', name: `n${i}`, type: 'company' })))).status, 400);
   assert.equal((await imp([{ date: '2026-01-26', name: 'x y', type: 'company' }], pm)).status, 403);
-  assert.equal(api.db.prepare("SELECT COUNT(*) AS n FROM core_audit_log WHERE action = 'import'").get().n, 2);
+  const counts = [good.json.data, second.json.data];
+  const audits = api.db.prepare("SELECT actor, new_values FROM core_audit_log WHERE entity = 'core_holiday_calendars' AND entity_id = ? AND action = 'import' ORDER BY id").all(String(cal.id));
+  assert.deepEqual(audits.map((row) => JSON.parse(row.new_values)), counts);
+  const events = api.db.prepare("SELECT payload FROM core_outbox WHERE event_type = 'core.holiday_calendar.imported' ORDER BY id").all().map((row) => JSON.parse(row.payload));
+  assert.deepEqual(events.map((event) => event.data), counts);
+  for (const event of events) {
+    assert.equal(event.companyId, Number(sys.company));
+    assert.equal(event.entityId, String(cal.id));
+    assert.equal(event.actorId, sys.user);
+  }
+  assert.ok(audits.every((row) => row.actor === sys.user));
   await api.close();
 });
 
