@@ -1,0 +1,172 @@
+Baseline unchanged draft
+  ✘  1 [desktop] › e2e/p021-before.spec.js:26:1 › original schedules and unchanged draft (4.3s)
+  ✘  2 [mobile] › e2e/p021-before.spec.js:26:1 › original schedules and unchanged draft (2.8s)
+  ✘  3 [tablet] › e2e/p021-before.spec.js:26:1 › original schedules and unchanged draft (2.7s)
+    Expected: 0
+    Received: 1
+    Expected: 0
+    Received: 1
+    Expected: 0
+    Received: 1
+  3 failed
+
+Schedules role and device checks
+  ✓  1 [desktop] › e2e/schedules-page.spec.js:26:1 › maker keeps the draft through validation and service failure, checker applies the versioned decision (5.4s)
+  ✓  2 [desktop] › e2e/schedules-page.spec.js:107:1 › empty schedules, read recovery, missing permission and company flag (3.5s)
+  ✓  3 [desktop] › e2e/schedules-page.spec.js:129:1 › rejecting an enabled-only request preserves the original schedule (1.9s)
+  ✓  4 [mobile] › e2e/schedules-page.spec.js:26:1 › maker keeps the draft through validation and service failure, checker applies the versioned decision (5.1s)
+  ✓  5 [mobile] › e2e/schedules-page.spec.js:107:1 › empty schedules, read recovery, missing permission and company flag (3.3s)
+  ✓  6 [mobile] › e2e/schedules-page.spec.js:129:1 › rejecting an enabled-only request preserves the original schedule (2.2s)
+  ✓  7 [tablet] › e2e/schedules-page.spec.js:26:1 › maker keeps the draft through validation and service failure, checker applies the versioned decision (6.4s)
+  ✓  8 [tablet] › e2e/schedules-page.spec.js:107:1 › empty schedules, read recovery, missing permission and company flag (3.1s)
+  ✓  9 [tablet] › e2e/schedules-page.spec.js:129:1 › rejecting an enabled-only request preserves the original schedule (1.8s)
+  9 passed (53.8s)
+
+Unit and API
+✔ AC-04 SYSADM and ITADM see version, build, commit and the applied migrations (135.75186ms)
+✔ AC-04 everyone else is refused: no identity 401, other roles 403, no role 403 (25.407047ms)
+✔ the about response never includes secrets or environment variables (5.25456ms)
+✔ PACK-50 a container image without build-info.json reports the BUILD_ID it was built with (D-911) (15.721247ms)
+✔ AC-06 the architecture guide is for SYSADM and ITADM only (147.879457ms)
+✔ the guide serves the markdown, the module map, the error codes and the pagination contract (25.119916ms)
+✔ AC-01 the folder structure in the guide matches the repository (6.736852ms)
+✔ BR-01 controllers hold no SQL and no business rules: no database access outside repositories and services (4.734717ms)
+✔ BR-01 the mount file of a module does not gain database calls (audit AUD-DEF-003) (1.901423ms)
+✔ BR-01 every statement a mount file calls by name exists in its repository.js, and none there is unused (PACK-71) (6.93492ms)
+✔ the shared record reads put only plain identifiers into SQL and bind every value (PACK-71) (1.875043ms)
+✔ BR-02 no list endpoint can return an unbounded page (26.660644ms)
+✔ BR-02 no request validator lets a page be larger than 200 rows (audit AUD-DEF-011) (2.256938ms)
+✔ the list endpoint now also sorts and filters through the shared helper, and rejects unknown columns (16.420089ms)
+✔ service-level guard: calling a service without the permission is refused even without HTTP (2105.438494ms)
+✔ T-01 a business transaction that rolls back leaves no outbox row (2126.416525ms)
+✔ FR-02 the envelope carries every standard field (1963.51226ms)
+✔ FR-03 a catalogued event type validates its payload and takes the catalogue version (2109.989708ms)
+✔ every event type the core module publishes is in the catalogue (112.932195ms)
+✔ payloads shown to administrators are masked (1.005624ms)
+✔ FR-04 the relay queues each event once per subscribed consumer and the consumer reacts (2179.109415ms)
+✔ T-02 a consumer that receives the same event twice processes it once (2562.440747ms)
+✔ BR-02 a handler and its inbox mark commit together: a failing handler leaves none of its writes (2695.62966ms)
+✔ FR-04 a failing consumer retries with exponential back-off, not before it is due (2712.550927ms)
+✔ T-03 a poison message lands in the dead-letter queue after the configured attempts and can be re-driven after the fix (2274.631736ms)
+✔ a dead letter can be discarded on purpose; it stays visible with who decided (1928.552808ms)
+✔ AC-03 / FR-05 / BR-03 replaying a date range rebuilds a projection identically and suppresses side effects (2256.985358ms)
+✔ a reset replay for one company rebuilds a reset consumer from every company, and gives a consumer without a reset only that company (2215.788278ms)
+✔ replay stops when cancelled and reports progress (2197.815748ms)
+✔ FR-07 metrics report throughput, lag, failures and consumers (3878.126019ms)
+✔ AC-01 the worker relays and delivers on its own, and the core projection reacts to a sample-document event (4860.987699ms)
+✔ the runtime is one bus, runner and scheduler per database (5222.75323ms)
+✔ cron expressions are evaluated in Indian Standard Time (2.44465ms)
+✔ invalid schedules are refused with a message that says what is wrong (0.728216ms)
+✔ FR-06 a queued job runs with progress, a log and a result, and announces its completion (1976.981517ms)
+✔ FR-06 a failing job retries with back-off and, after its last attempt, fails and says so (2188.094908ms)
+✔ FR-06 cancellation: a queued job stops at once, a running job stops at its next check (2276.377788ms)
+✔ FR-06 a cancellation that comes after the job did its work keeps the result, and the job is not run again (3147.954482ms)
+✔ a job claimed by two runners on the same queue runs once (2690.811659ms)
+✔ a job left RUNNING by a dead worker goes back to the queue (2725.502713ms)
+✔ FR-06 a schedule queues a job when due, advances its next run, and runs a missed slot once (1829.896654ms)
+✔ a disabled schedule does not run (2029.143831ms)
+✔ T-04 a scheduled job runs once across several application instances ticking at the same moment (4247.426406ms)
+✔ an approved change is applied to a schedule with an audit row and an event (2960.198928ms)
+✔ D-103 an audit entry written by a job carries the job company (2731.019536ms)
+✔ format tokens produce the number text (2.951675ms)
+✔ a format must contain exactly one {SEQ:n} and only known tokens and safe characters (1.257043ms)
+✔ reset rules need the year or month in the number, or numbers would repeat (1.109196ms)
+✔ a statutory number is at most 16 characters of letters, digits, "/" and "-" (0.563929ms)
+✔ counters restart per financial year or month, or never (0.395425ms)
+✔ T-01 100 parallel requests produce 100 unique sequential numbers (4464.268379ms)
+✔ T-01 four processes taking gap-free numbers from one database file at once get 100 unique, gap-free numbers (4874.091178ms)
+✔ T-02 gap-free: a failed transaction does not consume a number (3542.179229ms)
+✔ a cancelled document keeps its number, the next one continues, and the gap check stays green (3946.172342ms)
+✔ the integrity suite reports a gap in a gap-free series as a Critical failure (3783.571602ms)
+✔ counters restart each financial year, each month, or never, per the reset rule (10019.294114ms)
+✔ the most specific series wins: project, then branch, then the company-wide one (2954.660918ms)
+✔ AC-02 the preview is exactly the number that is issued next, and it does not use the number (4587.065014ms)
+✔ asking for a number the wrong way is refused with a message that says what to do (3138.406062ms)
+✔ a retried request with the same Idempotency-Key returns the same number and uses only one (3422.871632ms)
+✔ a gap-free series cannot be issued over HTTP, because the number would be lost if no document is saved (3624.76982ms)
+✔ the number is checked: a statutory number over 16 characters is refused when it would be issued (4391.546547ms)
+✔ AC-05 who can see the events console: ITADM and SYSADM view; nobody else, and nobody anonymous (4787.682032ms)
+✔ FR-07 metrics, the event log, the catalogue and the consumers are readable (3322.647864ms)
+✔ AC-02 a dead letter is listed with its error and a masked payload, then re-driven (3660.536721ms)
+✔ a dead letter can be discarded with a reason, and stays listed as discarded (3506.006232ms)
+✔ AC-05 company isolation: events and dead letters of another company are invisible (3217.383582ms)
+✔ FR-05 a replay is queued as a background job, runs, and rebuilds the projection (3456.60322ms)
+✔ AC-05 jobs: list, filter, cancel and retry need the right role and stay within the company (3265.721607ms)
+✔ AC-06 a schedule change is maker-checker: ITADM asks, SYSADM decides, then it takes effect and is audited (3934.728011ms)
+✔ the whole console is hidden while ff.core.p0104 is OFF for the company (3341.601741ms)
+✔ housekeeping and the nightly integrity run are real jobs that do real work (3964.239076ms)
+ℹ tests 72
+ℹ pass 72
+ℹ fail 0
+
+About, Architecture, Operations and scoped visual checks
+  ✘   1 [desktop] › e2e/a0-visual.spec.js:34:3 › T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px (9.7s)
+  ✘   2 [desktop] › e2e/a0-visual.spec.js:34:3 › T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px (9.8s)
+  ✘   3 [desktop] › e2e/a0-visual.spec.js:34:3 › T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px (9.9s)
+  ✓   4 [desktop] › e2e/about.spec.js:15:1 › administrators see version, build, commit, environment and applied migrations (1.8s)
+  ✓   5 [desktop] › e2e/about.spec.js:26:1 › IT administrators can view it too (1.5s)
+  ✓   6 [desktop] › e2e/about.spec.js:31:1 › other roles get the no-permission state and no build data (894ms)
+  ✓   7 [desktop] › e2e/about.spec.js:38:1 › the shell navigation moves between Feature Flags and About without a reload (1.6s)
+  ✓   8 [desktop] › e2e/about.spec.js:48:1 › the build ID never appears on the business-facing flags page (785ms)
+  ✓   9 [desktop] › e2e/about.spec.js:54:1 › no horizontal scroll and the migrations table adapts on a phone (1.3s)
+  ✓  10 [desktop] › e2e/about.spec.js:80:1 › P006 reconciles totals, migration IDs and inclusive IST date boundaries (1.6s)
+  ✓  11 [desktop] › e2e/about.spec.js:124:1 › P006 shows a timed load, recovers a failed read and shows an empty ledger (2.2s)
+  ✓  12 [desktop] › e2e/architecture.spec.js:20:1 › administrators read the guide: sections, module map, error codes and the pagination contract (1.5s)
+  ✓  13 [desktop] › e2e/architecture.spec.js:32:1 › the error-code table filters, shows an empty state and exports a CSV (1.9s)
+  ✓  14 [desktop] › e2e/architecture.spec.js:47:1 › the table of contents links jump to a section (1.4s)
+  ✓  15 [desktop] › e2e/architecture.spec.js:59:1 › other roles get the no-permission state (706ms)
+  ✓  16 [desktop] › e2e/architecture.spec.js:65:1 › navigation shows Architecture for administrators and hides it from other roles (1.5s)
+  ✓  17 [desktop] › e2e/architecture.spec.js:78:1 › turning the feature flag OFF for the company hides the entry and the guide at once (1.6s)
+  ✓  18 [desktop] › e2e/architecture.spec.js:93:1 › a server failure shows an error with the correlation id and a retry (2.8s)
+  ✓  19 [desktop] › e2e/architecture.spec.js:109:1 › no horizontal scroll with wide fonts, in every theme (2.1s)
+  ✓  20 [desktop] › e2e/architecture.spec.js:132:1 › P008 reconciles filtered counts, installed modules and exact CSV output (1.9s)
+  ✓  21 [desktop] › e2e/architecture.spec.js:168:1 › P008 announces loading and distinguishes an empty installation catalog (1.4s)
+  ✓  22 [desktop] › e2e/operations.spec.js:22:1 › Monitor: key figures, consumers, the event log with masked data, and the catalogue (2.2s)
+  ✓  23 [desktop] › e2e/operations.spec.js:44:1 › Replay: ITADM queues a replay, it runs in the background and the job page shows its log (2.7s)
+  ✓  24 [desktop] › e2e/operations.spec.js:67:1 › Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive (1.9s)
+  ✓  25 [desktop] › e2e/operations.spec.js:82:1 › Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes (3.7s)
+  ✓  26 [desktop] › e2e/operations.spec.js:110:1 › PM gets the no-access state and no navigation to the console (1.3s)
+  ✓  30 [mobile] › e2e/about.spec.js:15:1 › administrators see version, build, commit, environment and applied migrations (1.6s)
+  ✓  31 [mobile] › e2e/about.spec.js:26:1 › IT administrators can view it too (755ms)
+  ✓  32 [mobile] › e2e/about.spec.js:31:1 › other roles get the no-permission state and no build data (953ms)
+  ✓  33 [mobile] › e2e/about.spec.js:38:1 › the shell navigation moves between Feature Flags and About without a reload (2.1s)
+  ✓  34 [mobile] › e2e/about.spec.js:48:1 › the build ID never appears on the business-facing flags page (824ms)
+  ✓  35 [mobile] › e2e/about.spec.js:54:1 › no horizontal scroll and the migrations table adapts on a phone (946ms)
+  ✓  36 [mobile] › e2e/about.spec.js:80:1 › P006 reconciles totals, migration IDs and inclusive IST date boundaries (1.4s)
+  ✓  37 [mobile] › e2e/about.spec.js:124:1 › P006 shows a timed load, recovers a failed read and shows an empty ledger (1.8s)
+  ✓  38 [mobile] › e2e/architecture.spec.js:20:1 › administrators read the guide: sections, module map, error codes and the pagination contract (1.6s)
+  ✓  39 [mobile] › e2e/architecture.spec.js:32:1 › the error-code table filters, shows an empty state and exports a CSV (1.9s)
+  ✓  40 [mobile] › e2e/architecture.spec.js:47:1 › the table of contents links jump to a section (1.6s)
+  ✓  41 [mobile] › e2e/architecture.spec.js:59:1 › other roles get the no-permission state (508ms)
+  ✓  42 [mobile] › e2e/architecture.spec.js:65:1 › navigation shows Architecture for administrators and hides it from other roles (1.7s)
+  ✓  43 [mobile] › e2e/architecture.spec.js:78:1 › turning the feature flag OFF for the company hides the entry and the guide at once (1.3s)
+  ✓  44 [mobile] › e2e/architecture.spec.js:93:1 › a server failure shows an error with the correlation id and a retry (2.2s)
+  ✓  45 [mobile] › e2e/architecture.spec.js:109:1 › no horizontal scroll with wide fonts, in every theme (2.1s)
+  ✓  46 [mobile] › e2e/architecture.spec.js:132:1 › P008 reconciles filtered counts, installed modules and exact CSV output (805ms)
+  ✓  47 [mobile] › e2e/architecture.spec.js:168:1 › P008 announces loading and distinguishes an empty installation catalog (1.2s)
+  ✓  48 [mobile] › e2e/operations.spec.js:22:1 › Monitor: key figures, consumers, the event log with masked data, and the catalogue (1.6s)
+  ✓  49 [mobile] › e2e/operations.spec.js:44:1 › Replay: ITADM queues a replay, it runs in the background and the job page shows its log (2.6s)
+  ✓  50 [mobile] › e2e/operations.spec.js:67:1 › Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive (1.7s)
+  ✓  51 [mobile] › e2e/operations.spec.js:82:1 › Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes (2.9s)
+  ✓  52 [mobile] › e2e/operations.spec.js:110:1 › PM gets the no-access state and no navigation to the console (547ms)
+    Expected: e2e/a0-visual.spec.js-snapshots/admin-operations-schedules-light-1280-desktop-linux.png
+    Received: test-results/a0-visual-T-01-FR-05-visua-494fd-heme-at-360-768-and-1280-px-desktop/admin-operations-schedules-light-1280-actual.png
+    Expected: e2e/a0-visual.spec.js-snapshots/admin-operations-schedules-dark-1280-desktop-linux.png
+    Received: test-results/a0-visual-T-01-FR-05-visua-e9b6d-heme-at-360-768-and-1280-px-desktop/admin-operations-schedules-dark-1280-actual.png
+    Expected: e2e/a0-visual.spec.js-snapshots/admin-operations-schedules-high-contrast-1280-desktop-linux.png
+    Received: test-results/a0-visual-T-01-FR-05-visua-3d7d1-heme-at-360-768-and-1280-px-desktop/admin-operations-schedules-high-contrast-1280-actual.png
+  3 failed
+  3 skipped
+  46 passed (2.1m)
+
+Unchanged main visual control
+  ✘  1 [desktop] › e2e/a0-visual.spec.js:34:3 › T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px (10.4s)
+  ✘  2 [desktop] › e2e/a0-visual.spec.js:34:3 › T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px (9.0s)
+  ✘  3 [desktop] › e2e/a0-visual.spec.js:34:3 › T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px (8.5s)
+    Expected: e2e/a0-visual.spec.js-snapshots/admin-operations-schedules-light-1280-desktop-linux.png
+    Received: test-results/a0-visual-T-01-FR-05-visua-494fd-heme-at-360-768-and-1280-px-desktop/admin-operations-schedules-light-1280-actual.png
+    Expected: e2e/a0-visual.spec.js-snapshots/admin-operations-schedules-dark-1280-desktop-linux.png
+    Received: test-results/a0-visual-T-01-FR-05-visua-e9b6d-heme-at-360-768-and-1280-px-desktop/admin-operations-schedules-dark-1280-actual.png
+    Expected: e2e/a0-visual.spec.js-snapshots/admin-operations-schedules-high-contrast-1280-desktop-linux.png
+    Received: test-results/a0-visual-T-01-FR-05-visua-3d7d1-heme-at-360-768-and-1280-px-desktop/admin-operations-schedules-high-contrast-1280-actual.png
+  3 failed
