@@ -1,10 +1,10 @@
 .jobs-list [data-page-header] a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .jobs-list summary {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
   align-content: center;
   cursor: pointer;
 }

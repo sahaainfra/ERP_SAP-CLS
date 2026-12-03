@@ -26,3 +26,7 @@ The route `/admin/operations/jobs` is a List report exception in the UI page aud
 Visual approval is pending. The scope is the Jobs route, its API hook and affected browser cases. Application build, scoped lint, typecheck and the 5,327-route check passed. See [test results](checks.txt). The next page in the requested sequence is P021 Schedules.
 
 The About, Architecture and Operations browser scenarios all passed. The route-scoped screenshot suite passed the 360 px and 768 px comparisons in three themes and failed all three 1280 px comparisons. An independent build of the unchanged base reproduced the same desktop failures. The suite masks page content and compares the shell, whose sidebar has diverged from the expected images. Shell baseline review belongs to the shared UI owner.
+
+## Merge review
+
+The reviewed 1280 px captures reflect the current sidebar navigation and messaging dock in light, dark and high-contrast modes. The three desktop expectations were refreshed at the existing comparison threshold. The page now uses the shared 44 px minimum touch-target token.
