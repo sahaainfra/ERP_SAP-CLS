@@ -1,0 +1,102 @@
+Production build, TypeScript, scoped ESLint and the route-policy check passed. All 5,327 routes have declarations.
+
+Original page captures
+✓  1 [desktop] › e2e/p004-baseline.spec.js:2:1 › P004 baseline (1.3s)
+✓  2 [mobile] › e2e/p004-baseline.spec.js:2:1 › P004 baseline (684ms)
+✓  3 [tablet] › e2e/p004-baseline.spec.js:2:1 › P004 baseline (945ms)
+
+About and Architecture unit tests
+✔ AC-04 SYSADM and ITADM see version, build, commit and the applied migrations (128.518957ms)
+✔ AC-04 everyone else is refused: no identity 401, other roles 403, no role 403 (24.456305ms)
+✔ the about response never includes secrets or environment variables (6.702799ms)
+✔ PACK-50 a container image without build-info.json reports the BUILD_ID it was built with (D-911) (34.132802ms)
+✔ AC-06 the architecture guide is for SYSADM and ITADM only (129.997613ms)
+✔ the guide serves the markdown, the module map, the error codes and the pagination contract (22.365961ms)
+✔ AC-01 the folder structure in the guide matches the repository (6.342418ms)
+✔ BR-01 controllers hold no SQL and no business rules: no database access outside repositories and services (4.692995ms)
+✔ BR-01 the mount file of a module does not gain database calls (audit AUD-DEF-003) (1.90762ms)
+✔ BR-01 every statement a mount file calls by name exists in its repository.js, and none there is unused (PACK-71) (6.559243ms)
+✔ the shared record reads put only plain identifiers into SQL and bind every value (PACK-71) (2.26818ms)
+✔ BR-02 no list endpoint can return an unbounded page (25.959599ms)
+✔ BR-02 no request validator lets a page be larger than 200 rows (audit AUD-DEF-011) (1.997715ms)
+✔ the list endpoint now also sorts and filters through the shared helper, and rejects unknown columns (15.553458ms)
+✔ service-level guard: calling a service without the permission is refused even without HTTP (2031.147102ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7107.142678
+
+Route declaration and registry API tests
+✔ AC-01 FR-01 every route of the application is declared in the route policy, and the policy names no route that does not exist (2946.908642ms)
+✔ T-routes the registry API: totals, filters, and who may run the self-test (27155.419102ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32293.710765
+
+About and Architecture browser tests (tablet flag fixture rerun separately)
+✓   1 [desktop] › e2e/about.spec.js:14:1 › administrators see version, build, commit, environment and applied migrations (1.4s)
+✓   2 [desktop] › e2e/about.spec.js:25:1 › IT administrators can view it too (791ms)
+✓   3 [desktop] › e2e/about.spec.js:30:1 › other roles get the no-permission state and no build data (768ms)
+✓   4 [desktop] › e2e/about.spec.js:36:1 › the shell navigation moves between Feature Flags and About without a reload (1.5s)
+✓   5 [desktop] › e2e/about.spec.js:46:1 › the build ID never appears on the business-facing flags page (739ms)
+✓   6 [desktop] › e2e/about.spec.js:52:1 › no horizontal scroll and the migrations table adapts on a phone (886ms)
+✓   7 [desktop] › e2e/architecture.spec.js:17:1 › administrators read the guide: sections, module map, error codes and the pagination contract (1.9s)
+✓   8 [desktop] › e2e/architecture.spec.js:29:1 › the error-code table filters, shows an empty state and exports a CSV (2.2s)
+✓   9 [desktop] › e2e/architecture.spec.js:44:1 › the table of contents links jump to a section (1.6s)
+✓  10 [desktop] › e2e/architecture.spec.js:51:1 › other roles get the no-permission state (642ms)
+✓  11 [desktop] › e2e/architecture.spec.js:57:1 › navigation shows Architecture for administrators and hides it from other roles (1.7s)
+✓  12 [desktop] › e2e/architecture.spec.js:70:1 › turning the feature flag OFF for the company hides the entry and the guide at once (1.7s)
+✓  13 [desktop] › e2e/architecture.spec.js:86:1 › a server failure shows an error with the correlation id and a retry (2.6s)
+✓  14 [desktop] › e2e/architecture.spec.js:100:1 › no horizontal scroll with wide fonts, in every theme (2.4s)
+✓  17 [mobile] › e2e/about.spec.js:14:1 › administrators see version, build, commit, environment and applied migrations (1.2s)
+✓  18 [mobile] › e2e/about.spec.js:25:1 › IT administrators can view it too (794ms)
+✓  19 [mobile] › e2e/about.spec.js:30:1 › other roles get the no-permission state and no build data (648ms)
+✓  20 [mobile] › e2e/about.spec.js:36:1 › the shell navigation moves between Feature Flags and About without a reload (1.3s)
+✓  21 [mobile] › e2e/about.spec.js:46:1 › the build ID never appears on the business-facing flags page (601ms)
+✓  22 [mobile] › e2e/about.spec.js:52:1 › no horizontal scroll and the migrations table adapts on a phone (783ms)
+✓  23 [mobile] › e2e/architecture.spec.js:17:1 › administrators read the guide: sections, module map, error codes and the pagination contract (1.7s)
+✓  24 [mobile] › e2e/architecture.spec.js:29:1 › the error-code table filters, shows an empty state and exports a CSV (1.7s)
+✓  25 [mobile] › e2e/architecture.spec.js:44:1 › the table of contents links jump to a section (1.2s)
+✓  26 [mobile] › e2e/architecture.spec.js:51:1 › other roles get the no-permission state (565ms)
+✓  27 [mobile] › e2e/architecture.spec.js:57:1 › navigation shows Architecture for administrators and hides it from other roles (1.2s)
+✓  28 [mobile] › e2e/architecture.spec.js:70:1 › turning the feature flag OFF for the company hides the entry and the guide at once (1.6s)
+✓  29 [mobile] › e2e/architecture.spec.js:86:1 › a server failure shows an error with the correlation id and a retry (1.9s)
+✓  30 [mobile] › e2e/architecture.spec.js:100:1 › no horizontal scroll with wide fonts, in every theme (2.3s)
+✓  33 [tablet] › e2e/about.spec.js:14:1 › administrators see version, build, commit, environment and applied migrations (1.2s)
+✓  34 [tablet] › e2e/about.spec.js:25:1 › IT administrators can view it too (1.0s)
+✓  35 [tablet] › e2e/about.spec.js:30:1 › other roles get the no-permission state and no build data (1.2s)
+✓  36 [tablet] › e2e/about.spec.js:36:1 › the shell navigation moves between Feature Flags and About without a reload (1.7s)
+✓  37 [tablet] › e2e/about.spec.js:46:1 › the build ID never appears on the business-facing flags page (1.1s)
+✓  38 [tablet] › e2e/about.spec.js:52:1 › no horizontal scroll and the migrations table adapts on a phone (1.3s)
+✓  39 [tablet] › e2e/architecture.spec.js:17:1 › administrators read the guide: sections, module map, error codes and the pagination contract (2.6s)
+✓  40 [tablet] › e2e/architecture.spec.js:29:1 › the error-code table filters, shows an empty state and exports a CSV (2.1s)
+✓  41 [tablet] › e2e/architecture.spec.js:44:1 › the table of contents links jump to a section (1.4s)
+✓  42 [tablet] › e2e/architecture.spec.js:51:1 › other roles get the no-permission state (770ms)
+✓  43 [tablet] › e2e/architecture.spec.js:57:1 › navigation shows Architecture for administrators and hides it from other roles (1.8s)
+✓  45 [tablet] › e2e/architecture.spec.js:86:1 › a server failure shows an error with the correlation id and a retry (3.2s)
+✓  46 [tablet] › e2e/architecture.spec.js:100:1 › no horizontal scroll with wide fonts, in every theme (3.0s)
+
+P004 browser checks
+✓  1 [desktop] › e2e/route-registry.spec.js:11:1 › P004 reconciles filtered rows, page bounds and CSV and restores the list on Back (3.7s)
+✓  2 [desktop] › e2e/route-registry.spec.js:63:1 › P004 respects menu authorization and recovers after a failed read (4.2s)
+✓  3 [mobile] › e2e/route-registry.spec.js:11:1 › P004 reconciles filtered rows, page bounds and CSV and restores the list on Back (3.7s)
+✓  4 [mobile] › e2e/route-registry.spec.js:63:1 › P004 respects menu authorization and recovers after a failed read (5.1s)
+✓  5 [tablet] › e2e/route-registry.spec.js:11:1 › P004 reconciles filtered rows, page bounds and CSV and restores the list on Back (5.5s)
+✓  6 [tablet] › e2e/route-registry.spec.js:63:1 › P004 respects menu authorization and recovers after a failed read (5.6s)
+
+Existing ITADM self-test regression on desktop and phone
+✓  3 [desktop] › e2e/security.spec.js:58:1 › Route Registry: every route with its protection, filters, and a self-test that records the result (21.2s)
+✓  6 [mobile] › e2e/security.spec.js:58:1 › Route Registry: every route with its protection, filters, and a self-test that records the result (27.4s)
+
+Isolated tablet self-test and Architecture flag check
+✓  1 [tablet] › e2e/architecture.spec.js:70:1 › turning the feature flag OFF for the company hides the entry and the guide at once (2.3s)
+✓  2 [tablet] › e2e/security.spec.js:59:1 › Route Registry: every route with its protection, filters, and a self-test that records the result (20.4s)
