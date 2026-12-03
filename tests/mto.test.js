@@ -70,6 +70,11 @@ test('T-01 the weight of a bar mark: 100 bars of 12 mm x 6 m = 532.8 kg; stirrup
   assert.deepEqual(b.byDia.map((d) => [d.dia, d.weightKg]), [[8, '19.102'], [10, '50.051'], [12, '532.800']]);
   assert.equal(b.weightKg, '601.953');
   assert.ok(b.shapes.some((s) => s.code === '51') && b.deductions.d90 === 2, 'the shape code library and the deductions');
+  const schedule = await t.api.raw('GET', `${E}/bbs/${b.id}/print`, est1);
+  assert.equal(schedule.status, 200);
+  assert.match(schedule.buffer.toString(), /<th>Members<\/th><th>Bars each<\/th>/);
+  assert.match(schedule.buffer.toString(), /<td>10<\/td><td>10<\/td><td>100<\/td>/);
+  assert.match(schedule.buffer.toString(), /<td>0\.888<\/td>/);
   // released by a checker (QS or the design lead), never the preparer
   const r0 = await released(t, est1, '/bbs', b.id);
   assert.equal(r0.status, 'APPROVED');
@@ -100,7 +105,7 @@ test('T-02 the take-off delta by BOQ item between revisions; formula templates; 
   const t = await setup();
   const c = (await t.call(qs1, 'POST', '/takeoffs', { title: 'Tower A superstructure', projectId: t.project, drawingRef: 'STR-A-201', drawingRev: 'A' })).json.data;
   const L0 = [
-    { boqItemRef: 'B.1', description: 'Columns C1 (4 nos)', template: 'CONCRETE_VOLUME', workItemId: t.it.m25, nos: '4', length: '0.45', breadth: '0.3', height: '3.2' },
+    { boqItemRef: 'B.1', description: 'Columns C1 (4 nos)', location: 'Grid A & B', template: 'CONCRETE_VOLUME', workItemId: t.it.m25, nos: '4', length: '0.45', breadth: '0.3', height: '3.2' },
     { boqItemRef: 'B.1', description: 'Beams B1', template: 'CONCRETE_VOLUME', workItemId: t.it.m25, nos: '6', length: '5', breadth: '0.3', height: '0.45' },
     { boqItemRef: 'A.1', description: 'Plaster to walls, less openings', template: 'PLASTER_AREA', nos: '2', length: '12.5', height: '3', deduction: '4.2' },
   ];
@@ -111,6 +116,10 @@ test('T-02 the take-off delta by BOQ item between revisions; formula templates; 
   // 4 x 0.45 x 0.3 x 3.2 = 1.728 cum; 6 x 5 x 0.3 x 0.45 = 4.05 cum; 2 x 12.5 x 3 - 4.2 = 70.8 sqm
   assert.deepEqual(v0.lines.map((l) => [l.quantity, l.uom]), [['1.728', 'CUM'], ['4.05', 'CUM'], ['70.8', 'SQM']]);
   assert.deepEqual(v0.items.map((i) => [i.ref, i.qty]), [['B.1', '5.778'], ['A.1', '70.800']]);
+  const sheet = await t.api.raw('GET', `${E}/takeoffs/${c.id}/print`, qs1);
+  assert.equal(sheet.status, 200);
+  assert.match(sheet.buffer.toString(), /Grid A &amp; B/);
+  assert.match(sheet.buffer.toString(), /Concrete volume \(L x B x D\)/);
   // FR-04 explosion (live before the release): 5.778 cum of M25: cement 5.778 x 0.4 = 2.311 MT, +2% = 2.357; sand 5.778 x 0.42 = 2.427 cum, +5% = 2.548; the plaster has no work item
   const ex0 = (await t.call(qs1, 'GET', `/takeoffs/${c.id}/explosion`)).json.data;
   assert.deepEqual(ex0.rows.map((r) => [r.description, r.net, r.qty, r.uom]), [['Cement OPC 53', '2.311', '2.357', 'MT'], ['Coarse sand', '2.427', '2.548', 'CUM']]);

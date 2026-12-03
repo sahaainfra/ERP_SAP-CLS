@@ -1,5 +1,6 @@
 // తెలుగు పాఠం of the area "est" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+    "to.location": "గ్రిడ్ / స్థానం",
     "ra.calc.tab": "లెక్కింపు చూపించు",
     "ra.calc.loading": "లెక్కింపు లోడ్ అవుతోంది",
     "ra.calc.intro": "చివరిసారి ధర నిర్ణయించినప్పుడు రేటు ఎలా లెక్కించబడిందో: ఇన్‌పుట్‌లు, ప్రతి దశ దాని సూత్రంతో, రౌండింగ్ మరియు ఫలితం, సూత్ర వెర్షన్‌తో.",

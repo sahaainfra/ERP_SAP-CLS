@@ -230,6 +230,8 @@ test('FR-02 FR-06 schedules of rates in editions; an analysis is compared with i
   const books = (await call(qs, 'GET', '/sor-books')).json.data.rows;
   assert.deepEqual(books.map((x) => [x.edition, x.status]), [[2, 'ACTIVE'], [1, 'SUPERSEDED']]);
   assert.equal((await call(qs, 'GET', '/sor-items?q=5.1.2')).json.data.rows[0].rate, '8650');
+  const original = (await call(est, 'GET', `/analyses/${a.id}`)).json.data.sor;
+  assert.deepEqual([original.item.id, original.sorRate], [found[0].id, '8000.00'], 'the analysis retains its referenced edition');
   // FR-04: the M25 template matches the company's items by name and prices them from the library
   const t = (await call(est, 'POST', '/analyses/start', { templateCode: 'CONCRETE_M25', region: 'MH', effectiveFrom: '2026-05-01' })).json.data;
   assert.equal(t.lines.length, 7);

@@ -80,6 +80,7 @@ test('AC-01 take-off and BBS sheets give quantities with revisions and deltas; t
   for (const [i, [ref, d, n, l, b, h]] of [['B.1', 'Columns C1', '4', '0.45', '0.3', '3.2'], ['B.1', 'Beams B1', '6', '5', '0.3', '0.45']].entries()) {
     await qs.page.getByTestId('to-add').click();
     await qs.page.getByTestId(`to-ref-${i}`).fill(ref); await qs.page.getByTestId(`to-desc-${i}`).fill(d); await qs.page.getByTestId(`to-tpl-${i}`).selectOption('CONCRETE_VOLUME');
+    await qs.page.getByTestId(`to-location-${i}`).fill(`Grid A${i + 1}`);
     await pick(qs.page, `to-work-${i}`, 'RCC', /RCC M25/);
     await qs.page.getByTestId(`to-nos-${i}`).fill(n); await qs.page.getByTestId(`to-length-${i}`).fill(l); await qs.page.getByTestId(`to-breadth-${i}`).fill(b); await qs.page.getByTestId(`to-height-${i}`).fill(h);
   }
@@ -94,6 +95,18 @@ test('AC-01 take-off and BBS sheets give quantities with revisions and deltas; t
   const x = await api(request, c, 'QS', g.u('qs'), 'get', `/est/takeoffs/${id}`);
   await decide(request, c, 'DESIGN', g.u('des'), x.workflowInstanceId);
   await qs.page.reload(); await expect(qs.page.getByTestId('takeoff')).toHaveAttribute('data-status', 'APPROVED');
+
+  await expect(qs.page.getByTestId('to-location-0')).toHaveValue('Grid A1');
+  await expect(qs.page.getByTestId('to-location-0')).toBeDisabled();
+
+  const printed = await qs.context.newPage();
+  await printed.setExtraHTTPHeaders(H('QS', c, g.u('qs')));
+  await printed.goto(`/api/v1/est/takeoffs/${id}/print`);
+  const column = printed.getByRole('row').filter({ hasText: 'Columns C1' });
+  for (const value of ['Grid A1', 'Concrete volume (L x B x D)', '1.728', 'CUM']) {
+    await expect(column.getByRole('cell', { name: value, exact: true })).toBeVisible();
+  }
+  await shot(printed, '08-released-takeoff-print');
 
   // FR-04 the explosion: 5.778 cum of M25: cement 2.311 MT + 2% = 2.357; sand 2.427 cum + 5% = 2.548
   await qs.page.getByTestId('to-explosion').click();
@@ -132,6 +145,11 @@ test('AC-01 take-off and BBS sheets give quantities with revisions and deltas; t
   await qs.page.getByTestId('bbs-submit').click(); await expect(qs.page.getByTestId('bbs')).toHaveAttribute('data-status', 'SUBMITTED');
   const y = await api(request, c, 'QS', g.u('qs'), 'get', `/est/bbs/${bid}`);
   await decide(request, c, 'DESIGN', g.u('des'), y.workflowInstanceId);
+  await printed.goto(`/api/v1/est/bbs/${bid}/print`);
+  const straightBar = printed.getByRole('row').filter({ hasText: 'B1' });
+  await expect(straightBar.getByRole('cell')).toHaveText(['C1', 'B1', '12', '00', '6', '10', '10', '100', '6', '600', '0.888', '532.8']);
+  await shot(printed, '09-released-bbs-print');
+  await printed.close();
   await qs.page.goto(`/est/bbs-summary?projectId=${g.project}`);
   await expect(qs.page.getByTestId('bsum-total')).toContainText('551.902'); await expect(qs.page.getByTestId('bsum-8')).toContainText('19.102');
   if (phone) await noOverflow(qs.page);
