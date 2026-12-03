@@ -65,7 +65,13 @@ test('FR-05 AC-01 the chain of approval, the claims, the payable handoff and the
   assert.equal(d.prepare('SELECT backcharge_status FROM qa_ncrs WHERE id = ?').get(ncr).backcharge_status, 'POSTED', 'the NCR is marked posted by the owner'); assert.equal(d.prepare('SELECT COUNT(*) AS n FROM bill_sub_claims WHERE bill_id = ? AND active = 1').get(b.id).n, 1); assert.equal(d.prepare('SELECT bill_id FROM bill_sub_measurements LIMIT 1').get().bill_id, b.id);
   const it = d.prepare('SELECT executed_qty_th AS e, billed_qty_th AS b FROM ctr_wo_items WHERE id = ?').get(w.i1); assert.deepEqual([it.e, it.b], [60_000, 60_000], 'the work order records what is executed and billed');
   await w.drain(); const ev = w.events('bill.sub.approved'); assert.deepEqual([ev.length, ev[0].billNo, ev[0].net, ev[0].retention, ev[0].tds, ev[0].dueDate], [1, ap.billNo, ap.net, 2_400, ap.tds, ap.dueDate]);
-  assert.deepEqual(w.sc.subBills.linkPayable(1, { billId: b.id, payableRef: 'AP/1' }), { replay: false }); assert.deepEqual(w.sc.subBills.linkPayable(1, { billId: b.id, payableRef: 'AP/1' }), { replay: true }); assert.equal((await w.bc(U.qs, 'GET', `/sub-bills/${b.id}`)).json.data.payableState, 'POSTED');
+  const link = { billId: b.id, payableRef: 'AP/1' };
+  assert.deepEqual(w.sc.subBills.linkPayable(1, link), { replay: false });
+  const linked = (await w.bc(U.qs, 'GET', `/sub-bills/${b.id}`)).json.data;
+  assert.equal(linked.payableState, 'POSTED');
+  assert.deepEqual(w.sc.subBills.linkPayable(1, link), { replay: true });
+  assert.equal((await w.bc(U.qs, 'GET', `/sub-bills/${b.id}`)).json.data.version, linked.version, 'replay preserves the approved bill version');
+  assert.throws(() => w.sc.subBills.linkPayable(1, { ...link, payableRef: 'AP/2' }), /another payable/);
   assert.equal((await w.bc(U.qs, 'POST', `/sub-bills/${b.id}/amend`, { reason: 'Change the quantities' })).status, 422); assert.equal((await w.bc(U.qs, 'GET', `/sub-bills/${b.id}/print`)).status, 200); assert.equal((await w.bc(U.qs, 'GET', '/sub-bills/export')).status, 200);
   assert.equal((await w.bill()).status, 400, 'nothing new is verified'); await w.measure(w.i1, 20);
   const b2 = (await w.bill()).json.data; const x = b2.items[0]; assert.deepEqual([b2.seqNo, x.prevQty, x.thisQty, x.cumQty, x.prevAmount, x.thisAmount, x.cumAmount, b2.prevGross, b2.cumGross], [2, 60, 20, 80, 48_000, 16_000, 64_000, 48_000, 64_000], 'previous + this = cumulative'); assert.equal(b2.deductions.some((y) => y.kind === 'NCR_BACKCHARGE'), false, 'a recovery is taken once'); assert.equal(ded(b2, 'ADVANCE_RECOVERY'), 3_200, '20% of 16,000');
