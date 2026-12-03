@@ -4,9 +4,11 @@ import {
   useRequestReopen, useSetPeriodStatus,
 } from '../api/index.js';
 import { formatDate } from '../../../platform/format.js';
-import { Field, FormDialog, QueryState, can, errorInfo, usePageTitle } from './ui.jsx';
+import { Field, FormDialog, QueryState, can, errorInfo, useOneAtATime, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+
+import './FinancialYearsPage.css';
 
 const MODULES = ['finance', 'payroll', 'procurement', 'inventory', 'plant', 'projects'];
 const STATUSES = ['Open', 'Soft-closed', 'Closed'];
@@ -16,10 +18,11 @@ function RequestsPanel({ session }) {
   const pending = useChangeRequests({ status: 'SUBMITTED' });
   const act = useActOnRequest();
   const [message, setMessage] = useState('');
+  const once = useOneAtATime();
   if (!pending.data) return null;
   const rows = pending.data.data.filter((r) => r.type === 'period_reopen');
-  if (rows.length === 0) return null;
-  const decide = async (r, decision) => {
+  if (rows.length === 0 && !message) return null;
+  const decide = once(async (r, decision) => {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action: decision, comment: decision === 'reject' ? 'Not approved' : 'Approved', version: r.version });
@@ -27,7 +30,7 @@ function RequestsPanel({ session }) {
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
-  };
+  });
   return (
     <section aria-labelledby="reopen-title" className="card">
       <h2 id="reopen-title">{t('financialYears.reopenRequestsWaitingFor')}</h2>
@@ -77,7 +80,8 @@ export default function FinancialYearsPage({ session }) {
   const canConfigure = can(session, 'core.fy.configure');
   const canReopen = can(session, 'core.period.request_reopen');
 
-  const run = async (fn, dialog, done) => {
+  const once = useOneAtATime();
+  const run = once(async (fn, dialog, done) => {
     setError(null);
     try {
       await fn();
@@ -86,7 +90,7 @@ export default function FinancialYearsPage({ session }) {
     } catch (err) {
       setError(errorInfo(err));
     }
-  };
+  });
 
   const open = (dialog, t = null) => {
     setTarget(t);
@@ -98,7 +102,7 @@ export default function FinancialYearsPage({ session }) {
   const fyClosed = fy?.status === 'Closed';
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="financial-years-page" aria-labelledby="page-title">
       <nav aria-label={tt('financialYears.breadcrumb')} className="breadcrumb">{tt('financialYears.administrationConfigurationFinancialYears')}</nav>
       <PageHeader id="page-title" title={tt('financialYears.financialYearsPeriods')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('financialYears.needsCoreFyConfigure')} onClick={() => open(createDialog)}>{tt('financialYears.createFinancialYear')}</button></>} subtitle={tt('financialYears.eachMonthHasA')} />
       <p role="status" className="notice">{notice}</p>
@@ -120,6 +124,7 @@ export default function FinancialYearsPage({ session }) {
             {fy && <span className="muted">{tt('financialYears.to', { startDate: formatDate(fy.startDate), endDate: formatDate(fy.endDate) })}</span>}
             <button type="button" className="btn" disabled={!canManage || !fy || fyClosed} onClick={() => open(closeDialog)}>{tt('financialYears.closeFinancialYear')}</button>
           </div>
+          <QueryState query={detail} what="financial year periods" permission="core.fy.view" />
           {fy && (
             <div className="table-wrap">
               <table>
@@ -156,13 +161,13 @@ export default function FinancialYearsPage({ session }) {
 
       <FormDialog dialogRef={createDialog} title={tt('financialYears.createFinancialYear')} error={error} busy={create.isPending} submitLabel="Create"
         onSubmit={(f) => run(() => create.mutateAsync({ startDate: String(f.get('startDate')), reason: String(f.get('reason')) }), createDialog, 'Financial year created with twelve open periods.')}>
-        <Field label={tt('financialYears.startDate')} name="startDate" error={error} hint="Normally 1 April. The year runs twelve months."><input name="startDate" type="date" required /></Field>
+        <Field label={tt('financialYears.startDate')} name="startDate" error={error} hint="Choose the first day of the company’s financial year. The year runs twelve months."><input name="startDate" type="date" required /></Field>
       </FormDialog>
 
       <FormDialog dialogRef={statusDialog} title={target ? `${target.module}: ${target.period.name}` : ''} error={error} busy={setStatus.isPending} submitLabel="Change status"
         onSubmit={(f) => run(() => setStatus.mutateAsync({ id: target.period.id, module: target.module, status: String(f.get('status')), reason: String(f.get('reason')), version: target.period.version }), statusDialog, 'Period status changed.')}>
         <Field label={tt('financialYears.newStatus')} name="status" error={error}>
-          <select name="status" defaultValue={target?.status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+          <select key={target ? `${target.period.id}-${target.module}-${target.status}` : "none"} name="status" defaultValue={target?.status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
         </Field>
       </FormDialog>
 
@@ -174,7 +179,7 @@ export default function FinancialYearsPage({ session }) {
       <FormDialog dialogRef={reopenDialog} title={target ? `Reopen ${target.module} for ${target.period.name}` : ''} error={error} busy={reopen.isPending} submitLabel="Send request"
         onSubmit={(f) => run(() => reopen.mutateAsync({ periodId: target.period.id, module: target.module, targetStatus: String(f.get('targetStatus')), reason: String(f.get('reason')) }), reopenDialog, 'Reopen request sent for approval by the Accounts Manager, then the CFO.')}>
         <Field label={tt('financialYears.reopenTo')} name="targetStatus" error={error}>
-          <select name="targetStatus" defaultValue="Soft-closed"><option>{tt('financialYears.softClosed')}</option><option>{tt('financialYears.open')}</option></select>
+          <select name="targetStatus" defaultValue="Soft-closed"><option value="Soft-closed">{tt('financialYears.softClosed')}</option><option value="Open">{tt('financialYears.open')}</option></select>
         </Field>
       </FormDialog>
     </section>
