@@ -1136,6 +1136,11 @@ export default {
   "securitySettings.sendForApproval": "अनुमोदन के लिए भेजें",
   "securitySettings.set": "सेट",
   "securitySettings.notSet": "सेट नहीं",
+  "securitySettings.correctFields": "कृपया चिह्नित फ़ील्ड ठीक करें।",
+  "securitySettings.unchanged": "अनुमोदन के लिए भेजने से पहले कम से कम एक सेटिंग बदलें।",
+  "securitySettings.requestRaised": "अनुरोध {id} दर्ज किया गया। सेटिंग लागू होने से पहले सिस्टम प्रशासक या निदेशक उसका अनुमोदन करेंगे।",
+  "securitySettings.invalidSettingsFile": "मान्य सुरक्षा सेटिंग JSON फ़ाइल चुनें। आपका मसौदा सुरक्षित है।",
+  "securitySettings.fileLoaded": "{name} लोड हुई। अनुमोदन के लिए भेजने से पहले समीक्षा करें।",
   "securitySettings.changeHistory": "बदलाव इतिहास",
   // PACK-70
   "flags.golive.title": "गो-लाइव सक्षमता",

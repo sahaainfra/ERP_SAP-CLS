@@ -106,9 +106,9 @@ test('Route Registry: every route with its protection, filters, and a self-test 
 });
 
 test('Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role', async ({ page, request }, info) => {
-  const company = await newCompany(request, pick(info, 'SSEDESK', 'SSEMOB'));
+  const company = await newCompany(request, `SSE${info.project.name.toUpperCase()}`);
   const errors = watch(page);
-  const threshold = pick(info, '900', '800');
+  const threshold = { desktop: '900', mobile: '800', tablet: '850' }[info.project.name] ?? '800';
   await open(page, company, 'ITADM', '/admin/security/settings', 'e2e-itadm');
   await expect(page.getByRole('heading', { name: 'Security Settings' })).toBeVisible();
   await expect(page).toHaveTitle(/Security Settings/);

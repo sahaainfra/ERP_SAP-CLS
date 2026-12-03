@@ -1136,6 +1136,11 @@ export default {
   "securitySettings.sendForApproval": "Send for approval",
   "securitySettings.set": "set",
   "securitySettings.notSet": "not set",
+  "securitySettings.correctFields": "Please correct the highlighted fields.",
+  "securitySettings.unchanged": "Change at least one setting before sending for approval.",
+  "securitySettings.requestRaised": "Request {id} was raised. The system administrator or director must approve it before the settings take effect.",
+  "securitySettings.invalidSettingsFile": "Choose a valid Security Settings JSON file. Your draft is still here.",
+  "securitySettings.fileLoaded": "Loaded {name}. Review it before sending for approval.",
   "securitySettings.changeHistory": "Change history",
   // PACK-70
   "flags.golive.title": "Go-live enablement",
