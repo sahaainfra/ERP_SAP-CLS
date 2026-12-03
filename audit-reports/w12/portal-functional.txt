@@ -1,0 +1,3 @@
+  ✓  1 [desktop] › e2e/portal-p2501.spec.js:21:1 › external portal sign-in, account workflows and supplier transactions fit the viewport (18.2s)
+  ✓  2 [mobile] › e2e/portal-p2501.spec.js:21:1 › external portal sign-in, account workflows and supplier transactions fit the viewport (24.4s)
+  2 passed (59.9s)

@@ -1,0 +1,5 @@
+
+> erp-sap-cls@0.1.0 erp:route-check
+> node scripts/route_check.mjs
+
+Route check OK: 5327 routes, every one declared.
