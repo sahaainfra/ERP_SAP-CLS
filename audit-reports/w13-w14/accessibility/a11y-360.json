@@ -1,0 +1,58 @@
+{
+ "width": 360,
+ "theme": "light",
+ "axe": true,
+ "at": "2026-12-03T05:03:37.558Z",
+ "results": [
+  {
+   "route": "/admin/backups",
+   "loadMs": 2752,
+   "violations": [],
+   "overflowPx": 0,
+   "smallTargets": [],
+   "smallTargetCount": 0,
+   "tinyInputs": 0,
+   "h1": 1
+  },
+  {
+   "route": "/ai/assistant",
+   "loadMs": 2734,
+   "violations": [],
+   "overflowPx": 0,
+   "smallTargets": [],
+   "smallTargetCount": 0,
+   "tinyInputs": 0,
+   "h1": 1
+  },
+  {
+   "route": "/bi/morning-report",
+   "loadMs": 2178,
+   "violations": [],
+   "overflowPx": 0,
+   "smallTargets": [],
+   "smallTargetCount": 0,
+   "tinyInputs": 0,
+   "h1": 1
+  },
+  {
+   "route": "/bi/governed",
+   "loadMs": 2146,
+   "violations": [],
+   "overflowPx": 0,
+   "smallTargets": [],
+   "smallTargetCount": 0,
+   "tinyInputs": 3,
+   "h1": 1
+  },
+  {
+   "route": "/admin/go-live",
+   "loadMs": 2076,
+   "violations": [],
+   "overflowPx": 0,
+   "smallTargets": [],
+   "smallTargetCount": 0,
+   "tinyInputs": 0,
+   "h1": 1
+  }
+ ]
+}

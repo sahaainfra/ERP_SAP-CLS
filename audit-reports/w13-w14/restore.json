@@ -1,0 +1,16 @@
+{
+  "documents": 100000,
+  "rows": 349779,
+  "databaseBytes": 43724800,
+  "generateMs": 2936,
+  "backupMs": 3782,
+  "restoreMs": 6492,
+  "restoreTimings": {
+    "verifyMs": 3468,
+    "copyMs": 267,
+    "checkMs": 2756,
+    "totalMs": 6492
+  },
+  "identical": true,
+  "problems": []
+}

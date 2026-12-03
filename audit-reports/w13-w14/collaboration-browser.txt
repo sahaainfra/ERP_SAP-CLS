@@ -1,0 +1,17 @@
+[WebServer] (node:13764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:13799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop] › e2e/messaging-screenshots.spec.js:43:1 › screenshots of the messaging feature pages (14.1s)
+  ✓  2 [desktop] › e2e/portal-p2501.spec.js:21:1 › external portal sign-in, account workflows and supplier transactions fit the viewport (20.6s)
+  ✓  3 [desktop] › e2e/secure-screenshots.spec.js:58:1 › screenshots of the secure messaging pages (23.0s)
+(node:15015) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 [mobile] › e2e/messaging-screenshots.spec.js:43:1 › screenshots of the messaging feature pages (8.3s)
+  ✓  5 [mobile] › e2e/portal-p2501.spec.js:21:1 › external portal sign-in, account workflows and supplier transactions fit the viewport (16.1s)
+  ✓  6 [mobile] › e2e/secure-screenshots.spec.js:58:1 › screenshots of the secure messaging pages (11.2s)
+
+  6 passed (1.7m)

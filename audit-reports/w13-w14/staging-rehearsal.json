@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "steps": [
+    {
+      "name": "deploy build A to staging",
+      "ok": true,
+      "ms": 20675,
+      "detail": "20674 ms"
+    },
+    {
+      "name": "write data on A (flag override, audited)",
+      "ok": true,
+      "ms": 95,
+      "detail": ""
+    },
+    {
+      "name": "deploy build B (adds a migration)",
+      "ok": true,
+      "ms": 11720,
+      "detail": "11693 ms"
+    },
+    {
+      "name": "write data on B",
+      "ok": true,
+      "ms": 70,
+      "detail": ""
+    },
+    {
+      "name": "roll back to build A (one command)",
+      "ok": true,
+      "ms": 8435,
+      "detail": "8406 ms via down-migrations (target 60000 ms)"
+    },
+    {
+      "name": "data written on A and B survived the rollback",
+      "ok": true,
+      "ms": 15,
+      "detail": ""
+    },
+    {
+      "name": "drill: failing migration is rolled back automatically",
+      "ok": true,
+      "ms": 35165,
+      "detail": "13837 ms, migration failed: Error: near \"THIS\": syntax error"
+    },
+    {
+      "name": "drill: failing smoke test is rolled back automatically (BR-02)",
+      "ok": true,
+      "ms": 17513,
+      "detail": "17503 ms, smoke test failed: the server did not become healthy in time"
+    }
+  ]
+}
