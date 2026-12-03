@@ -146,7 +146,7 @@ test('BR-02 every error response carries the correlation ID that finds its log l
   const logger = createMemoryLogger();
   const api = await startApi({}, { logger });
   const cases = [
-    api.call('GET', `${C}/nothing-here`, sys),
+    api.call('GET', `${C}/nothing-here`, { ...sys, headers: { 'x-correlation-id': '04741106-8252-4e8b-8fda-4b42acae3549' } }),
     api.call('GET', `${C}/session`, { user: null }),
     api.call('GET', `${C}/formulas`, pm),
     api.call('POST', `${C}/files/uploads`, { ...pm, body: { size: 'x' } }),
