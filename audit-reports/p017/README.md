@@ -26,4 +26,4 @@ The first baseline fixture reused the same connector code across companies and r
 | Tablet 768 × 1024 touch | [Before](screens/before-tablet.png) | [Viewer](screens/tablet-viewer.png) | [Retry](screens/tablet-retry.png) | [Pending](screens/tablet-pending.png) |
 | Phone 360 × 740 touch | [Before](screens/before-mobile.png) | [Viewer](screens/mobile-viewer.png) | [Retry](screens/mobile-retry.png) | [Pending](screens/mobile-pending.png) |
 
-Visual approval is pending. [Verification results](checks.txt)
+The requester approved the P017 desktop, tablet and phone visual evidence on 2026-12-03. [Verification results](checks.txt)
