@@ -86,6 +86,7 @@ test('AC-05 FR-09 Messaging Settings: a change waits for a second person, the hi
   const a = await open(browser, info, c, 'SYSADM', `e2e-sys${tag.toLowerCase()}`, '/admin/messaging');
   const errors = watch(a.page);
   await expect(a.page.getByRole('heading', { name: 'Messaging Settings', level: 1 })).toBeVisible();
+  await a.page.getByTestId('ms-editWindowMinutes').fill('30');
   await a.page.getByTestId('ms-retentionDays').fill('365');
   await a.page.getByTestId('ms-reason').fill('Retain conversations for one year');
   await a.page.getByTestId('ms-submit').click();

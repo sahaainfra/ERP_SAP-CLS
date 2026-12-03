@@ -47,6 +47,14 @@ test('PACK-40 PACK-43 a message written offline waits under the connection banne
   const { id } = await api(request, c, 'PM', a, 'post', '/msg/conversations', { type: 'DIRECT', members: [b] });
   const { page, context, errors } = await open(browser, info, c, 'PM', a, `/collab/messages?c=${id}`);
   await expect(page.getByTestId('composer')).toBeVisible();
+  // A quota failure while offline puts this message into the in-memory fallback.
+  await page.evaluate(() => {
+    const persist = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('erp.msg.outbox.') && !navigator.onLine) throw new DOMException('Storage full', 'QuotaExceededError');
+      return persist.call(this, key, value);
+    };
+  });
   await context.setOffline(true);
   await expect(page.getByTestId('msg-connection')).toHaveAttribute('data-state', 'offline');
   await page.getByTestId('compose-input').fill('Pour postponed to Monday');
