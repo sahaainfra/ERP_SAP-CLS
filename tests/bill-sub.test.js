@@ -95,3 +95,23 @@ test('FR-06 the back-to-back warning; GST under reverse charge is not paid; role
   assert.deepEqual([(await w.bc(U.pd, 'GET', '/sub-bills')).status, (await w.bc(U.xcli, 'GET', '/sub-bills')).status, (await w.bc(U.mse, 'GET', '/sub-bills')).status, (await w.bc(U.pd, 'POST', '/sub-bills', { woId: w.woId, billType: 'RA', periodFrom: day(-30), periodTo: day(0) })).status], [200, 403, 200, 403]);
   w.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.bill.p2205'").run(); assert.equal((await w.bc(U.qs, 'GET', '/sub-bills')).status, 404); assert.equal((await w.bc(U.qs, 'GET', '/sub-measurements')).status, 404); assert.equal((await w.bc(U.qs, 'GET', '/client-bills')).status, 200, 'the client bills are a flag of their own'); void C;
 });
+
+test('back-to-back quantities use client certification through the bill period end', async () => {
+  const w = await world();
+  await w.measure(w.i1, 60);
+  for (const [no, qty, date] of [['MB-1', 55, day(-1)], ['MB-2', 5, day(0)]]) {
+    fill(w.d, 'bill_mb_entries', { company_id: 1, doc_no: no, org_project_id: w.A, boq_line_id: w.cl1,
+      description: 'Earthwork', template: 'QTY', qty_th: qty * 1000, certified_qty_th: qty * 1000,
+      measured_on: day(-2), measured_by: 'mse1', certified_on: date, status: 'APPROVED' });
+  }
+  const preview = (until) => w.bc(U.qs, 'POST', '/sub-bills/preview', {
+    woId: w.woId, billType: 'RA', periodFrom: day(-30), periodTo: until,
+  });
+  w.setParam('bill.sub.back_to_back', 'BLOCK', 'string');
+  const earlier = await preview(day(-1));
+  assert.equal(earlier.status, 400, 'only 55 of the 60 measured units were certified at this cutoff');
+  const later = await preview(day(0));
+  assert.equal(later.status, 200, JSON.stringify(later.json));
+  const [item] = later.json.data.items;
+  assert.deepEqual([item.clientCertified, item.measuredCum, item.thisQty, item.thisAmount], [60, 60, 60, 48000]);
+});
