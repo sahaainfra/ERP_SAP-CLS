@@ -1,0 +1,11 @@
+.operations-page summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.operations-page .payload {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
 
 // Both viewport projects share one database, so each test uses its own company per project.
 const company = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
@@ -18,17 +19,14 @@ const noOverflow = async (page) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 };
 
-const headers = (roles, companyId, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': companyId, 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2)}` });
-
 test('Monitor: key figures, consumers, the event log with masked data, and the catalogue', async ({ page, request }, info) => {
-  const companyId = company(info, '51', '52');
+  const fixture = await isolatedCompany(request, 'OPMON', info);
   // Raise real events: saving the company settings writes core.company_settings.changed in the same transaction.
-  // the company id is fixed, and another spec may have used the same number for a company of its own: send the version of the settings if there are some
-  const current = await request.get('/api/v1/core/company-settings', { headers: headers('SYSADM', companyId, 'e2e-sys') });
+  const current = await request.get('/api/v1/core/company-settings', { headers: fixture.headers() });
   const version = current.ok() ? (await current.json()).data?.version : undefined;
-  const saved = await request.put('/api/v1/core/company-settings', { headers: headers('SYSADM', companyId, 'e2e-sys'), data: { legalName: 'Ops Test Pvt Ltd', pan: 'AAPCS1234F', reason: 'events for the monitor', ...(version ? { version } : {}) } });
+  const saved = await request.put('/api/v1/core/company-settings', { headers: fixture.headers(), data: { legalName: 'Ops Test Pvt Ltd', pan: 'AAPCS1234F', reason: 'events for the monitor', ...(version ? { version } : {}) } });
   expect(saved.status()).toBe(200);
-  const errors = await open(page, 'ITADM', '/admin/operations', companyId);
+  const errors = await open(page, 'ITADM', '/admin/operations', String(fixture.id));
   await expect(page.getByRole('heading', { name: 'Events & Jobs Monitor' })).toBeVisible();
   await expect(page).toHaveTitle(/Events & Jobs Monitor/);
   await expect(page.getByTestId('tile-dead')).toHaveText('0');
@@ -44,7 +42,8 @@ test('Monitor: key figures, consumers, the event log with masked data, and the c
 });
 
 test('Replay: ITADM queues a replay, it runs in the background and the job page shows its log', async ({ page }, info) => {
-  const errors = await open(page, 'ITADM', '/admin/operations', company(info, '53', '54'));
+  const fixture = await isolatedCompany(page.request, 'OPREP', info);
+  const errors = await open(page, 'ITADM', '/admin/operations', String(fixture.id));
   await page.getByRole('button', { name: 'Replay events' }).click();
   const dlg = page.getByRole('dialog', { name: 'Replay events' });
   await dlg.getByLabel(/^Event types/).fill('core.*');
@@ -53,7 +52,7 @@ test('Replay: ITADM queues a replay, it runs in the background and the job page 
   await dlg.getByLabel(/Reason/).fill('rebuild the read model');
   await dlg.getByRole('button', { name: 'Queue replay' }).click();
   await expect(page.getByText(/Replay queued as job \d+/)).toBeVisible();
-  await page.getByRole('link', { name: 'Jobs' }).first().click();
+  await page.locator('a[href="/admin/operations/jobs"]').filter({ hasText: 'Background jobs' }).click();
   await expect(page.getByRole('heading', { name: 'Background Jobs' })).toBeVisible();
   const row = page.locator('tr', { hasText: 'core.event_replay' }).first();
   await expect(row.getByText('Done')).toBeVisible({ timeout: 15_000 });
@@ -106,7 +105,8 @@ test('Schedules: ITADM previews a cron and asks for a change; SYSADM approves it
 });
 
 test('PM gets the no-access state and no navigation to the console', async ({ page }, info) => {
-  await open(page, 'PM', '/admin/operations', company(info, '59', '60'), 'e2e-pm');
+  const fixture = await isolatedCompany(page.request, 'OPDENY', info);
+  await open(page, 'PM', '/admin/operations', String(fixture.id), 'e2e-pm');
   await expect(page.getByTestId('no-permission')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Operations' })).toHaveCount(0);
 });

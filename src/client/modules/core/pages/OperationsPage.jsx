@@ -5,33 +5,41 @@ import { Field, FormDialog, Link, Pager, QueryState, Tile, can, errorInfo, usePa
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import AuditListFilters from './AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from './useAuditListLocation.js';
+import './OperationsPage.css';
 
 const lagStatus = (s) => (s > 300 ? 'error' : s > 60 ? 'warn' : 'ok');
 const seconds = (s) => (s < 120 ? `${s} s` : `${Math.round(s / 60)} min`);
 
 function EventLog() {
   const t = useT('core');
-  const [page, setPage] = useState(1);
-  const [q, setQ] = useState('');
+  const { page, value, setPage, set, update } = useAuditListLocation();
+  const q = value('q');
   const events = useEvents({ page, q });
+  useAuditPageBounds(events, page, update);
+  const loadingPage = events.isPlaceholderData || (events.isSuccess && page > Math.max(1, events.data.meta.totalPages));
+  const result = events.isSuccess && !loadingPage ? events.data : undefined;
   return (
     <section aria-labelledby="log-title">
       <h2 id="log-title">{t('operations.recentEvents')}</h2>
-      <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('operations.searchEventTypes')}</span>
-          <input type="search" placeholder={t('operations.searchEventType')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        </label>
-      </div>
-      <QueryState query={events} what="events" permission="core.events.view" />
-      {events.data?.data.length === 0 && <div className="state"><h2>{t('operations.noEvents')}</h2><p>{q ? t('operations.nothingMatchesThatSearch') : t('operations.noEventHasBeen')}</p></div>}
-      {events.data?.data.length > 0 && (
+      <AuditListFilters>
+        <div className="toolbar">
+          <label className="field field-inline"><span className="sr-only">{t('operations.searchEventTypes')}</span>
+            <input type="search" placeholder={t('operations.searchEventType')} maxLength={100} value={q} onChange={(e) => set('q', e.target.value)} />
+          </label>
+        </div>
+      </AuditListFilters>
+      <QueryState query={loadingPage ? { isPending: true } : events} what="events" permission="core.events.view" />
+      {result?.data.length === 0 && <div className="state"><h2>{t('operations.noEvents')}</h2><p>{q ? t('operations.nothingMatchesThatSearch') : t('operations.noEventHasBeen')}</p></div>}
+      {result?.data.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={t('operations.recentEventsNewestFirst')} tabIndex={0}>
             <table>
               <caption className="sr-only">{t('operations.recentEventsNewestFirst')}</caption>
               <thead><tr><th>{t('operations.event')}</th><th>{t('operations.whenIst')}</th><th>{t('operations.entity')}</th><th>{t('operations.by')}</th><th>{t('operations.state')}</th><th>{t('operations.dataMasked')}</th></tr></thead>
               <tbody>
-                {events.data.data.map((e) => (
+                {result.data.map((e) => (
                   <tr key={e.id} data-testid={`event-${e.id}`}>
                     <td data-label="Event"><code>{e.type}</code><div className="muted small">v{e.version}</div></td>
                     <td data-label="When">{formatDateTime(e.occurredAt)}</td>
@@ -44,7 +52,7 @@ function EventLog() {
               </tbody>
             </table>
           </div>
-          <Pager meta={events.data.meta} page={page} setPage={setPage} noun="events" />
+          <Pager meta={result.meta} page={page} setPage={setPage} noun="events" />
         </>
       )}
     </section>
@@ -106,7 +114,7 @@ export default function OperationsPage({ session }) {
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="operations-page audit-list" aria-labelledby="page-title">
       <nav aria-label={tt('operations.breadcrumb')} className="breadcrumb">{tt('operations.administrationOperationsEventsJobs')}</nav>
       <PageHeader id="page-title" title={tt('operations.eventsJobsMonitor')} actions={<><button type="button" className="btn" disabled={!canReplay} title={canReplay ? '' : tt('operations.needsCoreEventsReplay')} onClick={() => { setError(null); dialog.current?.showModal(); }}>{tt('operations.replayEvents')}</button></>} subtitle={tt('operations.refreshesEveryFewSeconds')} />
       <p role="status" className="notice">{notice}</p>
