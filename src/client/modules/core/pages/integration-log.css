@@ -1,0 +1,19 @@
+.integration-log :is(.btn, input, select) {
+  min-height: 44px;
+}
+.integration-log .field { min-width: 0; }
+.integration-log td code { overflow-wrap: anywhere; }
+.integration-log-sheet {
+  box-sizing: border-box;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--erp-space-4);
+}
+.integration-log-sheet[open] {
+  display: grid;
+  gap: var(--erp-space-3);
+}

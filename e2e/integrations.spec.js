@@ -98,7 +98,11 @@ test('Connectors: create by request, approve, test, send a sample through the ab
   await expect(detail).toContainText('Correlation ID');
   expect(await page.content()).not.toContain(KEY);
   await page.keyboard.press('Escape');
-  await page.getByLabel('Status').first().selectOption('failure');
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  if (await filters.isVisible()) await filters.click();
+  await page.getByLabel('Status', { exact: true }).selectOption('failure');
+  const done = page.getByRole('button', { name: 'Done', exact: true });
+  if (await done.isVisible()) await done.click();
   await expect(page.getByRole('heading', { name: 'No calls logged' })).toBeVisible();
   await page.goto('/admin/integrations');
   await row.getByRole('button', { name: `Switch off ${code}` }).click();

@@ -354,10 +354,10 @@ export const useConnectors = ({ page = 1, pageSize = 25, q = '', type = '', stat
   });
 export const useConnectorCatalog = () => useQuery({ queryKey: queryKeys.core.hub.catalog(), queryFn: () => unwrap(api.get('/core/connectors/catalog')), staleTime: 60_000, retry: false });
 export const useConnector = (id) => useQuery({ queryKey: queryKeys.core.hub.detail(id), queryFn: () => unwrap(api.get(`/core/connectors/${id}`)), enabled: Boolean(id), retry: false });
-export const useConnectorLogs = ({ page = 1, pageSize = 25, q = '', connector = '', status = '', direction = '', from = '', to = '' }) =>
+export const useConnectorLogs = ({ page = 1, pageSize = 25, q = '', connector = '', status = '', direction = '', from = '', to = '', sort = '-created_at' }) =>
   useQuery({
-    queryKey: queryKeys.core.hub.logs({ page, pageSize, q, connector, status, direction, from, to }),
-    queryFn: () => api.get(`/core/integration-logs?${hubQuery({ page, pageSize, q, 'filter[connector]': connector, 'filter[status]': status, 'filter[direction]': direction, from, to })}`),
+    queryKey: queryKeys.core.hub.logs({ page, pageSize, q, connector, status, direction, from, to, sort }),
+    queryFn: () => api.get(`/core/integration-logs?${hubQuery({ page, pageSize, q, 'filter[connector]': connector, 'filter[status]': status, 'filter[direction]': direction, from, to, sort })}`),
     placeholderData: (previous) => previous,
     retry: false,
   });
