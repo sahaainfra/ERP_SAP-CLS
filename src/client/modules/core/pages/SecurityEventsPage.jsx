@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import AuditListFilters from './AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from './useAuditListLocation.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { useSecurityEvents } from '../api/audit.js';
 import { Pager, QueryState, downloadCsv, usePageTitle } from './ui.jsx';
@@ -13,17 +14,21 @@ const detailText = (d) => Object.entries(d ?? {}).filter(([k]) => !['event', 'en
 export default function SecurityEventsPage() {
   const tt = useT('core');
   usePageTitle(tt('securityEvents.securityEvents2'));
-  const [page, setPage] = useState(1);
-  const [q, setQ] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [filters, setFilters] = useState({ severity: '', type: '', user: '' });
+  const common = useT('common');
+  const { page, value, setPage, set, update } = useAuditListLocation();
+  const filters = { severity: value('severity'), type: value('type'), user: value('user') };
+  const q = value('q'), from = value('from'), to = value('to');
   const list = useSecurityEvents({ page, pageSize: 25, q, from, to, filters });
-  const rows = list.data?.data ?? [];
+  useAuditPageBounds(list, page, update);
+  const rows = list.isPlaceholderData ? [] : list.data?.data ?? [];
   const s = list.data?.summary;
-  const set = (name, value) => { setFilters((f) => ({ ...f, [name]: value })); setPage(1); };
+  const exportPage = () => {
+    const headers = ['When', 'Severity', 'Type', 'Person', 'Address', 'Details', 'Correlation ID'];
+    const values = rows.map((e) => [e.at, e.severity, e.type, e.username ?? '', e.ip ?? '', detailText(e.details), e.correlationId ?? '']);
+    downloadCsv('security-events.csv', toCsv(headers, values), undefined, values.length);
+  };
   return (
-    <section aria-labelledby="page-title">
+    <section className="audit-list" aria-labelledby="page-title">
       <nav aria-label={tt('securityEvents.breadcrumb')} className="breadcrumb">{tt('securityEvents.administrationSecurityEvents')}</nav>
       <PageHeader id="page-title" title={tt('securityEvents.securityEvents2')} subtitle={tt('securityEvents.whatHappenedThatMatters')} />
       {s && (
@@ -36,23 +41,26 @@ export default function SecurityEventsPage() {
       )}
       {s?.critical > 0 && <p className="field-error" role="alert">{tt('securityEvents.there')}{' '}{s.critical === 1 ? tt('securityEvents.is1CriticalEvent') : `are ${s.critical} critical events`}{' '}{tt('securityEvents.inTheLast24')}</p>}
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.searchEvents')}</span><input type="search" placeholder={tt('securityEvents.searchPersonTypeOr')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.severity')}</span>
-          <select aria-label={tt('securityEvents.severity')} value={filters.severity} onChange={(e) => set('severity', e.target.value)}><option value="">{tt('securityEvents.severityAny')}</option><option value="CRITICAL">{tt('securityEvents.critical')}</option><option value="HIGH">{tt('securityEvents.high')}</option><option value="WARNING">{tt('securityEvents.warning')}</option><option value="INFO">{tt('securityEvents.info')}</option></select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.type')}</span>
-          <select aria-label={tt('securityEvents.type')} value={filters.type} onChange={(e) => set('type', e.target.value)}><option value="">{tt('securityEvents.typeAny')}</option>{(list.data?.types ?? []).map((t) => <option key={t} value={t}>{t}</option>)}</select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.person')}</span><input aria-label={tt('securityEvents.person')} placeholder={tt('securityEvents.person')} value={filters.user} onChange={(e) => set('user', e.target.value)} /></label>
-        <label className="field field-inline"><span>{tt('securityEvents.from')}</span><input type="date" aria-label={tt('securityEvents.fromDate')} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span>{tt('securityEvents.to')}</span><input type="date" aria-label={tt('securityEvents.toDate')} value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} /></label>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('security-events.csv', toCsv(['When', 'Severity', 'Type', 'Person', 'Address', 'Details', 'Correlation ID'], rows.map((e) => [e.at, e.severity, e.type, e.username ?? '', e.ip ?? '', detailText(e.details), e.correlationId ?? ''])))}>{tt('securityEvents.exportCsv')}</button>
+        <label className="field field-inline"><span className="sr-only">{tt('securityEvents.searchEvents')}</span><input type="search" placeholder={tt('securityEvents.searchPersonTypeOr')} value={q} onChange={(e) => set('q', e.target.value)} /></label>
+        <AuditListFilters>
+          <label className="field field-inline"><span className="sr-only">{tt('securityEvents.severity')}</span>
+            <select aria-label={tt('securityEvents.severity')} value={filters.severity} onChange={(e) => set('severity', e.target.value)}><option value="">{tt('securityEvents.severityAny')}</option><option value="CRITICAL">{tt('securityEvents.critical')}</option><option value="HIGH">{tt('securityEvents.high')}</option><option value="WARNING">{tt('securityEvents.warning')}</option><option value="INFO">{tt('securityEvents.info')}</option></select>
+          </label>
+          <label className="field field-inline"><span className="sr-only">{tt('securityEvents.type')}</span>
+            <select aria-label={tt('securityEvents.type')} value={filters.type} onChange={(e) => set('type', e.target.value)}><option value="">{tt('securityEvents.typeAny')}</option>{(list.data?.types ?? []).map((t) => <option key={t} value={t}>{t}</option>)}</select>
+          </label>
+          <label className="field field-inline"><span className="sr-only">{tt('securityEvents.person')}</span><input aria-label={tt('securityEvents.person')} placeholder={tt('securityEvents.person')} value={filters.user} onChange={(e) => set('user', e.target.value)} /></label>
+          <label className="field field-inline"><span>{tt('securityEvents.from')}</span><input type="date" aria-label={tt('securityEvents.fromDate')} value={from} onChange={(e) => set('from', e.target.value)} /></label>
+          <label className="field field-inline"><span>{tt('securityEvents.to')}</span><input type="date" aria-label={tt('securityEvents.toDate')} value={to} onChange={(e) => set('to', e.target.value)} /></label>
+        </AuditListFilters>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportPage}>{tt('securityEvents.exportCsv')}</button>
       </div>
+      {list.isPlaceholderData && <p role="status">{common('loading')}</p>}
       <QueryState query={list} what="the security events" permission="core.security.view" />
-      {list.data && rows.length === 0 && <div className="state"><h2>{tt('securityEvents.noEvents')}</h2><p>{tt('securityEvents.nothingMatchesThoseFilters')}</p></div>}
+      {list.data && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{tt('securityEvents.noEvents')}</h2><p>{tt('securityEvents.nothingMatchesThoseFilters')}</p></div>}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={tt('securityEvents.securityEvents')} tabIndex={0}>
             <table>
               <caption className="sr-only">{tt('securityEvents.securityEvents')}</caption>
               <thead><tr><th>{tt('securityEvents.when')}</th><th>{tt('securityEvents.severity')}</th><th>{tt('securityEvents.type')}</th><th>{tt('securityEvents.person')}</th><th>{tt('securityEvents.address')}</th><th>{tt('securityEvents.details')}</th></tr></thead>

@@ -148,12 +148,22 @@ test('Security Events: severity filters, the refused request appears, and people
   await expect(page.getByRole('cell', { name: 'authz.denied' }).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: 'e2e-snoop' }).first()).toBeVisible();
   await noOverflow(page);
-  await page.locator('select[aria-label="Severity"]').selectOption('CRITICAL');
+  const filterButton = page.getByRole('button', { name: 'Filters', exact: true });
+  const phone = await filterButton.isVisible();
+  async function selectFilter(label, value) {
+    if (phone) await filterButton.click();
+    await page.getByRole('combobox', { name: label, exact: true }).selectOption(value);
+    if (phone) {
+      await page.getByRole('button', { name: 'Done' }).click();
+      await expect(filterButton).toBeFocused();
+    }
+  }
+  await selectFilter('Severity', 'CRITICAL');
   await expect(page.getByRole('heading', { name: 'No events' })).toBeVisible();
-  await page.locator('select[aria-label="Severity"]').selectOption('WARNING');
+  await selectFilter('Severity', 'WARNING');
   await expect(page.getByRole('cell', { name: 'authz.denied' }).first()).toBeVisible();
-  await page.locator('select[aria-label="Severity"]').selectOption('');
-  await page.locator('select[aria-label="Type"]').selectOption('authz.denied');
+  await selectFilter('Severity', '');
+  await selectFilter('Type', 'authz.denied');
   await expect(page.getByRole('cell', { name: 'authz.denied' }).first()).toBeVisible();
   expect(errors).toEqual([]);
 
@@ -179,4 +189,95 @@ test('Record History: the rule page shows its own history', async ({ page, reque
   await expect(history).toContainText('e2e-aud');
   await noOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test('Security Events restores the filtered page and exports its seven columns and audit record', async ({ page, request }, info) => {
+  const company = await newCompany(request, 'SXP' + info.project.name.toUpperCase());
+  const actor = 'p003-employee';
+  for (let n = 0; n < 26; n++) {
+    const denied = await request.get('/api/v1/core/audit', { headers: H('EMP', company, actor) });
+    expect(denied.status()).toBe(403);
+  }
+  const query = 'user=' + actor + '&severity=WARNING&type=authz.denied';
+  const headers = H('SYSADM', company, 'p003-admin');
+  const response = await request.get('/api/v1/core/security-events?' + query + '&page=2&pageSize=25&sort=-at', { headers });
+  expect(response.ok()).toBe(true);
+  const { data, meta } = await response.json();
+  expect(meta.total).toBe(26);
+  expect(data).toHaveLength(1);
+  await open(page, company, 'SYSADM', '/admin/security-events?' + query + '&page=99', 'p003-admin');
+  const row = page.getByTestId('security-' + data[0].id);
+  await expect(row).toContainText(actor);
+  await expect(page.locator('.pager')).toContainText('26 events, page 2 of 2');
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  const url = page.url();
+  await page.goto('/home');
+  await page.goBack();
+  await expect(page).toHaveURL(url);
+  await expect(row).toBeVisible();
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe('security-events.csv');
+  const lines = (await readFile(await download.path(), 'utf8')).trimEnd().split('\r\n');
+  expect(lines).toHaveLength(2);
+  expect(lines[0]).toBe('When,Severity,Type,Person,Address,Details,Correlation ID');
+  const event = data[0];
+  expect(lines[1]).toContain([event.at, event.severity, event.type, actor, event.ip].join(','));
+  expect(lines[1]).toContain(event.correlationId);
+  await expect.poll(async () => {
+    const res = await request.get('/api/v1/core/security-events?type=export.sensitive', { headers });
+    return (await res.json()).data.find(e => e.details.report === 'security-events.csv')?.details;
+  }).toMatchObject({ rows: 1, filters: { user: actor, severity: 'WARNING', type: 'authz.denied', page: '2' } });
+});
+
+test('Security Events recovers from a failed load and enforces menu, role and flag gates', async ({ page, request }, info) => {
+  const company = await newCompany(request, 'SGT' + info.project.name.toUpperCase());
+  await open(page, company, 'EMP', '/admin/security-events', 'p003-employee');
+  await expect(page.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(page)).getByRole('link', { name: 'Security Events' })).toHaveCount(0);
+  const admin = await page.context().newPage();
+  const pattern = '**/api/v1/core/security-events?*';
+  await admin.route(pattern, route => route.abort('failed'));
+  await open(admin, company, 'SYSADM', '/home', 'p003-admin');
+  await (await menu(admin)).getByRole('link', { name: 'Security Events', exact: true }).click();
+  const retry = admin.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  await admin.unroute(pattern);
+  await retry.click();
+  await expect(admin.getByTestId('security-summary')).toBeVisible();
+  const changed = await request.patch('/api/v1/core/feature-flags/ff.iam.p0206', {
+    headers: H('SYSADM', company, 'p003-admin'), data: { scope: {level:'company',companyId:company}, enabled:false, reason:'Verify the Security Events route gate' },
+  });
+  expect(changed.status()).toBe(200);
+  await admin.reload();
+  await expect(admin.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(admin)).getByRole('link', { name: 'Security Events' })).toHaveCount(0);
+});
+
+test('Security Events counts a multiline CSV field as one event and holds export while filters load', async ({ page }) => {
+  const event = { id: 14, at: '2026-10-31T12:00:00Z', username: 'fixture', severity: 'CRITICAL', type: 'fixture.alert',
+    ip: '192.0.2.1', details: { reason: 'line one\nline two' }, correlationId: 'synthetic-14' };
+  let resume;
+  const gate = new Promise(resolve => { resume = resolve; });
+  await page.route('**/api/v1/core/security-events?*', async route => {
+    const waiting = new URL(route.request().url()).searchParams.get('q') === 'missing';
+    if (waiting) await gate;
+    await route.fulfill({ json: { data: waiting ? [] : [event], types: [event.type],
+      meta: { page: 1, totalPages: 1, total: waiting ? 0 : 1 }, summary: { critical: 1, high: 0, warning: 0, last24h: 1 } } });
+  });
+  await open(page, 1, 'SYSADM', '/admin/security-events', 'p003-admin');
+  await expect(page.getByTestId('security-14')).toContainText('Critical');
+  const exportButton = page.getByRole('button', { name: 'Export CSV' });
+  const logged = page.waitForRequest(req => req.url().endsWith('/audit/export-log'));
+  const file = page.waitForEvent('download');
+  await exportButton.click();
+  expect((await logged).postDataJSON()).toMatchObject({ report: 'security-events.csv', rows: 1, sensitive: true });
+  expect(await readFile(await (await file).path(), 'utf8')).toContain('"reason: line one\nline two"');
+  await page.getByRole('searchbox', { name: 'Search events' }).fill('missing');
+  try {
+    await expect(exportButton).toBeDisabled();
+    await expect(page.getByTestId('security-14')).toHaveCount(0);
+  } finally { resume(); }
+  await expect(page.getByRole('heading', { name: 'No events' })).toBeVisible();
 });

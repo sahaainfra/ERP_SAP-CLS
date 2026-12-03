@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { Changes } from '../../../platform/audit/RecordHistory.jsx';
 import { useAuditEntities, useAuditSegments, useAuditTrail, useAuditVerification, useVerifyAudit } from '../api/audit.js';
@@ -7,62 +7,27 @@ import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
-import './AuditExplorerPage.css';
+import AuditListFilters from './AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from './useAuditListLocation.js';
 
 /** The audit trail: every change anyone made, who, when, from where, with the field changes; and whether the chain is intact. */
 export default function AuditExplorerPage({ session }) {
   const t = useT('core');
   usePageTitle(t('auditExplorer.auditExplorer'));
   const common = useT('common');
-  const listText = useT('plat');
-  const [search, setSearch] = useState(() => window.location.search);
-  const params = new URLSearchParams(search);
-  const pageNumber = Number(params.get('page'));
-  const page = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
-  const value = (key) => params.get(key) ?? '';
+  const [open, setOpen] = useState(null);
+  const closeDetails = useCallback(() => setOpen(null), []);
+  const { page, value, setPage, set, update } = useAuditListLocation(closeDetails);
   const q = value('q'), from = value('from'), to = value('to');
   const filters = { entity: value('entity'), entityId: value('id'), user: value('user'), action: value('action') };
-  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 767px)').matches);
-  const sheet = useRef(null);
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px)');
-    const resize = () => setPhone(media.matches);
-    const restore = () => { setSearch(window.location.search); setOpen(null); };
-    media.addEventListener('change', resize);
-    window.addEventListener('popstate', restore);
-    return () => {
-      media.removeEventListener('change', resize);
-      window.removeEventListener('popstate', restore);
-    };
-  }, []);
-  const update = useCallback((fields, push = false) => {
-    const url = new URL(window.location.href);
-    for (const [key, val] of Object.entries(fields)) {
-      if (val === '' || (key === 'page' && val === 1)) url.searchParams.delete(key);
-      else url.searchParams.set(key, val);
-    }
-    if (url.href === window.location.href) return;
-    if (push) window.history.pushState(null, '', url);
-    else window.history.replaceState(window.history.state, '', url);
-    setSearch(url.search);
-    setOpen(null);
-  }, []);
-  const setPage = (next) => update({ page: next });
-  const [open, setOpen] = useState(null);
   const [notice, setNotice] = useState('');
   const list = useAuditTrail({ page, pageSize: 25, q, from, to, filters });
-  const lastPage = list.isPlaceholderData ? undefined : list.data?.meta.totalPages;
-  useEffect(() => {
-    if (lastPage !== undefined && page > Math.max(1, lastPage)) {
-      update({ page: Math.max(1, lastPage) });
-    }
-  }, [lastPage, page, update]);
+  useAuditPageBounds(list, page, update);
   const entities = useAuditEntities();
   const chain = useAuditVerification();
   const segments = useAuditSegments();
   const verify = useVerifyAudit();
   const rows = list.isPlaceholderData ? [] : list.data?.data ?? [];
-  const set = (name, next) => update({ [name]: next, page: 1 });
   const v = chain.data;
   const timeline = filters.entity && filters.entityId;
 
@@ -78,7 +43,7 @@ export default function AuditExplorerPage({ session }) {
   </>;
 
   return (
-    <section className="audit-explorer" aria-labelledby="page-title">
+    <section className="audit-explorer audit-list" aria-labelledby="page-title">
       <nav aria-label={t('auditExplorer.breadcrumb')} className="breadcrumb">{t('auditExplorer.administrationAudit')}</nav>
       <PageHeader id="page-title" title={t('auditExplorer.auditExplorer')} subtitle={t('auditExplorer.everyChangeToA')} />
       <p role="status" className="notice" data-testid="audit-notice">{notice}</p>
@@ -94,14 +59,7 @@ export default function AuditExplorerPage({ session }) {
       </KpiRow>
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('auditExplorer.searchTheAuditTrail')}</span><input type="search" placeholder={t('auditExplorer.searchPersonRecordAction')} value={q} onChange={(e) => set('q', e.target.value)} /></label>
-        {phone ? <>
-          <button type="button" className="btn" aria-haspopup="dialog" onClick={() => sheet.current.showModal()}>{listText('listReport.filters')}</button>
-          <dialog className="dialog audit-filter-sheet" ref={sheet} aria-labelledby="audit-filters-title">
-            <h2 id="audit-filters-title">{listText('listReport.filters')}</h2>
-            {filterFields}
-            <form method="dialog"><button className="btn btn-primary">{listText('listReport.done')}</button></form>
-          </dialog>
-        </> : filterFields}
+        <AuditListFilters>{filterFields}</AuditListFilters>
         <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('audit-trail.csv', toCsv(['Seq', 'When', 'Person', 'Record kind', 'Record', 'Action', 'Reason', 'Changes', 'Address', 'Correlation ID'], rows.map((e) => [e.seq, e.at, e.actor, e.entity, e.entityId, e.action, e.reason ?? '', JSON.stringify(e.changes), e.ip ?? '', e.correlationId ?? ''])))}>{t('auditExplorer.exportCsv')}</button>
       </div>
       {timeline && <p className="muted">{t('auditExplorer.timelineOf', { entity: filters.entity ?? '' })} {filters.entityId}{t('auditExplorer.newestFirst')}{' '}<button type="button" className="btn btn-small" onClick={() => update({ entity: '', id: '', page: 1 }, true)}>{t('auditExplorer.showEverything')}</button></p>}
