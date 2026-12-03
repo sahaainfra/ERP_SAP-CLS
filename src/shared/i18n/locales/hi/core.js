@@ -1,5 +1,6 @@
 // हिन्दी text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "schedules.changeRequired": "अनुमोदन के लिए भेजने से पहले क्रॉन एक्सप्रेशन या सक्षम स्थिति बदलें।",
   "connectors.testingConnection": "{code} के लिए कनेक्शन की जाँच हो रही है…",
   "connectors.notTested": "परीक्षण नहीं हुआ",
   "connectors.administrationIntegrationsConnectors": "प्रशासन › एकीकरण › कनेक्टर",

@@ -131,7 +131,7 @@ export const useRequestReopen = () => useWrite((body) => unwrap(api.post('/core/
 export const useChangeRequests = (params = {}) =>
   useQuery({
     queryKey: queryKeys.core.requests.list(params),
-    queryFn: () => api.get(`/core/change-requests?page=1&pageSize=50${params.status ? `&filter[status]=${params.status}` : ''}`),
+    queryFn: () => api.get(`/core/change-requests?page=1&pageSize=50${params.status ? `&filter[status]=${params.status}` : ''}${params.type ? `&filter[type]=${encodeURIComponent(params.type)}` : ''}`),
     retry: false,
   });
 export const useActOnRequest = () =>
