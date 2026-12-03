@@ -313,6 +313,11 @@ test('FR-03 the variance on its own: matching by code, actual dates, milestones 
   const pic = (finish, acts) => ({ schedule: { start: '2026-04-06', finish, dataDate: null }, wbs: [{ key: 'w', code: '1', name: 'Works' }], links: [], activities: acts.map(([code, type, duration, start, fin, extra = {}]) => ({ key: code, code, name: code, type, duration, start, finish: fin, wbsKey: 'w', critical: false, ...extra })) });
   const base = pic('2026-05-10', [['A', 'TASK', 5, '2026-04-06', '2026-04-10'], ['B', 'TASK', 5, '2026-04-11', '2026-04-16'], ['C', 'TASK', 3, '2026-04-17', '2026-04-20'], ['M', 'MILESTONE', 0, '2026-05-10', '2026-05-10'], ['OLD', 'TASK', 2, '2026-04-06', '2026-04-07']]);
   const cur = pic('2026-06-14', [['a', 'TASK', 5, '2026-04-06', '2026-04-10', { actualStart: '2026-04-04', actualFinish: '2026-04-08' }], ['B', 'TASK', 9, '2026-04-11', '2026-04-21', { critical: true }], ['C', 'TASK', 3, '2026-04-17', '2026-04-20'], ['M', 'MILESTONE', 0, '2026-06-14', '2026-06-14', { critical: true }], ['NEW', 'TASK', 1, '2026-04-06', '2026-04-06']]);
+  const undated = pic(null, [['C', 'TASK', 3, '2026-04-17', null]]);
+  const cleared = varianceOf(base, undated).rows.find((row) => row.code === 'C');
+  assert.equal(cleared.status, 'CHANGED');
+  assert.equal(cleared.finishVar, null);
+  assert.equal(varianceOf(undated, undated).rows[0].status, 'SAME');
   const v = varianceOf(base, cur); const by = Object.fromEntries(v.rows.map((r) => [r.code, r]));
   assert.deepEqual([by.a.startVar, by.a.finishVar, by.a.status, by.a.done], [-2, -2, 'CHANGED', true], 'codes match whatever their case; actual dates count'); assert.deepEqual([by.B.finishVar, by.B.durationVar, by.B.criticalSlip], [5, 4, true]); assert.deepEqual([by.C.status, by.M.finishVar, by.M.milestone], ['SAME', 35, true]);
   assert.deepEqual([by.NEW.status, by.OLD.status, by.OLD.wbs], ['ADDED', 'REMOVED', '1 Works']); assert.deepEqual(v.summary.buckets.map((b) => b.n), [1, 1, 1, 0, 1]);
