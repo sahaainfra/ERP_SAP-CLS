@@ -1,31 +1,92 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { useRoutes, useSelfTest } from '../api/security.js';
 import { Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { useLayout } from '../../../platform/device/layout.js';
+import './route-registry.css';
 import { useT } from '../../../platform/i18n/index.js';
 
 const GUARD = { permission: ['chip-pass', 'Permission'], self: ['chip-not_applicable', 'Own account'], record: ['chip-not_applicable', 'Record rules'], public: ['chip-bad', 'Public'], infra: ['chip-never', 'Infrastructure'] };
 const RESULT = { pass: ['chip-pass', 'Passed'], fail: ['chip-bad', 'Failed'], skipped: ['chip-never', 'Not applicable'] };
 
+const FILTERS = ['module', 'guard', 'result', 'method'];
+const SORTS = ['path', '-path', 'module', '-module', 'result', '-result'];
+
+function readView() {
+  const query = new URLSearchParams(window.location.search);
+  const page = Number(query.get('page'));
+  const sort = query.get('sort');
+  return {
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    q: query.get('q') ?? '',
+    sort: SORTS.includes(sort) ? sort : 'path',
+    filters: Object.fromEntries(FILTERS.map((key) => [key, query.get(`filter[${key}]`) ?? ''])),
+  };
+}
+
 /** Every route of the application and how it is protected, with the result of its last test. */
 export default function RouteRegistryPage({ session }) {
   const t = useT('core');
   usePageTitle(t('routeRegistry.routeRegistry'));
-  const [page, setPage] = useState(1);
-  const [q, setQ] = useState('');
-  const [filters, setFilters] = useState({ module: '', guard: '', result: '', method: '' });
+  const phone = useLayout() === 'phone';
+  const common = useT('plat');
+  const sheet = useRef(null);
+  const [view, setView] = useState(readView);
+  const { page, q, sort, filters } = view;
+  useEffect(() => {
+    const restore = () => setView(readView());
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+  const update = (patch) => {
+    const next = { ...view, page: 1, ...patch };
+    const url = new URL(window.location.href);
+    const values = { q: next.q, page: next.page === 1 ? '' : next.page, sort: next.sort === 'path' ? '' : next.sort };
+    for (const name of FILTERS) values[`filter[${name}]`] = next.filters[name];
+    for (const [name, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(name, value);
+      else url.searchParams.delete(name);
+    }
+    window.history.replaceState(window.history.state, '', url);
+    setView(next);
+  };
   const [notice, setNotice] = useState('');
   const [failures, setFailures] = useState([]);
-  const list = useRoutes({ page, pageSize: 50, q, filters });
+  const list = useRoutes({ page, pageSize: 50, q, sort, filters });
   const test = useSelfTest();
-  const rows = list.data?.data ?? [];
+  const rows = list.isPlaceholderData || list.isError ? [] : list.data?.data ?? [];
   const s = list.data?.summary;
-  const set = (name, value) => { setFilters((f) => ({ ...f, [name]: value })); setPage(1); };
+  const set = (name, value) => update({ filters: { ...filters, [name]: value } });
+  const filterControls = (
+    <>
+      <label className="field field-inline"><span className="sr-only">{t('routeRegistry.module')}</span>
+        <select aria-label={t('routeRegistry.module')} value={filters.module} onChange={(e) => set('module', e.target.value)}><option value="">{t('routeRegistry.moduleAny')}</option>{(list.data?.modules ?? []).map((m) => <option key={m.module} value={m.module}>{m.module} ({m.routes})</option>)}</select>
+      </label>
+      <label className="field field-inline"><span className="sr-only">{t('routeRegistry.protection')}</span>
+        <select aria-label={t('routeRegistry.protection')} value={filters.guard} onChange={(e) => set('guard', e.target.value)}><option value="">{t('routeRegistry.protectionAny')}</option>{Object.entries(GUARD).map(([v, [, l]]) => <option key={v} value={v}>{l}</option>)}</select>
+      </label>
+      <label className="field field-inline"><span className="sr-only">{t('routeRegistry.method')}</span>
+        <select aria-label={t('routeRegistry.method')} value={filters.method} onChange={(e) => set('method', e.target.value)}><option value="">{t('routeRegistry.methodAny')}</option>{['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => <option key={m} value={m}>{m}</option>)}</select>
+      </label>
+      <label className="field field-inline"><span className="sr-only">{t('routeRegistry.lastTest')}</span>
+        <select aria-label={t('routeRegistry.lastTest')} value={filters.result} onChange={(e) => set('result', e.target.value)}><option value="">{t('routeRegistry.lastTestAny')}</option>{Object.entries(RESULT).map(([v, [, l]]) => <option key={v} value={v}>{l}</option>)}</select>
+      </label>
+      <label className="field field-inline">
+        <span>{t('routeRegistry.sortBy')}</span>
+        <select value={sort} onChange={(e) => update({ sort: e.target.value })}>
+          {SORTS.map((value) => {
+            const label = { path: 'path', module: 'module', result: 'lastTest' }[value.replace('-', '')];
+            return <option key={value} value={value}>{t(`routeRegistry.${label}`)} ({t(value.startsWith('-') ? 'routeRegistry.descending' : 'routeRegistry.ascending')})</option>;
+          })}
+        </select>
+      </label>
+    </>
+  );
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="route-registry" aria-labelledby="page-title">
       <nav aria-label={t('routeRegistry.breadcrumb')} className="breadcrumb">{t('routeRegistry.administrationSecurityRouteRegistry')}</nav>
       <PageHeader id="page-title" title={t('routeRegistry.routeRegistry')} subtitle={t('routeRegistry.everyRouteOfThe')} />
       <p role="status" className="notice" data-testid="route-notice">{notice}</p>
@@ -39,19 +100,8 @@ export default function RouteRegistryPage({ session }) {
         </KpiRow>
       )}
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('routeRegistry.searchRoutes')}</span><input type="search" placeholder={t('routeRegistry.searchPathOrPermission')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">{t('routeRegistry.module')}</span>
-          <select aria-label={t('routeRegistry.module')} value={filters.module} onChange={(e) => set('module', e.target.value)}><option value="">{t('routeRegistry.moduleAny')}</option>{(list.data?.modules ?? []).map((m) => <option key={m.module} value={m.module}>{m.module} ({m.routes})</option>)}</select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{t('routeRegistry.protection')}</span>
-          <select aria-label={t('routeRegistry.protection')} value={filters.guard} onChange={(e) => set('guard', e.target.value)}><option value="">{t('routeRegistry.protectionAny')}</option>{Object.entries(GUARD).map(([v, [, l]]) => <option key={v} value={v}>{l}</option>)}</select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{t('routeRegistry.method')}</span>
-          <select aria-label={t('routeRegistry.method')} value={filters.method} onChange={(e) => set('method', e.target.value)}><option value="">{t('routeRegistry.methodAny')}</option>{['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => <option key={m} value={m}>{m}</option>)}</select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{t('routeRegistry.lastTest')}</span>
-          <select aria-label={t('routeRegistry.lastTest')} value={filters.result} onChange={(e) => set('result', e.target.value)}><option value="">{t('routeRegistry.lastTestAny')}</option>{Object.entries(RESULT).map(([v, [, l]]) => <option key={v} value={v}>{l}</option>)}</select>
-        </label>
+        <label className="field field-inline"><span className="sr-only">{t('routeRegistry.searchRoutes')}</span><input type="search" placeholder={t('routeRegistry.searchPathOrPermission')} value={q} onChange={(e) => update({ q: e.target.value })} /></label>
+        {phone ? <button type="button" className="btn" aria-haspopup="dialog" onClick={() => sheet.current.showModal()}>{common('listReport.filters')}</button> : filterControls}
         <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('route-registry.csv', toCsv(['Method', 'Path', 'Module', 'Protection', 'Permission', 'Scope', 'Rate class', 'Public', 'Audited', 'Last test', 'Detail'], rows.map((r) => [r.method, r.path, r.module, r.guard, r.permission ?? '', r.scope, r.rateClass, r.public ? 'Yes' : 'No', r.audit ? 'Yes' : 'No', r.lastTestResult ?? '', r.lastTestDetail ?? ''])))}>{t('routeRegistry.exportCsv')}</button>
         {can(session, 'core.security.configure') && (
           <button type="button" className="btn btn-primary" disabled={test.isPending} onClick={async () => {
@@ -60,12 +110,18 @@ export default function RouteRegistryPage({ session }) {
           }}>{test.isPending ? t('routeRegistry.testing') : t('routeRegistry.runTheSelfTest')}</button>
         )}
       </div>
+      {phone && <dialog ref={sheet} className="route-registry-sheet" aria-labelledby="route-registry-filters">
+        <h2 id="route-registry-filters">{common('listReport.filters')}</h2>
+        <div className="route-registry-filter-fields">{filterControls}</div>
+        <form method="dialog"><button type="submit" className="btn">{common('listReport.done')}</button></form>
+      </dialog>}
+
       {failures.length > 0 && <ul className="field-error" role="alert">{failures.map((f) => <li key={`${f.method}${f.path}`}>{f.method} {f.path}: {f.detail}</li>)}</ul>}
-      <QueryState query={list} what="the routes" permission="core.routes.view" />
-      {list.data && rows.length === 0 && <div className="state"><h2>{t('routeRegistry.noRoutes')}</h2><p>{t('routeRegistry.nothingMatchesThoseFilters')}</p></div>}
+      <QueryState query={list.isPlaceholderData ? { isPending: true } : list} what="the routes" permission="core.routes.view" />
+      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('routeRegistry.noRoutes')}</h2><p>{t('routeRegistry.nothingMatchesThoseFilters')}</p></div>}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={t('routeRegistry.routes2')} tabIndex={0}>
             <table>
               <caption className="sr-only">{t('routeRegistry.routes2')}</caption>
               <thead><tr><th>{t('routeRegistry.method')}</th><th>{t('routeRegistry.path')}</th><th>{t('routeRegistry.protection')}</th><th>{t('routeRegistry.permission')}</th><th>{t('routeRegistry.scope')}</th><th>{t('routeRegistry.rateClass')}</th><th>{t('routeRegistry.audited')}</th><th>{t('routeRegistry.lastTest')}</th></tr></thead>
@@ -85,9 +141,9 @@ export default function RouteRegistryPage({ session }) {
               </tbody>
             </table>
           </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="routes" />
         </>
       )}
+      {list.isSuccess && !list.isPlaceholderData && <Pager meta={list.data.meta} page={page} setPage={(next) => update({ page: Math.min(next, list.data.meta.totalPages) })} noun="routes" />}
     </section>
   );
 }

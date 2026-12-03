@@ -1,0 +1,32 @@
+.route-registry {
+  min-width: 0;
+}
+
+.route-registry :is(.toolbar, .pager, .route-registry-sheet) :is(button, input, select) {
+  min-height: 44px;
+}
+
+.route-registry .field-inline {
+  min-width: 0;
+}
+
+.route-registry .field-inline :is(input, select) {
+  max-width: 100%;
+}
+
+.route-registry-sheet {
+  box-sizing: border-box;
+  inset: auto 0 0;
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  max-height: 85dvh;
+  overflow: auto;
+  padding: var(--erp-space-4);
+}
+
+.route-registry-filter-fields {
+  display: grid;
+  gap: var(--erp-space-3);
+  margin-bottom: var(--erp-space-4);
+}

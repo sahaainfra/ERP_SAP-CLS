@@ -1,0 +1,97 @@
+Production build, TypeScript and scoped ESLint passed.
+
+p005/baseline.log
+✓  1 [desktop] › e2e/p005-baseline.spec.js:2:1 › P005 baseline (1.3s)
+✓  2 [mobile] › e2e/p005-baseline.spec.js:2:1 › P005 baseline (711ms)
+✓  3 [tablet] › e2e/p005-baseline.spec.js:2:1 › P005 baseline (1.0s)
+3 passed (19.4s)
+
+p005/unit.log
+✔ AC-04 SYSADM and ITADM see version, build, commit and the applied migrations (112.886313ms)
+✔ AC-04 everyone else is refused: no identity 401, other roles 403, no role 403 (16.172559ms)
+✔ the about response never includes secrets or environment variables (4.704232ms)
+✔ PACK-50 a container image without build-info.json reports the BUILD_ID it was built with (D-911) (9.872764ms)
+✔ AC-06 the architecture guide is for SYSADM and ITADM only (228.879578ms)
+✔ the guide serves the markdown, the module map, the error codes and the pagination contract (28.058665ms)
+✔ AC-01 the folder structure in the guide matches the repository (7.745531ms)
+✔ BR-01 controllers hold no SQL and no business rules: no database access outside repositories and services (7.234112ms)
+✔ BR-01 the mount file of a module does not gain database calls (audit AUD-DEF-003) (2.641427ms)
+✔ BR-01 every statement a mount file calls by name exists in its repository.js, and none there is unused (PACK-71) (16.852923ms)
+✔ the shared record reads put only plain identifiers into SQL and bind every value (PACK-71) (2.40452ms)
+✔ BR-02 no list endpoint can return an unbounded page (36.181274ms)
+✔ BR-02 no request validator lets a page be larger than 200 rows (audit AUD-DEF-011) (2.414305ms)
+✔ the list endpoint now also sorts and filters through the shared helper, and rejects unknown columns (25.249915ms)
+✔ service-level guard: calling a service without the permission is refused even without HTTP (2311.189874ms)
+✔ AC-01 FR-01 every route of the application is declared in the route policy, and the policy names no route that does not exist (3615.720946ms)
+✔ BR-01 a route without a declaration stops a staging or production start; development only reports it (7233.974846ms)
+✔ T-01 AC-01 every route: without signing in 401, without the permission 403; the result is recorded for the registry page (43227.012735ms)
+✔ T-01 in sign-in mode every route that is not public answers 401 without a token (12845.741204ms)
+✔ FR-01 the policy matches the most specific route first, and a person without the declared permission is refused before the route runs (4113.782986ms)
+✔ T-02 AC-02 FR-03 rate limits: sign-in and second-step endpoints are limited per address, the refusal says when to retry and is a security event (3244.531443ms)
+✔ FR-03 a signed-in person is limited too, per person and per kind of request (2850.830797ms)
+✔ FR-04 AC-02 security headers are on every answer: pages, API answers, refusals and errors (3064.452687ms)
+✔ FR-04 CORS: only this site and the listed origins; a foreign page cannot change data; preflights are answered only for allowed origins (3139.158959ms)
+✔ FR-04 cookie sessions: a request that changes data with the session cookie and no token needs the CSRF header (3782.221822ms)
+✔ FR-05 T-03 the security settings are validated and changed only by an approved request; the history shows what changed (3735.917068ms)
+✔ FR-05 the settings page reports whether each secret is set, never its value (3016.330657ms)
+✔ T-routes the registry API: totals, filters, and who may run the self-test (37976.04857ms)
+✔ FR-08 AC-06 an export needs its permission, neutralises formulas, is logged; a bulk export of people needs approval and can be used once (5570.63995ms)
+✔ BR-02 AC-03 real-time rooms: joining checks the permission, every event checks it again, and a member who lost it is dropped (3354.490125ms)
+✔ FR-02 work done for a person runs with that person's grants and context, and only while they can sign in (4254.754895ms)
+✔ the buildRegistry check reports a route nobody declared and a declaration nobody needs (1.137861ms)
+✔ FR-05 rotating VAULT_KEY re-encrypts every stored credential, checks each one, and a wrong old key changes nothing (3630.232224ms)
+✔ section 6 the pipeline stages are middleware a route can name: Authorise (with a scope), Validate and Audit (3285.847873ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155787.585576
+
+p005/verified-browser.log
+✓  1 [desktop] › e2e/security-settings.spec.js:12:1 › P005 preserves drafts, validates import, and recovers a failed approval request (3.5s)
+✓  2 [desktop] › e2e/security-settings.spec.js:103:1 › P005 checks console access, direct access, and the feature flag (2.9s)
+✓  3 [desktop] › e2e/security.spec.js:108:1 › Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role (3.6s)
+✓  4 [mobile] › e2e/security-settings.spec.js:12:1 › P005 preserves drafts, validates import, and recovers a failed approval request (3.5s)
+✓  5 [mobile] › e2e/security-settings.spec.js:103:1 › P005 checks console access, direct access, and the feature flag (2.7s)
+✓  6 [mobile] › e2e/security.spec.js:108:1 › Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role (2.6s)
+✓  7 [tablet] › e2e/security-settings.spec.js:12:1 › P005 preserves drafts, validates import, and recovers a failed approval request (2.8s)
+✓  8 [tablet] › e2e/security-settings.spec.js:103:1 › P005 checks console access, direct access, and the feature flag (2.2s)
+✓  9 [tablet] › e2e/security.spec.js:108:1 › Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role (2.7s)
+9 passed (45.6s)
+
+p005-regress/browser.log
+✓   1 [desktop] › e2e/about.spec.js:14:1 › administrators see version, build, commit, environment and applied migrations (1.6s)
+✓   2 [desktop] › e2e/about.spec.js:25:1 › IT administrators can view it too (987ms)
+✓   3 [desktop] › e2e/about.spec.js:30:1 › other roles get the no-permission state and no build data (1.5s)
+✓   4 [desktop] › e2e/about.spec.js:36:1 › the shell navigation moves between Feature Flags and About without a reload (2.4s)
+✓   5 [desktop] › e2e/about.spec.js:46:1 › the build ID never appears on the business-facing flags page (1.2s)
+✓   6 [desktop] › e2e/about.spec.js:52:1 › no horizontal scroll and the migrations table adapts on a phone (1.8s)
+✓   7 [desktop] › e2e/architecture.spec.js:17:1 › administrators read the guide: sections, module map, error codes and the pagination contract (2.5s)
+✓   8 [desktop] › e2e/architecture.spec.js:29:1 › the error-code table filters, shows an empty state and exports a CSV (2.6s)
+✓   9 [desktop] › e2e/architecture.spec.js:44:1 › the table of contents links jump to a section (1.8s)
+✓  10 [desktop] › e2e/architecture.spec.js:51:1 › other roles get the no-permission state (1.0s)
+✓  11 [desktop] › e2e/architecture.spec.js:57:1 › navigation shows Architecture for administrators and hides it from other roles (2.0s)
+✓  12 [desktop] › e2e/architecture.spec.js:70:1 › turning the feature flag OFF for the company hides the entry and the guide at once (2.8s)
+✓  13 [desktop] › e2e/architecture.spec.js:86:1 › a server failure shows an error with the correlation id and a retry (3.6s)
+✓  14 [desktop] › e2e/architecture.spec.js:100:1 › no horizontal scroll with wide fonts, in every theme (4.8s)
+✓  15 [mobile] › e2e/about.spec.js:14:1 › administrators see version, build, commit, environment and applied migrations (2.2s)
+✓  16 [mobile] › e2e/about.spec.js:25:1 › IT administrators can view it too (1.7s)
+✓  17 [mobile] › e2e/about.spec.js:30:1 › other roles get the no-permission state and no build data (1.1s)
+✓  18 [mobile] › e2e/about.spec.js:36:1 › the shell navigation moves between Feature Flags and About without a reload (2.1s)
+✓  19 [mobile] › e2e/about.spec.js:46:1 › the build ID never appears on the business-facing flags page (1.2s)
+✓  20 [mobile] › e2e/about.spec.js:52:1 › no horizontal scroll and the migrations table adapts on a phone (1.8s)
+✓  21 [mobile] › e2e/architecture.spec.js:17:1 › administrators read the guide: sections, module map, error codes and the pagination contract (3.3s)
+✓  22 [mobile] › e2e/architecture.spec.js:29:1 › the error-code table filters, shows an empty state and exports a CSV (4.2s)
+✓  23 [mobile] › e2e/architecture.spec.js:44:1 › the table of contents links jump to a section (2.5s)
+✓  24 [mobile] › e2e/architecture.spec.js:51:1 › other roles get the no-permission state (904ms)
+✓  25 [mobile] › e2e/architecture.spec.js:57:1 › navigation shows Architecture for administrators and hides it from other roles (3.1s)
+✓  26 [mobile] › e2e/architecture.spec.js:70:1 › turning the feature flag OFF for the company hides the entry and the guide at once (2.6s)
+✓  27 [mobile] › e2e/architecture.spec.js:86:1 › a server failure shows an error with the correlation id and a retry (4.3s)
+✓  28 [mobile] › e2e/architecture.spec.js:100:1 › no horizontal scroll with wide fonts, in every theme (4.6s)
+28 passed (1.4m)
+
+p005/routes.log
+Route check OK: 5327 routes, every one declared.

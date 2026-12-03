@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
+import { evidence } from './output.js';
 
 // Development-header mode (port 3100); each project works in its own company, created through the API first.
 const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
@@ -56,7 +57,7 @@ test('T-03 the content security policy blocks an injected inline script, and the
 });
 
 test('Route Registry: every route with its protection, filters, and a self-test that records the result', async ({ page, request }, info) => {
-  const company = await newCompany(request, pick(info, 'RRGDESK', 'RRGMOB'));
+  const company = await newCompany(request, `RRG${info.project.name.toUpperCase()}`);
   const errors = watch(page);
   test.setTimeout(90_000);
   await open(page, company, 'ITADM', '/admin/security/routes', 'e2e-itadm');
@@ -69,9 +70,16 @@ test('Route Registry: every route with its protection, filters, and a self-test 
   await expect(page.getByTestId('route-GET-/api/v1/core/audit')).toContainText('core.audit.view');
   await page.getByRole('searchbox', { name: 'Search routes' }).fill('');
   await noOverflow(page);
-  await page.locator('select[aria-label="Protection"]').selectOption('public');
+  const filter = async (name, value) => {
+    const button = page.getByRole('button', { name: 'Filters', exact: true });
+    const hasSheet = await button.isVisible();
+    if (hasSheet) await button.click();
+    await page.getByRole('combobox', { name, exact: true }).selectOption(value);
+    if (hasSheet) await page.getByRole('button', { name: 'Done', exact: true }).click();
+  };
+  await filter('Protection', 'public');
   await expect(page.getByTestId('route-POST-/api/v1/iam/auth/login')).toContainText('Public');
-  await page.locator('select[aria-label="Protection"]').selectOption('');
+  await filter('Protection', '');
   await page.getByRole('searchbox', { name: 'Search routes' }).fill('nothing-matches-this');
   await expect(page.getByRole('heading', { name: 'No routes' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search routes' }).fill('security-settings');
@@ -81,11 +89,13 @@ test('Route Registry: every route with its protection, filters, and a self-test 
   await page.getByRole('button', { name: 'Run the self-test' }).click();
   await expect(page.getByTestId('route-notice')).toContainText('0 failed', { timeout: 60_000 });
   await expect(page.getByTestId('route-summary')).toContainText('failed');
-  await page.locator('select[aria-label="Last test"]').selectOption('pass');
+  await filter('Last test', 'pass');
   await page.getByRole('searchbox', { name: 'Search routes' }).fill('/iam/users');
   await expect(page.getByTestId('route-GET-/api/v1/iam/users').getByText('Passed')).toBeVisible();
   await noOverflow(page);
   expect(errors).toEqual([]);
+
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/p004/${info.project.name}-self-test.png`) });
 
   // the auditor reads the registry but does not run the test
   const aud = await page.context().newPage();
@@ -96,9 +106,9 @@ test('Route Registry: every route with its protection, filters, and a self-test 
 });
 
 test('Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role', async ({ page, request }, info) => {
-  const company = await newCompany(request, pick(info, 'SSEDESK', 'SSEMOB'));
+  const company = await newCompany(request, `SSE${info.project.name.toUpperCase()}`);
   const errors = watch(page);
-  const threshold = pick(info, '900', '800');
+  const threshold = { desktop: '900', mobile: '800', tablet: '850' }[info.project.name] ?? '800';
   await open(page, company, 'ITADM', '/admin/security/settings', 'e2e-itadm');
   await expect(page.getByRole('heading', { name: 'Security Settings' })).toBeVisible();
   await expect(page).toHaveTitle(/Security Settings/);

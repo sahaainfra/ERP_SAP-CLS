@@ -1,0 +1,14 @@
+.data-health .btn,
+.data-health summary {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.data-health summary {
+  align-content: center;
+  cursor: pointer;
+}
+
+.data-health td code {
+  overflow-wrap: anywhere;
+}

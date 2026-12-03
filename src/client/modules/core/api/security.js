@@ -7,8 +7,8 @@ const unwrap = async (promise) => (await promise).data;
 const qs = (params) => Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
 const filt = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, v]) => v).map(([k, v]) => [`filter[${k}]`, v]));
 
-export const useRoutes = ({ page = 1, pageSize = 50, q = '', filters = {} } = {}) => {
-  const params = { page, pageSize, q, sort: 'path', ...filt(filters) };
+export const useRoutes = ({ page = 1, pageSize = 50, q = '', sort = 'path', filters = {} } = {}) => {
+  const params = { page, pageSize, q, sort, ...filt(filters) };
   return useQuery({ queryKey: ['core', 'security', 'routes', params], queryFn: () => api.get(`/core/routes?${qs(params)}`), placeholderData: (p) => p, retry: false, refetchOnMount: 'always' });
 };
 export const useSecuritySettings = () => useQuery({ queryKey: ['core', 'security', 'settings'], queryFn: () => unwrap(api.get('/core/security-settings')), retry: false, refetchOnMount: 'always' });

@@ -1,0 +1,33 @@
+.about-page .about-migration-filters {
+  align-items: end;
+}
+
+.about-page .about-migration-filters .field {
+  min-width: 0;
+}
+
+.about-page :is(.about-migration-filters input, button) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.about-page .about-migration-table {
+  max-block-size: 28rem;
+  overflow: auto;
+}
+
+.about-page .about-migration-table code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .about-page .about-migration-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-page .about-migration-filters .field:first-child {
+    grid-column: 1 / -1;
+  }
+}
