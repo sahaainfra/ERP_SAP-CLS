@@ -60,6 +60,14 @@ export default function PunchPage() {
   const [note, setNote] = useState(null);
   const attempt = useRef(null);
   useEffect(() => { if (ctx.data && !siteId && ctx.data.sites[0]) setSiteId(String(ctx.data.sites[0].id)); }, [ctx.data, siteId]);
+  const queuedId = note?.queuedId;
+  const stillQueued = offline.queue.some((command) => command.id === queuedId);
+  useEffect(() => {
+    if (queuedId && !stillQueued) {
+      setNote(null);
+      qc.invalidateQueries({ queryKey: ['att'] });
+    }
+  }, [queuedId, stillQueued, qc]);
   if (ctx.error?.status === 403) return <NoPermission what="attendance" permission="att.punch.own" />;
   if (ctx.isError) return <ErrorState error={ctx.error} onRetry={ctx.refetch} />;
   if (ctx.isPending) return <Skeleton label={tt('punch.loadingYourAttendance')} rows={5} />;
@@ -98,8 +106,17 @@ export default function PunchPage() {
       setNote({ result: out.result, text: out.result === 'REJECTED' ? `Not accepted: ${out.reasonText}.` : out.result === 'PENDING' ? 'Sent for approval as a visit: your manager and the site project manager decide.' : out.result === 'FLAGGED' ? `${c.nextType === 'IN' ? 'In' : 'Out'} punch recorded with a flag for review.` : `${c.nextType === 'IN' ? 'In' : 'Out'} punch recorded.` });
       qc.invalidateQueries({ queryKey: ['att'] });
     } catch (e) {
-      if (e.offline || e.status === undefined || e.message === 'Failed to fetch') {
-        try { await enqueue({ type: 'attendance_punch', values: { siteId: Number(target), punchType: c.nextType, deviceTime, lat: here?.lat, lng: here?.lng, accuracyM: here?.accuracyM, mockLocation: here?.mockLocation === true, deviceId: deviceId(), reason: visit ? reason.trim() : undefined, hasPhoto: false }, label: `${c.nextType === 'IN' ? 'In' : 'Out'} punch` }); attempt.current = null; setNote({ result: 'QUEUED', text: 'No connection: the punch is kept on this phone with its time and place, and is sent when you are connected again.' }); }
+      if (e.offline || e.code === 'NETWORK' || e.status === undefined || e.message === 'Failed to fetch') {
+        try {
+          const queued = await enqueue({
+            id: attempt.current,
+            type: 'attendance_punch',
+            values: { siteId: body.siteId, punchType: body.punchType, deviceTime, lat: here?.lat, lng: here?.lng, accuracyM: here?.accuracyM, mockLocation: body.mockLocation, deviceId: body.deviceId, reason: body.reason ?? undefined, hasPhoto: false },
+            label: `${c.nextType === 'IN' ? 'In' : 'Out'} punch`,
+          });
+          attempt.current = null;
+          setNote({ result: 'QUEUED', queuedId: queued.id, text: 'No connection: the punch is kept on this phone with its time and place, and is sent when you are connected again.' });
+        }
         catch (q) { setError({ form: q.message }); }
       } else setError(errorInfo(e));
     } finally { setBusy(false); }
