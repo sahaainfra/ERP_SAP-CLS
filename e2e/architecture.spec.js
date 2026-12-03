@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { menu, setTheme } from "./shell-helpers.js";
+import { readFile } from 'node:fs/promises';
+import { menu, setTheme } from './shell-helpers.js';
+import { isolatedCompany } from './fixtures.js';
+import { evidence } from './output.js';
 
 // page.route does not see requests that the application's service worker handles: block it so that the answers given here are the ones the page gets.
 test.use({ serviceWorkers: 'block' });
@@ -45,7 +48,12 @@ test('the table of contents links jump to a section', async ({ page }) => {
   await open(page, 'SYSADM');
   await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: '8. Health' }).click();
   await expect(page).toHaveURL(/#8-health$/);
-  await expect(page.getByRole('heading', { name: '8. Health' })).toBeInViewport();
+  const target = page.getByRole('heading', { name: '8. Health' });
+  await expect(target).toBeInViewport();
+  await expect.poll(() => target.evaluate((heading) => {
+    const box = heading.getBoundingClientRect();
+    return heading.contains(document.elementFromPoint(box.left + 2, box.top + box.height / 2));
+  })).toBe(true);
 });
 
 test('other roles get the no-permission state', async ({ page }) => {
@@ -68,8 +76,7 @@ test('navigation shows Architecture for administrators and hides it from other r
 });
 
 test('turning the feature flag OFF for the company hides the entry and the guide at once', async ({ page }, info) => {
-  // Both viewport projects share one database, so each uses its own company.
-  const company = info.project.name === 'desktop' ? '941' : '942'; // D-908: ids of its own (41/42 are the holiday test's, configuration.spec.js)
+  const company = String((await isolatedCompany(page.request, 'P008', info)).id);
   await open(page, 'SYSADM', '/admin/architecture', company);
   await expect(page.getByRole('heading', { name: '1. Layers' })).toBeVisible();
   const res = await page.request.patch('/api/v1/core/feature-flags/ff.core.p0101', {
@@ -84,7 +91,7 @@ test('turning the feature flag OFF for the company hides the entry and the guide
 });
 
 test('a server failure shows an error with the correlation id and a retry', async ({ page }) => {
-  await open(page, 'SYSADM', '/admin/architecture', '51');
+  await open(page, 'SYSADM', '/admin/architecture');
   await expect(page.getByRole('heading', { name: '1. Layers' })).toBeVisible();
   await page.route('**/api/v1/core/architecture', (route) =>
     route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on the server.', details: [], correlationId: 'corr-arch-1234' } }) }),
@@ -93,12 +100,14 @@ test('a server failure shows an error with the correlation id and a retry', asyn
   await expect(page.getByRole('heading', { name: 'Could not load the architecture guide' })).toBeVisible();
   await expect(page.getByText('corr-arch-1234')).toBeVisible();
   await page.unroute('**/api/v1/core/architecture');
-  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByRole('button', { name: 'Try again' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Architecture & API Conventions Guide' })).toBeFocused();
   await expect(page.getByRole('heading', { name: '1. Layers' })).toBeVisible();
 });
 
 test('no horizontal scroll with wide fonts, in every theme', async ({ page }) => {
-  await open(page, 'SYSADM', '/admin/architecture', '61');
+  await open(page, 'SYSADM', '/admin/architecture');
   await expect(page.getByRole('heading', { name: '1. Layers' })).toBeVisible();
   await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; }' });
   for (const theme of ['light', 'dark', 'high-contrast']) {
@@ -106,4 +115,72 @@ test('no horizontal scroll with wide fonts, in every theme', async ({ page }) =>
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, theme).toBeLessThanOrEqual(0);
   }
+});
+
+const endpoint = '**/api/v1/core/architecture';
+const guide = {
+  markdown: '# Architecture\n\n## Reference\n\nInstallation conventions.',
+  modules: [{ code: 'core', name: 'Core', routePrefix: '/core', resources: ['about'], tables: [], status: 'Active' }],
+  pagination: { limits: { defaultPageSize: 25, maxPageSize: 200 }, request: ['page'], response: '{data, meta}' },
+  errorCodes: [
+    { code: 'VERSION_CONFLICT', status: 409, meaning: 'Version changed', action: 'Read, then retry' },
+    { code: 'MISSING', status: 404, meaning: 'Absent', action: 'Check ID' },
+    { code: 'DUPLICATE', status: 409, meaning: 'Already exists', action: 'Find "original"' },
+  ],
+};
+
+test('P008 reconciles filtered counts, installed modules and exact CSV output', async ({ page }, info) => {
+  await page.route(endpoint, (route) => route.fulfill({ json: { data: guide } }));
+  await open(page, 'SYSADM');
+  await expect(page.getByText('Modules in this installation: 1')).toBeVisible();
+  await expect(page.getByTestId('modules-table').locator('tbody tr')).toHaveCount(1);
+  const link = page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Error codes' });
+  expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await link.click();
+  const search = page.getByRole('searchbox', { name: 'Filter error codes' });
+  const status = page.getByRole('status').filter({ hasText: 'error codes' });
+  await expect(status).toHaveText('Showing 3 of 3 error codes');
+  await search.fill(' 409 ');
+  await expect(status).toHaveText('Showing 2 of 3 error codes');
+  const rows = page.getByTestId('error-codes-table').locator('tbody tr');
+  await expect(rows.locator('td:first-child')).toHaveText(['VERSION_CONFLICT', 'DUPLICATE']);
+  const button = page.getByRole('button', { name: 'Export CSV' });
+  for (const control of [search, button]) expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p008/' + info.project.name + '-filtered.png') });
+  const ready = page.waitForEvent('download');
+  await button.click();
+  const download = await ready;
+  expect(download.suggestedFilename()).toBe('error-codes.csv');
+  expect(await readFile(await download.path(), 'utf8')).toBe([
+    'Code,HTTP status,Meaning,What to do', 'VERSION_CONFLICT,409,Version changed,"Read, then retry"',
+    'DUPLICATE,409,Already exists,"Find ""original"""', '',
+  ].join('\r\n'));
+  await search.fill('unknown');
+  await expect(status).toHaveText('Showing 0 of 3 error codes');
+  await expect(button).toBeDisabled();
+  await page.getByRole('button', { name: 'Clear filter' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(search).toBeFocused();
+  await expect(rows).toHaveCount(3);
+});
+
+test('P008 announces loading and distinguishes an empty installation catalog', async ({ page }) => {
+  let release;
+  const waiting = new Promise((resolve) => { release = resolve; });
+  await page.route(endpoint, async (route) => {
+    await waiting;
+    await route.fulfill({ json: { data: { ...guide, errorCodes: [], modules: [] } } });
+  });
+  await open(page, 'ITADM');
+  try {
+    await expect(page.locator('[aria-busy="true"][role="status"]')).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(page.getByText('Modules in this installation: 0')).toBeVisible();
+  await expect(page.getByText('Showing 0 of 0 error codes')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This installation lists no error codes.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear filter' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
 });

@@ -1,0 +1,22 @@
+.architecture-report .toc a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  max-width: 100%;
+}
+
+.architecture-report .toc a,
+.architecture-report .btn,
+.architecture-report input[type="search"] {
+  min-height: 44px;
+}
+
+.architecture-report .toolbar .field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Keep section links visible below the sticky shell header. */
+.architecture-report :is(h2, h3)[id] {
+  scroll-margin-top: 5rem;
+}

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useArchitecture } from '../api/index.js';
 import Markdown from '../../../platform/Markdown.jsx';
 import { headingText, parseMarkdown, slug } from '../../../platform/markdown.js';
 import { toCsv } from '../../../platform/format.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+
+import './architecture-page.css';
 
 const SKELETON = [0, 1, 2, 3, 4];
 
@@ -24,7 +26,22 @@ export default function ArchitecturePage() {
   const t = useT('core');
   const query = useArchitecture();
   const [filter, setFilter] = useState('');
+  const search = useRef(null);
+  const title = useRef(null);
+  const retried = useRef(false);
   const d = query.data;
+
+  useEffect(() => {
+    if (d && !query.isError && retried.current) {
+      title.current?.focus();
+      retried.current = false;
+    }
+  }, [d, query.isError]);
+
+  const retry = () => {
+    retried.current = true;
+    void query.refetch();
+  };
 
   useEffect(() => {
     document.title = 'Architecture & API Conventions - Technical Console - ERP';
@@ -63,14 +80,14 @@ export default function ArchitecturePage() {
       );
     } else {
       body = (
-        <Problem title={t('architecture.couldNotLoadThe')} error={e} onRetry={() => query.refetch()}>
+        <Problem title={t('architecture.couldNotLoadThe')} error={e} onRetry={retry}>
           <p>{e.message}</p>
         </Problem>
       );
     }
   } else if (!d) {
     body = (
-      <div className="skeleton" aria-busy="true" aria-label={t('architecture.loadingTheArchitectureGuide')}>
+      <div className="skeleton" role="status" aria-busy="true" aria-label={t('architecture.loadingTheArchitectureGuide')}>
         {SKELETON.map((i) => <div key={i} className="skeleton-row" />)}
       </div>
     );
@@ -90,8 +107,9 @@ export default function ArchitecturePage() {
         <Markdown source={d.markdown} />
 
         <h2 id="modules-in-this-installation">{t('architecture.modulesInThisInstallation')}</h2>
-        <div className="table-wrap">
-          <table data-testid="modules-table">
+        <p>{t('architecture.moduleCount', { count: d.modules.length })}</p>
+        {d.modules.length > 0 && <div className="table-wrap">
+          <table aria-labelledby="modules-in-this-installation" data-testid="modules-table">
             <thead><tr><th>{t('architecture.module')}</th><th>{t('architecture.name')}</th><th>{t('architecture.apiPrefix')}</th><th>{t('architecture.resources')}</th><th>{t('architecture.tables')}</th><th>{t('architecture.status')}</th></tr></thead>
             <tbody>
               {d.modules.map((m) => (
@@ -106,24 +124,25 @@ export default function ArchitecturePage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
 
         <h2 id="error-codes">{t('architecture.errorCodes')}</h2>
         <div className="toolbar">
           <label className="field field-inline">
-            <span className="sr-only">{t('architecture.filterErrorCodes')}</span>
-            <input type="search" placeholder={t('architecture.filterByCodeStatus')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <span>{t('architecture.filterErrorCodes')}</span>
+            <input ref={search} type="search" placeholder={t('architecture.filterByCodeStatus')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           </label>
           <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}>{t('architecture.exportCsv')}</button>
         </div>
+        <p role="status" aria-atomic="true">{t('architecture.codeCount', { shown: codes.length, total: d.errorCodes.length })}</p>
         {codes.length === 0 ? (
           <div className="state">
-            <h3>{t('architecture.noErrorCodeMatches')}</h3>
-            <button type="button" className="btn" onClick={() => setFilter('')}>{t('architecture.clearFilter')}</button>
+            <h3>{t(d.errorCodes.length ? 'architecture.noErrorCodeMatches' : 'architecture.emptyCatalog')}</h3>
+            {d.errorCodes.length > 0 && <button type="button" className="btn" onClick={() => { setFilter(''); search.current?.focus(); }}>{t('architecture.clearFilter')}</button>}
           </div>
         ) : (
           <div className="table-wrap">
-            <table data-testid="error-codes-table">
+            <table aria-labelledby="error-codes" data-testid="error-codes-table">
               <thead><tr><th>{t('architecture.code')}</th><th>{t('architecture.http')}</th><th>{t('architecture.meaning')}</th><th>{t('architecture.whatToDo')}</th></tr></thead>
               <tbody>
                 {codes.map((e) => (
@@ -148,9 +167,9 @@ export default function ArchitecturePage() {
   }
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="architecture-report" aria-labelledby="page-title">
       <nav aria-label={t('architecture.breadcrumb')} className="breadcrumb">{t('architecture.administrationTechnicalConsoleArchitecture')}</nav>
-      <PageHeader id="page-title" title={t('architecture.architectureApiConventionsGuide')} subtitle={t('architecture.forDevelopersAndAdministrators')} />
+      <PageHeader titleProps={{ ref: title, tabIndex: -1 }} id="page-title" title={t('architecture.architectureApiConventionsGuide')} subtitle={t('architecture.forDevelopersAndAdministrators')} />
       {body}
     </section>
   );
