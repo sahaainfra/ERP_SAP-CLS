@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
 
 // Both viewport projects share one database, so each test uses its own company per project.
 const company = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
@@ -18,7 +19,7 @@ const noOverflow = async (page) => {
 };
 
 test('Company Settings: the System Administrator saves the tax identity and gets field errors for a bad PAN', async ({ page }, info) => {
-  const errors = await open(page, 'SYSADM', '/admin/company-settings', company(info, '31', '32'));
+  const errors = await open(page, 'SYSADM', '/admin/company-settings', String((await isolatedCompany(page.request, 'P009T', info)).id));
   await expect(page.getByRole('heading', { name: 'Company Settings' })).toBeVisible();
   await expect(page).toHaveTitle(/Company Settings/);
   await page.getByLabel('Legal name').fill('Sahaa Infra Pvt Ltd');
@@ -34,7 +35,7 @@ test('Company Settings: the System Administrator saves the tax identity and gets
 });
 
 test('Company Settings: the Accounts Manager can read but not change', async ({ page }, info) => {
-  await open(page, 'ACCMGR', '/admin/company-settings', company(info, '33', '34'));
+  await open(page, 'ACCMGR', '/admin/company-settings', String((await isolatedCompany(page.request, 'P009V', info)).id));
   await expect(page.getByRole('heading', { name: 'Company Settings' })).toBeVisible();
   await expect(page.getByLabel('Legal name')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Save settings' })).toHaveCount(0);

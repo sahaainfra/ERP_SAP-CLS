@@ -462,6 +462,8 @@ export default {
   "companySettings.numberFormat": "Number format",
   "companySettings.financialYearStartsIn": "Financial year starts in",
   "companySettings.reasonForThisChange": "Reason for this change (required, min 5 characters)",
+  "companySettings.reload": "Discard draft and load saved settings",
+  "companySettings.reloaded": "Saved settings loaded.",
   "companySettings.saving": "Saving...",
   "companySettings.saveSettings": "Save settings",
   "jobs.administrationOperationsBackgroundJobs": "Administration › Operations › Background Jobs",

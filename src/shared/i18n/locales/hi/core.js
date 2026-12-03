@@ -462,6 +462,8 @@ export default {
   "companySettings.numberFormat": "संख्या प्रारूप",
   "companySettings.financialYearStartsIn": "वित्तीय वर्ष शुरू होता है",
   "companySettings.reasonForThisChange": "इस बदलाव का कारण (आवश्यक, कम से कम 5 अक्षर)",
+  "companySettings.reload": "ड्राफ़्ट हटाएँ और सहेजी गई सेटिंग लोड करें",
+  "companySettings.reloaded": "सहेजी गई सेटिंग लोड हो गई हैं।",
   "companySettings.saving": "सहेजा जा रहा है...",
   "companySettings.saveSettings": "सेटिंग्स सहेजें",
   "jobs.administrationOperationsBackgroundJobs": "प्रशासन › संचालन › पृष्ठभूमि कार्य",

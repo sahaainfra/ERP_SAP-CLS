@@ -1,0 +1,12 @@
+.company-settings :is(input, select, textarea, button) {
+  min-height: 44px;
+}
+
+.company-settings fieldset,
+.company-settings .row > .field {
+  min-width: 0;
+}
+
+.company-settings [role="alert"] {
+  scroll-margin-block: 5rem;
+}
