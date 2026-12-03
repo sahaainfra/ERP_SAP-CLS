@@ -1,0 +1,154 @@
+before
+✖ T-02 FR-05 BR-02 policy-to-protocol: a requirement becomes a draft that is inactive until an administrator activates it in its own engine (3025.553842ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ skipped 0
+✖ failing tests:
+✖ T-02 FR-05 BR-02 policy-to-protocol: a requirement becomes a draft that is inactive until an administrator activates it in its own engine (3025.553842ms)
+  400 !== 200
+
+final-control
+✔ T-02 FR-05 BR-02 policy-to-protocol: a requirement becomes a draft that is inactive until an administrator activates it in its own engine (5126.559796ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ skipped 0
+
+policy
+✔ T-01 FR-01 FR-03 BR-01 a policy through its approval: the owner writes, the department head and the director approve, publication tells exactly the people it applies to, a published version cannot be edited (4804.86578ms)
+✔ FR-02 FR-06 a revision is a new version through the approval again; the old one is superseded and kept read-only; versions are compared (4139.361839ms)
+✔ FR-04 the knowledge check: a pass mark, wrong answers can be tried again, the score and the tries are kept (3523.906876ms)
+✔ FR-03 FR-06 the job: a future effective date, new people, reminders, escalation to managers, review dates (3065.425711ms)
+✔ T-02 FR-05 BR-02 policy-to-protocol: a requirement becomes a draft that is inactive until an administrator activates it in its own engine (3337.974303ms)
+✔ AC-03 isolation and rights: employees see only what applies to them, no register, other companies nothing; the flag switches the API off (3055.221041ms)
+✔ FR-02 the rich text is cleaned: an allow-list of tags, safe links, no scripts or handlers (0.593994ms)
+✔ AC-04 cross-project isolation: tasks, reading and lists follow the project; a project with nobody holding the role sends the step to the administrators (3854.018488ms)
+✔ FR-01 BR-01 the reporting manager step goes to the head of the originator's department; if the originator is the head, to the administrators (2848.087538ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+ℹ skipped 0
+
+integration
+✔ PACK-36 a PDF with Telugu names: the text read back is exactly the names (pdf.js from the ToUnicode maps; poppler from ActualText when installed) (347.58704ms)
+✔ PACK-36 the drawing is the shaped one: conjuncts are the glyphs HarfBuzz chose (not the letters one by one), marks at their offsets (25.514061ms)
+✔ PACK-36 a rendering of the Telugu page shows ink where the names are (visual check with poppler when installed) (88.013351ms)
+✔ PACK-36 list and QR PDFs: the Helvetica writer stays for Latin text and with the flag off; Telugu, Hindi or the rupee sign with the flag on are shaped (87.178684ms)
+✔ PACK-36 a workbook of several sheets: numbers stay numbers, money in the Indian format, text inert, sheet names valid and unique (22.104656ms)
+✔ PACK-36 100 000 rows are streamed to a file: little memory, under a time budget, every row present (1674.452486ms)
+✔ PACK-36 an A4 document: letterhead on every page, the table header repeated, page x of y, NOT APPROVED, in Telugu (125.328046ms)
+✔ FR-03 / T-02 the allow-list checks extension and content, and refuses programs whatever they are called (15.280626ms)
+✔ the storage adapter keeps every key inside its folder (11.261748ms)
+✔ signed links cover the file, expiry, variant and disposition, and expire (2.850904ms)
+✔ FR-04 photo metadata: time and position are read, and everything else can be stripped (11.645657ms)
+✔ FR-03 the built-in scanner finds the EICAR test string anywhere, even across read boundaries (1.949496ms)
+✔ the ClamAV scanner speaks the clamd protocol and reports its verdict or failure (18.671925ms)
+✔ AC-01 / AC-02 a PDF is stored, scanned, and opened through a short-lived signed link that streams, honours ranges and is tamper-proof (4219.391624ms)
+✔ FR-05 an image gets a thumbnail and the link for it serves a small WebP (3160.394614ms)
+✔ T-01 an anti-virus test file is quarantined and is not downloadable (the harmless ERP test string; EICAR itself is covered in memory because a real anti-virus deletes it on disk) (2994.252232ms)
+✔ T-02 a renamed executable and other bad uploads are rejected and leave nothing behind (2932.09654ms)
+✔ T-03 / AC-05 access to a file is access to its record: no view permission, 403; another company, 404; no sign-in, 401 (2483.795873ms)
+✔ administration is for ITADM and SYSADM only (2438.864807ms)
+✔ FR-07 / BR-03 duplicates are refused, versions supersede, and a locked record keeps its files (2576.137076ms)
+✔ BR-03 deleting is a soft delete: the row stays, the file disappears from the record, and the same content can be attached again (2545.835797ms)
+✔ FR-04 photo time and position are recorded; stripping on request removes the rest from the stored file (65518.582542ms)
+✔ T-04 / FR-02 a resumable upload continues after the connection drops (8344.523122ms)
+✔ a resumable upload is refused early for a bad type or size, and expired sessions are cleaned up (2952.237685ms)
+✔ AC-06 file settings change only after approval: SYSADM asks, ITADM decides, then limits and types apply and the link life changes (3310.716607ms)
+✔ a file larger than the biggest limit is refused while it streams in (2823.665285ms)
+✔ a scan that cannot decide is retried, and after the last attempt the file is marked ERROR, stays unavailable and can be scanned again (3214.314204ms)
+✔ the admin list filters by scan status and the whole feature is hidden while ff.core.p0105 is OFF (3152.016552ms)
+✔ BR-AUD-010 a PDF carrying JavaScript is quarantined; an ordinary PDF passes (audit AUD-DEF-010) (3007.239802ms)
+✔ audit Part 03: a PDF too large to check for active content is held, and an installation without an anti-virus never decides (1.238294ms)
+✔ T-04 existing users sign in with their current password after deployment, and the old hash is replaced by Argon2id (3383.187482ms)
+✔ BR-01 a wrong password, an unknown user and a locked account all get exactly the same answer (2917.363842ms)
+✔ T-01 lockout after repeated failures with a growing delay, CAPTCHA first, unlock after the timeout (3021.631871ms)
+✔ T-03 / BR-02 a privileged role cannot sign in without a second step; the second step is checked and remembered devices do not skip it (2272.72459ms)
+✔ FR-02 a text-message code works as a second step; enrolment and delivery go through the SMS connector (2487.419126ms)
+✔ T-02 a refresh token is replaced on each use; presenting an old one ends the whole session (2411.773924ms)
+✔ the refresh token travels in an HttpOnly SameSite=Strict cookie and needs the CSRF header (2814.530903ms)
+✔ FR-06 / AC-02 idle timeout, absolute timeout, the session limit and sign-out all end a session at once (2580.583739ms)
+✔ FR-07 / AC-02 people see their own sessions and devices, end the others, and cannot touch anyone else's; administrators can force a sign-out (2403.087081ms)
+✔ AC-05 who may do what: own account for everyone, security administration for ITADM and SYSADM, nothing across companies, and nothing without a sign-in (2700.079295ms)
+✔ FR-03 changing a password: policy and history are enforced, other sessions end, and an expired password must be replaced at sign-in (2456.536462ms)
+✔ FR-05 forgotten password: the answer never reveals the account, the code works once, and everything signed in is ended (2375.947615ms)
+✔ FR-08 / AC-03 login history, and a suspicious-login alert for a new device, a new country and impossible travel (2931.982862ms)
+✔ AC-06 the policy changes only through an approved request: the other administrator decides, the requester cannot, and it takes effect and is audited (2962.914635ms)
+✔ FR-10 field mode: a remembered device and a PIN open a session for a field role, never for a privileged one (3355.106544ms)
+✔ the first step of sign-in is the same in development mode, and the signed-in routes need an iam session (5715.248992ms)
+✔ the whole sign-in area behind the session is hidden while ff.iam.p0201 is OFF, but signing in still works (2438.328182ms)
+✔ D-912 CAPTCHA challenges issued in the same second are distinct tokens, so solving one never spends another (2386.871405ms)
+✔ PACK-46 the accounts roles need a second factor even when the company policy asks for none; with the flag off the policy decides (6181.378334ms)
+✔ PACK-46 a role granted or taken away ends the session on its next request and refresh; with the flag off the session lives on (4831.236484ms)
+✔ PACK-46 the same roles in another order keep the session (2171.928111ms)
+✔ AC-05 who may read and change each part of the organisation, and nobody anonymous (2902.728178ms)
+✔ a company without a company record gets a clear refusal, not a database error (2340.047804ms)
+✔ FR-01 / BR-01 master data: codes are unique within the parent, a company is a master of its own (2925.530038ms)
+✔ T-02 a five-level department hierarchy returns the right descendants and cannot loop (2607.909872ms)
+✔ FR-02 / FR-03 / BR-01 projects and sites: a site belongs to one project, codes are unique per project (2598.407292ms)
+✔ FR-03 / BR-02 a draft site takes its geofence directly; the editor rules apply (3791.993701ms)
+✔ AC-06 a project and its sites become active only through PD then PCMGR; the requester cannot approve; nothing bypasses it (4013.932959ms)
+✔ AC-06 a geofence change on an active site goes HRMGR or PM then SYSADM, with a reason; direct edits are refused (4258.413137ms)
+✔ T-03 / BR-03 a site with open records cannot be deactivated; every blocker is listed (3383.048776ms)
+✔ FR-07 effective-dated assignments keep a history, and a future change waits for its date (3605.314287ms)
+✔ AC-05 cross-company isolation: another company sees and changes nothing here (2691.48106ms)
+✔ FR-05 cost and profit centres: hierarchy, links to a department, project or site (3134.766963ms)
+✔ FR-04 locations, FR-08 context and the audit trail and events (2909.961053ms)
+✔ the whole organisation master is hidden while ff.iam.p0202 is OFF (3144.03166ms)
+✔ error handling: validation names the field, a stale version conflicts, an idempotent replay returns the first answer (2561.093066ms)
+✔ AC-01 invite, activate, ask for a role, approve, and the person has access (3821.986344ms)
+✔ T-01 a user without an approved role gets 403 on every module API, and keeps only the profile (3335.032609ms)
+✔ T-02 suspending or deactivating ends every session at once (3653.582586ms)
+✔ the last system administrator and one's own account are protected (3172.287404ms)
+✔ AC-02 deactivation needs the pending work handed over, and BR-02 lists what blocks it (3502.333281ms)
+✔ BR-02 an approval step that only one person can decide blocks their deactivation until another holds the role (3309.248925ms)
+✔ a privileged role needs two approvals by other people, and the chain depends on who asks (3337.731228ms)
+✔ FR-07 duplicates by email, mobile, username and employee link are refused with who already has the account (3370.386006ms)
+✔ FR-01 validation, links to the organisation, editing and optimistic locking (4314.159674ms)
+✔ FR-02 invitations: resend replaces the link, pauses between sends, expires, and can be withdrawn (5779.149511ms)
+✔ T-03 a bulk import rejects duplicates and bad rows with row-level errors, and imports nothing unless asked to skip them (4744.194141ms)
+✔ the list filters, sorts, searches, masks and stays inside the company (3437.76556ms)
+✔ AC-04 every role sees and does exactly what it should (3671.862557ms)
+✔ bulk invite and bulk suspend report each person separately (3239.029883ms)
+✔ FR-06 the profile: own details, preferences, a photo and a signature through the document service (4125.547785ms)
+✔ the profile of someone without a profile row falls back to their sign-in status, and a migration backfill covers existing people (4626.37046ms)
+✔ units: mobile and email normalising, CSV parsing, and the import file rules (4.92723ms)
+✔ the daily job marks unused invitations as expired, and leaves current ones alone (3448.097467ms)
+✔ T-01 every documented route that needs a sign-in refuses a person with no approved role, whatever its path (9768.509534ms)
+✔ T-01 FR-01 FR-08 the inbox shows only my tasks (and what is delegated to me), with the time left, in order of urgency, with filters and counts (4025.668567ms)
+✔ T-02 FR-04 BR-02 bulk approval refuses what the policy refuses and says why; what it accepts is decided like any other (3789.270711ms)
+✔ T-03 FR-06 BR-03 a link approves once, expires, cannot be replayed, and above the threshold needs the person to sign in (3646.276621ms)
+✔ FR-02 FR-03 BR-01 the task drawer: the document at a glance and the evidence, computed when opened, read-only, masked, and honest when a module has none (3478.936597ms)
+✔ PACK-35 with ff.eng.pack35 on, a link decides with the person as they are now: a deactivated user or a removed role does not decide, and the link stays usable (3346.845365ms)
+ℹ tests 90
+ℹ pass 90
+ℹ fail 0
+ℹ skipped 0
+
+context
+✔ T-03 FR-03 the working context: choices come from the person's scope, are remembered per person, and wrong ones are refused (4882.293823ms)
+✔ PACK-07 recent working contexts: newest first, at most five, a repeat moves up, per person and company, and only what is still in scope (3755.738314ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+
+browser
+  ✓  1 [desktop] › e2e/policies-screenshots.spec.js:52:1 › screenshots of the policy pages (14.4s)
+  ✓  2 [desktop] › e2e/policies.spec.js:56:1 › AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, acknowledged with a quiz, revised and compared (8.4s)
+  ✓  3 [desktop] › e2e/policies.spec.js:146:1 › AC-01 AC-02 FR-05 BR-02 a requirement becomes a draft control point that stays inactive; the administrator sees it on the worklist (6.8s)
+  ✓  4 [mobile] › e2e/policies-screenshots.spec.js:52:1 › screenshots of the policy pages (13.2s)
+  ✓  5 [mobile] › e2e/policies.spec.js:56:1 › AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, acknowledged with a quiz, revised and compared (7.3s)
+  ✓  6 [mobile] › e2e/policies.spec.js:146:1 › AC-01 AC-02 FR-05 BR-02 a requirement becomes a draft control point that stays inactive; the administrator sees it on the worklist (5.1s)
+  6 passed (1.2m)
+
+route
+Route check OK: 5327 routes, every one declared.
+
+perm
+WARNING  the baseline version of 2026-11-25 (maker Claude Code audit remediation session) awaits its checker (ITADM or DIR): --record-check
+Permission audit OK: 121 sensitive permissions, every holder is in the baseline.
+
+types-final
+> tsc -p tsconfig.json --noEmit

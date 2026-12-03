@@ -23,7 +23,7 @@ export const parseSubmit = (b) => parse(z.object({ comment: text(500).optional()
 export const parseAcknowledge = (b) => parse(z.object({ versionId: id, answers: z.array(z.number().int().min(0).max(4)).max(20).default([]) }).strict(), b);
 const artifact = z.enum(['CONTROL_POINT', 'APPROVAL_RULE', 'ALERT_RULE']);
 export const parseRequirement = (b) => parse(z.object({ versionId: id, clauseRef: text(40).min(1, 'Name the clause, for example 4.2'), requirementText: text(1000).min(5, 'Write the requirement'), artifactType: artifact, config: z.record(z.string(), z.any()).default({}) }).strict(), b);
-export const parseRequirementUpdate = (b) => parse(z.object({ clauseRef: text(40).min(1).optional(), requirementText: text(1000).min(5).optional(), artifactType: artifact.optional(), config: z.record(z.string(), z.any()).optional() }).strict(), b);
+export const parseRequirementUpdate = (b) => parse(z.object({ version: z.number().int().min(1), clauseRef: text(40).min(1).optional(), requirementText: text(1000).min(5).optional(), artifactType: artifact.optional(), config: z.record(z.string(), z.any()).optional() }).strict(), b);
 export const parseRequirementList = (q) => parse(z.object({ versionId: id.optional(), status: z.enum(['TAGGED', 'DRAFTED', 'DISMISSED']).optional() }).strict(), q);
 export const parseDraftList = (q) => parse(z.object({ type: artifact.optional(), state: z.enum(['DRAFT', 'PENDING', 'ACTIVE', 'GONE']).optional(), q: text(80).optional() }).strict(), q);
 export const parseDismiss = (b) => parse(z.object({ reason: z.string().trim().min(5, 'Say why (at least 5 characters)').max(300) }).strict(), b);
