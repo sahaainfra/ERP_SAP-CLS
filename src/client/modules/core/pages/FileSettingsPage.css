@@ -1,0 +1,16 @@
+.file-settings-page :is(button, select, input[type=number], .check) {
+  min-height: var(--erp-target-min);
+}
+.file-settings-page .check {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--erp-target-min);
+}
+.file-settings-page td {
+  overflow-wrap: anywhere;
+}
+.file-settings-page .file-type-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
