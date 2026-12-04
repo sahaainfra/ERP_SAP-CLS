@@ -1,5 +1,9 @@
 // English text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "formulaRegistry.jsonArray": "Use a JSON array.",
+  "formulaRegistry.outputRequired": "Define at least one output.",
+  "formulaRegistry.invalidJson": "This is not valid JSON.",
+  "formulaRegistry.correctFields": "Please correct the highlighted fields.",
   "sampleDocuments.noMatches": "No documents match this status",
   "sampleDocuments.submitting": "Submitting…",
   "sampleDocuments.actions": "Actions",

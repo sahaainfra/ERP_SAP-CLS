@@ -1,5 +1,9 @@
 // हिन्दी text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "formulaRegistry.jsonArray": "JSON सूची का उपयोग करें।",
+  "formulaRegistry.outputRequired": "कम से कम एक आउटपुट निर्धारित करें।",
+  "formulaRegistry.invalidJson": "यह मान्य JSON नहीं है।",
+  "formulaRegistry.correctFields": "चिह्नित फ़ील्ड ठीक करें।",
   "sampleDocuments.noMatches": "इस स्थिति का कोई दस्तावेज़ नहीं है",
   "sampleDocuments.submitting": "जमा किया जा रहा है…",
   "sampleDocuments.actions": "कार्रवाइयाँ",
