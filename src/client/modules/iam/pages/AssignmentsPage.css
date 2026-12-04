@@ -1,0 +1,15 @@
+.assignments-page :is(button, select, input:not([type="checkbox"]), .card a) {
+  min-width: var(--erp-target-min);
+  min-height: var(--erp-target-min);
+}
+
+.assignments-page .card a,
+.assignments-page fieldset label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
+
+.assignments-page td {
+  overflow-wrap: anywhere;
+}
