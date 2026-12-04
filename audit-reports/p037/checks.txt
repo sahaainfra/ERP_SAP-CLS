@@ -1,0 +1,98 @@
+SoD and client access
+✔ FR-10 can(permission, record): company-wide holds for any record, a scoped grant only for its own projects and sites (0.817286ms)
+✔ menu filtering by permission keeps entries the person holds anywhere (4.523037ms)
+✔ Governed Reports admits source readers and certifiers through the menu and the route (0.427041ms)
+✔ FR-01 pattern matching and scope overlap (1.271959ms)
+✔ FR-04 AC-01 the ten standard rules are seeded from the catalogue and listed (3358.901574ms)
+✔ T-01 BR-01 the person who raised a request cannot approve it: blocked, with a message naming the rule, and the attempt is recorded (2814.888947ms)
+✔ T-02 AC-01 giving a role that creates a blocking conflict is refused, naming it; a warning rule lets it through and records it (2662.168173ms)
+✔ FR-03 remediation by removing the role resolves a standing conflict (2728.248632ms)
+✔ FR-02 a role that carries both sides of a blocking rule cannot be built (2420.101248ms)
+✔ T-03 BR-02 elevated access works only between its start and end; every request during it is logged (2687.138055ms)
+✔ an elevation that would create a blocking conflict is refused at the request (2184.569935ms)
+✔ FR-06 AC-02 an access review runs end to end: it cannot close while lines are undecided; certify and revoke take effect on close (2310.934703ms)
+✔ FR-06 a reviewer cannot decide lines handed to somebody else, and lines can be reassigned (2466.160132ms)
+✔ FR-07 dormant accounts are listed and, by policy, suspended; the last system administrator never is (2503.84073ms)
+✔ AC-04 each role sees only what it should, and the feature flag hides the routes (2502.148302ms)
+✔ idempotent replay of a request returns the same result and the rules survive a restart of the cache (2441.357124ms)
+✔ WARN and DETECT action rules record the transaction without blocking it; a BLOCK rule stops it (2709.739284ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35660.435981
+
+Identity and users
+✔ T-04 existing users sign in with their current password after deployment, and the old hash is replaced by Argon2id (6058.019484ms)
+✔ BR-01 a wrong password, an unknown user and a locked account all get exactly the same answer (6242.00591ms)
+✔ T-01 lockout after repeated failures with a growing delay, CAPTCHA first, unlock after the timeout (5200.207627ms)
+✔ T-03 / BR-02 a privileged role cannot sign in without a second step; the second step is checked and remembered devices do not skip it (6345.93314ms)
+✔ FR-02 a text-message code works as a second step; enrolment and delivery go through the SMS connector (7396.949476ms)
+✔ T-02 a refresh token is replaced on each use; presenting an old one ends the whole session (6527.873919ms)
+✔ the refresh token travels in an HttpOnly SameSite=Strict cookie and needs the CSRF header (4623.099824ms)
+✔ FR-06 / AC-02 idle timeout, absolute timeout, the session limit and sign-out all end a session at once (3366.790877ms)
+✔ FR-07 / AC-02 people see their own sessions and devices, end the others, and cannot touch anyone else's; administrators can force a sign-out (3401.414211ms)
+✔ AC-05 who may do what: own account for everyone, security administration for ITADM and SYSADM, nothing across companies, and nothing without a sign-in (3302.149321ms)
+✔ FR-03 changing a password: policy and history are enforced, other sessions end, and an expired password must be replaced at sign-in (3314.315026ms)
+✔ FR-05 forgotten password: the answer never reveals the account, the code works once, and everything signed in is ended (2939.074725ms)
+✔ FR-08 / AC-03 login history, and a suspicious-login alert for a new device, a new country and impossible travel (3726.661407ms)
+✔ AC-06 the policy changes only through an approved request: the other administrator decides, the requester cannot, and it takes effect and is audited (2891.39259ms)
+✔ FR-10 field mode: a remembered device and a PIN open a session for a field role, never for a privileged one (3295.686395ms)
+✔ the first step of sign-in is the same in development mode, and the signed-in routes need an iam session (5469.686811ms)
+✔ the whole sign-in area behind the session is hidden while ff.iam.p0201 is OFF, but signing in still works (2457.135533ms)
+✔ D-912 CAPTCHA challenges issued in the same second are distinct tokens, so solving one never spends another (2987.319633ms)
+✔ AC-01 invite, activate, ask for a role, approve, and the person has access (7971.732405ms)
+✔ T-01 a user without an approved role gets 403 on every module API, and keeps only the profile (5170.941957ms)
+✔ T-02 suspending or deactivating ends every session at once (6446.369935ms)
+✔ the last system administrator and one's own account are protected (7273.081534ms)
+✔ AC-02 deactivation needs the pending work handed over, and BR-02 lists what blocks it (8011.172391ms)
+✔ BR-02 an approval step that only one person can decide blocks their deactivation until another holds the role (4220.452437ms)
+✔ a privileged role needs two approvals by other people, and the chain depends on who asks (3765.010691ms)
+✔ FR-07 duplicates by email, mobile, username and employee link are refused with who already has the account (3481.418026ms)
+✔ FR-01 validation, links to the organisation, editing and optimistic locking (3214.156679ms)
+✔ FR-02 invitations: resend replaces the link, pauses between sends, expires, and can be withdrawn (3220.601336ms)
+✔ T-03 a bulk import rejects duplicates and bad rows with row-level errors, and imports nothing unless asked to skip them (3171.080736ms)
+✔ the list filters, sorts, searches, masks and stays inside the company (2933.305818ms)
+✔ AC-04 every role sees and does exactly what it should (4076.593039ms)
+✔ bulk invite and bulk suspend report each person separately (2970.848404ms)
+✔ FR-06 the profile: own details, preferences, a photo and a signature through the document service (3228.90274ms)
+✔ the profile of someone without a profile row falls back to their sign-in status, and a migration backfill covers existing people (3005.099294ms)
+✔ units: mobile and email normalising, CSV parsing, and the import file rules (2.526432ms)
+✔ the daily job marks unused invitations as expired, and leaves current ones alone (2373.3903ms)
+✔ T-01 every documented route that needs a sign-in refuses a person with no approved role, whatever its path (8109.235489ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86382.263387
+
+P037 route
+✓  1 [desktop] › e2e/p037-sod-rules.spec.js:14:1 › P037 preserves the filtered rule list on Back and reload (4.7s)
+✓  2 [desktop] › e2e/p037-sod-rules.spec.js:43:1 › P037 recovers from list errors and reconciles sort and page bounds (2.9s)
+✓  3 [desktop] › e2e/p037-sod-rules.spec.js:63:1 › P037 menu and direct route honor permission and company flag (3.7s)
+✓  4 [mobile] › e2e/p037-sod-rules.spec.js:14:1 › P037 preserves the filtered rule list on Back and reload (5.0s)
+✓  5 [mobile] › e2e/p037-sod-rules.spec.js:43:1 › P037 recovers from list errors and reconciles sort and page bounds (4.4s)
+✓  6 [mobile] › e2e/p037-sod-rules.spec.js:63:1 › P037 menu and direct route honor permission and company flag (5.9s)
+✓  7 [tablet] › e2e/p037-sod-rules.spec.js:14:1 › P037 preserves the filtered rule list on Back and reload (5.8s)
+✓  8 [tablet] › e2e/p037-sod-rules.spec.js:43:1 › P037 recovers from list errors and reconciles sort and page bounds (6.2s)
+✓  9 [tablet] › e2e/p037-sod-rules.spec.js:63:1 › P037 menu and direct route honor permission and company flag (7.0s)
+9 passed (1.0m)
+
+Related SoD and route crawl
+✓   1 [desktop] › e2e/pages.spec.js:31:1 › every registered page is a page of the tracker, and no page is registered twice (12ms)
+✓   2 [desktop] › e2e/pages.spec.js:37:1 › FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make (12.4s)
+✓   3 [desktop] › e2e/sod.spec.js:29:1 › SoD rules: the ten standard rules, filtering, a rule opened, a new rule proposed and approved by the auditor (10.2s)
+✓   4 [desktop] › e2e/sod.spec.js:84:1 › SoD violations: the report, a scan, the dormant tab and the person without the right (5.8s)
+✓   5 [desktop] › e2e/sod.spec.js:109:1 › Elevated access and access reviews: the pages, their empty states and the refusals they show (13.4s)
+✓   6 [mobile] › e2e/pages.spec.js:31:1 › every registered page is a page of the tracker, and no page is registered twice (49ms)
+✓   8 [mobile] › e2e/sod.spec.js:29:1 › SoD rules: the ten standard rules, filtering, a rule opened, a new rule proposed and approved by the auditor (5.9s)
+✓   9 [mobile] › e2e/sod.spec.js:84:1 › SoD violations: the report, a scan, the dormant tab and the person without the right (3.0s)
+✓  10 [mobile] › e2e/sod.spec.js:109:1 › Elevated access and access reviews: the pages, their empty states and the refusals they show (4.0s)
+1 skipped
+9 passed (1.1m)
