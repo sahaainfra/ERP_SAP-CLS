@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
+import { evidence } from './output.js';
 import { menu, setTheme } from './shell-helpers.js';
 
 // Development-header mode (port 3100). Part 03.07: My Work and the Requests Overview (live widgets, drill-down to the matching list, filters,
@@ -300,7 +301,7 @@ test('Requests Overview keeps register links scoped through filter changes and r
 
 test('FR-03 AC-02 AC-05 the designer: an administrator asks for the default of a role, another approves, and a new person of that role sees it; changes are recorded', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
-  const w = await world(request, pick(info, 'DSED', 'DSEM'));
+  const w = await world(request, 'DSE' + info.project.name[0].toUpperCase());
   const a = await as(browser, info, w.company, 'SYSADM', pick(info, 'e2e-adm-a-d', 'e2e-adm-a-m'), '/admin/dashboards');
   const errors = watch(a);
   await expect(a.getByRole('heading', { name: 'Dashboard Designer', level: 1 })).toBeVisible();
@@ -336,4 +337,100 @@ test('FR-03 AC-02 AC-05 the designer: an administrator asks for the default of a
   await expect(denied.getByRole('heading', { name: 'Dashboard Designer', level: 1 })).toHaveCount(0);
   if (info.project.name === 'mobile') await noOverflow(a);
   expect(errors).toEqual([]);
+});
+
+test('AC-02 P055 opens the designer for the system administrator in a populated company', async ({ browser, request }, info) => {
+  const w = await world(request, 'P055' + info.project.name[0].toUpperCase());
+  const page = await as(browser, info, w.company, 'SYSADM', 'designer-admin', '/admin/dashboards');
+  await expect(page.getByTestId('designer')).toBeVisible();
+  await page.getByTestId('dd-role').selectOption('SE');
+  await expect(page.getByTestId('dd-state')).toContainText('SE has no default');
+  await expect(page.getByTestId('dd-no-pending')).toBeVisible();
+  await expect(page.getByTestId('widget-updated').filter({ hasText: /./ }).first()).toBeVisible();
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p055/' + info.project.name + '.png') });
+  await noOverflow(page);
+});
+
+test('FR-05 P055 reconciles the preview, chart table and drilldown across filter changes', async ({ browser, request }, info) => {
+  const w = await world(request, 'P55K' + info.project.name[0].toUpperCase());
+  const page = await as(browser, info, w.company, 'SYSADM', 'designer-kpi', '/admin/dashboards');
+  await page.getByTestId('dd-dashboard').selectOption('requests-overview');
+  await page.getByTestId('dd-role').selectOption('SE');
+  await filters(page).getByLabel('Project').selectOption(String(w.project.id));
+  await filters(page).getByLabel('Site').selectOption(String(w.site.id));
+  const card = widget(page, 'requests.submitted');
+  await expect(card.getByTestId('kpi-value')).toHaveText('1');
+  const bars = widget(page, 'requests.by_project');
+  await expect(bars.locator('svg.ch-svg')).toBeVisible();
+  await bars.getByTestId('chart-show-table').click();
+  await expect(bars.getByRole('table')).toContainText(w.project.code);
+  await expect(bars.getByRole('table').getByRole('cell', { name: '2', exact: true }).first()).toBeVisible();
+  const drill = card.locator('a.wd-kpi');
+  await expect(drill).toHaveAttribute('href', /siteCode/);
+  await drill.focus();
+  await page.keyboard.press('Enter');
+  await expect(totals(page)).toContainText('Total of 1 rows');
+  await page.goBack();
+  await expect(page.getByTestId('dd-dashboard')).toHaveValue('requests-overview');
+  await expect(page.getByTestId('dd-role')).toHaveValue('SE');
+  await expect(filters(page).getByLabel('Site')).toHaveValue(String(w.site.id));
+  const endpoint = '**/widgets/requests.submitted/data*';
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async route => { await hold; await route.continue(); });
+  try {
+    await filters(page).getByLabel('Period').selectOption('last-fy');
+    await expect(card.locator('.wd-body')).toHaveAttribute('aria-busy', 'true');
+    await expect(drill).toHaveCount(0);
+  } finally { release(); }
+  await expect(card.getByTestId('kpi-value')).toHaveText('0');
+  await expect(bars.getByRole('heading', { name: 'Nothing in this period' })).toBeVisible();
+  const other = await isolatedCompany(request, 'P55CO', info);
+  const second = await as(browser, info, other.id, 'SYSADM', 'designer-kpi', '/admin/dashboards' + new URL(page.url()).search);
+  await expect(second.getByRole('button', { name: 'Clear project and site' })).toBeVisible();
+  await expect(second.getByTestId('widget-requests.submitted')).toHaveCount(0);
+  await second.getByRole('button', { name: 'Clear project and site' }).click();
+  await expect(kpi(second, 'requests.submitted')).toHaveText('0');
+});
+
+test('AC-05 P055 keeps imported drafts and retryable history scoped to the selected role', async ({ browser, request }, info) => {
+  const fixture = await isolatedCompany(request, 'P55H', info);
+  const page = await as(browser, info, fixture.id, 'SYSADM', 'designer-maker', '/admin/dashboards');
+  const history = '**/ui/dashboards/my-work/history?role=SE';
+  await page.route(history, route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'History unavailable', correlationId: 'p055-history' } } }));
+  await page.getByTestId('dd-role').selectOption('SE');
+  await expect(page.getByTestId('correlation-id')).toHaveText('p055-history');
+  await page.unroute(history);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('No changes recorded for this role yet.')).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export layout' }).click()]);
+  expect(download.suggestedFilename()).toBe('dashboard-my-work-SE.json');
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(exported).toMatchObject({ dashboard: 'my-work', role: 'SE' });
+  const file = page.locator('.dd-import input');
+  const upload = layout => file.setInputFiles({ name: 'layout.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...exported, layout })) });
+  await upload([exported.layout[0], exported.layout[0]]);
+  await expect(page.getByTestId('dd-message')).toContainText('not a dashboard layout');
+  await upload(exported.layout.slice(1));
+  await expect(page.getByTestId('dd-message')).toContainText('places loaded');
+  await page.getByRole('button', { name: 'Discard changes' }).click();
+  const name = page.getByRole('textbox', { name: 'Name shown to the role' });
+  await name.fill('Site decision dashboard');
+  await page.getByTestId('dd-reason').fill('Prioritise site work');
+  await expect(page.getByTestId('dd-submit')).toBeEnabled();
+  expect((await page.getByTestId('dd-submit').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await page.getByTestId('dd-role').selectOption('PM');
+  await expect(name).toHaveValue('');
+  await expect(page.getByTestId('dd-reason')).toHaveValue('');
+  await expect((await menu(page)).locator('a[href="/admin/dashboards"]')).toHaveCount(1);
+  const field = await as(browser, info, fixture.id, 'SE', 'site-engineer', '/admin/dashboards');
+  await expect(field.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(field)).locator('a[href="/admin/dashboards"]')).toHaveCount(0);
+  const off = await request.patch('/api/v1/core/feature-flags/ff.ui.p0307', { headers: fixture.headers(), data: {
+    scope: { level: 'company', companyId: fixture.id }, enabled: false, reason: 'Verify the designer flag',
+  } });
+  expect(off.ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/admin/dashboards"]')).toHaveCount(0);
 });

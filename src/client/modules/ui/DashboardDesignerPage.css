@@ -1,0 +1,21 @@
+.dd :is(button, select, input:not([type="file"]), .dd-import) {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+}
+
+.dd .dd-import:focus-within {
+  outline: var(--erp-focus-ring, 2px solid currentColor);
+}
+
+.dd :is(.dd-pending li, .dd-request, .table-scroll) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40em) {
+  .dd .wd-body {
+    order: 0;
+  }
+  .dd .wd-edit {
+    order: 1;
+  }
+}
