@@ -1,5 +1,7 @@
 # P039 — Request Elevated Access
 
+The P037–P040 integration refreshed this route’s nine [visual references](../../e2e/a0-visual.spec.js-snapshots) for light, dark and high contrast at 360, 768 and 1280 px. The measurements and approval status below describe the original audit. The integration review did not record a separate module-owner sign-off.
+
 The exact route is `/account/elevation`, W02 / M-IAM. The baseline was `311a68e086f8d285acf5e35e38320a7ec5e805f9` and the implementation is `bb6977a661cce29d9918af67cb208e40f2db0161`.
 
 ITADM can open the report from the menu and by URL when the company enables `ff.iam.p0205` and the account holds `iam.elevation.request`. EMP receives the permission state. Switching the flag off hides the entry and blocks the route. The signed-in requester sees their own role, reason, status, remaining time, and approval and audit details. Only a pending request owned by that person offers cancellation.
