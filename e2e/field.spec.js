@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { evidence } from './output.js';
 import { buildExifSegment, readExif } from '../src/client/platform/device/exif.js';
 import { menu, userMenu } from './shell-helpers.js';
 
@@ -309,4 +310,121 @@ test('FR-05 on a phone a list row is swiped to show its actions, and a pull down
   await expect(page.getByText('Let go to refresh')).toHaveCount(0);
   await expect(page.getByTestId('list-card').first()).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('P057 a project manager can revisit a scanned request from this session', async ({ browser, request }, info) => {
+  const w = await world(request, 'P57' + info.project.name[0].toUpperCase());
+  const page = await as(browser, info, w.company, 'PM', 'scan-pm', '/field/scan');
+  const typed = page.getByTestId('scan-typed');
+  await expect(page.getByTestId('no-scans')).toBeVisible();
+  await typed.fill(w.request.docNo);
+  await typed.press('Enter');
+  await expect(page.getByRole('heading', { name: w.request.docNo })).toBeVisible();
+  await page.goBack();
+  const recent = page.getByRole('list', { name: 'Recent scans' }).getByRole('button');
+  await expect(recent).toHaveCount(1);
+  await expect(recent).toContainText(w.request.docNo);
+  await noOverflow(page);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p057/' + info.project.name + '.png') });
+  for (const action of await page.locator('.scanner button, .scanner input:not([type=file])').all()) {
+    const box = await action.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await recent.focus();
+  await expect(recent).toBeFocused();
+  await recent.press('Enter');
+  await expect(page.getByRole('heading', { name: w.request.docNo })).toBeVisible();
+});
+
+test('P057 history follows the company, person and roles and the scanner follows the company flag', async ({ page, request }, info) => {
+  const first = await world(request, 'P57A' + info.project.name[0].toUpperCase());
+  const second = await world(request, 'P57B' + info.project.name[0].toUpperCase());
+  const pm = { company: String(first.company), user: 'scan-owner', roles: 'PM' };
+  await page.addInitScript(identity => {
+    if (!localStorage.getItem('erp.dev.identity')) {
+      localStorage.setItem('erp.dev.identity', JSON.stringify(identity));
+      sessionStorage.setItem('erp.scan.recent', JSON.stringify([{ title: 'Unowned entry', route: '/field' }]));
+    }
+  }, pm);
+  await page.goto('/field/scan');
+  await expect(page.getByTestId('no-scans')).toBeVisible();
+  await page.getByTestId('scan-typed').fill(first.request.docNo);
+  await page.getByTestId('scan-typed').press('Enter');
+  await expect(page.getByRole('heading', { name: first.request.docNo })).toBeVisible();
+  await page.goBack();
+  for (const identity of [{ ...pm, company: String(second.company) }, { ...pm, user: 'another-pm' }, { ...pm, roles: 'SE' }]) {
+    await page.evaluate(value => localStorage.setItem('erp.dev.identity', JSON.stringify(value)), identity);
+    await page.reload();
+    await expect(page.getByTestId('no-scans')).toBeVisible();
+  }
+  await expect((await menu(page)).locator('a[href="/field/scan"]')).toHaveCount(1);
+  const off = await request.patch('/api/v1/core/feature-flags/ff.ui.p0306', { headers: H('SYSADM', first.company, 'flag-admin'),
+    data: { scope: { level: 'company', companyId: first.company }, enabled: false, reason: 'Verify scanner availability' } });
+  expect(off.ok(), await off.text()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/field/scan"]')).toHaveCount(0);
+});
+
+test('P057 a photo lookup can be retried after reconnecting', async ({ browser, request }, info) => {
+  const w = await world(request, 'P57R' + info.project.name[0].toUpperCase());
+  const page = await as(browser, info, w.company, 'PM', 'field-photo-pm', '/field/scan', { init: () => {
+    window.BarcodeDetector = class {
+      async detect() {
+        if (window.delayPhoto) await new Promise(resolve => { window.finishPhoto = resolve; });
+        return [{ rawValue: window.photoCode }];
+      }
+    };
+  } });
+  await expect(page.getByTestId('no-scans')).toBeVisible();
+  await page.evaluate(code => { window.photoCode = code; }, w.request.docNo);
+  await page.context().setOffline(true);
+  const png = await page.getByTestId('scan-camera').screenshot();
+  await page.locator('.code-scanner input[type=file]').setInputFiles({ name: 'sample-code.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByTestId('scan-error')).toContainText('Reconnect to look up this code.');
+  const retry = page.getByRole('button', { name: 'Retry lookup' });
+  await expect(retry).toBeDisabled();
+  await page.context().setOffline(false);
+  await retry.focus();
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(page.getByRole('heading', { name: w.request.docNo })).toBeVisible();
+
+  await page.goBack();
+  await page.evaluate(() => { window.delayPhoto = true; });
+  await page.locator('.code-scanner input[type=file]').setInputFiles({ name: 'late-photo.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => typeof window.finishPhoto === 'function');
+  await (await menu(page)).locator('a[href="/field"]').click();
+  await expect(page.getByTestId('field-band')).toBeVisible();
+  let lateLookups = 0;
+  page.on('request', req => { if (req.url().includes('/qr/resolve?')) lateLookups++; });
+  await page.evaluate(async () => {
+    window.finishPhoto();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  expect(lateLookups).toBe(0);
+  await expect(page).toHaveURL(/\/field$/);
+});
+
+test('P057 an ambiguous lookup opens only the selected match', async ({ page, request }, info) => {
+  const w = await world(request, 'P57M' + info.project.name[0].toUpperCase());
+  const headers = H('PM', w.company, 'scan-pm');
+  const res = await request.get('/api/v1/ui/qr/resolve', { headers, params: { code: w.request.docNo } });
+  expect(res.ok()).toBeTruthy();
+  const match = (await res.json()).data;
+  await page.addInitScript(id => localStorage.setItem('erp.dev.identity', JSON.stringify(id)),
+    { company: String(w.company), user: 'scan-pm', roles: 'PM' });
+  await page.route('**/api/v1/ui/qr/resolve?*', route => route.fulfill({ json: { data: { status: 'ambiguous',
+    matches: [{ type: 'ASSET', id: 1, title: 'Survey tripod', route: '/field', label: 'Asset' }, match] } } }));
+  await page.goto('/field/scan');
+  await page.getByTestId('scan-typed').fill('P57-SHARED');
+  await page.getByTestId('scan-typed').press('Enter');
+  const choices = page.getByTestId('scan-ambiguous').getByRole('button');
+  await expect(choices).toHaveCount(2);
+  await expect(page.getByTestId('no-scans')).toBeVisible();
+  await choices.filter({ hasText: w.request.docNo }).press('Enter');
+  await expect(page.getByRole('heading', { name: w.request.docNo })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('list', { name: 'Recent scans' }).getByRole('button')).toHaveCount(1);
+  await expect(page.getByText('Survey tripod')).toHaveCount(0);
 });
