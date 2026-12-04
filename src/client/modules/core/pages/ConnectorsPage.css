@@ -10,7 +10,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (min-width: 641px) and (max-width: 1023px) {
+@media (40em < width < 64em) {
   .connectors-list .table-wrap table {
     min-width: 56rem;
   }

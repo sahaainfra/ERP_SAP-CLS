@@ -4,10 +4,10 @@
   align-items: center;
   min-height: var(--erp-target-min);
 }
-@media (min-width: 768px) {
+@media (min-width: 48em) {
   .user-directory .directory-sort { display: none; }
 }
-@media (max-width: 767px) {
+@media (width < 48em) {
   .user-directory .col-chooser[open] { flex-basis: 100%; }
   .user-directory .col-chooser-list {
     position: static;
