@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react';
-import { Field, FormDialog, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { Field, FormDialog, QueryState, can, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
 import { useOrgTree, useOrgUpdate } from '../api/org.js';
 import { StatusChip } from '../components/OrgList.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
+import './OrgChartPage.css';
+
+const VIEWS = [['departments', 'orgChart.departments'], ['branches', 'orgChart.branchesAndRegions'], ['projects', 'orgChart.projectsAndSites'], ['locations', 'orgChart.locations']];
 const flatten = (nodes, depth = 0) => nodes.flatMap((n) => [{ ...n, depth }, ...flatten(n.children ?? [], depth + 1)]);
 const descendantIds = (node) => [node.id, ...(node.children ?? []).flatMap(descendantIds)];
 
@@ -71,79 +74,156 @@ export default function OrgChartPage({ session }) {
   const [error, setError] = useState(null);
   const [moving, setMoving] = useState(null);
   const dialog = useRef(null);
+  const parentSelect = useRef(null);
+  const [parentChoice, setParentChoice] = useState('');
+  useEffect(() => {
+    if (!moving || !parentSelect.current) return;
+    const select = parentSelect.current;
+    // Preserve the live choice while recording the saved parent for the shared discard guard.
+    const choice = select.value;
+    for (const option of select.options) option.defaultSelected = option.value === String(moving.parentId ?? '');
+    select.value = choice;
+    select.focus();
+  }, [moving]);
+  const [draftError, setDraftError] = useState(null);
+  const oneWrite = useOneAtATime();
+  useEffect(() => {
+    const element = dialog.current;
+    const clear = () => { setMoving(null); setDraftError(null); };
+    element.addEventListener('close', clear);
+    return () => element.removeEventListener('close', clear);
+  }, []);
   const canMove = can(session, 'org.hr.manage');
-  const t = tree.data;
+  const t = tree.isError ? undefined : tree.data;
   const query = q.trim().toLowerCase();
   const departments = t ? prune(t.departments, query) : [];
 
+  const matches = n => `${n.code} ${n.name}`.toLowerCase().includes(query);
+  const otherNodes = !t || view === 'departments' ? [] : view === 'branches' ? prune(t.branches, query)
+    : view === 'projects' ? t.projects.filter(p => matches(p) || p.sites.some(matches))
+    : t.locations.filter(matches);
+
   const toggle = (id) => setClosed((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const move = async (node, parentId) => {
-    setError(null);
+  const all = flatten(t?.departments ?? []);
+  const current = moving && all.find(n => n.id === moving.id);
+  const excluded = new Set(current ? descendantIds(current) : []);
+  const parents = all.filter(n => !excluded.has(n.id));
+  async function refreshMove(node) {
+    const select = parentSelect.current;
+    const fresh = await tree.refetch();
+    if (!dialog.current?.open || parentSelect.current !== select || fresh.isError) return;
+    const latest = flatten(fresh.data.departments).find(n => n.id === node.id);
+    if (latest) {
+      setMoving(latest);
+      setDraftError({ form: tt('orgChart.reviewChange') });
+    } else {
+      setDraftError({ form: tt('orgChart.unitUnavailable') });
+    }
+  }
+  const move = oneWrite(async (node, parentId, fromForm = false) => {
+    const showError = fromForm ? setDraftError : setError;
+    showError(null);
+    if (!t || !canMove || !node) return false;
+    if ((node.parentId ?? null) === parentId) {
+      if (fromForm) showError({ form: tt('orgChart.chooseDifferent'), fields: { parentId: tt('orgChart.currentParent') } });
+      return false;
+    }
+    if (fromForm && (!current || (parentId !== null && !parents.some(n => n.id === parentId)))) {
+      showError({ form: tt('orgChart.invalidParent') });
+      return false;
+    }
     try {
       const out = await update.mutateAsync({ id: node.id, parentId, version: node.version });
       setUndo({ id: node.id, parentId: node.parentId ?? null, version: out.version, name: node.name });
       setNotice(`${node.name} was moved.`);
       return true;
     } catch (err) {
-      setError(errorInfo(err));
+      const info = errorInfo(err);
+      showError(info.fields?.code ? { ...info, form: err.message } : info);
+      if (info.fields?.version) {
+        if (fromForm) await refreshMove(node);
+        else {
+          setError({ ...info, form: err.message });
+          await tree.refetch();
+        }
+      }
       return false;
     }
-  };
-  const doUndo = async () => {
-    const u = undo;
-    setUndo(null);
+  });
+  const doUndo = oneWrite(async () => {
+    if (!t || !canMove || !undo) return;
+    setError(null);
     try {
-      await update.mutateAsync({ id: u.id, parentId: u.parentId, version: u.version });
-      setNotice(`The move of ${u.name} was undone.`);
+      await update.mutateAsync({ id: undo.id, parentId: undo.parentId, version: undo.version });
+      setUndo(null);
+      setNotice(`The move of ${undo.name} was undone.`);
     } catch (err) {
-      setError(errorInfo(err));
+      const info = errorInfo(err);
+      setError(info.fields?.version ? { ...info, form: err.message } : info);
+      if (info.fields?.version) {
+        setUndo(null);
+        await tree.refetch();
+      }
     }
-  };
+  });
+  function switchTab(event) {
+    const i = VIEWS.findIndex(([key]) => key === view);
+    const last = VIEWS.length - 1;
+    const next = { ArrowLeft: (i + last) % VIEWS.length, ArrowRight: (i + 1) % VIEWS.length, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setView(VIEWS[next][0]);
+    event.currentTarget.querySelectorAll('[role="tab"]')[next].focus();
+  }
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="org-chart-page" aria-labelledby="page-title">
       <nav aria-label={tt('orgChart.breadcrumb')} className="breadcrumb">{tt('orgChart.administrationOrganisationChart')}</nav>
-      <PageHeader id="page-title" title={tt('orgChart.organisationChart')} actions={<><div className="actions"><button type="button" className="btn" onClick={() => window.print()}>{tt('orgChart.printOrSaveAs')}</button></div></>} subtitle={<>{t?.company ? `${t.company.name}. ` : ''}{tt('orgChart.divisionsAndDepartmentsWith')}{' '}{canMove ? tt('orgChart.dragADepartmentOnto') + " " : ''}{tt('orgChart.personLevelReportingLines')}</>} />
-      <div role="tablist" aria-label={tt('orgChart.chartViews')} className="actions">
-        {[['departments', 'Departments'], ['branches', 'Branches & regions'], ['projects', 'Projects & sites'], ['locations', 'Locations']].map(([id, label]) => (
-          <button key={id} type="button" role="tab" id={`ctab-${id}`} aria-selected={view === id} className={`btn${view === id ? ' btn-primary' : ''}`} onClick={() => setView(id)}>{label}</button>
+      <PageHeader id="page-title" title={tt('orgChart.organisationChart')} actions={<><div className="actions"><button type="button" className="btn" disabled={!t} onClick={() => window.print()}>{tt('orgChart.printOrSaveAs')}</button></div></>} subtitle={<>{t?.company ? `${t.company.name}. ` : ''}{tt('orgChart.divisionsAndDepartmentsWith')}{' '}{canMove ? tt('orgChart.dragADepartmentOnto') + " " : ''}{tt('orgChart.personLevelReportingLines')}</>} />
+      <div onKeyDown={switchTab} role="tablist" aria-label={tt('orgChart.chartViews')} className="actions">
+        {VIEWS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" id={`ctab-${id}`} aria-controls="org-chart-panel" tabIndex={view === id ? 0 : -1} aria-selected={view === id} className={`btn${view === id ? ' btn-primary' : ''}`} onClick={() => setView(id)}>{tt(label)}</button>
         ))}
       </div>
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{tt('orgChart.searchTheChart')}</span><input type="search" placeholder={tt('orgChart.searchCodeNameOr')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
         {view === 'departments' && <button type="button" className="btn" onClick={() => setClosed(new Set())}>{tt('orgChart.expandAll')}</button>}
         {view === 'departments' && <button type="button" className="btn" onClick={() => setClosed(new Set(flatten(t?.departments ?? []).filter((n) => n.children?.length).map((n) => n.id)))}>{tt('orgChart.collapseAll')}</button>}
-        {undo && <button type="button" className="btn" onClick={doUndo}>{tt('orgChart.undoMove')}</button>}
+        {t && canMove && undo && <button disabled={update.isPending} type="button" className="btn" onClick={doUndo}>{tt('orgChart.undoMove')}</button>}
       </div>
       <p role="status" className="notice" data-testid="chart-notice">{notice}</p>
       {error && <p className="field-error" role="alert">{error.form}</p>}
       <QueryState query={tree} what="the organisation chart" permission="org.view" />
       {t && (
-        <div role="tabpanel" aria-labelledby={`ctab-${view}`} className="chart">
+        <div id="org-chart-panel" role="tabpanel" aria-labelledby={`ctab-${view}`} className="chart">
           {view === 'departments' && (departments.length === 0
             ? <div className="state"><h2>{query ? tt('orgChart.nothingMatches') : tt('orgChart.noDepartmentsYet')}</h2><p>{query ? tt('orgChart.tryAnotherSearch') : tt('orgChart.addDivisionsAndDepartments')}</p></div>
             : (
               <>
                 <ul role="tree" aria-label={tt('orgChart.departments')} className="chart-tree">
-                  {departments.map((n) => <DeptNode key={n.id} node={n} canMove={canMove} closed={closed} toggle={toggle} drag={drag} setDrag={setDrag} searching={Boolean(query)} onDrop={(d, target) => move(d, target.id)} onMove={(node) => { setMoving(flatten(t.departments).find((d) => d.id === node.id)); setError(null); dialog.current?.showModal(); }} />)}
+                  {departments.map((n) => <DeptNode key={n.id} node={n} canMove={canMove} closed={closed} toggle={toggle} drag={drag} setDrag={setDrag} searching={Boolean(query)} onDrop={(d, target) => move(d, target.id)} onMove={(node) => { if (update.isPending) return; setMoving(all.find((d) => d.id === node.id)); setParentChoice(String(node.parentId ?? '')); setError(null); setDraftError(null); dialog.current?.showModal(); }} />)}
                 </ul>
                 {canMove && drag && <div className="chart-root-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); move(drag, null); }}>{tt('orgChart.dropHereToMake')}</div>}
               </>
             ))}
-          {view === 'branches' && (t.branches.length ? <Plain nodes={prune(t.branches, query)} label={tt('orgChart.branchesAndRegions')} /> : <div className="state"><h2>{tt('orgChart.noBranchesYet')}</h2></div>)}
-          {view === 'projects' && (t.projects.length ? <Plain nodes={t.projects.filter((p) => !query || `${p.code} ${p.name}`.toLowerCase().includes(query) || p.sites.some((s) => `${s.code} ${s.name}`.toLowerCase().includes(query)))} label={tt('orgChart.projectsAndSites')} /> : <div className="state"><h2>{tt('orgChart.noProjectsYet')}</h2></div>)}
-          {view === 'locations' && (t.locations.length ? <Plain nodes={t.locations.filter((l) => !query || `${l.code} ${l.name}`.toLowerCase().includes(query))} label={tt('orgChart.locations')} /> : <div className="state"><h2>{tt('orgChart.noLocationsYet')}</h2></div>)}
+          {view !== 'departments' && (otherNodes.length
+            ? <Plain nodes={otherNodes} label={tt(VIEWS.find(([key]) => key === view)[1])} />
+            : <div className="state"><h2>{query ? tt('orgChart.nothingMatches') : tt({ branches: 'orgChart.noBranchesYet', projects: 'orgChart.noProjectsYet', locations: 'orgChart.noLocationsYet' }[view])}</h2></div>)}
+
         </div>
       )}
-      <FormDialog dialogRef={dialog} title={`Move ${moving?.code ?? ''}`} reason={false} submitLabel="Move" error={error} busy={update.isPending}
-        onSubmit={async (f) => {
-          const v = String(f.get('parentId'));
-          if (await move(moving, v ? Number(v) : null)) dialog.current?.close();
+      <FormDialog dialogRef={dialog} title={`Move ${moving?.code ?? ''}`} reason={false} submitLabel="Move" error={draftError} busy={update.isPending || tree.isFetching} canSubmit={Boolean(current && canMove)}
+        onSubmit={async () => {
+          const v = parentChoice;
+          if (await move(moving, v ? Number(v) : null, true)) dialog.current?.close();
         }}>
-        <Field label={tt('orgChart.newParent')} name="parentId" error={error} hint="Leave empty to make it a top-level unit. A unit cannot move under itself or one of its own descendants.">
-          <select name="parentId" defaultValue={moving?.parentId ?? ''}>
+        {moving && tree.isError && <QueryState query={{ ...tree, refetch: () => refreshMove(moving) }} what="the organisation chart" permission="org.view" />}
+        {current && <p className="muted">{tt('orgChart.savedParent', { name: all.find(n => n.id === current.parentId)?.name ?? tt('orgChart.topLevel') })}</p>}
+        <Field label={tt('orgChart.newParent')} name="parentId" error={draftError} hint="Leave empty to make it a top-level unit. A unit cannot move under itself or one of its own descendants.">
+          <select ref={parentSelect} key={moving?.id ?? 'closed'} name="parentId" value={parentChoice} onChange={e => setParentChoice(e.target.value)}>
+            {parentChoice && !parents.some(n => String(n.id) === parentChoice) && <option value={parentChoice} disabled>{tt('orgChart.invalidParent')}</option>}
             <option value="">{tt('orgChart.topLevel')}</option>
-            {flatten(t?.departments ?? []).filter((d) => !moving || !descendantIds(moving).includes(d.id)).map((d) => <option key={d.id} value={d.id}>{`${'— '.repeat(d.depth)}${d.code} ${d.name}`}</option>)}
+            {parents.map((d) => <option key={d.id} value={d.id}>{`${'— '.repeat(d.depth)}${d.code} ${d.name}`}</option>)}
           </select>
         </Field>
       </FormDialog>

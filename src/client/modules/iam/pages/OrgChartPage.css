@@ -1,0 +1,7 @@
+.org-chart-page :is(.btn, select, input[type="search"]) { min-height: 44px; }
+.org-chart-page .chart-node button { min-width: 44px; }
+.org-chart-page .chart-node { overflow-wrap: anywhere; }
+@media (max-width: 47.99em) {
+  .org-chart-page .dialog { max-height: 80dvh; overflow-y: auto; }
+  .org-chart-page .chart-tree ul { padding-inline-start: 0.75rem; }
+}

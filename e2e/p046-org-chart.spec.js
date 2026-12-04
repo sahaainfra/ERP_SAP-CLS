@@ -1,0 +1,117 @@
+import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
+import { menu } from './shell-helpers.js';
+import { evidence } from './output.js';
+import { pdfText } from '../tests/helpers/pdf-text.mjs';
+
+test.use({ serviceWorkers: 'block' });
+const path = '/admin/org-chart';
+const api = '/api/v1/iam/org/departments';
+async function dept(request, company, code, name, parentId) {
+  const res = await request.post(api, { headers: company.headers('HRMGR'), data: { code, name, parentId } });
+  expect(res.status(), await res.text()).toBe(201);
+  return (await res.json()).data;
+}
+async function enter(page, company, role, url = path) {
+  await page.addInitScript(v => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), company.identity(role));
+  await page.goto(url);
+}
+
+test('HRMGR reviews a version conflict, submits once, and retries a failed undo', async ({ page, request }, info) => {
+  const c = await isolatedCompany(request, 'ORG46', info);
+  const eng = await dept(request, c, 'ENG', 'Engineering');
+  const fin = await dept(request, c, 'FIN', 'Finance');
+  const civil = await dept(request, c, 'CIV', 'Civil', eng.id);
+  await dept(request, c, 'LAB', 'Laboratory', civil.id);
+  await enter(page, c, 'HRMGR');
+  const opener = page.getByRole('button', { name: 'Move CIV' });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Move CIV' });
+  const parent = dialog.getByRole('combobox');
+  const submit = dialog.getByRole('button', { name: 'Move', exact: true });
+  const requests = [];
+  page.on('request', r => { if (r.method() === 'PATCH' && r.url().endsWith(api + '/' + civil.id)) requests.push(r.postDataJSON()); });
+  await expect(parent).toBeFocused();
+  await expect(parent).toHaveValue(String(eng.id));
+  await expect(parent.locator('option')).toHaveCount(3);
+  await submit.click();
+  await expect(dialog.getByRole('alert')).toContainText('Choose a different parent');
+  await expect(parent).toHaveAttribute('aria-invalid', 'true');
+  expect(requests).toHaveLength(0);
+  await parent.selectOption(String(fin.id));
+  const changed = await request.patch(api + '/' + civil.id, { headers: c.headers('HRMGR', 'another-manager'), data: { name: 'Civil works', version: civil.version } });
+  expect(changed.ok()).toBe(true);
+  const treeUrl = '**/iam/org/tree';
+  await page.route(treeUrl, route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Cannot refresh chart' } } }));
+  await submit.click();
+  await expect(dialog.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await page.unroute(treeUrl);
+  await dialog.getByRole('button', { name: 'Try again' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('This unit changed');
+  await expect(parent).toHaveValue(String(fin.id));
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p046/move-' + info.project.name + '.png') });
+  expect((await submit.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await submit.evaluate(button => { button.form.requestSubmit(); button.form.requestSubmit(); });
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('chart-FIN').getByTestId('chart-CIV')).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1].version).toBe((await changed.json()).data.version);
+  const endpoint = '**/iam/org/departments/' + civil.id;
+  await page.route(endpoint, route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Temporary failure' } } }));
+  await page.getByRole('button', { name: 'Undo move' }).click();
+  await expect(page.getByRole('alert')).toContainText('Temporary failure');
+  await page.unroute(endpoint);
+  await page.getByRole('button', { name: 'Undo move' }).click();
+  await expect(page.getByTestId('chart-ENG').getByTestId('chart-CIV')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo move' })).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('ITADM reads and prints its company chart with menu, flag and failure recovery', async ({ page, context, request }, info) => {
+  const c = await isolatedCompany(request, 'ORG46R', info);
+  const other = await isolatedCompany(request, 'ORG46X', info);
+  await dept(request, other, 'OUT', 'Other company');
+  await dept(request, c, 'ENG', 'Engineering');
+  await dept(request, c, 'FIN', 'Finance');
+  await enter(page, c, 'ITADM', '/admin/about');
+  await (await menu(page)).getByRole('link', { name: 'Organisation Chart', exact: true }).click();
+  await expect(page.getByTestId('chart-FIN')).toBeVisible();
+  await expect(page.getByTestId('chart-OUT')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Move / })).toHaveCount(0);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p046/after-' + info.project.name + '.png') });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.getByRole('searchbox').fill('Finance');
+  await expect(page.getByTestId('chart-ENG')).toHaveCount(0);
+  // Headless Chromium's PDF generation raises beforeprint and exercises the application's print audit.
+  await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = 'true'; }; });
+  await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-print-requested', 'true');
+  const logging = page.waitForRequest(r => r.url().endsWith('/core/audit/export-log') && r.method() === 'POST');
+  const printed = await pdfText(await page.pdf());
+  expect(printed.all).toContain('FINFinance');
+  expect(printed.all).not.toContain('ENGEngineering');
+  expect(printed.all).not.toContain('OUTOthercompany');
+  expect((await logging).postDataJSON()).toMatchObject({ report: path, format: 'print', sensitive: true });
+  await page.getByRole('searchbox').fill('');
+  await page.getByRole('tab', { name: 'Departments' }).press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Branches & regions' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'No branches yet' })).toBeVisible();
+  const url = '**/iam/org/tree';
+  await page.route(url, route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Unavailable', correlationId: 'p046-read' } } }));
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('p046-read');
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeDisabled();
+  await page.unroute(url);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByTestId('chart-ENG')).toBeVisible();
+  const denied = await context.newPage();
+  await enter(denied, c, 'SUPPLIER');
+  await expect(denied.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(denied)).getByRole('link', { name: 'Organisation Chart', exact: true })).toHaveCount(0);
+  const flag = await request.patch('/api/v1/core/feature-flags/ff.iam.p0202', { headers: c.headers(), data: { scope: { level: 'company', companyId: c.id }, enabled: false, reason: 'Chart acceptance fixture' } });
+  expect(flag.ok()).toBe(true);
+  const disabled = await context.newPage();
+  await enter(disabled, c, 'ITADM');
+  await expect(disabled.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(disabled)).getByRole('link', { name: 'Organisation Chart', exact: true })).toHaveCount(0);
+});
