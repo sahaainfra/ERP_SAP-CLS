@@ -1,0 +1,14 @@
+.admin-approvals :is(summary, button, input) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.admin-approvals .card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-approvals .payload {
+  max-width: 100%;
+  overflow: auto;
+}

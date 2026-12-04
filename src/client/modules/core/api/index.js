@@ -307,8 +307,8 @@ export const useSubmitBill = () => useWrite(({ id, version }) => unwrap(api.post
 export const useRecalculateBill = () => useWrite((id) => unwrap(api.post(`/core/sample-bills/${id}/recalculate`, {}, idem())), [queryKeys.core.calc.all]);
 
 /** Pending approval requests of every kind, for the approvals inbox. */
-export const usePendingRequests = () =>
-  useQuery({ queryKey: queryKeys.core.requests.list({ status: 'SUBMITTED', inbox: true }), queryFn: () => api.get('/core/change-requests?page=1&pageSize=100&filter[status]=SUBMITTED'), refetchInterval: 10_000, retry: false });
+export const usePendingRequests = (page = 1) =>
+  useQuery({ queryKey: queryKeys.core.requests.list({ status: 'SUBMITTED', inbox: true, page }), queryFn: () => api.get(`/core/change-requests?page=${page}&pageSize=100&filter[status]=SUBMITTED`), refetchInterval: 10_000, retry: false });
 
 // Operations health (part 01.07).
 

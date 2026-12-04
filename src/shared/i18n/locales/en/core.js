@@ -1,5 +1,9 @@
 // English text of the area `core` (audit AUD-DEF-016: the core screens).
 export default {
+  "approvals.giveReason": "Enter a comment to reject this request.",
+  "approvals.recording": "Recording decision…",
+  "approvals.requestNoun": "request",
+  "approvals.requestsNoun": "requests",
   "formulaRegistry.jsonArray": "Use a JSON array.",
   "formulaRegistry.outputRequired": "Define at least one output.",
   "formulaRegistry.invalidJson": "This is not valid JSON.",
