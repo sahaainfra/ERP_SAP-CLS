@@ -24,7 +24,11 @@ All 12 route tests passed. They exercised live company defaults, untouched and i
 
 The production build, TypeScript and scoped ESLint passed. All 66 access, authorization, identity and user-lifecycle tests passed, including scope isolation, onboarding restrictions, suspension, deactivation, role revocation and session expiry. Twelve signed-in browser checks passed on desktop and phone. Nine related SoD and route-checklist checks passed. The checklist skipped the redundant mobile repeat because the desktop project checks all three widths for accessibility and overflow.
 
-## Visual checkpoint
+## Integration update
+
+The request to complete and merge P041–P043 authorized integration. The nine linked theme and viewport captures are now the stored regression references. The table below records the comparison against the earlier references. Independent module-owner sign-off was not recorded.
+
+## Original visual checkpoint
 
 All nine SUPADM default-policy captures reproduced on the final build. Each exceeded the stored reference's 1% pixel tolerance. The next dependency is module-owner review of the candidates.
 

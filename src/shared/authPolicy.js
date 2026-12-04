@@ -47,4 +47,3 @@ export function policyIssues(p) {
   for (const k of ['connector', 'smsConnector', 'whatsappConnector']) need(`notify.${k}`, /^[a-z][a-z0-9_.-]{2,40}$/.test(String(p.notify[k] ?? '')), 'Name the email, SMS and WhatsApp connectors that carry sign-in codes and alerts.');
   return problems;
 }
-

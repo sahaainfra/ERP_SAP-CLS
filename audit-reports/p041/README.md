@@ -20,7 +20,11 @@ All nine P041 browser tests passed. They use deterministic campaign and line res
 
 The production build, TypeScript and scoped ESLint checks passed. All 61 access, authorization, identity and SoD tests passed. These cover campaign creation, reassignment, cancellation, close-time revocation, scope isolation, onboarding restrictions, suspension, session expiry and role revocation. The browser fixtures exercise presentation and export. The signed-in service tests exercise the campaign mutations.
 
-## Visual checkpoint
+## Integration update
+
+The request to complete and merge P041–P043 authorized integration. The nine linked theme and viewport captures are now the stored regression references. The table below records the comparison against the earlier references. Independent module-owner sign-off was not recorded.
+
+## Original visual checkpoint
 
 The repository visual runner uses SUPADM and an empty synthetic company. Each candidate was compared to its stored reference with the existing 1% Playwright pixel tolerance. The phone layout now uses the filter sheet and larger touch controls. The next dependency is module-owner review of the three phone references.
 

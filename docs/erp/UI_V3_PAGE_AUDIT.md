@@ -12,17 +12,17 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 458 |
+| Migrated | 457 |
 | Migrated (partly) | 223 |
-| Exception | 75 |
+| Exception | 76 |
 
 | Pattern | Pages |
 |---|---|
-| List report | 236 |
+| List report | 237 |
 | Object page | 2 |
 | Form | 340 |
 | Overview page | 49 |
-| Report | 129 |
+| Report | 128 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -139,7 +139,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/security-events` | Security Events | core | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/security/routes` | Route Registry | core | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/security/settings` | Security Settings | core | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/about` | About | core | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/about` | About | core | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/data-health` | Data Health | core | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/architecture` | Architecture | core | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/company-settings` | Company Settings | core | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -160,7 +160,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/formulas` | Formulas | core | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/formulas/shadow` | Shadow Report | core | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/sample-bills` | Sample Bills | core | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/approvals` | Approvals | core | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/approvals` | Approvals | core | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/ctr/contracts` | Contract Register | ctr | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/ctr/obligations` | Obligations Calendar | ctr | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/ctr/amendments` | Contract Amendments | ctr | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
@@ -455,7 +455,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/users` | Users | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/roles` | Roles | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/assignments` | Assignments | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/admin/effective-access` | Effective Permissions | iam | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/effective-access` | Effective Permissions | iam | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/legacy-access` | Legacy Access Comparison | iam | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/sod/rules` | SoD Rules | iam | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/sod/violations` | SoD Violations | iam | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |

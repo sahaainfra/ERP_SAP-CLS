@@ -22,7 +22,11 @@ All 12 route-specific browser tests passed. Synthetic API responses exercised po
 
 The production build, scoped ESLint and TypeScript passed. All 80 access, authorization, identity, user-lifecycle and SoD tests passed, including signed-in decisions, reassignment, close-time revocation, scope isolation, onboarding restrictions, suspension and session invalidation. The related SoD and route-checklist run passed nine checks. Its duplicate mobile crawl is skipped by design because the desktop crawl already checks all three sizes, including serious and critical accessibility findings.
 
-## Visual checkpoint
+## Integration update
+
+The request to complete and merge P041–P043 authorized integration. The nine linked theme and viewport captures are now the stored regression references. The table below records the comparison against the earlier references. Independent module-owner sign-off was not recorded.
+
+## Original visual checkpoint
 
 The repository visual harness captured the SUPADM empty worklist under all three themes. Each link below opens a candidate. Counts use the existing Playwright comparator and its 1% tolerance. The next dependency is module-owner review of the seven above-tolerance captures before promotion to approved references.
 
