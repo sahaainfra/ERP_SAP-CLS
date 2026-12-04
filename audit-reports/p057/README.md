@@ -32,4 +32,4 @@ The repository visual fixture uses SUPADM. Each cell links to the updated captur
 | dark | [5.88%](themes/field-scan-dark-360.png) | [2.48%](themes/field-scan-dark-768.png) | [2.61%](themes/field-scan-dark-1280.png) |
 | high-contrast | [6.25%](themes/field-scan-high-contrast-360.png) | [2.67%](themes/field-scan-high-contrast-768.png) | [2.81%](themes/field-scan-high-contrast-1280.png) |
 
-All nine exceed the tolerance. Page-owner review is pending. Camera and photo tests use a simulated detector in Chromium. Physical Android and iOS camera acceptance remains a separate device check.
+All nine exceeded the prior tolerance. Following the request to complete and merge P057, these captures were adopted as the visual references. All nine comparisons passed in a fresh Chromium run. Camera and photo tests use a simulated detector in Chromium. Physical Android and iOS camera acceptance remains a separate device check.
