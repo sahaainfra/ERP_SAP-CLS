@@ -34,6 +34,8 @@ for (const [suffix, companyId] of [['d', 1], ['m', 2]]) {
   ];
   // Session tests enroll MFA, change PINs and revoke sessions. Give each viewport its own accounts.
   for (const viewport of (companyId === 1 ? ['desktop', 'tablet'] : ['mobile'])) {
+    people.push([`approval-maker-${viewport}`, ['PM']], [`approval-checker-${viewport}`, ['ITADM']]);
+    people.push([`elevation-request-${viewport}`, ['ITADM']]);
     people.push([`sessions-it-${viewport}`, ['ITADM']], [`sessions-pin-${viewport}`, ['PM']],
       [`sessions-other-${viewport}`, ['PM']], [`sessions-new-${viewport}`, []]);
   }

@@ -1,0 +1,11 @@
+.account-elevation :is(td, dd, code) {
+  overflow-wrap: anywhere;
+}
+
+.account-elevation .field {
+  min-width: 0;
+}
+
+.account-elevation .field :is(select, input, textarea) {
+  max-width: 100%;
+}
