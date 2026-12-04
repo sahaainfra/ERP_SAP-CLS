@@ -328,6 +328,8 @@ export default {
   "dashboardDesigner.administrationDashboardDesigner": "Administration › Dashboard Designer",
   "dashboardDesigner.dashboard": "Dashboard",
   "dashboardDesigner.role": "Role",
+  "dashboardDesigner.unavailableScope": "This project or site is unavailable in the current company.",
+  "dashboardDesigner.resetScope": "Clear project and site",
   "dashboardDesigner.layout": "Layout",
   "dashboardDesigner.addAWidget": "Add a widget",
   "dashboardDesigner.choose": "Choose...",

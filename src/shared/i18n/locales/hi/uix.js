@@ -328,6 +328,8 @@ export default {
   "dashboardDesigner.administrationDashboardDesigner": "प्रशासन › डैशबोर्ड डिज़ाइनर",
   "dashboardDesigner.dashboard": "डैशबोर्ड",
   "dashboardDesigner.role": "भूमिका",
+  "dashboardDesigner.unavailableScope": "वर्तमान कंपनी में यह परियोजना या साइट उपलब्ध नहीं है।",
+  "dashboardDesigner.resetScope": "परियोजना और साइट हटाएँ",
   "dashboardDesigner.layout": "लेआउट",
   "dashboardDesigner.addAWidget": "विजेट जोड़ें",
   "dashboardDesigner.choose": "चुनें...",

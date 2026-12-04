@@ -1,7 +1,7 @@
 .organisation-report :is(.btn, .th-sort, .toolbar select, .toolbar input[type="search"], .col-chooser-list label) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
-.organisation-report .th-sort { min-width: 44px; }
+.organisation-report .th-sort { min-width: var(--erp-target-min); }
 .organisation-report .organisation-summary { overflow-wrap: anywhere; }
 @media (max-width: 47.99em) {
   .organisation-report .col-chooser[open] { flex-basis: 100%; }
@@ -12,6 +12,6 @@
 .projects-report :is(td, .breadcrumb) a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
