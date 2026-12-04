@@ -1,6 +1,6 @@
 .legacy-access-page :is(button, input, select) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .legacy-access-page td {
