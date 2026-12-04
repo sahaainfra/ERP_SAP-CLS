@@ -20,7 +20,7 @@ Creating a document opens it on the newest-first list. Submitting a draft uses i
 | Tablet, 768 × 1024 | [Original](screens/before-tablet.png) | [Candidate](screens/after-tablet.png) |
 | Phone, 360 × 740 | [Original](screens/before-mobile.png) | [Candidate](screens/after-mobile.png) |
 
-The baseline kept the selection during client-side Back in the tested workflow. Reload then replaced page two's two documents with page one's ten. Each candidate scenario checks the selected document and page after both Back and reload. No approved device and page pair was supplied. Visual sign-off belongs to the module owner.
+The baseline kept the selection during client-side Back in the tested workflow. Reload then replaced page two's two documents with page one's ten. Each candidate scenario checks the selected document and page after both Back and reload. No approved device and page pair was supplied. The user approved the light, dark and high-contrast phone screenshots on 3 December 2026.
 
 ## Visual comparison
 

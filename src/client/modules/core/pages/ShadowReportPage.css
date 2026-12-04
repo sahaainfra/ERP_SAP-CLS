@@ -1,0 +1,21 @@
+.shadow-report :is(button, select, input, .ph a) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.shadow-report .field {
+  min-width: 0;
+}
+
+.shadow-report .field :is(select, textarea) {
+  max-width: 100%;
+}
+
+.shadow-report td {
+  overflow-wrap: anywhere;
+}
+
+.shadow-report .ph a {
+  display: inline-flex;
+  align-items: center;
+}

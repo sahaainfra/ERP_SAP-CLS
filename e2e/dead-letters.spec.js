@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { isolatedCompany } from './fixtures.js';
@@ -18,7 +19,7 @@ function database() {
 function seed(co, count) {
   const db = database();
   try {
-    const payload = JSON.stringify({ companyId: co.id, data: { result: 'sample', password: 'private-fixture' } });
+    const payload = JSON.stringify({ companyId: co.id, data: { result: 'sample', password: randomUUID() } });
     const outbox = db.prepare("INSERT INTO core_outbox(event_type,aggregate_id,payload,published_at) VALUES('core.sample','1',?,CURRENT_TIMESTAMP)").run(payload);
     const insert = db.prepare(`INSERT INTO core_inbox(consumer,event_id,outbox_id,event_type,company_id,status,attempts,next_attempt_at,last_error,created_at)
       VALUES(?,?,?,'core.sample',?,?,3,'2099-01-01','Retry, later',?)`);
