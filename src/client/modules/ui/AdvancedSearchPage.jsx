@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import './AdvancedSearchPage.css';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -71,7 +72,7 @@ function Row({ item, q, position, language }) {
   );
 }
 
-export default function AdvancedSearchPage() {
+export default function AdvancedSearchPage({ session }) {
   const tt = useT('uix');
   useEffect(() => { document.title = 'Advanced Search - ERP'; }, []);
   const [s, setS] = useState(read);
@@ -79,6 +80,9 @@ export default function AdvancedSearchPage() {
   const [notice, setNotice] = useState('');
   const [viewName, setViewName] = useState('');
   const dialog = useRef(null);
+  const exportRequest = useRef(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(null);
   const types = useSearchTypes();
   const ctx = useContextOptions();
   const views = useSearchViews();
@@ -87,7 +91,18 @@ export default function AdvancedSearchPage() {
   const language = document.documentElement.lang === 'hi' ? 'hi' : 'en';
   const paged = s.types.length > 0;
   const params = { q: s.q, types: s.types, status: s.status, projectId: s.projectId, siteId: s.siteId, from: s.from, to: s.to, sort: s.sort, source: 'page', perGroup: paged ? undefined : 5, ...(paged ? { page: s.page, pageSize: s.pageSize } : {}) };
-  const result = useSearch(params, { enabled: s.q.trim().length > 0 });
+  const invalidDates = Boolean(s.from && s.to && s.from > s.to);
+  const ready = Boolean(s.q.trim()) && !invalidDates && draft === s.q;
+  const result = useSearch(params, { enabled: ready });
+  const scope = searchQuery(stored(s));
+  useEffect(() => {
+    setExporting(false);
+    setExportError(null);
+    return () => {
+      exportRequest.current?.abort();
+      exportRequest.current = null;
+    };
+  }, [scope, draft, session?.companyId, session?.user]);
 
   const apply = (patch, { reset = true } = {}) => {
     const next = { ...s, ...patch, ...(reset && !('page' in patch) ? { page: 1 } : {}) };
@@ -103,30 +118,52 @@ export default function AdvancedSearchPage() {
   const statuses = useMemo(() => [...new Set((chosen.length ? chosen : typeList).flatMap((t) => t.statuses))], [chosen, typeList]);
   const dateLabel = chosen.length === 1 ? chosen[0].dateLabel : 'Date';
   const sites = (ctx.data?.sites ?? []).filter((x) => !s.projectId || x.projectId === Number(s.projectId));
-  const counts = result.data?.counts ?? {};
-  const data = result.data;
+  const data = ready && result.isSuccess && !result.isPlaceholderData ? result.data : null;
+  const counts = data?.counts ?? {};
   const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const filtersOn = s.types.length + s.status.length + (s.projectId ? 1 : 0) + (s.siteId ? 1 : 0) + (s.from ? 1 : 0) + (s.to ? 1 : 0) > 0;
 
   const exportCsv = async () => {
-    const all = [];
-    for (let page = 1; page <= 20; page += 1) {
-      const res = (await api.get(`/ui/search?${searchQuery({ ...params, perGroup: undefined, page, pageSize: 100 })}`)).data;
-      all.push(...res.items);
-      if (res.items.length < 100 || page * 100 >= res.total) break;
+    if (exportRequest.current || !data?.total) return;
+    const request = new AbortController();
+    exportRequest.current = request;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const all = [];
+      for (let page = 1; page <= 20; page += 1) {
+        const query = searchQuery({ ...params, perGroup: undefined, page, pageSize: 100 });
+        const res = (await api.get(`/ui/search?${query}`, { signal: request.signal })).data;
+        if (request.signal.aborted) return;
+        all.push(...res.items);
+        if (res.items.length < 100 || page * 100 >= res.total) break;
+      }
+      const rows = all.map((i) => [typeList.find((t) => t.type === i.entity)?.label ?? i.entity, i.code ?? '', i.title, i.subtitle ?? '', i.status ?? '', i.projectCode ?? '']);
+      downloadCsv('search-results.csv', toCsv(['Type', 'Number', 'Title', 'Details', 'Status', 'Project'], rows), undefined, rows.length, Object.fromEntries(new URLSearchParams(scope)));
+    } catch (error) {
+      if (!request.signal.aborted) setExportError(error);
+    } finally {
+      if (exportRequest.current === request) {
+        exportRequest.current = null;
+        setExporting(false);
+      }
     }
-    downloadCsv('search-results.csv', toCsv(['Type', 'Number', 'Title', 'Details', 'Status', 'Project'], all.map((i) => [typeList.find((t) => t.type === i.entity)?.label ?? i.entity, i.code ?? '', i.title, i.subtitle ?? '', i.status ?? '', i.projectCode ?? ''])));
   };
   const submitView = async (e) => {
     e.preventDefault();
     try { await saveView.mutateAsync({ name: viewName.trim(), isShared: false, shareScope: { roles: [], projects: [] }, isDefault: false, config: toView(s) }); setNotice(`Saved the filters as "${viewName.trim()}".`); setViewName(''); dialog.current?.close(); } catch { /* the message shows in the dialog */ }
   };
+  const removeView = (view) => deleteView.mutate(view, {
+    onSuccess: () => setNotice(`Deleted "${view.name}".`),
+    onError: (error) => { if (error.status === 409) views.refetch(); },
+  });
   const totalPages = data?.mode === 'page' ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
-    <section aria-labelledby="search-title" data-testid="advanced-search">
+    <section className="advanced-search-page" aria-labelledby="search-title" data-testid="advanced-search">
       <PageHeader id="search-title" title={tt('advancedSearch.advancedSearch')} subtitle={tt('advancedSearch.findRecordsDocumentsAnd')} />
       {notice && <p role="status" className="notice" data-testid="search-notice">{notice}</p>}
+      {invalidDates && <p className="field-error" id="search-date-error" role="alert">{tt('advancedSearch.dateRangeError')}</p>}
       <form className="srch-form" role="search" onSubmit={(e) => { e.preventDefault(); apply({ q: draft }); }}>
         <label className="field srch-q"><span>{tt('advancedSearch.searchFor')}</span><input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={tt('advancedSearch.aNameANumber')} autoFocus aria-describedby="search-help" maxLength={200} /></label>
         <label className="field"><span>{tt('advancedSearch.project2')}</span>
@@ -136,7 +173,7 @@ export default function AdvancedSearchPage() {
         <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}><legend>{tt('advancedSearch.status')}</legend>
           <select multiple size={Math.min(4, Math.max(2, statuses.length))} aria-label={tt('advancedSearch.status')} value={s.status} onChange={(e) => apply({ status: [...e.target.selectedOptions].map((o) => o.value) })}>{statuses.map((x) => <option key={x} value={x}>{x.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</option>)}</select></fieldset>
         <label className="field"><span>{dateLabel}{' '}{tt('advancedSearch.from')}</span><input type="date" value={s.from} onChange={(e) => apply({ from: e.target.value })} /></label>
-        <label className="field"><span>{dateLabel}{' '}{tt('advancedSearch.to')}</span><input type="date" value={s.to} min={s.from || undefined} onChange={(e) => apply({ to: e.target.value })} /></label>
+        <label className="field"><span>{dateLabel}{' '}{tt('advancedSearch.to')}</span><input type="date" value={s.to} aria-invalid={invalidDates || undefined} aria-describedby={invalidDates ? 'search-date-error' : undefined} min={s.from || undefined} onChange={(e) => apply({ to: e.target.value })} /></label>
         <label className="field"><span>{tt('advancedSearch.sortBy')}</span><select value={s.sort} onChange={(e) => apply({ sort: e.target.value })}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         <button type="submit" className="btn btn-primary">{tt('advancedSearch.search')}</button>
       </form>
@@ -149,17 +186,20 @@ export default function AdvancedSearchPage() {
             {(views.data ?? []).map((v) => (
               <div key={v.id} className="srch-meta">
                 <button type="button" className="btn" role="menuitem" onClick={() => { const n = fromView(v); setS(n); setDraft(n.q); window.history.replaceState(null, '', `/search?${searchQuery(stored(n))}`); }}>{v.name}</button>
-                {v.mine && <button type="button" className="btn btn-small" aria-label={`Delete saved filters ${v.name}`} onClick={() => deleteView.mutate(v, { onSuccess: () => setNotice(`Deleted "${v.name}".`) })}>{tt('advancedSearch.delete')}</button>}
+                {v.mine && <button type="button" className="btn btn-small" aria-label={`Delete saved filters ${v.name}`} disabled={deleteView.isPending} onClick={() => removeView(v)}>{tt('advancedSearch.delete')}</button>}
               </div>
             ))}
           </div>
         </details>
-        <button type="button" className="btn" onClick={() => dialog.current?.showModal()} disabled={!s.q && !filtersOn}>{tt('advancedSearch.saveTheseFilters')}</button>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!data || data.total === 0}>{tt('advancedSearch.exportCsv')}</button>
+        <button type="button" className="btn" onClick={() => dialog.current?.showModal()} disabled={invalidDates || draft !== s.q || (!s.q && !filtersOn)}>{tt('advancedSearch.saveTheseFilters')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={exporting || !data?.total}>{tt('advancedSearch.exportCsv')}</button>
         {filtersOn && <button type="button" className="btn" onClick={() => apply({ types: [], status: [], projectId: '', siteId: '', from: '', to: '' })}>{tt('advancedSearch.clearFilters')}</button>}
         {paged && <label className="field field-inline"><span>{tt('advancedSearch.perPage')}</span><select value={s.pageSize} onChange={(e) => apply({ pageSize: Number(e.target.value) })}>{SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>}
       </div>
 
+      {exporting && <p role="status">{tt('advancedSearch.exporting')}</p>}
+      {exportError && <ErrorState title={tt('advancedSearch.exportFailed')} error={exportError} onRetry={exportCsv} />}
+      {deleteView.isError && <ErrorState title={tt('advancedSearch.deleteFailed')} error={deleteView.error} />}
       <ul className="srch-types" aria-label={tt('advancedSearch.kindsOfRecord')}>
         <li><button type="button" className={`lr-chip${s.types.length === 0 ? ' is-on' : ''}`} aria-pressed={s.types.length === 0} onClick={() => apply({ types: [] })}>{tt('advancedSearch.all')}</button></li>
         {typeList.map((t) => (
@@ -171,8 +211,8 @@ export default function AdvancedSearchPage() {
       <div aria-live="polite" aria-busy={result.isFetching}>
         {types.isSuccess && typeList.length === 0 && <EmptyState title={tt('advancedSearch.nothingToSearchYet')} message="Your role does not include any records that can be searched. Ask a system administrator if you expected to find some." />}
         {!s.q.trim() && typeList.length > 0 && <EmptyState title={tt('advancedSearch.typeToSearch')} message="Try a project code, a person's name, a document number or a word from a request. Pick a kind above to narrow it." />}
-        {s.q.trim() && result.isPending && <Skeleton label={tt('advancedSearch.searching')} rows={4} />}
-        {s.q.trim() && result.isError && <ErrorState title={tt('advancedSearch.theSearchCouldNot')} error={result.error} onRetry={() => result.refetch()} />}
+        {ready && (result.isPending || result.isPlaceholderData) && <Skeleton label={tt('advancedSearch.searching')} rows={4} />}
+        {ready && result.isError && <ErrorState title={tt('advancedSearch.theSearchCouldNot')} error={result.error} onRetry={() => result.refetch()} />}
         {data && data.total === 0 && <EmptyState title={`Nothing found for "${s.q}"`} message={filtersOn ? tt('advancedSearch.noRecordYouMay') : tt('advancedSearch.noRecordYouMay2')} action={filtersOn ? { label: 'Clear filters', onClick: () => apply({ types: [], status: [], projectId: '', siteId: '', from: '', to: '' }) } : null} />}
         {data?.mode === 'grouped' && data.groups.map((g) => (
           <section key={g.type} className="srch-group" aria-labelledby={`g-${g.type}`}>
