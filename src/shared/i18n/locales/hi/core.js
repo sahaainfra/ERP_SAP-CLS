@@ -627,6 +627,8 @@ export default {
   "sampleBills.theValue": "मान",
   "sampleBills.isTheOutput": "आउटपुट है",
   "sampleBills.ofThisCalculation": "इस गणना का।",
+  "sampleBills.recalculating": "बिल की फिर से गणना हो रही है…",
+  "sampleBills.submitting": "बिल जमा हो रहा है…",
   "sampleBills.close": "बंद करें",
   "sampleBills.administrationReferenceSampleBills": "प्रशासन › संदर्भ › नमूना बिल",
   "sampleBills.newSampleBill": "नया नमूना बिल",

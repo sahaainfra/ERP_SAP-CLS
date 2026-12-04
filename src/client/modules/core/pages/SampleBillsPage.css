@@ -1,0 +1,14 @@
+.sample-bills button,
+.sample-bills .dialog :is(input, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.sample-bills td {
+  overflow-wrap: anywhere;
+}
+
+.sample-bills .table-wrap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
