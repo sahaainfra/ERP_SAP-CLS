@@ -1,3 +1,4 @@
+import { policyIssues } from '../../../shared/authPolicy.js';
 import { createHash } from 'node:crypto';
 
 /** The authentication policy of a company (FR-03, FR-04, FR-06). Every value is configuration; changes are maker-checker. */
@@ -11,7 +12,7 @@ export const DEFAULT_POLICY = Object.freeze({
   notify: { connector: 'mail.main', smsConnector: 'sms.otp', whatsappConnector: 'whatsapp.otp' },
 });
 
-export const MIN_PASSWORD_LENGTH = 10;
+export { MIN_PASSWORD_LENGTH } from '../../../shared/authPolicy.js';
 
 /**
  * PACK-46 (flag ff.iam.pack46): the finance and administration roles that always need a second factor, whatever a company's policy says
@@ -32,35 +33,8 @@ export function mergePolicy(stored, changes = {}) {
   return out;
 }
 
-const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
-
-/** Human-readable problems with a complete policy; empty when it can be saved. */
-export function policyProblems(p) {
-  const problems = [];
-  const need = (ok, message) => ok || problems.push(message);
-  need(int(p.password.minLength, MIN_PASSWORD_LENGTH, 128), `The minimum password length is ${MIN_PASSWORD_LENGTH} to 128 characters.`);
-  need(int(p.password.expiryDays, 0, 730), 'Password expiry is 0 (never) to 730 days.');
-  need(int(p.password.historyCount, 5, 24), 'Remember at least the last 5 passwords (up to 24).');
-  need(['off', 'local', 'hibp'].includes(p.password.breachedCheck), 'The breached-password check is off, local or hibp.');
-  need(int(p.lockout.threshold, 3, 20), 'Lock the account after 3 to 20 failed attempts.');
-  need(int(p.lockout.baseDelayMinutes, 1, 60) && int(p.lockout.maxDelayMinutes, 1, 1440) && p.lockout.baseDelayMinutes <= p.lockout.maxDelayMinutes, 'The first lock is 1 to 60 minutes and no longer than the longest lock (up to 1440).');
-  need(int(p.lockout.captchaAfter, 1, 20) && p.lockout.captchaAfter <= p.lockout.threshold, 'Ask for a CAPTCHA from 1 failure up to the lockout threshold.');
-  need(typeof p.mfa.enforced === 'boolean', 'MFA enforcement is on or off.');
-  need(Array.isArray(p.mfa.requiredRoles) && p.mfa.requiredRoles.every((r) => /^[A-Z][A-Z0-9_]{1,20}$/.test(r)), 'List role codes such as SYSADM.');
-  need(int(p.mfa.rememberDeviceDays, 0, 30), 'A device can be remembered for 0 to 30 days.');
-  need(typeof p.mfa.rememberForPrivileged === 'boolean', 'Remembering a device for privileged roles is on or off.');
-  need(int(p.mfa.challengeMinutes, 2, 15), 'The MFA step must be completed within 2 to 15 minutes.');
-  need(int(p.session.idleMinutes, 5, 480), 'Sign out after 5 to 480 idle minutes.');
-  need(int(p.session.absoluteHours, 1, 72) && p.session.absoluteHours * 60 >= p.session.idleMinutes, 'A session lasts 1 to 72 hours and at least as long as the idle time.');
-  need(int(p.session.maxConcurrent, 1, 20), 'Allow 1 to 20 sessions at once.');
-  need(int(p.session.accessMinutes, 2, 60), 'Access tokens last 2 to 60 minutes.');
-  need(typeof p.alerts.newDevice === 'boolean' && typeof p.alerts.newCountry === 'boolean' && int(p.alerts.impossibleTravelHours, 0, 48), 'Check the suspicious-login settings.');
-  need(typeof p.sso.enabled === 'boolean' && Array.isArray(p.sso.providers) && p.sso.providers.length <= 5, 'SSO is on or off with at most 5 providers.');
-  for (const sp of p.sso.providers) {
-    need(/^[a-z][a-z0-9_-]{1,30}$/.test(String(sp.id ?? '')) && ['oidc', 'saml'].includes(sp.type) && /^https:\/\//.test(String(sp.issuer ?? '')) && String(sp.clientId ?? '').length >= 3, 'Each SSO provider needs an id, a type (oidc or saml), an https issuer and a client ID.');
-  }
-  for (const k of ['connector', 'smsConnector', 'whatsappConnector']) need(/^[a-z][a-z0-9_.-]{2,40}$/.test(String(p.notify[k] ?? '')), 'Name the email, SMS and WhatsApp connectors that carry sign-in codes and alerts.');
-  return problems;
+export function policyProblems(settings) {
+  return policyIssues(settings).map(issue => issue.message);
 }
 
 const COMMON = new Set(

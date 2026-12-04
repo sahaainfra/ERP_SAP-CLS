@@ -1,0 +1,17 @@
+.authentication-policy :is(button, select, input:not([type="file"])) {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+}
+
+.authentication-policy :is(fieldset, .field) {
+  min-inline-size: 0;
+}
+
+.authentication-policy .ff-summary,
+.authentication-policy .form-grid > .actions {
+  grid-column: 1 / -1;
+}
+
+.authentication-policy :is(.field, td, .dialog code) {
+  overflow-wrap: anywhere;
+}
