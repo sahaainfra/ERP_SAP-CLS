@@ -58,6 +58,18 @@ test('P048 export follows the confirmed event page and retains filters after ret
   await page.goBack();
   await expect(search).toHaveValue('sample-reviewer');
   await expect(page.getByText('26 events, page 2 of 2')).toBeVisible();
+  const phone = page.viewportSize().width < 768;
+  if (phone) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await page.getByPlaceholder('Exact username').fill('sample-reviewer');
+  await page.getByRole('combobox', { name: 'Result', exact: true }).selectOption('failure');
+  await page.getByLabel('From', { exact: true }).fill('2026-01-01');
+  await page.getByLabel('To', { exact: true }).fill('2026-01-01');
+  if (phone) await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByText('26 events, page 1 of 2')).toBeVisible();
+  if (phone) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Result', exact: true }).selectOption('success');
+  if (phone) await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No sign-in activity' })).toBeVisible();
 });
 
 test('P048 session actions respect role and record state', async ({ page, request }, info) => {
