@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react';
 import { formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, Link, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Link, QueryState, can, downloadCsv, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
 import { usePolicy, useRequestPolicyChange } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import { ErrorSummary } from '../../../platform/forms/layout.jsx';
+import { fieldId } from '../../../platform/forms/useForm.js';
+import { policyChanges, policyIssues } from '../../../../shared/authPolicy.js';
+import './PolicyPage.css';
 
 /** [section, key, label, kind, hint] */
 const FIELDS = [
@@ -34,6 +38,8 @@ const FIELDS = [
 ];
 const SECTION_TITLE = { password: 'Passwords', lockout: 'Lockout', mfa: 'Second step (MFA)', session: 'Sessions', alerts: 'Suspicious sign-ins', notify: 'Where messages are sent', sso: 'Single sign-on' }; // secret-scan:allow label text, not a credential
 
+const fieldLabel = path => FIELDS.find(([section, key]) => path === section + '.' + key)?.[2] ?? 'Providers (JSON)';
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function draftFrom(settings) {
@@ -50,14 +56,22 @@ function diffOf(settings, draft) {
   try {
     next.sso.providers = JSON.parse(draft.sso.providersJson || '[]');
   } catch {
-    throw new Error('The single sign-on providers are not valid JSON.');
+    return { fields: { 'sso.providers': 'Enter a valid JSON array of providers.' } };
   }
   delete next.sso.providersJson;
   const changes = {};
   for (const section of Object.keys(settings)) {
     for (const [k, v] of Object.entries(next[section])) if (!same(v, settings[section][k])) (changes[section] ??= {})[k] = v;
   }
-  return changes;
+  if (!Object.keys(changes).length) return { changes };
+  const parsed = policyChanges.safeParse(changes);
+  const fields = {};
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) fields[issue.path.slice(0, 2).join('.')] ??= issue.message;
+  } else {
+    for (const { field, message } of policyIssues(next)) fields[field] ??= message;
+  }
+  return Object.keys(fields).length ? { fields } : { changes };
 }
 
 export default function PolicyPage({ session }) {
@@ -65,51 +79,68 @@ export default function PolicyPage({ session }) {
   usePageTitle(t('policy.authenticationPolicy'));
   const policy = usePolicy();
   const request = useRequestPolicyChange();
+  const once = useOneAtATime();
   const dialog = useRef(null);
   const fileInput = useRef(null);
   const [draft, setDraft] = useState(null);
+  const [problems, setProblems] = useState(null);
   const [pending, setPending] = useState(null);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const canManage = can(session, 'iam.security.manage');
   const p = policy.data;
-  const form = draft ?? (p ? draftFrom(p.settings) : null);
+  const form = draft?.values ?? (p ? draftFrom(p.settings) : null);
 
-  const set = (section, key, value) => setDraft({ ...form, [section]: { ...form[section], [key]: value } });
+  const set = (section, key, value) => {
+    setDraft({ version: draft?.version ?? p.version, values: { ...form, [section]: { ...form[section], [key]: value } } });
+    setProblems(null);
+    setNotice('');
+  };
 
   const review = () => {
+    if (!canManage || p.openRequest || checking || request.isPending) return;
     setError(null);
-    try {
-      const changes = diffOf(p.settings, form);
-      if (Object.keys(changes).length === 0) return setNotice('Nothing has been changed.');
-      setPending(changes);
-      dialog.current?.showModal();
-    } catch (err) {
-      setNotice(err.message);
+    setNotice('');
+    if (draft && draft.version !== p.version) {
+      setProblems({ form: 'The saved policy changed while you were editing. Discard edits to load the current policy.' });
+      return;
     }
+    const { fields, changes } = diffOf(p.settings, form);
+    if (fields) { setProblems({ fields }); return; }
+    setProblems(null);
+    if (!Object.keys(changes).length) { setNotice('Nothing has been changed.'); return; }
+    setPending(changes);
+    dialog.current?.showModal();
   };
 
   const importFile = async (file) => {
+    if (!canManage || !p) return;
     setNotice('');
+    setProblems(null);
     try {
       const imported = JSON.parse(await file.text());
       const settings = imported.settings ?? imported;
+      if (!policyChanges.safeParse(settings).success) {
+        setProblems({ form: 'Choose a settings export with valid authentication policy fields.' });
+        return;
+      }
       const merged = structuredClone(p.settings);
       for (const section of Object.keys(merged)) Object.assign(merged[section], settings[section] ?? {});
-      setDraft(draftFrom(merged));
+      setDraft({ version: p.version, values: draftFrom(merged) });
       setNotice(`Imported ${file.name}. Review the form and press "Request change".`);
     } catch {
-      setNotice('That file is not a settings export.');
+      setProblems({ form: 'That file is not a settings export.' });
     }
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="authentication-policy" aria-labelledby="page-title">
       <nav aria-label={t('policy.breadcrumb')} className="breadcrumb">{t('policy.administrationSecurityAuthenticationPolicy')}</nav>
       <PageHeader id="page-title" title={t('policy.authenticationPolicy')} actions={<><div className="actions">
           <button type="button" className="btn" disabled={!p} onClick={() => downloadCsv('authentication-policy.json', JSON.stringify({ exportedAt: new Date().toISOString(), settings: p.settings }, null, 2), 'application/json')}>{t('policy.exportSettings')}</button>
           <button type="button" className="btn" disabled={!canManage || !p} onClick={() => fileInput.current?.click()}>{t('policy.importSettings')}</button>
-          <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label={t('policy.importSettingsFile')} onChange={(e) => e.target.files[0] && importFile(e.target.files[0])} />
+          <input ref={fileInput} type="file" disabled={!canManage || !p} tabIndex={-1} accept="application/json,.json" className="sr-only" aria-label={t('policy.importSettingsFile')} onChange={e => { const file = e.target.files[0]; e.target.value = ''; if (file) importFile(file); }} />
         </div></>} subtitle={<>{t('policy.appliesToEveryoneIn')}{' '}<Link to="/admin/approvals">{t('policy.approvals')}</Link>{t('policy.andItIsAudited')}{' '}<Link to="/admin/security/login-history">{t('policy.loginHistory')}</Link></>} />
       <p role="status" className="notice" data-testid="policy-notice">{notice}</p>
       <QueryState query={policy} what="the authentication policy" permission="iam.security.view" />
@@ -117,32 +148,33 @@ export default function PolicyPage({ session }) {
         <>
           {p.openRequest && <p className="state state-warn" role="status">{t('policy.aPolicyChangeIs')}{' '}<Link to="/admin/approvals">{t('policy.openApprovals')}</Link></p>}
           <form onSubmit={(e) => { e.preventDefault(); review(); }} className="form-grid" aria-label={t('policy.authenticationPolicy2')}>
+            <ErrorSummary errors={problems?.fields} formError={problems?.form ? problems : null} labelOf={fieldLabel} />
             {Object.keys(SECTION_TITLE).map((section) => (
               <fieldset key={section} data-testid={`policy-${section}`}>
                 <legend>{SECTION_TITLE[section]}</legend>
                 <div className="row">
                   {FIELDS.filter((f) => f[0] === section).map(([, key, label, kind, hint]) => (
-                    <Field key={key} label={label} name={key} error={null} hint={hint}>
+                    <Field key={key} label={label} name={section + '.' + key} error={problems} hint={hint}>
                       {kind === 'bool' ? (
-                        <input type="checkbox" name={`${section}.${key}`} checked={Boolean(form[section][key])} disabled={!canManage} onChange={(e) => set(section, key, e.target.checked)} />
+                        <input type="checkbox" id={fieldId(section + '.' + key)} name={`${section}.${key}`} checked={Boolean(form[section][key])} disabled={!canManage} onChange={(e) => set(section, key, e.target.checked)} />
                       ) : Array.isArray(kind) ? (
-                        <select name={`${section}.${key}`} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, e.target.value)}>{kind.map((o) => <option key={o}>{o}</option>)}</select>
+                        <select id={fieldId(section + '.' + key)} name={`${section}.${key}`} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, e.target.value)}>{kind.map((o) => <option key={o}>{o}</option>)}</select>
                       ) : (
-                        <input name={`${section}.${key}`} type={kind === 'number' ? 'number' : 'text'} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, kind === 'number' ? Number(e.target.value) : e.target.value)} />
+                        <input id={fieldId(section + '.' + key)} name={`${section}.${key}`} type={kind === 'number' ? 'number' : 'text'} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, kind === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value)} />
                       )}
                     </Field>
                   ))}
                 </div>
                 {section === 'sso' && (
-                  <Field label={t('policy.providersJson')} name="providers" error={null} hint='For example [{"id":"microsoft","type":"oidc","issuer":"https://login.microsoftonline.com/<tenant>/v2.0","clientId":"..."}]'>
-                    <textarea name="sso.providersJson" rows="4" value={form.sso.providersJson} disabled={!canManage} onChange={(e) => set('sso', 'providersJson', e.target.value)} />
+                  <Field label={t('policy.providersJson')} name="sso.providers" error={problems} hint='For example [{"id":"microsoft","type":"oidc","issuer":"https://login.microsoftonline.com/<tenant>/v2.0","clientId":"..."}]'>
+                    <textarea id={fieldId('sso.providers')} name="sso.providersJson" rows="4" value={form.sso.providersJson} disabled={!canManage} onChange={(e) => set('sso', 'providersJson', e.target.value)} />
                   </Field>
                 )}
               </fieldset>
             ))}
             <div className="actions">
-              <button type="button" className="btn" disabled={!draft} onClick={() => { setDraft(null); setNotice(''); }}>{t('policy.discardEdits')}</button>
-              <button type="submit" className="btn btn-primary" disabled={!canManage || request.isPending} title={canManage ? '' : t('policy.needsIamSecurityManage')}>{t('policy.requestChange')}</button>
+              <button type="button" className="btn" disabled={!draft} onClick={() => { setDraft(null); setProblems(null); setNotice(''); }}>{t('policy.discardEdits')}</button>
+              <button type="submit" className="btn btn-primary" disabled={!canManage || p.openRequest || checking || request.isPending} title={canManage ? '' : t('policy.needsIamSecurityManage')}>{t('policy.requestChange')}</button>
             </div>
           </form>
 
@@ -163,23 +195,32 @@ export default function PolicyPage({ session }) {
         dialogRef={dialog}
         title={t('policy.requestAPolicyChange')}
         error={error}
-        busy={request.isPending}
+        busy={checking || request.isPending}
         submitLabel="Request change"
-        onSubmit={async (f) => {
+        onSubmit={once(async (f) => {
           setError(null);
+          setChecking(true);
           try {
+            const latest = await policy.refetch({ throwOnError: true });
+            if (!dialog.current?.open) return;
+            if (latest.data.version !== draft.version || latest.data.openRequest) {
+              setError({ form: latest.data.openRequest ? 'A policy change is already waiting for approval.' : 'The saved policy changed. Cancel this request and review the current policy.' });
+              return;
+            }
             await request.mutateAsync({ changes: pending, reason: String(f.get('reason')) });
             dialog.current?.close();
             setDraft(null);
             setNotice('Change requested. It takes effect when the other administrator approves it.');
           } catch (err) {
-            setError(errorInfo(err));
-          }
-        }}
+            const issue = errorInfo(err);
+            const details = Object.entries(issue.fields).filter(([key]) => key !== 'reason').map(([, message]) => message);
+            setError(details.length ? { ...issue, form: details.join(' ') } : issue);
+          } finally { setChecking(false); }
+        })}
       >
         <p className="muted">{t('policy.thisChanges')}</p>
         <ul data-testid="policy-diff">
-          {pending && Object.entries(pending).flatMap(([section, values]) => Object.entries(values).map(([k, v]) => <li key={`${section}.${k}`}><code>{section}.{k}</code>{' '}{t('policy.from')}{' '}<code>{JSON.stringify(p.settings[section][k])}</code>{' '}{t('policy.to')}{' '}<code>{JSON.stringify(v)}</code></li>))}
+          {pending && Object.entries(pending).flatMap(([section, values]) => Object.entries(values).map(([k, v]) => <li key={`${section}.${k}`}><code>{section}.{k}</code>{' '}{t('policy.from')}{' '}<code>{JSON.stringify(p?.settings[section][k])}</code>{' '}{t('policy.to')}{' '}<code>{JSON.stringify(v)}</code></li>))}
         </ul>
       </FormDialog>
     </section>
