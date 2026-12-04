@@ -1,19 +1,24 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, Pager, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useCancelElevation, useDecideElevation, useElevation, useElevationRoles, useElevations, useRequestElevation, useRevokeElevation } from '../api/privileged.js';
 import { StatusChip, remaining } from '../components/privilegedCommon.jsx';
+import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
+import './ElevationPage.css';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
 /** One elevation: its approval, and every request made while it was in force. */
-function ElevationDetail({ id, onClose }) {
+function ElevationDetail({ id, onClose, focusHeading = false }) {
   const t = useT('iam');
   const q = useElevation(id);
-  const e = q.data;
+  const heading = useRef(null);
+  useEffect(() => { if (focusHeading) heading.current?.focus(); }, [focusHeading, id]);
+  const e = q.isSuccess ? q.data : null;
   return (
     <aside className="card" aria-labelledby="elev-detail-title" data-testid="elevation-detail">
-      <div className="page-head"><h2 id="elev-detail-title">{e ? `${e.roleCode} for ${e.username}` : t('elevation.elevation')}</h2><button type="button" className="btn btn-small" onClick={onClose}>{t('elevation.close')}</button></div>
+      <div className="page-head"><h2 id="elev-detail-title" ref={heading} tabIndex={focusHeading ? -1 : undefined}>{e ? `${e.roleCode} for ${e.username}` : t('elevation.elevation')}</h2><button type="button" className="btn btn-small" onClick={onClose}>{t('elevation.close')}</button></div>
       <QueryState query={q} what="the elevation" permission="iam.elevation.request" />
       {e && (
         <>
@@ -43,20 +48,41 @@ function ElevationDetail({ id, onClose }) {
 export default function ElevationPage({ session }) {
   const t = useT('iam');
   usePageTitle(t('elevation.requestElevatedAccess'));
-  const [page, setPage] = useState(1);
+  const { page, value, update, setPage } = useAuditListLocation();
+  const q = value('q').slice(0, 100);
+  const status = value('status');
+  const sort = value('sort') === 'createdAt' ? 'createdAt' : '-createdAt';
+  const filter = fields => update({ ...fields, page: 1, request: '' });
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const [selected, setSelected] = useState(null);
+  const listTitle = useRef(null);
+  const priorId = useRef(null);
   const [scopeType, setScopeType] = useState('COMPANY');
   const roles = useElevationRoles();
-  const list = useElevations({ page, pageSize: 25, filters: { mine: 'true' } });
+  const list = useElevations({ page, pageSize: 25, q, sort, filters: { mine: 'true', status } });
   const request = useRequestElevation();
   const cancel = useCancelElevation();
-  const rows = list.data?.data ?? [];
+  useAuditPageBounds(list, page, update);
+  const rows = list.isSuccess && !list.isPlaceholderData ? list.data.data : [];
+  const selected = rows.find(row => row.id === Number(value('request')))?.id;
+  useEffect(() => {
+    if (!selected && priorId.current) {
+      (document.getElementById(`elevation-open-${priorId.current}`) ?? listTitle.current)?.focus();
+    }
+    priorId.current = selected;
+  }, [selected]);
+  function openRequest(id) {
+    update({ request: id }, true);
+    window.history.replaceState({ ...window.history.state, accountElevationDetail: true }, '');
+  }
+  function closeRequest() {
+    if (window.history.state?.accountElevationDetail) window.history.back();
+    else update({ request: '' });
+  }
   const can2 = can(session, 'iam.elevation.request');
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="audit-list account-elevation" aria-labelledby="page-title">
       <nav aria-label={t('elevation.breadcrumb')} className="breadcrumb">{t('elevation.myAccountElevatedAccess')}</nav>
       <PageHeader id="page-title" title={t('elevation.requestElevatedAccess')} subtitle={t('elevation.useThisWhenA')} />
       <p role="status" className="notice" data-testid="elevation-notice">{notice}</p>
@@ -74,10 +100,12 @@ export default function ElevationPage({ session }) {
               const out = await request.mutateAsync({ roleId: Number(f.get('roleId')), scopeType, scopeIds: [], hours: Number(f.get('hours')), reason: String(f.get('reason')) });
               setNotice(`Request ${out.id} was sent: ${out.request.chain.map((c) => (c.startsWith('@') ? 'your manager' : c.replace('|', ' or '))).join(', then ')} will decide.${out.sodWarnings?.length ? ` Note: ${out.sodWarnings.map((w) => w.name).join(', ')} will be recorded.` : ''}`);
               formEl.reset();
+              setScopeType('COMPANY');
             } catch (err) { setError(errorInfo(err)); }
           }}
         >
           <h2 id="elev-title">{t('elevation.newRequest')}</h2>
+          <QueryState query={roles} what="the available roles" permission="iam.elevation.request" />
           <div className="form-grid">
             <Field label={t('elevation.roleYouNeed')} name="roleId" error={error}>
               <select name="roleId" required defaultValue=""><option value="">{t('elevation.chooseARole')}</option>{(roles.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.code} - {r.name}</option>)}</select>
@@ -89,13 +117,32 @@ export default function ElevationPage({ session }) {
             <Field label={t('elevation.reasonWhatNeedsDoing')} name="reason" error={error}><textarea name="reason" rows="3" required minLength={10} maxLength={500} /></Field>
           </div>
           {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('elevation.correlationId2')}{' '}<code>{error.correlationId}</code>)</>}</p>}
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={request.isPending}>{request.isPending ? t('elevation.sending') : t('elevation.sendTheRequest')}</button></div>
+          <div className="actions"><button type="submit" className="btn btn-primary" disabled={request.isPending || !roles.isSuccess}>{request.isPending ? t('elevation.sending') : t('elevation.sendTheRequest')}</button></div>
         </form>
       ) : <div className="state"><h2>{t('elevation.notAvailable')}</h2><p>{t('elevation.yourRoleDoesNot')}</p></div>}
 
-      <h2>{t('elevation.myRequests')}</h2>
+      <h2 ref={listTitle} tabIndex={-1}>{t('elevation.myRequests')}</h2>
+      <div className="toolbar">
+        <AuditListFilters>
+          <label className="field field-inline"><span>{t('elevation.searchRequests')}</span>
+            <input type="search" maxLength={100} value={q} onChange={ev => filter({ q: ev.target.value })} />
+          </label>
+          <label className="field field-inline"><span>{t('elevation.status')}</span>
+            <select value={status} onChange={ev => filter({ status: ev.target.value })}>
+              <option value="">{t('assignments.statusAny')}</option>
+              {['REQUESTED', 'ACTIVE', 'REJECTED', 'CANCELLED', 'EXPIRED', 'REVOKED'].map(code =>
+                <option key={code} value={code}>{t(`elevation.status${code}`)}</option>)}
+            </select>
+          </label>
+          <label className="field field-inline"><span>{t('elevation.requestOrder')}</span>
+            <select value={sort} onChange={ev => filter({ sort: ev.target.value })}>
+              <option value="-createdAt">{t('elevation.newest')}</option><option value="createdAt">{t('elevation.oldest')}</option>
+            </select>
+          </label>
+        </AuditListFilters>
+      </div>
       <QueryState query={list} what="your requests" permission="iam.elevation.request" />
-      {list.data && rows.length === 0 && <div className="state"><h2>{t('elevation.noRequests')}</h2><p>{t('elevation.yourElevatedAccessRequests')}</p></div>}
+      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('elevation.noRequests')}</h2><p>{q || status ? t('elevation.noMatches') : t('elevation.yourElevatedAccessRequests')}</p></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
@@ -110,8 +157,8 @@ export default function ElevationPage({ session }) {
                     <td data-label="Status"><StatusChip status={e.status} /></td>
                     <td data-label="Time">{remaining(e)}</td>
                     <td data-label="Actions" className="actions">
-                      <button type="button" className="btn btn-small" aria-label={`Open request ${e.id}`} onClick={() => setSelected(e.id)}>{t('elevation.open')}</button>
-                      {e.status === 'REQUESTED' && <button type="button" className="btn btn-small" aria-label={`Cancel request ${e.id}`} onClick={async () => { try { await cancel.mutateAsync(e.id); setNotice('The request was cancelled.'); } catch (err) { setNotice(errorInfo(err).form); } }}>{t('elevation.cancel')}</button>}
+                      <button type="button" className="btn btn-small" id={`elevation-open-${e.id}`} aria-expanded={selected === e.id} aria-label={`Open request ${e.id}`} onClick={() => openRequest(e.id)}>{t('elevation.open')}</button>
+                      {e.mine && e.status === 'REQUESTED' && <button type="button" className="btn btn-small" disabled={cancel.isPending} aria-label={`Cancel request ${e.id}`} onClick={async () => { setNotice(''); try { await cancel.mutateAsync(e.id); setNotice('The request was cancelled.'); } catch (err) { setNotice(errorInfo(err).form); } }}>{cancel.isPending && cancel.variables === e.id ? t('elevation.cancelling') : t('elevation.cancel')}</button>}
                     </td>
                   </tr>
                 ))}
@@ -121,7 +168,7 @@ export default function ElevationPage({ session }) {
           <Pager meta={list.data.meta} page={page} setPage={setPage} noun="requests" />
         </>
       )}
-      {selected && <ElevationDetail id={selected} onClose={() => setSelected(null)} />}
+      {selected && <ElevationDetail id={selected} onClose={closeRequest} focusHeading />}
       <p className="muted small">{t('elevation.approversDecideOn')}{' '}<Link to="/admin/elevation-approvals">{t('elevation.elevationApprovals')}</Link>.</p>
     </section>
   );
