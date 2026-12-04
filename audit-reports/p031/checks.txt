@@ -1,0 +1,47 @@
+Production build, TypeScript, scoped ESLint and whitespace validation passed.
+The baseline and final images are signed-in ITADM sessions.
+The first combined SoD run reused mobile company codes on tablet (HTTP 409). Tablet passed on a fresh database.
+The first mobile sign-in regression run reached its per-address login limit. All mobile cases passed on a fresh run.
+
+p031/baseline
+3 passed (20.9s)
+
+p031-check/build
+✓ built in 20.91s
+
+p031/routes
+Route check OK: 5327 routes, every one declared.
+
+p031/unit
+ℹ tests 63
+ℹ pass 63
+ℹ fail 0
+
+p031-check/accept
+✓   1 [desktop] › e2e/account-sessions.spec.js:20:1 › ITADM can open My Sessions and see the MFA restriction on a remembered device (2.7s)
+✓   2 [desktop] › e2e/account-sessions.spec.js:50:1 › PIN validation, failed save and duplicate submit preserve the draft and save once (2.3s)
+✓   3 [desktop] › e2e/account-sessions.spec.js:94:1 › other sessions, forgotten devices and current sign-out use the authenticated account (4.8s)
+✓   4 [desktop] › e2e/account-sessions.spec.js:121:1 › onboarding users can open their own sessions and retry an unavailable list independently (1.8s)
+✓   5 [mobile] › e2e/account-sessions.spec.js:20:1 › ITADM can open My Sessions and see the MFA restriction on a remembered device (2.3s)
+✓   6 [mobile] › e2e/account-sessions.spec.js:50:1 › PIN validation, failed save and duplicate submit preserve the draft and save once (1.3s)
+✓   7 [mobile] › e2e/account-sessions.spec.js:94:1 › other sessions, forgotten devices and current sign-out use the authenticated account (2.9s)
+✓   8 [mobile] › e2e/account-sessions.spec.js:121:1 › onboarding users can open their own sessions and retry an unavailable list independently (1.8s)
+✓   9 [tablet] › e2e/account-sessions.spec.js:20:1 › ITADM can open My Sessions and see the MFA restriction on a remembered device (2.4s)
+✓  10 [tablet] › e2e/account-sessions.spec.js:50:1 › PIN validation, failed save and duplicate submit preserve the draft and save once (2.3s)
+✓  11 [tablet] › e2e/account-sessions.spec.js:94:1 › other sessions, forgotten devices and current sign-out use the authenticated account (4.7s)
+✓  12 [tablet] › e2e/account-sessions.spec.js:121:1 › onboarding users can open their own sessions and retry an unavailable list independently (1.9s)
+12 passed (47.5s)
+
+p031/sod
+3 failed
+6 passed (31.1s)
+
+p031/tablet-sod
+3 passed (17.6s)
+
+p031/signin
+1 failed
+10 passed (1.4m)
+
+p031/signin-mobile
+6 passed (36.9s)
