@@ -17,7 +17,7 @@ const startFilters = (saved, selected) => ({ projectId: saved.projectId ?? selec
  * A dashboard of widgets for the signed-in person (part 03.07, FR-03/04/06): the filter bar, the grid, and "Customise" to arrange their own copy.
  * The copy is kept on the server, so it follows the person to any device (T-03); "Reset" gives it up for the default of their role.
  */
-export default function DashboardView({ code, heading, crumb, intro, embedded = false }) {
+export default function DashboardView({ code, heading, crumb, intro, embedded = false, currentResultsOnly = false }) {
   const t = useT('plat');
   const dash = useDashboard(code);
   const cat = useCatalogue();
@@ -61,7 +61,7 @@ export default function DashboardView({ code, heading, crumb, intro, embedded = 
   };
   const origin = { system: 'the standard layout', role: `the default of your role ${view.roleCode ?? ''}`.trim(), personal: 'your own layout' }[view.source];
   return (
-    <section aria-labelledby={headId} className={`dash${embedded ? ' dash-embedded' : ''}`} data-testid="dashboard" data-source={view.source}>
+    <section aria-labelledby={headId} className={`dash${embedded ? ' dash-embedded' : ''}`} data-dashboard={code} data-testid="dashboard" data-source={view.source}>
       {(() => { const actions = (<>{draft === null ? (
           <>
             {view.hasPersonal && <button type="button" className="btn" onClick={doReset} disabled={reset.isPending}>{t('dashboardView.resetToDefault')}</button>}
@@ -88,7 +88,7 @@ export default function DashboardView({ code, heading, crumb, intro, embedded = 
       {!embedded && <FilterBar filters={filters} onChange={setFilters} options={ctx.data} presets={presets} />}
       {layout.length === 0
         ? <p className="muted" data-testid="dash-empty">{t('dashboardView.thisDashboardHasNo')}</p>
-        : <DashboardGrid layout={layout} catalogue={cat.data} filters={filters} presets={presets} edit={draft !== null} onChange={setDraft} onDrill={drill} />}
+        : <DashboardGrid currentResultsOnly={currentResultsOnly} layout={layout} catalogue={cat.data} filters={filters} presets={presets} edit={draft !== null} onChange={setDraft} onDrill={drill} />}
     </section>
   );
 }

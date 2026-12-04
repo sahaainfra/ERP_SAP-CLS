@@ -66,7 +66,7 @@ class CardBoundary extends Component {
 export const CARD_SIZES = [['S', 3], ['M', 6], ['L', 8], ['XL', 12]];
 
 /** One widget: title, when it was last read, refresh and open, and its body in the standard states. In edit mode it also carries the move, size and remove controls. */
-function WidgetFrame({ item, widget, filters, presets, edit, index, count, onChange, layout, onDrill, drag }) {
+function WidgetFrame({ item, widget, filters, presets, edit, index, count, onChange, layout, onDrill, drag, currentResultsOnly }) {
   const tt = useT('plat');
   const [local, setLocal] = useState({});
   const [, tick] = useState(0);
@@ -77,9 +77,11 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
   const v5 = useFlagOn('ff.ui.p16605'); // part 166.5: card sizes S/M/L/XL and the source of each card
   const settings = widget.paramsKey && SETTINGS[widget.paramsKey];
   const label = widget.title;
+  // My Work drilldowns must match the filter selection and the last successful read.
+  const hideResult = currentResultsOnly && (q.isPlaceholderData || q.isError || !q.data);
   let body;
-  if (q.isPending) body = <Skeleton label={`Loading ${label}`} rows={2} />;
-  else if (q.isError && !q.data) {
+  if (q.isPending || (currentResultsOnly && q.isPlaceholderData)) body = <Skeleton label={`Loading ${label}`} rows={2} />;
+  else if (q.isError && (!q.data || currentResultsOnly)) {
     body = q.error?.status === 403
       ? <p className="muted wd-masked" role="status"><Icon name="erp.action.lock" size={16} /> {q.error.message}</p>
       : <ErrorState title={`${label} could not be loaded`} error={q.error} onRetry={() => q.refetch()} />;
@@ -94,7 +96,7 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
       <header className="wd-head ui-card-head">
         {edit && <span className="wd-grip" aria-hidden="true" title={tt('dashboard.dragToMove')}>⠿</span>}
         <h2 id={`wd-${item.id}`} className="wd-title">{label}</h2>
-        <span className="wd-meta small muted" data-testid="widget-updated">{q.data ? updatedText(q.data.asOf) : ''}</span>
+        <span className="wd-meta small muted" data-testid="widget-updated">{q.data && !hideResult ? updatedText(q.data.asOf) : ''}</span>
         <button type="button" className="btn btn-small wd-refresh" aria-label={`Refresh ${label}`} onClick={() => q.refetch()} disabled={q.isFetching}><Icon name="erp.action.refresh" size={14} /></button>
       </header>
       {edit && (
@@ -115,10 +117,10 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
           {settings && <fieldset className="wd-settings"><legend>{tt('dashboard.settings')}</legend>{settings(item.params ?? {}, (p) => onChange(setParams(layout, item.id, p)))}</fieldset>}
         </div>
       )}
-      <div className="wd-body ui-card-body">{body}</div>
+      <div className="wd-body ui-card-body" aria-busy={currentResultsOnly ? q.isFetching : undefined}>{body}</div>
       {/* the Fiori card footer (part 166.2, U-03): "View all" opens the list behind the widget with the dashboard's project and site */}
-      {v5 && q.data?.data?.source && <p className="wd-source small muted" data-testid="widget-source">{tt('dashboard.source', { source: q.data.data.source ?? '' })}</p>}
-      {widget.drillRoute && !edit && <div className="ui-card-foot wd-foot"><a href={viewAll} onClick={(e) => { e.preventDefault(); onDrill(viewAll); }} aria-label={`Open ${label}`} data-testid="widget-view-all">{tt('dashboard.viewAll')}{' '}<span aria-hidden="true">›</span></a></div>}
+      {!hideResult && v5 && q.data?.data?.source && <p className="wd-source small muted" data-testid="widget-source">{tt('dashboard.source', { source: q.data.data.source ?? '' })}</p>}
+      {!hideResult && widget.drillRoute && !edit && <div className="ui-card-foot wd-foot"><a href={viewAll} onClick={(e) => { e.preventDefault(); onDrill(viewAll); }} aria-label={`Open ${label}`} data-testid="widget-view-all">{tt('dashboard.viewAll')}{' '}<span aria-hidden="true">›</span></a></div>}
     </article>
   );
 }
@@ -136,7 +138,7 @@ const useWidth = (ref) => {
 };
 
 /** The layout on its twelve-column grid. Phones get one column and tablets six; in edit mode a place is moved by drag-and-drop or by buttons. */
-export function DashboardGrid({ layout, catalogue, filters, presets, edit = false, onChange = () => {}, onDrill }) {
+export function DashboardGrid({ layout, catalogue, filters, presets, edit = false, onChange = () => {}, onDrill, currentResultsOnly = false }) {
   const ref = useRef(null);
   const width = useWidth(ref);
   const [dragging, setDragging] = useState(null);
@@ -156,7 +158,7 @@ export function DashboardGrid({ layout, catalogue, filters, presets, edit = fals
         if (!widget) return null;
         return (
           <div key={item.id} className="dash-cell" style={{ gridColumn: `span ${spanAt(item, width)}`, gridRow: width < 600 ? 'auto' : `span ${item.h}`, ...(width < 600 ? { minHeight: `${item.h * 150 + (item.h - 1) * 16}px` } : {}) }}>
-            <WidgetFrame item={item} widget={widget} filters={filters} presets={presets} edit={edit} index={i} count={layout.length} layout={layout} onChange={onChange} onDrill={onDrill} drag={drag} />
+            <WidgetFrame currentResultsOnly={currentResultsOnly} item={item} widget={widget} filters={filters} presets={presets} edit={edit} index={i} count={layout.length} layout={layout} onChange={onChange} onDrill={onDrill} drag={drag} />
           </div>
         );
       })}

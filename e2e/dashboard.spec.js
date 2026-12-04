@@ -73,6 +73,20 @@ test('FR-01 FR-05 FR-06 BR-02 AC-01 T-02 My Work is live, empty where nothing ex
   const reread = page.waitForResponse((r) => r.url().includes('/widgets/requests.submitted/data') && r.status() === 200);
   await page.getByRole('button', { name: 'Refresh Submitted requests' }).click();
   await reread;
+  const statusCard = widget(page, 'requests.by_status');
+  const tableToggle = statusCard.getByTestId('chart-show-table');
+  await expect(statusCard.locator('svg.ch-svg')).toBeVisible();
+  if (await tableToggle.count()) await tableToggle.click();
+  else await statusCard.getByText('View as table').click();
+  const table = statusCard.getByRole('table');
+  await expect(table.getByRole('row').filter({ hasText: 'Draft' }).getByRole('cell', { name: '1', exact: true })).toBeVisible();
+  await expect(table.getByRole('row').filter({ hasText: 'Submitted' }).getByRole('cell', { name: '1', exact: true })).toBeVisible();
+  if (await tableToggle.count()) await tableToggle.click();
+  for (const format of ['CSV', 'PNG']) {
+    const download = page.waitForEvent('download');
+    await statusCard.getByRole('button', { name: format }).click();
+    expect((await download).suggestedFilename()).toBe('requests-by_status.' + format.toLowerCase());
+  }
   // the donut: a slice opens the list of that status, and the list says the same number
   await widget(page, 'requests.by_status').getByRole('link', { name: /^Draft: 1/ }).focus();
   await page.keyboard.press('Enter');
