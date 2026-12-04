@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useCompareVersions, useFormula, useFormulas, useShadowSummary } from '../api/index.js';
 import { toCsv } from '../../../platform/format.js';
 import { Field, Link, QueryState, Tile, downloadCsv, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+
+import './ShadowReportPage.css';
 
 /**
  * Differences between two versions of a formula on sample data (FR-05): the cases you paste plus the inputs of recent real
@@ -14,64 +16,87 @@ export default function ShadowReportPage() {
   const t = useT('core');
   usePageTitle(t('shadowReport.shadowComparisonReport'));
   const params = new URLSearchParams(window.location.search);
-  const [code, setCode] = useState(params.get('code') ?? '');
-  const [baseline, setBaseline] = useState('');
-  const [candidate, setCandidate] = useState(params.get('candidate') ?? '');
+  const [formulaChoice, setCode] = useState(params.get('code') ?? '');
+  const [baselineChoice, setBaseline] = useState('');
+  const [candidateChoice, setCandidate] = useState(params.get('candidate') ?? '');
   const [casesText, setCasesText] = useState('[\n  { "quantity": "12.5", "rate": "101.2345" }\n]');
-  const [recent, setRecent] = useState(20);
-  const [error, setError] = useState(null);
+  const [recent, setRecent] = useState('20');
+  const [validation, setValidation] = useState(null);
   const formulas = useFormulas({});
+  const choices = formulas.data?.data ?? [];
+  const code = formulaChoice || choices[0]?.code || '';
   const detail = useFormula(code || null);
-  const compare = useCompareVersions();
-  const live = useShadowSummary(code || null, candidate ? Number(candidate) : null);
   const versions = detail.data?.versions ?? [];
+  const baseline = baselineChoice || String((versions.find(v => v.state === 'current') ?? versions.at(-1))?.version ?? '');
+  const suggested = versions.find(v => String(v.version) !== baseline) ?? versions[0];
+  const candidate = candidateChoice || String(suggested?.version ?? '');
+  const knownCandidate = versions.some(v => String(v.version) === candidate);
+  const live = useShadowSummary(knownCandidate ? code : null, Number(candidate));
+  const compare = useCompareVersions();
+  const error = validation ?? (compare.isError ? errorInfo(compare.error) : null);
+  const versionHint = versions.length === 1 ? t('shadowReport.needTwo') :
+    versions.length && !knownCandidate ? t('shadowReport.unknownVersion') :
+      baseline && baseline === candidate ? t('shadowReport.pickDistinct') : '';
 
-  useEffect(() => {
-    if (!code && formulas.data?.data.length) setCode(formulas.data.data[0].code);
-  }, [formulas.data, code]);
-  useEffect(() => {
-    if (versions.length && !baseline) setBaseline(String((versions.find((v) => v.state === 'current') ?? versions.at(-1)).version));
-    if (versions.length && !candidate) setCandidate(String(versions[0].version));
-  }, [versions, baseline, candidate]);
-
-  const run = async (e) => {
+  const resetReport = () => {
+    setValidation(null);
+    compare.reset();
+  };
+  const run = e => {
     e.preventDefault();
-    setError(null);
+    if (compare.isPending || !knownCandidate || baseline === candidate) return;
+    const invalidCases = message => {
+      setValidation({ form: t('shadowReport.correctCases'), fields: { cases: message } });
+      e.currentTarget.elements.namedItem('cases').focus();
+    };
     let cases;
     try {
       cases = casesText.trim() ? JSON.parse(casesText) : [];
-      if (!Array.isArray(cases)) throw new Error('not a list');
     } catch {
-      setError({ form: 'The cases must be a JSON list of input objects, for example [ { "quantity": "1", "rate": "2" } ].', fields: {} });
-      return;
+      return invalidCases(t('shadowReport.casesFormat'));
     }
-    try {
-      await compare.mutateAsync({ code, baselineVersion: Number(baseline), candidateVersion: Number(candidate), cases, useRecent: Number(recent) });
-    } catch (err) {
-      setError(errorInfo(err));
+    if (!Array.isArray(cases) || cases.length > 500 || cases.some(row =>
+      row === null || typeof row !== 'object' || Array.isArray(row) ||
+      Object.values(row).some(value => !['string', 'number', 'boolean'].includes(typeof value)))) {
+      return invalidCases(t('shadowReport.casesFormat'));
     }
+    if (!cases.length && !Number(recent)) return invalidCases(t('shadowReport.needInputs'));
+    setValidation(null);
+    compare.mutate({ code, baselineVersion: Number(baseline), candidateVersion: Number(candidate), cases, useRecent: Number(recent) });
   };
   const r = compare.data;
-  const exportCsv = () =>
-    downloadCsv('shadow-comparison.csv', toCsv(['Case', 'Inputs', 'Field', `v${r.baselineVersion}`, `v${r.candidateVersion}`, 'Difference'], r.results.flatMap((x) => (x.differences.length ? x.differences.map((d) => [x.index, JSON.stringify(x.inputs), d.field, d.baseline, d.candidate, d.difference]) : [[x.index, JSON.stringify(x.inputs), x.baselineError || x.candidateError ? 'error' : '', x.baselineError ?? '', x.candidateError ?? '', '']]))));
+  const exportCsv = () => {
+    const rows = r.results.flatMap(x => {
+      const prefix = [x.index, JSON.stringify(x.inputs)];
+      if (x.differences.length) return x.differences.map(d => [...prefix, d.field, d.baseline, d.candidate, d.difference]);
+      return [[...prefix, x.baselineError || x.candidateError ? 'error' : '', x.baselineError ?? '', x.candidateError ?? '', '']];
+    });
+    downloadCsv('shadow-comparison.csv', toCsv(['Case', 'Inputs', 'Field', `v${r.baselineVersion}`, `v${r.candidateVersion}`, 'Difference'], rows), undefined, rows.length);
+  };
 
   return (
-    <section aria-labelledby="page-title">
+    <section aria-labelledby="page-title" className="shadow-report">
       <nav aria-label={t('shadowReport.breadcrumb')} className="breadcrumb">{t('shadowReport.administrationCalculationsShadowComparison')}</nav>
       <PageHeader id="page-title" title={t('shadowReport.shadowComparisonReport')} actions={<><Link to="/admin/formulas">{t('shadowReport.backToTheRegistry')}</Link></>} subtitle={t('shadowReport.runTwoVersionsOf')} />
 
-      <form onSubmit={run} className="form-grid" aria-label={t('shadowReport.comparisonParameters')}>
+      <QueryState query={formulas} what="the formula registry" permission="core.calc.view" />
+      {code && <QueryState query={detail} what="the formula versions" permission="core.calc.view" />}
+      {formulas.isSuccess && !formulas.data.data.length && <p role="status">{t('shadowReport.noFormulas')}</p>}
+      <form onChange={resetReport} onSubmit={run} className="form-grid" aria-label={t('shadowReport.comparisonParameters')}>
         <div className="row">
           <Field label={t('shadowReport.formula')} name="code" error={error}>
-            <select value={code} onChange={(e) => { setCode(e.target.value); setBaseline(''); setCandidate(''); }} data-testid="cmp-code">{(formulas.data?.data ?? []).map((f) => <option key={f.code} value={f.code}>{f.code}</option>)}</select>
+            <select value={code} onChange={(e) => { setCode(e.target.value); setBaseline(''); setCandidate(''); }} data-testid="cmp-code">
+              {formulaChoice && !choices.some(f => f.code === formulaChoice) && <option value={formulaChoice}>{formulaChoice}</option>}
+              {choices.map(f => <option key={f.code} value={f.code}>{f.code}</option>)}
+            </select>
           </Field>
           <Field label={t('shadowReport.baselineVersion')} name="baselineVersion" error={error}><select value={baseline} onChange={(e) => setBaseline(e.target.value)} data-testid="cmp-baseline">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
-          <Field label={t('shadowReport.candidateVersion')} name="candidateVersion" error={error}><select value={candidate} onChange={(e) => setCandidate(e.target.value)} data-testid="cmp-candidate">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
+          <Field label={t('shadowReport.candidateVersion')} name="candidateVersion" error={error} hint={versionHint || undefined}><select value={candidate} onChange={(e) => setCandidate(e.target.value)} data-testid="cmp-candidate">{candidateChoice && !knownCandidate && <option value={candidateChoice} disabled>{candidateChoice}</option>}{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
           <Field label={t('shadowReport.recentRealCalculations')} name="useRecent" error={error} hint="0 to 200"><input type="number" min="0" max="200" value={recent} onChange={(e) => setRecent(e.target.value)} /></Field>
         </div>
-        <Field label={t('shadowReport.sampleCasesJsonList')} name="cases" error={error}><textarea rows="6" className="mono" value={casesText} onChange={(e) => setCasesText(e.target.value)} data-testid="cmp-cases" /></Field>
+        <Field label={t('shadowReport.sampleCasesJsonList')} name="cases" error={error}><textarea name="cases" rows="6" className="mono" value={casesText} onChange={(e) => setCasesText(e.target.value)} data-testid="cmp-cases" /></Field>
         {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('shadowReport.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={compare.isPending || !code || !baseline || !candidate}>{compare.isPending ? t('shadowReport.comparing') : t('shadowReport.compare')}</button></div>
+        <div className="actions"><button type="submit" className="btn btn-primary" disabled={compare.isPending || !knownCandidate || !baseline || baseline === candidate}>{compare.isPending ? t('shadowReport.comparing') : t('shadowReport.compare')}</button></div>
       </form>
 
       {r && (
@@ -115,8 +140,8 @@ export default function ShadowReportPage() {
 
       <section aria-labelledby="live-title" className="card">
         <h2 id="live-title">{t('shadowReport.liveShadowResults')}{' '}{candidate ? `for v${candidate}` : ''}</h2>
-        <QueryState query={live} what="the live shadow results" permission="core.calc.view" />
-        {live.data && (
+        {knownCandidate && <QueryState query={live} what="the live shadow results" permission="core.calc.view" />}
+        {knownCandidate && live.data && (
           live.data.runs === 0 ? (
             <p className="muted" data-testid="live-empty">{t('shadowReport.nothingHasBeenCompared')}</p>
           ) : (
