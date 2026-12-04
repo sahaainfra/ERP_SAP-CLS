@@ -894,6 +894,7 @@ export default {
   "security.newPassword": "New password",
   "security.securityMfa": "Security & MFA",
   "security.breadcrumb": "Breadcrumb",
+  "elevation.actionExpired": "This action is no longer available. Close the dialog and check the current request.",
   "elevation.searchRequests": "Search requests",
   "elevation.requestOrder": "Request order",
   "elevation.newest": "Newest first",

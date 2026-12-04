@@ -894,6 +894,7 @@ export default {
   "security.newPassword": "नया पासवर्ड",
   "security.securityMfa": "सुरक्षा और MFA",
   "security.breadcrumb": "ब्रेडक्रंब",
+  "elevation.actionExpired": "यह कार्रवाई अब उपलब्ध नहीं है। संवाद बंद करें और अनुरोध की वर्तमान स्थिति देखें।",
   "elevation.searchRequests": "अनुरोध खोजें",
   "elevation.requestOrder": "अनुरोध क्रम",
   "elevation.newest": "सबसे नया पहले",

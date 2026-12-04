@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, Link, Pager, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Link, Pager, QueryState, can, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
 import { useCancelElevation, useDecideElevation, useElevation, useElevationRoles, useElevations, useRequestElevation, useRevokeElevation } from '../api/privileged.js';
 import { StatusChip, remaining } from '../components/privilegedCommon.jsx';
 import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
@@ -41,6 +41,31 @@ function ElevationDetail({ id, onClose, focusHeading = false }) {
         </>
       )}
     </aside>
+  );
+}
+
+function ElevationFilters({ q, status, sort, filter, showStatus = true }) {
+  const t = useT('iam');
+  return (
+    <div className="toolbar">
+      <AuditListFilters>
+        <label className="field field-inline"><span>{t('elevation.searchRequests')}</span>
+          <input type="search" maxLength={100} value={q} onChange={ev => filter({ q: ev.target.value })} />
+        </label>
+        {showStatus && <label className="field field-inline"><span>{t('elevation.status')}</span>
+          <select value={status} onChange={ev => filter({ status: ev.target.value })}>
+            <option value="">{t('assignments.statusAny')}</option>
+            {['REQUESTED', 'ACTIVE', 'REJECTED', 'CANCELLED', 'EXPIRED', 'REVOKED'].map(code =>
+              <option key={code} value={code}>{t(`elevation.status${code}`)}</option>)}
+          </select>
+        </label>}
+        <label className="field field-inline"><span>{t('elevation.requestOrder')}</span>
+          <select value={sort} onChange={ev => filter({ sort: ev.target.value })}>
+            <option value="-createdAt">{t('elevation.newest')}</option><option value="createdAt">{t('elevation.oldest')}</option>
+          </select>
+        </label>
+      </AuditListFilters>
+    </div>
   );
 }
 
@@ -122,25 +147,7 @@ export default function ElevationPage({ session }) {
       ) : <div className="state"><h2>{t('elevation.notAvailable')}</h2><p>{t('elevation.yourRoleDoesNot')}</p></div>}
 
       <h2 ref={listTitle} tabIndex={-1}>{t('elevation.myRequests')}</h2>
-      <div className="toolbar">
-        <AuditListFilters>
-          <label className="field field-inline"><span>{t('elevation.searchRequests')}</span>
-            <input type="search" maxLength={100} value={q} onChange={ev => filter({ q: ev.target.value })} />
-          </label>
-          <label className="field field-inline"><span>{t('elevation.status')}</span>
-            <select value={status} onChange={ev => filter({ status: ev.target.value })}>
-              <option value="">{t('assignments.statusAny')}</option>
-              {['REQUESTED', 'ACTIVE', 'REJECTED', 'CANCELLED', 'EXPIRED', 'REVOKED'].map(code =>
-                <option key={code} value={code}>{t(`elevation.status${code}`)}</option>)}
-            </select>
-          </label>
-          <label className="field field-inline"><span>{t('elevation.requestOrder')}</span>
-            <select value={sort} onChange={ev => filter({ sort: ev.target.value })}>
-              <option value="-createdAt">{t('elevation.newest')}</option><option value="createdAt">{t('elevation.oldest')}</option>
-            </select>
-          </label>
-        </AuditListFilters>
-      </div>
+      <ElevationFilters q={q} status={status} sort={sort} filter={filter} />
       <QueryState query={list} what="your requests" permission="iam.elevation.request" />
       {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('elevation.noRequests')}</h2><p>{q || status ? t('elevation.noMatches') : t('elevation.yourElevatedAccessRequests')}</p></div>}
       {rows.length > 0 && (
@@ -180,59 +187,112 @@ export function ElevationApprovalsPage({ session }) {
   usePageTitle(t('elevation.elevationApprovals'));
   const viewAll = can(session, 'iam.elevation.view');
   const revokeRight = can(session, 'iam.elevation.revoke');
-  const [tab, setTab] = useState('awaiting');
-  const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState(null);
+  const { page, value, update, setPage } = useAuditListLocation();
+  const requestedTab = value('tab');
+  const tab = viewAll && ['active', 'all'].includes(requestedTab) ? requestedTab : 'awaiting';
+  const q = value('q').slice(0, 100);
+  const sort = value('sort') === 'createdAt' ? 'createdAt' : '-createdAt';
+  const status = tab === 'all' ? value('status') : '';
+  const filter = fields => update({ ...fields, page: 1, elevation: '' });
+  const previous = useRef(null);
+  const panel = useRef(null);
+  const once = useOneAtATime();
   const [target, setTarget] = useState(null);
   const [mode, setMode] = useState('approve');
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const list = useElevations({ page, pageSize: 25, filters: tab === 'awaiting' ? { awaiting: 'true' } : tab === 'active' ? { status: 'ACTIVE' } : {} });
+  const list = useElevations({ page, pageSize: 25, q, sort, filters: tab === 'awaiting' ? { awaiting: 'true' } : tab === 'active' ? { status: 'ACTIVE' } : { status } });
   const decide = useDecideElevation();
   const revoke = useRevokeElevation();
+  const writing = decide.isPending || revoke.isPending;
   const dialog = useRef(null);
   const revokeDialog = useRef(null);
-  const rows = list.data?.data ?? [];
+  useAuditPageBounds(list, page, update);
+  const rows = list.isSuccess && !list.isPlaceholderData ? list.data.data : [];
+  const selected = rows.find(row => row.id === Number(value('elevation')))?.id;
+  const currentTarget = rows.find(row => row.id === target?.id);
+  const mayDecide = row => row?.status === 'REQUESTED' && row.awaitingMe && !row.mine;
+  const mayRevoke = row => revokeRight && ['ACTIVE', 'REQUESTED'].includes(row?.status);
+  useEffect(() => {
+    if (previous.current && !selected) {
+      (document.getElementById(`approval-open-${previous.current}`) ?? panel.current)?.focus();
+    }
+    previous.current = selected;
+  }, [selected]);
+  function openElevation(id) {
+    update({ elevation: id }, true);
+    window.history.replaceState({ ...window.history.state, elevationApprovalDetail: true }, '');
+  }
+  function closeElevation() {
+    if (window.history.state?.elevationApprovalDetail) window.history.back();
+    else update({ elevation: '' });
+  }
   const tabs = [['awaiting', 'Waiting for me'], ...(viewAll ? [['active', 'In force'], ['all', 'All']] : [])];
 
+  function selectTab(next) {
+    if (next !== tab) filter({ tab: next, status: '' });
+  }
+  function onTabKey(event) {
+    const index = tabs.findIndex(([key]) => key === tab);
+    const nextIndex = {
+      Home: 0, End: tabs.length - 1,
+      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+    }[event.key];
+    if (nextIndex == null) return;
+    event.preventDefault();
+    const [next] = tabs[nextIndex];
+    selectTab(next);
+    document.getElementById(`approval-tab-${next}`)?.focus();
+  }
+
   return (
-    <section aria-labelledby="page-title">
+    <section className="account-elevation audit-list" aria-labelledby="page-title">
       <nav aria-label={t('elevation.breadcrumb')} className="breadcrumb">{t('elevation.administrationElevationApprovals')}</nav>
       <PageHeader id="page-title" title={t('elevation.elevationApprovals')} subtitle={<>{t('elevation.youSeeTheRequests')}{viewAll ? t('elevation.andEveryElevationIn') : ''}{t('elevation.nobodyApprovesTheirOwn')}</>} />
       <p role="status" className="notice" data-testid="approvals-notice">{notice}</p>
       <div role="tablist" aria-label={t('elevation.elevations')} className="toolbar">
-        {tabs.map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={tab === v} className={`btn${tab === v ? ' btn-primary' : ''}`} onClick={() => { setTab(v); setPage(1); }}>{l}</button>)}
+        {tabs.map(([key, label]) => (
+          <button key={key} type="button" role="tab" id={`approval-tab-${key}`}
+            aria-controls="approval-panel" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1}
+            className={`btn${tab === key ? ' btn-primary' : ''}`} onKeyDown={onTabKey} onClick={() => selectTab(key)}>
+            {label}
+          </button>
+        ))}
       </div>
-      <QueryState query={list} what="the elevations" permission="iam.elevation.request" />
-      {list.data && rows.length === 0 && <div className="state"><h2>{tab === 'awaiting' ? t('elevation.nothingIsWaitingFor') : t('elevation.noElevations')}</h2></div>}
-      {rows.length > 0 && (
-        <>
-          <div className="table-wrap">
-            <table>
-              <caption className="sr-only">{t('elevation.elevations')}</caption>
-              <thead><tr><th>{t('elevation.person')}</th><th>{t('elevation.role')}</th><th>{t('elevation.reason')}</th><th>{t('elevation.status')}</th><th>{t('elevation.time')}</th><th><span className="sr-only">{t('elevation.actions')}</span></th></tr></thead>
-              <tbody>
-                {rows.map((e) => (
-                  <tr key={e.id} data-testid={`elevation-${e.id}`}>
-                    <td data-label="Person">{e.displayName} <span className="muted">({e.username})</span></td>
-                    <td data-label="Role"><code>{e.roleCode}</code>{e.financial ? " " + t('elevation.financial2') : ''}</td>
-                    <td data-label="Reason">{e.reason}</td>
-                    <td data-label="Status"><StatusChip status={e.status} /></td>
-                    <td data-label="Time">{remaining(e)}</td>
-                    <td data-label="Actions" className="actions">
-                      <button type="button" className="btn btn-small" aria-label={`Open elevation ${e.id}`} onClick={() => setSelected(e.id)}>{t('elevation.open')}</button>
-                      {e.awaitingMe && <><button type="button" className="btn btn-small btn-primary" aria-label={`Approve elevation ${e.id}`} onClick={() => { setTarget(e); setMode('approve'); setError(null); dialog.current?.showModal(); }}>{t('elevation.approve')}</button><button type="button" className="btn btn-small" aria-label={`Reject elevation ${e.id}`} onClick={() => { setTarget(e); setMode('reject'); setError(null); dialog.current?.showModal(); }}>{t('elevation.reject')}</button></>}
-                      {revokeRight && ['ACTIVE', 'REQUESTED'].includes(e.status) && <button type="button" className="btn btn-small" aria-label={`Revoke elevation ${e.id}`} onClick={() => { setTarget(e); setError(null); revokeDialog.current?.showModal(); }}>{t('elevation.revoke')}</button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="elevations" />
-        </>
-      )}
-      {selected && <ElevationDetail id={selected} onClose={() => setSelected(null)} />}
+      <div role="tabpanel" id="approval-panel" aria-labelledby={`approval-tab-${tab}`} ref={panel} tabIndex={-1}>
+        <ElevationFilters q={q} status={status} sort={sort} filter={filter} showStatus={tab === 'all'} />
+        <QueryState query={list} what="the elevations" permission="iam.elevation.request" />
+        {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{q || status ? t('elevation.noMatches') : tab === 'awaiting' ? t('elevation.nothingIsWaitingFor') : t('elevation.noElevations')}</h2></div>}
+        {rows.length > 0 && (
+          <>
+            <div className="table-wrap">
+              <table>
+                <caption className="sr-only">{t('elevation.elevations')}</caption>
+                <thead><tr><th>{t('elevation.person')}</th><th>{t('elevation.role')}</th><th>{t('elevation.reason')}</th><th>{t('elevation.status')}</th><th>{t('elevation.time')}</th><th><span className="sr-only">{t('elevation.actions')}</span></th></tr></thead>
+                <tbody>
+                  {rows.map((e) => (
+                    <tr key={e.id} data-testid={`elevation-${e.id}`}>
+                      <td data-label="Person">{e.displayName} <span className="muted">({e.username})</span></td>
+                      <td data-label="Role"><code>{e.roleCode}</code>{e.financial ? " " + t('elevation.financial2') : ''}</td>
+                      <td data-label="Reason">{e.reason}</td>
+                      <td data-label="Status"><StatusChip status={e.status} /></td>
+                      <td data-label="Time">{remaining(e)}</td>
+                      <td data-label="Actions" className="actions">
+                        <button type="button" className="btn btn-small" id={`approval-open-${e.id}`} aria-expanded={selected === e.id} aria-label={`Open elevation ${e.id}`} onClick={() => openElevation(e.id)}>{t('elevation.open')}</button>
+                        {mayDecide(e) && <><button type="button" className="btn btn-small btn-primary" disabled={writing} aria-label={`Approve elevation ${e.id}`} onClick={() => { setTarget(e); setMode('approve'); setError(null); dialog.current?.showModal(); }}>{t('elevation.approve')}</button><button type="button" className="btn btn-small" disabled={writing} aria-label={`Reject elevation ${e.id}`} onClick={() => { setTarget(e); setMode('reject'); setError(null); dialog.current?.showModal(); }}>{t('elevation.reject')}</button></>}
+                        {mayRevoke(e) && <button type="button" className="btn btn-small" disabled={writing} aria-label={`Revoke elevation ${e.id}`} onClick={() => { setTarget(e); setError(null); revokeDialog.current?.showModal(); }}>{t('elevation.revoke')}</button>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pager meta={list.data.meta} page={page} setPage={setPage} noun="elevations" />
+          </>
+        )}
+        {selected && <ElevationDetail id={selected} onClose={closeElevation} focusHeading />}
+      </div>
 
       <FormDialog
         dialogRef={dialog}
@@ -241,14 +301,18 @@ export function ElevationApprovalsPage({ session }) {
         error={error}
         busy={decide.isPending}
         reason={false}
-        onSubmit={async (f) => {
+        onSubmit={once(async (f) => {
           setError(null);
           try {
+            if (!mayDecide(currentTarget)) {
+              setError({ form: t('elevation.actionExpired') });
+              return;
+            }
             await decide.mutateAsync({ id: target.id, action: mode, comment: String(f.get('comment') ?? '') || undefined });
             dialog.current?.close();
             setNotice(mode === 'approve' ? `You approved the request of ${target.username}.` : `You rejected the request of ${target.username}.`);
           } catch (err) { setError(errorInfo(err)); }
-        }}
+        })}
       >
         {target && <p className="muted">{t('elevation.asksForForHour', { displayName: target.displayName ?? '', roleCode: target.roleCode ?? '', requestedHours: target.requestedHours ?? '', reason: target.reason ?? '' })}</p>}
         <Field label={mode === 'approve' ? t('elevation.commentOptional') : t('elevation.commentRequiredMin5')} name="comment" error={error}><textarea name="comment" rows="2" maxLength={500} required={mode === 'reject'} minLength={mode === 'reject' ? 5 : undefined} /></Field>
@@ -259,14 +323,18 @@ export function ElevationApprovalsPage({ session }) {
         submitLabel="Revoke now"
         error={error}
         busy={revoke.isPending}
-        onSubmit={async (f) => {
+        onSubmit={once(async (f) => {
           setError(null);
           try {
+            if (!mayRevoke(currentTarget)) {
+              setError({ form: t('elevation.actionExpired') });
+              return;
+            }
             await revoke.mutateAsync({ id: target.id, reason: String(f.get('reason')) });
             revokeDialog.current?.close();
             setNotice(`The elevation of ${target.username} was revoked and ended at once.`);
           } catch (err) { setError(errorInfo(err)); }
-        }}
+        })}
       >
         <p className="muted">{t('elevation.theAccessEndsOn')}</p>
       </FormDialog>
