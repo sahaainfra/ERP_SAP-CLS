@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, authHeaders } from '../../../platform/api/index.js';
+import { api, ApiError, authHeaders } from '../../../platform/api/index.js';
 import { queryKeys } from '../../../platform/query/keys.js';
 
 // Data hooks of user management (part 02.03).
@@ -52,3 +52,13 @@ export async function importUsers(text, { mode, skipInvalid = false, invite = fa
   return json.data;
 }
 export const importTemplateUrl = '/api/v1/iam/users/import/template';
+
+/** The guarded endpoint responds with either the approved CSV or a pending approval request. */
+export async function requestUserExport(body, signal) {
+  const response = await fetch('/api/v1/iam/users/export', { method: 'POST', signal,
+    headers: { ...authHeaders(), ...idem().headers, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (response.ok && response.headers.get('content-type')?.startsWith('text/csv')) return { file: await response.blob() };
+  const result = await response.json().catch(() => null);
+  if (response.status === 202 && result?.data?.status === 'APPROVAL_REQUIRED') return { request: result.data.request };
+  throw new ApiError({ status: response.status, ...result?.error, message: result?.error?.message ?? 'The directory export could not be prepared.' });
+}

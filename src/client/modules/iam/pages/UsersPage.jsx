@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../../../platform/api/index.js';
-import { formatDateTime, toCsv } from '../../../platform/format.js';
-import { Field, FormDialog, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { saveBlob } from '../../../platform/documents/api.js';
+import { formatDateTime } from '../../../platform/format.js';
+import { Field, FormDialog, Pager, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { FieldInput, readForm } from '../components/OrgList.jsx';
 import UserImport from '../components/UserImport.jsx';
 import { CHANNELS, USER_FIELDS, USER_STATUS, USER_TYPES, UserStatusChip, roleLabel, typeLabel } from '../components/userCommon.jsx';
-import { checkDuplicates, listParams, useBulkUsers, useCreateUser, useUserRoles, useUsers } from '../api/users.js';
+import { checkDuplicates, requestUserExport, useBulkUsers, useCreateUser, useUserRoles, useUsers } from '../api/users.js';
 import { useOrgList } from '../api/org.js';
+import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
+import './UsersPage.css';
 import UserPage from './UserPage.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
@@ -16,13 +19,15 @@ const COLUMNS = [
   { key: 'username', label: 'Username', sort: 'username' },
   { key: 'email', label: 'Email' },
   { key: 'mobile', label: 'Mobile' },
-  { key: 'userType', label: 'Type', render: (r) => typeLabel(r.userType), text: (r) => r.userType },
+  { key: 'userType', label: 'Type', render: (r) => typeLabel(r.userType) },
   { key: 'departmentName', label: 'Department' },
   { key: 'projectName', label: 'Home project' },
-  { key: 'roles', label: 'Roles', render: (r) => (r.roles.length ? r.roles.map(roleLabel).join(', ') : 'None yet'), text: (r) => r.roles.join(' ') },
-  { key: 'status', label: 'Status', sort: 'status', text: (r) => USER_STATUS[r.status]?.[0] ?? r.status },
-  { key: 'lastLoginAt', label: 'Last sign-in', sort: 'lastLoginAt', render: (r) => (r.lastLoginAt ? formatDateTime(r.lastLoginAt) : 'Never'), text: (r) => r.lastLoginAt ?? '' },
+  { key: 'roles', label: 'Roles', render: (r) => (r.roles.length ? r.roles.map(roleLabel).join(', ') : 'None yet') },
+  { key: 'status', label: 'Status', sort: 'status' },
+  { key: 'lastLoginAt', label: 'Last sign-in', sort: 'lastLoginAt', render: (r) => (r.lastLoginAt ? formatDateTime(r.lastLoginAt) : 'Never') },
 ];
+const FILTERS = ['status', 'type', 'departmentId', 'projectId', 'role'];
+const SORTS = COLUMNS.filter(c => c.sort).flatMap(c => [c.sort, '-' + c.sort]);
 const DEFAULT_COLS = ['displayName', 'username', 'userType', 'departmentName', 'roles', 'status', 'lastLoginAt'];
 const COL_KEY = 'erp.cols.users';
 const VARIANT_KEY = 'erp.variants.users';
@@ -52,27 +57,51 @@ function Lookup({ entity, label, value, onChange }) {
   );
 }
 
-/** Users (Administration > Users): a list, and one person's page when a name is opened. */
-export default function UsersPage({ session }) {
-  const t = useT('iam');
-  usePageTitle(t('users.users'));
-  const [openId, setOpenId] = useState(null);
-  if (openId) return <UserPage id={openId} session={session} onBack={() => setOpenId(null)} />;
-  return <UserList session={session} onOpen={setOpenId} />;
+function detailHref(id) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('user', id);
+  return url.pathname + url.search;
 }
 
-function UserList({ session, onOpen }) {
+/** Users (Administration > Users): a list, and one person's page when a name is opened. */
+export default function UsersPage({ session }) {
+  const location = useAuditListLocation();
+  const id = Number(location.value('user'));
+  const previous = useRef(null);
+  if (Number.isSafeInteger(id) && id > 0) {
+    const back = () => {
+      if (window.history.state?.userDirectoryDetail) window.history.back();
+      else location.update({ user: '' });
+    };
+    return <UserPage key={id} id={id} session={session} onBack={back} />;
+  }
+  const restored = previous.current?.search === window.location.search ? previous.current : null;
+  const open = (id, selected) => {
+    previous.current = { id, selected, search: window.location.search };
+    location.update({ user: id }, true);
+    window.history.replaceState({ ...window.history.state, userDirectoryDetail: true }, '');
+  };
+  return <UserList session={session} location={location} onOpen={open} restored={restored} />;
+}
+
+function UserList({ session, onOpen, location, restored }) {
   const t = useT('iam');
+  usePageTitle(t('users.users'));
   const manage = can(session, 'iam.user.manage');
   const suspend = can(session, 'iam.user.suspend');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? ''); // global search opens the page with the person's username (part 03.08)
-  const [sort, setSort] = useState('displayName');
-  const [filter, setFilter] = useState({});
+  const { page, value, update, setPage } = location;
+  const pageSize = [25, 50, 100].includes(Number(value('pageSize'))) ? Number(value('pageSize')) : 25;
+  const sort = SORTS.includes(value('sort')) ? value('sort') : 'displayName';
+  const q = value('q');
+  const filter = Object.fromEntries(FILTERS.map(key => [key, value(`filter[${key}]`)]));
   const [visible, setVisible] = useState(() => read(COL_KEY, DEFAULT_COLS).filter((k) => COLUMNS.some((c) => c.key === k)));
   const [variants, setVariants] = useState(() => read(VARIANT_KEY, []));
-  const [selected, setSelected] = useState(() => new Set());
+  const [selection, setSelection] = useState(() => ({ search: window.location.search, ids: restored?.selected ?? new Set() }));
+  const focusId = useRef(restored?.id);
+  const exportRequest = useRef(null);
+  const [exporting, setExporting] = useState(false);
+  const approvalId = Number(value('approvalId')) || undefined;
+  const [exportError, setExportError] = useState(null);
   const [notice, setNotice] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -83,28 +112,64 @@ function UserList({ session, onOpen }) {
   const create = useCreateUser();
   const bulk = useBulkUsers();
   const createDialog = useRef(null);
-  useEffect(() => { if (manage && new URLSearchParams(window.location.search).get('invite') === '1') { setFormKey((k) => k + 1); createDialog.current?.showModal?.(); } }, [manage]); // the palette command "Invite a person"
+  useEffect(() => { if (!restored && manage && new URLSearchParams(window.location.search).get('invite') === '1') { setFormKey((k) => k + 1); createDialog.current?.showModal?.(); } }, [manage, restored]); // the palette command "Invite a person"
   const suspendDialog = useRef(null);
   const importDialog = useRef(null);
   const variantDialog = useRef(null);
-  const rows = list.data?.data ?? [];
+  useAuditPageBounds(list, page, update);
+  const loading = list.isPlaceholderData || (list.isSuccess && page > list.data.meta.totalPages);
+  const confirmed = list.isSuccess && !loading ? list.data : null;
+  const rows = confirmed?.data ?? [];
+  const selected = new Set(rows.filter(r => selection.search === window.location.search && selection.ids.has(r.id)).map(r => r.id));
+  const setSelected = ids => setSelection({ search: window.location.search, ids });
   const shown = COLUMNS.filter((c) => visible.includes(c.key));
 
-  useEffect(() => { setSelected(new Set()); }, [page, pageSize, q, sort, filter]);
+  useEffect(() => {
+    if (confirmed && focusId.current) {
+      document.getElementById('directory-user-' + focusId.current)?.focus();
+      focusId.current = null;
+    }
+  }, [confirmed]);
+  const search = window.location.search;
+  useEffect(() => {
+    setExportError(null);
+    return () => exportRequest.current?.abort();
+  }, [search, visible]);
 
-  const setCols = (next) => { setVisible(next); write(COL_KEY, next); };
-  const setF = (name, value) => { setFilter((f) => ({ ...f, [name]: value })); setPage(1); };
-  const toggle = (id) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  useEffect(() => {
+    setSelection(current => current.search === search ? current : { search, ids: new Set() });
+  }, [search]);
+  const set = (field, next) => update({ [field]: next, approvalId: '', page: 1 });
+  const setCols = (next) => { update({ approvalId: '' }); setVisible(next); write(COL_KEY, next); };
+  const setF = (name, next) => set(`filter[${name}]`, next);
+  const toggle = (id) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    setSelected(next);
+  };
   const allOnPage = rows.length > 0 && rows.every((r) => selected.has(r.id));
 
   const exportCsv = async () => {
-    const all = [];
-    for (let p = 1; p <= 50; p += 1) {
-      const res = await api.get(`/iam/users?${new URLSearchParams(listParams({ page: p, pageSize: 200, q, sort, filters: filter }))}`);
-      all.push(...res.data);
-      if (p >= res.meta.totalPages) break;
+    if (exportRequest.current || !rows.length) return;
+    const controller = new AbortController();
+    exportRequest.current = controller;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const filters = Object.fromEntries(Object.entries(filter).filter(([, v]) => v));
+      const out = await requestUserExport({ q, sort, filters, columns: shown.map(c => c.key), approvalId }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (out.request) update({ approvalId: out.request.id });
+      else {
+        await saveBlob(out.file, 'text/csv;charset=utf-8', 'users.csv');
+        update({ approvalId: '' });
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) setExportError(errorInfo(err));
+    } finally {
+      exportRequest.current = null;
+      setExporting(false);
     }
-    downloadCsv('users.csv', toCsv(shown.map((c) => c.label), all.map((r) => shown.map((c) => (c.text ? c.text(r) : r[c.key] ?? '')))));
   };
 
   const saveVariant = (f) => {
@@ -119,7 +184,9 @@ function UserList({ session, onOpen }) {
   const applyVariant = (name) => {
     const v = variants.find((x) => x.name === name);
     if (!v) return;
-    setQ(v.q); setSort(v.sort); setFilter(v.filter); setPageSize(v.pageSize); setVisible(v.visible); setPage(1);
+    update({ q: v.q, sort: v.sort, pageSize: v.pageSize, page: 1,
+      ...Object.fromEntries(FILTERS.map(key => [`filter[${key}]`, v.filter[key] ?? ''])) });
+    setCols(v.visible);
   };
 
   const runBulk = async (action, reason) => {
@@ -144,7 +211,7 @@ function UserList({ session, onOpen }) {
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="audit-list user-directory" aria-labelledby="page-title">
       <nav aria-label={t('users.breadcrumb')} className="breadcrumb">{t('users.administrationUsers')}</nav>
       <PageHeader id="page-title" title={t('users.users')} subtitle={t('users.everyPersonHasOne')} />
       <p role="status" className="notice" data-testid="users-notice">{notice}</p>
@@ -156,30 +223,39 @@ function UserList({ session, onOpen }) {
       )}
 
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('users.searchUsers')}</span><input type="search" placeholder={t('users.searchNameUsernameEmail')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">{t('users.status')}</span>
-          <select aria-label={t('users.status')} value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}>
-            <option value="">{t('users.statusAny')}</option>
-            {Object.entries(USER_STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{t('users.type')}</span>
-          <select aria-label={t('users.type')} value={filter.type ?? ''} onChange={(e) => setF('type', e.target.value)}>
-            <option value="">{t('users.typeAny')}</option>
-            {USER_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-        </label>
-        <Lookup entity="departments" label={t('users.department')} value={filter.departmentId ?? ''} onChange={(v) => setF('departmentId', v)} />
-        <Lookup entity="projects" label={t('users.project')} value={filter.projectId ?? ''} onChange={(v) => setF('projectId', v)} />
-        <label className="field field-inline"><span className="sr-only">{t('users.role')}</span>
-          <select aria-label={t('users.role')} value={filter.role ?? ''} onChange={(e) => setF('role', e.target.value)}>
-            <option value="">{t('users.roleAny')}</option>
-            {(roles.data ?? []).map((r) => <option key={r.code} value={r.code}>{roleLabel(r.code)}</option>)}
-          </select>
-        </label>
-        <label className="field field-inline"><span className="sr-only">{t('users.rowsPerPage')}</span>
-          <select aria-label={t('users.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('users.perPage', { n: n ?? '' })}</option>)}</select>
-        </label>
+        <label className="field field-inline"><span className="sr-only">{t('users.searchUsers')}</span><input type="search" placeholder={t('users.searchNameUsernameEmail')} value={q} onChange={(e) => { set('q', e.target.value); }} /></label>
+        <AuditListFilters>
+          <div className="toolbar">
+            <label className="field field-inline"><span className="sr-only">{t('users.status')}</span>
+              <select aria-label={t('users.status')} value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}>
+                <option value="">{t('users.statusAny')}</option>
+                {Object.entries(USER_STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
+            <label className="field field-inline"><span className="sr-only">{t('users.type')}</span>
+              <select aria-label={t('users.type')} value={filter.type ?? ''} onChange={(e) => setF('type', e.target.value)}>
+                <option value="">{t('users.typeAny')}</option>
+                {USER_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
+            <Lookup entity="departments" label={t('users.department')} value={filter.departmentId ?? ''} onChange={(v) => setF('departmentId', v)} />
+            <Lookup entity="projects" label={t('users.project')} value={filter.projectId ?? ''} onChange={(v) => setF('projectId', v)} />
+            <label className="field field-inline"><span className="sr-only">{t('users.role')}</span>
+              <select aria-label={t('users.role')} value={filter.role ?? ''} onChange={(e) => setF('role', e.target.value)}>
+                <option value="">{t('users.roleAny')}</option>
+                {(roles.data ?? []).map((r) => <option key={r.code} value={r.code}>{roleLabel(r.code)}</option>)}
+              </select>
+            </label>
+            <label className="field field-inline"><span className="sr-only">{t('users.rowsPerPage')}</span>
+              <select aria-label={t('users.rowsPerPage')} value={pageSize} onChange={(e) => { set('pageSize', e.target.value); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('users.perPage', { n: n ?? '' })}</option>)}</select>
+            </label>
+            <label className="field field-inline directory-sort"><span>{t('users.sortBy')}</span>
+              <select aria-label={t('users.sortBy')} value={sort} onChange={e => set('sort', e.target.value)}>
+                {COLUMNS.filter(c => c.sort).flatMap(c => [c.sort, '-' + c.sort].map(key => <option key={key} value={key}>{c.label} {key.startsWith('-') ? '▼' : '▲'}</option>))}
+              </select>
+            </label>
+          </div>
+        </AuditListFilters>
         <details className="col-chooser">
           <summary className="btn">{t('users.columns')}</summary>
           <div className="col-chooser-list" role="group" aria-label={t('users.chooseColumns')}>
@@ -197,11 +273,16 @@ function UserList({ session, onOpen }) {
           </label>
         )}
         <button type="button" className="btn" onClick={() => variantDialog.current?.showModal()}>{t('users.saveView')}</button>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('users.exportCsv')}</button>
+        {can(session, 'iam.user.export') && <button type="button" className="btn" disabled={!rows.length || exporting} onClick={exportCsv}>{t('users.exportCsv')}</button>}
         {manage && <button type="button" className="btn" onClick={() => importDialog.current?.showModal()}>{t('users.importUsers')}</button>}
         {manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>{t('users.inviteUser')}</button>}
       </div>
 
+      {approvalId && can(session, 'iam.user.export') && <div className="notice" role="status">
+        {t('users.exportApproval', { id: approvalId })} <button type="button" className="btn" onClick={() => update({ approvalId: '' })}>{t('users.clearRequest')}</button>
+      </div>}
+      {exporting && <p role="status">{t('users.exporting')}</p>}
+      {exportError && <p role="alert" className="field-error">{exportError.form} {exportError.correlationId && <code>{exportError.correlationId}</code>}</p>}
       {selected.size > 0 && (
         <div className="toolbar" role="group" aria-label={t('users.actionsForTheSelected')} data-testid="bulk-bar">
           <strong>{t('users.selected', { size: selected.size ?? '' })}</strong>
@@ -211,8 +292,8 @@ function UserList({ session, onOpen }) {
         </div>
       )}
 
-      <QueryState query={list} what="users" permission="iam.user.view" />
-      {list.data && rows.length === 0 && (
+      <QueryState query={loading ? { isPending: true } : list} what="users" permission="iam.user.view" />
+      {confirmed && rows.length === 0 && (
         <div className="state">
           <h2>{t('users.noUsers')}</h2>
           <p>{q || Object.values(filter).some(Boolean) ? t('users.nothingMatchesThoseFilters') : manage ? t('users.inviteTheFirstPerson') : t('users.noUsersHaveBeen')}</p>
@@ -221,7 +302,7 @@ function UserList({ session, onOpen }) {
       )}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={t('users.users')} tabIndex={0}>
             <table>
               <caption className="sr-only">{t('users.users')}</caption>
               <thead>
@@ -229,7 +310,7 @@ function UserList({ session, onOpen }) {
                   <th><input type="checkbox" aria-label={t('users.selectAllUsersOn')} checked={allOnPage} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>
                   {shown.map((c) => (
                     <th key={c.key} aria-sort={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : undefined}>
-                      {c.sort ? <button type="button" className="th-sort" onClick={() => setSort((s) => (s === c.sort ? `-${c.sort}` : c.sort))}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
+                      {c.sort ? <button type="button" className="th-sort" onClick={() => set('sort', sort === c.sort ? '-' + c.sort : c.sort)}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
                     </th>
                   ))}
                 </tr>
@@ -240,7 +321,11 @@ function UserList({ session, onOpen }) {
                     <td data-label="Select"><input type="checkbox" aria-label={`Select ${r.displayName}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} /></td>
                     {shown.map((c, i) => (
                       <td key={c.key} data-label={c.label}>
-                        {i === 0 ? <a href="#open" onClick={(e) => { e.preventDefault(); onOpen(r.id); }}>{c.render ? c.render(r) : r[c.key]}</a>
+                        {i === 0 ? <a id={'directory-user-' + r.id} href={detailHref(r.id)} onClick={e => {
+                          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onOpen(r.id, selected);
+                        }}>{c.render ? c.render(r) : r[c.key] || r.displayName}</a>
                           : c.key === 'status' ? (
                             <>
                               <UserStatusChip status={r.status} />

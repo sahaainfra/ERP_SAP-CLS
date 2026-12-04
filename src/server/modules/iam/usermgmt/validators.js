@@ -122,9 +122,14 @@ export const parseUserList = (q) => {
   return list;
 };
 /** The people export: the same search and filters as the list, and the approval (once there is one) for a bulk export. */
+export const DIRECTORY_HEADERS = {
+  displayName: 'Name', username: 'Username', email: 'Email', mobile: 'Mobile', userType: 'Type',
+  departmentName: 'Department', projectName: 'Home project', roles: 'Roles', status: 'Status', lastLoginAt: 'Last sign-in',
+};
 export const parseUserExport = (b) => {
-  const body = parse(z.object({ q: z.string().max(100).default(''), filters: z.record(z.string(), z.string().max(100)).default({}), approvalId: z.number().int().positive().optional() }).strict(), b);
-  const list = parseUserList({ q: body.q, pageSize: '200', ...Object.fromEntries(Object.entries(body.filters).map(([k, v]) => [`filter[${k}]`, v])) });
-  return { list, approvalId: body.approvalId ?? null, filters: body.filters, q: body.q };
+  const body = parse(z.object({ columns: z.array(z.string().refine(key => Object.hasOwn(DIRECTORY_HEADERS, key))).min(1).max(10).optional(),
+    sort: z.string().max(200).optional(), q: z.string().max(100).default(''), filters: z.record(z.string(), z.string().max(100)).default({}), approvalId: z.number().int().positive().optional() }).strict(), b);
+  const list = parseUserList({ q: body.q, sort: body.sort, pageSize: '200', ...Object.fromEntries(Object.entries(body.filters).map(([k, v]) => [`filter[${k}]`, v])) });
+  return { list, columns: body.columns, sort: body.sort, approvalId: body.approvalId ?? null, filters: body.filters, q: body.q };
 };
 export const parseHistoryList = (q) => parseListQuery(q, { sortable: ['at'], filterable: ['result'], defaultSort: [{ column: 'at', dir: 'desc' }] });

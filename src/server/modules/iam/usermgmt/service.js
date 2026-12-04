@@ -11,7 +11,7 @@ import { hashToken, newToken, passwordProblems, userBlockers } from '../../../pl
 import { authzOf } from '../../../platform/authz/index.js';
 import { assignmentChain } from '../access/chains.js';
 import { toCsv } from '../../../platform/security/csv.js';
-import { normaliseEmail, normaliseMobile } from './validators.js';
+import { DIRECTORY_HEADERS, normaliseEmail, normaliseMobile } from './validators.js';
 import { parseImportCsv } from './import.js';
 
 export const INVITATION_DAYS = 7;
@@ -507,17 +507,25 @@ export function createUserAdminService({ db, identity, auth, approvals, orgServi
      * A CSV of the people the list shows (FR-08 of part 02.07). Above the threshold in the security settings the export waits for an
      * approved request; the CSV leaves only after the permission, size and approval checks, and the export is logged.
      */
-    exportUsers(actor, { list, approvalId, filters, q }) {
+    exportUsers(actor, { list, approvalId, filters, q, columns, sort }) {
       assertPermission(actor, 'iam.user.view');
       const total = service.list(actor, { ...list, limit: 1, offset: 0 }).meta.total;
-      const decision = exportGuard.authorize(actor, { report: 'users.csv', permission: 'iam.user.export', rows: total, personal: true, filters: { q, ...filters }, approvalId });
+      const scope = { q, ...filters, ...(columns ? { columns: columns.join(',') } : {}), ...(sort ? { sort } : {}) };
+      const decision = exportGuard.authorize(actor, { report: 'users.csv', permission: 'iam.user.export', rows: total, personal: true, filters: scope, approvalId });
       if (decision.status === 'APPROVAL_REQUIRED') return { status: 'APPROVAL_REQUIRED', rows: total, threshold: exportGuard.threshold(), request: decision.request };
       const rows = [];
       let csv;
       try {
         for (let offset = 0; offset < total; offset += 200) rows.push(...service.list(actor, { ...list, limit: 200, offset }).data);
-        csv = toCsv(['Username', 'Name', 'Employee code', 'Department', 'Status', 'Type', 'Roles', 'Last sign-in'], rows.map((u) => [u.username, u.displayName, u.employeeCode ?? '', u.departmentName ?? '', u.status, u.userType, u.roles.join(' '), u.lastLoginAt ?? '']));
-        transaction(db, () => exportGuard.complete(actor, { report: 'users.csv', format: 'csv', rows: total, filters: { q, ...filters }, personal: true, approvalId: decision.approvalId ?? null }));
+        if (columns) {
+          const cell = (u, key) => {
+            if (key === 'roles') return u.roles.join(' ');
+            if (key === 'status') return u.status.charAt(0) + u.status.slice(1).toLowerCase();
+            return u[key] ?? '';
+          };
+          csv = toCsv(columns.map(key => DIRECTORY_HEADERS[key]), rows.map(u => columns.map(key => cell(u, key))));
+        } else csv = toCsv(['Username', 'Name', 'Employee code', 'Department', 'Status', 'Type', 'Roles', 'Last sign-in'], rows.map((u) => [u.username, u.displayName, u.employeeCode ?? '', u.departmentName ?? '', u.status, u.userType, u.roles.join(' '), u.lastLoginAt ?? '']));
+        transaction(db, () => exportGuard.complete(actor, { report: 'users.csv', format: 'csv', rows: total, filters: scope, personal: true, approvalId: decision.approvalId ?? null }));
       } catch (err) { exportGuard.release(actor, decision.approvalId, err?.message); throw err; }
       return { status: 'OK', rows: total, csv };
     },

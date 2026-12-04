@@ -66,20 +66,26 @@ test('Users: invite, find, filter, save a view, import with row errors, hand ove
   await page.getByRole('button', { name: 'Create user' }).click();
   await expect(page.getByTestId(`user-row-u912345678${n}`)).toContainText('Invited');
 
+  const selectStatus = async (value) => {
+    const phone = page.viewportSize().width < 768;
+    if (phone) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.locator('select[aria-label="Status"]').selectOption(value);
+    if (phone) await page.getByRole('button', { name: 'Done', exact: true }).click();
+  };
   // search, filter, sort, columns, saved view, export
   await page.getByRole('searchbox', { name: 'Search users' }).fill('bela');
   await expect(page.getByTestId(`user-row-${anil}`)).toHaveCount(0);
   await expect(page.getByTestId(`user-row-u912345678${n}`)).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search users' }).fill('');
-  await page.locator('select[aria-label="Status"]').selectOption('ACTIVE');
+  await selectStatus('ACTIVE');
   await expect(page.getByRole('heading', { name: 'No users' })).toBeVisible();
   await expect(page.getByText('Nothing matches those filters.')).toBeVisible();
-  await page.locator('select[aria-label="Status"]').selectOption('INVITED');
+  await selectStatus('INVITED');
   await expect(page.getByTestId(`user-row-${anil}`)).toBeVisible();
   await page.getByRole('button', { name: 'Save view' }).click();
   await page.locator('dialog[open] input[name=name]').fill('Waiting to join');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await page.locator('select[aria-label="Status"]').selectOption('');
+  await selectStatus('');
   await page.getByLabel('Saved views').selectOption('Waiting to join');
   await expect(page.locator('select[aria-label="Status"]')).toHaveValue('INVITED');
   if (info.project.name === 'desktop') {
@@ -107,7 +113,7 @@ test('Users: invite, find, filter, save a view, import with row errors, hand ove
   await page.getByLabel('Send invitations after importing').uncheck();
   await page.getByRole('button', { name: 'Import 2 user(s)' }).click();
   await expect(page.getByTestId('users-notice')).toContainText('Imported 2 user(s) as Invited; 2 row(s) skipped');
-  await page.locator('select[aria-label="Status"]').selectOption('');
+  await selectStatus('');
   await expect(page.getByTestId(`user-row-chandra.${t}`)).toBeVisible();
   await expect(page.getByTestId(`user-row-esha.${t}`)).toBeVisible();
 

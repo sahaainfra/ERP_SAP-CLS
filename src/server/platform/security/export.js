@@ -32,7 +32,10 @@ export function createExportGuard({ db, approvals }) {
       const threshold = settings.get().settings.exports.personalApprovalThreshold;
       if (!personal || rows <= threshold) return { status: 'OK' };
       if (!approvalId) {
-        const open = db.prepare("SELECT id FROM core_change_requests WHERE company_id = ? AND type = 'bulk_personal_export' AND requested_by = ? AND status = 'SUBMITTED' AND is_active = 1 ORDER BY id DESC").all(actor.companyId, actor.user).find((r) => JSON.parse(db.prepare('SELECT payload_json FROM core_change_requests WHERE id = ?').get(r.id).payload_json).report === report);
+        const open = db.prepare("SELECT id, payload_json FROM core_change_requests WHERE company_id = ? AND type = 'bulk_personal_export' AND requested_by = ? AND status = 'SUBMITTED' AND is_active = 1 ORDER BY id DESC").all(actor.companyId, actor.user).find(r => {
+          const pending = JSON.parse(r.payload_json);
+          return pending.report === report && stable(pending.filters) === stable(filters);
+        });
         if (open) return { status: 'APPROVAL_REQUIRED', request: approvals.get(actor, open.id) };
         const request = approvals.submit(actor, {
           type: 'bulk_personal_export', title: `Export ${rows} people records (${report})`, targetType: 'export', targetId: 0, reason: `Bulk export of personal data: ${report}, ${rows} records`,

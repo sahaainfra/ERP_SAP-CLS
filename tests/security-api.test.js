@@ -327,7 +327,10 @@ test('FR-08 AC-06 an export needs its permission, neutralises formulas, is logge
   assert.equal(trail[0].changes.rows.new, 3);
   assert.ok((await api.call('GET', `${C}/security-events?type=export.sensitive`, SYS)).json.data.length >= 1);
   // above the threshold it waits for the HR manager or the director
-  securitySettingsOf(api.db).write(settingsWith({ exports: { personalApprovalThreshold: 2 } }), 'test');
+  securitySettingsOf(api.db).write(settingsWith({
+    exports: { personalApprovalThreshold: 2 },
+    rateLimits: { ...DEFAULT_SETTINGS.rateLimits, export: { ipPerMinute: 40, userPerMinute: 25 } },
+  }), 'test');
   const waiting = await exp(HR, { filters: { status: 'ACTIVE' } });
   assert.equal(waiting.status, 202, waiting.text);
   assert.equal(waiting.json.data.status, 'APPROVAL_REQUIRED');
@@ -336,6 +339,10 @@ test('FR-08 AC-06 an export needs its permission, neutralises formulas, is logge
   assert.deepEqual(waiting.json.data.request.chain, ['HRMGR|DIR']);
   assert.equal((await exp(HR, { filters: { status: 'ACTIVE' } })).json.data.request.id, reqId, 'asking again does not raise another');
   assert.equal((await exp(HR, { filters: { status: 'ACTIVE' }, approvalId: reqId })).status, 422, 'not approved yet');
+  const layout = { filters: { status: 'ACTIVE' }, columns: ['username', 'status'], sort: '-username' };
+  const directoryRequest = (await exp(HR, layout)).json.data.request.id;
+  assert.notEqual(directoryRequest, reqId, 'selected columns and order have their own approval');
+  assert.equal((await exp(HR, layout)).json.data.request.id, directoryRequest, 'the same layout reuses its pending request');
   const decide = (who) => api.call('POST', `${C}/change-requests/${reqId}/act`, { ...who, headers: key(), body: { action: 'approve', comment: 'needed for the audit' } });
   assert.equal((await decide(HR)).status, 403, 'the requester cannot approve');
   assert.equal((await decide({ roles: 'DIR', user: 'dir1' })).status, 200);
