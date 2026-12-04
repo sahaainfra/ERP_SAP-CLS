@@ -1,5 +1,5 @@
 .dead-letters :is(.btn, .link, select, input, summary) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .dead-letters summary {
   align-content: center;

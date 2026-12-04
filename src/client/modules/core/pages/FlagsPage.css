@@ -3,12 +3,12 @@
 }
 
 .feature-flags-page :is(button, select, input:not([type="checkbox"])) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .feature-flags-page .check {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
   display: flex;
   align-items: center;
 }

@@ -1,9 +1,9 @@
 .formula-registry :is(button, summary, select, input:not([type="checkbox"]), .check) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .formula-registry :is(button, select) {
-  min-width: 44px;
+  min-width: var(--erp-target-min);
 }
 
 .formula-registry summary {

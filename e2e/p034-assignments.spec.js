@@ -36,7 +36,7 @@ async function enter(page, co, role, url = path) {
   await page.goto(url);
 }
 
-test('P034 read-only assignments reconcile with server filters and preserve navigation', async ({ page, request }, info) => {
+test('AC-04 P034 read-only assignments reconcile with server filters and preserve navigation', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P034', info);
   await seed(request, co);
   const lookups = [];
@@ -76,7 +76,7 @@ test('P034 read-only assignments reconcile with server filters and preserve navi
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('P034 manager deep link, request retry and immediate end keep the selected company and page', async ({ page, request }, info) => {
+test('AC-06 P034 manager deep link, request retry and immediate end keep the selected company and page', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P034M', info);
   const user = await seed(request, co);
   // Exercise a linked person outside the initial option page, using the real detail endpoint.
@@ -114,7 +114,7 @@ test('P034 manager deep link, request retry and immediate end keep the selected 
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
 });
 
-test('P034 menu and direct access follow permission and company flag', async ({ page, request }, info) => {
+test('AC-05 P034 menu and direct access follow permission and company flag', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P034G', info);
   for (const [role, state] of [['ITADM', 'allowed'], ['PM', 'no-permission'], ['ITADM', 'flag-off']]) {
     if (state === 'flag-off') {

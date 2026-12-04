@@ -1,5 +1,5 @@
 .company-settings :is(input, select, textarea, button) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .company-settings fieldset,

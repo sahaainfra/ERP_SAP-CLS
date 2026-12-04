@@ -1,14 +1,14 @@
 .architecture-report .toc a {
   display: inline-flex;
   align-items: center;
-  min-width: 44px;
+  min-width: var(--erp-target-min);
   max-width: 100%;
 }
 
 .architecture-report .toc a,
 .architecture-report .btn,
 .architecture-report input[type="search"] {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .architecture-report .toolbar .field {

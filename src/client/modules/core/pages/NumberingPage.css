@@ -1,6 +1,6 @@
 .numbering-page :is(button, select, input:not([type="checkbox"]), .check) {
-  min-block-size: 44px;
-  min-inline-size: 44px;
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
 }
 
 .numbering-page .check {

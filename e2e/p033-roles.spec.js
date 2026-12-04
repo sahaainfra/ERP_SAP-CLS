@@ -18,7 +18,7 @@ async function draft(request, company, code, name) {
   return (await response.json()).data;
 }
 
-test('ITADM compares across pages and returns from a role to the audited result page', async ({ page, request }, info) => {
+test('AC-04 ITADM compares across pages and returns from a role to the audited result page', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P033', info);
   for (let n = 0; n < 26; n++) {
     const suffix = String(n).padStart(2, '0');
@@ -80,7 +80,7 @@ test('ITADM compares across pages and returns from a role to the audited result 
   await expect(page).toHaveURL(listUrl);
 });
 
-test('failed reads hide stale roles and exports; permission and company flag govern entry', async ({ page, context, request }, info) => {
+test('AC-05 failed reads hide stale roles and exports; permission and company flag govern entry', async ({ page, context, request }, info) => {
   const co = await isolatedCompany(request, 'P033R', info);
   await enter(page, co, 'ITADM');
   const button = page.getByRole('button', { name: 'Export CSV' });

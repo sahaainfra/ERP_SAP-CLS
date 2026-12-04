@@ -2,9 +2,9 @@
 .role-directory td a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
-@media (min-width: 768px) {
+@media (min-width: 48em) {
   .role-directory .role-sort { display: none; }
 }

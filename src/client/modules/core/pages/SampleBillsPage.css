@@ -1,7 +1,7 @@
 .sample-bills button,
 .sample-bills .dialog :is(input, select) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .sample-bills td {
@@ -9,6 +9,6 @@
 }
 
 .sample-bills .table-wrap:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: var(--erp-space-1) solid currentColor;
+  outline-offset: var(--erp-space-1);
 }

@@ -9,7 +9,7 @@
 .about-page :is(.about-migration-filters input, button) {
   box-sizing: border-box;
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .about-page .about-migration-table {
@@ -21,7 +21,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 767px) {
+@media (width < 48em) {
   .about-page .about-migration-filters {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -10,7 +10,7 @@ async function open(page, fixture, role, suffix = '') {
   await page.goto(path + suffix);
 }
 
-test('P038 records the IT administrator report in its role shell', async ({ page, request }, info) => {
+test('AC-04 P038 records the IT administrator report in its role shell', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P038', info);
   await open(page, fixture, 'ITADM');
   await expect(page.getByRole('heading', { name: 'No violations' })).toBeVisible();
@@ -19,7 +19,7 @@ test('P038 records the IT administrator report in its role shell', async ({ page
   await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(1);
 });
 
-test('P038 exports the filtered server page and logs its actual row count', async ({ page, request }, info) => {
+test('AC-03 P038 exports the filtered server page and logs its actual row count', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P038X', info);
   const raised = await request.post('/api/v1/iam/sod-rules', { headers: fixture.headers('SYSADM', 'test-maker'), data: {
     rule: { code: 'SOD-81', name: 'Expense conflict', description: 'Synthetic rule', kind: 'PERMISSION', severity: 'WARN', setA: ['claim.prepare'], setB: ['claim.verify'] },
@@ -57,7 +57,7 @@ test('P038 exports the filtered server page and logs its actual row count', asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('P038 retains a record and filters on reload and Back and recovers after a detail error', async ({ page, request }, info) => {
+test('AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P038D', info);
   const record = { id: 42, ruleId: 1, ruleCode: 'SOD-01', ruleName: 'Synthetic conflict', severity: 'WARN', user: 'sample-user', status: 'OPEN', source: 'TRANSACTION', outcome: 'WARNED', detail: { did: 'prepare', doing: 'approve' }, detectedAt: '2026-01-01T00:00:00Z' };
   await page.route('**/iam/sod-violations?**', route => route.fulfill({ json: {
@@ -85,7 +85,7 @@ test('P038 retains a record and filters on reload and Back and recovers after a 
   expect((await opener.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
 
-test('P038 checks denied menu and direct links and the company flag', async ({ page, request }, info) => {
+test('AC-04 P038 checks denied menu and direct links and the company flag', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P038F', info);
   await open(page, fixture, 'PM');
   await expect(page.getByTestId('no-permission')).toBeVisible();
@@ -100,7 +100,7 @@ test('P038 checks denied menu and direct links and the company flag', async ({ p
   await expect((await menu(tab)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });
 
-test('P038 sends only the remedy available to the signed-in role', async ({ page, request }, info) => {
+test('AC-04 P038 sends only the remedy available to the signed-in role', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P038A', info);
   const record = { id: 61, user: 'test-person', userId: 75, ruleCode: 'SOD-10', status: 'OPEN', source: 'ASSIGNMENT', detail: { a: ['prepare'], b: ['approve'] }, holdings: [{ role: 'CFO', assignmentId: 7, scopeType: 'COMPANY' }] };
   for (const role of ['SYSADM', 'AUD']) {
@@ -129,7 +129,7 @@ test('P038 sends only the remedy available to the signed-in role', async ({ page
   }
 });
 
-test('P038 restores the dormant account search after opening the user', async ({ page, request }, info) => {
+test('AC-03 P038 restores the dormant account search after opening the user', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P038U', info);
   const user = { id: 81, username: 'sample', displayName: 'Sample Person', days: 100, roles: ['EMP'], lifecycle: 'ACTIVE', neverSignedIn: true };
   await page.route('**/iam/dormant-accounts?**', route => route.fulfill({ json: {

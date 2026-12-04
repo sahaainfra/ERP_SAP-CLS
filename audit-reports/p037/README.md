@@ -1,5 +1,7 @@
 # P037 SoD Rules
 
+The P037–P040 integration refreshed this route’s nine [visual references](../../e2e/a0-visual.spec.js-snapshots) for light, dark and high contrast at 360, 768 and 1280 px. The measurements and approval status below describe the original audit. The integration review did not record a separate module-owner sign-off.
+
 The route is `/admin/sod/rules` in M-IAM. The baseline is `311a68e086f8d285acf5e35e38320a7ec5e805f9` and the implementation is `ef57d9f75661e4a31a9255ddf6f0ea557b318478`. The named prompt contract, standalone module contract and execution guide were unavailable in the checkout. The implementation follows the registered route, the existing list controls, the rule API and the W03 list floorplan.
 
 ITADM can open the route through the menu and by direct link with `iam.sod.view`. PM sees the permission state. Turning off `ff.iam.p0205` hides the menu entry and blocks the direct link. SYSADM uses the existing change request workflow, which requires independent approval by AUD or DIR. The route provides rule detail, history and the role simulation. Export is outside this route's current action set.

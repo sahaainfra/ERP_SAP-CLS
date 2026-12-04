@@ -1,5 +1,7 @@
 # P038 — SoD Violations
 
+The P037–P040 integration refreshed this route’s nine [visual references](../../e2e/a0-visual.spec.js-snapshots) for light, dark and high contrast at 360, 768 and 1280 px. The measurements and approval status below describe the original audit. The integration review did not record a separate module-owner sign-off.
+
 Route `/admin/sod/violations` belongs to M-IAM, W02. Baseline `311a68e086f8d285acf5e35e38320a7ec5e805f9`. Implementation `f7177aad1871d1738ea30fda78f1dbc9158201e6`.
 
 ITADM sees the menu entry and can open either report with `iam.sod.view` and `ff.iam.p0205` enabled. PM sees the denied state. Disabling the company flag hides the entry and blocks the direct route. The rule detail link retains its rule ID filter. The violations API supplies company-wide summary counts and separately filters and pages the records. CSV uses the visible page, original column order and escaping, and records the exported row count. The dormant report opens user details through the directory's registered `?user=` address when the reader has user-directory access.

@@ -1,11 +1,11 @@
 .holidays-page :is(button, select, input:not([type="file"]), label.btn) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 .holidays-page .toolbar {
   flex-wrap: wrap;
 }
 .holidays-page label.btn:focus-within {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: var(--erp-space-1) solid currentColor;
+  outline-offset: var(--erp-space-1);
 }

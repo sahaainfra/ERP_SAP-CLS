@@ -1,5 +1,7 @@
 # P040 — Elevation Approvals
 
+The P037–P040 integration refreshed this route’s nine [visual references](../../e2e/a0-visual.spec.js-snapshots) for light, dark and high contrast at 360, 768 and 1280 px. The measurements and approval status below describe the original audit. The integration review did not record a separate module-owner sign-off.
+
 Route `/admin/elevation-approvals` belongs to W02 / M-IAM. The implementation is `aeefdf24346be0a6e8e61deb98d60b857032ed35`. Its baseline is local P039 commit `3dc0d8a5bcda16a764217c1fadf84fc1cf0dc7a3`. Both routes share the elevation filters and detail component. P040 depends on P039 for integration.
 
 ## Behavior and access

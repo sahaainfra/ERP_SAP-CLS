@@ -1,6 +1,6 @@
 .financial-years-page :is(button, select, input[type="date"]) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 .financial-years-page .toolbar {
   flex-wrap: wrap;

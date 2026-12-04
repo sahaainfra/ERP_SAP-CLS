@@ -1,5 +1,6 @@
 // Starts the API in sign-in mode (AUTH_MODE=iam) on a fresh database for the sign-in E2E tests, with people to sign in as.
 // Desktop and mobile runs share the database, so each gets its own company and its own users (suffix d and m).
+import { PASSWORD } from '../e2e/iam-fixture-password.js';
 import { rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +21,7 @@ const db = openDatabase(config.databasePath);
 migrateUp(db);
 const identity = identityOf(db, { authSecret: config.authSecret ?? undefined, vaultKey: config.vaultKey ?? undefined });
 const users = createUserStore({ db, identity });
-export const PASSWORD = 'Excavator-Test-9-Pw'; // secret-scan:allow label text, not a credential
+export { PASSWORD } from '../e2e/iam-fixture-password.js';
 
 for (const [suffix, companyId] of [['d', 1], ['m', 2]]) {
   // connector codes are unique across the system, so the second company names its own in its policy
