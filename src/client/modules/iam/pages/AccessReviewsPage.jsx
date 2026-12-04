@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatDate, formatDateTime, toCsv } from '../../../platform/format.js';
 import { Field, FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
-import { useCampaign, useCampaignItems, useCampaigns, useCancelCampaign, useCloseCampaign, useDecideReview, useMyReviewItems, useReassignReview, useStartCampaign } from '../api/privileged.js';
+import { useCampaign, useCampaignItems, useCampaigns, useCancelCampaign, useCloseCampaign, useReassignReview, useStartCampaign } from '../api/privileged.js';
 import { useOrgTree } from '../api/org.js';
 import { useUsers } from '../api/users.js';
 import { StatusChip } from '../components/privilegedCommon.jsx';
@@ -234,84 +234,4 @@ export default function AccessReviewsPage({ session }) {
   );
 }
 
-/** The reviewer's worklist: certify or revoke each line, one by one or many at once. */
-export function MyAccessReviewPage() {
-  const t = useT('iam');
-  usePageTitle(t('accessReviews.myAccessReview'));
-  const [page, setPage] = useState(1);
-  const [decision, setDecision] = useState('PENDING');
-  const [picked, setPicked] = useState([]);
-  const [mode, setMode] = useState('CERTIFY');
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState(null);
-  const list = useMyReviewItems({ page, pageSize: 50, sort: 'user', filters: { decision } });
-  const decide = useDecideReview();
-  const dialog = useRef(null);
-  const rows = list.data?.data ?? [];
-  const open = (m) => { setMode(m); setError(null); dialog.current?.showModal(); };
-  const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const submit = async (ids, comment) => {
-    const out = await decide.mutateAsync({ ids, decision: mode, comment: comment || undefined });
-    setPicked([]);
-    setNotice(`${out.decided} line(s) ${mode === 'CERTIFY' ? 'certified' : 'marked to be revoked when the campaign closes'}.`);
-  };
-  return (
-    <section aria-labelledby="page-title">
-      <nav aria-label={t('accessReviews.breadcrumb')} className="breadcrumb">{t('accessReviews.myAccountAccessReview')}</nav>
-      <PageHeader id="page-title" title={t('accessReviews.myAccessReview')} />
-      {list.data?.campaigns?.length > 0 && <p className="muted">{t('accessReviews.openCertifyWhatIs', { v: list.data.campaigns.map((c) => `${c.code} (due ${formatDate(c.due_date)})`).join(', ') })}</p>}
-      <p role="status" className="notice" data-testid="myreview-notice">{notice}</p>
-      <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('accessReviews.decision')}</span>
-          <select aria-label={t('accessReviews.decision')} value={decision} onChange={(e) => { setDecision(e.target.value); setPage(1); setPicked([]); }}><option value="PENDING">{t('accessReviews.undecided')}</option><option value="">{t('accessReviews.allLines')}</option><option value="CERTIFY">{t('accessReviews.certified')}</option><option value="REVOKE">{t('accessReviews.toRevoke')}</option></select>
-        </label>
-        <button type="button" className="btn btn-primary" disabled={picked.length === 0} onClick={() => open('CERTIFY')}>{t('accessReviews.certifySelected', { pickedCount: picked.length ?? '' })})</button>
-        <button type="button" className="btn" disabled={picked.length === 0} onClick={() => open('REVOKE')}>{t('accessReviews.revokeSelected', { pickedCount: picked.length ?? '' })})</button>
-      </div>
-      <QueryState query={list} what="your review lines" permission="iam.review.decide" />
-      {list.data && rows.length === 0 && <div className="state"><h2>{t('accessReviews.nothingToReview')}</h2><p>{decision === 'PENDING' ? t('accessReviews.youHaveNoUndecided') : t('accessReviews.noLinesMatch')}</p></div>}
-      {rows.length > 0 && (
-        <>
-          <div className="table-wrap">
-            <table>
-              <caption className="sr-only">{t('accessReviews.accessToReview')}</caption>
-              <thead><tr><th><input type="checkbox" aria-label={t('accessReviews.selectAllLinesOn')} checked={rows.filter((r) => !r.appliedAt).every((r) => picked.includes(r.id))} onChange={(e) => setPicked(e.target.checked ? rows.filter((r) => !r.appliedAt).map((r) => r.id) : [])} /></th><th>{t('accessReviews.person')}</th><th>{t('accessReviews.role')}</th><th>{t('accessReviews.heldFor')}</th><th>{t('accessReviews.lastSignIn')}</th><th>{t('accessReviews.decision')}</th><th><span className="sr-only">{t('accessReviews.actions')}</span></th></tr></thead>
-              <tbody>
-                {rows.map((i) => (
-                  <tr key={i.id} data-testid={`review-line-${i.id}`}>
-                    <td data-label="Select"><input type="checkbox" aria-label={`Select ${i.roleCode} of ${i.user}`} checked={picked.includes(i.id)} onChange={() => toggle(i.id)} disabled={Boolean(i.appliedAt)} /></td>
-                    <td data-label="Person">{i.displayName} <span className="muted">({i.user})</span></td>
-                    <td data-label="Role"><code>{i.roleCode}</code> {i.roleName}{i.privileged ? " " + t('accessReviews.privileged') : ''}</td>
-                    <td data-label="Held for">{i.scope}</td>
-                    <td data-label="Last sign-in">{i.lastLoginAt ? formatDateTime(i.lastLoginAt) : t('accessReviews.never')}</td>
-                    <td data-label="Decision"><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td>
-                    <td data-label="Actions" className="actions">
-                      <button type="button" className="btn btn-small" aria-label={`Certify ${i.roleCode} of ${i.user}`} onClick={async () => { setMode('CERTIFY'); try { const out = await decide.mutateAsync({ ids: [i.id], decision: 'CERTIFY' }); setNotice(`${out.decided} line certified.`); } catch (err) { setNotice(errorInfo(err).form); } }}>{t('accessReviews.certify')}</button>
-                      <button type="button" className="btn btn-small" aria-label={`Revoke ${i.roleCode} of ${i.user}`} onClick={() => { setPicked([i.id]); open('REVOKE'); }}>{t('accessReviews.revoke')}</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="lines" />
-        </>
-      )}
-      <FormDialog
-        dialogRef={dialog}
-        title={`${mode === 'CERTIFY' ? 'Certify' : 'Revoke'} ${picked.length} line(s)`}
-        submitLabel={mode === 'CERTIFY' ? 'Certify' : 'Mark to revoke'}
-        error={error}
-        busy={decide.isPending}
-        reason={false}
-        onSubmit={async (f) => {
-          setError(null);
-          try { await submit(picked, String(f.get('comment') ?? '')); dialog.current?.close(); } catch (err) { setError(errorInfo(err)); }
-        }}
-      >
-        <Field label={mode === 'CERTIFY' ? t('accessReviews.commentOptional') : t('accessReviews.whyShouldThisAccess')} name="comment" error={error}><textarea name="comment" rows="2" maxLength={500} required={mode === 'REVOKE'} minLength={mode === 'REVOKE' ? 5 : undefined} /></Field>
-        {mode === 'REVOKE' && <p className="muted">{t('accessReviews.theAccessIsTaken')}</p>}
-      </FormDialog>
-    </section>
-  );
-}
+export { MyAccessReviewPage } from './MyAccessReviewPage.jsx';
