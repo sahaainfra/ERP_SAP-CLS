@@ -1,6 +1,6 @@
 .effective-permissions .toolbar :is(select, input, button) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
   max-width: 100%;
 }
 
