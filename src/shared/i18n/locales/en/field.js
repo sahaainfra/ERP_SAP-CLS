@@ -1,5 +1,9 @@
 // English text of the area `field` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  'scan.scope': 'Company {company}',
+  'scan.interrupted': 'Could not look up {code}',
+  'scan.offline': 'Reconnect to look up this code.',
+  'scan.retry': 'Retry lookup',
   'today.refresh': 'Refresh tasks',
   'today.scope': 'Company {company} · {date} (IST)',
   'today.cached': 'Showing the last loaded task counts.',

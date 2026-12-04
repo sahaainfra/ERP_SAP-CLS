@@ -1,5 +1,9 @@
 // हिन्दी पाठ of the area "field" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  'scan.scope': 'कंपनी {company}',
+  'scan.interrupted': '{code} की खोज पूरी नहीं हुई',
+  'scan.offline': 'इस कोड को खोजने के लिए फिर से कनेक्ट करें।',
+  'scan.retry': 'फिर से खोजें',
   'today.refresh': 'कार्य रीफ़्रेश करें',
   'today.scope': 'कंपनी {company} · {date} (IST)',
   'today.cached': 'पिछली बार लोड की गई कार्य संख्याएँ दिखाई गई हैं।',

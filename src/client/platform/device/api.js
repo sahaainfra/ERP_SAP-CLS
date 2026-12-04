@@ -15,4 +15,4 @@ export const useDeviceSettings = () => useQuery({
 });
 
 /** Resolve a scanned or typed code to the record it names. Resolves { status, ... } or rejects with the server's message. */
-export const resolveCode = async (code) => (await api.get(`/ui/qr/resolve?code=${encodeURIComponent(code)}`)).data;
+export const resolveCode = async (code, options) => (await api.get(`/ui/qr/resolve?code=${encodeURIComponent(code)}`, options)).data;

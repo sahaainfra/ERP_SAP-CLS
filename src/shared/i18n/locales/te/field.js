@@ -1,5 +1,9 @@
 // తెలుగు పాఠం of the area "field" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  'scan.scope': 'కంపెనీ {company}',
+  'scan.interrupted': '{code} కోసం శోధన పూర్తి కాలేదు',
+  'scan.offline': 'ఈ కోడ్ కోసం చూడటానికి మళ్లీ కనెక్ట్ అవ్వండి.',
+  'scan.retry': 'మళ్లీ వెతకండి',
   'today.refresh': 'పనులను తాజాపరచండి',
   'today.scope': 'కంపెనీ {company} · {date} (IST)',
   'today.cached': 'చివరిసారి లోడ్ చేసిన పనుల సంఖ్యలు కనిపిస్తున్నాయి.',
