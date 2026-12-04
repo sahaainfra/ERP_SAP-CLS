@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useAdminSessions, useAdminUsers, useLoginEvents, useRevokeAny, useSignOutUser, useUnlockUser } from '../api/index.js';
@@ -11,32 +13,54 @@ const RESULTS = {
 };
 const CHIP = { success: 'chip-pass', failure: 'chip-never', locked: 'chip-fail', mfa_failed: 'chip-never', suspicious: 'chip-fail', refresh_reuse: 'chip-fail', forced_logout: 'chip-never' };
 
-function History() {
+function useConfirmedPage(query, { page, update }) {
+  useAuditPageBounds(query, page, update);
+  const waiting = query.isPlaceholderData || (query.isSuccess && page > Math.max(1, query.data.meta.totalPages));
+  const confirmed = query.isSuccess && !waiting;
+  return { rows: confirmed ? query.data.data : [], confirmed, state: waiting ? { isPending: true } : query };
+}
+
+function History({ location }) {
   const t = useT('iam');
-  const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({ q: '', user: '', result: '', from: '', to: '' });
+  const { page, setPage, value } = location;
+  const filters = { q: value('q'), user: value('filter[user]'), result: value('filter[result]'), from: value('from'), to: value('to') };
   const events = useLoginEvents({ page, ...filters });
-  const set = (k) => (e) => { setFilters((f) => ({ ...f, [k]: e.target.value })); setPage(1); };
-  const rows = events.data?.data ?? [];
-  const exportCsv = () =>
-    downloadCsv('login-history.csv', toCsv(['When (IST)', 'User', 'Result', 'Address', 'Country', 'Device', 'Note'], rows.map((e) => [formatDateTime(e.at), e.user ?? '', RESULTS[e.result] ?? e.result, e.ip ?? '', e.country ?? '', e.device ?? '', e.reason ?? ''])));
+  const set = (key) => (event) => location.set(key, event.target.value);
+  const { rows, confirmed, state } = useConfirmedPage(events, location);
+  const exportCsv = () => {
+    const columns = ['When (IST)', 'User', 'Result', 'Address', 'Country', 'Device', 'Note'];
+    const values = rows.map((event) => [
+      formatDateTime(event.at), event.user ?? '', RESULTS[event.result] ?? event.result,
+      event.ip ?? '', event.country ?? '', event.device ?? '', event.reason ?? '',
+    ]);
+    const scope = new URLSearchParams();
+    for (const key of ['q', 'filter[user]', 'filter[result]', 'from', 'to']) {
+      if (value(key)) scope.set(key, value(key));
+    }
+    scope.set('page', String(page));
+    downloadCsv('login-history.csv', toCsv(columns, values), undefined, rows.length, Object.fromEntries(scope));
+  };
   return (
     <>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('loginHistory.search')}</span><input type="search" placeholder={t('loginHistory.searchUserAddressOr')} value={filters.q} onChange={set('q')} /></label>
-        <label className="field field-inline"><span className="sr-only">{t('loginHistory.user')}</span><input placeholder={t('loginHistory.exactUsername')} value={filters.user} onChange={set('user')} /></label>
-        <label className="field field-inline"><span className="sr-only">{t('loginHistory.result')}</span>
-          <select value={filters.result} onChange={set('result')}><option value="">{t('loginHistory.anyResult')}</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        </label>
-        <label className="field field-inline"><span>{t('loginHistory.from')}</span><input type="date" value={filters.from} onChange={set('from')} /></label>
-        <label className="field field-inline"><span>{t('loginHistory.to')}</span><input type="date" value={filters.to} onChange={set('to')} /></label>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('loginHistory.exportCsv')}</button>
+        <label className="field field-inline"><span className="sr-only">{t('loginHistory.search')}</span><input type="search" placeholder={t('loginHistory.searchUserAddressOr')} value={filters.q} maxLength={100} onChange={set('q')} /></label>
+        <AuditListFilters>
+          <div className="toolbar">
+            <label className="field field-inline"><span className="sr-only">{t('loginHistory.user')}</span><input placeholder={t('loginHistory.exactUsername')} value={filters.user} onChange={set('filter[user]')} /></label>
+            <label className="field field-inline"><span className="sr-only">{t('loginHistory.result')}</span>
+              <select value={filters.result} onChange={set('filter[result]')}><option value="">{t('loginHistory.anyResult')}</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+            </label>
+            <label className="field field-inline"><span>{t('loginHistory.from')}</span><input type="date" value={filters.from} onChange={set('from')} /></label>
+            <label className="field field-inline"><span>{t('loginHistory.to')}</span><input type="date" value={filters.to} onChange={set('to')} /></label>
+          </div>
+        </AuditListFilters>
+        <button type="button" className="btn" disabled={events.isFetching || rows.length === 0} onClick={exportCsv}>{t('loginHistory.exportCsv')}</button>
       </div>
-      <QueryState query={events} what="the login history" permission="iam.security.view" />
-      {events.data && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noSignInActivity')}</h2><p>{Object.values(filters).some(Boolean) ? t('loginHistory.nothingMatchesThoseFilters') : t('loginHistory.nobodyHasSignedIn')}</p></div>}
+      <QueryState query={state} what="the login history" permission="iam.security.view" />
+      {confirmed && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noSignInActivity')}</h2><p>{Object.values(filters).some(Boolean) ? t('loginHistory.nothingMatchesThoseFilters') : t('loginHistory.nobodyHasSignedIn')}</p></div>}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" tabIndex={0} aria-label={t('loginHistory.signInActivityNewest')}>
             <table>
               <caption className="sr-only">{t('loginHistory.signInActivityNewest')}</caption>
               <thead><tr><th>{t('loginHistory.whenIst')}</th><th>{t('loginHistory.user')}</th><th>{t('loginHistory.result')}</th><th>{t('loginHistory.address')}</th><th>{t('loginHistory.device')}</th><th>{t('loginHistory.note')}</th></tr></thead>
@@ -61,24 +85,24 @@ function History() {
   );
 }
 
-function Sessions({ canManage }) {
+function Sessions({ canManage, location }) {
   const t = useT('iam');
-  const [page, setPage] = useState(1);
+  const { page, setPage } = location;
   const sessions = useAdminSessions({ page });
   const revoke = useRevokeAny();
   const dialog = useRef(null);
   const [target, setTarget] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const rows = sessions.data?.data ?? [];
+  const { rows, confirmed, state } = useConfirmedPage(sessions, location);
   return (
     <>
       <p role="status" className="notice" data-testid="sessions-admin-notice">{notice}</p>
-      <QueryState query={sessions} what="active sessions" permission="iam.security.view" />
-      {sessions.data && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noActiveSessions')}</h2></div>}
+      <QueryState query={state} what="active sessions" permission="iam.security.view" />
+      {confirmed && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noActiveSessions')}</h2></div>}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" tabIndex={0} aria-label={t('loginHistory.activeSessionsOfThe')}>
             <table>
               <caption className="sr-only">{t('loginHistory.activeSessionsOfThe')}</caption>
               <thead><tr><th>{t('loginHistory.user')}</th><th>{t('loginHistory.device')}</th><th>{t('loginHistory.address')}</th><th>{t('loginHistory.signedIn')}</th><th>{t('loginHistory.lastActive')}</th><th /></tr></thead>
@@ -119,10 +143,10 @@ function Sessions({ canManage }) {
   );
 }
 
-function Users({ canManage }) {
+function Users({ canManage, location }) {
   const t = useT('iam');
-  const [page, setPage] = useState(1);
-  const [q, setQ] = useState('');
+  const { page, setPage } = location;
+  const q = location.value('userSearch');
   const users = useAdminUsers({ page, q });
   const signOut = useSignOutUser();
   const unlock = useUnlockUser();
@@ -130,15 +154,16 @@ function Users({ canManage }) {
   const [target, setTarget] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const rows = users.data?.data ?? [];
+  const { rows, confirmed, state } = useConfirmedPage(users, location);
   return (
     <>
-      <div className="toolbar"><label className="field field-inline"><span className="sr-only">{t('loginHistory.searchUsers')}</span><input type="search" placeholder={t('loginHistory.searchUsernameOrName')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label></div>
+      <div className="toolbar"><label className="field field-inline"><span className="sr-only">{t('loginHistory.searchUsers')}</span><input type="search" placeholder={t('loginHistory.searchUsernameOrName')} value={q} maxLength={100} onChange={(e) => location.set('userSearch', e.target.value)} /></label></div>
       <p role="status" className="notice" data-testid="users-notice">{notice}</p>
-      <QueryState query={users} what="users" permission="iam.security.view" />
+      <QueryState query={state} what="users" permission="iam.security.view" />
+      {confirmed && rows.length === 0 && <div className="state"><h2>{t('users.noUsers')}</h2></div>}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" tabIndex={0} aria-label={t('loginHistory.usersWithTheirSecond')}>
             <table>
               <caption className="sr-only">{t('loginHistory.usersWithTheirSecond')}</caption>
               <thead><tr><th>{t('loginHistory.user')}</th><th>{t('loginHistory.roles')}</th><th>{t('loginHistory.secondStep')}</th><th>{t('loginHistory.state')}</th><th className="num">{t('loginHistory.sessions')}</th><th>{t('loginHistory.lastSignIn')}</th><th /></tr></thead>
@@ -195,21 +220,35 @@ const TABS = [['history', 'Login history'], ['sessions', 'Active sessions'], ['u
 export default function LoginHistoryPage({ session }) {
   const t = useT('iam');
   usePageTitle(t('loginHistory.loginHistory'));
-  const [tab, setTab] = useState('history');
+  const location = useAuditListLocation();
+  const tab = TABS.find(([id]) => id === location.value('tab'))?.[0] ?? 'history';
   const canManage = can(session, 'iam.security.manage');
+  const selectTab = (id) => {
+    if (id !== tab) location.update({ tab: id === 'history' ? '' : id, page: 1 }, true);
+  };
+  const moveTabFocus = (event, index) => {
+    const count = TABS.length;
+    const next = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count, Home: 0, End: count - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const id = TABS[next][0];
+    selectTab(id);
+    document.getElementById(`tab-${id}`)?.focus();
+  };
   return (
-    <section aria-labelledby="page-title">
+    <section className="audit-list" aria-labelledby="page-title">
       <nav aria-label={t('loginHistory.breadcrumb')} className="breadcrumb">{t('loginHistory.administrationSecurityLoginHistory')}</nav>
       <PageHeader id="page-title" title={t('loginHistory.loginHistory')} subtitle={<>{t('loginHistory.whoSignedInFrom')}{' '}<Link to="/admin/security/policy">{t('loginHistory.authenticationPolicy')}</Link></>} />
       <div role="tablist" aria-label={t('loginHistory.securityViews')} className="actions">
-        {TABS.map(([id, label]) => (
-          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{label}</button>
+        {TABS.map(([id, label], index) => (
+          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} aria-controls="login-history-panel" tabIndex={tab === id ? 0 : -1}
+            onClick={() => selectTab(id)} onKeyDown={(event) => moveTabFocus(event, index)}>{label}</button>
         ))}
       </div>
-      <div role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'history' && <History />}
-        {tab === 'sessions' && <Sessions canManage={canManage} />}
-        {tab === 'users' && <Users canManage={canManage} />}
+      <div id="login-history-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === 'history' && <History location={location} />}
+        {tab === 'sessions' && <Sessions canManage={canManage} location={location} />}
+        {tab === 'users' && <Users canManage={canManage} location={location} />}
       </div>
     </section>
   );

@@ -213,13 +213,20 @@ test('Authentication Policy and Login History: a change is a request the other a
 
   await (await menu(page)).getByRole('link', { name: 'Login History' }).click();
   await expect(page.getByRole('heading', { name: 'Login History' })).toBeVisible();
+  const phone = page.viewportSize().width < 768;
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  const done = page.getByRole('button', { name: 'Done', exact: true });
+  if (phone) await filters.click();
   await page.getByPlaceholder('Exact username').fill(`watch-${s}`);
   await page.locator('#main select').first().selectOption('suspicious');
+  if (phone) await done.click();
   const row = page.getByTestId(/^event-/).first();
   await expect(row).toContainText(`watch-${s}`);
   await expect(row).toContainText(/new device.*new country.*impossible travel/);
+  if (phone) await filters.click();
   await page.locator('#main select').first().selectOption('');
   await page.getByPlaceholder('Exact username').fill(`lock-${s}`);
+  if (phone) await done.click();
   await expect(page.getByTestId(/^event-/).filter({ hasText: 'Locked' }).first()).toBeVisible();
 
   await page.getByRole('tab', { name: 'Active sessions' }).click();
