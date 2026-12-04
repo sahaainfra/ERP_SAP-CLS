@@ -837,6 +837,8 @@ export default {
   "projects.aDraftSiteTakes": "A draft site takes its geofence directly. After activation, a change needs approval with a reason.",
   "projects.theGeofenceOfAn": "The geofence of an active site changes only through an approved request (maker-checker). You can still draw a proposal and test coordinates.",
   "projects.projectsSites": "Projects & Sites",
+  "security.lastFactor": "Set up another second step before removing this one.",
+  "security.working": "Updating security settings…",
   "security.saveYourBackupCodes": "Save your backup codes",
   "security.eachWorksOnceIf": "Each works once if you lose your phone. They are shown only now.",
   "security.authenticatorApp": "Authenticator app",

@@ -837,6 +837,8 @@ export default {
   "projects.aDraftSiteTakes": "ड्राफ्ट साइट अपना जियोफ़ेंस सीधे लेती है। सक्रियण के बाद, बदलाव के लिए कारण सहित अनुमोदन चाहिए।",
   "projects.theGeofenceOfAn": "सक्रिय साइट का जियोफ़ेंस केवल अनुमोदित अनुरोध (मेकर-चेकर) से बदलता है। आप फिर भी प्रस्ताव बना सकते हैं और निर्देशांक जाँच सकते हैं।",
   "projects.projectsSites": "परियोजनाएँ और साइटें",
+  "security.lastFactor": "इसे हटाने से पहले दूसरा सत्यापन तरीका सेट करें।",
+  "security.working": "सुरक्षा सेटिंग अपडेट हो रही हैं…",
   "security.saveYourBackupCodes": "अपने बैकअप कोड सहेजें",
   "security.eachWorksOnceIf": "फ़ोन खो जाने पर हर कोड एक बार काम करता है। ये केवल अभी दिखाए जाते हैं।",
   "security.authenticatorApp": "ऑथेंटिकेटर ऐप",

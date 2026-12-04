@@ -1,0 +1,17 @@
+.account-security :is(button, input, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.account-security .form-grid .ff-summary {
+  grid-column: 1 / -1;
+}
+.account-security .field {
+  min-width: 0;
+}
+.account-security code {
+  overflow-wrap: anywhere;
+}
+.account-security .qr {
+  max-width: 100%;
+  height: auto;
+}
