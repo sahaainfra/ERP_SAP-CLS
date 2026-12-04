@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigation, useLaunchpad, useFieldToday, useFlagOn } from '../../platform/shell/api.js';
 import { flatPages } from '../../platform/shell/nav.js';
 import { useFormat, useLang, useT, labelIn } from '../../platform/i18n/index.js';
@@ -15,11 +16,33 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import { todayIst } from '../../platform/forms/dates.js';
 
 const go = (to) => (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   if (!confirmLeave()) return;
   window.history.pushState(null, '', to);
   window.dispatchEvent(new PopStateEvent('popstate'));
 };
+
+// Keep an open report current across Indian midnight and the greeting boundaries.
+function useFieldClock() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    let timer;
+    function sync() {
+      const time = Date.now();
+      setNow(time);
+      clearTimeout(timer);
+      timer = setTimeout(sync, 3_600_000 - ((time + 1_800_000) % 3_600_000));
+    }
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+  return now;
+}
 
 // the icon of each of today's task cards (part 166.3)
 const TASK_ICON = { approvals: 'erp.action.inbox', dpr: 'erp.group.projects', dprDraft: 'erp.action.edit', inspections: 'erp.kpi.quality', ncrs: 'erp.kpi.risk', observations: 'erp.kpi.safety', permits: 'erp.kpi.safety', gate: 'erp.group.supply' };
@@ -42,19 +65,25 @@ const taskLabel = (t, code) => ({
  */
 export default function FieldHomePage({ session }) {
   const nav = useNavigation();
-  const lp = useLaunchpad();
+  const v3 = useFlagOn('ff.field.p16603');
+  const lp = useLaunchpad(!v3);
   const online = useOnline();
   const queue = useSyncQueue();
   const low = useLowBandwidth();
   const language = useLang();
   const t = useT('field');
   const f = useFormat();
-  const v3 = useFlagOn('ff.field.p16603');
-  const today = useFieldToday(v3);
+  const syncEnabled = useFlagOn('ff.eng.p0415');
+  const now = useFieldClock();
+  const day = todayIst(now);
+  const today = useFieldToday(v3, { company: session?.companyId, user: session?.user, roles: session?.roles, day });
+  const report = today.isSuccess ? today.data : null;
+  const cards = report?.cards.filter(card => card.count > 0) ?? [];
+  const syncLabel = queue.length === 0 ? t('sync.none') : t('sync.notSent', { count: queue.length });
   const off = useOffline();
   // part 166.4 (CLS): the tiles and the location notice are drawn once today's cards have arrived (or failed), so the cards do not push them down
   const holdTiles = useFlagOn('ff.perf.p16604') && v3 && today.isPending && today.fetchStatus === 'fetching'; // never while offline (a paused query)
-  const pull = usePullToRefresh(async () => { await Promise.all([nav.refetch(), lp.refetch(), v3 ? today.refetch() : null]); });
+  const pull = usePullToRefresh(async () => { await Promise.all([nav.refetch(), v3 ? today.refetch() : lp.refetch()]); });
   const tiles = flatPages(nav.data).filter((p) => p.field).sort((a, b) => a.field.order - b.field.order);
   const text = (tile) => labelIn(tile.field, language);
   const pending = lp.data?.pending;
@@ -63,10 +92,10 @@ export default function FieldHomePage({ session }) {
   return (
     <section aria-labelledby="page-title" className={`field-home${v3 ? ' field-home-v3' : ''}`}>
       {v3 ? (
-        <PageHeader className="fh-band" testid="field-band" id="page-title" title={greeting(t, name)} meta={<span className="fh-eyebrow" data-testid="field-title">{t('title')}</span>} subtitle={t('greet.date', { date: f.date(today.data?.date ?? todayIst()) })}>
+        <PageHeader className="fh-band" testid="field-band" id="page-title" title={greeting(t, name, new Date(now))} meta={<span className="fh-eyebrow" data-testid="field-title">{t('title')}</span>} subtitle={t('greet.date', { date: f.date(day) })}>
           <ul className="fh-status" aria-label={t('status.aria')}>
             <li data-testid="field-online" data-online={online}><Icon name={online ? 'erp.state.sync' : 'erp.action.offline'} size={18} /> {online ? t('online') : t('offline')}</li>
-            <li data-testid="sync-count" data-count={queue.length}><Icon name="erp.action.inbox" size={18} /> <a href="/field/sync" title={t('sync.open')} onClick={go('/field/sync')}>{queue.length === 0 ? t('sync.none') : t('sync.notSent', { count: queue.length })}</a></li>
+            <li data-testid="sync-count" data-count={queue.length}><Icon name="erp.action.inbox" size={18} /> {syncEnabled ? <a href="/field/sync" title={t('sync.open')} onClick={go('/field/sync')}>{syncLabel}</a> : syncLabel}</li>
             <li data-testid="last-sync"><Icon name="erp.action.history" size={18} /> {off.lastSync ? t('sync.last', { time: f.dateTime(off.lastSync) }) : t('sync.never')}</li>
             {low.low && <li data-testid="field-lowbw"><Icon name="erp.action.info" size={18} /> {t('lowbw')}</li>}
           </ul>
@@ -85,12 +114,17 @@ export default function FieldHomePage({ session }) {
 
       {v3 && (
         <section aria-labelledby="fh-today" className="fh-today">
-          <h2 id="fh-today">{t('today.title')}</h2>
-          <QueryState query={today} what={t('today.what')} />
-          {today.data && today.data.cards.every((c) => c.count === 0) && <p className="muted" data-testid="field-today-none">{t('today.none')}</p>}
-          {today.data && (
+          <div className="fh-report-head">
+            <h2 id="fh-today">{t('today.title')}</h2>
+            <button type="button" className="btn" disabled={!online || today.isFetching} onClick={() => today.refetch()}>{t('today.refresh')}</button>
+          </div>
+          {report && <p className="muted small" data-testid="field-report-scope">{t('today.scope', { company: session.companyId, date: f.date(report.date) })}</p>}
+          {online && <QueryState query={today} what={t('today.what')} />}
+          {!online && <p role="status">{report ? t('today.cached') : t('today.offline')}</p>}
+          {report && cards.length === 0 && <p className="muted" data-testid="field-today-none">{report.cards.length ? t('today.none') : t('today.unavailable')}</p>}
+          {cards.length > 0 && (
             <ul className="fh-cards" aria-label={t('today.aria')}>
-              {today.data.cards.filter((c) => c.count > 0).map((c) => (
+              {cards.map((c) => (
                 <li key={c.code}>
                   <a href={c.route} onClick={go(c.route)} className="fh-card" data-testid={`field-today-${c.code}`} data-count={c.count}>
                     <Icon name={TASK_ICON[c.code] ?? 'erp.action.info'} size={24} />

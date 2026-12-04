@@ -56,3 +56,15 @@
 @media (max-width: 640px) {
   .field-home-v3 *, .field-home-v3 *::before, .field-home-v3 *::after { transition-property: opacity, transform !important; box-shadow: none !important; }
 }
+
+.field-home-v3 .fh-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--erp-space-2);
+}
+.field-home-v3 .fh-report-head .btn {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}

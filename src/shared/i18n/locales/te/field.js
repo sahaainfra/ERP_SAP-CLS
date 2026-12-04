@@ -1,5 +1,10 @@
 // తెలుగు పాఠం of the area "field" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  'today.refresh': 'పనులను తాజాపరచండి',
+  'today.scope': 'కంపెనీ {company} · {date} (IST)',
+  'today.cached': 'చివరిసారి లోడ్ చేసిన పనుల సంఖ్యలు కనిపిస్తున్నాయి.',
+  'today.offline': 'పనుల సంఖ్యలను లోడ్ చేయడానికి మళ్లీ కనెక్ట్ అవ్వండి.',
+  'today.unavailable': 'పనుల సంఖ్యలు అందుబాటులో లేవు.',
     "punch.selfieConsent": "హాజరు పరిశీలన కోసం ఈ పంచ్‌కు నా ఫోటో జత చేయడానికి అంగీకరిస్తున్నాను. {months} నెలల తర్వాత సెల్ఫీ లింక్ తొలగిస్తారు.",
     "punch.consentRequired": "సెల్ఫీ జత చేసే ముందు హాజరు ఫోటో నోటీసుకు అంగీకరించండి.",
     "punch.liveSelfie": "లైవ్ సెల్ఫీ కోసం మంచి వెలుతురులో కెమెరా వైపు చూసి ఈ పంచ్ కోసం కొత్త ఫోటో తీయండి.",

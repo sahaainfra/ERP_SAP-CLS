@@ -19,7 +19,7 @@ export function createFieldToday({ db, approvals }) {
   const count = (sql, params) => db.prepare(sql).get(params).n;
 
   /** [code, permission, route, count(actor)]: the order is the order of the cards. */
-  /** @type {Array<[string, string, string, (actor: any) => number | null]>} */
+  /** @type {Array<[string, string, string, (actor: any, date: string) => number | null]>} */
   const SOURCES = [
     ['approvals', 'self', '/field/approvals', (actor) => {
       const wf = widgetRegistry.get('workflow.inbox');
@@ -28,12 +28,12 @@ export function createFieldToday({ db, approvals }) {
       try { n += Number(approvals.awaitingCount(actor) ?? 0); } catch { /* the request engine is switched off */ }
       return n;
     }],
-    ['dpr', 'site.dpr.create', '/site/dpr-entry', (actor) => {
+    ['dpr', 'site.dpr.create', '/site/dpr-entry', (actor, date) => {
       const svc = siteOf(db);
       if (!svc) return null;
       const sites = svc.dpr.dprs.sites(actor).filter((s) => s.canCreate);
       if (!sites.length) return 0;
-      const sent = new Set(db.prepare("SELECT dpr_site_id AS s FROM site_dprs WHERE company_id = ? AND dpr_date = ? AND status IN ('SUBMITTED', 'APPROVED') AND deleted_at IS NULL").all(actor.companyId, todayIST()).map((r) => r.s));
+      const sent = new Set(db.prepare("SELECT dpr_site_id AS s FROM site_dprs WHERE company_id = ? AND dpr_date = ? AND status IN ('SUBMITTED', 'APPROVED') AND deleted_at IS NULL").all(actor.companyId, date).map((r) => r.s));
       return sites.filter((s) => !sent.has(s.id)).length;
     }],
     ['dprDraft', 'site.dpr.create', '/site/dprs', (actor) => (has(db, 'site_dprs')
@@ -53,15 +53,16 @@ export function createFieldToday({ db, approvals }) {
 
   /** The task cards of the person: { date, cards: [{ code, count, route }] }; a card the person may not see, or whose module is off, is left out. */
   function today(actor) {
+    const date = todayIST();
     const cards = [];
     for (const [code, permission, route, fn] of SOURCES) {
       if (permission !== 'self' && !hasPermissionAnywhere(actor, permission)) continue;
       let n;
-      try { n = fn(actor); } catch { n = null; } // a module that is switched off or not migrated for this company: no card, never a wrong figure
+      try { n = fn(actor, date); } catch { n = null; } // a module that is switched off or not migrated for this company: no card, never a wrong figure
       if (n === null || n === undefined) continue;
       cards.push({ code, count: n, route });
     }
-    return { date: todayIST(), cards };
+    return { date, cards };
   }
 
   return { today, SOURCES: SOURCES.map(([code, permission, route]) => ({ code, permission, route })) };
