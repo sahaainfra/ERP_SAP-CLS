@@ -1,0 +1,9 @@
+.advanced-search-page :is(button, summary, input, select, .srch-row a) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+.advanced-search-page .srch-title {
+  display: block;
+  align-content: center;
+}
