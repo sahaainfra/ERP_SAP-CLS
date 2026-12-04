@@ -4,7 +4,7 @@
 }
 
 .dd .dd-import:focus-within {
-  outline: var(--erp-focus-ring, 2px solid currentColor);
+  outline: var(--erp-space-1) solid var(--erp-color-border-focus);
 }
 
 .dd :is(.dd-pending li, .dd-request, .table-scroll) {

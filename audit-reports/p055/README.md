@@ -26,7 +26,7 @@ The production build, TypeScript, scoped ESLint and generated page audit passed.
 
 ## Visual checkpoint
 
-All nine SUPADM captures exceeded the existing 1% pixel tolerance. The next dependency is module-owner review of the linked candidates.
+All nine SUPADM captures exceeded the existing 1% pixel tolerance. Following the request to complete and merge the pending work, the linked captures were adopted as the new Dashboard Designer references.
 
 | Theme | 360 px | 768 px | 1280 px |
 | --- | --- | --- | --- |

@@ -312,7 +312,7 @@ test('FR-05 on a phone a list row is swiped to show its actions, and a pull down
   expect(errors).toEqual([]);
 });
 
-test('P057 a project manager can revisit a scanned request from this session', async ({ browser, request }, info) => {
+test('FR-04 P057 a project manager can revisit a scanned request from this session', async ({ browser, request }, info) => {
   const w = await world(request, 'P57' + info.project.name[0].toUpperCase());
   const page = await as(browser, info, w.company, 'PM', 'scan-pm', '/field/scan');
   const typed = page.getByTestId('scan-typed');
@@ -336,7 +336,7 @@ test('P057 a project manager can revisit a scanned request from this session', a
   await expect(page.getByRole('heading', { name: w.request.docNo })).toBeVisible();
 });
 
-test('P057 history follows the company, person and roles and the scanner follows the company flag', async ({ page, request }, info) => {
+test('FR-04 P057 history follows the company, person and roles and the scanner follows the company flag', async ({ page, request }, info) => {
   const first = await world(request, 'P57A' + info.project.name[0].toUpperCase());
   const second = await world(request, 'P57B' + info.project.name[0].toUpperCase());
   const pm = { company: String(first.company), user: 'scan-owner', roles: 'PM' };
@@ -366,7 +366,7 @@ test('P057 history follows the company, person and roles and the scanner follows
   await expect((await menu(page)).locator('a[href="/field/scan"]')).toHaveCount(0);
 });
 
-test('P057 a photo lookup can be retried after reconnecting', async ({ browser, request }, info) => {
+test('FR-04 P057 a photo lookup can be retried after reconnecting', async ({ browser, request }, info) => {
   const w = await world(request, 'P57R' + info.project.name[0].toUpperCase());
   const page = await as(browser, info, w.company, 'PM', 'field-photo-pm', '/field/scan', { init: () => {
     window.BarcodeDetector = class {
@@ -406,7 +406,7 @@ test('P057 a photo lookup can be retried after reconnecting', async ({ browser, 
   await expect(page).toHaveURL(/\/field$/);
 });
 
-test('P057 an ambiguous lookup opens only the selected match', async ({ page, request }, info) => {
+test('FR-04 P057 an ambiguous lookup opens only the selected match', async ({ page, request }, info) => {
   const w = await world(request, 'P57M' + info.project.name[0].toUpperCase());
   const headers = H('PM', w.company, 'scan-pm');
   const res = await request.get('/api/v1/ui/qr/resolve', { headers, params: { code: w.request.docNo } });
