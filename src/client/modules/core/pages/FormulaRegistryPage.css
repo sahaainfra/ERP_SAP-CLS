@@ -1,0 +1,16 @@
+.formula-registry :is(button, summary, select, input:not([type="checkbox"]), .check) {
+  min-height: 44px;
+}
+
+.formula-registry :is(button, select) {
+  min-width: 44px;
+}
+
+.formula-registry summary {
+  align-content: center;
+}
+
+.formula-registry .dialog :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}

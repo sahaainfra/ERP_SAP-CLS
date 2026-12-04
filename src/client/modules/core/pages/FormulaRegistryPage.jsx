@@ -10,6 +10,8 @@ import { Field, FormDialog, Link, QueryState, can, downloadCsv, errorInfo, navig
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
+import './FormulaRegistryPage.css';
+
 const POLICIES = [['half_up', 'Half up (commercial)'], ['bankers', "Banker's (half even, statutory)"], ['down', 'Down'], ['up', 'Up']];
 const OWNERS = ['boq', 'billing', 'stores', 'tax', 'payroll', 'finance', 'projects', 'core'];
 const STATE_CHIP = { current: 'chip-on', future: 'chip-status-soft-closed', past: 'chip-off', draft: 'chip-status-soft-closed', shadow: 'chip-status-open', retired: 'chip-off' };
@@ -49,13 +51,16 @@ function VersionFields({ base, error, withCode = false }) {
 }
 
 /** Turn the form into the API body; JSON fields that do not parse are reported at the field. */
-function readVersionForm(f, withCode) {
+function readVersionForm(f, withCode, t) {
   const fieldErrors = {};
   const parse = (name) => {
     try {
-      return JSON.parse(String(f.get(name)) || '[]');
+      const value = JSON.parse(String(f.get(name)) || '[]');
+      if (!Array.isArray(value)) fieldErrors[name] = t('formulaRegistry.jsonArray');
+      else if (name === 'outputs' && !value.length) fieldErrors[name] = t('formulaRegistry.outputRequired');
+      return value;
     } catch {
-      fieldErrors[name] = 'This is not valid JSON.';
+      fieldErrors[name] = t('formulaRegistry.invalidJson');
       return [];
     }
   };
@@ -97,9 +102,9 @@ function TestBench({ code, version }) {
             {i.allowed ? (
               <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">{t('formulaRegistry.select')}</option>{i.allowed.map((a) => <option key={a}>{a}</option>)}</select>
             ) : i.type === 'boolean' ? (
-              <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">{t('formulaRegistry.select')}</option><option>{t('formulaRegistry.true')}</option><option>{t('formulaRegistry.false')}</option></select>
+              <select value={values[i.name] ?? ''} onChange={set(i.name)} data-testid={`bench-${i.name}`}><option value="">{t('formulaRegistry.select')}</option><option value="true">{t('formulaRegistry.true')}</option><option value="false">{t('formulaRegistry.false')}</option></select>
             ) : (
-              <input value={values[i.name] ?? ''} onChange={set(i.name)} inputMode="decimal" data-testid={`bench-${i.name}`} />
+              <input value={values[i.name] ?? ''} onChange={set(i.name)} inputMode={i.type === 'string' ? 'text' : 'decimal'} data-testid={`bench-${i.name}`} />
             )}
           </Field>
         ))}
@@ -127,6 +132,7 @@ function Units({ canManage }) {
   const remove = useRemoveConversion();
   const [bench, setBench] = useState({ quantity: '100', from: 'BAG', to: 'MT', itemCode: '' });
   const [error, setError] = useState(null);
+  const [addError, setAddError] = useState(null);
   const [notice, setNotice] = useState('');
   const dialog = useRef(null);
   const codes = uoms.data?.map((u) => u.code) ?? [];
@@ -140,38 +146,40 @@ function Units({ canManage }) {
     }
   };
   const add = async (f) => {
-    setError(null);
+    setAddError(null);
     try {
       await create.mutateAsync({ from: String(f.get('from')), to: String(f.get('to')), factor: String(f.get('factor')), itemCode: String(f.get('itemCode')) || undefined, reason: String(f.get('reason')) });
       dialog.current?.close();
       setNotice('Conversion added.');
     } catch (err) {
-      setError(errorInfo(err));
+      setAddError(errorInfo(err));
     }
   };
   return (
     <details className="card" data-testid="units-panel">
       <summary><strong>{t('formulaRegistry.unitsOfMeasureAnd')}</strong></summary>
       <p className="muted small">{t('formulaRegistry.anItemSpecificFactor')}</p>
+      <QueryState query={uoms} what="units of measure" permission="core.calc.view" />
       <form onSubmit={run} className="row" aria-label={t('formulaRegistry.convertUnits')}>
         <Field label={t('formulaRegistry.quantity')} name="quantity" error={error}><input value={bench.quantity} onChange={(e) => setBench({ ...bench, quantity: e.target.value })} inputMode="decimal" /></Field>
         <Field label={t('formulaRegistry.from')} name="from" error={error}><select value={bench.from} onChange={(e) => setBench({ ...bench, from: e.target.value })} data-testid="conv-from">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
         <Field label={t('formulaRegistry.to')} name="to" error={error}><select value={bench.to} onChange={(e) => setBench({ ...bench, to: e.target.value })} data-testid="conv-to">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
         <Field label={t('formulaRegistry.itemCodeOptional')} name="itemCode" error={error}><input value={bench.itemCode} onChange={(e) => setBench({ ...bench, itemCode: e.target.value })} data-testid="conv-item" /></Field>
-        <button type="submit" className="btn btn-primary" disabled={convert.isPending}>{t('formulaRegistry.convert')}</button>
+        <button type="submit" className="btn btn-primary" disabled={convert.isPending || !codes.length}>{convert.isPending ? t('formulaRegistry.calculating') : t('formulaRegistry.convert')}</button>
       </form>
       {error && <p className="field-error" role="alert">{error.form}</p>}
       {convert.data && !error && (
         <p data-testid="conv-result" role="status">
-          <strong>{convert.data.result}</strong> {bench.to}
+          <strong>{convert.data.result}</strong> {convert.variables.to}
           <span className="muted small">{' '}{t('formulaRegistry.via')}{' '}{convert.data.path.length === 0 ? t('formulaRegistry.noConversionNeeded') : convert.data.path.map((p) => `${p.from} x ${p.factor} = ${p.to} (${p.source})`).join(', then ')}</span>
         </p>
       )}
       <div className="toolbar">
         <label className="field field-inline"><span>{t('formulaRegistry.showFactorsForItem')}</span><input value={item} onChange={(e) => setItem(e.target.value)} placeholder={t('formulaRegistry.allGenericFactors')} /></label>
-        <button type="button" className="btn" disabled={!canManage} title={canManage ? '' : t('formulaRegistry.needsCoreCalcManage')} onClick={() => { setError(null); dialog.current?.showModal(); }}>{t('formulaRegistry.addConversion')}</button>
+        <button type="button" className="btn" disabled={!canManage || !codes.length} title={canManage ? '' : t('formulaRegistry.needsCoreCalcManage')} onClick={() => { setAddError(null); dialog.current?.showModal(); }}>{t('formulaRegistry.addConversion')}</button>
       </div>
       <p role="status" className="notice">{notice}</p>
+      {remove.isError && <p role="alert" className="field-error">{remove.error.message}</p>}
       <QueryState query={conversions} what="conversions" permission="core.calc.view" />
       {conversions.data && (
         <div className="table-wrap">
@@ -183,18 +191,18 @@ function Units({ canManage }) {
                 <tr key={c.id}>
                   <td data-label="1 of">{c.from}</td><td data-label="equals" className="num">{c.factor}</td><td data-label="of">{c.to}</td>
                   <td data-label="Applies to"><span className={`chip ${c.scope === 'item' ? 'chip-status-open' : 'chip-off'}`}>{c.scope === 'item' ? c.itemCode : t('formulaRegistry.everyItem')}</span></td>
-                  <td>{canManage && <button type="button" className="link" onClick={() => remove.mutate(c.id)} aria-label={`Remove ${c.from} to ${c.to} for ${c.itemCode ?? 'every item'}`}>{t('formulaRegistry.remove')}</button>}</td>
+                  <td>{canManage && <button type="button" className="link" disabled={remove.isPending} onClick={() => remove.mutate(c.id)} aria-label={`Remove ${c.from} to ${c.to} for ${c.itemCode ?? 'every item'}`}>{t('formulaRegistry.remove')}</button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <FormDialog dialogRef={dialog} title={t('formulaRegistry.addAConversionFactor')} error={error} busy={create.isPending} submitLabel="Add" onSubmit={add}>
-        <Field label={t('formulaRegistry.fromUnit')} name="from" error={error}><select name="from">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
-        <Field label={t('formulaRegistry.toUnit')} name="to" error={error}><select name="to">{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
-        <Field label={t('formulaRegistry.n1FromUnitEquals')} name="factor" error={error} hint="for example 50 for 1 BAG = 50 KG"><input name="factor" required inputMode="decimal" /></Field>
-        <Field label={t('formulaRegistry.itemCodeLeaveEmpty')} name="itemCode" error={error}><input name="itemCode" maxLength={40} /></Field>
+      <FormDialog dialogRef={dialog} title={t('formulaRegistry.addAConversionFactor')} error={addError} busy={create.isPending} submitLabel="Add" onSubmit={add}>
+        <Field label={t('formulaRegistry.fromUnit')} name="from" error={addError}><select name="from" defaultValue={bench.from}>{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.toUnit')} name="to" error={addError}><select name="to" defaultValue={bench.to}>{codes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label={t('formulaRegistry.n1FromUnitEquals')} name="factor" error={addError} hint="for example 50 for 1 BAG = 50 KG"><input name="factor" required inputMode="decimal" /></Field>
+        <Field label={t('formulaRegistry.itemCodeLeaveEmpty')} name="itemCode" error={addError}><input name="itemCode" maxLength={40} /></Field>
       </FormDialog>
     </details>
   );
@@ -216,37 +224,51 @@ export default function FormulaRegistryPage({ session }) {
   const startShadow = useStartShadow();
   const stopShadow = useStopShadow();
   const requestActivation = useRequestActivation();
-  const [dialogKind, setDialogKind] = useState('formula');
+  const [editor, setEditor] = useState({ kind: 'formula', base: null });
+  const dialogKind = editor.kind;
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const formDialog = useRef(null);
   const reasonDialog = useRef(null);
   const [reasonAction, setReasonAction] = useState(null);
 
-  const formulas = list.data?.data ?? [];
+  const formulas = list.isSuccess && !list.isPlaceholderData ? list.data.data : [];
   const versions = detail.data?.versions ?? [];
   const selected = useMemo(() => versions.find((v) => v.version === versionNo) ?? versions.find((v) => v.state === 'current') ?? versions[0] ?? null, [versions, versionNo]);
 
   const openForm = (kind) => {
-    setDialogKind(kind);
+    setEditor({ kind, base: kind === 'formula' ? null : selected });
     setError(null);
     formDialog.current?.showModal();
   };
   const submitForm = async (f) => {
     setError(null);
-    const { body, fieldErrors } = readVersionForm(f, dialogKind === 'formula');
-    if (Object.keys(fieldErrors).length) return setError({ form: 'Please correct the highlighted fields.', fields: fieldErrors });
+    const { body, fieldErrors } = readVersionForm(f, dialogKind === 'formula', t);
+    const firstInvalid = Object.keys(fieldErrors)[0];
+    if (firstInvalid) {
+      setError({ form: t('formulaRegistry.correctFields'), fields: fieldErrors });
+      formDialog.current.querySelector(`[name="${firstInvalid}"]`)?.focus();
+      return;
+    }
     try {
       let out;
       if (dialogKind === 'formula') out = await createFormula.mutateAsync(body);
       else if (dialogKind === 'version') out = await createVersion.mutateAsync({ code, ...body });
-      else out = await updateVersion.mutateAsync({ code, versionNo: selected.version, rowVersion: selected.rowVersion, ...body });
+      else out = await updateVersion.mutateAsync({ code, versionNo: editor.base.version, rowVersion: editor.base.rowVersion, ...body });
       formDialog.current?.close();
       setCode(out.code);
       setVersionNo(out.version);
       setNotice(`Version ${out.version} of ${out.code} saved as a draft. Add tests, try it on the bench, compare it in shadow mode, then ask for activation.`);
     } catch (err) {
-      setError(errorInfo(err));
+      const failure = errorInfo(err);
+      // The engine reports expression problems under "formula" and schema errors under nested JSON paths.
+      const fields = {};
+      for (const [path, message] of Object.entries(failure.fields)) {
+        const field = path === 'formula' ? 'expression' : path.split(/[.[]/)[0];
+        fields[field] ??= message;
+      }
+      setError({ ...failure, fields });
+      formDialog.current.querySelector('form')?.elements.namedItem(Object.keys(fields)[0])?.focus();
     }
   };
   const askReason = (kind) => {
@@ -270,10 +292,10 @@ export default function FormulaRegistryPage({ session }) {
     }
   };
   const exportCsv = () =>
-    downloadCsv('formulas.csv', toCsv(['Code', 'Description', 'Owner', 'Financial', 'Current version', 'Latest version', 'Rounding'], formulas.map((f) => [f.code, f.description, f.ownerModule, f.financial ? 'Yes' : 'No', f.currentVersion ?? '', f.latestVersion, f.roundingPolicy])));
+    downloadCsv('formulas.csv', toCsv(['Code', 'Description', 'Owner', 'Financial', 'Current version', 'Latest version', 'Rounding'], formulas.map((f) => [f.code, f.description, f.ownerModule, f.financial ? 'Yes' : 'No', f.currentVersion ?? '', f.latestVersion, f.roundingPolicy])), undefined, formulas.length);
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="formula-registry" aria-labelledby="page-title">
       <nav aria-label={t('formulaRegistry.breadcrumb')} className="breadcrumb">{t('formulaRegistry.administrationCalculationsFormulaRegistry')}</nav>
       <PageHeader id="page-title" title={t('formulaRegistry.formulaRegistry')} actions={<><Link to="/admin/formulas/shadow">{t('formulaRegistry.shadowComparison')}</Link><button type="button" className="btn" onClick={exportCsv} disabled={formulas.length === 0}>{t('formulaRegistry.exportCsv')}</button><button type="button" className="btn btn-primary" disabled={!canManage} title={canManage ? '' : t('formulaRegistry.needsCoreCalcManage2')} onClick={() => openForm('formula')}>{t('formulaRegistry.newFormula')}</button></>} subtitle={t('formulaRegistry.everyBusinessCalculationIs')} />
       <p role="status" className="notice">{notice}</p>
@@ -282,8 +304,8 @@ export default function FormulaRegistryPage({ session }) {
         <label className="field field-inline"><span className="sr-only">{t('formulaRegistry.searchFormulas')}</span><input type="search" placeholder={t('formulaRegistry.searchCodeOrDescription')} value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <label className="field field-inline"><span>{t('formulaRegistry.owner')}</span><select value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">{t('formulaRegistry.all')}</option>{OWNERS.map((o) => <option key={o}>{o}</option>)}</select></label>
       </div>
-      <QueryState query={list} what="the formula registry" permission="core.calc.view" />
-      {list.data && formulas.length === 0 && <div className="state"><h2>{t('formulaRegistry.noFormulasMatch')}</h2><p>{q || owner ? t('formulaRegistry.nothingMatchesThoseFilters') : t('formulaRegistry.noFormulaIsRegistered')}</p>{(q || owner) && <button type="button" className="btn" onClick={() => { setQ(''); setOwner(''); }}>{t('formulaRegistry.clearFilters')}</button>}</div>}
+      <QueryState query={list.isPlaceholderData ? { isPending: true } : list} what="the formula registry" permission="core.calc.view" />
+      {list.isSuccess && !list.isPlaceholderData && formulas.length === 0 && <div className="state"><h2>{t('formulaRegistry.noFormulasMatch')}</h2><p>{q || owner ? t('formulaRegistry.nothingMatchesThoseFilters') : t('formulaRegistry.noFormulaIsRegistered')}</p>{(q || owner) && <button type="button" className="btn" onClick={() => { setQ(''); setOwner(''); }}>{t('formulaRegistry.clearFilters')}</button>}</div>}
       {formulas.length > 0 && (
         <div className="table-wrap">
           <table>
@@ -373,7 +395,7 @@ export default function FormulaRegistryPage({ session }) {
         submitLabel="Save draft"
         onSubmit={submitForm}
       >
-        <VersionFields key={`${dialogKind}-${code}-${selected?.version}`} base={dialogKind === 'formula' ? null : selected} error={error} withCode={dialogKind === 'formula'} />
+        <VersionFields key={`${dialogKind}-${code}-${editor.base?.version}-${editor.base?.rowVersion}`} base={editor.base} error={error} withCode={dialogKind === 'formula'} />
       </FormDialog>
 
       <FormDialog
