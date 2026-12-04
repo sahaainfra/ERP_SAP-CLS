@@ -1,0 +1,15 @@
+.assignments-page :is(button, select, input:not([type="checkbox"]), .card a) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.assignments-page .card a,
+.assignments-page fieldset label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.assignments-page td {
+  overflow-wrap: anywhere;
+}
