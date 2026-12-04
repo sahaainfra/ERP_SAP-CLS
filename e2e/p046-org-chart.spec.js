@@ -47,7 +47,7 @@ test('HRMGR reviews a version conflict, submits once, and retries a failed undo'
   await expect(dialog.getByRole('button', { name: 'Try again' })).toBeVisible();
   await page.unroute(treeUrl);
   await dialog.getByRole('button', { name: 'Try again' }).click();
-  await expect(dialog.getByRole('alert')).toContainText('This unit changed');
+  await expect(dialog.getByRole('alert').filter({ hasText: 'This unit changed' })).toBeVisible();
   await expect(parent).toHaveValue(String(fin.id));
   await page.screenshot({ path: evidence('docs/erp/screenshots/p046/move-' + info.project.name + '.png') });
   expect((await submit.boundingBox()).height).toBeGreaterThanOrEqual(44);
