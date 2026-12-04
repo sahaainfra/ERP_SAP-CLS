@@ -631,6 +631,8 @@ export default {
   "sampleBills.theValue": "The value",
   "sampleBills.isTheOutput": "is the output",
   "sampleBills.ofThisCalculation": "of this calculation.",
+  "sampleBills.recalculating": "Recalculating bill…",
+  "sampleBills.submitting": "Submitting bill…",
   "sampleBills.close": "Close",
   "sampleBills.administrationReferenceSampleBills": "Administration › Reference › Sample Bills",
   "sampleBills.newSampleBill": "New sample bill",

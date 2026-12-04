@@ -1,3 +1,5 @@
+import './WelcomePage.css';
+import { ErrorState, Skeleton } from '../../../platform/feedback/states.jsx';
 import { Link, usePageTitle } from '../../core/pages/ui.jsx';
 import { useMe } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
@@ -10,8 +12,10 @@ export default function WelcomePage() {
   const me = useMe();
   const u = me.data;
   return (
-    <section aria-labelledby="page-title">
-      <PageHeader id="page-title" title={<>{t('welcome.welcome')}{u ? `, ${u.displayName}` : ''}</>} />
+    <section className="welcome-page" aria-labelledby="page-title">
+      <PageHeader id="page-title" title={<>{t('welcome.welcome')}{u?.displayName ? `, ${u.displayName}` : ''}</>} />
+      {me.isPending && <Skeleton rows={1} label={t('welcome.loadingProfile')} />}
+      {me.isError && <ErrorState title={t('welcome.profileUnavailable')} error={me.error} onRetry={() => me.refetch()} />}
       <div className="card" data-testid="welcome-card">
         <h2>{t('welcome.yourAccountIsReady')}</h2>
         <p>{t('welcome.nobodyGetsAccessTo')}</p>
@@ -21,7 +25,10 @@ export default function WelcomePage() {
           <li>{t('welcome.theApproversDecideIt')}</li>
         </ol>
         <p>{t('welcome.ifThisTakesLong')}</p>
-        <p><Link to="/account/profile">{t('welcome.completeYourProfile')}</Link>{' '}{t('welcome.photoSignatureAndLanguage')}{' '}<Link to="/account/security">{t('welcome.securityAndSecondStep')}</Link></p>
+        <ul className="welcome-account-links">
+          <li><Link to="/account/profile">{t('welcome.completeYourProfile')}</Link> {t('welcome.photoSignatureAndLanguage')}</li>
+          <li><Link to="/account/security">{t('welcome.securityAndSecondStep')}</Link></li>
+        </ul>
       </div>
     </section>
   );

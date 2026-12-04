@@ -1,0 +1,19 @@
+.welcome-page {
+  overflow-wrap: anywhere;
+}
+
+.welcome-account-links {
+  list-style: none;
+  padding: 0;
+  margin-block-end: 0;
+}
+
+.welcome-account-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.welcome-page .state-error button {
+  min-height: 44px;
+}

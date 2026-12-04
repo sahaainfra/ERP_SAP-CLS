@@ -4,6 +4,8 @@ export default {
   "approvals.recording": "నిర్ణయాన్ని నమోదు చేస్తోంది…",
   "approvals.requestNoun": "అభ్యర్థన",
   "approvals.requestsNoun": "అభ్యర్థనలు",
+  "sampleBills.recalculating": "బిల్లును మళ్లీ లెక్కిస్తోంది…",
+  "sampleBills.submitting": "బిల్లును సమర్పిస్తోంది…",
   "formulaRegistry.jsonArray": "JSON శ్రేణిని ఉపయోగించండి.",
   "formulaRegistry.outputRequired": "కనీసం ఒక అవుట్‌పుట్‌ను నిర్వచించండి.",
   "formulaRegistry.invalidJson": "ఇది చెల్లుబాటు అయ్యే JSON కాదు.",
