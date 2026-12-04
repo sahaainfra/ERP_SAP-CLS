@@ -39,3 +39,5 @@ The candidate includes the new Filters button. Review the attached original and 
 Implementation commit `9304a31e3bdf32c9d0d6c835064a34cd4955cde8` on `p023/sample-documents`. Production build, TypeScript, scoped ESLint and the registry check for 5,327 routes passed.
 
 All 79 service tests passed across About, Architecture, events, jobs, numbering and periods. All nine P023 browser scenarios passed. The related About, Architecture, Files and scoped route-crawl run passed 53 checks. Its single scheduled skip is the duplicate mobile crawl because the desktop crawl already runs all three widths. Together these runs cover real document creation, upload and download, version replacement, submission and locking, keyboard focus restoration, 44 px actions, overflow and automated accessibility checks. The three legacy snapshot failures are detailed above. [Test results](checks.txt)
+
+The user approved the integrated 768 px and 1280 px captures in light, dark and high contrast on 4 December 2026. These captures are the tablet and desktop visual references.
