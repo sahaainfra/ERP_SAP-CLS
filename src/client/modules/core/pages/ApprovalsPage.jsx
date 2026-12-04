@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import './ApprovalsPage.css';
+import { useEffect, useState } from 'react';
 import { useActOnRequest, usePendingRequests } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
-import { QueryState, errorInfo, usePageTitle } from './ui.jsx';
+import { Pager, QueryState, errorInfo, usePageTitle } from './ui.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
@@ -36,30 +37,50 @@ function Summary({ r }) {
 export default function ApprovalsPage({ session }) {
   const t = useT('core');
   usePageTitle(t('approvals.approvals'));
-  const pending = usePendingRequests();
+  const [page, setPage] = useState(1);
+  const pending = usePendingRequests(page);
   const act = useActOnRequest();
   const [message, setMessage] = useState('');
+  const [failure, setFailure] = useState('');
+  const [invalid, setInvalid] = useState(null);
   const [comment, setComment] = useState({});
   const roles = [session?.roles ?? []].flat().join(',').split(',');
   const rows = pending.data?.data ?? [];
 
+  const pages = pending.data?.meta?.totalPages;
+  useEffect(() => {
+    if (pages && page > pages) setPage(pages);
+  }, [page, pages]);
+
   const decide = async (r, action) => {
-    setMessage('');
+    setFailure('');
+    const text = comment[r.id]?.trim();
+    if (action === 'reject' && !text) {
+      setMessage('');
+      setInvalid(r.id);
+      document.getElementById(`approval-comment-${r.id}`)?.focus();
+      return;
+    }
+    setInvalid(null);
+    setMessage(t('approvals.recording'));
     try {
-      await act.mutateAsync({ id: r.id, action, comment: comment[r.id] || (action === 'reject' ? 'Not approved' : 'Approved'), version: r.version });
+      await act.mutateAsync({ id: r.id, action, comment: text || 'Approved', version: r.version });
       setMessage(`${r.title}: ${action === 'approve' ? (r.currentStep < r.chain.length ? 'approved, waiting for the next approver' : 'approved and applied') : 'rejected'}.`);
     } catch (err) {
-      setMessage(errorInfo(err).form);
+      const detail = errorInfo(err);
+      setMessage('');
+      setFailure([detail.form, detail.correlationId].filter(Boolean).join(' · '));
     }
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="admin-approvals" aria-labelledby="page-title">
       <nav aria-label={t('approvals.breadcrumb')} className="breadcrumb">{t('approvals.administrationApprovals')}</nav>
       <PageHeader id="page-title" title={t('approvals.approvals')} subtitle={t('approvals.changesThatNeedA')} />
       <p role="status" className="notice">{message}</p>
+      {failure && <p role="alert" className="field-error">{failure}</p>}
       <QueryState query={pending} what="the approvals" permission="core.requests.view" />
-      {pending.data && rows.length === 0 && <div className="state"><h2>{t('approvals.nothingIsWaiting')}</h2><p>{t('approvals.requestsForApprovalAppear')}</p></div>}
+      {pending.data?.meta.total === 0 && <div className="state"><h2>{t('approvals.nothingIsWaiting')}</h2><p>{t('approvals.requestsForApprovalAppear')}</p></div>}
       {rows.length > 0 && (
         <ul className="plain" aria-label={t('approvals.requestsWaitingForA')}>
           {rows.map((r) => {
@@ -77,7 +98,21 @@ export default function ApprovalsPage({ session }) {
                 </p>
                 {mine ? (
                   <div className="row">
-                    <label className="field"><span>{t('approvals.commentRequiredToReject')}</span><input value={comment[r.id] ?? ''} onChange={(e) => setComment({ ...comment, [r.id]: e.target.value })} /></label>
+                    <label className="field">
+                      <span>{t('approvals.commentRequiredToReject')}</span>
+                      <input
+                        id={`approval-comment-${r.id}`}
+                        maxLength={500}
+                        aria-invalid={invalid === r.id || undefined}
+                        aria-describedby={invalid === r.id ? `approval-error-${r.id}` : undefined}
+                        value={comment[r.id] ?? ''}
+                        onChange={(e) => {
+                          setComment({ ...comment, [r.id]: e.target.value });
+                          if (invalid === r.id) setInvalid(null);
+                        }}
+                      />
+                      {invalid === r.id && <span className="field-error" role="alert" id={`approval-error-${r.id}`}>{t('approvals.giveReason')}</span>}
+                    </label>
                     <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')} aria-label={`Approve ${r.title}`}>{t('approvals.approve')}</button>
                     <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')} aria-label={`Reject ${r.title}`}>{t('approvals.reject')}</button>
                   </div>
@@ -89,6 +124,7 @@ export default function ApprovalsPage({ session }) {
           })}
         </ul>
       )}
+      {pending.data?.meta.total > 0 && <Pager meta={pending.data.meta} page={page} setPage={setPage} noun={t('approvals.requestsNoun')} />}
     </section>
   );
 }

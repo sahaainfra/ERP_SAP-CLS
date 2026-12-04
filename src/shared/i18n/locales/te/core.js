@@ -1,5 +1,8 @@
 // తెలుగు పాఠం of the area `core`: PACK-70 (ff.core.pack70) — the go-live card of the feature-flag page; the rest of the area falls back to English.
 export default {
+  "approvals.giveReason": "ఈ అభ్యర్థనను తిరస్కరించడానికి వ్యాఖ్యను నమోదు చేయండి.",
+  "approvals.recording": "నిర్ణయాన్ని నమోదు చేస్తోంది…",
+  "approvals.requestsNoun": "అభ్యర్థనలు",
   "formulaRegistry.jsonArray": "JSON శ్రేణిని ఉపయోగించండి.",
   "formulaRegistry.outputRequired": "కనీసం ఒక అవుట్‌పుట్‌ను నిర్వచించండి.",
   "formulaRegistry.invalidJson": "ఇది చెల్లుబాటు అయ్యే JSON కాదు.",
