@@ -1,0 +1,8 @@
+.legacy-access-page :is(button, input, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.legacy-access-page td {
+  overflow-wrap: anywhere;
+}
