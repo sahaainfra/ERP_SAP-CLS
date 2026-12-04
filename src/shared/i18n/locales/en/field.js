@@ -1,5 +1,14 @@
 // English text of the area `field` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  'scan.scope': 'Company {company}',
+  'scan.interrupted': 'Could not look up {code}',
+  'scan.offline': 'Reconnect to look up this code.',
+  'scan.retry': 'Retry lookup',
+  'today.refresh': 'Refresh tasks',
+  'today.scope': 'Company {company} · {date} (IST)',
+  'today.cached': 'Showing the last loaded task counts.',
+  'today.offline': 'Reconnect to load your task counts.',
+  'today.unavailable': 'No task counts are available.',
     'punch.selfieConsent': 'I agree to attach my photo to this punch for attendance review. The selfie link is removed after {months} months.',
     'punch.consentRequired': 'Agree to the attendance photo notice before attaching a selfie.',
     'punch.liveSelfie': 'For a live selfie, face the camera in good light and take a fresh photo for this punch.',

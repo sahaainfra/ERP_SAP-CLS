@@ -1,5 +1,14 @@
 // हिन्दी पाठ of the area "field" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  'scan.scope': 'कंपनी {company}',
+  'scan.interrupted': '{code} की खोज पूरी नहीं हुई',
+  'scan.offline': 'इस कोड को खोजने के लिए फिर से कनेक्ट करें।',
+  'scan.retry': 'फिर से खोजें',
+  'today.refresh': 'कार्य रीफ़्रेश करें',
+  'today.scope': 'कंपनी {company} · {date} (IST)',
+  'today.cached': 'पिछली बार लोड की गई कार्य संख्याएँ दिखाई गई हैं।',
+  'today.offline': 'कार्य संख्याएँ लोड करने के लिए फिर से कनेक्ट करें।',
+  'today.unavailable': 'कार्य संख्याएँ उपलब्ध नहीं हैं।',
     'punch.selfieConsent': 'मैं उपस्थिति की समीक्षा के लिए इस पंच के साथ अपनी फ़ोटो संलग्न करने के लिए सहमत हूँ। सेल्फ़ी का लिंक {months} महीने बाद हटा दिया जाता है।',
     'punch.consentRequired': 'सेल्फ़ी जोड़ने से पहले उपस्थिति फ़ोटो सूचना पर सहमति दें।',
     'punch.liveSelfie': 'लाइव सेल्फ़ी के लिए अच्छी रोशनी में कैमरे की ओर देखें और इस पंच के लिए नई फ़ोटो लें।',

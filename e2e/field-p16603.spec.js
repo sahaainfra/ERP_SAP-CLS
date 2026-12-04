@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
+import { isolatedCompany } from './fixtures.js';
+import { menu } from './shell-helpers.js';
 
 // Development-header mode (port 3100). Part 166.3 in the browser, on the mobile project (360 px):
 //  T-01 each field role reaches its daily task in one tap from Home (a field tile, or the bottom bar for a manager), the task's first screen has its
@@ -201,4 +203,98 @@ test('T-04 FR-03 a 4 MB camera photo is stored at 300 KB or less, with the time 
   expect(stored.mime).toBe('image/jpeg');
   expect(stored.n, 'the server keeps at most 300 KB').toBeLessThanOrEqual(300 * 1024);
   expect(errors).toEqual([]);
+});
+
+test('FR-01 P056 reconciles Field Home cards with the site engineer report', async ({ browser, request }, info) => {
+  const w = await world(request, 'P056' + info.project.name[0].toUpperCase());
+  const user = 'field-engineer';
+  const report = await api(request, w.c, 'SE', user, 'get', '/ui/field/today');
+  const { page } = await open(browser, info, w.c, 'SE', user, '/field');
+  await expect(page.getByTestId('field-today-dpr')).toHaveAttribute('data-count', '1');
+  for (const card of report.cards) {
+    const link = page.getByTestId('field-today-' + card.code);
+    if (!card.count) await expect(link).toHaveCount(0);
+    else {
+      await expect(link).toHaveAttribute('data-count', String(card.count));
+      await expect(link).toHaveAttribute('href', card.route);
+    }
+  }
+  await expect(page.getByTestId('field-tile-dpr')).toBeVisible();
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p056/' + info.project.name + '.png') });
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test('FR-01 P056 separates stale, unavailable and zero counts and refreshes at Indian midnight', async ({ browser, request }, info) => {
+  const w = await isolatedCompany(request, 'P56R', info);
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.addInitScript(id => localStorage.setItem('erp.dev.identity', JSON.stringify(id)), w.identity('SE'));
+  await page.clock.install({ time: new Date('2026-12-04T18:29:00Z') });
+  let state = 'populated';
+  const card = { code: 'dpr', count: 2, route: '/site/dpr-entry' };
+  await page.route('**/api/v1/ui/field/today', route => {
+    if (state === 'failed') return route.fulfill({ status: 500, json: { error: { code: 'UNAVAILABLE', message: 'Report unavailable', correlationId: 'p056-read' } } });
+    return route.fulfill({ json: { data: { date: state === 'populated' ? '2026-12-04' : '2026-12-05',
+      cards: state === 'unavailable' ? [] : [{ ...card, count: state === 'populated' ? 2 : 0 }] } } });
+  });
+  await page.goto('/field');
+  const band = page.getByTestId('field-band');
+  await expect(band.getByRole('heading')).toContainText('Good evening');
+  const link = page.getByTestId('field-today-dpr');
+  await expect(link).toHaveAttribute('data-count', '2');
+  const refresh = page.getByRole('button', { name: 'Refresh tasks' });
+  await refresh.focus();
+  await expect(refresh).toBeFocused();
+  expect((await refresh.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await context.setOffline(true);
+  await expect(page.getByText('Showing the last loaded task counts.')).toBeVisible();
+  await expect(refresh).toBeDisabled();
+  state = 'zero';
+  await page.clock.fastForward(60_000);
+  await expect(band.getByRole('heading')).toContainText('Good morning');
+  await expect(page.getByText('Reconnect to load your task counts.')).toBeVisible();
+  await expect(link).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(page.getByTestId('field-today-none')).toHaveText('Nothing is waiting for you today.');
+  state = 'unavailable';
+  await refresh.click();
+  await expect(page.getByTestId('field-today-none')).toHaveText('No task counts are available.');
+  state = 'failed';
+  await refresh.click();
+  await expect(page.getByTestId('correlation-id')).toHaveText('p056-read');
+  await expect(page.getByTestId('field-today-none')).toHaveCount(0);
+  state = 'zero';
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByTestId('field-today-none')).toHaveText('Nothing is waiting for you today.');
+});
+
+test('AC-04 P056 follows the signed-in company, navigation flag and sync feature', async ({ page, request }, info) => {
+  const site = await world(request, 'P56S' + info.project.name[0].toUpperCase());
+  const other = await isolatedCompany(request, 'P56C', info);
+  // Seed only on the first visit so the next reload can switch the same browser to a second company.
+  await page.addInitScript(id => {
+    if (!localStorage.getItem('erp.dev.identity')) localStorage.setItem('erp.dev.identity', JSON.stringify(id));
+  }, { user: 'p056-person', roles: 'SE', company: String(site.c) });
+  await page.goto('/field');
+  await expect(page.getByTestId('field-today-dpr')).toHaveAttribute('data-count', '1');
+  await page.evaluate(id => localStorage.setItem('erp.dev.identity', JSON.stringify(id)), other.identity('PM'));
+  await page.reload();
+  await expect(page.getByTestId('field-report-scope')).toContainText('Company ' + other.id + ' ·');
+  await expect(page.getByTestId('field-today-dpr')).toHaveCount(0);
+  const entry = (await menu(page)).locator('a[href="/field"]');
+  await expect(entry).toHaveCount(1);
+  const flagOff = async key => {
+    const r = await request.patch('/api/v1/core/feature-flags/' + key, { headers: other.headers(), data: {
+      scope: { level: 'company', companyId: other.id }, enabled: false, reason: 'Verify Field Home navigation',
+    } });
+    expect(r.ok(), await r.text()).toBeTruthy();
+  };
+  await flagOff('ff.eng.p0415');
+  await page.reload();
+  await expect(page.getByTestId('sync-count')).toBeVisible();
+  await expect(page.getByTestId('sync-count').locator('a')).toHaveCount(0);
+  await flagOff('ff.ui.p0306');
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/field"]')).toHaveCount(0);
 });
