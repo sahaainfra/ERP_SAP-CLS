@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import './MyWork.css';
+import './DashboardPages.css';
 import DashboardView from '../../platform/dashboard/DashboardView.jsx';
 
 // My Work and the Requests Overview (part 03.07): dashboards of the widgets the person's role allows, on the framework of platform/dashboard.
@@ -21,7 +21,7 @@ export function RequestsOverviewPage() {
   useTitle('Requests Overview');
   return (
     <DashboardView
-      code="requests-overview" heading="Requests Overview" crumb="Procurement &rsaquo; Requests Overview"
+      currentResultsOnly code="requests-overview" heading="Requests Overview" crumb="Procurement &rsaquo; Requests Overview"
       intro="Sample material requests in the period and projects you choose. Click a figure, bar or slice to open the list with the same filters."
     />
   );

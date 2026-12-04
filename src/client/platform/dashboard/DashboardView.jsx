@@ -88,7 +88,7 @@ export default function DashboardView({ code, heading, crumb, intro, embedded = 
       {!embedded && <FilterBar filters={filters} onChange={setFilters} options={ctx.data} presets={presets} />}
       {layout.length === 0
         ? <p className="muted" data-testid="dash-empty">{t('dashboardView.thisDashboardHasNo')}</p>
-        : <DashboardGrid currentResultsOnly={currentResultsOnly} layout={layout} catalogue={cat.data} filters={filters} presets={presets} edit={draft !== null} onChange={setDraft} onDrill={drill} />}
+        : <DashboardGrid requestOptions={code === 'requests-overview' ? ctx.data ?? null : undefined} currentResultsOnly={currentResultsOnly} layout={layout} catalogue={cat.data} filters={filters} presets={presets} edit={draft !== null} onChange={setDraft} onDrill={drill} />}
     </section>
   );
 }

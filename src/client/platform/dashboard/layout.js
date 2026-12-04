@@ -97,3 +97,20 @@ export function withDashFilters(route, filters) {
   const qs = sp.toString();
   return qs ? `${path}?${qs}` : path;
 }
+
+/** List Report filters use project/site codes. Wait for scope options before offering a broader register link. */
+export function requestRegisterHref(filters, options) {
+  if (!filters?.from || !filters.to) return null;
+  const query = new URLSearchParams();
+  query.set('filter[docDate][between]', [filters.from, filters.to].join(','));
+  for (const [id, choices, field] of [
+    [filters.projectId, options?.projects, 'projectCode'],
+    [filters.siteId, options?.sites, 'siteCode'],
+  ]) {
+    if (!id) continue;
+    const item = choices?.find(choice => choice.id === id);
+    if (!item?.code) return null;
+    query.set('filter[' + field + ']', item.code);
+  }
+  return '/admin/sample-requests?' + query;
+}

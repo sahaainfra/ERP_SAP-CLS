@@ -1,5 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { setTheme } from './shell-helpers.js';
+import { isolatedCompany } from './fixtures.js';
+import { menu, setTheme } from './shell-helpers.js';
 
 // Development-header mode (port 3100). Part 03.07: My Work and the Requests Overview (live widgets, drill-down to the matching list, filters,
 // refresh, chart table and exports), a person's own layout that follows them to another device, and a role default that an administrator asks
@@ -161,12 +163,15 @@ test('FR-03 FR-04 T-03 a person arranges their own dashboard by buttons or dragg
 
 test('FR-08 the Requests Overview: charts have a tooltip, a legend and the same figures as a table, export to CSV and PNG, drill to the list, and follow the dark theme', async ({ browser, request }, info) => {
   test.setTimeout(150_000);
-  const w = await world(request, pick(info, 'DSDD', 'DSDM'));
+  const w = await world(request, 'DSD' + info.project.name[0].toUpperCase());
   const page = await as(browser, info, w.company, 'PM', pick(info, 'e2e-pm-c-d', 'e2e-pm-c-m'), '/admin/sample-requests/overview');
   const errors = watch(page);
   await expect(page.getByRole('heading', { name: 'Requests Overview', level: 1 })).toBeVisible();
   const bars = widget(page, 'requests.by_project');
   await expect(bars.locator('svg.ch-svg')).toBeVisible();
+  if (process.env.P054_CAPTURE) {
+    await page.screenshot({ path: process.env.P054_CAPTURE + '-' + info.project.name + '.png' });
+  }
   // the table fallback has the figures the chart draws
   // with ff.ui.p16605 the chart switches to a table ("Show as table") and back; before it, the table was under "View as table"
   const toTable = bars.getByTestId('chart-show-table');
@@ -182,10 +187,16 @@ test('FR-08 the Requests Overview: charts have a tooltip, a legend and the same 
   // exports
   const csv = page.waitForEvent('download');
   await bars.getByRole('button', { name: 'CSV' }).click();
-  expect((await csv).suggestedFilename()).toBe('requests-by_project.csv');
+  const csvFile = await csv;
+  expect(csvFile.suggestedFilename()).toBe('requests-by_project.csv');
+  const csvText = await readFile(await csvFile.path(), 'utf8');
+  expect(csvText).toContain(w.project.code);
+  expect(csvText).toMatch(/,"?2"?\s*$/m);
   const png = page.waitForEvent('download');
   await bars.getByRole('button', { name: 'PNG' }).click();
-  expect((await png).suggestedFilename()).toBe('requests-by_project.png');
+  const pngFile = await png;
+  expect(pngFile.suggestedFilename()).toBe('requests-by_project.png');
+  expect((await readFile(await pngFile.path())).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
   // the heat map, the S-curve and the Gantt each draw from the register
   await expect(widget(page, 'requests.heatmap').locator('svg.ch-svg')).toBeVisible();
   await expect(widget(page, 'requests.scurve').locator('svg.ch-svg')).toBeVisible();
@@ -203,6 +214,88 @@ test('FR-08 the Requests Overview: charts have a tooltip, a legend and the same 
   expect(fill).not.toBe('none');
   if (info.project.name === 'mobile') await noOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test('Requests Overview keeps register links scoped through filter changes and retry', async ({ browser, request }, info) => {
+  test.setTimeout(90_000);
+  const route = '/admin/sample-requests/overview';
+  const w = await world(request, 'OVR' + info.project.name[0].toUpperCase());
+  const page = await as(browser, info, w.company, 'PM', 'e2e-pm', '/');
+  await (await menu(page)).locator(`a[href="${route}"]`).click();
+  await expect(page).toHaveURL(new RegExp(route + '$'));
+  const submitted = widget(page, 'requests.submitted');
+  const bars = widget(page, 'requests.by_project');
+  const footer = submitted.getByTestId('widget-view-all');
+  const number = submitted.getByTestId('kpi-value');
+  await expect(number).toHaveText('1');
+  await filters(page).getByLabel('Project').selectOption(String(w.project.id));
+  await filters(page).getByLabel('Site').selectOption(String(w.site.id));
+  await expect(footer).toHaveAttribute('href', /siteCode/);
+  const href = await footer.getAttribute('href');
+  expect(href).toBe(await submitted.locator('a.wd-kpi').getAttribute('href'));
+  const query = new URL(href, page.url()).searchParams;
+  expect(query.get('filter[status]')).toBe('SUBMITTED');
+  expect(query.get('filter[projectCode]')).toBe(w.project.code);
+  expect(query.get('filter[siteCode]')).toBe(w.site.code);
+  expect(query.has('filter[docDate][between]')).toBe(true);
+  await expect(bars.getByTestId('widget-view-all')).toHaveAttribute('href', /siteCode/);
+  const chartQuery = new URL(await bars.getByTestId('widget-view-all').getAttribute('href'), page.url()).searchParams;
+  for (const key of ['filter[docDate][between]', 'filter[projectCode]', 'filter[siteCode]']) {
+    expect(chartQuery.get(key)).toBe(query.get(key));
+  }
+  await footer.focus();
+  await expect(footer).toBeFocused();
+  const bounds = await footer.boundingBox();
+  expect(bounds.height).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press('Enter');
+  await expect(totals(page)).toContainText('Total of 1 rows');
+  await page.goBack();
+  await expect(number).toHaveText('1');
+
+  const endpoint = '**/widgets/requests.submitted/data*';
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(endpoint, async intercepted => { await gate; await intercepted.continue(); });
+  await filters(page).getByLabel('Period').selectOption('last-fy');
+  try {
+    await expect(submitted.locator('.wd-body')).toHaveAttribute('aria-busy', 'true');
+    await expect(number).toHaveCount(0);
+    await expect(footer).toHaveCount(0);
+  } finally { release(); }
+  await expect(number).toHaveText('0');
+  await expect(bars.getByRole('heading', { name: 'Nothing in this period' })).toBeVisible();
+  await page.unroute(endpoint);
+  await page.route(endpoint, intercepted => intercepted.fulfill({ status: 500, json: { error: { message: 'Refresh interrupted' } } }));
+  await submitted.getByRole('button', { name: /^Refresh/ }).click();
+  await expect(submitted.getByRole('alert')).toBeVisible();
+  await expect(footer).toHaveCount(0);
+  await page.unroute(endpoint);
+  await submitted.getByRole('alert').getByRole('button').click();
+  await expect(number).toHaveText('0');
+
+  await noOverflow(page);
+  await page.evaluate(await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8'));
+  const issues = await page.evaluate(async () => {
+    const { violations } = await window.axe.run('.dash', {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    });
+    return violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => v.id);
+  });
+  expect(issues).toEqual([]);
+
+  const field = await as(browser, info, w.company, 'SE', 'overview-field', route);
+  await expect(field.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(field)).locator(`a[href="${route}"]`)).toHaveCount(0);
+  const other = await isolatedCompany(request, 'OVR', info);
+  const otherPage = await as(browser, info, other.id, 'PM', 'e2e-pm', route);
+  await expect(kpi(otherPage, 'requests.submitted')).toHaveText('0');
+  const off = await request.patch('/api/v1/core/feature-flags/ff.ui.p0307', {
+    headers: other.headers(), data: { scope: { level: 'company', companyId: other.id }, enabled: false, reason: 'Check overview access' },
+  });
+  expect(off.ok()).toBeTruthy();
+  await otherPage.reload();
+  await expect(otherPage.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(otherPage)).locator(`a[href="${route}"]`)).toHaveCount(0);
 });
 
 test('FR-03 AC-02 AC-05 the designer: an administrator asks for the default of a role, another approves, and a new person of that role sees it; changes are recorded', async ({ browser, request }, info) => {

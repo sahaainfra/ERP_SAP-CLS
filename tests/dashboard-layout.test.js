@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLUMNS, MAX_ITEMS, addWidget, fit, moveBy, moveTo, nextId, periodOf, refreshMs, removeItem, resizeItem, sameLayout, setParams, spanAt, updatedText, widgetQuery } from '../src/client/platform/dashboard/layout.js';
+import { COLUMNS, MAX_ITEMS, addWidget, fit, moveBy, moveTo, nextId, periodOf, refreshMs, removeItem, requestRegisterHref, resizeItem, sameLayout, setParams, spanAt, updatedText, widgetQuery } from '../src/client/platform/dashboard/layout.js';
 import { datePresets } from '../src/client/platform/list/state.js';
 
 // Part 03.07, FR-03: the layout of a dashboard is an ordered list the browser flows on a twelve-column grid.
@@ -66,4 +66,18 @@ test('the global filters become the query of a widget: period presets with the f
   assert.equal(q.get('from'), '2026-11-01');
   assert.equal(q.get('params'), '{"limit":5}');
   assert.equal(new URLSearchParams(widgetQuery({ preset: 'this-fy', siteId: 9 }, presets)).get('siteId'), null, 'a site needs its project');
+});
+
+test('register links preserve the effective widget scope and wait for unresolved codes', () => {
+  const filters = { from: '2026-04-01', to: '2027-03-31', projectId: 2, siteId: 3 };
+  const options = { projects: [{ id: 2, code: 'West & North' }], sites: [{ id: 3, code: 'S1' }] };
+  const href = requestRegisterHref(filters, options);
+  assert.deepEqual(Object.fromEntries(new URL(href, 'https://example.test').searchParams), {
+    'filter[docDate][between]': '2026-04-01,2027-03-31',
+    'filter[projectCode]': 'West & North',
+    'filter[siteCode]': 'S1',
+  });
+  assert.equal(requestRegisterHref(undefined, options), null);
+  assert.equal(requestRegisterHref(filters, null), null);
+  assert.equal(requestRegisterHref({ ...filters, siteId: 4 }, options), null);
 });
