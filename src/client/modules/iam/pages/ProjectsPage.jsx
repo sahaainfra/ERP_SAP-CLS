@@ -10,6 +10,7 @@ import { canWith } from '../../../platform/access/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import './OrganisationPage.css';
 
 /**
  * What the person may do here (part 02.04): a role held for one project lets them work on that project only, so a button for a record
@@ -54,10 +55,20 @@ const Row = ({ label, children }) => <div className="kv"><dt>{label}</dt><dd>{ch
 const TABS = { project: [['details', 'Details'], ['sites', 'Sites'], ['approvals', 'Approvals'], ['timeline', 'Timeline']], site: [['details', 'Details'], ['geofence', 'Geofence'], ['approvals', 'Approvals'], ['timeline', 'Timeline']] };
 
 function Tabs({ kind, tab, setTab }) {
+  const sections = TABS[kind];
+  function move(event) {
+    const index = sections.findIndex(([id]) => id === tab);
+    const last = sections.length - 1;
+    const next = { ArrowLeft: (index + last) % sections.length, ArrowRight: (index + 1) % sections.length, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setTab(sections[next][0]);
+    event.currentTarget.querySelectorAll('[role="tab"]')[next].focus();
+  }
   return (
-    <div role="tablist" aria-label={`${kind} sections`} className="actions">
-      {TABS[kind].map(([id, label]) => (
-        <button key={id} type="button" role="tab" id={`otab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{label}</button>
+    <div onKeyDown={move} role="tablist" aria-label={`${kind} sections`} className="actions">
+      {sections.map(([id, label]) => (
+        <button key={id} type="button" role="tab" id={`otab-${id}`} aria-controls="project-object-panel" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{label}</button>
       ))}
     </div>
   );
@@ -100,12 +111,12 @@ function ProjectObject({ id, session, back, openSite }) {
   const [move, setMove] = useState(null);
   const status = useProjectStatus();
   const request = useRequestActivation('projects');
-  const p = q.data;
+  const p = q.isError ? undefined : q.data;
   const may = useMay(session);
   const manage = may.on('org.project.manage', { projectId: id });
   const moves = { ACTIVE: [['ON_HOLD', 'Put on hold'], ['COMPLETED', 'Mark completed']], ON_HOLD: [['ACTIVE', 'Resume'], ['COMPLETED', 'Mark completed']], COMPLETED: [['CLOSED', 'Close']] }[p?.status] ?? [];
   return (
-    <section aria-labelledby="page-title">
+    <section className="organisation-report projects-report" aria-labelledby="page-title">
       <nav aria-label={t('projects.breadcrumb')} className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); back(); }}>{t('projects.projects')}</a> &rsaquo; {p?.code ?? '...'}</nav>
       <QueryState query={q} what="the project" permission="org.view" />
       {p && (
@@ -124,14 +135,14 @@ function ProjectObject({ id, session, back, openSite }) {
           </KpiRow>
           <p role="status" className="notice" data-testid="object-notice">{notice}</p>
           <Tabs kind="project" tab={tab} setTab={setTab} />
-          <div role="tabpanel" aria-labelledby={`otab-${tab}`}>
+          <div id="project-object-panel" role="tabpanel" aria-labelledby={`otab-${tab}`}>
             {tab === 'details' && (
               <dl className="kv-list">
                 <Row label={t('projects.type')}>{labelOf(PROJECT_TYPES, p.type)}</Row><Row label={t('projects.branch')}>{p.branchName}</Row><Row label={t('projects.client')}>{p.clientName}</Row>
                 <Row label={t('projects.projectManager')}>{p.pmName}</Row><Row label={t('projects.createdBy')}>{p.createdBy}</Row>
               </dl>
             )}
-            {tab === 'sites' && <OrgList entity="sites" title={t('projects.sites')} noun="site" newLabel="New site" columns={SITE_COLUMNS} fields={SITE_FIELDS} fixedFilters={{ projectId: String(p.id) }} defaults={{ projectId: p.id }} controlled canManage={may.on('org.site.manage', { projectId: id }) && p.status !== 'CLOSED'} onOpen={(r) => openSite(r.id)} hint="A site belongs to exactly one project. A new site is a draft until it is activated through approval." />}
+            {tab === 'sites' && <OrgList reportScope={t('projects.projectScope', { code: p.code })} entity="sites" title={t('projects.sites')} noun="site" newLabel="New site" columns={SITE_COLUMNS} fields={SITE_FIELDS} fixedFilters={{ projectId: String(p.id) }} defaults={{ projectId: p.id }} controlled canManage={may.on('org.site.manage', { projectId: id }) && p.status !== 'CLOSED'} onOpen={(r) => openSite(r.id)} hint="A site belongs to exactly one project. A new site is a draft until it is activated through approval." />}
             {tab === 'approvals' && <RequestsPanel entity="projects" id={p.id} />}
             {tab === 'timeline' && <HistoryPanel entity="projects" id={p.id} canManage={manage} />}
           </div>
@@ -165,12 +176,12 @@ function SiteObject({ id, session, back, openProject }) {
   const stop = useOrgDeactivate('sites');
   const geofence = useRequestGeofence();
   const [saveError, setSaveError] = useState(null);
-  const s = q.data;
+  const s = q.isError ? undefined : q.data;
   const may = useMay(session);
   const manage = may.on('org.site.manage', { siteId: id, projectId: s?.projectId });
   const mayRequest = may.on('org.geofence.request', { siteId: id, projectId: s?.projectId });
   const value = draft ?? s?.geofence;
-  const dirty = draft && JSON.stringify(draft) !== JSON.stringify(s.geofence);
+  const dirty = s && draft && JSON.stringify(draft) !== JSON.stringify(s.geofence);
   const valid = Boolean(draft && draft.type !== 'NONE') || draft?.type === 'NONE';
 
   const saveDirect = async () => {
@@ -184,7 +195,7 @@ function SiteObject({ id, session, back, openProject }) {
     }
   };
   return (
-    <section aria-labelledby="page-title">
+    <section className="organisation-report projects-report" aria-labelledby="page-title">
       <nav aria-label={t('projects.breadcrumb')} className="breadcrumb"><a href="#back" onClick={(e) => { e.preventDefault(); back(); }}>{t('projects.projects')}</a> &rsaquo; {s ? <a href="#project" onClick={(e) => { e.preventDefault(); openProject(s.projectId); }}>{s.projectCode}</a> : '...'} &rsaquo; {s?.code ?? '...'}</nav>
       <QueryState query={q} what="the site" permission="org.view" />
       {s && (
@@ -202,7 +213,7 @@ function SiteObject({ id, session, back, openProject }) {
           </KpiRow>
           <p role="status" className="notice" data-testid="object-notice">{notice}</p>
           <Tabs kind="site" tab={tab} setTab={setTab} />
-          <div role="tabpanel" aria-labelledby={`otab-${tab}`}>
+          <div id="project-object-panel" role="tabpanel" aria-labelledby={`otab-${tab}`}>
             {tab === 'details' && (
               <dl className="kv-list">
                 <Row label={t('projects.project')}>{`${s.projectCode} ${s.projectName}`}</Row><Row label={t('projects.type')}>{labelOf(SITE_TYPES, s.siteType)}</Row><Row label={t('projects.address')}>{s.address}</Row>
@@ -249,16 +260,22 @@ export default function ProjectsPage({ session }) {
   usePageTitle(t('projects.projectsSites'));
   const [sel, setSel] = useState(null);
   const may = useMay(session);
+  const scope = t('organisation.companyScope', { id: session.companyId });
   if (sel?.kind === 'project') return <ProjectObject id={sel.id} session={session} back={() => setSel(null)} openSite={(id) => setSel({ kind: 'site', id })} />;
   if (sel?.kind === 'site') return <SiteObject id={sel.id} session={session} back={() => setSel(null)} openProject={(id) => setSel({ kind: 'project', id })} />;
   return (
-    <section aria-labelledby="page-title">
+    <section className="organisation-report projects-report" aria-labelledby="page-title">
       <nav aria-label={t('projects.breadcrumb')} className="breadcrumb">{t('projects.administrationProjects')}</nav>
       <PageHeader id="page-title" title={t('projects.projectsSites')} />
-      <OrgList entity="projects" title={t('projects.projects')} noun="project" columns={PROJECT_COLUMNS} fields={PROJECT_FIELDS} controlled canManage={may.company('org.project.manage')} onOpen={(r) => setSel({ kind: 'project', id: r.id })} filters={[{ name: 'type', label: 'Type', options: PROJECT_TYPES }]}
-        hint="The basic project master. A new project is a draft until the project director and project control approve it; later parts enrich it." />
-      <h2>{t('projects.sites')}</h2>
-      <OrgList entity="sites" title={t('projects.sites')} noun="site" columns={[{ key: 'code', label: 'Code', sort: 'code' }, { key: 'projectCode', label: 'Project' }, ...SITE_COLUMNS.slice(1)]} fields={SITE_FIELDS} controlled canManage={false} onOpen={(r) => setSel({ kind: 'site', id: r.id })} filters={[{ name: 'siteType', label: 'Type', options: SITE_TYPES }]} hint="Every site of every project. Add a site from its project." />
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">{t('projects.projects')}</h2>
+        <OrgList reportScope={scope} entity="projects" title={t('projects.projects')} noun="project" columns={PROJECT_COLUMNS} fields={PROJECT_FIELDS} controlled canManage={may.company('org.project.manage')} onOpen={(r) => setSel({ kind: 'project', id: r.id })} filters={[{ name: 'type', label: 'Type', options: PROJECT_TYPES }]}
+          hint="The basic project master. A new project is a draft until the project director and project control approve it; later parts enrich it." />
+      </section>
+      <section aria-labelledby="sites-heading">
+        <h2 id="sites-heading">{t('projects.sites')}</h2>
+        <OrgList reportScope={scope} entity="sites" title={t('projects.sites')} noun="site" columns={[{ key: 'code', label: 'Code', sort: 'code' }, { key: 'projectCode', label: 'Project' }, ...SITE_COLUMNS.slice(1)]} fields={SITE_FIELDS} controlled canManage={false} onOpen={(r) => setSel({ kind: 'site', id: r.id })} filters={[{ name: 'siteType', label: 'Type', options: SITE_TYPES }]} hint="Sites in your project scope. Add a site from its project." />
+      </section>
     </section>
   );
 }

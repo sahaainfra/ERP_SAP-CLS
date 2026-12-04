@@ -8,3 +8,10 @@
   .organisation-report .col-chooser-list { position: static; }
   .organisation-report td { overflow-wrap: anywhere; }
 }
+
+.projects-report :is(td, .breadcrumb) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}

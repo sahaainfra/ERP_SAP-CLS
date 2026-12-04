@@ -147,7 +147,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
   const [exportError, setExportError] = useState('');
   useEffect(() => () => exportRequest.current?.abort(), []);
   const selectedFilters = [q, STATUS_LABEL[filter.status], ...filters.map(fl => fl.options.find(([v]) => v === filter[fl.name])?.[1])].filter(Boolean);
-  const showActions = canManage || !reportScope;
+  const showActions = !reportScope || (canManage && (!onOpen || !controlled));
   const shown = columns.filter((c) => visible.includes(c.key));
 
   const toggleSort = (key) => setSort((s) => (s === key ? `-${key}` : key));

@@ -869,6 +869,7 @@ export default {
   "projects.timeZone": "Time zone",
   "projects.aDraftSiteTakes": "A draft site takes its geofence directly. After activation, a change needs approval with a reason.",
   "projects.theGeofenceOfAn": "The geofence of an active site changes only through an approved request (maker-checker). You can still draw a proposal and test coordinates.",
+  "projects.projectScope": "Project {code}",
   "projects.projectsSites": "Projects & Sites",
   "security.lastFactor": "Set up another second step before removing this one.",
   "security.working": "Updating security settings…",
