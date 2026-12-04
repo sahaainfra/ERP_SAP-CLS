@@ -16,11 +16,11 @@ At each size, one seeded active site produced one daily progress report task. Th
 
 In the same browser, switching to a project manager at a second company removed the first company's DPR count. The menu showed Field Home with `ff.ui.p0306` enabled. Disabling it removed the menu entry and blocked direct navigation. Disabling `ff.eng.p0415` removed the sync link while keeping the device count visible. Two additional signed-in project manager bookmark checks passed on phone and desktop.
 
-The production build, TypeScript, scoped ESLint and UI v3 audit passed. All 15 route-permission, device API and Field service tests passed.
+The production build, TypeScript, scoped ESLint and UI v3 audit passed. All 15 route-permission, device API and Field service tests passed. The broader accessibility, route crawl, field workflow and PWA run recorded 49 passes and nine viewport-specific skips.
 
 ## Visual review
 
-The site engineer images above use a populated fixture. The repository's separate theme fixture uses SUPADM. Each cell links to the new theme capture. The automated limit is 1% differing pixels.
+The site engineer images above use a populated fixture. The repository's separate theme fixture uses SUPADM. The table records the comparison against the previous references. Each cell links to the approved theme capture. The automated limit is 1% differing pixels.
 
 | Theme | 360 px | 768 px | 1280 px |
 | --- | --- | --- | --- |
@@ -28,4 +28,4 @@ The site engineer images above use a populated fixture. The repository's separat
 | Dark | [Pass](themes/field-dark-360.png) | [Pass](themes/field-dark-768.png) | [13,059 differing pixels, 1.28%](themes/field-dark-1280.png) |
 | High contrast | [Pass](themes/field-high-contrast-360.png) | [Pass](themes/field-high-contrast-768.png) | [13,118 differing pixels, 1.28%](themes/field-high-contrast-1280.png) |
 
-Page-owner visual approval is pending. Review the three desktop differences and the populated site engineer layouts before adopting new references.
+The page owner approved the P056 visuals on 2026-12-04, including the three desktop differences. All nine approved theme captures are now the Field Home snapshot references. All nine comparisons passed against the approved files.
