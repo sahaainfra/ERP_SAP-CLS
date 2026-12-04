@@ -2,6 +2,7 @@
 export default {
   "approvals.giveReason": "इस अनुरोध को अस्वीकार करने के लिए टिप्पणी दर्ज करें।",
   "approvals.recording": "निर्णय दर्ज हो रहा है…",
+  "approvals.requestNoun": "अनुरोध",
   "approvals.requestsNoun": "अनुरोध",
   "formulaRegistry.jsonArray": "JSON सूची का उपयोग करें।",
   "formulaRegistry.outputRequired": "कम से कम एक आउटपुट निर्धारित करें।",

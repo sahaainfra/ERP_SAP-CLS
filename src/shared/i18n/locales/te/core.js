@@ -2,6 +2,7 @@
 export default {
   "approvals.giveReason": "ఈ అభ్యర్థనను తిరస్కరించడానికి వ్యాఖ్యను నమోదు చేయండి.",
   "approvals.recording": "నిర్ణయాన్ని నమోదు చేస్తోంది…",
+  "approvals.requestNoun": "అభ్యర్థన",
   "approvals.requestsNoun": "అభ్యర్థనలు",
   "formulaRegistry.jsonArray": "JSON శ్రేణిని ఉపయోగించండి.",
   "formulaRegistry.outputRequired": "కనీసం ఒక అవుట్‌పుట్‌ను నిర్వచించండి.",

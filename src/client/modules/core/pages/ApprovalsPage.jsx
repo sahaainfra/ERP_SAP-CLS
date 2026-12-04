@@ -124,7 +124,7 @@ export default function ApprovalsPage({ session }) {
           })}
         </ul>
       )}
-      {pending.data?.meta.total > 0 && <Pager meta={pending.data.meta} page={page} setPage={setPage} noun={t('approvals.requestsNoun')} />}
+      {pending.data?.meta.total > 0 && <Pager meta={pending.data.meta} page={page} setPage={setPage} noun={t(pending.data.meta.total === 1 ? 'approvals.requestNoun' : 'approvals.requestsNoun')} />}
     </section>
   );
 }
