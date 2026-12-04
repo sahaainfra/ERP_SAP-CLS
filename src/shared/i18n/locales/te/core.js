@@ -1,5 +1,12 @@
 // తెలుగు పాఠం of the area `core`: PACK-70 (ff.core.pack70) — the go-live card of the feature-flag page; the rest of the area falls back to English.
 export default {
+  "shadowReport.needTwo": "పోల్చడానికి ఈ సూత్రానికి రెండవ వెర్షన్ అవసరం.",
+  "shadowReport.unknownVersion": "అందుబాటులో ఉన్న అభ్యర్థి వెర్షన్‌ను ఎంచుకోండి.",
+  "shadowReport.pickDistinct": "రెండు వేర్వేరు వెర్షన్‌లను ఎంచుకోండి.",
+  "shadowReport.correctCases": "పోల్చడానికి ముందు నమూనా కేసులను తనిఖీ చేయండి.",
+  "shadowReport.casesFormat": "టెక్స్ట్, సంఖ్య లేదా బూలియన్ విలువలతో గరిష్ఠంగా 500 ఇన్‌పుట్ ఆబ్జెక్టుల JSON జాబితాను నమోదు చేయండి.",
+  "shadowReport.needInputs": "కనీసం ఒక నమూనా కేసును నమోదు చేయండి లేదా ఇటీవలి గణనలను చేర్చండి.",
+  "shadowReport.noFormulas": "నమోదైన సూత్రాలు లేవు.",
   "sampleDocuments.noMatches": "ఈ స్థితికి సరిపోలే పత్రాలు లేవు",
   "sampleDocuments.submitting": "సమర్పిస్తోంది…",
   "sampleDocuments.actions": "చర్యలు",
