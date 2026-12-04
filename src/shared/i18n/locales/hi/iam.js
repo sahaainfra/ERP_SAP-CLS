@@ -298,6 +298,8 @@ export default {
   "sodRules.with2": "{role} के साथ",
   "sodRules.administrationSegregationOfDuties": "प्रशासन › कर्तव्यों का पृथक्करण › नियम",
   "sodRules.proposeARule": "नियम प्रस्तावित करें",
+  "sodRules.noRules": "कोई नियम नहीं",
+  "sodRules.noRulesMatch": "इन फ़िल्टर से कोई नियम मेल नहीं खाता।",
   "sodRules.searchRules": "नियम खोजें",
   "sodRules.severity": "गंभीरता",
   "sodRules.ifBrokenAny": "उल्लंघन होने पर: कोई भी",

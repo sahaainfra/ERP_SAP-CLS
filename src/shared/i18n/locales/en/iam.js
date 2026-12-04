@@ -298,6 +298,8 @@ export default {
   "sodRules.with2": "With {role}",
   "sodRules.administrationSegregationOfDuties": "Administration › Segregation of duties › Rules",
   "sodRules.proposeARule": "Propose a rule",
+  "sodRules.noRules": "No rules",
+  "sodRules.noRulesMatch": "No rules match these filters.",
   "sodRules.searchRules": "Search rules",
   "sodRules.severity": "Severity",
   "sodRules.ifBrokenAny": "If broken: any",
