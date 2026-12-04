@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../platform/api/index.js';
-import { toCsv } from '../../../platform/format.js';
+import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { Field, FormDialog, Pager, QueryState, downloadCsv, errorInfo } from '../../core/pages/ui.jsx';
 import { useOrgActivate, useOrgCreate, useOrgDeactivate, useOrgList, useOrgUpdate, useOrgUsers } from '../api/org.js';
 import { useT } from '../../../platform/i18n/index.js';
@@ -120,7 +120,7 @@ const loadCols = (entity, columns) => {
  * A list report of one organisation entity: search, filters, sortable columns, column chooser, paging, CSV export, and the
  * create, edit, deactivate and activate dialogs. `fields` describes the form; `onOpen` makes the code a link to an object page.
  */
-export default function OrgList({ entity, title, noun, columns, fields, filters = [], fixedFilters = {}, defaults = {}, canManage, controlled = false, onOpen, hint, newLabel }) {
+export default function OrgList({ entity, title, noun, columns, fields, filters = [], fixedFilters = {}, defaults = {}, canManage, controlled = false, onOpen, hint, newLabel, reportScope }) {
   const t = useT('iam');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -139,7 +139,15 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
   const [state, setState] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const rows = list.data?.data ?? [];
+  const confirmed = !list.isError && !list.isPlaceholderData;
+  const result = reportScope && !confirmed ? undefined : list.data;
+  const rows = result?.data ?? [];
+  const exportRequest = useRef(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  useEffect(() => () => exportRequest.current?.abort(), []);
+  const selectedFilters = [q, STATUS_LABEL[filter.status], ...filters.map(fl => fl.options.find(([v]) => v === filter[fl.name])?.[1])].filter(Boolean);
+  const showActions = canManage || !reportScope;
   const shown = columns.filter((c) => visible.includes(c.key));
 
   const toggleSort = (key) => setSort((s) => (s === key ? `-${key}` : key));
@@ -149,15 +157,32 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
   };
 
   const exportCsv = async () => {
-    const all = [];
-    for (let p = 1; p <= 50; p += 1) {
-      const params = new URLSearchParams({ page: String(p), pageSize: '200', q, sort });
+    if (exportRequest.current) return;
+    const controller = new AbortController();
+    exportRequest.current = controller;
+    setExporting(true);
+    setExportError('');
+    try {
+      const all = [];
+      const params = new URLSearchParams({ pageSize: '200', q, sort });
       for (const [k, v] of Object.entries({ ...filter, ...fixedFilters })) if (v) params.set(`filter[${k}]`, v);
-      const res = await api.get(`/iam/org/${entity}?${params}`);
-      all.push(...res.data);
-      if (p >= res.meta.totalPages) break;
+      for (let p = 1; ; p += 1) {
+        params.set('page', String(p));
+        const res = await api.get(`/iam/org/${entity}?${params}`, { signal: controller.signal });
+        all.push(...res.data);
+        if (p >= res.meta.totalPages) break;
+      }
+      if (controller.signal.aborted) return;
+      const csv = toCsv(shown.map(c => c.label), all.map(r => shown.map(c => c.text ? c.text(r) : r[c.key] ?? '')));
+      params.delete('page');
+      params.delete('pageSize');
+      downloadCsv(`${entity}.csv`, csv, undefined, all.length, reportScope ? Object.fromEntries(params) : undefined);
+    } catch (err) {
+      if (!controller.signal.aborted) setExportError(errorInfo(err).form);
+    } finally {
+      exportRequest.current = null;
+      if (!controller.signal.aborted) setExporting(false);
     }
-    downloadCsv(`${entity}.csv`, toCsv(shown.map((c) => c.label), all.map((r) => shown.map((c) => (c.text ? c.text(r) : r[c.key] ?? '')))));
   };
 
   const openForm = (row) => { setTarget(row ?? null); setError(null); formDialog.current?.showModal(); };
@@ -195,11 +220,17 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
             ))}
           </div>
         </details>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('orgList.exportCsv')}</button>
+        <button type="button" className="btn" disabled={rows.length === 0 || exporting} onClick={exportCsv}>{t(exporting ? 'orgList.exporting' : 'orgList.exportCsv')}</button>
         {canManage && <button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{newLabel ?? `New ${noun}`}</button>}
       </div>
+      {exportError && <p role="alert">{t('orgList.exportFailed')} {exportError}</p>}
+      {reportScope && <p role="status" className="organisation-summary">
+        {reportScope} · {selectedFilters.join(' · ') || t('organisation.allRecords')}
+        {result && <> · {t('organisation.matching', { total: result.meta.total })} · {t('organisation.updated', { time: formatDateTime(new Date(list.dataUpdatedAt).toISOString()) })}</>}
+      </p>}
+      {reportScope && list.isPlaceholderData && <p role="status">{t('organisation.loading')}</p>}
       <QueryState query={list} what={title.toLowerCase()} permission="org.view" />
-      {list.data && rows.length === 0 && (
+      {result && rows.length === 0 && (
         <div className="state">
           <h2>{t('orgList.no')}{' '}{title.toLowerCase()}</h2>
           <p>{q || Object.values(filter).some(Boolean) ? t('orgList.nothingMatchesThoseFilters') : canManage ? `Add the first ${noun} to get started.` : `No ${title.toLowerCase()} have been set up yet.`}</p>
@@ -208,17 +239,17 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
       )}
       {rows.length > 0 && (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" role={reportScope ? "region" : undefined} aria-label={reportScope ? title : undefined} tabIndex={reportScope ? 0 : undefined}>
             <table>
               <caption className="sr-only">{title}</caption>
               <thead>
                 <tr>
                   {shown.map((c) => (
-                    <th key={c.key} aria-sort={sort === c.key ? 'ascending' : sort === `-${c.key}` ? 'descending' : undefined}>
+                    <th key={c.key} aria-sort={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : undefined}>
                       {c.sort ? <button type="button" className="th-sort" onClick={() => toggleSort(c.sort)}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
                     </th>
                   ))}
-                  <th><span className="sr-only">{t('orgList.actions')}</span></th>
+                  {showActions && <th><span className="sr-only">{t('orgList.actions')}</span></th>}
                 </tr>
               </thead>
               <tbody>
@@ -229,7 +260,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                         {i === 0 && onOpen ? <a href="#open" onClick={(e) => { e.preventDefault(); onOpen(r); }}>{c.render ? c.render(r) : r[c.key]}</a> : c.key === 'status' ? <StatusChip status={r.status} /> : c.render ? c.render(r) : (r[c.key] ?? '')}
                       </td>
                     ))}
-                    <td data-label="Actions">
+                    {showActions && <td data-label="Actions">
                       {canManage && (
                         <div className="actions">
                           {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.code}`}>{t('orgList.edit')}</button>}
@@ -237,7 +268,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                           {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={`Deactivate ${r.code}`}>{t('orgList.deactivate')}</button>}
                         </div>
                       )}
-                    </td>
+                    </td>}
                   </tr>
                 ))}
               </tbody>

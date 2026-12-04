@@ -188,9 +188,9 @@ export function Tile({ label, value, status = 'neutral', to, hint, testId, kind,
   return <KpiTile label={label} value={value} tone={status} to={to} valueTestid={testId} kind={kind} icon={icon} unit={unit}>{hint && <span className="muted small">{hint}</span>}</KpiTile>;
 }
 
-export function downloadCsv(filename, text, type = 'text/csv;charset=utf-8', rowCount) {
+export function downloadCsv(filename, text, type = 'text/csv;charset=utf-8', rowCount, filters) {
   // the server keeps a record of who exported what, from which page and how many rows (part 02.06)
-  logExport({ report: filename, format: 'csv', rows: rowCount ?? Math.max(0, String(text).split('\n').length - 2), filters: Object.fromEntries(new URLSearchParams(window.location.search)), sensitive: window.location.pathname.startsWith('/admin') });
+  logExport({ report: filename, format: 'csv', rows: rowCount ?? Math.max(0, String(text).split('\n').length - 2), filters: filters ?? Object.fromEntries(new URLSearchParams(window.location.search)), sensitive: window.location.pathname.startsWith('/admin') });
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement('a'), { href: url, download: filename });
   a.click();

@@ -5,6 +5,8 @@ import OrgList, { labelOf } from '../components/OrgList.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
+import './OrganisationPage.css';
+
 const STATES = GST_STATES.map((s) => [s.code, `${s.code} ${s.name}`]);
 const BRANCH_KINDS = [['BRANCH', 'Branch'], ['REGION', 'Region']];
 const DEPT_KINDS = [['DEPARTMENT', 'Department'], ['DIVISION', 'Division']];
@@ -82,17 +84,29 @@ export default function OrganisationPage({ session }) {
   usePageTitle(tt('organisation.organisation'));
   const [tab, setTab] = useState('companies');
   const t = TABS[tab];
+  const tabs = Object.keys(TABS);
+  const scope = tab === 'companies' && can(session, 'org.company.manage')
+    ? tt('organisation.allCompanies')
+    : tt('organisation.companyScope', { id: session.companyId });
+  function moveTab(event) {
+    const index = tabs.indexOf(tab);
+    const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setTab(tabs[next]);
+    event.currentTarget.querySelectorAll('[role="tab"]')[next].focus();
+  }
   return (
-    <section aria-labelledby="page-title">
+    <section className="organisation-report" aria-labelledby="page-title">
       <nav aria-label={tt('organisation.breadcrumb')} className="breadcrumb">{tt('organisation.administrationOrganisation')}</nav>
       <PageHeader id="page-title" title={tt('organisation.organisation')} />
-      <div role="tablist" aria-label={tt('organisation.organisationLists')} className="actions">
+      <div role="tablist" aria-label={tt('organisation.organisationLists')} className="actions" onKeyDown={moveTab}>
         {Object.entries(TABS).map(([id, x]) => (
-          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{x.label}</button>
+          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls="organisation-panel" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{x.label}</button>
         ))}
       </div>
-      <div role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        <OrgList key={tab} entity={tab} title={t.title} noun={t.noun} columns={t.columns} fields={t.fields} filters={t.filters} hint={t.hint} canManage={can(session, t.permission)} />
+      <div id="organisation-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        <OrgList key={`${session.companyId}-${tab}`} reportScope={scope} entity={tab} title={t.title} noun={t.noun} columns={t.columns} fields={t.fields} filters={t.filters} hint={t.hint} canManage={can(session, t.permission)} />
       </div>
     </section>
   );

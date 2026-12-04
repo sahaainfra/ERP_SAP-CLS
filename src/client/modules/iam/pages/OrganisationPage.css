@@ -1,0 +1,10 @@
+.organisation-report :is(.btn, .th-sort, .toolbar select, .toolbar input[type="search"], .col-chooser-list label) {
+  min-height: 44px;
+}
+.organisation-report .th-sort { min-width: 44px; }
+.organisation-report .organisation-summary { overflow-wrap: anywhere; }
+@media (max-width: 47.99em) {
+  .organisation-report .col-chooser[open] { flex-basis: 100%; }
+  .organisation-report .col-chooser-list { position: static; }
+  .organisation-report td { overflow-wrap: anywhere; }
+}
