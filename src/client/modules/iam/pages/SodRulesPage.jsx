@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Field, FormDialog, Link, Pager, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useRequestRuleChange, useSodRule, useSodRules, useSodTest, useSwitchOffRule } from '../api/privileged.js';
 import { useRoles } from '../api/access.js';
@@ -7,6 +7,9 @@ import RecordHistory from '../../../platform/audit/RecordHistory.jsx';
 import { SeverityChip } from '../components/privilegedCommon.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
+import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
+import './SodRulesPage.css';
 
 const lines = (text) => String(text ?? '').split(/[\n,]+/).map((x) => x.trim()).filter(Boolean);
 
@@ -14,10 +17,12 @@ const lines = (text) => String(text ?? '').split(/[\n,]+/).map((x) => x.trim()).
 function RuleDetail({ id, onClose, manage, onChange, onSwitchOff }) {
   const t = useT('iam');
   const q = useSodRule(id);
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus(); }, [id]);
   const r = q.data;
   return (
     <aside className="card" aria-labelledby="rule-detail-title" data-testid="rule-detail">
-      <div className="page-head"><h2 id="rule-detail-title">{r ? `${r.code} ${r.name}` : t('sodRules.rule')}</h2><button type="button" className="btn btn-small" onClick={onClose}>{t('sodRules.close')}</button></div>
+      <div className="page-head"><h2 id="rule-detail-title" ref={heading} tabIndex={-1}>{r ? `${r.code} ${r.name}` : t('sodRules.rule')}</h2><button type="button" className="btn btn-small" onClick={onClose}>{t('sodRules.close')}</button></div>
       <QueryState query={q} what="the rule" permission="iam.sod.view" />
       {r && (
         <>
@@ -60,7 +65,9 @@ function TestPanel() {
           <select aria-label={t('sodRules.roleToTry')} value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">{t('sodRules.noExtraRole')}</option>{(roles.data?.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.code} - {r.name}</option>)}</select>
         </label>
       </div>
-      {test.isError && <p className="field-error" role="alert">{errorInfo(test.error).form}</p>}
+      <QueryState query={users} what="the people to test" permission="iam.user.view" />
+      <QueryState query={roles} what="the roles to test" permission="iam.role.view" />
+      {userId && <QueryState query={test} what="the rule test" permission="iam.sod.view" />}
       {out && (
         <div role="status" aria-live="polite">
           <h3>{t('sodRules.holdsNow')}</h3>
@@ -83,59 +90,84 @@ export default function SodRulesPage({ session }) {
   const t = useT('iam');
   usePageTitle(t('sodRules.segregationOfDutiesRules2'));
   const manage = can(session, 'iam.sod.manage');
-  const [page, setPage] = useState(1);
-  const [q, setQ] = useState('');
-  const [filters, setFilters] = useState({});
-  const [selected, setSelected] = useState(null);
+  const { page, value, update } = useAuditListLocation();
+  const q = value('q').slice(0, 100);
+  const severity = value('severity');
+  const sort = value('sort') === '-code' ? '-code' : 'code';
+  const entry = Number(value('ruleId'));
+  const selected = Number.isSafeInteger(entry) && entry > 0 ? entry : null;
+  const listRegion = useRef(null);
+  const previousRule = useRef(null);
+  useEffect(() => {
+    if (!selected && previousRule.current) {
+      const trigger = listRegion.current?.querySelector(`[data-rule-id="${previousRule.current}"]`);
+      (trigger ?? listRegion.current)?.focus();
+    }
+    previousRule.current = selected;
+  }, [selected]);
   const [editing, setEditing] = useState(null);
   const [off, setOff] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const list = useSodRules({ page, pageSize: 25, q, sort: 'code', filters });
+  const list = useSodRules({ page, pageSize: 25, q, sort, filters: { severity } });
+  useAuditPageBounds(list, page, update);
   const request = useRequestRuleChange();
   const switchOff = useSwitchOffRule();
   const dialog = useRef(null);
   const offDialog = useRef(null);
-  const rows = list.data?.data ?? [];
+  const loading = list.isPlaceholderData || (list.isSuccess && page > list.data.meta.totalPages);
+  const result = list.isSuccess && !loading ? list.data : null;
+  const rows = result?.data ?? [];
+  const filter = fields => update({ page: 1, ruleId: '', ...fields });
 
   const open = (rule) => { setEditing(rule ?? null); setError(null); dialog.current?.showModal(); };
   return (
-    <section aria-labelledby="page-title">
+    <section className="audit-list sod-rules-page" aria-labelledby="page-title">
       <nav aria-label={t('sodRules.breadcrumb')} className="breadcrumb">{t('sodRules.administrationSegregationOfDuties')}</nav>
       <PageHeader id="page-title" title={t('sodRules.segregationOfDutiesRules2')} actions={<>{manage && <button type="button" className="btn btn-primary" onClick={() => open(null)}>{t('sodRules.proposeARule')}</button>}</>} subtitle={t('sodRules.theseRulesKeepOne')} />
       <p role="status" className="notice" data-testid="rule-notice">{notice}</p>
-      <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('sodRules.searchRules')}</span><input type="search" placeholder={t('sodRules.searchCodeOrName')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
-        <label className="field field-inline"><span className="sr-only">{t('sodRules.severity')}</span>
-          <select aria-label={t('sodRules.severity')} value={filters.severity ?? ''} onChange={(e) => { setFilters((f) => ({ ...f, severity: e.target.value })); setPage(1); }}><option value="">{t('sodRules.ifBrokenAny')}</option><option value="BLOCK">{t('sodRules.blocks')}</option><option value="WARN">{t('sodRules.warns')}</option><option value="DETECT">{t('sodRules.detects')}</option></select>
-        </label>
+      <AuditListFilters>
+        <div className="toolbar">
+          <label className="field field-inline"><span className="sr-only">{t('sodRules.searchRules')}</span><input type="search" placeholder={t('sodRules.searchCodeOrName')} value={q} maxLength={100} onChange={e => filter({ q: e.target.value })} /></label>
+          <label className="field field-inline"><span className="sr-only">{t('sodRules.severity')}</span>
+            <select aria-label={t('sodRules.severity')} value={severity} onChange={e => filter({ severity: e.target.value })}><option value="">{t('sodRules.ifBrokenAny')}</option><option value="BLOCK">{t('sodRules.blocks')}</option><option value="WARN">{t('sodRules.warns')}</option><option value="DETECT">{t('sodRules.detects')}</option></select>
+          </label>
+          <label className="field field-inline"><span>{t('sodRules.code')}</span>
+            <select value={sort} onChange={e => filter({ sort: e.target.value })}>
+              <option value="code">A–Z</option><option value="-code">Z–A</option>
+            </select>
+          </label>
+        </div>
+      </AuditListFilters>
+      <QueryState query={loading ? { isPending: true } : list} what="the rules" permission="iam.sod.view" />
+      {result && rows.length === 0 && <p role="status">{t('sodViolations.nothingMatchesThoseFilters')}</p>}
+      <div ref={listRegion} tabIndex={-1} role="region" aria-label={t('sodRules.segregationOfDutiesRules')}>
+        {rows.length > 0 && (
+          <>
+            <div className="table-wrap">
+              <table>
+                <caption className="sr-only">{t('sodRules.segregationOfDutiesRules')}</caption>
+                <thead><tr><th>{t('sodRules.code')}</th><th>{t('sodRules.rule')}</th><th>{t('sodRules.appliesTo')}</th><th>{t('sodRules.ifBroken')}</th><th>{t('sodRules.openViolations')}</th><th>{t('sodRules.state')}</th><th><span className="sr-only">{t('sodRules.actions')}</span></th></tr></thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id} data-testid={`rule-${r.code}`}>
+                      <td data-label={t('sodRules.code')}><code>{r.code}</code></td>
+                      <td data-label={t('sodRules.rule')}>{r.name}</td>
+                      <td data-label={t('sodRules.appliesTo')}>{r.kind === 'PERMISSION' ? t('sodRules.whatAPersonHolds2') : `Actions on one ${r.scope.toLowerCase()}`}</td>
+                      <td data-label={t('sodRules.ifBroken')}><SeverityChip severity={r.severity} /></td>
+                      <td data-label={t('sodRules.openViolations')}>{r.openViolations}</td>
+                      <td data-label={t('sodRules.state')}>{r.active ? t('sodRules.on') : t('sodRules.off')}</td>
+                      <td data-label={t('sodRules.actions')}><button type="button" className="btn btn-small" aria-label={`Open rule ${r.code}`} data-rule-id={r.id} aria-expanded={selected === r.id} onClick={() => update({ ruleId: r.id }, true)}>{t('sodRules.open')}</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pager meta={result.meta} page={page} setPage={next => filter({ page: next })} noun="rules" />
+          </>
+        )}
       </div>
-      <QueryState query={list} what="the rules" permission="iam.sod.view" />
-      {rows.length > 0 && (
-        <>
-          <div className="table-wrap">
-            <table>
-              <caption className="sr-only">{t('sodRules.segregationOfDutiesRules')}</caption>
-              <thead><tr><th>{t('sodRules.code')}</th><th>{t('sodRules.rule')}</th><th>{t('sodRules.appliesTo')}</th><th>{t('sodRules.ifBroken')}</th><th>{t('sodRules.openViolations')}</th><th>{t('sodRules.state')}</th><th><span className="sr-only">{t('sodRules.actions')}</span></th></tr></thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} data-testid={`rule-${r.code}`}>
-                    <td data-label="Code"><code>{r.code}</code></td>
-                    <td data-label="Rule">{r.name}</td>
-                    <td data-label="Applies to">{r.kind === 'PERMISSION' ? t('sodRules.whatAPersonHolds2') : `Actions on one ${r.scope.toLowerCase()}`}</td>
-                    <td data-label="If broken"><SeverityChip severity={r.severity} /></td>
-                    <td data-label="Open violations">{r.openViolations}</td>
-                    <td data-label="State">{r.active ? t('sodRules.on') : t('sodRules.off')}</td>
-                    <td data-label="Actions"><button type="button" className="btn btn-small" aria-label={`Open rule ${r.code}`} onClick={() => setSelected(r.id)}>{t('sodRules.open')}</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="rules" />
-        </>
-      )}
-      {selected && <RuleDetail id={selected} manage={manage} onClose={() => setSelected(null)} onChange={open} onSwitchOff={(r) => { setOff(r); setError(null); offDialog.current?.showModal(); }} />}
+      {selected && <RuleDetail id={selected} manage={manage} onClose={() => update({ ruleId: '' })} onChange={open} onSwitchOff={(r) => { setOff(r); setError(null); offDialog.current?.showModal(); }} />}
       <TestPanel />
 
       <FormDialog

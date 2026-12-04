@@ -38,9 +38,15 @@ test('SoD rules: the ten standard rules, filtering, a rule opened, a new rule pr
   await expect(page.getByTestId('rule-SOD-07')).toContainText('Warns');
   await noOverflow(page);
 
-  await page.locator('select[aria-label="Severity"]').selectOption('WARN');
+  const setSeverity = async value => {
+    const phone = page.viewportSize().width < 768;
+    if (phone) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Severity', exact: true }).selectOption(value);
+    if (phone) await page.getByRole('button', { name: 'Done', exact: true }).click();
+  };
+  await setSeverity('WARN');
   await expect(page.getByText('1 rules, page 1 of 1')).toBeVisible();
-  await page.locator('select[aria-label="Severity"]').selectOption('');
+  await setSeverity('');
   await page.getByRole('button', { name: 'Open rule SOD-02' }).click();
   await expect(page.getByTestId('rule-detail')).toContainText('vendor');
   await expect(page.getByTestId('rule-detail')).toContainText('Side A');

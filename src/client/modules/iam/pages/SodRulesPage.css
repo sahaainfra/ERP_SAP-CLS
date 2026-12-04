@@ -1,0 +1,11 @@
+.sod-rules-page :is(td, dd, h2) {
+  overflow-wrap: anywhere;
+}
+
+.sod-rules-page .field {
+  min-width: 0;
+}
+
+.sod-rules-page .field select {
+  max-width: 100%;
+}
