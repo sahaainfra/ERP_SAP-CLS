@@ -3,7 +3,7 @@ import DashboardView from '../../platform/dashboard/DashboardView.jsx';
 import { entryFor } from '../../platform/shell/nav.js';
 import { storedAppearance } from '../../platform/design/appearance.js';
 import { EmptyState } from '../../platform/feedback/states.jsx';
-import { QueryState } from '../core/pages/ui.jsx';
+import { QueryState, errorInfo } from '../core/pages/ui.jsx';
 import Icon from '../../platform/design/Icon.jsx';
 import { confirmLeave } from '../../platform/forms/guard.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -25,7 +25,7 @@ export default function LaunchpadPage({ session }) {
   const { remove, order } = useFavouriteActions();
   const language = storedAppearance().language;
   const text = (t) => labelIn(t, language);
-  const nav = navQuery.data;
+  const nav = navQuery.isSuccess ? navQuery.data : undefined;
   const pending = lp.data?.pending;
   const cards = pending ? [
     { code: 'approvals', label: 'Approvals waiting for you', n: pending.approvals, to: entryFor(nav, '/admin/approvals')?.route },
@@ -44,8 +44,9 @@ export default function LaunchpadPage({ session }) {
     <section aria-labelledby="page-title" className="launchpad">
       <PageHeader id="page-title" title={tt('launchpad.home')} subtitle={<>{tt('launchpad.welcome')}{session?.user ? `, ${session.user}` : ''}{tt('launchpad.everythingBelowFollowsWhat')}</>} />
       <QueryState query={lp} what="your home page" />
-      {lp.data && (
+      {lp.isSuccess && (
         <>
+          {navQuery.isError && <QueryState query={navQuery} what="your page links" />}
           {cards.length > 0 && (
             <ul className="lp-pending" aria-label={tt('launchpad.whatIsWaitingFor')}>
               {cards.map((c) => (
@@ -68,6 +69,7 @@ export default function LaunchpadPage({ session }) {
           <div className="lp-columns">
             <div>
               <h2>{tt('launchpad.favourites')}</h2>
+              {(order.isError || remove.isError) && <p role="alert">{errorInfo(order.error ?? remove.error).form}</p>}
               {lp.data.favourites.length === 0 ? <p className="muted" data-testid="no-favourites">{tt('launchpad.nothingPinnedYetUse')}</p> : (
                 <ul className="lp-list" aria-label={tt('launchpad.favourites')}>
                   {lp.data.favourites.map((f, i) => (
