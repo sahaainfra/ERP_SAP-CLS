@@ -363,7 +363,7 @@ export function createAuthz({ db, now = () => Date.now(), ttlMs = 30_000 }) {
       const resolver = recordResolvers.get(recordType);
       if (!resolver) return { error: `Unknown record type ${recordType}` };
       resource = resolver(db, recordId);
-      if (!resource) return { error: 'That record does not exist.' };
+      if (!resource || resource.companyId !== companyId) return { error: 'That record does not exist.' };
       recordLabel = resource.label ?? `${recordType} ${recordId}`;
     }
     const actor = { userId, companyId, roles, grants: e };

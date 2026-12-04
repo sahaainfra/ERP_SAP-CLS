@@ -241,6 +241,11 @@ test('AC-02 the effective-permission viewer says allowed or refused, and which g
   assert.match(row(inB, 'org.project.manage').reason, /outside the scope/);
   assert.equal((await sys.get(`${I}/effective?userId=${app.idOf('pam')}&recordType=nothing&recordId=1`)).status, 400);
   assert.equal((await sys.get(`${I}/effective?userId=${app.idOf('pam')}&recordType=project&recordId=999`)).status, 404);
+  const foreign = app.api.db.prepare("INSERT INTO iam_users(company_id, username, display_name) VALUES (2, 'other-company', 'Other Company User')").run().lastInsertRowid;
+  const unavailable = await it.get(`${I}/effective?userId=${app.idOf('pam')}&recordType=user&recordId=${foreign}`);
+  assert.equal(unavailable.status, 404);
+  assert.equal(unavailable.json.error.message, 'That record does not exist.');
+  assert.equal(unavailable.json.data, undefined);
   assert.equal((await sys.get(`${I}/effective?userId=999`)).status, 404);
   assert.equal((await it.get(`${I}/effective?userId=${app.idOf('pam')}`)).status, 200, 'the checker may read it too');
   await app.close();
