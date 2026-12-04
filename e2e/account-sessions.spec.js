@@ -7,6 +7,8 @@ const origin = 'http://localhost:3101';
 const path = '/account/sessions';
 test.use({ baseURL: origin, serviceWorkers: 'block' });
 
+const user = (kind, info) => `sessions-${kind}-${info.project.name}-${info.project.name === 'mobile' ? 'm' : 'd'}`;
+
 async function start(page, username, remember = true) {
   await page.goto(origin + path);
   await page.getByLabel('Username, email or mobile').fill(username);
@@ -16,8 +18,7 @@ async function start(page, username, remember = true) {
 }
 
 test('ITADM can open My Sessions and see the MFA restriction on a remembered device', async ({ page }, info) => {
-  const users = { desktop: 'scopeit-d', mobile: 'scopeit-m', tablet: 'elevit-d' };
-  await start(page, users[info.project.name]);
+  await start(page, user('it', info));
   const secret = (await page.getByTestId('totp-secret').textContent()).trim();
   await page.getByLabel('Code', { exact: true }).fill(totpAt(secret, counterAt(Date.now())));
   await page.getByRole('button', { name: 'Verify', exact: true }).click();
@@ -47,8 +48,7 @@ test('ITADM can open My Sessions and see the MFA restriction on a remembered dev
 });
 
 test('PIN validation, failed save and duplicate submit preserve the draft and save once', async ({ page }, info) => {
-  const users = { desktop: 'watch-d', mobile: 'watch-m', tablet: 'spare-d' };
-  await start(page, users[info.project.name]);
+  await start(page, user('pin', info));
   const open = page.getByRole('button', { name: 'Set PIN', exact: true });
   await open.click();
   const dialog = page.getByRole('dialog');
@@ -92,8 +92,7 @@ test('PIN validation, failed save and duplicate submit preserve the draft and sa
 });
 
 test('other sessions, forgotten devices and current sign-out use the authenticated account', async ({ page, browser }, info) => {
-  const users = { desktop: 'appear-d', mobile: 'appear-m', tablet: 'format-d' };
-  const username = users[info.project.name];
+  const username = user('other', info);
   const second = await browser.newPage();
   try {
     await start(page, username);
@@ -120,7 +119,7 @@ test('other sessions, forgotten devices and current sign-out use the authenticat
 });
 
 test('onboarding users can open their own sessions and retry an unavailable list independently', async ({ page }, info) => {
-  await start(page, info.project.name === 'mobile' ? 'scoped-m' : 'scoped-d', false);
+  await start(page, user('new', info), false);
   await (await menu(page)).getByRole('link', { name: 'My Sessions' }).click();
   await expect(page.getByTestId('session-current')).toBeVisible();
   const devices = '**/iam/me/devices';

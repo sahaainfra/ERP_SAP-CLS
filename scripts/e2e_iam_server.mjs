@@ -32,6 +32,11 @@ for (const [suffix, companyId] of [['d', 1], ['m', 2]]) {
   const people = [
     ['admin', ['SYSADM']], ['itadm', ['ITADM']], ['hr', ['HRMGR']], ['approver', ['SYSADM']], ['dir', ['DIR']], ['scoped', []], ['pmx', ['PM']], ['scopeadm', ['SYSADM']], ['scopeit', ['ITADM']], ['field', ['PM']], ['lock', ['PM']], ['reset', ['PM']], ['spare', ['PM']], ['watch', ['PM']], ['elev', ['PM']], ['elevit', ['ITADM']], ['appear', ['PM']], ['format', ['PM']],
   ];
+  // Session tests enroll MFA, change PINs and revoke sessions. Give each viewport its own accounts.
+  for (const viewport of (companyId === 1 ? ['desktop', 'tablet'] : ['mobile'])) {
+    people.push([`sessions-it-${viewport}`, ['ITADM']], [`sessions-pin-${viewport}`, ['PM']],
+      [`sessions-other-${viewport}`, ['PM']], [`sessions-new-${viewport}`, []]);
+  }
   for (const [name, roles] of people) {
     await users.create({ companyId, username: `${name}-${suffix}`, email: `${name}-${suffix}@example.com`, displayName: `${name[0].toUpperCase()}${name.slice(1)} ${String(suffix).toUpperCase()}`, roles, password: PASSWORD });
   }
