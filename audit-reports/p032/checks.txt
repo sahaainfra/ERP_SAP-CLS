@@ -1,0 +1,49 @@
+P032 verification for implementation 62a13f86
+TypeScript, scoped ESLint and git diff --check passed.
+Initial mobile regression found the column chooser underneath the navigation dock. The layout was corrected and the full suite reran.
+The combined approval fixtures hit the export rate limit. The API assertion uses an isolated test limit and the final browser runs used separate databases and actors per viewport.
+
+baseline
+3 passed (21.0s)
+
+verified-build
+✓ built in 20.70s
+
+routes
+Route check OK: 5327 routes, every one declared.
+
+unit
+ℹ tests 74
+ℹ pass 74
+ℹ fail 0
+
+final-security
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+shared-exports
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+verified-desktop
+✓  1 [desktop] › e2e/p032-directory.spec.js:25:1 › directory retains filter, page, selection and keyboard focus and exports the full sorted result (5.6s)
+✓  2 [desktop] › e2e/p032-directory.spec.js:75:1 › reads and exports recover; unauthorized and flag-disabled users have no directory entry (4.1s)
+✓  3 [desktop] › e2e/p032-directory.spec.js:108:1 › a bulk directory CSV waits for approval and releases the approved columns only once (4.5s)
+3 passed (23.8s)
+
+verified-mobile
+✓  1 [mobile] › e2e/p032-directory.spec.js:25:1 › directory retains filter, page, selection and keyboard focus and exports the full sorted result (4.1s)
+✓  2 [mobile] › e2e/p032-directory.spec.js:75:1 › reads and exports recover; unauthorized and flag-disabled users have no directory entry (3.5s)
+✓  3 [mobile] › e2e/p032-directory.spec.js:108:1 › a bulk directory CSV waits for approval and releases the approved columns only once (4.1s)
+3 passed (20.4s)
+
+verified-tablet
+✓  1 [tablet] › e2e/p032-directory.spec.js:25:1 › directory retains filter, page, selection and keyboard focus and exports the full sorted result (3.1s)
+✓  2 [tablet] › e2e/p032-directory.spec.js:75:1 › reads and exports recover; unauthorized and flag-disabled users have no directory entry (3.6s)
+✓  3 [tablet] › e2e/p032-directory.spec.js:108:1 › a bulk directory CSV waits for approval and releases the approved columns only once (3.3s)
+3 passed (17.9s)
+
+verified-siblings
+12 passed (1.2m)
