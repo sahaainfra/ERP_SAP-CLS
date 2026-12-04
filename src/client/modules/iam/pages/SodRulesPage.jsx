@@ -92,7 +92,8 @@ export default function SodRulesPage({ session }) {
   const manage = can(session, 'iam.sod.manage');
   const { page, value, update } = useAuditListLocation();
   const q = value('q').slice(0, 100);
-  const severity = value('severity');
+  const requestedSeverity = value('filter[severity]') || value('severity');
+  const severity = ['BLOCK', 'WARN', 'DETECT'].includes(requestedSeverity) ? requestedSeverity : '';
   const sort = value('sort') === '-code' ? '-code' : 'code';
   const entry = Number(value('ruleId'));
   const selected = Number.isSafeInteger(entry) && entry > 0 ? entry : null;
@@ -120,27 +121,35 @@ export default function SodRulesPage({ session }) {
   const rows = result?.data ?? [];
   const filter = fields => update({ page: 1, ruleId: '', ...fields });
 
+  function selectRule(id) {
+    update({ ruleId: id }, !selected);
+    if (!selected) window.history.replaceState({ ...window.history.state, sodRuleFromList: true }, '');
+  }
+  function closeRule() {
+    if (window.history.state?.sodRuleFromList) window.history.back();
+    else update({ ruleId: '' });
+  }
   const open = (rule) => { setEditing(rule ?? null); setError(null); dialog.current?.showModal(); };
   return (
     <section className="audit-list sod-rules-page" aria-labelledby="page-title">
       <nav aria-label={t('sodRules.breadcrumb')} className="breadcrumb">{t('sodRules.administrationSegregationOfDuties')}</nav>
       <PageHeader id="page-title" title={t('sodRules.segregationOfDutiesRules2')} actions={<>{manage && <button type="button" className="btn btn-primary" onClick={() => open(null)}>{t('sodRules.proposeARule')}</button>}</>} subtitle={t('sodRules.theseRulesKeepOne')} />
       <p role="status" className="notice" data-testid="rule-notice">{notice}</p>
-      <AuditListFilters>
-        <div className="toolbar">
+      <div className="toolbar">
           <label className="field field-inline"><span className="sr-only">{t('sodRules.searchRules')}</span><input type="search" placeholder={t('sodRules.searchCodeOrName')} value={q} maxLength={100} onChange={e => filter({ q: e.target.value })} /></label>
+        <AuditListFilters>
           <label className="field field-inline"><span className="sr-only">{t('sodRules.severity')}</span>
-            <select aria-label={t('sodRules.severity')} value={severity} onChange={e => filter({ severity: e.target.value })}><option value="">{t('sodRules.ifBrokenAny')}</option><option value="BLOCK">{t('sodRules.blocks')}</option><option value="WARN">{t('sodRules.warns')}</option><option value="DETECT">{t('sodRules.detects')}</option></select>
+            <select aria-label={t('sodRules.severity')} value={severity} onChange={e => filter({ 'filter[severity]': e.target.value, severity: '' })}><option value="">{t('sodRules.ifBrokenAny')}</option><option value="BLOCK">{t('sodRules.blocks')}</option><option value="WARN">{t('sodRules.warns')}</option><option value="DETECT">{t('sodRules.detects')}</option></select>
           </label>
           <label className="field field-inline"><span>{t('sodRules.code')}</span>
             <select value={sort} onChange={e => filter({ sort: e.target.value })}>
               <option value="code">A–Z</option><option value="-code">Z–A</option>
             </select>
           </label>
-        </div>
-      </AuditListFilters>
+        </AuditListFilters>
+      </div>
       <QueryState query={loading ? { isPending: true } : list} what="the rules" permission="iam.sod.view" />
-      {result && rows.length === 0 && <p role="status">{t('sodViolations.nothingMatchesThoseFilters')}</p>}
+      {result && rows.length === 0 && <div role="status" className="state"><h2>{t('sodRules.noRules')}</h2><p>{t('sodRules.noRulesMatch')}</p></div>}
       <div ref={listRegion} tabIndex={-1} role="region" aria-label={t('sodRules.segregationOfDutiesRules')}>
         {rows.length > 0 && (
           <>
@@ -157,7 +166,7 @@ export default function SodRulesPage({ session }) {
                       <td data-label={t('sodRules.ifBroken')}><SeverityChip severity={r.severity} /></td>
                       <td data-label={t('sodRules.openViolations')}>{r.openViolations}</td>
                       <td data-label={t('sodRules.state')}>{r.active ? t('sodRules.on') : t('sodRules.off')}</td>
-                      <td data-label={t('sodRules.actions')}><button type="button" className="btn btn-small" aria-label={`Open rule ${r.code}`} data-rule-id={r.id} aria-expanded={selected === r.id} onClick={() => update({ ruleId: r.id }, true)}>{t('sodRules.open')}</button></td>
+                      <td data-label={t('sodRules.actions')}><button type="button" className="btn btn-small" aria-label={`Open rule ${r.code}`} data-rule-id={r.id} aria-expanded={selected === r.id} onClick={() => selectRule(r.id)}>{t('sodRules.open')}</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -167,7 +176,7 @@ export default function SodRulesPage({ session }) {
           </>
         )}
       </div>
-      {selected && <RuleDetail id={selected} manage={manage} onClose={() => update({ ruleId: '' })} onChange={open} onSwitchOff={(r) => { setOff(r); setError(null); offDialog.current?.showModal(); }} />}
+      {selected && <RuleDetail id={selected} manage={manage} onClose={closeRule} onChange={open} onSwitchOff={(r) => { setOff(r); setError(null); offDialog.current?.showModal(); }} />}
       <TestPanel />
 
       <FormDialog
