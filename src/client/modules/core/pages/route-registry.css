@@ -3,7 +3,7 @@
 }
 
 .route-registry :is(.toolbar, .pager, .route-registry-sheet) :is(button, input, select) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .route-registry .field-inline {

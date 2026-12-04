@@ -11,7 +11,7 @@ async function open(page, fixture, role = 'ITADM', suffix = '') {
   await page.goto(path + suffix);
 }
 
-test('P039 opens the account report through the IT administrator shell', async ({ page, request }, info) => {
+test('AC-04 P039 opens the account report through the IT administrator shell', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P039', info);
   await open(page, fixture);
   await expect(page.getByRole('heading', { name: 'No requests' })).toBeVisible();
@@ -20,7 +20,7 @@ test('P039 opens the account report through the IT administrator shell', async (
   await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(1);
 });
 
-test('P039 recovers the roles and list independently and preserves the reason', async ({ page, request }, info) => {
+test('AC-03 P039 recovers the roles and list independently and preserves the reason', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P039R', info);
   const roles = '**/iam/elevation-roles';
   const list = '**/iam/elevations?**';
@@ -43,7 +43,7 @@ test('P039 recovers the roles and list independently and preserves the reason', 
   await expect(form.locator('textarea')).toHaveValue('Review the close period');
 });
 
-test('P039 respects the role and feature flag at both entry points', async ({ page, request }, info) => {
+test('AC-04 P039 respects the role and feature flag at both entry points', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P039F', info);
   await open(page, fixture, 'EMP');
   await expect(page.getByTestId('no-permission')).toBeVisible();

@@ -2,7 +2,7 @@
 .user-directory tbody a, .user-directory summary.btn {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 @media (min-width: 768px) {
   .user-directory .directory-sort { display: none; }
@@ -17,6 +17,6 @@
     display: flex;
     align-items: center;
     gap: var(--erp-space-2);
-    min-height: 44px;
+    min-height: var(--erp-target-min);
   }
 }

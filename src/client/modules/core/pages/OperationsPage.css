@@ -1,5 +1,5 @@
 .operations-page summary {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
   align-content: center;
   cursor: pointer;
 }

@@ -22,7 +22,7 @@ async function seed(request, co, count) {
   return records;
 }
 
-test('directory retains filter, page, selection and keyboard focus and exports the full sorted result', async ({ page, request }, info) => {
+test('AC-03 directory retains filter, page, selection and keyboard focus and exports the full sorted result', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P032', info);
   const records = await seed(request, co, 26);
   await seed(request, await isolatedCompany(request, 'P032X', info), 1);
@@ -72,7 +72,7 @@ test('directory retains filter, page, selection and keyboard focus and exports t
   await expect(page).toHaveURL(listUrl);
 });
 
-test('reads and exports recover; unauthorized and flag-disabled users have no directory entry', async ({ page, context, request }, info) => {
+test('AC-04 reads and exports recover; unauthorized and flag-disabled users have no directory entry', async ({ page, context, request }, info) => {
   const co = await isolatedCompany(request, 'P032R', info);
   await seed(request, co, 1);
   await enter(page, co, 'ITADM');
@@ -105,7 +105,7 @@ test('reads and exports recover; unauthorized and flag-disabled users have no di
   await expect((await menu(disabled)).getByRole('link', { name: 'Users', exact: true })).toHaveCount(0);
 });
 
-test('a bulk directory CSV waits for approval and releases the approved columns only once', async ({ page, request }, info) => {
+test('AC-05 a bulk directory CSV waits for approval and releases the approved columns only once', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'DIRAPP', info);
   await seed(request, co, 1001);
   await enter(page, co, 'ITADM');

@@ -21,7 +21,7 @@ async function enter(page, company, role, url = path) {
   await page.goto(url);
 }
 
-test('P035 ITADM record scope, validation, retry and filtered export', async ({ page, request }, info) => {
+test('AC-02 P035 ITADM record scope, validation, retry and filtered export', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P035', info);
   const user = await person(request, co);
   await enter(page, co, 'ITADM', path + '?userId=' + user.id);
@@ -73,7 +73,7 @@ test('P035 ITADM record scope, validation, retry and filtered export', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('P035 untouched form, absent person and cross-company record stay scoped', async ({ page, request }, info) => {
+test('AC-05 P035 untouched form, absent person and cross-company record stay scoped', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P035S', info);
   const other = await isolatedCompany(request, 'P035X', info);
   const own = await person(request, co);
@@ -100,7 +100,7 @@ test('P035 untouched form, absent person and cross-company record stay scoped', 
   await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveCount(0);
 });
 
-test('P035 permission and company flag govern menu and direct entry', async ({ page, request }, info) => {
+test('AC-05 P035 permission and company flag govern menu and direct entry', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P035G', info);
   for (const [role, state] of [['ITADM', 'allowed'], ['PM', 'no-permission'], ['ITADM', 'flag-off']]) {
     if (state === 'flag-off') {

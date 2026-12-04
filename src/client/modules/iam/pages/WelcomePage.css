@@ -11,9 +11,9 @@
 .welcome-account-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .welcome-page .state-error button {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }

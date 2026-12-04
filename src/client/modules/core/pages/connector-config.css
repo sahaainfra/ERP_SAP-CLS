@@ -1,6 +1,6 @@
 .connector-config :is(.btn, summary, input:not([type="checkbox"]), select, textarea),
 .connector-config label.check {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .connector-config .field {
   min-width: 0;

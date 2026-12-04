@@ -1,5 +1,5 @@
 .integration-log :is(.btn, input, select) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .integration-log .field { min-width: 0; }
 .integration-log td code { overflow-wrap: anywhere; }

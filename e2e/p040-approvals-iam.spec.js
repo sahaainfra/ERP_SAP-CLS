@@ -1,15 +1,15 @@
+import { PASSWORD } from './iam-fixture-password.js';
 import { expect, test } from '@playwright/test';
 import { counterAt, totpAt } from '../src/server/platform/identity/totp.js';
 import { evidence } from './output.js';
 
 test.use({ baseURL: 'http://localhost:3101', serviceWorkers: 'block' });
 
-test('P040 independently approves, revokes and rejects signed-in requests', async ({ page, request }, info) => {
+test('AC-05 P040 independently approves, revokes and rejects signed-in requests', async ({ page, request }, info) => {
   const suffix = info.project.name + '-' + (info.project.name === 'mobile' ? 'm' : 'd');
   const username = 'approval-maker-' + suffix;
-  const password = 'Excavator-Test-9-Pw';
   const login = await request.post('/api/v1/iam/auth/login', {
-    headers: { 'x-token-delivery': 'body' }, data: { username, password, deviceId: 'maker-device-' + suffix, deviceName: 'Test' },
+    headers: { 'x-token-delivery': 'body' }, data: { username, password: PASSWORD, deviceId: 'maker-device-' + suffix, deviceName: 'Test' },
   });
   expect(login.ok(), await login.text()).toBeTruthy();
   const headers = { authorization: 'Bearer ' + (await login.json()).data.accessToken };
@@ -26,7 +26,7 @@ test('P040 independently approves, revokes and rejects signed-in requests', asyn
   const id = await ask('Investigate quarterly review');
   await page.goto('/admin/elevation-approvals');
   await page.getByLabel('Username, email or mobile').fill('approval-checker-' + suffix);
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const secret = (await page.getByTestId('totp-secret').textContent()).trim();
   await page.getByLabel('Code', { exact: true }).fill(totpAt(secret, counterAt(Date.now())));

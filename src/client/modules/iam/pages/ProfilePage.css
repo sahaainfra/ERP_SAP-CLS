@@ -8,10 +8,10 @@
 .account-profile .card > p a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .account-profile :is(.btn, input:not([type=checkbox]):not([type=radio]), select) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .account-profile .field, .account-profile .facts dd {
   min-width: 0;

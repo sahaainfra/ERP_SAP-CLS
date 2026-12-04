@@ -21,7 +21,7 @@ async function person(request, co, n) {
   return (await res.json()).data;
 }
 
-test('P036 export follows confirmed page and recovers the current filters', async ({ page, request }, info) => {
+test('AC-04 P036 export follows confirmed page and recovers the current filters', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P036', info);
   for (let n = 0; n < 26; n++) await person(request, co, n);
   await person(request, await isolatedCompany(request, 'P036X', info), 80);
@@ -71,7 +71,7 @@ test('P036 export follows confirmed page and recovers the current filters', asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('P036 results and page bounds survive navigation', async ({ page, request }, info) => {
+test('AC-04 P036 results and page bounds survive navigation', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P036N', info);
   const user = await person(request, co, 7);
   await enter(page, co, 'ITADM', path + '?q=Reviewer&page=99&pageSize=50&filter%5Bresult%5D=SAME');
@@ -93,7 +93,7 @@ test('P036 results and page bounds survive navigation', async ({ page, request }
   await expect(row).toBeVisible();
 });
 
-test('P036 permission, empty company, and company flag govern menu and direct entry', async ({ page, request }, info) => {
+test('AC-05 P036 permission, empty company, and company flag govern menu and direct entry', async ({ page, request }, info) => {
   const co = await isolatedCompany(request, 'P036G', info);
   for (const [role, state] of [['ITADM', 'allowed'], ['PM', 'no-permission'], ['ITADM', 'flag-off']]) {
     if (state === 'flag-off') {

@@ -11,7 +11,7 @@ async function open(page, fixture, role, suffix = '') {
   await page.goto(path + suffix);
 }
 
-test('P037 preserves the filtered rule list on Back and reload', async ({ page, request }, info) => {
+test('AC-03 P037 preserves the filtered rule list on Back and reload', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P037', info);
   await open(page, fixture, 'ITADM');
   await expect(page.getByTestId('rule-SOD-07')).toBeVisible();
@@ -40,7 +40,7 @@ test('P037 preserves the filtered rule list on Back and reload', async ({ page, 
   expect((await rule.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
 
-test('P037 recovers from list errors and reconciles sort and page bounds', async ({ page, request }, info) => {
+test('AC-03 P037 recovers from list errors and reconciles sort and page bounds', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P037L', info);
   const filter = '**/iam/sod-rules?**';
   await page.route(filter, route => route.fulfill({
@@ -60,7 +60,7 @@ test('P037 recovers from list errors and reconciles sort and page bounds', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('P037 menu and direct route honor permission and company flag', async ({ page, request }, info) => {
+test('AC-04 P037 menu and direct route honor permission and company flag', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'P037R', info);
   for (const role of ['ITADM', 'PM']) {
     const tab = await page.context().newPage();
@@ -85,7 +85,7 @@ async function enter(page, company, role, url = path) {
   await page.goto(url);
 }
 
-test('P037 ITADM retains filtered rules on Back and can retry an unavailable list', async ({ page, request }, info) => {
+test('AC-03 P037 ITADM retains filtered rules on Back and can retry an unavailable list', async ({ page, request }, info) => {
   const company = await isolatedCompany(request, 'P037', info);
   await enter(page, company, 'ITADM');
   await expect(page.getByText('10 rules, page 1 of 1')).toBeVisible();
@@ -113,7 +113,7 @@ test('P037 ITADM retains filtered rules on Back and can retry an unavailable lis
   await expect(search).toHaveValue('missing');
 });
 
-test('P037 menu, direct links, rule bounds and permission gates', async ({ page, request }, info) => {
+test('AC-04 P037 menu, direct links, rule bounds and permission gates', async ({ page, request }, info) => {
   const company = await isolatedCompany(request, 'P037G', info);
   const response = await request.get('/api/v1/iam/sod-rules?filter[severity]=WARN', { headers: company.headers('ITADM') });
   const { data, meta } = await response.json();
@@ -145,7 +145,7 @@ test('P037 menu, direct links, rule bounds and permission gates', async ({ page,
   }
 });
 
-test('P037 rule simulation and switch-off request retain their business effects', async ({ page, request }, info) => {
+test('AC-05 P037 rule simulation and switch-off request retain their business effects', async ({ page, request }, info) => {
   const company = await isolatedCompany(request, 'P037M', info);
   const person = await request.post('/api/v1/iam/users', { headers: company.headers('HRMGR'), data: {
     displayName: 'Rules Reviewer', email: 'rules' + company.id + '@example.com',

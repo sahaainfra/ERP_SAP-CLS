@@ -1,6 +1,6 @@
 .shadow-report :is(button, select, input, .ph a) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .shadow-report .field {

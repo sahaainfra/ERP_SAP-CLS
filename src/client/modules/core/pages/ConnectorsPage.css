@@ -2,8 +2,8 @@
 .connectors-list .ph-subtitle a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .connectors-list td {

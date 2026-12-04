@@ -9,7 +9,7 @@
 .about-page :is(.about-migration-filters input, button) {
   box-sizing: border-box;
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .about-page .about-migration-table {

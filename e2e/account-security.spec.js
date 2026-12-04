@@ -11,7 +11,7 @@ test.use({ baseURL: 'http://localhost:3101', serviceWorkers: 'block', trace: 'of
 
 async function signIn(page, roles = ['ITADM']) {
   const username = 'security-' + randomUUID().slice(0, 8);
-  const password = 'Excavator-Test-9-Pw';
+  const password = `Test-9-${randomUUID()}`;
   const db = openDatabase('data/e2e-iam.sqlite');
   try {
     await createUserStore({ db, identity: identityOf(db) }).create({

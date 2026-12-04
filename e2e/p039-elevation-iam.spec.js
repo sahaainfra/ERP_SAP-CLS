@@ -5,7 +5,7 @@ import { evidence } from './output.js';
 // The sign-in fixture supplies a separate ITADM account for each viewport.
 test.use({ baseURL: 'http://localhost:3101', serviceWorkers: 'block' });
 
-test('P039 requests, filters, inspects and cancels the signed-in person’s own access', async ({ page }, info) => {
+test('AC-05 P039 requests, filters, inspects and cancels the signed-in person’s own access', async ({ page }, info) => {
   const username = `elevation-request-${info.project.name}-${info.project.name === 'mobile' ? 'm' : 'd'}`;
   await page.goto('/');
   await page.getByLabel('Username, email or mobile').fill(username);

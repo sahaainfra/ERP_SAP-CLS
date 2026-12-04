@@ -1,5 +1,5 @@
 .ops-health :is(button, select, summary, input:not([type=checkbox]), .check) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 .ops-health summary {
   align-content: center;
@@ -9,7 +9,7 @@
 }
 .health-track {
   position: relative;
-  height: 8px;
+  height: var(--erp-space-3);
   min-width: 5rem;
   overflow: hidden;
   background: var(--erp-color-status-neutral-bg);

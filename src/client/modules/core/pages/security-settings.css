@@ -5,17 +5,17 @@
 .security-settings-page form :is(button, select, textarea, input:not([type='checkbox'])) {
   box-sizing: border-box;
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .security-settings-page .security-settings-checkbox {
   align-items: start;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .security-settings-page input[aria-invalid='true'] {
-  border-color: var(--erp-color-status-danger-fg, #b42318);
+  border-color: var(--erp-color-status-error-fg);
 }
 
 .security-settings-page #security-settings-errors {

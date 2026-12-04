@@ -1,6 +1,6 @@
 .admin-approvals :is(summary, button, input) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .admin-approvals .card {
