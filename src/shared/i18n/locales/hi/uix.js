@@ -65,6 +65,8 @@ export default {
   "console.technicalConsole": "तकनीकी कंसोल",
   "console.forSystemAndIt": "सिस्टम और IT प्रशासकों के लिए: एप्लिकेशन कैसे बना और चलता है। यहाँ कुछ भी व्यावसायिक मेनू का नहीं है, इसलिए इसे अलग रखा गया है।",
   "console.buildInformation": "बिल्ड जानकारी",
+  "console.noPages": "आपकी भूमिका के लिए कोई कंसोल पेज उपलब्ध नहीं है।",
+  "console.builtAt": "बिल्ड का समय",
   "console.consolePages": "कंसोल पेज",
   "sampleRequests.administrationReference": "प्रशासन › संदर्भ ›",
   "sampleRequests.sampleMaterialRequests": "नमूना सामग्री अनुरोध",

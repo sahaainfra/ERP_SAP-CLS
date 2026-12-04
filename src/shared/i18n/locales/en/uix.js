@@ -65,6 +65,8 @@ export default {
   "console.technicalConsole": "Technical Console",
   "console.forSystemAndIt": "For system and IT administrators: how the application is built and run. Nothing here belongs in a business menu, so it is kept apart.",
   "console.buildInformation": "Build information",
+  "console.noPages": "No console pages are available for your role.",
+  "console.builtAt": "Built at",
   "console.consolePages": "Console pages",
   "sampleRequests.administrationReference": "Administration › Reference ›",
   "sampleRequests.sampleMaterialRequests": "Sample Material Requests",
