@@ -1,0 +1,9 @@
+Implementation 157cbef6. Baseline d6ca0d31.
+Production build passed in 17.92 seconds. TypeScript, scoped ESLint and git diff --check passed.
+Route declaration check passed for 5,327 routes.
+Access client, authorization API, IAM API, users API and SoD API suites passed all 69 tests.
+Baseline browser capture passed on all three viewports.
+P033 browser acceptance passed all six cases on the final build in 42.5 seconds.
+Roles and segregation-of-duties regression suites passed all 12 desktop and mobile cases on the final build in 1.2 minutes.
+An earlier P033 run exposed a focus failure after browser Forward followed by Back to the list. The implementation now remembers the role on each detail entry. The final suite verifies that sequence.
+An earlier mobile SoD violations test timed out waiting for its heading. The full regression rerun on the final build with a fresh database passed.
