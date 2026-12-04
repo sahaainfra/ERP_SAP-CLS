@@ -42,9 +42,15 @@ test('Roles: system templates are locked, a clone is edited in the matrix, appro
   await page.getByRole('searchbox', { name: 'Search roles' }).fill('procmgr');
   await expect(page.getByTestId('role-row-PROCMGR')).toContainText('System (locked)');
   await page.getByRole('searchbox', { name: 'Search roles' }).fill('');
-  await page.locator('select[aria-label="Kind"]').selectOption('CUSTOM');
+  const setKind = async kind => {
+    const phone = page.viewportSize().width < 768;
+    if (phone) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Kind', exact: true }).selectOption(kind);
+    if (phone) await page.getByRole('button', { name: 'Done', exact: true }).click();
+  };
+  await setKind('CUSTOM');
   await expect(page.getByRole('heading', { name: 'No roles' })).toBeVisible();
-  await page.locator('select[aria-label="Kind"]').selectOption('');
+  await setKind('');
 
   // a system role opens read-only
   await page.getByRole('searchbox', { name: 'Search roles' }).fill('PM');
