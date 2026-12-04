@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { api, authHeaders } from '../../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../../platform/files/upload.js';
-import { Field, Link, QueryState, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, Link, QueryState, usePageTitle } from '../../core/pages/ui.jsx';
 import { useMe } from '../api/index.js';
 import { useUpdateMe } from '../api/users.js';
 import { LANGUAGES, UserStatusChip, typeLabel } from '../components/userCommon.jsx';
@@ -11,6 +11,10 @@ import FormatPanel from '../../ui/FormatPanel.jsx';
 import { useFeatureFlag } from '../../core/api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
+import { fieldId, useForm } from '../../../platform/forms/useForm.js';
+import { ErrorSummary } from '../../../platform/forms/layout.jsx';
+import { useUnsavedGuard } from '../../../platform/forms/guard.js';
+import './ProfilePage.css';
 
 const CHANNELS = [['email', 'Email'], ['sms', 'Text message'], ['whatsapp', 'WhatsApp'], ['inApp', 'In the application']];
 const transport = browserTransport(authHeaders);
@@ -21,43 +25,170 @@ function useFileUrl(fileId) {
 }
 
 /** A picture kept in the document service: choose it, it is scanned, then it becomes the photo or the signature on prints. */
-function PictureField({ label, kind, userId, fileId, onChange, hint }) {
+function PictureField({ label, kind, userId, fileId, onChange, hint, busy }) {
   const t = useT('iam');
   const url = useFileUrl(fileId);
   const input = useRef(null);
   const [state, setState] = useState('');
   const [problem, setProblem] = useState('');
-  const pick = async (file) => {
-    if (!file) return;
+  const [pendingFile, setPendingFile] = useState(null);
+  const attach = async (file) => {
+    if (state || busy || (!file && !pendingFile)) return;
     setProblem('');
     try {
-      setState('Uploading...');
-      const stored = await uploadFile(file, { transport, entity: 'iam_user_profile', entityId: userId });
+      let stored = pendingFile;
+      if (file) {
+        setPendingFile(null);
+        setState('Uploading...');
+        stored = await uploadFile(file, { transport, entity: 'iam_user_profile', entityId: userId });
+        setPendingFile(stored);
+      }
       setState('Checking the file for viruses...');
       let status = stored.scanStatus;
       for (let i = 0; i < 40 && status === 'PENDING'; i += 1) {
         await wait(500);
         status = (await api.get(`/core/files/${stored.id}`)).data.scanStatus;
       }
-      if (status !== 'CLEAN') throw new Error(status === 'PENDING' ? 'The scan is taking longer than usual. Try again in a minute.' : 'The file did not pass the virus scan.');
+      if (status === 'PENDING') throw new Error('The scan is taking longer than usual. Try again in a minute.');
+      if (status !== 'CLEAN') {
+        setPendingFile(null);
+        throw new Error('The file did not pass the virus scan.');
+      }
+      setState(t('profile.saving'));
       await onChange(stored.id);
-      setState('');
+      setPendingFile(null);
     } catch (err) {
-      setState('');
       setProblem(err.message);
+    } finally {
+      setState('');
+      if (input.current) input.current.value = '';
     }
-    if (input.current) input.current.value = '';
+  };
+  const remove = async () => {
+    setProblem('');
+    setPendingFile(null);
+    setState(t('profile.saving'));
+    try {
+      await onChange(null);
+    } catch (err) {
+      setProblem(err.message);
+    } finally {
+      setState('');
+    }
   };
   return (
     <div className="field" data-testid={`picture-${kind}`}>
       <span>{label}</span>
-      {fileId && url.data ? <img src={url.data} alt={`Your ${kind}`} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : `No ${kind} yet.`}</p>}
-      <input ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={`Choose a ${kind}`} onChange={(e) => pick(e.target.files?.[0])} />
-      {fileId && <button type="button" className="btn btn-small" onClick={() => onChange(null)}>{t('profile.removeThe', { kind: kind ?? '' })}</button>}
+      {fileId && url.isError ? <QueryState query={url} what={label} permission="a signed-in account" /> : fileId && url.data ? <img src={url.data} alt={`Your ${kind}`} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : `No ${kind} yet.`}</p>}
+      <input disabled={Boolean(state) || busy} ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={`Choose a ${kind}`} onChange={(e) => e.target.files?.[0] && attach(e.target.files[0])} />
+      {fileId && <button type="button" className="btn btn-small" disabled={Boolean(state) || busy} onClick={remove}>{t('profile.removeThe', { kind: kind ?? '' })}</button>}
       <span className="muted small">{hint}</span>
       {state && <span role="status">{state}</span>}
       {problem && <span className="field-error" role="alert">{problem}</span>}
+      {problem && pendingFile && <button type="button" className="btn" disabled={Boolean(state) || busy} onClick={() => attach(null)}>{t('profile.retryAttachment')}</button>}
     </div>
+  );
+}
+
+function personalValues(user) {
+  return {
+    displayName: user.displayName ?? '',
+    language: user.language ?? 'en',
+    notifications: Object.fromEntries(CHANNELS.map(([key]) => [key, Boolean(user.preferences?.notifications?.[key])])),
+  };
+}
+
+function personalChanges(base, draft) {
+  const changes = {};
+  if (base.displayName !== draft.displayName.trim()) changes.displayName = draft.displayName.trim();
+  if (base.language !== draft.language) changes.language = draft.language;
+  const notifications = Object.fromEntries(CHANNELS.filter(([key]) => base.notifications[key] !== draft.notifications[key])
+    .map(([key]) => [key, draft.notifications[key]]));
+  if (Object.keys(notifications).length) changes.preferences = { notifications };
+  return changes;
+}
+
+function PersonalSettings({ user, refresh, patch, busy }) {
+  const t = useT('iam');
+  const form = useForm({ initial: personalValues(user) });
+  const base = useRef(user);
+  const [reviewed, setReviewed] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const { dirty, reset } = form;
+  useUnsavedGuard(dirty);
+  useEffect(() => {
+    if (user.version === base.current.version) return;
+    const current = personalValues(user);
+    // A photo or signature update advances the version without changing the personal settings.
+    if (dirty && JSON.stringify(current) !== JSON.stringify(personalValues(base.current))) return;
+    base.current = user;
+    if (!dirty) reset(current);
+  }, [dirty, reset, user]);
+
+  const submit = async e => {
+    e.preventDefault();
+    if (!dirty || busy || form.formError?.status === 409) return;
+    if (!form.values.displayName.trim()) {
+      form.setErrors({ displayName: t('profile.enterName') });
+      form.setFormError({ form: t('profile.checkSettings') });
+      return;
+    }
+    const changes = personalChanges(personalValues(base.current), form.values);
+    if (!Object.keys(changes).length) {
+      reset(personalValues(user));
+      return;
+    }
+    try {
+      const result = await patch(changes, 'Your profile was saved.', base.current.version);
+      base.current = { ...user, ...changes, ...result };
+      reset(personalValues(base.current));
+      setReviewed(false);
+    } catch (err) {
+      form.showServerError(err);
+    }
+  };
+
+  const review = async () => {
+    setReviewing(true);
+    const latest = await refresh();
+    setReviewing(false);
+    if (latest.isError) {
+      form.setFormError({ status: 409, form: latest.error.message });
+      return;
+    }
+    const changes = personalChanges(personalValues(base.current), form.values);
+    const current = personalValues(latest.data);
+    base.current = latest.data;
+    reset(current);
+    if ('displayName' in changes) form.set('displayName', changes.displayName);
+    if ('language' in changes) form.set('language', changes.language);
+    for (const [key, value] of Object.entries(changes.preferences?.notifications ?? {})) form.set(`notifications.${key}`, value);
+    setReviewed(true);
+  };
+
+  return (
+    <form
+      className="card"
+      aria-labelledby="personal-title"
+      noValidate
+      onSubmit={submit}
+    >
+      <ErrorSummary errors={form.errors} formError={form.formError} labelOf={key => key === 'displayName' ? t('profile.fullName') : key} />
+      {form.formError?.status === 409 && <button type="button" className="btn" disabled={busy || reviewing} onClick={review}>{t('profile.review')}</button>}
+      {reviewed && <p role="status">{t('profile.reviewed')}</p>}
+      <h2 id="personal-title">{t('profile.personalSettings')}</h2>
+      <fieldset disabled={busy || reviewing} className="form-grid profile-fields">
+        <Field label={t('profile.fullName')} name="displayName" error={{ fields: form.errors }}><input name="displayName" required maxLength={120} id={fieldId('displayName')} value={form.values.displayName} onChange={e => form.set('displayName', e.target.value)} /></Field>
+        <Field label={t('profile.preferredLanguage')} name="language" error={{ fields: form.errors }} hint="For messages, notifications and printed documents. The language of the screens is under Appearance.">
+          <select name="language" id={fieldId('language')} value={form.values.language} onChange={e => form.set('language', e.target.value)}>{LANGUAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        </Field>
+        <fieldset className="field"><legend>{t('profile.notifyMeBy')}</legend>
+          {CHANNELS.map(([k, l]) => <label key={k}><input type="checkbox" name={`n_${k}`} checked={form.values.notifications[k]} onChange={e => form.set(`notifications.${k}`, e.target.checked)} /> {l}</label>)}
+          <span className="muted small">{t('profile.whichMessagesUseThese')}</span>
+        </fieldset>
+      </fieldset>
+      <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy || !form.dirty || Boolean(form.formError?.status === 409)}>{busy ? t('profile.saving') : t('profile.save')}</button></div>
+    </form>
   );
 }
 
@@ -68,26 +199,28 @@ export default function ProfilePage({ session }) {
   const appearance = useFeatureFlag('ff.ui.p0301');
   const me = useMe();
   const save = useUpdateMe();
-  const qc = useQueryClient();
+  const writing = useRef(false);
   const [notice, setNotice] = useState('');
-  const [error, setError] = useState(null);
   const u = me.data;
 
-  const patch = async (body, ok) => {
-    setError(null);
+  const patch = async (body, ok, version = u.version) => {
+    if (writing.current) throw new Error(t('profile.saving'));
+    writing.current = true;
     setNotice('');
     try {
-      await save.mutateAsync({ ...body, version: u.version });
-      await qc.invalidateQueries({ queryKey: ['iam', 'me'] });
+      const result = await save.mutateAsync({ ...body, version });
       setNotice(ok);
+      return result;
     } catch (err) {
-      setError(errorInfo(err));
+      if (err.status === 409 && ('photoFileId' in body || 'signatureFileId' in body)) await me.refetch();
       throw err;
+    } finally {
+      writing.current = false;
     }
   };
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="account-profile" aria-labelledby="page-title">
       <nav aria-label={t('profile.breadcrumb')} className="breadcrumb">{t('profile.accountMyProfile')}</nav>
       <PageHeader id="page-title" title={t('profile.myProfile')} />
       <QueryState query={me} what="your profile" permission="a signed-in account" />
@@ -95,34 +228,8 @@ export default function ProfilePage({ session }) {
         <>
           <p className="muted"><UserStatusChip status={u.lifecycle ?? 'ACTIVE'} /> {typeLabel(u.userType)}{' '}{t('profile.account')}{u.username ? ` · ${u.username}` : ''}</p>
           <p role="status" className="notice" data-testid="profile-notice">{notice}</p>
-          {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('profile.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
 
-          <form
-            className="card"
-            aria-labelledby="personal-title"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              patch({
-                displayName: String(f.get('displayName')).trim(),
-                language: String(f.get('language')),
-                preferences: { notifications: Object.fromEntries(CHANNELS.map(([k]) => [k, f.get(`n_${k}`) === 'on'])) },
-              }, 'Your profile was saved.').catch(() => {});
-            }}
-          >
-            <h2 id="personal-title">{t('profile.personalSettings')}</h2>
-            <div className="form-grid" key={u.version}>
-              <Field label={t('profile.fullName')} name="displayName" error={error}><input name="displayName" required maxLength={120} defaultValue={u.displayName} /></Field>
-              <Field label={t('profile.preferredLanguage')} name="language" error={error} hint="For messages, notifications and printed documents. The language of the screens is under Appearance.">
-                <select name="language" defaultValue={u.language}>{LANGUAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-              </Field>
-              <fieldset className="field"><legend>{t('profile.notifyMeBy')}</legend>
-                {CHANNELS.map(([k, l]) => <label key={k}><input type="checkbox" name={`n_${k}`} defaultChecked={Boolean(u.preferences?.notifications?.[k])} /> {l}</label>)}
-                <span className="muted small">{t('profile.whichMessagesUseThese')}</span>
-              </fieldset>
-            </div>
-            <div className="actions"><button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? t('profile.saving') : t('profile.save')}</button></div>
-          </form>
+          <PersonalSettings key={u.id ?? u.username} user={u} refresh={me.refetch} patch={patch} busy={save.isPending} />
 
           {appearance && <AppearancePanel session={session} />}
           {appearance && <FormatPanel />}
@@ -137,9 +244,9 @@ export default function ProfilePage({ session }) {
 
           <div className="card">
             <h2>{t('profile.photoAndSignature')}</h2>
-            <div className="form-grid">
-              <PictureField label={t('profile.photo')} kind="photo" userId={u.id} fileId={u.photoFileId} hint="PNG, JPEG or WebP." onChange={(id) => patch({ photoFileId: id }, id ? 'Your photo was saved.' : 'Your photo was removed.')} />
-              <PictureField label={t('profile.signatureImage')} kind="signature" userId={u.id} fileId={u.signatureFileId} hint="A PNG or JPEG of your signature, used on printed documents you approve." onChange={(id) => patch({ signatureFileId: id }, id ? 'Your signature was saved.' : 'Your signature was removed.')} />
+            <div className="form-grid" key={u.id}>
+              <PictureField busy={save.isPending} label={t('profile.photo')} kind="photo" userId={u.id} fileId={u.photoFileId} hint="PNG, JPEG or WebP." onChange={(id) => patch({ photoFileId: id }, id ? 'Your photo was saved.' : 'Your photo was removed.')} />
+              <PictureField busy={save.isPending} label={t('profile.signatureImage')} kind="signature" userId={u.id} fileId={u.signatureFileId} hint="A PNG or JPEG of your signature, used on printed documents you approve." onChange={(id) => patch({ signatureFileId: id }, id ? 'Your signature was saved.' : 'Your signature was removed.')} />
             </div>
           </div>
 

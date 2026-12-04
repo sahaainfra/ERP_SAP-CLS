@@ -1,0 +1,22 @@
+.account-profile .profile-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.account-profile .profile-fields fieldset label,
+.account-profile .card > p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.account-profile :is(.btn, input:not([type=checkbox]):not([type=radio]), select) {
+  min-height: 44px;
+}
+.account-profile .field, .account-profile .facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-profile input[type=file] {
+  max-width: 100%;
+}
