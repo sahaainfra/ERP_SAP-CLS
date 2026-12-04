@@ -94,7 +94,7 @@ export function formChanged(form) {
  * Part 11: whenever it closes (Cancel, Escape, saved) the form goes back to how it was drawn, so what was typed and not saved is really
  * cancelled and never shows up the next time it opens, for this or another record. Escape with something typed asks first, inside the dialog.
  */
-export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, submitLabel = 'Save', reason = true }) {
+export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, submitLabel = 'Save', reason = true, canSubmit = true }) {
   const tt = useT('common'); // a dialog every module opens: its text is in the area of the first download, so opening it never waits for a module's text
   const titleId = useId();
   const formRef = useRef(null);
@@ -119,7 +119,7 @@ export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, 
         method="dialog"
         onSubmit={(e) => {
           e.preventDefault();
-          onSubmit(new FormData(e.currentTarget));
+          if (canSubmit) onSubmit(new FormData(e.currentTarget));
         }}
       >
         <h2 id={titleId}>{title}</h2>
@@ -146,7 +146,7 @@ export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, 
         )}
         <div className="actions">
           <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{tt('formDialog.cancel')}</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? tt('formDialog.saving') : submitLabel}</button>
+          {canSubmit && <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? tt('formDialog.saving') : submitLabel}</button>}
         </div>
       </form>
     </dialog>
