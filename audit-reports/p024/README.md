@@ -22,4 +22,4 @@ The production build, type check, scoped lint and registry check for 5,327 route
 
 ## Visual review
 
-The legacy visual checks failed at 360 px in all three themes. Both builds differed from the stored reference by 12,966 pixels in light, 12,799 in dark and 14,220 in high contrast. The actual screenshots from the candidate and the independent baseline build were byte-identical. The suite stopped before the larger viewport comparisons. The brief supplies no approved page and device reference. Module-owner visual approval is pending.
+The legacy visual checks failed at 360 px in all three themes. Both builds differed from the stored reference by 12,966 pixels in light, 12,799 in dark and 14,220 in high contrast. The actual screenshots from the candidate and the independent baseline build were byte-identical. The suite stopped before the larger viewport comparisons. The brief supplies no approved page and device reference. The user approved the light, dark and high-contrast phone screenshots on 4 December 2026.

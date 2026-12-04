@@ -21,4 +21,4 @@ The production build, type check, scoped lint and registry check for 5,327 route
 
 The legacy visual suite failed its first 360 px comparison in each theme. Against stored snapshots the counts were 10,464 pixels in light, 10,416 in dark and 13,003 in high contrast. An independent build of the baseline produced byte-identical actual PNGs to the candidate for all three failures. These tests stopped before their tablet and desktop comparisons.
 
-Visual approval is pending. The brief records no approved page and device pair. The prompt contract and execution guide were unavailable, so the implementation followed the repository’s route permissions, services, adjacent handover and form conventions. The next dependency is the module owner's review of the screenshots and selection of a visual reference.
+The user approved the light, dark and high-contrast phone screenshots on 4 December 2026. The brief records no approved page and device pair. The prompt contract and execution guide were unavailable, so the implementation followed the repository’s route permissions, services, adjacent handover and form conventions.
