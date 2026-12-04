@@ -16,6 +16,12 @@ The project manager scanned a submitted synthetic material request by its docume
 
 The scanner is available to signed-in staff when `ff.ui.p0306` is on. The site engineer test checks the menu and direct route with the flag enabled and disabled. The access tests also distinguish the right to use the scanner from the right to open a particular material request.
 
+## Verification
+
+All 12 route-specific browser cases passed on the final build. They exercise the populated and empty history, identity switches, flag changes, keyboard focus, 44 px controls, horizontal overflow, ambiguous selection, offline photo retry, and a delayed photo completing after navigation. The two authenticated bookmark checks and all 15 permission, device API, localization and Field service tests passed.
+
+The broader scanner, accessibility, route crawl and PWA run recorded 25 passes and one configured skip. The desktop crawl covers all three viewport sizes. The key-page accessibility scan included the site engineer scanner on both desktop and phone and reported no serious or critical findings. The production build, TypeScript, scoped ESLint and UI v3 audit passed.
+
 ## Theme comparison
 
 The repository visual fixture uses SUPADM. Each cell links to the updated capture and gives the percentage of pixels that differed from the existing reference. The repository tolerance is 1%.
