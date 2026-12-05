@@ -296,6 +296,8 @@ export function createProtocolService({ db, engine }) {
   };
   const evidenceIds = (id) => db.prepare("SELECT id FROM core_files WHERE linked_entity = 'pcs_exception' AND linked_id = ? AND is_active = 1 AND deleted_at IS NULL AND scan_status != 'INFECTED' ORDER BY id").all(id).map((r) => r.id);
   const reasonFor = (actor, code) => reasons.list(actor).find((r) => r.code === code && (r.actionType === 'override' || r.actionType === 'deviate'));
+  const dashboardOpen = "e.status IN ('PENDING', 'APPROVED', 'RETURNED')";
+  const overdueEmergency = "e.status = 'PENDING' AND e.emergency = 1 AND e.regularise_by < :asOf";
   const exceptions = {
     list(actor, /** @type {any} */ { status, control, projectId, minValue, maxValue, raisedBy, emergency, q, sort = 'newest', limit = 25, offset = 0 } = {}) {
       protocol.flush();
@@ -305,6 +307,8 @@ export function createProtocolService({ db, engine }) {
       const scopeParams = { ...p };
       const where = ['e.company_id = :c', 'e.is_active = 1', scope];
       if (status === 'OPEN') where.push("e.status IN ('DRAFT', 'PENDING', 'RETURNED', 'APPROVED')");
+      else if (status === 'DASHBOARD_OPEN') where.push(dashboardOpen);
+      else if (status === 'OVERDUE_EMERGENCY') { where.push(overdueEmergency); p.asOf = protocol.nowIso(); }
       else if (status) { where.push('e.status = :st'); p.st = status; }
       if (control) { where.push('e.control_code = :ctl'); p.ctl = control; }
       if (projectId) { where.push('e.project_id = :pr'); p.pr = projectId; }
@@ -424,26 +428,32 @@ export function createProtocolService({ db, engine }) {
     const scope = scopeSql(actor, p);
     const base = ['e.company_id = :c', 'e.is_active = 1', scope];
     Object.assign(p, { c: actor.companyId });
+    const scopeParams = { ...p };
+    const checkScope = authz.scopeFilter(actor, 'eng.pcs.view', { project: 'r.project_id', site: 'r.site_id' }).sql;
     if (projectId) { base.push('e.project_id = :pr'); p.pr = projectId; }
     const w = base.join(' AND ');
-    const open = db.prepare(`SELECT e.*, c.owner_role FROM pcs_exceptions e JOIN pcs_control_points c ON c.id = e.control_id WHERE ${w} AND e.status IN ('PENDING', 'APPROVED', 'RETURNED')`).all(p);
-    const nowMs = Date.parse(protocol.nowIso());
+    const open = db.prepare(`SELECT e.*, c.owner_role FROM pcs_exceptions e JOIN pcs_control_points c ON c.id = e.control_id WHERE ${w} AND ${dashboardOpen}`).all(p);
+    const asOf = protocol.nowIso();
+    const nowMs = Date.parse(asOf);
     const age = (e) => Math.floor((nowMs - Date.parse(e.created_at)) / 86_400_000);
     /** @type {any[][]} */ const spans = [['0 to 7 days', 0, 7], ['8 to 30 days', 8, 30], ['31 to 90 days', 31, 90], ['Over 90 days', 91, 1e9]];
     const buckets = spans.map(([label, lo, hi]) => { const m = open.filter((e) => age(e) >= lo && age(e) <= hi); return { label, count: m.length, valueAtRisk: rupees(m.reduce((n, e) => n + e.value_at_risk, 0)).toFixed(2), from: lo, to: hi }; });
     const since = new Date(nowMs - days * 86_400_000).toISOString();
     const trend = db.prepare(`SELECT strftime('%Y-%W', e.created_at) AS week, MIN(substr(e.created_at, 1, 10)) AS from_day, COUNT(*) AS raised, COALESCE(SUM(e.value_at_risk), 0) AS value FROM pcs_exceptions e WHERE ${w} AND e.created_at >= :since GROUP BY week ORDER BY week`).all({ ...p, since }).map((r) => ({ week: r.week, from: r.from_day, raised: r.raised, valueAtRisk: rupees(r.value).toFixed(2) }));
     const failing = db.prepare(`SELECT r.control_code AS control, c.description, c.mode, COUNT(*) AS fails, COALESCE(SUM(r.value_at_risk), 0) AS value FROM pcs_check_results r JOIN pcs_control_points c ON c.id = r.control_id
-      WHERE r.company_id = :c AND r.at >= :since AND r.result IN ('BLOCK', 'EXCEPTION_REQUIRED', 'WARN', 'WOULD_BLOCK', 'WOULD_REQUIRE_EXCEPTION', 'WOULD_WARN') ${projectId ? 'AND r.project_id = :pr' : ''} GROUP BY r.control_id ORDER BY fails DESC, r.control_code LIMIT 8`)
+      WHERE r.company_id = :c AND (${checkScope}) AND r.at >= :since AND r.result IN ('BLOCK', 'EXCEPTION_REQUIRED', 'WARN', 'WOULD_BLOCK', 'WOULD_REQUIRE_EXCEPTION', 'WOULD_WARN') ${projectId ? 'AND r.project_id = :pr' : ''} GROUP BY r.control_id ORDER BY fails DESC, r.control_code LIMIT 8`)
       .all({ c: actor.companyId, since, ...(projectId ? { pr: projectId } : {}) }).map((r) => ({ ...r, valueAtRisk: rupees(r.value).toFixed(2) }));
-    const byControl = db.prepare(`SELECT e.control_code AS control, COUNT(*) AS n, COALESCE(SUM(e.value_at_risk), 0) AS v FROM pcs_exceptions e WHERE ${w} AND e.status IN ('PENDING', 'APPROVED', 'RETURNED') GROUP BY e.control_code ORDER BY v DESC`).all(p).map((r) => ({ control: r.control, count: r.n, valueAtRisk: rupees(r.v).toFixed(2) }));
+    const byControl = db.prepare(`SELECT e.control_code AS control, COUNT(*) AS n, COALESCE(SUM(e.value_at_risk), 0) AS v FROM pcs_exceptions e WHERE ${w} AND ${dashboardOpen} GROUP BY e.control_code ORDER BY v DESC`).all(p).map((r) => ({ control: r.control, count: r.n, valueAtRisk: rupees(r.v).toFixed(2) }));
     const byUser = db.prepare(`SELECT e.raised_by AS user, COUNT(*) AS n, COALESCE(SUM(e.value_at_risk), 0) AS v FROM pcs_exceptions e WHERE ${w} AND e.created_at >= :since GROUP BY e.raised_by ORDER BY n DESC, v DESC LIMIT 8`).all({ ...p, since }).map((r) => ({ user: r.user, count: r.n, valueAtRisk: rupees(r.v).toFixed(2) }));
-    const overdue = open.filter((e) => e.emergency === 1 && e.status === 'PENDING' && e.regularise_by < protocol.nowIso());
+    const overdue = open.filter((e) => e.emergency === 1 && e.status === 'PENDING' && e.regularise_by < asOf);
     const total = open.reduce((n, e) => n + e.value_at_risk, 0);
     const rollout = db.prepare("SELECT mode, COUNT(*) AS n FROM pcs_control_points WHERE company_id = ? AND is_active = 1 AND deleted_at IS NULL GROUP BY mode").all(actor.companyId);
     return {
       tiles: { open: open.length, valueAtRisk: rupees(total).toFixed(2), valueText: formatINR(rupees(total)), emergencyOverdue: overdue.length, awaitingApproval: open.filter((e) => e.status === 'PENDING').length, oldestDays: open.length ? Math.max(...open.map(age)) : 0 },
-      trend, topFailing: failing, ageing: buckets, byControl, byUser, rollout: Object.fromEntries(MODES.map((m) => [m, rollout.find((r) => r.mode === m)?.n ?? 0])), projects: db.prepare('SELECT DISTINCT p.id, p.code, p.name FROM pcs_exceptions e JOIN org_projects p ON p.id = e.project_id WHERE e.company_id = ? ORDER BY p.code').all(actor.companyId), days,
+      asOf, trend, topFailing: failing, ageing: buckets, byControl, byUser, rollout: Object.fromEntries(MODES.map((m) => [m, rollout.find((r) => r.mode === m)?.n ?? 0])), projects: db.prepare(`SELECT id, code, name FROM org_projects WHERE company_id = :c AND id IN (
+        SELECT e.project_id FROM pcs_exceptions e WHERE e.company_id = :c AND e.is_active = 1 AND ${scope}
+        UNION SELECT r.project_id FROM pcs_check_results r WHERE r.company_id = :c AND (${checkScope})
+      ) ORDER BY code`).all(scopeParams), days,
     };
   };
 

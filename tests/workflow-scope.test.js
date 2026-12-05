@@ -110,3 +110,23 @@ test('FR-01 BR-01 the reporting manager step goes to the head of the originator\
   assert.equal((await sys.get(`${W}/tasks?mine=admin`)).json.data.total, 1);
   await api.close();
 });
+
+test('P086 project-scoped dashboard includes only visible failures and project choices', async () => {
+  const { api, person } = await boot();
+  try {
+    const project = code => Number(api.db.prepare("INSERT INTO org_projects (company_id, code, name, type) VALUES (1, ?, ?, 'ROAD')").run(code, code).lastInsertRowid);
+    const visible = project('NORTH');
+    const other = project('SOUTH');
+    const admin = await person('registry', ['SYSADM']);
+    assert.equal((await admin.get('/api/v1/pcs/control-points')).status, 200);
+    const auditor = await person('scopedreader', ['AUD'], [visible]);
+    const insert = api.db.prepare(`INSERT INTO pcs_check_results (company_id,control_id,control_code,entity,entity_id,result,mode,project_id)
+      SELECT 1,id,code,'sample_doc','101','WARN','WARN',? FROM pcs_control_points WHERE company_id=1 AND code='CP-ENG-01'`);
+    for (const id of [visible, other]) insert.run(id);
+    const dashboard = await auditor.get('/api/v1/pcs/dashboard');
+    assert.equal(dashboard.status, 200);
+    assert.deepEqual(dashboard.json.data.projects.map(p => p.id), [visible]);
+    assert.equal(dashboard.json.data.topFailing[0].fails, 1);
+    assert.deepEqual((await auditor.get('/api/v1/pcs/dashboard?projectId=' + other)).json.data.topFailing, []);
+  } finally { await api.close(); }
+});
