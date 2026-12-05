@@ -1,5 +1,5 @@
 [data-testid="delegations"] :is(.btn, select, input:not([type="checkbox"]), .check, a) {
-  min-height: max(44px, var(--erp-target-min));
+  min-height: var(--erp-target-min);
 }
 
 [data-testid="delegations"] :is(.check, a) {

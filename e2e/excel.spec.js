@@ -129,7 +129,7 @@ test('AC-04 AC-03 the template designer: a change waits for a second person, tak
   expect(errors).toEqual([]);
 });
 
-test('P113 Import Center responsive draft and retry', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-06 BR-01 P113 Import Center responsive draft and retry', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This test covers three explicit viewports.');
   test.setTimeout(120_000);
   const c = await company(request, 'P113');
@@ -194,7 +194,7 @@ test('P113 Import Center responsive draft and retry', async ({ browser, request 
   await expect((await menu(page)).locator('a[href="/import"]')).toHaveCount(0);
 });
 
-test('P114 Import Job scope, report and recovery', async ({ browser, request }, info) => {
+test('FR-03 FR-04 BR-01 P114 Import Job scope, report and recovery', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(120_000);
   const c = await company(request, 'P114');
@@ -280,7 +280,7 @@ test('P114 Import Job scope, report and recovery', async ({ browser, request }, 
   await expect((await menu(page)).locator('a[href="/import/job"]')).toHaveCount(0);
 });
 
-test('P114 Import Job pagination, date boundary and cancellation', async ({ browser, request }, info) => {
+test('FR-03 FR-04 P114 Import Job pagination, date boundary and cancellation', async ({ browser, request }, info) => {
   const c = await company(request, info.project.name === 'desktop' ? 'PJD' : 'PJM');
   const actor = 'p114-maker';
   const rows = Array.from({ length: 51 }, (_, i) => ({ code: 'J-' + i, name: 'Designation ' + i }));
@@ -330,7 +330,7 @@ test('P114 Import Job pagination, date boundary and cancellation', async ({ brow
   await expect(page.getByTestId('job-details')).toContainText('Cancelled');
 });
 
-test('P115 Import Template Designer draft, validation, retry and maker-checker', async ({ browser, request }, info) => {
+test('FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(180_000);
   const c = await company(request, 'P115');

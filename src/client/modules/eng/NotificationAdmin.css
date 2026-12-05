@@ -1,5 +1,5 @@
 .eng-notification-admin :is(button, select, input, textarea) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
   max-width: 100%;
 }
 

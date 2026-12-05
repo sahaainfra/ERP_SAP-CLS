@@ -1016,7 +1016,7 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 .field-form { max-width: 40rem; }
 /* P116 and P117: the offline pages keep their rules here, in the stylesheet the service worker always has, so they open with no connection */
 .field-forms, .sync-status { min-width: 0; overflow-wrap: anywhere; }
-.field-forms :is(button, select, input, .field-status a, .field-tiles a, .field-tiles .is-disabled), .sync-status :is(button, .actions a, .field-status a) { min-height: 44px; min-width: 44px; }
+.field-forms :is(button, select, input, .field-status a, .field-tiles a, .field-tiles .is-disabled), .sync-status :is(button, .actions a, .field-status a) { min-height: var(--erp-target-min); min-width: var(--erp-target-min); }
 .field-forms .field-status a, .sync-status .actions a { display: inline-flex; align-items: center; }
 .field-forms input[type="file"] { max-width: 100%; }
 .sync-status .actions { flex-wrap: wrap; }
@@ -1027,9 +1027,9 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 .conflict-field .choice { display: flex; gap: var(--erp-space-2); align-items: center; min-height: 2.75rem; }
 /* P118: every action and choice of Conflict Resolution is a 44 px target; the page opens offline, so its rules stay here */
 .conflicts { min-width: 0; overflow-wrap: anywhere; }
-.conflicts :is(button, a) { min-height: 44px; min-width: 44px; }
+.conflicts :is(button, a) { min-height: var(--erp-target-min); min-width: var(--erp-target-min); }
 .conflicts .muted a { display: inline-flex; align-items: center; }
-.conflicts .conflict-field .choice { min-height: 44px; }
+.conflicts .conflict-field .choice { min-height: var(--erp-target-min); }
 .conflicts .actions { flex-wrap: wrap; }
 
 /* Part 05.01: the Messages app */

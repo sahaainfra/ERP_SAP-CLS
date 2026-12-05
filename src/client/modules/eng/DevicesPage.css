@@ -4,8 +4,8 @@
 }
 
 .devices-page :is(button, select, input) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .devices-page .dv-filter {

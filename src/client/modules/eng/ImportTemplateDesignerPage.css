@@ -4,8 +4,8 @@
 }
 
 .import-template-designer :is(button, select, input:not([type="checkbox"]), textarea, .notice a) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .import-template-designer .notice a {
@@ -17,8 +17,8 @@
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
   cursor: pointer;
 }
 
@@ -26,7 +26,7 @@
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .import-template-designer input[type="checkbox"] {

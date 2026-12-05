@@ -159,7 +159,7 @@ const bigEnough = async (root, selector) => {
   }
 };
 
-test('P116 Field Forms validation, recovery, navigation and access', async ({ browser, request }, info) => {
+test('FR-03 FR-04 FR-08 P116 Field Forms validation, recovery, navigation and access', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(120_000);
   const c = await company(request, 'P116');
@@ -243,7 +243,7 @@ test('P116 Field Forms validation, recovery, navigation and access', async ({ br
   expect(errors).toEqual([]);
 });
 
-test('P117 Sync Status totals, filters, failed send and scope', async ({ browser, request }, info) => {
+test('FR-03 FR-07 P117 Sync Status totals, filters, failed send and scope', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(120_000);
   const c = await company(request, 'P117');
@@ -349,7 +349,7 @@ test('P117 Sync Status totals, filters, failed send and scope', async ({ browser
   await expect((await menu(page)).locator('a[href="/field/sync"]')).toHaveCount(0);
 });
 
-test('P118 Conflict Resolution totals, choices, retries and scope', async ({ browser, request }, info) => {
+test('FR-06 BR-01 P118 Conflict Resolution totals, choices, retries and scope', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(120_000);
   const c = await company(request, 'P118');
@@ -440,7 +440,7 @@ test('P118 Conflict Resolution totals, choices, retries and scope', async ({ bro
   await expect((await menu(page)).locator('a[href="/field/sync/conflicts"]')).toHaveCount(0);
 });
 
-test('P119 Devices filters, pages, export, revoke conflict and access', async ({ browser, request }, info) => {
+test('BR-03 P119 Devices filters, pages, export, revoke conflict and access', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(150_000);
   const c = await company(request, 'P119');

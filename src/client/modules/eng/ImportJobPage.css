@@ -4,8 +4,8 @@
 }
 
 .import-job :is(button, .field, .muted a) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .import-job :is(.field, .muted a, .field > span) {
@@ -15,7 +15,7 @@
 
 .import-job .field > span {
   gap: .5rem;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .import-job [role="tablist"] {

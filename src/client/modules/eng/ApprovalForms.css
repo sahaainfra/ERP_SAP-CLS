@@ -1,5 +1,5 @@
 :is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"], [aria-labelledby="es-title"]) :is(.btn, select, input:not([type="checkbox"]), .check, a) {
-  min-height: max(44px, var(--erp-target-min));
+  min-height: var(--erp-target-min);
 }
 
 :is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"], [aria-labelledby="es-title"]) :is(.check, a) {
@@ -19,8 +19,8 @@
 
 .es-policy-toggle {
   display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--erp-target-min);
+  min-height: var(--erp-target-min);
   align-items: center;
   justify-content: center;
 }
