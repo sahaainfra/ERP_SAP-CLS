@@ -2,6 +2,10 @@
 export default {
   "notificationTemplates.enterPreviewText": "पूर्वावलोकन के लिए टेम्पलेट का पाठ दर्ज करें।",
   "notificationReport.exportLimit": "निर्यात में फ़िल्टर से मेल खाने वाले सबसे हाल के 100 रिकॉर्ड शामिल हैं।",
+  "channelSettings.submitting": "अनुमोदन के लिए भेजा जा रहा है…",
+  "channelSettings.syncing": "टेम्पलेट पढ़े जा रहे हैं…",
+  "channelSettings.sendingSample": "नमूना भेजा जा रहा है…",
+  "channelSettings.synced": "प्रदाता से {count} टेम्पलेट पढ़े गए।",
   "workflowMonitor.preparing": "निर्यात तैयार हो रहा है…",
   "workflowMonitor.exportFailed": "निर्यात विफल रहा। फिर से प्रयास करें।",
   "workflowMonitor.allDates": "सभी तारीखें",

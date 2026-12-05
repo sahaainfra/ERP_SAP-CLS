@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, authHeaders } from '../api/index.js';
 
@@ -22,8 +23,23 @@ const useWrite = (fn) => {
   return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: COMM }); } });
 };
 export const useRetryMessage = () => useWrite((id) => unwrap(api.post(`${M}/messages/${id}/retry`, {}, idem())));
-export const useProposeChannels = () => useWrite((body) => unwrap(api.post(`${M}/channels/changes`, body, idem())));
-export const useSendSample = () => useWrite((body) => unwrap(api.post(`${M}/channels/sample`, body, idem())));
-export const useSyncWhatsapp = () => useWrite(() => unwrap(api.post(`${M}/whatsapp/templates/sync`, {}, idem())));
+function useChannelAction(path) {
+  const attempt = useRef(null);
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body = {}) => {
+      const payload = JSON.stringify(body);
+      if (attempt.current?.payload !== payload) attempt.current = { payload, options: idem() };
+      return unwrap(api.post(M + path, body, attempt.current.options));
+    },
+    onSuccess: async () => {
+      attempt.current = null;
+      await qc.invalidateQueries({ queryKey: COMM });
+    },
+  });
+}
+export const useProposeChannels = () => useChannelAction('/channels/changes');
+export const useSendSample = () => useChannelAction('/channels/sample');
+export const useSyncWhatsapp = () => useChannelAction('/whatsapp/templates/sync');
 export const useSetConsent = () => useWrite((body) => unwrap(api.post(`${M}/consents`, body, idem())));
 export const useImportConsents = () => useWrite((body) => unwrap(api.post(`${M}/consents/import`, body, idem())));
