@@ -409,7 +409,9 @@ export const parseXlJobs = (q) => parse(xlJobFilters, q);
 export const parseXlPage = (q) => parse(z.object({ limit: z.coerce.number().int().min(1).max(500).default(50), offset: z.coerce.number().int().min(0).default(0), format: z.enum(['json', 'xlsx']).default('json') }).strict(), q);
 export const parseXlCommit = (b) => parse(z.object({ mode: z.enum(['ALL_OR_NOTHING', 'CHUNKED']).optional(), skipInvalid: z.boolean().default(false), version: z.number().int().min(1).optional() }).strict(), b ?? {});
 export const parseXlDesigner = (b) => parse(z.object({ importType: XL_TYPE, columns: z.record(z.string().max(40), z.object({ label: text(60).min(1).optional(), help: text(300).optional(), required: z.boolean().optional() }).strict()).default({}), instructions: text(2000).default(''), settings: z.object({ allowChunked: z.boolean().default(false), chunkSize: z.number().int().min(10).max(5000).default(500), maxRows: z.number().int().min(10).max(20000).optional() }).strict().default({ allowChunked: false, chunkSize: 500 }), reason: text(500).min(5, 'Give a reason of at least 5 characters') }).strict(), b);
-export const parseXlExport = (q) => parse(xlJobFilters.omit({ limit: true, offset: true }).extend({ format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx'), status: text(20).optional() }), q);
+const xlExport = z.object({ format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx'), status: text(20).optional(), importType: XL_TYPE.optional() }).strict();
+const xlHistoryExport = xlExport.extend(xlJobFilters.pick({ scope: true, q: true, sort: true }).shape);
+export const parseXlExport = (q, code) => parse(code === 'xl.jobs' ? xlHistoryExport : xlExport, q);
 
 // ---- part 04.14: comments, mentions, timeline and trace links ----
 const COL_ENTITY = z.string().regex(/^[a-z][a-z_]*$/, 'Use the record type, such as sample_request').max(60);
