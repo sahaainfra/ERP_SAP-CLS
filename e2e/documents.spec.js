@@ -90,7 +90,14 @@ test('AC-01 FR-01 FR-02 FR-05 FR-07 register a document in the form, attach the 
   await expect(row).toContainText('Pier 4 reinforcement layout');
   await expect(row).toContainText('Issued');
   await noOverflow(pm);
-  await pm.goto(`/documents/document?id=${id}`);
+  if (info.project.name === 'mobile') await pm.getByRole('button', { name: 'Filters', exact: true }).click();
+  await pm.getByRole('search').getByRole('searchbox').fill('Pier 4');
+  if (info.project.name === 'mobile') await pm.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await row.getByRole('link').click();
+  await expect(pm.getByTestId('document-page')).toBeVisible();
+  await pm.goBack();
+  await expect(pm).toHaveURL(url => url.pathname === '/documents' && url.searchParams.get('q') === 'Pier 4');
+  await row.getByRole('link').click();
   await pm.getByRole('tab', { name: 'Viewer' }).click();
   await expect(pm.getByTestId('page-1')).toBeVisible({ timeout: 30_000 });
   await pm.getByRole('button', { name: /Note|Rectangle/ }).first().click();

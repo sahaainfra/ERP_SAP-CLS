@@ -1468,4 +1468,6 @@ label.btn { position: relative; overflow: hidden; }
   [data-testid="document-page"] :is(.btn, select, input:not([type="checkbox"])) {
     min-height: var(--erp-target-min);
   }
+  :is([data-testid="alert-rules"], [data-testid="rule-builder"], [data-testid="doc-register"]) :is(.btn, select, input:not([type="checkbox"]), textarea, a) { min-height: var(--erp-target-min); }
+  :is([data-testid="alert-rules"], [data-testid="rule-builder"], [data-testid="doc-register"]) a { display: inline-flex; align-items: center; }
 }
