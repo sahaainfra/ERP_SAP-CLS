@@ -20,9 +20,11 @@ The SE account owns five synthetic jobs, one in each state. A job belonging to a
 - Two administrator sign-in tests passed. Desktop and phone users followed a bookmark through password and MFA and arrived back at My Exports.
 - Production build, scoped ESLint, typecheck and UI v3 page audit passed.
 
+- All 25 selected API, permission, device and design-system tests passed. The broader desktop and phone browser regressions passed 26 checks. The suite skips the duplicate mobile register and page-crawl cases.
+
 ## Visual review
 
-Each image below shows the standard empty-account fixture in the SUPADM shell. The percentages are the share of pixels that differ from the previous reference using Playwright's comparator. The acceptance threshold is 1%. All nine references await review.
+Each image below shows the standard empty-account fixture in the SUPADM shell. The percentages are the share of pixels that differ from the previous reference using Playwright's comparator. The acceptance threshold is 1%. The page owner approved all nine on 2026-12-05. A fresh run passed each comparison against the adopted references.
 
 | Theme | 360 × 740 | 768 × 1024 | 1280 × 800 |
 | --- | --- | --- | --- |
