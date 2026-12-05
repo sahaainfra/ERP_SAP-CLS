@@ -1,5 +1,10 @@
 // English text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "pagePatterns.exampleScope": "Worked examples of page components using sample figures.",
+  "pagePatterns.chartPeriod": "Billing chart period",
+  "pagePatterns.examplePeriod": "April–July · cumulative amounts in ₹ lakh",
+  "pagePatterns.exampleMonth": "Example month",
+  "pagePatterns.openBills": "Open Client Bills",
   "listReportDocs.columnError": "Could not load the column description",
   "listReportDocs.noColumns": "No columns are available for this register.",
   "listReportDocs.offline": "Reconnect to load the column description.",

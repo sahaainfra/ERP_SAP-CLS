@@ -1,5 +1,10 @@
 // हिन्दी text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "pagePatterns.exampleScope": "नमूना आँकड़ों के साथ पेज घटकों के उदाहरण।",
+  "pagePatterns.chartPeriod": "बिलिंग चार्ट की अवधि",
+  "pagePatterns.examplePeriod": "अप्रैल–जुलाई · संचयी राशि ₹ लाख में",
+  "pagePatterns.exampleMonth": "उदाहरण माह",
+  "pagePatterns.openBills": "ग्राहक बिल खोलें",
   "listReportDocs.columnError": "कॉलम का विवरण लोड नहीं हुआ",
   "listReportDocs.noColumns": "इस रजिस्टर के लिए कोई कॉलम उपलब्ध नहीं है।",
   "listReportDocs.offline": "कॉलम का विवरण लोड करने के लिए फिर से कनेक्ट करें।",
