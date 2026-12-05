@@ -178,7 +178,7 @@ export const parseApplyTemplate = (b) => parse(z.object({
 export const parseGapQuery = (q) => parse(z.object({ projectId: id.optional(), all: z.enum(['true', 'false']).transform((v) => v === 'true').optional() }).strict(), q);
 export const parseResolveQuery = (q) => parse(z.object({ processCode, projectId: id.optional(), siteId: id.optional(), departmentId: id.optional(), date: date.optional() }).strict(), q);
 export const parseLedgerQuery = (q) => parse(z.object({
-  user: personRef.optional(), project: id.optional(), action: LEDGER_ACTION.optional(), entity: text(60).optional(), process: processCode.optional(), outcome: text(30).optional(), from: date.optional(), to: date.optional(), q: text(80).optional(),
+  user: personRef.optional(), role: text(80).optional(), report: z.literal('true').optional(), project: id.optional(), action: LEDGER_ACTION.optional(), entity: text(60).optional(), process: processCode.optional(), outcome: text(30).optional(), from: date.optional(), to: date.optional(), q: text(80).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
 }).strict(), q);
 export const parseScoreQuery = (q) => parse(z.object({ by: z.enum(['person', 'role', 'project']).default('person'), projectId: id.optional(), processCode: processCode.optional(), from: date.optional(), to: date.optional() }).strict(), q);

@@ -1,3 +1,7 @@
 :is([data-testid="raci-matrix"], [data-testid="my-accountability"]) :is(.btn, input, select) {
   min-height: var(--erp-target-min);
 }
+
+:is([data-testid="accountability-report"], [data-testid="notifications"]) :is(button, select, input) {
+  min-height: var(--erp-target-min);
+}

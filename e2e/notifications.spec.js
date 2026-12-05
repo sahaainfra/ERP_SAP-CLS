@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.06: the notification centre and the bell, real-time delivery to an open screen, preferences, the templates with their preview and their
@@ -142,4 +144,89 @@ test('FR-05 AC-02 preferences are kept and respected; the templates are read in 
   await expect(other.getByText(/permission/i).first()).toBeVisible();
   await other.goto('/admin/notification-templates');
   await expect(other.getByText(/permission/i).first()).toBeVisible();
+});
+
+test('P089 and P090 report and notification views', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'This scenario checks three viewport sizes.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'R89');
+  const doc = await api(request, c, 'PD', 'fixture-pd', 'post', '/eng/sample-docs', { title: 'Site inspection', amount: '12000.00' });
+  await api(request, c, 'PD', 'fixture-pd', 'post', `/eng/sample-docs/${doc.id}/submit`, {});
+  const tasks = await api(request, c, 'PM', 'fixture-pm', 'get', '/workflow/tasks?mine=assigned');
+  await api(request, c, 'PM', 'fixture-pm', 'post', `/workflow/tasks/${tasks.rows[0].id}/act`, { action: 'reject', comment: 'Inspection requires a new date.' });
+  const report = await as(browser, info, c, 'AUD', 'fixture-aud', '/reports/accountability');
+  const inbox = await as(browser, info, c, 'PD', 'fixture-pd', '/notifications');
+  await expect(report.getByTestId('ar-row-fixture-pm')).toBeVisible();
+  await expect(inbox.getByTestId('nc-list')).toContainText('Inspection requires a new date.');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    for (const [name, page] of [['report', report], ['notifications', inbox]]) {
+      await page.setViewportSize({ width, height });
+      await noOverflow(page);
+      const section = page.getByTestId(name === 'report' ? 'accountability-report' : 'notifications');
+      const control = section.getByRole('combobox').first();
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const findings = await section.evaluate(async el => {
+        const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return result.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(findings).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (process.env.ROUTE_CAPTURE) await page.screenshot({ path: `audit-reports/p089-p090/${process.env.ROUTE_CAPTURE}-${name}-${width}.png` });
+    }
+  }
+  await report.getByRole('combobox', { name: /^By/ }).selectOption('role');
+  await report.getByRole('button', { name: 'Show the actions of PM', exact: true }).click();
+  await expect(report.getByTestId('ar-drill')).toContainText('fixture-pm');
+  await expect(report.getByTestId('ar-drill')).not.toContainText('fixture-pd');
+  await report.route('**/scores/export?**', route => route.abort());
+  await report.getByRole('button', { name: 'Export CSV' }).click();
+  await expect(report.getByText('Export failed. Try the export again.')).toBeVisible();
+  await report.unroute('**/scores/export?**');
+  for (const format of ['CSV', 'PDF', 'XLSX']) {
+    const download = report.waitForEvent('download');
+    await report.getByRole('button', { name: 'Export ' + format }).click();
+    expect((await download).suggestedFilename()).toBe('accountability.' + format.toLowerCase());
+  }
+  await report.getByLabel('From', { exact: true }).fill('2099-01-02');
+  await expect(report.getByTestId('ar-table')).toHaveCount(0);
+  await report.getByLabel('To', { exact: true }).fill('2099-01-01');
+  await expect(report.getByRole('alert')).toContainText('end date');
+  await expect(report.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
+  await inbox.getByRole('tab', { name: 'All', exact: true }).focus();
+  await inbox.keyboard.press('ArrowRight');
+  await expect(inbox.getByRole('tab', { name: /Unread/ })).toBeFocused();
+  await inbox.getByLabel('Words').fill('Inspection');
+  await inbox.route('**/notifications/*/archive', route => route.fulfill({ status: 503, json: { error: { message: 'Please retry archive.' } } }));
+  const archive = inbox.getByRole('button', { name: /^Archive / }).first();
+  await archive.click();
+  await expect(inbox.getByTestId('notifications').getByRole('alert')).toBeVisible();
+  await expect(inbox.getByLabel('Words')).toHaveValue('Inspection');
+  await inbox.unroute('**/notifications/*/archive');
+  await archive.click();
+  await expect(inbox.getByTestId('nc-list')).toHaveCount(0);
+  await inbox.getByRole('tab', { name: 'Archived' }).click();
+  await expect(inbox.getByTestId('nc-list')).toContainText('Inspection');
+  const outsider = await as(browser, info, c, 'SK', 'fixture-other', '/notifications');
+  await expect(outsider.getByText('No notifications yet')).toBeVisible();
+  await outsider.getByRole('tab', { name: 'Archived' }).click();
+  await expect(outsider.getByText('Nothing archived')).toBeVisible();
+  await outsider.goto('/reports/accountability');
+  await expect(outsider.getByTestId('no-permission')).toBeVisible();
+  await inbox.getByRole('button', { name: /^Move back/ }).click();
+  await expect(inbox.getByTestId('nc-list')).toHaveCount(0);
+  for (const [page, path, flag] of [[report, '/reports/accountability', 'ff.eng.p0405'], [inbox, '/notifications', 'ff.eng.p0406']]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+    await expect(page).toHaveURL(url => url.pathname === path);
+    const response = await request.patch('/api/v1/core/feature-flags/' + flag, {
+      headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Check route flag' },
+    });
+    expect(response.ok()).toBeTruthy();
+    await page.reload();
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+  }
 });

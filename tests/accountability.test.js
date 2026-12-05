@@ -191,3 +191,29 @@ test('T-02 FR-03 FR-04 FR-05 the ledger receives entries from the workflow, from
   assert.ok(w4);
   await api.close();
 });
+
+test('P089 role drill and export reconcile for the selected UTC day and project', async () => {
+  const { api, project } = await setup();
+  try {
+    const log = accountabilityOf(api.db);
+    for (const [id, roleCode, occurredAt] of [
+      [1, 'PM', '2020-03-04T00:00:00.000Z'], [2, 'PM', '2020-03-04T23:59:59.999Z'],
+      [3, 'PD', '2020-03-04T23:59:59.999Z'], [4, 'PM', '2020-03-05T00:00:00.000Z'],
+    ]) log.record({ companyId: 1, actor: 'fixture', roleCode, projectId: project, entity: 'inspection', entityId: id, action: 'recorded', occurredAt }, { type: 'module', id: 'p089-' + id });
+    const dates = 'from=2020-03-04&to=2020-03-04';
+    const query = `by=role&projectId=${project}&${dates}`;
+    const report = (await api.call('GET', `${A}/scores?${query}`, aud)).json.data;
+    assert.equal(report.totals.actions, 3);
+    const row = report.rows.find(r => r.key === 'PM');
+    const drill = (await ledger(api, aud, `?report=true&role=PM&project=${project}&limit=1&offset=1&${dates}`)).json.data;
+    assert.equal(drill.total, row.actions);
+    assert.equal(drill.rows.length, 1);
+    assert.equal(drill.rows[0].at, '2020-03-04T00:00:00.000Z');
+    assert.equal((await ledger(api, sk, '?report=true&role=PM')).status, 403);
+    assert.equal((await ledger(api, aud, '?report=true&role=PM&to=2020-03-05')).json.data.total, 0);
+    const csv = await api.raw('GET', `${A}/scores/export?format=csv&${query}`, aud);
+    assert.equal(csv.status, 200);
+    assert.match(csv.buffer.toString().replaceAll('"', ''), /PM,2,0,0,/);
+    assert.match(csv.buffer.toString().replaceAll('"', ''), /PD,1,0,0,/);
+  } finally { await api.close(); }
+});
