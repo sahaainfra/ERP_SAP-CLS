@@ -348,3 +348,94 @@ test('P117 Sync Status totals, filters, failed send and scope', async ({ browser
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/field/sync"]')).toHaveCount(0);
 });
+
+test('P118 Conflict Resolution totals, choices, retries and scope', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P118');
+  const project = await api(request, c, 'PM', 'p118-pm', 'post', '/iam/org/projects', { code: 'P118A', name: 'Bridge deck', type: 'ROAD' });
+  const se = 'p118-maker';
+  const dev = 'device-p118-second-1';
+  await api(request, c, 'SE', se, 'post', '/off/devices', { deviceId: dev, name: 'Second phone' });
+  // two records changed on the server after the phone went offline, then the phone's changes arrive
+  const clash = async (n, title, amount) => {
+    const doc = await api(request, c, 'SE', se, 'post', '/eng/sample-docs', { title, amount: '1000.00', projectId: project.id });
+    await api(request, c, 'SE', se, 'put', `/eng/sample-docs/${doc.id}`, { title: `${title} (site office)`, amount: '1250.00', projectId: project.id, version: doc.version });
+    const sent = await api(request, c, 'SE', se, 'post', '/off/sync', { deviceId: dev, commands: [{ id: `cmd-p118-${n}`, seq: n, type: 'sample_doc', op: 'update', entityId: String(doc.id), baseVersion: doc.version, baseValues: { title, amount: '1000.00' }, values: { title: `${title} (from the phone)`, amount }, createdAt: '2026-12-04T05:30:00.000Z' }] });
+    expect(sent.results[0].status).toBe('CONFLICT');
+    return doc.id;
+  };
+  const first = await clash(1, 'Kerb stones', '1100.00');
+  const second = await clash(2, 'Parapet', '900.00');
+  const { page, context } = await open(browser, info, c, 'SE', se, '/');
+  const errors = watch(page);
+  await (await menu(page)).locator('a[href="/field/sync/conflicts"]').first().click();
+  const report = page.getByTestId('conflicts');
+  await expect(report.getByRole('heading', { name: 'Conflict Resolution', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('cr-total-waiting')).toHaveText('2');
+  await expect(page.getByTestId('cr-total-resolved')).toHaveText('0');
+  await expect(page.getByTestId('conflict')).toHaveCount(2);
+  await expect(page.getByTestId('conflict').first().getByRole('heading', { level: 2 })).toHaveText('Sample document');
+  await expect(page.getByTestId('cr-scope')).toContainText('Only your own changes');
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    await bigEnough(report, 'button:visible, a:visible, label.choice:visible');
+    expect(await axeScan(report)).toEqual([]);
+    if (process.env.P118_CAPTURE) await page.screenshot({ path: process.env.P118_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // field by field: the choice is explained until every field has a side
+  const card = page.getByTestId('conflict').filter({ hasText: 'Kerb stones (from the phone)' });
+  await expect(card.getByTestId('cf-merge')).toBeDisabled();
+  await expect(card.getByTestId('cf-progress')).toHaveText(/Chosen for 0 of 2/);
+  await card.getByTestId('cf-title').getByLabel(/Mine/).check();
+  await expect(card.getByTestId('cf-progress')).toHaveText(/Chosen for 1 of 2/);
+  await expect(card.getByTestId('cf-merge')).toBeDisabled();
+  await card.getByTestId('cf-amount').getByLabel(/Server/).check();
+  await card.getByTestId('cf-merge').click();
+  await expect(page.getByTestId('cr-done')).toHaveText('Sample document: your choices were saved.');
+  await expect(page.getByTestId('cr-done')).toBeFocused();
+  await expect(page.getByTestId('cr-total-waiting')).toHaveText('1');
+  await expect(page.getByTestId('cr-total-resolved')).toHaveText('1');
+  const merged = await api(request, c, 'SE', se, 'get', `/eng/sample-docs/${first}`);
+  expect([merged.title, String(merged.amount)]).toEqual(['Kerb stones (from the phone)', expect.stringMatching(/^1250(\.00)?$/)]);
+
+  // no connection: nothing can be decided, and the page says why
+  await context.setOffline(true);
+  await expect(page.getByTestId('cr-offline')).toBeVisible();
+  await expect(page.getByTestId('cf-server')).toBeDisabled();
+  await context.setOffline(false);
+  await expect(page.getByTestId('cr-offline')).toHaveCount(0);
+
+  // the answer to "keep the server's" is lost; pressing it again finds it already decided and the record is changed once
+  await page.route('**/api/v1/off/commands/*/resolve', async (route) => {
+    expect((await route.fetch()).status()).toBe(200);
+    await route.abort();
+  }, { times: 1 });
+  await page.getByTestId('cf-server').click();
+  await expect(page.getByTestId('cf-error')).toBeVisible();
+  await page.getByTestId('cf-server').click();
+  await expect(page.getByTestId('cr-done')).toHaveText('Sample document was already decided. The list shows what is still waiting.');
+  await expect(report.getByTestId('empty-state')).toContainText('No conflicts');
+  await expect(page.getByTestId('cr-total-waiting')).toHaveText('0');
+  await expect(page.getByTestId('cr-total-resolved')).toHaveText('2');
+  const kept = await api(request, c, 'SE', se, 'get', `/eng/sample-docs/${second}`);
+  expect(kept.title).toBe('Parapet (site office)');
+  const log = await api(request, c, 'SE', se, 'get', '/off/commands?status=RESOLVED');
+  expect(log.rows.map((r) => r.resolution).sort()).toEqual(['MERGE', 'SERVER']);
+  expect(errors).toEqual([]);
+
+  // an approver and an unrelated person see only their own (empty) conflicts
+  for (const [roles, user] of [['PM', 'p118-approver'], ['EMP', 'p118-employee']]) {
+    const other = await open(browser, info, c, roles, user, '/field/sync/conflicts');
+    await expect(other.page.getByTestId('cr-total-waiting')).toHaveText('0');
+    await expect(other.page.getByTestId('conflict')).toHaveCount(0);
+  }
+  await api(request, c, 'SYSADM', 'p118-admin', 'patch', '/core/feature-flags/ff.eng.p0415', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Conflict Resolution access' });
+  await page.goto('/field/sync/conflicts');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/field/sync/conflicts"]')).toHaveCount(0);
+});

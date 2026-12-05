@@ -1025,6 +1025,12 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 .conflict { margin-block-end: var(--erp-space-4); }
 .conflict-field { border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); padding: var(--erp-space-3); margin-block-end: var(--erp-space-3); }
 .conflict-field .choice { display: flex; gap: var(--erp-space-2); align-items: center; min-height: 2.75rem; }
+/* P118: every action and choice of Conflict Resolution is a 44 px target; the page opens offline, so its rules stay here */
+.conflicts { min-width: 0; overflow-wrap: anywhere; }
+.conflicts :is(button, a) { min-height: 44px; min-width: 44px; }
+.conflicts .muted a { display: inline-flex; align-items: center; }
+.conflicts .conflict-field .choice { min-height: 44px; }
+.conflicts .actions { flex-wrap: wrap; }
 
 /* Part 05.01: the Messages app */
 .msg-app { display: flex; flex-direction: column; min-height: 0; height: calc(100dvh - 8rem); }
