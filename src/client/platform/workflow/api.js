@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/index.js';
 
@@ -64,8 +65,19 @@ export const useCreateDelegation = () => useWrite(({ key, ...body }) => unwrap(a
 export const useRevokeDelegation = () => useWrite(({ id, reason }) => unwrap(api.post(`${W}/delegations/${id}/revoke`, { reason }, idem())));
 export const usePaths = () => useQuery({ queryKey: [...KEY, 'paths'], queryFn: () => unwrap(api.get(`${W}/escalation-paths`)), retry: false });
 export const useSla = () => useQuery({ queryKey: [...KEY, 'sla'], queryFn: () => unwrap(api.get(`${W}/sla-settings`)), retry: false });
-export const useProposePath = () => useWrite((body) => unwrap(api.post(`${W}/escalation-paths/changes`, body, idem())));
-export const useProposeSla = () => useWrite((body) => unwrap(api.post(`${W}/sla-settings/changes`, body, idem())));
+// A retry after a lost response must refer to the same pending approval.
+function useSettingsProposal(endpoint) {
+  const previous = useRef(null);
+  return useWrite(async body => {
+    const payload = JSON.stringify(body);
+    if (previous.current?.payload !== payload) previous.current = { payload, options: idem() };
+    const result = await unwrap(api.post(endpoint, body, previous.current.options));
+    previous.current = null;
+    return result;
+  });
+}
+export const useProposePath = () => useSettingsProposal(`${W}/escalation-paths/changes`);
+export const useProposeSla = () => useSettingsProposal(`${W}/sla-settings/changes`);
 
 // Part 04.03: the approval inbox, the evidence panel, bulk approval, secure links, approval policies.
 export const useInbox = (filters) => useQuery({ queryKey: [...KEY, 'inbox', filters], queryFn: () => unwrap(api.get(`${W}/inbox?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev, refetchInterval: 60_000 });
@@ -78,4 +90,4 @@ export const peekLink = (token) => unwrap(api.get(`${W}/links/${encodeURICompone
 export const decideLink = (token, body) => unwrap(api.post(`${W}/links/${encodeURIComponent(token)}/decide`, body));
 export const confirmLink = (token, body) => unwrap(api.post(`${W}/links/${encodeURIComponent(token)}/confirm`, body, idem()));
 export const usePolicies = () => useQuery({ queryKey: [...KEY, 'policies'], queryFn: () => unwrap(api.get(`${W}/approval-policies`)), retry: false });
-export const useProposePolicies = () => useWrite((body) => unwrap(api.post(`${W}/approval-policies/changes`, body, idem())));
+export const useProposePolicies = () => useSettingsProposal(`${W}/approval-policies/changes`);

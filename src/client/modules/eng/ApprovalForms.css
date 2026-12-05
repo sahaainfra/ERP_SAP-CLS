@@ -1,8 +1,8 @@
-:is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"]) :is(.btn, select, input:not([type="checkbox"]), .check, a) {
+:is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"], [aria-labelledby="es-title"]) :is(.btn, select, input:not([type="checkbox"]), .check, a) {
   min-height: max(44px, var(--erp-target-min));
 }
 
-:is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"]) :is(.check, a) {
+:is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"], [aria-labelledby="es-title"]) :is(.check, a) {
   display: inline-flex;
   align-items: center;
 }
@@ -15,4 +15,12 @@
   border: 0;
   margin: 0;
   padding: 0;
+}
+
+.es-policy-toggle {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
 }

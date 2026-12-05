@@ -1,3 +1,4 @@
+import './ApprovalForms.css';
 import { useEffect, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -28,25 +29,28 @@ function Paths({ canManage, options }) {
   if (paths.isError) return <ErrorState title={t('escalation.theHierarchyCouldNot')} error={paths.error} onRetry={() => paths.refetch()} />;
   const shown = levels ?? current?.levels ?? [];
   const setLevel = (i, p) => setLevels(shown.map((l, k) => (k === i ? { ...l, ...p } : l)));
-  const roleCodes = (options.roles ?? []).map((r) => r.code);
+  const roleCodes = options.data?.roles.map(r => r.code) ?? [...new Set(shown.flatMap(level => level.roles))];
   const send = (e) => {
     e.preventDefault();
+    if (propose.isPending) return;
+    setError(null);
     propose.mutate({ levels: shown, effectiveFrom: when, reason }, { onSuccess: (r) => { setLevels(null); navigateTo(`/workflow/instance?id=${r.instance.id}`, { force: true }); }, onError: (er) => setError(errorInfo(er)) });
   };
   return (
-    <section aria-labelledby="ep-paths" data-testid="escalation-paths">
+    <section aria-busy={propose.isPending} inert={propose.isPending} aria-labelledby="ep-paths" data-testid="escalation-paths">
       <h2 id="ep-paths">{t('escalation.escalationHierarchy')}</h2>
       <p className="muted small">{t('escalation.aTaskThatIs')}</p>
       {pending && <p className="notice" role="note">{t('escalation.aChangeOfThe', { effectiveFrom: pending.effectiveFrom ?? '' })}).</p>}
+      {canManage && options.isError && <ErrorState title={t('escalation.theHierarchyCouldNot')} error={options.error} onRetry={() => options.refetch()} />}
       <ol className="wf-diagram" aria-label={t('escalation.levels')}>
         {shown.map((l, i) => (
           <li className="wf-step" key={i}>
             <span className="wf-step-no" aria-hidden="true">{i + 1}</span>
             {canManage ? (
               <>
-                <label className="field"><span>{t('escalation.levelName', { v: i + 1 })}</span><input value={l.level} maxLength={40} onChange={(e) => setLevel(i, { level: e.target.value })} /></label>
+                <label className="field"><span>{t('escalation.levelName', { v: i + 1 })}</span><input form="ep-path-form" required minLength={2} value={l.level} maxLength={40} onChange={(e) => setLevel(i, { level: e.target.value })} /></label>
                 <label className="field"><span>{t('escalation.rolesAtLevel', { v: i + 1 })}</span>
-                  <select multiple size={4} value={l.roles} onChange={(e) => setLevel(i, { roles: [...e.target.selectedOptions].map((o) => o.value) })}>{roleCodes.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
+                  <select form="ep-path-form" disabled={!options.data} required multiple size={4} value={l.roles} onChange={(e) => setLevel(i, { roles: [...e.target.selectedOptions].map((o) => o.value) })}>{roleCodes.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
                 <div className="wf-inline">
                   <button type="button" className="btn btn-small" disabled={i === 0} onClick={() => { const a = [...shown]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; setLevels(a); }}>{t('escalation.up')}<span className="sr-only">{' '}{t('escalation.level', { v: i + 1 })}</span></button>
                   <button type="button" className="btn btn-small" disabled={i === shown.length - 1} onClick={() => { const a = [...shown]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; setLevels(a); }}>{t('escalation.down')}<span className="sr-only">{' '}{t('escalation.level', { v: i + 1 })}</span></button>
@@ -58,10 +62,10 @@ function Paths({ canManage, options }) {
         ))}
       </ol>
       {canManage && (
-        <form className="form-grid" onSubmit={send} aria-label={t('escalation.askForAChange')}>
-          <div className="actions"><button type="button" className="btn" onClick={() => setLevels([...shown, { level: `Level ${shown.length + 1}`, roles: [] }])}>{t('escalation.addALevel')}</button></div>
-          <Field label={t('escalation.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" min={today()} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
-          <Field label={t('escalation.reason')} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
+        <form className="form-grid" id="ep-path-form" onSubmit={send} aria-label={t('escalation.askForAChange')}>
+          <div className="actions"><button type="button" className="btn" disabled={!options.data || shown.length >= 8} onClick={() => setLevels([...shown, { level: `Level ${shown.length + 1}`, roles: [] }])}>{t('escalation.addALevel')}</button></div>
+          <Field label={t('escalation.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" required min={today()} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+          <Field label={t('escalation.reason')} name="reason" error={error}><input required minLength={5} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
           {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}{Object.entries(error.fields ?? {}).map(([k, v]) => <span key={k} className="small"> {k}: {v}</span>)}</p>}
           <div className="actions"><button type="submit" className="btn btn-primary" disabled={levels === null || reason.trim().length < 5 || propose.isPending}>{t('escalation.askForApproval')}</button>{levels !== null && <button type="button" className="btn" onClick={() => setLevels(null)}>{t('escalation.discardTheChanges')}</button>}</div>
         </form>
@@ -88,10 +92,12 @@ function Sla({ canManage }) {
   const changes = Object.entries(edits).map(([docType, e]) => { const r = rows.find((x) => x.docType === docType); return { docType, hours: e.hours ?? r.hours, remindPct: e.remindPct ?? r.remindPct, escalatePct: e.escalatePct ?? r.escalatePct, secondPct: e.secondPct ?? r.secondPct }; });
   const send = (e) => {
     e.preventDefault();
+    if (propose.isPending) return;
+    setError(null);
     propose.mutate({ settings: changes, effectiveFrom: when, reason }, { onSuccess: (r) => { setEdits({}); navigateTo(`/workflow/instance?id=${r.instance.id}`, { force: true }); }, onError: (er) => setError(errorInfo(er)) });
   };
   return (
-    <section aria-labelledby="ep-sla" data-testid="sla-settings">
+    <section aria-busy={propose.isPending} inert={propose.isPending} aria-labelledby="ep-sla" data-testid="sla-settings">
       <h2 id="ep-sla">{t('escalation.timeAllowedSla')}</h2>
       <p className="muted small">{t('escalation.inWorkingHoursThe')}</p>
       {pending && <p className="notice" role="note">{t('escalation.aChangeOfThe2')}</p>}
@@ -101,17 +107,17 @@ function Sla({ canManage }) {
           <tbody>{rows.map((r) => (
             <tr key={r.id} data-testid={`sla-${r.docType}`}>
               <th scope="row" data-label="Document type">{r.docType === '*' ? t('escalation.allDocumentTypes') : r.docType}</th>
-              {[['hours', 'Working hours'], ['remindPct', 'Reminder at (%)'], ['escalatePct', 'Escalate at (%)'], ['secondPct', 'Director at (%)']].map(([k, l]) => (
-                <td className="num" data-label={l} key={k}>{canManage ? <input type="number" aria-label={`${l} for ${r.docType === '*' ? 'all document types' : r.docType}`} size={5} value={val(r, k)} onChange={(e) => set(r, k, e.target.value)} /> : r[k]}</td>
+              {[['hours', 'Working hours', 1, 720], ['remindPct', 'Reminder at (%)', 1, 100], ['escalatePct', 'Escalate at (%)', 50, 1000], ['secondPct', 'Director at (%)', 100, 2000]].map(([k, l, min, max]) => (
+                <td className="num" data-label={l} key={k}>{canManage ? <input type="number" form="ep-sla-form" required min={min} max={max} aria-label={`${l} for ${r.docType === '*' ? 'all document types' : r.docType}`} size={5} value={val(r, k)} onChange={(e) => set(r, k, e.target.value)} /> : r[k]}</td>
               ))}
               <td data-label="Status"><StatusBadge status="approved" label={t('escalation.inForce')} /></td>
             </tr>))}</tbody>
         </table>
       </div>
       {canManage && (
-        <form className="form-grid" onSubmit={send} aria-label={t('escalation.askForAChange2')}>
-          <Field label={t('escalation.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" min={today()} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
-          <Field label={t('escalation.reason')} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
+        <form className="form-grid" id="ep-sla-form" onSubmit={send} aria-label={t('escalation.askForAChange2')}>
+          <Field label={t('escalation.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" required min={today()} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+          <Field label={t('escalation.reason')} name="reason" error={error}><input required minLength={5} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
           {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}{Object.entries(error.fields ?? {}).map(([k, v]) => <span key={k} className="small"> {k}: {v}</span>)}</p>}
           <div className="actions"><button type="submit" className="btn btn-primary" disabled={changes.length === 0 || reason.trim().length < 5 || propose.isPending}>{t('escalation.askForApproval')}</button>{changes.length > 0 && <button type="button" className="btn" onClick={() => setEdits({})}>{t('escalation.discardTheChanges')}</button>}</div>
         </form>
@@ -139,10 +145,12 @@ function Policies({ canManage }) {
   const changes = Object.entries(edits).map(([docType, e]) => { const r = rows.find((x) => x.docType === docType); const m = { ...r, ...e }; return { docType, bulkEligible: Boolean(m.bulkEligible), bulkMaxAmount: num(m.bulkMaxAmount), linkEligible: Boolean(m.linkEligible), linkReauthAmount: num(m.linkReauthAmount), linkExpiryMinutes: Number(m.linkExpiryMinutes) }; });
   const send = (e) => {
     e.preventDefault();
+    if (propose.isPending) return;
+    setError(null);
     propose.mutate({ policies: changes, effectiveFrom: when, reason }, { onSuccess: (r) => { setEdits({}); navigateTo(`/workflow/instance?id=${r.instance.id}`, { force: true }); }, onError: (er) => setError(errorInfo(er)) });
   };
   return (
-    <section aria-labelledby="ep-pol" data-testid="approval-policies">
+    <section aria-busy={propose.isPending} inert={propose.isPending} aria-labelledby="ep-pol" data-testid="approval-policies">
       <h2 id="ep-pol">{t('escalation.approvingInBulkAnd')}</h2>
       <p className="muted small">{t('escalation.whichKindsOfDocument')}</p>
       {pending && <p className="notice" role="note">{t('escalation.aChangeOfThese')}</p>}
@@ -152,19 +160,19 @@ function Policies({ canManage }) {
           <tbody>{rows.map((r) => (
             <tr key={r.id} data-testid={`pol-${r.docType}`}>
               <th scope="row" data-label="Document type">{r.docType}</th>
-              <td data-label="In bulk"><input type="checkbox" disabled={!canManage} aria-label={`${r.docType} may be approved in bulk`} checked={Boolean(val(r, 'bulkEligible'))} onChange={(e) => set(r, 'bulkEligible', e.target.checked)} /></td>
-              <td className="num" data-label="Bulk limit (₹)"><input type="number" min={0} size={9} disabled={!canManage} aria-label={`Bulk limit of ${r.docType} in rupees`} placeholder={t('escalation.noLimit')} value={val(r, 'bulkMaxAmount') ?? ''} onChange={(e) => set(r, 'bulkMaxAmount', e.target.value)} /></td>
-              <td data-label="From a link"><input type="checkbox" disabled={!canManage} aria-label={`${r.docType} may be approved from a link`} checked={Boolean(val(r, 'linkEligible'))} onChange={(e) => set(r, 'linkEligible', e.target.checked)} /></td>
-              <td className="num" data-label="Sign in above (₹)"><input type="number" min={0} size={9} disabled={!canManage} aria-label={`Sign-in amount of ${r.docType} in rupees`} placeholder={t('escalation.never')} value={val(r, 'linkReauthAmount') ?? ''} onChange={(e) => set(r, 'linkReauthAmount', e.target.value)} /></td>
-              <td className="num" data-label="Link lives (minutes)"><input type="number" min={5} max={1440} size={5} disabled={!canManage} aria-label={`Link life of ${r.docType} in minutes`} value={val(r, 'linkExpiryMinutes')} onChange={(e) => set(r, 'linkExpiryMinutes', e.target.value)} /></td>
+              <td data-label="In bulk"><label className="es-policy-toggle"><input type="checkbox" disabled={!canManage} aria-label={`${r.docType} may be approved in bulk`} checked={Boolean(val(r, 'bulkEligible'))} onChange={(e) => set(r, 'bulkEligible', e.target.checked)} /></label></td>
+              <td className="num" data-label="Bulk limit (₹)"><input type="number" form="ep-policy-form" step="any" min={0} size={9} disabled={!canManage} aria-label={`Bulk limit of ${r.docType} in rupees`} placeholder={t('escalation.noLimit')} value={val(r, 'bulkMaxAmount') ?? ''} onChange={(e) => set(r, 'bulkMaxAmount', e.target.value)} /></td>
+              <td data-label="From a link"><label className="es-policy-toggle"><input type="checkbox" disabled={!canManage} aria-label={`${r.docType} may be approved from a link`} checked={Boolean(val(r, 'linkEligible'))} onChange={(e) => set(r, 'linkEligible', e.target.checked)} /></label></td>
+              <td className="num" data-label="Sign in above (₹)"><input type="number" form="ep-policy-form" step="any" min={0} size={9} disabled={!canManage} aria-label={`Sign-in amount of ${r.docType} in rupees`} placeholder={t('escalation.never')} value={val(r, 'linkReauthAmount') ?? ''} onChange={(e) => set(r, 'linkReauthAmount', e.target.value)} /></td>
+              <td className="num" data-label="Link lives (minutes)"><input type="number" form="ep-policy-form" required min={5} max={1440} size={5} disabled={!canManage} aria-label={`Link life of ${r.docType} in minutes`} value={val(r, 'linkExpiryMinutes')} onChange={(e) => set(r, 'linkExpiryMinutes', e.target.value)} /></td>
             </tr>))}</tbody>
         </table>
       </div>
       {canManage && (
-        <form className="form-grid" onSubmit={send} aria-label={t('escalation.askForAChange3')}>
-          <Field label={t('escalation.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" min={today()} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
-          <Field label={t('escalation.reason')} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
-          {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
+        <form className="form-grid" id="ep-policy-form" onSubmit={send} aria-label={t('escalation.askForAChange3')}>
+          <Field label={t('escalation.takesEffectFrom')} name="effectiveFrom" error={error}><input type="date" required min={today()} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+          <Field label={t('escalation.reason')} name="reason" error={error}><input required minLength={5} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
+          {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}{Object.entries(error.fields ?? {}).map(([k, v]) => <span key={k} className="small"> {k}: {v}</span>)}</p>}
           <div className="actions"><button type="submit" className="btn btn-primary" disabled={changes.length === 0 || reason.trim().length < 5 || propose.isPending}>{t('escalation.askForApproval')}</button>{changes.length > 0 && <button type="button" className="btn" onClick={() => setEdits({})}>{t('escalation.discardTheChanges')}</button>}</div>
         </form>
       )}
@@ -182,7 +190,7 @@ export default function EscalationPage({ session }) {
   return (
     <section aria-labelledby="es-title" data-testid="escalation">
       <PageHeader id="es-title" title={t('escalation.escalationPathsSla')} subtitle={t('escalation.howLongAnApprover')} />
-      <Paths canManage={canManage} options={options.data ?? {}} />
+      <Paths canManage={canManage} options={options} />
       <Sla canManage={canManage} />
       <Policies canManage={canManage} />
       <p className="muted small"><Link to="/admin/approval-matrix">{t('escalation.approvalMatrix')}</Link> · <Link to="/admin/workflows/monitor">{t('escalation.workflowMonitor')}</Link></p>

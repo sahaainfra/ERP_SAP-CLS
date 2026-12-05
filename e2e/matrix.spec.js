@@ -449,3 +449,97 @@ test('P077 delegation form at desktop, tablet and phone sizes', async ({ browser
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });
+
+test('P078 escalation forms retain their settings across validation and retry', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises each viewport explicitly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'MX78');
+  const route = '/admin/escalation';
+  const page = await as(browser, info, c, 'SYSADM', 'maker-078', '/');
+  await (await menu(page)).locator('a[href="' + route + '"]').first().click();
+  await expect(page).toHaveURL(new RegExp(route + '$'));
+  await page.reload();
+  const first = page.getByLabel('Level 1 name');
+  const hours = page.getByLabel('Working hours for PAY', { exact: true });
+  const expiry = page.getByLabel('Link life of ENG_SAMPLE_DOC in minutes');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    for (const control of [first, hours, expiry]) {
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    await noOverflow(page);
+    await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+    const violations = await page.getByTestId('escalation').evaluate(async element => {
+      const scan = await window.axe.run(element, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return scan.violations.filter(issue => ['serious', 'critical'].includes(issue.impact)).map(issue => [issue.id, issue.nodes[0].target]);
+    });
+    expect(violations).toEqual([]);
+    await first.focus();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (process.env.ESCALATION_CAPTURE) await page.screenshot({ path: process.env.ESCALATION_CAPTURE + '-' + width + '.png' });
+  }
+  const parts = [
+    ['escalation-paths', first, 'Local site', 'escalation-paths'],
+    ['sla-settings', hours, '6', 'sla-settings'],
+    ['approval-policies', expiry, '45', 'approval-policies'],
+  ];
+  for (const [section, field, value, endpoint] of parts) {
+    await page.goto(route);
+    const form = page.getByTestId(section).getByRole('form');
+    const submit = form.getByRole('button', { name: 'Ask for approval' });
+    await expect(submit).toBeDisabled();
+    await form.getByLabel('Reason').fill('Review the escalation configuration');
+    if (section === 'sla-settings' || section === 'approval-policies') {
+      await field.fill('0');
+      expect(await field.evaluate(el => el.validity.rangeUnderflow && !el.form.checkValidity())).toBe(true);
+    }
+    if (section === 'sla-settings') {
+      await field.fill(value);
+      const reminder = page.getByLabel('Reminder at (%) for PAY', { exact: true });
+      await reminder.fill('100');
+      await submit.click();
+      await expect(form.getByRole('alert')).toContainText('reminder comes before');
+      await reminder.fill('50');
+    }
+    await field.fill(value);
+    const path = '**/workflow/' + endpoint + '/changes';
+    let originalKey;
+    let originalInstance;
+    await page.route(path, async intercepted => {
+      originalKey = intercepted.request().headers()['idempotency-key'];
+      const saved = await intercepted.fetch();
+      expect(saved.status()).toBe(202);
+      originalInstance = (await saved.json()).data.instance.id;
+      await intercepted.fulfill({ status: 503, json: { error: { message: 'Response lost' } } });
+    }, { times: 1 });
+    await submit.click();
+    await expect(form.getByRole('alert')).toBeVisible();
+    await expect(field).toHaveValue(value);
+    await expect(form.getByLabel('Reason')).toHaveValue('Review the escalation configuration');
+    const retry = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/' + endpoint + '/changes'));
+    await submit.click();
+    expect((await retry).headers()['idempotency-key']).toBe(originalKey);
+    await expect(page).toHaveURL(/workflow\/instance\?id=/);
+    const id = new URL(page.url()).searchParams.get('id');
+    expect(Number(id)).toBe(originalInstance);
+    await approve(request, c, await api(request, c, 'SYSADM', 'maker-078', 'get', '/workflow/instances/' + id), [['SYSADM', 'checker-078'], ['CFO', 'finance-078']]);
+    await page.goto(route);
+    await expect(field).toHaveValue(value);
+  }
+  const viewer = await as(browser, info, c, 'CFO', 'finance-078', route);
+  await expect(viewer.getByTestId('escalation-paths')).toContainText('Local site');
+  await expect(viewer.getByRole('button', { name: 'Ask for approval' })).toHaveCount(0);
+  await expect(viewer.getByLabel('Link life of ENG_SAMPLE_DOC in minutes')).toBeDisabled();
+  const denied = await as(browser, info, c, 'SK', 'unrelated-078', route);
+  await expect(denied.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(denied)).locator('a[href="' + route + '"]')).toHaveCount(0);
+  const off = await request.patch('/api/v1/core/feature-flags/ff.eng.p0402', {
+    headers: H('SYSADM', c, 'maker-078'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Check escalation entry' },
+  });
+  expect(off.ok()).toBeTruthy();
+  await viewer.reload();
+  await expect(viewer.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(viewer)).locator('a[href="' + route + '"]')).toHaveCount(0);
+});
