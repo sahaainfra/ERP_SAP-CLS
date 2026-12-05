@@ -1418,3 +1418,8 @@ label.btn { position: relative; overflow: hidden; }
 .launchpad .lp-actions button,
 .navigation-registry :is(.btn, .check, .shell-field input, .shell-field select) { min-height: 44px; }
 .navigation-registry .table-wrap { overflow-x: auto; }
+
+.gallery .gallery-row[hidden] { display: none; }
+.style-guide .contrast-failure-filter { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: 44px; }
+.style-guide .toolbar :is(button, select, input[type="search"]),
+.gallery .toolbar input[type="search"], .gallery .state .btn { min-height: 44px; }
