@@ -29,9 +29,13 @@ const toBody = (f) => ({
 const sendsOutside = (f) => f.actions.some((a) => a.type === 'webhook' || (a.type === 'notify' && a.channels?.length));
 
 export default function RuleBuilderPage() {
+  const code = useSearch().get('code');
+  return <RuleBuilder key={code} code={code} />;
+}
+
+function RuleBuilder({ code }) {
   const tt = useT('eng');
   usePageTitle(tt('ruleBuilder.ruleBuilder'));
-  const code = useSearch().get('code');
   const b = useBuilder();
   const existing = useRule(code);
   const save = useSaveRule();
@@ -39,16 +43,17 @@ export default function RuleBuilderPage() {
   const [f, setF] = useState(BLANK);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const [preview, setPreview] = useState(null);
+  const preview = dry.data;
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { const r = existing.data?.active ?? existing.data?.pending; if (r && !loaded) { setF(fromRule(r)); setLoaded(true); } }, [existing.data, loaded]);
   if (b.error?.status === 403) return <NoPermission what="the rule builder" permission="alr.rule.view" />;
   if (b.isPending || (code && existing.isPending)) return <section aria-labelledby="rb-title"><PageHeader id="rb-title" title={tt('ruleBuilder.ruleBuilder')} /><Skeleton label={tt('ruleBuilder.loadingTheBuilder')} rows={4} /></section>;
   if (b.isError) return <ErrorState title={tt('ruleBuilder.theBuilderCouldNot')} error={b.error} onRetry={() => b.refetch()} />;
+  if (code && existing.isError) return <ErrorState title={tt('ruleBuilder.ruleBuilder')} error={existing.error} onRetry={() => existing.refetch()} />;
   const d = b.data;
   const ds = d.datasets.find((x) => x.code === f.dataset);
   const fields = f.triggerType === 'SCHEDULE' ? ds?.fields ?? [] : null;
-  const set = (p) => setF((x) => ({ ...x, ...p }));
+  const set = (patch) => { dry.reset(); setNotice(''); setF((x) => ({ ...x, ...patch })); };
   const setAction = (i, p) => set({ actions: f.actions.map((a, j) => (j === i ? { ...a, ...p } : a)) });
   const setCond = (i, p) => set({ conditions: f.conditions.map((c, j) => (j === i ? { ...c, ...p } : c)) });
   const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -61,7 +66,7 @@ export default function RuleBuilderPage() {
       onError: (er) => setError(errorInfo(er)),
     });
   };
-  const tryIt = () => { setError(null); dry.mutate({ draft: toBody(f) }, { onSuccess: setPreview, onError: (er) => { setPreview(null); setError(errorInfo(er)); } }); };
+  const tryIt = () => { setError(null); dry.mutate({ draft: toBody(f) }, { onError: (er) => setError(errorInfo(er)) }); };
   const err = (path) => error?.fields?.[path];
   return (
     <section aria-labelledby="rb-title" data-testid="rule-builder">

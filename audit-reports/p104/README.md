@@ -1,0 +1,21 @@
+# P104 Rule Builder
+
+Route `/admin/alert-rules/editor` uses permission `alr.rule.view` and company flag `ff.eng.p0409`. Baseline `a7b7a848`. Implementation `517bb998`. The [module completion record](../../docs/erp/COMPLETION/04.09.md), route registration, service and validators supplied the implementation context. The standalone prompt contract, M-ENG contract and execution guide were unavailable.
+
+Opening an unavailable rule now offers a retry. Changing rule identity resets the editor, and editing a field clears the prior dry-run result.
+
+## Acceptance
+
+Opening a missing rule showed the error state and hid the save action. The recovery case failed on the baseline and passed on all three devices after the change. The PM used a synthetic company fixture. AUD could navigate from the menu and open the direct link. EMP saw the access-denied state and had no menu entry. Disabling the company flag removed the AUD menu entry and blocked the direct link.
+
+The production build and type check passed. The three service suites passed all 19 cases. The combined route suite passed all 12 cases. The wider browser run recorded 20 passes, one skip and a mobile drawing-revision failure. Both mobile engineering cases passed when rerun in isolation.
+
+| Chromium viewport | Baseline | Implementation |
+| --- | --- | --- |
+| desktop 1280 × 800 | [Before](screens/before-desktop.png) | [After](screens/after-desktop.png) |
+| tablet 768 × 1024 | [Before](screens/before-tablet.png) | [After](screens/after-tablet.png) |
+| mobile 360 × 740 | [Before](screens/before-mobile.png) | [After](screens/after-mobile.png) |
+
+## Outstanding visual review
+
+All nine stored image comparisons for this route differed across the light, dark and high-contrast themes at 360, 768 and 1280 pixels. The brief identifies no approved page and device reference. Visual approval is pending. The next dependency is owner review of the screenshots before updating references.

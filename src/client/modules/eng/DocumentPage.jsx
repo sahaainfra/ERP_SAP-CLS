@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDate, formatDateTime } from '../../platform/format.js';
@@ -17,12 +17,17 @@ import { useT } from '../../platform/i18n/index.js';
 // who it is shared with, the records it belongs to, and its history.
 const TABS = [['details', 'Details'], ['versions', 'Revisions'], ['viewer', 'Viewer'], ['approvals', 'Approvals'], ['distribution', 'Distribution'], ['sharing', 'Sharing'], ['related', 'Related'], ['history', 'History']];
 
-function Details({ d, onSave, saving, error }) {
+function Details({ d, onSave, saving, error, clearError }) {
   const tt = useT('eng');
-  const [edit, setEdit] = useState(false);
-  const [f, setF] = useState({});
-  useEffect(() => setF({ title: d.title, discipline: d.discipline ?? '', confidentiality: d.confidentiality, validUntil: d.validUntil ?? '', wbsRef: d.wbsRef ?? '', locationRef: d.locationRef ?? '', tags: d.tags.join(', ') }), [d.version]);
-  if (!edit) {
+  const [original, setOriginal] = useState(null);
+  const [f, setF] = useState(null);
+  function beginEdit() {
+    const fields = { title: d.title, discipline: d.discipline ?? '', confidentiality: d.confidentiality, validUntil: d.validUntil ?? '', wbsRef: d.wbsRef ?? '', locationRef: d.locationRef ?? '', tags: d.tags.join(', '), version: d.version };
+    clearError();
+    setOriginal(fields);
+    setF(fields);
+  }
+  if (!f) {
     return (
       <div data-testid="doc-details">
         <dl className="kv">
@@ -30,13 +35,13 @@ function Details({ d, onSave, saving, error }) {
           <dt>{tt('document.folder')}</dt><dd>{d.folderPath ?? '—'}</dd><dt>{tt('document.wbsAndLocation')}</dt><dd>{[d.wbsRef, d.locationRef].filter(Boolean).join(', ') || '—'}</dd><dt>{tt('document.confidentiality')}</dt><dd>{LEVELS[d.confidentiality]}</dd>
           <dt>{tt('document.owner')}</dt><dd>{d.owner}</dd><dt>{tt('document.retention')}</dt><dd>{RETENTION[d.retentionClass]}</dd><dt>{tt('document.validUntil')}</dt><dd>{d.validUntil ? formatDate(d.validUntil) : tt('document.notTimeLimited')}</dd><dt>{tt('document.tags')}</dt><dd>{d.tags.length ? d.tags.join(', ') : '—'}</dd>
         </dl>
-        {d.allowed.edit && <button type="button" className="btn" onClick={() => setEdit(true)}>{tt('document.changeTheDetails')}</button>}
+        {d.allowed.edit && <button type="button" className="btn" onClick={beginEdit}>{tt('document.changeTheDetails')}</button>}
       </div>
     );
   }
   return (
-    <form className="form-grid" aria-label={tt('document.changeTheDetails')} onSubmit={(e) => { e.preventDefault(); onSave({ id: d.id, title: f.title, discipline: f.discipline, confidentiality: f.confidentiality, validUntil: f.validUntil || undefined, wbsRef: f.wbsRef, locationRef: f.locationRef, tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean), version: d.version }, () => setEdit(false)); }}>
-      <Field label={tt('document.title')} name="title" error={error}><input value={f.title} maxLength={200} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
+    <form className="form-grid" aria-label={tt('document.changeTheDetails')} onSubmit={(e) => { e.preventDefault(); onSave({ id: d.id, title: f.title, discipline: f.discipline, confidentiality: f.confidentiality, validUntil: f.validUntil || undefined, wbsRef: f.wbsRef, locationRef: f.locationRef, tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean), version: f.version }, () => setF(null)); }}>
+      <Field label={tt('document.title')} name="title" error={error}><input autoFocus required minLength={3} value={f.title} maxLength={200} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
       <div className="wf-inline">
         <Field label={tt('document.discipline')} name="discipline" error={error}><input value={f.discipline} maxLength={60} onChange={(e) => setF({ ...f, discipline: e.target.value })} /></Field>
         <label className="field"><span>{tt('document.confidentiality')}</span><select value={f.confidentiality} onChange={(e) => setF({ ...f, confidentiality: e.target.value })}>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -48,7 +53,7 @@ function Details({ d, onSave, saving, error }) {
         <Field label={tt('document.tagsCommaBetween')} name="tags" error={error}><input value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} /></Field>
       </div>
       {error?.form && <p role="alert" className="error">{error.form}</p>}
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={saving}>{tt('document.save')}</button><button type="button" className="btn" onClick={() => setEdit(false)}>{tt('document.cancel')}</button></div>
+      <div className="actions"><button type="submit" className="btn btn-primary" disabled={saving || f.title.trim().length < 3 || Object.keys(f).every(key => f[key] === original[key])}>{tt('document.save')}</button><button type="button" className="btn" disabled={saving} onClick={() => { clearError(); setF(null); }}>{tt('document.cancel')}</button></div>
     </form>
   );
 }
@@ -93,7 +98,7 @@ export default function DocumentPage({ session }) {
   usePageTitle(t('document.document'));
   const search = useSearch();
   const versionParam = Number(search.get('version')) || null;
-  const loc = useVersionLocate(versionParam);
+  const loc = useVersionLocate(Number(search.get('id')) ? null : versionParam);
   const id = Number(search.get('id')) || loc.data?.documentId || null;
   const q = useDocument(id);
   const act = useDocAction();
@@ -115,12 +120,13 @@ export default function DocumentPage({ session }) {
   const run = (action, body = {}, after) => { setError(null); setNotice(''); act.mutate({ id, action, ...body }, { onSuccess: (r) => { setAsking(null); setText(''); setNotice(after?.(r) ?? 'Done.'); }, onError: (e) => setError(errorInfo(e)) }); };
   const asks = { checkin: 'Why do you force the check-in?', archive: 'Why is it archived?', cancel: 'Why is it cancelled?', revisions: 'What changes in the new revision?' };
   const current = d?.versions.find((v) => v.current) ?? null;
-  const shown = viewer ? d?.versions.find((v) => v.id === viewer) : (current ?? d?.versions[0]);
+  const shown = viewer ? d?.versions.find((v) => v.id === viewer) : (d?.versions.find(v => v.id === versionParam) ?? current ?? d?.versions[0]);
   const canMark = Boolean(d) && d.status !== 'ARCHIVED' && d.status !== 'CANCELLED';
   return (
     <section aria-labelledby="dp-title" data-testid="document-page">
       <PageHeader id="dp-title" title={t('document.document')} />
-      {q.isPending && id && <Skeleton label={t('document.loadingTheDocument')} rows={4} />}
+      {((id && q.isPending) || (!id && loc.isPending)) && <Skeleton label={t('document.loadingTheDocument')} rows={4} />}
+      {loc.isError && <ErrorState title={t('document.theDocumentCouldNot')} error={loc.error} onRetry={() => loc.refetch()} />}
       {q.isError && q.error?.status !== 404 && <ErrorState title={t('document.theDocumentCouldNot')} error={q.error} onRetry={() => q.refetch()} />}
       {d && <>
         <header className="card">
@@ -150,7 +156,17 @@ export default function DocumentPage({ session }) {
             </form>)}
         </header>
         <div role="tablist" aria-label={t('document.documentSections')} className="tabs">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)}>{l}{k === 'versions' ? ` (${d.versions.length})` : k === 'distribution' && d.distributions.length ? ` (${d.distributions.filter((x) => x.acknowledgedAt).length}/${d.distributions.length})` : ''}</button>)}</div>
-        {tab === 'details' && <Details d={d} saving={update.isPending} error={error} onSave={(vars, done) => { setError(null); update.mutate(vars, { onSuccess: () => { setNotice('Saved.'); done(); }, onError: (e) => setError(errorInfo(e)) }); }} />}
+        {tab === 'details' && <Details key={d.id} d={d} saving={update.isPending} error={error} clearError={() => setError(null)} onSave={(vars, done) => {
+          setError(null);
+          setNotice('');
+          update.mutate(vars, {
+            onSuccess: () => { setNotice('Saved.'); done(); },
+            onError: (e) => {
+              setError(errorInfo(e));
+              if (e.status === 409) q.refetch();
+            },
+          });
+        }} />}
         {tab === 'versions' && <Versions d={d} onError={setError} />}
         {tab === 'viewer' && (shown?.file || shown?.draftFile ? (
           <div>
@@ -172,7 +188,7 @@ export default function DocumentPage({ session }) {
               <form className="wf-inline" aria-label={t('document.acknowledge')} onSubmit={(e) => { e.preventDefault(); run('acknowledge', { note: text || undefined }, () => 'Acknowledged. Thank you.'); }}>
                 <Field label={t('document.noteOptional')} name="note" error={error}><input value={text} maxLength={300} onChange={(e) => setText(e.target.value)} /></Field><button type="submit" className="btn btn-primary" disabled={act.isPending}>{t('document.iHaveReadIt')}</button></form>)}
             {d.allowed.distribute && (
-              <form className="card form-grid" aria-label={t('document.sendToPeople')} data-testid="dist-form" onSubmit={(e) => { e.preventDefault(); const recipients = [...dist.users.map((u) => ({ type: 'USER', id: u })), ...(dist.role ? [{ type: 'ROLE', id: dist.role.toUpperCase() }] : []), ...(dist.email ? [{ type: 'EXTERNAL', id: dist.email }] : [])]; run('distribute', { recipients, message: dist.message || undefined, dueDays: Number(dist.dueDays) || undefined }, (r) => `Sent to ${r.sent} recipient(s)${r.skipped ? `; ${r.skipped} had it already` : ''}.`); setDist({ ...dist, users: [], role: '', email: '' }); }}>
+              <form className="card form-grid" aria-label={t('document.sendToPeople')} data-testid="dist-form" onSubmit={(e) => { e.preventDefault(); const recipients = [...dist.users.map((u) => ({ type: 'USER', id: u })), ...(dist.role ? [{ type: 'ROLE', id: dist.role.toUpperCase() }] : []), ...(dist.email ? [{ type: 'EXTERNAL', id: dist.email }] : [])]; run('distribute', { recipients, message: dist.message || undefined, dueDays: Number(dist.dueDays) || undefined }, (r) => { setDist(previous => ({ ...previous, users: [], role: '', email: '' })); return `Sent to ${r.sent} recipient(s)${r.skipped ? `; ${r.skipped} had it already` : ''}.`; }); }}>
                 <h3>{t('document.sendRevisionAndAsk', { revision: d.revision ?? '' })}</h3>
                 <div className="wf-inline">
                   <LookupField id="dist-user" label={t('document.aPerson')} lookup="iam/users" valueKey="code" value="" onChange={() => {}} onPick={(row) => { if (row && !dist.users.includes(row.code)) setDist({ ...dist, users: [...dist.users, row.code] }); }} />
@@ -190,7 +206,7 @@ export default function DocumentPage({ session }) {
             {d.shares.length === 0 ? <p className="muted">{t('document.itIsNotShared')}</p> : <ul>{d.shares.map((s) => <li key={s.id}>{s.name} ({s.type.toLowerCase()}, {s.permission === 'EDIT' ? t('document.mayWorkOnIt') : t('document.mayLook')}{s.expiresAt ? `, until ${formatDate(s.expiresAt)}` : ''}) {d.allowed.share && <button type="button" className="btn btn-small" aria-label={`Stop sharing with ${s.name}`} onClick={() => unshare.mutate({ id, shareId: s.id }, { onError: (e) => setError(errorInfo(e)) })}>{t('document.stop')}</button>}</li>)}</ul>}
             {d.allowed.share && (
               <form className="card wf-inline" aria-label={t('document.share')} onSubmit={(e) => { e.preventDefault(); setError(null); share.mutate({ id, type: sh.type, principal: sh.principal, permission: sh.permission, ...(sh.expiresAt ? { expiresAt: sh.expiresAt } : {}) }, { onSuccess: () => { setSh({ ...sh, principal: '' }); setNotice('Shared.'); }, onError: (er) => setError(errorInfo(er)) }); }}>
-                <label className="field"><span>{t('document.with')}</span><select value={sh.type} onChange={(e) => setSh({ ...sh, type: e.target.value, principal: '' })}><option value="USER">{t('document.aPerson')}</option><option value="ROLE">{t('document.aRole')}</option><option value="EXTERNAL">{t('document.anOutsideParty')}</option></select></label>
+                <label className="field"><span>{t('document.with')}</span><select value={sh.type} onChange={(e) => setSh({ ...sh, type: e.target.value, principal: '', permission: e.target.value === 'EXTERNAL' ? 'VIEW' : sh.permission })}><option value="USER">{t('document.aPerson')}</option><option value="ROLE">{t('document.aRole')}</option><option value="EXTERNAL">{t('document.anOutsideParty')}</option></select></label>
                 <Field label={sh.type === 'USER' ? t('document.username') : sh.type === 'ROLE' ? t('document.roleCode') : t('document.eMailAddress')} name="principal" error={error}><input value={sh.principal} onChange={(e) => setSh({ ...sh, principal: e.target.value.trim() })} /></Field>
                 <label className="field"><span>{t('document.may')}</span><select value={sh.permission} onChange={(e) => setSh({ ...sh, permission: e.target.value })}><option value="VIEW">{t('document.look')}</option><option value="EDIT" disabled={sh.type === 'EXTERNAL'}>{t('document.workOnIt')}</option></select></label>
                 <Field label={t('document.untilNeededForAn')} name="expiresAt" error={error}><input type="date" value={sh.expiresAt} onChange={(e) => setSh({ ...sh, expiresAt: e.target.value })} /></Field>

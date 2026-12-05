@@ -876,6 +876,7 @@ export default {
   "documentRegister.newDocument": "नया दस्तावेज़",
   "documentRegister.registerManyFromExcel": "Excel से कई पंजीकृत करें",
   "documentRegister.exportXlsx": "XLSX निर्यात करें",
+  "documentRegister.exportFailed": "निर्यात तैयार नहीं हो सका। दोबारा प्रयास करें।",
   "documentRegister.exportCsv": "CSV निर्यात",
   "documentRegister.exportPdf": "PDF निर्यात",
   "documentRegister.showAllProjects": "सभी परियोजनाएँ दिखाएँ",
