@@ -108,3 +108,128 @@ test('FR-04 P120 Project Activity Feed totals, IST dates, pages, address and sco
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/projects/activity"]')).toHaveCount(0);
 });
+
+test('AC-01 FR-02 P121 Sample Documents validation, kept values, retries, conflicts, address and access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(180_000);
+  const c = await company(request, 'P121');
+  const se = 'p121-maker';
+  people(c, [[se, ['SE'], 'Suresh Engineer'], ['p121-approver', ['PM'], 'Meera Manager']]);
+  for (const [title, amount] of [['Shuttering for the bridge', '12000.00'], ['Cement for the culvert', '48500.50'], ['Kerb stones', '9100.00']]) await api(request, c, 'SE', se, 'post', '/eng/sample-docs', { title, amount });
+  const server = async (q = '') => api(request, c, 'SE', se, 'get', `/eng/sample-docs?limit=100${q}`);
+  const { page, context } = await open(browser, info, c, 'SE', se, '/');
+  const errors = watch(page);
+  await (await menu(page)).locator('a[href="/engine/sample-docs"]').first().click();
+  const root = page.getByTestId('sample-docs');
+  await expect(root.getByRole('heading', { name: 'Sample Documents', level: 1 })).toBeVisible();
+  await expect(root.locator('tbody tr')).toHaveCount(3);
+  await expect(page.getByTestId('sd-count')).toContainText(`${(await server()).total} document(s)`);
+
+  // an untouched draft is not sent: the summary names both fields, takes focus and moves to the field
+  await page.getByTestId('sd-new').click();
+  const form = page.getByTestId('sd-new-form');
+  await everySize(page, root, 'p121-after');
+  let sent = 0;
+  page.on('request', (r) => { if (r.method() === 'POST' && /\/api\/v1\/eng\/sample-docs$/.test(r.url())) sent += 1; });
+  await form.getByTestId('sd-save').click();
+  const summary = form.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText(['Title: Give a title of at least 3 characters.', 'Amount (₹): Enter the amount in rupees.']);
+  await summary.getByRole('link', { name: /^Amount/ }).click();
+  await expect(form.getByTestId('sd-amount-input')).toBeFocused();
+  expect(sent).toBe(0);
+  // wrong values stay on screen with their messages
+  await form.getByTestId('sd-title').fill('ab');
+  await form.getByTestId('sd-amount-input').fill('12.345');
+  await form.getByTestId('sd-save').click();
+  await expect(summary.getByRole('link')).toHaveCount(2);
+  await expect(form.getByTestId('sd-title')).toHaveValue('ab');
+  await expect(form.getByTestId('sd-amount-input')).toHaveAttribute('aria-invalid', 'true');
+  expect(sent).toBe(0);
+
+  // the answer to Save is lost: the values stay, and Save again gives one document, not two
+  await form.getByTestId('sd-title').fill('Scaffolding for pier 4');
+  await form.getByTestId('sd-amount-input').fill('35000.00');
+  await page.route('**/api/v1/eng/sample-docs', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    expect((await route.fetch()).status()).toBe(201);
+    await route.abort();
+  }, { times: 1 });
+  await form.getByTestId('sd-save').click();
+  await expect(summary).toContainText('The document could not be sent');
+  await expect(form.getByTestId('sd-title')).toHaveValue('Scaffolding for pier 4');
+  await form.getByTestId('sd-save').click();
+  await expect(page.getByTestId('sd-notice')).toHaveText(/^WSD-\d+ saved as a draft\.$/);
+  const made = (await server('&q=Scaffolding')).rows;
+  expect(made).toHaveLength(1);
+  await expect(page).toHaveURL(new RegExp(`open=${made[0].id}$`));
+  await expect(page.getByTestId('sd-detail')).toContainText('Scaffolding for pier 4');
+
+  // someone else changes the document while it is being edited: the conflict keeps the typed values until the latest version is loaded
+  await page.getByRole('button', { name: 'Edit' }).click();
+  const edit = page.getByTestId('sd-edit-form');
+  await edit.getByTestId('sd-title').fill('Scaffolding for pier 4 and 5');
+  const doc = await api(request, c, 'SE', se, 'get', `/eng/sample-docs/${made[0].id}`);
+  await api(request, c, 'SE', se, 'put', `/eng/sample-docs/${doc.id}`, { title: 'Scaffolding for pier 4 (site office)', amount: '35000.00', version: doc.version });
+  await edit.getByTestId('sd-save').click();
+  await expect(edit.getByTestId('error-summary')).toContainText('changed by someone else');
+  await expect(edit.getByTestId('sd-title')).toHaveValue('Scaffolding for pier 4 and 5');
+  await edit.getByTestId('sd-reload').click();
+  await expect(page.getByTestId('sd-edit-form').getByTestId('sd-title')).toHaveValue('Scaffolding for pier 4 (site office)');
+  await page.getByTestId('sd-edit-form').getByRole('button', { name: 'Cancel' }).click();
+
+  // no connection: Submit waits for it and says so, then is sent once when it returns
+  await context.setOffline(true);
+  await page.getByTestId('sd-submit').click();
+  await expect(page.getByTestId('sd-waiting')).toContainText('Waiting for the connection');
+  await context.setOffline(false);
+  await expect(page.getByRole('heading', { name: 'Workflow Instance', level: 1 })).toBeVisible();
+  const submitted = await api(request, c, 'SE', se, 'get', `/eng/sample-docs/${doc.id}`);
+  expect(submitted.status).toBe('IN_APPROVAL');
+  expect(page.url()).toContain(`id=${submitted.workflow.id}`);
+  // the answer to Submit is lost: the page reads the document back, says it went into approval and offers the approval, with no second submission
+  const kerb = (await server('&q=Kerb')).rows[0];
+  await page.goto(`/engine/sample-docs?open=${kerb.id}`);
+  let submits = 0;
+  await page.route('**/api/v1/eng/sample-docs/*/submit', async (route) => { submits += 1; expect((await route.fetch()).status()).toBeLessThan(300); await route.abort(); }, { times: 1 });
+  await page.getByTestId('sd-submit').click();
+  await expect(page.getByTestId('sd-notice')).toHaveText(`${kerb.docNo} was already submitted into approval. Open the approval below.`);
+  await expect(page.getByTestId('sd-error')).toHaveCount(0);
+  await expect(page.getByTestId('sd-submit')).toHaveCount(0);
+  const kerbNow = await api(request, c, 'SE', se, 'get', `/eng/sample-docs/${kerb.id}`);
+  expect([kerbNow.status, submits]).toEqual(['IN_APPROVAL', 1]);
+  await page.getByTestId('sd-approval').getByRole('link', { name: 'Open the approval' }).click();
+  await expect(page).toHaveURL(new RegExp(`id=${kerbNow.workflow.id}$`));
+
+  // filters, page and open document live in the address
+  await page.goto('/engine/sample-docs');
+  await page.getByTestId('sd-status').selectOption('DRAFT');
+  await expect(page).toHaveURL(/status=DRAFT$/);
+  await expect(root.locator('tbody tr')).toHaveCount((await server('&status=DRAFT')).total);
+  await page.getByTestId('sd-q').fill('culvert');
+  await expect(page).toHaveURL(/status=DRAFT&q=culvert$/);
+  await expect(root.locator('tbody tr')).toHaveCount(1);
+  await root.getByRole('link', { name: /WSD-/ }).click();
+  await expect(page).toHaveURL(/status=DRAFT&q=culvert&open=\d+$/);
+  await page.reload();
+  await expect(page.getByTestId('sd-detail')).toContainText('Cement for the culvert');
+  await expect(page.getByTestId('sd-q')).toHaveValue('culvert');
+  await page.getByTestId('sd-q').fill('zzz');
+  await expect(root.getByTestId('empty-state').filter({ hasText: 'No document matches' })).toBeVisible();
+  await page.getByTestId('sd-clear').click();
+  await expect(root.locator('tbody tr')).toHaveCount(4);
+  expect(errors).toEqual([]);
+
+  // the approver sees the document but may not change or submit it; an unrelated person has no right and no menu entry
+  const pm = await open(browser, info, c, 'PM', 'p121-approver', `/engine/sample-docs?open=${doc.id}`);
+  await expect(pm.page.getByTestId('sd-detail')).toContainText('In approval');
+  await expect(pm.page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
+  await expect(pm.page.getByTestId('sd-submit')).toHaveCount(0);
+  const emp = await open(browser, info, c, 'EMP', 'p121-employee', '/engine/sample-docs');
+  await expect(emp.page.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp.page)).locator('a[href="/engine/sample-docs"]')).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'p121-admin', 'patch', '/core/feature-flags/ff.eng.p0401', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Sample Documents access' });
+  await page.goto('/engine/sample-docs');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/engine/sample-docs"]')).toHaveCount(0);
+});
