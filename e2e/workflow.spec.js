@@ -258,7 +258,7 @@ test('AC-04 who sees what: an employee without a part in an approval cannot open
 test.describe('Workflow draft recovery', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('P069 retains the selected document type and retries a failed draft', async ({ page, request }, info) => {
+  test('FR-01 P069 retains the selected document type and retries a failed draft', async ({ page, request }, info) => {
     const id = await company(request, 'WD' + info.project.name.slice(0, 3).toUpperCase());
     await page.addInitScript(company => localStorage.setItem('erp.dev.identity', JSON.stringify({ user: 'workflow-maker', roles: 'SYSADM', company })), String(id));
     await page.goto('/admin/workflows');

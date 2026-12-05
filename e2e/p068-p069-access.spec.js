@@ -6,7 +6,7 @@ for (const [route, flag, allowed, denied] of [
   ['/admin/sample-requests', 'ff.ui.p0302', 'PM', 'SE'],
   ['/admin/workflows', 'ff.eng.p0401', 'PROCMGR', 'SK'],
 ]) {
-  test('Menu and direct entry follow company flag and role on ' + route, async ({ page, request, browser }, info) => {
+  test('AC-04 Menu and direct entry follow company flag and role on ' + route, async ({ page, request, browser }, info) => {
     const co = await isolatedCompany(request, 'REG', info);
     await page.addInitScript(actor => localStorage.setItem('erp.dev.identity', JSON.stringify(actor)), co.identity(allowed));
     await page.goto(route);

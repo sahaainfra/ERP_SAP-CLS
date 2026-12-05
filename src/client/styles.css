@@ -1439,6 +1439,6 @@ label.btn { position: relative; overflow: hidden; }
 }
 
 @media (pointer: coarse) {
-  [data-testid="workflow-definitions"] :is(select, input, .btn, a) { min-height: 44px; }
+  [data-testid="workflow-definitions"] :is(select, input, .btn, a) { min-height: var(--erp-target-min); }
   [data-testid="workflow-definitions"] a { display: inline-flex; align-items: center; }
 }
