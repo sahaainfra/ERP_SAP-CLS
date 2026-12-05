@@ -27,4 +27,4 @@ The final build passed all 12 route scenarios and six screenshot and accessibili
 
 The broader accessibility, draft recovery, crawl and PWA checks passed after rerunning the two worker-update checks from the directory serving the build. Their first run modified a separate test copy of the worker. The crawl intentionally skips its duplicate mobile project because one run checks all three widths.
 
-Visual approval is pending owner review of the captures.
+The owner approved the updated phone, tablet and desktop screenshots on 5 December 2026.

@@ -18,4 +18,4 @@ System administrators could open the route from the menu and by direct link. Sit
 
 Across P061 and P062, the production build, TypeScript check, changed-file ESLint and 34 unit and API tests passed. All 15 route-specific browser checks and three final screenshot runs passed. The selected gallery, accessibility, PWA and crawl suite passed 25 checks. Its mobile crawl is skipped by design because the desktop project visits all three widths. The gallery accessibility scans covered light, dark and high contrast.
 
-The W03 Report floorplan and the 03.01 and 03.02 discovery and completion records supplied the design context. The standalone prompt contract, module contract and execution guide were unavailable in the workspace. Visual sign-off awaits owner review of the screenshots.
+The W03 Report floorplan and the 03.01 and 03.02 discovery and completion records supplied the design context. The standalone prompt contract, module contract and execution guide were unavailable in the workspace. The owner approved the updated phone, tablet and desktop screenshots on 5 December 2026.

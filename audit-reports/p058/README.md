@@ -16,4 +16,4 @@ The Chromium route crawl completed at all three sizes. It checked the shell, hea
 | 768 × 1024 | [Tablet](original/tablet.png) | [Tablet](updated/tablet.png) |
 | 1280 × 800 | [Desktop](original/desktop.png) | [Desktop](updated/desktop.png) |
 
-The W03 floorplans and 03.05 shell records supplied the design context. The standalone prompt contract, module contract and execution guide were unavailable. Visual approval is pending owner review of the screenshots.
+The W03 floorplans and 03.05 shell records supplied the design context. The standalone prompt contract, module contract and execution guide were unavailable. The owner approved the updated phone, tablet and desktop screenshots on 5 December 2026.

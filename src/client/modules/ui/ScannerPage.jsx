@@ -88,7 +88,7 @@ function ScopedScanner({ historyKey, company }) {
       {busy && <p role="status" data-testid="scan-busy">{t('scan.busy', { code })}</p>}
       {error && (
         <div className="state state-error" role="alert" data-testid="scan-error">
-          <h2>{t(retryable ? 'scan.interrupted' : 'scan.errorTitle', { code })}</h2>
+          <h2>{retryable ? t('scan.interrupted', { code }) : t('scan.errorTitle', { code })}</h2>
           <p>{error.message}</p>
           {retryable && <button type="button" className="btn btn-large" disabled={!online} onClick={() => onCode(code)}>{t('scan.retry')}</button>}
           {error.correlationId && <p className="muted small">{t('scan.correlation', { id: '' })}<code>{error.correlationId}</code></p>}

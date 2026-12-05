@@ -22,10 +22,10 @@ All twelve scenario runs passed across the three Chromium viewports. The route c
 | 768 × 1024 | [Tablet](original/tablet.png) | [Tablet](updated/tablet.png) |
 | 1280 × 800 | [Desktop](original/desktop.png) | [Desktop](updated/desktop.png) |
 
-Visual approval is pending owner review.
+The owner approved the updated phone, tablet and desktop screenshots on 5 December 2026.
 
 ## P058–P060 verification
 
 The production build, TypeScript check and ESLint on the changed source and specs passed. The 24 route-specific browser checks, six Home insights and chart checks, and the combined three-route crawl passed. In the broader shell, PWA, accessibility and crawl run, 43 checks passed, three were skipped by the specs, and two component-gallery heading checks timed out. Both passed on rerun.
 
-The selected unit and API run passed 24 of 25 checks. The translation catalogue check reports an unused Field Scanner key, `field.scan.interrupted`. Running that check against baseline commit `47644795` reproduced the same assertion.
+The initial unit and API run passed 24 of 25 checks. The catalogue checker could not identify a Field Scanner translation chosen inside a conditional expression. The same assertion failed at baseline commit `47644795`. After making both translation calls explicit, all 25 checks passed on 5 December 2026.
