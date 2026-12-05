@@ -297,6 +297,7 @@ test('P074–P076 approval forms at three viewport sizes', async ({ browser, req
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+    if (title === 'Authority Limits') await page.getByRole('searchbox').fill('PO');
     const control = page.getByLabel(field, { exact: true });
     await control.waitFor();
     for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
@@ -305,6 +306,7 @@ test('P074–P076 approval forms at three viewport sizes', async ({ browser, req
       await expect(control).toBeFocused();
       expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await noOverflow(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
       if (process.env.APPROVAL_CAPTURE) await page.screenshot({ path: process.env.APPROVAL_CAPTURE + '-' + title.replaceAll(' ', '-') + '-' + width + '.png' });
     }
     if (title === 'Matrix Rule Editor') {

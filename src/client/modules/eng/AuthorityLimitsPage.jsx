@@ -65,9 +65,9 @@ export default function AuthorityLimitsPage({ session }) {
                       const key = `${role}|${d}`;
                       const c = cells.get(key);
                       const edited = key in edits;
-                      if (!c && !edited) return <td key={d} className="num muted" aria-label={`${role} has no limit set for ${d}`}>-</td>;
+                      if (!c && !edited) return <td key={d} data-label={d} className="num muted" aria-label={`${role} has no limit set for ${d}`}>-</td>;
                       return (
-                        <td key={d} className="num" data-testid={`al-${role}-${d}`}>
+                        <td key={d} data-label={d} className="num" data-testid={`al-${role}-${d}`}>
                           {canManage ? (
                             <input aria-label={`Limit of ${role} for ${d} in rupees`} aria-invalid={bad.some(change => change.role === role && change.docType === d)} inputMode="decimal" size={9} value={edited ? edits[key] : toText(c?.current)} placeholder={t('authorityLimits.noLimit')} onChange={(e) => setEdits({ ...edits, [key]: e.target.value })} />
                           ) : <span>{c?.current == null ? t('authorityLimits.noLimit2') : formatINR(c.current)}</span>}
