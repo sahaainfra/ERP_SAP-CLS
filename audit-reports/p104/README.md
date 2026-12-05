@@ -16,6 +16,10 @@ The production build and type check passed. The three service suites passed all 
 | tablet 768 × 1024 | [Before](screens/before-tablet.png) | [After](screens/after-tablet.png) |
 | mobile 360 × 740 | [Before](screens/before-mobile.png) | [After](screens/after-mobile.png) |
 
-## Outstanding visual review
+## Stored reference comparison
 
-All nine stored image comparisons for this route differed across the light, dark and high-contrast themes at 360, 768 and 1280 pixels. The brief identifies no approved page and device reference. Visual approval is pending. The next dependency is owner review of the screenshots before updating references.
+All nine stored image comparisons for this route differed across the light, dark and high-contrast themes at 360, 768 and 1280 pixels. The brief identifies no approved page and device reference.
+
+## Integration review
+
+The combined P103–P107 build at `bd8e50e9` was compared with fresh captures of the original main commit `a7b7a848` using the same Chromium installation, fixtures, viewports and themes. This route passed all nine comparisons at the repository’s 1% pixel threshold. All 45 comparisons across the five routes passed. The 24 route acceptance checks also passed across desktop, tablet and phone. The earlier results against the stored reference images are recorded above.

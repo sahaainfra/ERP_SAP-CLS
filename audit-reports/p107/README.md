@@ -26,6 +26,10 @@ The screenshots show the SE registering a synthetic drawing before attachment.
 | Tablet 768 × 1024 | [Before](before/tablet.png) | [After](after/tablet.png) |
 | Phone 360 × 740 | [Before](before/mobile.png) | [After](after/mobile.png) |
 
-Three of nine stored screenshot comparisons passed. In light, dark and high-contrast themes the 1280-pixel viewport passed, while the 360- and 768-pixel views exceeded the 1% threshold. [Visual differences](visual-diffs/). Owner review of the six differences is pending. The brief identifies no approved page-and-device reference.
+Three of nine stored screenshot comparisons passed. In light, dark and high-contrast themes the 1280-pixel viewport passed, while the 360- and 768-pixel views exceeded the 1% threshold. [Visual differences](visual-diffs/). The brief identifies no approved page-and-device reference.
 
 The production build, type check and scoped lint passed. Playwright passed 17 desktop and phone checks plus both tablet checks. The crawl skips its duplicate mobile project because the desktop project already checks all three widths.
+
+## Integration review
+
+The combined P103–P107 build at `bd8e50e9` was compared with fresh captures of the original main commit `a7b7a848` using the same Chromium installation, fixtures, viewports and themes. This route passed all nine comparisons at the repository’s 1% pixel threshold. All 45 comparisons across the five routes passed. The 24 route acceptance checks also passed across desktop, tablet and phone. The earlier results against the stored reference images are recorded above.

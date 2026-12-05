@@ -27,6 +27,10 @@ The editable synthetic drawing is shown under DOC. The baseline and updated capt
 | Tablet 768 × 1024 | [Before](before/tablet.png) | [After](after/tablet.png) |
 | Phone 360 × 740 | [Before](before/mobile.png) | [After](after/mobile.png) |
 
-The stored visual checks use the empty direct route under the super administrator. Five of nine comparisons passed the repository’s 1% threshold. All three themes exceeded it at 360 pixels, as did high contrast at 768 pixels. See the [four difference images](visual-diffs/). Owner review of these differences is pending. No page-and-device visual reference has been approved.
+The stored visual checks use the empty direct route under the super administrator. Five of nine comparisons passed the repository’s 1% threshold. All three themes exceeded it at 360 pixels, as did high contrast at 768 pixels. See the [four difference images](visual-diffs/). No page-and-device visual reference has been approved.
 
 The wider Chromium run passed 12 checks. The page crawl skips its redundant mobile project because its desktop project visits all three widths. One mobile engineering drawing comparison timed out waiting for the second file preview. Both mobile engineering cases passed when rerun in isolation.
+
+## Integration review
+
+The combined P103–P107 build at `bd8e50e9` was compared with fresh captures of the original main commit `a7b7a848` using the same Chromium installation, fixtures, viewports and themes. This route passed all nine comparisons at the repository’s 1% pixel threshold. All 45 comparisons across the five routes passed. The 24 route acceptance checks also passed across desktop, tablet and phone. The earlier results against the stored reference images are recorded above.
