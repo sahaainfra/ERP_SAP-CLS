@@ -30,7 +30,6 @@ export function Banner({ tone = 'info', title, children, action = null, onClose 
 
 /** "You are offline": shown at the top of the page while the browser has no connection, and gone when it returns. */
 export function OfflineBanner() {
-  const t = useT('common');
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {
     const on = () => setOnline(true);
@@ -39,8 +38,12 @@ export function OfflineBanner() {
     window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
-  if (online) return null;
-  return <div className="fb-offline" role="alert" data-testid="offline-banner"><Icon name="erp.action.offline" size={18} />{' '}{t('feedback.youAreOfflineWhat')}</div>;
+  return online ? null : <OfflineNotice />;
+}
+
+export function OfflineNotice({ testId = 'offline-banner' }) {
+  const t = useT('common');
+  return <div className="fb-offline" role="alert" data-testid={testId}><Icon name="erp.action.offline" size={18} />{' '}{t('feedback.youAreOfflineWhat')}</div>;
 }
 
 export function FeedbackProvider({ children }) {

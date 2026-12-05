@@ -1,5 +1,8 @@
-import { usePageTitle, navigateTo } from '../core/pages/ui.jsx';
+import { usePageTitle } from '../core/pages/ui.jsx';
 import { useQuery } from '@tanstack/react-query';
+import { useFlagOn } from '../../platform/shell/api.js';
+import { ErrorState, NoPermission } from '../../platform/feedback/states.jsx';
+import './ReferenceDocs.css';
 import { api } from '../../platform/api/index.js';
 import { OPERATOR_LABELS } from '../../platform/list/state.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -36,14 +39,15 @@ const CONTRACT = [
   ['PATCH /ui/preferences { tableSettings: { <code>: { pageSize, columns, hidden, widths } } }', 'the person\'s column choices (the component saves them)'],
 ];
 
-export default function ListReportDocsPage() {
+export default function ListReportDocsPage({ session }) {
   const tt = useT('uix');
   usePageTitle(tt('listReportDocs.listReport'));
-  const d = useQuery({ queryKey: ['ui', 'list', 'ui.sample_requests'], queryFn: async () => (await api.get('/ui/lists/ui.sample_requests')).data, retry: false });
+  const canRead = session.permissions.includes('core.sample.use');
+  const referenceEnabled = useFlagOn('ff.ui.p0302');
   return (
-    <section aria-labelledby="page-title">
+    <section className="reference-docs" aria-labelledby="page-title">
       <nav aria-label={tt('listReportDocs.breadcrumb')} className="breadcrumb">{tt('listReportDocs.administrationDesignSystemList')}</nav>
-      <PageHeader id="page-title" title={tt('listReportDocs.listReport')} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests')}>{tt('listReportDocs.openTheReferenceRegister')}</button></>} subtitle={tt('listReportDocs.oneComponentForEvery')} />
+      <PageHeader id="page-title" title={tt('listReportDocs.listReport')} actions={canRead && referenceEnabled && <a className="btn btn-primary" href="/admin/sample-requests">{tt('listReportDocs.openTheReferenceRegister')}</a>} subtitle={tt('listReportDocs.oneComponentForEvery')} />
       <h2>{tt('listReportDocs.usingItInA')}</h2>
       <pre className="doc-code" tabIndex={0}><code>{`import ListReport from '../../platform/list/ListReport.jsx';
 
@@ -52,11 +56,11 @@ export default function ListReportDocsPage() {
   rowHref={(r) => \`/admin/sample-requests?open=\${r.id}\`} onOpen={(r) => open(r.id)}
   statusKey="status" mineFilter={{ key: 'requestedBy' }} dateKey="docDate"
   bulkActions={[{ id: 'submit', label: 'Submit selected', permission: 'core.sample.use', run: (ids) => bulk('submit', ids) }]} />`}</code></pre>
-      <div className="table-wrap">
+      <div className="table-wrap" role="region" tabIndex={0} aria-label={tt('listReportDocs.properties')}>
         <table>
           <caption>{tt('listReportDocs.properties')}</caption>
           <thead><tr><th scope="col">{tt('listReportDocs.property')}</th><th scope="col">{tt('listReportDocs.type')}</th><th scope="col">{tt('listReportDocs.whatItDoes')}</th></tr></thead>
-          <tbody>{PROPS.map(([p, t, w]) => <tr key={p}><td data-label="Property"><code>{p}</code></td><td data-label="Type"><code>{t}</code></td><td data-label="What it does">{w}</td></tr>)}</tbody>
+          <tbody>{PROPS.map(([p, t, w]) => <tr key={p}><td data-label={tt('listReportDocs.property')}><code>{p}</code></td><td data-label={tt('listReportDocs.type')}><code>{t}</code></td><td data-label={tt('listReportDocs.whatItDoes')}>{w}</td></tr>)}</tbody>
         </table>
       </div>
       <h2>{tt('listReportDocs.onTheServer')}</h2>
@@ -70,23 +74,46 @@ list(actor, query) {
   const req = parseListRequest(myList, query);
   return runList(db, myList, req, { select: 't.*', scopeSql: authz.scopeFilter(actor, 'mod.thing.view', { project: 't.project_id' }).sql, params: {}, map: present });
 }`}</code></pre>
-      <div className="table-wrap">
+      <div className="table-wrap" role="region" tabIndex={0} aria-label={tt('listReportDocs.contract')}>
         <table>
           <caption>{tt('listReportDocs.contract')}</caption>
           <thead><tr><th scope="col">{tt('listReportDocs.requestOrAnswer')}</th><th scope="col">{tt('listReportDocs.rules')}</th></tr></thead>
-          <tbody>{CONTRACT.map(([r, w]) => <tr key={r}><td data-label="Request or answer"><code>{r}</code></td><td data-label="Rules">{w}</td></tr>)}</tbody>
+          <tbody>{CONTRACT.map(([r, w]) => <tr key={r}><td data-label={tt('listReportDocs.requestOrAnswer')}><code>{r}</code></td><td data-label={tt('listReportDocs.rules')}>{w}</td></tr>)}</tbody>
         </table>
       </div>
       <h2>{tt('listReportDocs.theReferenceRegisterS')}</h2>
-      {d.data ? (
-        <div className="table-wrap">
-          <table>
-            <caption className="visually-hidden">{tt('listReportDocs.columnsOfUiSample')}</caption>
-            <thead><tr><th scope="col">{tt('listReportDocs.key')}</th><th scope="col">{tt('listReportDocs.label')}</th><th scope="col">{tt('listReportDocs.type')}</th><th scope="col">{tt('listReportDocs.sort')}</th><th scope="col">{tt('listReportDocs.operators')}</th><th scope="col">{tt('listReportDocs.total')}</th></tr></thead>
-            <tbody>{d.data.columns.map((c) => <tr key={c.key}><td data-label="Key"><code>{c.key}</code></td><td data-label="Label">{c.label}{c.masked ? " " + tt('listReportDocs.maskedForYou') : ''}</td><td data-label="Type">{c.type}</td><td data-label="Sort">{c.sortable ? tt('listReportDocs.yes') : tt('listReportDocs.no')}</td><td data-label="Operators">{c.operators.join(', ') || '-'}</td><td data-label="Total">{c.total ? tt('listReportDocs.yes') : ''}</td></tr>)}</tbody>
-          </table>
-        </div>
-      ) : <p className="muted">{d.isError ? `The column description could not be loaded: ${d.error.message}` : tt('listReportDocs.loadingTheColumns')}</p>}
+      {canRead
+        ? <ReferenceColumns session={session} />
+        : <NoPermission what={tt('listReportDocs.columnsOfUiSample')} permission="core.sample.use" />}
     </section>
+  );
+}
+
+function ReferenceColumns({ session }) {
+  const tt = useT('uix');
+  const query = useQuery({
+    queryKey: ['ui', 'docs', 'columns', 'ui.sample_requests', session.companyId, session.user, session.roles, session.permissions],
+    queryFn: async ({ signal }) => (await api.get('/ui/lists/ui.sample_requests', { signal })).data,
+    retry: false,
+  });
+  if (query.error?.status === 403) {
+    return <NoPermission what={tt('listReportDocs.columnsOfUiSample')} permission="core.sample.use" />;
+  }
+  if (query.isError) {
+    return <ErrorState title={tt('listReportDocs.columnError')} error={query.error} onRetry={() => query.refetch()} />;
+  }
+  if (query.isPending) {
+    return <p className="muted" role="status">{tt(query.fetchStatus === 'paused' ? 'listReportDocs.offline' : 'listReportDocs.loadingTheColumns')}</p>;
+  }
+  if (!query.data.columns.length) return <p role="status">{tt('listReportDocs.noColumns')}</p>;
+
+  return (
+    <div className="table-wrap" role="region" tabIndex={0} aria-label={tt('listReportDocs.columnsOfUiSample')}>
+      <table>
+        <caption className="visually-hidden">{tt('listReportDocs.columnsOfUiSample')}</caption>
+        <thead><tr><th scope="col">{tt('listReportDocs.key')}</th><th scope="col">{tt('listReportDocs.label')}</th><th scope="col">{tt('listReportDocs.type')}</th><th scope="col">{tt('listReportDocs.sort')}</th><th scope="col">{tt('listReportDocs.operators')}</th><th scope="col">{tt('listReportDocs.total')}</th></tr></thead>
+        <tbody>{query.data.columns.map((c) => <tr key={c.key}><td data-label={tt('listReportDocs.key')}><code>{c.key}</code></td><td data-label={tt('listReportDocs.label')}>{c.label}{c.masked ? " " + tt('listReportDocs.maskedForYou') : ''}</td><td data-label={tt('listReportDocs.type')}>{c.type}</td><td data-label={tt('listReportDocs.sort')}>{c.sortable ? tt('listReportDocs.yes') : tt('listReportDocs.no')}</td><td data-label={tt('listReportDocs.operators')}>{c.operators.join(', ') || '-'}</td><td data-label={tt('listReportDocs.total')}>{c.total ? tt('listReportDocs.yes') : ''}</td></tr>)}</tbody>
+      </table>
+    </div>
   );
 }

@@ -100,6 +100,10 @@ test('List Report on the reference register: filters, totals, columns kept, a de
   await expect(first).toHaveAttribute('href', /\/admin\/sample-requests\?open=\d+/);
   await first.click();
   await expect(page.getByRole('heading', { name: /^MR\/2026-27\/\d{4}$/ })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText('9 requests, page 1 of 1')).toBeVisible();
+  await expect(page.getByTestId('views-menu').locator('summary')).toContainText('Submitted by value');
+  await expect(list.getByRole('columnheader', { name: /Total/ })).toHaveAttribute('aria-sort', 'ascending');
   await noOverflow(page);
   expect(errors).toEqual([]);
 });

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { useFlagOn } from '../../platform/shell/api.js';
+import './ReferenceDocs.css';
 import { ApiError } from '../../platform/api/index.js';
 import { ConfirmDialog, ProgressDialog } from '../../platform/feedback/Dialogs.jsx';
-import { Banner, useToast } from '../../platform/feedback/Feedback.jsx';
+import { Banner, OfflineNotice, useToast } from '../../platform/feedback/Feedback.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
@@ -26,9 +28,11 @@ const CONTRACT = [
   ['GET /api/v1/ui/reason-codes?for=cancel|reject|return', 'The reason codes of an action; the confirmation dialog shows them and the server requires one (BR-02).'],
 ];
 
-export default function ObjectPageDocsPage() {
+export default function ObjectPageDocsPage({ session }) {
   const t = useT('uix');
   usePageTitle(t('objectPageDocs.objectPage'));
+  const referenceEnabled = useFlagOn('ff.ui.p0302');
+  const canOpen = referenceEnabled && session.permissions.includes('core.sample.use');
   const toast = useToast();
   const [confirm, setConfirm] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -45,15 +49,11 @@ export default function ObjectPageDocsPage() {
       if (v >= 1) { clearInterval(timer.current); setProgress(null); toast.success('The sample job finished.'); } else setProgress(v);
     }, 300);
   };
-  const toggleOffline = () => {
-    window.dispatchEvent(new Event(offline ? 'online' : 'offline'));
-    setOffline(!offline);
-  };
   const fakeError = new ApiError({ status: 500, code: 'INTERNAL', message: 'The server could not finish that request.', correlationId: '3f2c1a9e-7b44-4d51-9b58-0c2a6f1d9e10' });
   return (
-    <section aria-labelledby="page-title" className="gallery">
+    <section aria-labelledby="page-title" className="gallery reference-docs">
       <nav aria-label={t('objectPageDocs.breadcrumb')} className="breadcrumb">{t('objectPageDocs.administrationDesignSystemObject')}</nav>
-      <PageHeader id="page-title" title={t('objectPageDocs.objectPage')} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/sample-requests')}>{t('objectPageDocs.openTheReferenceRecord')}</button></>} subtitle={t('objectPageDocs.everyRecordLooksAnd')} />
+      <PageHeader id="page-title" title={t('objectPageDocs.objectPage')} actions={canOpen && <a className="btn btn-primary" href="/admin/sample-requests">{t('listReportDocs.openTheReferenceRegister')}</a>} subtitle={t('objectPageDocs.everyRecordLooksAnd')} />
 
       <h2>{t('objectPageDocs.usingItInA')}</h2>
       <pre className="doc-code" tabIndex={0}><code>{`import ObjectPage from '../../platform/object/ObjectPage.jsx';
@@ -64,11 +64,11 @@ export default function ObjectPageDocsPage() {
   figures={(r) => [{ label: 'Total (₹)', value: r.total }]} meta={(r) => [{ label: 'Requested by', value: r.requestedBy }]}
   renderDetails={(r) => <Details record={r} />} attachmentEntity="sample_request"
   onAction={(action, { reasonCode, reason }) => act(action.id, reasonCode, reason)} onEdit={edit} onBack={back} />`}</code></pre>
-      <div className="table-wrap"><table><caption>{t('objectPageDocs.properties')}</caption><thead><tr><th scope="col">{t('objectPageDocs.property')}</th><th scope="col">{t('objectPageDocs.whatItDoes')}</th></tr></thead>
-        <tbody>{PROPS.map(([p, w]) => <tr key={p}><td data-label="Property"><code>{p}</code></td><td data-label="What it does">{w}</td></tr>)}</tbody></table></div>
+      <div className="table-wrap" role="region" tabIndex={0} aria-label={t('objectPageDocs.properties')}><table><caption>{t('objectPageDocs.properties')}</caption><thead><tr><th scope="col">{t('objectPageDocs.property')}</th><th scope="col">{t('objectPageDocs.whatItDoes')}</th></tr></thead>
+        <tbody>{PROPS.map(([p, w]) => <tr key={p}><td data-label={t('objectPageDocs.property')}><code>{p}</code></td><td data-label={t('objectPageDocs.whatItDoes')}>{w}</td></tr>)}</tbody></table></div>
       <h2>{t('objectPageDocs.whatTheServerProvides')}</h2>
-      <div className="table-wrap"><table><caption>{t('objectPageDocs.contract')}</caption><thead><tr><th scope="col">{t('objectPageDocs.request')}</th><th scope="col">{t('objectPageDocs.rules')}</th></tr></thead>
-        <tbody>{CONTRACT.map(([r, w]) => <tr key={r}><td data-label="Request"><code>{r}</code></td><td data-label="Rules">{w}</td></tr>)}</tbody></table></div>
+      <div className="table-wrap" role="region" tabIndex={0} aria-label={t('objectPageDocs.contract')}><table><caption>{t('objectPageDocs.contract')}</caption><thead><tr><th scope="col">{t('objectPageDocs.request')}</th><th scope="col">{t('objectPageDocs.rules')}</th></tr></thead>
+        <tbody>{CONTRACT.map(([r, w]) => <tr key={r}><td data-label={t('objectPageDocs.request')}><code>{r}</code></td><td data-label={t('objectPageDocs.rules')}>{w}</td></tr>)}</tbody></table></div>
 
       <h2>{t('objectPageDocs.feedbackComponents')}</h2>
       <h3>{t('objectPageDocs.toasts')}</h3>
@@ -88,8 +88,9 @@ export default function ObjectPageDocsPage() {
         <button type="button" className="btn" onClick={() => setConfirm('plain')}>{t('objectPageDocs.confirmation')}</button>
         <button type="button" className="btn btn-danger" onClick={() => setConfirm('reason')}>{t('objectPageDocs.confirmationWithAReason')}</button>
         <button type="button" className="btn" onClick={runProgress}>{t('objectPageDocs.progressDialog')}</button>
-        <button type="button" className="btn" onClick={toggleOffline} aria-pressed={offline}>{offline ? t('objectPageDocs.backOnline') : t('objectPageDocs.showTheOfflineBanner')}</button>
+        <button type="button" className="btn" onClick={() => setOffline(shown => !shown)} aria-pressed={offline}>{offline ? t('objectPageDocs.backOnline') : t('objectPageDocs.showTheOfflineBanner')}</button>
       </div>
+      {offline && <OfflineNotice testId="demo-offline-banner" />}
       <ConfirmDialog open={confirm === 'plain'} title={t('objectPageDocs.closeThisPeriod')} text="No more postings can be made to it. A reopen needs an approved request." confirmLabel="Close the period" onCancel={() => setConfirm(null)} onConfirm={async () => { setConfirm(null); toast.success('The period is closed.'); }} />
       <ConfirmDialog open={confirm === 'reason'} title={t('objectPageDocs.cancelThisRequest')} text="A cancelled request cannot be changed. If it has a number, it keeps it." confirmLabel="Cancel request" danger reasonFor="cancel" onCancel={() => setConfirm(null)} onConfirm={async (p) => { setConfirm(null); toast.success(`Cancelled with the reason ${p.reasonCode}.`); }} />
       <ProgressDialog open={progress !== null} title={t('objectPageDocs.preparingTheReport')} message="Collecting the figures of the month." value={progress} />
@@ -97,7 +98,7 @@ export default function ObjectPageDocsPage() {
       <h3>{t('objectPageDocs.standardStates')}</h3>
       <div className="gallery-states">
         <figure><figcaption>{t('objectPageDocs.loading')}</figcaption><Skeleton label={t('objectPageDocs.loadingTheSample')} rows={2} /></figure>
-        <figure><figcaption>{t('objectPageDocs.empty')}</figcaption><EmptyState title={t('objectPageDocs.noRequestsYet')} message="Start one to see the whole flow." action={{ label: 'New request', onClick: () => navigateTo('/admin/sample-requests?new=1') }} /></figure>
+        <figure><figcaption>{t('objectPageDocs.empty')}</figcaption><EmptyState title={t('objectPageDocs.noRequestsYet')} message="Start one to see the whole flow." action={canOpen && { label: 'New request', onClick: () => navigateTo('/admin/sample-requests?new=1') }} /></figure>
         <figure><figcaption>{t('objectPageDocs.errorWithItsCorrelation')}</figcaption><ErrorState title={t('objectPageDocs.couldNotLoadThe')} error={fakeError} onRetry={() => toast.info('Trying again...')} /></figure>
         <figure><figcaption>{t('objectPageDocs.noPermission')}</figcaption><NoPermission what="the audit trail" permission="core.audit.view" /></figure>
       </div>
