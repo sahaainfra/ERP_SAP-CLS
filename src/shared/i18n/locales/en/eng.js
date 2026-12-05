@@ -250,6 +250,7 @@ export default {
   "alertCentre.myAlerts": "My alerts",
   "alertCentre.projectAlerts": "Project alerts",
   "alertCentre.exportXlsx": "Export XLSX",
+  "alertCentre.exportFailed": "The export could not be prepared. Try again.",
   "alertCentre.exportCsv": "Export CSV",
   "alertCentre.exportPdf": "Export PDF",
   "alertCentre.status": "Status",

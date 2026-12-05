@@ -1459,3 +1459,7 @@ label.btn { position: relative; overflow: hidden; }
 [data-testid="routing-matrix"] :is(.btn, select, input:not([type="checkbox"]), label:has(input[type="checkbox"])) { min-height: var(--erp-target-min); }
 [data-testid="routing-form"] fieldset { min-inline-size: 0; }
 [data-testid="routing-form"] .field { max-width: 100%; }
+
+[data-testid="alert-centre"] :is(.btn, select, input:not([type="checkbox"]), td a) { min-height: var(--erp-target-min); }
+[data-testid="alert-centre"] td a { display: inline-flex; align-items: center; }
+[data-testid="alert-centre"] .alert-choice { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); }

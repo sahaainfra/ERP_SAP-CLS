@@ -250,6 +250,7 @@ export default {
   "alertCentre.myAlerts": "मेरे अलर्ट",
   "alertCentre.projectAlerts": "परियोजना अलर्ट",
   "alertCentre.exportXlsx": "XLSX निर्यात करें",
+  "alertCentre.exportFailed": "निर्यात तैयार नहीं हो सका। फिर से प्रयास करें।",
   "alertCentre.exportCsv": "CSV निर्यात",
   "alertCentre.exportPdf": "PDF निर्यात",
   "alertCentre.status": "स्थिति",
