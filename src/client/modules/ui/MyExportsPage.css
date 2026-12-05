@@ -1,0 +1,7 @@
+.my-exports .btn {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+}
+.my-exports td {
+  overflow-wrap: anywhere;
+}

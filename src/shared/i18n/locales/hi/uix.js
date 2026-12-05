@@ -1,5 +1,18 @@
 // हिन्दी text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "myExports.scope": "इस कंपनी में आपके नवीनतम 50 निर्यात कार्य, सबसे नए पहले।",
+  "myExports.refresh": "निर्यात रीफ़्रेश करें",
+  "myExports.cached": "ऑफ़लाइन। पिछली बार लोड किए गए निर्यात दिख रहे हैं। डाउनलोड करने के लिए फिर से कनेक्ट करें।",
+  "myExports.offline": "अपने निर्यात लोड करने के लिए फिर से कनेक्ट करें।",
+  "myExports.downloading": "डाउनलोड हो रहा है…",
+  "myExports.networkError": "डाउनलोड बाधित हुआ। कनेक्शन जाँचें और फिर से प्रयास करें।",
+  "myExports.serverError": "सर्वर ने HTTP {status} लौटाया।",
+  "myExports.errorId": "{message} (सहसंबंध आईडी {id})",
+  "myExports.QUEUED": "प्रतीक्षारत",
+  "myExports.RUNNING": "तैयार हो रहा है",
+  "myExports.DONE": "तैयार",
+  "myExports.FAILED": "विफल",
+  "myExports.EXPIRED": "समय सीमा समाप्त",
   "pagePatterns.exampleScope": "नमूना आँकड़ों के साथ पेज घटकों के उदाहरण।",
   "pagePatterns.chartPeriod": "बिलिंग चार्ट की अवधि",
   "pagePatterns.examplePeriod": "अप्रैल–जुलाई · संचयी राशि ₹ लाख में",
