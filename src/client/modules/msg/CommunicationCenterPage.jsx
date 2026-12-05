@@ -32,8 +32,8 @@ function Escalations() {
   const [busy, setBusy] = useState(false);
   const rows = [...(got.data ?? []).map((r) => ({ ...r, kind: 'Escalated to me' })), ...(mine.data ?? []).filter((r) => !(got.data ?? []).some((g) => g.id === r.id)).map((r) => ({ ...r, kind: 'Flagged by me or in my conversations' }))].filter((r) => r.status !== 'RESOLVED');
   // how it was resolved is asked on the page (not in a browser prompt), checked before sending, and the button shows its progress
-  const resolve = async (e, r) => {
-    e.preventDefault(); setError(null);
+  const resolve = async (r) => {
+    setError(null);
     if (how.trim().length < 3) { setError({ form: t('communicationCenter.resolveShort') }); return; }
     setBusy(true);
     try { await comm.resolve(r.id, how.trim()); setResolving(null); setHow(''); refresh(); } catch (er) { setError(er?.status ? errorInfo(er) : { form: t('communicationCenter.notSent') }); } finally { setBusy(false); }
@@ -45,11 +45,11 @@ function Escalations() {
       {failed && <p className="muted small" role="status" data-testid="cc-esc-stale">{t('communicationCenter.escalationsStale')}{' '}<button type="button" className="btn btn-small" onClick={() => { mine.refetch(); got.refetch(); }}>{t('communicationCenter.tryAgain')}</button></p>}
       {mine.isPending || got.isPending ? <Skeleton label={t('communicationCenter.loadingEscalations')} rows={1} /> : rows.length === 0 ? <p className="muted">{t('communicationCenter.noFlaggedConversationIs')}{' '}<strong>{t('communicationCenter.flag')}</strong>{' '}{t('communicationCenter.inAConversationTo')}</p> : (
         <ul className="cc-list">{rows.map((r) => <li key={r.id} data-testid="cc-esc-row"><button type="button" className="link-button" onClick={() => open(`/collab/messages?c=${r.conversationId}`)}>{r.conversation}</button> · <StatusBadge status={r.status === 'ESCALATED' ? 'REJECTED' : 'IN_REVIEW'} label={r.status === 'ESCALATED' ? t('communicationCenter.escalated') : t('communicationCenter.waiting')} /> · {r.reason} <span className="muted small">({r.kind}; {r.status === 'OPEN' ? `goes to managers ${formatDateTime(r.escalateAt)}` : `to ${r.escalatedTo.map((u) => u.name).join(', ') || 'nobody'}`})</span> {resolving === r.id ? (
-          <form className="cc-resolve" onSubmit={(e) => resolve(e, r)} noValidate aria-label={t('communicationCenter.resolveTitle', { name: r.conversation })} data-testid="cc-resolve-form">
-            <label className="field"><span>{t('communicationCenter.howResolved')}</span><input value={how} maxLength={500} onChange={(e) => setHow(e.target.value)} aria-invalid={Boolean(error?.form)} aria-describedby={error?.form ? 'cc-esc-error' : undefined} data-testid="cc-resolve-how" /></label>
-            <button type="submit" className="btn btn-primary btn-small" disabled={busy} aria-busy={busy} data-testid="cc-resolve-send">{busy ? t('communicationCenter.saving') : t('communicationCenter.resolve')}</button>
+          <div className="cc-resolve" role="group" aria-label={t('communicationCenter.resolveTitle', { name: r.conversation })} data-testid="cc-resolve-form">
+            <label className="field"><span>{t('communicationCenter.howResolved')}</span><input value={how} maxLength={500} onChange={(e) => setHow(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); resolve(r); } }} aria-invalid={Boolean(error?.form)} aria-describedby={error?.form ? 'cc-esc-error' : undefined} data-testid="cc-resolve-how" /></label>
+            <button type="button" className="btn btn-primary btn-small" onClick={() => resolve(r)} disabled={busy} aria-busy={busy} data-testid="cc-resolve-send">{busy ? t('communicationCenter.saving') : t('communicationCenter.resolve')}</button>
             <button type="button" className="btn btn-small" onClick={() => { setResolving(null); setError(null); }}>{t('communicationCenter.cancel')}</button>
-          </form>
+          </div>
         ) : <button type="button" className="btn btn-small" onClick={() => { setResolving(r.id); setHow(''); setError(null); }} aria-label={t('communicationCenter.resolveTitle', { name: r.conversation })} data-testid="cc-resolve">{t('communicationCenter.resolve')}</button>}</li>)}</ul>
       )}
     </section>
