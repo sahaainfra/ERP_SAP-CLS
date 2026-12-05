@@ -1,5 +1,6 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "templateEditor.saveBeforeApproval": "अनुमोदन के लिए भेजने से पहले मसौदे में किए गए बदलाव सहेजें।",
   "teamTasks.openNotOverdue": "खुले, समय सीमा के भीतर",
   "teamTasks.seeTheseTasks": "ये कार्य देखें",
   "teamTasks.scopeLine": "{date} तक के आँकड़े, भारतीय समय · {scope}",
@@ -482,6 +483,7 @@ export default {
   "generatedDocuments.aPage": "{n} प्रति पेज",
   "generatedDocuments.previous": "पिछला",
   "generatedDocuments.next": "अगला",
+  "generatedDocuments.generating": "दस्तावेज़ बनाए जा रहे हैं…",
   "generatedDocuments.loadingTheDocument": "दस्तावेज़ लोड हो रहा है",
   "generatedDocuments.theDocumentCouldNot": "दस्तावेज़ लोड नहीं हो सका",
   "generatedDocuments.current": "वर्तमान",

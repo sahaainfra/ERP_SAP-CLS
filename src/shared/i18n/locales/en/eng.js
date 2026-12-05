@@ -1,5 +1,6 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "templateEditor.saveBeforeApproval": "Save your changes before sending this draft for approval.",
   "teamTasks.openNotOverdue": "Open, not overdue",
   "teamTasks.seeTheseTasks": "See these tasks",
   "teamTasks.scopeLine": "Figures as of {date}, India time · {scope}",
@@ -482,6 +483,7 @@ export default {
   "generatedDocuments.aPage": "{n} a page",
   "generatedDocuments.previous": "Previous",
   "generatedDocuments.next": "Next",
+  "generatedDocuments.generating": "Generating documents…",
   "generatedDocuments.loadingTheDocument": "Loading the document",
   "generatedDocuments.theDocumentCouldNot": "The document could not be loaded",
   "generatedDocuments.current": "Current",

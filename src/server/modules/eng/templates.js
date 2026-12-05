@@ -412,7 +412,7 @@ export function createTemplateService({ db, engine, storage, jobs, secret, publi
       return may(actor, 'tpl.document.view', { companyId: g.company_id, projectId: g.project_id ?? undefined, siteId: g.site_id ?? undefined })
         && (!CATALOGUE[g.doc_type]?.sensitive || may(actor, 'tpl.document.generate_sensitive', { companyId: g.company_id, projectId: g.project_id ?? undefined, siteId: g.site_id ?? undefined }));
     },
-    list(actor, q = {}) {
+    list(actor, q = {}, { allRows = false } = {}) {
       if (!anywhere(actor, 'tpl.document.view')) throw forbidden('You may not see generated documents (permission tpl.document.view).');
       const where = ['g.company_id = :c', 'g.is_active = 1'];
       const p = { c: actor.companyId };
@@ -430,7 +430,7 @@ export function createTemplateService({ db, engine, storage, jobs, secret, publi
       p.me = actor.user;
       const sorts = { newest: 'g.generated_at DESC, g.id DESC', oldest: 'g.generated_at ASC, g.id ASC', number: 'g.doc_number ASC, g.version_no DESC', type: 'g.doc_type ASC, g.generated_at DESC' };
       const total = db.prepare(`SELECT COUNT(*) AS n FROM tpl_generated_docs g WHERE ${w}`).get(p).n;
-      const limit = [25, 50, 100].includes(Number(q.limit)) ? Number(q.limit) : 25;
+      const limit = allRows ? total : [25, 50, 100].includes(Number(q.limit)) ? Number(q.limit) : 25;
       const offset = Math.max(0, Number(q.offset) || 0);
       const rows = db.prepare(`${GEN_SELECT} WHERE ${w} ORDER BY ${sorts[q.sort] ?? sorts.newest} LIMIT :lim OFFSET :off`).all({ ...p, lim: limit, off: offset }).map((g) => genRow(g));
       const byType = db.prepare(`SELECT g.doc_type AS docType, COUNT(*) AS n FROM tpl_generated_docs g WHERE ${w} GROUP BY g.doc_type ORDER BY n DESC`).all(p).map((r) => ({ ...r, label: CATALOGUE[r.docType]?.label ?? r.docType }));

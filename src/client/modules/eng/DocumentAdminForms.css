@@ -1,0 +1,6 @@
+:is([data-testid="document-types"], [data-testid="template-library"], [data-testid="template-editor"]) :is(button, input, select) {
+  min-block-size: var(--erp-target-min);
+}
+[data-testid="document-types"] input[type="checkbox"] {
+  min-inline-size: var(--erp-target-min);
+}

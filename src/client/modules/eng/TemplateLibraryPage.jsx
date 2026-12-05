@@ -1,3 +1,4 @@
+import './DocumentAdminForms.css';
 import { useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -36,10 +37,11 @@ function Rules({ session, docTypes }) {
                 <td data-label="Status"><StatusBadge status={r.enabled ? 'approved' : 'cancelled'} label={r.enabled ? t('templateLibrary.on') : t('templateLibrary.off')} /></td>
                 {canEdit && <td data-label="Action"><button type="button" className="btn btn-small" disabled={set.isPending} onClick={() => toggle(r, !r.enabled)}>{r.enabled ? t('templateLibrary.switchOff') : t('templateLibrary.switchOn')}</button></td>}</tr>))}</tbody></table>
         </div>)}
+      {set.isPending && <p role="status">{t('workflowEditor.saving')}</p>}
       {canEdit && (
         <form className="srch-form" aria-label={t('templateLibrary.addAMilestone')} onSubmit={(e) => { e.preventDefault(); setError(null); set.mutate({ ...form, enabled: true }, { onSuccess: () => setForm({ workflowDocType: '', docType: '' }), onError: (er) => setError(errorInfo(er)) }); }}>
-          <Field label={t('templateLibrary.whenThisIsApproved')} name="workflowDocType" error={error}><select value={form.workflowDocType} onChange={(e) => setForm({ ...form, workflowDocType: e.target.value })}><option value="">{t('templateLibrary.choose')}</option>{q.data.workflowTypes.map((w) => <option key={w.code} value={w.code}>{w.label}</option>)}</select></Field>
-          <Field label={t('templateLibrary.makeThisDocument')} name="docType" error={error}><select value={form.docType} onChange={(e) => setForm({ ...form, docType: e.target.value })}><option value="">{t('templateLibrary.choose')}</option>{docTypes.map((d) => <option key={d.code} value={d.code}>{d.label}</option>)}</select></Field>
+          <Field label={t('templateLibrary.whenThisIsApproved')} name="workflowDocType" error={error}><select disabled={set.isPending} value={form.workflowDocType} onChange={(e) => setForm({ ...form, workflowDocType: e.target.value })}><option value="">{t('templateLibrary.choose')}</option>{q.data.workflowTypes.map((w) => <option key={w.code} value={w.code}>{w.label}</option>)}</select></Field>
+          <Field label={t('templateLibrary.makeThisDocument')} name="docType" error={error}><select disabled={set.isPending} value={form.docType} onChange={(e) => setForm({ ...form, docType: e.target.value })}><option value="">{t('templateLibrary.choose')}</option>{docTypes.map((d) => <option key={d.code} value={d.code}>{d.label}</option>)}</select></Field>
           <button type="submit" className="btn" disabled={!form.workflowDocType || !form.docType || set.isPending}>{t('templateLibrary.addTheMilestone')}</button>
           {error?.form && <p role="alert" className="error">{error.form}</p>}
         </form>)}
@@ -51,6 +53,7 @@ export default function TemplateLibraryPage({ session }) {
   const tt = useT('eng');
   usePageTitle(tt('templateLibrary.templates'));
   const [filters, setFilters] = useState(EMPTY);
+  const [typeLabel, setTypeLabel] = useState('');
   const [page, setPage] = useState(1);
   const list = useTemplates({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
   if (list.error?.status === 403) return <NoPermission what="the templates" permission="tpl.template.view" />;
@@ -65,7 +68,7 @@ export default function TemplateLibraryPage({ session }) {
         <button type="button" className="btn" onClick={() => navigateTo('/documents/generated')}>{tt('templateLibrary.generatedDocuments')}</button>
       </div>
       <form className="srch-form" role="search" aria-label={tt('templateLibrary.filters')} onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>{tt('templateLibrary.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('templateLibrary.anyType')}</option>{(d?.docTypes ?? []).map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select></label>
+        <label className="field"><span>{tt('templateLibrary.documentType')}</span><select value={filters.docType} onChange={(e) => { setTypeLabel(e.target.selectedOptions[0].text); set({ docType: e.target.value }); }}><option value="">{tt('templateLibrary.anyType')}</option>{filters.docType && !d && <option value={filters.docType}>{typeLabel}</option>}{(d?.docTypes ?? []).map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select></label>
         <label className="field"><span>{tt('templateLibrary.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('templateLibrary.anyStatus')}</option>{Object.entries(TEMPLATE_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{tt('templateLibrary.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
         {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('templateLibrary.clearFilters')}</button>}

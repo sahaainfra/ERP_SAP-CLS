@@ -1,3 +1,4 @@
+import './DocumentAdminForms.css';
 import { useEffect, useState } from 'react';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useDocConfig, useProposeDocConfig } from '../../platform/documents/api.js';
@@ -42,11 +43,15 @@ export default function DocumentTypesPage({ session }) {
     }
   }, [q.data, types]);
   if (!can(session, 'doc.config.view')) return <NoPermission />;
-  if (q.isLoading || !types) return q.isError ? <ErrorState error={q.error} retry={() => q.refetch()} /> : <Skeleton />;
+  if (q.isLoading || !types) return q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : <Skeleton />;
   const c = q.data;
+  const locked = !c.canEdit || propose.isPending || Boolean(c.pendingBatch);
+  const changed = types.some((type, i) => Object.keys(type).some(k => type[k] !== c.types[i]?.[k])) ||
+    tpl.some((folder, i) => folder.name !== c.templates[i]?.name || folder.text !== toText(c.templates[i]?.tree ?? []));
   const setT = (i, p) => setTypes((a) => a.map((x, j) => (j === i ? { ...x, ...p } : x)));
   const send = (e) => {
     e.preventDefault();
+    if (locked || !changed) return;
     setError(null);
     propose.mutate({
       types: types.map((t, i) => ({ code: t.code, name: t.name, requiresReview: Boolean(t.requiresReview), reviewerRole: t.reviewerRole, approverRole: t.approverRole, hasValidity: Boolean(t.hasValidity), defaultConfidentiality: t.defaultConfidentiality, retentionClass: t.retentionClass, sortOrder: i + 1 })),
@@ -65,27 +70,27 @@ export default function DocumentTypesPage({ session }) {
           <thead><tr><th>{tt('documentTypes.code')}</th><th>{tt('documentTypes.name')}</th><th>{tt('documentTypes.review')}</th><th>{tt('documentTypes.reviewerRole')}</th><th>{tt('documentTypes.approver')}</th><th>{tt('documentTypes.validity')}</th><th>{tt('documentTypes.confidentiality')}</th><th>{tt('documentTypes.retention')}</th></tr></thead>
           <tbody>{types.map((t, i) => (
             <tr key={t.code}>
-              <td>{t.code}</td>
-              <td><input aria-label={`Name of ${t.code}`} value={t.name} disabled={!c.canEdit} maxLength={80} onChange={(e) => setT(i, { name: e.target.value })} /></td>
-              <td><input type="checkbox" aria-label={`${t.code} needs a review`} checked={Boolean(t.requiresReview)} disabled={!c.canEdit} onChange={(e) => setT(i, { requiresReview: e.target.checked })} /></td>
-              <td><input aria-label={`Reviewer role of ${t.code}`} value={t.reviewerRole} disabled={!c.canEdit} onChange={(e) => setT(i, { reviewerRole: e.target.value.toUpperCase() })} /></td>
-              <td><select aria-label={`Approver of ${t.code}`} value={t.approverRole} disabled={!c.canEdit} onChange={(e) => setT(i, { approverRole: e.target.value })}><option value="PM">{tt('documentTypes.projectManager')}</option><option value="QCMGR">{tt('documentTypes.qcManager')}</option></select></td>
-              <td><input type="checkbox" aria-label={`${t.code} has a validity date`} checked={Boolean(t.hasValidity)} disabled={!c.canEdit} onChange={(e) => setT(i, { hasValidity: e.target.checked })} /></td>
-              <td><select aria-label={`Confidentiality of ${t.code}`} value={t.defaultConfidentiality} disabled={!c.canEdit} onChange={(e) => setT(i, { defaultConfidentiality: e.target.value })}>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
-              <td><select aria-label={`Retention of ${t.code}`} value={t.retentionClass} disabled={!c.canEdit} onChange={(e) => setT(i, { retentionClass: e.target.value })}>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+              <td data-label={tt('documentTypes.code')}>{t.code}</td>
+              <td data-label={tt('documentTypes.name')}><input aria-label={`Name of ${t.code}`} value={t.name} disabled={locked} maxLength={80} onChange={(e) => setT(i, { name: e.target.value })} /></td>
+              <td data-label={tt('documentTypes.review')}><input type="checkbox" aria-label={`${t.code} needs a review`} checked={Boolean(t.requiresReview)} disabled={locked} onChange={(e) => setT(i, { requiresReview: e.target.checked })} /></td>
+              <td data-label={tt('documentTypes.reviewerRole')}><input aria-label={`Reviewer role of ${t.code}`} value={t.reviewerRole} disabled={locked} onChange={(e) => setT(i, { reviewerRole: e.target.value.toUpperCase() })} /></td>
+              <td data-label={tt('documentTypes.approver')}><select aria-label={`Approver of ${t.code}`} value={t.approverRole} disabled={locked} onChange={(e) => setT(i, { approverRole: e.target.value })}><option value="PM">{tt('documentTypes.projectManager')}</option><option value="QCMGR">{tt('documentTypes.qcManager')}</option></select></td>
+              <td data-label={tt('documentTypes.validity')}><input type="checkbox" aria-label={`${t.code} has a validity date`} checked={Boolean(t.hasValidity)} disabled={locked} onChange={(e) => setT(i, { hasValidity: e.target.checked })} /></td>
+              <td data-label={tt('documentTypes.confidentiality')}><select aria-label={`Confidentiality of ${t.code}`} value={t.defaultConfidentiality} disabled={locked} onChange={(e) => setT(i, { defaultConfidentiality: e.target.value })}>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+              <td data-label={tt('documentTypes.retention')}><select aria-label={`Retention of ${t.code}`} value={t.retentionClass} disabled={locked} onChange={(e) => setT(i, { retentionClass: e.target.value })}>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
             </tr>))}</tbody></table></div>
         <h2>{tt('documentTypes.folderTemplates')}</h2>
         <p className="muted">{tt('documentTypes.oneFolderOnEach')}</p>
         {tpl.map((t, i) => (
           <div key={t.code} className="card">
             <h3>{t.code}</h3>
-            <Field label={`Name of ${t.code}`} name={`templates.${i}.name`} error={error}><input value={t.name} disabled={!c.canEdit} onChange={(e) => setTpl((a) => a.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} /></Field>
-            <Field label={`Folders of ${t.code}`} name={`templates.${i}.tree`} error={error}><textarea rows="8" value={t.text} disabled={!c.canEdit} onChange={(e) => setTpl((a) => a.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} /></Field>
+            <Field label={`Name of ${t.code}`} name={`templates.${i}.name`} error={error}><input value={t.name} disabled={locked} onChange={(e) => setTpl((a) => a.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} /></Field>
+            <Field label={`Folders of ${t.code}`} name={`templates.${i}.tree`} error={error}><textarea rows="8" value={t.text} disabled={locked} onChange={(e) => setTpl((a) => a.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} /></Field>
           </div>))}
         {c.canEdit && <>
           <Field label={tt('documentTypes.reasonForTheChange')} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
-          {error?.form && <p role="alert" className="error">{error.form}</p>}
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5 || Boolean(c.pendingBatch)}>{tt('documentTypes.sendForApproval')}</button></div>
+          {error?.form && <p role="alert" className="error">{error.form}{Object.entries(error.fields ?? {}).map(([key, message]) => <span key={key} className="field-error">{message}</span>)}</p>}
+          <div className="actions"><button type="submit" className="btn btn-primary" disabled={locked || !changed || reason.trim().length < 5}>{propose.isPending ? tt('workflowEditor.saving') : tt('documentTypes.sendForApproval')}</button></div>
         </>}
       </form>
     </section>

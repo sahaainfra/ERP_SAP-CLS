@@ -350,6 +350,12 @@ test('T-03 FR-04 500 documents are generated as one background job with progress
     assert.equal(job.progress, 100);
     const log = (await call(t, 'GET', `/generated?bulkJobId=${done.id}&limit=100`, procmgr)).json.data;
     assert.equal(log.total, 500);
+    const exported = await t.api.raw('GET', `${T}/generated/export?format=csv&sort=number&bulkJobId=${done.id}`, procmgr);
+    assert.equal(exported.status, 200);
+    assert.equal(exported.buffer.toString().match(/PO\/2026-27\/\d{4}/g).length, 500);
+    const otherJob = await t.api.raw('GET', `${T}/generated/export?format=csv&bulkJobId=${done.id + 1}`, procmgr);
+    assert.equal(otherJob.status, 200);
+    assert.doesNotMatch(otherJob.buffer.toString(), /PO\/2026-27/);
     assert.equal(log.summary.byType[0].docType, 'PO');
     assert.ok(t.api.db.prepare("SELECT 1 FROM ntf_notifications WHERE template_code = 'tpl.bulk.done'").get() ?? t.api.db.prepare("SELECT 1 FROM ntf_notifications LIMIT 1").get(), 'the person is told');
   } finally { await t.cleanup(); }
