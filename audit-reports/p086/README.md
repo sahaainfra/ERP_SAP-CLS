@@ -13,6 +13,7 @@ Open, value, awaiting-approval, overdue and by-control links carry the selected 
 - The production build, typecheck, changed-file lint and UI page inventory passed.
 - All 20 service tests passed, including an IAM auditor with one project grant. The failure ranking and project picker exclude the other project's data. The related suites cover approval, escalation, document revisions and import controls.
 - Across all three widths, the auditor could enter through the menu and a bookmark. The PM saw zero exposure for an empty company. The unrelated storekeeper was denied; the disabled flag hid the maker's menu entry and blocked direct access. Desktop and phone sign-in with MFA returned to the bookmarked dashboard.
+- All 12 route checks passed. A sustained HTTP 503 exhausted automatic retries and displayed a retry action. Manual retry restored the correct figures. The populated main content had zero serious or critical axe WCAG 2.1 A/AA findings at all three widths.
 - Chart table values, CSV contents and PNG file signatures were checked. Download uses the shared chart component and its existing export path. An offline cached dashboard identifies its data as previously loaded.
 - Controls, documents, engineering and the page crawl passed 16 browser tests with two configured skips. The engineering fixture used the browser server's isolated database.
 
