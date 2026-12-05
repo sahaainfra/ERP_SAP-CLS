@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.05: the RACI matrix, the gap check, My Accountability and the Accountability Report.
@@ -144,4 +146,92 @@ test('FR-01 AC-03 a live project\'s change is sent for approval; a person withou
   await noOverflow(sk);
   await sk.goto('/reports/accountability');
   await expect(sk.getByText(/permission/i).first()).toBeVisible();
+});
+
+test('P087 P088 scoped RACI and personal accountability at three sizes', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Sets all three viewport sizes explicitly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'R87');
+  const p = await project(request, c, 'R87A', 'DRAFT');
+  await api(request, c, 'HRMGR', 'fixture-hr', 'post', '/acc/raci/changes', {
+    scopeType: 'PROJECT', scopeId: p.id, reason: 'Assign purchase orders', processes: [
+      { processCode: 'PO_ISSUE', assignments: [{ user: 'fixture-pm', raci: 'A' }] },
+    ],
+  });
+  const hr = await as(browser, info, c, 'HRMGR', 'fixture-hr', '/admin/raci');
+  await hr.getByLabel('Which').selectOption(String(p.id));
+  await expect(hr.getByTestId('raci-row-PO_ISSUE')).toContainText('fixture-pm');
+  const pm = await as(browser, info, c, 'PM', 'fixture-pm', '/accountability');
+  await expect(pm.getByRole('region', { name: 'Responsibilities' })).toContainText('Purchase order');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    for (const [name, page] of [['raci', hr], ['accountability', pm]]) {
+      await page.setViewportSize({ width, height });
+      await noOverflow(page);
+      const section = page.getByTestId(name === 'raci' ? 'raci-matrix' : 'my-accountability');
+      const control = section.getByRole('combobox').first();
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const findings = await section.evaluate(async element => {
+        const scan = await window.axe.run(element, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return scan.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(findings).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (process.env.ACC_CAPTURE) await page.screenshot({ path: `audit-reports/p087-p088/${process.env.ACC_CAPTURE}-${name}-${width}.png` });
+    }
+  }
+  await expect(hr.getByTestId('raci-changed')).toHaveCount(0);
+  await hr.getByRole('button', { name: 'Apply the standard processes' }).click();
+  await hr.getByLabel('Who is PM', { exact: true }).fill('private-draft');
+  await hr.getByTestId('raci-matrix').getByRole('search').getByRole('combobox').first().selectOption('COMPANY');
+  await expect(hr.getByRole('textbox', { name: 'Who is PM' })).toHaveCount(0);
+  await hr.getByTestId('raci-matrix').getByRole('search').getByRole('combobox').first().selectOption('PROJECT');
+  await hr.getByLabel('Which').selectOption(String(p.id));
+  await hr.getByLabel('User name').fill('second-person');
+  await hr.getByRole('button', { name: 'Add column' }).click();
+  await hr.getByLabel('Purchase order: second-person').selectOption('R');
+  await hr.getByLabel('Reason', { exact: true }).fill('Help with purchasing');
+  const save = hr.getByRole('button', { name: 'Save', exact: true });
+  const keys = [];
+  await hr.route('**/acc/raci/changes', async route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) {
+      const saved = await route.fetch();
+      expect(saved.ok()).toBeTruthy();
+      await route.fulfill({ status: 503, json: { error: { message: 'Lost response' } } });
+    } else await route.continue();
+  });
+  await save.click();
+  await expect(hr.getByTestId('raci-error')).toBeVisible();
+  await expect(hr.getByLabel('Reason', { exact: true })).toHaveValue('Help with purchasing');
+  await save.click();
+  await expect(hr.getByTestId('raci-notice')).toContainText('Saved');
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
+  await pm.getByTestId('my-accountability').getByRole('combobox', { name: /Project/ }).selectOption(String(p.id));
+  const filterPath = '**/acc/me?**';
+  await pm.route(filterPath, route => route.fulfill({ status: 503, body: 'Retry later' }));
+  await pm.getByLabel('Period').selectOption('30');
+  await expect(pm.getByTestId('error-state')).toBeVisible();
+  await expect(pm.getByTestId('my-accountability').getByRole('combobox', { name: /Project/ })).toHaveValue(String(p.id));
+  await pm.unroute(filterPath);
+  await pm.getByTestId('error-state').getByRole('button').click();
+  await expect(pm.getByRole('region', { name: 'Responsibilities' })).toContainText('Purchase order');
+  for (const [page, path] of [[hr, '/admin/raci'], [pm, '/accountability']]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+    await expect(page).toHaveURL(u => u.pathname === path);
+  }
+  const off = await request.patch('/api/v1/core/feature-flags/ff.eng.p0405', {
+    headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify route availability' },
+  });
+  expect(off.ok()).toBeTruthy();
+  for (const page of [hr, pm]) {
+    await page.reload();
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+  }
+
 });

@@ -198,6 +198,9 @@ test('FR-05 BR-01 preferences: channels by category, mandatory categories cannot
   r = await api.call('PUT', `${N}/preferences`, { ...emp, headers: key('p'), body: { categories: { approvals: { EMAIL: false, SMS: true }, tasks: { EMAIL: true } }, digest: 'INSTANT', quietHours: { start: '22:00', end: '07:00' } } });
   assert.equal(r.status, 200, JSON.stringify(r.json));
   assert.deepEqual(r.json.data.quietHours, { start: '22:00', end: '07:00' });
+  const staleDefault = await api.call('PUT', `${N}/preferences`, { ...emp, headers: key('first-save'), body: { version: null, digest: 'DAILY' } });
+  assert.equal(staleDefault.status, 409);
+  assert.equal((await api.call('GET', `${N}/preferences`, emp)).json.data.digest, 'INSTANT');
   assert.equal(r.json.data.categories.approvals.EMAIL, false);
   assert.equal((await api.call('PUT', `${N}/preferences`, { ...emp, headers: key('p'), body: { version: 99, digest: 'DAILY' } })).status, 409);
   assert.equal((await api.call('PUT', `${N}/preferences`, { ...emp, headers: key('p'), body: { quietHours: { start: '25:00', end: '07:00' } } })).status, 400);

@@ -1,3 +1,4 @@
+import './AccountabilityPages.css';
 import { useState } from 'react';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDateTime } from '../../platform/format.js';
@@ -16,7 +17,7 @@ const RACI = { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed'
 export default function MyAccountabilityPage() {
   const t = useT('eng');
   usePageTitle(t('myAccountability.myAccountability'));
-  const [filters, setFilters] = useState({ projectId: '', days: '90' });
+  const [filters, setFilters] = useState({ projectId: '', projectLabel: '', days: '90' });
   const from = todayIst(Date.now() - Number(filters.days) * 86_400_000);
   const q = useMe({ projectId: filters.projectId, from });
   const d = q.data;
@@ -24,7 +25,7 @@ export default function MyAccountabilityPage() {
     <section aria-labelledby="ma-title" data-testid="my-accountability">
       <PageHeader id="ma-title" title={t('myAccountability.myAccountability')} />
       <form className="srch-form" role="search" aria-label={t('myAccountability.filter')} onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>{t('myAccountability.project')}</span><select value={filters.projectId} onChange={(e) => setFilters({ ...filters, projectId: e.target.value })}><option value="">{t('myAccountability.allProjects')}</option>{(d?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
+        <label className="field"><span>{t('myAccountability.project')}</span><select value={filters.projectId} onChange={(e) => setFilters({ ...filters, projectId: e.target.value, projectLabel: e.target.selectedOptions[0].text })}><option value="">{t('myAccountability.allProjects')}</option>{!d && filters.projectId && <option value={filters.projectId}>{filters.projectLabel}</option>}{(d?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
         <label className="field"><span>{t('myAccountability.period')}</span><select value={filters.days} onChange={(e) => setFilters({ ...filters, days: e.target.value })}><option value="30">{t('myAccountability.last30Days')}</option><option value="90">{t('myAccountability.last90Days')}</option><option value="180">{t('myAccountability.last180Days')}</option><option value="365">{t('myAccountability.lastYear')}</option></select></label>
       </form>
       {q.isPending && <Skeleton label={t('myAccountability.loadingYourAccountability')} rows={4} />}

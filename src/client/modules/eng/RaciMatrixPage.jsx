@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import './AccountabilityPages.css';
+import { useMemo, useState } from 'react';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useApplyTemplate, useGaps, useProposeRaci, useRaci, useRaciScopes } from '../../platform/accountability/api.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
@@ -24,9 +25,8 @@ function fromGrid(grid) {
   return { cols, cells };
 }
 
-function TemplateForm({ scope, templates, onDone, onCancel }) {
+function TemplateForm({ scope, templates, apply, onDone, onCancel }) {
   const tt = useT('eng');
-  const apply = useApplyTemplate();
   const [error, setError] = useState(null);
   const roles = [...new Set(templates.flatMap((t) => t.roles.filter((r) => r.raci === 'A').map((r) => r.role)))];
   const submit = (e) => {
@@ -45,7 +45,7 @@ function TemplateForm({ scope, templates, onDone, onCancel }) {
       {roles.map((r) => <Field key={r} label={`Who is ${r}`} name={`people.${r}`} error={error}><input name={`p-${r}`} required minLength={2} maxLength={60} /></Field>)}
       <Field label={tt('raciMatrix.reason')} name="reason" error={error}><input name="reason" required minLength={5} maxLength={500} defaultValue="The standard set of processes for this scope" /></Field>
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={apply.isPending}>{tt('raciMatrix.apply')}</button><button type="button" className="btn" onClick={onCancel}>{tt('raciMatrix.cancel')}</button></div>
+      <div className="actions"><button type="submit" className="btn btn-primary" disabled={apply.isPending}>{apply.isPending ? tt('workflowEditor.saving') : tt('raciMatrix.apply')}</button><button type="button" className="btn" disabled={apply.isPending} onClick={onCancel}>{tt('raciMatrix.cancel')}</button></div>
     </form>
   );
 }
@@ -75,8 +75,31 @@ export default function RaciMatrixPage() {
   usePageTitle(t('raciMatrix.raciMatrix'));
   const scopes = useRaciScopes();
   const [scope, setScope] = useState({ scopeType: 'PROJECT', scopeId: '' });
-  const [cols, setCols] = useState([]);
-  const [cells, setCells] = useState({});
+  const want = scope.scopeType === 'COMPANY' || scope.scopeId ? { scopeType: scope.scopeType, scopeId: scope.scopeType === 'COMPANY' ? 0 : Number(scope.scopeId) } : null;
+  if (scopes.error?.status === 403) return <NoPermission what="the RACI matrix" permission="acc.raci.view" />;
+  const options = scopes.data;
+  const choices = options ? { PROJECT: options.projects.map((p) => [p.id, `${p.code} ${p.name}`]), SITE: options.sites.map((s) => [s.id, `${s.code} ${s.name}`]), DEPARTMENT: options.departments.map((d) => [d.id, d.name]) }[scope.scopeType] ?? [] : [];
+  return (
+    <section aria-labelledby="rc-title" data-testid="raci-matrix">
+      <PageHeader id="rc-title" title={t('raciMatrix.raciMatrix')} subtitle={t('raciMatrix.whoIsResponsibleAccountable')} />
+      <form className="srch-form" role="search" aria-label={t('raciMatrix.chooseTheScope')} onSubmit={(e) => e.preventDefault()}>
+        <label className="field"><span>{t('raciMatrix.scope')}</span><select value={scope.scopeType} onChange={(e) => setScope({ scopeType: e.target.value, scopeId: '' })}><option value="PROJECT">{t('raciMatrix.project')}</option><option value="SITE">{t('raciMatrix.site')}</option><option value="DEPARTMENT">{t('raciMatrix.department')}</option><option value="COMPANY">{t('raciMatrix.theWholeCompany')}</option></select></label>
+        {scope.scopeType !== 'COMPANY' && <label className="field"><span>{t('raciMatrix.which')}</span><select value={scope.scopeId} onChange={(e) => setScope({ ...scope, scopeId: e.target.value })}><option value="">{t('raciMatrix.choose')}</option>{choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>}
+      </form>
+      {scopes.isPending && <Skeleton label={t('raciMatrix.loadingTheScopes')} rows={2} />}
+      {scopes.isError && <ErrorState error={scopes.error} onRetry={() => scopes.refetch()} />}
+      {!want && options && <EmptyState title={t('raciMatrix.chooseAScope')} message={choices.length || scope.scopeType === 'COMPANY' ? t('raciMatrix.pickTheProjectSite') : t('raciMatrix.thereIsNothingOf')} />}
+      {want && <ScopeEditor key={`${want.scopeType}:${want.scopeId}`} want={want} />}
+      <Gaps projectId={scope.scopeType === 'PROJECT' ? scope.scopeId : ''} />
+      <p className="muted small"><Link to="/accountability">{t('raciMatrix.myAccountability')}</Link>{' '}{t('raciMatrix.showsWhatYouAnswer')}{' '}<Link to="/reports/accountability">{t('raciMatrix.theAccountabilityReport')}</Link>{' '}{t('raciMatrix.showsHowEachPerson')}</p>
+    </section>
+  );
+}
+
+function ScopeEditor({ want }) {
+  const t = useT('eng');
+  const [addedCols, setAddedCols] = useState([]);
+  const [edits, setEdits] = useState({});
   const [reason, setReason] = useState('');
   const [from, setFrom] = useState('');
   const [newCol, setNewCol] = useState({ kind: 'user', ref: '' });
@@ -84,14 +107,12 @@ export default function RaciMatrixPage() {
   const [notice, setNotice] = useState('');
   const [template, setTemplate] = useState(false);
   const propose = useProposeRaci();
-  const want = scope.scopeType === 'COMPANY' || scope.scopeId ? { scopeType: scope.scopeType, scopeId: scope.scopeType === 'COMPANY' ? 0 : Number(scope.scopeId) } : null;
+  const apply = useApplyTemplate();
   const grid = useRaci(want);
   const base = useMemo(() => (grid.data ? fromGrid(grid.data) : null), [grid.data]);
-  useEffect(() => { if (base) { setCols(base.cols); setCells(base.cells); } }, [base]);
-  useEffect(() => { setNotice(''); setError(null); }, [scope.scopeType, scope.scopeId]);
-  if (scopes.error?.status === 403) return <NoPermission what="the RACI matrix" permission="acc.raci.view" />;
-  const options = scopes.data;
-  const choices = options ? { PROJECT: options.projects.map((p) => [p.id, `${p.code} ${p.name}`]), SITE: options.sites.map((s) => [s.id, `${s.code} ${s.name}`]), DEPARTMENT: options.departments.map((d) => [d.id, d.name]) }[scope.scopeType] ?? [] : [];
+  const savedCols = base?.cols ?? [];
+  const cols = [...savedCols, ...addedCols.filter(c => !savedCols.some(saved => colKey(saved) === colKey(c)))];
+  const cells = { ...base?.cells, ...edits };
   const g = grid.data;
   const processes = g?.processes ?? [];
   const changed = processes.filter((p) => {
@@ -99,12 +120,19 @@ export default function RaciMatrixPage() {
     const now = new Set(Object.entries(cells).filter(([k, v]) => k.startsWith(`${p.code}|`) && v).map(([k, v]) => `${k}=${v}`));
     return was.size !== now.size || [...now].some((x) => !was.has(x));
   });
-  const set = (process, col, letter) => setCells((c) => { const n = { ...c, [`${process}|${colKey(col)}`]: letter }; if (!letter) delete n[`${process}|${colKey(col)}`]; return n; });
+  const set = (process, col, letter) => setEdits(current => ({ ...current, [`${process}|${colKey(col)}`]: letter }));
+  const discard = () => {
+    setEdits({});
+    setAddedCols([]);
+    setReason('');
+    setFrom('');
+    setError(null);
+  };
   const addCol = (e) => {
     e.preventDefault();
     const ref = newCol.ref.trim();
     if (ref.length < 2 || cols.some((c) => colKey(c) === `${newCol.kind}:${ref}`)) return;
-    setCols([...cols, { kind: newCol.kind, ref }]);
+    setAddedCols(current => [...current, { kind: newCol.kind, ref }]);
     setNewCol({ ...newCol, ref: '' });
   };
   const save = () => {
@@ -114,28 +142,21 @@ export default function RaciMatrixPage() {
       processes: changed.map((p) => ({ processCode: p.code, assignments: cols.filter((c) => cells[`${p.code}|${colKey(c)}`]).map((c) => ({ ...(c.kind === 'user' ? { user: c.ref } : { role: c.ref }), raci: cells[`${p.code}|${colKey(c)}`] })) })),
     };
     propose.mutate(body, {
-      onSuccess: (r) => { setNotice(r.applied ? `Saved: ${r.processes.length} process(es) changed.` : `Sent for approval by the project manager and then the project director (${r.processes.length} process(es)).`); setReason(''); },
+      onSuccess: (r) => { setNotice(r.applied ? `Saved: ${r.processes.length} process(es) changed.` : `Sent for approval by the project manager and then the project director (${r.processes.length} process(es)).`); discard(); },
       onError: (er) => setError(errorInfo(er)),
     });
   };
   return (
-    <section aria-labelledby="rc-title" data-testid="raci-matrix">
-      <PageHeader id="rc-title" title={t('raciMatrix.raciMatrix')} subtitle={t('raciMatrix.whoIsResponsibleAccountable')} />
+    <>
       {notice && <p role="status" className="notice" data-testid="raci-notice">{notice}</p>}
-      <form className="srch-form" role="search" aria-label={t('raciMatrix.chooseTheScope')} onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>{t('raciMatrix.scope')}</span><select value={scope.scopeType} onChange={(e) => setScope({ scopeType: e.target.value, scopeId: '' })}><option value="PROJECT">{t('raciMatrix.project')}</option><option value="SITE">{t('raciMatrix.site')}</option><option value="DEPARTMENT">{t('raciMatrix.department')}</option><option value="COMPANY">{t('raciMatrix.theWholeCompany')}</option></select></label>
-        {scope.scopeType !== 'COMPANY' && <label className="field"><span>{t('raciMatrix.which')}</span><select value={scope.scopeId} onChange={(e) => setScope({ ...scope, scopeId: e.target.value })}><option value="">{t('raciMatrix.choose')}</option>{choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>}
-      </form>
-      {scopes.isPending && <Skeleton label={t('raciMatrix.loadingTheScopes')} rows={2} />}
-      {!want && options && <EmptyState title={t('raciMatrix.chooseAScope')} message={choices.length || scope.scopeType === 'COMPANY' ? t('raciMatrix.pickTheProjectSite') : t('raciMatrix.thereIsNothingOf')} />}
-      {want && grid.isPending && <Skeleton label={t('raciMatrix.loadingTheMatrix')} rows={5} />}
-      {want && grid.isError && <ErrorState title={t('raciMatrix.theMatrixCouldNot')} error={grid.error} onRetry={() => grid.refetch()} />}
+      {grid.isPending && <Skeleton label={t('raciMatrix.loadingTheMatrix')} rows={5} />}
+      {grid.isError && <ErrorState title={t('raciMatrix.theMatrixCouldNot')} error={grid.error} onRetry={() => grid.refetch()} />}
       {g && (
         <>
           <p data-testid="raci-scope"><strong>{g.scope.label}</strong>{g.scope.live ? " " + t('raciMatrix.aLiveProjectChanges') : ''}</p>
           {g.pending && <p role="status" className="notice" data-testid="raci-pending">{t('raciMatrix.aChangeByFor', { by: g.pending.by ?? '', processesCount: g.pending.processes.length ?? '' })}{g.pending.instanceId ? <> — <Link to={`/workflow/instance?id=${g.pending.instanceId}`}>{t('raciMatrix.followIt')}</Link></> : ''}{t('raciMatrix.nothingElseCanBe')}</p>}
           <div className="srch-tools">{g.canMaintain && !g.pending && <button type="button" className="btn" onClick={() => setTemplate(true)}>{t('raciMatrix.applyTheStandardProcesses')}</button>}</div>
-          {template && <TemplateForm scope={g.scope} templates={g.templates} onCancel={() => setTemplate(false)} onDone={(r) => { setTemplate(false); setNotice(r.applied ? `Applied: ${r.processes.length} process(es).` : `Sent for approval (${r.processes.length} process(es)).`); }} />}
+          {template && g.canMaintain && (!g.pending || apply.isPending) && <TemplateForm apply={apply} scope={g.scope} templates={g.templates} onCancel={() => setTemplate(false)} onDone={(r) => { discard(); setTemplate(false); setNotice(r.applied ? `Applied: ${r.processes.length} process(es).` : `Sent for approval (${r.processes.length} process(es)).`); }} />}
           {g.canMaintain && !g.pending && (
             <form className="wf-inline" aria-label={t('raciMatrix.addAPersonOr')} onSubmit={addCol}>
               <label className="field"><span>{t('raciMatrix.addAColumnFor')}</span><select value={newCol.kind} onChange={(e) => setNewCol({ ...newCol, kind: e.target.value })}><option value="user">{t('raciMatrix.aPerson')}</option><option value="role">{t('raciMatrix.aRole')}</option></select></label>
@@ -154,7 +175,7 @@ export default function RaciMatrixPage() {
                       <th scope="row" data-label="Process">{p.name}{changed.some((x) => x.code === p.code) && <span className="small">{' '}{t('raciMatrix.changed')}</span>}</th>
                       {cols.map((c) => (
                         <td key={colKey(c)} data-label={c.ref}>
-                          <select aria-label={`${p.name}: ${c.ref}`} value={cells[`${p.code}|${colKey(c)}`] ?? ''} disabled={!g.canMaintain || Boolean(g.pending)} onChange={(e) => set(p.code, c, e.target.value)}>
+                          <select aria-label={`${p.name}: ${c.ref}`} value={cells[`${p.code}|${colKey(c)}`] ?? ''} disabled={!g.canMaintain || Boolean(g.pending) || propose.isPending || apply.isPending} onChange={(e) => set(p.code, c, e.target.value)}>
                             {LETTERS.map((l) => <option key={l || 'none'} value={l} disabled={l === 'A' && c.kind === 'role'}>{l ? `${l} ${NAME[l]}` : '-'}</option>)}
                           </select>
                         </td>
@@ -172,13 +193,11 @@ export default function RaciMatrixPage() {
               <Field label={t('raciMatrix.takesEffectFromToday')} name="effectiveFrom" error={error}><input type="date" value={from} min={todayIst()} onChange={(e) => setFrom(e.target.value)} /></Field>
               <Field label={t('raciMatrix.reason')} name="reason" error={error}><input value={reason} required minLength={5} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
               {error && <div role="alert" className="error" data-testid="raci-error"><p>{error.form}</p>{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{m}</p>)}{error.correlationId && <p className="small">{t('raciMatrix.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5}>{g.scope.live ? t('raciMatrix.sendForApproval') : t('raciMatrix.save')}</button><button type="button" className="btn" onClick={() => { setCells(base.cells); setCols(base.cols); setError(null); }}>{t('raciMatrix.discardTheChanges')}</button></div>
+              <div className="actions"><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5}>{propose.isPending ? t('workflowEditor.saving') : g.scope.live ? t('raciMatrix.sendForApproval') : t('raciMatrix.save')}</button><button type="button" className="btn" onClick={discard} disabled={propose.isPending}>{t('raciMatrix.discardTheChanges')}</button></div>
             </form>
           )}
         </>
       )}
-      <Gaps projectId={scope.scopeType === 'PROJECT' ? scope.scopeId : ''} />
-      <p className="muted small"><Link to="/accountability">{t('raciMatrix.myAccountability')}</Link>{' '}{t('raciMatrix.showsWhatYouAnswer')}{' '}<Link to="/reports/accountability">{t('raciMatrix.theAccountabilityReport')}</Link>{' '}{t('raciMatrix.showsHowEachPerson')}</p>
-    </section>
+    </>
   );
 }

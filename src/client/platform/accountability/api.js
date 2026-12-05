@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, authHeaders } from '../api/index.js';
 
@@ -12,13 +13,24 @@ export const useRaciScopes = () => useQuery({ queryKey: [...KEY, 'scopes'], quer
 export const useRaci = (scope) => useQuery({ queryKey: [...KEY, 'raci', scope], queryFn: () => unwrap(api.get(`${A}/raci?${qs(scope)}`)), enabled: Boolean(scope?.scopeType), retry: false });
 export const useGaps = (filters) => useQuery({ queryKey: [...KEY, 'gaps', filters], queryFn: () => unwrap(api.get(`${A}/raci/gaps?${qs(filters)}`)), retry: false });
 export const useMe = (filters) => useQuery({ queryKey: [...KEY, 'me', filters], queryFn: () => unwrap(api.get(`${A}/me?${qs(filters)}`)), retry: false });
-export const useScores = (filters) => useQuery({ queryKey: [...KEY, 'scores', filters], queryFn: () => unwrap(api.get(`${A}/scores?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
-export const useLedger = (filters) => useQuery({ queryKey: [...KEY, 'ledger', filters], queryFn: () => unwrap(api.get(`${A}/ledger?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useScores = (filters, enabled = true) => useQuery({ queryKey: [...KEY, 'scores', filters], queryFn: () => unwrap(api.get(`${A}/scores?${qs(filters)}`)), retry: false, enabled });
+export const useLedger = (filters) => useQuery({ queryKey: [...KEY, 'ledger', filters], queryFn: () => unwrap(api.get(`${A}/ledger?${qs(filters)}`)), retry: false, enabled: Boolean(filters) });
 export const scoresUrl = (format, filters) => `/api/v1${A}/scores/export?${qs({ ...filters, format })}`;
-const useWrite = (fn) => {
+function useRaciWrite(path) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); qc.invalidateQueries({ queryKey: ['workflow'] }); } });
-};
-export const useProposeRaci = () => useWrite((body) => unwrap(api.post(`${A}/raci/changes`, body, idem())));
-export const useApplyTemplate = () => useWrite((body) => unwrap(api.post(`${A}/raci/apply-template`, body, idem())));
+  const attempt = useRef(null);
+  return useMutation({
+    mutationFn: (body) => {
+      const payload = JSON.stringify(body);
+      if (attempt.current?.payload !== payload) attempt.current = { payload, options: idem() };
+      return unwrap(api.post(path, body, attempt.current.options));
+    },
+    onSuccess: async () => {
+      attempt.current = null;
+      await Promise.all([qc.invalidateQueries({ queryKey: KEY }), qc.invalidateQueries({ queryKey: ['workflow'] })]);
+    },
+  });
+}
+export const useProposeRaci = () => useRaciWrite(`${A}/raci/changes`);
+export const useApplyTemplate = () => useRaciWrite(`${A}/raci/apply-template`);
 export { authHeaders };

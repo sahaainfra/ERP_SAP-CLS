@@ -606,7 +606,7 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
 
   /** Tasks for the inbox of part 04.03 (FR-05): mine = assigned | delegated | watching | started | admin. */
   /** @param {any} actor @param {any} [o] */
-  function listTasks(actor, { mine = 'assigned', status, limit = 25, offset = 0 } = {}) {
+  function listTasks(actor, { mine = 'assigned', status, projectId, dueBefore, limit = 25, offset = 0 } = {}) {
     const open = status ?? 'OPEN';
     let rows;
     if (mine === 'assigned') {
@@ -621,7 +621,10 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
       const named = roles.map((_, i) => `:r${i}`).join(', ');
       const alternatives = roles.map((_, i) => `instr('|' || t.assignee_role || '|', '|' || :r${i} || '|') > 0`).join(' OR ');
       const mineSql = `(t.assignee_user_id = :u${delegations.map((_, i) => ` OR t.assignee_user_id = :d${i}`).join('')} OR (t.assignee_user_id IS NULL AND (${named ? `t.assignee_role IN (${named}) OR (t.assignee_role LIKE '%|%' AND (${alternatives}))` : '0'})))`;
-      const from = `FROM wf_tasks t JOIN wf_instances i ON i.id = t.instance_id WHERE t.company_id = :c AND t.status = :s AND t.superseded = 0 AND i.status = 'RUNNING' AND i.submitted_by != :u AND ${mineSql}`;
+      let scope = '';
+      if (projectId) { scope += ' AND i.project_id = :projectId'; p.projectId = projectId; }
+      if (dueBefore) { scope += ' AND t.due_at < :dueBefore'; p.dueBefore = dueBefore; }
+      const from = `FROM wf_tasks t JOIN wf_instances i ON i.id = t.instance_id WHERE t.company_id = :c AND t.status = :s AND t.superseded = 0 AND i.status = 'RUNNING' AND i.submitted_by != :u AND ${mineSql}${scope}`;
       if (!iamMode(actor.companyId) && delegations.length === 0) {
         const total = db.prepare(`SELECT COUNT(*) AS n ${from}`).get(p).n;
         rows = db.prepare(`SELECT t.* ${from} ORDER BY t.due_at, t.id LIMIT :limit OFFSET :offset`).all({ ...p, limit, offset });

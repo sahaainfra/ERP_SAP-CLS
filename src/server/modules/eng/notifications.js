@@ -178,7 +178,7 @@ export function createNotificationService({ db, engine }) {
     save(actor, b) {
       return transaction(db, () => {
         const cur = n.preferencesOf(actor.companyId, actor.user);
-        if (b.version !== undefined && cur.version !== null && b.version !== cur.version) throw conflict('Your preferences were changed on another screen. Reload them and try again.');
+        if (b.version !== undefined && b.version !== cur.version) throw conflict('Your preferences were changed on another screen. Reload them and try again.');
         const problems = [];
         for (const [cat, ch] of Object.entries(b.categories ?? {})) {
           if (MANDATORY.includes(cat) && (ch.IN_APP === false || ch.EMAIL === false)) problems.push({ field: `categories.${cat}`, message: `${cat[0].toUpperCase()}${cat.slice(1)} notifications always reach you in the centre and by e-mail; they cannot be turned off.` });
