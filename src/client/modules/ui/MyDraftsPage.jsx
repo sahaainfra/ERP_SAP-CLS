@@ -80,16 +80,25 @@ function DraftList({ scope, canStart }) {
   };
   const filters = (
     <>
-      <select aria-label={t('myDrafts.form')} value={formCode} onChange={(e) => { setFormCode(e.target.value); setPage(1); setSelected(new Set()); }}>
-        <option value="">{t('myDrafts.formAny')}</option>
-        {forms.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
-      </select>
-      <select aria-label={t('myDrafts.sort')} value={sort} onChange={(e) => setSort(e.target.value)}>
-        <option value="-savedAt">{t('myDrafts.mostRecentFirst')}</option><option value="savedAt">{t('myDrafts.oldestFirst')}</option><option value="title">{t('myDrafts.title')}</option><option value="formCode">{t('myDrafts.form')}</option>
-      </select>
-      <select aria-label={t('myDrafts.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
-        {[25, 50, 100].map((n) => <option key={n} value={n}>{t('myDrafts.perPage', { n: n ?? '' })}</option>)}
-      </select>
+      <label className="shell-field">
+        <span>{t('myDrafts.form')}</span>
+        <select value={formCode} onChange={(e) => { setFormCode(e.target.value); setPage(1); setSelected(new Set()); }}>
+          <option value="">{t('myDrafts.formAny')}</option>
+          {forms.map((f) => <option key={f.code} value={f.code}>{f.name}</option>)}
+        </select>
+      </label>
+      <label className="shell-field">
+        <span>{t('myDrafts.sort')}</span>
+        <select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="-savedAt">{t('myDrafts.mostRecentFirst')}</option><option value="savedAt">{t('myDrafts.oldestFirst')}</option><option value="title">{t('myDrafts.title')}</option><option value="formCode">{t('myDrafts.form')}</option>
+        </select>
+      </label>
+      <label className="shell-field">
+        <span>{t('myDrafts.rowsPerPage')}</span>
+        <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+          {[25, 50, 100].map((n) => <option key={n} value={n}>{t('myDrafts.perPage', { n: n ?? '' })}</option>)}
+        </select>
+      </label>
     </>
   );
   return (

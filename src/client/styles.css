@@ -1435,5 +1435,5 @@ label.btn { position: relative; overflow: hidden; }
 @media (max-width: 767px) {
   .my-drafts .drafts-inline-filters { display: none; }
   .my-drafts .drafts-filter-trigger { display: inline-flex; }
-  .my-drafts .drafts-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; margin: auto 0 0; }
+  .my-drafts .drafts-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; height: auto; max-height: 90dvh; inset: auto 0 0; margin: 0; border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0; }
 }
