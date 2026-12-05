@@ -1,5 +1,11 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "consentRegister.saved": "सहेजा गया।",
+  "consentRegister.saving": "सहेजा जा रहा है…",
+  "consentRegister.importing": "आयात हो रहा है…",
+  "consentRegister.imported": "{count} पंक्तियाँ आयात की गईं।",
+  "consentRegister.invalidColumns": "पंक्ति {line} में तीन कॉलम और एक वैकल्पिक नाम चाहिए। अल्पविराम वाले नाम को दोहरे उद्धरणों में रखें।",
+  "consentRegister.importField": "पंक्ति {line}, {field}। {message}",
   "notificationTemplates.enterPreviewText": "पूर्वावलोकन के लिए टेम्पलेट का पाठ दर्ज करें।",
   "notificationReport.exportLimit": "निर्यात में फ़िल्टर से मेल खाने वाले सबसे हाल के 100 रिकॉर्ड शामिल हैं।",
   "channelSettings.submitting": "अनुमोदन के लिए भेजा जा रहा है…",

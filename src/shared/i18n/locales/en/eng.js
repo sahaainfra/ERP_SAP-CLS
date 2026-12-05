@@ -1,5 +1,11 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "consentRegister.saved": "Saved.",
+  "consentRegister.saving": "Saving…",
+  "consentRegister.importing": "Importing…",
+  "consentRegister.imported": "{count} row(s) imported.",
+  "consentRegister.invalidColumns": "Line {line} needs three columns and an optional name. Put a name containing a comma in double quotes.",
+  "consentRegister.importField": "Line {line}, {field}. {message}",
   "notificationTemplates.enterPreviewText": "Enter text to preview this template.",
   "notificationReport.exportLimit": "Exports include the 100 most recent matching records.",
   "channelSettings.submitting": "Sending for approval…",

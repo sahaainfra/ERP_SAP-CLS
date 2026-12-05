@@ -243,3 +243,89 @@ test('P095 Channel Settings form, actions and access', async ({ browser, request
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });
+
+test('P096 consent registration, import, history and filters', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Checks three explicit viewport sizes.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P96');
+  const path = '/admin/communication-consents';
+  await api(request, c, 'ITADM', 'fixture-it', 'post', '/comm/consents', { channel: 'EMAIL', address: 'seed@example.com', status: 'OPT_IN', contactName: 'Seed Contact' });
+  const page = await as(browser, info, c, 'ITADM', 'fixture-it', path);
+  await expect(page.getByRole('row', { name: /seed@example.com/ })).toBeVisible();
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    if (!process.env.P096_BASELINE) {
+      await noOverflow(page);
+      const input = page.getByLabel('Number or address');
+      await input.focus();
+      await expect(input).toBeFocused();
+      expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await page.getByTestId('consent-register').evaluate(async el => {
+        const scan = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return scan.violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(issues).toEqual([]);
+    }
+    if (process.env.P096_CAPTURE) await page.screenshot({ path: process.env.P096_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  if (process.env.P096_BASELINE) return;
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filters' });
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel('Words').fill('seed');
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('row', { name: /seed@example.com/ }).getByRole('button', { name: 'History' }).click();
+  await expect(page.getByTestId('cr-history')).toContainText('opted in');
+  await page.goBack();
+  await expect(page.getByTestId('cr-history')).toHaveCount(0);
+  await expect(page.getByRole('search').getByLabel('Words')).toHaveValue('seed');
+  await page.getByRole('search').getByLabel('Words').fill('nothing-matches');
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+  await expect(page.getByRole('row', { name: /seed@example.com/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  const form = page.getByTestId('cr-form');
+  await expect(form.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await form.getByText('Import many').click();
+  const csv = form.getByRole('textbox', { name: /Lines to import/ });
+  await csv.fill('EMAIL,one@example.com,OPT_IN,Name,Extra');
+  const importButton = form.getByRole('button', { name: 'Import', exact: true });
+  await importButton.click();
+  await expect(form.getByRole('alert')).toContainText('Line 1 needs three columns');
+  await csv.fill('EMAIL,one@example.com,OPT_IN,One\n\nSMS,9876543210,INVALID,Two');
+  await importButton.click();
+  await expect(form.getByRole('alert')).toContainText('Line 3, status');
+  await expect(page.getByRole('row', { name: /one@example.com/ })).toHaveCount(0);
+  await csv.fill('EMAIL,one@example.com,OPT_IN,"One, Limited"');
+  await page.route('**/comm/consents/import', async route => {
+    expect((await route.fetch()).status()).toBe(201);
+    await route.abort();
+  }, { times: 1 });
+  await importButton.click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  await expect(csv).toHaveValue('EMAIL,one@example.com,OPT_IN,"One, Limited"');
+  const replay = page.waitForResponse(response => response.url().endsWith('/comm/consents/import'));
+  await importButton.click();
+  expect((await replay).headers()['idempotency-replayed']).toBe('true');
+  await expect(page.getByTestId('cr-notice')).toContainText('1 row(s) imported');
+  await expect(page.getByRole('row', { name: /one@example.com/ })).toContainText('One, Limited');
+  await api(request, c, 'ITADM', 'fixture-it', 'post', '/comm/consents/import', { rows: Array.from({ length: 26 }, (_, i) => ({ channel: 'EMAIL', address: 'person' + i + '@example.com', status: 'OPT_OUT' })) });
+  await page.goto(path + '?channel=EMAIL&status=OPT_OUT&page=99');
+  await expect(page.getByText('26 consent(s), page 2 of 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  const viewer = await as(browser, info, c, 'AUD', 'fixture-aud', path);
+  await expect(viewer.getByRole('heading', { name: 'Consent Register' })).toBeVisible();
+  await expect(viewer.getByTestId('cr-form')).toHaveCount(0);
+  const outsider = await as(browser, info, c, 'EMP', 'fixture-other', path);
+  await expect(outsider.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(outsider)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+  await expect(page).toHaveURL(url => url.pathname === path);
+  await api(request, c, 'SYSADM', 'fixture-sys', 'patch', '/core/feature-flags/ff.eng.p0407', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify disabled route' });
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+});

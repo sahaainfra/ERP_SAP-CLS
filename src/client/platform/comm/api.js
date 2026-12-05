@@ -14,7 +14,7 @@ export const useMessage = (id) => useQuery({ queryKey: [...COMM, 'message', id],
 export const useMessageSummary = (filters, enabled = true) => useQuery({ enabled, queryKey: [...COMM, 'summary', filters], queryFn: () => unwrap(api.get(`${M}/messages/summary?${qs(filters)}`)), retry: false });
 export const messagesUrl = (format, filters) => `/api/v1${M}/messages/export?${qs({ ...filters, format })}`;
 export const useChannels = () => useQuery({ queryKey: [...COMM, 'channels'], queryFn: () => unwrap(api.get(`${M}/channels`)), retry: false });
-export const useConsents = (filters) => useQuery({ queryKey: [...COMM, 'consents', filters], queryFn: () => unwrap(api.get(`${M}/consents?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useConsents = (filters) => useQuery({ queryKey: [...COMM, 'consents', filters], queryFn: () => unwrap(api.get(`${M}/consents?${qs(filters)}`)), retry: false });
 export const useConsentHistory = (id) => useQuery({ queryKey: [...COMM, 'consent-history', id], queryFn: () => unwrap(api.get(`${M}/consents/${id}/history`)), enabled: Boolean(id), retry: false });
 export { authHeaders };
 
@@ -23,7 +23,7 @@ const useWrite = (fn) => {
   return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: COMM }); } });
 };
 export const useRetryMessage = () => useWrite((id) => unwrap(api.post(`${M}/messages/${id}/retry`, {}, idem())));
-function useChannelAction(path) {
+function useIdempotentWrite(path) {
   const attempt = useRef(null);
   const qc = useQueryClient();
   return useMutation({
@@ -38,8 +38,8 @@ function useChannelAction(path) {
     },
   });
 }
-export const useProposeChannels = () => useChannelAction('/channels/changes');
-export const useSendSample = () => useChannelAction('/channels/sample');
-export const useSyncWhatsapp = () => useChannelAction('/whatsapp/templates/sync');
-export const useSetConsent = () => useWrite((body) => unwrap(api.post(`${M}/consents`, body, idem())));
-export const useImportConsents = () => useWrite((body) => unwrap(api.post(`${M}/consents/import`, body, idem())));
+export const useProposeChannels = () => useIdempotentWrite('/channels/changes');
+export const useSendSample = () => useIdempotentWrite('/channels/sample');
+export const useSyncWhatsapp = () => useIdempotentWrite('/whatsapp/templates/sync');
+export const useSetConsent = () => useIdempotentWrite('/consents');
+export const useImportConsents = () => useIdempotentWrite('/consents/import');
