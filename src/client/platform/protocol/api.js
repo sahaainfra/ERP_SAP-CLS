@@ -14,7 +14,11 @@ export const useControlOptions = () => useQuery({ queryKey: [...KEY, 'options'],
 export const useReasonCodes = (all = false) => useQuery({ queryKey: [...KEY, 'reasons', all], queryFn: () => unwrap(api.get(`${P}/reason-codes?${qs({ all })}`)), retry: false });
 export const useExceptions = (filters) => useQuery({ queryKey: [...KEY, 'exceptions', filters], queryFn: () => unwrap(api.get(`${P}/exceptions?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
 export const useException = (id) => useQuery({ queryKey: [...KEY, 'exception', id], queryFn: () => unwrap(api.get(`${P}/exceptions/${id}`)), enabled: Boolean(id), retry: false });
-export const useControlsDashboard = (filters) => useQuery({ queryKey: [...KEY, 'dashboard', filters], queryFn: () => unwrap(api.get(`${P}/dashboard?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useControlsDashboard = (filters, scope) => useQuery({
+  queryKey: [...KEY, 'dashboard', scope, filters],
+  queryFn: ({ signal }) => unwrap(api.get(`${P}/dashboard?${qs(filters)}`, { signal })),
+  retry: false,
+});
 export const useCycle = (entity, id) => useQuery({ queryKey: [...KEY, 'cycle', entity, id], queryFn: () => unwrap(api.get(`${P}/cycle/${entity}/${id}`)), enabled: Boolean(entity && id), retry: false });
 export const exportUrl = (format, filters) => `/api/v1${P}/exceptions/export?${qs({ ...filters, format })}`;
 

@@ -140,7 +140,7 @@ export const parseReasonSave = (b) => parse(z.object({
   sortOrder: z.number().int().min(1).max(999).optional(), active: z.boolean().default(true), version: z.number().int().min(0).optional(),
 }).strict(), b);
 const exceptionFilters = {
-  status: z.enum(['OPEN', 'DRAFT', 'PENDING', 'APPROVED', 'USED', 'REJECTED', 'RETURNED', 'CANCELLED']).optional(), control: controlCode.optional(), projectId: id.optional(), minValue: z.coerce.number().min(0).optional(), maxValue: z.coerce.number().min(0).optional(),
+  status: z.enum(['OPEN', 'DASHBOARD_OPEN', 'OVERDUE_EMERGENCY', 'DRAFT', 'PENDING', 'APPROVED', 'USED', 'REJECTED', 'RETURNED', 'CANCELLED']).optional(), control: controlCode.optional(), projectId: id.optional(), minValue: z.coerce.number().min(0).optional(), maxValue: z.coerce.number().min(0).optional(),
   raisedBy: text(60).optional(), emergency: z.enum(['true', 'false']).transform((v) => v === 'true').optional(), q: text(80).optional(), sort: z.enum(['newest', 'oldest', 'value', 'status']).default('newest'),
 };
 export const parseExceptionQuery = (q) => parse(z.object({

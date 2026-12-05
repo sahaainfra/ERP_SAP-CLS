@@ -1,0 +1,8 @@
+[aria-labelledby="cd-title"] :is(select, .btn, a, summary) {
+  min-block-size: var(--erp-target-min);
+}
+
+[aria-labelledby="cd-title"] :is(.lp-list, .srch-meta, th) a {
+  display: inline-flex;
+  align-items: center;
+}
