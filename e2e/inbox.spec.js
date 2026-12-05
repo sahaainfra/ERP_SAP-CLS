@@ -483,7 +483,7 @@ test('P082 field decisions retain reasons during recovery and submit once', asyn
   let attempts = 0;
   await page.route(endpoint, (route) => {
     attempts++;
-    return route.fulfill({ status: 409, json: { error: { message: 'This task has changed' } } });
+    return route.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'This task has changed' } } });
   });
   await submit.evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole('alert')).toContainText('This task has changed');
