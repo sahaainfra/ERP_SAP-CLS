@@ -16,7 +16,7 @@ export default function WorkflowDefinitionsPage({ session }) {
   usePageTitle(tt('workflowDefinitions.workflowDefinitions'));
   const [filters, setFilters] = useState({ docType: '', status: '', q: '' });
   const [page, setPage] = useState(1);
-  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(null);
   const list = useDefinitions({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
   const options = useDefinitionOptions();
   const draft = useDraftFrom();
@@ -25,7 +25,17 @@ export default function WorkflowDefinitionsPage({ session }) {
   if (list.error?.status === 403) return <NoPermission what="the workflow definitions" permission="eng.workflow.view" />;
   const data = list.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
-  const newVersion = (docType) => draft.mutate(docType, { onSuccess: (d) => navigateTo(`/admin/workflows/editor?id=${d.id}`, { force: true }), onError: (e) => setError(errorInfo(e)) });
+  const newVersion = (docType) => {
+    if (!docType) {
+      setAttempt(null);
+      draft.reset();
+      return;
+    }
+    const next = attempt?.docType === docType ? attempt : { docType, key: crypto.randomUUID() };
+    setAttempt(next);
+    draft.mutate(next, { onSuccess: (d) => navigateTo(`/admin/workflows/editor?id=${d.id}`, { force: true }) });
+  };
+  const error = draft.error && errorInfo(draft.error);
   const clear = Object.values(filters).some(Boolean);
   return (
     <section aria-labelledby="wd-title" data-testid="workflow-definitions">
@@ -33,19 +43,21 @@ export default function WorkflowDefinitionsPage({ session }) {
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
       {list.isPending && <Skeleton label={tt('workflowDefinitions.loadingTheDefinitions')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('workflowDefinitions.theDefinitionsCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
+      <form className="srch-form" role="search" aria-label={tt('workflowDefinitions.filterTheDefinitions')} onSubmit={(e) => e.preventDefault()}>
+        <label className="field"><span>{tt('workflowDefinitions.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('workflowDefinitions.allDocumentTypes')}</option>{(options.data?.docTypes ?? data?.docTypes ?? []).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
+        <label className="field"><span>{tt('workflowDefinitions.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('workflowDefinitions.anyStatus')}</option>{Object.entries(DEF_STATUS).map(([k, [, label]]) => <option key={k} value={k}>{label}</option>)}</select></label>
+        <label className="field"><span>{tt('workflowDefinitions.name')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
+        {clear && <button type="button" className="btn" onClick={() => { setFilters({ docType: '', status: '', q: '' }); setPage(1); }}>{tt('workflowDefinitions.clearFilters')}</button>}
+      </form>
       {data && (
         <>
-          <form className="srch-form" role="search" aria-label={tt('workflowDefinitions.filterTheDefinitions')} onSubmit={(e) => e.preventDefault()}>
-            <label className="field"><span>{tt('workflowDefinitions.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('workflowDefinitions.allDocumentTypes')}</option>{(options.data?.docTypes ?? data.docTypes).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
-            <label className="field"><span>{tt('workflowDefinitions.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('workflowDefinitions.anyStatus')}</option>{Object.entries(DEF_STATUS).map(([k, [, label]]) => <option key={k} value={k}>{label}</option>)}</select></label>
-            <label className="field"><span>{tt('workflowDefinitions.name')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-            {clear && <button type="button" className="btn" onClick={() => { setFilters({ docType: '', status: '', q: '' }); setPage(1); }}>{tt('workflowDefinitions.clearFilters')}</button>}
-          </form>
           {canDefine && (
             <div className="srch-tools">
               <label className="field"><span>{tt('workflowDefinitions.makeANewVersion')}</span>
-                <select value="" onChange={(e) => e.target.value && newVersion(e.target.value)} disabled={draft.isPending} data-testid="wd-new"><option value="">{tt('workflowDefinitions.chooseADocumentType')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select>
+                <select value={attempt?.docType ?? ''} onChange={(e) => newVersion(e.target.value)} disabled={draft.isPending} data-testid="wd-new"><option value="">{tt('workflowDefinitions.chooseADocumentType')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select>
               </label>
+              {draft.isPending && <span role="status">{tt('workflowDefinitions.creatingDraft')}</span>}
+              {draft.isError && attempt && <button type="button" className="btn" onClick={() => newVersion(attempt.docType)}>{tt('workflowDefinitions.retryDraft')}</button>}
             </div>
           )}
           {data.rows.length === 0 ? (

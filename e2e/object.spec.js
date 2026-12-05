@@ -235,3 +235,28 @@ test('Feedback components: toasts, banners, confirmation with a reason code, the
   await noOverflow(page);
   expect(errors).toEqual([]);
 });
+
+test('P068 opens a versioned request and returns keyboard focus from line files', async ({ page, request }, info) => {
+  const w = await world(request, 'SR' + info.project.name.slice(0, 3).toUpperCase());
+  const record = await w.make('Bridge reinforcement', 'field-maker');
+  await open(page, w.company, 'PM', '/admin/sample-requests?open=' + record.id, 'field-maker');
+  const header = page.getByTestId('op-header');
+  await expect(header).toContainText(record.docNo);
+  await page.evaluate(() => document.fonts.ready);
+  if (process.env.ROUTE_EVIDENCE) await page.screenshot({ path: process.env.ROUTE_EVIDENCE + '/p068-' + info.project.name + '.png' });
+  await expect(header).toContainText('Version: ' + record.version);
+  await page.getByRole('tab', { name: /^Lines/ }).click();
+  const files = page.getByRole('button', { name: 'Files of row TMT bar 12 mm' }).first();
+  await files.click();
+  await expect(page.locator('dialog:modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(files).toBeFocused();
+  await noOverflow(page);
+  const foreign = await request.get('/api/v1/ui/sample-requests/' + record.id, { headers: H('PM', 1, 'field-maker') });
+  expect([403, 404]).toContain(foreign.status());
+  await page.goto('/admin/sample-requests?open=999999999');
+  await page.getByRole('button', { name: /back to the list/i }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/admin/sample-requests' && !url.search);
+  await expect(page.getByTestId('list-title')).toBeVisible();
+});

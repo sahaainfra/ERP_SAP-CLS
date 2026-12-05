@@ -254,3 +254,39 @@ test('AC-04 who sees what: an employee without a part in an approval cannot open
   await sk.goto('/admin/workflows/monitor');
   await expect(sk.getByText(/not allowed|permission/i).first()).toBeVisible();
 });
+
+test.describe('Workflow draft recovery', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('P069 retains the selected document type and retries a failed draft', async ({ page, request }, info) => {
+    const id = await company(request, 'WD' + info.project.name.slice(0, 3).toUpperCase());
+    await page.addInitScript(company => localStorage.setItem('erp.dev.identity', JSON.stringify({ user: 'workflow-maker', roles: 'SYSADM', company })), String(id));
+    await page.goto('/admin/workflows');
+    const select = page.getByTestId('wd-new');
+    await expect(select.locator('option[value="ENG_SAMPLE_DOC"]')).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    if (process.env.ROUTE_EVIDENCE) await page.screenshot({ path: process.env.ROUTE_EVIDENCE + '/p069-' + info.project.name + '.png' });
+    const filter = page.getByRole('searchbox').last();
+    await page.route('**/workflow/definitions?**', route => route.fulfill({ status: 503, json: { error: { message: 'Temporary read failure' } } }));
+    await filter.fill('unmatched-definition');
+    await expect(page.getByTestId('error-state')).toBeVisible();
+    await expect(filter).toHaveValue('unmatched-definition');
+    await page.unroute('**/workflow/definitions?**');
+    await page.getByTestId('error-state').getByRole('button').click();
+    await expect(page.getByTestId('empty-state')).toBeVisible();
+    await filter.fill('');
+    let savedId;
+    await page.route('**/definitions/draft', async route => {
+      const saved = await route.fetch();
+      expect(saved.status()).toBe(201);
+      savedId = (await saved.json()).data.id;
+      await route.fulfill({ status: 503, json: { error: { message: 'Temporary failure' } } });
+    }, { times: 1 });
+    await select.selectOption('ENG_SAMPLE_DOC');
+    await expect(page.getByTestId('workflow-definitions').getByRole('alert')).toBeVisible();
+    await expect(select).toHaveValue('ENG_SAMPLE_DOC');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page).toHaveURL(url => url.pathname === '/admin/workflows/editor' && url.searchParams.get('id') === String(savedId));
+    await noOverflow(page);
+  });
+});

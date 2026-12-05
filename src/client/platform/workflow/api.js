@@ -24,7 +24,7 @@ const useWrite = (fn, extraKeys = []) => {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: KEY }); for (const k of extraKeys) qc.invalidateQueries({ queryKey: k }); } });
 };
-export const useDraftFrom = () => useWrite((docType) => unwrap(api.post(`${W}/definitions/draft`, { docType }, idem())));
+export const useDraftFrom = () => useWrite(({ docType, key }) => unwrap(api.post(`${W}/definitions/draft`, { docType }, { headers: { 'idempotency-key': key } })));
 export const useSaveDefinition = () => useWrite(({ id, definition, version }) => unwrap(api.put(`${W}/definitions/${id}`, { definition, version }, idem())));
 export const useDeleteDefinition = () => useWrite((id) => unwrap(api.delete(`${W}/definitions/${id}`, idem())));
 export const useActivate = () => useWrite((id) => unwrap(api.post(`${W}/definitions/${id}/activate`, {}, idem())));
