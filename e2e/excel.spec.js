@@ -329,3 +329,120 @@ test('P114 Import Job pagination, date boundary and cancellation', async ({ brow
   await page.getByTestId('tab-details').click();
   await expect(page.getByTestId('job-details')).toContainText('Cancelled');
 });
+
+test('P115 Import Template Designer draft, validation, retry and maker-checker', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(180_000);
+  const c = await company(request, 'P115');
+  const maker = 'p115-maker';
+  const page = await as(browser, info, c, 'SYSADM', maker, '/');
+  await (await menu(page)).locator('a[href="/admin/import-templates"]').first().click();
+  const designer = page.getByTestId('template-designer');
+  await expect(designer.getByRole('heading', { name: 'Import Template Designer', level: 1 })).toBeVisible();
+  await page.getByTestId('designer-type').selectOption('ORG_DESIGNATION');
+  await expect(page.getByTestId('designer-scope')).toContainText('Version 0 is in force');
+  // an untouched draft cannot be sent, even with a reason
+  await page.getByTestId('designer-reason').fill('No real change');
+  await expect(page.getByTestId('designer-send')).toBeDisabled();
+  await expect(page.getByTestId('designer-unchanged')).toBeVisible();
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    for (const target of await designer.locator('button:visible, select:visible, input:not([type="checkbox"]):visible, textarea:visible, label.dt-check:visible, a:visible').all()) {
+      const box = await target.boundingBox();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    const issues = await designer.evaluate(async (root) => (await window.axe.run(root, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    })).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]));
+    expect(issues).toEqual([]);
+    if (process.env.P115_CAPTURE) await page.screenshot({ path: process.env.P115_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // negative validation: every problem at once, a link to each field, and nothing typed is lost
+  await page.getByLabel('Label of name').fill('=Name');
+  await page.getByLabel('Label of grade').fill('code');
+  await page.getByTestId('designer-chunk-size').fill('3');
+  await expect(page.getByTestId('designer-send')).toBeEnabled();
+  await page.getByTestId('designer-send').click();
+  const summary = page.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText('Column name: Label in the template: A label cannot start with = + - or @.');
+  await expect(summary).toContainText('Two columns have the same label');
+  await expect(page.getByLabel('Label of name')).toHaveAttribute('aria-invalid', 'true');
+  await summary.getByRole('link', { name: /Column name/ }).click();
+  await expect(page.getByLabel('Label of name')).toBeFocused();
+  await expect(page.getByLabel('Label of grade')).toHaveValue('code');
+  await expect(page.getByTestId('designer-reason')).toHaveValue('No real change');
+
+  const other = await as(browser, info, c, 'SYSADM', 'p115-other', '/admin/import-templates');
+  await other.getByTestId('designer-type').selectOption('ORG_DESIGNATION');
+  await other.getByLabel('Label of level').fill('Seniority');
+  await other.getByTestId('designer-reason').fill('A clearer level column');
+
+  // the valid change: its answer is lost once, and sending again records exactly one version
+  await page.getByLabel('Label of name').fill('Designation name');
+  await page.getByLabel('Label of grade').fill('Grade');
+  await page.getByLabel('grade is required').check();
+  await page.getByTestId('designer-chunk-size').fill('500');
+  await page.getByTestId('designer-reason').fill('Our wording and a mandatory grade');
+  await page.route('**/xl/designer/changes', async (route) => {
+    expect((await route.fetch()).status()).toBe(202);
+    await route.abort();
+  }, { times: 1 });
+  await page.getByTestId('designer-send').click();
+  await expect(summary).toBeVisible();
+  await expect(page.getByTestId('designer-pending')).toBeVisible();
+  let t = (await api(request, c, 'SYSADM', maker, 'get', '/xl/designer')).types.find((x) => x.code === 'ORG_DESIGNATION');
+  expect(t.history.map((h) => h.status)).toEqual(['PENDING']);
+  await expect(page.getByLabel('Label of name')).toBeDisabled();
+
+  // the second maker's page was opened before the first change was sent: the conflict is reported and the typed values stay
+  await other.getByTestId('designer-send').click();
+  await expect(other.getByTestId('error-summary')).toContainText('already waiting for approval');
+  await expect(other.getByTestId('error-summary')).toContainText('What you typed is kept below.');
+  await expect(other.getByLabel('Label of level')).toHaveValue('Seniority');
+  await expect(other.getByTestId('designer-pending')).toBeVisible();
+
+  // the approver: reads the template, cannot change it, returns the change; the maker sends it again and it is approved
+  const approver = await as(browser, info, c, 'DIR', 'p115-approver', '/admin/import-templates');
+  await approver.getByTestId('designer-type').selectOption('ORG_DESIGNATION');
+  await expect(approver.getByTestId('designer-readonly')).toBeVisible();
+  await expect(approver.getByTestId('designer-send')).toHaveCount(0);
+  const act = async (action, comment) => {
+    const cur = (await api(request, c, 'SYSADM', maker, 'get', '/xl/designer')).types.find((x) => x.code === 'ORG_DESIGNATION');
+    const task = (await api(request, c, 'DIR', 'p115-approver', 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === cur.pending.instanceId);
+    expect(task).toBeTruthy();
+    await api(request, c, 'DIR', 'p115-approver', 'post', `/workflow/tasks/${task.id}/act`, { action, comment });
+  };
+  await act('return', 'Please explain the grade rule');
+  await page.reload();
+  await page.getByTestId('designer-type').selectOption('ORG_DESIGNATION');
+  await expect(page.getByTestId('designer-history')).toContainText('Rejected');
+  await expect(page.getByTestId('designer-pending')).toHaveCount(0);
+  await page.getByLabel('Label of name').fill('Designation name');
+  await page.getByLabel('grade is required').check();
+  await page.getByTestId('designer-reason').fill('Grade is mandatory for the pay structure');
+  await page.getByTestId('designer-send').click();
+  await expect(page.getByTestId('designer-sent')).toBeVisible();
+  await expect(page.getByTestId('designer-pending')).toBeVisible();
+  await act('approve', 'Checked');
+  await page.reload();
+  await page.getByTestId('designer-type').selectOption('ORG_DESIGNATION');
+  await expect(page.getByTestId('designer-scope')).toContainText('Version 2 is in force');
+  await expect(page.getByLabel('Label of name')).toHaveValue('Designation name');
+  await expect(page.getByLabel('grade is required')).toBeChecked();
+  t = (await api(request, c, 'SYSADM', maker, 'get', '/xl/designer')).types.find((x) => x.code === 'ORG_DESIGNATION');
+  expect(t.history.map((h) => [h.version, h.status])).toEqual([[2, 'ACTIVE'], [1, 'REJECTED']]);
+
+  // an unrelated requester, and the company flag
+  const emp = await as(browser, info, c, 'EMP', 'p115-employee', '/admin/import-templates');
+  await expect(emp.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp)).locator('a[href="/admin/import-templates"]')).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0413', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Import Template Designer access' });
+  await page.goto('/admin/import-templates');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/admin/import-templates"]')).toHaveCount(0);
+});
