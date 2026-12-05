@@ -14,7 +14,7 @@ export const useDefinition = (id) => useQuery({ queryKey: [...KEY, 'definition',
 export const useDefinitionOptions = () => useQuery({ queryKey: [...KEY, 'options'], queryFn: () => unwrap(api.get(`${W}/definitions/options`)), retry: false, staleTime: 60_000 });
 export const useCompare = (a, b) => useQuery({ queryKey: [...KEY, 'compare', a, b], queryFn: () => unwrap(api.get(`${W}/definitions/${a}/compare/${b}`)), enabled: Boolean(a && b && a !== b), retry: false });
 export const useDocTypes = () => useQuery({ queryKey: [...KEY, 'doc-types'], queryFn: () => unwrap(api.get(`${W}/doc-types`)), retry: false, staleTime: 60_000 });
-export const useInstance = (id) => useQuery({ queryKey: [...KEY, 'instance', id], queryFn: () => unwrap(api.get(`${W}/instances/${id}`)), enabled: Boolean(id), retry: false });
+export const useInstance = (id, scope) => useQuery({ queryKey: [...KEY, 'instance', id, scope], queryFn: () => unwrap(api.get(`${W}/instances/${id}`)), enabled: Boolean(id), retry: false });
 export const useInstances = (filters) => useQuery({ queryKey: [...KEY, 'instances', filters], queryFn: () => unwrap(api.get(`${W}/instances?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
 export const useMonitor = (filters) => useQuery({ queryKey: [...KEY, 'monitor', filters], queryFn: () => unwrap(api.get(`${W}/monitor?${qs(filters)}`)), retry: false });
 export const useTasks = (mine) => useQuery({ queryKey: [...KEY, 'tasks', mine], queryFn: () => unwrap(api.get(`${W}/tasks?mine=${mine}&limit=50`)), retry: false });
@@ -83,7 +83,7 @@ export const useProposeSla = () => useSettingsProposal(`${W}/sla-settings/change
 export const useInbox = (filters, scope) => useQuery({ queryKey: [...KEY, 'inbox', filters, scope], queryFn: () => unwrap(api.get(`${W}/inbox?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev, refetchInterval: 60_000 });
 export const useInboxCounts = () => useQuery({ queryKey: [...KEY, 'inbox', 'counts'], queryFn: () => unwrap(api.get(`${W}/inbox/counts`)), retry: false });
 export const useSubmissions = (filters) => useQuery({ queryKey: [...KEY, 'submissions', filters], queryFn: () => unwrap(api.get(`${W}/inbox/submissions?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
-export const useEvidence = (taskId) => useQuery({ queryKey: [...KEY, 'evidence', taskId], queryFn: () => unwrap(api.get(`${W}/tasks/${taskId}/evidence`)), enabled: Boolean(taskId), retry: false });
+export const useEvidence = (taskId, scope) => useQuery({ queryKey: [...KEY, 'evidence', taskId, scope], queryFn: () => unwrap(api.get(`${W}/tasks/${taskId}/evidence`)), enabled: Boolean(taskId), retry: false });
 export const useBulkAct = () => useWrite((body) => unwrap(api.post(`${W}/tasks/bulk-act`, body, idem())), [['eng']]);
 export const useIssueLink = () => useWrite((taskId) => unwrap(api.post(`${W}/tasks/${taskId}/links`, {}, idem())));
 export const peekLink = (token) => unwrap(api.get(`${W}/links/${encodeURIComponent(token)}`));

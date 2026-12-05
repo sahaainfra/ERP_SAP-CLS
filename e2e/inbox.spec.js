@@ -292,3 +292,76 @@ test('P079 saved variants retain the name and selection when a write fails', asy
   await expect(list).toHaveValue('');
   await expect(list.locator('option', { hasText: 'Outstanding steel' })).toHaveCount(0);
 });
+
+test('P080 the task preserves the decision on failure and supports keyboard section navigation', async ({ browser, request }, info) => {
+  const c = await company(request, 'P80ACT' + info.project.name[0]);
+  const wf = await raise(request, c, 'task-maker', 'Pump maintenance', '8000');
+  const taskId = wf.tasks[0].id;
+  const page = await as(browser, info, c, 'PM', 'task-pm', '/approvals');
+  const details = '**/workflow/instances/' + wf.id;
+  const unavailable = (route) => route.fulfill({ status: 503, json: { error: { message: 'Temporarily unavailable' } } });
+  await page.route(details, unavailable);
+  await page.getByTestId('ib-row-' + taskId).getByRole('link').click();
+  const task = page.getByTestId('approval-task');
+  const retry = task.getByRole('button', { name: /try again/i });
+  await expect(retry).toBeVisible();
+  await page.unroute(details);
+  await retry.click();
+  const approve = task.getByRole('button', { name: 'Approve', exact: true });
+  await expect(approve).toBeVisible();
+  const evidence = task.getByRole('tab', { name: 'Evidence' });
+  await evidence.focus();
+  await page.keyboard.press('End');
+  await expect(task.getByRole('tab', { name: 'Attachments' })).toBeFocused();
+  await expect(task.getByRole('tabpanel')).toContainText('No attachments');
+  await page.keyboard.press('ArrowLeft');
+  await expect(task.getByRole('tabpanel')).toContainText('Submitted');
+  const issue = task.getByRole('button', { name: 'Make a secure link for my phone' });
+  const links = '**/workflow/tasks/' + taskId + '/links';
+  let issued = 0;
+  await page.route(links, (route) => { issued++; return route.continue(); });
+  await issue.evaluate((button) => { button.click(); button.click(); });
+  await expect(task.getByTestId('at-link')).toBeVisible();
+  expect(issued).toBe(1);
+  await noOverflow(page);
+  const comment = task.getByLabel(/^Comment/);
+  await comment.fill('Checked pump maintenance scope');
+  const action = '**/workflow/tasks/' + taskId + '/act';
+  let attempts = 0;
+  await page.route(action, (route) => { attempts++; return unavailable(route); });
+  await approve.evaluate((button) => { button.click(); button.click(); });
+  await expect(task.getByRole('alert')).toBeVisible();
+  expect(attempts).toBe(1);
+  await expect(comment).toHaveValue('Checked pump maintenance scope');
+  await page.unroute(action);
+  await approve.click();
+  await expect(task.getByTestId('at-notice')).toContainText('approved');
+  await expect(approve).toHaveCount(0);
+  await expect(task.getByTestId('at-link')).toHaveCount(0);
+  await expect(task.getByRole('tabpanel')).toContainText('Checked pump maintenance scope');
+  await noOverflow(page);
+});
+
+test('P080 menu entry, maker, unrelated requester and disabled flag', async ({ browser, request }, info) => {
+  const c = await company(request, 'P80ROLE' + info.project.name[0]);
+  const wf = await raise(request, c, 'task-maker', 'Private pump', '8000');
+  const path = '/approvals/task?id=' + wf.tasks[0].id;
+  const maker = await as(browser, info, c, 'PD', 'task-maker', path);
+  await expect(maker.getByTestId('at-readonly')).toBeVisible();
+  await expect(maker.getByRole('button', { name: 'Approve', exact: true })).toHaveCount(0);
+  const unrelated = await as(browser, info, c, 'SK', 'unrelated', path);
+  await expect(unrelated.getByText('This task was not found')).toBeVisible();
+  await expect(unrelated.getByText('Private pump', { exact: false })).toHaveCount(0);
+  const pm = await as(browser, info, c, 'PM', 'task-pm', '/home');
+  await (await menu(pm)).getByRole('link', { name: 'Approval Task', exact: true }).click();
+  await expect(pm.getByText('No task chosen')).toBeVisible();
+  await pm.getByRole('button', { name: 'Open My Approvals' }).click();
+  await expect(pm.getByTestId('ib-pending')).toHaveText('1');
+  const flag = await request.patch('/api/v1/core/feature-flags/ff.eng.p0403', {
+    headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify task access' },
+  });
+  expect(flag.ok()).toBe(true);
+  const off = await as(browser, info, c, 'PM', 'task-pm', path);
+  await expect(off.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(off)).locator('a[href="/approvals/task"]')).toHaveCount(0);
+});

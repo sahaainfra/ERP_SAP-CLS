@@ -8,7 +8,7 @@ import { formatDateTime } from '../../platform/format.js';
 import StepDiagram from '../../platform/workflow/StepDiagram.jsx';
 import { findDocument, useAct, useAssign, useDocTypes, useInstance, useInstanceAction, useTasks } from '../../platform/workflow/api.js';
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
-import { Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { Link, errorInfo, navigateTo, useOneAtATime, usePageTitle } from '../core/pages/ui.jsx';
 import { EVENT, INST_STATUS, TASK_STATUS, useSearch } from './common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
@@ -28,7 +28,15 @@ export function TaskCard({ task, wf, step, onDone, onError }) {
   const [checked, setChecked] = useState([]);
   const [assignee, setAssignee] = useState('');
   const earlier = wf.steps.slice(0, wf.steps.findIndex((s) => s.code === task.step));
-  const go = (action, extra = {}) => act.mutate({ taskId: task.id, action, comment: comment || undefined, version: task.version, ...extra }, { onSuccess: (r) => { setComment(''); setChecked([]); onDone(`Done: ${action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : action === 'return' ? 'returned' : action === 'clarify' ? 'question asked' : action === 'answer' ? 'answer sent' : 'delegated'}.`, r); }, onError: (e) => onError(errorInfo(e)) });
+  const once = useOneAtATime();
+  const go = once(async (action, extra = {}) => {
+    try {
+      const r = await act.mutateAsync({ taskId: task.id, action, comment: comment || undefined, version: task.version, ...extra });
+      setComment('');
+      setChecked([]);
+      onDone(`Done: ${action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : action === 'return' ? 'returned' : action === 'clarify' ? 'question asked' : action === 'answer' ? 'answer sent' : 'delegated'}.`, r);
+    } catch (err) { onError(errorInfo(err)); }
+  });
   const open = task.status === 'OPEN';
   return (
     <li className="card" data-testid={`wf-task-${task.id}`}>
