@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import './PagePatternsPage.css';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile, KPI_KINDS } from '../../platform/design/Kpi.jsx';
 import { Card, CardGrid, Section } from '../../platform/design/Card.jsx';
@@ -43,16 +45,35 @@ function ThemePanel({ theme, label }) {
   );
 }
 
-export default function PagePatternsPage() {
+export default function PagePatternsPage({ session }) {
   const t = useT('uix');
   usePageTitle(t('pagePatterns.pagePatterns'));
-  const on = useFlagOn('ff.ui.p16602');
+  const canViewBills = session.permissions.includes('bill.client_bill.view');
+  const billsEnabled = useFlagOn('ff.bill.p2203', canViewBills);
+  useEffect(() => {
+    // The shell can mount this lazy page after the browser first processes its fragment.
+    const goToSection = () => {
+      const id = window.location.hash.slice(1);
+      if (['kpi', 'cards', 'badges', 'charts'].includes(id)) {
+        const heading = document.getElementById(id);
+        heading?.focus({ preventScroll: true });
+        heading?.scrollIntoView({ block: 'start' });
+      }
+    };
+    goToSection();
+    window.addEventListener('hashchange', goToSection);
+    window.addEventListener('popstate', goToSection);
+    return () => {
+      window.removeEventListener('hashchange', goToSection);
+      window.removeEventListener('popstate', goToSection);
+    };
+  }, []);
   return (
-    <section aria-labelledby="pp-h" data-testid="page-patterns">
+    <section className="page-patterns" aria-labelledby="pp-h" data-testid="page-patterns">
       <PageHeader
-        id="pp-h" title={t('pagePatterns.pagePatterns')} status={<StatusBadge status={on ? 'APPROVED' : 'DRAFT'} label={on ? t('pagePatterns.uiV3On') : t('pagePatterns.uiV3Off')} variant="solid" />}
-        subtitle="The shared building blocks of every page (part 166.2): use them instead of writing a heading, a tile or a card of your own."
-        facts={[{ label: 'Patterns', value: 'List report, object page, form, overview page' }, { label: 'Feature flag', value: <code>ff.ui.p16602</code> }, { label: 'Lint rules', value: <><code>erp/page-header-required</code>, <code>erp/kpi-in-form-grid</code></> }]}
+        id="pp-h" title={t('pagePatterns.pagePatterns')} status={<StatusBadge status="APPROVED" label={t('pagePatterns.uiV3On')} variant="solid" />}
+        subtitle={t('pagePatterns.exampleScope')}
+        facts={[{ label: t('pagePatterns.chartPeriod'), value: t('pagePatterns.examplePeriod') }, { label: 'Patterns', value: 'List report, object page, form, overview page' }, { label: 'Feature flag', value: <code>ff.ui.p16602</code> }, { label: 'Lint rules', value: <><code>erp/page-header-required</code>, <code>erp/kpi-in-form-grid</code></> }]}
         actions={<a className="btn btn-primary" href="#kpi">{t('pagePatterns.keyFigures')}</a>} secondary={<a className="btn" href="#cards">{t('pagePatterns.cards')}</a>}
         menu={[{ label: 'Status badges', onClick: () => { window.location.hash = 'badges'; } }, { label: 'Charts', onClick: () => { window.location.hash = 'charts'; } }]}
       />
@@ -61,28 +82,24 @@ export default function PagePatternsPage() {
         <pre className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><code>{'<PageHeader id="cb-h" title={t(\'cb.title\')} subtitle={t(\'cb.intro\')} status={<StatusBadge …/>}\n  facts={[{ label, value }]} actions={<button …/>} menu={[{ label, onClick }]} />'}</code></pre>
       </Section>
 
-      <Section title={t('pagePatterns.keyFigures')} testid="pp-kpi" description="One tile per figure: an icon for its kind, the label above the value, a unit, a trend against the previous period and a link to the list behind it. A rupee figure of a lakh or more is shortened (₹ 2.43 Cr); the exact amount is in the tooltip and read out by a screen reader.">
-        <span id="kpi" />
+      <Section title={<span id="kpi" tabIndex={-1}>{t('pagePatterns.keyFigures')}</span>} testid="pp-kpi" description="One tile per figure: an icon for its kind, the label above the value, a unit, a trend against the previous period and a link to the list behind it. A rupee figure of a lakh or more is shortened (₹ 2.43 Cr); the exact amount is in the tooltip and read out by a screen reader.">
         <KpiRow label={t('pagePatterns.everyKindOfKey')}>{KPI_KINDS.map((k) => <KpiTile key={k} kind={k} {...KIND_EXAMPLE[k]} testid={`pp-kpi-${k}`} />)}</KpiRow>
       </Section>
 
-      <span id="cards" />
-      <h2>{t('pagePatterns.overviewCards')}</h2>
+      <h2 id="cards" tabIndex={-1}>{t('pagePatterns.overviewCards')}</h2>
       <CardGrid testid="pp-cards">
-        <Card title={t('pagePatterns.topBillsByValue')} subtitle="This month" count={{ shown: 3, total: 12 }} viewAll="/bill/client-bills">
+        <Card title={t('pagePatterns.topBillsByValue')} subtitle={t('pagePatterns.exampleMonth')} count={{ shown: 3, total: 12 }} viewAll={canViewBills && billsEnabled ? '/bill/client-bills' : undefined} viewAllLabel={t('pagePatterns.openBills')}>
           <ol><li><strong>{t('pagePatterns.ra07')}</strong>{' '}{t('pagePatterns.n120Cr')}</li><li><strong>{t('pagePatterns.ra06')}</strong> ₹ 84.10 L</li><li><strong>{t('pagePatterns.ra05')}</strong> ₹ 62.00 L</li></ol>
         </Card>
         <Card title={t('pagePatterns.billingAgainstPlan')} subtitle="₹ lakh, cumulative"><Chart type="line" data={CHART} title={t('pagePatterns.billingAgainstPlan')} exportName="billing-against-plan" /></Card>
         <Card title={t('pagePatterns.nothingToShow')} subtitle="An empty card"><EmptyState compact title={t('pagePatterns.noBillsWaiting')} message="Bills that wait for certification appear here." /></Card>
       </CardGrid>
 
-      <Section title={t('pagePatterns.statusBadges')} description="Soft is the default; solid for the main status of a header, outline in a dense table, dot on a phone card." testid="pp-badges">
-        <span id="badges" />
+      <Section title={<span id="badges" tabIndex={-1}>{t('pagePatterns.statusBadges')}</span>} description="Soft is the default; solid for the main status of a header, outline in a dense table, dot on a phone card." testid="pp-badges">
         {['DRAFT', 'SUBMITTED', 'APPROVED', 'RETURNED', 'REJECTED', 'CANCELLED'].map((s) => <p key={s}>{BADGE_VARIANTS.map((v) => <span key={v}><StatusBadge status={s} variant={v} /> </span>)}<StatusBadge status={s} size="sm" /></p>)}
       </Section>
 
-      <Section title={t('pagePatterns.chartTheme')} description="Eight series colours (--ui-c1 … --ui-c8, from the design tokens), the legend below the chart, numbers the Indian way, and an empty state when there is nothing to draw." testid="pp-charts">
-        <span id="charts" />
+      <Section title={<span id="charts" tabIndex={-1}>{t('pagePatterns.chartTheme')}</span>} description="Eight series colours (--ui-c1 … --ui-c8, from the design tokens), the legend below the chart, numbers the Indian way, and an empty state when there is nothing to draw." testid="pp-charts">
         <Chart type="bar" data={CHART} title={t('pagePatterns.billingByMonth')} exportName="billing-by-month" />
         <Chart type="bar" data={{ categories: [], series: [] }} title={t('pagePatterns.billingByMonth')} />
       </Section>

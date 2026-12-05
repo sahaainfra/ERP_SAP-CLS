@@ -1,0 +1,11 @@
+.page-patterns :is(.ph-actions a, .ph-actions button, .ui-card-foot a, .ch-foot button, .ch-foot summary) {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+}
+.page-patterns .ui-card-foot a {
+  display: inline-flex;
+  align-items: center;
+}
+.page-patterns [tabindex="-1"] {
+  scroll-margin-block-start: var(--erp-target-large);
+}
