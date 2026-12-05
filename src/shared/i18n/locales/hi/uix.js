@@ -1,5 +1,6 @@
 // हिन्दी text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "sampleRequests.version": "संस्करण",
   "myExports.scope": "इस कंपनी में आपके नवीनतम 50 निर्यात कार्य, सबसे नए पहले।",
   "myExports.refresh": "निर्यात रीफ़्रेश करें",
   "myExports.cached": "ऑफ़लाइन। पिछली बार लोड किए गए निर्यात दिख रहे हैं। डाउनलोड करने के लिए फिर से कनेक्ट करें।",

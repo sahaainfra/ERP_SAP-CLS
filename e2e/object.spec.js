@@ -39,7 +39,7 @@ async function world(request, code) {
   return { company, make, project };
 }
 
-test('Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end', async ({ page, context, request }, info) => {
+test('T-01 Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end', async ({ page, context, request }, info) => {
   test.setTimeout(150_000);
   test.skip(info.project.name === 'mobile', 'the phone layout has its own test');
   const w = await world(request, 'OBJD');
@@ -115,7 +115,7 @@ test('Object Page: the header and the buttons follow the viewer; checklist, disc
   expect(accErrors).toEqual([]);
 });
 
-test('Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back', async ({ page, context, request }, info) => {
+test('FR-10 Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back', async ({ page, context, request }, info) => {
   test.setTimeout(150_000);
   test.skip(info.project.name === 'mobile', 'the desktop run covers the flow; the phone layout has its own test');
   const w = await world(request, 'OBJR');
@@ -201,7 +201,7 @@ test('T-04 the Object Page at phone width: no horizontal page scroll, tabs scrol
   expect(errors).toEqual([]);
 });
 
-test('Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states', async ({ page }, info) => {
+test('FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states', async ({ page }, info) => {
   const errors = watch(page);
   await open(page, 1, 'SYSADM', '/admin/design-system/object-page', pick(info, 'e2e-fb-d', 'e2e-fb-m'));
   await expect(page.getByRole('heading', { name: 'Object Page', exact: true })).toBeVisible();
@@ -234,4 +234,29 @@ test('Feedback components: toasts, banners, confirmation with a reason code, the
   await expect(page.getByTestId('correlation-id')).toHaveText('3f2c1a9e-7b44-4d51-9b58-0c2a6f1d9e10');
   await noOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test('FR-01 P068 opens a versioned request and returns keyboard focus from line files', async ({ page, request }, info) => {
+  const w = await world(request, 'SR' + info.project.name.slice(0, 3).toUpperCase());
+  const record = await w.make('Bridge reinforcement', 'field-maker');
+  await open(page, w.company, 'PM', '/admin/sample-requests?open=' + record.id, 'field-maker');
+  const header = page.getByTestId('op-header');
+  await expect(header).toContainText(record.docNo);
+  await page.evaluate(() => document.fonts.ready);
+  if (process.env.ROUTE_EVIDENCE) await page.screenshot({ path: process.env.ROUTE_EVIDENCE + '/p068-' + info.project.name + '.png' });
+  await expect(header).toContainText('Version: ' + record.version);
+  await page.getByRole('tab', { name: /^Lines/ }).click();
+  const files = page.getByRole('button', { name: 'Files of row TMT bar 12 mm' }).first();
+  await files.click();
+  await expect(page.locator('dialog:modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(files).toBeFocused();
+  await noOverflow(page);
+  const foreign = await request.get('/api/v1/ui/sample-requests/' + record.id, { headers: H('PM', 1, 'field-maker') });
+  expect([403, 404]).toContain(foreign.status());
+  await page.goto('/admin/sample-requests?open=999999999');
+  await page.getByRole('button', { name: /back to the list/i }).click();
+  await expect(page).toHaveURL(url => url.pathname === '/admin/sample-requests' && !url.search);
+  await expect(page.getByTestId('list-title')).toBeVisible();
 });
