@@ -33,4 +33,10 @@ Each cell links to the SUPADM capture and gives the percentage of pixels differi
 | dark | [4.71%](themes/admin-design-system-patterns-dark-360.png) | [4.00%](themes/admin-design-system-patterns-dark-768.png) | [3.66%](themes/admin-design-system-patterns-dark-1280.png) |
 | high-contrast | [5.38%](themes/admin-design-system-patterns-high-contrast-360.png) | [5.71%](themes/admin-design-system-patterns-high-contrast-768.png) | [5.09%](themes/admin-design-system-patterns-high-contrast-1280.png) |
 
-All nine captures exceeded the prior tolerance. Page-owner visual approval is pending.
+All nine captures exceeded the prior tolerance. The page owner approved these references on 2026-12-05.
+
+## Final verification
+
+All nine route tests passed across the three viewports. They compared the exact chart tables and CSV contents, checked both PNG filenames and signatures, exercised fragment bookmarks, keyboard focus and Back, and checked the real billing link with SYSADM and combined SYSADM/PM permissions. Separate password and MFA sign-ins returned to the page on phone and desktop.
+
+The chart accessibility, route crawl, low-bandwidth and offline-shell checks recorded seven passes and one configured viewport skip. All 20 broader accessibility and PWA checks passed, as did the 20 device, permission, design and chart unit checks. The production build, TypeScript, scoped ESLint and UI page audit passed. A fresh browser run matched all nine approved repository screenshots.
