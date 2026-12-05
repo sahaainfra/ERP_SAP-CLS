@@ -52,7 +52,9 @@ test('T-01 FR-01 owning and operating cost of a machine: depreciation (or the co
 });
 
 test('FR-01 FR-02 the monthly snapshot closes the cost per machine and announces the rates; KPIs: utilisation, availability, fuel an hour, idle cost, the tower', async () => {
-  const r = await ready(); const m = r.machine('EX-K', {}, 90); const month = plus(-35).slice(0, 7); for (let i = 40; i < 44; i += 1) r.log(m, plus(-i), { working_hrs: 8000, idle_hrs: 2000, breakdown_hrs: 0 });
+  const r = await ready(); const m = r.machine('EX-K', {}, 90); const month = plus(-41).slice(0, 7);
+  // four working days inside the month that is taken and inside the KPI window below (36 to 56 days ago), whatever day of the month the run falls on
+  for (const i of Array.from({ length: 21 }, (_, k) => 36 + k).filter((n) => plus(-n).startsWith(month)).slice(0, 4)) r.log(m, plus(-i), { working_hrs: 8000, idle_hrs: 2000, breakdown_hrs: 0 });
   const bad = await r.call(pmgr, 'POST', '/fleet/snapshots', { month: TODAY.slice(0, 7) }); assert.equal(bad.status, 400, 'a month is taken after it has ended'); assert.equal((await r.call(sup, 'POST', '/fleet/snapshots', { month })).status, 403);
   const s1 = await r.call(pmgr, 'POST', '/fleet/snapshots', { month }); assert.equal(s1.status, 201, JSON.stringify(s1.json)); assert.equal(s1.json.data.machines, 1); const again = await r.call(pmgr, 'POST', '/fleet/snapshots', { month }); assert.equal(again.status, 201); assert.equal(r.d.prepare('SELECT COUNT(*) AS n FROM plt_cost_snapshots').get().n, 1, 'one snapshot per machine and month');
   await r.drain(); const ev = r.events('plant.cost.rate_published'); assert.ok(ev.length >= 1); assert.equal(ev[0].assetCode, 'EX-K'); const sn = (await r.call(pmgr, 'GET', `/fleet/snapshots?equipmentId=${m.id}`)).json.data; assert.equal(sn[0].period, month);
