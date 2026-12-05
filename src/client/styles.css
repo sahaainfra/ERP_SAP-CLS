@@ -1423,3 +1423,17 @@ label.btn { position: relative; overflow: hidden; }
 .style-guide .contrast-failure-filter { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: 44px; }
 .style-guide .toolbar :is(button, select, input[type="search"]),
 .gallery .toolbar input[type="search"], .gallery .state .btn { min-height: 44px; }
+
+.my-drafts .drafts-inline-filters { display: contents; }
+.my-drafts .drafts-filter-trigger { display: none; }
+.my-drafts :is(.btn, select, input[type="search"]) { min-height: 44px; }
+.my-drafts .draft-check { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.my-drafts .drafts-select-page { display: none; }
+@media (max-width: 640px) {
+  .my-drafts .drafts-select-page { display: flex; align-items: center; gap: var(--erp-space-2); min-height: 44px; }
+}
+@media (max-width: 767px) {
+  .my-drafts .drafts-inline-filters { display: none; }
+  .my-drafts .drafts-filter-trigger { display: inline-flex; }
+  .my-drafts .drafts-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; margin: auto 0 0; }
+}

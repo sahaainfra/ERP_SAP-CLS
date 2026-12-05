@@ -19,12 +19,12 @@ export function useSavePreferences() {
 const idem = () => ({ headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
 const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null)).toString();
 
-export const useMyDrafts = ({ page = 1, pageSize = 25, q = '', sort = '-savedAt', formCode = '' } = {}) =>
-  useQuery({ queryKey: ['ui', 'drafts', page, pageSize, q, sort, formCode], queryFn: () => api.get(`/ui/drafts?${qs({ page, pageSize, q, sort, 'filter[formCode]': formCode })}`), retry: false, placeholderData: (prev) => prev });
-export async function fetchAllDrafts({ q = '', formCode = '' } = {}) {
+export const useMyDrafts = ({ scope, page = 1, pageSize = 25, q = '', sort = '-savedAt', formCode = '' } = {}) =>
+  useQuery({ queryKey: ['ui', 'drafts', scope, page, pageSize, q, sort, formCode], queryFn: () => api.get(`/ui/drafts?${qs({ page, pageSize, q, sort, 'filter[formCode]': formCode })}`), retry: false });
+export async function fetchAllDrafts({ q = '', formCode = '', sort = '-savedAt', signal } = {}) {
   const out = [];
-  for (let page = 1; page <= 50; page += 1) {
-    const r = await api.get(`/ui/drafts?${qs({ page, pageSize: 100, q, 'filter[formCode]': formCode })}`);
+  for (let page = 1; ; page += 1) {
+    const r = await api.get(`/ui/drafts?${qs({ page, pageSize: 100, q, sort, 'filter[formCode]': formCode })}`, { signal });
     out.push(...r.data);
     if (page >= r.meta.totalPages) break;
   }
