@@ -731,3 +731,43 @@ test('P100 team tasks: reconciled totals, IST date boundaries, drill-down, expor
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/tasks/team"]')).toHaveCount(0);
 });
+
+test('P101 routing proposal retains the draft and retries the same request', async ({ browser, request }, info) => {
+  const c = await company(request, 'P101' + info.project.name[0]);
+  await api(request, c, 'HRMGR', 'hr', 'post', '/iam/org/departments', { code: 'OPS', name: 'Operations', kind: 'DEPARTMENT' });
+  const path = '/admin/task-routing';
+  const page = await as(browser, info, c, 'HRMGR', 'hr', '/home');
+  await (await menu(page)).locator('a[href="/admin/task-routing"]').click();
+  const form = page.getByTestId('routing-form');
+  const submit = form.getByRole('button', { name: 'Send for approval' });
+  await expect(submit).toBeDisabled();
+  await form.getByRole('button', { name: 'Add a topic' }).click();
+  await submit.click();
+  await expect(form.getByLabel('Topic code')).toBeFocused();
+  await form.getByLabel('Topic code').fill('site.safety');
+  await form.getByLabel('Topic name').fill('Site safety');
+  await form.getByLabel('Reason for the change').fill('Assign site safety instructions');
+  const endpoint = '**/tsk/routing/changes';
+  const keys = [];
+  await page.route(endpoint, (route) => {
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try the proposal again' } } });
+    return route.continue();
+  });
+  await form.evaluate((el) => { el.requestSubmit(); el.requestSubmit(); });
+  await expect(form.getByRole('alert')).toContainText('Try the proposal again');
+  expect(keys).toHaveLength(1);
+  await expect(form.getByLabel('Topic name')).toHaveValue('Site safety');
+  await submit.click();
+  await expect(page.getByTestId('rm-pending')).toBeVisible();
+  expect(keys).toEqual([expect.any(String), keys[0]]);
+  const emp = await as(browser, info, c, 'EMP', 'requester', path);
+  await expect(emp.getByText('tsk.routing.view').first()).toBeVisible();
+  await expect((await menu(emp)).locator('a[href="/admin/task-routing"]')).toHaveCount(0);
+  const flag = await request.patch('/api/v1/core/feature-flags/ff.eng.p0408', {
+    headers: H('SYSADM', c, 'admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify task routing access' },
+  });
+  expect(flag.ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+});

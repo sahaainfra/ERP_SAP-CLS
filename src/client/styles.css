@@ -1455,3 +1455,7 @@ label.btn { position: relative; overflow: hidden; }
 
 .submissions :is(.btn, select, input, th a) { min-height: var(--erp-target-min); }
 .submissions th a { display: inline-flex; align-items: center; }
+
+[data-testid="routing-matrix"] :is(.btn, select, input:not([type="checkbox"]), label:has(input[type="checkbox"])) { min-height: var(--erp-target-min); }
+[data-testid="routing-form"] fieldset { min-inline-size: 0; }
+[data-testid="routing-form"] .field { max-width: 100%; }

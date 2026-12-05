@@ -13,7 +13,7 @@ export const useTaskCounts = (scope) => useQuery({ queryKey: [...TSK, 'counts', 
 export const useTask = (id) => useQuery({ queryKey: [...TSK, 'task', id], queryFn: () => unwrap(api.get(`${B}/tasks/${id}`)), enabled: Boolean(id), retry: false });
 export const useRoutePreview = (q, enabled) => useQuery({ queryKey: [...TSK, 'route', q], queryFn: () => unwrap(api.get(`${B}/tasks/route?${qs(q)}`)), enabled, retry: false, placeholderData: (prev) => prev });
 export const useTeamDashboard = (filters) => useQuery({ queryKey: [...TSK, 'dashboard', filters], queryFn: () => unwrap(api.get(`${B}/dashboard?${qs(filters)}`)), retry: false });
-export const useRouting = () => useQuery({ queryKey: [...TSK, 'routing'], queryFn: () => unwrap(api.get(`${B}/routing`)), retry: false });
+export const useRouting = (scope) => useQuery({ queryKey: [...TSK, 'routing', scope], queryFn: () => unwrap(api.get(`${B}/routing`)), retry: false });
 export const tasksUrl = (format, filters) => `/api/v1${B}/tasks/export?${qs({ ...filters, format })}`;
 export { authHeaders };
 
@@ -30,4 +30,4 @@ export const useTaskComment = () => useWrite(({ id, body }) => unwrap(api.post(`
 export const useTaskChecklist = () => useWrite(({ id, ...body }) => unwrap(api.post(`${B}/tasks/${id}/checklist`, body, idem())));
 export const useTaskDepend = () => useWrite(({ id, ...body }) => unwrap(api.post(`${B}/tasks/${id}/dependencies`, body, idem())));
 export const useTaskPeople = () => useWrite(({ id, ...body }) => unwrap(api.put(`${B}/tasks/${id}/people`, body, idem())));
-export const useProposeRouting = () => useWrite((body) => unwrap(api.post(`${B}/routing/changes`, body, idem())));
+export const useProposeRouting = () => useWrite(({ key, ...body }) => unwrap(api.post(`${B}/routing/changes`, body, idem(key))));
