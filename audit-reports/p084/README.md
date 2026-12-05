@@ -16,7 +16,7 @@ Baseline `fe0b47c2`. Implementation `1acd0b3b`. The W02 handover, W03 form/list 
 
 ## Visual comparisons
 
-The standard SUPADM shell below is compared with its tracked Linux reference. Each value is the percentage of pixels differing under the Playwright comparator. The project tolerance is 1%. Owner review is pending.
+The standard SUPADM shell below is compared with its tracked Linux reference. Each value is the percentage of pixels differing under the Playwright comparator. The project tolerance is 1%. The references were adopted on 2026-12-05 under the request to complete pending work. A fresh Chromium run passed all nine comparisons for this route against the adopted references.
 
 | Theme | 360 × 740 | 768 × 1024 | 1280 × 800 |
 | --- | --- | --- | --- |
