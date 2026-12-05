@@ -45,6 +45,7 @@ export function ConversationList({ activeId, onOpen, filters, setFilters, sessio
       <div className="toolbar" role="group" aria-label={t('chat.show')}>
         {VIEWS.map(([k]) => <button key={k} type="button" className={`lr-chip${filters.view === k ? ' is-on' : ''}`} aria-pressed={filters.view === k} onClick={() => setFilters({ ...filters, view: k })}>{t(`chat.view.${k}`)}{k === 'unread' && d?.counts.unread ? ` (${d.counts.unread})` : ''}</button>)}
       </div>
+      {d && filters.view !== 'starred' && <p className="muted small msg-totals" role="status" data-testid="msg-totals">{t('chat.totals', { all: d.counts.all, unread: d.counts.unread })}{d.total > d.rows.length ? ` ${t('chat.firstShown', { shown: d.rows.length, total: d.total })}` : ''}</p>}
       <SearchFilters filters={sf} setFilters={setSf} />
       {filters.view === 'starred' ? <StarredList onOpen={onOpen} /> : <SearchResults filters={{ q: filters.q, ...sf }} onOpen={onOpen} />}
       {filters.view !== 'starred' && q.isPending && <Skeleton label={t('chat.loadingConversations')} rows={4} />}

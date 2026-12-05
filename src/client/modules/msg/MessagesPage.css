@@ -1,0 +1,10 @@
+/* P122: the list's filters and actions reach the 44px target; the rest of the Messages look is unchanged */
+.msg-app .msg-pane-list :is(button, input, select),
+.msg-app .ph :is(button, a) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+.msg-app .msg-totals {
+  margin: var(--erp-space-1) 0;
+}

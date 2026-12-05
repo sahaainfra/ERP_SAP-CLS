@@ -351,6 +351,8 @@ export default {
   "chat.show": "Show",
   "chat.loadingConversations": "Loading conversations",
   "chat.noConversationMatches": "No conversation matches",
+  "chat.totals": "{all} conversations you are in, {unread} with unread messages.",
+  "chat.firstShown": "The {shown} most recent of {total} are listed; search to find the others.",
   "chat.noConversationsYet": "No conversations yet",
   "chat.startOneWithThe": "Start one with the New button: a person, a group, a project or a record.",
   "chat.tryAnotherFilter": "Try another filter.",
