@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ConfirmDialog } from '../../platform/feedback/Dialogs.jsx';
@@ -9,6 +9,8 @@ import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx
 import { Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from './common.js';
 import Variants from './Variants.jsx';
+import './ProtocolPages.css';
+import { useLayout, useOnline } from '../../platform/device/layout.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 
@@ -64,30 +66,51 @@ export default function ExceptionsPage({ session }) {
   usePageTitle(t('exceptions.exceptionsRegister'));
   const sp = useSearch();
   const open = Number(sp.get('open')) || null;
-  const [filters, setFilters] = useState({ ...EMPTY, status: sp.get('status') ?? '', control: sp.get('control') ?? '', emergency: sp.get('emergency') ?? '' });
-  const [page, setPage] = useState(1);
+  const filters = Object.fromEntries(Object.entries(EMPTY).map(([key, fallback]) => [key, sp.get(key) ?? fallback]));
+  const requestedPage = Number(sp.get('page'));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const online = useOnline();
+  const phone = useLayout() === 'phone';
+  const filterDialog = useRef(null);
+  const [exporting, setExporting] = useState('');
+  const [exportError, setExportError] = useState('');
   const [notice, setNotice] = useState('');
   const list = useExceptions({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
   const data = list.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
-  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
+  const listUrl = (values, number, record) => {
+    const params = new URLSearchParams();
+    for (const key of Object.keys(EMPTY)) {
+      if (values[key] && values[key] !== EMPTY[key]) params.set(key, values[key]);
+    }
+    if (number > 1) params.set('page', String(number));
+    if (record) params.set('open', String(record));
+    return '/controls/exceptions' + (params.size ? '?' + params : '');
+  };
+  const replaceList = (values, number) => {
+    window.history.replaceState(window.history.state, '', listUrl(values, number, open));
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+  const set = patch => replaceList({ ...filters, ...patch }, 1);
   const download = async (format) => {
-    const res = await fetch(exportUrl(format, { status: filters.status, control: filters.control, projectId: filters.projectId, q: filters.q }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
-    if (!res.ok) { setNotice('The export could not be prepared.'); return; }
-    const url = URL.createObjectURL(await res.blob());
-    Object.assign(document.createElement('a'), { href: url, download: `exceptions.${format}` }).click();
-    URL.revokeObjectURL(url);
-    setNotice('');
+    if (!online || exporting) return;
+    setExporting(format);
+    setExportError('');
+    try {
+      const res = await fetch(exportUrl(format, filters), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      try {
+        Object.assign(document.createElement('a'), { href: url, download: `exceptions.${format}` }).click();
+      } finally { URL.revokeObjectURL(url); }
+    } catch {
+      setExportError(t('exceptions.exportFailed'));
+    } finally { setExporting(''); }
   };
   if (list.error?.status === 403) return <NoPermission what="the exceptions" permission="eng.pcs.raise" />;
-  const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY);
-  return (
-    <section aria-labelledby="ex-title" data-testid="exceptions">
-      <PageHeader id="ex-title" title={t('exceptions.exceptionsRegister')} subtitle={t('exceptions.requestsToGoAhead')} />
-      {notice && <p role="status" className="notice" data-testid="ex-notice">{notice}</p>}
-      {open && <Detail key={open} id={open} session={session} setNotice={setNotice} onClose={() => navigateTo('/controls/exceptions', { force: true })} />}
-      {data && <ul className="srch-meta" aria-label={t('exceptions.totals')} data-testid="ex-totals"><li><strong>{data.total}</strong>{' '}{t('exceptions.exceptionS')}</li><li>{t('exceptions.valueAtRisk')}{' '}<strong>₹{Number(data.valueAtRisk).toLocaleString('en-IN')}</strong></li></ul>}
-      <form className="srch-form" role="search" aria-label={t('exceptions.filterTheExceptions')} onSubmit={(e) => e.preventDefault()}>
+  const filtered = Object.keys(EMPTY).some(key => filters[key] !== EMPTY[key]);
+  const filterForm = (
+    <form className="srch-form" role="search" aria-label={t('exceptions.filterTheExceptions')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('exceptions.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{t('exceptions.anyStatus')}</option><option value="OPEN">{t('exceptions.openNotDecidedOr')}</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{t('exceptions.control')}</span><select value={filters.control} onChange={(e) => set({ control: e.target.value })}><option value="">{t('exceptions.allControls')}</option>{(data?.controls ?? []).map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
         <label className="field"><span>{t('exceptions.project')}</span><select value={filters.projectId} onChange={(e) => set({ projectId: e.target.value })}><option value="">{t('exceptions.allProjects')}</option>{(data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></label>
@@ -97,11 +120,27 @@ export default function ExceptionsPage({ session }) {
         <label className="field"><span>{t('exceptions.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
         {filtered && <button type="button" className="btn" onClick={() => set(EMPTY)}>{t('exceptions.clearFilters')}</button>}
       </form>
-      <Variants list="pcs.exceptions" filters={filters} empty={EMPTY} apply={(f) => { setFilters(f); setPage(1); }} />
+  );
+  return (
+    <section className="protocol-page" aria-labelledby="ex-title" data-testid="exceptions">
+      <PageHeader id="ex-title" title={t('exceptions.exceptionsRegister')} subtitle={t('exceptions.requestsToGoAhead')} />
+      {notice && <p role="status" className="notice" data-testid="ex-notice">{notice}</p>}
+      {open && <Detail key={open} id={open} session={session} setNotice={setNotice} onClose={() => navigateTo(listUrl(filters, page), { force: true })} />}
+      {data && <ul className="srch-meta" aria-label={t('exceptions.totals')} data-testid="ex-totals"><li><strong>{data.total}</strong>{' '}{t('exceptions.exceptionS')}</li><li>{t('exceptions.valueAtRisk')}{' '}<strong>₹{Number(data.valueAtRisk).toLocaleString('en-IN')}</strong></li></ul>}
+      {phone ? <>
+        <button type="button" className="btn" aria-haspopup="dialog" onClick={() => filterDialog.current.showModal()}>{t('exceptions.filterTheExceptions')}</button>
+        <dialog ref={filterDialog} className="protocol-filters" aria-label={t('exceptions.filterTheExceptions')}>
+          {filterForm}
+          <button type="button" className="btn" onClick={() => filterDialog.current.close()}>{t('exceptions.close')}</button>
+        </dialog>
+      </> : filterForm}
+      <Variants list="pcs.exceptions" filters={filters} empty={EMPTY} apply={f => replaceList(f, 1)} />
+      <p className="muted" role="status">{exporting ? t('exceptions.exporting') : t('exceptions.exportLimit')}</p>
+      {exportError && <p role="alert" className="error">{exportError}</p>}
       <div className="srch-tools">
-        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{t('exceptions.exportXlsx')}</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>{t('exceptions.exportCsv')}</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>{t('exceptions.exportPdf')}</button>
+        <button type="button" className="btn" disabled={!online || Boolean(exporting)} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{t('exceptions.exportXlsx')}</button>
+        <button type="button" className="btn" disabled={!online || Boolean(exporting)} onClick={() => download('csv')}>{t('exceptions.exportCsv')}</button>
+        <button type="button" className="btn" disabled={!online || Boolean(exporting)} onClick={() => download('pdf')}>{t('exceptions.exportPdf')}</button>
         <Link to="/controls/dashboard">{t('exceptions.controlsDashboard')}</Link>
       </div>
       {list.isPending && <Skeleton label={t('exceptions.loadingTheExceptions')} rows={4} />}
@@ -114,7 +153,7 @@ export default function ExceptionsPage({ session }) {
             <thead><tr><th>{t('exceptions.exception')}</th><th>{t('exceptions.control')}</th><th>{t('exceptions.for')}</th><th className="num">{t('exceptions.valueAtRisk')}</th><th>{t('exceptions.status')}</th><th>{t('exceptions.raisedBy')}</th><th className="num">{t('exceptions.ageDays')}</th></tr></thead>
             <tbody>{data.rows.map((r) => (
               <tr key={r.id} data-testid={`ex-row-${r.id}`}>
-                <th scope="row" data-label="Exception"><Link to={`/controls/exceptions?open=${r.id}`}>{r.no}</Link>{r.emergency && <><br /><span className="small">{t('exceptions.emergency')}{r.overdue ? t('exceptions.overdue') : ''}</span></>}</th>
+                <th scope="row" data-label="Exception"><Link to={listUrl(filters, page, r.id)}>{r.no}</Link>{r.emergency && <><br /><span className="small">{t('exceptions.emergency')}{r.overdue ? t('exceptions.overdue') : ''}</span></>}</th>
                 <td data-label="Control"><code>{r.control}</code></td><td data-label="For">{r.entityRef ?? `${r.entity} ${r.entityId}`}</td><td className="num" data-label="Value at risk">{r.valueText}</td>
                 <td data-label="Status"><StatusBadge status={STATUS[r.status][0]} label={STATUS[r.status][1]} /></td><td data-label="Raised by">{r.raisedBy}</td><td className="num" data-label="Age (days)">{r.ageDays}</td>
               </tr>))}</tbody>
@@ -122,7 +161,7 @@ export default function ExceptionsPage({ session }) {
         </div>
       ))}
       <div className="pager"><span>{data?.total ?? 0}{' '}{t('exceptions.exceptionSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('exceptions.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('exceptions.next')}</button></div>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => replaceList(filters, page - 1)}>{t('exceptions.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => replaceList(filters, page + 1)}>{t('exceptions.next')}</button></div>
     </section>
   );
 }

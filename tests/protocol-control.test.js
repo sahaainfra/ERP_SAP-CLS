@@ -253,6 +253,8 @@ test('FR-01 FR-04 the registry: a control written as data, reason codes with a c
   assert.ok((await api.call('GET', `/api/v1/ui/reason-codes?for=reverse`, as('PM', 'pm9', '2'))).json.data.some((c) => c.code === 'DUPLICATE_ENTRY'));
   const stale = await api.call('PUT', `${P}/reason-codes`, { ...sys, headers: key('r'), body: { actionType: 'reverse', code: 'WRONG_GST', label: 'Wrong GST', version: 99 } });
   assert.equal(stale.status, 409);
+  const duplicate = await api.call('POST', `${P}/reason-codes`, { ...sys, headers: key('r'), body: { actionType: 'reverse', code: 'WRONG_GST', label: 'Accidental duplicate', version: 0 } });
+  assert.equal(duplicate.status, 409);
   await api.close();
 });
 
@@ -283,6 +285,11 @@ test('AC-04 FR-07 who sees and does what: exceptions are private to those who ra
   const b = await api.call('POST', `${P}/exceptions`, { ...pd, headers: k, body: { controlCode: 'CP-ENG-01', entity: 'sample_doc', entityId: String(d2.id), reasonCode: 'ONE_TIME', justification: 'The same request sent twice by a flaky phone connection.' } });
   assert.deepEqual([a.status, b.status, a.json.data.id === b.json.data.id], [201, 201, true]);
   assert.equal(api.db.prepare('SELECT COUNT(*) AS n FROM pcs_exceptions').get().n, 2);
+  // Project options follow the same visibility as the exceptions in the register.
+  const project = api.db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (1, 'EX_SCOPE', 'Exception project', 'BUILDING', 'ACTIVE')").run().lastInsertRowid;
+  api.db.prepare('UPDATE pcs_exceptions SET project_id=? WHERE id=?').run(project, ex.id);
+  assert.deepEqual((await api.call('GET', `${P}/exceptions`, sk)).json.data.projects, []);
+  assert.ok((await api.call('GET', `${P}/exceptions`, pd)).json.data.projects.some(p => p.code === 'EX_SCOPE'));
   // the dashboard and the export
   const dash = (await api.call('GET', `${P}/dashboard`, aud)).json.data;
   assert.equal(dash.tiles.open, 0, 'drafts are not open approvals');
@@ -292,6 +299,16 @@ test('AC-04 FR-07 who sees and does what: exceptions are private to those who ra
   assert.equal(csv.status, 200);
   assert.match(csv.buffer.toString('utf8'), /EXC-00001/);
   assert.equal((await api.raw('GET', `${P}/exceptions/export?format=pdf`, aud)).status, 200);
+  const filteredCsv = async (query, actor = aud) => {
+    const response = await api.raw('GET', `${P}/exceptions/export?format=csv&${query}`, actor);
+    assert.equal(response.status, 200);
+    return response.buffer.toString('utf8').match(/EXC-\d+/g) ?? [];
+  };
+  assert.deepEqual(await filteredCsv('sort=oldest&emergency=false'), [ex.no, a.json.data.no]);
+  assert.deepEqual(await filteredCsv('sort=newest'), [a.json.data.no, ex.no]);
+  assert.deepEqual(await filteredCsv('minValue=900001'), []);
+  assert.deepEqual(await filteredCsv('emergency=true'), []);
+  assert.deepEqual(await filteredCsv('sort=value', sk), []);
   // the flag
   api.db.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.eng.p0404'").run();
   await api.close();

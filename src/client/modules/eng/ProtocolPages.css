@@ -1,0 +1,22 @@
+.protocol-page :is(.btn, select, input:not([type="checkbox"]), .check, a) {
+  min-block-size: var(--erp-target-min);
+}
+
+.protocol-page :is(.check, a) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.protocol-page :is(td, th, .field) {
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+
+.protocol-filters {
+  margin-block: auto 0;
+  inline-size: 100%;
+  max-block-size: 85dvh;
+  box-sizing: border-box;
+  color: var(--erp-color-text-primary);
+  background: var(--erp-color-bg-surface);
+}
