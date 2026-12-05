@@ -1,0 +1,18 @@
+:is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"]) :is(.btn, select, input:not([type="checkbox"]), .check, a) {
+  min-height: max(44px, var(--erp-target-min));
+}
+
+:is([aria-labelledby="me-title"], [aria-labelledby="al-title"], [aria-labelledby="as-title"]) :is(.check, a) {
+  display: inline-flex;
+  align-items: center;
+}
+
+:is([aria-labelledby="me-title"], [aria-labelledby="as-title"]) fieldset {
+  min-inline-size: 0;
+}
+
+.matrix-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}

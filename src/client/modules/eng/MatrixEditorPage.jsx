@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import './ApprovalForms.css';
+import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ConfirmDialog } from '../../platform/feedback/Dialogs.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -74,31 +75,31 @@ export default function MatrixEditorPage({ session }) {
   const save = useSaveMatrix();
   const activate = useActivateMatrix();
   const remove = useDeleteMatrix();
-  const [form, setForm] = useState(null);
+  const [draft, setDraft] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const [checks, setChecks] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [from, setFrom] = useState(todayIst(Date.now() + 86_400_000));
-  const [dirty, setDirty] = useState(false);
+  const dirty = Boolean(draft && draft.id === id);
   const [compareWith, setCompareWith] = useState('');
   useUnsavedGuard(dirty);
   const m = query.data;
   const history = useMatrixHistory(m?.docType);
   const compare = useMatrixCompare(compareWith, m?.id);
-  useEffect(() => { if (m) setForm({ name: m.name, rules: m.rules }); }, [m?.id, m?.rowVersion]);
+  const form = dirty ? draft : m;
   const editable = Boolean(m && can(session, 'eng.matrix.manage') && ['DRAFT', 'REJECTED'].includes(m.status));
-  const change = (patch) => { setDirty(true); setChecks(null); setForm((f) => ({ ...f, ...patch })); };
+  const change = (patch) => { setNotice(''); setChecks(null); setDraft({ ...form, ...patch }); };
   const setRule = (i, p) => change({ rules: form.rules.map((r, k) => (k === i ? { ...r, ...p } : r)) });
   if (!id) return <section aria-labelledby="me-title"><PageHeader id="me-title" title={t('matrixEditor.matrixRuleEditor')} /><EmptyState title={t('matrixEditor.noVersionChosen')} message="Open a version from the approval matrix, or make a new version of a document type there." action={{ label: 'Open the approval matrix', onClick: () => navigateTo('/admin/approval-matrix') }} /></section>;
   if (query.error?.status === 403) return <NoPermission what="the approval matrix" permission="eng.matrix.view" />;
-  const body = () => ({ id, name: form.name, rules: form.rules.map(({ id: _i, version: _v, ...r }) => r), version: m.rowVersion });
-  const doSave = () => save.mutateAsync(body()).then(() => { setDirty(false); setNotice('Saved.'); setError(null); return true; }).catch((e) => { setError(errorInfo(e)); return false; });
+  const body = () => ({ id, name: form.name, rules: form.rules.map(({ id: _i, version: _v, ...r }) => r), version: form.rowVersion });
+  const doSave = () => save.mutateAsync(body()).then(() => { setDraft(null); setNotice('Saved.'); setError(null); return true; }).catch((e) => { setError(errorInfo(e)); return false; });
   const check = async () => { if (dirty && !(await doSave())) return; try { setChecks(await validateMatrix(id)); } catch (e) { setError(errorInfo(e)); } };
   const request = async () => {
     if (dirty && !(await doSave())) throw new Error('not saved');
     const out = await activate.mutateAsync({ id, effectiveFrom: from });
-    setDirty(false);
+    setDraft(null);
     setConfirm(null);
     navigateTo(`/workflow/instance?id=${out.instance.id}`, { force: true });
   };
@@ -114,7 +115,8 @@ export default function MatrixEditorPage({ session }) {
           {!editable && <p className="notice" role="note">{m.status === 'PENDING' ? t('matrixEditor.thisVersionWaitsFor') : t('matrixEditor.aVersionInForce')}</p>}
           {notice && <p role="status" className="notice" data-testid="me-notice">{notice}</p>}
           {error && <div role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{t('matrixEditor.correlationId')}{' '}<code>{error.correlationId}</code></p>}{Object.entries(error.fields ?? {}).map(([k, v]) => <p key={k} className="small">{k}: {v}</p>)}</div>}
-          <form onSubmit={(e) => { e.preventDefault(); doSave(); }} aria-label={t('matrixEditor.rules')} noValidate>
+          <form onSubmit={(e) => { e.preventDefault(); if (editable && dirty && !save.isPending) doSave(); }} aria-label={t('matrixEditor.rules')} aria-busy={save.isPending} noValidate>
+            <fieldset className="matrix-fields" disabled={save.isPending}>
             <Field label={t('matrixEditor.nameOfThisVersion')} name="name" error={error}><input value={form.name} disabled={!editable} maxLength={120} onChange={(e) => change({ name: e.target.value })} /></Field>
             <h2>{t('matrixEditor.rules')}</h2>
             <p className="muted small">{t('matrixEditor.theRulesAreRead')}</p>
@@ -134,12 +136,13 @@ export default function MatrixEditorPage({ session }) {
             {editable && (
               <div className="actions">
                 <label className="field"><span>{t('matrixEditor.takesEffectFrom')}</span><input type="date" value={from} min={todayIst()} onChange={(e) => setFrom(e.target.value)} /></label>
-                <button type="submit" className="btn" disabled={save.isPending}>{t('matrixEditor.saveDraft')}</button>
+                <button type="submit" className="btn" disabled={!dirty || save.isPending}>{t('matrixEditor.saveDraft')}</button>
                 <button type="button" className="btn" onClick={check}>{t('matrixEditor.checkForGaps')}</button>
                 <button type="button" className="btn btn-primary" onClick={() => setConfirm('activate')}>{t('matrixEditor.requestActivation')}</button>
                 <button type="button" className="btn btn-danger" onClick={() => setConfirm('delete')}>{t('matrixEditor.deleteThisDraft')}</button>
               </div>
             )}
+            </fieldset>
           </form>
           {checks && (
             <div className={checks.ok ? 'notice' : 'state state-error'} role="status" data-testid="me-checks">
@@ -161,7 +164,7 @@ export default function MatrixEditorPage({ session }) {
         </>
       )}
       <ConfirmDialog open={confirm === 'activate'} title={t('matrixEditor.requestActivationOfThis')} text="The rules are checked for gaps and sent to the approval chain. From the date you choose the new documents of this type are routed by them." confirmLabel="Request activation" onConfirm={request} onCancel={() => setConfirm(null)} />
-      <ConfirmDialog open={confirm === 'delete'} title={t('matrixEditor.deleteThisDraft2')} text="The draft is removed. Versions that were in force are never deleted." confirmLabel="Delete" danger onConfirm={async () => { await remove.mutateAsync(id); setDirty(false); setConfirm(null); navigateTo('/admin/approval-matrix', { force: true }); }} onCancel={() => setConfirm(null)} />
+      <ConfirmDialog open={confirm === 'delete'} title={t('matrixEditor.deleteThisDraft2')} text="The draft is removed. Versions that were in force are never deleted." confirmLabel="Delete" danger onConfirm={async () => { await remove.mutateAsync(id); setDraft(null); setConfirm(null); navigateTo('/admin/approval-matrix', { force: true }); }} onCancel={() => setConfirm(null)} />
     </section>
   );
 }

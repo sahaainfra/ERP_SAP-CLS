@@ -1,6 +1,7 @@
+import './ApprovalForms.css';
 import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { NoPermission } from '../../platform/feedback/states.jsx';
+import { ErrorState, NoPermission } from '../../platform/feedback/states.jsx';
 import { simulate, useMatrixHistory, useMatrixList } from '../../platform/workflow/api.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from './common.js';
@@ -23,13 +24,18 @@ export default function ApprovalSimulatorPage() {
   const [projectId, setProjectId] = useState('');
   const [date, setDate] = useState(todayIst());
   const [rows, setRows] = useState([{ key: 'amount', value: '' }]);
+  const inputKey = JSON.stringify([docType, matrixId, projectId, date, rows]);
+  const [submittedKey, setSubmittedKey] = useState(null);
   const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+  const [failure, setError] = useState(null);
+  const error = submittedKey === inputKey ? failure : null;
   const [busy, setBusy] = useState(false);
   const versions = useMatrixHistory(docType);
   if (types.error?.status === 403) return <NoPermission what="the approval simulator" permission="eng.matrix.view" />;
   const run = async (e) => {
     e.preventDefault();
+    setSubmittedKey(inputKey);
+    setResult(null);
     setBusy(true);
     setError(null);
     try {
@@ -41,7 +47,9 @@ export default function ApprovalSimulatorPage() {
   return (
     <section aria-labelledby="as-title" data-testid="approval-simulator">
       <PageHeader id="as-title" title={tt('approvalSimulator.approvalSimulator')} subtitle={tt('approvalSimulator.describeADocumentBy')} />
-      <form onSubmit={run} aria-label={tt('approvalSimulator.simulateAnApproval')} className="form-grid">
+      {types.isError && <ErrorState title={tt('approvalSimulator.documentType')} error={types.error} onRetry={() => types.refetch()} />}
+      {versions.isError && <ErrorState title={tt('approvalSimulator.versionToTry')} error={versions.error} onRetry={() => versions.refetch()} />}
+      <form aria-busy={busy} onSubmit={run} aria-label={tt('approvalSimulator.simulateAnApproval')} className="form-grid">
         <Field label={tt('approvalSimulator.documentType')} name="docType" error={error}>
           <select required value={docType} onChange={(e) => { setDocType(e.target.value); setMatrixId(''); setResult(null); }}><option value="">{tt('approvalSimulator.chooseADocumentType')}</option>{(types.data?.docTypes ?? []).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select>
         </Field>
@@ -63,7 +71,7 @@ export default function ApprovalSimulatorPage() {
         <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy || !docType}>{tt('approvalSimulator.showTheChain')}</button></div>
       </form>
       {error && <div role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{tt('approvalSimulator.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
-      {result && (
+      {submittedKey === inputKey && result && (
         <section aria-labelledby="as-result" data-testid="as-result">
           <h2 id="as-result">{tt('approvalSimulator.theChain')}</h2>
           {!result.found && <p className="notice" role="note">{result.message}</p>}
