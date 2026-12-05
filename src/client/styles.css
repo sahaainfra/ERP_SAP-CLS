@@ -1437,3 +1437,8 @@ label.btn { position: relative; overflow: hidden; }
   .my-drafts .drafts-filter-trigger { display: inline-flex; }
   .my-drafts .drafts-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; height: auto; max-height: 90dvh; inset: auto 0 0; margin: 0; border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0; }
 }
+
+@media (pointer: coarse) {
+  .workflow-editor :is(.btn, select, input:not([type="checkbox"]), .check) { min-height: 44px; }
+  .workflow-editor .check { display: flex; align-items: center; }
+}

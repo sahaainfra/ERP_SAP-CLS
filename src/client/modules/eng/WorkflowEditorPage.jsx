@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ConfirmDialog } from '../../platform/feedback/Dialogs.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -60,7 +60,7 @@ function StepFields({ step, i, count, set, move, remove, options, disabled, erro
       {decides && (
         <div className="form-grid">
           <label className="check"><input type="checkbox" checked={step.requireAttachment} onChange={(e) => set({ requireAttachment: e.target.checked })} />{' '}{t('workflowEditor.theApproverMustAttach')}</label>
-          <Field label={t('workflowEditor.checklistOneItemPer')} name={`steps.${i}.checklist`} error={error} hint="Every item must be ticked before the approver approves."><textarea rows="2" value={step.checklist.join('\n')} onChange={(e) => set({ checklist: e.target.value.split('\n').map((l) => l.trim()).filter(Boolean) })} /></Field>
+          <Field label={t('workflowEditor.checklistOneItemPer')} name={`steps.${i}.checklist`} error={error} hint="Every item must be ticked before the approver approves."><textarea rows="2" value={step.checklist.join('\n')} onChange={(e) => set({ checklist: e.target.value.split('\n') })} /></Field>
         </div>
       )}
       <div className="wf-inline">
@@ -85,42 +85,76 @@ function StepFields({ step, i, count, set, move, remove, options, disabled, erro
 }
 
 export default function WorkflowEditorPage({ session }) {
+  const id = Number(useSearch().get('id')) || null;
+  return <Editor key={id} id={id} session={session} />;
+}
+
+function Editor({ session, id }) {
   const t = useT('eng');
   usePageTitle(t('workflowEditor.workflowDefinitionEditor'));
-  const id = Number(useSearch().get('id')) || null;
   const query = useDefinition(id);
   const options = useDefinitionOptions();
   const save = useSaveDefinition();
   const activate = useActivate();
   const remove = useDeleteDefinition();
-  const [form, setForm] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [saved, setSaved] = useState(null);
+  const summary = useRef(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const [confirm, setConfirm] = useState(null);
-  const [dirty, setDirty] = useState(false);
-  useUnsavedGuard(dirty);
+  useUnsavedGuard(Boolean(draft));
   const [compareWith, setCompareWith] = useState('');
-  const def = query.data;
+  const def = saved && query.data && saved.rowVersion > query.data.rowVersion ? saved : query.data;
+  const form = draft ?? def;
   const versions = useDefinitions({ docType: def?.docType ?? '', limit: 100 });
   const compare = useCompare(compareWith, def?.id);
-  useEffect(() => { if (def) setForm({ name: def.name, settings: def.settings, steps: def.steps }); }, [def?.id, def?.rowVersion]);
+  useEffect(() => {
+    if (error && !confirm) summary.current?.focus();
+  }, [error, confirm]);
   const editable = Boolean(def && can(session, 'eng.workflow.define') && ['DRAFT', 'REJECTED'].includes(def.status));
-  const change = (patch) => { setDirty(true); setForm((f) => ({ ...f, ...patch })); };
+  const busy = save.isPending || activate.isPending || remove.isPending;
+  const change = (patch) => { setNotice(''); setDraft({ ...form, ...patch }); };
   const setStep = (i, patch) => change({ steps: form.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const preview = useMemo(() => form?.steps.map((s) => ({ ...s, notify: s.notify ?? [] })) ?? [], [form]);
   if (!id) return <section aria-labelledby="we-title"><PageHeader id="we-title" title={t('workflowEditor.workflowDefinitionEditor')} /><EmptyState title={t('workflowEditor.noDefinitionChosen')} message="Open a definition from the list, or make a new version of a document type there." action={{ label: 'Open the workflow definitions', onClick: () => navigateTo('/admin/workflows') }} /></section>;
   if (query.error?.status === 403) return <NoPermission what="the workflow definitions" permission="eng.workflow.view" />;
-  const body = () => ({ docType: def.docType, name: form.name, settings: form.settings, steps: form.steps });
-  const doSave = () => save.mutateAsync({ id, definition: body(), version: def.rowVersion }).then(() => { setDirty(false); setNotice('Saved.'); setError(null); return true; }).catch((e) => { setError(errorInfo(e)); return false; });
+  const doSave = async () => {
+    if (!editable || busy) return false;
+    const definition = {
+      docType: def.docType, name: form.name, settings: form.settings,
+      steps: form.steps.map(step => ({ ...step, checklist: step.checklist.map(line => line.trim()).filter(Boolean) })),
+    };
+    setNotice('');
+    try {
+      const result = await save.mutateAsync({ id, definition, version: form.rowVersion });
+      setSaved(result);
+      setDraft(null);
+      setNotice(t('workflowEditor.saved'));
+      setError(null);
+      return true;
+    } catch (e) {
+      setConfirm(null);
+      setError({ ...errorInfo(e), conflict: e.status === 409 });
+      return false;
+    }
+  };
+  const reload = async () => {
+    const result = await query.refetch({ throwOnError: true });
+    setSaved(result.data);
+    setDraft(null);
+    setError(null);
+    setNotice('');
+    setConfirm(null);
+  };
   const request = async () => {
-    if (!(await doSave())) throw new Error('not saved');
+    if (!(await doSave())) return;
     const out = await activate.mutateAsync(id);
-    setDirty(false);
     setConfirm(null);
     navigateTo(`/workflow/instance?id=${out.instance.id}`, { force: true });
   };
   return (
-    <section aria-labelledby="we-title" data-testid="workflow-editor">
+    <section aria-labelledby="we-title" className="workflow-editor" data-testid="workflow-editor">
       <PageHeader id="we-title" title={t('workflowEditor.workflowDefinitionEditor')} />
       {query.isPending && <Skeleton label={t('workflowEditor.loadingTheDefinition')} rows={4} />}
       {query.isError && query.error?.status !== 403 && <ErrorState title={t('workflowEditor.theDefinitionCouldNot')} error={query.error} onRetry={() => query.refetch()} />}
@@ -131,9 +165,9 @@ export default function WorkflowEditorPage({ session }) {
           {!editable && <p className="notice" role="note">{['DRAFT', 'REJECTED'].includes(def.status) ? t('workflowEditor.youCanReadThis') : def.status === 'PENDING' ? t('workflowEditor.thisVersionIsWaiting') : t('workflowEditor.anActiveOrRetired')}</p>}
           {def.status === 'REJECTED' && <p className="notice" role="note">{t('workflowEditor.theApprovalOfThis')}</p>}
           {notice && <p role="status" className="notice" data-testid="we-notice">{notice}</p>}
-          {error && <div role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{t('workflowEditor.correlationId')}{' '}<code>{error.correlationId}</code></p>}{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{k}: {m}</p>)}</div>}
+          {error && <div ref={summary} tabIndex={-1} role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{t('workflowEditor.correlationId')}{' '}<code>{error.correlationId}</code></p>}{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{k}: {m}</p>)}{error.conflict && <button type="button" className="btn" onClick={() => setConfirm('reload')}>{t('workflowEditor.reloadLatest')}</button>}</div>}
           <form onSubmit={(e) => { e.preventDefault(); doSave(); }} aria-label={t('workflowEditor.definition')} noValidate>
-            <fieldset disabled={!editable} className="form-grid">
+            <fieldset disabled={!editable || busy} className="form-grid">
               <legend>{t('workflowEditor.theDefinition')}</legend>
               <Field label={t('workflowEditor.name')} name="name" error={error}><input value={form.name} maxLength={120} required onChange={(e) => change({ name: e.target.value })} /></Field>
               <Field label={t('workflowEditor.afterAReturnTo')} name="settings" error={error}><select value={form.settings.resubmit} onChange={(e) => change({ settings: { ...form.settings, resubmit: e.target.value } })}><option value="first">{t('workflowEditor.fromTheFirstStep')}</option><option value="returning_step">{t('workflowEditor.fromTheStepThat')}</option></select></Field>
@@ -141,24 +175,26 @@ export default function WorkflowEditorPage({ session }) {
             </fieldset>
             <h2>{t('workflowEditor.steps')}</h2>
             {form.steps.map((s, i) => (
-              <StepFields key={i} step={s} i={i} count={form.steps.length} options={options.data ?? { roles: [], resolvers: [], systemActions: [], operators: [] }} disabled={!editable} error={error}
+              <StepFields key={i} step={s} i={i} count={form.steps.length} options={options.data ?? { roles: [], resolvers: [], systemActions: [], operators: [] }} disabled={!editable || busy} error={error}
                 set={(patch) => setStep(i, patch)} move={(d) => { const steps = [...form.steps]; [steps[i], steps[i + d]] = [steps[i + d], steps[i]]; change({ steps }); }} remove={() => change({ steps: form.steps.filter((_, j) => j !== i) })} />
             ))}
-            {editable && <div className="actions"><button type="button" className="btn" onClick={() => change({ steps: [...form.steps, blankStep(form.steps.length + 1)] })}>{t('workflowEditor.addAStep')}</button></div>}
+            {editable && <div className="actions"><button type="button" className="btn" disabled={busy} onClick={() => change({ steps: [...form.steps, blankStep(form.steps.length + 1)] })}>{t('workflowEditor.addAStep')}</button></div>}
             <h2>{t('workflowEditor.whatThisMakes')}</h2>
             <StepDiagram steps={preview} label={t('workflowEditor.diagramOfTheWorkflow')} />
             {editable && (
               <div className="actions">
-                <button type="submit" className="btn" disabled={save.isPending}>{t('workflowEditor.saveDraft')}</button>
-                <button type="button" className="btn btn-primary" disabled={save.isPending || activate.isPending} onClick={() => setConfirm('activate')}>{t('workflowEditor.saveAndRequestActivation')}</button>
-                <button type="button" className="btn btn-danger" onClick={() => setConfirm('delete')}>{t('workflowEditor.deleteThisDraft')}</button>
+                <button type="submit" className="btn" disabled={busy}>{save.isPending ? t('workflowEditor.saving') : t('workflowEditor.saveDraft')}</button>
+                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setConfirm('activate')}>{t('workflowEditor.saveAndRequestActivation')}</button>
+                <button type="button" className="btn btn-danger" disabled={busy} onClick={() => setConfirm('delete')}>{t('workflowEditor.deleteThisDraft')}</button>
               </div>
             )}
           </form>
           <h2>{t('workflowEditor.compareWithAnotherVersion')}</h2>
           <label className="field"><span>{t('workflowEditor.version2')}</span>
             <select value={compareWith} onChange={(e) => setCompareWith(e.target.value)}><option value="">{t('workflowEditor.chooseAVersion')}</option>{(versions.data?.rows ?? []).filter((v) => v.id !== def.id).map((v) => <option key={v.id} value={v.id}>{t('workflowEditor.version3', { version: v.version ?? '' })} ({DEF_STATUS[v.status][1]})</option>)}</select></label>
-          {compare.data && (
+          {compareWith && compare.isPending && <Skeleton label={t('workflowEditor.comparingVersions')} rows={2} />}
+          {compareWith && compare.isError && <ErrorState title={t('workflowEditor.compareFailed')} error={compare.error} onRetry={() => compare.refetch()} />}
+          {compareWith && compare.isSuccess && (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={t('workflowEditor.differences')}>
               <table className="grid"><thead><tr><th>{t('workflowEditor.step3')}</th><th>{t('workflowEditor.changeFromThatVersion')}</th></tr></thead>
                 <tbody>{compare.data.map((c) => <tr key={c.code}><th scope="row" data-label="Step">{(c.to ?? c.from).name} <code className="small">{c.code}</code></th><td data-label="Change">{{ SAME: 'No change', CHANGED: 'Changed', ADDED: 'Added', REMOVED: 'Removed' }[c.change]}</td></tr>)}</tbody></table>
@@ -167,8 +203,9 @@ export default function WorkflowEditorPage({ session }) {
           <p className="muted small">{t('workflowEditor.activationIsARequest')}</p>
         </>
       )}
+      <ConfirmDialog open={confirm === 'reload'} title={t('workflowEditor.reloadLatest')} text={t('workflowEditor.discardChanges')} confirmLabel={t('workflowEditor.reloadLatest')} onConfirm={reload} onCancel={() => setConfirm(null)} />
       <ConfirmDialog open={confirm === 'activate'} title={t('workflowEditor.requestActivationOfThis')} text="The version is saved and sent to the approval chain. It becomes the one new documents use only when every step has approved it; documents already in approval keep the version they started with." confirmLabel="Request activation" onConfirm={request} onCancel={() => setConfirm(null)} />
-      <ConfirmDialog open={confirm === 'delete'} title={t('workflowEditor.deleteThisDraft2')} text="The draft is removed. Versions that were active are never deleted." confirmLabel="Delete" danger onConfirm={async () => { await remove.mutateAsync(id); setDirty(false); setConfirm(null); navigateTo('/admin/workflows', { force: true }); }} onCancel={() => setConfirm(null)} />
+      <ConfirmDialog open={confirm === 'delete'} title={t('workflowEditor.deleteThisDraft2')} text="The draft is removed. Versions that were active are never deleted." confirmLabel="Delete" danger onConfirm={async () => { await remove.mutateAsync(id); setDraft(null); setConfirm(null); navigateTo('/admin/workflows', { force: true }); }} onCancel={() => setConfirm(null)} />
     </section>
   );
 }
