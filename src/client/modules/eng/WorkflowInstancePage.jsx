@@ -1,3 +1,4 @@
+import './WorkflowScreens.css';
 import { useLiveRefresh } from '../../platform/realtime/socket.js';
 import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -90,22 +91,37 @@ function Lookup() {
   const started = useTasks('started');
   const [form, setForm] = useState({ docType: '', docId: '' });
   const [error, setError] = useState(null);
-  const submit = (e) => { e.preventDefault(); setError(null); findDocument(form.docType, form.docId).then((r) => (r ? navigateTo(`/workflow/instance?id=${r.id}`, { force: true }) : setError('That document has not been submitted into approval.'))).catch((er) => setError(errorInfo(er).form)); };
+  const [opening, setOpening] = useState(false);
+  const submit = async (event) => {
+    event.preventDefault();
+    setError(null);
+    setOpening(true);
+    try {
+      const record = await findDocument(form.docType, form.docId.trim());
+      if (record) navigateTo(`/workflow/instance?id=${record.id}`, { force: true });
+      else setError(tt('workflowInstance.notSubmitted'));
+    } catch (err) {
+      setError(errorInfo(err).form);
+    } finally {
+      setOpening(false);
+    }
+  };
   return (
     <>
       <p className="muted">{tt('workflowInstance.openTheApprovalOf')}</p>
       <form className="srch-form" onSubmit={submit} aria-label={tt('workflowInstance.findAnApproval')}>
-        <label className="field"><span>{tt('workflowInstance.documentType')}</span><select value={form.docType} required onChange={(e) => setForm({ ...form, docType: e.target.value })}><option value="">{tt('workflowInstance.choose')}</option>{(types.data ?? []).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
-        <label className="field"><span>{tt('workflowInstance.documentId')}</span><input value={form.docId} required maxLength={60} onChange={(e) => setForm({ ...form, docId: e.target.value })} /></label>
-        <button type="submit" className="btn btn-primary">{tt('workflowInstance.open')}</button>
+        <label className="field"><span>{tt('workflowInstance.documentType')}</span><select disabled={opening} value={form.docType} required onChange={(e) => setForm({ ...form, docType: e.target.value })}><option value="">{tt('workflowInstance.choose')}</option>{(types.data ?? []).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
+        <label className="field"><span>{tt('workflowInstance.documentId')}</span><input disabled={opening} value={form.docId} required maxLength={60} onChange={(e) => setForm({ ...form, docId: e.target.value })} /></label>
+        <button type="submit" className="btn btn-primary" disabled={opening}>{opening ? tt('workflowInstance.opening') : tt('workflowInstance.open')}</button>
       </form>
+      {types.isError && <ErrorState error={types.error} onRetry={() => types.refetch()} />}
       {error && <p role="alert" className="error">{error}</p>}
       <h2>{tt('workflowInstance.waitingForMyDecision')}</h2>
-      {mine.isPending ? <Skeleton label={tt('workflowInstance.loadingMyTasks')} rows={2} /> : mine.data?.rows.length ? (
+      {mine.isError ? <ErrorState error={mine.error} onRetry={() => mine.refetch()} /> : mine.isPending ? <Skeleton label={tt('workflowInstance.loadingMyTasks')} rows={2} /> : mine.data?.rows.length ? (
         <ul className="lp-list" data-testid="wf-my-tasks">{mine.data.rows.map((t) => <li key={t.id}><Link to={`/workflow/instance?id=${t.instance.id}`}>{t.instance.docLabel} {t.instance.docRef ?? t.instance.docId}</Link> <span className="muted small">{tt('workflowInstance.due', { step: t.step ?? '' })}{' '}{t.dueAt ? formatDateTime(t.dueAt) : tt('workflowInstance.whenPossible')}</span></li>)}</ul>
       ) : <EmptyState compact title={tt('workflowInstance.nothingIsWaitingFor')} message="Tasks appear here when a document needs your decision." />}
       <h2>{tt('workflowInstance.documentsIRaised')}</h2>
-      {started.data?.rows.length ? <ul className="lp-list">{started.data.rows.map((i) => <li key={i.id}><Link to={`/workflow/instance?id=${i.id}`}>{i.docLabel} {i.docRef ?? i.docId}</Link> <StatusBadge status={INST_STATUS[i.status][0]} label={INST_STATUS[i.status][1]} /></li>)}</ul> : <p className="muted">{tt('workflowInstance.youHaveNotSubmitted')}</p>}
+      {started.isError ? <ErrorState error={started.error} onRetry={() => started.refetch()} /> : started.isPending ? <Skeleton label={tt('workflowInstance.documentsIRaised')} rows={2} /> : started.data?.rows.length ? <ul className="lp-list">{started.data.rows.map((i) => <li key={i.id}><Link to={`/workflow/instance?id=${i.id}`}>{i.docLabel} {i.docRef ?? i.docId}</Link> <StatusBadge status={INST_STATUS[i.status][0]} label={INST_STATUS[i.status][1]} /></li>)}</ul> : <p className="muted">{tt('workflowInstance.youHaveNotSubmitted')}</p>}
     </>
   );
 }
@@ -148,11 +164,11 @@ export default function WorkflowInstancePage() {
               {wf.actions.withdraw && <button type="button" className="btn" onClick={() => setDialog('withdraw')}>{tt('workflowInstance.withdraw')}</button>}
               {wf.actions.resubmit && <button type="button" className="btn btn-primary" onClick={() => setDialog('resubmit')}>{tt('workflowInstance.resubmit')}</button>}
               {wf.actions.cancel && <button type="button" className="btn btn-danger" onClick={() => setDialog('cancel')}>{tt('workflowInstance.cancelTheApproval')}</button>}
-              <button type="button" className="btn" onClick={() => run(wf.watching ? 'unwatch' : 'watch').catch(() => {})}>{wf.watching ? tt('workflowInstance.stopWatching') : tt('workflowInstance.watch')}</button>
+              <button type="button" className="btn" disabled={action.isPending} onClick={() => run(wf.watching ? 'unwatch' : 'watch').catch(() => {})}>{wf.watching ? tt('workflowInstance.stopWatching') : tt('workflowInstance.watch')}</button>
             </div>
           </header>
           {notice && <p role="status" className="notice" data-testid="wi-notice">{notice}</p>}
-          {error && <div role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{tt('workflowInstance.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
+          {error && <div role="alert" className="state state-error"><p>{error.form}</p>{Object.keys(error.fields ?? {}).length > 0 && <ul>{Object.entries(error.fields).map(([field, message]) => <li key={field}>{field} · {message}</li>)}</ul>}{error.correlationId && <p className="muted small">{tt('workflowInstance.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
           <div role="tablist" aria-label={tt('workflowInstance.approvalSections')} className="wf-tabs">
             {TABS.map(([k, l]) => <button key={k} type="button" role="tab" id={`wi-tab-${k}`} aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
           </div>

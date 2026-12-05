@@ -672,7 +672,7 @@ export function createWorkflowEngine({ db, now = () => new Date() }) {
   /** @param {any} actor @param {any} [o] */
   function monitor(actor, { docType, from, to } = {}) {
     const scope = authz.scopeFilter(actor, 'eng.workflow.view', { project: 'i.project_id', site: 'i.site_id' }).sql;
-    const p = { c: actor.companyId, now: iso(), from: from ?? '0000', to: to ?? '9999' };
+    const p = { c: actor.companyId, now: iso(), from: from ?? '0000', to: to?.length === 10 ? to + 'T23:59:59.999Z' : to ?? '9999' };
     const t = docType ? ' AND i.doc_type = :t' : '';
     if (docType) p.t = docType;
     const base = `i.company_id = :c AND i.is_active = 1 AND ${scope} AND i.submitted_at >= :from AND i.submitted_at <= :to${t}`;

@@ -1,5 +1,11 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "workflowMonitor.preparing": "Preparing export…",
+  "workflowMonitor.exportFailed": "Export failed. Try the export again.",
+  "workflowMonitor.allDates": "All dates",
+  "workflowMonitor.period": "Submission dates (UTC)",
+  "workflowInstance.opening": "Opening…",
+  "workflowInstance.notSubmitted": "That document has not been submitted into approval.",
   "workflowDefinitions.retryDraft": "Retry",
   "workflowDefinitions.creatingDraft": "Creating draft…",
   "reasonCodes.evidenceMustBeAttached": "Evidence must be attached",

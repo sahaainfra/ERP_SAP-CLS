@@ -1,3 +1,6 @@
+import readXlsxFile from 'read-excel-file/node';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.01: the workflow engine's pages (section 7) and the sample document through every path (AC-01, AC-03).
@@ -289,4 +292,93 @@ test.describe('Workflow draft recovery', () => {
     await expect(page).toHaveURL(url => url.pathname === '/admin/workflows/editor' && url.searchParams.get('id') === String(savedId));
     await noOverflow(page);
   });
+});
+
+test('P071 P072 scoped monitor and approval at desktop, tablet and phone widths', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'This case sets each viewport explicitly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'WF71');
+  const doc = await newDoc(request, c, 'fixture-maker');
+  const wf = (await api(request, c, 'PD', 'fixture-maker', 'post', `/eng/sample-docs/${doc.id}/submit`, {})).workflow;
+  const report = await as(browser, info, c, 'AUD', 'fixture-auditor', '/admin/workflows/monitor');
+  const form = await as(browser, info, c, 'PM', 'fixture-manager', `/workflow/instance?id=${wf.id}`);
+  await expect(report.getByTestId('wm-running')).toHaveText('1');
+  await expect(form.getByRole('button', { name: 'Approve', exact: true })).toBeVisible();
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    for (const [route, page] of [['monitor', report], ['instance', form]]) {
+      await page.setViewportSize({ width, height });
+      await noOverflow(page);
+      const area = page.getByTestId('workflow-' + route);
+      const control = route === 'monitor' ? area.getByLabel('Submitted from') : area.getByRole('button', { name: 'Approve', exact: true });
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await area.evaluate(async element => (await window.axe.run(element, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      })).violations.filter(issue => ['serious', 'critical'].includes(issue.impact)).map(issue => [issue.id, issue.nodes[0].target]));
+      expect(issues).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (process.env.WORKFLOW_CAPTURE) {
+        await page.screenshot({ path: `audit-reports/p071-p072/${process.env.WORKFLOW_CAPTURE}-${route}-${width}.png` });
+      }
+    }
+  }
+  const from = report.getByLabel('Submitted from');
+  await from.fill('2099-01-01');
+  await expect(report.getByTestId('wm-running')).toHaveText('0');
+  await from.fill('');
+  await expect(report.getByTestId('wm-running')).toHaveText('1');
+  await report.getByLabel('Submitted to').fill(wf.submittedAt.slice(0, 10));
+  await expect(report.getByTestId('wm-running')).toHaveText('1');
+  await report.getByTestId('workflow-monitor').getByRole('combobox').selectOption('ENG_SAMPLE_DOC');
+  const csv = report.getByRole('button', { name: 'Export CSV', exact: true });
+  const exportPath = '**/workflow/monitor?*format=csv';
+  await report.route(exportPath, route => route.abort());
+  await csv.click();
+  await expect(report.getByText('Export failed. Try the export again.')).toBeVisible();
+  await report.unroute(exportPath);
+  for (const format of ['CSV', 'XLSX']) {
+    const ready = report.waitForEvent('download');
+    await report.getByRole('button', { name: 'Export ' + format, exact: true }).click();
+    const download = await ready;
+    expect(download.suggestedFilename()).toBe('workflow-monitor.' + format.toLowerCase());
+    const bytes = await readFile(await download.path());
+    if (format === 'CSV') expect(bytes.toString()).toMatch(/Sample document"?,"?1/i);
+    else {
+      const [sheet] = await readXlsxFile(bytes);
+      expect(sheet.data.find(row => row[0] === 'Sample document')?.[1]).toBe('1');
+    }
+  }
+  const comment = form.getByRole('form', { name: /Decide/ }).getByLabel(/Comment/);
+  await comment.fill('no');
+  await form.getByRole('button', { name: 'Reject', exact: true }).click();
+  await expect(form.getByTestId('workflow-instance').getByRole('alert')).toBeVisible();
+  await expect(comment).toHaveValue('no');
+  await form.goto('/workflow/instance');
+  await form.getByLabel('Document type').selectOption('ENG_SAMPLE_DOC');
+  await form.getByLabel('Document ID').fill(String(doc.id));
+  const lookupPath = '**/workflow/documents/ENG_SAMPLE_DOC/*';
+  await form.route(lookupPath, route => route.abort());
+  await form.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(form.getByTestId('workflow-instance').getByRole('alert')).toBeVisible();
+  await expect(form.getByLabel('Document ID')).toHaveValue(String(doc.id));
+  await form.unroute(lookupPath);
+  await form.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(form.getByTestId('wf-diagram')).toBeVisible();
+  for (const [page, path] of [[report, '/admin/workflows/monitor'], [form, '/workflow/instance']]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+    await expect(page).toHaveURL(new RegExp(path + '$'));
+  }
+  const disabled = await request.patch('/api/v1/core/feature-flags/ff.eng.p0401', {
+    headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify workflow route access' },
+  });
+  expect(disabled.ok()).toBeTruthy();
+  for (const page of [report, form]) {
+    await page.reload();
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+  }
+
 });

@@ -1,5 +1,11 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "workflowMonitor.preparing": "निर्यात तैयार हो रहा है…",
+  "workflowMonitor.exportFailed": "निर्यात विफल रहा। फिर से प्रयास करें।",
+  "workflowMonitor.allDates": "सभी तारीखें",
+  "workflowMonitor.period": "जमा करने की तारीखें (UTC)",
+  "workflowInstance.opening": "खुल रहा है…",
+  "workflowInstance.notSubmitted": "यह दस्तावेज़ अनुमोदन के लिए जमा नहीं हुआ है।",
   "workflowDefinitions.retryDraft": "फिर कोशिश करें",
   "workflowDefinitions.creatingDraft": "ड्राफ़्ट बनाया जा रहा है…",
   "reasonCodes.evidenceMustBeAttached": "साक्ष्य संलग्न करना आवश्यक है",

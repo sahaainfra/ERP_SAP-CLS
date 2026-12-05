@@ -15,7 +15,7 @@ export const useCompare = (a, b) => useQuery({ queryKey: [...KEY, 'compare', a, 
 export const useDocTypes = () => useQuery({ queryKey: [...KEY, 'doc-types'], queryFn: () => unwrap(api.get(`${W}/doc-types`)), retry: false, staleTime: 60_000 });
 export const useInstance = (id) => useQuery({ queryKey: [...KEY, 'instance', id], queryFn: () => unwrap(api.get(`${W}/instances/${id}`)), enabled: Boolean(id), retry: false });
 export const useInstances = (filters) => useQuery({ queryKey: [...KEY, 'instances', filters], queryFn: () => unwrap(api.get(`${W}/instances?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
-export const useMonitor = (filters) => useQuery({ queryKey: [...KEY, 'monitor', filters], queryFn: () => unwrap(api.get(`${W}/monitor?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useMonitor = (filters) => useQuery({ queryKey: [...KEY, 'monitor', filters], queryFn: () => unwrap(api.get(`${W}/monitor?${qs(filters)}`)), retry: false });
 export const useTasks = (mine) => useQuery({ queryKey: [...KEY, 'tasks', mine], queryFn: () => unwrap(api.get(`${W}/tasks?mine=${mine}&limit=50`)), retry: false });
 export const findDocument = (docType, docId) => unwrap(api.get(`${W}/documents/${encodeURIComponent(docType)}/${encodeURIComponent(docId)}`));
 export const monitorUrl = (format, filters) => `/api/v1${W}/monitor?${qs({ ...filters, format })}`;

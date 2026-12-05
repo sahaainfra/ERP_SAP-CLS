@@ -1,0 +1,7 @@
+:is([data-testid="workflow-monitor"], [data-testid="workflow-instance"]) :is(.btn, select, input:not([type="checkbox"]), summary) {
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="workflow-instance"] .wf-tabs {
+  flex-wrap: wrap;
+}
