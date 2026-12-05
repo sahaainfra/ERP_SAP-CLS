@@ -17,3 +17,5 @@ The Chromium route crawl completed at all three sizes. It checked the shell, hea
 | 1280 × 800 | [Desktop](original/desktop.png) | [Desktop](updated/desktop.png) |
 
 The W03 floorplans and 03.05 shell records supplied the design context. The standalone prompt contract, module contract and execution guide were unavailable. The owner approved the updated phone, tablet and desktop screenshots on 5 December 2026.
+
+The repository visual regression fixture also covers this route in light, dark and high contrast at 360, 768 and 1280 pixels. References above the existing 1% tolerance were refreshed for the approved implementation.

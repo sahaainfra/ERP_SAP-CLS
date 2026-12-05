@@ -28,3 +28,5 @@ The final build passed all 12 route scenarios and six screenshot and accessibili
 The broader accessibility, draft recovery, crawl and PWA checks passed after rerunning the two worker-update checks from the directory serving the build. Their first run modified a separate test copy of the worker. The crawl intentionally skips its duplicate mobile project because one run checks all three widths.
 
 The owner approved the updated phone, tablet and desktop screenshots on 5 December 2026.
+
+The repository visual regression fixture also covers this route in light, dark and high contrast at 360, 768 and 1280 pixels. References above the existing 1% tolerance were refreshed for the approved implementation.

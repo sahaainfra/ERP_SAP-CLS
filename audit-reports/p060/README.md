@@ -29,3 +29,5 @@ The owner approved the updated phone, tablet and desktop screenshots on 5 Decemb
 The production build, TypeScript check and ESLint on the changed source and specs passed. The 24 route-specific browser checks, six Home insights and chart checks, and the combined three-route crawl passed. In the broader shell, PWA, accessibility and crawl run, 43 checks passed, three were skipped by the specs, and two component-gallery heading checks timed out. Both passed on rerun.
 
 The initial unit and API run passed 24 of 25 checks. The catalogue checker could not identify a Field Scanner translation chosen inside a conditional expression. The same assertion failed at baseline commit `47644795`. After making both translation calls explicit, all 25 checks passed on 5 December 2026.
+
+The repository visual regression fixture also covers this route in light, dark and high contrast at 360, 768 and 1280 pixels. References above the existing 1% tolerance were refreshed for the approved implementation.
