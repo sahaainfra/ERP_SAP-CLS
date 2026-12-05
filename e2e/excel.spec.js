@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
-import { templateWorkbook } from '../src/server/modules/eng/xl-xlsx.js';
+import { readWorkbook, templateWorkbook } from '../src/server/modules/eng/xl-xlsx.js';
 
 // Development-header mode (port 3100). Part 04.13: the Import Center (download a template, upload a filled file with a duplicate, a bad code and a formula, read the preview and the errors, download the error file,
 // import only the correct rows), the import job page, the template designer (a change waits for approval) and a person without the right.
@@ -192,4 +192,140 @@ test('P113 Import Center responsive draft and retry', async ({ browser, request 
   await page.goto('/import');
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/import"]')).toHaveCount(0);
+});
+
+test('P114 Import Job scope, report and recovery', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P114');
+  const actor = 'fixture-maker';
+  const upload = await request.post('/api/v1/xl/jobs?type=ORG_DESIGNATION&fileName=p114.xlsx', {
+    headers: { ...H('HRMGR', c, actor), 'content-type': 'application/octet-stream' },
+    data: await filled(request, c, [{ code: 'P114-A', name: 'Engineer' }, { code: 'P114-B' }]),
+  });
+  expect(upload.status(), await upload.text()).toBe(202);
+  const { id } = (await upload.json()).data;
+  const path = '/import/job?id=' + id;
+  const page = await as(browser, info, c, 'HRMGR', actor, path);
+  const job = page.getByTestId('import-job');
+  await expect(job).toHaveAttribute('data-status', 'PREVIEW', { timeout: 30_000 });
+  await expect(page.getByTestId('preview-table')).toContainText('P114-A');
+  await expect(job.getByTestId('job-counts').locator('.kpi-value')).toHaveText(['2', '1', '1', '1', '0', '0']);
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    for (const target of await job.locator('button:visible, label:visible, a:visible').all()) {
+      const box = await target.boundingBox();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    const issues = await job.evaluate(async (root) => (await window.axe.run(root, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    })).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]));
+    expect(issues).toEqual([]);
+    if (process.env.P114_CAPTURE) await page.screenshot({ path: process.env.P114_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+
+  await page.getByTestId('tab-preview').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('tab-errors')).toBeFocused();
+  await expect(job.getByRole('tabpanel')).toHaveAccessibleName('Errors (1)');
+  await expect(page.getByTestId('errors-table')).toContainText('Name is required');
+  await page.route('**/errors?format=xlsx', (route) => route.abort(), { times: 1 });
+  await page.getByTestId('error-file').click();
+  await expect(page.getByTestId('ij-error')).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('error-file').click()]);
+  expect(download.suggestedFilename()).toBe('p114-errors.xlsx');
+  const workbook = await readWorkbook(await readFile(await download.path()));
+  const [header, ...rows] = workbook.sheets[0].rows;
+  expect(header[0]).toBe('Row');
+  expect(rows).toHaveLength(1);
+  expect(rows[0][0]).toBe(3);
+  expect(rows[0]).toContain('P114-B');
+  expect(rows[0].at(-1)).toMatch(/Name is required/);
+  await page.getByTestId('tab-details').click();
+  await expect(page.getByTestId('job-details')).toContainText('p114.xlsx');
+
+  const auditor = await as(browser, info, c, 'AUD', 'fixture-auditor', path);
+  await expect(auditor.getByTestId('preview-table')).toBeVisible();
+  await expect(auditor.getByTestId('commit')).toHaveCount(0);
+  const outsider = await as(browser, info, c, 'HRMGR', 'another-maker', path);
+  await expect(outsider.getByTestId('error-state')).toContainText('does not exist');
+  await expect(outsider.getByTestId('job-counts')).toHaveCount(0);
+  const deniedExport = await request.get('/api/v1/xl/jobs/' + id + '/errors?format=xlsx', { headers: H('HRMGR', c, 'another-maker') });
+  expect(deniedExport.status()).toBe(404);
+  const director = await as(browser, info, c, 'DIR', 'fixture-approver', path);
+  await expect(director.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(director)).locator('a[href="/import/job"]')).toHaveCount(0);
+
+  await expect(page.getByTestId('commit')).toBeDisabled();
+  await page.getByTestId('skip-invalid').check();
+  // A lost acknowledgement must recover the accepted job and its actual outcome.
+  await page.route('**/xl/jobs/' + id + '/commit', async (route) => {
+    expect((await route.fetch()).status()).toBe(202);
+    await route.abort();
+  }, { times: 1 });
+  await page.getByTestId('commit').click();
+  await expect(job).toHaveAttribute('data-status', 'COMMITTED');
+  await expect(page.getByTestId('job-result')).toContainText('1 created');
+  await expect(page.getByTestId('job-details')).toContainText(actor);
+  await expect(page.getByTestId('ij-error')).toHaveCount(0);
+
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/import/job"]').first().click();
+  await expect(job.getByTestId('empty-state')).toContainText('No job chosen');
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0413', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Import Job access' });
+  await page.goto(path);
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/import/job"]')).toHaveCount(0);
+});
+
+test('P114 Import Job pagination, date boundary and cancellation', async ({ browser, request }, info) => {
+  const c = await company(request, info.project.name === 'desktop' ? 'PJD' : 'PJM');
+  const actor = 'p114-maker';
+  const rows = Array.from({ length: 51 }, (_, i) => ({ code: 'J-' + i, name: 'Designation ' + i }));
+  const upload = await request.post('/api/v1/xl/jobs?type=ORG_DESIGNATION&fileName=pages.xlsx', {
+    headers: { ...H('HRMGR', c, actor), 'content-type': 'application/octet-stream' },
+    data: await filled(request, c, rows),
+  });
+  expect(upload.status()).toBe(202);
+  const { id } = (await upload.json()).data;
+  const path = '/import/job?id=' + id;
+  const page = await as(browser, info, c, 'HRMGR', actor, path);
+  const job = page.getByTestId('import-job');
+  await expect(job).toHaveAttribute('data-status', 'PREVIEW', { timeout: 30_000 });
+  await job.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByTestId('preview-table').locator('tbody tr')).toHaveCount(1);
+  await expect(page.getByTestId('row-52')).toContainText('Designation 50');
+  await expect(job.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await page.getByTestId('tab-errors').click();
+  await expect(job.getByTestId('empty-state')).toContainText('No errors');
+  await expect(job.getByTestId('error-file')).toHaveCount(0);
+
+  // Exercise the report at the IST year boundary and the partial-job dialog without changing any job records.
+  const snapshot = await api(request, c, 'HRMGR', actor, 'get', '/xl/jobs/' + id);
+  const endpoint = '**/api/v1/xl/jobs/' + id;
+  await page.route(endpoint, (route) => route.fulfill({ json: { data: {
+    ...snapshot, status: 'PARTIAL', mode: 'CHUNKED', committedRows: 1,
+    startedAt: '2026-12-31T18:29:00Z', validatedAt: '2026-12-31T18:30:00Z',
+  } } }));
+  await page.reload();
+  await expect(job).toContainText('31-Dec-2026');
+  await page.getByTestId('tab-details').click();
+  await expect(page.getByTestId('job-details')).toContainText('01-Jan-2027');
+  page.once('dialog', async (dialog) => {
+    expect(dialog.message()).toContain('Rows already saved (1) will be kept');
+    await dialog.dismiss();
+  });
+  await page.getByTestId('cancel').click();
+  await expect(job).toHaveAttribute('data-status', 'PARTIAL');
+  await page.unroute(endpoint);
+  await page.reload();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByTestId('cancel').click();
+  await expect(job).toHaveAttribute('data-status', 'CANCELLED');
+  await expect(job.getByTestId('empty-state')).toContainText('This job was cancelled.');
+  await expect(page.getByTestId('commit')).toHaveCount(0);
+  await page.getByTestId('tab-details').click();
+  await expect(page.getByTestId('job-details')).toContainText('Cancelled');
 });

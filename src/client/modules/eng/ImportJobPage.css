@@ -1,0 +1,23 @@
+.import-job {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.import-job :is(button, .field, .muted a) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.import-job :is(.field, .muted a, .field > span) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.import-job .field > span {
+  gap: .5rem;
+  min-height: 44px;
+}
+
+.import-job [role="tablist"] {
+  margin-block: 1rem .5rem;
+}
