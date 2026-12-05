@@ -439,3 +439,108 @@ test('P118 Conflict Resolution totals, choices, retries and scope', async ({ bro
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/field/sync/conflicts"]')).toHaveCount(0);
 });
+
+test('P119 Devices filters, pages, export, revoke conflict and access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(150_000);
+  const c = await company(request, 'P119');
+  // 30 synthetic devices of 30 people; two are revoked
+  for (let i = 1; i <= 30; i += 1) {
+    const n = String(i).padStart(2, '0');
+    await api(request, c, 'SE', i <= 3 ? `p119-qa-${n}` : `p119-user-${n}`, 'post', '/off/devices', { deviceId: `device-p119-${n}-x`, name: `Phone ${n}`, platform: 'Android 14' });
+  }
+  const all = async (q = '') => api(request, c, 'ITADM', 'p119-it', 'get', `/off/devices?all=true&limit=100${q}`);
+  for (const user of ['p119-qa-01', 'p119-user-10']) await api(request, c, 'ITADM', 'p119-it', 'post', `/off/devices/${(await all()).rows.find((r) => r.user === user).id}/revoke`, { reason: 'Phone lost on site' });
+  const { page } = await open(browser, info, c, 'ITADM', 'p119-it', '/');
+  const errors = watch(page);
+  await (await menu(page)).locator('a[href="/admin/devices"]').first().click();
+  const list = page.getByTestId('devices');
+  await expect(list.getByRole('heading', { name: 'Devices', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('dv-counts')).toContainText('revoked');
+  // the viewer's own browser registers as well: the server's answer is the reference
+  let server = await all();
+  await expect(page.getByTestId('dv-counts')).toContainText(`${server.counts.active} active, 2 revoked.`);
+  await expect(list.locator('tbody tr')).toHaveCount(25);
+  await expect(list.locator('.pager')).toContainText(`${server.total} device(s)`);
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    await bigEnough(list, 'button:visible, select:visible, input:visible');
+    expect(await axeScan(list)).toEqual([]);
+    if (process.env.P119_CAPTURE) await page.screenshot({ path: process.env.P119_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // the second page, kept in the address through a reload and through Back
+  await list.locator('.pager').getByRole('button', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/\/admin\/devices\?page=2$/);
+  await expect(list.locator('tbody tr')).toHaveCount(server.total - 25);
+  await page.reload();
+  await expect(list.locator('tbody tr')).toHaveCount(server.total - 25);
+  await page.goto('/home');
+  await page.goBack();
+  await expect(list.locator('tbody tr')).toHaveCount(server.total - 25);
+
+  // the whole list goes into the export, not only the page on screen
+  // the client retries a failed read by itself, so the connection stays down until the error is on screen
+  let down = true;
+  await page.route('**/api/v1/off/devices?*', (route) => (down && route.request().url().includes('limit=100') ? route.abort() : route.continue()));
+  await page.getByTestId('dv-export').click();
+  await expect(page.getByTestId('dv-export-error')).toBeVisible();
+  down = false;
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByTestId('dv-export').click()]);
+  expect(csv.suggestedFilename()).toBe('devices.csv');
+  const lines = (await readFile(await csv.path(), 'utf8')).trim().split(/\r?\n/);
+  expect(lines[0]).toContain('Person,Device,Platform,Registered,Last sync,Clock difference (s),Status');
+  expect(lines).toHaveLength(server.total + 1);
+
+  // filters: status and a search, summarised, in the address, matching the server, and exported as filtered
+  await page.getByTestId('dv-status').selectOption('REVOKED');
+  await expect(page).toHaveURL(/\/admin\/devices\?status=REVOKED$/);
+  await expect(list.locator('tbody tr')).toHaveCount(2);
+  await expect(page.getByTestId('dv-filter')).toContainText('2 device(s) match Revoked.');
+  const [revokedCsv] = await Promise.all([page.waitForEvent('download'), page.getByTestId('dv-export').click()]);
+  expect((await readFile(await revokedCsv.path(), 'utf8')).trim().split(/\r?\n/)).toHaveLength(3);
+  await page.getByTestId('dv-status').selectOption('');
+  await page.getByTestId('dv-q').fill('p119-qa');
+  await expect(page).toHaveURL(/\/admin\/devices\?q=p119-qa$/);
+  await expect(list.locator('tbody tr')).toHaveCount((await all('&q=p119-qa')).total);
+  await expect(list.locator('tbody tr')).toHaveCount(3);
+  await page.getByTestId('dv-q').fill('no-such-device');
+  await expect(list.getByTestId('empty-state')).toContainText('No device matches the filters');
+  await list.getByTestId('empty-state').getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/admin\/devices$/);
+  await expect(list.locator('tbody tr')).toHaveCount(25);
+
+  // a device revoked by another administrator while the dialog was open, then an ordinary revoke
+  server = await all('&q=p119-qa-02');
+  const target = server.rows[0];
+  await page.getByTestId('dv-q').fill('p119-qa-0');
+  await expect(list.locator('tbody tr')).toHaveCount(3);
+  await page.getByTestId(`dv-revoke-${target.id}`).click();
+  await page.getByTestId('dv-reason').fill('Handset replaced');
+  await api(request, c, 'SYSADM', 'p119-admin', 'post', `/off/devices/${target.id}/revoke`, { reason: 'Revoked by the second administrator' });
+  await page.getByRole('button', { name: 'Revoke the device' }).click();
+  await expect(page.getByTestId('dv-notice')).toContainText('was already revoked');
+  await expect(page.getByTestId(`dv-row-${target.id}`)).toContainText('Revoked');
+  const other = (await all('&q=p119-qa-03')).rows[0];
+  await page.getByTestId(`dv-revoke-${other.id}`).click();
+  await page.getByTestId('dv-reason').fill('Phone lost on site');
+  await page.getByRole('button', { name: 'Revoke the device' }).click();
+  await expect(page.getByTestId('dv-notice')).toContainText('was revoked');
+  await expect(page.getByTestId(`dv-revoke-${other.id}`)).toHaveCount(0);
+  expect((await all()).counts.revoked).toBe(4);
+  expect(errors).toEqual([]);
+
+  // an auditor (sync visibility without device management) and an unrelated person have no access
+  for (const [roles, user] of [['AUD', 'p119-auditor'], ['EMP', 'p119-employee']]) {
+    const denied = await open(browser, info, c, roles, user, '/admin/devices');
+    await expect(denied.page.getByRole('heading', { name: 'You do not have access to Devices' })).toBeVisible();
+    await expect((await menu(denied.page)).locator('a[href="/admin/devices"]')).toHaveCount(0);
+  }
+  await api(request, c, 'SYSADM', 'p119-admin', 'patch', '/core/feature-flags/ff.eng.p0415', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Devices access' });
+  await page.goto('/admin/devices');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/admin/devices"]')).toHaveCount(0);
+});
