@@ -1869,6 +1869,7 @@ export default {
   "mobileApprovals.reject": "अस्वीकार करें",
   "mobileApprovals.return": "लौटाएँ",
   "mobileApprovals.whyDoYouNeeded": "आप {mode} क्यों करते हैं? (आवश्यक)",
+  "mobileApprovals.reasonLength": "कम से कम 5 अक्षरों का कारण लिखें।",
   "mobileApprovals.now": "अभी",
   "mobileApprovals.cancel": "रद्द करें",
   "mobileApprovals.youAreOfflineDecisions": "आप ऑफ़लाइन हैं। निर्णयों के लिए कनेक्शन चाहिए; आप जो देख रहे हैं वह पुराना हो सकता है।",

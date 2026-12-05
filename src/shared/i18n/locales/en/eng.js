@@ -1869,6 +1869,7 @@ export default {
   "mobileApprovals.reject": "Reject",
   "mobileApprovals.return": "Return",
   "mobileApprovals.whyDoYouNeeded": "Why do you {mode}? (needed)",
+  "mobileApprovals.reasonLength": "Enter a reason of at least 5 characters.",
   "mobileApprovals.now": "now",
   "mobileApprovals.cancel": "Cancel",
   "mobileApprovals.youAreOfflineDecisions": "You are offline. Decisions need a connection; what you see may be out of date.",

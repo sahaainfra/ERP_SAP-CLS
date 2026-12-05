@@ -455,3 +455,66 @@ test('P081 submissions respect ownership, company and feature flag and recover a
   await expect(off.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(off)).locator('a[href="/approvals/submissions"]')).toHaveCount(0);
 });
+
+test('P082 field decisions retain reasons during recovery and submit once', async ({ browser, request }, info) => {
+  const c = await company(request, 'P82' + info.project.name[0]);
+  const wf = await raise(request, c, 'field-maker', 'Pump maintenance', '8000');
+  const path = '/field/approvals';
+  for (const [role, user] of [['PD', 'field-maker'], ['SK', 'field-requester']]) {
+    const empty = await as(browser, info, c, role, user, path);
+    await expect(empty.getByText('Nothing is waiting for you')).toBeVisible();
+  }
+  const page = await as(browser, info, c, 'PM', 'field-pm', '/home');
+  await (await menu(page)).locator('a[href="/field/approvals"]').click();
+  const id = wf.tasks[0].id;
+  await page.getByTestId('mob-card-' + id).click();
+  await page.getByRole('button', { name: 'Return', exact: true }).click();
+  const reason = page.getByRole('textbox', { name: /Why do you return/ });
+  const submit = page.getByRole('button', { name: 'Return now' });
+  await expect(reason).toBeFocused();
+  await expect(submit).toBeDisabled();
+  await reason.fill('Fix');
+  await expect(submit).toBeDisabled();
+  await reason.fill('Please correct the quantities');
+  await page.context().setOffline(true);
+  await expect(submit).toBeDisabled();
+  await page.context().setOffline(false);
+  const endpoint = '**/workflow/tasks/' + id + '/act';
+  let attempts = 0;
+  await page.route(endpoint, (route) => {
+    attempts++;
+    return route.fulfill({ status: 409, json: { error: { message: 'This task has changed' } } });
+  });
+  await submit.evaluate((button) => { button.click(); button.click(); });
+  await expect(page.getByRole('alert')).toContainText('This task has changed');
+  expect(attempts).toBe(1);
+  await expect(reason).toHaveValue('Please correct the quantities');
+  await page.unroute(endpoint);
+  await submit.click();
+  await expect(page.getByTestId('mob-notice')).toContainText('returned');
+  await expect(page.getByText('Nothing is waiting for you')).toBeVisible();
+  const res = await request.patch('/api/v1/core/feature-flags/ff.eng.p0403', {
+    headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify field approvals' },
+  });
+  expect(res.ok()).toBe(true);
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/field/approvals"]')).toHaveCount(0);
+});
+
+test('P082 canceling a rejection keeps its reason off the approval record', async ({ browser, request }, info) => {
+  const c = await company(request, 'P82CAN' + info.project.name[0]);
+  const wf = await raise(request, c, 'field-maker', 'Concrete delivery', '1500');
+  const id = wf.tasks[0].id;
+  const page = await as(browser, info, c, 'PM', 'field-pm', '/field/approvals');
+  await page.getByTestId('mob-card-' + id).click();
+  await page.getByRole('button', { name: 'Reject', exact: true }).click();
+  await page.getByLabel(/Why do you reject/).fill('Superseded reason');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  const sent = page.waitForRequest((req) => req.method() === 'POST' && req.url().endsWith('/tasks/' + id + '/act'));
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
+  const body = (await sent).postDataJSON();
+  expect(body.action).toBe('approve');
+  expect(body).not.toHaveProperty('comment');
+  await expect(page.getByTestId('mob-notice')).toContainText('approved');
+});
