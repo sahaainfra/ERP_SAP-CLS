@@ -198,7 +198,7 @@ export const parseNotificationQuery = (q) => parse(z.object({
 export const parseReadAll = (b) => parse(z.object({ category: NTF_CATEGORY.optional() }).strict(), b ?? {});
 export const parsePreferencesBody = (b) => parse(z.object({
   categories: z.partialRecord(NTF_CATEGORY, z.object({ IN_APP: z.boolean().optional(), EMAIL: z.boolean().optional(), SMS: z.boolean().optional(), WHATSAPP: z.boolean().optional(), PUSH: z.boolean().optional() }).strict()).optional(),
-  digest: z.enum(['INSTANT', 'HOURLY', 'DAILY']).optional(), quietHours: z.object({ start: hhmm, end: hhmm, days: z.array(z.number().int().min(0).max(6)).max(6).optional() }).strict().nullable().optional(), version: z.number().int().min(1).optional(),
+  digest: z.enum(['INSTANT', 'HOURLY', 'DAILY']).optional(), quietHours: z.object({ start: hhmm, end: hhmm, days: z.array(z.number().int().min(0).max(6)).max(6).optional() }).strict().nullable().optional(), version: z.number().int().min(1).nullable().optional(),
 }).strict(), b);
 export const parseTemplateCode = (v) => parse(templateCode, v);
 export const parseTemplateQuery = (q) => parse(z.object({ category: NTF_CATEGORY.optional(), q: text(60).optional() }).strict(), q);

@@ -230,3 +230,107 @@ test('P089 and P090 report and notification views', async ({ browser, request },
     await expect(page.getByTestId('flag-off')).toBeVisible();
   }
 });
+
+test('P091 notification preferences in the personal role shell', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Checks three explicit viewports.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P91');
+  const page = await as(browser, info, c, 'PM', 'fixture-pm', '/notifications/preferences');
+  const screen = page.getByTestId('notification-preferences');
+  const channel = screen.getByLabel('Approvals: E-mail', { exact: true });
+  await expect(channel).toBeChecked();
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    await channel.focus();
+    await expect(channel).toBeFocused();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const target = await channel.locator('..').boundingBox();
+    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+    await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+    const issues = await screen.evaluate(async element => {
+      const scan = await window.axe.run(element, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return scan.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+    });
+    expect(issues).toEqual([]);
+    if (process.env.P091_CAPTURE) await page.screenshot({ path: `audit-reports/p091/${process.env.P091_CAPTURE}-${width}.png` });
+  }
+  const save = screen.getByRole('button', { name: 'Save', exact: true });
+  await expect(save).toBeDisabled();
+  await expect(screen.getByLabel('Security: E-mail')).toBeDisabled();
+  await expect(screen.getByLabel('Statutory: In the centre')).toBeChecked();
+  await channel.uncheck();
+  await channel.check();
+  await expect(save).toBeDisabled();
+  await channel.uncheck();
+  const preferences = '/ntf/preferences';
+  const otherScreen = await api(request, c, 'PM', 'fixture-pm', 'put', preferences, { version: null, digest: 'DAILY', quietHours: { start: '21:30', end: '05:30', days: [0] } });
+  await save.click();
+  await expect(screen.getByTestId('np-error')).toContainText('another screen');
+  await screen.getByRole('button', { name: 'Review latest preferences' }).click();
+  await expect(channel).not.toBeChecked();
+  await expect(screen.getByLabel(/Other messages are sent/)).toHaveValue('DAILY');
+  await screen.getByLabel('From', { exact: true }).fill('');
+  await save.click();
+  await expect(screen.getByLabel('From', { exact: true })).toBeFocused();
+  await screen.getByLabel('From', { exact: true }).fill('22:30');
+  await page.route('**/ntf/preferences', async route => {
+    if (route.request().method() === 'PUT') await route.fulfill({ status: 503, json: { error: { message: 'Retry this save' } } });
+    else await route.continue();
+  });
+  await save.click();
+  await expect(screen.getByTestId('np-error')).toBeVisible();
+  await expect(channel).not.toBeChecked();
+  await expect(screen.getByLabel('From', { exact: true })).toHaveValue('22:30');
+  await page.unroute('**/ntf/preferences');
+  await save.click();
+  await expect(screen.getByTestId('np-notice')).toContainText('saved');
+  await expect(save).toBeDisabled();
+  const saved = await api(request, c, 'PM', 'fixture-pm', 'get', preferences);
+  expect(saved.version).toBe(otherScreen.version + 1);
+  expect(saved.categories.approvals.EMAIL).toBe(false);
+  expect(saved.quietHours).toEqual({ start: '22:30', end: '05:30', days: [0] });
+  const language = screen.getByLabel(/Language of the messages/);
+  await page.route('**/ui/preferences', async route => {
+    if (route.request().method() === 'PATCH') await route.fulfill({ status: 503, json: { error: { message: 'Retry language change' } } });
+    else await route.continue();
+  });
+  await channel.check();
+  await language.selectOption('te');
+  await expect(screen.getByRole('alert')).toContainText('language');
+  await expect(language).toHaveValue('te');
+  await page.unroute('**/ui/preferences');
+  await screen.getByRole('alert').getByRole('button').click();
+  await expect(screen.getByRole('alert')).toHaveCount(0);
+  await expect.poll(async () => (await api(request, c, 'PM', 'fixture-pm', 'get', preferences)).language).toBe('te');
+  await expect(channel).toBeChecked();
+  const keys = [];
+  await page.route('**/ntf/notifications/test', async route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) {
+      expect((await route.fetch()).ok()).toBeTruthy();
+      await route.fulfill({ status: 503, json: { error: { message: 'Response lost' } } });
+    } else await route.continue();
+  });
+  await screen.getByRole('button', { name: 'Send me a test' }).click();
+  await expect(screen.getByRole('alert')).toContainText('test notification');
+  await screen.getByRole('alert').getByRole('button').click();
+  await expect(screen.getByTestId('np-notice')).toContainText('test notification was sent');
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
+  expect((await api(request, c, 'PM', 'fixture-pm', 'get', '/ntf/notifications')).total).toBe(1);
+  await expect(channel).toBeChecked();
+  const other = await as(browser, info, c, 'SK', 'fixture-sk', '/notifications/preferences');
+  await expect(other.getByLabel('Approvals: E-mail')).toBeChecked();
+  await expect(other.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  expect((await api(request, c, 'SK', 'fixture-sk', 'get', preferences)).version).toBeNull();
+  await other.goto('/');
+  const link = (await menu(other)).locator('a[href="/notifications/preferences"]').first();
+  await link.click();
+  await expect(other.getByTestId('notification-preferences')).toBeVisible();
+  const off = await request.patch('/api/v1/core/feature-flags/ff.eng.p0406', { headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Check preferences flag' } });
+  expect(off.ok()).toBeTruthy();
+  await other.reload();
+  await expect(other.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(other)).locator('a[href="/notifications/preferences"]')).toHaveCount(0);
+});

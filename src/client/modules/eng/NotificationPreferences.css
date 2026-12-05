@@ -1,0 +1,12 @@
+[data-testid="notification-preferences"] :is(.np-target, .check) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--erp-target-min);
+}
+[data-testid="notification-preferences"] .np-target {
+  min-inline-size: var(--erp-target-min);
+  justify-content: center;
+}
+[data-testid="notification-preferences"] :is(select, button, input[type="time"]) {
+  min-block-size: var(--erp-target-min);
+}
