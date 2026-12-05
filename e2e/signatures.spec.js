@@ -228,3 +228,34 @@ test('P112 signers edit their own picture and administrators submit settings for
   await expect(admin.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(admin)).locator('a[href="/admin/signatures"]')).toHaveCount(0);
 });
+
+test('P112 tablet retains the last page and exports the newest 100 matches', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Run the tablet fixture once.');
+  test.setTimeout(180_000);
+  const c = await company(request, 'VOL112');
+  const doc = await signedPo(request, c, '0789', 'volume-po');
+  for (let i = 1; i <= 100; i++) {
+    await api(request, c, 'PM', 'volume-' + i, 'post', '/sig/documents/' + doc.id + '/sign', { method: 'APPROVAL' });
+  }
+  const page = await as(browser, info, c, 'AUD', 'volume-auditor', '/admin/signatures?limit=100&page=2');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const rows = page.getByTestId('signature-register-table').locator('tbody tr');
+  await expect(rows).toHaveCount(1);
+  await expect(page.getByText('101 signature(s), page 2 of 2')).toBeVisible();
+  await expect(page.getByText('Exports include the newest 100 signatures matching these filters.')).toBeVisible();
+  await noOverflow(page);
+  await rows.getByRole('link').click();
+  await expect(page).toHaveURL(url => url.pathname === '/documents/generated');
+  await page.goBack();
+  await expect(rows).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Previous', exact: true }).click();
+  await expect(rows).toHaveCount(100);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export CSV' }).click(),
+  ]);
+  const csv = await readFile(await download.path(), 'utf8');
+  expect(csv.match(/PO\/2026-27\/0789/g)).toHaveLength(100);
+  expect(csv).not.toContain('e2e-pm');
+});
