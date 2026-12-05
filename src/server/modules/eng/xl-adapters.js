@@ -1,3 +1,4 @@
+import { jobHistoryQuery } from './xl-job-query.js';
 import { createOrgService } from '../iam/org/service.js';
 import { registerExportSource, registerImportType } from './excel.js';
 
@@ -60,8 +61,9 @@ registerExportSource({
   code: 'xl.jobs', label: 'Import history', permission: 'xl.import.use',
   columns: [{ key: 'id', label: 'Job' }, { key: 'type', label: 'Import' }, { key: 'file', label: 'File' }, { key: 'status', label: 'Status' }, { key: 'rows', label: 'Rows', type: 'number' }, { key: 'valid', label: 'Correct', type: 'number' }, { key: 'errors', label: 'With errors', type: 'number' }, { key: 'created', label: 'Created', type: 'number' }, { key: 'updated', label: 'Updated', type: 'number' }, { key: 'by', label: 'Started by' }, { key: 'at', label: 'Started at' }],
   rows(ctx, filters) {
-    const all = ctx.can('xl.job.view_all');
-    const rows = ctx.db.prepare(`SELECT * FROM xl_jobs WHERE company_id = ? AND is_active = 1 ${all ? '' : 'AND started_by = ?'} ${filters.status ? 'AND status = ?' : ''} ${filters.importType ? 'AND import_type = ?' : ''} ORDER BY id DESC LIMIT 50000`).all(...[ctx.companyId, ...(all ? [] : [ctx.actor.user]), ...(filters.status ? [filters.status] : []), ...(filters.importType ? [filters.importType] : [])]);
+    const all = ctx.can('xl.job.view_all') && filters.scope !== 'mine';
+    const { where, params, order } = jobHistoryQuery(ctx.actor, filters, all);
+    const rows = ctx.db.prepare(`SELECT j.* FROM xl_jobs j WHERE ${where} ORDER BY ${order} LIMIT 50000`).all(params);
     return rows.map((j) => ({ id: j.id, type: j.import_type, file: j.file_name, status: j.status, rows: j.total_rows, valid: j.valid_rows, errors: j.error_rows, created: j.create_rows, updated: j.update_rows, by: j.started_by, at: j.started_at }));
   },
 });

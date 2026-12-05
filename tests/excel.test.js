@@ -394,6 +394,16 @@ test('FR-06 FR-05 the export of the history in xlsx, csv and pdf: the rows the p
     assert.ok(JSON.stringify((await readWorkbook(xl.buffer)).sheets[0].rows).includes("'=SUM(A1).xlsx"));
     assert.equal((await t.api.raw('GET', `${X}/exports/xl.jobs?format=pdf`, hr)).buffer.subarray(0, 4).toString(), '%PDF');
     assert.equal((await t.api.raw('GET', `${X}/exports/xl.jobs`, emp)).status, 403);
+    const other = { ...sys, user: 'another-maker' };
+    const all = await t.api.raw('GET', `${X}/exports/xl.jobs?format=csv&scope=all`, other);
+    assert.equal(all.status, 200);
+    assert.match(all.buffer.toString(), /SUM/);
+    const mine = await t.api.raw('GET', `${X}/exports/xl.jobs?format=csv&scope=mine`, other);
+    assert.equal(mine.status, 200);
+    assert.doesNotMatch(mine.buffer.toString(), /SUM/);
+    const filtered = await t.api.raw('GET', `${X}/exports/xl.jobs?format=csv&q=no-match`, hr);
+    assert.equal(filtered.status, 200);
+    assert.doesNotMatch(filtered.buffer.toString(), /SUM/);
     assert.equal((await t.api.raw('GET', `${X}/exports/nothing.here`, hr)).status, 404);
     assert.equal((await t.api.call('GET', `${X}/exports`, hr)).json.data.exports.some((x) => x.code === 'xl.jobs'), true);
     assert.equal((await t.api.raw('GET', `${X}/exports/xl.jobs?format=csv`, pd)).buffer.toString().includes('SUM'), false, 'a planner exports only their own jobs');

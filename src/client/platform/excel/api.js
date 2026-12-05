@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, authHeaders } from '../api/index.js';
+import { api, ApiError, authHeaders } from '../api/index.js';
 
 // Data hooks of the Excel engine (part 04.13).
 const unwrap = async (p) => (await p).data;
@@ -26,18 +26,29 @@ export const useCancel = () => useWrite((id) => unwrap(api.post(`${B}/jobs/${id}
 export const useProposeTemplate = () => useWrite((body) => unwrap(api.post(`${B}/designer/changes`, body, idem())));
 export { authHeaders };
 
-const fail = async (res, fallback) => { const body = await res.json().catch(() => null); const e = new Error(body?.error?.message ?? fallback); e.status = res.status; e.correlationId = body?.error?.correlationId; e.details = body?.error?.details ?? []; return e; };
+const fail = async (res, fallback) => {
+  const body = await res.json().catch(() => null);
+  return new ApiError({ ...body?.error, status: res.status, message: body?.error?.message ?? fallback, correlationId: body?.error?.correlationId ?? res.headers.get('x-correlation-id') });
+};
 /** The filled template goes up as the raw bytes of the request. */
-export async function uploadFile({ type, file, onExisting }) {
-  const res = await fetch(`/api/v1${B}/jobs?${qs({ type, onExisting, fileName: file.name })}`, { method: 'POST', headers: { ...authHeaders(), 'content-type': 'application/octet-stream', 'idempotency-key': globalThis.crypto.randomUUID(), 'x-correlation-id': globalThis.crypto.randomUUID() }, body: file });
+export async function uploadFile({ type, file, onExisting, key = globalThis.crypto.randomUUID() }) {
+  const res = await fetch(`/api/v1${B}/jobs?${qs({ type, onExisting, fileName: file.name })}`, { method: 'POST', headers: { ...authHeaders(), 'content-type': 'application/octet-stream', 'idempotency-key': key, 'x-correlation-id': globalThis.crypto.randomUUID() }, body: file });
   if (!res.ok) throw await fail(res, 'The file could not be uploaded.');
   return (await res.json()).data;
 }
 /** A file the engine builds (a template, an error file, an export), fetched with the person's own sign-in and saved. */
 export async function saveFrom(path, fallbackName) {
-  const res = await fetch(`/api/v1${B}${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+  return downloadFile(`/api/v1${B}${path}`, fallbackName);
+}
+
+export function saveHistory(format, filters) {
+  return downloadFile(jobsExportUrl(format, filters), `import-history.${format}`, true);
+}
+
+async function downloadFile(urlPath, fallbackName, useFallbackName = false) {
+  const res = await fetch(urlPath, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
   if (!res.ok) throw await fail(res, 'The file could not be prepared.');
-  const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? fallbackName;
+  const name = useFallbackName ? fallbackName : /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? fallbackName;
   const url = URL.createObjectURL(await res.blob());
   Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);

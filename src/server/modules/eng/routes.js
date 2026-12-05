@@ -397,7 +397,7 @@ export function excelRoutes({ service, fileBody }, { idempotent, idempotentRequi
   r.post('/jobs/:id/commit', idempotentRequired, (req, res) => ok(res, service.job.commit(req.actor, parseId(req.params.id), parseXlCommit(req.body)), 202));
   r.post('/jobs/:id/cancel', idempotent, (req, res) => ok(res, service.job.cancel(req.actor, parseId(req.params.id))));
   r.get('/exports', (req, res) => ok(res, { exports: service.exports.list(req.actor) }));
-  r.get('/exports/:code', (req, res) => { const q = parseXlExport(req.query); const out = service.exports.run(req.actor, String(req.params.code).slice(0, 60), { format: q.format, filters: { status: q.status, importType: q.importType } }); res.status(200).set({ 'content-type': out.type, 'content-disposition': `attachment; filename="${out.fileName}"`, 'cache-control': 'private, no-store' }).send(out.buffer); });
+  r.get('/exports/:code', (req, res) => { const { format, ...filters } = parseXlExport(req.query); const out = service.exports.run(req.actor, String(req.params.code).slice(0, 60), { format, filters }); res.status(200).set({ 'content-type': out.type, 'content-disposition': `attachment; filename="${out.fileName}"`, 'cache-control': 'private, no-store' }).send(out.buffer); });
   return r;
 }
 

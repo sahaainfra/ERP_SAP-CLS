@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 import { templateWorkbook } from '../src/server/modules/eng/xl-xlsx.js';
 
@@ -51,6 +53,8 @@ test('AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-05 the Import Center end to end: te
   await expect(hr.getByTestId('type-ORG_DESIGNATION')).toContainText('Designations');
   await expect(hr.getByTestId('download-ENG_SAMPLE_DOC')).toHaveCount(0);
   await noOverflow(hr);
+  const [master] = await Promise.all([hr.waitForEvent('download'), hr.getByTestId('type-ORG_DESIGNATION').getByRole('button', { name: 'Export the data' }).click()]);
+  expect(master.suggestedFilename()).toBe('org_designation-data.xlsx');
   const [dl] = await Promise.all([hr.waitForEvent('download'), hr.getByTestId('download-ORG_DESIGNATION').click()]);
   expect(dl.suggestedFilename()).toBe('org_designation-template-v0.xlsx');
   // a file with a duplicate, a bad code, a formula and a missing name, and two good rows
@@ -119,7 +123,73 @@ test('AC-04 AC-03 the template designer: a change waits for a second person, tak
   await noOverflow(sys);
   const emp = await as(browser, info, c, 'EMP', 'e2e-emp', '/import');
   await expect(emp.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp)).locator('a[href="/import"]')).toHaveCount(0);
   const emp2 = await as(browser, info, c, 'EMP', 'e2e-emp', '/admin/import-templates');
   await expect(emp2.getByTestId('no-permission')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('P113 Import Center responsive draft and retry', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This test covers three explicit viewports.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P113');
+  const page = await as(browser, info, c, 'SYSADM', 'fixture-admin', '/import');
+  await expect(page.getByTestId('template-table')).toBeVisible();
+  await page.getByTestId('upload-type').selectOption('ORG_DESIGNATION');
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    const center = page.getByTestId('import-center');
+    const violations = await center.evaluate(async (root) => (await window.axe.run(root, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    })).violations.map((issue) => [issue.id, issue.nodes.map((node) => node.target)]));
+    expect(violations).toEqual([]);
+    for (const control of await center.locator('button:visible, input:visible, select:visible').all()) {
+      const box = await control.boundingBox();
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    if (process.env.P113_CAPTURE) await page.screenshot({ path: process.env.P113_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  await expect(page.getByTestId('upload-go')).toBeDisabled();
+  await page.getByTestId('type-ORG_DESIGNATION').getByRole('button', { name: 'Upload', exact: true }).click();
+  await expect(page.getByTestId('upload-file')).toBeFocused();
+
+  const file = page.getByTestId('upload-file');
+  await file.setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('invalid') });
+  await page.getByTestId('upload-go').click();
+  await expect(file).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByTestId('upload-form')).toContainText('must be an .xlsx file');
+  await file.setInputFiles({ name: 'retry.xlsx', mimeType: 'application/octet-stream', buffer: await filled(request, c, [{ code: 'TEST', name: 'Fixture' }]) });
+  await page.route('**/xl/jobs?type=*', async (route) => {
+    expect((await route.fetch()).status()).toBe(202);
+    await route.abort();
+  }, { times: 1 });
+  await page.getByTestId('upload-go').click();
+  await expect(page.getByTestId('upload-error')).toBeVisible();
+  await expect(file).toHaveValue(/retry.xlsx$/);
+  await page.getByTestId('upload-go').click();
+  await expect(page.getByTestId('import-job')).toHaveAttribute('data-status', 'PREVIEW');
+  const history = await api(request, c, 'SYSADM', 'fixture-admin', 'get', '/xl/jobs');
+  expect(history.total).toBe(1);
+
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/import"]').first().click();
+  await expect(page.getByTestId('jobs-table')).toContainText('retry.xlsx');
+  await page.getByRole('searchbox').fill('no-match');
+  await expect(page.getByTestId('jobs-table')).toHaveCount(0);
+  await expect(page.getByTestId('empty-state')).toContainText('No matching imports');
+  await page.route('**/exports/xl.jobs?*', (route) => route.abort(), { times: 1 });
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  await expect(page.getByTestId('ic-error')).toBeVisible();
+  for (const format of ['csv', 'xlsx', 'pdf']) {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: new RegExp('Export.*' + format, 'i') }).click()]);
+    expect(download.suggestedFilename()).toBe('import-history.' + format);
+    if (format === 'csv') expect(await readFile(await download.path(), 'utf8')).not.toContain('retry.xlsx');
+  }
+
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0413', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Import Center access' });
+  await page.goto('/import');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/import"]')).toHaveCount(0);
 });

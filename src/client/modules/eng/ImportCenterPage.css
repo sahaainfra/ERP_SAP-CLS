@@ -1,0 +1,21 @@
+.import-center :is(button, select, input, .grid a) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.import-center .grid a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.import-center .ic-upload {
+  margin-block: 1rem;
+}
+
+.import-center .ic-upload input[type="file"] {
+  max-width: 100%;
+}
+
+.import-center .grid :is(td, th) {
+  overflow-wrap: anywhere;
+}
