@@ -38,7 +38,7 @@ test('FR-02 the approval clock counts down, warns in the last hours and shows ho
   assert.deepEqual(countdown('2026-11-01T07:45:00Z', now), { overdue: true, text: 'Overdue by 2 h 15 min', soon: false });
 });
 
-test('the approval chain of a sample request follows its value; the object type registry holds the request type once', () => {
+test('FR-02 the approval chain of a sample request follows its value; the object type registry holds the request type once', () => {
   assert.deepEqual(approvalChain(CHAIN_THRESHOLD_PAISE - 1), ['ACCMGR']);
   assert.deepEqual(approvalChain(CHAIN_THRESHOLD_PAISE), ['ACCMGR', 'CFO']);
   assert.equal(CHAIN_THRESHOLD_PAISE, 50_000_000, 'five lakh rupees in paise');

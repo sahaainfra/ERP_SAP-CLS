@@ -18,7 +18,7 @@ async function open(page, identity, url) {
   await page.goto(url);
 }
 
-test('P070 preserves checklist typing and retries a failed save', async ({ page, request }, info) => {
+test('FR-01 P070 preserves checklist typing and retries a failed save', async ({ page, request }, info) => {
   const { co, draft } = await fixture(request, info);
   await open(page, co.identity(), path + '?id=' + draft.id);
   const form = page.getByRole('form', { name: 'Definition' });
@@ -53,7 +53,7 @@ test('P070 preserves checklist typing and retries a failed save', async ({ page,
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('P070 validates activation and recovers a concurrent edit without overwriting it', async ({ page, request }, info) => {
+test('FR-01 P070 validates activation and recovers a concurrent edit without overwriting it', async ({ page, request }, info) => {
   const { co, draft } = await fixture(request, info);
   const apiPath = '/api/v1/workflow/definitions/' + draft.id;
   await open(page, co.identity(), path + '?id=' + draft.id);
@@ -92,7 +92,7 @@ test('P070 validates activation and recovers a concurrent edit without overwriti
   expect((await request.get(apiPath, { headers: co.headers() })).status()).toBe(404);
 });
 
-test('P070 checks the empty editor, role menu, read-only draft and company flag', async ({ browser, page, request }, info) => {
+test('AC-04 P070 checks the empty editor, role menu, read-only draft and company flag', async ({ browser, page, request }, info) => {
   const { co, draft } = await fixture(request, info);
   await open(page, co.identity('PROCMGR'), path);
   await expect(page.getByTestId('empty-state')).toBeVisible();
@@ -117,7 +117,7 @@ test('P070 checks the empty editor, role menu, read-only draft and company flag'
   await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });
 
-test('P070 populated maker form passes the accessibility scan', async ({ page, request }, info) => {
+test('AC-03 P070 populated maker form passes the accessibility scan', async ({ page, request }, info) => {
   const { co, draft } = await fixture(request, info);
   await open(page, co.identity(), path + '?id=' + draft.id);
   await expect(page.getByRole('button', { name: 'Save draft', exact: true })).toBeEnabled();
