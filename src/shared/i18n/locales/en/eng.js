@@ -443,6 +443,7 @@ export default {
   "generatedDocuments.aPage": "{n} a page",
   "generatedDocuments.previous": "Previous",
   "generatedDocuments.next": "Next",
+  "generatedDocuments.generating": "Generating documents…",
   "generatedDocuments.loadingTheDocument": "Loading the document",
   "generatedDocuments.theDocumentCouldNot": "The document could not be loaded",
   "generatedDocuments.current": "Current",

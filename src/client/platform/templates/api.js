@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, authHeaders } from '../api/index.js';
 
@@ -26,9 +27,19 @@ export const useCreateTemplate = () => useWrite((body) => unwrap(api.post(`${B}/
 export const useUpdateTemplate = () => useWrite(({ id, ...body }) => unwrap(api.patch(`${B}/templates/${id}`, body, idem())));
 export const useSubmitTemplate = () => useWrite((id) => unwrap(api.post(`${B}/templates/${id}/submit`, {}, idem())));
 export const useDiscardTemplate = () => useWrite((id) => unwrap(api.delete(`${B}/templates/${id}`, idem())));
-export const useGenerate = () => useWrite((body) => unwrap(api.post(`${B}/generate`, body, idem())));
-export const useGenerateBulk = () => useWrite((body) => unwrap(api.post(`${B}/generate/bulk`, body, idem())));
-export const useDeliver = () => useWrite(({ id, ...body }) => unwrap(api.post(`${B}/generated/${id}/deliver`, body, idem())));
+function useGenerationWrite(send) {
+  const attempt = useRef(null);
+  return useWrite(async body => {
+    const payload = JSON.stringify(body);
+    if (attempt.current?.payload !== payload) attempt.current = { payload, options: idem() };
+    const result = await unwrap(send(body, attempt.current.options));
+    attempt.current = null;
+    return result;
+  });
+}
+export const useGenerate = () => useGenerationWrite((body, options) => api.post(`${B}/generate`, body, options));
+export const useGenerateBulk = () => useGenerationWrite((body, options) => api.post(`${B}/generate/bulk`, body, options));
+export const useDeliver = () => useGenerationWrite(({ id, ...body }, options) => api.post(`${B}/generated/${id}/deliver`, body, options));
 export const useSetRule = () => useWrite((body) => unwrap(api.put(`${B}/rules`, body, idem())));
 export const useValidate = () => useMutation({ mutationFn: (body) => unwrap(api.post(`${B}/templates/validate`, body)) });
 export { authHeaders };

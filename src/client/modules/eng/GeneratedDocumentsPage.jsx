@@ -1,9 +1,11 @@
+import './GeneratedDocuments.css';
 import { useMemo, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import { authHeaders, generatedUrl, openGenerated, useBulkJob, useDeliver, useGenerate, useGenerateBulk, useGenerated, useGeneratedDoc, useTplRecords } from '../../platform/templates/api.js';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { useSearch } from './common.js';
 import SignaturePanel from './SignaturePanel.jsx';
 import { CHANNEL, DELIVERY_STATUS, PURPOSE, generatedLink, showBlob } from './templates-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -13,13 +15,14 @@ import { useT } from '../../platform/i18n/index.js';
 // document type, the table (drill down to the document, its earlier versions and its deliveries), generating a document or many as a background job, delivery, and the export of what is listed.
 const EMPTY = { docType: '', purpose: '', current: '', from: '', to: '', q: '', sort: 'newest' };
 const PAGES = [25, 50, 100];
-const params = () => new URLSearchParams(globalThis.location?.search ?? '');
+
 
 function Detail({ id, onClose }) {
   const t = useT('eng');
   const q = useGeneratedDoc(id);
   const deliver = useDeliver();
   const generate = useGenerate();
+  const [opening, setOpening] = useState(false);
   const [form, setForm] = useState({ channel: 'EMAIL', recipients: '', message: '' });
   const [reason, setReason] = useState('');
   const [error, setError] = useState(null);
@@ -27,7 +30,19 @@ function Detail({ id, onClose }) {
   if (q.isPending) return <Skeleton label={t('generatedDocuments.loadingTheDocument')} rows={3} />;
   if (q.isError) return <ErrorState title={t('generatedDocuments.theDocumentCouldNot')} error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
-  const open = async (download) => { setError(null); try { const out = await openGenerated(d.id, download); showBlob(out.blob, out.name, download); q.refetch(); } catch (e) { setError({ form: e.message }); } };
+  const open = async (download) => {
+    setOpening(true);
+    setError(null);
+    try {
+      const out = await openGenerated(d.id, download);
+      showBlob(out.blob, out.name, download);
+      q.refetch();
+    } catch (err) {
+      setError({ form: err.message });
+    } finally {
+      setOpening(false);
+    }
+  };
   const send = (e) => {
     e.preventDefault(); setError(null); setNotice('');
     deliver.mutate({ id: d.id, channel: form.channel, recipients: form.recipients.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean), message: form.message || undefined }, { onSuccess: (r) => { setNotice(`${r.deliveries.length} delivery(ies) recorded.`); setForm({ ...form, recipients: '', message: '' }); }, onError: (er) => setError(errorInfo(er)) });
@@ -40,17 +55,19 @@ function Detail({ id, onClose }) {
       <p className="small">{t('generatedDocuments.verificationCode')}{' '}<strong data-testid="verify-code">{d.verifyCode}</strong>{t('generatedDocuments.fingerprint')}{' '}<code>{d.hash.slice(0, 16)}</code>.{d.reason ? ` Reason: ${d.reason}` : ''}</p>
       {notice && <p role="status" className="notice" data-testid="gd-notice">{notice}</p>}
       {error?.form && <p role="alert" className="error" data-testid="gd-error">{error.form}{error.correlationId ? ` (reference ${error.correlationId})` : ''}</p>}
-      <div className="actions"><button type="button" className="btn btn-primary" onClick={() => open(false)} data-testid="open-pdf">{t('generatedDocuments.openThePdf')}</button><button type="button" className="btn" onClick={() => open(true)}>{t('generatedDocuments.download')}</button></div>
+      {opening && <p role="status">{t('generatedDocuments.loadingTheDocument')}</p>}
+      {generate.isPending && <p role="status">{t('generatedDocuments.generating')}</p>}
+      <div className="actions"><button type="button" className="btn btn-primary" disabled={opening} onClick={() => open(false)} data-testid="open-pdf">{t('generatedDocuments.openThePdf')}</button><button type="button" className="btn" disabled={opening} onClick={() => open(true)}>{t('generatedDocuments.download')}</button></div>
       <SignaturePanel docId={d.id} />
       <h3>{t('generatedDocuments.versions')}</h3>
       <ul>{d.versions.map((v) => <li key={v.id}>{v.id === d.id ? <strong>{t('generatedDocuments.version2', { version: v.version ?? '' })}</strong> : <Link to={generatedLink(v.id)}>{t('generatedDocuments.version2', { version: v.version ?? '' })}</Link>} {v.current ? t('generatedDocuments.current2') + " " : ''}{t('generatedDocuments.by', { generatedAt: formatDateTime(v.generatedAt), generatedBy: v.generatedBy ?? '' })}{v.reason ? `: ${v.reason}` : ''}</li>)}</ul>
       {d.canDeliver && d.current && (
         <form className="form-grid" onSubmit={send} aria-label={t('generatedDocuments.sendTheDocument')}>
           <h3>{t('generatedDocuments.sendIt')}</h3>
-          <Field label={t('generatedDocuments.how')} name="channel" error={error}><select value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>{['EMAIL', 'WHATSAPP', 'MESSAGE', 'PORTAL'].map((c) => <option key={c} value={c}>{CHANNEL[c]}</option>)}</select></Field>
-          <Field label={form.channel === 'EMAIL' ? t('generatedDocuments.toEMailAddresses') : form.channel === 'WHATSAPP' ? t('generatedDocuments.toMobileNumbersWith') : t('generatedDocuments.toAConversationOr')} name="recipients" error={error}><textarea rows="2" required value={form.recipients} onChange={(e) => setForm({ ...form, recipients: e.target.value })} data-testid="deliver-to" /></Field>
-          <Field label={t('generatedDocuments.message')} name="message" error={error}><input value={form.message} maxLength={1000} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>
-          <div className="actions"><button type="submit" className="btn" disabled={deliver.isPending || !form.recipients.trim()} data-testid="deliver-send">{t('generatedDocuments.send')}</button></div>
+          <Field label={t('generatedDocuments.how')} name="channel" error={error}><select disabled={deliver.isPending} value={form.channel} onChange={(e) => setForm({ ...form, channel: e.target.value })}>{['EMAIL', 'WHATSAPP', 'MESSAGE', 'PORTAL'].map((c) => <option key={c} value={c}>{CHANNEL[c]}</option>)}</select></Field>
+          <Field label={form.channel === 'EMAIL' ? t('generatedDocuments.toEMailAddresses') : form.channel === 'WHATSAPP' ? t('generatedDocuments.toMobileNumbersWith') : t('generatedDocuments.toAConversationOr')} name="recipients" error={error}><textarea disabled={deliver.isPending} rows="2" required value={form.recipients} onChange={(e) => setForm({ ...form, recipients: e.target.value })} data-testid="deliver-to" /></Field>
+          <Field label={t('generatedDocuments.message')} name="message" error={error}><input disabled={deliver.isPending} value={form.message} maxLength={1000} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>
+          <div className="actions"><button type="submit" className="btn" disabled={deliver.isPending || !form.recipients.trim()} data-testid="deliver-send">{deliver.isPending ? t('syncStatus.sending') : t('generatedDocuments.send')}</button></div>
         </form>)}
       {d.canDeliver && d.current && (
         <form className="form-grid" onSubmit={(e) => { e.preventDefault(); again(); }} aria-label={t('generatedDocuments.generateANewVersion')}>
@@ -78,44 +95,54 @@ function GeneratePanel({ docTypes }) {
   const gen = useGenerate();
   const bulk = useGenerateBulk();
   const job = useBulkJob(bulkId);
-  const rows = (recs.data?.rows ?? []).filter((r) => !r.sample);
-  const one = () => { setError(null); gen.mutate({ docType, entityId: rows.find((r) => r.id === picked[0]).entityId, reason: reason || undefined }, { onSuccess: (r) => navigateTo(generatedLink(r.id)), onError: (er) => setError(errorInfo(er)) }); };
-  const many = () => { setError(null); bulk.mutate({ docType, entityIds: picked.map((id) => rows.find((r) => r.id === id).entityId), reason: reason || undefined }, { onSuccess: (r) => setBulkId(r.id), onError: (er) => setError(errorInfo(er)) }); };
+  const rows = (recs.isPlaceholderData ? [] : recs.data?.rows ?? []).filter((r) => !r.sample);
+  const selected = rows.filter(row => picked.includes(row.id));
+  const busy = gen.isPending || bulk.isPending;
+  const one = () => { setError(null); gen.mutate({ docType, entityId: selected[0].entityId, reason: reason || undefined }, { onSuccess: (r) => navigateTo(generatedLink(r.id)), onError: (er) => setError(errorInfo(er)) }); };
+  const many = () => { setError(null); bulk.mutate({ docType, entityIds: selected.map(row => row.entityId), reason: reason || undefined }, { onSuccess: (r) => setBulkId(r.id), onError: (er) => setError(errorInfo(er)) }); };
   return (
     <section className="card" aria-labelledby="gen-title" data-testid="generate-panel">
       <h2 id="gen-title">{tt('generatedDocuments.generateDocuments')}</h2>
       <p className="muted">{tt('generatedDocuments.anOfficialDocumentIs')}</p>
       <div className="srch-form">
-        <label className="field"><span>{tt('generatedDocuments.document')}</span><select value={docType} onChange={(e) => { setDocType(e.target.value); setPicked([]); }} data-testid="gen-type"><option value="">{tt('generatedDocuments.chooseTheDocument')}</option>{docTypes.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select></label>
+        <label className="field"><span>{tt('generatedDocuments.document')}</span><select disabled={busy} value={docType} onChange={(e) => { setDocType(e.target.value); setPicked([]); }} data-testid="gen-type"><option value="">{tt('generatedDocuments.chooseTheDocument')}</option>{docTypes.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select></label>
         <label className="field"><span>{tt('generatedDocuments.reasonToMakeA')}</span><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></label>
       </div>
-      {docType && recs.isPending && <Skeleton label={tt('generatedDocuments.loadingTheRecords')} rows={2} />}
+      {docType && (recs.isPending || recs.isPlaceholderData) && <Skeleton label={tt('generatedDocuments.loadingTheRecords')} rows={2} />}
       {docType && recs.isError && <ErrorState title={tt('generatedDocuments.theRecordsCouldNot')} error={recs.error} onRetry={() => recs.refetch()} />}
-      {docType && recs.data && (rows.length === 0 ? <EmptyState compact title={tt('generatedDocuments.noApprovedRecord')} message="A module hands its approved data to the generator; nothing is waiting for this document." /> : (
+      {docType && !recs.isPlaceholderData && recs.data && (rows.length === 0 ? <EmptyState compact title={tt('generatedDocuments.noApprovedRecord')} message="A module hands its approved data to the generator; nothing is waiting for this document." /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('generatedDocuments.approvedRecords')}>
           <table className="grid"><thead><tr><th><span className="sr-only">{tt('generatedDocuments.choose')}</span></th><th>{tt('generatedDocuments.number')}</th><th>{tt('generatedDocuments.lastChanged')}</th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.id}><td data-label="Choose"><input type="checkbox" aria-label={`Choose ${r.docNo}`} checked={picked.includes(r.id)} onChange={() => setPicked(picked.includes(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])} /></td><th scope="row" data-label="Number">{r.docNo}</th><td data-label="Last changed">{formatDate(r.updatedAt)}</td></tr>)}</tbody></table>
+            <tbody>{rows.map((r) => <tr key={r.id}><td data-label="Choose"><input type="checkbox" aria-label={`Choose ${r.docNo}`} disabled={busy} checked={picked.includes(r.id)} onChange={() => setPicked(picked.includes(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])} /></td><th scope="row" data-label="Number">{r.docNo}</th><td data-label="Last changed">{formatDate(r.updatedAt)}</td></tr>)}</tbody></table>
         </div>))}
       {error?.form && <p role="alert" className="error" data-testid="gen-error">{error.form}{error.correlationId ? ` (reference ${error.correlationId})` : ''}</p>}
       <div className="actions">
-        <button type="button" className="btn btn-primary" disabled={picked.length !== 1 || gen.isPending} onClick={one} data-testid="gen-one">{tt('generatedDocuments.generateTheChosenDocument')}</button>
-        <button type="button" className="btn" disabled={picked.length < 2 || bulk.isPending} onClick={many} data-testid="gen-many">{tt('generatedDocuments.generate')}{' '}{picked.length > 1 ? picked.length : tt('generatedDocuments.several')}{' '}{tt('generatedDocuments.asABackgroundJob')}</button>
+        <button type="button" className="btn btn-primary" disabled={busy || selected.length !== 1 || selected.length !== picked.length} onClick={one} data-testid="gen-one">{tt('generatedDocuments.generateTheChosenDocument')}</button>
+        <button type="button" className="btn" disabled={busy || selected.length < 2 || selected.length !== picked.length} onClick={many} data-testid="gen-many">{tt('generatedDocuments.generate')}{' '}{picked.length > 1 ? picked.length : tt('generatedDocuments.several')}{' '}{tt('generatedDocuments.asABackgroundJob')}</button>
       </div>
+      {busy && <p role="status">{tt('generatedDocuments.generating')}</p>}
+      {bulkId && job.isError && <ErrorState error={job.error} onRetry={() => job.refetch()} />}
       {bulkId && job.data && (
         <p role="status" data-testid="bulk-status">{job.data.status === 'DONE' || job.data.status === 'FAILED' ? `Finished: ${job.data.done} generated, ${job.data.failed} failed.` : `Working: ${job.data.done + job.data.failed} of ${job.data.total}.`} <Link to={`/documents/generated?bulk=${bulkId}`}>{tt('generatedDocuments.seeThem')}</Link></p>)}
     </section>
   );
 }
 
-export default function GeneratedDocumentsPage() {
+export default function GeneratedDocumentsPage({ session }) {
+  return <GeneratedLog key={JSON.stringify([session.companyId, session.user])} />;
+}
+
+function GeneratedLog() {
   const tt = useT('eng');
   usePageTitle(tt('generatedDocuments.generatedDocuments'));
   const [filters, setFilters] = useState(EMPTY);
   const [limit, setLimit] = useState(25);
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
-  const sel = Number(params().get('id')) || null;
-  const bulkJob = Number(params().get('bulk')) || '';
+  const [exporting, setExporting] = useState(false);
+  const search = useSearch();
+  const sel = Number(search.get('id')) || null;
+  const bulkJob = Number(search.get('bulk')) || '';
   const query = useMemo(() => ({ ...filters, bulkJobId: bulkJob, limit, offset: (page - 1) * limit }), [filters, bulkJob, limit, page]);
   const list = useGenerated(query);
   if (list.error?.status === 403) return <NoPermission what="the generated documents" permission="tpl.document.view" />;
@@ -123,21 +150,30 @@ export default function GeneratedDocumentsPage() {
   const pages = d ? Math.max(1, Math.ceil(d.total / limit)) : 1;
   const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
   const download = async (format) => {
-    const res = await fetch(generatedUrl(format, { ...filters, sort: undefined }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
-    if (!res.ok) { setNotice('The export could not be prepared.'); return; }
-    const url = URL.createObjectURL(await res.blob());
-    Object.assign(document.createElement('a'), { href: url, download: `generated-documents.${format}` }).click();
-    URL.revokeObjectURL(url);
+    setExporting(true);
+    setNotice('');
+    try {
+      const res = await fetch(generatedUrl(format, { ...filters, bulkJobId: bulkJob }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement('a'), { href: url, download: `generated-documents.${format}` }).click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setNotice(tt('workflowMonitor.exportFailed'));
+    } finally {
+      setExporting(false);
+    }
   };
   const max = Math.max(1, ...(d?.summary.byType ?? []).map((x) => x.n));
   return (
     <section aria-labelledby="gl-title" data-testid="generated-log">
       <PageHeader id="gl-title" title={tt('generatedDocuments.generatedDocuments')} subtitle={<>{tt('generatedDocuments.everyOfficialDocumentMade')}{bulkJob ? `; this list is the documents of background job ${bulkJob}` : ''}.</>} />
+      {exporting && <p role="status">{tt('workflowMonitor.preparing')}</p>}
       {notice && <p role="status" className="notice" data-testid="gl-notice">{notice}</p>}
       <div className="srch-tools">
-        <button type="button" className="btn" onClick={() => download('xlsx')}>{tt('generatedDocuments.exportXlsx')}</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>{tt('generatedDocuments.exportCsv')}</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>{tt('generatedDocuments.exportPdf')}</button>
+        <button type="button" className="btn" disabled={exporting || !d || list.isPlaceholderData} onClick={() => download('xlsx')}>{tt('generatedDocuments.exportXlsx')}</button>
+        <button type="button" className="btn" disabled={exporting || !d || list.isPlaceholderData} onClick={() => download('csv')}>{tt('generatedDocuments.exportCsv')}</button>
+        <button type="button" className="btn" disabled={exporting || !d || list.isPlaceholderData} onClick={() => download('pdf')}>{tt('generatedDocuments.exportPdf')}</button>
         {bulkJob && <button type="button" className="btn" onClick={() => navigateTo('/documents/generated')}>{tt('generatedDocuments.showAllDocuments')}</button>}
       </div>
       <form className="srch-form" role="search" aria-label={tt('generatedDocuments.filters')} onSubmit={(e) => e.preventDefault()}>
@@ -156,7 +192,7 @@ export default function GeneratedDocumentsPage() {
           <ul className="tpl-bars">{d.summary.byType.map((x) => <li key={x.docType}><button type="button" className="btn btn-small" onClick={() => set({ docType: x.docType })} title={`Show only ${x.label}`}>{x.label}</button><span className="tpl-bar" style={{ width: `${(x.n / max) * 100}%` }} aria-hidden="true" /> <span>{x.n}</span></li>)}</ul>
         </section>)}
       {d?.canGenerate && <GeneratePanel docTypes={d.docTypes} />}
-      {sel && <Detail id={sel} onClose={() => navigateTo('/documents/generated')} />}
+      {sel && <Detail key={sel} id={sel} onClose={() => navigateTo('/documents/generated')} />}
       {list.isPending && <Skeleton label={tt('generatedDocuments.loadingTheDocuments')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('generatedDocuments.theDocumentsCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
       {d && (d.rows.length === 0 ? <EmptyState title={tt('generatedDocuments.noGeneratedDocument')} message="Documents appear here when they are generated from approved data. Change the filters, or generate one." /> : (

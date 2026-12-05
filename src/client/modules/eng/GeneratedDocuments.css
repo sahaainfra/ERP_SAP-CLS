@@ -1,0 +1,3 @@
+[data-testid="generated-log"] :is(button, select, input:not([type="checkbox"])) {
+  min-height: var(--erp-target-min);
+}

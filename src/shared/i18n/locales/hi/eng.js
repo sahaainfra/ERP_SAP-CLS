@@ -443,6 +443,7 @@ export default {
   "generatedDocuments.aPage": "{n} प्रति पेज",
   "generatedDocuments.previous": "पिछला",
   "generatedDocuments.next": "अगला",
+  "generatedDocuments.generating": "दस्तावेज़ बनाए जा रहे हैं…",
   "generatedDocuments.loadingTheDocument": "दस्तावेज़ लोड हो रहा है",
   "generatedDocuments.theDocumentCouldNot": "दस्तावेज़ लोड नहीं हो सका",
   "generatedDocuments.current": "वर्तमान",

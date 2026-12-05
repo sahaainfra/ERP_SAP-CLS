@@ -223,3 +223,69 @@ test('P108–P110 administrative forms at three sizes', async ({ browser, reques
     }
   }
 });
+
+test('P111 generated documents at three viewport sizes', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises all three sizes.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P111');
+  await api(request, c, 'SYSADM', 'fixture-admin', 'put', '/tpl/records', { docType: 'TAX_INVOICE', entityId: 'invoice-111', data: invoice('INV-P111'), approved: true });
+  await api(request, c, 'ACCMGR', 'fixture-acc', 'post', '/tpl/generate', { docType: 'TAX_INVOICE', entityId: 'invoice-111' });
+  const page = await as(browser, info, c, 'ACCMGR', 'fixture-acc', '/documents/generated');
+  const area = page.getByTestId('generated-log');
+  await expect(area.getByTestId('generated-table')).toContainText('INV-P111');
+  for (const [width, height] of [[1280,800],[768,1024],[360,740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    const control = area.getByRole('button', { name: 'Export CSV' });
+    await control.focus();
+    await expect(control).toBeFocused();
+    expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+    const issues = await area.evaluate(async el => {
+      const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return result.violations.filter(v => ['serious','critical'].includes(v.impact)).map(v => [v.id,v.nodes[0].target]);
+    });
+    expect(issues).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (process.env.P111_CAPTURE) await page.screenshot({ path: `audit-reports/p111/${process.env.P111_CAPTURE}-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/documents/generated"]').first().click();
+  await area.getByRole('link', { name: 'INV-P111' }).click();
+  await page.getByLabel('How').selectOption('PORTAL');
+  await page.getByTestId('deliver-to').fill('fixture-portal');
+  const keys = [];
+  await page.route('**/tpl/generated/*/deliver', async route => {
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) {
+      expect((await route.fetch()).ok()).toBeTruthy();
+      await route.fulfill({ status: 503, json: { error: { message: 'Delivery response lost' } } });
+    } else await route.continue();
+  });
+  await page.getByTestId('deliver-send').click();
+  await expect(page.getByTestId('gd-error')).toBeVisible();
+  await expect(page.getByTestId('deliver-to')).toHaveValue('fixture-portal');
+  await page.getByTestId('deliver-send').click();
+  await expect(page.getByTestId('delivery-table').locator('tbody tr')).toHaveCount(1);
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
+  await page.goto('/documents/generated?bulk=98765');
+  await expect(area.getByTestId('empty-state')).toBeVisible();
+  await page.route('**/tpl/generated/export?**', route => route.abort());
+  await area.getByRole('button', { name: 'Export CSV' }).click();
+  await expect(area.getByTestId('gl-notice')).toContainText('Export failed');
+  await page.unroute('**/tpl/generated/export?**');
+  for (const format of ['CSV','PDF','XLSX']) {
+    const download = page.waitForEvent('download');
+    const exported = page.waitForRequest(req => req.url().includes('/tpl/generated/export?'));
+    await area.getByRole('button', { name: 'Export ' + format }).click();
+    expect(new URL((await exported).url()).searchParams.get('bulkJobId')).toBe('98765');
+    expect((await download).suggestedFilename()).toBe('generated-documents.' + format.toLowerCase());
+  }
+  const response = await request.patch('/api/v1/core/feature-flags/ff.eng.p0411', { headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify generated documents availability' } });
+  expect(response.ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/documents/generated"]')).toHaveCount(0);
+});
