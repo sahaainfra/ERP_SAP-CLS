@@ -228,8 +228,8 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/import/job` | Import Job | eng | Report | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/import-templates` | Import Template Designer | eng | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/field/forms` | Field Forms | eng | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/field/sync` | Sync Status | eng | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/field/sync/conflicts` | Conflict Resolution | eng | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/field/sync` | Sync Status | eng | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/field/sync/conflicts` | Conflict Resolution | eng | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/devices` | Devices | eng | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/projects/activity` | Project Activity Feed | eng | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/engine/sample-docs` | Sample Documents | eng | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
