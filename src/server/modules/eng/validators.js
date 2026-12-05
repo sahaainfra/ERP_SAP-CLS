@@ -333,11 +333,12 @@ const docFields = {
   title: text(200).min(3, 'Give the document a title of at least 3 characters'), discipline: text(60).optional(), folderId: id.optional(), wbsRef: text(60).optional(), locationRef: text(120).optional(),
   confidentiality: LEVEL.optional(), owner: text(60).optional(), retentionClass: RETENTION.optional(), validUntil: date.optional(), tags: z.array(text(40).min(1)).max(20).optional(),
 };
-export const parseDocQuery = (q) => parse(z.object({
+const docListSchema = z.object({
   projectId: id.optional(), siteId: id.optional(), folderId: id.optional(), includeSub: z.enum(['1', 'true']).optional().transform((v) => Boolean(v)), docType: text(40).optional(), status: z.enum(['DRAFT', 'IN_REVIEW', 'ISSUED', 'ARCHIVED', 'CANCELLED']).optional(),
   discipline: text(60).optional(), confidentiality: LEVEL.optional(), owner: text(60).optional(), checkedOut: z.enum(['1', 'true']).optional().transform((v) => Boolean(v)), expiring: z.coerce.number().int().min(0).max(3650).optional(), tag: text(40).optional(),
   q: text(80).optional(), sort: z.enum(['newest', 'number', 'title', 'expiry', 'updated']).default('newest'), limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
-}).strict(), q);
+}).strict();
+export const parseDocQuery = (q) => parse(docListSchema, q);
 export const parseDocCreate = (b) => parse(z.object({ ...docFields, docType: text(40).min(2), projectId: id.optional(), siteId: id.optional(), changeNote: text(500).optional(), links: z.array(z.object({ entity: text(40), entityId: z.union([z.string().max(60), z.number()]), label: text(120).optional(), route: text(200).optional() }).strict()).max(20).optional() }).strict(), b);
 export const parseDocUpdate = (b) => parse(z.object({ ...docFields, title: docFields.title.optional(), version: z.number().int().min(1).optional() }).strict(), b);
 export const parseDocNote = (b) => parse(z.object({ note: text(300).optional(), reason: text(500).optional() }).strict(), b ?? {});
@@ -362,7 +363,7 @@ export const parseDocConfig = (b) => parse(z.object({
   templates: z.array(z.object({ code: z.string().regex(/^[A-Z][A-Z0-9_]{1,39}$/), name: text(80).min(3), tree: z.array(folderNode).min(1).max(50) }).strict()).max(20).default([]),
   reason: text(500).min(5, 'Give a reason of at least 5 characters'),
 }).strict().refine((v) => v.types.length + v.templates.length > 0, { message: 'Change at least one type or template' }), b);
-export const parseDocExport = (q) => parse(z.object({ projectId: id.optional(), folderId: id.optional(), docType: text(40).optional(), status: z.enum(['DRAFT', 'IN_REVIEW', 'ISSUED', 'ARCHIVED', 'CANCELLED']).optional(), q: text(80).optional(), format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') }).strict(), q);
+export const parseDocExport = (q) => parse(docListSchema.omit({ limit: true, offset: true }).extend({ sort: docListSchema.shape.sort.default('number'), format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') }), q);
 
 
 // Inputs of the template and generation API (part 04.11).

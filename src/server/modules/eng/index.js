@@ -631,7 +631,7 @@ export const eng = {
     runtime.jobs.register('doc.sweep', (ctx) => { const expiring = docService.expirySweep(); const reminded = docService.distribution.remind(); ctx.log(`Told ${expiring} owner(s) of expiring documents, reminded ${reminded} recipient(s)`); return { expiring, reminded }; }, { maxAttempts: 1, description: 'Tells the owners of documents that are about to expire and reminds the recipients who have not yet acknowledged a distributed document.' });
     runtime.scheduler.define({ code: 'doc.sweep_daily', cron: '15 6 * * *', jobType: 'doc.sweep', description: 'Daily 06:15: document expiry and acknowledgement reminders' });
     const documentsFile = (actor, q) => {
-      const list = docService.documents.list(actor, { projectId: q.projectId, folderId: q.folderId, docType: q.docType, status: q.status, q: q.q, limit: 100, offset: 0, sort: 'number' });
+      const list = docService.documents.list(actor, { ...q, limit: 100, offset: 0 });
       const rows = list.rows.map((x) => ({ docNo: x.docNo, title: x.title, type: x.typeName, revision: x.revision ?? '', status: x.status, confidentiality: x.confidentiality, discipline: x.discipline ?? '', owner: x.owner, validUntil: x.validUntil ?? '', checkedOutBy: x.checkedOutBy ?? '' }));
       const columns = [['docNo', 'Number'], ['title', 'Title'], ['type', 'Type'], ['revision', 'Revision'], ['status', 'Status'], ['confidentiality', 'Confidentiality'], ['discipline', 'Discipline'], ['owner', 'Owner'], ['validUntil', 'Valid until'], ['checkedOutBy', 'Checked out by']].map(([key, label]) => ({ key, label }));
       writeAudit(db, { entity: 'doc_documents', entityId: 'list', action: 'export', newValues: { rows: rows.length, format: q.format }, actor: actor.user, companyId: actor.companyId });

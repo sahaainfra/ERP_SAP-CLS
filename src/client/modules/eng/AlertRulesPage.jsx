@@ -50,7 +50,7 @@ export default function AlertRulesPage() {
   const match = (r) => !filter || `${r.code} ${r.name} ${r.ownerModule}`.toLowerCase().includes(filter.toLowerCase());
   const doEnable = (r, on) => { setError(null); setNotice(''); enable.mutate({ code: r.code, enabled: on, reason: on ? undefined : 'Switched off from the rules list' }, { onSuccess: () => setNotice(`${r.code} is ${on ? 'on' : 'off'}.${on ? '' : ' Its alerts stay.'}`), onError: (e) => setError(errorInfo(e)) }); };
   const doRun = (r) => { setError(null); run.mutate(r.code, { onSuccess: (o) => setNotice(`${r.code} ran: ${o.matched} matched, ${o.created} new alert(s), ${o.throttled} held back${o.errors ? `, ${o.errors} error(s)` : ''}.`), onError: (e) => setError(errorInfo(e)) }); };
-  const doDry = (r) => { setError(null); dry.mutate({ code: r.code }, { onSuccess: setDryOut, onError: (e) => setError(errorInfo(e)) }); };
+  const doDry = (r) => { setError(null); setDryOut(null); dry.mutate({ code: r.code }, { onSuccess: setDryOut, onError: (e) => setError(errorInfo(e)) }); };
   const doAdopt = (e) => { e.preventDefault(); setError(null); adopt.mutate({ code: adopting, reason }, { onSuccess: (o) => { setNotice(o.status === 'PENDING' ? 'Sent for approval.' : `${adopting} is now one of your rules.`); setAdopting(null); setReason(''); }, onError: (er) => setError(errorInfo(er)) }); };
   return (
     <section aria-labelledby="ar-title" data-testid="alert-rules">
@@ -76,7 +76,7 @@ export default function AlertRulesPage() {
                 <td className="num" data-label="Open alerts">{r.openAlerts}</td>
                 <td data-label="Last run" className="small">{r.lastRun ? `${formatDateTime(r.lastRun.started_at)}: ${r.lastRun.matched} matched${r.lastRun.errors ? `, ${r.lastRun.errors} error(s)` : ''}` : t('alertRules.notYet')}</td>
                 <td data-label="Actions">
-                  <button type="button" className="btn btn-small" onClick={() => doDry(r)} aria-label={`Dry-run ${r.code}`}>{t('alertRules.dryRun')}</button>
+                  <button type="button" className="btn btn-small" disabled={dry.isPending} onClick={() => doDry(r)} aria-label={`Dry-run ${r.code}`}>{t('alertRules.dryRun')}</button>
                   {d.canEdit && r.status === 'ACTIVE' && <>
                     <button type="button" className="btn btn-small" disabled={enable.isPending} onClick={() => doEnable(r, !r.enabled)} aria-label={`${r.enabled ? 'Switch off' : 'Switch on'} ${r.code}`}>{r.enabled ? t('alertRules.switchOff') : t('alertRules.switchOn')}</button>
                     {r.enabled && <button type="button" className="btn btn-small" disabled={run.isPending} onClick={() => doRun(r)} aria-label={`Run ${r.code} now`}>{t('alertRules.runNow')}</button>}
@@ -89,7 +89,7 @@ export default function AlertRulesPage() {
         </div>)}
       <section aria-label={t('alertRules.runLog')} data-testid="run-log">
         <h2>{t('alertRules.runLog')}{logCode ? `: ${logCode}` : ''}</h2>
-        {runs.isPending ? <Skeleton label={t('alertRules.loadingTheLog')} rows={2} /> : runs.data?.rows.length === 0 ? <p className="muted">{t('alertRules.nothingHasRunYet')}</p> : (
+        {runs.isPending || runs.isPlaceholderData ? <Skeleton label={t('alertRules.loadingTheLog')} rows={2} /> : runs.isError ? <ErrorState title={t('alertRules.runLog')} error={runs.error} onRetry={() => runs.refetch()} /> : runs.data?.rows.length === 0 ? <p className="muted">{t('alertRules.nothingHasRunYet')}</p> : (
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t('alertRules.runs')}>
             <table className="grid"><thead><tr><th>{t('alertRules.when')}</th><th>{t('alertRules.rule')}</th><th>{t('alertRules.how')}</th><th className="num">{t('alertRules.matched')}</th><th className="num">{t('alertRules.new')}</th><th className="num">{t('alertRules.heldBack')}</th><th className="num">{t('alertRules.actions')}</th><th>{t('alertRules.errors')}</th></tr></thead>
               <tbody>{runs.data?.rows.map((r) => <tr key={r.id}><td data-label="When">{formatDateTime(r.startedAt)}</td><th scope="row" data-label="Rule">{r.code}</th><td data-label="How">{r.trigger}</td><td className="num" data-label="Matched">{r.matched}</td><td className="num" data-label="New">{r.created}</td><td className="num" data-label="Held back">{r.throttled}</td><td className="num" data-label="Actions">{r.actions}</td><td data-label="Errors" className={r.errors ? 'error small' : 'small'}>{r.errors ? r.error ?? r.errors : ''}</td></tr>)}</tbody></table>

@@ -272,6 +272,10 @@ test('FR-01 FR-03 the register: validation, the folders of a template, the filte
   assert.equal((await list('confidentiality=CONFIDENTIAL', pm)).total, 1);
   assert.equal((await list('sort=title&limit=2')).rows.length, 2);
   assert.equal((await t.api.call('GET', `${D}/documents/export?format=csv`, doc)).status, 200);
+  const csv = await t.api.raw('GET', `${D}/documents/export?format=csv&folderId=${struct.id}&includeSub=1&confidentiality=CONFIDENTIAL&sort=title`, doc);
+  assert.equal(csv.status, 200);
+  assert.match(csv.buffer.toString(), /Pier cap detail/);
+  assert.doesNotMatch(csv.buffer.toString(), /Culvert section|Crusher licence/);
   // a draft that was never issued is cancelled; an issued one is archived by the controller and is then read-only
   assert.equal((await post(t, se, `/documents/${a.id}/cancel`, { reason: 'x' })).status, 400);
   assert.equal((await post(t, se, `/documents/${a.id}/cancel`, { reason: 'Entered twice by mistake' })).json.data.status, 'CANCELLED');
