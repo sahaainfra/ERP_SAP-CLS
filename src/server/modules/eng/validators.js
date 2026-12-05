@@ -137,15 +137,18 @@ export const parseControlUpdate = (b) => parse(z.object({
 export const parseReasonQuery = (q) => parse(z.object({ actionType: ACTION.optional(), all: z.enum(['true', 'false']).transform((v) => v === 'true').optional() }).strict(), q);
 export const parseReasonSave = (b) => parse(z.object({
   actionType: ACTION, code: z.string().regex(/^[A-Z][A-Z0-9_]{1,39}$/, 'Capital letters, digits and underscores, such as WRONG_ACCOUNT'), label: text(120).min(3), requiresEvidence: z.boolean().default(false), needsText: z.boolean().default(false),
-  sortOrder: z.number().int().min(1).max(999).optional(), active: z.boolean().default(true), version: z.number().int().min(1).optional(),
+  sortOrder: z.number().int().min(1).max(999).optional(), active: z.boolean().default(true), version: z.number().int().min(0).optional(),
 }).strict(), b);
-export const parseExceptionQuery = (q) => parse(z.object({
+const exceptionFilters = {
   status: z.enum(['OPEN', 'DRAFT', 'PENDING', 'APPROVED', 'USED', 'REJECTED', 'RETURNED', 'CANCELLED']).optional(), control: controlCode.optional(), projectId: id.optional(), minValue: z.coerce.number().min(0).optional(), maxValue: z.coerce.number().min(0).optional(),
   raisedBy: text(60).optional(), emergency: z.enum(['true', 'false']).transform((v) => v === 'true').optional(), q: text(80).optional(), sort: z.enum(['newest', 'oldest', 'value', 'status']).default('newest'),
+};
+export const parseExceptionQuery = (q) => parse(z.object({
+  ...exceptionFilters,
   limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
 }).strict(), q);
 export const parseExceptionExport = (q) => parse(z.object({
-  status: z.enum(['OPEN', 'DRAFT', 'PENDING', 'APPROVED', 'USED', 'REJECTED', 'RETURNED', 'CANCELLED']).optional(), control: controlCode.optional(), projectId: id.optional(), q: text(80).optional(), format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx'),
+  ...exceptionFilters, format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx'),
 }).strict(), q);
 export const parseExceptionCreate = (b) => parse(z.object({
   controlCode, entity: z.string().regex(/^[a-z][a-z0-9_]{1,39}$/), entityId: z.union([z.string().trim().min(1).max(60), z.number().int()]).transform(String), entityRef: text(80).optional(),

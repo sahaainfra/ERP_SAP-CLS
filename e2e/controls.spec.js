@@ -99,9 +99,13 @@ test('AC-01 FR-02 FR-03 FR-05 FR-07 a control stops a sample document, an except
   await pd.locator('label', { has: pd.locator('span', { hasText: /^Status$/ }) }).locator('select').selectOption('REJECTED');
   await expect(pd.getByText('No exception matches')).toBeVisible();
   await pd.getByRole('button', { name: 'Clear filters' }).click();
+  await pd.locator('label').filter({ has: pd.getByText('Order', { exact: true }) }).locator('select').selectOption('oldest');
   await pd.getByRole('link', { name: /EXC-/ }).click();
   await expect(pd.getByTestId('ex-detail')).toContainText('Justification');
   await expect(pd.getByTestId('ex-detail')).toContainText('site photo.png');
+  await pd.goBack();
+  await expect(pd.getByTestId('ex-detail')).toHaveCount(0);
+  await expect(pd.locator('label').filter({ has: pd.getByText('Order', { exact: true }) }).locator('select')).toHaveValue('oldest');
   const download = pd.waitForEvent('download');
   await pd.getByRole('button', { name: 'Export XLSX' }).click();
   expect((await download).suggestedFilename()).toBe('exceptions.xlsx');

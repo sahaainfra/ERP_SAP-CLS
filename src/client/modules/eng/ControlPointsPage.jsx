@@ -5,6 +5,9 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { formatDateTime } from '../../platform/format.js';
 import { useControl, useControlOptions, useControls, useCreateControl, useRemoveControl, useUpdateControl } from '../../platform/protocol/api.js';
 import { Field, Link, can, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
+import { useUnsavedGuard, confirmLeave } from '../../platform/forms/guard.js';
+import './ProtocolPages.css';
+import { useOnline } from '../../platform/device/layout.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 
@@ -20,6 +23,9 @@ function Edit({ code, options, canManage, onClose, setNotice }) {
   const query = useControl(code);
   const update = useUpdateControl();
   const [error, setError] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  useUnsavedGuard(dirty);
+  const online = useOnline();
   const c = query.data;
   if (query.isPending) return <Skeleton label={t('controlPoints.loadingTheControlPoint')} rows={3} />;
   if (query.isError) return <ErrorState title={t('controlPoints.theControlPointCould')} error={query.error} onRetry={() => query.refetch()} />;
@@ -46,7 +52,7 @@ function Edit({ code, options, canManage, onClose, setNotice }) {
         <li>{t('controlPoints.blocked')}{' '}<strong>{s.blocked + s.exceptionRequired}</strong></li><li>{t('controlPoints.excepted')}{' '}<strong>{s.excepted}</strong></li><li>{t('controlPoints.valueAtRisk')}{' '}<strong>₹{Number(s.valueAtRisk).toLocaleString('en-IN')}</strong></li>
       </ul>
       {c.pendingChangeId && <p role="status" className="notice">{t('controlPoints.aChangeOfThis')}{c.changes.find((x) => x.status === 'PENDING')?.instanceId ? <> — <Link to={`/workflow/instance?id=${c.changes.find((x) => x.status === 'PENDING').instanceId}`}>{t('controlPoints.followIt')}</Link></> : ''}{t('controlPoints.itCannotBeChanged')}</p>}
-      <form className="form-grid" onSubmit={save} aria-label={t('controlPoints.changeTheControlPoint')}>
+      <form onChange={() => setDirty(true)} className="form-grid" onSubmit={save} aria-label={t('controlPoints.changeTheControlPoint')}>
         <Field label={t('controlPoints.mode')} name="mode" error={error}><select name="mode" defaultValue={c.mode} disabled={!canManage || Boolean(c.pendingChangeId)}>{Object.entries(MODE).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
         <Field label={t('controlPoints.enforcement')} name="enforcement" error={error}><select name="enforcement" defaultValue={c.enforcement} disabled={!canManage || Boolean(c.pendingChangeId)}>{Object.entries(ENFORCEMENT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
         {Object.entries(c.thresholds).map(([k, v]) => <Field key={k} label={`Threshold: ${k}`} name={`t-${k}`} error={error}><input name={`t-${k}`} defaultValue={String(v)} disabled={!canManage || Boolean(c.pendingChangeId)} /></Field>)}
@@ -56,8 +62,9 @@ function Edit({ code, options, canManage, onClose, setNotice }) {
         <label className="check"><input type="checkbox" name="evidence" defaultChecked={c.evidenceRequired} disabled={!canManage || Boolean(c.pendingChangeId)} />{' '}{t('controlPoints.evidenceIsRequiredFor')}</label>
         <label className="check"><input type="checkbox" name="emergency" defaultChecked={c.emergencyAllowed} disabled={!canManage || Boolean(c.pendingChangeId)} />{' '}{t('controlPoints.anEmergencyExceptionMay')}</label>
         <Field label={t('controlPoints.reasonForTheChange')} name="reason" error={error} hint="Needed when the control is in or going to ENFORCE; the approvers read it."><input name="reason" maxLength={500} disabled={!canManage || Boolean(c.pendingChangeId)} /></Field>
-        {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-        <div className="actions">{canManage && !c.pendingChangeId && <button type="submit" className="btn btn-primary" disabled={update.isPending}>{t('controlPoints.save')}</button>}<button type="button" className="btn" onClick={onClose}>{t('controlPoints.close')}</button></div>
+        {!online && <p role="status">{t('protocol.offlineDraft')}</p>}
+      {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
+        <div className="actions">{canManage && !c.pendingChangeId && <button type="submit" className="btn btn-primary" disabled={!online || update.isPending} aria-busy={update.isPending}>{t('controlPoints.save')}</button>}<button type="button" className="btn" onClick={onClose}>{t('controlPoints.close')}</button></div>
       </form>
       {c.recent.length > 0 && (
         <>
@@ -82,6 +89,9 @@ function NewControl({ options, onClose, setNotice }) {
   const t = useT('eng');
   const create = useCreateControl();
   const [error, setError] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  useUnsavedGuard(dirty);
+  const online = useOnline();
   const submit = (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -92,7 +102,7 @@ function NewControl({ options, onClose, setNotice }) {
     create.mutate(body, { onSuccess: (c) => { setNotice(`${c.code} defined. It is OFF: put it in OBSERVE to see what it would stop.`); onClose(); }, onError: (er) => setError(errorInfo(er)) });
   };
   return (
-    <form className="form-grid card" onSubmit={submit} aria-label={t('controlPoints.newControlPoint')}>
+    <form onChange={() => setDirty(true)} className="form-grid card" onSubmit={submit} aria-label={t('controlPoints.newControlPoint')}>
       <h2>{t('controlPoints.newControlPoint')}</h2>
       <Field label={t('controlPoints.code')} name="code" error={error} hint="CP-<MODULE>-nn, for example CP-PROC-05"><input name="code" required pattern="CP-[A-Za-z]{2,8}-\d{2,3}" /></Field>
       <Field label={t('controlPoints.module')} name="module" error={error}><input name="module" required pattern="[a-z][a-z0-9_]{1,19}" placeholder={t('controlPoints.proc')} /></Field>
@@ -106,8 +116,9 @@ function NewControl({ options, onClose, setNotice }) {
       <Field label={t('controlPoints.owner')} name="owner" error={error}><select name="owner" defaultValue="SYSADM">{options.roles.map((r) => <option key={r} value={r}>{r}</option>)}</select></Field>
       <label className="check"><input type="checkbox" name="evidence" />{' '}{t('controlPoints.evidenceIsRequiredFor')}</label>
       <label className="check"><input type="checkbox" name="emergency" />{' '}{t('controlPoints.anEmergencyExceptionMay2')}</label>
+      {!online && <p role="status">{t('protocol.offlineDraft')}</p>}
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={create.isPending}>{t('controlPoints.define')}</button><button type="button" className="btn" onClick={onClose}>{t('controlPoints.cancel')}</button></div>
+      <div className="actions"><button type="submit" className="btn btn-primary" disabled={!online || create.isPending} aria-busy={create.isPending}>{t('controlPoints.define')}</button><button type="button" className="btn" onClick={onClose}>{t('controlPoints.cancel')}</button></div>
     </form>
   );
 }
@@ -128,11 +139,12 @@ export default function ControlPointsPage({ session }) {
   if (list.error?.status === 403) return <NoPermission what="the control points" permission="eng.pcs.view" />;
   const data = list.data;
   return (
-    <section aria-labelledby="cp-title" data-testid="control-points">
+    <section className="protocol-page" aria-labelledby="cp-title" data-testid="control-points">
       <PageHeader id="cp-title" title={t('controlPoints.controlPoints')} subtitle={t('controlPoints.whatTheCompanyChecks')} />
       {notice && <p role="status" className="notice" data-testid="cp-notice">{notice}</p>}
       {error && <p role="alert" className="error">{error.form}</p>}
-      <div className="srch-tools">{canManage && !creating && <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>{t('controlPoints.newControlPoint')}</button>}<Link to="/admin/reason-codes">{t('controlPoints.reasonCodes')}</Link><Link to="/controls/exceptions">{t('controlPoints.exceptionsRegister')}</Link></div>
+      <div className="srch-tools">{canManage && !creating && <button type="button" className="btn btn-primary" onClick={() => { if (confirmLeave()) { setOpen(null); setCreating(true); } }}>{t('controlPoints.newControlPoint')}</button>}<Link to="/admin/reason-codes">{t('controlPoints.reasonCodes')}</Link><Link to="/controls/exceptions">{t('controlPoints.exceptionsRegister')}</Link></div>
+      {(creating || open) && options.isError && <ErrorState title={t('controlPoints.theControlPointsCould')} error={options.error} onRetry={() => options.refetch()} />}
       {creating && options.data && <NewControl options={options.data} onClose={() => setCreating(false)} setNotice={setNotice} />}
       <form className="srch-form" role="search" aria-label={t('controlPoints.filterTheControlPoints')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('controlPoints.module')}</span><select value={filters.module} onChange={(e) => setFilters({ ...filters, module: e.target.value })}><option value="">{t('controlPoints.allModules')}</option>{(data?.modules ?? []).map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
@@ -155,7 +167,7 @@ export default function ControlPointsPage({ session }) {
                 <td data-label="Thresholds" className="small">{Object.entries(c.thresholds).map(([k, v]) => `${k}: ${v}`).join(', ') || '—'}</td>
                 <td data-label="Owner">{c.ownerRole}</td><td className="num" data-label="Observed (days)">{c.mode === 'OFF' ? '—' : `${c.stats.days} / ${c.stats.requiredDays}`}</td>
                 <td className="num" data-label="Would have stopped">{c.stats.wouldAffect}</td>
-                <td data-label="Actions"><button type="button" className="btn btn-small" onClick={() => setOpen(c.code)}>{canManage ? t('controlPoints.open') : t('controlPoints.view')}<span className="sr-only"> {c.code}</span></button>
+                <td data-label="Actions"><button type="button" className="btn btn-small" onClick={() => { if (confirmLeave()) { setCreating(false); setOpen(c.code); } }}>{canManage ? t('controlPoints.open') : t('controlPoints.view')}<span className="sr-only"> {c.code}</span></button>
                   {canManage && c.mode === 'OFF' && !c.rule.ref && <button type="button" className="btn btn-small" onClick={() => setRemoving(c.code)}>{t('controlPoints.remove')}<span className="sr-only"> {c.code}</span></button>}</td>
               </tr>))}</tbody>
           </table>

@@ -152,8 +152,8 @@ export function createProtocolService({ db, engine }) {
       return transaction(db, () => {
         const old = db.prepare('SELECT * FROM pcs_reason_codes WHERE company_id = ? AND action_type = ? AND code = ?').get(actor.companyId, b.actionType, b.code);
         const base = db.prepare('SELECT * FROM pcs_reason_codes WHERE company_id IS NULL AND action_type = ? AND code = ?').get(b.actionType, b.code);
+        if (b.version !== undefined && b.version !== (old?.version ?? 0)) throw conflict('This reason code was changed by someone else. Refresh and try again.');
         if (old) {
-          if (b.version !== undefined && b.version !== old.version) throw conflict('This reason code was changed by someone else. Refresh and try again.');
           db.prepare('UPDATE pcs_reason_codes SET label = ?, requires_evidence = ?, needs_text = ?, sort_order = ?, is_active = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?')
             .run(b.label, b.requiresEvidence ? 1 : 0, b.needsText ? 1 : 0, b.sortOrder ?? old.sort_order, b.active === false ? 0 : 1, actor.user, iso(), old.id);
         } else {
@@ -300,8 +300,10 @@ export function createProtocolService({ db, engine }) {
     list(actor, /** @type {any} */ { status, control, projectId, minValue, maxValue, raisedBy, emergency, q, sort = 'newest', limit = 25, offset = 0 } = {}) {
       protocol.flush();
       const p = {};
-      const where = ['e.company_id = :c', 'e.is_active = 1', scopeSql(actor, p)];
+      const scope = scopeSql(actor, p);
       p.c = actor.companyId;
+      const scopeParams = { ...p };
+      const where = ['e.company_id = :c', 'e.is_active = 1', scope];
       if (status === 'OPEN') where.push("e.status IN ('DRAFT', 'PENDING', 'RETURNED', 'APPROVED')");
       else if (status) { where.push('e.status = :st'); p.st = status; }
       if (control) { where.push('e.control_code = :ctl'); p.ctl = control; }
@@ -315,7 +317,7 @@ export function createProtocolService({ db, engine }) {
       const total = db.prepare(`SELECT COUNT(*) AS n FROM pcs_exceptions e WHERE ${where.join(' AND ')}`).get(p).n;
       const rows = db.prepare(`SELECT e.*, c.description FROM pcs_exceptions e JOIN pcs_control_points c ON c.id = e.control_id WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT :limit OFFSET :offset`).all({ ...p, limit, offset }).map(exc);
       const sums = db.prepare(`SELECT COALESCE(SUM(e.value_at_risk), 0) AS v FROM pcs_exceptions e WHERE ${where.join(' AND ')}`).get(p).v;
-      return { rows, total, valueAtRisk: rupees(sums).toFixed(2), controls: db.prepare('SELECT DISTINCT code FROM pcs_control_points WHERE company_id = ? AND is_active = 1 ORDER BY code').all(actor.companyId).map((r) => r.code), projects: db.prepare('SELECT DISTINCT p.id, p.code, p.name FROM pcs_exceptions e JOIN org_projects p ON p.id = e.project_id WHERE e.company_id = ? ORDER BY p.code').all(actor.companyId) };
+      return { rows, total, valueAtRisk: rupees(sums).toFixed(2), controls: db.prepare('SELECT DISTINCT code FROM pcs_control_points WHERE company_id = ? AND is_active = 1 ORDER BY code').all(actor.companyId).map((r) => r.code), projects: db.prepare(`SELECT DISTINCT p.id, p.code, p.name FROM pcs_exceptions e JOIN org_projects p ON p.id = e.project_id WHERE e.company_id = :c AND e.is_active = 1 AND ${scope} ORDER BY p.code`).all(scopeParams) };
     },
     get(actor, id) {
       const e = loadException(actor, id);

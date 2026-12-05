@@ -3,6 +3,9 @@ import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useReasonCodes, useSaveReason } from '../../platform/protocol/api.js';
 import { Field, Link, can, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
+import { useUnsavedGuard, confirmLeave } from '../../platform/forms/guard.js';
+import './ProtocolPages.css';
+import { useOnline } from '../../platform/device/layout.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 
@@ -14,15 +17,18 @@ function Form({ initial, onDone, onCancel }) {
   const t = useT('eng');
   const save = useSaveReason();
   const [error, setError] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  useUnsavedGuard(dirty);
+  const online = useOnline();
   const submit = (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setError(null);
-    save.mutate({ actionType: String(f.get('actionType')), code: String(f.get('code')).trim().toUpperCase(), label: String(f.get('label')), requiresEvidence: f.get('evidence') === 'on', needsText: f.get('text') === 'on', active: f.get('active') === 'on', sortOrder: Number(f.get('sort')), ...(initial?.scope === 'company' ? { version: initial.version } : {}) },
+    save.mutate({ actionType: String(f.get('actionType')), code: String(f.get('code')).trim().toUpperCase(), label: String(f.get('label')), requiresEvidence: f.get('evidence') === 'on', needsText: f.get('text') === 'on', active: f.get('active') === 'on', sortOrder: Number(f.get('sort')), version: initial?.scope === 'company' ? initial.version : 0 },
       { onSuccess: (r) => onDone(r), onError: (er) => setError(errorInfo(er)) });
   };
   return (
-    <form className="form-grid card" onSubmit={submit} aria-label={initial ? `Change ${initial.code}` : t('reasonCodes.newReasonCode')}>
+    <form onChange={() => setDirty(true)} className="form-grid card" onSubmit={submit} aria-label={initial ? `Change ${initial.code}` : t('reasonCodes.newReasonCode')}>
       <h2>{initial ? `Change ${initial.code}` : t('reasonCodes.newReasonCode')}</h2>
       <Field label={t('reasonCodes.forTheAction')} name="actionType" error={error}><select name="actionType" defaultValue={initial?.actionType ?? 'cancel'} disabled={Boolean(initial)}>{Object.entries(ACTIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
       {initial && <input type="hidden" name="actionType" value={initial.actionType} />}
@@ -32,8 +38,9 @@ function Form({ initial, onDone, onCancel }) {
       <label className="check"><input type="checkbox" name="evidence" defaultChecked={initial?.requiresEvidence} />{' '}{t('reasonCodes.evidenceMustBeAttached')}</label>
       <label className="check"><input type="checkbox" name="text" defaultChecked={initial?.needsText} />{' '}{t('reasonCodes.thePersonMustExplain')}</label>
       <label className="check"><input type="checkbox" name="active" defaultChecked={initial ? initial.active : true} />{' '}{t('reasonCodes.offeredInTheDialogs')}</label>
+      {!online && <p role="status">{t('protocol.offlineDraft')}</p>}
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={save.isPending}>{t('reasonCodes.save')}</button><button type="button" className="btn" onClick={onCancel}>{t('reasonCodes.cancel')}</button></div>
+      <div className="actions"><button type="submit" className="btn btn-primary" disabled={!online || save.isPending} aria-busy={save.isPending}>{t('reasonCodes.save')}</button><button type="button" className="btn" onClick={onCancel}>{t('reasonCodes.cancel')}</button></div>
     </form>
   );
 }
@@ -46,14 +53,14 @@ export default function ReasonCodesPage({ session }) {
   const [notice, setNotice] = useState('');
   const list = useReasonCodes(true);
   const manage = can(session, 'eng.pcs.manage');
-  if (list.error?.status === 403) return <NoPermission what="the reason codes" permission="eng.pcs.manage" />;
+  if (list.error?.status === 403) return <NoPermission what="the reason codes" permission="eng.pcs.view" />;
   const rows = (list.data ?? []).filter((r) => !action || r.actionType === action);
   return (
-    <section aria-labelledby="rc-title" data-testid="reason-codes">
+    <section className="protocol-page" aria-labelledby="rc-title" data-testid="reason-codes">
       <PageHeader id="rc-title" title={t('reasonCodes.reasonCodes')} subtitle={t('reasonCodes.theReasonsOfferedWhen')} />
       {notice && <p role="status" className="notice" data-testid="rc-notice">{notice}</p>}
       <div className="srch-tools">{manage && !editing && <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>{t('reasonCodes.newReasonCode')}</button>}<Link to="/admin/controls">{t('reasonCodes.controlPoints')}</Link></div>
-      {editing && <Form initial={editing.code ? editing : null} onCancel={() => setEditing(null)} onDone={(r) => { setEditing(null); setNotice(`${r.code} saved.`); }} />}
+      {editing && <Form key={JSON.stringify([editing.actionType, editing.code])} initial={editing.code ? editing : null} onCancel={() => setEditing(null)} onDone={(r) => { setEditing(null); setNotice(`${r.code} saved.`); }} />}
       <form className="srch-form" role="search" aria-label={t('reasonCodes.filterTheReasonCodes')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('reasonCodes.action')}</span><select value={action} onChange={(e) => setAction(e.target.value)}><option value="">{t('reasonCodes.allActions')}</option>{Object.entries(ACTIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       </form>
@@ -68,7 +75,7 @@ export default function ReasonCodesPage({ session }) {
                 <td data-label="Action">{ACTIONS[r.actionType]}</td><th scope="row" data-label="Code"><code>{r.code}</code></th><td data-label="Reason">{r.label}</td>
                 <td data-label="Needs evidence">{r.requiresEvidence ? t('reasonCodes.yes') : t('reasonCodes.no')}</td><td data-label="Needs words">{r.needsText ? t('reasonCodes.yes') : t('reasonCodes.no')}</td><td data-label="Source">{r.scope === 'system' ? t('reasonCodes.shared') : t('reasonCodes.thisCompany')}</td>
                 <td data-label="Offered"><StatusBadge status={r.active ? 'approved' : 'cancelled'} label={r.active ? t('reasonCodes.yes') : t('reasonCodes.switchedOff')} /></td>
-                <td data-label="Actions">{manage && <button type="button" className="btn btn-small" onClick={() => setEditing(r)}>{t('reasonCodes.change')}<span className="sr-only"> {r.code}</span></button>}</td>
+                <td data-label="Actions">{manage && <button type="button" className="btn btn-small" onClick={() => { if (confirmLeave()) setEditing(r); }}>{t('reasonCodes.change')}<span className="sr-only"> {r.code}</span></button>}</td>
               </tr>))}</tbody>
           </table>
         </div>

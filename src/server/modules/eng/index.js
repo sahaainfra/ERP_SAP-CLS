@@ -487,7 +487,7 @@ export const eng = {
     runtime.jobs.register('eng.pcs_emergency', (ctx) => { const r = protocolService.exceptions.sweepEmergencies(); ctx.log(`Escalated ${r.escalated} emergency exception(s)`); return r; }, { maxAttempts: 1, description: 'Escalates emergency exceptions that were not regularised within their window.' });
     runtime.scheduler.define({ code: 'eng.pcs_emergency_15min', cron: '*/15 * * * *', jobType: 'eng.pcs_emergency', description: 'Every 15 minutes: emergency exceptions past their time to be regularised climb to the next level' });
     const exceptionsFile = (actor, q) => {
-      const list = protocolService.exceptions.list(actor, { ...q, limit: 100, offset: 0, sort: 'newest' });
+      const list = protocolService.exceptions.list(actor, { ...q, limit: 100, offset: 0 });
       const rows = list.rows.map((e) => ({ no: e.no, control: e.control, entity: e.entityRef ?? `${e.entity} ${e.entityId}`, reason: e.reasonCode, value: Number(e.valueAtRisk), status: e.status, emergency: e.emergency ? 'Yes' : 'No', raisedBy: e.raisedBy, raised: e.createdAt.slice(0, 10), ageDays: e.ageDays }));
       const columns = [['no', 'Exception'], ['control', 'Control'], ['entity', 'For'], ['reason', 'Reason'], ['value', 'Value at risk (INR)'], ['status', 'Status'], ['emergency', 'Emergency'], ['raisedBy', 'Raised by'], ['raised', 'Raised on'], ['ageDays', 'Age (days)']].map(([key, label]) => ({ key, label }));
       writeAudit(db, { entity: 'pcs_exceptions', entityId: 'register', action: 'export', newValues: { rows: rows.length, format: q.format }, actor: actor.user, companyId: actor.companyId });
