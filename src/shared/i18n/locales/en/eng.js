@@ -1,5 +1,7 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "workflowDefinitions.retryDraft": "Retry",
+  "workflowDefinitions.creatingDraft": "Creating draft…",
   "reasonCodes.evidenceMustBeAttached": "Evidence must be attached",
   "reasonCodes.thePersonMustExplain": "The person must explain in words",
   "reasonCodes.offeredInTheDialogs": "Offered in the dialogs",

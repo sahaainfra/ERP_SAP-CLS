@@ -1,5 +1,7 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "workflowDefinitions.retryDraft": "फिर कोशिश करें",
+  "workflowDefinitions.creatingDraft": "ड्राफ़्ट बनाया जा रहा है…",
   "reasonCodes.evidenceMustBeAttached": "साक्ष्य संलग्न करना आवश्यक है",
   "reasonCodes.thePersonMustExplain": "व्यक्ति को शब्दों में समझाना होगा",
   "reasonCodes.offeredInTheDialogs": "संवादों में दिया जाता है",

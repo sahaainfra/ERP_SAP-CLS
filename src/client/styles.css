@@ -1441,4 +1441,6 @@ label.btn { position: relative; overflow: hidden; }
 @media (pointer: coarse) {
   .workflow-editor :is(.btn, select, input:not([type="checkbox"]), .check) { min-height: var(--erp-target-min); }
   .workflow-editor .check { display: flex; align-items: center; }
+  [data-testid="workflow-definitions"] :is(select, input, .btn, a) { min-height: var(--erp-target-min); }
+  [data-testid="workflow-definitions"] a { display: inline-flex; align-items: center; }
 }
