@@ -1417,6 +1417,8 @@ export default {
   "submissions.noOne": "कोई नहीं",
   "submissions.youItWasReturned": "आप: यह लौटाया गया",
   "submissions.anAdministratorMustAssign": "(प्रशासक को इसे सौंपना होगा)",
+  "inbox.done": "हो गया",
+  "inbox.retry": "पुनः प्रयास करें",
   "inbox.savedVariant": "सहेजा गया प्रकार",
   "inbox.none": "कोई नहीं",
   "inbox.nameForThisFilter": "इस फ़िल्टर का नाम",

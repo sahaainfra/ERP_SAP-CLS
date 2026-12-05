@@ -1444,3 +1444,7 @@ label.btn { position: relative; overflow: hidden; }
   [data-testid="workflow-definitions"] :is(select, input, .btn, a) { min-height: var(--erp-target-min); }
   [data-testid="workflow-definitions"] a { display: inline-flex; align-items: center; }
 }
+
+.approval-inbox :is(.btn, select, input[type="search"], input:not([type]), .check, .inbox-select) { min-height: var(--erp-target-min); }
+.approval-inbox .inbox-select { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); }
+.approval-inbox .inbox-sheet[open] { inset: auto 0 0; width: 100%; max-width: 100%; height: auto; max-height: 90dvh; margin: 0; overflow: auto; }

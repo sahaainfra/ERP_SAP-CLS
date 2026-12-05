@@ -80,7 +80,7 @@ export const useProposePath = () => useSettingsProposal(`${W}/escalation-paths/c
 export const useProposeSla = () => useSettingsProposal(`${W}/sla-settings/changes`);
 
 // Part 04.03: the approval inbox, the evidence panel, bulk approval, secure links, approval policies.
-export const useInbox = (filters) => useQuery({ queryKey: [...KEY, 'inbox', filters], queryFn: () => unwrap(api.get(`${W}/inbox?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev, refetchInterval: 60_000 });
+export const useInbox = (filters, scope) => useQuery({ queryKey: [...KEY, 'inbox', filters, scope], queryFn: () => unwrap(api.get(`${W}/inbox?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev, refetchInterval: 60_000 });
 export const useInboxCounts = () => useQuery({ queryKey: [...KEY, 'inbox', 'counts'], queryFn: () => unwrap(api.get(`${W}/inbox/counts`)), retry: false });
 export const useSubmissions = (filters) => useQuery({ queryKey: [...KEY, 'submissions', filters], queryFn: () => unwrap(api.get(`${W}/inbox/submissions?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
 export const useEvidence = (taskId) => useQuery({ queryKey: [...KEY, 'evidence', taskId], queryFn: () => unwrap(api.get(`${W}/tasks/${taskId}/evidence`)), enabled: Boolean(taskId), retry: false });

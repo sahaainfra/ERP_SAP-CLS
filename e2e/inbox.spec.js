@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { menu } from './shell-helpers.js';
 
 // Development-header mode (port 3100). Part 04.03: My Approvals, the task page with its evidence, approving in bulk and from a secure link, the phone view,
 // My Submissions & Watch List, and the approval settings.
@@ -173,4 +174,121 @@ test('FR-07 My Submissions & Watch List: what I raised with who it waits for; wh
   const sk = await as(browser, info, c, 'SK', 'e2e-sks', '/approvals');
   await expect(sk.getByText('Nothing is waiting for you')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('P079 Back restores the filtered page and the last decision returns to an available page', async ({ browser, request }, info) => {
+  test.setTimeout(120000);
+  const c = await company(request, 'P79LIST' + info.project.name[0].toUpperCase());
+  for (let i = 1; i <= 26; i++) await raise(request, c, 'fixture-maker', 'Cable ' + i, String(i * 100));
+  await raise(request, c, 'fixture-maker', 'Pump', '500');
+  const page = await as(browser, info, c, 'PM', 'fixture-pm', '/approvals');
+  page.setDefaultTimeout(10000);
+  const inbox = page.getByTestId('inbox');
+  await expect(page.getByTestId('ib-pending')).toHaveText('27');
+  const filterButton = inbox.getByRole('button', { name: 'Filter your approvals' });
+  const mobile = await filterButton.isVisible();
+  if (mobile) await filterButton.click();
+  await inbox.getByLabel('Words').fill('Cable');
+  await inbox.getByRole('combobox', { name: /^Order/ }).selectOption('amount');
+  if (mobile) {
+    await page.keyboard.press('Escape');
+    await expect(filterButton).toBeFocused();
+  }
+  const rows = inbox.locator('tbody tr');
+  await expect(rows).toHaveCount(25);
+  await inbox.getByRole('button', { name: 'Next' }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Cable 1 ·');
+  await rows.getByRole('link').click();
+  await expect(page).toHaveURL(/\/approvals\/task\?id=\d+/);
+  await page.goBack();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Cable 1 ·');
+  await rows.getByRole('checkbox').check();
+  await inbox.getByRole('button', { name: /^Approve 1 selected/ }).click();
+  const dialog = page.getByTestId('confirm-dialog');
+  const comment = dialog.getByRole('textbox');
+  await comment.fill('Verified cable quantities');
+  const endpoint = '**/workflow/tasks/bulk-act';
+  let attempts = 0;
+  await page.route(endpoint, (route) => {
+    attempts++;
+    return route.fulfill({ status: 503, json: { error: { message: 'Temporarily unavailable' } } });
+  });
+  await dialog.locator('form').evaluate((form) => { form.requestSubmit(); form.requestSubmit(); });
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  expect(attempts).toBe(1);
+  await expect(comment).toHaveValue('Verified cable quantities');
+  await page.unroute(endpoint);
+  await dialog.getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect(page.getByTestId('ib-result')).toContainText('1 approved');
+  await expect(rows).toHaveCount(25);
+  await expect(inbox.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await expect(page.getByTestId('ib-pending')).toHaveText('26');
+  await noOverflow(page);
+});
+
+test('P079 the inbox isolates makers and unrelated requesters and recovers from a failed read', async ({ browser, request }, info) => {
+  const c = await company(request, 'P79ROLE' + info.project.name[0].toUpperCase());
+  await raise(request, c, 'fixture-maker', 'Restricted pump', '4000');
+  for (const user of ['fixture-maker', 'unrelated-requester']) {
+    const page = await as(browser, info, c, 'PD', user, '/approvals');
+    await expect(page.getByTestId('ib-pending')).toHaveText('0');
+    await expect(page.getByTestId('inbox').locator('tbody tr')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'See what you submitted' })).toBeVisible();
+  }
+  const pm = await as(browser, info, c, 'PM', 'fixture-pm', '/home');
+  const endpoint = '**/workflow/inbox?*';
+  await pm.route(endpoint, (route) => route.fulfill({ status: 503, json: { error: { message: 'Offline fixture' } } }));
+  await (await menu(pm)).getByRole('region', { name: 'My Work' }).getByRole('link', { name: 'My Approvals', exact: true }).click();
+  const inbox = pm.getByTestId('inbox');
+  const retry = inbox.getByRole('button', { name: /try again/i });
+  await expect(retry).toBeVisible();
+  await expect(pm.getByTestId('ib-pending')).toHaveCount(0);
+  await pm.unroute(endpoint);
+  await retry.click();
+  await expect(inbox.locator('tbody tr')).toContainText('Restricted pump');
+  const other = await company(request, 'P79ORG' + info.project.name[0].toUpperCase());
+  await pm.getByRole('spinbutton', { name: 'Company', exact: true }).fill(String(other));
+  await expect(pm.getByTestId('ib-pending')).toHaveText('0');
+  await expect(inbox.locator('tbody tr')).toHaveCount(0);
+  const flag = await request.patch('/api/v1/core/feature-flags/ff.eng.p0403', {
+    headers: H('SYSADM', other, 'fixture-admin'), data: { scope: { level: 'company', companyId: other }, enabled: false, reason: 'Verify approvals access' },
+  });
+  expect(flag.ok()).toBe(true);
+  const off = await as(browser, info, other, 'PM', 'fixture-pm', '/approvals');
+  await expect(off.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(off)).locator('a[href="/approvals"]')).toHaveCount(0);
+});
+
+test('P079 saved variants retain the name and selection when a write fails', async ({ browser, request }, info) => {
+  const c = await company(request, 'P79VIEW' + info.project.name[0].toUpperCase());
+  const page = await as(browser, info, c, 'PM', 'view-owner', '/approvals');
+  const inbox = page.getByTestId('inbox');
+  await expect(page.getByTestId('ib-pending')).toHaveText('0');
+  const filters = inbox.getByRole('button', { name: 'Filter your approvals' });
+  if (await filters.isVisible()) await filters.click();
+  const variants = inbox.getByRole('group', { name: 'Saved variants' });
+  const name = variants.getByLabel('Name for this filter');
+  const list = variants.getByRole('combobox');
+  await name.fill('Outstanding steel');
+  const writes = '**/ui/saved-views';
+  const fail = (route) => route.fulfill({ status: 503, json: { error: { message: 'Unavailable' } } });
+  await page.route(writes, fail);
+  await variants.getByRole('button', { name: 'Save variant' }).click();
+  await expect(variants.getByRole('alert')).toBeVisible();
+  await expect(name).toHaveValue('Outstanding steel');
+  await page.unroute(writes);
+  await variants.getByRole('button', { name: 'Save variant' }).click();
+  await list.selectOption({ label: 'Outstanding steel' });
+  const id = await list.inputValue();
+  const endpoint = writes + '/' + id;
+  await page.route(endpoint, fail);
+  await variants.getByRole('button', { name: 'Delete variant' }).click();
+  await expect(variants.getByRole('alert')).toBeVisible();
+  await expect(list).toHaveValue(id);
+  await page.unroute(endpoint);
+  await variants.getByRole('button', { name: 'Delete variant' }).click();
+  await expect(list).toHaveValue('');
+  await expect(list.locator('option', { hasText: 'Outstanding steel' })).toHaveCount(0);
 });

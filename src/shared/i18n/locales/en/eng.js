@@ -1417,6 +1417,8 @@ export default {
   "submissions.noOne": "no one",
   "submissions.youItWasReturned": "You: it was returned",
   "submissions.anAdministratorMustAssign": "(an administrator must assign it)",
+  "inbox.done": "Done",
+  "inbox.retry": "Retry",
   "inbox.savedVariant": "Saved variant",
   "inbox.none": "None",
   "inbox.nameForThisFilter": "Name for this filter",
