@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import AuditListFilters from '../core/pages/AuditListFilters.jsx';
+import { useAuditListLocation } from '../core/pages/useAuditListLocation.js';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -35,7 +37,7 @@ function BulkDialog({ onClose, onDone }) {
       <div className="wf-inline"><h2>{t('documentRegister.registerManyDocuments')}</h2><button type="button" className="btn btn-small" onClick={onClose}>{t('documentRegister.close')}</button></div>
       <p className="muted">{t('documentRegister.fillOneRowFor')}</p>
       <button type="button" className="btn" onClick={downloadTemplate}>{t('documentRegister.downloadTheSheet')}</button>
-      <label className="field"><span>{t('documentRegister.yourSheetXlsx')}</span><input type="file" accept=".xlsx" data-testid="bulk-file" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null); }} /></label>
+      <label className="field"><span>{t('documentRegister.yourSheetXlsx')}</span><input type="file" disabled={busy} accept=".xlsx" data-testid="bulk-file" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null); }} /></label>
       <div className="actions"><button type="button" className="btn" disabled={!file || busy} onClick={() => run(false)}>{t('documentRegister.checkTheSheet')}</button><button type="button" className="btn btn-primary" disabled={!file || busy || !result || result.commit || result.problems > 0 && result.rows.every((r) => !r.ok)} onClick={() => run(true)}>{t('documentRegister.registerTheCorrectRows')}</button></div>
       {error && <p role="alert" className="error" data-testid="bulk-error">{error}</p>}
       {result && (
@@ -50,11 +52,13 @@ function BulkDialog({ onClose, onDone }) {
 export default function DocumentRegisterPage({ session }) {
   const tt = useT('eng');
   usePageTitle(tt('documentRegister.documentRegister'));
-  const [project, setProject] = useState('');
-  const [folder, setFolder] = useState(null);
-  const [filters, setFilters] = useState(EMPTY);
-  const [page, setPage] = useState(1);
   const [picked, setPicked] = useState([]);
+  const { page, setPage, update, value } = useAuditListLocation();
+  const project = value('projectId');
+  const folder = Number(value('folderId')) || null;
+  const filters = Object.fromEntries(Object.entries(EMPTY).map(([key, fallback]) => [key, key === 'checkedOut' ? value(key) === 'true' : value(key) || fallback]));
+  const scope = { ...filters, projectId: project, folderId: folder, includeSub: folder ? 1 : '' };
+  const [exporting, setExporting] = useState(false);
   const [bulk, setBulk] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState(null);
@@ -62,20 +66,34 @@ export default function DocumentRegisterPage({ session }) {
   const types = useDocTypes();
   const tree = useFolders(project ? Number(project) : null);
   const manage = can(session, 'doc.document.manage');
-  const query = useMemo(() => ({ ...filters, projectId: project, folderId: folder, includeSub: folder ? 1 : '', limit: PAGE, offset: (page - 1) * PAGE }), [filters, project, folder, page]);
-  const list = useDocuments(query);
+  const list = useDocuments({ ...scope, limit: PAGE, offset: (page - 1) * PAGE });
   const template = useApplyTemplate();
   const mkFolder = useCreateFolder();
-  if (list.error?.status === 403) return <NoPermission what="the document register" permission="doc.document.view" />;
-  const d = list.data;
+
+  const d = list.isPlaceholderData ? undefined : list.data;
   const pages = d ? Math.max(1, Math.ceil(d.total / PAGE)) : 1;
-  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); setPicked([]); };
+  useEffect(() => {
+    if (d && !list.isPlaceholderData && page > pages) update({ page: pages });
+  }, [d, list.isPlaceholderData, page, pages, update]);
+  if (list.error?.status === 403) return <NoPermission what="the document register" permission="doc.document.view" />;
+  const set = (patch) => {
+    setPicked([]);
+    update({ ...patch, ...(patch.checkedOut === false ? { checkedOut: '' } : {}), page: 1 });
+  };
   const download = async (format) => {
-    const res = await fetch(documentsUrl(format, { projectId: project, folderId: folder, docType: filters.docType, status: filters.status, q: filters.q }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
-    if (!res.ok) { setNotice('The export could not be prepared.'); return; }
-    const url = URL.createObjectURL(await res.blob());
-    Object.assign(document.createElement('a'), { href: url, download: `documents.${format}` }).click();
-    URL.revokeObjectURL(url);
+    setExporting(true);
+    setError(null);
+    try {
+      const res = await fetch(documentsUrl(format, scope), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      if (!res.ok) throw new Error(tt('documentRegister.exportFailed'));
+      const url = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement('a'), { href: url, download: `documents.${format}` }).click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError({ form: err.message });
+    } finally {
+      setExporting(false);
+    }
   };
   const zip = async () => { setError(null); try { const r = await downloadZip(picked); setNotice(`${r.included} file(s) downloaded${r.left ? `; ${r.left} document(s) had no file you may download (they are listed in the zip)` : ''}.`); } catch (e) { setError({ form: e.message }); } };
   const folders = tree.data ?? [];
@@ -87,24 +105,24 @@ export default function DocumentRegisterPage({ session }) {
       <div className="srch-tools">
         {can(session, 'doc.document.create') && <button type="button" className="btn btn-primary" onClick={() => navigateTo(`/documents/new${project ? `?project=${project}` : ''}`)}><Icon name="erp.action.create" size={16} />{' '}{tt('documentRegister.newDocument')}</button>}
         {can(session, 'doc.document.create') && <button type="button" className="btn" onClick={() => setBulk(!bulk)} aria-expanded={bulk}>{tt('documentRegister.registerManyFromExcel')}</button>}
-        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('documentRegister.exportXlsx')}</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>{tt('documentRegister.exportCsv')}</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>{tt('documentRegister.exportPdf')}</button>
+        <button type="button" className="btn" disabled={exporting} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('documentRegister.exportXlsx')}</button>
+        <button type="button" className="btn" disabled={exporting} onClick={() => download('csv')}>{tt('documentRegister.exportCsv')}</button>
+        <button type="button" className="btn" disabled={exporting} onClick={() => download('pdf')}>{tt('documentRegister.exportPdf')}</button>
       </div>
       {bulk && <BulkDialog onClose={() => setBulk(false)} onDone={(o) => setNotice(`${o.created} document(s) registered from the sheet.`)} />}
       <div className="doc-register">
         <aside aria-label={tt('documentRegister.projectAndFolders')}>
-          <LookupField id="dr-project" label={tt('documentRegister.project')} lookup="iam/projects" value={project} onChange={(v) => { setProject(v); setFolder(null); setPage(1); setPicked([]); }} />
-          {project && <button type="button" className="btn btn-small" onClick={() => { setProject(''); setFolder(null); }}>{tt('documentRegister.showAllProjects')}</button>}
+          <LookupField id="dr-project" label={tt('documentRegister.project')} lookup="iam/projects" value={project} onChange={(v) => set({ projectId: v, folderId: '' })} />
+          {project && <button type="button" className="btn btn-small" onClick={() => set({ projectId: '', folderId: '' })}>{tt('documentRegister.showAllProjects')}</button>}
           {project && tree.isPending && <Skeleton label={tt('documentRegister.loadingTheFolders')} rows={2} />}
           {project && folders.length === 0 && !tree.isPending && <p className="muted small" data-testid="no-folders">{tt('documentRegister.thisProjectHasNo')}{manage ? '' : " " + tt('documentRegister.theDocumentControllerCan')}</p>}
           {project && folders.length === 0 && manage && !tree.isPending && <button type="button" className="btn" disabled={template.isPending} onClick={() => { setError(null); template.mutate({ projectId: Number(project), template: 'PROJECT_STANDARD' }, { onSuccess: (r) => setNotice(`${r.folders} standard folders made.`), onError: (e) => setError(errorInfo(e)) }); }}>{tt('documentRegister.makeTheStandardFolders')}</button>}
-          {folders.length > 0 && <Tree nodes={folders} chosen={folder} onChoose={(id) => { setFolder(id); setPage(1); setPicked([]); }} />}
+          {folders.length > 0 && <Tree nodes={folders} chosen={folder} onChoose={(id) => set({ folderId: id ?? '' })} />}
           {project && manage && <form className="wf-inline" aria-label={tt('documentRegister.newFolder')} onSubmit={(e) => { e.preventDefault(); setError(null); mkFolder.mutate({ projectId: Number(project), ...(folder ? { parentId: folder } : {}), name: newFolder }, { onSuccess: () => { setNewFolder(''); setNotice('Folder made.'); }, onError: (er) => setError(errorInfo(er)) }); }}>
-            <Field label={folder ? tt('documentRegister.newFolderInsideThe') : tt('documentRegister.newFolder')} name="name" error={error}><input value={newFolder} maxLength={80} onChange={(e) => setNewFolder(e.target.value)} /></Field><button type="submit" className="btn btn-small" disabled={!newFolder.trim()}>{tt('documentRegister.add')}</button></form>}
+            <Field label={folder ? tt('documentRegister.newFolderInsideThe') : tt('documentRegister.newFolder')} name="name" error={error}><input value={newFolder} maxLength={80} onChange={(e) => setNewFolder(e.target.value)} /></Field><button type="submit" className="btn btn-small" disabled={mkFolder.isPending || !newFolder.trim()}>{tt('documentRegister.add')}</button></form>}
         </aside>
         <div>
-          <form className="srch-form" role="search" aria-label={tt('documentRegister.filters')} onSubmit={(e) => e.preventDefault()}>
+          <AuditListFilters><form className="srch-form" role="search" aria-label={tt('documentRegister.filters')} onSubmit={(e) => e.preventDefault()}>
             <label className="field"><span>{tt('documentRegister.type')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('documentRegister.anyType')}</option>{(types.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select></label>
             <label className="field"><span>{tt('documentRegister.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('documentRegister.anyStatus')}</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <label className="field"><span>{tt('documentRegister.confidentiality')}</span><select value={filters.confidentiality} onChange={(e) => set({ confidentiality: e.target.value })}><option value="">{tt('documentRegister.any')}</option>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -113,9 +131,9 @@ export default function DocumentRegisterPage({ session }) {
             <label className="field"><span><input type="checkbox" checked={filters.checkedOut} onChange={(e) => set({ checkedOut: e.target.checked })} />{' '}{tt('documentRegister.checkedOut')}</span></label>
             <label className="field"><span>{tt('documentRegister.order')}</span><select value={filters.sort} onChange={(e) => set({ sort: e.target.value })}><option value="newest">{tt('documentRegister.newestFirst')}</option><option value="number">{tt('documentRegister.number')}</option><option value="title">{tt('documentRegister.title')}</option><option value="expiry">{tt('documentRegister.expiry')}</option><option value="updated">{tt('documentRegister.lastChanged')}</option></select></label>
             {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('documentRegister.clearFilters')}</button>}
-          </form>
+          </form></AuditListFilters>
           {picked.length > 0 && <div className="srch-tools" role="group" aria-label={tt('documentRegister.forTheChosenDocuments')}><span>{tt('documentRegister.chosen', { pickedCount: picked.length ?? '' })}</span><button type="button" className="btn" onClick={zip}>{tt('documentRegister.downloadAsAZip')}</button><button type="button" className="btn" onClick={() => setPicked([])}>{tt('documentRegister.clearTheChoice')}</button></div>}
-          {list.isPending && <Skeleton label={tt('documentRegister.loadingTheRegister')} rows={4} />}
+          {(list.isPending || list.isPlaceholderData) && <Skeleton label={tt('documentRegister.loadingTheRegister')} rows={4} />}
           {list.isError && list.error?.status !== 403 && <ErrorState title={tt('documentRegister.theRegisterCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
           {d && (d.rows.length === 0 ? <EmptyState title={tt('documentRegister.noDocumentHere')} message="Documents appear here when they are registered. Change the filters, choose another folder, or register one." action={can(session, 'doc.document.create') ? { label: 'New document', onClick: () => navigateTo('/documents/new') } : undefined} /> : (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('documentRegister.documents')}>

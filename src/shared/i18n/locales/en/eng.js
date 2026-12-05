@@ -876,6 +876,7 @@ export default {
   "documentRegister.newDocument": "New document",
   "documentRegister.registerManyFromExcel": "Register many from Excel",
   "documentRegister.exportXlsx": "Export XLSX",
+  "documentRegister.exportFailed": "The export could not be prepared. Please retry.",
   "documentRegister.exportCsv": "Export CSV",
   "documentRegister.exportPdf": "Export PDF",
   "documentRegister.showAllProjects": "Show all projects",
