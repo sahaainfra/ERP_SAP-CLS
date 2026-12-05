@@ -1,0 +1,16 @@
+.eng-notification-admin :is(button, select, input, textarea) {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.eng-notification-admin :is(.field, .card, .srch-form, .form-grid) {
+  min-width: 0;
+}
+
+.eng-notification-admin :is(td, th, .card) {
+  overflow-wrap: anywhere;
+}
+
+.eng-notification-admin .srch-tools {
+  flex-wrap: wrap;
+}

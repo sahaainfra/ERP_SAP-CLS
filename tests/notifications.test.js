@@ -277,9 +277,17 @@ test('T-03 FR-05 FR-06 quiet hours hold back non-urgent messages for a digest; a
   assert.equal((await api.call('GET', `${N}/deliveries`, pm)).status, 403);
   const sum = (await api.call('GET', `${N}/deliveries/summary`, it)).json.data;
   assert.equal(sum.grid.EMAIL.FAILED, 1);
+  const filters = new URLSearchParams({ status: 'FAILED', user: failed.user_ref, q: 'Connection refused' });
+  const scoped = (await api.call('GET', `${N}/deliveries/summary?${filters}`, it)).json.data;
+  assert.equal(scoped.totals.total, 1);
+  const exported = await api.raw('GET', `${N}/deliveries/export?format=csv&${filters}`, it);
+  assert.equal(exported.status, 200);
+  assert.match(exported.buffer.toString(), /Connection refused/);
+  assert.doesNotMatch(exported.buffer.toString(), /DEFERRED/);
   failNext = 0;
   assert.equal((await api.call('POST', `${N}/deliveries/${failed.id}/retry`, { ...pm, headers: key('t') })).status, 403);
   assert.equal((await api.call('POST', `${N}/deliveries/${failed.id}/retry`, { ...it, headers: key('t') })).json.data.status, 'PENDING');
+  assert.equal((await api.call('POST', `${N}/deliveries/${failed.id}/retry`, { ...it, headers: key('repeat') })).status, 422);
   engine.setClock(() => new Date(Date.now() + 60_000)); // a retry is due from the real time it was asked for, whatever day the test clock was set to above
   await n.dispatchDue();
   assert.equal(api.db.prepare('SELECT status FROM ntf_deliveries WHERE id = ?').get(failed.id).status, 'SENT');

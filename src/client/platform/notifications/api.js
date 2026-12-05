@@ -13,8 +13,8 @@ export const useNotifications = (filters) => useQuery({ queryKey: [...NTF, 'list
 export const usePreferences = (scope) => useQuery({ queryKey: [...NTF, 'preferences', scope], queryFn: () => unwrap(api.get(`${N}/preferences`)), retry: false });
 export const useTemplates = (filters) => useQuery({ queryKey: [...NTF, 'templates', filters], queryFn: () => unwrap(api.get(`${N}/templates?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
 export const useTemplate = (code) => useQuery({ queryKey: [...NTF, 'template', code], queryFn: () => unwrap(api.get(`${N}/templates/${code}`)), enabled: Boolean(code), retry: false });
-export const useDeliveries = (filters) => useQuery({ queryKey: [...NTF, 'deliveries', filters], queryFn: () => unwrap(api.get(`${N}/deliveries?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
-export const useDeliverySummary = (filters) => useQuery({ queryKey: [...NTF, 'delivery-summary', filters], queryFn: () => unwrap(api.get(`${N}/deliveries/summary?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useDeliveries = (filters, enabled = true) => useQuery({ enabled, queryKey: [...NTF, 'deliveries', filters], queryFn: () => unwrap(api.get(`${N}/deliveries?${qs(filters)}`)), retry: false });
+export const useDeliverySummary = (filters, enabled = true) => useQuery({ enabled, queryKey: [...NTF, 'delivery-summary', filters], queryFn: () => unwrap(api.get(`${N}/deliveries/summary?${qs(filters)}`)), retry: false });
 export const deliveriesUrl = (format, filters) => `/api/v1${N}/deliveries/export?${qs({ ...filters, format })}`;
 export { authHeaders };
 
@@ -24,7 +24,7 @@ const useWrite = (fn) => {
 };
 export const useMark = () => useWrite(({ id, action }) => unwrap(api.post(`${N}/notifications/${id}/${action}`, {}, idem())));
 export const useReadAll = () => useWrite((body) => unwrap(api.post(`${N}/notifications/read-all`, body ?? {}, idem())));
-function usePreferenceWrite(send) {
+function useIdempotentWrite(send) {
   const attempt = useRef(null);
   const qc = useQueryClient();
   return useMutation({
@@ -39,8 +39,8 @@ function usePreferenceWrite(send) {
     },
   });
 }
-export const useSendTest = () => usePreferenceWrite((_, options) => api.post(`${N}/notifications/test`, {}, options));
-export const useSavePreferences = () => usePreferenceWrite((body, options) => api.put(`${N}/preferences`, body, options));
+export const useSendTest = () => useIdempotentWrite((_, options) => api.post(`${N}/notifications/test`, {}, options));
+export const useSavePreferences = () => useIdempotentWrite((body, options) => api.put(`${N}/preferences`, body, options));
 export const usePreviewTemplate = () => useMutation({ mutationFn: (body) => unwrap(api.post(`${N}/templates/preview`, body)) });
-export const useProposeTemplate = () => useWrite((body) => unwrap(api.post(`${N}/templates/changes`, body, idem())));
+export const useProposeTemplate = () => useIdempotentWrite((body, options) => api.post(`${N}/templates/changes`, body, options));
 export const useRetryDelivery = () => useWrite((id) => unwrap(api.post(`${N}/deliveries/${id}/retry`, {}, idem())));

@@ -1,3 +1,4 @@
+import './NotificationAdmin.css';
 import { useEffect, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -25,30 +26,35 @@ function Editor({ code, canEdit, onDone }) {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const text = useRef(null);
+  const heading = useRef(null);
   const t = q.data;
+  useEffect(() => { if (t) heading.current?.focus(); }, [code, Boolean(t)]);
   const entry = t?.entries.find((e) => e.channel === channel && e.lang === lang);
   useEffect(() => { if (entry) { setSubject(entry.subject); setBody(entry.body); setError(null); } }, [entry?.id]);
   useEffect(() => {
-    if (!t || !entry) return undefined;
+    if (!entry || !body.trim()) return undefined;
     const timer = setTimeout(() => preview.mutate({ code, channel, lang, subject, body, variables: t.variables }), 300);
     return () => clearTimeout(timer);
-  }, [code, channel, lang, subject, body, t?.variables?.join()]);
+  }, [code, channel, lang, subject, body, entry?.id, t?.variables?.join()]);
   if (q.isPending) return <Skeleton label={tt('notificationTemplates.loadingTheTemplate')} rows={4} />;
   if (q.isError) return <ErrorState title={tt('notificationTemplates.theTemplateCouldNot')} error={q.error} onRetry={() => q.refetch()} />;
   const changed = entry && (subject !== entry.subject || body !== entry.body);
   const insert = (v) => { const el = text.current; const at = el?.selectionStart ?? body.length; setBody(`${body.slice(0, at)}{{${v}}}${body.slice(at)}`); };
   const send = (e) => {
     e.preventDefault();
+    if (!changed || propose.isPending || t.pending.length || !canEdit) return;
     setError(null);
     propose.mutate({ code, reason, changes: [{ channel, lang, ...(['EMAIL', 'IN_APP', 'PUSH'].includes(channel) ? { subject } : {}), body }] }, {
       onSuccess: () => { setNotice('Sent for approval by the IT administrator. The version in force is unchanged until then.'); setReason(''); onDone?.(); },
       onError: (er) => setError(errorInfo(er)),
     });
   };
-  const p = preview.data;
+  const currentPreview = preview.variables?.channel === channel && preview.variables?.lang === lang
+    && preview.variables?.subject === subject && preview.variables?.body === body;
+  const p = currentPreview ? preview.data : null;
   return (
     <section className="card" aria-label={`Template ${code}`} data-testid="tpl-editor">
-      <h2>{code}</h2>
+      <h2 ref={heading} tabIndex={-1}>{code}</h2>
       <p className="muted">{CATEGORY[t.category]}{tt('notificationTemplates.factsItMayCarry')}{' '}{t.variables.map((v) => <code key={v} className="small">{`{{${v}}}`} </code>)}</p>
       {notice && <p role="status" className="notice" data-testid="tpl-notice">{notice}</p>}
       {t.pending.length > 0 && <p role="status" className="notice" data-testid="tpl-pending">{tt('notificationTemplates.aChangeOfThis', { pendingCount: t.pending.length ?? '', version: t.pending[0].version ?? '' })}</p>}
@@ -60,17 +66,17 @@ function Editor({ code, canEdit, onDone }) {
       {!entry ? <p className="muted">{tt('notificationTemplates.thisTemplateHasNo')}</p> : (
         <form className="form-grid" onSubmit={send} aria-label={tt('notificationTemplates.changeTheText')}>
           {['EMAIL', 'IN_APP', 'PUSH'].includes(channel) && <Field label={tt('notificationTemplates.subjectOrTitle')} name="changes.0.subject" error={error}><input value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} disabled={!canEdit || t.pending.length > 0} /></Field>}
-          <Field label={tt('notificationTemplates.text')} name="changes.0.body" error={error}><textarea ref={text} rows="5" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} disabled={!canEdit || t.pending.length > 0} /></Field>
+          <Field label={tt('notificationTemplates.text')} name="changes.0.body" error={error}><textarea ref={text} rows="5" required value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} disabled={!canEdit || t.pending.length > 0} /></Field>
           {canEdit && t.pending.length === 0 && <div className="wf-inline" role="group" aria-label={tt('notificationTemplates.insertAFact')}>{t.variables.map((v) => <button type="button" key={v} className="btn btn-small" onClick={() => insert(v)}>{v}</button>)}</div>}
           <div className="card" aria-live="polite" data-testid="tpl-preview">
             <h3>{tt('notificationTemplates.previewIn', { v: LANG[lang] ?? '' })}, {CHANNEL[channel]}</h3>
-            {p ? <>{p.subject && <p><strong>{p.subject}</strong></p>}<p style={{ whiteSpace: 'pre-wrap' }}>{p.body}</p><p className="muted small">{tt('notificationTemplates.characters', { characters: p.characters ?? '' })}{p.unknownVariables.length ? '' : ''}</p>{p.unknownVariables.length > 0 && <p role="alert" className="error">{tt('notificationTemplates.notAFactOf', { v: p.unknownVariables.join(', ') })}</p>}</> : <p className="muted">{tt('notificationTemplates.preparingThePreview')}</p>}
+            {p ? <>{p.subject && <p><strong>{p.subject}</strong></p>}<p style={{ whiteSpace: 'pre-wrap' }}>{p.body}</p><p className="muted small">{tt('notificationTemplates.characters', { characters: p.characters ?? '' })}</p>{p.unknownVariables.length > 0 && <p role="alert" className="error">{tt('notificationTemplates.notAFactOf', { v: p.unknownVariables.join(', ') })}</p>}</> : !body.trim() ? <p>{tt('notificationTemplates.enterPreviewText')}</p> : currentPreview && preview.isError ? <ErrorState title={tt('notificationTemplates.theTemplateCouldNot')} error={preview.error} onRetry={() => preview.mutate(preview.variables)} /> : <p className="muted">{tt('notificationTemplates.preparingThePreview')}</p>}
           </div>
           {canEdit && t.pending.length === 0 && (
             <>
               <Field label={tt('notificationTemplates.reasonForTheChange')} name="reason" error={error}><input value={reason} required minLength={5} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
               {error && <div role="alert" className="error" data-testid="tpl-error"><p>{error.form}</p>{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{m}</p>)}{error.correlationId && <p className="small">{tt('notificationTemplates.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={!changed || reason.trim().length < 5 || propose.isPending}>{tt('notificationTemplates.sendForApproval')}</button></div>
+              <div className="actions"><button type="submit" className="btn btn-primary" disabled={!changed || !body.trim() || reason.trim().length < 5 || propose.isPending}>{tt('notificationTemplates.sendForApproval')}</button></div>
             </>
           )}
         </form>
@@ -89,7 +95,7 @@ export default function NotificationTemplatesPage({ session }) {
   if (q.error?.status === 403) return <NoPermission what="the notification templates" permission="ntf.template.view" />;
   const d = q.data;
   return (
-    <section aria-labelledby="nt-title" data-testid="notification-templates">
+    <section className="eng-notification-admin" aria-labelledby="nt-title" data-testid="notification-templates">
       <PageHeader id="nt-title" title={t('notificationTemplates.notificationTemplates')} subtitle={t('notificationTemplates.theWordsOfEach')} />
       <form className="srch-form" role="search" aria-label={t('notificationTemplates.filterTheTemplates')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('notificationTemplates.kind')}</span><select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}><option value="">{t('notificationTemplates.allKinds')}</option>{Object.entries(CATEGORY).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>

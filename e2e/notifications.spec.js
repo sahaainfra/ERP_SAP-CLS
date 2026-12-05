@@ -334,3 +334,117 @@ test('P091 notification preferences in the personal role shell', async ({ browse
   await expect(other.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(other)).locator('a[href="/notifications/preferences"]')).toHaveCount(0);
 });
+
+test('P092 to P094 admin templates and filtered reports', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises three explicit viewport sizes.');
+  test.setTimeout(150_000);
+  const c = await company(request, 'P92');
+  await api(request, c, 'PM', 'fixture-pm', 'post', '/ntf/notifications/test', {});
+  await api(request, c, 'ITADM', 'fixture-it', 'post', '/comm/channels/sample', { channel: 'EMAIL', to: 'fixture@example.com' });
+  const routes = [
+    ['notification-templates', 'SYSADM', 'tpl-editor'],
+    ['notification-deliveries', 'ITADM', 'dl-totals'],
+    ['communication-log', 'ITADM', 'cl-totals'],
+  ];
+  for (const [name, role, ready] of routes) {
+    const path = '/admin/' + name;
+    const page = await as(browser, info, c, role, 'fixture-admin', path);
+    if (name === 'notification-templates') {
+      await page.getByTestId('tpl-row-workflow.task.assigned').getByRole('button').click();
+      await expect(page.getByTestId('tpl-preview')).toContainText('Purchase order');
+    } else {
+      await expect(page.locator('table.grid tbody tr').first()).toBeVisible();
+    }
+    await expect(page.getByTestId(ready)).toBeVisible();
+    for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+      await page.setViewportSize({ width, height });
+      if (process.env.ADMIN_LOG_CAPTURE) await page.screenshot({ path: process.env.ADMIN_LOG_CAPTURE + '-' + name + '-' + width + '.png' });
+      if (!process.env.BASELINE_CAPTURE) {
+        await noOverflow(page);
+        const control = page.getByRole('search').last().getByRole('combobox').first();
+        await control.focus();
+        await expect(control).toBeFocused();
+        expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+        const issues = await page.locator('.eng-notification-admin').evaluate(async section => {
+          const result = await window.axe.run(section, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+          return result.violations.filter(issue => ['serious', 'critical'].includes(issue.impact)).map(issue => [issue.id, issue.nodes[0].target]);
+        });
+        expect(issues).toEqual([]);
+      }
+    }
+    if (process.env.BASELINE_CAPTURE) continue;
+    if (name === 'notification-templates') {
+      const submit = page.getByRole('button', { name: 'Send for approval' });
+      await expect(submit).toBeDisabled();
+      const body = page.getByRole('textbox', { name: /^Text/ });
+      await body.fill('Check {{unknownFact}}');
+      await page.getByLabel('Reason for the change').fill('Exercise validation');
+      await submit.click();
+      await expect(page.getByTestId('tpl-error')).toContainText('unknownFact');
+      await expect(body).toHaveValue('Check {{unknownFact}}');
+      await page.route('**/templates/preview', route => route.abort());
+      await body.fill('Retry preview for {{actor}}');
+      await expect(page.getByTestId('tpl-preview').getByRole('alert')).toBeVisible();
+      await page.unroute('**/templates/preview');
+      await page.getByTestId('tpl-preview').getByRole('button').click();
+      await expect(page.getByTestId('tpl-preview')).toContainText('Retry preview for anil.pd');
+      let originalKey;
+      await page.route('**/templates/changes', async route => {
+        originalKey = route.request().headers()['idempotency-key'];
+        const accepted = await route.fetch();
+        expect(accepted.status()).toBe(202);
+        await route.abort();
+      }, { times: 1 });
+      await submit.click();
+      await expect(page.getByTestId('tpl-error')).toBeVisible();
+      await expect(submit).toBeEnabled();
+      await expect(body).toHaveValue('Retry preview for {{actor}}');
+      const replay = page.waitForRequest(request => request.url().endsWith('/templates/changes'));
+      await submit.click();
+      expect((await replay).headers()['idempotency-key']).toBe(originalKey);
+      await expect(page.getByTestId('tpl-pending')).toBeVisible();
+    } else {
+      const endpoint = name === 'communication-log' ? '/comm/messages' : '/ntf/deliveries';
+      const data = await api(request, c, role, 'fixture-admin', 'get', endpoint);
+      const day = data.rows[0].at.slice(0, 10);
+      await page.getByLabel('From', { exact: true }).fill(day);
+      await page.getByLabel('To', { exact: true }).fill(day);
+      await expect(page.getByTestId(ready).locator('strong').first()).toHaveText(String(data.total));
+      await page.route('**/export?**', route => route.abort());
+      await page.getByRole('button', { name: 'Export CSV' }).click();
+      await expect(page.getByText('Export failed. Try the export again.')).toBeVisible();
+      await page.unroute('**/export?**');
+      const words = page.getByLabel('Words');
+      await words.fill('unmatched-fixture-123');
+      await expect(page.getByTestId(ready).locator('strong').first()).toHaveText('0');
+      await expect(page.locator('table.grid tbody tr')).toHaveCount(0);
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Export CSV' }).click();
+      const csv = await readFile(await (await download).path(), 'utf8');
+      await page.getByLabel('From', { exact: true }).fill('2099-12-31');
+      await expect(page.getByText('The end date must be on or after the start date.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
+      expect(csv).not.toMatch(/fixture-pm|fixture@example.com|Test notification/i);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+    await expect(page).toHaveURL(url => url.pathname === path);
+    const denied = await as(browser, info, c, 'PM', 'fixture-other', path);
+    await expect(denied.getByTestId('no-permission')).toBeVisible();
+    await expect((await menu(denied)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  }
+  if (process.env.BASELINE_CAPTURE) return;
+  for (const flag of ['ff.eng.p0406', 'ff.eng.p0407']) {
+    const response = await request.patch('/api/v1/core/feature-flags/' + flag, {
+      headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify admin route availability' },
+    });
+    expect(response.ok()).toBeTruthy();
+  }
+  for (const [name, role] of routes) {
+    const page = await as(browser, info, c, role, 'fixture-admin', '/admin/' + name);
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+    await expect((await menu(page)).locator('a[href="/admin/' + name + '"]')).toHaveCount(0);
+  }
+});

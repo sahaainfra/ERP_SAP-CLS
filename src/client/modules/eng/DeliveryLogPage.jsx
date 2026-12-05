@@ -1,3 +1,4 @@
+import './NotificationAdmin.css';
 import { useMemo, useState } from 'react';
 import Chart from '../../platform/charts/Chart.jsx';
 import Icon from '../../platform/design/Icon.jsx';
@@ -23,25 +24,40 @@ export default function DeliveryLogPage({ session }) {
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState(null);
-  const list = useDeliveries({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
-  const sum = useDeliverySummary({ from: filters.from, to: filters.to });
+  const [exporting, setExporting] = useState('');
+  const invalidDates = Boolean(filters.from && filters.to && filters.from > filters.to);
+  const list = useDeliveries({ ...filters, limit: PAGE, offset: (page - 1) * PAGE }, !invalidDates);
+  const sum = useDeliverySummary(filters, !invalidDates);
   const retry = useRetryDelivery();
   const chart = useMemo(() => sum.data && ({ categories: Object.keys(sum.data.grid).filter((c) => sum.data.grid[c].total).map((c) => CHANNEL[c]), series: ['SENT', 'DELIVERED', 'DEFERRED', 'PENDING', 'SKIPPED', 'FAILED'].map((s) => ({ name: STATUS[s][1], values: Object.keys(sum.data.grid).filter((c) => sum.data.grid[c].total).map((c) => sum.data.grid[c][s]) })), unit: 'messages' }), [sum.data]);
   const download = async (format) => {
-    const res = await fetch(deliveriesUrl(format, { channel: filters.channel, status: filters.status, from: filters.from, to: filters.to }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
-    if (!res.ok) { setNotice('The export could not be prepared.'); return; }
-    const url = URL.createObjectURL(await res.blob());
-    Object.assign(document.createElement('a'), { href: url, download: `deliveries.${format}` }).click();
-    URL.revokeObjectURL(url);
+    setExporting(format);
     setNotice('');
+    try {
+      const res = await fetch(deliveriesUrl(format, filters), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement('a'), { href: url, download: `deliveries.${format}` }).click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setNotice(tt('workflowMonitor.exportFailed'));
+    } finally {
+      setExporting('');
+    }
   };
   if (list.error?.status === 403) return <NoPermission what="the delivery log" permission="ntf.delivery.view" />;
   const d = list.data;
   const pages = d ? Math.max(1, Math.ceil(d.total / PAGE)) : 1;
-  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
+  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setError(null); setNotice(''); setPage(1); };
+  const period = [
+    filters.from && tt('accountabilityReport.periodFrom', { date: filters.from }),
+    filters.to && tt('accountabilityReport.periodTo', { date: filters.to }),
+  ].filter(Boolean).join(' · ') || tt('workflowMonitor.allDates');
+  const scope = [period, CHANNEL[filters.channel] || tt('deliveryLog.allChannels'),
+    STATUS[filters.status]?.[1] || tt('deliveryLog.anyStatus'), filters.user, filters.q].filter(Boolean).join(' · ');
   const t = sum.data?.totals;
   return (
-    <section aria-labelledby="dl-title" data-testid="delivery-log">
+    <section className="eng-notification-admin" aria-labelledby="dl-title" data-testid="delivery-log">
       <PageHeader id="dl-title" title={tt('deliveryLog.deliveryLog')} subtitle={tt('deliveryLog.whatEachChannelDid')} />
       {notice && <p role="status" className="notice" data-testid="dl-notice">{notice}</p>}
       {error && <p role="alert" className="error">{error.form}</p>}
@@ -49,19 +65,24 @@ export default function DeliveryLogPage({ session }) {
         <label className="field"><span>{tt('deliveryLog.channel')}</span><select value={filters.channel} onChange={(e) => set({ channel: e.target.value })}><option value="">{tt('deliveryLog.allChannels')}</option>{Object.entries(CHANNEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{tt('deliveryLog.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('deliveryLog.anyStatus')}</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{tt('deliveryLog.from')}</span><input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
-        <label className="field"><span>{tt('deliveryLog.to')}</span><input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+        <label className="field"><span>{tt('deliveryLog.to')}</span><input type="date" aria-invalid={invalidDates} value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
         <label className="field"><span>{tt('deliveryLog.person')}</span><input value={filters.user} onChange={(e) => set({ user: e.target.value })} /></label>
         <label className="field"><span>{tt('deliveryLog.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
         {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('deliveryLog.clearFilters')}</button>}
       </form>
+      {invalidDates && <p role="alert" className="error">{tt('accountabilityReport.dateOrder')}</p>}
+      {sum.isError && <ErrorState title={tt('deliveryLog.theLogCouldNot')} error={sum.error} onRetry={() => sum.refetch()} />}
+      {!invalidDates && <p className="muted small">{scope}</p>}
+      {exporting && <p role="status">{tt('workflowMonitor.preparing')}</p>}
+      {d?.total > 100 && <p className="muted">{tt('notificationReport.exportLimit')}</p>}
       {t && <ul className="srch-meta" aria-label={tt('deliveryLog.totals')} data-testid="dl-totals"><li><strong>{t.total}</strong>{' '}{tt('deliveryLog.messageS')}</li><li><strong data-testid="dl-failed">{t.failed}</strong>{' '}{tt('deliveryLog.failed')}</li><li><strong>{t.pending}</strong>{' '}{tt('deliveryLog.waitingOrHeld')}</li></ul>}
       {chart && chart.categories.length > 0 && <Chart type="stacked" data={chart} title={tt('deliveryLog.messagesByChannelAnd')} exportName="deliveries-by-channel" />}
       <div className="srch-tools">
-        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('deliveryLog.exportXlsx')}</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>{tt('deliveryLog.exportCsv')}</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>{tt('deliveryLog.exportPdf')}</button>
+        <button type="button" className="btn" disabled={!d || Boolean(exporting) || invalidDates} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('deliveryLog.exportXlsx')}</button>
+        <button type="button" className="btn" disabled={!d || Boolean(exporting) || invalidDates} onClick={() => download('csv')}>{tt('deliveryLog.exportCsv')}</button>
+        <button type="button" className="btn" disabled={!d || Boolean(exporting) || invalidDates} onClick={() => download('pdf')}>{tt('deliveryLog.exportPdf')}</button>
       </div>
-      {list.isPending && <Skeleton label={tt('deliveryLog.loadingTheLog')} rows={4} />}
+      {list.isPending && !invalidDates && <Skeleton label={tt('deliveryLog.loadingTheLog')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('deliveryLog.theLogCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
       {d && (d.rows.length === 0 ? <EmptyState title={tt('deliveryLog.noDeliveryMatches')} message="Notifications reach this log as they are sent. Change the filters, or send yourself a test from your preferences." /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('deliveryLog.deliveries')}>
@@ -78,8 +99,8 @@ export default function DeliveryLogPage({ session }) {
           </table>
         </div>
       ))}
-      <div className="pager"><span>{d?.total ?? 0}{' '}{tt('deliveryLog.deliveryIesPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('deliveryLog.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('deliveryLog.next')}</button></div>
+      {d && <div className="pager"><span>{d.total}{' '}{tt('deliveryLog.deliveryIesPageOf', { page: page ?? '' })}{' '}{pages}</span>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('deliveryLog.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('deliveryLog.next')}</button></div>}
     </section>
   );
 }

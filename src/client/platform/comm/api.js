@@ -8,9 +8,9 @@ const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== 
 export const COMM = ['comm'];
 const M = '/comm';
 
-export const useMessages = (filters) => useQuery({ queryKey: [...COMM, 'messages', filters], queryFn: () => unwrap(api.get(`${M}/messages?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useMessages = (filters, enabled = true) => useQuery({ enabled, queryKey: [...COMM, 'messages', filters], queryFn: () => unwrap(api.get(`${M}/messages?${qs(filters)}`)), retry: false });
 export const useMessage = (id) => useQuery({ queryKey: [...COMM, 'message', id], queryFn: () => unwrap(api.get(`${M}/messages/${id}`)), enabled: Boolean(id), retry: false });
-export const useMessageSummary = (filters) => useQuery({ queryKey: [...COMM, 'summary', filters], queryFn: () => unwrap(api.get(`${M}/messages/summary?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
+export const useMessageSummary = (filters, enabled = true) => useQuery({ enabled, queryKey: [...COMM, 'summary', filters], queryFn: () => unwrap(api.get(`${M}/messages/summary?${qs(filters)}`)), retry: false });
 export const messagesUrl = (format, filters) => `/api/v1${M}/messages/export?${qs({ ...filters, format })}`;
 export const useChannels = () => useQuery({ queryKey: [...COMM, 'channels'], queryFn: () => unwrap(api.get(`${M}/channels`)), retry: false });
 export const useConsents = (filters) => useQuery({ queryKey: [...COMM, 'consents', filters], queryFn: () => unwrap(api.get(`${M}/consents?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });

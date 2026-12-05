@@ -1,3 +1,4 @@
+import './NotificationAdmin.css';
 import { useMemo, useState } from 'react';
 import Chart from '../../platform/charts/Chart.jsx';
 import Icon from '../../platform/design/Icon.jsx';
@@ -53,24 +54,39 @@ export default function CommunicationLogPage({ session }) {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(null);
   const [notice, setNotice] = useState('');
-  const list = useMessages({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
-  const sum = useMessageSummary({ from: filters.from, to: filters.to });
-  const chart = useMemo(() => sum.data && ({ categories: Object.keys(sum.data.grid).filter((c) => sum.data.grid[c].total).map((c) => CHANNEL[c]), series: ['SENT', 'DELIVERED', 'READ', 'QUEUED', 'BLOCKED', 'FAILED'].map((s) => ({ name: STATUS[s][1], values: Object.keys(sum.data.grid).filter((c) => sum.data.grid[c].total).map((c) => sum.data.grid[c][s]) })) }), [sum.data]);
+  const [exporting, setExporting] = useState('');
+  const invalidDates = Boolean(filters.from && filters.to && filters.from > filters.to);
+  const list = useMessages({ ...filters, limit: PAGE, offset: (page - 1) * PAGE }, !invalidDates);
+  const sum = useMessageSummary(filters, !invalidDates);
+  const chart = useMemo(() => sum.data && ({ categories: Object.keys(sum.data.grid).filter((c) => sum.data.grid[c].total).map((c) => CHANNEL[c]), series: ['SENT', 'DELIVERED', 'READ', 'QUEUED', 'SENDING', 'BLOCKED', 'FAILED', 'RECEIVED', 'CANCELLED'].map((s) => ({ name: STATUS[s][1], values: Object.keys(sum.data.grid).filter((c) => sum.data.grid[c].total).map((c) => sum.data.grid[c][s]) })) }), [sum.data]);
   const download = async (format) => {
-    const res = await fetch(messagesUrl(format, { channel: filters.channel, status: filters.status, from: filters.from, to: filters.to }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
-    if (!res.ok) { setNotice('The export could not be prepared.'); return; }
-    const url = URL.createObjectURL(await res.blob());
-    Object.assign(document.createElement('a'), { href: url, download: `communication-log.${format}` }).click();
-    URL.revokeObjectURL(url);
+    setExporting(format);
     setNotice('');
+    try {
+      const res = await fetch(messagesUrl(format, filters), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement('a'), { href: url, download: `communication-log.${format}` }).click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setNotice(tt('workflowMonitor.exportFailed'));
+    } finally {
+      setExporting('');
+    }
   };
   if (list.error?.status === 403) return <NoPermission what="the communication log" permission="comm.log.view" />;
   const d = list.data;
   const pages = d ? Math.max(1, Math.ceil(d.total / PAGE)) : 1;
-  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
+  const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setOpen(null); setNotice(''); setPage(1); };
+  const period = [
+    filters.from && tt('accountabilityReport.periodFrom', { date: filters.from }),
+    filters.to && tt('accountabilityReport.periodTo', { date: filters.to }),
+  ].filter(Boolean).join(' · ') || tt('workflowMonitor.allDates');
+  const scope = [period, CHANNEL[filters.channel] || tt('communicationLog.allChannels'),
+    STATUS[filters.status]?.[1] || tt('communicationLog.anyStatus'), ({ IN: tt('communicationLog.received'), OUT: tt('communicationLog.sent') })[filters.direction], filters.q].filter(Boolean).join(' · ');
   const t = sum.data?.totals;
   return (
-    <section aria-labelledby="cl-title" data-testid="comm-log">
+    <section className="eng-notification-admin" aria-labelledby="cl-title" data-testid="comm-log">
       <PageHeader id="cl-title" title={tt('communicationLog.communicationLog')} subtitle={tt('communicationLog.everyEMailText')} />
       {notice && <p role="status" className="notice">{notice}</p>}
       <form className="srch-form" role="search" aria-label={tt('communicationLog.filters')} onSubmit={(e) => e.preventDefault()}>
@@ -78,19 +94,24 @@ export default function CommunicationLogPage({ session }) {
         <label className="field"><span>{tt('communicationLog.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('communicationLog.anyStatus')}</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{tt('communicationLog.direction')}</span><select value={filters.direction} onChange={(e) => set({ direction: e.target.value })}><option value="">{tt('communicationLog.both')}</option><option value="OUT">{tt('communicationLog.sent')}</option><option value="IN">{tt('communicationLog.received')}</option></select></label>
         <label className="field"><span>{tt('communicationLog.from')}</span><input type="date" value={filters.from} onChange={(e) => set({ from: e.target.value })} /></label>
-        <label className="field"><span>{tt('communicationLog.to')}</span><input type="date" value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
+        <label className="field"><span>{tt('communicationLog.to')}</span><input type="date" aria-invalid={invalidDates} value={filters.to} onChange={(e) => set({ to: e.target.value })} /></label>
         <label className="field"><span>{tt('communicationLog.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
         {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('communicationLog.clearFilters')}</button>}
       </form>
+      {invalidDates && <p role="alert" className="error">{tt('accountabilityReport.dateOrder')}</p>}
+      {sum.isError && <ErrorState title={tt('communicationLog.theLogCouldNot')} error={sum.error} onRetry={() => sum.refetch()} />}
+      {!invalidDates && <p className="muted small">{scope}</p>}
+      {exporting && <p role="status">{tt('workflowMonitor.preparing')}</p>}
+      {d?.total > 100 && <p className="muted">{tt('notificationReport.exportLimit')}</p>}
       {t && <ul className="srch-meta" aria-label={tt('communicationLog.totals')} data-testid="cl-totals"><li><strong>{t.total}</strong>{' '}{tt('communicationLog.messageS')}</li><li><strong data-testid="cl-failed">{t.failed}</strong>{' '}{tt('communicationLog.failed')}</li><li><strong data-testid="cl-blocked">{t.blocked}</strong>{' '}{tt('communicationLog.blocked')}</li><li><strong>{t.waiting}</strong>{' '}{tt('communicationLog.waiting')}</li></ul>}
       {chart && chart.categories.length > 0 && <Chart type="stacked" data={chart} title={tt('communicationLog.messagesByChannelAnd')} exportName="communication-by-channel" />}
       <div className="srch-tools">
-        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('communicationLog.exportXlsx')}</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>{tt('communicationLog.exportCsv')}</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>{tt('communicationLog.exportPdf')}</button>
+        <button type="button" className="btn" disabled={!d || Boolean(exporting) || invalidDates} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('communicationLog.exportXlsx')}</button>
+        <button type="button" className="btn" disabled={!d || Boolean(exporting) || invalidDates} onClick={() => download('csv')}>{tt('communicationLog.exportCsv')}</button>
+        <button type="button" className="btn" disabled={!d || Boolean(exporting) || invalidDates} onClick={() => download('pdf')}>{tt('communicationLog.exportPdf')}</button>
       </div>
-      {open && <Detail id={open} session={session} onClose={() => setOpen(null)} />}
-      {list.isPending && <Skeleton label={tt('communicationLog.loadingTheLog')} rows={4} />}
+      {open && <Detail key={open} id={open} session={session} onClose={() => setOpen(null)} />}
+      {list.isPending && !invalidDates && <Skeleton label={tt('communicationLog.loadingTheLog')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('communicationLog.theLogCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
       {d && (d.rows.length === 0 ? <EmptyState title={tt('communicationLog.noMessageMatches')} message="Messages appear here as the system sends them. Change the filters, or send a sample from Channel Settings." /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('communicationLog.messages')}>
@@ -108,8 +129,8 @@ export default function CommunicationLogPage({ session }) {
           </table>
         </div>
       ))}
-      <div className="pager"><span>{d?.total ?? 0}{' '}{tt('communicationLog.messageSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('communicationLog.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('communicationLog.next')}</button></div>
+      {d && <div className="pager"><span>{d.total}{' '}{tt('communicationLog.messageSPageOf', { page: page ?? '' })}{' '}{pages}</span>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('communicationLog.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('communicationLog.next')}</button></div>}
     </section>
   );
 }

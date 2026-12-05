@@ -70,19 +70,23 @@ export function createCommunicationService({ db, engine }) {
 
   // ---- the log (FR-08) ----
   const msg = (r, full) => ({ id: r.id, at: r.created_at, channel: r.channel, direction: r.direction, purpose: r.purpose, priority: r.priority, to: mask(r.to_address, r.channel), toFull: full ? r.to_address : undefined, template: r.template_code, providerTemplate: r.provider_template_id, subject: r.subject, body: r.body_redacted, status: r.status, blockReason: r.block_reason, connector: r.connector_code, providerMsgId: r.provider_msg_id, attempts: r.attempts, error: r.last_error, route: JSON.parse(r.route_json || '[]'), relatedEntity: r.related_entity, relatedId: r.related_id, conversation: r.conversation_key, contactType: r.contact_type, contactId: r.contact_id, sentAt: r.sent_at, deliveredAt: r.delivered_at, readAt: r.read_at, sourceType: r.source_type, sourceId: r.source_id });
+  function reportScope(actor, q) {
+    const p = { c: actor.companyId };
+    const where = ['company_id = :c', 'is_active = 1'];
+    for (const [k, col] of [['channel', 'channel'], ['status', 'status'], ['direction', 'direction'], ['purpose', 'purpose'], ['entity', 'related_entity'], ['id', 'related_id'], ['contactType', 'contact_type'], ['contactId', 'contact_id']]) if (q[k] != null && q[k] !== '') { where.push(`${col} = :${k}`); p[k] = String(q[k]); }
+    if (q.from) { where.push('created_at >= :from'); p.from = `${q.from}T00:00:00.000Z`; }
+    if (q.to) { where.push('created_at <= :to'); p.to = `${q.to}T23:59:59.999Z`; }
+    if (q.address) { where.push('to_address = :addr'); p.addr = normaliseAddress(q.channel ?? (q.address.includes('@') ? 'EMAIL' : 'SMS'), q.address); }
+    if (q.q) { where.push('(to_address LIKE :q OR template_code LIKE :q OR subject LIKE :q OR related_id LIKE :q OR last_error LIKE :q)'); p.q = `%${q.q}%`; }
+    return { clause: where.join(' AND '), params: p };
+  }
   const messages = {
     list(actor, q = {}) {
       need(actor, 'comm.log.view', 'see the communication log');
-      const p = { c: actor.companyId, limit: q.limit ?? 25, offset: q.offset ?? 0 };
-      const where = ['company_id = :c', 'is_active = 1'];
-      for (const [k, col] of [['channel', 'channel'], ['status', 'status'], ['direction', 'direction'], ['purpose', 'purpose'], ['entity', 'related_entity'], ['id', 'related_id'], ['contactType', 'contact_type'], ['contactId', 'contact_id']]) if (q[k] != null && q[k] !== '') { where.push(`${col} = :${k}`); p[k] = String(q[k]); }
-      if (q.from) { where.push('created_at >= :from'); p.from = `${q.from}T00:00:00.000Z`; }
-      if (q.to) { where.push('created_at <= :to'); p.to = `${q.to}T23:59:59.999Z`; }
-      if (q.address) { where.push('to_address = :addr'); p.addr = normaliseAddress(q.channel ?? (q.address.includes('@') ? 'EMAIL' : 'SMS'), q.address); }
-      if (q.q) { where.push('(to_address LIKE :q OR template_code LIKE :q OR subject LIKE :q OR related_id LIKE :q OR last_error LIKE :q)'); p.q = `%${q.q}%`; }
-      const pc = { ...p }; delete pc.limit; delete pc.offset;
-      const total = db.prepare(`SELECT COUNT(*) AS n FROM comm_messages WHERE ${where.join(' AND ')}`).get(pc).n;
-      return { rows: db.prepare(`SELECT * FROM comm_messages WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT :limit OFFSET :offset`).all(p).map((r) => msg(r)), total };
+      const { clause, params } = reportScope(actor, q);
+      const pageParams = { ...params, limit: q.limit ?? 25, offset: q.offset ?? 0 };
+      const total = db.prepare(`SELECT COUNT(*) AS n FROM comm_messages WHERE ${clause}`).get(params).n;
+      return { rows: db.prepare(`SELECT * FROM comm_messages WHERE ${clause} ORDER BY id DESC LIMIT :limit OFFSET :offset`).all(pageParams).map((r) => msg(r)), total };
     },
     get(actor, id) {
       need(actor, 'comm.log.view', 'see the communication log');
@@ -93,10 +97,10 @@ export function createCommunicationService({ db, engine }) {
     },
     summary(actor, q = {}) {
       need(actor, 'comm.log.view', 'see the communication log');
-      const p = { c: actor.companyId, from: q.from ? `${q.from}T00:00:00.000Z` : '0000', to: q.to ? `${q.to}T23:59:59.999Z` : '9999' };
+      const { clause, params } = reportScope(actor, q);
       const grid = {};
       for (const ch of ['EMAIL', 'SMS', 'WHATSAPP', 'PUSH']) grid[ch] = { QUEUED: 0, SENDING: 0, SENT: 0, DELIVERED: 0, READ: 0, FAILED: 0, BLOCKED: 0, RECEIVED: 0, CANCELLED: 0, total: 0 };
-      for (const r of db.prepare('SELECT channel, status, COUNT(*) AS n FROM comm_messages WHERE company_id = :c AND created_at >= :from AND created_at <= :to GROUP BY channel, status').all(p)) { grid[r.channel][r.status] = r.n; grid[r.channel].total += r.n; }
+      for (const r of db.prepare(`SELECT channel, status, COUNT(*) AS n FROM comm_messages WHERE ${clause} GROUP BY channel, status`).all(params)) { grid[r.channel][r.status] = r.n; grid[r.channel].total += r.n; }
       const t = { total: 0, failed: 0, blocked: 0, waiting: 0, received: 0 };
       for (const g of Object.values(grid)) { t.total += g.total; t.failed += g.FAILED; t.blocked += g.BLOCKED; t.waiting += g.QUEUED + g.SENDING; t.received += g.RECEIVED; }
       return { grid, totals: t };

@@ -1,5 +1,7 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "notificationTemplates.enterPreviewText": "पूर्वावलोकन के लिए टेम्पलेट का पाठ दर्ज करें।",
+  "notificationReport.exportLimit": "निर्यात में फ़िल्टर से मेल खाने वाले सबसे हाल के 100 रिकॉर्ड शामिल हैं।",
   "workflowMonitor.preparing": "निर्यात तैयार हो रहा है…",
   "workflowMonitor.exportFailed": "निर्यात विफल रहा। फिर से प्रयास करें।",
   "workflowMonitor.allDates": "सभी तारीखें",
