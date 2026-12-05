@@ -280,3 +280,92 @@ test('P073 filters and reads a matrix version at three viewport sizes', async ({
   await page.reload();
   await expect(page.getByTestId('flag-off')).toBeVisible();
 });
+
+test('P074–P076 approval forms at three viewport sizes', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises all three viewport sizes explicitly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'MX746');
+  const page = await as(browser, info, c, 'SYSADM', 'matrix-maker', '/admin/approval-matrix');
+  await page.getByTestId('am-new').selectOption('PAY');
+  await expect(page.getByTestId('me-rule-0')).toBeVisible();
+  const editor = page.url();
+  page.on('dialog', dialog => dialog.accept());
+  for (const [path, title, field] of [
+    [editor, 'Matrix Rule Editor', 'Name of this version'],
+    ['/admin/authority-limits', 'Authority Limits', 'Limit of PM for PO in rupees'],
+    ['/admin/approval-simulator?docType=PAY', 'Approval Simulator', 'Document type'],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
+    const control = page.getByLabel(field, { exact: true });
+    await control.waitFor();
+    for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+      await page.setViewportSize({ width, height });
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await noOverflow(page);
+      if (process.env.APPROVAL_CAPTURE) await page.screenshot({ path: process.env.APPROVAL_CAPTURE + '-' + title.replaceAll(' ', '-') + '-' + width + '.png' });
+    }
+    if (title === 'Matrix Rule Editor') {
+      const save = page.getByRole('button', { name: 'Save draft' });
+      await expect(save).toBeDisabled();
+      await control.fill('Locally edited draft');
+      const id = new URL(editor).searchParams.get('id');
+      const matrixPath = '/workflow/matrix/' + id;
+      const current = await api(request, c, 'SYSADM', 'another-maker', 'get', matrixPath);
+      await api(request, c, 'SYSADM', 'another-maker', 'put', matrixPath, { name: 'Concurrent edit', version: current.rowVersion, rules: current.rules.map(({ id: _id, version: _version, ...rule }) => rule) });
+      await save.click();
+      await expect(page.getByRole('alert').first()).toContainText(/changed|conflict/i);
+      await expect(control).toHaveValue('Locally edited draft');
+    }
+    if (title === 'Authority Limits') {
+      const add = page.getByRole('form', { name: 'Add a limit' });
+      await add.getByRole('combobox', { name: /^Role/ }).selectOption('PM');
+      await add.getByRole('combobox', { name: /^Document type/ }).selectOption('PO');
+      await expect(add.getByRole('button')).toBeDisabled();
+      await control.fill('-1');
+      await expect(control).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.getByRole('button', { name: 'Ask for approval' })).toBeDisabled();
+    }
+    if (title === 'Approval Simulator') {
+      const amount = page.getByLabel('Value', { exact: true }).first();
+      await amount.fill('1000');
+      await page.getByRole('button', { name: 'Show the chain' }).click();
+      await expect(page.getByTestId('as-result')).toBeVisible();
+      await amount.fill('9000000');
+      await expect(page.getByTestId('as-result')).toHaveCount(0);
+      const endpoint = '**/workflow/matrix/simulate';
+      await page.route(endpoint, route => route.fulfill({ status: 503, json: { error: { message: 'Temporary failure' } } }));
+      const run = page.getByRole('button', { name: 'Show the chain' });
+      await run.click();
+      await expect(page.getByRole('alert').first()).toBeVisible();
+      await expect(amount).toHaveValue('9000000');
+      await page.unroute(endpoint);
+      await run.click();
+      await expect(page.getByTestId('as-result')).toBeVisible();
+    }
+  }
+  const viewer = await as(browser, info, c, 'CFO', 'finance-approver', '/');
+  for (const path of ['/admin/approval-matrix/editor', '/admin/authority-limits', '/admin/approval-simulator']) {
+    await (await menu(viewer)).locator('a[href="' + path + '"]').first().click();
+    await expect(viewer).toHaveURL(new RegExp(path + '$'));
+  }
+  await viewer.goto(editor);
+  await expect(viewer.getByLabel('Name of this version')).toBeDisabled();
+  const denied = await as(browser, info, c, 'SK', 'storekeeper', '/');
+  for (const route of [editor, '/admin/authority-limits', '/admin/approval-simulator']) {
+    await denied.goto(route);
+    await expect(denied.getByTestId('no-permission')).toBeVisible();
+    const path = new URL(route, denied.url()).pathname;
+    await expect((await menu(denied)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  }
+  const off = await request.patch('/api/v1/core/feature-flags/ff.eng.p0402', {
+    headers: H('SYSADM', c, 'matrix-maker'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify approval form access' },
+  });
+  expect(off.ok()).toBeTruthy();
+  for (const route of [editor, '/admin/authority-limits', '/admin/approval-simulator']) {
+    await viewer.goto(route);
+    await expect(viewer.getByTestId('flag-off')).toBeVisible();
+  }
+});
