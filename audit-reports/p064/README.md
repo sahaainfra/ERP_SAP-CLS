@@ -28,4 +28,10 @@ Each link shows the SUPADM candidate. The percentage gives the difference agains
 | dark | [4.82%](themes/admin-design-system-lists-dark-360.png) | [2.98%](themes/admin-design-system-lists-dark-768.png) | [2.70%](themes/admin-design-system-lists-dark-1280.png) |
 | high-contrast | [5.57%](themes/admin-design-system-lists-high-contrast-360.png) | [4.51%](themes/admin-design-system-lists-high-contrast-768.png) | [4.10%](themes/admin-design-system-lists-high-contrast-1280.png) |
 
-All nine comparisons exceeded the tolerance. Visual reference approval is pending.
+All nine comparisons exceeded the previous references’ tolerance. The page owner approved these nine captures on 2026-12-05. They are now the route’s repository references.
+
+## Final verification
+
+All 12 route checks and four authenticated bookmarks passed across the two galleries. The reference list, record, gallery accessibility and offline-shell regression run passed 20 checks with four configured viewport skips. The PWA and masked-export run passed 16 checks. A separate browser run verified that Back restores the saved register filter, sort and row count after opening a record. All 35 service, permission and design-system checks passed, along with the production build, TypeScript, scoped ESLint and generated page audit.
+
+The final Chromium run matched all 18 approved theme references. Service workers were blocked for that visual run after an application-update banner appeared in a dark tablet capture. PWA behavior was verified separately with service workers enabled.
