@@ -1,0 +1,14 @@
+[data-testid="channel-settings"] :is(select, input:not([type="checkbox"]), button) {
+  min-height: var(--erp-target-min, 44px);
+  max-width: 100%;
+}
+
+[data-testid="channel-settings"] .field:has(input[type="checkbox"]) {
+  display: flex;
+  justify-content: center;
+  min-height: var(--erp-target-min, 44px);
+}
+
+[data-testid="channel-settings"] :is(fieldset, .field) {
+  min-width: 0;
+}

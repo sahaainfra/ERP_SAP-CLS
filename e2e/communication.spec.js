@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.07: Channel Settings (a change goes for approval and the settings in force stay until it is decided), a sample message through the first
@@ -125,4 +127,119 @@ test('AC-06 pages refuse a person without the permission, with the permission na
     await expect(emp.getByText(permission).first()).toBeVisible();
     await noOverflow(emp);
   }
+});
+
+test('P095 Channel Settings form, actions and access', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Covers three explicit viewport sizes.');
+  test.setTimeout(150_000);
+  const c = await company(request, 'P95');
+  const path = '/admin/communication-channels';
+  await connector(request, c, 'mail.p95', 'email', { fromAddress: 'erp@example.com' });
+  const page = await as(browser, info, c, 'ITADM', 'fixture-it', path);
+  const screen = page.getByTestId('channel-settings');
+  const rate = page.getByTestId('cs-EMAIL').getByLabel('Messages per minute');
+  await expect(rate).toHaveValue('600');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (process.env.P095_CAPTURE) await page.screenshot({ path: process.env.P095_CAPTURE + '-' + width + '.png' });
+    if (!process.env.P095_BASELINE) {
+      await noOverflow(page);
+      await rate.focus();
+      await expect(rate).toBeFocused();
+      expect((await rate.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await screen.evaluate(async el => {
+        const scan = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return scan.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(issues).toEqual([]);
+    }
+  }
+  if (process.env.P095_BASELINE) return;
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+  await expect(page).toHaveURL(url => url.pathname === path);
+  const submit = page.getByRole('button', { name: 'Send for approval' });
+  const reason = page.getByLabel('Reason for the change');
+  await reason.fill('Adjust the permitted rate');
+  await expect(submit).toBeDisabled();
+  await rate.fill('601');
+  await rate.fill('600');
+  await expect(submit).toBeDisabled();
+  await rate.fill('6001');
+  await submit.click();
+  expect(await rate.evaluate(el => el.validity.rangeOverflow)).toBeTruthy();
+  await rate.fill('125');
+  const email = page.getByTestId('cs-EMAIL');
+  await email.getByLabel('Switched on').check();
+  await submit.click();
+  await expect(screen.getByText(/Choose the connector that sends EMAIL first/).first()).toBeVisible();
+  await email.getByLabel('First connector').selectOption('mail.p95');
+
+  const sample = page.getByTestId('cs-sample');
+  await sample.getByLabel('Channel').selectOption('EMAIL');
+  await sample.getByLabel('Send a sample to').fill('fixture@example.com');
+  let firstKey;
+  await page.route('**/comm/channels/sample', async route => {
+    firstKey = route.request().headers()['idempotency-key'];
+    expect((await route.fetch()).ok()).toBeTruthy();
+    await route.abort();
+  }, { times: 1 });
+  await sample.getByRole('button').click();
+  await expect(sample.getByRole('alert')).toBeVisible();
+  const replay = page.waitForResponse(response => response.url().endsWith('/comm/channels/sample'));
+  await sample.getByRole('button').click();
+  const response = await replay;
+  expect(response.request().headers()['idempotency-key']).toBe(firstKey);
+  expect(response.headers()['idempotency-replayed']).toBe('true');
+  await expect(sample.getByTestId('cs-sample-result')).toBeVisible();
+  await expect(rate).toHaveValue('125');
+  await expect(reason).toHaveValue('Adjust the permitted rate');
+  const wa = page.getByTestId('cs-wa');
+  await wa.getByRole('button').click();
+  await expect(wa.getByRole('alert')).toContainText('No WhatsApp connector');
+  await connector(request, c, 'whatsapp.otp', 'whatsapp');
+  await wa.getByRole('button').click();
+  await expect(wa.getByText('4 template(s) read from the provider.')).toBeVisible();
+  await expect(wa.getByRole('table')).toContainText('workflow_task_assigned');
+  await expect(rate).toHaveValue('125');
+
+  await submit.click();
+  await expect(page.getByTestId('cs-pending')).toBeVisible();
+  await expect(rate).toHaveValue('600');
+  const approver = await as(browser, info, c, 'SYSADM', 'fixture-sys', path);
+  await expect(approver.getByTestId('cs-EMAIL').getByLabel('Messages per minute')).toBeDisabled();
+  await expect(approver.getByTestId('cs-sample')).toHaveCount(0);
+  const decide = async action => {
+    const tasks = await api(request, c, 'SYSADM', 'fixture-sys', 'get', '/workflow/tasks?mine=assigned');
+    const task = tasks.rows.find(t => JSON.stringify(t).includes('COMM_CONFIG'));
+    await api(request, c, 'SYSADM', 'fixture-sys', 'post', '/workflow/tasks/' + task.id + '/act', { action, comment: 'Review the channel rate.' });
+  };
+  await decide('return');
+  await page.reload();
+  await expect(rate).toHaveValue('600');
+  await rate.fill('126');
+  await reason.fill('Revised channel rate');
+  await submit.click();
+  await expect(page.getByTestId('cs-pending')).toBeVisible();
+  await decide('approve');
+  await page.reload();
+  await expect(rate).toHaveValue('126');
+  await page.route('**/api/v1/comm/channels', route => route.abort());
+  await page.reload();
+  await expect(page.getByTestId('error-state')).toBeVisible();
+  await page.unroute('**/api/v1/comm/channels');
+  await page.getByTestId('error-state').getByRole('button').click();
+  await expect(rate).toHaveValue('126');
+
+  const outsider = await as(browser, info, c, 'EMP', 'fixture-other', path);
+  await expect(outsider.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(outsider)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'fixture-sys', 'patch', '/core/feature-flags/ff.eng.p0407', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify disabled route' });
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });

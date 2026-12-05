@@ -1,5 +1,9 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "channelSettings.submitting": "Sending for approval…",
+  "channelSettings.syncing": "Reading templates…",
+  "channelSettings.sendingSample": "Sending sample…",
+  "channelSettings.synced": "{count} template(s) read from the provider.",
   "workflowMonitor.preparing": "Preparing export…",
   "workflowMonitor.exportFailed": "Export failed. Try the export again.",
   "workflowMonitor.allDates": "All dates",

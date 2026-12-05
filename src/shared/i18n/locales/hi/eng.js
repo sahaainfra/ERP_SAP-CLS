@@ -1,5 +1,9 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "channelSettings.submitting": "अनुमोदन के लिए भेजा जा रहा है…",
+  "channelSettings.syncing": "टेम्पलेट पढ़े जा रहे हैं…",
+  "channelSettings.sendingSample": "नमूना भेजा जा रहा है…",
+  "channelSettings.synced": "प्रदाता से {count} टेम्पलेट पढ़े गए।",
   "workflowMonitor.preparing": "निर्यात तैयार हो रहा है…",
   "workflowMonitor.exportFailed": "निर्यात विफल रहा। फिर से प्रयास करें।",
   "workflowMonitor.allDates": "सभी तारीखें",

@@ -232,7 +232,13 @@ export function createCommunicationService({ db, engine }) {
       need(actor, 'comm.channel.edit', 'sync the WhatsApp templates');
       const route = comm.routeFor(actor.companyId, 'WHATSAPP');
       if (!route.connectors.length) throw unprocessable('No WhatsApp connector is set up. Choose one in Channel Settings first.');
-      const out = await integrationsOf(db).hub.call(route.connectors[0], 'templates', {}, { companyId: actor.companyId, actor });
+      let out;
+      try {
+        out = await integrationsOf(db).hub.call(route.connectors[0], 'templates', {}, { companyId: actor.companyId, actor });
+      } catch (err) {
+        if (err.code === 'CONNECTOR_NOT_FOUND') throw unprocessable('No WhatsApp connector is set up. Choose one in Channel Settings first.');
+        throw err;
+      }
       const known = new Set(db.prepare("SELECT DISTINCT code FROM ntf_templates WHERE channel = 'WHATSAPP' AND status = 'ACTIVE'").all().map((r) => r.code));
       return transaction(db, () => {
         let n = 0;
