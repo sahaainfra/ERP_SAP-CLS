@@ -74,6 +74,10 @@ test('AC-01 FR-01 FR-02 FR-05 FR-07 register a document in the form, attach the 
   // the file goes up through the uploader
   await se.getByTestId('file-input').setInputFiles({ name: 'layout.pdf', mimeType: 'application/pdf', buffer: await pdf('Pier 4') });
   await expect(se.getByTestId('scan-layout.pdf')).toHaveText('Clean', { timeout: 30_000 });
+  await se.getByRole('button', { name: 'Replace layout.pdf with a new version' }).click();
+  await expect(se.getByText('Drop the new version of layout.pdf here', { exact: false })).toBeVisible();
+  await se.getByTestId('file-input').setInputFiles({ name: 'updated-layout.pdf', mimeType: 'application/pdf', buffer: await pdf('Pier 4 updated') });
+  await expect(se.getByTestId('scan-updated-layout.pdf')).toHaveText('Clean', { timeout: 30_000 });
   await se.getByRole('button', { name: 'Send for approval' }).click();
   await expect(se.getByTestId('document-page')).toBeVisible();
   const g = await api(request, c, 'SE', 'e2e-se', 'get', `/doc/documents/${id}`);
