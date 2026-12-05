@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.15: a form filled in with no connection (checked with the rules kept on the phone, saved in the encrypted store, a photo with it), sent when the connection returns
@@ -145,4 +147,98 @@ test('AC-03 a person without the right sees the no-permission state on the Devic
   await expect(page.getByRole('heading', { name: 'You do not have access to Devices' })).toBeVisible();
   await expect(page.getByText('off.device.manage')).toBeVisible();
   await noOverflow(page);
+});
+
+const axeScan = async (root) => root.evaluate(async (node) => (await window.axe.run(node, {
+  runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+})).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]));
+const bigEnough = async (root, selector) => {
+  for (const target of await root.locator(selector).all()) {
+    const box = await target.boundingBox();
+    expect(Math.min(box.width, box.height), await target.evaluate((n) => n.outerHTML.slice(0, 120))).toBeGreaterThanOrEqual(44);
+  }
+};
+
+test('P116 Field Forms validation, recovery, navigation and access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P116');
+  const project = await api(request, c, 'PM', 'p116-pm', 'post', '/iam/org/projects', { code: 'P116A', name: 'Canal lining', type: 'ROAD' });
+  const { page, context } = await open(browser, info, c, 'SE', 'p116-maker', '/');
+  const errors = watch(page);
+  await (await menu(page)).locator('a[href="/field/forms"]').first().click();
+  const forms = page.getByTestId('field-forms');
+  await expect(forms.getByRole('heading', { name: 'Field Forms', level: 1 })).toBeVisible();
+  await page.getByTestId('form-sample_doc').click();
+  await expect(page).toHaveURL(/\/field\/forms\?form=sample_doc$/);
+  const form = page.getByTestId('field-form');
+  await expect(page.getByTestId('ff-projectId')).toContainText('P116A');
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    await bigEnough(forms, 'button:visible, select:visible, input:visible, .field-status a:visible');
+    expect(await axeScan(forms)).toEqual([]);
+    if (process.env.P116_CAPTURE) await page.screenshot({ path: process.env.P116_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // the untouched form: a summary of what is required, each line moving to its field
+  await page.getByTestId('ff-save').click();
+  const summary = form.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText('Title: this is required.');
+  await expect(summary).toContainText('Amount (₹): this is required.');
+  await summary.getByRole('link', { name: /Amount/ }).click();
+  await expect(page.getByTestId('ff-amount')).toBeFocused();
+  await expect(page.getByTestId('ff-amount')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByTestId('ff-amount')).toHaveAccessibleDescription('this is required.');
+  // negative validation keeps every value the person typed
+  await page.getByTestId('ff-title').fill('ab');
+  await page.getByTestId('ff-amount').fill('-5');
+  await page.getByTestId('ff-projectId').selectOption(String(project.id));
+  await page.getByTestId('ff-save').click();
+  await expect(summary).toContainText('Title: give 3 to 200 characters.');
+  await expect(summary).toContainText('Amount (₹): write a number above zero');
+  await expect(page.getByTestId('ff-title')).toHaveValue('ab');
+  await expect(page.getByTestId('ff-amount')).toHaveValue('-5');
+  await expect(page.getByTestId('ff-projectId')).toHaveValue(String(project.id));
+  expect(await axeScan(forms)).toEqual([]);
+
+  // limited connectivity: saved on the phone, then sent once when the connection returns, however often Save is pressed
+  await context.setOffline(true);
+  await page.getByTestId('ff-title').fill('Canal lining panel 4');
+  await page.getByTestId('ff-amount').fill('42000.00');
+  await page.getByTestId('ff-save').click();
+  await expect(summary).toHaveCount(0);
+  await expect(page.getByTestId('ff-saved')).toContainText('Saved on this phone');
+  await expect(page.getByTestId('ff-title')).toHaveValue('');
+  await expect(page.getByTestId('ff-queue')).toHaveAttribute('data-count', '1');
+  await expect(page.getByTestId('ff-queue')).toContainText('1 waiting to be sent');
+  await context.setOffline(false);
+  await expect(page.getByTestId('ff-queue')).toHaveAttribute('data-count', '0', { timeout: 30_000 });
+  const docs = await api(request, c, 'SE', 'p116-maker', 'get', '/eng/sample-docs');
+  expect(docs.rows.map((d) => d.title)).toEqual(['Canal lining panel 4']);
+
+  // Back returns to the list of forms, Forward to the form
+  await page.goBack();
+  await expect(page.getByTestId('form-sample_doc')).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await page.goForward();
+  await expect(form).toBeVisible();
+
+  // an unrelated requester: the form is listed as not available and its deep link says so
+  const other = await open(browser, info, c, 'EMP', 'p116-employee', '/field/forms?form=sample_doc');
+  await expect(other.page.getByTestId('ff-missing')).toBeVisible();
+  await expect(other.page.getByTestId('field-form')).toHaveCount(0);
+  await expect(other.page.getByTestId('form-sample_doc')).toHaveAttribute('aria-disabled', 'true');
+  // an unknown form in the address
+  await page.goto('/field/forms?form=no_such_form');
+  await expect(page.getByTestId('ff-missing')).toBeVisible();
+
+  await api(request, c, 'SYSADM', 'p116-admin', 'patch', '/core/feature-flags/ff.eng.p0415', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Field Forms access' });
+  await page.goto('/field/forms');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/field/forms"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
