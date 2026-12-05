@@ -365,3 +365,93 @@ test('P080 menu entry, maker, unrelated requester and disabled flag', async ({ b
   await expect(off.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(off)).locator('a[href="/approvals/task"]')).toHaveCount(0);
 });
+
+test('P081 filtered watch list restores on Back and recovers when stopping a watch fails', async ({ browser, request }, info) => {
+  test.setTimeout(120000);
+  const c = await company(request, 'P81LIST' + info.project.name[0]);
+  for (let i = 1; i <= 26; i++) await raise(request, c, 'watch-maker', 'Cable ' + i, String(i * 100));
+  await raise(request, c, 'watch-maker', 'Concrete', '2000');
+  const page = await as(browser, info, c, 'PD', 'watch-maker', '/approvals/submissions');
+  const list = page.getByTestId('submissions');
+  const rows = list.locator('tbody tr');
+  await expect(list.locator('.pager')).toContainText('27 document(s), page 1 of 2');
+  await list.getByRole('tab', { name: 'I submitted' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(list.getByRole('tab', { name: 'I follow' })).toBeFocused();
+  const filters = list.getByRole('button', { name: 'Filter the documents' });
+  const phone = await filters.isVisible();
+  if (phone) await filters.click();
+  await list.getByRole('combobox', { name: /^Status/ }).selectOption('RUNNING');
+  await list.getByLabel('Words').fill('Cable');
+  if (phone) {
+    await page.keyboard.press('Escape');
+    await expect(filters).toBeFocused();
+  }
+  await expect(list.locator('.pager')).toContainText('26 document(s), page 1 of 2');
+  await list.getByRole('button', { name: 'Next' }).click();
+  await expect(rows).toHaveCount(1);
+  const doc = rows.getByRole('link');
+  const ref = await doc.textContent();
+  await doc.click();
+  await expect(page).toHaveURL(/\/workflow\/instance\?id=\d+/);
+  await page.goBack();
+  await expect(list.getByRole('tab', { name: 'I follow' })).toHaveAttribute('aria-selected', 'true');
+  await expect(rows.getByRole('link')).toHaveText(ref);
+  await expect(list.locator('.pager')).toContainText('26 document(s), page 2 of 2');
+  const endpoint = '**/workflow/instances/*/unwatch';
+  let attempts = 0;
+  await page.route(endpoint, (route) => {
+    attempts++;
+    return route.fulfill({ status: 503, json: { error: { message: 'Unavailable' } } });
+  });
+  const stop = rows.getByRole('button', { name: /Stop following/ });
+  await stop.evaluate((button) => { button.click(); button.click(); });
+  await expect(list.getByRole('alert')).toBeVisible();
+  expect(attempts).toBe(1);
+  await page.unroute(endpoint);
+  await stop.click();
+  await expect(list.locator('.pager')).toContainText('25 document(s), page 1 of 1');
+  await expect(rows).toHaveCount(25);
+  await expect(list.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await list.getByRole('tab', { name: 'I submitted' }).click();
+  await expect(list.locator('.pager')).toContainText('26 document(s), page 1 of 2');
+  await noOverflow(page);
+});
+
+test('P081 submissions respect ownership, company and feature flag and recover a failed read', async ({ browser, request }, info) => {
+  const c = await company(request, 'P81ROLE' + info.project.name[0]);
+  const wf = await raise(request, c, 'submission-maker', 'Restricted pump', '7000');
+  for (const [role, user] of [['PM', 'assigned-pm'], ['SK', 'unrelated']]) {
+    const page = await as(browser, info, c, role, user, '/approvals/submissions');
+    await expect(page.getByText('You have not submitted a document')).toBeVisible();
+    await page.getByRole('tab', { name: 'I follow' }).click();
+    await expect(page.getByText('You follow no document')).toBeVisible();
+  }
+  const page = await as(browser, info, c, 'PD', 'submission-maker', '/home');
+  const endpoint = '**/workflow/inbox/submissions?*';
+  await page.route(endpoint, (route) => route.fulfill({ status: 503, json: { error: { message: 'Unavailable' } } }));
+  await (await menu(page)).getByRole('link', { name: 'My Submissions & Watch List', exact: true }).click();
+  const list = page.getByTestId('submissions');
+  await expect(list.getByRole('alert')).toBeVisible();
+  await page.unroute(endpoint);
+  await list.getByRole('button', { name: /try again/i }).click();
+  await expect(list.getByTestId('sb-row-' + wf.id)).toContainText('Restricted pump');
+  const filters = list.getByRole('button', { name: 'Filter the documents' });
+  const phone = await filters.isVisible();
+  if (phone) await filters.click();
+  await list.getByLabel('Words').fill('nonmatching fixture');
+  if (phone) await list.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(list.getByText('No documents match these filters')).toBeVisible();
+  await list.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(list.getByTestId('sb-row-' + wf.id)).toBeVisible();
+  const other = await company(request, 'P81ORG' + info.project.name[0]);
+  await page.getByRole('spinbutton', { name: 'Company', exact: true }).fill(String(other));
+  await expect(list.getByText('You have not submitted a document')).toBeVisible();
+  const res = await request.patch('/api/v1/core/feature-flags/ff.eng.p0403', {
+    headers: H('SYSADM', other, 'fixture-admin'), data: { scope: { level: 'company', companyId: other }, enabled: false, reason: 'Verify submissions access' },
+  });
+  expect(res.ok()).toBe(true);
+  const off = await as(browser, info, other, 'PD', 'submission-maker', '/approvals/submissions');
+  await expect(off.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(off)).locator('a[href="/approvals/submissions"]')).toHaveCount(0);
+});

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
+import ApprovalFilters from './ApprovalFilters.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ConfirmDialog } from '../../platform/feedback/Dialogs.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -17,12 +18,6 @@ export const SLA = { ON_TRACK: ['approved', 'On track'], DUE_SOON: ['returned', 
 const PAGE = 25;
 const unwrap = async (p) => (await p).data;
 const EMPTY = { docType: '', projectId: '', sla: '', q: '', bulk: false, sort: 'urgency' };
-
-const phoneFilters = window.matchMedia('(max-width: 47.9375em)');
-const subscribePhone = (notify) => {
-  phoneFilters.addEventListener('change', notify);
-  return () => phoneFilters.removeEventListener('change', notify);
-};
 
 function Variants({ filters, apply, scope, chosen, setChosen }) {
   const t = useT('eng');
@@ -68,9 +63,6 @@ function Inbox({ scope }) {
   const [filters, setFilters] = useState(view.filters ?? EMPTY);
   const [page, setPage] = useState(view.page ?? 1);
   const [chosen, setChosen] = useState(view.chosen ?? '');
-  const phone = useSyncExternalStore(subscribePhone, () => phoneFilters.matches);
-  const sheet = useRef(null);
-  const opener = useRef(null);
   useEffect(() => {
     window.history.replaceState({ ...window.history.state, approvalInbox: { scope, filters, page, chosen } }, '');
   }, [scope, filters, page, chosen]);
@@ -127,22 +119,7 @@ function Inbox({ scope }) {
               <ul className="lp-list">{result.results.filter((r) => !r.ok).map((r) => <li key={r.taskId}><strong>{r.docRef ?? `Task ${r.taskId}`}</strong>: {r.reason}</li>)}</ul>
             </div>
           )}
-          {phone ? <>
-            <button className="btn" type="button" ref={opener} aria-haspopup="dialog" onClick={() => sheet.current.showModal()}>{tt('inbox.filterYourApprovals')}</button>
-            <dialog className="dialog inbox-sheet" ref={sheet} onClose={() => opener.current?.focus()}
-              onKeyDownCapture={(event) => {
-                if (event.key === 'Escape') {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  sheet.current.close();
-                }
-              }}
-              aria-label={tt('inbox.filterYourApprovals')}>
-              <h2>{tt('inbox.filterYourApprovals')}</h2>
-              {controls}
-              <button className="btn" type="button" onClick={() => sheet.current.close()}>{tt('inbox.done')}</button>
-            </dialog>
-          </> : controls}
+          <ApprovalFilters label={tt('inbox.filterYourApprovals')} done={tt('inbox.done')}>{controls}</ApprovalFilters>
           <div className="srch-tools">
             <button type="button" className="btn btn-primary" disabled={!picked.length || query.isPlaceholderData || bulk.isPending} onClick={() => setConfirm(true)}>{tt('inbox.approve')}{' '}{picked.length || ''}{' '}{tt('inbox.selected')}</button>
             <button type="button" className="btn" disabled={!eligible.length || query.isPlaceholderData} onClick={() => setPicked(eligible.map((r) => r.taskId))}>{tt('inbox.selectEveryOneThat')}</button>
