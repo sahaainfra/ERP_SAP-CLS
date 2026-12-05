@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -7,9 +7,11 @@ import { PRIORITY, comm, useCenter, useRefreshComm } from '../../platform/messag
 import { errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import './CommunicationCenterPage.css';
 
 // Communication Center (part 05.04, section 7.1): inside Messages. Tiles for the views (my chats, teams, projects, sites, departments, ERP-linked conversations, unread, pending acknowledgements, important instructions,
 // escalations), the person's pending actions, and the exceptions. Every tile opens the filtered list or the page behind it.
+// The figures are the server's for the person and refresh themselves; the time they were read is shown, and a failed refresh keeps the last figures on screen with a note instead of replacing the page.
 const open = (to) => navigateTo(to);
 function Tile({ label, value, sub, to, tone, testid }) {
   return (
@@ -25,13 +27,30 @@ function Escalations() {
   const mine = useQuery({ queryKey: ['comm', 'esc', 'mine'], queryFn: () => comm.escalations('mine'), retry: false });
   const got = useQuery({ queryKey: ['comm', 'esc', 'received'], queryFn: () => comm.escalations('received'), retry: false });
   const [error, setError] = useState(null);
+  const [resolving, setResolving] = useState(null);
+  const [how, setHow] = useState('');
+  const [busy, setBusy] = useState(false);
   const rows = [...(got.data ?? []).map((r) => ({ ...r, kind: 'Escalated to me' })), ...(mine.data ?? []).filter((r) => !(got.data ?? []).some((g) => g.id === r.id)).map((r) => ({ ...r, kind: 'Flagged by me or in my conversations' }))].filter((r) => r.status !== 'RESOLVED');
-  const resolve = async (r) => { const how = window.prompt('How was it resolved?') ?? ''; if (how.trim().length < 3) return; try { await comm.resolve(r.id, how.trim()); refresh(); } catch (e) { setError(errorInfo(e)); } };
+  // how it was resolved is asked on the page (not in a browser prompt), checked before sending, and the button shows its progress
+  const resolve = async (e, r) => {
+    e.preventDefault(); setError(null);
+    if (how.trim().length < 3) { setError({ form: t('communicationCenter.resolveShort') }); return; }
+    setBusy(true);
+    try { await comm.resolve(r.id, how.trim()); setResolving(null); setHow(''); refresh(); } catch (er) { setError(er?.status ? errorInfo(er) : { form: t('communicationCenter.notSent') }); } finally { setBusy(false); }
+  };
+  const failed = mine.isError || got.isError;
   return (
     <section aria-labelledby="cc-esc" data-testid="cc-escalations"><h2 id="cc-esc">{t('communicationCenter.escalations')}</h2>
-      {error?.form && <p className="field-error" role="alert">{error.form}</p>}
-      {mine.isPending ? <Skeleton label={t('communicationCenter.loadingEscalations')} rows={1} /> : rows.length === 0 ? <p className="muted">{t('communicationCenter.noFlaggedConversationIs')}{' '}<strong>{t('communicationCenter.flag')}</strong>{' '}{t('communicationCenter.inAConversationTo')}</p> : (
-        <ul className="cc-list">{rows.map((r) => <li key={r.id} data-testid="cc-esc-row"><button type="button" className="link-button" onClick={() => open(`/collab/messages?c=${r.conversationId}`)}>{r.conversation}</button> · <StatusBadge status={r.status === 'ESCALATED' ? 'REJECTED' : 'IN_REVIEW'} label={r.status === 'ESCALATED' ? t('communicationCenter.escalated') : t('communicationCenter.waiting')} /> · {r.reason} <span className="muted small">({r.kind}; {r.status === 'OPEN' ? `goes to managers ${formatDateTime(r.escalateAt)}` : `to ${r.escalatedTo.map((u) => u.name).join(', ') || 'nobody'}`})</span> <button type="button" className="btn btn-small" onClick={() => resolve(r)}>{t('communicationCenter.resolve')}</button></li>)}</ul>
+      {error?.form && <p className="field-error" role="alert" id="cc-esc-error" data-testid="cc-esc-error">{error.form}</p>}
+      {failed && <p className="muted small" role="status" data-testid="cc-esc-stale">{t('communicationCenter.escalationsStale')}{' '}<button type="button" className="btn btn-small" onClick={() => { mine.refetch(); got.refetch(); }}>{t('communicationCenter.tryAgain')}</button></p>}
+      {mine.isPending || got.isPending ? <Skeleton label={t('communicationCenter.loadingEscalations')} rows={1} /> : rows.length === 0 ? <p className="muted">{t('communicationCenter.noFlaggedConversationIs')}{' '}<strong>{t('communicationCenter.flag')}</strong>{' '}{t('communicationCenter.inAConversationTo')}</p> : (
+        <ul className="cc-list">{rows.map((r) => <li key={r.id} data-testid="cc-esc-row"><button type="button" className="link-button" onClick={() => open(`/collab/messages?c=${r.conversationId}`)}>{r.conversation}</button> · <StatusBadge status={r.status === 'ESCALATED' ? 'REJECTED' : 'IN_REVIEW'} label={r.status === 'ESCALATED' ? t('communicationCenter.escalated') : t('communicationCenter.waiting')} /> · {r.reason} <span className="muted small">({r.kind}; {r.status === 'OPEN' ? `goes to managers ${formatDateTime(r.escalateAt)}` : `to ${r.escalatedTo.map((u) => u.name).join(', ') || 'nobody'}`})</span> {resolving === r.id ? (
+          <form className="cc-resolve" onSubmit={(e) => resolve(e, r)} noValidate aria-label={t('communicationCenter.resolveTitle', { name: r.conversation })} data-testid="cc-resolve-form">
+            <label className="field"><span>{t('communicationCenter.howResolved')}</span><input value={how} maxLength={500} onChange={(e) => setHow(e.target.value)} aria-invalid={Boolean(error?.form)} aria-describedby={error?.form ? 'cc-esc-error' : undefined} data-testid="cc-resolve-how" /></label>
+            <button type="submit" className="btn btn-primary btn-small" disabled={busy} aria-busy={busy} data-testid="cc-resolve-send">{busy ? t('communicationCenter.saving') : t('communicationCenter.resolve')}</button>
+            <button type="button" className="btn btn-small" onClick={() => { setResolving(null); setError(null); }}>{t('communicationCenter.cancel')}</button>
+          </form>
+        ) : <button type="button" className="btn btn-small" onClick={() => { setResolving(r.id); setHow(''); setError(null); }} aria-label={t('communicationCenter.resolveTitle', { name: r.conversation })} data-testid="cc-resolve">{t('communicationCenter.resolve')}</button>}</li>)}</ul>
       )}
     </section>
   );
@@ -43,10 +62,21 @@ export default function CommunicationCenterPage({ session }) {
   const q = useCenter(session);
   const refresh = useRefreshComm();
   const [error, setError] = useState(null);
-  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(null);
+  const noticeRef = useRef(null);
+  useEffect(() => { if (notice) noticeRef.current?.focus(); }, [notice]);
+  if (q.isError && !q.data) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={tt('communicationCenter.loadingTheCommunicationCenter')} rows={4} />;
   const { tiles: t, pending, exceptions, can } = q.data;
-  const ack = async (r) => { setError(null); try { await comm.ack(r.id); refresh(); } catch (e) { setError(errorInfo(e)); } };
+  const ack = async (r) => {
+    if (busy) return;
+    setError(null); setNotice(''); setBusy(r.id);
+    try { await comm.ack(r.id); setNotice(tt('communicationCenter.acknowledged', { title: r.title })); refresh(); } catch (e) { setError(e?.status ? errorInfo(e) : { form: tt('communicationCenter.notSent') }); } finally { setBusy(null); }
+  };
+  const asOf = q.dataUpdatedAt ? formatDateTime(new Date(q.dataUpdatedAt).toISOString()) : '';
+  const offline = q.fetchStatus === 'paused' || (q.isError && q.error?.status === 0);
+  const status = offline ? tt('communicationCenter.offline', { at: asOf }) : q.isError ? tt('communicationCenter.stale', { at: asOf }) : q.isFetching ? tt('communicationCenter.updating') : tt('communicationCenter.asOf', { at: asOf });
   return (
     <section aria-labelledby="cc-title" data-testid="comm-center">
       <PageHeader id="cc-title" title={tt('communicationCenter.communicationCenter')} actions={<><div className="actions">
@@ -55,6 +85,11 @@ export default function CommunicationCenterPage({ session }) {
           {can.instruct && <button type="button" className="btn" onClick={() => open('/collab/instructions')} data-testid="cc-register">{tt('communicationCenter.instructionRegister')}</button>}
           {can.autogroups && <button type="button" className="btn" onClick={() => open('/admin/auto-groups')}>{tt('communicationCenter.autoGroups')}</button>}
         </div></>} />
+      <div className="cc-scope">
+        <p className="muted small" role="status" data-testid="cc-status">{tt('communicationCenter.scope')}{' '}{status}</p>
+        <button type="button" className="btn btn-small" onClick={() => refresh()} disabled={q.isFetching && !offline} aria-busy={q.isFetching && !offline} data-testid="cc-refresh">{tt('communicationCenter.refresh')}</button>
+      </div>
+      {notice && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="cc-notice">{notice}</p>}
       <div className="cc-tiles" role="group" aria-label={tt('communicationCenter.views')}>
         <Tile testid="tile-chats" label={tt('communicationCenter.myChats')} value={t.myChats.total} sub={`${t.myChats.unread} unread`} to="/collab/messages" />
         <Tile testid="tile-teams" label={tt('communicationCenter.teams')} value={t.teams.total} sub={`${t.teams.unread} unread`} to="/collab/messages?view=TEAM" />
@@ -70,9 +105,9 @@ export default function CommunicationCenterPage({ session }) {
       </div>
       <div className="cc-grid">
         <section aria-labelledby="cc-pend" data-testid="cc-pending"><h2 id="cc-pend">{tt('communicationCenter.myPendingActions')}</h2>
-          {error?.form && <p className="field-error" role="alert">{error.form}</p>}
+          {error?.form && <p className="field-error" role="alert" data-testid="cc-error">{error.form}</p>}
           {pending.length === 0 ? <EmptyState compact title={tt('communicationCenter.nothingToAcknowledge')} message="Instructions sent to you that need your acknowledgement appear here." /> : (
-            <ul className="cc-list">{pending.map((r) => <li key={r.id} data-testid="cc-pending-row"><StatusBadge status={PRIORITY[r.priority][0]} label={PRIORITY[r.priority][1]} /> <strong>{r.title}</strong> <span className="muted small">{tt('communicationCenter.from', { name: r.sender.name ?? '' })}{r.dueAt ? `, due ${formatDateTime(r.dueAt)}` : ''}{r.overdue ? " " + tt('communicationCenter.overdue') : ''}</span> <button type="button" className="btn btn-small" onClick={() => ack(r)} data-testid="cc-ack">{tt('communicationCenter.acknowledge')}</button></li>)}</ul>
+            <ul className="cc-list">{pending.map((r) => <li key={r.id} data-testid="cc-pending-row"><StatusBadge status={PRIORITY[r.priority][0]} label={PRIORITY[r.priority][1]} /> <strong>{r.title}</strong> <span className="muted small">{tt('communicationCenter.from', { name: r.sender.name ?? '' })}{r.dueAt ? `, due ${formatDateTime(r.dueAt)}` : ''}{r.overdue ? " " + tt('communicationCenter.overdue') : ''}</span> <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === r.id} aria-label={tt('communicationCenter.acknowledgeTitle', { title: r.title })} onClick={() => ack(r)} data-testid="cc-ack">{busy === r.id ? tt('communicationCenter.acknowledging') : tt('communicationCenter.acknowledge')}</button></li>)}</ul>
           )}
           <p><button type="button" className="link-button" onClick={() => open('/collab/acknowledgements')}>{tt('communicationCenter.allPendingAcknowledgements')}</button></p>
         </section>

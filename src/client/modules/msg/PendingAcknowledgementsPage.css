@@ -1,0 +1,60 @@
+[data-testid="pending-acks"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="pending-acks"] :is(button, input:not([type="checkbox"])) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="pending-acks"] .pa-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+  cursor: pointer;
+}
+
+[data-testid="pending-acks"] input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+[data-testid="pending-acks"] .pa-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .75rem 0 .25rem;
+}
+
+[data-testid="pending-acks"] .pa-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+[data-testid="pending-acks"] .pa-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-testid="pending-acks"] .pa-ack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+
+[data-testid="pending-acks"] .pa-ack input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+[data-testid="pending-acks"] tr.is-overdue > :first-child {
+  box-shadow: inset var(--erp-space-1) 0 0 var(--erp-color-status-error-fg);
+}
+
+[data-testid="pending-acks"] tr.is-soon > :first-child {
+  box-shadow: inset var(--erp-space-1) 0 0 var(--erp-color-status-warning-fg);
+}

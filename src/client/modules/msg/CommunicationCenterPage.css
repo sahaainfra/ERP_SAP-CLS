@@ -1,0 +1,32 @@
+[data-testid="comm-center"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="comm-center"] :is(button, input) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="comm-center"] .cc-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+
+[data-testid="comm-center"] .cc-scope p {
+  margin: 0;
+}
+
+[data-testid="comm-center"] .cc-list li {
+  margin-block: .5rem;
+}
+
+[data-testid="comm-center"] .cc-resolve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .5rem;
+  margin-top: .5rem;
+}
