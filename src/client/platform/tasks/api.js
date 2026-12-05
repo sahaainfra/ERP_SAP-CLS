@@ -8,8 +8,8 @@ const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== 
 export const TSK = ['tsk'];
 const B = '/tsk';
 
-export const useTasks = (filters) => useQuery({ queryKey: [...TSK, 'list', filters], queryFn: () => unwrap(api.get(`${B}/tasks?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
-export const useTaskCounts = () => useQuery({ queryKey: [...TSK, 'counts'], queryFn: () => unwrap(api.get(`${B}/tasks/counts`)), retry: false });
+export const useTasks = (filters, scope) => useQuery({ queryKey: [...TSK, 'list', scope, filters], queryFn: () => unwrap(api.get(`${B}/tasks?${qs(filters)}`)), retry: false });
+export const useTaskCounts = (scope) => useQuery({ queryKey: [...TSK, 'counts', scope], queryFn: () => unwrap(api.get(`${B}/tasks/counts`)), retry: false });
 export const useTask = (id) => useQuery({ queryKey: [...TSK, 'task', id], queryFn: () => unwrap(api.get(`${B}/tasks/${id}`)), enabled: Boolean(id), retry: false });
 export const useRoutePreview = (q, enabled) => useQuery({ queryKey: [...TSK, 'route', q], queryFn: () => unwrap(api.get(`${B}/tasks/route?${qs(q)}`)), enabled, retry: false, placeholderData: (prev) => prev });
 export const useTeamDashboard = (filters) => useQuery({ queryKey: [...TSK, 'dashboard', filters], queryFn: () => unwrap(api.get(`${B}/dashboard?${qs(filters)}`)), retry: false });

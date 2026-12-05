@@ -1,5 +1,7 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "myTasks.countsError": "Your task counts could not be loaded",
+  "myTasks.exportLimit": "Exports include the first 200 matching tasks in due-date order.",
   "consentRegister.saved": "Saved.",
   "consentRegister.saving": "Saving…",
   "consentRegister.importing": "Importing…",

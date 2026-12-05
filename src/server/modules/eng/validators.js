@@ -271,12 +271,13 @@ const taskBody = {
   watchers: z.array(user).max(20).optional(), checklist: z.array(text(300).min(1)).max(50).optional(), dependsOn: z.array(id).max(20).optional(),
   requiresEvidence: z.boolean().optional(), requiresVerification: z.boolean().optional(),
 };
-export const parseTskQuery = (q) => parse(z.object({
+const taskListSchema = z.object({
   view: z.enum(['assigned', 'watching', 'created', 'team', 'all']).default('assigned'), status: z.union([z.literal('open'), z.literal('finished'), TASK_STATUS]).optional(), priority: TASK_PRIORITY.optional(),
   projectId: id.optional(), departmentId: id.optional(), entity: text(60).optional(), entityId: text(60).optional(), origin: z.enum(['manual', 'auto', 'instruction']).optional(), topicCode: text(60).optional(),
   assignee: user.optional(), overdue: z.enum(['1', 'true']).optional().transform((v) => Boolean(v)), from: date.optional(), to: date.optional(), q: text(80).optional(),
   sort: z.enum(['due', 'priority', 'newest']).default('due'), limit: z.coerce.number().int().min(1).max(200).default(25), offset: z.coerce.number().int().min(0).default(0),
-}).strict(), q);
+}).strict();
+export const parseTskQuery = (q) => parse(taskListSchema, q);
 export const parseTaskCreate = (b) => parse(z.object({ ...taskBody, assignees: z.array(user).max(10).optional(), requiresAcceptance: z.boolean().optional(), recurrence: recurrence.optional() }).strict(), b);
 export const parseInstruction = (b) => parse(z.object({ ...taskBody, topicCode: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/, 'Use lower-case words such as safety.ppe').max(60) }).strict(), b);
 export const parseRoutePreview = (q) => parse(z.object({ topicCode: text(60).optional(), projectId: id.optional(), siteId: id.optional(), departmentId: id.optional() }).strict(), q);
@@ -295,7 +296,9 @@ export const parseRoutingChange = (b) => parse(z.object({
   }).strict()).min(1).max(100),
   reason: text(500).min(5, 'Give a reason of at least 5 characters'),
 }).strict(), b);
-export const parseTaskExport = (q) => parse(z.object({ view: z.enum(['assigned', 'watching', 'created', 'team', 'all']).default('assigned'), status: z.union([z.literal('open'), z.literal('finished'), TASK_STATUS]).optional(), format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') }).strict(), q);
+const taskExportSchema = taskListSchema.pick({ view: true, status: true, priority: true, q: true, overdue: true, from: true, to: true })
+  .extend({ format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') });
+export const parseTaskExport = (q) => parse(taskExportSchema, q);
 
 // Inputs of the alert rules API (part 04.09).
 const alertCondition = z.object({ field: z.string().regex(/^[A-Za-z][A-Za-z0-9_.]{0,59}$/), op: z.enum(['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin', 'contains', 'empty', 'notEmpty']), value: z.union([z.string().max(200), z.number(), z.boolean(), z.null(), z.array(z.union([z.string().max(100), z.number()])).max(50)]).optional() }).strict();

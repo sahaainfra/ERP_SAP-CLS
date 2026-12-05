@@ -1,5 +1,7 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "myTasks.countsError": "आपके कार्यों की संख्या लोड नहीं हो सकी",
+  "myTasks.exportLimit": "निर्यात में देय तिथि क्रम में पहले 200 मिलान वाले कार्य शामिल हैं।",
   "consentRegister.saved": "सहेजा गया।",
   "consentRegister.saving": "सहेजा जा रहा है…",
   "consentRegister.importing": "आयात हो रहा है…",

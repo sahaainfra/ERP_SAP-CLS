@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.08: a task from form to closing (evidence needed, then done), My Tasks as list, board and calendar, Team Tasks, an instruction that has nobody to
@@ -95,7 +97,9 @@ test('AC-01 FR-04 a task from the form to closing: evidence is asked for, the ch
   await expect(pm.getByTestId('task-calendar')).toContainText('Monthly reconciliation');
   await noOverflow(pm);
   await pm.getByRole('button', { name: 'List' }).click();
+  if (info.project.name === 'mobile') await pm.getByRole('button', { name: 'Filters', exact: true }).click();
   await pm.getByRole('searchbox').or(pm.getByLabel('Words')).first().fill('insurance');
+  if (info.project.name === 'mobile') await pm.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(pm.locator('[data-testid^="task-row-"]')).toHaveCount(1);
   // the work page of the day lists the open tasks
   expect(errors).toEqual([]);
@@ -163,4 +167,96 @@ test('AC-04 the Department Responsibility Matrix: a change is sent for approval,
   // a person who may not see it
   const emp = await as(browser, info, c, 'EMP', 'e2e-emp', '/admin/task-routing');
   await expect(emp.getByText('tsk.routing.view').first()).toBeVisible();
+});
+
+test('P097 personal task scope, Back and export recovery', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises three explicit viewports.');
+  test.setTimeout(120000);
+  const c = await company(request, 'P97');
+  const owner = 'fixture-pm';
+  for (const [title, priority, dueDate] of [['Inspect slab', 'HIGH', ymd(-1)], ['Inspect crane', 'LOW', ymd(-1)], ['Inspect forms', 'HIGH', ymd(2)]]) {
+    await api(request, c, 'PM', owner, 'post', '/tsk/tasks', { title, priority, dueDate });
+  }
+  const page = await as(browser, info, c, 'PM', owner, '/tasks');
+  const screen = page.getByTestId('my-tasks');
+  await expect(page.getByTestId('count-open')).toHaveText('3');
+  await expect(screen.getByRole('row', { name: /Inspect slab/ })).toBeVisible();
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    if (!process.env.P097_BASELINE) {
+      await noOverflow(page);
+      const control = screen.getByRole('button', { name: 'List', exact: true });
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await screen.evaluate(async el => {
+        const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return result.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(issues).toEqual([]);
+    }
+    if (process.env.P097_CAPTURE) await page.screenshot({ path: process.env.P097_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  if (process.env.P097_BASELINE) return;
+  await screen.getByRole('button', { name: 'Filters', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Filters' });
+  await sheet.getByLabel('Priority').selectOption('HIGH');
+  await sheet.getByLabel('Words').fill('Inspect');
+  await sheet.getByLabel('Overdue only').check();
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(screen.locator('tbody tr')).toHaveCount(1);
+  await expect(screen.locator('tbody')).toContainText('Inspect slab');
+  await expect(page.getByTestId('count-open')).toHaveText('3');
+  await screen.getByRole('button', { name: 'Board', exact: true }).click();
+  await screen.getByRole('link', { name: /Inspect slab/ }).click();
+  await expect(page).toHaveURL(/tasks\/task\?id=/);
+  await page.goBack();
+  await expect(page.getByTestId('board-OPEN')).toContainText('Inspect slab');
+  await expect(page.getByTestId('board-OPEN')).not.toContainText('Inspect crane');
+  await page.route('**/tsk/tasks/export?**', route => route.abort());
+  await screen.getByRole('button', { name: 'Export CSV' }).click();
+  await expect(screen.getByText('Export failed. Try the export again.')).toBeVisible();
+  await page.unroute('**/tsk/tasks/export?**');
+  for (const format of ['CSV', 'PDF', 'XLSX']) {
+    const download = page.waitForEvent('download');
+    await screen.getByRole('button', { name: 'Export ' + format }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('tasks.' + format.toLowerCase());
+    if (format === 'CSV') {
+      const csv = await readFile(await file.path(), 'utf8');
+      expect(csv).toContain('Inspect slab');
+      expect(csv).not.toMatch(/Inspect crane|Inspect forms/);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await screen.getByRole('button', { name: 'Clear filters' }).click();
+  await screen.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await screen.getByRole('button', { name: 'Next month' }).click();
+  const calendarExport = page.waitForRequest(r => r.url().includes('/tsk/tasks/export?'));
+  await screen.getByRole('button', { name: 'Export CSV' }).click();
+  const search = new URL((await calendarExport).url()).searchParams;
+  expect(search.get('from')).toMatch(/-01$/);
+  expect(search.get('to').slice(0, 7)).toBe(search.get('from').slice(0, 7));
+  for (let i = 0; i < 23; i++) await api(request, c, 'PM', owner, 'post', '/tsk/tasks', { title: 'Site checklist ' + i });
+  await page.reload();
+  await screen.getByRole('button', { name: 'List', exact: true }).click();
+  await screen.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(screen.locator('tbody tr')).toHaveCount(1);
+  await expect(screen.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await screen.locator('tbody a').click();
+  await page.goBack();
+  await expect(screen.getByText(/26 .*page 2 of 2/)).toBeVisible();
+  const outsider = await as(browser, info, c, 'EMP', 'fixture-other', '/tasks');
+  await expect(outsider.getByTestId('empty-state')).toBeVisible();
+  await expect(outsider.getByRole('tab', { name: 'My team' })).toHaveCount(0);
+  const denied = await request.get('/api/v1/tsk/tasks/export?view=team&format=csv', { headers: H('EMP', c, 'fixture-other') });
+  expect(denied.status()).toBe(403);
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/tasks"]').first().click();
+  await expect(screen).toBeVisible();
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0408', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify task route' });
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/tasks"]')).toHaveCount(0);
 });
