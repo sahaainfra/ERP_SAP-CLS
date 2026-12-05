@@ -1,0 +1,24 @@
+.signature-register .field,
+.signature-register fieldset {
+  min-inline-size: 0;
+}
+
+.signature-register input[type="file"] {
+  max-inline-size: 100%;
+}
+
+.signature-register .field:has(input[type="checkbox"]) {
+  justify-content: center;
+  min-height: var(--erp-target-min);
+}
+
+.signature-register input[type="checkbox"] {
+  min-width: auto;
+  min-height: auto;
+}
+
+.signature-register th[scope="row"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
