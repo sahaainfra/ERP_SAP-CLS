@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useFormRegistry } from './api.js';
 import { QueryState, usePageTitle } from '../core/pages/ui.jsx';
 import {
@@ -66,7 +66,7 @@ const GRID_COLUMNS = [
 function Registry() {
   const t = useT('uix');
   const reg = useFormRegistry();
-  if (!reg.data) return <QueryState query={reg} what="the form registry" permission="a signed-in account" />;
+  if (!reg.isSuccess) return <QueryState query={reg} what="the form registry" permission="a signed-in account" />;
   const { forms, lookups, duplicateChecks, createFrom } = reg.data;
   return (
     <div className="gallery-registry">
@@ -87,7 +87,9 @@ export default function FormsGalleryPage() {
   usePageTitle(t('formsGallery.formComponents'));
   const [rows, setRows] = useState(() => [newRow({ description: 'TMT bar 12 mm', uom: 'MT', quantity: '2.5', unitRate: '58000', neededOn: today }), newRow()]);
   const [filter, setFilter] = useState('');
-  const shown = COMPONENTS.map((c, i) => ({ ...c, i })).filter((c) => c.name.toLowerCase().includes(filter.trim().toLowerCase()));
+  const searchRef = useRef(null);
+  const query = filter.trim().toLowerCase();
+  const shown = COMPONENTS.filter((c) => c.name.toLowerCase().includes(query));
   return (
     <section aria-labelledby="page-title" className="gallery">
       <nav aria-label={t('formsGallery.breadcrumb')} className="breadcrumb">{t('formsGallery.administrationDesignSystemForm')}</nav>
@@ -95,19 +97,19 @@ export default function FormsGalleryPage() {
 
       <h2 id="states-title">{t('formsGallery.fieldsInEveryState')}</h2>
       <div className="toolbar">
-        <input type="search" aria-label={t('formsGallery.findAComponent')} placeholder={t('formsGallery.findAComponent')} value={filter} onChange={(e) => setFilter(e.target.value)} />
-        <span className="muted small">{t('formsGallery.ofComponents', { shownCount: shown.length ?? '', COMPONENTSCount: COMPONENTS.length ?? '' })}</span>
+        <input ref={searchRef} type="search" aria-label={t('formsGallery.findAComponent')} placeholder={t('formsGallery.findAComponent')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <span className="muted small" role="status">{t('formsGallery.ofComponents', { shownCount: shown.length ?? '', COMPONENTSCount: COMPONENTS.length ?? '' })}</span>
       </div>
-      {shown.length === 0 && <div className="state"><h2>{t('formsGallery.noComponentMatches', { filter: filter ?? '' })}"</h2><button type="button" className="btn" onClick={() => setFilter('')}>{t('formsGallery.showAll')}</button></div>}
+      {shown.length === 0 && <div className="state"><h2>{t('formsGallery.noComponentMatches', { filter: filter ?? '' })}"</h2><button type="button" className="btn" onClick={() => { setFilter(''); searchRef.current?.focus(); }}>{t('formsGallery.showAll')}</button></div>}
       <div className="gallery-table" role="table" aria-labelledby="states-title">
         <div className="gallery-row gallery-head" role="row">
           <span role="columnheader">{t('formsGallery.component')}</span>
           {STATES.map(([k, l]) => <span key={k} role="columnheader">{l}</span>)}
         </div>
-        {shown.map((c) => (
-          <div className="gallery-row" role="row" key={c.name} data-testid={`gallery-${c.i}`}>
+        {COMPONENTS.map((c, i) => (
+          <div className="gallery-row" role="row" hidden={!shown.includes(c)} key={c.name} data-testid={`gallery-${i}`}>
             <span role="rowheader" className="gallery-name">{c.name}</span>
-            {STATES.map(([k]) => <div role="cell" key={k}><Demo spec={c} state={k} index={c.i} /></div>)}
+            {STATES.map(([k]) => <div role="cell" key={k}><Demo spec={c} state={k} index={i} /></div>)}
           </div>
         ))}
       </div>

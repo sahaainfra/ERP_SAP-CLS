@@ -37,16 +37,16 @@ export default function StyleGuidePage() {
   const [onlyFail, setOnlyFail] = useState(false);
   const [iconQ, setIconQ] = useState('');
   const [iconGroup, setIconGroup] = useState('');
-  const d = q.data;
+  const d = q.isSuccess ? q.data : undefined;
   const t = d?.tokens;
   const rows = (d?.contrast.rows ?? []).filter((r) => (!theme || r.theme === theme) && (!onlyFail || !r.aa));
   const icons = useMemo(() => ICON_KEYS.filter((i) => (!iconGroup || i.group === iconGroup) && (!iconQ || `${i.key} ${i.meaning}`.toLowerCase().includes(iconQ.toLowerCase()))), [iconQ, iconGroup]);
   const colourGroups = t ? [...new Set(Object.keys(t.color.light).map(groupOf))] : [];
 
   return (
-    <section aria-labelledby="page-title">
+    <section className="style-guide" aria-labelledby="page-title">
       <nav aria-label={tt('styleGuide.breadcrumb')} className="breadcrumb">{tt('styleGuide.administrationDesignSystem')}</nav>
-      <PageHeader id="page-title" title={tt('styleGuide.designSystem')} subtitle={<>{tt('styleGuide.theDesignTokensThemes')}<code>src/shared/design/design-tokens.json</code>{tt('styleGuide.changingATokenIs')}{d && (d.openToAll ? ` This ${d.environment} environment shows the page to everyone signed in.` : " " + tt('styleGuide.inProductionOnlyPeople'))}</>} />
+      <PageHeader id="page-title" title={tt('styleGuide.designSystem')} subtitle={<>{tt('styleGuide.theDesignTokensThemes')}<code>src/shared/design/design-tokens.json</code>{tt('styleGuide.changingATokenIs')}{d && <>{' '}{d.openToAll ? tt('styleGuide.environmentAccess', { environment: d.environment }) : tt('styleGuide.inProductionOnlyPeople')}</>}</>} />
       <QueryState query={q} what="the design tokens" permission="ui.styleguide.view" />
       {t && (
         <>
@@ -64,9 +64,10 @@ export default function StyleGuidePage() {
           </KpiRow>
           <div className="toolbar">
             <label className="field field-inline"><span className="sr-only">{tt('styleGuide.theme')}</span><select aria-label={tt('styleGuide.contrastTheme')} value={theme} onChange={(e) => setTheme(e.target.value)}><option value="">{tt('styleGuide.everyTheme')}</option>{THEMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-            <label><input type="checkbox" checked={onlyFail} onChange={(e) => setOnlyFail(e.target.checked)} />{' '}{tt('styleGuide.onlyPairsThatFail')}</label>
+            <label className="contrast-failure-filter"><input type="checkbox" checked={onlyFail} onChange={(e) => setOnlyFail(e.target.checked)} />{' '}{tt('styleGuide.onlyPairsThatFail')}</label>
           </div>
-          {rows.length === 0 ? <div className="state"><h3>{tt('styleGuide.noPairs')}</h3><p>{onlyFail ? tt('styleGuide.everyTextPairMeets') : tt('styleGuide.nothingMatches')}</p></div> : (
+          <p className="muted small" role="status">{tt('styleGuide.contrastCount', { shown: rows.length, total: d.contrast.rows.length })}</p>
+          {rows.length === 0 ? <div className="state"><h3>{tt('styleGuide.noPairs')}</h3><p>{onlyFail && !theme && d.contrast.rows.length > 0 ? tt('styleGuide.everyTextPairMeets') : tt('styleGuide.nothingMatches')}</p></div> : (
             <div className="table-wrap"><table data-testid="contrast-table"><caption className="sr-only">{tt('styleGuide.contrastOfTextAnd')}</caption>
               <thead><tr><th>{tt('styleGuide.theme')}</th><th>{tt('styleGuide.text')}</th><th>{tt('styleGuide.background')}</th><th>{tt('styleGuide.sample')}</th><th className="num">{tt('styleGuide.ratio')}</th><th>{tt('styleGuide.aa')}</th><th>{tt('styleGuide.aaa')}</th></tr></thead>
               <tbody>{rows.map((r) => (
@@ -138,10 +139,10 @@ export default function StyleGuidePage() {
           <div className="toolbar">
             <label className="field field-inline"><span className="sr-only">{tt('styleGuide.searchIcons')}</span><input type="search" placeholder={tt('styleGuide.searchIcons')} value={iconQ} onChange={(e) => setIconQ(e.target.value)} /></label>
             <label className="field field-inline"><span className="sr-only">{tt('styleGuide.iconGroup')}</span><select aria-label={tt('styleGuide.iconGroup')} value={iconGroup} onChange={(e) => setIconGroup(e.target.value)}><option value="">{tt('styleGuide.everyGroup')}</option>{[...new Set(ICON_KEYS.map((i) => i.group))].map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
-            <span className="muted">{tt('styleGuide.icons2', { iconsCount: icons.length ?? '' })}</span>
+            <span className="muted" role="status">{tt('styleGuide.icons2', { iconsCount: icons.length ?? '' })}</span>
           </div>
           {icons.length === 0 ? <div className="state"><h3>{tt('styleGuide.noIcons')}</h3><p>{tt('styleGuide.nothingMatchesThatSearch')}</p></div> : (
-            <ul className="icon-grid" data-testid="icon-grid">{icons.slice(0, 400).map((i) => <li key={i.key} data-testid={`icon-${i.key}`}><Icon name={i.key} size={24} /><code>{i.key}</code><span className="muted small">{i.meaning}</span></li>)}</ul>
+            <ul className="icon-grid" data-testid="icon-grid">{icons.map((i) => <li key={i.key} data-testid={`icon-${i.key}`}><Icon name={i.key} size={24} /><code>{i.key}</code><span className="muted small">{i.meaning}</span></li>)}</ul>
           )}
         </>
       )}

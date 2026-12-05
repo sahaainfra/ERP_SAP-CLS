@@ -10,8 +10,8 @@ import { lowBandwidthSaves } from '../../../platform/device/lowBandwidth.js';
 export const useSession = () =>
   useQuery({ queryKey: queryKeys.session(), queryFn: async () => (await api.get('/core/session')).data });
 
-export const useAbout = () =>
-  useQuery({ queryKey: queryKeys.core.about(), queryFn: async () => (await api.get('/core/about')).data, retry: false });
+export const useAbout = (enabled = true) =>
+  useQuery({ queryKey: queryKeys.core.about(), queryFn: async () => (await api.get('/core/about')).data, enabled, retry: false });
 
 export const useIntegritySummary = () =>
   useQuery({ queryKey: queryKeys.core.integrity.summary(), queryFn: async () => (await api.get('/core/integrity/summary')).data });

@@ -1413,3 +1413,27 @@ label.btn { position: relative; overflow: hidden; }
 .msg-connection { margin: 0 0 var(--erp-space-2); } .msg-connection.is-back { color: var(--erp-color-status-success-fg); }
 /* PACK-44: on a phone the column chooser's list opened 13 px past the right edge (users, organisation, cost centres at 320 px); it now spans the screen inside its margins */
 @media (max-width: 37.5rem) { .col-chooser-list { position: fixed; inset-inline: var(--erp-space-4); inset-block-start: auto; min-width: 0; max-height: 70vh; overflow: auto; } }
+
+.launchpad .lp-actions { flex-wrap: wrap; }
+.launchpad .lp-actions button,
+.navigation-registry :is(.btn, .check, .shell-field input, .shell-field select) { min-height: var(--erp-target-min); }
+.navigation-registry .table-wrap { overflow-x: auto; }
+
+.gallery .gallery-row[hidden] { display: none; }
+.style-guide .contrast-failure-filter { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.style-guide .toolbar :is(button, select, input[type="search"]),
+.gallery .toolbar input[type="search"], .gallery .state .btn { min-height: var(--erp-target-min); }
+
+.my-drafts .drafts-inline-filters { display: contents; }
+.my-drafts .drafts-filter-trigger { display: none; }
+.my-drafts :is(.btn, select, input[type="search"]) { min-height: var(--erp-target-min); }
+.my-drafts .draft-check { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); }
+.my-drafts .drafts-select-page { display: none; }
+@media (max-width: 40em) {
+  .my-drafts .drafts-select-page { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+}
+@media (max-width: 47.9375em) {
+  .my-drafts .drafts-inline-filters { display: none; }
+  .my-drafts .drafts-filter-trigger { display: inline-flex; }
+  .my-drafts .drafts-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; height: auto; max-height: 90dvh; inset: auto 0 0; margin: 0; border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0; }
+}
