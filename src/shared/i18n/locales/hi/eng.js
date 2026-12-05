@@ -1,5 +1,13 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "teamTasks.openNotOverdue": "खुले, समय सीमा के भीतर",
+  "teamTasks.seeTheseTasks": "ये कार्य देखें",
+  "teamTasks.scopeLine": "{date} तक के आँकड़े, भारतीय समय · {scope}",
+  "teamTasks.projectScope": "परियोजना: {name}",
+  "teamTasks.allYourProjects": "आपकी सभी परियोजनाएँ",
+  "teamTasks.countNote": "दो लोगों को दिया गया कार्य हर व्यक्ति के लिए एक बार गिना जाता है, इसलिए लोगों के खुले कार्यों का जोड़ 'खुले' टाइल से अधिक हो सकता है।",
+  "teamTasks.first50": "केवल सबसे अधिक विलंबित कार्यों वाले 50 लोग दिखाए गए हैं।",
+  "teamTasks.trendTitle": "हर सप्ताह बनाए और बंद किए गए कार्य, {from} से {to}",
   "newTask.titleTooShort": "कार्य को कम से कम 3 अक्षरों का शीर्षक दें",
   "newTask.topicRequired": "निर्देश का विषय बताएँ।",
   "newTask.topicFormat": "safety.ppe जैसे छोटे अक्षरों वाले शब्द लिखें",

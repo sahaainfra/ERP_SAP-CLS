@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { formatDate } from '../../platform/format.js';
 import { authHeaders, tasksUrl, useTaskCounts, useTasks } from '../../platform/tasks/api.js';
 import { Link, can, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
-import { BOARD, PRIORITY, STATUS, VIEWS, taskLink } from './tasks-common.js';
+import { BOARD, PRIORITY, STATUS, TASK_FILTERS, VIEWS, taskLink } from './tasks-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -15,7 +15,7 @@ import { todayIST } from '../../../shared/dates.js';
 // My Tasks (part 04.08, section 7.1): the tasks given to you, the ones you watch or gave, and your team's, as a list, a board by status or a calendar by due date. A task opens as an Object Page;
 // a new one starts from the button. The figures at the top are yours: open, overdue, due today, waiting for your acceptance, waiting for you to verify.
 const LAYOUTS = [['list', 'List'], ['board', 'Board'], ['calendar', 'Calendar']];
-const EMPTY = { status: 'open', priority: '', q: '', overdue: false };
+const EMPTY = TASK_FILTERS;
 const PAGE = 25;
 const pad = (n) => String(n).padStart(2, '0');
 

@@ -595,3 +595,139 @@ test('P099 new task: draft scope, validation, idempotent retry, instruction rout
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/tasks/new"]')).toHaveCount(0);
 });
+
+test('P100 team tasks: reconciled totals, IST date boundaries, drill-down, exports, scope and denial', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises three explicit viewports.');
+  test.setTimeout(180000);
+  const c = await company(request, 'P100');
+  const x = await company(request, 'P100X');
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  for (const [user, role, co] of [['p100-pm', 'PM', c], ['p100-se', 'SE', c], ['p100-qs', 'QS', c], ['p100-emp', 'EMP', c], ['p100-xse', 'SE', x]]) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(co, user, user, JSON.stringify([role]), user + '@example.invalid');
+  const pa = await api(request, c, 'PM', 'p100-pm', 'post', '/iam/org/projects', { code: 'P100A', name: 'Ring Road', type: 'ROAD' });
+  const pb = await api(request, c, 'PM', 'p100-pm', 'post', '/iam/org/projects', { code: 'P100B', name: 'River Bridge', type: 'BRIDGE' });
+  const mk = (body) => api(request, c, 'PM', 'p100-pm', 'post', '/tsk/tasks', body);
+  const t1 = await mk({ title: 'Cube test report', assignees: ['p100-se'], dueDate: ymd(-3), priority: 'HIGH', projectId: pa.id });
+  await mk({ title: 'Shuttering check', assignees: ['p100-se'], dueDate: ymd(2), projectId: pa.id });
+  const t3 = await mk({ title: 'Bearing levels', assignees: ['p100-qs'], dueDate: ymd(-1), priority: 'URGENT', projectId: pb.id });
+  await mk({ title: 'Joint survey', assignees: ['p100-se', 'p100-qs'], dueDate: ymd(5) });
+  const t5 = await mk({ title: 'Measurement sheet', assignees: ['p100-qs'], requiresVerification: true });
+  const t6 = await mk({ title: 'Site photos', assignees: ['p100-se'] });
+  const t7 = await mk({ title: 'Old drawing return', assignees: ['p100-se'] });
+  await api(request, c, 'QS', 'p100-qs', 'post', '/tsk/tasks/' + t3.id + '/block', { reason: 'Waiting for the survey team' });
+  await api(request, c, 'QS', 'p100-qs', 'post', '/tsk/tasks/' + t5.id + '/complete', {});
+  await api(request, c, 'SE', 'p100-se', 'post', '/tsk/tasks/' + t6.id + '/complete', {});
+  await api(request, c, 'SE', 'p100-se', 'post', '/tsk/tasks/' + t7.id + '/complete', {});
+  await api(request, x, 'PM', 'p100-xpm', 'post', '/tsk/tasks', { title: 'Other company task', assignees: ['p100-xse'], dueDate: ymd(-2) });
+  // date boundaries in India time: one task made 30 minutes into the first day of this week's bucket, one closed 30 minutes into the 30th day back
+  const ist = (day, time) => new Date(Date.parse(day + 'T' + time + '+05:30')).toISOString();
+  db.prepare('UPDATE tsk_tasks SET created_at = ? WHERE id = ?').run(ist(ymd(-6), '00:30:00'), t1.id);
+  db.prepare('UPDATE tsk_tasks SET closed_at = ?, created_at = ? WHERE id = ?').run(ist(ymd(-30), '00:30:00'), ist(ymd(-40), '10:00:00'), t7.id);
+  db.prepare('UPDATE tsk_tasks SET escalation_level = 1 WHERE id = ?').run(t1.id);
+  db.close();
+
+  const page = await as(browser, info, c, 'PM', 'p100-pm', '/tasks/team');
+  const errors = watch(page);
+  const screen = page.getByTestId('team-tasks');
+  await expect(page.getByRole('heading', { name: 'Team Tasks', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('tile-open')).toHaveText('4');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    if (!process.env.P100_BASELINE) {
+      await noOverflow(page);
+      const small = await screen.locator('button:visible, a:visible').evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent));
+      expect(small).toEqual([]);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await screen.evaluate(async el => {
+        const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return result.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(issues).toEqual([]);
+    }
+    if (process.env.P100_CAPTURE) await page.screenshot({ path: process.env.P100_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  if (process.env.P100_BASELINE) return;
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // the tiles reconcile with the controlled input; the other company's late task is not counted
+  const tiles = { open: '4', overdue: '2', blocked: '1', escalated: '1', verify: '1', closed: '2' };
+  for (const [k, v] of Object.entries(tiles)) await expect(page.getByTestId('tile-' + k)).toHaveText(v);
+  await expect(page.getByTestId('tt-scope')).toContainText('All your projects');
+  await expect(page.getByTestId('tt-scope')).toContainText('India time');
+  await expect(page.getByTestId('person-p100-se')).toContainText('3');
+  await expect(page.getByTestId('person-p100-qs')).toContainText('2');
+  await expect(page.getByTestId('tt-count-note')).toContainText('counts once for each person');
+  await expect(page.getByTestId('overdue-list').locator('li')).toHaveCount(2);
+  await expect(page.getByTestId('overdue-list')).not.toContainText('Other company task');
+  await expect(page.getByTestId('overdue-list')).toContainText('level 1');
+
+  // the exports carry the same figures under honest headings, and the week buckets follow India dates
+  const csv = async (i) => { const d = page.waitForEvent('download'); await screen.getByRole('button', { name: 'CSV' }).nth(i).click(); return readFile(await (await d).path(), 'utf8'); };
+  const workload = (await csv(0)).replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  expect(workload[0]).toBe(',"Open, not overdue",Overdue');
+  expect(workload.slice(1).sort()).toEqual(['p100-qs,1,1', 'p100-se,2,1']);
+  const trend = (await csv(1)).replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  expect(trend).toHaveLength(9);
+  expect(trend.at(-1).split(',').slice(-2)).toEqual(['6', '1']);
+  const earlier = trend.slice(1, -1).map(r => r.split(',').slice(-2).map(Number));
+  expect([earlier.reduce((a, r) => a + r[0], 0), earlier.reduce((a, r) => a + r[1], 0)]).toEqual([1, 1]); // only the old drawing return: made 40 days ago, closed 30 days ago
+
+  // a project narrows every figure; the tiles then stop offering a list that would not match
+  await screen.getByRole('combobox', { name: 'Project' }).fill('Ring');
+  await page.getByRole('option', { name: /Ring Road/ }).first().click();
+  await expect(page.getByTestId('tile-open')).toHaveText('2');
+  await expect(page.getByTestId('tile-overdue')).toHaveText('1');
+  await expect(page.getByTestId('tile-blocked')).toHaveText('0');
+  await expect(page.getByTestId('tt-scope')).toContainText('Ring Road');
+  await expect(page.getByTestId('person-p100-qs')).toHaveCount(0);
+  await expect(screen.getByRole('link', { name: /See these tasks/ })).toHaveCount(0);
+  await screen.getByRole('button', { name: 'All my projects' }).click();
+  await expect(page.getByTestId('tile-open')).toHaveText('4');
+
+  // drill-down: the overdue tile opens the team's overdue list with the same count
+  await screen.getByTestId('drill-overdue').click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await expect(page.getByRole('tab', { name: 'My team' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('my-tasks').locator('tbody tr')).toHaveCount(2);
+  await page.goBack();
+  await screen.getByTestId('drill-blocked').click();
+  await expect(page.getByTestId('my-tasks').locator('tbody tr')).toHaveCount(1);
+  await expect(page.getByTestId('my-tasks').locator('tbody')).toContainText('Bearing levels');
+  await page.goBack();
+  await screen.getByTestId('drill-open').click();
+  await expect(page.getByTestId('my-tasks').locator('tbody tr')).toHaveCount(4);
+  await page.goBack();
+
+  // limited connectivity: the error offers a retry that recovers
+  await page.route('**/tsk/dashboard**', route => route.abort());
+  await page.reload();
+  await expect(screen.getByText('The figures could not be loaded')).toBeVisible();
+  await page.unroute('**/tsk/dashboard**');
+  await screen.getByRole('button', { name: /Try again|Retry/ }).click();
+  await expect(page.getByTestId('tile-open')).toHaveText('4');
+  expect(errors.filter(e => !/ERR_FAILED|net::/.test(e))).toEqual([]);
+
+  // no data: a team with no tasks
+  const empty = await company(request, 'P100E');
+  const blank = await as(browser, info, empty, 'PM', 'p100-epm', '/tasks/team');
+  await expect(blank.getByText('No open tasks in your team')).toBeVisible();
+  await expect(blank.getByTestId('tile-open')).toHaveText('0');
+  await expect(blank.getByText('Nothing is overdue.')).toBeVisible();
+
+  // denied: people without tsk.team.view, on the page, the API and the menu
+  for (const [role, user] of [['EMP', 'p100-emp'], ['SE', 'p100-se']]) {
+    const denied = await as(browser, info, c, role, user, '/tasks/team');
+    await expect(denied.getByText('tsk.team.view').first()).toBeVisible();
+    await expect(denied.getByTestId('tile-open')).toHaveCount(0);
+    expect((await request.get('/api/v1/tsk/dashboard', { headers: H(role, c, user) })).status()).toBe(403);
+    await denied.goto('/');
+    await expect((await menu(denied)).locator('a[href="/tasks/team"]')).toHaveCount(0);
+  }
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/tasks/team"]').first().click();
+  await expect(page.getByTestId('tile-open')).toHaveText('4');
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0408', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify task route' });
+  await page.goto('/tasks/team');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/tasks/team"]')).toHaveCount(0);
+});

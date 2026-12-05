@@ -1,0 +1,6 @@
+/* P100: every control and link of the team report is a 44 px target at every width; names and task titles wrap instead of widening the page. */
+[data-testid="team-tasks"] :is(button, select, input, summary) { min-height: var(--erp-target-min); }
+[data-testid="team-tasks"] summary { display: list-item; line-height: var(--erp-target-min); }
+[data-testid="team-tasks"] .btn-small { margin-top: 0; }
+[data-testid="team-tasks"] :is(.tt-drill, li > a) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="team-tasks"] :is(li, th, td, p) { overflow-wrap: anywhere; }

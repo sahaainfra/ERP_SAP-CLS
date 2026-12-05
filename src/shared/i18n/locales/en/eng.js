@@ -1,5 +1,13 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "teamTasks.openNotOverdue": "Open, not overdue",
+  "teamTasks.seeTheseTasks": "See these tasks",
+  "teamTasks.scopeLine": "Figures as of {date}, India time · {scope}",
+  "teamTasks.projectScope": "Project: {name}",
+  "teamTasks.allYourProjects": "All your projects",
+  "teamTasks.countNote": "A task given to two people counts once for each person, so the people's open tasks can add up to more than the Open tile.",
+  "teamTasks.first50": "Only the 50 people with the most overdue tasks are listed.",
+  "teamTasks.trendTitle": "Tasks made and closed each week, {from} to {to}",
   "newTask.titleTooShort": "Give the task a title of at least 3 characters",
   "newTask.topicRequired": "Name the topic of the instruction.",
   "newTask.topicFormat": "Use lower-case words such as safety.ppe",
