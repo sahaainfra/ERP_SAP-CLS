@@ -1465,6 +1465,9 @@ label.btn { position: relative; overflow: hidden; }
 [data-testid="alert-centre"] .alert-choice { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); }
 
 @media (pointer: coarse) {
+  :is([data-testid="new-document"], [data-testid="attach-revision"]) :is(input:not([type="file"]), select, .btn, .actions a, button.link) {
+    min-height: var(--erp-target-min);
+  }
   [data-testid="document-page"] :is(.btn, select, input:not([type="checkbox"])) {
     min-height: var(--erp-target-min);
   }

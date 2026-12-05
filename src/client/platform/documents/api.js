@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, authHeaders } from '../api/index.js';
 
@@ -54,7 +55,17 @@ const useWrite = (fn) => {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: DOC }); qc.invalidateQueries({ queryKey: ['work'] }); } });
 };
-export const useCreateDocument = () => useWrite((body) => unwrap(api.post(`${B}/documents`, body, idem())));
+export function useCreateDocument() {
+  const attempt = useRef(null);
+  return useWrite(async (body) => {
+    const payload = JSON.stringify(body);
+    // A lost response can leave an already registered document on the server.
+    if (attempt.current?.payload !== payload) attempt.current = { payload, options: idem() };
+    const result = await unwrap(api.post(`${B}/documents`, body, attempt.current.options));
+    attempt.current = null;
+    return result;
+  });
+}
 export const useUpdateDocument = () => useWrite(({ id, ...body }) => unwrap(api.patch(`${B}/documents/${id}`, body, idem())));
 export const useDocAction = () => useWrite(({ id, action, ...body }) => unwrap(api.post(`${B}/documents/${id}/${action}`, body, idem())));
 export const useShare = () => useWrite(({ id, ...body }) => unwrap(api.post(`${B}/documents/${id}/shares`, body, idem())));
