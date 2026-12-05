@@ -29,7 +29,7 @@ The captures use the same three synthetic exceptions and one failed control chec
 
 ## Theme references
 
-Each cell links to the new image and shows the percentage of pixels differing from its tracked SUPADM reference. The project's tolerance is 1%. Visual approval is pending.
+Each cell links to the new image and shows the percentage of pixels differing from its tracked SUPADM reference. The project's tolerance is 1%. All nine references were adopted on 2026-12-05 under the request to complete and merge P086. A fresh Chromium run passed all nine comparisons within the 1% tolerance.
 
 | Theme | 360 × 740 | 768 × 1024 | 1280 × 800 |
 | --- | --- | --- | --- |
