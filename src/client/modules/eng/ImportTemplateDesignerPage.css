@@ -1,0 +1,49 @@
+.import-template-designer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.import-template-designer :is(button, select, input:not([type="checkbox"]), textarea, .notice a) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+.import-template-designer .notice a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.import-template-designer .dt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+  cursor: pointer;
+}
+
+.import-template-designer .dt-check > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+}
+
+.import-template-designer input[type="checkbox"] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+}
+
+.import-template-designer .grid td input:not([type="checkbox"]) {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+}
+
+.import-template-designer .grid .field-error {
+  display: block;
+}
+
+.import-template-designer .actions {
+  flex-wrap: wrap;
+}

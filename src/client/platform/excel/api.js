@@ -28,7 +28,8 @@ const useWrite = (fn, onSaved) => {
 const cacheJob = (qc, job) => qc.setQueryData([...XL, 'job', job.id], job);
 export const useCommit = () => useWrite(({ id, ...body }) => unwrap(api.post(`${B}/jobs/${id}/commit`, body, idem())), cacheJob);
 export const useCancel = () => useWrite((id) => unwrap(api.post(`${B}/jobs/${id}/cancel`, {}, idem())), cacheJob);
-export const useProposeTemplate = () => useWrite((body) => unwrap(api.post(`${B}/designer/changes`, body, idem())));
+// `key` is the idempotency key of one attempt: a retry of the same change after a lost answer sends the same key and receives the recorded result
+export const useProposeTemplate = () => useWrite(({ key, ...body }) => unwrap(api.post(`${B}/designer/changes`, body, key ? { headers: { 'idempotency-key': key } } : idem())));
 export { authHeaders };
 
 const fail = async (res, fallback) => {

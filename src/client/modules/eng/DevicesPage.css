@@ -1,0 +1,20 @@
+.devices-page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.devices-page :is(button, select, input) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+.devices-page .dv-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.devices-page .grid td .muted.small {
+  display: block;
+}

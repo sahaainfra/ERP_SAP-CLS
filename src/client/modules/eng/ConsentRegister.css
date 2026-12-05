@@ -1,5 +1,5 @@
 [data-testid="consent-register"] :is(button, input, select, textarea, summary) {
-  min-height: var(--erp-target-min, 44px);
+  min-height: var(--erp-target-min);
   max-width: 100%;
 }
 

@@ -1,6 +1,6 @@
 .import-center :is(button, select, input, .grid a) {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
 }
 
 .import-center .grid a {
