@@ -747,6 +747,13 @@ test('P101 routing proposal retains the draft and retries the same request', asy
   await form.getByLabel('Topic code').fill('site.safety');
   await form.getByLabel('Topic name').fill('Site safety');
   await form.getByLabel('Reason for the change').fill('Assign site safety instructions');
+  // Change the available departments so a background refresh returns new matrix data.
+  await api(request, c, 'HRMGR', 'hr', 'post', '/iam/org/departments', { code: 'HSE', name: 'Safety', kind: 'DEPARTMENT' });
+  await page.clock.setFixedTime(new Date(Date.now() + 60_000));
+  await page.context().setOffline(true);
+  await page.context().setOffline(false);
+  await expect(form.getByLabel('Department').locator('option', { hasText: 'Safety' })).toHaveCount(1);
+  await expect(form.getByLabel('Topic code')).toHaveValue('site.safety');
   const endpoint = '**/tsk/routing/changes';
   const keys = [];
   await page.route(endpoint, (route) => {
