@@ -1465,6 +1465,9 @@ label.btn { position: relative; overflow: hidden; }
 [data-testid="alert-centre"] .alert-choice { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); }
 
 @media (pointer: coarse) {
+  [data-testid="document-page"] :is(.btn, select, input:not([type="checkbox"])) {
+    min-height: var(--erp-target-min);
+  }
   :is([data-testid="alert-rules"], [data-testid="rule-builder"], [data-testid="doc-register"]) :is(.btn, select, input:not([type="checkbox"]), textarea, a) { min-height: var(--erp-target-min); }
   :is([data-testid="alert-rules"], [data-testid="rule-builder"], [data-testid="doc-register"]) a { display: inline-flex; align-items: center; }
 }

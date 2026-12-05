@@ -121,6 +121,18 @@ test('AC-02 FR-02 FR-06 an issued document is distributed; the controller sees w
   await doc.getByRole('tab', { name: 'Distribution' }).click();
   await expect(doc.getByTestId('doc-distribution')).toContainText('Surveyor');
   await expect(doc.getByTestId('doc-distribution')).toContainText('not yet');
+  const distribution = doc.getByTestId('dist-form');
+  const email = distribution.getByLabel('An outside party (e-mail)');
+  await email.fill('inspector@example.com');
+  const endpoint = '**/doc/documents/' + d.id + '/distribute';
+  await doc.route(endpoint, route => route.fulfill({ status: 409, json: { error: { message: 'Send unavailable' } } }));
+  await distribution.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(doc.getByTestId('doc-error')).toBeVisible();
+  await expect(email).toHaveValue('inspector@example.com');
+  await doc.unroute(endpoint);
+  await distribution.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(email).toHaveValue('');
+  await expect(doc.getByTestId('dist-inspector@example.com')).toBeVisible();
   await doc.getByRole('tab', { name: 'Revisions' }).click();
   await expect(doc.getByTestId('doc-versions')).toBeVisible();
   await noOverflow(doc);
