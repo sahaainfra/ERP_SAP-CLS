@@ -15,8 +15,8 @@ export const useTimeline = (entity, id, filters, { enabled = true } = {}) =>
 export const useTrace = (entity, id, depth, { enabled = true } = {}) =>
   useQuery({ queryKey: [...colKey(entity, id, 'trace'), depth], queryFn: async () => (await api.get(`/col/trace?${q({ entity, id, depth })}`)).data, enabled, retry: false });
 
-export const useProjectFeed = (filters, { enabled = true } = {}) =>
-  useQuery({ queryKey: ['col', 'feed', filters], queryFn: async () => (await api.get(`/col/feed?${q(filters)}`)).data, enabled, retry: false });
+export const useProjectFeed = (filters, { enabled = true, keep = false } = {}) =>
+  useQuery({ queryKey: ['col', 'feed', filters], queryFn: async () => (await api.get(`/col/feed?${q(filters)}`)).data, enabled, retry: false, ...(keep ? { placeholderData: (prev) => prev } : {}) });
 
 export const useMentions = (filters = {}) =>
   useQuery({ queryKey: ['col', 'mentions', filters], queryFn: async () => (await api.get(`/col/mentions?${q(filters)}`)).data, retry: false });

@@ -119,7 +119,8 @@ export function DiscussionTab({ entity, id }) {
 const KindTag = ({ kind }) => <span className={`op-kind op-kind-${kind}`}>{KIND_LABEL[kind] ?? kind}</span>;
 
 /** The filters and the list of events shared by the record timeline and the project activity feed. */
-export function EventList({ data, query, filters, setFilters, withRecord = false, navigate }) {
+/** `paged`: the page shows its own summary and pager (offset paging), so the list neither grows nor repeats the count. */
+export function EventList({ data, query, filters, setFilters, withRecord = false, navigate, paged = false }) {
   const t = useT('plat');
   const counts = data?.counts ?? {};
   return (
@@ -137,10 +138,10 @@ export function EventList({ data, query, filters, setFilters, withRecord = false
       {data && data.rows.length === 0 && <EmptyState compact title={t('collabTabs.nothingRecordedYet')} message="Changes, approvals, comments, documents, tasks and messages appear here as they happen." />}
       {data && data.rows.length > 0 && (
         <>
-          <p className="muted small" role="status">{t('collabTabs.showingOfNewestFirst', { rowsCount: data.rows.length ?? '', total: data.total ?? '' })}</p>
+          {!paged && <p className="muted small" role="status">{t('collabTabs.showingOfNewestFirst', { rowsCount: data.rows.length ?? '', total: data.total ?? '' })}</p>}
           <ol className="timeline op-timeline">
             {data.rows.map((e) => (
-              <li key={e.key} data-testid={`tl-${e.kind}`}>
+              <li key={e.key} data-testid={`tl-${e.kind}`} data-at={e.at}>
                 <KindTag kind={e.kind} /> <strong>{e.action}</strong>{e.actor && <>{' '}{t('collabTabs.by')}{' '}{e.actorName ?? e.actor}</>} <span className="muted">{formatDateTime(e.at)}</span>
                 {withRecord && e.record && <> <span className="muted">{t('collabTabs.on')}</span> {e.record.route ? <a href={e.record.route} onClick={(ev) => { if (navigate) { ev.preventDefault(); navigate(e.record.route); } }}>{e.record.label}</a> : e.record.label}</>}
                 {e.summary && e.kind !== 'audit' && <p className="muted small">{e.summary}</p>}
@@ -149,7 +150,7 @@ export function EventList({ data, query, filters, setFilters, withRecord = false
               </li>
             ))}
           </ol>
-          {data.total > data.rows.length + (filters.offset ?? 0) && <div className="actions"><button type="button" className="btn" onClick={() => setFilters({ ...filters, limit: (filters.limit ?? 50) + 50 })}>{t('collabTabs.showMore')}</button></div>}
+          {!paged && data.total > data.rows.length + (filters.offset ?? 0) && <div className="actions"><button type="button" className="btn" onClick={() => setFilters({ ...filters, limit: (filters.limit ?? 50) + 50 })}>{t('collabTabs.showMore')}</button></div>}
         </>
       )}
     </div>
