@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './ApprovalMatrixPage.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useCreateMatrix, useMatrixList } from '../../platform/workflow/api.js';
@@ -17,7 +18,7 @@ export default function ApprovalMatrixPage({ session }) {
   usePageTitle(tt('approvalMatrix.approvalMatrix'));
   const [filters, setFilters] = useState({ docType: '', status: '', scopeType: '', q: '' });
   const [page, setPage] = useState(1);
-  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(null);
   const list = useMatrixList({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
   const create = useCreateMatrix();
   const canManage = can(session, 'eng.matrix.manage');
@@ -25,29 +26,42 @@ export default function ApprovalMatrixPage({ session }) {
   if (list.error?.status === 403) return <NoPermission what="the approval matrix" permission="eng.matrix.view" />;
   const data = list.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
-  const draft = (docType) => create.mutate({ docType }, { onSuccess: (m) => navigateTo(`/admin/approval-matrix/editor?id=${m.id}`, { force: true }), onError: (e) => setError(errorInfo(e)) });
+  const draft = (docType) => {
+    if (!docType) {
+      setAttempt(null);
+      create.reset();
+      return;
+    }
+    const next = attempt?.docType === docType ? attempt : { docType, key: crypto.randomUUID() };
+    setAttempt(next);
+    create.mutate(next, { onSuccess: (matrix) => navigateTo(`/admin/approval-matrix/editor?id=${matrix.id}`, { force: true }) });
+  };
+  const error = create.error && errorInfo(create.error);
+  const docTypes = data?.docTypes ?? (filters.docType ? [{ docType: filters.docType, label: filters.docType }] : []);
   return (
     <section aria-labelledby="am-title" data-testid="approval-matrix">
       <PageHeader id="am-title" title={tt('approvalMatrix.approvalMatrix')} subtitle={tt('approvalMatrix.whoApprovesEachKind')} />
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-      {list.isPending && <Skeleton label={tt('approvalMatrix.loadingTheMatrix')} rows={4} />}
+      {(list.isPending || list.isPlaceholderData) && <Skeleton label={tt('approvalMatrix.loadingTheMatrix')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('approvalMatrix.theMatrixCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
-      {data && (
+      <form className="srch-form" role="search" aria-label={tt('approvalMatrix.filterTheMatrix')} onSubmit={(e) => e.preventDefault()}>
+        <label className="field"><span>{tt('approvalMatrix.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('approvalMatrix.allDocumentTypes')}</option>{docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
+        <label className="field"><span>{tt('approvalMatrix.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('approvalMatrix.anyStatus')}</option>{Object.entries(DEF_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('approvalMatrix.appliesTo')}</span><select value={filters.scopeType} onChange={(e) => set({ scopeType: e.target.value })}><option value="">{tt('approvalMatrix.anywhere')}</option>{Object.entries(SCOPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('approvalMatrix.name')}</span><input type="search" maxLength={80} value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
+        {Object.values(filters).some(Boolean) && <button type="button" className="btn" onClick={() => { setFilters({ docType: '', status: '', scopeType: '', q: '' }); setPage(1); }}>{tt('approvalMatrix.clearFilters')}</button>}
+      </form>
+      {data && canManage && (
+        <div className="srch-tools">
+          <label className="field"><span>{tt('approvalMatrix.makeANewVersion')}</span>
+            <select value={attempt?.docType ?? ''} disabled={create.isPending} data-testid="am-new" onChange={(e) => draft(e.target.value)}><option value="">{tt('approvalMatrix.chooseADocumentType')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
+          {create.isPending && <span role="status">{tt('workflowDefinitions.creatingDraft')}</span>}
+          {create.isError && attempt && <button className="btn" type="button" onClick={() => draft(attempt.docType)}>{tt('workflowDefinitions.retryDraft')}</button>}
+        </div>
+      )}
+      {data && !list.isPlaceholderData && !list.isError && (
         <>
-          <form className="srch-form" role="search" aria-label={tt('approvalMatrix.filterTheMatrix')} onSubmit={(e) => e.preventDefault()}>
-            <label className="field"><span>{tt('approvalMatrix.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('approvalMatrix.allDocumentTypes')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
-            <label className="field"><span>{tt('approvalMatrix.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('approvalMatrix.anyStatus')}</option>{Object.entries(DEF_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label className="field"><span>{tt('approvalMatrix.appliesTo')}</span><select value={filters.scopeType} onChange={(e) => set({ scopeType: e.target.value })}><option value="">{tt('approvalMatrix.anywhere')}</option>{Object.entries(SCOPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label className="field"><span>{tt('approvalMatrix.name')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-            {Object.values(filters).some(Boolean) && <button type="button" className="btn" onClick={() => { setFilters({ docType: '', status: '', scopeType: '', q: '' }); setPage(1); }}>{tt('approvalMatrix.clearFilters')}</button>}
-          </form>
-          {canManage && (
-            <div className="srch-tools">
-              <label className="field"><span>{tt('approvalMatrix.makeANewVersion')}</span>
-                <select value="" disabled={create.isPending} data-testid="am-new" onChange={(e) => e.target.value && draft(e.target.value)}><option value="">{tt('approvalMatrix.chooseADocumentType')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
-            </div>
-          )}
-          {data.rows.length === 0 ? <EmptyState title={tt('approvalMatrix.noMatrixMatches')} message="Change the filters above." action={{ label: 'Clear filters', onClick: () => setFilters({ docType: '', status: '', scopeType: '', q: '' }) }} /> : (
+          {data.rows.length === 0 ? <EmptyState title={tt('approvalMatrix.noMatrixMatches')} message="Change the filters above." action={{ label: 'Clear filters', onClick: () => set({ docType: '', status: '', scopeType: '', q: '' }) }} /> : (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('approvalMatrix.matrixVersions')}>
               <table className="grid">
                 <thead><tr><th>{tt('approvalMatrix.documentType')}</th><th>{tt('approvalMatrix.appliesTo')}</th><th className="num">{tt('approvalMatrix.version')}</th><th>{tt('approvalMatrix.status')}</th><th>{tt('approvalMatrix.effectiveFrom')}</th><th>{tt('approvalMatrix.effectiveTo')}</th><th className="num">{tt('approvalMatrix.rules')}</th><th><span className="sr-only">{tt('approvalMatrix.actions')}</span></th></tr></thead>

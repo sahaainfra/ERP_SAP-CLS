@@ -50,7 +50,7 @@ export const useMatrixList = (filters) => useQuery({ queryKey: [...KEY, 'matrix'
 export const useMatrix = (id) => useQuery({ queryKey: [...KEY, 'matrix', 'one', id], queryFn: () => unwrap(api.get(`${W}/matrix/${id}`)), enabled: Boolean(id), retry: false });
 export const useMatrixCompare = (a, b) => useQuery({ queryKey: [...KEY, 'matrix', 'compare', a, b], queryFn: () => unwrap(api.get(`${W}/matrix/${a}/compare/${b}`)), enabled: Boolean(a && b && a !== b), retry: false });
 export const useMatrixHistory = (docType) => useQuery({ queryKey: [...KEY, 'matrix', 'history', docType], queryFn: () => unwrap(api.get(`${W}/matrix/history/${encodeURIComponent(docType)}`)), enabled: Boolean(docType), retry: false });
-export const useCreateMatrix = () => useWrite((body) => unwrap(api.post(`${W}/matrix`, body, idem())));
+export const useCreateMatrix = () => useWrite(({ key, ...body }) => unwrap(api.post(`${W}/matrix`, body, key ? { headers: { 'idempotency-key': key } } : idem())));
 export const useSaveMatrix = () => useWrite(({ id, ...body }) => unwrap(api.put(`${W}/matrix/${id}`, body, idem())));
 export const useDeleteMatrix = () => useWrite((id) => unwrap(api.delete(`${W}/matrix/${id}`, idem())));
 export const useActivateMatrix = () => useWrite(({ id, effectiveFrom }) => unwrap(api.post(`${W}/matrix/${id}/activate`, { effectiveFrom }, idem())));

@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
@@ -210,4 +212,71 @@ test('AC-04 who sees what: an employee without the right gets the no-permission 
   await expect(sk.getByText(/not allowed|permission/i).first()).toBeVisible();
   const aud = await as(browser, info, c, 'AUD', 'e2e-audm', '/admin/approval-matrix');
   await expect(aud.getByTestId('am-new')).toHaveCount(0);
+});
+
+test('P073 filters and reads a matrix version at three viewport sizes', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Sets each viewport explicitly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'MX73');
+  const page = await as(browser, info, c, 'SYSADM', 'matrix-maker', '/admin/approval-matrix');
+  const filters = page.getByRole('search', { name: 'Filter the matrix' });
+  await filters.getByLabel('Document type').selectOption('PAY');
+  await expect(page.getByRole('region', { name: 'Matrix versions' })).toContainText('Payment release');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    const select = page.getByTestId('am-new');
+    await select.focus();
+    await expect(select).toBeFocused();
+    expect((await select.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+    const findings = await page.getByTestId('approval-matrix').evaluate(async element => {
+      const scan = await window.axe.run(element, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return scan.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+    });
+    expect(findings).toEqual([]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (process.env.MATRIX_CAPTURE) await page.screenshot({ path: `audit-reports/p073/${process.env.MATRIX_CAPTURE}-${width}.png` });
+  }
+  await filters.getByLabel('Name').fill('absent-matrix-073');
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+
+  const version = page.getByTestId('am-new');
+  const drafts = () => api(request, c, 'SYSADM', 'matrix-maker', 'get', '/workflow/matrix?status=DRAFT&docType=PAY');
+  expect((await drafts()).total).toBe(0);
+  await version.selectOption('SWO');
+  await expect(page.getByRole('alert')).toContainText('reference only');
+  await expect(version).toHaveValue('SWO');
+  const url = '**/api/v1/workflow/matrix';
+  let savedId;
+  await page.route(url, async route => {
+    const saved = await route.fetch();
+    expect(saved.status()).toBe(201);
+    savedId = (await saved.json()).data.id;
+    await route.fulfill({ status: 503, json: { error: { message: 'Response lost' } } });
+  }, { times: 1 });
+  await version.selectOption('PAY');
+  await expect(page.getByRole('alert')).toContainText('HTTP 503');
+  await expect(version).toHaveValue('PAY');
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page).toHaveURL(u => u.pathname === '/admin/approval-matrix/editor' && u.searchParams.get('id') === String(savedId));
+  expect((await drafts()).total).toBe(1);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/admin/approval-matrix"]').first().click();
+  await expect(page.getByTestId('approval-matrix')).toBeVisible();
+  const filterPath = '**/workflow/matrix?*q=absent-073*';
+  await page.route(filterPath, route => route.fulfill({ status: 503, json: { error: { message: 'Temporary read failure' } } }));
+  await filters.getByLabel('Name').fill('absent-073');
+  await expect(page.getByTestId('error-state')).toBeVisible();
+  await expect(filters.getByLabel('Name')).toHaveValue('absent-073');
+  await page.unroute(filterPath);
+  await page.getByTestId('error-state').getByRole('button').click();
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+  const off = await request.patch('/api/v1/core/feature-flags/ff.eng.p0402', {
+    headers: H('SYSADM', c, 'matrix-maker'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify matrix availability' },
+  });
+  expect(off.ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
 });
