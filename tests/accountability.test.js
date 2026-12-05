@@ -174,6 +174,10 @@ test('T-02 FR-03 FR-04 FR-05 the ledger receives entries from the workflow, from
   assert.ok(mine.responsibilities.some((x) => x.processCode === 'SAMPLE_DOC' && x.raci === 'A'));
   assert.equal(mine.recent.length >= 3, true);
   assert.equal(mine.score.onTimePct, 100);
+  const outsidePeriod = (await api.call('GET', `${A}/me?from=2099-01-01`, pm)).json.data;
+  assert.equal(outsidePeriod.recent.length, 0);
+  assert.equal(outsidePeriod.score.actions, 0);
+  assert.ok(outsidePeriod.projects.some(p => p.id === project));
   assert.equal((await api.call('GET', `${A}/me`, sk)).json.data.recent.length, 0);
   // overdue: a task of mine past its time
   const d4 = await make('Bricks');
@@ -181,6 +185,8 @@ test('T-02 FR-03 FR-04 FR-05 the ledger receives entries from the workflow, from
   workflowOf(api.db).setClock(() => new Date(Date.now() + 40 * 86_400_000));
   const over = (await api.call('GET', `${A}/me`, pm)).json.data.overdue;
   assert.ok(over.some((x) => x.title.includes(d4.docNo)));
+  const elsewhere = (await api.call('GET', `${A}/me?projectId=${project + 1000}`, pm)).json.data;
+  assert.equal(elsewhere.overdue.length, 0);
   workflowOf(api.db).setClock(() => new Date());
   assert.ok(w4);
   await api.close();

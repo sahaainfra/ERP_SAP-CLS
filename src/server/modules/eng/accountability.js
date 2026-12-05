@@ -376,16 +376,21 @@ export function createAccountabilityService({ db, engine }) {
     const roles = (actor.roles ?? []).filter(Boolean);
     const params = [actor.companyId, actor.user, t, t];
     const roleSql = roles.length ? ` OR a.role_code IN (${roles.map(() => '?').join(',')})` : '';
-    const rows = db.prepare(`SELECT a.* FROM acc_raci_assignments a WHERE a.company_id = ? AND a.status = 'ACTIVE' AND a.is_active = 1 AND a.effective_from <= ? AND (a.effective_to IS NULL OR a.effective_to >= ?) AND (a.user_id = ?${roleSql}) ORDER BY a.process_code, a.scope_type, a.scope_id`).all(params[0], t, t, ...[params[1]], ...roles)
-      .filter((r) => !q.projectId || (r.scope_type === 'PROJECT' && r.scope_id === q.projectId) || r.scope_type === 'COMPANY');
+    const assignments = db.prepare(`SELECT a.* FROM acc_raci_assignments a WHERE a.company_id = ? AND a.status = 'ACTIVE' AND a.is_active = 1 AND a.effective_from <= ? AND (a.effective_to IS NULL OR a.effective_to >= ?) AND (a.user_id = ?${roleSql}) ORDER BY a.process_code, a.scope_type, a.scope_id`).all(params[0], t, t, ...[params[1]], ...roles);
+    const rows = assignments.filter((r) => !q.projectId || (r.scope_type === 'PROJECT' && r.scope_id === q.projectId) || r.scope_type === 'COMPANY');
     const names = new Map(templates(actor.companyId).map((p) => [p.code, p.name]));
     const responsibilities = rows.map((r) => ({ processCode: r.process_code, process: names.get(r.process_code) ?? r.process_code, raci: r.raci, via: r.user_id ? 'you' : `your role ${r.role_code}`, scopeType: r.scope_type, scopeId: r.scope_id, scope: scopeLabel(db, actor.companyId, r.scope_type, r.scope_id), from: r.effective_from }));
-    const overdue = engine.listTasks(actor, { mine: 'assigned', limit: 100 }).rows.filter((x) => x.dueAt && x.dueAt < engine.clock().toISOString())
+    const overdue = engine.listTasks(actor, { mine: 'assigned', projectId: q.projectId, dueBefore: engine.clock().toISOString(), limit: 100 }).rows
       .map((x) => ({ taskId: x.id, title: `${x.instance.docLabel} ${x.instance.docRef ?? x.instance.docId}: ${x.step}`, dueAt: x.dueAt, hoursOverdue: Math.round((Date.parse(engine.clock().toISOString()) - Date.parse(x.dueAt)) / 3_600_000) }));
-    const recent = ledger.list(actor, { user: actor.user, limit: 15, offset: 0, project: q.projectId }).rows;
+    const recent = ledger.list(actor, { user: actor.user, limit: 15, offset: 0, project: q.projectId, from: q.from, to: q.to }).rows;
     const mine = scores.list(actor, { by: 'person', from: q.from, to: q.to, projectId: q.projectId }, { self: true }).rows.find((r) => r.key === actor.user) ?? finish(actor.user, actor.user, empty());
+    const assignedProjects = assignments.filter(r => r.scope_type === 'PROJECT').map(r => r.scope_id);
+    const projects = db.prepare(`SELECT p.id, p.code, p.name FROM org_projects p
+      WHERE p.company_id = ? AND (p.id IN (SELECT value FROM json_each(?)) OR p.id IN (
+        SELECT l.project_id FROM acc_action_ledger l WHERE l.company_id = p.company_id AND l.actor_id = ?
+      )) ORDER BY p.code`).all(actor.companyId, JSON.stringify(assignedProjects), actor.user);
     return { user: actor.user, responsibilities, counts: { responsible: responsibilities.filter((r) => r.raci === 'R').length, accountable: responsibilities.filter((r) => r.raci === 'A').length, consulted: responsibilities.filter((r) => r.raci === 'C').length, informed: responsibilities.filter((r) => r.raci === 'I').length }, overdue, recent, score: mine, note: NOTE,
-      projects: db.prepare('SELECT DISTINCT p.id, p.code, p.name FROM acc_action_ledger l JOIN org_projects p ON p.id = l.project_id WHERE l.company_id = ? AND l.actor_id = ? ORDER BY p.code').all(actor.companyId, actor.user) };
+      projects };
   }
 
   return { raci, ledger, scores, me, templates: (a) => templates(a.companyId), sync: () => acc.sync() };
