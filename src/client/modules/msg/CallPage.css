@@ -1,0 +1,8 @@
+.call-screen :is(button, a.btn) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+.call-screen .call-controls {
+  flex-wrap: wrap;
+}

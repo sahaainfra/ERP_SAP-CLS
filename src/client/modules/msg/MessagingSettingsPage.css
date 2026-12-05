@@ -1,0 +1,19 @@
+[data-testid="messaging-settings"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="messaging-settings"] :is(button, select, input:not([type="checkbox"]), textarea) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="messaging-settings"] .field-inline {
+  min-height: var(--erp-target-min);
+  align-items: center;
+}
+
+[data-testid="messaging-settings"] input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}

@@ -8,7 +8,7 @@ import { store } from './store.js';
 
 // The browser side of secure messaging (part 05.03): set up this device, send and receive encrypted messages, check other people's keys. All cryptography is in src/shared/e2e.js (WebCrypto); this file only
 // moves keys, envelopes and messages between that library, the device's store and the API. The server never sees plaintext.
-const idem = () => ({ headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
+const idem = (key) => ({ headers: { 'idempotency-key': key ?? globalThis.crypto.randomUUID() } });
 export const MARKER = 'ERPE2E01';
 export class KeyChangeError extends Error { constructor(changes) { super('The safety number of someone in this conversation changed.'); this.name = 'KeyChangeError'; this.changes = changes; } }
 const scopeOf = (session) => `${session.user}`;
@@ -27,11 +27,12 @@ export const secApi = {
   disappearing: async (id, seconds) => (await api.put(`/sec/conversations/${id}/disappearing`, { seconds }, idem())).data,
   card: async (entity, id) => (await api.get(`/sec/cards?entity=${encodeURIComponent(entity)}&id=${encodeURIComponent(id)}`)).data,
   policy: async () => (await api.get('/sec/policy')).data,
-  propose: async (body) => (await api.post('/sec/policy/changes', body, { headers: { 'idempotency-key': globalThis.crypto.randomUUID() } })).data,
+  // a page passes the same key when it sends the same change again (a lost answer), so the server answers once
+  propose: async (body, key) => (await api.post('/sec/policy/changes', body, idem(key))).data,
   licences: async (f = {}) => (await api.get(`/sec/licences?${new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString()}`)).data,
-  saveLicence: async (b) => (await api.post('/sec/licences', b, idem())).data,
+  saveLicence: async (b, key) => (await api.post('/sec/licences', b, idem(key))).data,
   scan: async () => (await api.post('/sec/licences/scan', {}, idem())).data,
-  review: async (comment) => (await api.post('/sec/licences/reviews', { comment }, idem())).data,
+  review: async (comment, key) => (await api.post('/sec/licences/reviews', { comment }, idem(key))).data,
 };
 
 /** This browser's device record, or null when it has not been set up. */

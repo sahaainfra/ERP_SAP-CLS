@@ -3,8 +3,10 @@ import { EmptyState, ErrorState } from '../../platform/feedback/states.jsx';
 import { callApi } from '../../platform/messages/api.js';
 import { follow } from '../../platform/realtime/socket.js';
 import { navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { useOnline } from '../../platform/device/layout.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import './CallPage.css';
 
 // Call (part 05.02, FR-08): a voice or video call between the people of a conversation, set up directly between browsers (WebRTC) with the company's STUN and TURN servers; the server only passes the messages
 // that set a call up and never sees the sound or the picture. Mute, camera and (on a computer) screen sharing. Calls are never recorded. With an external provider the meeting opens at the provider's address.
@@ -40,6 +42,9 @@ export default function CallPage({ session }) {
   const pending = useRef(new Map());
   const me = session?.user;
   const hangup = useRef(() => {});
+  const [attempt, setAttempt] = useState(0);
+  const [endedIn, setEndedIn] = useState(null);
+  const online = useOnline();
 
   useEffect(() => {
     if (!id) return undefined;
@@ -48,9 +53,16 @@ export default function CallPage({ session }) {
     const setState = (user, patch) => setRemotes((cur) => ({ ...cur, [user]: { ...(cur[user] ?? { name: user, state: 'connecting' }), ...patch } }));
     (async () => {
       let joined;
-      try { joined = await callApi.join(id); } catch (e) { if (!dead) setError(e); return; }
+      try { joined = await callApi.join(id); } catch (e) {
+        if (dead) return;
+        setError(e);
+        // a call that is over still names its conversation, so the way back leads there
+        if (e?.status === 422) callApi.get(id).then((c) => { if (!dead) setEndedIn(c?.conversationId ?? null); }).catch(() => {});
+        return;
+      }
       if (dead) return;
       setInfo(joined);
+      setSecs(0);
       if (joined.joinUrl) return; // an external provider: the meeting is opened from the button
       try { local.current = await navigator.mediaDevices.getUserMedia({ audio: true, video: joined.call.type === 'VIDEO' }); } catch {
         try { local.current = await navigator.mediaDevices.getUserMedia({ audio: true }); setCamOff(true); } catch { setError(new Error('The microphone could not be used. Allow it in the browser and try again.')); return; }
@@ -97,8 +109,10 @@ export default function CallPage({ session }) {
       hangup.current = async () => { for (const peer of pcs.current.keys()) callApi.signal(id, { to: peer, kind: 'bye', data: {} }); off(); stopAll(); try { await callApi.end(id); } catch { /* it ended already */ } };
     })();
     return () => { dead = true; stopAll(); };
-  }, [id, me]);
-  useEffect(() => { const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t); }, []);
+  }, [id, me, attempt]);
+  // the clock starts when the person is in the call, not while the page connects
+  const inCall = Boolean(info) && !info.joinUrl && !over;
+  useEffect(() => { if (!inCall) return undefined; const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t); }, [inCall]);
 
   const toggleMute = () => { local.current?.getAudioTracks().forEach((t) => { t.enabled = muted; }); setMuted(!muted); };
   const toggleCam = () => { local.current?.getVideoTracks().forEach((t) => { t.enabled = camOff; }); setCamOff(!camOff); };
@@ -114,12 +128,27 @@ export default function CallPage({ session }) {
   };
   const leave = async () => { await hangup.current(); navigateTo(info ? `/collab/messages?c=${info.call.conversationId}` : '/collab/messages', { force: true }); };
 
-  if (!id) return <EmptyState title={tt('call.noCall')} message="Start a call from a conversation, or answer one that is ringing." action={{ label: 'Open Messages', onClick: () => navigateTo('/collab/messages') }} />;
-  if (error) return <section data-testid="call-error"><PageHeader title={tt('call.call')} /><ErrorState error={error} onRetry={() => window.location.reload()} /></section>;
+  const convId = info?.call.conversationId ?? endedIn;
+  const back = () => navigateTo(convId ? `/collab/messages?c=${convId}` : '/collab/messages');
+  if (!id || error) {
+    // a call that is over, or one the person is not part of, cannot be retried; a lost connection can, without reloading the page
+    const ended = error?.status === 422;
+    const outside = error?.status === 403 || error?.status === 404;
+    return (
+      <section aria-labelledby="call-title" className="call-screen" data-testid={error ? 'call-error' : 'call-none'} data-reason={ended ? 'ended' : outside ? 'outside' : error ? 'failed' : 'none'}>
+        <PageHeader id="call-title" title={tt('call.call')} />
+        {!id && <EmptyState title={tt('call.noCall')} message={tt('call.noCallMessage')} action={{ label: tt('call.openMessages'), onClick: () => navigateTo('/collab/messages') }} />}
+        {ended && <EmptyState title={tt('call.notAvailable')} message={error.message} action={{ label: tt('call.openMessages'), onClick: back }} />}
+        {outside && <EmptyState title={tt('call.notYourCall')} message={tt('call.notYourCallMessage')} action={{ label: tt('call.openMessages'), onClick: back }} />}
+        {error && !ended && !outside && <ErrorState error={error} onRetry={() => { setError(null); setInfo(null); setAttempt((n) => n + 1); }} />}
+      </section>
+    );
+  }
   const video = info?.call.type === 'VIDEO';
   return (
     <section aria-labelledby="call-title" className="call-screen" data-testid="call-screen" data-over={over}>
       <PageHeader id="call-title" title={video ? tt('call.videoCall') : tt('call.voiceCall')} />
+      {!online && <p role="alert" className="notice is-warning" data-testid="call-offline">{tt('call.offline')}</p>}
       {!info && <p className="muted" role="status">{tt('call.connecting')}</p>}
       {over && <p role="status" className="notice" data-testid="call-over">{tt('call.theCallIsOver')}{' '}<button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${info.call.conversationId}`, { force: true })}>{tt('call.backToTheConversation')}</button></p>}
       {info?.joinUrl && <p><a className="btn btn-primary btn-large" href={info.joinUrl} target="_blank" rel="noopener noreferrer" data-testid="call-external">{tt('call.openTheMeeting')}</a> <span className="muted small">{tt('call.atYourCompanyS')}</span></p>}

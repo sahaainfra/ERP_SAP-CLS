@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDateTime } from '../../platform/format.js';
 import { acceptKeys, ensureDevice, localDevice, numberFor, secApi } from '../../platform/secure/engine.js';
 import { Field, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import './SafetyNumberPage.css';
 
 // Safety Number Verification (part 05.03, section 7.2, FR-04): the 60 digits two people compare to be sure nobody sits between them, whether this device trusts the keys it has seen, a warning when they changed,
 // and the person's own devices (a lost one is revoked here, BR-02). The number changes when either person adds or revokes a device.
@@ -17,11 +18,18 @@ function Peer({ session, user, onDone }) {
   const t = useT('msg');
   const q = useQuery({ queryKey: ['sec', 'number', user], queryFn: () => numberFor(session, user), retry: false });
   const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [done, setDone] = useState('');
   if (q.isPending) return <Skeleton label={`Working out the safety number with ${user}`} rows={2} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const n = q.data;
   const entered = typed.replace(/\D/g, '');
-  const mark = async (verified) => { await acceptKeys(session, user, n.theirs, verified); await q.refetch(); onDone?.(); };
+  // the trust is kept on this device, so it is confirmed as soon as it is stored; the number is read again in the background (with no connection, when it returns). A failed save says so.
+  const mark = async (verified) => {
+    setBusy(true); setError(null); setDone('');
+    try { await acceptKeys(session, user, n.theirs, verified); setDone(verified ? t('safetyNumber.verifiedNotice') : t('safetyNumber.acceptedNotice')); q.refetch(); onDone?.(); } catch (e) { setError(errorInfo(e).form || t('safetyNumber.notSaved')); } finally { setBusy(false); }
+  };
   return (
     <section className="card" aria-labelledby={`sn-${user}`} data-testid="safety-peer">
       <h2 id={`sn-${user}`}>{t('safetyNumber.with')}{' '}{n.name ?? user}</h2>
@@ -32,9 +40,11 @@ function Peer({ session, user, onDone }) {
       <Field label={t('safetyNumber.typeTheNumberThey')} name="typed" error={null}><input inputMode="numeric" value={typed} onChange={(e) => setTyped(e.target.value)} data-testid="safety-typed" /></Field>
       {entered.length > 0 && <p role="status" data-testid="safety-match">{entered === n.digits ? t('safetyNumber.itMatches') : entered.length < 60 ? t('safetyNumber.keepTyping') : t('safetyNumber.itDoesNotMatch')}</p>}
       <p className="muted small">{t('safetyNumber.theirDevices')}{' '}{n.devices.map((d) => `#${d.deviceNo} ${d.fingerprint.slice(0, 8)}…`).join(', ') || t('safetyNumber.none')}</p>
+      {error && <p className="field-error" role="alert" data-testid="safety-error">{error}</p>}
+      {done && <p className="notice" role="status" data-testid="safety-done">{done}</p>}
       <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={() => mark(true)} disabled={n.state === 'same' && n.stored?.verified} data-testid="safety-verify">{t('safetyNumber.markAsVerified')}</button>
-        {n.state === 'changed' && <button type="button" className="btn" onClick={() => mark(false)} data-testid="safety-accept">{t('safetyNumber.acceptTheNewKeys')}</button>}
+        <button type="button" className="btn btn-primary" onClick={() => mark(true)} disabled={busy || (n.state === 'same' && n.stored?.verified)} aria-busy={busy} data-testid="safety-verify">{t('safetyNumber.markAsVerified')}</button>
+        {n.state === 'changed' && <button type="button" className="btn" onClick={() => mark(false)} disabled={busy} data-testid="safety-accept">{t('safetyNumber.acceptTheNewKeys')}</button>}
       </div>
     </section>
   );
@@ -73,12 +83,20 @@ export default function SafetyNumberPage({ session }) {
   const one = param('u');
   const d = useQuery({ queryKey: ['sec', 'details', conv], queryFn: () => secApi.details(conv), enabled: Boolean(conv), retry: false });
   const [users, setUsers] = useState([]);
-  useEffect(() => { if (one) setUsers([one]); else if (d.data) setUsers(d.data.members.map((m) => m.user).filter((u) => u.toLowerCase() !== session.user.toLowerCase())); }, [one, d.data, session.user]);
+  // never the person themselves: comparing a number with yourself proves nothing
+  const notMe = (u) => u.toLowerCase() !== session.user.toLowerCase();
+  useEffect(() => {
+    const other = (u) => u.toLowerCase() !== session.user.toLowerCase();
+    if (one) setUsers([one].filter(other)); else if (d.data) setUsers(d.data.members.map((m) => m.user).filter(other));
+  }, [one, d.data, session.user]);
+  const outside = d.error?.status === 403 || d.error?.status === 404;
   return (
     <section aria-labelledby="sv-title" data-testid="safety-page">
       <PageHeader id="sv-title" title={t('safetyNumber.safetyNumberVerification')} />
       {!conv && !one && <p className="muted">{t('safetyNumber.openASecureConversation')}{' '}<strong>{t('safetyNumber.safetyNumber')}</strong>{' '}{t('safetyNumber.toCompareTheNumber')}</p>}
-      {d.isError && <ErrorState error={d.error} onRetry={d.refetch} />}
+      {outside && <EmptyState title={t('safetyNumber.notInConversation')} message={t('safetyNumber.notInConversationMessage')} />}
+      {d.isError && !outside && <ErrorState error={d.error} onRetry={d.refetch} />}
+      {one && !notMe(one) && <p className="muted" data-testid="safety-self">{t('safetyNumber.yourself')}</p>}
       {d.isPending && conv && <Skeleton label={t('safetyNumber.loadingTheConversation')} rows={2} />}
       {users.map((u) => <Peer key={u} session={session} user={u} />)}
       <MyDevices session={session} />

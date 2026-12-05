@@ -1,0 +1,46 @@
+[data-testid="licence-register"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="licence-register"] :is(button, select, input:not([type="checkbox"]), textarea) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="licence-register"] .field-inline {
+  min-height: var(--erp-target-min);
+  align-items: center;
+}
+
+[data-testid="licence-register"] input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+[data-testid="licence-register"] .lr-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.5rem;
+  margin-block: .75rem;
+}
+
+[data-testid="licence-register"] .lr-results-title {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+[data-testid="licence-register"] input[readonly] {
+  background: var(--erp-color-bg-surface-sunken);
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="licence-register"] .lr-filters .field {
+    flex: 1 1 100%;
+  }
+
+  [data-testid="licence-register"] .lr-filters :is(input, select, button) {
+    width: 100%;
+  }
+}

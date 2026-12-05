@@ -351,6 +351,8 @@ export default {
   "chat.show": "दिखाएँ",
   "chat.loadingConversations": "बातचीत लोड हो रही हैं",
   "chat.noConversationMatches": "कोई बातचीत मेल नहीं खाती",
+  "chat.totals": "आपकी {all} बातचीत, {unread} में अपठित संदेश।",
+  "chat.firstShown": "{total} में से {shown} सबसे हाल की दिखाई गई हैं; बाकी के लिए खोजें।",
   "chat.noConversationsYet": "अभी कोई बातचीत नहीं",
   "chat.startOneWithThe": "\"नया\" बटन से एक शुरू करें: एक व्यक्ति, एक समूह, एक परियोजना या एक रिकॉर्ड।",
   "chat.tryAnotherFilter": "दूसरा फ़िल्टर आज़माएँ।",

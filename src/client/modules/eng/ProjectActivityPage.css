@@ -1,0 +1,59 @@
+.project-activity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-activity :is(button, select, input) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+.project-activity .op-timeline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
+
+.project-activity .paf-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.5rem;
+  margin-block: .75rem;
+}
+
+.project-activity .paf-results-title {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.project-activity .paf-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: 0;
+}
+
+.project-activity .paf-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+.project-activity .paf-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.project-activity .col-filters {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 37.5rem) {
+  .project-activity .col-filters .field {
+    flex: 1 1 100%;
+  }
+
+  .project-activity .col-filters input {
+    width: 100%;
+  }
+}

@@ -4,7 +4,7 @@ import { api } from '../api/index.js';
 
 // Data hooks of the workflow engine (part 04.01).
 const unwrap = async (p) => (await p).data;
-const idem = () => ({ headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
+const idem = (key) => ({ headers: { 'idempotency-key': key ?? globalThis.crypto.randomUUID() } });
 const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null).map(([k, v]) => [k, String(v)])).toString();
 const KEY = ['workflow'];
 const W = '/workflow';
@@ -41,10 +41,11 @@ const useEng = (fn) => {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: ['eng'] }); qc.invalidateQueries({ queryKey: KEY }); } });
 };
-export const useCreateSampleDoc = () => useEng((body) => unwrap(api.post(E, body, idem())));
-export const useUpdateSampleDoc = () => useEng(({ id, ...body }) => unwrap(api.put(`${E}/${id}`, body, idem())));
-export const useSubmitSampleDoc = () => useEng(({ id, ...body }) => unwrap(api.post(`${E}/${id}/submit`, body, idem())));
-export const useAmendSampleDoc = () => useEng((id) => unwrap(api.post(`${E}/${id}/amend`, {}, idem())));
+// `key` (optional): the page keeps one idempotency key for an attempt, so pressing the button again after a lost answer gets the first answer back instead of a second document
+export const useCreateSampleDoc = () => useEng(({ key, ...body }) => unwrap(api.post(E, body, idem(key))));
+export const useUpdateSampleDoc = () => useEng(({ id, key, ...body }) => unwrap(api.put(`${E}/${id}`, body, idem(key))));
+export const useSubmitSampleDoc = () => useEng(({ id, key, ...body }) => unwrap(api.post(`${E}/${id}/submit`, body, idem(key))));
+export const useAmendSampleDoc = () => useEng((arg) => { const { id, key } = typeof arg === 'object' ? arg : { id: arg }; return unwrap(api.post(`${E}/${id}/amend`, {}, idem(key))); });
 
 // Part 04.02: the approval matrix, authority limits, delegations, escalation paths and SLA settings.
 export const useMatrixList = (filters) => useQuery({ queryKey: [...KEY, 'matrix', 'list', filters], queryFn: () => unwrap(api.get(`${W}/matrix?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
