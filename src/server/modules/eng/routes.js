@@ -64,7 +64,11 @@ export function workflowRoutes({ engine, definitions, monitorFile, matrix, limit
   r.get('/authority-limits', (req, res) => ok(res, limits.grid(req.actor)));
   r.get('/authority-limits/history', (req, res) => ok(res, limits.history(req.actor, parseLimitHistory(req.query))));
   r.post('/authority-limits/changes', idempotentRequired, (req, res) => ok(res, limits.propose(req.actor, parseLimitChanges(req.body)), 202));
-  r.get('/delegations', (req, res) => ok(res, delegations.list(req.actor, parseDelegationQuery(req.query))));
+  r.get('/delegations', (req, res) => {
+    const { includeDocTypes, ...filters } = parseDelegationQuery(req.query);
+    const list = delegations.list(req.actor, filters);
+    ok(res, includeDocTypes ? { ...list, docTypes: matrix.docTypes() } : list);
+  });
   r.post('/delegations', idempotentRequired, (req, res) => ok(res, delegations.create(req.actor, parseDelegation(req.body)), 201));
   r.get('/delegations/:id', (req, res) => ok(res, delegations.get(req.actor, parseId(req.params.id))));
   r.post('/delegations/:id/revoke', idempotent, (req, res) => ok(res, delegations.revoke(req.actor, parseId(req.params.id), parseRevoke(req.body))));

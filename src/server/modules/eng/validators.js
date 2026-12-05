@@ -86,7 +86,7 @@ export const parseLimitChanges = (b) => parse(z.object({
   effectiveFrom: date, reason: text(500).min(5),
 }).strict(), b);
 export const parseLimitHistory = (q) => parse(z.object({ docType: docTypeCode.optional(), role: z.string().max(20).optional(), limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).strict(), q);
-export const parseDelegationQuery = (q) => parse(z.object({ scope: z.enum(['mine', 'all']).default('mine'), status: z.enum(['PENDING', 'ACTIVE', 'REVOKED', 'REJECTED']).optional(), limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0) }).strict(), q);
+export const parseDelegationQuery = (q) => parse(z.object({ includeDocTypes: z.literal('true').optional(), scope: z.enum(['mine', 'all']).default('mine'), status: z.enum(['PENDING', 'ACTIVE', 'REVOKED', 'REJECTED']).optional(), limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0) }).strict(), q);
 export const parseDelegation = (b) => parse(z.object({
   delegate: text(60).min(2), docTypes: z.array(docTypeCode).max(40).default([]), from: date, to: date, reason: text(500).min(5), maxAmount: z.union([z.string().regex(/^\d{1,13}(\.\d{1,2})?$/), z.number().min(0)]).nullable().optional(), onBehalfOf: text(60).optional(),
 }).strict(), b);

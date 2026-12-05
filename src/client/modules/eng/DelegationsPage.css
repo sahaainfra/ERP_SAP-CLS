@@ -1,0 +1,19 @@
+[data-testid="delegations"] :is(.btn, select, input:not([type="checkbox"]), .check, a) {
+  min-height: max(44px, var(--erp-target-min));
+}
+
+[data-testid="delegations"] :is(.check, a) {
+  display: inline-flex;
+  align-items: center;
+}
+
+[data-testid="delegations"] fieldset {
+  min-inline-size: 0;
+}
+
+.delegation-document-types {
+  max-block-size: 18rem;
+  overflow-y: auto;
+  align-items: start;
+  padding: var(--erp-space-1);
+}

@@ -60,7 +60,7 @@ export const useLimits = () => useQuery({ queryKey: [...KEY, 'limits'], queryFn:
 export const useLimitHistory = (filters) => useQuery({ queryKey: [...KEY, 'limits', 'history', filters], queryFn: () => unwrap(api.get(`${W}/authority-limits/history?${qs(filters)}`)), retry: false });
 export const useProposeLimits = () => useWrite((body) => unwrap(api.post(`${W}/authority-limits/changes`, body, idem())));
 export const useDelegations = (filters) => useQuery({ queryKey: [...KEY, 'delegations', filters], queryFn: () => unwrap(api.get(`${W}/delegations?${qs(filters)}`)), retry: false, placeholderData: (prev) => prev });
-export const useCreateDelegation = () => useWrite((body) => unwrap(api.post(`${W}/delegations`, body, idem())));
+export const useCreateDelegation = () => useWrite(({ key, ...body }) => unwrap(api.post(`${W}/delegations`, body, key ? { headers: { 'idempotency-key': key } } : idem())));
 export const useRevokeDelegation = () => useWrite(({ id, reason }) => unwrap(api.post(`${W}/delegations/${id}/revoke`, { reason }, idem())));
 export const usePaths = () => useQuery({ queryKey: [...KEY, 'paths'], queryFn: () => unwrap(api.get(`${W}/escalation-paths`)), retry: false });
 export const useSla = () => useQuery({ queryKey: [...KEY, 'sla'], queryFn: () => unwrap(api.get(`${W}/sla-settings`)), retry: false });

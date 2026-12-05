@@ -280,3 +280,81 @@ test('P073 filters and reads a matrix version at three viewport sizes', async ({
   await page.reload();
   await expect(page.getByTestId('flag-off')).toBeVisible();
 });
+
+test('P077 delegation form at desktop, tablet and phone sizes', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Sets all three viewport sizes explicitly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'MX77');
+  const page = await as(browser, info, c, 'PM', 'pm-077', '/');
+  const path = '/workflow/delegations';
+  await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+  await expect(page).toHaveURL(new RegExp(path + '$'));
+  await page.reload();
+  await expect(page.getByText('No delegation')).toBeVisible();
+  await page.getByRole('button', { name: 'New delegation' }).first().click();
+  const form = page.getByRole('form', { name: 'New delegation' });
+  const delegate = form.getByLabel('Delegate to (user name)');
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await delegate.focus();
+    await expect(delegate).toBeFocused();
+    await noOverflow(page);
+    expect((await delegate.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+    const violations = await form.evaluate(async element => {
+      const scan = await window.axe.run(element, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return scan.violations.filter(issue => ['serious', 'critical'].includes(issue.impact)).map(issue => issue.id);
+    });
+    expect(violations).toEqual([]);
+    if (process.env.DELEGATION_CAPTURE) await page.screenshot({ path: process.env.DELEGATION_CAPTURE + '-' + width + '.png' });
+  }
+  const submit = form.getByRole('button', { name: 'Delegate', exact: true });
+  await submit.click();
+  expect(await delegate.evaluate(el => el.validity.valueMissing)).toBe(true);
+  await delegate.fill('pm-077');
+  await form.getByLabel('Reason').fill('Cover the payment review');
+  await form.getByRole('checkbox', { name: 'Payment release', exact: true }).check();
+  await submit.click();
+  await expect(form.getByRole('alert')).toContainText('yourself');
+  await delegate.fill('cover-077');
+  const to = form.getByLabel('To', { exact: true });
+  const from = form.getByLabel('From', { exact: true });
+  await from.fill(tomorrow());
+  expect(await to.evaluate(el => el.validity.rangeUnderflow)).toBe(true);
+  await to.fill(tomorrow());
+  let key;
+  const endpoint = '**/api/v1/workflow/delegations';
+  await page.route(endpoint, async route => {
+    key = route.request().headers()['idempotency-key'];
+    const saved = await route.fetch();
+    expect(saved.status()).toBe(201);
+    await route.fulfill({ status: 503, json: { error: { message: 'Response lost' } } });
+  }, { times: 1 });
+  await submit.click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  await expect(delegate).toHaveValue('cover-077');
+  await expect(form.getByRole('checkbox', { name: 'Payment release', exact: true })).toBeChecked();
+  const retry = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/delegations'));
+  await submit.click();
+  expect((await retry).headers()['idempotency-key']).toBe(key);
+  await expect(page.getByTestId('dl-notice')).toContainText('in force');
+  const ownRows = page.locator('[data-testid^="dl-row-"]');
+  await expect(ownRows).toHaveCount(1);
+  await expect(ownRows).toContainText('PAY');
+  await expect(page.getByRole('tab', { name: /Everyone/ })).toHaveCount(0);
+  const other = await as(browser, info, c, 'PM', 'another-pm', path);
+  await expect(other.getByText('No delegation')).toBeVisible();
+  const admin = await as(browser, info, c, 'SYSADM', 'admin-077', path);
+  await admin.getByRole('tab', { name: /Everyone/ }).click();
+  await expect(admin.getByRole('table')).toContainText('cover-077');
+  const denied = await as(browser, info, c, 'EMP', 'employee-077', path);
+  await expect(denied.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(denied)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  const off = await request.patch('/api/v1/core/feature-flags/ff.eng.p0402', {
+    headers: H('SYSADM', c, 'admin-077'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify delegation entry' },
+  });
+  expect(off.ok()).toBeTruthy();
+  await page.reload();
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+});

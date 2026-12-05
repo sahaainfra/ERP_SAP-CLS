@@ -1488,6 +1488,11 @@ paths:
   /api/v1/workflow/delegations:
     get:
       summary: My delegations, or everyone's with scope=all (eng.delegation.admin)
+      parameters:
+        - in: query
+          name: includeDocTypes
+          schema: { type: string, enum: ['true'] }
+          description: Include the document type codes and labels available for delegation.
       responses: { '200': { description: '{ data }' } }
     post:
       summary: Delegate approvals for a period (Idempotency-Key required)
