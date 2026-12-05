@@ -1,5 +1,18 @@
 // English text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "myExports.scope": "Your 50 most recent export jobs in this company, newest first.",
+  "myExports.refresh": "Refresh exports",
+  "myExports.cached": "Offline. Showing the last loaded exports. Reconnect to download.",
+  "myExports.offline": "Reconnect to load your exports.",
+  "myExports.downloading": "Downloading…",
+  "myExports.networkError": "The download was interrupted. Check your connection and try again.",
+  "myExports.serverError": "The server returned HTTP {status}.",
+  "myExports.errorId": "{message} (Correlation ID {id})",
+  "myExports.QUEUED": "Waiting",
+  "myExports.RUNNING": "Being prepared",
+  "myExports.DONE": "Ready",
+  "myExports.FAILED": "Failed",
+  "myExports.EXPIRED": "Expired",
   "pagePatterns.exampleScope": "Worked examples of page components using sample figures.",
   "pagePatterns.chartPeriod": "Billing chart period",
   "pagePatterns.examplePeriod": "April–July · cumulative amounts in ₹ lakh",

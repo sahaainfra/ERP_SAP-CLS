@@ -57,4 +57,17 @@ export function useSampleRequestBulk() {
 }
 /** PACK-10: which selected requests this person may submit or cancel, and why not, before anything runs. */
 export const sampleRequestBulkPreview = (action, ids) => unwrap(api.post('/ui/sample-requests/bulk/preview', { action, ids }));
-export const useMyExports = () => useQuery({ queryKey: ['ui', 'exports'], queryFn: () => unwrap(api.get('/ui/exports')), retry: false, refetchInterval: (q) => ((q.state.data ?? []).some((e) => ['QUEUED', 'RUNNING'].includes(e.status)) ? 3000 : false) });
+export const useMyExports = (scope) => useQuery({
+  queryKey: ['ui', 'exports', scope],
+  queryFn: ({ signal }) => unwrap(api.get('/ui/exports', { signal })),
+  retry: false,
+  staleTime: 0,
+  refetchOnWindowFocus: true,
+  refetchInterval: ({ state }) => {
+    const rows = state.data ?? [];
+    if (rows.some(e => ['QUEUED', 'RUNNING'].includes(e.status))) return 3000;
+    const deadlines = rows.filter(e => e.status === 'DONE' && e.expiresAt).map(e => Date.parse(e.expiresAt)).filter(Number.isFinite);
+    // Refresh when the next file expires, including after the last active job finishes.
+    return deadlines.length ? Math.min(2147483647, Math.max(3000, Math.min(...deadlines) - Date.now())) : false;
+  },
+});

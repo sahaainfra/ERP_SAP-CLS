@@ -143,7 +143,12 @@ export function createExportService({ db, storagePath, jobs, devHeaders = false 
     WHERE id = ? AND username = ? AND (company_id = ? OR company_id IS NULL)
       AND status = 'ACTIVE' AND is_active = 1 AND deleted_at IS NULL`).get(userId, user, companyId);
   const changed = () => forbidden('Your report access changed. Request a new export.');
-  const present = (r) => ({ id: r.id, list: r.list_code, format: r.format, status: r.status, rows: r.rows_written || r.rows_planned, fileName: r.file_name, bytes: r.bytes, error: r.error, createdAt: r.created_at, finishedAt: r.finished_at, expiresAt: r.expires_at, filters: JSON.parse(r.query_json) });
+  const expired = (r) => r.expires_at && r.expires_at <= nowIso();
+  const present = (r) => ({
+    id: r.id, list: r.list_code, format: r.format,
+    status: r.status === 'DONE' && expired(r) ? 'EXPIRED' : r.status,
+    rows: ['DONE', 'EXPIRED'].includes(r.status) ? r.rows_written : r.rows_written || r.rows_planned,
+    fileName: r.file_name, bytes: r.bytes, error: r.error, createdAt: r.created_at, finishedAt: r.finished_at, expiresAt: r.expires_at, filters: JSON.parse(r.query_json) });
 
   /**
    * The export source of a list. Many modules register a source that hands back their list page ({ data, meta }, the first 100 rows)
@@ -334,14 +339,14 @@ export function createExportService({ db, storagePath, jobs, devHeaders = false 
     download(actor, id) {
       const r = service.checkAccess(actor, id);
       if (r.status !== 'DONE') throw unprocessable(r.status === 'FAILED' ? `That export failed: ${r.error}` : 'That export is not ready yet.');
-      if (r.expires_at && r.expires_at < nowIso()) throw unprocessable('That export has expired (exports are kept for 7 days). Export again.');
+      if (expired(r)) throw unprocessable('That export has expired (exports are kept for 7 days). Export again.');
       writeAudit(db, { entity: 'ui_export_jobs', entityId: id, action: 'download', newValues: { list: r.list_code, rows: r.rows_written }, actor: actor.user, companyId: actor.companyId });
       return { buffer: readFileSync(fileOf(r.storage_key)), fileName: r.file_name, contentType: FORMATS[r.format], rows: r.rows_written };
     },
 
     /** Remove expired files (run daily). */
     purge() {
-      const old = db.prepare("SELECT id, storage_key FROM ui_export_jobs WHERE status = 'DONE' AND expires_at < ?").all(nowIso());
+      const old = db.prepare("SELECT id, storage_key FROM ui_export_jobs WHERE status = 'DONE' AND expires_at <= ?").all(nowIso());
       for (const r of old) {
         rmSync(fileOf(r.storage_key), { force: true });
         db.prepare("UPDATE ui_export_jobs SET status = 'EXPIRED', storage_key = NULL, updated_at = ? WHERE id = ?").run(nowIso(), r.id);
