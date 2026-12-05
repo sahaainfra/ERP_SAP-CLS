@@ -1,0 +1,12 @@
+/* P098: every control on the task page is a 44 px target at every width, and long names wrap instead of widening the page. */
+[data-testid="task-page"] :is(button, select, input:not([type="checkbox"])) {
+  min-height: var(--erp-target-min);
+  max-width: 100%;
+}
+[data-testid="task-page"] .actions > a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="task-page"] .chip { display: inline-flex; align-items: center; gap: var(--erp-space-1); margin-inline-end: var(--erp-space-2); }
+[data-testid="task-page"] .btn-small { margin-top: 0; min-width: var(--erp-target-min); }
+[data-testid="task-page"] li > label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+[data-testid="task-page"] [role="tablist"] { flex-wrap: wrap; }
+[data-testid="task-page"] :is(h2, dd, li, p) { overflow-wrap: anywhere; }
+[data-testid="task-details"] form .wf-inline { align-items: flex-start; }

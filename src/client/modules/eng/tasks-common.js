@@ -7,3 +7,7 @@ export const ACTION_LABEL = { accept: 'Accept', start: 'Start', block: 'Mark blo
 export const NEEDS_REASON = ['block', 'reopen', 'cancel'];
 export const BOARD = [['OPEN', 'Open'], ['ACCEPTED', 'Accepted'], ['IN_PROGRESS', 'In progress'], ['BLOCKED', 'Blocked'], ['DONE', 'Done'], ['CLOSED', 'Closed']];
 export const taskLink = (id) => `/tasks/task?id=${id}`;
+/** The filters My Tasks starts with; Team Tasks opens My Tasks on the team view with some of them set (P100). */
+export const TASK_FILTERS = Object.freeze({ status: 'open', priority: '', q: '', overdue: false });
+/** The history state that opens My Tasks on the team's list with these filters, for this session (My Tasks restores it only for the same session scope). */
+export const teamListState = (session, filters) => ({ myTasks: { scope: JSON.stringify([session.companyId, session.user, session.roles]), view: 'team', layout: 'list', filters: { ...TASK_FILTERS, ...filters }, page: 1 } });
