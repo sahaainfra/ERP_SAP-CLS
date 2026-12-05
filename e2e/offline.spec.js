@@ -242,3 +242,109 @@ test('P116 Field Forms validation, recovery, navigation and access', async ({ br
   await expect((await menu(page)).locator('a[href="/field/forms"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('P117 Sync Status totals, filters, failed send and scope', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P117');
+  const { page, context } = await open(browser, info, c, 'SE', 'p117-maker', '/field/forms?form=sample_doc');
+  const errors = watch(page);
+  await expect(page.getByTestId('field-form')).toBeVisible();
+  // the device has the application kept by its service worker, as a phone that opened it before going to site
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 30_000 });
+  // four forms captured with no connection; the server's answers are made deterministic for the first run
+  await context.setOffline(true);
+  const titles = ['P117 deferred', 'P117 refused', 'P117 conflict', 'P117 supervisor'];
+  for (const title of titles) {
+    await page.getByTestId('ff-title').fill(title);
+    await page.getByTestId('ff-amount').fill('100.00');
+    await page.getByTestId('ff-save').click();
+    await expect(page.getByTestId('ff-title')).toHaveValue('');
+  }
+  await expect(page.getByTestId('ff-queue')).toHaveAttribute('data-count', '4');
+  const answer = { 'P117 deferred': ['DEFERRED', null], 'P117 refused': ['REJECTED', 'Amount: above the limit of this site.'], 'P117 conflict': ['CONFLICT', null], 'P117 supervisor': ['NEEDS_CONFIRMATION', null] };
+  await page.route('**/api/v1/off/sync', async (route) => {
+    const body = route.request().postDataJSON();
+    await route.fulfill({ json: { data: { driftMs: 0, driftWarning: null, results: body.commands.map((cmd) => {
+      const [status, error] = answer[cmd.values.title];
+      return { commandId: cmd.id, status, error };
+    }) } } });
+  }, { times: 1 });
+  await page.getByTestId('ff-queue').getByRole('link', { name: 'Sync status' }).click();
+  const report = page.getByTestId('sync-status');
+  await expect(report.getByRole('heading', { name: 'Sync Status', level: 1 })).toBeVisible();
+  await expect(report).toContainText('The queue on this device for p117-maker');
+  await expect(page.getByTestId('ss-offline-hint')).toBeVisible();
+  await expect(page.getByTestId('ss-force')).toBeDisabled();
+  await expect(page.getByTestId('ss-total-waiting-value')).toHaveText('4');
+  await context.setOffline(false);
+  await expect(page.getByTestId('ss-total-waiting-value')).toHaveText('1', { timeout: 30_000 });
+
+  // the totals reconcile with the queue and its rows
+  const totals = {};
+  for (const key of ['waiting', 'photos', 'decide', 'supervisor', 'refused']) totals[key] = Number(await page.getByTestId(`ss-total-${key}-value`).textContent());
+  expect(totals).toEqual({ waiting: 1, photos: 0, decide: 1, supervisor: 1, refused: 1 });
+  await expect(page.getByTestId('ss-count')).toHaveAttribute('data-count', '4');
+  await expect(page.getByTestId('ss-item')).toHaveCount(4);
+  await expect(page.getByTestId('ss-total-other')).toHaveCount(0);
+  await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    await noOverflow(page);
+    await bigEnough(report, 'button:visible, .actions a:visible, .field-status a:visible');
+    expect(await axeScan(report)).toEqual([]);
+    if (process.env.P117_CAPTURE) await page.screenshot({ path: process.env.P117_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // a total filters the list, survives a reload through the address, and an empty total says so
+  await page.getByTestId('ss-total-refused').click();
+  await expect(page.getByTestId('ss-total-refused')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/field\/sync\?show=refused$/);
+  await expect(page.getByTestId('ss-filter')).toContainText('Showing 1 of 4: Refused.');
+  await expect(page.getByTestId('ss-item')).toHaveCount(1);
+  await expect(page.getByTestId('ss-item')).toContainText('above the limit of this site');
+  // opening the page again sends what is waiting by itself (the deferred record); a refused record waits for the person
+  await page.reload();
+  await expect(page.getByTestId('ss-count')).toHaveAttribute('data-count', '3', { timeout: 30_000 });
+  await expect(page.getByTestId('ss-total-waiting-value')).toHaveText('0');
+  await expect(page.getByTestId('ss-total-refused')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('ss-item')).toHaveCount(1);
+  await expect(page.getByTestId('ss-item')).toHaveAttribute('data-status', 'ERROR');
+  await page.getByTestId('ss-total-photos').click();
+  await expect(report.getByTestId('empty-state')).toContainText('Nothing in Saved, photos waiting');
+  await page.getByTestId('ss-total-photos').click();
+  await expect(page.getByTestId('ss-item')).toHaveCount(3);
+  await expect(page).toHaveURL(/\/field\/sync$/);
+
+  // a send that fails is reported as a failure, not as up to date
+  await page.route('**/api/v1/off/sync', (route) => route.abort(), { times: 1 });
+  await page.getByTestId('ss-force').click();
+  await expect(page.getByTestId('ss-error')).toBeVisible();
+  await expect(page.getByTestId('ss-message')).toHaveCount(0);
+  await expect(page.getByTestId('ss-attempt')).toBeVisible();
+  // sending again: the refused record is tried again and reaches the server, the decisions stay on the phone
+  await page.getByTestId('ss-force').click();
+  await expect(page.getByTestId('ss-message')).toHaveText('1 change(s) sent.');
+  await expect(page.getByTestId('ss-error')).toHaveCount(0);
+  await expect(page.getByTestId('ss-count')).toHaveAttribute('data-count', '2');
+  const docs = await api(request, c, 'SE', 'p117-maker', 'get', '/eng/sample-docs');
+  expect(docs.rows.map((d) => d.title).sort()).toEqual(['P117 deferred', 'P117 refused']);
+  expect(errors).toEqual([]);
+
+  // another person sees only their own device queue; an approver has no old work to confirm here
+  for (const [roles, user] of [['EMP', 'p117-employee'], ['PM', 'p117-approver']]) {
+    const other = await open(browser, info, c, roles, user, '/field/sync');
+    await expect(other.page.getByTestId('ss-count')).toHaveAttribute('data-count', '0');
+    await expect(other.page.getByTestId('ss-item')).toHaveCount(0);
+    await expect(other.page.getByTestId('ss-confirm')).toHaveCount(0);
+    if (roles === 'EMP') {
+      await other.page.getByRole('button', { name: 'Open the forms' }).click();
+      await expect(other.page.getByTestId('field-forms')).toBeVisible();
+    }
+  }
+  await api(request, c, 'SYSADM', 'p117-admin', 'patch', '/core/feature-flags/ff.eng.p0415', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify Sync Status access' });
+  await page.goto('/field/sync');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/field/sync"]')).toHaveCount(0);
+});

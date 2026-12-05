@@ -1014,6 +1014,13 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 /* Part 04.15: offline forms, sync status, conflicts */
 .field-form .btn-large, .sync-status .btn-large, .conflict .btn-large { min-height: 3rem; }
 .field-form { max-width: 40rem; }
+/* P116 and P117: the offline pages keep their rules here, in the stylesheet the service worker always has, so they open with no connection */
+.field-forms, .sync-status { min-width: 0; overflow-wrap: anywhere; }
+.field-forms :is(button, select, input, .field-status a, .field-tiles a, .field-tiles .is-disabled), .sync-status :is(button, .actions a, .field-status a) { min-height: 44px; min-width: 44px; }
+.field-forms .field-status a, .sync-status .actions a { display: inline-flex; align-items: center; }
+.field-forms input[type="file"] { max-width: 100%; }
+.sync-status .actions { flex-wrap: wrap; }
+.sync-status .ss-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); }
 .field-tiles .is-disabled { display: flex; flex-direction: column; gap: var(--erp-space-1); align-items: flex-start; padding: var(--erp-space-4); border: 1px dashed var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); color: var(--erp-color-text-muted); }
 .conflict { margin-block-end: var(--erp-space-4); }
 .conflict-field { border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); padding: var(--erp-space-3); margin-block-end: var(--erp-space-3); }

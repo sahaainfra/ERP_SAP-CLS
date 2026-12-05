@@ -10,7 +10,6 @@ import { enqueue, isWaiting, sync, useOffline } from '../../platform/offline/eng
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { CMD_STATUS } from './offline-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import './FieldFormsPage.css';
 
 // Field Forms (Mobile, part 04.15, FR-08): the forms that can be filled in with no connection. The list comes from the registry (what the person may use, and which forms wait for their part); a form is checked with the
 // rules kept on the phone, saved in the encrypted queue and sent when there is a connection. Photos are made smaller and sent after the record.
