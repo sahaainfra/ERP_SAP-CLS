@@ -25,3 +25,5 @@ The standard SUPADM shell below is compared with its tracked Linux reference. Ea
 | high-contrast | [4.69%](themes/controls-exceptions-high-contrast-360.png) | [5.04%](themes/controls-exceptions-high-contrast-768.png) | [2.00%](themes/controls-exceptions-high-contrast-1280.png) |
 
 The production build, typecheck, changed-file lint, UI page inventory and 17 requested service tests passed. The repository-wide design-literal check reports four pre-existing lengths in ApprovalForms.css and DelegationsPage.css. Neither file changed in this work.
+
+Across the three routes, 21 focused device checks passed, including the corrected control-mode selector. Nine axe scans found zero serious or critical WCAG 2.1 A/AA violations in the main content. Two IAM runs covered password/MFA return to Control Points and authenticated navigation to the two related pages. The controls, documents, engineering and route-crawl suites passed 16 checks with two configured skips. The engineering fixture used the same isolated database as its browser server. GitHub's dependency-review action reported that the repository does not support it.
