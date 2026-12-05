@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.11: the template library and editor (a new version of the tax invoice format, checked against the variable catalogue, previewed, sent for approval and approved by
@@ -74,6 +76,7 @@ test('AC-01 AC-02 FR-01 FR-03 BR-01 the library, a new version of the tax invoic
   await expect(sys.getByTestId('preview-page-1')).toBeVisible({ timeout: 30_000 });
   await expect(sys.getByTestId('preview-pages')).toContainText('page(s)');
   await sys.getByLabel('What changed').fill('Our own heading');
+  await expect(sys.getByRole('button', { name: 'Send for approval' })).toBeDisabled();
   await sys.getByRole('button', { name: 'Save draft' }).click();
   await expect(sys.getByTestId('te-notice')).toContainText('Draft saved');
   await sys.getByRole('button', { name: 'Send for approval' }).click();
@@ -140,4 +143,83 @@ test('AC-01 AC-02 AC-03 FR-04 FR-05 FR-06 generate a tax invoice from approved d
   const lib = await as(browser, info, c, 'EMP', 'e2e-emp', '/admin/templates');
   await expect(lib.getByTestId('no-permission')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('P108–P110 administrative forms at three sizes', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises three viewport sizes directly.');
+  test.setTimeout(120_000);
+  const c = await company(request, 'P108');
+  const page = await as(browser, info, c, 'SYSADM', 'fixture-admin', '/admin/document-types');
+  for (const [name, marker] of [['types', 'type-table'], ['library', 'template-table'], ['editor', 'html-editor']]) {
+    if (name === 'library') await page.goto('/admin/templates');
+    if (name === 'editor') await page.getByRole('link', { name: 'TAX_INVOICE_STANDARD', exact: true }).first().click();
+    await expect(page.getByTestId(marker)).toBeVisible();
+    for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await noOverflow(page);
+      const area = page.getByTestId({ types: 'document-types', library: 'template-library', editor: 'template-editor' }[name]);
+      const control = area.locator('button:enabled, input:enabled, select:enabled').first();
+      await control.focus();
+      await expect(control).toBeFocused();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const violations = await area.evaluate(async el => {
+        const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return result.violations.filter(v => ['critical','serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(violations).toEqual([]);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (process.env.FORM_CAPTURE) await page.screenshot({ path: `audit-reports/p108-p110/${process.env.FORM_CAPTURE}-${name}-${width}.png` });
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ['/admin/document-types', '/admin/templates', '/admin/templates/editor']) {
+    await page.goto('/');
+    await (await menu(page)).locator('a[href="' + path + '"]').first().click();
+    await expect(page).toHaveURL(url => url.pathname === path);
+  }
+  await expect(page.getByTestId('template-editor')).toContainText('No template chosen');
+  await page.route('**/doc/config', route => route.fulfill({ status: 503, body: 'Service unavailable' }));
+  await page.goto('/admin/document-types');
+  await expect(page.getByTestId('error-state')).toBeVisible();
+  await page.unroute('**/doc/config');
+  await page.getByTestId('error-state').getByRole('button').click();
+  await expect(page.getByTestId('type-table')).toBeVisible();
+  const reason = page.getByLabel('Reason for the change (at least 5 characters)');
+  await reason.fill('Reason alone');
+  await expect(page.getByRole('button', { name: 'Send for approval' })).toBeDisabled();
+  await page.goto('/admin/templates');
+  const filter = page.getByRole('search').filter({ has: page.getByLabel('Document type') });
+  await filter.getByLabel('Document type').selectOption('TAX_INVOICE');
+  await page.route('**/tpl/templates?**', route => route.fulfill({ status: 503, body: 'Unavailable' }));
+  await filter.getByRole('searchbox').fill('nonexistent-template');
+  await expect(page.getByTestId('error-state')).toBeVisible();
+  await expect(filter.getByLabel('Document type')).toHaveValue('TAX_INVOICE');
+  await page.unroute('**/tpl/templates?**');
+  await page.getByTestId('error-state').getByRole('button').click();
+  await expect(page.getByText('No template', { exact: true })).toBeVisible();
+  await page.goto('/admin/templates/editor?new=1');
+  await page.getByLabel('Document type', { exact: true }).selectOption('TAX_INVOICE');
+  const html = page.getByTestId('html-editor');
+  await expect(html).not.toHaveValue('');
+  await html.fill('');
+  await expect(page.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+  await expect(html).toHaveValue('');
+  const employee = await as(browser, info, c, 'EMP', 'fixture-employee', '/admin/document-types');
+  for (const path of ['/admin/document-types', '/admin/templates', '/admin/templates/editor']) {
+    await employee.goto(path);
+    await expect(employee.getByTestId('no-permission')).toBeVisible();
+  }
+  for (const [flag, paths] of [['ff.eng.p0410', ['/admin/document-types']], ['ff.eng.p0411', ['/admin/templates', '/admin/templates/editor']]]) {
+    const off = await request.patch('/api/v1/core/feature-flags/' + flag, {
+      headers: H('SYSADM', c, 'fixture-admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify form availability' },
+    });
+    expect(off.ok()).toBeTruthy();
+    for (const path of paths) {
+      await page.goto(path);
+      await expect(page.getByTestId('flag-off')).toBeVisible();
+      await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+    }
+  }
 });

@@ -1,5 +1,6 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "templateEditor.saveBeforeApproval": "Save your changes before sending this draft for approval.",
   "workflowMonitor.preparing": "Preparing export…",
   "workflowMonitor.exportFailed": "Export failed. Try the export again.",
   "workflowMonitor.allDates": "All dates",

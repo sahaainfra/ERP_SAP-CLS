@@ -1,3 +1,4 @@
+import './DocumentAdminForms.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -22,6 +23,10 @@ function useDebounced(value, ms) {
 }
 
 export default function TemplateEditorPage({ session }) {
+  return <Editor key={JSON.stringify([session.companyId, session.user, params().get('id'), params().get('new')])} session={session} />;
+}
+
+function Editor({ session }) {
   const tt = useT('eng');
   const id = Number(params().get('id')) || null;
   const isNew = params().get('new') === '1';
@@ -29,7 +34,8 @@ export default function TemplateEditorPage({ session }) {
   const q = useTemplate(id);
   const lib = useTemplates({ limit: 1 });
   const [f, setF] = useState(empty);
-  const [loaded, setLoaded] = useState(null);
+  const [baseline, setBaseline] = useState(null);
+  const seededType = useRef(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
   const [problems, setProblems] = useState(null);
@@ -48,15 +54,19 @@ export default function TemplateEditorPage({ session }) {
   const docTypes = lib.data?.docTypes ?? [];
 
   useEffect(() => {
-    if (q.data && loaded !== q.data.id) {
+    if (q.data && !baseline) {
       const t = q.data;
-      setF({ docType: t.docType, code: t.code, name: t.name, html: t.html, css: t.css, orientation: t.orientation, changeNote: t.changeNote ?? '', effectiveFrom: t.effectiveFrom ?? '', brand: { address: '', phone: '', email: '', footerNote: '', logo: '', ...t.brand } });
-      setLoaded(t.id);
+      const fields = { docType: t.docType, code: t.code, name: t.name, html: t.html, css: t.css, orientation: t.orientation, changeNote: t.changeNote ?? '', effectiveFrom: t.effectiveFrom ?? '', brand: { address: '', phone: '', email: '', footerNote: '', logo: '', ...t.brand } };
+      setF(fields);
+      setBaseline({ fields, version: t.rowVersion });
     }
-  }, [q.data, loaded]);
+  }, [q.data, baseline]);
   // a new template starts from the standard format of its type
   useEffect(() => {
-    if (isNew && cat.data && !f.html && f.docType === cat.data.code) setF((x) => ({ ...x, html: cat.data.standard.html, css: cat.data.standard.css, name: x.name || cat.data.standard.name, code: x.code || `${f.docType}_CUSTOM` }));
+    if (isNew && cat.data && seededType.current !== f.docType && f.docType === cat.data.code) {
+      seededType.current = f.docType;
+      setF((x) => ({ ...x, html: cat.data.standard.html, css: cat.data.standard.css, name: x.name || cat.data.standard.name, code: x.code || `${f.docType}_CUSTOM` }));
+    }
   }, [isNew, cat.data, f.html, f.docType]);
 
   const t = q.data;
@@ -64,10 +74,14 @@ export default function TemplateEditorPage({ session }) {
   const dHtml = useDebounced(f.html, 600);
   const dCss = useDebounced(f.css, 600);
   const dType = f.docType;
-  useEffect(() => {
+  const check = () => {
     if (!dType || !dHtml) return;
-    validate.mutate({ docType: dType, html: dHtml, css: dCss }, { onSuccess: setProblems, onError: () => setProblems(null) });
-  }, [dType, dHtml, dCss]);
+    validate.mutate({ docType: dType, html: dHtml, css: dCss }, {
+      onSuccess: result => setProblems({ ...result, html: dHtml, css: dCss, docType: dType }),
+      onError: () => setProblems(null),
+    });
+  };
+  useEffect(check, [dType, dHtml, dCss]);
 
   const runPreview = async () => {
     setPdf((p) => ({ ...p, busy: true, error: null }));
@@ -77,7 +91,9 @@ export default function TemplateEditorPage({ session }) {
       setPdf((p) => { if (p.url) URL.revokeObjectURL(p.url); return { url: URL.createObjectURL(out.blob), buffer, pages: out.pages, error: null, busy: false }; });
     } catch (e) { setPdf((p) => ({ ...p, busy: false, error: e.message })); }
   };
-  const ready = problems?.ok === true;
+  const ready = problems?.ok === true && problems.html === f.html && problems.css === f.css && problems.docType === f.docType;
+  const dirty = isNew || (baseline && JSON.stringify(f) !== JSON.stringify(baseline.fields));
+  const writing = create.isPending || update.isPending || submit.isPending || discard.isPending;
   const dReady = useDebounced(ready, 800);
   useEffect(() => {
     if (live && dReady && f.docType && f.html) runPreview();
@@ -103,10 +119,11 @@ export default function TemplateEditorPage({ session }) {
   const brand = () => Object.fromEntries(Object.entries(f.brand).filter(([, v]) => v));
   const save = (e) => {
     e?.preventDefault();
+    if (!ready || !editable || !dirty || writing) return;
     setError(null); setNotice('');
     const body = { name: f.name, html: f.html, css: f.css, orientation: f.orientation, brand: brand(), changeNote: f.changeNote || undefined, effectiveFrom: f.effectiveFrom || null };
     if (isNew) create.mutate({ ...body, docType: f.docType, code: f.code }, { onSuccess: (r) => { setNotice('Draft saved.'); navigateTo(templateLink(r.id)); }, onError: (er) => setError(errorInfo(er)) });
-    else update.mutate({ id, ...body, rowVersion: t.rowVersion }, { onSuccess: () => setNotice('Draft saved.'), onError: (er) => setError(errorInfo(er)) });
+    else update.mutate({ id, ...body, rowVersion: baseline.version }, { onSuccess: (r) => { setBaseline({ fields: f, version: r.rowVersion }); setNotice('Draft saved.'); }, onError: (er) => setError(errorInfo(er)) });
   };
   const send = () => { setError(null); submit.mutate(id, { onSuccess: (r) => setNotice(`Sent for approval to the process owner (${r.owner}).`), onError: (er) => setError(errorInfo(er)) }); };
   const newVersion = () => {
@@ -128,7 +145,7 @@ export default function TemplateEditorPage({ session }) {
       {error?.form && <p role="alert" className="error" data-testid="te-error">{error.form}{error.correlationId ? ` (reference ${error.correlationId})` : ''}</p>}
       <div className="tpl-editor">
         <form className="form-grid" onSubmit={save} aria-label={tt('templateEditor.theTemplate')}>
-          <fieldset disabled={!editable} className="form-section">
+          <fieldset disabled={!editable || writing} className="form-section">
             <legend>{tt('templateEditor.theTemplate')}</legend>
             <Field label={tt('templateEditor.documentType')} name="docType" error={error}>
               <select required value={f.docType} disabled={!isNew} onChange={(e) => set({ docType: e.target.value, html: '', css: '', code: '' })}><option value="">{tt('templateEditor.chooseTheDocument')}</option>{docTypes.map((d) => <option key={d.code} value={d.code}>{d.label}</option>)}</select>
@@ -139,7 +156,7 @@ export default function TemplateEditorPage({ session }) {
             <Field label={tt('templateEditor.takesEffectFrom')} name="effectiveFrom" error={error} hint="Leave empty to use it from the day it is approved."><input type="date" value={f.effectiveFrom} onChange={(e) => set({ effectiveFrom: e.target.value })} /></Field>
             <Field label={tt('templateEditor.whatChanged')} name="changeNote" error={error}><input value={f.changeNote} maxLength={500} onChange={(e) => set({ changeNote: e.target.value })} /></Field>
           </fieldset>
-          <fieldset disabled={!editable} className="form-section">
+          <fieldset disabled={!editable || writing} className="form-section">
             <legend>{tt('templateEditor.letterheadOfTheCompany')}</legend>
             <Field label={tt('templateEditor.address')} name="brand.address" error={error}><input value={f.brand.address} maxLength={300} onChange={(e) => setBrand({ address: e.target.value })} /></Field>
             <Field label={tt('templateEditor.phone')} name="brand.phone" error={error}><input value={f.brand.phone} maxLength={40} onChange={(e) => setBrand({ phone: e.target.value })} /></Field>
@@ -151,25 +168,27 @@ export default function TemplateEditorPage({ session }) {
             <h2>{tt('templateEditor.variables')}</h2>
             <p className="muted small">{tt('templateEditor.clickAVariableTo')}{' '}<code>{'{{grandTotal | money}}'}</code>{tt('templateEditor.filters', { FILTERS: FILTERS ?? '' })}.</p>
             <label className="field"><span>{tt('templateEditor.show')}</span><select value={group} onChange={(e) => setGroup(e.target.value)} data-testid="var-group"><option value="">{tt('templateEditor.theDocument')}</option>{Object.entries(cat.data?.groups ?? {}).map(([k, l]) => <option key={k} value={k}>{tt('templateEditor.insideALoop', { l: l ?? '' })}</option>)}</select></label>
-            {group && editable && <button type="button" className="btn btn-small" onClick={() => insert(`{{#each ${group}}}\n\n{{/each}}`)}>{tt('templateEditor.insertALoopOver')}{' '}{cat.data?.groups[group]}</button>}
-            {editable && <button type="button" className="btn btn-small" onClick={() => insert('{{#if variable}}\n\n{{else}}\n\n{{/if}}')}>{tt('templateEditor.insertACondition')}</button>}
+            {group && editable && <button type="button" className="btn btn-small" disabled={writing} onClick={() => insert(`{{#each ${group}}}\n\n{{/each}}`)}>{tt('templateEditor.insertALoopOver')}{' '}{cat.data?.groups[group]}</button>}
+            {editable && <button type="button" className="btn btn-small" disabled={writing} onClick={() => insert('{{#if variable}}\n\n{{else}}\n\n{{/if}}')}>{tt('templateEditor.insertACondition')}</button>}
             {cat.isPending && f.docType && <Skeleton label={tt('templateEditor.loadingTheVariables')} rows={2} />}
-            <ul className="tpl-vars" data-testid="var-list">{vars.map((v) => <li key={v.path}><button type="button" className="btn btn-small" disabled={!editable} title={`${v.label} (${v.type})`} onClick={() => insert(`{{${v.path}}}`)}>{v.path}</button> <span className="muted small">{v.label}</span></li>)}</ul>
+            <ul tabIndex={0} className="tpl-vars" data-testid="var-list">{vars.map((v) => <li key={v.path}><button type="button" className="btn btn-small" disabled={!editable || writing} title={`${v.label} (${v.type})`} onClick={() => insert(`{{${v.path}}}`)}>{v.path}</button> <span className="muted small">{v.label}</span></li>)}</ul>
             {f.docType && vars.length === 0 && !cat.isPending && <p className="muted">{tt('templateEditor.noVariableInThis')}</p>}
           </div>
           <Field label={tt('templateEditor.htmlOfTheTemplate')} name="html" error={error}>
-            <textarea ref={area} className="code-editor" rows="18" spellCheck="false" value={f.html} readOnly={!editable} data-testid="html-editor" onChange={(e) => set({ html: e.target.value })} />
+            <textarea ref={area} className="code-editor" rows="18" spellCheck="false" value={f.html} readOnly={!editable || writing} data-testid="html-editor" onChange={(e) => set({ html: e.target.value })} />
           </Field>
-          <Field label={tt('templateEditor.styleCss')} name="css" error={error}><textarea className="code-editor" rows="8" spellCheck="false" value={f.css} readOnly={!editable} data-testid="css-editor" onChange={(e) => set({ css: e.target.value })} /></Field>
+          <Field label={tt('templateEditor.styleCss')} name="css" error={error}><textarea className="code-editor" rows="8" spellCheck="false" value={f.css} readOnly={!editable || writing} data-testid="css-editor" onChange={(e) => set({ css: e.target.value })} /></Field>
           <div role="status" aria-live="polite" data-testid="check-result">
-            {problems?.ok && <p className="notice">{tt('templateEditor.theTemplatePassesThe', { variablesCount: problems.variables.length ?? '' })}</p>}
+            {validate.isError && <ErrorState error={validate.error} onRetry={check} />}
+            {ready && <p className="notice">{tt('templateEditor.theTemplatePassesThe', { variablesCount: problems.variables.length ?? '' })}</p>}
             {problems && !problems.ok && (<div className="error" role="alert"><p>{tt('templateEditor.problemSWithThe', { problemsCount: problems.problems.length ?? '' })}</p><ul>{problems.problems.slice(0, 20).map((p, i) => <li key={i}>{tt('templateEditor.line', { line: p.line ?? '' })}: {p.message}</li>)}</ul></div>)}
             {problems?.warnings?.length > 0 && <ul className="muted small">{problems.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
           </div>
           <div className="actions">
-            {editable && <button type="submit" className="btn btn-primary" disabled={create.isPending || update.isPending || problems?.ok === false}>{tt('templateEditor.saveDraft')}</button>}
-            {editable && !isNew && <button type="button" className="btn" disabled={submit.isPending || problems?.ok === false} onClick={send}>{tt('templateEditor.sendForApproval')}</button>}
-            {editable && !isNew && <button type="button" className="btn" disabled={discard.isPending} onClick={() => { if (globalThis.confirm('Discard this draft?')) drop(); }}>{tt('templateEditor.discardTheDraft')}</button>}
+            {editable && <button type="submit" className="btn btn-primary" disabled={writing || !ready || !dirty}>{tt('templateEditor.saveDraft')}</button>}
+            {editable && !isNew && dirty && <p className="muted small">{tt('templateEditor.saveBeforeApproval')}</p>}
+            {editable && !isNew && <button type="button" className="btn" disabled={writing || !ready || dirty} onClick={send}>{tt('templateEditor.sendForApproval')}</button>}
+            {editable && !isNew && <button type="button" className="btn" disabled={writing} onClick={() => { if (globalThis.confirm('Discard this draft?')) drop(); }}>{tt('templateEditor.discardTheDraft')}</button>}
             {!isNew && t && !editable && t.canEdit && !['IN_REVIEW'].includes(t.status) && <button type="button" className="btn btn-primary" disabled={create.isPending} onClick={newVersion} data-testid="new-version">{tt('templateEditor.makeANewVersion')}</button>}
             <button type="button" className="btn" onClick={() => navigateTo('/admin/templates')}>{tt('templateEditor.backToTheLibrary')}</button>
           </div>
@@ -183,7 +202,7 @@ export default function TemplateEditorPage({ session }) {
           </div>
           {pdf.busy && <Skeleton label={tt('templateEditor.drawingThePreview')} rows={2} />}
           {pdf.error && <p role="alert" className="error" data-testid="preview-error">{pdf.error}</p>}
-          {pdf.url && <><p className="muted small" data-testid="preview-pages">{tt('templateEditor.pageSWatermarkedPreview', { pages: pdf.pages ?? '' })}{' '}<a href={pdf.url} target="_blank" rel="noopener noreferrer">{tt('templateEditor.openInANew')}</a></p><div className="tpl-frame" data-testid="preview-frame"><PdfPages buffer={pdf.buffer} render={(p) => <img key={p.n} src={p.url} width={p.width} height={p.height} alt={`Page ${p.n} of the preview`} data-testid={`preview-page-${p.n}`} className="tpl-page" />} /></div></>}
+          {pdf.url && <><p className="muted small" data-testid="preview-pages">{tt('templateEditor.pageSWatermarkedPreview', { pages: pdf.pages ?? '' })}{' '}<a href={pdf.url} target="_blank" rel="noopener noreferrer">{tt('templateEditor.openInANew')}</a></p><div tabIndex={0} role="region" aria-label={tt('templateEditor.preview')} className="tpl-frame" data-testid="preview-frame"><PdfPages buffer={pdf.buffer} render={(p) => <img key={p.n} src={p.url} width={p.width} height={p.height} alt={`Page ${p.n} of the preview`} data-testid={`preview-page-${p.n}`} className="tpl-page" />} /></div></>}
           {!pdf.url && !pdf.busy && !pdf.error && <p className="muted">{tt('templateEditor.thePreviewAppearsWhen')}</p>}
           {t?.versions?.length > 1 && (<><h3>{tt('templateEditor.versions')}</h3><ul>{t.versions.map((v) => <li key={v.id}><Link to={templateLink(v.id)}>{tt('templateEditor.version', { version: v.version ?? '' })}</Link> <StatusBadge status={TEMPLATE_STATUS[v.status][0]} label={TEMPLATE_STATUS[v.status][1]} /></li>)}</ul></>)}
         </aside>

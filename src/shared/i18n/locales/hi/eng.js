@@ -1,5 +1,6 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "templateEditor.saveBeforeApproval": "अनुमोदन के लिए भेजने से पहले मसौदे में किए गए बदलाव सहेजें।",
   "workflowMonitor.preparing": "निर्यात तैयार हो रहा है…",
   "workflowMonitor.exportFailed": "निर्यात विफल रहा। फिर से प्रयास करें।",
   "workflowMonitor.allDates": "सभी तारीखें",
