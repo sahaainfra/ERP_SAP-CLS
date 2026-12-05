@@ -1,5 +1,11 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "task.titleTooShort": "कार्य को कम से कम 3 अक्षरों का शीर्षक दें",
+  "task.dueDateCannotBeRemoved": "नियत तारीख हटाई नहीं जा सकती। नई तारीख चुनें।",
+  "task.dueBeforeStart": "नियत तारीख आरंभ तारीख से पहले है।",
+  "task.loadTheLatestVersion": "नवीनतम संस्करण लोड करें",
+  "task.latestVersionLoaded": "नवीनतम संस्करण लोड हो गया है। आपके बदलाव रखे गए हैं; उन्हें जाँचें और फिर से सहेजें।",
+  "task.saving": "सहेजा जा रहा है…",
   "myTasks.countsError": "आपके कार्यों की संख्या लोड नहीं हो सकी",
   "myTasks.exportLimit": "निर्यात में देय तिथि क्रम में पहले 200 मिलान वाले कार्य शामिल हैं।",
   "consentRegister.saved": "सहेजा गया।",

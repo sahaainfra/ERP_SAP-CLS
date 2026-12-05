@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
 import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
@@ -259,4 +260,179 @@ test('P097 personal task scope, Back and export recovery', async ({ browser, req
   await page.reload();
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/tasks"]')).toHaveCount(0);
+});
+
+test('P098 task form, conflicts, duplicates, return and verify, restricted roles', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises three explicit viewports.');
+  test.setTimeout(180000);
+  const c = await company(request, 'P98');
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  for (const [user, role] of [['fixture-pm', 'PM'], ['fixture-se', 'SE'], ['fixture-watch', 'EMP'], ['fixture-other', 'EMP']]) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, user, user, JSON.stringify([role]), user + '@example.invalid');
+  db.close();
+  const task = await api(request, c, 'PM', 'fixture-pm', 'post', '/tsk/tasks', { title: 'Inspect pier 4 rebar', description: 'Check spacing and cover before the pour.', dueDate: ymd(5), priority: 'HIGH', assignees: ['fixture-se'], watchers: ['fixture-watch'], checklist: ['Clean the bars', 'Photograph each layer'], requiresVerification: true });
+  const other = await api(request, c, 'PM', 'fixture-pm', 'post', '/tsk/tasks', { title: 'Order cover blocks', dueDate: ymd(3) });
+  const url = '/tasks/task?id=' + task.id;
+  const page = await as(browser, info, c, 'PM', 'fixture-pm', url);
+  const errors = watch(page);
+  const screen = page.getByTestId('task-page');
+  await expect(page.getByRole('heading', { name: task.taskNo + ': Inspect pier 4 rebar' })).toBeVisible();
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    if (!process.env.P098_BASELINE) {
+      await noOverflow(page);
+      const tab = screen.getByRole('tab', { name: 'Details' });
+      await tab.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(screen.getByRole('tab', { name: /Checklist/ })).toBeFocused();
+      await expect(screen.getByRole('tab', { name: /Checklist/ })).toHaveAttribute('aria-selected', 'true');
+      await expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', await screen.getByRole('tab', { name: /Checklist/ }).getAttribute('id'));
+      await page.keyboard.press('ArrowLeft');
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const small = await screen.locator('button:visible, a.btn:visible').evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent));
+      expect(small).toEqual([]);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await screen.evaluate(async el => {
+        const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return result.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(issues).toEqual([]);
+    }
+    if (process.env.P098_CAPTURE) await page.screenshot({ path: process.env.P098_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  if (process.env.P098_BASELINE) return;
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // the edit opens on Details from any tab; an untouched form saves nothing new and the client refuses invalid values without a request
+  let patches = 0;
+  page.on('request', r => { if (r.method() === 'PATCH' && r.url().includes('/tsk/tasks/')) patches++; });
+  await screen.getByRole('tab', { name: /Checklist/ }).click();
+  await screen.getByRole('button', { name: 'Change the task' }).click();
+  const form = screen.getByRole('form', { name: 'Change the task' });
+  await expect(form).toBeVisible();
+  await expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  await form.getByLabel('Title').fill('ab');
+  await form.getByLabel('Due date').fill('');
+  await form.getByLabel('Description').fill('Use the new mesh drawing.');
+  await form.getByRole('button', { name: 'Save' }).click();
+  const summary = form.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText('Title: Give the task a title of at least 3 characters');
+  await expect(summary).toContainText('Due date: A due date cannot be removed. Choose a new date.');
+  await expect(form.getByLabel('Title')).toHaveAttribute('aria-invalid', 'true');
+  await summary.getByRole('link', { name: /Title/ }).click();
+  await expect(form.getByLabel('Title')).toBeFocused();
+  await expect(form.getByLabel('Description')).toHaveValue('Use the new mesh drawing.');
+  expect(patches).toBe(0);
+  if (process.env.P098_CAPTURE) await page.screenshot({ path: process.env.P098_CAPTURE + '-errors-1280.png', fullPage: true });
+
+  // someone else changes the task: the conflict keeps what was typed and loads the latest version on request
+  await form.getByLabel('Title').fill('Inspect pier 4 rebar and cover');
+  await form.getByLabel('Due date').fill(ymd(6));
+  await api(request, c, 'PM', 'fixture-pm', 'patch', '/tsk/tasks/' + task.id, { priority: 'URGENT', version: task.version });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(summary).toContainText('changed by someone else');
+  await expect(form.getByLabel('Description')).toHaveValue('Use the new mesh drawing.');
+  await form.getByRole('button', { name: 'Load the latest version' }).click();
+  await expect(form.getByTestId('task-reloaded')).toContainText('Your changes are kept');
+  await expect(form.getByLabel('Priority')).toHaveValue('URGENT');
+  await expect(form.getByLabel('Title')).toHaveValue('Inspect pier 4 rebar and cover');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(screen.getByTestId('task-notice')).toHaveText('Saved.');
+  await expect(page.getByRole('heading', { name: task.taskNo + ': Inspect pier 4 rebar and cover' })).toBeVisible();
+  await expect(screen.getByTestId('task-details')).toContainText('Use the new mesh drawing.');
+  // a cleared description is saved as cleared
+  await screen.getByRole('button', { name: 'Change the task' }).click();
+  await form.getByLabel('Description').fill('');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(screen.getByTestId('task-notice')).toHaveText('Saved.');
+  await expect(screen.getByTestId('task-details').locator('dd').first()).toHaveText('None');
+
+  // a double press adds one checklist item
+  let adds = 0;
+  await page.route('**/tsk/tasks/*/checklist', async route => { adds++; await new Promise(r => setTimeout(r, 600)); await route.continue(); });
+  await screen.getByRole('tab', { name: /Checklist/ }).click();
+  await screen.getByLabel('New item').fill('Check cover blocks');
+  await screen.getByRole('button', { name: 'Add', exact: true }).dblclick();
+  await expect(screen.getByRole('tab', { name: 'Checklist (0/3)' })).toBeVisible();
+  expect(adds).toBe(1);
+  await page.unroute('**/tsk/tasks/*/checklist');
+  // an error stays with the section it belongs to
+  await screen.getByRole('tab', { name: 'Dependencies' }).click();
+  await screen.getByLabel('Task number or ID').fill('999999');
+  await screen.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(screen.getByTestId('task-depends').getByRole('alert')).toContainText('does not exist');
+  await screen.getByRole('tab', { name: /Checklist/ }).click();
+  await expect(screen.getByTestId('task-checklist').getByRole('alert')).toHaveCount(0);
+  await expect(screen.getByTestId('task-error')).toHaveCount(0);
+  await screen.getByRole('tab', { name: 'Dependencies' }).click();
+  await screen.getByLabel('Task number or ID').fill(String(other.id));
+  await screen.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(screen.getByTestId('task-depends')).toContainText('Order cover blocks');
+  await screen.getByRole('button', { name: 'Remove' }).click();
+  await expect(screen.getByTestId('task-depends').getByRole('link')).toHaveCount(0);
+  // limited connectivity: the comment is kept and can be sent again
+  await page.route('**/tsk/tasks/*/comments', route => route.abort());
+  await screen.getByRole('tab', { name: 'Discussion' }).click();
+  await screen.getByLabel('Comment', { exact: true }).fill('Cover blocks arrive Monday.');
+  await screen.getByRole('button', { name: 'Comment' }).click();
+  await expect(screen.getByTestId('task-discussion').getByRole('alert')).toContainText('Cannot reach the server');
+  await expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Cover blocks arrive Monday.');
+  await page.unroute('**/tsk/tasks/*/comments');
+  await screen.getByRole('button', { name: 'Comment' }).click();
+  await expect(screen.getByTestId('task-discussion').locator('li')).toContainText('Cover blocks arrive Monday.');
+
+  // done, sent back with a reason, done again, then verified (and so closed) by the person who gave it
+  await api(request, c, 'SE', 'fixture-se', 'post', '/tsk/tasks/' + task.id + '/start', {});
+  await api(request, c, 'SE', 'fixture-se', 'post', '/tsk/tasks/' + task.id + '/complete', {});
+  await page.reload();
+  const actions = screen.getByRole('group', { name: 'What you can do' });
+  await expect(actions.getByRole('button', { name: 'Verify' })).toBeVisible();
+  await actions.getByRole('button', { name: 'Send back' }).click();
+  const back = screen.getByRole('form', { name: 'Send back' });
+  await expect(back.getByRole('button', { name: 'Send back' })).toBeDisabled();
+  await back.getByLabel(/Why\?/).fill('Photos are blurred');
+  await back.getByRole('button', { name: 'Send back' }).click();
+  await expect(screen.getByTestId('task-notice')).toContainText('Send back: done');
+  await expect(actions.getByRole('button', { name: 'Verify' })).toHaveCount(0);
+  const retry = await request.post('/api/v1/tsk/tasks/' + task.id + '/verify', { headers: H('PM', c, 'fixture-pm'), data: {} });
+  expect(retry.status()).toBeGreaterThanOrEqual(400);
+  await api(request, c, 'SE', 'fixture-se', 'post', '/tsk/tasks/' + task.id + '/complete', {});
+  await page.reload();
+  await actions.getByRole('button', { name: 'Verify' }).click();
+  await expect(screen.getByTestId('task-notice')).toContainText('Verify: done');
+  await expect(screen.locator('header').getByText('Closed', { exact: true })).toBeVisible();
+  await expect(actions.getByRole('button')).toHaveCount(1);
+  await expect(actions.getByRole('button', { name: 'Send back' })).toBeVisible();
+  await expect(screen.getByRole('button', { name: 'Change the task' })).toHaveCount(0);
+  await screen.getByRole('tab', { name: 'History' }).click();
+  await expect(screen.getByTestId('task-history')).toContainText('reopen');
+  await expect(screen.getByTestId('task-history')).toContainText('Photos are blurred');
+  expect(errors).toEqual([]);
+
+  // restricted roles: the doer cannot change or verify; a watcher only reads and comments; a stranger is told it was not found
+  expect((await request.patch('/api/v1/tsk/tasks/' + other.id, { headers: H('SE', c, 'fixture-se'), data: { title: 'Changed' } })).status()).toBe(404);
+  const doer = await api(request, c, 'PM', 'fixture-pm', 'post', '/tsk/tasks', { title: 'Grout the bearings', assignees: ['fixture-se'], watchers: ['fixture-watch'], requiresVerification: true });
+  expect((await request.patch('/api/v1/tsk/tasks/' + doer.id, { headers: H('SE', c, 'fixture-se'), data: { title: 'Changed' } })).status()).toBe(403);
+  await api(request, c, 'SE', 'fixture-se', 'post', '/tsk/tasks/' + doer.id + '/complete', {});
+  expect((await request.post('/api/v1/tsk/tasks/' + doer.id + '/verify', { headers: H('SE', c, 'fixture-se'), data: {} })).status()).toBe(403);
+  const watcher = await as(browser, info, c, 'EMP', 'fixture-watch', '/tasks/task?id=' + doer.id);
+  await expect(watcher.getByRole('heading', { name: doer.taskNo + ': Grout the bearings' })).toBeVisible();
+  await expect(watcher.getByRole('group', { name: 'What you can do' }).getByRole('button')).toHaveCount(0);
+  await expect(watcher.getByRole('button', { name: 'Change the task' })).toHaveCount(0);
+  await expect(watcher.getByRole('button', { name: /^Remove / })).toHaveCount(0);
+  const stranger = await as(browser, info, c, 'EMP', 'fixture-other', url);
+  await expect(stranger.getByText('This task was not found')).toBeVisible();
+  expect((await request.get('/api/v1/tsk/tasks/' + task.id, { headers: H('EMP', c, 'fixture-other') })).status()).toBe(404);
+
+  // the menu entry opens the page without a task; the company flag gates the direct link and the menu
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/tasks/task"]').first().click();
+  await expect(page.getByText('No task chosen')).toBeVisible();
+  await page.getByRole('button', { name: 'Open My Tasks' }).click();
+  await expect(page.getByTestId('my-tasks')).toBeVisible();
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0408', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify task route' });
+  await page.goto(url);
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/tasks/task"]')).toHaveCount(0);
 });

@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import './TaskPage.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
+import { useUnsavedGuard } from '../../platform/forms/guard.js';
+import { ErrorSummary } from '../../platform/forms/layout.jsx';
+import { fieldId } from '../../platform/forms/useForm.js';
 import { useTask, useTaskAct, useTaskChecklist, useTaskComment, useTaskDepend, useTaskPeople, useUpdateTask } from '../../platform/tasks/api.js';
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -17,13 +21,39 @@ import { useT } from '../../platform/i18n/index.js';
 const TABS = [['details', 'Details'], ['checklist', 'Checklist'], ['evidence', 'Evidence'], ['depends', 'Dependencies'], ['discussion', 'Discussion'], ['history', 'History']];
 const ORDER = ['accept', 'start', 'unblock', 'complete', 'verify', 'close', 'block', 'reopen', 'cancel'];
 
-function Details({ t, edit, setEdit, onSave, saving, error }) {
+const editable = (t) => ({ title: t.title, description: t.description ?? '', priority: t.priority, dueDate: t.dueDate ?? '' });
+
+function Details({ t, edit, onCancel, onSave, saving, saveError, onReload, reloaded }) {
   const tt = useT('eng');
-  const [form, setForm] = useState({ title: t.title, description: t.description ?? '', priority: t.priority, dueDate: t.dueDate ?? '' });
+  const [form, setForm] = useState(() => editable(t));
+  const [base, setBase] = useState(() => editable(t));
+  const [invalid, setInvalid] = useState(null);
   const [people, setPeople] = useState({ assignee: '', watcher: '' });
   const peopleMut = useTaskPeople();
   const [perr, setPerr] = useState(null);
-  useEffect(() => setForm({ title: t.title, description: t.description ?? '', priority: t.priority, dueDate: t.dueDate ?? '' }), [t.version]);
+  // Outside the edit the form follows the task. While editing, a newer version (loaded after a conflict) fills only the fields the person has not changed.
+  useEffect(() => {
+    const next = editable(t);
+    if (!edit) { setForm(next); setInvalid(null); } else setForm((f) => Object.fromEntries(Object.keys(next).map((k) => [k, f[k] === base[k] ? next[k] : f[k]])));
+    setBase(next);
+  }, [t.version, edit]);
+  useUnsavedGuard(edit && Object.keys(base).some((k) => form[k] !== base[k]));
+  const check = (f) => {
+    const fields = {};
+    if (f.title.trim().length < 3) fields.title = tt('task.titleTooShort');
+    if (t.dueDate && !f.dueDate) fields.dueDate = tt('task.dueDateCannotBeRemoved');
+    else if (f.dueDate && t.startDate && f.dueDate < t.startDate) fields.dueDate = tt('task.dueBeforeStart');
+    return fields;
+  };
+  const submit = (e) => {
+    e.preventDefault();
+    const fields = check(form);
+    if (Object.keys(fields).length) { setInvalid({ fields }); return; }
+    setInvalid(null);
+    onSave({ id: t.id, ...form, dueDate: form.dueDate || undefined, version: t.version });
+  };
+  const shown = invalid ?? saveError;
+  const label = { title: tt('task.title'), description: tt('task.description'), priority: tt('task.priority'), dueDate: tt('task.dueDate') };
   const addPerson = (role, user) => {
     setPerr(null);
     const now = role === 'assignee' ? t.assignees.map((a) => a.user) : t.watchers;
@@ -32,6 +62,7 @@ function Details({ t, edit, setEdit, onSave, saving, error }) {
   };
   const removePerson = (role, user) => {
     setPerr(null);
+    if (peopleMut.isPending) return;
     const now = role === 'assignee' ? t.assignees.map((a) => a.user) : t.watchers;
     const next = now.filter((u) => u !== user);
     if (role === 'assignee' && next.length === 0) { setPerr({ form: 'A task needs someone to do it. Add the new person first.' }); return; }
@@ -40,15 +71,17 @@ function Details({ t, edit, setEdit, onSave, saving, error }) {
   return (
     <div data-testid="task-details">
       {edit ? (
-        <form className="form-grid" aria-label={tt('task.changeTheTask')} onSubmit={(e) => { e.preventDefault(); onSave({ id: t.id, ...form, description: form.description || undefined, dueDate: form.dueDate || undefined, version: t.version }); }}>
-          <Field label={tt('task.title')} name="title" error={error}><input value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
-          <Field label={tt('task.description')} name="description" error={error}><textarea rows="4" value={form.description} maxLength={4000} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
+        <form className="form-grid" aria-label={tt('task.changeTheTask')} noValidate onSubmit={submit}>
+          <ErrorSummary formError={shown?.form ? shown : null} errors={shown?.fields} labelOf={(k) => label[k] ?? k} />
+          {shown?.conflict && <div className="actions"><button type="button" className="btn" onClick={onReload}>{tt('task.loadTheLatestVersion')}</button></div>}
+          {reloaded && !shown && <p role="status" className="notice" data-testid="task-reloaded">{tt('task.latestVersionLoaded')}</p>}
+          <Field label={tt('task.title')} name="title" error={shown}><input id={fieldId('title')} value={form.title} maxLength={200} required onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
+          <Field label={tt('task.description')} name="description" error={shown}><textarea id={fieldId('description')} rows="4" value={form.description} maxLength={4000} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
           <div className="wf-inline">
-            <label className="field"><span>{tt('task.priority')}</span><select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>{Object.entries(PRIORITY).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <Field label={tt('task.dueDate')} name="dueDate" error={error}><input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></Field>
+            <Field label={tt('task.priority')} name="priority" error={shown}><select id={fieldId('priority')} value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>{Object.entries(PRIORITY).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={tt('task.dueDate')} name="dueDate" error={shown}><input id={fieldId('dueDate')} type="date" value={form.dueDate} min={t.startDate ?? undefined} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></Field>
           </div>
-          {error?.form && <p role="alert" className="error">{error.form}</p>}
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={saving}>{tt('task.save')}</button><button type="button" className="btn" onClick={() => setEdit(false)}>{tt('task.cancel')}</button></div>
+          <div className="actions"><button type="submit" className="btn btn-primary" disabled={saving}>{saving ? tt('task.saving') : tt('task.save')}</button><button type="button" className="btn" onClick={onCancel}>{tt('task.cancel')}</button></div>
         </form>
       ) : (
         <dl className="kv">
@@ -72,8 +105,8 @@ function Details({ t, edit, setEdit, onSave, saving, error }) {
       <section aria-label={tt('task.people')} data-testid="task-people">
         <h3>{tt('task.people')}</h3>
         {perr?.form && <p role="alert" className="error">{perr.form}</p>}
-        <p>{tt('task.doingIt')}{' '}{t.assignees.map((a) => <span key={a.user} className="chip">{a.user}{a.acceptedAt ? " " + tt('task.accepted') : ''}{t.canEdit && <button type="button" className="btn btn-small" aria-label={`Remove ${a.user}`} onClick={() => removePerson('assignee', a.user)}>×</button>}</span>)}</p>
-        <p>{tt('task.watching')}{' '}{t.watchers.length ? t.watchers.map((u) => <span key={u} className="chip">{u}{t.canEdit && <button type="button" className="btn btn-small" aria-label={`Stop ${u} watching`} onClick={() => removePerson('watcher', u)}>×</button>}</span>) : <span className="muted">{tt('task.nobody')}</span>}</p>
+        <p>{tt('task.doingIt')}{' '}{t.assignees.map((a) => <span key={a.user} className="chip">{a.user}{a.acceptedAt ? " " + tt('task.accepted') : ''}{t.canEdit && <button type="button" className="btn btn-small" aria-label={`Remove ${a.user}`} disabled={peopleMut.isPending} onClick={() => removePerson('assignee', a.user)}>×</button>}</span>)}</p>
+        <p>{tt('task.watching')}{' '}{t.watchers.length ? t.watchers.map((u) => <span key={u} className="chip">{u}{t.canEdit && <button type="button" className="btn btn-small" aria-label={`Stop ${u} watching`} disabled={peopleMut.isPending} onClick={() => removePerson('watcher', u)}>×</button>}</span>) : <span className="muted">{tt('task.nobody')}</span>}</p>
         {t.canEdit && <div className="wf-inline">
           <LookupField id="tk-add-assignee" label={tt('task.giveItTo')} lookup="iam/users" valueKey="code" value={people.assignee} onChange={(v) => setPeople({ ...people, assignee: v })} onPick={(row) => { if (row) { addPerson('assignee', row.code); setPeople({ ...people, assignee: '' }); } }} />
           <LookupField id="tk-add-watcher" label={tt('task.addAWatcher')} lookup="iam/users" valueKey="code" value={people.watcher} onChange={(v) => setPeople({ ...people, watcher: v })} onPick={(row) => { if (row) { addPerson('watcher', row.code); setPeople({ ...people, watcher: '' }); } }} />
@@ -100,17 +133,40 @@ export default function TaskPage() {
   const [text, setText] = useState('');
   const [item, setItem] = useState('');
   const [dep, setDep] = useState('');
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null); // the header's actions
+  const [saveError, setSaveError] = useState(null); // the change form
+  const [secErr, setSecErr] = useState(null); // { at: 'checklist' | 'depends' | 'discussion', info }: an error stays with its section
+  const [reloaded, setReloaded] = useState(false);
   const [notice, setNotice] = useState('');
   const [uploaded, setUploaded] = useState(0);
+  const busy = useRef(new Set()); // a second press while the first request is out sends nothing (each request carries its own idempotency key)
   if (!id) return <section aria-labelledby="tk-title"><PageHeader id="tk-title" title={tt('task.task')} /><EmptyState title={tt('task.noTaskChosen')} message="Open a task from My Tasks." action={{ label: 'Open My Tasks', onClick: () => navigateTo('/tasks') }} /></section>;
   if (q.error?.status === 404) return <section aria-labelledby="tk-title"><PageHeader id="tk-title" title={tt('task.task')} /><EmptyState title={tt('task.thisTaskWasNot')} message="It does not exist, or you take no part in it." action={{ label: 'Open My Tasks', onClick: () => navigateTo('/tasks') }} /></section>;
   const t = q.data;
+  const once = (key, mut, vars, { onSuccess, onError }) => {
+    if (busy.current.has(key)) return;
+    busy.current.add(key);
+    mut.mutate(vars, { onSuccess, onError, onSettled: () => busy.current.delete(key) });
+  };
   const run = (action, why) => {
     setError(null);
-    act.mutate({ id, action, reason: why }, { onSuccess: (r) => { setAsking(null); setReason(''); setNotice(r.warnings?.length ? `Done. Note: ${r.warnings.join(' ')}` : `${ACTION_LABEL[action]}: done.`); }, onError: (e) => { setNotice(''); setError(errorInfo(e)); } });
+    once('act', act, { id, action, reason: why }, { onSuccess: (r) => { setAsking(null); setReason(''); setNotice(r.warnings?.length ? `Done. Note: ${r.warnings.join(' ')}` : `${ACTION_LABEL[action]}: done.`); }, onError: (e) => { setNotice(''); setError(errorInfo(e)); } });
   };
-  const wrap = (mut, vars, ok) => { setError(null); mut.mutate(vars, { onSuccess: ok, onError: (e) => setError(errorInfo(e)) }); };
+  const wrap = (at, mut, vars, ok) => { setSecErr(null); once(at, mut, vars, { onSuccess: ok, onError: (e) => setSecErr({ at, info: errorInfo(e) }) }); };
+  const errOf = (at) => (secErr?.at === at ? secErr.info : null);
+  const sectionAlert = (at) => errOf(at)?.form && <p role="alert" className="error">{errOf(at).form}</p>;
+  const closeEdit = () => { setEdit(false); setSaveError(null); setReloaded(false); };
+  const save = (vars) => { setSaveError(null); setReloaded(false); once('save', update, vars, { onSuccess: () => { closeEdit(); setNotice('Saved.'); }, onError: (e) => setSaveError({ ...errorInfo(e), conflict: e?.status === 409 }) }); };
+  const reload = () => q.refetch().then((r) => { if (r.error) setSaveError({ ...errorInfo(r.error), conflict: true }); else { setSaveError(null); setReloaded(true); } });
+  const ended = t && ['CLOSED', 'CANCELLED'].includes(t.status);
+  const onTabKey = (e) => {
+    const i = TABS.findIndex(([k]) => k === tab);
+    const to = { ArrowRight: (i + 1) % TABS.length, ArrowLeft: (i - 1 + TABS.length) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    setTab(TABS[to][0]);
+    document.getElementById(`tk-tab-${TABS[to][0]}`)?.focus();
+  };
   return (
     <section aria-labelledby="tk-title" data-testid="task-page">
       <PageHeader id="tk-title" title={tt('task.task')} />
@@ -127,9 +183,9 @@ export default function TaskPage() {
           {error?.form && <p role="alert" className="error" data-testid="task-error">{error.form}</p>}
           <div className="actions" role="group" aria-label={tt('task.whatYouCanDo')}>
             {ORDER.filter((a) => t.allowed[a]).map((a) => (NEEDS_REASON.includes(a)
-              ? <button key={a} type="button" className="btn" aria-expanded={asking === a} onClick={() => { setAsking(asking === a ? null : a); setReason(''); }}>{ACTION_LABEL[a]}</button>
+              ? <button key={a} type="button" className="btn" aria-expanded={asking === a} disabled={act.isPending} onClick={() => { setAsking(asking === a ? null : a); setReason(''); }}>{ACTION_LABEL[a]}</button>
               : <button key={a} type="button" className={`btn${['complete', 'verify', 'accept', 'start'].includes(a) ? ' btn-primary' : ''}`} disabled={act.isPending} onClick={() => run(a)}>{ACTION_LABEL[a]}</button>))}
-            {t.canEdit && !edit && <button type="button" className="btn" onClick={() => setEdit(true)}>{tt('task.changeTheTask')}</button>}
+            {t.canEdit && !edit && <button type="button" className="btn" onClick={() => { setTab('details'); setEdit(true); }}>{tt('task.changeTheTask')}</button>}
             <Link to="/tasks">{tt('task.backToMyTasks')}</Link>
           </div>
           {asking && (
@@ -138,39 +194,43 @@ export default function TaskPage() {
               <button type="submit" className="btn btn-primary" disabled={act.isPending || reason.trim().length < 3}>{ACTION_LABEL[asking]}</button>
             </form>)}
         </header>
-        <div role="tablist" aria-label={tt('task.taskSections')} className="tabs">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)}>{l}{k === 'checklist' && t.checklist.total ? ` (${t.checklist.done}/${t.checklist.total})` : ''}{k === 'discussion' && t.comments.length ? ` (${t.comments.length})` : ''}</button>)}</div>
-        {tab === 'details' && <Details t={t} edit={edit} setEdit={setEdit} saving={update.isPending} error={error} onSave={(vars) => wrap(update, vars, () => { setEdit(false); setNotice('Saved.'); })} />}
+        <div role="tablist" aria-label={tt('task.taskSections')} className="tabs" onKeyDown={onTabKey}>{TABS.map(([k, l]) => <button key={k} id={`tk-tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls="tk-panel" tabIndex={tab === k ? 0 : -1} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)}>{l}{k === 'checklist' && t.checklist.total ? ` (${t.checklist.done}/${t.checklist.total})` : ''}{k === 'discussion' && t.comments.length ? ` (${t.comments.length})` : ''}</button>)}</div>
+        <div role="tabpanel" id="tk-panel" aria-labelledby={`tk-tab-${tab}`}>
+        {tab === 'details' && <Details t={t} edit={edit} onCancel={closeEdit} saving={update.isPending} saveError={saveError} onSave={save} onReload={reload} reloaded={reloaded} />}
         {tab === 'checklist' && (
           <div data-testid="task-checklist">
+            {sectionAlert('checklist')}
             {t.checklistItems.length === 0 && <p className="muted">{tt('task.noChecklistYet')}</p>}
             <ul>{t.checklistItems.map((c) => (
-              <li key={c.id}><label><input type="checkbox" checked={c.done} disabled={checklist.isPending || ['CLOSED', 'CANCELLED'].includes(t.status)} onChange={(e) => wrap(checklist, { id, toggle: { id: c.id, done: e.target.checked } })} /> {c.text}</label>{c.done && <span className="muted small"> {c.doneBy}, {formatDateTime(c.doneAt)}</span>}</li>))}</ul>
-            {!['CLOSED', 'CANCELLED'].includes(t.status) && <form className="wf-inline" aria-label={tt('task.addAChecklistItem')} onSubmit={(e) => { e.preventDefault(); wrap(checklist, { id, add: item }, () => setItem('')); }}>
-              <Field label={tt('task.newItem')} name="add" error={error}><input value={item} maxLength={300} onChange={(e) => setItem(e.target.value)} /></Field>
-              <button type="submit" className="btn" disabled={!item.trim()}>{tt('task.add')}</button></form>}
+              <li key={c.id}><label><input type="checkbox" checked={c.done} disabled={checklist.isPending || ended} onChange={(e) => wrap('checklist', checklist, { id, toggle: { id: c.id, done: e.target.checked } })} /> {c.text}</label>{c.done && <span className="muted small"> {c.doneBy}, {formatDateTime(c.doneAt)}</span>}</li>))}</ul>
+            {!ended && <form className="wf-inline" aria-label={tt('task.addAChecklistItem')} onSubmit={(e) => { e.preventDefault(); wrap('checklist', checklist, { id, add: item }, () => setItem('')); }}>
+              <Field label={tt('task.newItem')} name="add" error={errOf('checklist')}><input value={item} maxLength={300} onChange={(e) => setItem(e.target.value)} /></Field>
+              <button type="submit" className="btn" disabled={checklist.isPending || !item.trim()}>{tt('task.add')}</button></form>}
           </div>)}
         {tab === 'evidence' && (
           <div data-testid="task-evidence">
             <p>{t.requiresEvidence ? (t.evidenceFileIds.length ? <span data-testid="evidence-ok">{tt('task.evidenceAttachedFileS', { evidenceFileIdsCount: t.evidenceFileIds.length ?? '' })}</span> : <span className="error" data-testid="evidence-missing">{tt('task.thisTaskNeedsA')}</span>) : tt('task.thisTaskDoesNot')}</p>
-            {!['CLOSED', 'CANCELLED'].includes(t.status) && (t.relation.assignee || t.relation.assigner) && <FileUploader entity="tsk_task" entityId={t.id} onDone={() => { setUploaded((n) => n + 1); q.refetch(); }} />}
-            <AttachmentList key={uploaded} entity="tsk_task" entityId={t.id} canEdit={!['CLOSED', 'CANCELLED'].includes(t.status)} onReplace={() => {}} />
+            {!ended && (t.relation.assignee || t.relation.assigner) && <FileUploader entity="tsk_task" entityId={t.id} onDone={() => { setUploaded((n) => n + 1); q.refetch(); }} />}
+            <AttachmentList key={uploaded} entity="tsk_task" entityId={t.id} canEdit={!ended} onReplace={() => {}} />
           </div>)}
         {tab === 'depends' && (
           <div data-testid="task-depends">
+            {sectionAlert('depends')}
             <h3>{tt('task.thisTaskWaitsFor')}</h3>
-            {t.dependencies.length === 0 ? <p className="muted">{tt('task.nothing')}</p> : <ul>{t.dependencies.map((d) => <li key={d.id}><Link to={taskLink(d.id)}>{d.taskNo} {d.title}</Link> <StatusBadge status={STATUS[d.status][0]} label={STATUS[d.status][1]} />{t.canEdit && <button type="button" className="btn btn-small" onClick={() => wrap(depend, { id, remove: d.id })}>{tt('task.remove')}</button>}</li>)}</ul>}
+            {t.dependencies.length === 0 ? <p className="muted">{tt('task.nothing')}</p> : <ul>{t.dependencies.map((d) => <li key={d.id}><Link to={taskLink(d.id)}>{d.taskNo} {d.title}</Link> <StatusBadge status={STATUS[d.status][0]} label={STATUS[d.status][1]} />{t.canEdit && <button type="button" className="btn btn-small" disabled={depend.isPending} onClick={() => wrap('depends', depend, { id, remove: d.id })}>{tt('task.remove')}</button>}</li>)}</ul>}
             <h3>{tt('task.waitingForThisTask')}</h3>
             {t.dependents.length === 0 ? <p className="muted">{tt('task.nothing')}</p> : <ul>{t.dependents.map((d) => <li key={d.id}><Link to={taskLink(d.id)}>{d.taskNo} {d.title}</Link></li>)}</ul>}
-            {t.canEdit && <form className="wf-inline" aria-label={tt('task.addADependency')} onSubmit={(e) => { e.preventDefault(); wrap(depend, { id, add: Number(dep) }, () => setDep('')); }}>
-              <Field label={tt('task.taskNumberOrId')} name="add" error={error}><input type="number" min="1" value={dep} onChange={(e) => setDep(e.target.value)} /></Field>
-              <button type="submit" className="btn" disabled={!dep}>{tt('task.add')}</button></form>}
+            {t.canEdit && <form className="wf-inline" aria-label={tt('task.addADependency')} onSubmit={(e) => { e.preventDefault(); wrap('depends', depend, { id, add: Number(dep) }, () => setDep('')); }}>
+              <Field label={tt('task.taskNumberOrId')} name="add" error={errOf('depends')}><input type="number" min="1" value={dep} onChange={(e) => setDep(e.target.value)} /></Field>
+              <button type="submit" className="btn" disabled={depend.isPending || !dep}>{tt('task.add')}</button></form>}
           </div>)}
         {tab === 'discussion' && (
           <div data-testid="task-discussion">
+            {sectionAlert('discussion')}
             {t.comments.length === 0 && <p className="muted">{tt('task.noCommentsYet')}</p>}
             <ul>{t.comments.map((c) => <li key={c.id}><strong>{c.by}</strong> <span className="muted small">{formatDateTime(c.at)}</span><br />{c.body}</li>)}</ul>
-            <form className="form-grid" aria-label={tt('task.addAComment')} onSubmit={(e) => { e.preventDefault(); wrap(comment, { id, body: text }, () => setText('')); }}>
-              <Field label={tt('task.comment')} name="body" error={error}><textarea rows="3" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} /></Field>
+            <form className="form-grid" aria-label={tt('task.addAComment')} onSubmit={(e) => { e.preventDefault(); wrap('discussion', comment, { id, body: text }, () => setText('')); }}>
+              <Field label={tt('task.comment')} name="body" error={errOf('discussion')}><textarea rows="3" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} /></Field>
               <button type="submit" className="btn" disabled={comment.isPending || !text.trim()}>{tt('task.comment')}</button>
             </form>
           </div>)}
@@ -180,6 +240,7 @@ export default function TaskPage() {
             <h3>{tt('task.whatHappened')}</h3>
             <ol>{t.history.map((h, i) => <li key={i}><strong>{h.action}</strong>{' '}{tt('task.by', { by: h.by ?? '' })}, {formatDateTime(h.at)}{h.to?.status ? ` → ${STATUS[h.to.status]?.[1] ?? h.to.status}` : ''}{h.reason ? `: ${h.reason}` : ''}</li>)}</ol>
           </div>)}
+        </div>
       </>}
     </section>
   );

@@ -1,5 +1,11 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "task.titleTooShort": "Give the task a title of at least 3 characters",
+  "task.dueDateCannotBeRemoved": "A due date cannot be removed. Choose a new date.",
+  "task.dueBeforeStart": "The due date is before the start date.",
+  "task.loadTheLatestVersion": "Load the latest version",
+  "task.latestVersionLoaded": "The latest version is loaded. Your changes are kept; check them and save again.",
+  "task.saving": "Saving…",
   "myTasks.countsError": "Your task counts could not be loaded",
   "myTasks.exportLimit": "Exports include the first 200 matching tasks in due-date order.",
   "consentRegister.saved": "Saved.",
