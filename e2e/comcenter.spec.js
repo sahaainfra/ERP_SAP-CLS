@@ -142,7 +142,7 @@ test('AC-01 AC-02 FR-04 an announcement with a quiz: written, counted, published
   await a.page.getByTestId('na-q-0-c-1').check();
   await a.page.getByTestId('na-publish').click();
   await expect(a.page.getByTestId('announcement')).toBeVisible({ timeout: 20_000 });
-  await expect(a.page.getByTestId('an-stats')).toContainText('2 recipients');
+  await expect(a.page.getByTestId('an-stat-recipients')).toHaveText('2');
   await noOverflow(a.page);
   // the recipient reads it and answers the quiz: wrong first, then right
   const b = await open(browser, info, c, 'SE', s1, '/collab/announcements');
@@ -159,7 +159,7 @@ test('AC-01 AC-02 FR-04 an announcement with a quiz: written, counted, published
   await noOverflow(b.page);
   // the author sees who read and confirmed it
   await a.page.reload();
-  await expect(a.page.getByTestId('an-stats')).toContainText('confirmed 1 (50%)');
+  await expect(a.page.getByTestId('an-stat-confirmed')).toHaveText('1 (50%)');
   await expect(a.page.getByTestId('an-recipient').filter({ hasText: 'Sunil' })).toContainText('Not yet');
   expect(errors).toEqual([]);
 });
