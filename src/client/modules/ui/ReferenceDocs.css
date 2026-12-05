@@ -1,0 +1,12 @@
+.reference-docs :is(.btn, .table-wrap[tabindex]) {
+  min-block-size: var(--erp-target-min);
+}
+
+.reference-docs .btn {
+  min-inline-size: var(--erp-target-min);
+}
+
+.reference-docs .table-wrap:focus-visible {
+  outline: var(--erp-space-1) solid var(--erp-color-border-focus);
+  outline-offset: var(--erp-space-1);
+}

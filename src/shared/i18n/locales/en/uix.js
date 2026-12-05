@@ -1,5 +1,8 @@
 // English text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "listReportDocs.columnError": "Could not load the column description",
+  "listReportDocs.noColumns": "No columns are available for this register.",
+  "listReportDocs.offline": "Reconnect to load the column description.",
   "appearancePanel.appearance": "Appearance",
   "appearancePanel.theme": "Theme",
   "appearancePanel.density": "Density",

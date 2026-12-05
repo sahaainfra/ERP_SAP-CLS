@@ -227,9 +227,9 @@ test('Feedback components: toasts, banners, confirmation with a reason code, the
   await expect(page.getByRole('progressbar', { name: 'Preparing the report' })).toBeVisible();
   await expect(page.getByTestId('progress-dialog')).toBeHidden({ timeout: 10_000 });
   await page.getByRole('button', { name: 'Show the offline banner' }).click();
-  await expect(page.getByTestId('offline-banner')).toContainText('You are offline');
+  await expect(page.getByTestId('demo-offline-banner')).toContainText('You are offline');
   await page.getByRole('button', { name: 'Back online' }).click();
-  await expect(page.getByTestId('offline-banner')).toHaveCount(0);
+  await expect(page.getByTestId('demo-offline-banner')).toHaveCount(0);
   for (const id of ['skeleton', 'empty-state', 'error-state', 'no-permission']) await expect(page.getByTestId(id).first()).toBeVisible();
   await expect(page.getByTestId('correlation-id')).toHaveText('3f2c1a9e-7b44-4d51-9b58-0c2a6f1d9e10');
   await noOverflow(page);

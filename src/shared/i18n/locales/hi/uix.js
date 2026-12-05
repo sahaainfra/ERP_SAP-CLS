@@ -1,5 +1,8 @@
 // हिन्दी text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "listReportDocs.columnError": "कॉलम का विवरण लोड नहीं हुआ",
+  "listReportDocs.noColumns": "इस रजिस्टर के लिए कोई कॉलम उपलब्ध नहीं है।",
+  "listReportDocs.offline": "कॉलम का विवरण लोड करने के लिए फिर से कनेक्ट करें।",
   "appearancePanel.appearance": "रूप-रंग",
   "appearancePanel.theme": "थीम",
   "appearancePanel.density": "घनत्व",
