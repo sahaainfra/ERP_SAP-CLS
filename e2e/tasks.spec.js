@@ -436,3 +436,162 @@ test('P098 task form, conflicts, duplicates, return and verify, restricted roles
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/tasks/task"]')).toHaveCount(0);
 });
+
+test('P099 new task: draft scope, validation, idempotent retry, instruction routing, restricted roles', async ({ browser, request }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Exercises three explicit viewports.');
+  test.setTimeout(180000);
+  const c = await company(request, 'P99');
+  const dept = await api(request, c, 'HRMGR', 'fixture-hr', 'post', '/iam/org/departments', { code: 'HSE', name: 'Safety', kind: 'DEPARTMENT' });
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  for (const [user, role] of [['p99-pm', 'PM'], ['p99-se', 'SE'], ['p99-emp', 'EMP']]) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, user, user, JSON.stringify([role]), user + '@example.invalid');
+  db.prepare("INSERT INTO tsk_routing_matrix (company_id, topic_code, topic_name, department_id, role_code, fallback_user_ref, default_due_days, effective_from, status, created_by) VALUES (?, 'safety.ppe', 'Protective equipment', ?, 'SE', 'p99-se', 3, '2026-01-01', 'ACTIVE', 'fixture')").run(c, dept.id);
+  db.close();
+  const page = await as(browser, info, c, 'PM', 'p99-pm', '/tasks/new');
+  const errors = watch(page);
+  const screen = page.getByTestId('new-task');
+  const form = page.getByTestId('task-form');
+  await expect(page.getByRole('heading', { name: 'New Task / Senior Instruction', level: 1 })).toBeVisible();
+  for (const [width, height] of [[1280, 800], [768, 1024], [360, 740]]) {
+    await page.setViewportSize({ width, height });
+    if (!process.env.P099_BASELINE) {
+      await noOverflow(page);
+      const tab = screen.getByRole('tab', { name: 'Task', exact: true });
+      await tab.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(screen.getByRole('tab', { name: 'Senior instruction by topic' })).toBeFocused();
+      await expect(form.getByLabel('Topic (for example safety.ppe)')).toBeVisible();
+      await expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', await screen.getByRole('tab', { name: 'Senior instruction by topic' }).getAttribute('id'));
+      await page.keyboard.press('ArrowLeft');
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const small = await screen.locator('button:visible, .actions > a:visible, label:has(input[type="checkbox"]):visible').evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent));
+      expect(small).toEqual([]);
+      await page.evaluate(await readFile('node_modules/axe-core/axe.min.js', 'utf8'));
+      const issues = await screen.evaluate(async el => {
+        const result = await window.axe.run(el, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return result.violations.filter(v => ['critical', 'serious'].includes(v.impact)).map(v => [v.id, v.nodes[0].target]);
+      });
+      expect(issues).toEqual([]);
+    }
+    if (process.env.P099_CAPTURE) await page.screenshot({ path: process.env.P099_CAPTURE + '-' + width + '.png', fullPage: true });
+  }
+  if (process.env.P099_BASELINE) return;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const key = 'erp.task.draft:' + c + ':p99-pm';
+  const stored = () => page.evaluate(k => localStorage.getItem(k), key);
+
+  // an untouched form keeps no draft and restores nothing
+  expect(await stored()).toBeNull();
+  await page.reload();
+  await expect(form.getByLabel('Title')).toHaveValue('');
+  await expect(screen.getByTestId('draft-restored')).toHaveCount(0);
+
+  // negative validation: nothing is sent, the summary names each field and moves to it, typed values stay
+  let posts = 0;
+  page.on('request', r => { if (r.method() === 'POST' && /\/tsk\/(tasks|instructions)$/.test(new URL(r.url()).pathname)) posts++; });
+  await form.getByLabel('Description').fill('Cap reinforcement as per drawing R-12.');
+  await form.getByLabel('Repeats').selectOption('WEEKLY');
+  await form.getByLabel('Every how many').fill('60');
+  await form.getByRole('button', { name: 'Make the task' }).click();
+  const summary = form.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText('Title: Give the task a title of at least 3 characters');
+  await expect(summary).toContainText('Due date: A recurring task needs the date of its first occurrence.');
+  await expect(summary).toContainText('Every how many: Repeat every 1 to 52 periods.');
+  await summary.getByRole('link', { name: /Title/ }).click();
+  await expect(form.getByLabel('Title')).toBeFocused();
+  await expect(form.getByLabel('Title')).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.getByLabel('Description')).toHaveValue('Cap reinforcement as per drawing R-12.');
+  expect(posts).toBe(0);
+  if (process.env.P099_CAPTURE) await page.screenshot({ path: process.env.P099_CAPTURE + '-errors-1280.png', fullPage: true });
+
+  // the draft is kept for this person and company only; an old unscoped draft is dropped
+  await form.getByLabel('Title').fill('Pour the pier 5 cap');
+  await expect.poll(async () => JSON.parse(await stored() ?? '{}').title).toBe('Pour the pier 5 cap');
+  await page.reload();
+  await expect(screen.getByTestId('draft-restored')).toBeVisible();
+  await expect(form.getByLabel('Title')).toHaveValue('Pour the pier 5 cap');
+  const shared = await page.context().newPage(); // same device storage, without the PM identity the helper sets on every load
+  await shared.goto('/tasks/new');
+  await expect(shared.getByTestId('task-form').getByLabel('Title')).toHaveValue('Pour the pier 5 cap'); // booted as the PM before the identity changes
+  await shared.evaluate(([k]) => { localStorage.setItem('erp.dev.identity', JSON.stringify({ user: 'p99-emp', roles: 'EMP', company: k })); localStorage.setItem('erp.task.draft', JSON.stringify({ title: 'Someone else', assignee: 'p99-se' })); }, [String(c)]);
+  await shared.reload();
+  await expect(shared.getByText('A task for yourself.')).toBeVisible({ timeout: 15000 });
+  await expect(shared.getByTestId('task-form').getByLabel('Title')).toHaveValue('');
+  await expect(shared.getByTestId('draft-restored')).toHaveCount(0);
+  expect(await shared.evaluate(() => localStorage.getItem('erp.task.draft'))).toBeNull();
+  await shared.close();
+  await page.goto('/tasks/new');
+  await expect(form.getByLabel('Title')).toHaveValue('Pour the pier 5 cap');
+
+  // a valid task for someone else; the response is lost once, the retry carries the same key and makes one task
+  await form.getByLabel('Every how many').fill('2');
+  await form.getByLabel('Due date').fill(ymd(4));
+  await form.getByLabel('Checklist (one item on each line)').fill('Check the cover\nPhotograph the cage');
+  await form.getByLabel('Needs evidence (a photo or a document)').check();
+  await form.getByRole('combobox', { name: /Give it to/ }).fill('p99-se');
+  await page.getByRole('option', { name: /p99-se/ }).first().click();
+  const keys = [];
+  await page.route('**/tsk/tasks', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) { await route.fetch(); return route.abort(); }
+    await new Promise(r => setTimeout(r, 400));
+    return route.continue();
+  });
+  await form.getByRole('button', { name: 'Make the task' }).click();
+  await expect(summary).toContainText('Cannot reach the server');
+  await expect(form.getByLabel('Title')).toHaveValue('Pour the pier 5 cap');
+  await form.getByRole('button', { name: 'Make the task' }).dblclick();
+  await expect(page).toHaveURL(/\/tasks\/task\?id=/, { timeout: 15000 });
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
+  await page.unroute('**/tsk/tasks');
+  const made = await api(request, c, 'PM', 'p99-pm', 'get', '/tsk/tasks?view=created&q=pier%205');
+  expect(made.total).toBe(1);
+  await expect(page.getByTestId('task-recurrence')).toHaveText('every 2 weeks');
+  await expect(page.getByTestId('task-people')).toContainText('p99-se');
+  expect(await stored()).toBeNull();
+
+  // an instruction: the preview names the person, a failed preview says so, the instruction is routed
+  await page.goto('/tasks/new');
+  await expect(form.getByLabel('Title')).toHaveValue('');
+  await screen.getByRole('tab', { name: 'Senior instruction by topic' }).click();
+  await form.getByLabel('Title').fill('Issue harnesses at pier 5');
+  await page.route('**/tsk/tasks/route?**', route => route.abort());
+  await form.getByLabel('Topic (for example safety.ppe)').fill('safety.ppe');
+  await expect(screen.getByTestId('route-error')).toContainText('Cannot reach the server');
+  await page.unroute('**/tsk/tasks/route?**');
+  await form.getByLabel('Topic (for example safety.ppe)').fill('safety.pp');
+  await form.getByLabel('Topic (for example safety.ppe)').fill('safety.ppe');
+  await expect(screen.getByTestId('route-employee')).toHaveText('p99-se');
+  await form.getByLabel('Topic (for example safety.ppe)').fill('Safety PPE');
+  await form.getByRole('button', { name: 'Send the instruction' }).click();
+  await expect(summary).toContainText('Use lower-case words such as safety.ppe');
+  await form.getByLabel('Topic (for example safety.ppe)').fill('safety.ppe');
+  await form.getByRole('button', { name: 'Send the instruction' }).click();
+  await expect(page).toHaveURL(/\/tasks\/task\?id=/, { timeout: 15000 });
+  await expect(page.getByTestId('task-routing')).toContainText('p99-se');
+  await expect(page.getByTestId('task-details')).toContainText('Instruction from a senior');
+  expect(errors).toEqual([]);
+
+  // restricted: a person without the rights makes tasks only for themselves
+  const emp = await as(browser, info, c, 'EMP', 'p99-emp', '/tasks/new');
+  await expect(emp.getByText('A task for yourself.')).toBeVisible();
+  await expect(emp.getByRole('tab')).toHaveCount(0);
+  await expect(emp.getByRole('combobox', { name: /Give it to/ })).toHaveCount(0);
+  expect((await request.post('/api/v1/tsk/instructions', { headers: H('EMP', c, 'p99-emp'), data: { title: 'Brief the site', topicCode: 'safety.ppe' } })).status()).toBe(403);
+  expect((await request.post('/api/v1/tsk/tasks', { headers: H('EMP', c, 'p99-emp'), data: { title: 'Brief the site', assignees: ['p99-se'] } })).status()).toBe(403);
+  await emp.getByTestId('task-form').getByLabel('Title').fill('Renew my safety card');
+  await emp.getByTestId('task-form').getByRole('button', { name: 'Make the task' }).click();
+  await expect(emp).toHaveURL(/\/tasks\/task\?id=/, { timeout: 15000 });
+
+  // the menu entry and the company flag
+  await page.goto('/');
+  await (await menu(page)).locator('a[href="/tasks/new"]').first().click();
+  await expect(page.getByRole('heading', { name: 'New Task / Senior Instruction', level: 1 })).toBeVisible();
+  await api(request, c, 'SYSADM', 'fixture-admin', 'patch', '/core/feature-flags/ff.eng.p0408', { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify task route' });
+  await page.goto('/tasks/new');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/tasks/new"]')).toHaveCount(0);
+});

@@ -1,5 +1,16 @@
 // English text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "newTask.titleTooShort": "Give the task a title of at least 3 characters",
+  "newTask.topicRequired": "Name the topic of the instruction.",
+  "newTask.topicFormat": "Use lower-case words such as safety.ppe",
+  "newTask.checklistTooMany": "A task can have at most 50 checklist items.",
+  "newTask.checklistItemTooLong": "Keep each checklist item to 300 characters or fewer.",
+  "newTask.intervalRange": "Repeat every 1 to 52 periods.",
+  "newTask.recurringNeedsDueDate": "A recurring task needs the date of its first occurrence.",
+  "newTask.draftRestored": "Your unsaved task on this device was restored. Clear the form to start again.",
+  "newTask.routeFailed": "Where it goes could not be worked out: {message} You can still send it; the server routes it again.",
+  "newTask.workingOutTheRoute": "Working out where it goes…",
+  "newTask.sending": "Sending…",
   "task.titleTooShort": "Give the task a title of at least 3 characters",
   "task.dueDateCannotBeRemoved": "A due date cannot be removed. Choose a new date.",
   "task.dueBeforeStart": "The due date is before the start date.",

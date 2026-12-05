@@ -1,0 +1,11 @@
+/* P099: every control of the new-task form is a 44 px target at every width; long text wraps instead of widening the page. */
+[data-testid="new-task"] :is(button, select, input:not([type="checkbox"])) {
+  min-height: var(--erp-target-min);
+  max-width: 100%;
+}
+[data-testid="new-task"] .actions > a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="new-task"] .nt-check { justify-content: center; }
+[data-testid="new-task"] .nt-check > span { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+[data-testid="new-task"] [role="tablist"] { flex-wrap: wrap; }
+[data-testid="new-task"] .wf-inline { align-items: flex-start; }
+[data-testid="new-task"] :is(p, li, strong) { overflow-wrap: anywhere; }

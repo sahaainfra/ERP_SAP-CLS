@@ -3,7 +3,7 @@ import { api, authHeaders } from '../api/index.js';
 
 // Data hooks of task management (part 04.08).
 const unwrap = async (p) => (await p).data;
-const idem = () => ({ headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
+const idem = (key) => ({ headers: { 'idempotency-key': key ?? globalThis.crypto.randomUUID() } });
 const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null && v !== false).map(([k, v]) => [k, String(v)])).toString();
 export const TSK = ['tsk'];
 const B = '/tsk';
@@ -21,8 +21,9 @@ const useWrite = (fn) => {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn, onSuccess: () => { qc.invalidateQueries({ queryKey: TSK }); qc.invalidateQueries({ queryKey: ['shell'] }); qc.invalidateQueries({ queryKey: ['work'] }); } });
 };
-export const useCreateTask = () => useWrite((body) => unwrap(api.post(`${B}/tasks`, body, idem())));
-export const useInstruct = () => useWrite((body) => unwrap(api.post(`${B}/instructions`, body, idem())));
+// The new-task form passes its own key, so a retry of the same request after a lost answer is replayed, not made twice.
+export const useCreateTask = () => useWrite(({ key, ...body }) => unwrap(api.post(`${B}/tasks`, body, idem(key))));
+export const useInstruct = () => useWrite(({ key, ...body }) => unwrap(api.post(`${B}/instructions`, body, idem(key))));
 export const useTaskAct = () => useWrite(({ id, action, reason }) => unwrap(api.post(`${B}/tasks/${id}/${action}`, reason ? { reason } : {}, idem())));
 export const useUpdateTask = () => useWrite(({ id, ...body }) => unwrap(api.patch(`${B}/tasks/${id}`, body, idem())));
 export const useTaskComment = () => useWrite(({ id, body }) => unwrap(api.post(`${B}/tasks/${id}/comments`, { body }, idem())));

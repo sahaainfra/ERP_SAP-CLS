@@ -1,5 +1,16 @@
 // हिन्दी text of the area `eng` (audit AUD-DEF-016: the eng screens).
 export default {
+  "newTask.titleTooShort": "कार्य को कम से कम 3 अक्षरों का शीर्षक दें",
+  "newTask.topicRequired": "निर्देश का विषय बताएँ।",
+  "newTask.topicFormat": "safety.ppe जैसे छोटे अक्षरों वाले शब्द लिखें",
+  "newTask.checklistTooMany": "एक कार्य में अधिकतम 50 जाँच-सूची मद हो सकते हैं।",
+  "newTask.checklistItemTooLong": "हर जाँच-सूची मद 300 अक्षरों या उससे कम रखें।",
+  "newTask.intervalRange": "हर 1 से 52 अवधियों में दोहराएँ।",
+  "newTask.recurringNeedsDueDate": "दोहराए जाने वाले कार्य के लिए पहली बार की तारीख चाहिए।",
+  "newTask.draftRestored": "इस डिवाइस पर आपका बिना सहेजा कार्य वापस लाया गया। नए सिरे से शुरू करने के लिए फ़ॉर्म साफ़ करें।",
+  "newTask.routeFailed": "यह कहाँ जाएगा, यह तय नहीं हो सका: {message} आप फिर भी भेज सकते हैं; सर्वर इसे फिर से भेजेगा।",
+  "newTask.workingOutTheRoute": "यह कहाँ जाएगा, तय किया जा रहा है…",
+  "newTask.sending": "भेजा जा रहा है…",
   "task.titleTooShort": "कार्य को कम से कम 3 अक्षरों का शीर्षक दें",
   "task.dueDateCannotBeRemoved": "नियत तारीख हटाई नहीं जा सकती। नई तारीख चुनें।",
   "task.dueBeforeStart": "नियत तारीख आरंभ तारीख से पहले है।",
