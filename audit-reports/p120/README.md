@@ -38,4 +38,6 @@ Draft, submit, approval, delegation and escalation are not actions of this repor
 
 No export exists. A CSV of the filtered feed would be a new capability and needs its own acceptance plan.
 
+The production build, TypeScript, changed-file ESLint and Git patch checks passed. The full unit suite ran 2068 tests: 2049 passed, 17 were skipped and 2 failed. One failure was this change's own: two `600px` breakpoints broke the design-literal ratchet. They are now `37.5rem`, and that test passes. The other, `tests/tst-catalogue.test.js` ("most name the requirements they prove"), fails identically at the baseline commit and is unrelated. The six new Chromium scenarios in `e2e/eng-activity-samples.spec.js` and `e2e/messaging-pages.spec.js` passed. Each covers all three viewports itself, so its mobile-project repeat is skipped.
+
 The brief, the part 04.14 records and the Report floorplan supplied the reference. The separately named prompt contract, M-ENG contract and execution guide were unavailable. Visual approval is pending a page-owner review.
