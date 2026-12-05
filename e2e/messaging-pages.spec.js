@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
 import { api, company, everySize, fakeMedia, open, people, watch } from './cls-page-helpers.js';
 
-// Development-header mode (port 3100). P122 Messages, P123 Call, P124 Messaging Settings and P125 Safety Number Verification (parts 05.01 to 05.03): totals and unread counts, the address,
+// Development-header mode (port 3100). P122 Messages, P123 Call, P124 Messaging Settings, P125 Safety Number Verification, P126 Secure Messaging Policy and P127 Open-Source Licence Register (parts 05.01 to 05.03): totals and unread counts, the address,
 // state-specific call screens, settings validation, export recovery and duplicate sends, safety-number comparison, and access for two members and a non-member. Each scenario checks desktop, tablet and phone itself.
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 const flagOff = (request, c, flag, why) => api(request, c, 'SYSADM', 'cls-admin', 'patch', `/core/feature-flags/${flag}`, { scope: { level: 'company', companyId: c }, enabled: false, reason: why });
@@ -277,4 +277,231 @@ test('FR-04 P125 Safety Number comparison, verification recovery, self and non-m
   await page.goto('/collab/safety-number');
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/collab/safety-number"]')).toHaveCount(0);
+});
+
+test('AC-05 FR-07 P126 Secure Messaging Policy validation, kept values, lost answer, conflicting change, export recovery and access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(150_000);
+  const c = await company(request, 'P126');
+  const { page, context } = await open(browser, info, c, 'SYSADM', 'p126-sys', '/');
+  const errors = watch(page);
+  await (await menu(page)).locator('a[href="/admin/secure-messaging"]').first().click();
+  const root = page.getByTestId('secure-policy');
+  await expect(root.getByRole('heading', { name: 'Secure Messaging Policy', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('sp-licence')).toBeVisible();
+  await expect(page.getByTestId('sp-enabled')).toBeDisabled();
+  await everySize(page, root, 'p126-after');
+
+  // an untouched draft sends nothing: the summary names the reason, and wrong values are listed together and kept
+  let sent = 0;
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/sec/policy/changes')) sent += 1; });
+  await page.getByTestId('sp-submit').click();
+  const summary = root.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText(['Reason: Give the reason (at least 5 characters)']);
+  await page.getByTestId('sp-maxGroupMembers').fill('50');
+  await page.getByTestId('sp-roles').fill('PD, P.M.');
+  await page.getByTestId('sp-submit').click();
+  await expect(summary.getByRole('link')).toHaveText([
+    'Roles that may start a secure conversation: Not a role code: P.M. (use codes such as PM, separated by commas)',
+    'Most people in a secure conversation: Most people in a secure conversation: a whole number from 2 to 20',
+    'Reason: Give the reason (at least 5 characters)',
+  ]);
+  await summary.getByRole('link', { name: /^Most people/ }).click();
+  await expect(page.getByTestId('sp-maxGroupMembers')).toBeFocused();
+  await expect(page.getByTestId('sp-maxGroupMembers')).toHaveValue('50');
+  expect(sent).toBe(0);
+
+  // no connection: the page says it was not sent and keeps the values
+  await page.getByTestId('sp-maxGroupMembers').fill('12');
+  await page.getByTestId('sp-roles').fill('PD, PM, DIR');
+  await page.getByTestId('sp-reason').fill('Tender team needs larger secure groups');
+  await context.setOffline(true);
+  await page.getByTestId('sp-submit').click();
+  await expect(summary).toContainText('could not be sent');
+  await expect(page.getByTestId('sp-reason')).toHaveValue('Tender team needs larger secure groups');
+  await context.setOffline(false);
+
+  // the answer to a valid change is lost: pressing again repeats the same request, the server answers it once, and one version waits
+  await page.route('**/api/v1/sec/policy/changes', async (route) => { expect((await route.fetch()).status()).toBe(202); await route.abort(); }, { times: 1 });
+  await page.getByTestId('sp-submit').click();
+  await expect(summary).toContainText('could not be sent');
+  await page.getByTestId('sp-submit').click();
+  await expect(page.getByTestId('sp-notice')).toHaveText('Version 1 was sent for approval. It changes nothing until a second person approves it.');
+  await expect(page.getByTestId('sp-notice')).toBeFocused();
+  await expect(page.getByTestId('sp-pending')).toBeVisible();
+  const policy = await api(request, c, 'SYSADM', 'p126-sys', 'get', '/sec/policy');
+  expect(policy.history.filter((h) => h.status === 'PENDING')).toHaveLength(1);
+  expect(policy.history[0].config.maxGroupMembers).toBe(12);
+
+  // a conflicting change: a second administrator's page was open before the first change was sent; their send meets the waiting version, and their values stay
+  const two = await open(browser, info, c, 'SYSADM', 'p126-sys2', '/admin/secure-messaging');
+  await two.page.route('**/api/v1/sec/policy', async (route) => { const res = await route.fetch(); const body = await res.json(); body.data.pending = null; await route.fulfill({ response: res, json: body }); }, { times: 1 });
+  await two.page.reload();
+  await two.page.getByTestId('sp-reason').fill('Shorter delivery facts retention');
+  await two.page.getByTestId('sp-submit').click();
+  await expect(two.page.getByTestId('error-summary')).toContainText('already waiting for approval');
+  await expect(two.page.getByTestId('sp-pending')).toBeVisible();
+  await expect(two.page.getByTestId('sp-reason')).toHaveValue('Shorter delivery facts retention');
+  expect((await api(request, c, 'SYSADM', 'p126-sys', 'get', '/sec/policy')).history).toHaveLength(1);
+
+  // the export: a failed download says so; the retry saves the server's file
+  await page.route('**/api/v1/sec/policy/export', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { message: 'The export is not available right now.' } }) }), { times: 1 });
+  await page.getByTestId('sp-export').click();
+  await expect(page.getByTestId('sp-export-error')).toHaveText('The export is not available right now.');
+  await expect(page.getByTestId('sp-export')).toHaveText('Try the export again');
+  const download = page.waitForEvent('download');
+  await page.getByTestId('sp-export').click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('secure-messaging-policy.json');
+  const exported = JSON.parse(await readFile(await file.path(), 'utf8'));
+  expect(Object.keys(exported.data ?? exported).sort()).toEqual(['exportedAt', 'history', 'policy']);
+  await expect(page.getByTestId('sp-export-error')).toHaveCount(0);
+  expect(errors).toEqual([]);
+
+  // two members who may only read (ITADM manages devices, AUD audits): no send, export available; an unrelated person (EMP) is refused and has no menu entry
+  const it = await open(browser, info, c, 'ITADM', 'p126-it', '/admin/secure-messaging');
+  await expect(it.page.getByTestId('sp-readonly')).toBeVisible();
+  await expect(it.page.getByTestId('sp-submit')).toHaveCount(0);
+  await expect(it.page.getByTestId('sp-export')).toBeEnabled();
+  await expect(it.page.getByTestId('admin-devices')).toBeVisible();
+  const aud = await open(browser, info, c, 'AUD', 'p126-aud', '/admin/secure-messaging');
+  await expect(aud.page.getByTestId('sp-readonly')).toBeVisible();
+  await expect(aud.page.getByTestId('admin-devices')).toHaveCount(0);
+  const emp = await open(browser, info, c, 'EMP', 'p126-emp', '/admin/secure-messaging');
+  await expect(emp.page.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp.page)).locator('a[href="/admin/secure-messaging"]')).toHaveCount(0);
+
+  await flagOff(request, c, 'ff.msg.p0503', 'Verify Secure Messaging Policy access');
+  await page.goto('/admin/secure-messaging');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/admin/secure-messaging"]')).toHaveCount(0);
+});
+
+/** Rows of a CSV file (quoted fields may hold commas and line breaks). */
+const csvRows = (text) => {
+  const rows = []; let row = []; let cell = ''; let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i += 1; } else if (ch === '"') quoted = false; else cell += ch; continue; }
+    if (ch === '"') quoted = true; else if (ch === ',') { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i += 1; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some(Boolean));
+};
+
+test('FR-01 P127 Licence Register filters and pages in the address, counts and export that match the server, Back after a component, edits and access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(180_000);
+  const c = await company(request, 'P127');
+  await api(request, c, 'SYSADM', 'p127-sys', 'post', '/sec/licences/scan', {});
+  const server = (f = {}) => api(request, c, 'SYSADM', 'p127-sys', 'get', `/sec/licences?${new URLSearchParams(f)}`);
+  const whole = await server();
+  expect(whole.rows.length).toBeGreaterThan(25);
+  const { page, context } = await open(browser, info, c, 'SYSADM', 'p127-sys', '/');
+  const errors = watch(page);
+  await (await menu(page)).locator('a[href="/admin/licences"]').first().click();
+  const root = page.getByTestId('licence-register');
+  await expect(root.getByRole('heading', { name: 'Open-Source Licence Register', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('lr-totals')).toHaveText(`Showing 1–25 of ${whole.rows.length} matching components (${whole.rows.length} in the register).`);
+  await expect(page.getByTestId('lr-row')).toHaveCount(25);
+  await everySize(page, root, 'p127-after');
+
+  // the filters go to the server and into the address; the counts and rows are the server's
+  await page.getByTestId('lr-kind').selectOption('permissive');
+  await page.getByTestId('lr-status').selectOption('TO_REVIEW');
+  const want = await server({ status: 'TO_REVIEW', licence: 'permissive' });
+  expect(want.rows.length).toBeGreaterThan(25);
+  await expect(page).toHaveURL(/\/admin\/licences\?status=TO_REVIEW&licence=permissive$/);
+  await expect(page.getByTestId('lr-totals')).toHaveText(`Showing 1–25 of ${want.rows.length} matching components (${whole.rows.length} in the register).`);
+  await expect(page.getByTestId('lr-export')).toHaveText(`Export CSV (${want.rows.length} rows)`);
+  await page.getByTestId('lr-next').click();
+  await expect(page).toHaveURL(/status=TO_REVIEW&licence=permissive&page=2$/);
+  await expect(page.getByTestId('lr-row').first()).toContainText(want.rows[25].component);
+  await expect(page.locator('#lr-results')).toBeFocused();
+  await page.reload();
+  await expect(page.getByTestId('lr-status')).toHaveValue('TO_REVIEW');
+  await expect(page.getByTestId('lr-row').first()).toContainText(want.rows[25].component);
+
+  // opening a component and pressing Back returns to the same list
+  const row = want.rows[26];
+  await page.getByRole('button', { name: `Edit ${row.component}` }).click();
+  await expect(page).toHaveURL(new RegExp(`page=2&edit=${row.id}$`));
+  await expect(page.getByTestId('lr-component')).toHaveValue(row.component);
+  await page.goBack();
+  await expect(page).toHaveURL(/status=TO_REVIEW&licence=permissive&page=2$/);
+  await expect(page.getByTestId('lr-form')).toHaveCount(0);
+  await expect(page.getByTestId('lr-row').first()).toContainText(want.rows[25].component);
+
+  // the export holds exactly the filtered rows; a failure says so and the retry saves the file
+  await page.route('**/api/v1/sec/licences/export*', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { message: 'The export is not available right now.' } }) }), { times: 1 });
+  await page.getByTestId('lr-export').click();
+  await expect(page.getByTestId('lr-export-error')).toHaveText('The export is not available right now.');
+  await expect(page.getByTestId('lr-export')).toHaveText('Try the export again');
+  const asked = page.waitForRequest((r) => r.url().includes('/sec/licences/export'));
+  const download = page.waitForEvent('download');
+  await page.getByTestId('lr-export').click();
+  expect(new URL((await asked).url()).search).toBe('?status=TO_REVIEW&licence=permissive');
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('open-source-licence-register.csv');
+  const csv = csvRows(await readFile(await file.path(), 'utf8'));
+  expect(csv.slice(1).map((r) => r[0].replace(/^'(?=[=+\-@])/, ''))).toEqual(want.rows.map((r) => r.component));
+
+  // a search with no match: the empty state says why and Clear filters brings the whole register back
+  await page.getByTestId('lr-q').fill('no-such-component-xyz');
+  await expect(page.getByTestId('lr-totals')).toHaveText(`No component is shown; the register holds ${whole.rows.length}.`);
+  await expect(root).toContainText('No component matches these filters.');
+  await expect(page).toHaveURL(/q=no-such-component-xyz/);
+  await page.getByTestId('lr-clear-empty').click();
+  await expect(page).toHaveURL(/\/admin\/licences$/);
+  await expect(page.getByTestId('lr-row')).toHaveCount(25);
+
+  // no connection: a changed filter says the list is from before, and it catches up when the connection is back
+  await context.setOffline(true);
+  await page.getByTestId('lr-kind').selectOption('copyleft');
+  await expect(page.getByTestId('lr-totals')).toContainText('No connection');
+  await context.setOffline(false);
+  const copyleft = await server({ licence: 'copyleft' });
+  await expect(page.getByTestId('lr-row')).toHaveCount(copyleft.rows.length);
+  await page.getByTestId('lr-clear').click();
+
+  // adding a component: the empty form lists every missing field; a lost answer and a second press save it once
+  let sent = 0;
+  page.on('request', (r) => { if (r.method() === 'POST' && /\/sec\/licences$/.test(r.url())) sent += 1; });
+  await page.getByTestId('lr-add').click();
+  await expect(page).toHaveURL(/edit=new$/);
+  await page.getByTestId('lr-save').click();
+  const summary = page.getByTestId('lr-form').getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText(['Component: Give the component name (2 to 120 characters)', 'Licence: Give the licence, for example MIT (2 to 80 characters)', 'Reason for this change: Give the reason (5 to 300 characters)']);
+  expect(sent).toBe(0);
+  await page.getByTestId('lr-component').fill('p127-survey-plotter');
+  await page.getByTestId('lr-licence').fill('MIT');
+  await page.getByTestId('lr-reason').fill('Used by the survey team for site plots');
+  await page.route('**/api/v1/sec/licences', async (route) => { expect((await route.fetch()).status()).toBe(201); await route.abort(); }, { times: 1 });
+  await page.getByTestId('lr-save').click();
+  await expect(summary).toContainText('could not be sent');
+  await page.getByTestId('lr-save').click();
+  await expect(page.getByTestId('lr-notice')).toHaveText('p127-survey-plotter was added as to review. Its status changes only through an approved review.');
+  await expect(page).toHaveURL(/\/admin\/licences$/);
+  expect(sent).toBe(2);
+  expect((await server({ q: 'p127-survey-plotter' })).rows).toHaveLength(1);
+  expect(errors).toEqual([]);
+
+  // two members who may only read (ITADM, DIR): no changes, export available; an unrelated person (EMP) is refused and has no menu entry
+  for (const [roles, user] of [['ITADM', 'p127-it'], ['DIR', 'p127-dir']]) {
+    const m = await open(browser, info, c, roles, user, '/admin/licences?status=TO_REVIEW');
+    await expect(m.page.getByTestId('lr-readonly')).toBeVisible();
+    await expect(m.page.getByTestId('lr-add')).toHaveCount(0);
+    await expect(m.page.getByTestId('lr-edit')).toHaveCount(0);
+    await expect(m.page.getByTestId('lr-export')).toBeEnabled();
+  }
+  const emp = await open(browser, info, c, 'EMP', 'p127-emp', '/admin/licences');
+  await expect(emp.page.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp.page)).locator('a[href="/admin/licences"]')).toHaveCount(0);
+
+  await flagOff(request, c, 'ff.msg.p0503', 'Verify Licence Register access');
+  await page.goto('/admin/licences');
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/admin/licences"]')).toHaveCount(0);
 });

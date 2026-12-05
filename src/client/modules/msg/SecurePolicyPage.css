@@ -1,0 +1,19 @@
+[data-testid="secure-policy"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="secure-policy"] :is(button, select, input:not([type="checkbox"]), textarea) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="secure-policy"] .field-inline {
+  min-height: var(--erp-target-min);
+  align-items: center;
+}
+
+[data-testid="secure-policy"] input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}

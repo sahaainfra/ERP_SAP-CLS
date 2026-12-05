@@ -91,6 +91,8 @@ test('AC-01 AC-05 FR-01 FR-07 the licence register and the policy: the gate is c
   await a.page.reload();
   await expect(a.page.getByTestId('licence-gate')).toContainText('is approved');
   await expect(a.page.getByTestId('lr-review-row').first()).toContainText('Approved');
+  // the register shows 25 components a page and the scan added the project's own: the search finds the library wherever it falls
+  await a.page.getByTestId('lr-q').fill('libsignal');
   await expect(a.page.getByTestId('lr-row').filter({ hasText: 'libsignal (Signal Protocol)' })).toContainText('Not allowed');
   await noOverflow(a.page);
   // the policy: the system administrator proposes, the IT administrator approves
