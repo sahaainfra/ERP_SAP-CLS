@@ -96,6 +96,13 @@ test('T-02 BR-01 an SMS whose text does not match its DLT template is blocked an
   assert.equal(none.blockReason, 'DLT_NO_TEMPLATE');
   assert.equal(dltMatches('Hello {#var#}, code {#var#}', 'Hello Meera, code 123'), true);
   assert.equal(dltMatches('Hello {#var#}', 'Goodbye Meera'), false);
+  const filters = new URLSearchParams({ channel: 'SMS', status: 'BLOCKED', direction: 'OUT', q: 'workflow.task.assigned' });
+  const summary = (await api.call('GET', `${M}/messages/summary?${filters}`, it)).json.data;
+  assert.equal(summary.totals.total, 1);
+  const exported = await api.raw('GET', `${M}/messages/export?format=csv&${filters}`, it);
+  assert.equal(exported.status, 200);
+  assert.match(exported.buffer.toString(), /DLT_MISMATCH/);
+  assert.doesNotMatch(exported.buffer.toString(), /DLT_NO_TEMPLATE/);
   const row = (await api.call('GET', `${M}/messages/${r.id}`, it)).json.data;
   assert.equal(row.status, 'BLOCKED');
   assert.match(row.error ?? row.blockReason, /DLT/);

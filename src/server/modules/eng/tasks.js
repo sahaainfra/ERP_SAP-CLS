@@ -304,7 +304,11 @@ export function createTaskService({ db, engine }) {
   // ---- the team dashboard (FR-06) ----
   const dashboard = (actor, q = {}) => {
     need(actor, 'tsk.team.view', 'see the tasks of your team');
+    // P100: days are India days (as the due dates are); a day starts at 00:00 IST, so the 30 days and the week buckets do not drop the first 5½ hours of a day
+    const istStart = (day) => new Date(Date.parse(`${day}T00:00:00+05:30`));
+    const dayAdd = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
     const p = { c: actor.companyId, today: todayStr(), me: actor.user };
+    p.since = istStart(dayAdd(p.today, -30)).toISOString();
     const team = teamSql(actor);
     const scope = `t.company_id = :c AND t.is_active = 1 AND ${team}${q.projectId ? ' AND t.project_id = :project' : ''}${q.departmentId ? ' AND t.department_id = :dept' : ''}`;
     if (q.projectId) p.project = q.projectId;
@@ -316,7 +320,7 @@ export function createTaskService({ db, engine }) {
       blocked: one(`SELECT COUNT(*) AS n FROM tsk_tasks t WHERE ${scope} AND t.status = 'BLOCKED'`),
       escalated: one(`SELECT COUNT(*) AS n FROM tsk_tasks t WHERE ${scope} AND ${OPEN_SQL} AND t.escalation_level > 0`),
       toVerify: one(`SELECT COUNT(*) AS n FROM tsk_tasks t WHERE ${scope} AND t.status = 'DONE' AND t.requires_verification = 1`),
-      closed30: one(`SELECT COUNT(*) AS n FROM tsk_tasks t WHERE ${scope} AND t.status = 'CLOSED' AND t.closed_at >= '${new Date(Date.parse(todayStr()) - 30 * 86_400_000).toISOString()}'`),
+      closed30: one(`SELECT COUNT(*) AS n FROM tsk_tasks t WHERE ${scope} AND t.status = 'CLOSED' AND t.closed_at >= :since`),
     };
     const peopleSql = `SELECT a.user_ref AS user, COUNT(*) AS open, SUM(CASE WHEN t.due_date < :today THEN 1 ELSE 0 END) AS overdue, SUM(CASE WHEN t.priority IN ('HIGH', 'URGENT') THEN 1 ELSE 0 END) AS high
       FROM tsk_tasks t JOIN tsk_assignees a ON a.task_id = t.id AND a.role = 'ASSIGNEE' AND a.is_active = 1 WHERE ${scope} AND ${OPEN_SQL} GROUP BY a.user_ref ORDER BY overdue DESC, open DESC, a.user_ref LIMIT 50`;
@@ -325,10 +329,10 @@ export function createTaskService({ db, engine }) {
     const countIn = (col, w) => { const sql = `SELECT COUNT(*) AS n FROM tsk_tasks t WHERE ${scope} AND t.${col} >= :f AND t.${col} < :t`; return db.prepare(sql).get(only(sql, { ...p, f: w.f, t: w.to })).n; };
     const weeks = [];
     for (let i = 7; i >= 0; i -= 1) {
-      const to = new Date(Date.parse(todayStr()) - i * 7 * 86_400_000 + 86_400_000);
-      const from = new Date(to.getTime() - 7 * 86_400_000);
-      const w = { from: from.toISOString().slice(0, 10), to: to.toISOString(), f: from.toISOString() };
-      weeks.push({ week: w.from, created: countIn('created_at', w), closed: countIn('closed_at', w) });
+      const toDay = dayAdd(p.today, 1 - i * 7);
+      const fromDay = dayAdd(toDay, -7);
+      const w = { f: istStart(fromDay).toISOString(), to: istStart(toDay).toISOString() };
+      weeks.push({ week: fromDay, created: countIn('created_at', w), closed: countIn('closed_at', w) });
     }
     const lateSql = `SELECT t.* FROM tsk_tasks t WHERE ${scope} AND ${OPEN_SQL} AND t.due_date < :today ORDER BY t.due_date, t.id LIMIT 10`;
     const late = db.prepare(lateSql).all(only(lateSql, p)).map((t) => present(t, actor));

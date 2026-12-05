@@ -299,6 +299,14 @@ test('FR-06 the team dashboard: workload, overdue by person and the trend; only 
   assert.equal(d.json.data.trend.length, 8);
   assert.equal(d.json.data.overdueList[0].title, 'Late one');
   for (const [who, status] of [[emp, 403], [as('EMP', 'x'), 403], [sys, 200], [hr, 200], [{ user: null }, 401]]) assert.equal((await api.call('GET', `${T}/dashboard`, who)).status, status);
+  const filters = new URLSearchParams({ view: 'assigned', status: 'open', overdue: 'true', from: '2020-01-01', to: '2020-01-01' });
+  const filtered = await api.call('GET', `${T}/tasks?${filters}`, emp);
+  assert.deepEqual(filtered.json.data.rows.map(row => row.title), ['Late one']);
+  const file = await api.raw('GET', `${T}/tasks/export?${filters}&format=csv`, emp);
+  assert.equal(file.status, 200);
+  assert.match(file.buffer.toString(), /Late one/);
+  assert.doesNotMatch(file.buffer.toString(), /On time|Another project/);
+  assert.equal((await api.call('GET', `${T}/tasks/export?view=team&format=csv`, emp)).status, 403);
   assert.equal((await api.call('GET', `${T}/tasks/export?view=assigned&format=csv`, emp)).status, 200);
   assert.equal((await api.call('GET', `${T}/tasks/counts`, emp)).json.data.open, 1);
   await api.close();

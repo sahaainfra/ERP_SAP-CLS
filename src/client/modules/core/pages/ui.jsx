@@ -170,10 +170,11 @@ export function useOneAtATime() {
 export const can = (session, permission) => Boolean(session?.permissions?.includes(permission));
 
 /** Move to another page of the shell without a reload (the shell listens for popstate). A form with unsaved changes asks first,
- * unless the move is the form's own (`force`, for example after it saved). Returns false when the person chose to stay. */
-export function navigateTo(path, { force = false } = {}) {
+ * unless the move is the form's own (`force`, for example after it saved). `state` is the history entry's state, which the opened page may read.
+ * Returns false when the person chose to stay. */
+export function navigateTo(path, { force = false, state = null } = {}) {
   if (!force && !confirmLeave()) return false;
-  window.history.pushState(null, '', path);
+  window.history.pushState(state, '', path);
   window.dispatchEvent(new PopStateEvent('popstate'));
   return true;
 }

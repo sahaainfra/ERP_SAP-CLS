@@ -74,6 +74,10 @@ test('AC-01 FR-01 FR-02 FR-05 FR-07 register a document in the form, attach the 
   // the file goes up through the uploader
   await se.getByTestId('file-input').setInputFiles({ name: 'layout.pdf', mimeType: 'application/pdf', buffer: await pdf('Pier 4') });
   await expect(se.getByTestId('scan-layout.pdf')).toHaveText('Clean', { timeout: 30_000 });
+  await se.getByRole('button', { name: 'Replace layout.pdf with a new version' }).click();
+  await expect(se.getByText('Drop the new version of layout.pdf here', { exact: false })).toBeVisible();
+  await se.getByTestId('file-input').setInputFiles({ name: 'updated-layout.pdf', mimeType: 'application/pdf', buffer: await pdf('Pier 4 updated') });
+  await expect(se.getByTestId('scan-updated-layout.pdf')).toHaveText('Clean', { timeout: 30_000 });
   await se.getByRole('button', { name: 'Send for approval' }).click();
   await expect(se.getByTestId('document-page')).toBeVisible();
   const g = await api(request, c, 'SE', 'e2e-se', 'get', `/doc/documents/${id}`);
@@ -90,7 +94,14 @@ test('AC-01 FR-01 FR-02 FR-05 FR-07 register a document in the form, attach the 
   await expect(row).toContainText('Pier 4 reinforcement layout');
   await expect(row).toContainText('Issued');
   await noOverflow(pm);
-  await pm.goto(`/documents/document?id=${id}`);
+  if (info.project.name === 'mobile') await pm.getByRole('button', { name: 'Filters', exact: true }).click();
+  await pm.getByRole('search').getByRole('searchbox').fill('Pier 4');
+  if (info.project.name === 'mobile') await pm.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await row.getByRole('link').click();
+  await expect(pm.getByTestId('document-page')).toBeVisible();
+  await pm.goBack();
+  await expect(pm).toHaveURL(url => url.pathname === '/documents' && url.searchParams.get('q') === 'Pier 4');
+  await row.getByRole('link').click();
   await pm.getByRole('tab', { name: 'Viewer' }).click();
   await expect(pm.getByTestId('page-1')).toBeVisible({ timeout: 30_000 });
   await pm.getByRole('button', { name: /Note|Rectangle/ }).first().click();
@@ -114,6 +125,18 @@ test('AC-02 FR-02 FR-06 an issued document is distributed; the controller sees w
   await doc.getByRole('tab', { name: 'Distribution' }).click();
   await expect(doc.getByTestId('doc-distribution')).toContainText('Surveyor');
   await expect(doc.getByTestId('doc-distribution')).toContainText('not yet');
+  const distribution = doc.getByTestId('dist-form');
+  const email = distribution.getByLabel('An outside party (e-mail)');
+  await email.fill('inspector@example.com');
+  const endpoint = '**/doc/documents/' + d.id + '/distribute';
+  await doc.route(endpoint, route => route.fulfill({ status: 409, json: { error: { message: 'Send unavailable' } } }));
+  await distribution.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(doc.getByTestId('doc-error')).toBeVisible();
+  await expect(email).toHaveValue('inspector@example.com');
+  await doc.unroute(endpoint);
+  await distribution.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(email).toHaveValue('');
+  await expect(doc.getByTestId('dist-inspector@example.com')).toBeVisible();
   await doc.getByRole('tab', { name: 'Revisions' }).click();
   await expect(doc.getByTestId('doc-versions')).toBeVisible();
   await noOverflow(doc);

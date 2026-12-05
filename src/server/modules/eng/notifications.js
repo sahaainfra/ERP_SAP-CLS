@@ -257,26 +257,30 @@ export function createNotificationService({ db, engine }) {
 
   // ---- the delivery log (FR-06) ----
   const deliveryRow = (r) => ({ id: r.id, notificationId: r.notification_id, user: r.user_ref, channel: r.channel, address: maskAddress(r.address, r.channel), status: r.status, attempts: r.attempts, lastError: r.last_error, providerMsgId: r.provider_msg_id, deliveredAt: r.delivered_at, nextAttemptAt: r.next_attempt_at, deliverAfter: r.deliver_after, digestId: r.digest_id, title: r.title, template: r.template_code, at: r.created_at });
+  function reportScope(actor, q) {
+    const p = { c: actor.companyId };
+    const where = ['d.company_id = :c'];
+    if (q.channel) { where.push('d.channel = :ch'); p.ch = q.channel; }
+    if (q.status) { where.push('d.status = :st'); p.st = q.status; }
+    if (q.user) { where.push('d.user_ref = :u'); p.u = q.user; }
+    if (q.from) { where.push('d.created_at >= :from'); p.from = `${q.from}T00:00:00.000Z`; }
+    if (q.to) { where.push('d.created_at <= :to'); p.to = `${q.to}T23:59:59.999Z`; }
+    if (q.q) { where.push('(n.title LIKE :q OR n.template_code LIKE :q OR d.last_error LIKE :q)'); p.q = `%${q.q}%`; }
+    return { clause: where.join(' AND '), params: p };
+  }
   const deliveries = {
     list(actor, q = {}) {
       need(actor, 'ntf.delivery.view', 'see the delivery log');
-      const p = { c: actor.companyId, limit: q.limit ?? 25, offset: q.offset ?? 0 };
-      const where = ['d.company_id = :c'];
-      if (q.channel) { where.push('d.channel = :ch'); p.ch = q.channel; }
-      if (q.status) { where.push('d.status = :st'); p.st = q.status; }
-      if (q.user) { where.push('d.user_ref = :u'); p.u = q.user; }
-      if (q.from) { where.push('d.created_at >= :from'); p.from = `${q.from}T00:00:00.000Z`; }
-      if (q.to) { where.push('d.created_at <= :to'); p.to = `${q.to}T23:59:59.999Z`; }
-      if (q.q) { where.push('(n.title LIKE :q OR n.template_code LIKE :q OR d.last_error LIKE :q)'); p.q = `%${q.q}%`; }
-      const pc = { ...p }; delete pc.limit; delete pc.offset;
-      const total = db.prepare(`SELECT COUNT(*) AS n FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE ${where.join(' AND ')}`).get(pc).n;
-      const rows = db.prepare(`SELECT d.*, n.title, n.template_code FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE ${where.join(' AND ')} ORDER BY d.id DESC LIMIT :limit OFFSET :offset`).all(p).map(deliveryRow);
+      const { clause, params } = reportScope(actor, q);
+      const pageParams = { ...params, limit: q.limit ?? 25, offset: q.offset ?? 0 };
+      const total = db.prepare(`SELECT COUNT(*) AS n FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE ${clause}`).get(params).n;
+      const rows = db.prepare(`SELECT d.*, n.title, n.template_code FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE ${clause} ORDER BY d.id DESC LIMIT :limit OFFSET :offset`).all(pageParams).map(deliveryRow);
       return { rows, total };
     },
     summary(actor, q = {}) {
       need(actor, 'ntf.delivery.view', 'see the delivery log');
-      const p = { c: actor.companyId, from: q.from ? `${q.from}T00:00:00.000Z` : '0000', to: q.to ? `${q.to}T23:59:59.999Z` : '9999' };
-      const rows = db.prepare('SELECT channel, status, COUNT(*) AS n FROM ntf_deliveries WHERE company_id = :c AND created_at >= :from AND created_at <= :to GROUP BY channel, status').all(p);
+      const { clause, params } = reportScope(actor, q);
+      const rows = db.prepare(`SELECT d.channel, d.status, COUNT(*) AS n FROM ntf_deliveries d JOIN ntf_notifications n ON n.id = d.notification_id WHERE ${clause} GROUP BY d.channel, d.status`).all(params);
       const grid = {};
       for (const ch of CHANNELS) grid[ch] = { PENDING: 0, DEFERRED: 0, SENT: 0, DELIVERED: 0, FAILED: 0, SKIPPED: 0, total: 0 };
       for (const r of rows) { grid[r.channel][r.status] = r.n; grid[r.channel].total += r.n; }

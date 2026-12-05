@@ -207,25 +207,46 @@ export const parseTemplateChange = (b) => parse(z.object({
   changes: z.array(z.object({ channel: NTF_CHANNEL, lang: NTF_LANG, subject: text(200).optional(), body: text(2000).min(1) }).strict()).min(1).max(10),
 }).strict(), b);
 export const parseTemplatePreview = (b) => parse(z.object({ code: templateCode.optional(), channel: NTF_CHANNEL, lang: NTF_LANG, subject: text(200).optional(), body: text(2000).min(1), variables: z.array(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/)).max(30).optional() }).strict(), b);
+const deliveryFilters = {
+  channel: NTF_CHANNEL.optional(),
+  status: z.enum(['PENDING', 'DEFERRED', 'SENT', 'DELIVERED', 'FAILED', 'SKIPPED']).optional(),
+  user: text(60).optional(),
+  from: date.optional(),
+  to: date.optional(),
+  q: text(80).optional(),
+};
 export const parseDeliveryQuery = (q) => parse(z.object({
-  channel: NTF_CHANNEL.optional(), status: z.enum(['PENDING', 'DEFERRED', 'SENT', 'DELIVERED', 'FAILED', 'SKIPPED']).optional(), user: text(60).optional(), from: date.optional(), to: date.optional(), q: text(80).optional(),
+  ...deliveryFilters,
   limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
 }).strict(), q);
-export const parseDeliverySummary = (q) => parse(z.object({ from: date.optional(), to: date.optional() }).strict(), q);
-export const parseDeliveryExport = (q) => parse(z.object({ channel: NTF_CHANNEL.optional(), status: z.enum(['PENDING', 'DEFERRED', 'SENT', 'DELIVERED', 'FAILED', 'SKIPPED']).optional(), from: date.optional(), to: date.optional(), format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx') }).strict(), q);
+export const parseDeliverySummary = (q) => parse(z.object(deliveryFilters).strict(), q);
+export const parseDeliveryExport = (q) => parse(z.object({ ...deliveryFilters, format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx') }).strict(), q);
 
 // ---- part 04.07: the communication gateway ----
 const COMM_CHANNEL = z.enum(['EMAIL', 'SMS', 'WHATSAPP', 'PUSH']);
 const connectorCode = z.string().regex(/^[a-z0-9][a-z0-9._-]{1,59}$/i, 'A connector code');
+const messageFilters = {
+  channel: COMM_CHANNEL.optional(),
+  status: z.enum(['QUEUED', 'SENDING', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'BLOCKED', 'RECEIVED', 'CANCELLED']).optional(),
+  direction: z.enum(['OUT', 'IN']).optional(),
+  from: date.optional(),
+  to: date.optional(),
+  q: text(80).optional(),
+};
 export const parseMessageQuery = (q) => parse(z.object({
-  channel: COMM_CHANNEL.optional(), status: z.enum(['QUEUED', 'SENDING', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'BLOCKED', 'RECEIVED', 'CANCELLED']).optional(), direction: z.enum(['OUT', 'IN']).optional(), purpose: z.enum(['TRANSACTIONAL', 'COMMERCIAL', 'OTP']).optional(),
-  entity: text(60).optional(), id: text(60).optional(), contactType: text(30).optional(), contactId: text(60).optional(), address: text(120).optional(), from: date.optional(), to: date.optional(), q: text(80).optional(),
+  ...messageFilters,
+  purpose: z.enum(['TRANSACTIONAL', 'COMMERCIAL', 'OTP']).optional(),
+  entity: text(60).optional(),
+  id: text(60).optional(),
+  contactType: text(30).optional(),
+  contactId: text(60).optional(),
+  address: text(120).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
 }).strict(), q);
-export const parseMessageSummary = (q) => parse(z.object({ from: date.optional(), to: date.optional() }).strict(), q);
+export const parseMessageSummary = (q) => parse(z.object(messageFilters).strict(), q);
 // PACK-60: the communication costs per month and channel
 export const parseCommCosts = (q) => parse(z.object({ from: date.optional(), to: date.optional() }).strict(), q);
-export const parseMessageExport = (q) => parse(z.object({ channel: COMM_CHANNEL.optional(), status: z.enum(['QUEUED', 'SENDING', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'BLOCKED', 'RECEIVED', 'CANCELLED']).optional(), from: date.optional(), to: date.optional(), q: text(80).optional(), format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx') }).strict(), q);
+export const parseMessageExport = (q) => parse(z.object({ ...messageFilters, format: z.enum(['csv', 'xlsx', 'pdf']).default('xlsx') }).strict(), q);
 export const parseChannelChange = (b) => parse(z.object({
   channels: z.array(z.object({ channel: COMM_CHANNEL, primaryConnector: connectorCode.nullable().optional(), secondaryConnector: connectorCode.nullable().optional(), senderId: z.string().regex(/^[A-Za-z0-9]{3,11}$/, 'Three to eleven letters or digits').nullable().optional(), dltEntityId: z.string().regex(/^[0-9]{10,25}$/, 'The DLT entity ID is digits').nullable().optional(), ratePerMinute: z.number().int().min(1).max(6000).default(60), enabled: z.boolean().default(true) }).strict()).max(4).default([]),
   dltTemplates: z.array(z.object({ templateCode: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/), dltTemplateId: z.string().regex(/^[0-9]{10,30}$/, 'The DLT template ID is digits'), senderId: z.string().regex(/^[A-Za-z0-9]{3,11}$/).nullable().optional(), bodyPattern: text(1000).min(5) }).strict()).max(50).default([]),
@@ -250,12 +271,13 @@ const taskBody = {
   watchers: z.array(user).max(20).optional(), checklist: z.array(text(300).min(1)).max(50).optional(), dependsOn: z.array(id).max(20).optional(),
   requiresEvidence: z.boolean().optional(), requiresVerification: z.boolean().optional(),
 };
-export const parseTskQuery = (q) => parse(z.object({
+const taskListSchema = z.object({
   view: z.enum(['assigned', 'watching', 'created', 'team', 'all']).default('assigned'), status: z.union([z.literal('open'), z.literal('finished'), TASK_STATUS]).optional(), priority: TASK_PRIORITY.optional(),
   projectId: id.optional(), departmentId: id.optional(), entity: text(60).optional(), entityId: text(60).optional(), origin: z.enum(['manual', 'auto', 'instruction']).optional(), topicCode: text(60).optional(),
   assignee: user.optional(), overdue: z.enum(['1', 'true']).optional().transform((v) => Boolean(v)), from: date.optional(), to: date.optional(), q: text(80).optional(),
   sort: z.enum(['due', 'priority', 'newest']).default('due'), limit: z.coerce.number().int().min(1).max(200).default(25), offset: z.coerce.number().int().min(0).default(0),
-}).strict(), q);
+}).strict();
+export const parseTskQuery = (q) => parse(taskListSchema, q);
 export const parseTaskCreate = (b) => parse(z.object({ ...taskBody, assignees: z.array(user).max(10).optional(), requiresAcceptance: z.boolean().optional(), recurrence: recurrence.optional() }).strict(), b);
 export const parseInstruction = (b) => parse(z.object({ ...taskBody, topicCode: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/, 'Use lower-case words such as safety.ppe').max(60) }).strict(), b);
 export const parseRoutePreview = (q) => parse(z.object({ topicCode: text(60).optional(), projectId: id.optional(), siteId: id.optional(), departmentId: id.optional() }).strict(), q);
@@ -274,7 +296,9 @@ export const parseRoutingChange = (b) => parse(z.object({
   }).strict()).min(1).max(100),
   reason: text(500).min(5, 'Give a reason of at least 5 characters'),
 }).strict(), b);
-export const parseTaskExport = (q) => parse(z.object({ view: z.enum(['assigned', 'watching', 'created', 'team', 'all']).default('assigned'), status: z.union([z.literal('open'), z.literal('finished'), TASK_STATUS]).optional(), format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') }).strict(), q);
+const taskExportSchema = taskListSchema.pick({ view: true, status: true, priority: true, q: true, overdue: true, from: true, to: true })
+  .extend({ format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') });
+export const parseTaskExport = (q) => parse(taskExportSchema, q);
 
 // Inputs of the alert rules API (part 04.09).
 const alertCondition = z.object({ field: z.string().regex(/^[A-Za-z][A-Za-z0-9_.]{0,59}$/), op: z.enum(['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin', 'contains', 'empty', 'notEmpty']), value: z.union([z.string().max(200), z.number(), z.boolean(), z.null(), z.array(z.union([z.string().max(100), z.number()])).max(50)]).optional() }).strict();
@@ -309,11 +333,12 @@ const docFields = {
   title: text(200).min(3, 'Give the document a title of at least 3 characters'), discipline: text(60).optional(), folderId: id.optional(), wbsRef: text(60).optional(), locationRef: text(120).optional(),
   confidentiality: LEVEL.optional(), owner: text(60).optional(), retentionClass: RETENTION.optional(), validUntil: date.optional(), tags: z.array(text(40).min(1)).max(20).optional(),
 };
-export const parseDocQuery = (q) => parse(z.object({
+const docListSchema = z.object({
   projectId: id.optional(), siteId: id.optional(), folderId: id.optional(), includeSub: z.enum(['1', 'true']).optional().transform((v) => Boolean(v)), docType: text(40).optional(), status: z.enum(['DRAFT', 'IN_REVIEW', 'ISSUED', 'ARCHIVED', 'CANCELLED']).optional(),
   discipline: text(60).optional(), confidentiality: LEVEL.optional(), owner: text(60).optional(), checkedOut: z.enum(['1', 'true']).optional().transform((v) => Boolean(v)), expiring: z.coerce.number().int().min(0).max(3650).optional(), tag: text(40).optional(),
   q: text(80).optional(), sort: z.enum(['newest', 'number', 'title', 'expiry', 'updated']).default('newest'), limit: z.coerce.number().int().min(1).max(100).default(25), offset: z.coerce.number().int().min(0).default(0),
-}).strict(), q);
+}).strict();
+export const parseDocQuery = (q) => parse(docListSchema, q);
 export const parseDocCreate = (b) => parse(z.object({ ...docFields, docType: text(40).min(2), projectId: id.optional(), siteId: id.optional(), changeNote: text(500).optional(), links: z.array(z.object({ entity: text(40), entityId: z.union([z.string().max(60), z.number()]), label: text(120).optional(), route: text(200).optional() }).strict()).max(20).optional() }).strict(), b);
 export const parseDocUpdate = (b) => parse(z.object({ ...docFields, title: docFields.title.optional(), version: z.number().int().min(1).optional() }).strict(), b);
 export const parseDocNote = (b) => parse(z.object({ note: text(300).optional(), reason: text(500).optional() }).strict(), b ?? {});
@@ -338,7 +363,7 @@ export const parseDocConfig = (b) => parse(z.object({
   templates: z.array(z.object({ code: z.string().regex(/^[A-Z][A-Z0-9_]{1,39}$/), name: text(80).min(3), tree: z.array(folderNode).min(1).max(50) }).strict()).max(20).default([]),
   reason: text(500).min(5, 'Give a reason of at least 5 characters'),
 }).strict().refine((v) => v.types.length + v.templates.length > 0, { message: 'Change at least one type or template' }), b);
-export const parseDocExport = (q) => parse(z.object({ projectId: id.optional(), folderId: id.optional(), docType: text(40).optional(), status: z.enum(['DRAFT', 'IN_REVIEW', 'ISSUED', 'ARCHIVED', 'CANCELLED']).optional(), q: text(80).optional(), format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') }).strict(), q);
+export const parseDocExport = (q) => parse(docListSchema.omit({ limit: true, offset: true }).extend({ sort: docListSchema.shape.sort.default('number'), format: z.enum(['xlsx', 'csv', 'pdf']).default('xlsx') }), q);
 
 
 // Inputs of the template and generation API (part 04.11).

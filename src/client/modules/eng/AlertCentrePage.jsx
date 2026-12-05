@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDateTime } from '../../platform/format.js';
 import { alertsUrl, authHeaders, useAlertAct, useAlertBulk, useAlertSummary, useAlerts } from '../../platform/alerts/api.js';
-import { Field, Link, Tile, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
+import { Field, Link, Tile, errorInfo, useOneAtATime, usePageTitle } from '../core/pages/ui.jsx';
 import { ALERT_STATUS, SEVERITY } from './alerts-common.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../platform/design/Kpi.jsx';
@@ -15,7 +15,12 @@ import { useT } from '../../platform/i18n/index.js';
 const EMPTY = { status: 'open', severity: '', rule: '', q: '' };
 const PAGE = 25;
 
-export default function AlertCentrePage() {
+export default function AlertCentrePage({ session }) {
+  const scope = JSON.stringify([session.companyId, session.user, session.roles]);
+  return <AlertCentre key={scope} scope={scope} />;
+}
+
+function AlertCentre({ scope }) {
   const t = useT('eng');
   usePageTitle(t('alertCentre.alertCentre'));
   const [view, setView] = useState('mine');
@@ -26,24 +31,61 @@ export default function AlertCentrePage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState('');
-  const sum = useAlertSummary();
-  const list = useAlerts({ view, ...filters, limit: PAGE, offset: (page - 1) * PAGE });
+  const sum = useAlertSummary(scope);
+  const list = useAlerts({ view, ...filters, limit: PAGE, offset: (page - 1) * PAGE }, scope);
   const act = useAlertAct();
   const bulk = useAlertBulk();
-  const download = async (format) => {
-    const res = await fetch(alertsUrl(format, { view, status: filters.status }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
-    if (!res.ok) { setNotice('The export could not be prepared.'); return; }
-    const url = URL.createObjectURL(await res.blob());
-    Object.assign(document.createElement('a'), { href: url, download: `alerts.${format}` }).click();
-    URL.revokeObjectURL(url);
-  };
-  if (list.error?.status === 403 && view === 'project') { setView('mine'); }
-  if (list.error?.status === 403 && view !== 'project') return <NoPermission what="these alerts" permission="alr.alert.view" />;
-  const d = list.data;
+  const once = useOneAtATime();
+  const exportOnce = useOneAtATime();
+  const attempt = useRef(null);
+  const noteInput = useRef(null);
+  useEffect(() => { if (resolving) noteInput.current?.focus(); }, [resolving]);
+  const [exporting, setExporting] = useState(false);
+  const download = exportOnce(async (format) => {
+    setExporting(true);
+    setError(null);
+    try {
+      const res = await fetch(alertsUrl(format, { view, status: filters.status }), { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      Object.assign(document.createElement('a'), { href: url, download: `alerts.${format}` }).click();
+      URL.revokeObjectURL(url);
+    } catch { setError({ form: t('alertCentre.exportFailed') }); }
+    finally { setExporting(false); }
+  });
+  const d = list.isSuccess ? list.data : undefined;
   const pages = d ? Math.max(1, Math.ceil(d.total / PAGE)) : 1;
+  useEffect(() => {
+    if (d && page > pages) { setPage(pages); setPicked([]); }
+  }, [d, page, pages]);
+  useEffect(() => {
+    if (list.error?.status === 403 && view === 'project') {
+      setView('mine'); setPage(1); setPicked([]); setResolving(null); setNote('');
+    }
+  }, [list.error, view]);
+  if (list.error?.status === 403 && view !== 'project') return <NoPermission what="these alerts" permission="alr.alert.view" />;
   const set = (p) => { setFilters((f) => ({ ...f, ...p })); setPage(1); setPicked([]); };
-  const run = (id, action, text) => { setError(null); act.mutate({ id, action, note: text }, { onSuccess: () => { setNotice(action === 'ack' ? 'Acknowledged.' : 'Resolved.'); setResolving(null); setNote(''); setPicked((p) => p.filter((x) => x !== id)); }, onError: (e) => setError(errorInfo(e)) }); };
-  const doBulk = () => { setError(null); bulk.mutate({ ids: picked, action: 'ack' }, { onSuccess: (r) => { setNotice(`${r.done.length} acknowledged${r.failed.length ? `, ${r.failed.length} could not be (${r.failed[0].message})` : ''}.`); setPicked([]); }, onError: (e) => setError(errorInfo(e)) }); };
+  const write = once(async (body, multiple) => {
+    setError(null);
+    setNotice('');
+    const signature = JSON.stringify(body);
+    if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
+    const payload = { ...body, key: attempt.current.key };
+    try {
+      if (multiple) {
+        const r = await bulk.mutateAsync(payload);
+        setNotice(`${r.done.length} acknowledged${r.failed.length ? `, ${r.failed.length} could not be (${r.failed[0].message})` : ''}.`);
+        setPicked([]);
+      } else {
+        await act.mutateAsync(payload);
+        setNotice(body.action === 'ack' ? 'Acknowledged.' : 'Resolved.');
+        if (body.action === 'resolve') { setResolving(null); setNote(''); }
+        setPicked((p) => p.filter((x) => x !== body.id));
+      }
+      attempt.current = null;
+    } catch (err) { setError(errorInfo(err)); }
+  });
+  const busy = act.isPending || bulk.isPending;
   const s = sum.data;
   const rows = d?.rows ?? [];
   const actable = rows.filter((a) => a.canAct && a.status === 'OPEN');
@@ -62,9 +104,9 @@ export default function AlertCentrePage() {
           <button type="button" role="tab" aria-selected={view === 'mine'} className={`btn${view === 'mine' ? ' btn-primary' : ''}`} onClick={() => { setView('mine'); setPage(1); setPicked([]); }}>{t('alertCentre.myAlerts')}</button>
           {s?.canViewProject && <button type="button" role="tab" aria-selected={view === 'project'} className={`btn${view === 'project' ? ' btn-primary' : ''}`} onClick={() => { setView('project'); setPage(1); setPicked([]); }}>{t('alertCentre.projectAlerts')}</button>}
         </div>
-        <button type="button" className="btn" onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{t('alertCentre.exportXlsx')}</button>
-        <button type="button" className="btn" onClick={() => download('csv')}>{t('alertCentre.exportCsv')}</button>
-        <button type="button" className="btn" onClick={() => download('pdf')}>{t('alertCentre.exportPdf')}</button>
+        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{t('alertCentre.exportXlsx')}</button>
+        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('csv')}>{t('alertCentre.exportCsv')}</button>
+        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('pdf')}>{t('alertCentre.exportPdf')}</button>
       </div>
       <form className="srch-form" role="search" aria-label={t('alertCentre.filters')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('alertCentre.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{t('alertCentre.any')}</option><option value="open">{t('alertCentre.notResolved')}</option>{Object.entries(ALERT_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -73,11 +115,11 @@ export default function AlertCentrePage() {
         <label className="field"><span>{t('alertCentre.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
         {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{t('alertCentre.clearFilters')}</button>}
       </form>
-      {picked.length > 0 && <div className="srch-tools" role="group" aria-label={t('alertCentre.forTheChosenAlerts')}><span>{t('alertCentre.chosen', { pickedCount: picked.length ?? '' })}</span><button type="button" className="btn" disabled={bulk.isPending} onClick={doBulk}>{t('alertCentre.acknowledgeThem')}</button><button type="button" className="btn" onClick={() => setPicked([])}>{t('alertCentre.clearTheChoice')}</button></div>}
+      {picked.length > 0 && <div className="srch-tools" role="group" aria-label={t('alertCentre.forTheChosenAlerts')}><span>{t('alertCentre.chosen', { pickedCount: picked.length ?? '' })}</span><button type="button" className="btn" disabled={busy} onClick={() => write({ ids: picked, action: 'ack' }, true)}>{t('alertCentre.acknowledgeThem')}</button><button type="button" className="btn" onClick={() => setPicked([])}>{t('alertCentre.clearTheChoice')}</button></div>}
       {resolving && (
-        <form className="card wf-inline" aria-label={t('alertCentre.resolveTheAlert')} onSubmit={(e) => { e.preventDefault(); run(resolving, 'resolve', note); }}>
-          <Field label={t('alertCentre.whatWasDoneAbout')} name="resolution" error={error}><input value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} /></Field>
-          <button type="submit" className="btn btn-primary" disabled={act.isPending || note.trim().length < 3}>{t('alertCentre.resolve')}</button><button type="button" className="btn" onClick={() => setResolving(null)}>{t('alertCentre.cancel')}</button>
+        <form className="card wf-inline" aria-label={t('alertCentre.resolveTheAlert')} onSubmit={(e) => { e.preventDefault(); if (note.trim().length >= 3) write({ id: resolving, action: 'resolve', note }, false); }}>
+          <Field label={t('alertCentre.whatWasDoneAbout')} name="resolution" error={error}><input ref={noteInput} required minLength={3} disabled={busy} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} /></Field>
+          <button type="submit" className="btn btn-primary" disabled={busy || note.trim().length < 3}>{t('alertCentre.resolve')}</button><button type="button" className="btn" disabled={busy} onClick={() => setResolving(null)}>{t('alertCentre.cancel')}</button>
         </form>)}
       {list.isPending && <Skeleton label={t('alertCentre.loadingTheAlerts')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={t('alertCentre.theAlertsCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
@@ -87,20 +129,20 @@ export default function AlertCentrePage() {
             <thead><tr><th><span className="sr-only">{t('alertCentre.choose')}</span></th><th>{t('alertCentre.severity')}</th><th>{t('alertCentre.alert')}</th><th>{t('alertCentre.record')}</th><th>{t('alertCentre.since')}</th><th>{t('alertCentre.status')}</th><th><span className="sr-only">{t('alertCentre.actions')}</span></th></tr></thead>
             <tbody>{rows.map((a) => (
               <tr key={a.id} data-testid={`alert-${a.id}`}>
-                <td data-label="Choose">{a.canAct && a.status === 'OPEN' && <input type="checkbox" aria-label={`Choose alert ${a.id}`} checked={picked.includes(a.id)} onChange={() => setPicked(picked.includes(a.id) ? picked.filter((x) => x !== a.id) : [...picked, a.id])} />}</td>
+                <td data-label="Choose">{a.canAct && a.status === 'OPEN' && <label className="alert-choice"><input type="checkbox" aria-label={`Choose alert ${a.id}`} checked={picked.includes(a.id)} onChange={() => setPicked(picked.includes(a.id) ? picked.filter((x) => x !== a.id) : [...picked, a.id])} /></label>}</td>
                 <td data-label="Severity"><StatusBadge status={SEVERITY[a.severity][0]} label={SEVERITY[a.severity][1]} /></td>
                 <th scope="row" data-label="Alert">{a.message}<br /><span className="muted small">{a.ruleCode}{a.occurrences > 1 ? `, raised ${a.occurrences} times` : ''}{a.escalatedAt ? t('alertCentre.escalated') : ''}</span>{a.resolution && <><br /><span className="small">{t('alertCentre.resolved', { resolution: a.resolution ?? '' })}</span></>}</th>
                 <td data-label="Record">{a.route ? <Link to={a.route}>{a.label ?? t('alertCentre.open')}</Link> : a.label}</td>
                 <td data-label="Since">{formatDateTime(a.firstSeenAt)}</td>
                 <td data-label="Status"><StatusBadge status={ALERT_STATUS[a.status][0]} label={ALERT_STATUS[a.status][1]} />{a.acknowledgedBy && a.status !== 'OPEN' ? <><br /><span className="muted small">{a.acknowledgedBy}</span></> : null}</td>
-                <td data-label="Actions">{a.canAct && a.status === 'OPEN' && <button type="button" className="btn btn-small" disabled={act.isPending} onClick={() => run(a.id, 'ack')} aria-label={`Acknowledge alert ${a.id}`}>{t('alertCentre.acknowledge')}</button>}
-                  {a.canAct && a.status !== 'RESOLVED' && <button type="button" className="btn btn-small" onClick={() => { setResolving(a.id); setNote(''); }} aria-label={`Resolve alert ${a.id}`}>{t('alertCentre.resolve')}</button>}</td>
+                <td data-label="Actions">{a.canAct && a.status === 'OPEN' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => write({ id: a.id, action: 'ack' }, false)} aria-label={`Acknowledge alert ${a.id}`}>{t('alertCentre.acknowledge')}</button>}
+                  {a.canAct && a.status !== 'RESOLVED' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { if (resolving !== a.id) { setResolving(a.id); setNote(''); setError(null); } }} aria-label={`Resolve alert ${a.id}`}>{t('alertCentre.resolve')}</button>}</td>
               </tr>))}</tbody>
           </table>
         </div>))}
       {actable.length > 1 && picked.length === 0 && <p className="muted small">{t('alertCentre.chooseSeveralAlertsTo')}</p>}
       <div className="pager"><span>{d?.total ?? 0}{' '}{t('alertCentre.alertSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('alertCentre.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('alertCentre.next')}</button></div>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => { setPage(page - 1); setPicked([]); }}>{t('alertCentre.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => { setPage(page + 1); setPicked([]); }}>{t('alertCentre.next')}</button></div>
     </section>
   );
 }

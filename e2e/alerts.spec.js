@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
 // Development-header mode (port 3100). Part 04.09: take a standard rule from the library, see what it would do (dry-run), run it, work the alert in the Alert Centre (acknowledge, resolve), build a rule
@@ -149,4 +151,69 @@ test('AC-03 the pages refuse a person without the permission and name it; everyb
   await expect(emp.getByText('No alert here')).toBeVisible({ timeout: 15_000 });
   await expect(emp.getByRole('tab', { name: 'Project alerts' })).toHaveCount(0);
   await noOverflow(emp);
+});
+
+test('P102 alert actions and exports recover with the original scope and resolution note', async ({ browser, request }, info) => {
+  test.setTimeout(120000);
+  const c = await company(request, 'P102' + info.project.name[0]);
+  for (const title of ['Late concrete test', 'Crane inspection']) {
+    await api(request, c, 'PM', 'fixture-pm', 'post', '/tsk/tasks', { title, dueDate: ymd(-2) });
+  }
+  await api(request, c, 'PM', 'fixture-pm', 'post', '/alr/rules/library/task.overdue/adopt', { reason: 'Monitor overdue work' });
+  await api(request, c, 'PM', 'fixture-pm', 'post', '/alr/rules/task.overdue/run', {});
+  const pm = await as(browser, info, c, 'PM', 'fixture-pm', '/home');
+  await (await menu(pm)).locator('a[href="/alerts"]').click();
+  const centre = pm.getByTestId('alert-centre');
+  await expect(pm.getByTestId('tile-mine')).toHaveText('2');
+  const stranger = await as(browser, info, c, 'EMP', 'other', '/alerts');
+  await expect(stranger.getByText('No alert here')).toBeVisible();
+  await expect(stranger.getByRole('tab', { name: 'Project alerts' })).toHaveCount(0);
+  const downloads = '**/alr/alerts/export?*';
+  await pm.route(downloads, (route) => route.abort());
+  await centre.getByRole('button', { name: 'Export CSV' }).click();
+  await expect(centre.getByRole('alert')).toContainText('export could not be prepared');
+  await pm.unroute(downloads);
+  for (const format of ['csv', 'xlsx', 'pdf']) {
+    const ready = pm.waitForEvent('download');
+    await centre.getByRole('button', { name: 'Export ' + format.toUpperCase() }).click();
+    const file = await ready;
+    expect(file.suggestedFilename()).toBe('alerts.' + format);
+    const data = await readFile(await file.path());
+    if (format === 'csv') {
+      expect(data.toString()).toContain('Late concrete test');
+      expect(data.toString()).toContain('Crane inspection');
+    } else expect(data.subarray(0, 2).toString()).toBe(format === 'pdf' ? '%P' : 'PK');
+  }
+  for (const checkbox of await centre.getByRole('checkbox').all()) await checkbox.check();
+  await centre.getByRole('button', { name: 'Acknowledge them' }).click();
+  await expect(pm.getByTestId('ac-notice')).toContainText('2 acknowledged');
+  await centre.getByRole('button', { name: /^Resolve alert/ }).first().click();
+  const form = centre.getByRole('form', { name: 'Resolve the alert' });
+  const note = form.getByRole('textbox');
+  const submit = form.getByRole('button', { name: 'Resolve', exact: true });
+  await expect(note).toBeFocused();
+  await expect(submit).toBeDisabled();
+  await note.fill('ok');
+  await expect(submit).toBeDisabled();
+  await note.fill('Inspection booked for tomorrow');
+  const keys = [];
+  await pm.route('**/alr/alerts/*/resolve', (route) => {
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again' } } });
+    return route.continue();
+  });
+  await form.evaluate((el) => { el.requestSubmit(); el.requestSubmit(); });
+  await expect(centre.getByRole('alert')).toContainText('Try again');
+  expect(keys).toHaveLength(1);
+  await expect(note).toHaveValue('Inspection booked for tomorrow');
+  await submit.click();
+  await expect(pm.getByTestId('ac-notice')).toHaveText('Resolved.');
+  expect(keys).toEqual([expect.any(String), keys[0]]);
+  const flag = await request.patch('/api/v1/core/feature-flags/ff.eng.p0409', {
+    headers: H('SYSADM', c, 'admin'), data: { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify alert centre access' },
+  });
+  expect(flag.ok()).toBe(true);
+  await pm.reload();
+  await expect(pm.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(pm)).locator('a[href="/alerts"]')).toHaveCount(0);
 });

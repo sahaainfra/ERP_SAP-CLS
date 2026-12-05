@@ -16,20 +16,30 @@ function Attach({ id }) {
   const q = useDocument(id);
   const act = useDocAction();
   const [error, setError] = useState(null);
-  const [n, setN] = useState(0);
+  const [replacing, setReplacing] = useState(null);
   if (q.isLoading) return <Skeleton />;
-  if (q.isError || !q.data) return <ErrorState error={q.error} retry={() => q.refetch()} />;
+  if (q.isError || !q.data) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
   const v = d.versions.find((x) => x.id === d.draftVersionId);
-  if (!v) return <p role="status" className="notice">{t('newDocument.thisDocumentHasNo')}</p>;
+  if (!v || !d.allowed.upload) return (
+    <section aria-labelledby="nd-title">
+      <PageHeader id="nd-title" title={d.docNo} subtitle={d.title} />
+      <p role="status" className="notice">{t(v ? 'newDocument.readOnlyRevision' : 'newDocument.thisDocumentHasNo')}</p>
+      {v && <AttachmentList entity="doc_version" entityId={v.id} />}
+      <Link to={docLink(id)}>{t('newDocument.backToTheDocument')}</Link>
+    </section>
+  );
   const send = () => { setError(null); act.mutate({ id, action: 'submit' }, { onSuccess: () => navigateTo(docLink(id)), onError: (er) => setError(errorInfo(er)) }); };
   return (
     <section aria-labelledby="nd-title" data-testid="attach-revision">
       <PageHeader id="nd-title" title={<>{t('newDocument.revisionOf', { revision: v.revision ?? '', docNo: d.docNo ?? '' })}</>} subtitle={<>{d.title}{t('newDocument.attachTheFileOf')}</>} />
-      <FileUploader entity="doc_version" entityId={v.id} onDone={() => { setN((x) => x + 1); q.refetch(); }} />
-      <AttachmentList key={n} entity="doc_version" entityId={v.id} canEdit onReplace={() => {}} />
+      <div aria-busy={act.isPending}>
+        <FileUploader key={replacing?.id ?? 'new'} entity="doc_version" entityId={v.id} supersedes={replacing} disabled={act.isPending} onDone={() => { setReplacing(null); q.refetch(); }} />
+        {replacing && <button type="button" className="btn" onClick={() => setReplacing(null)}>{t('newDocument.cancel')}</button>}
+        <AttachmentList entity="doc_version" entityId={v.id} canEdit={!act.isPending} onReplace={setReplacing} />
+      </div>
       {error?.form && <p role="alert" className="error">{error.form}</p>}
-      <div className="actions"><button type="button" className="btn btn-primary" disabled={act.isPending} onClick={send}>{t('newDocument.sendForApproval')}</button><Link to={docLink(id)}>{t('newDocument.backToTheDocument')}</Link></div>
+      <div className="actions"><button type="button" className="btn btn-primary" disabled={act.isPending || !d.allowed.submit} onClick={send}>{t(act.isPending ? 'newDocument.sending' : 'newDocument.sendForApproval')}</button><Link to={docLink(id)}>{t('newDocument.backToTheDocument')}</Link></div>
     </section>
   );
 }
@@ -39,19 +49,23 @@ export default function NewDocumentPage() {
   usePageTitle(tt('newDocument.newDocument'));
   const search = useSearch();
   const existing = Number(search.get('document')) || null;
+  return existing ? <Attach key={existing} id={existing} /> : <Register />;
+}
+
+function Register() {
+  const tt = useT('eng');
   const types = useDocTypes();
   const create = useCreateDocument();
   const [f, setF] = useState({ title: '', docType: '', projectId: '', discipline: '', confidentiality: '', retentionClass: '', validUntil: '', owner: '', tags: '' });
   const [error, setError] = useState(null);
   const set = (p) => setF((x) => ({ ...x, ...p }));
-  if (existing) return <Attach id={existing} />;
   const type = (types.data?.types ?? []).find((t) => t.code === f.docType);
   const submit = (e) => {
     e.preventDefault();
     setError(null);
     const body = {
       title: f.title, docType: f.docType, ...(f.projectId ? { projectId: Number(f.projectId) } : {}), ...(f.discipline ? { discipline: f.discipline } : {}), ...(f.confidentiality ? { confidentiality: f.confidentiality } : {}),
-      ...(f.retentionClass ? { retentionClass: f.retentionClass } : {}), ...(f.validUntil ? { validUntil: f.validUntil } : {}), ...(f.owner ? { owner: f.owner } : {}),
+      ...(f.retentionClass ? { retentionClass: f.retentionClass } : {}), ...(type?.hasValidity && f.validUntil ? { validUntil: f.validUntil } : {}), ...(f.owner ? { owner: f.owner } : {}),
       ...(f.tags.trim() ? { tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean) } : {}),
     };
     create.mutate(body, { onSuccess: (r) => navigateTo(`/documents/new?document=${r.id}`), onError: (er) => setError(errorInfo(er)) });
@@ -59,10 +73,13 @@ export default function NewDocumentPage() {
   return (
     <section aria-labelledby="nd-title" data-testid="new-document">
       <PageHeader id="nd-title" title={tt('newDocument.newDocument')} subtitle={tt('newDocument.giveTheDetailsFirst')} />
-      <form className="form-grid" onSubmit={submit} aria-label={tt('newDocument.registerADocument')} data-testid="document-form">
-        <Field label={tt('newDocument.title')} name="title" error={error}><input value={f.title} maxLength={200} required onChange={(e) => set({ title: e.target.value })} /></Field>
+      {types.isLoading && <Skeleton label={tt('newDocument.loadingTypes')} rows={1} />}
+      {types.isError && <ErrorState error={types.error} onRetry={() => types.refetch()} />}
+      {types.isSuccess && !types.data.types.length && <p role="status">{tt('newDocument.noTypes')}</p>}
+      <form className="form-grid" aria-busy={create.isPending} onSubmit={submit} aria-label={tt('newDocument.registerADocument')} data-testid="document-form">
+        <Field label={tt('newDocument.title')} name="title" error={error}><input value={f.title} maxLength={200} minLength={3} required onChange={(e) => set({ title: e.target.value })} /></Field>
         <Field label={tt('newDocument.documentType')} name="docType" error={error}>
-          <select value={f.docType} required onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('newDocument.chooseAType')}</option>{(types.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select>
+          <select value={f.docType} disabled={!types.isSuccess} required onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('newDocument.chooseAType')}</option>{(types.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select>
         </Field>
         {type && <p className="small muted">{type.requiresReview ? `Reviewed by ${type.reviewerRole.split('|').join(' or ')}, then ` : ''}{tt('newDocument.approvedBy', { approverRole: type.approverRole ?? '' })}.</p>}
         <LookupField id="nd-project" label={tt('newDocument.project')} lookup="iam/projects" value={f.projectId} onChange={(v) => set({ projectId: v })} />
@@ -74,10 +91,10 @@ export default function NewDocumentPage() {
           <label className="field"><span>{tt('newDocument.confidentiality')}</span><select value={f.confidentiality} onChange={(e) => set({ confidentiality: e.target.value })}><option value="">{tt('newDocument.typeDefault')}{type ? ` (${LEVELS[type.defaultConfidentiality] ?? ''})` : ''}</option>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="field"><span>{tt('newDocument.retention')}</span><select value={f.retentionClass} onChange={(e) => set({ retentionClass: e.target.value })}><option value="">{tt('newDocument.typeDefault')}</option>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         </div>
-        {(type?.hasValidity ?? false) && <Field label={tt('newDocument.validUntil')} name="validUntil" error={error}><input type="date" value={f.validUntil} onChange={(e) => set({ validUntil: e.target.value })} /></Field>}
+        {(type?.hasValidity ?? false) && <Field label={tt('newDocument.validUntil')} name="validUntil" error={error}><input type="date" required value={f.validUntil} onChange={(e) => set({ validUntil: e.target.value })} /></Field>}
         <Field label={tt('newDocument.tagsSeparatedByCommas')} name="tags" error={error}><input value={f.tags} onChange={(e) => set({ tags: e.target.value })} /></Field>
         {error?.form && <p role="alert" className="error">{error.form}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={create.isPending || f.title.trim().length < 3 || !f.docType}>{tt('newDocument.registerAndGoOn')}</button><Link to="/documents">{tt('newDocument.cancel')}</Link></div>
+        <div className="actions"><button type="submit" className="btn btn-primary" disabled={create.isPending || f.title.trim().length < 3 || !types.isSuccess || !type || (type.hasValidity && !f.validUntil)}>{tt(create.isPending ? 'newDocument.registering' : 'newDocument.registerAndGoOn')}</button><Link to="/documents">{tt('newDocument.cancel')}</Link></div>
       </form>
     </section>
   );
