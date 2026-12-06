@@ -147,7 +147,7 @@ test('FR-02 BR-01 duplicate decisions retain the draft on failure and reject a s
 test('FR-02 BR-01 a similar partner is flagged before it is sent, compared and merged; the merged record stays and points to the survivor', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
   const phone = info.project.name === 'mobile';
-  const g = await governed(request, info, phone ? 'MDE2M' : 'MDE2D');
+  const g = await governed(request, info, 'MDE2' + info.project.name.toUpperCase());
   const first = await g.partner({ name: 'Shree Ganesh Constructions Pvt Ltd', kind: 'VENDOR', pan: 'ABCDE1234F', gstin: gstin('ABCDE1234F'), mobile: '9876543210', pinCode: '411001', state: 'Maharashtra' });
   const p = await open(browser, info, g.c, 'PROCMGR', g.u.proc, '/admin/master-data/records');
   const errors = watch(p.page);
@@ -202,7 +202,7 @@ test('FR-02 BR-01 a similar partner is flagged before it is sent, compared and m
 test('FR-03 FR-05 FR-07 FR-08 the dashboard, a change from a later date with its history and as of, the change requests worklist and the rules and stewards', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
   const phone = info.project.name === 'mobile';
-  const g = await governed(request, info, phone ? 'MDF2M' : 'MDF2D');
+  const g = await governed(request, info, 'MDF2' + info.project.name.toUpperCase());
   const id = await g.partner({ name: 'Kaveri Earthmovers', kind: 'VENDOR', pan: 'KAVER1234E', mobile: '9833333333', state: 'Karnataka' });
   const IST = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
   const r = await open(browser, info, g.c, 'PROCMGR', g.u.proc, `/admin/master-data/records?id=${id}`);
