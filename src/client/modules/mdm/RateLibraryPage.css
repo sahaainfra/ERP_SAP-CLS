@@ -1,0 +1,16 @@
+/* Resource Rate Library (P164): filters side by side and stacked on a phone, totals as a list, 44px targets, a table that scrolls within its region. */
+.rl-page :is(input, select, .btn) { min-height: var(--erp-target-min); }
+.rl-page .btn-small { min-width: var(--erp-target-min); }
+.rl-page a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.rl-page .rl-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+.rl-page .rl-filters > .field { flex: 1 1 10rem; margin: 0; }
+.rl-page .rl-filter-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.rl-page .rl-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: var(--erp-space-3) 0 var(--erp-space-1); }
+.rl-page .rl-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+.rl-page .rl-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rl-page .rl-stale p { margin: 0 0 var(--erp-space-2); }
+.rl-page .table-wrap { max-width: 100%; overflow-x: auto; }
+.rl-page .pager { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); align-items: center; }
+@media (max-width: 37.5rem) {
+  .rl-page .rl-filter-actions .btn { flex: 1 1 100%; }
+}

@@ -1,0 +1,8 @@
+/* Schedule of Rates (P165): 44px targets, the item hierarchy by a class (no inline lengths), tables that scroll within their region. */
+.sor-page :is(input, select, textarea, .btn) { min-height: var(--erp-target-min); }
+.sor-page .btn-small { min-width: var(--erp-target-min); }
+.sor-page a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.sor-page .sor-child { padding-inline-start: var(--erp-space-5); }
+.sor-page .table-wrap { max-width: 100%; overflow-x: auto; }
+.sor-page .actions-row { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.sor-page textarea { width: 100%; box-sizing: border-box; }

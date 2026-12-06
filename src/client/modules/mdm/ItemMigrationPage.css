@@ -1,0 +1,15 @@
+/* Item Migration (P163): filters side by side and stacked on a phone, totals as a list, 44px targets, row actions that wrap. */
+.mig-page :is(input, select, .btn) { min-height: var(--erp-target-min); }
+.mig-page .btn-small { min-width: var(--erp-target-min); }
+.mig-page a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.mig-page .mig-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+.mig-page .mig-filters > .field { flex: 1 1 12rem; margin: 0; }
+.mig-page .mig-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.mig-page .mig-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: var(--erp-space-3) 0 var(--erp-space-1); }
+.mig-page .mig-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+.mig-page .mig-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mig-page .mig-row-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.mig-page .mig-stale p { margin: 0 0 var(--erp-space-2); }
+@media (max-width: 37.5rem) {
+  .mig-page .mig-actions .btn { flex: 1 1 100%; }
+}

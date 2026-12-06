@@ -89,6 +89,8 @@ test('FR-01 FR-02 the rate library and a schedule of rates: filters, a new rate,
   await page.getByTestId('sor-add').click();
   await expect(page.getByTestId('sor-item')).toHaveCount(2);
   await page.getByTestId('sor-activate').click();
+  await page.getByTestId('sor-reason').fill('DSR 2025 in use');
+  await page.getByTestId('sor-confirm').click();
   await expect(page.getByTestId('sor-note')).toContainText('is in use');
   await noOverflow(page);
   expect(errors).toEqual([]);
