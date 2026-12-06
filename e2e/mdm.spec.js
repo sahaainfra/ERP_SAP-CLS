@@ -1,3 +1,4 @@
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { gstinCheckChar } from '../src/server/platform/mdm/index.js';
@@ -172,4 +173,75 @@ test('FR-03 FR-05 FR-07 FR-08 the dashboard, a change from a later date with its
   await expect(q.page.getByTestId('mdq-pending')).toBeVisible();
   if (phone) await noOverflow(q.page);
   expect(errors).toEqual([]);
+});
+
+test('FR-05 FR-08 waiting totals open the matching requests and a returned draft survives retry', async ({ browser, request }, info) => {
+  const g = await governed(request, info, 'CR' + info.project.name.toUpperCase());
+  const id = await g.partner({ name: 'River survey company', kind: 'VENDOR', mobile: '9833333344' });
+  const record = await api(request, g.c, 'PROCMGR', g.u.proc, 'get', '/mdm/masters/PARTNER/records/' + id);
+  const change = await api(request, g.c, 'PROCMGR', g.u.proc, 'put', '/mdm/masters/PARTNER/records/' + id, {
+    data: { bankAccount: '123456789012', ifsc: 'SBIN0001234' }, justification: 'Updated bank letter received', version: record.rowVersion,
+  });
+  const dashboard = '/admin/master-data';
+  const worklist = dashboard + '/change-requests';
+  const { page } = await open(browser, info, g.c, 'ACCMGR', g.u.acc, dashboard);
+  const tile = page.getByTestId('mdm-pending-PARTNER');
+  await expect(tile).toHaveText('1');
+  await tile.click();
+  await expect(page.getByTestId('mcr-status')).toHaveValue('WAITING');
+  await expect(page.getByTestId('mcr-row')).toHaveCount(1);
+  await act(request, g.c, 'SE', g.u.stew, change.workflow.id, 'return');
+  await page.reload();
+  await expect(page.getByTestId('mcr-count-RETURNED')).toHaveText('1');
+  const maker = (await open(browser, info, g.c, 'PROCMGR', g.u.proc, worklist + '?open=' + change.changeRequestId)).page;
+  const fix = maker.getByTestId('mcr-fix');
+  const send = maker.getByTestId('mcr-resend');
+  await expect(send).toBeEnabled();
+  await fix.focus();
+  await maker.keyboard.press('Tab');
+  await expect(send).toBeFocused();
+  if (info.project.use.hasTouch) expect((await send.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await fix.fill('short');
+  await expect(send).toBeDisabled();
+  await fix.fill('Corrected bank letter enclosed');
+  await maker.route('**/resubmit', route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Retry later' } } }));
+  await send.click();
+  await expect(maker.getByRole('alert').filter({ hasText: 'Retry later' })).toBeVisible();
+  await expect(fix).toHaveValue('Corrected bank letter enclosed');
+  await maker.unroute('**/resubmit');
+  await send.click();
+  await expect(fix).toHaveCount(0);
+  await expect(maker.getByTestId('mcr-detail')).toContainText('Corrected bank letter enclosed');
+  await noOverflow(maker);
+  const fresh = await api(request, g.c, 'PROCMGR', g.u.proc, 'post', '/mdm/masters/PARTNER/records', {
+    data: { name: 'Eastern culvert suppliers', kind: 'VENDOR' }, justification: 'Culvert materials supplier',
+  });
+  await maker.goto(worklist + '?view=mine');
+  await maker.getByRole('link', { name: '#' + fresh.changeRequestId, exact: true }).locator('xpath=ancestor::tr').getByTestId('mcr-withdraw').click();
+  const dialog = maker.getByRole('dialog');
+  const reason = dialog.getByRole('textbox');
+  await reason.fill('Registered by mistake');
+  await maker.route('**/cancel', route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Retry withdrawal' } } }));
+  await dialog.getByRole('button', { name: 'Withdraw', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Retry withdrawal');
+  await expect(reason).toHaveValue('Registered by mistake');
+  await maker.unroute('**/cancel');
+  await dialog.getByRole('button', { name: 'Withdraw', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(maker.getByTestId('mcr-count-CANCELLED')).toHaveText('1');
+  const allowed = await menu(page);
+  for (const path of [dashboard, worklist]) await expect(allowed.locator('a[href="' + path + '"]')).toHaveCount(1);
+  const emp = (await open(browser, info, g.c, 'EMP', 'employee', dashboard)).page;
+  await expect(emp.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp)).locator('a[href="' + dashboard + '"]')).toHaveCount(0);
+  await emp.goto(worklist);
+  await expect(emp.getByTestId('mcr-row')).toHaveCount(0);
+  await expect(emp.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp)).locator('a[href="' + worklist + '"]')).toHaveCount(0);
+  await api(request, g.c, 'SYSADM', g.u.sys, 'patch', '/core/feature-flags/ff.mdm.p0601', { scope: { level: 'company', companyId: g.c }, enabled: false, reason: 'Verify governance navigation' });
+  for (const path of [dashboard, worklist]) {
+    await page.goto(path);
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+    await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  }
 });

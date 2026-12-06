@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { formatDateTime } from '../../platform/format.js';
 import { Link, Tile, usePageTitle } from '../core/pages/ui.jsx';
 import { CHANGE, mdm, scoreTone } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -19,6 +20,7 @@ export default function MasterDataGovernancePage() {
   return (
     <section aria-labelledby="mdg-title" data-testid="mdm-dashboard">
       <PageHeader id="mdg-title" title={t('masterDataGovernance.masterDataGovernance')} subtitle={<>{t('masterDataGovernance.everyChangeOfA', { target: d.target ?? '' })}.</>} />
+      {d.asOf && <p className="muted small">{t('masterDataGovernance.scopeAsOf', { time: formatDateTime(d.asOf) })}</p>}
       {d.masters.map((m) => (
         <article key={m.type} className="mdm-card" aria-labelledby={`mdg-${m.type}`} data-testid={`mdm-master-${m.type}`}>
           <h2 id={`mdg-${m.type}`}>{m.label}</h2>
@@ -26,7 +28,7 @@ export default function MasterDataGovernancePage() {
           <KpiRow>
             <Tile label={t('masterDataGovernance.activeRecords')} value={m.active} to={`/admin/master-data/records?type=${m.type}&status=ACTIVE`} testId={`mdm-active-${m.type}`} />
             <Tile label={t('masterDataGovernance.inactive')} value={m.inactive} status="neutral" to={`/admin/master-data/records?type=${m.type}&status=INACTIVE`} />
-            <Tile label={t('masterDataGovernance.changesWaiting')} value={m.pending} status={m.oldestPendingHours > 48 ? 'warning' : 'neutral'} hint={m.oldestPendingHours != null ? `oldest ${Math.floor(m.oldestPendingHours / 24)} day(s)` : null} to={`/admin/master-data/change-requests?view=all&type=${m.type}`} testId={`mdm-pending-${m.type}`} />
+            <Tile label={t('masterDataGovernance.changesWaiting')} value={m.pending} status={m.oldestPendingHours > 48 ? 'warning' : 'neutral'} hint={m.oldestPendingHours != null ? `oldest ${Math.floor(m.oldestPendingHours / 24)} day(s)` : null} to={`/admin/master-data/change-requests?view=all&type=${m.type}&status=WAITING`} testId={`mdm-pending-${m.type}`} />
             <Tile label={t('masterDataGovernance.possibleDuplicates')} value={m.duplicates} status={m.duplicates ? 'warning' : 'success'} to={`/admin/master-data/duplicates?type=${m.type}`} testId={`mdm-dups-${m.type}`} />
             <Tile label={t('masterDataGovernance.qualityScore')} value={m.score ?? '—'} status={scoreTone(m.score)} hint={`${m.below70} below 70 · ${m.stale} not reviewed for a year`} to="/admin/master-data/quality" testId={`mdm-score-${m.type}`} />
             <Tile label={t('masterDataGovernance.changesIn30Days')} value={m.changes30d} />
