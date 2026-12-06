@@ -24,7 +24,7 @@
 .cm-register .cm-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
 .cm-register .cm-pager { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: center; justify-content: flex-start; margin-block: var(--erp-space-3); }
 .cm-register .cm-pager > * { margin: 0; }
-.cm-register .cm-pager span { flex: 0 0 auto; min-width: 0; }
+.cm-register .cm-pager span { flex: 0 0 auto; min-width: 0; min-height: 0; height: auto; padding: 0; display: inline-flex; align-items: center; }
 .cm-register .cm-size { display: inline-flex; flex-direction: row; align-items: center; gap: var(--erp-space-2); }
 .cm-dialog { max-width: min(48rem, calc(100vw - 2 * var(--erp-space-3))); }
 .cm-dialog input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }

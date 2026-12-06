@@ -260,3 +260,15 @@ test('without stewards a request still has an approver, and another company does
   assert.ok(inst, 'a workflow instance exists');
   assert.equal((await t.api.call('GET', `${M}/masters/PARTNER/records`, { roles: 'PROCMGR', user: 'p2', company: '2' })).json.data?.rows?.length ?? 0, 0);
 });
+
+test('the common list accepts every filter a master declares (TDS form purpose, calendar period, labour code, wage class) and still refuses unknown keys', async () => {
+  const { parseCommonList } = await import('../src/server/modules/mdm/validators.js');
+  const { COMMON } = await import('../src/server/modules/mdm/common.js');
+  for (const d of Object.values(COMMON)) for (const k of d.filters ?? []) {
+    const opt = d.fields.find((x) => x.key === k)?.options?.[0]?.[0] ?? 'X';
+    assert.equal(parseCommonList({ [k]: opt })[k], opt, `${d.code} filter ${k}`);
+  }
+  assert.equal(parseCommonList({ periodKind: 'QUARTER', limit: '1' }).periodKind, 'QUARTER');
+  assert.throws(() => parseCommonList({ periodKind: 'WEEK' }));
+  assert.throws(() => parseCommonList({ somethingElse: 'X' }));
+});
