@@ -1,0 +1,73 @@
+[data-testid="policy-editor"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="policy-editor"] :is(button, select, textarea, input:not([type="checkbox"], [type="radio"]), .pe-attach) {
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="policy-editor"] button {
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="policy-editor"] :is(.link-button, .pe-attach) {
+  display: inline-flex;
+  align-items: center;
+}
+
+[data-testid="policy-editor"] .pe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+
+[data-testid="policy-editor"] label.pe-check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="policy-editor"] input:is([type="checkbox"], [type="radio"]) {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+[data-testid="policy-editor"] .pe-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+[data-testid="policy-editor"] .pe-checks > strong {
+  flex: 1 1 100%;
+}
+
+[data-testid="policy-editor"] .pe-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+[data-testid="policy-editor"] .ff-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="policy-editor"] :is(.pe-conflict, .pe-confirm) {
+  margin-block: .75rem;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="policy-editor"] .pe-actions .btn,
+  [data-testid="policy-editor"] .pe-confirm .btn {
+    flex: 1 1 100%;
+  }
+}

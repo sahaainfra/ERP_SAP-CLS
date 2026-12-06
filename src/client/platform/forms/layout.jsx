@@ -58,7 +58,10 @@ export function ErrorSummary({ formError, errors, labelOf = (p) => p }) {
   const tt = useT('plat');
   const ref = useRef(null);
   const entries = Object.entries(errors ?? {});
-  useEffect(() => { if (formError || entries.length) ref.current?.focus(); }, [formError, entries.length]);
+  // focus moves to the summary when what it says changes, not on every render of the page (a page that builds formError inline would
+  // otherwise pull the focus back from the field being corrected at each key press)
+  const said = formError || entries.length ? JSON.stringify([formError?.form ?? '', formError?.correlationId ?? '', entries]) : '';
+  useEffect(() => { if (said) ref.current?.focus(); }, [said]);
   if (!formError && entries.length === 0) return null;
   const go = (path) => (e) => {
     e.preventDefault();

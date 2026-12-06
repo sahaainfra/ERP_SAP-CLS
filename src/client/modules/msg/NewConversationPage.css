@@ -1,0 +1,29 @@
+[data-testid="new-conversation"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="new-conversation"] :is(button, select, textarea, input) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+/* the summary's links go to the fields: each is a full-height target */
+[data-testid="new-conversation"] .ff-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="new-conversation"] .nc-chosen li {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+/* the buttons stay in the flow of the form: pinned to the bottom they would sit over the phone's keyboard */
+@media (max-width: 37.5rem) {
+  [data-testid="new-conversation"] .nc-actions > button {
+    flex: 1 1 100%;
+  }
+}

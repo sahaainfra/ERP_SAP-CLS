@@ -1,0 +1,76 @@
+[data-testid="policy-register"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="policy-register"] :is(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="policy-register"] button {
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="policy-register"] .link-button {
+  display: inline-flex;
+  align-items: center;
+  text-align: start;
+}
+
+[data-testid="policy-register"] .pr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .5rem;
+}
+
+[data-testid="policy-register"] .pr-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .75rem 0 .25rem;
+}
+
+[data-testid="policy-register"] .pr-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+[data-testid="policy-register"] .pr-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-testid="policy-register"] .pr-pages {
+  align-items: center;
+}
+
+[data-testid="policy-register"] .pr-detail {
+  margin-block-start: 1rem;
+}
+
+[data-testid="policy-register"] .pr-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+[data-testid="policy-register"] .pr-archive {
+  margin-block: .75rem;
+}
+
+[data-testid="policy-register"] .pr-archive textarea {
+  width: 100%;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="policy-register"] .pr-filters > * {
+    flex: 1 1 100%;
+  }
+
+  [data-testid="policy-register"] .actions .btn {
+    flex: 1 1 100%;
+  }
+}

@@ -1,21 +1,47 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDate, formatDateTime } from '../../platform/format.js';
-import { authHeaders } from '../../platform/api/index.js';
 import { Field, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
-import { CATEGORIES, STATUS, pol } from './api.js';
+import { CATEGORIES, STATUS, download, keyMaker, pol } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import './PolicyRegisterPage.css';
 
 // Policy Register and the policy page (part 05.05, section 7.1): every policy with its category, owner, version, status, effective and review dates and the acknowledgement percentage; opening one shows its versions,
 // who it applies to, who has acknowledged it, the requirements tagged for controls, and the actions of its owner (edit the draft, start a revision, compare versions, archive).
-const fromUrl = () => Number(new URLSearchParams(window.location.search).get('id')) || null;
+// The filters, the page size, the page and the open policy live in the address, so a reload, a shared link or Back shows the same register; opening a policy adds a step to the history and Back closes it. The server
+// filters and pages (limit and offset) and its total and status counts are for the whole filtered register. A refresh that fails keeps the list and says how old it is.
+const STATUSES = ['DRAFT', 'PUBLISHED', 'ACTIVE', 'UNDER_REVISION', 'ARCHIVED'];
+const SIZES = [25, 50, 100];
 const REVIEW = { overdue: ['REJECTED', 'Review overdue'], due: ['IN_REVIEW', 'Review due soon'] };
+const fromUrl = () => {
+  const s = new URLSearchParams(window.location.search);
+  const limit = SIZES.includes(Number(s.get('limit'))) ? Number(s.get('limit')) : 25;
+  return {
+    q: (s.get('q') ?? '').slice(0, 80),
+    category: CATEGORIES.some(([k]) => k === s.get('category')) ? s.get('category') : '',
+    status: STATUSES.includes(s.get('status')) ? s.get('status') : '',
+    review: ['due', 'overdue'].includes(s.get('review')) ? s.get('review') : '',
+    limit,
+    page: Math.max(1, Number.parseInt(s.get('page') ?? '1', 10) || 1),
+    id: /^\d+$/.test(s.get('id') ?? '') ? Number(s.get('id')) : null,
+  };
+};
+const KEYS = ['q', 'category', 'status', 'review'];
+const toUrl = (f) => {
+  const s = new URLSearchParams();
+  for (const k of KEYS) if (f[k]) s.set(k, f[k]);
+  if (f.limit !== 25) s.set('limit', String(f.limit));
+  if (f.page > 1) s.set('page', String(f.page));
+  if (f.id) s.set('id', String(f.id));
+  const search = s.toString();
+  return `${window.location.pathname}${search ? `?${search}` : ''}`;
+};
 const scopeText = (a = {}) => (a.all ? 'Everyone' : [a.departments?.length && `${a.departments.length} department(s)`, a.roles?.length && `roles ${a.roles.join(', ')}`, a.sites?.length && `${a.sites.length} site(s)`, a.projects?.length && `${a.projects.length} project(s)`].filter(Boolean).join('; ') || 'Not set');
 
-function Detail({ id, onChanged }) {
+function Detail({ id, onClose, onChanged }) {
   const t = useT('pol');
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['pol', 'policy', id], queryFn: () => pol.get(id), retry: false });
@@ -24,38 +50,82 @@ function Detail({ id, onChanged }) {
   const [cmp, setCmp] = useState({ from: '', to: '' });
   const diff = useQuery({ queryKey: ['pol', 'compare', id, cmp.from, cmp.to], queryFn: () => pol.compare(id, cmp.from, cmp.to), enabled: Boolean(cmp.from && cmp.to && cmp.from !== cmp.to), retry: false });
   const [error, setError] = useState(null);
-  if (q.isPending) return <Skeleton label={t('policyRegister.loadingThePolicy')} rows={3} />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  const [busy, setBusy] = useState('');
+  const [notice, setNotice] = useState('');
+  const [archiving, setArchiving] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const heading = useRef(null);
+  const noticeRef = useRef(null);
+  const keyOf = useRef(keyMaker()).current;
+  useEffect(() => { setVersionId(null); setCmp({ from: '', to: '' }); setError(null); setNotice(''); setArchiving(false); setReason(''); setReasonError(''); setExportError(''); }, [id]);
+  useEffect(() => { if (q.data) heading.current?.focus(); }, [q.data?.id]);
+  useEffect(() => { if (notice) noticeRef.current?.focus(); }, [notice]);
+  if (q.isPending) return <section className="card" data-testid="policy-detail"><Skeleton label={t('policyRegister.loadingThePolicy')} rows={3} /></section>;
+  if (q.isError) return <section className="card" data-testid="policy-detail"><ErrorState error={q.error} onRetry={q.refetch} /></section>;
   const p = q.data;
-  const run = async (fn) => { setError(null); try { await fn(); qc.invalidateQueries({ queryKey: ['pol'] }); onChanged?.(); } catch (e) { setError(errorInfo(e)); } };
-  const exportCsv = async () => { const res = await fetch(`/api/v1/pol/policies/${id}/acknowledgements/export${versionId ? `?versionId=${versionId}` : ''}`, { headers: authHeaders() }); const url = URL.createObjectURL(await res.blob()); Object.assign(document.createElement('a'), { href: url, download: 'policy-acknowledgements.csv' }).click(); URL.revokeObjectURL(url); };
+  const run = async (name, fn, done) => {
+    if (busy) return;
+    setError(null); setNotice(''); setBusy(name);
+    try { await fn(); qc.invalidateQueries({ queryKey: ['pol'] }); onChanged?.(); done?.(); } catch (e) { setError(e?.status ? errorInfo(e) : { form: t('policyRegister.notSent') }); } finally { setBusy(''); }
+  };
+  // the reason is asked on the page (not in a browser prompt), checked before sending, and kept when the request fails
+  const archive = () => {
+    const why = reason.trim();
+    if (why.length < 5) { setReasonError(t('policyRegister.archiveReasonShort')); return; }
+    setReasonError('');
+    run('archive', () => pol.archive(p.id, why, keyOf(`archive-${p.id}-${why}`)), () => { setArchiving(false); setReason(''); setNotice(t('policyRegister.archivedNotice', { no: p.policyNo })); });
+  };
+  const revise = () => run('revise', async () => { await pol.revise(p.id, keyOf(`revise-${p.id}`)); navigateTo(`/collab/policies/edit?id=${p.id}`); });
+  // the file is the server's (the same version and people as the table); a failure says so and can be tried again
+  const exportCsv = async () => {
+    setExporting(true); setExportError('');
+    try { await download(`/api/v1/pol/policies/${id}/acknowledgements/export${versionId ? `?versionId=${versionId}` : ''}`, 'policy-acknowledgements.csv', t('policyRegister.exportFailed')); } catch (e) { setExportError(e?.message && e.name !== 'TypeError' ? e.message : t('policyRegister.exportFailed')); } finally { setExporting(false); }
+  };
+  const shown = p.versions.find((v) => v.id === (versionId ?? p.current?.id)) ?? p.current;
   return (
-    <article className="card" aria-labelledby="pd-title" data-testid="policy-detail">
-      <h2 id="pd-title">{p.policyNo} · {p.title}</h2>
+    <article className="card pr-detail" aria-labelledby="pd-title" data-testid="policy-detail">
+      <div className="pr-detail-head">
+        <h2 id="pd-title" tabIndex={-1} ref={heading}>{p.policyNo} · {p.title}</h2>
+        <button type="button" className="btn" onClick={onClose} data-testid="pd-close">{t('policyRegister.close')}</button>
+      </div>
       <p className="muted small">{CATEGORIES.find(([k]) => k === p.category)?.[1]}{' '}{t('policyRegister.owner', { name: p.owner.name ?? '' })}{p.department ? ` · ${p.department}` : ''} · <StatusBadge status={STATUS[p.status]?.[0] ?? 'DRAFT'} label={STATUS[p.status]?.[1] ?? p.status} /> {p.reviewState && <StatusBadge status={REVIEW[p.reviewState][0]} label={REVIEW[p.reviewState][1]} />}</p>
       <p>{t('policyRegister.appliesTo')}{' '}{scopeText(p.applicability)}{t('policyRegister.effective')}{' '}{p.effectiveFrom ? formatDate(p.effectiveFrom) : '—'}{t('policyRegister.reviewBy')}{' '}{p.reviewDue ? formatDate(p.reviewDue) : '—'}.</p>
+      {notice && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="pd-notice">{notice}</p>}
       {error?.form && <p className="field-error" role="alert" data-testid="pd-error">{error.form}{error.correlationId && <>{' '}{t('policyRegister.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
+      {archiving && (
+        <div role="group" aria-labelledby="pd-archive-title" className="pr-archive" data-testid="pd-archive-panel">
+          <h3 id="pd-archive-title">{t('policyRegister.archiveTitle')}</h3>
+          <label className="field"><span>{t('policyRegister.archiveReason')}</span><textarea rows="2" maxLength={300} value={reason} aria-invalid={reasonError ? true : undefined} aria-describedby={reasonError ? 'pd-archive-error' : undefined} onChange={(e) => setReason(e.target.value)} data-testid="pd-archive-reason" /></label>
+          {reasonError && <p className="field-error" id="pd-archive-error" role="alert" data-testid="pd-archive-error">{reasonError}</p>}
+          <div className="actions"><button type="button" className="btn btn-danger" onClick={archive} disabled={Boolean(busy)} aria-busy={busy === 'archive'} data-testid="pd-archive-confirm">{busy === 'archive' ? t('policyRegister.archiving') : t('policyRegister.confirmArchive')}</button><button type="button" className="btn" onClick={() => { setArchiving(false); setReasonError(''); }}>{t('policyRegister.keepIt')}</button></div>
+        </div>
+      )}
       <div className="actions">
         {p.can.edit && <button type="button" className="btn btn-primary" onClick={() => navigateTo(`/collab/policies/edit?id=${p.id}`)} data-testid="pd-edit">{t('policyRegister.editTheDraft')}</button>}
-        {p.can.revise && <button type="button" className="btn btn-primary" onClick={() => run(async () => { await pol.revise(p.id); navigateTo(`/collab/policies/edit?id=${p.id}`); })} data-testid="pd-revise">{t('policyRegister.startANewVersion')}</button>}
-        {p.can.archive && <button type="button" className="btn" onClick={() => { const why = window.prompt('Why is this policy being archived?') ?? ''; if (why.trim().length >= 5) run(() => pol.archive(p.id, why.trim())); }} data-testid="pd-archive">{t('policyRegister.archive')}</button>}
-        {p.can.tag && p.status !== 'ARCHIVED' && <button type="button" className="btn" onClick={() => navigateTo(`/collab/policies/edit?id=${p.id}&tab=requirements`)} data-testid="pd-requirements">{t('policyRegister.requirementsForControls', { requirements: p.requirements ?? '' })})</button>}
+        {p.can.revise && <button type="button" className="btn btn-primary" onClick={revise} disabled={Boolean(busy)} aria-busy={busy === 'revise'} data-testid="pd-revise">{busy === 'revise' ? t('policyRegister.starting') : t('policyRegister.startANewVersion')}</button>}
+        {p.can.archive && !archiving && <button type="button" className="btn" onClick={() => setArchiving(true)} data-testid="pd-archive">{t('policyRegister.archive')}</button>}
+        {p.can.tag && p.status !== 'ARCHIVED' && <button type="button" className="btn" onClick={() => navigateTo(`/collab/policies/edit?id=${p.id}&tab=requirements`)} data-testid="pd-requirements">{t('policyRegister.requirementsN', { n: p.requirements ?? 0 })}</button>}
       </div>
       <h3>{t('policyRegister.versions')}</h3>
       <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyRegister.versions')}><table className="grid"><thead><tr><th>{t('policyRegister.version')}</th><th>{t('policyRegister.status')}</th><th>{t('policyRegister.effective2')}</th><th>{t('policyRegister.recipients')}</th><th>{t('policyRegister.acknowledged')}</th><th>{t('policyRegister.whatChanged')}</th></tr></thead>
-        <tbody>{p.versions.map((v) => <tr key={v.id} data-testid="pd-version"><th scope="row" data-label="Version"><button type="button" className="link-button" onClick={() => setVersionId(v.id)}>{v.version}</button></th><td data-label="Status"><StatusBadge status={STATUS[v.status]?.[0] ?? 'DRAFT'} label={STATUS[v.status]?.[1] ?? v.status} /></td><td data-label="Effective">{v.effectiveFrom ? formatDate(v.effectiveFrom) : '—'}</td>
+        <tbody>{p.versions.map((v) => <tr key={v.id} className={shown?.id === v.id ? 'is-selected' : ''} data-testid="pd-version"><th scope="row" data-label="Version"><button type="button" className="link-button" aria-pressed={shown?.id === v.id} aria-label={t('policyRegister.showVersion', { version: v.version })} onClick={() => setVersionId(v.id)}>{v.version}</button></th><td data-label="Status"><StatusBadge status={STATUS[v.status]?.[0] ?? 'DRAFT'} label={STATUS[v.status]?.[1] ?? v.status} /></td><td data-label="Effective">{v.effectiveFrom ? formatDate(v.effectiveFrom) : '—'}</td>
           <td data-label="Recipients">{v.stats?.recipients ?? '—'}</td><td data-label="Acknowledged">{v.stats ? <><span className="cc-bar" role="img" aria-label={`${v.stats.percent} percent`}><i style={{ width: `${v.stats.percent}%` }} /></span> {v.stats.acknowledged} ({v.stats.percent}%)</> : '—'}</td><td data-label="What changed">{v.changeSummary || (v.version === 1 ? t('policyRegister.firstVersion') : '—')}</td></tr>)}</tbody></table></div>
       {p.versions.length > 1 && (
-        <section aria-label={t('policyRegister.compareTwoVersions')} data-testid="pd-compare"><h3>{t('policyRegister.compareVersions')}</h3>
+        <section aria-labelledby="pd-compare-title" data-testid="pd-compare"><h3 id="pd-compare-title">{t('policyRegister.compareVersions')}</h3>
           <div className="srch-form"><Field label={t('policyRegister.from')} name="from" error={null}><select value={cmp.from} onChange={(e) => setCmp({ ...cmp, from: e.target.value })} data-testid="cmp-from"><option value="">{t('policyRegister.choose')}</option>{p.versions.map((v) => <option key={v.id} value={v.id}>{t('policyRegister.version2', { version: v.version ?? '' })}</option>)}</select></Field>
             <Field label={t('policyRegister.to')} name="to" error={null}><select value={cmp.to} onChange={(e) => setCmp({ ...cmp, to: e.target.value })} data-testid="cmp-to"><option value="">{t('policyRegister.choose')}</option>{p.versions.map((v) => <option key={v.id} value={v.id}>{t('policyRegister.version2', { version: v.version ?? '' })}</option>)}</select></Field></div>
+          {cmp.from && cmp.from === cmp.to && <p className="muted small" role="status">{t('policyRegister.sameVersion')}</p>}
           {diff.data && <Diff d={diff.data} />}
         </section>
       )}
-      {p.current && ['PUBLISHED', 'ACTIVE', 'SUPERSEDED'].includes((p.versions.find((v) => v.id === (versionId ?? p.current.id)) ?? p.current).status) && acks.data && (
-        <section aria-label={t('policyRegister.acknowledgements')} data-testid="pd-acks"><h3>{t('policyRegister.acknowledgementsVersion', { version: acks.data.version ?? '' })}: {acks.data.stats.acknowledged}{' '}{t('policyRegister.of', { recipients: acks.data.stats.recipients ?? '' })} ({acks.data.stats.percent}%){acks.data.stats.overdue ? `, ${acks.data.stats.overdue} overdue` : ''}</h3>
-          <div className="actions"><button type="button" className="btn" onClick={exportCsv} data-testid="pd-export">{t('policyRegister.exportCsv')}</button></div>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyRegister.whoAcknowledged')}><table className="grid"><thead><tr><th>{t('policyRegister.person')}</th><th>{t('policyRegister.status')}</th><th>{t('policyRegister.due')}</th><th>{t('policyRegister.acknowledged')}</th><th>{t('policyRegister.quiz')}</th><th>{t('policyRegister.reminders')}</th></tr></thead>
+      {p.current && shown && ['PUBLISHED', 'ACTIVE', 'SUPERSEDED'].includes(shown.status) && acks.data && (
+        <section aria-labelledby="pd-acks-title" data-testid="pd-acks"><h3 id="pd-acks-title">{t('policyRegister.acknowledgementsVersion', { version: acks.data.version ?? '' })}: {acks.data.stats.acknowledged}{' '}{t('policyRegister.of', { recipients: acks.data.stats.recipients ?? '' })} ({acks.data.stats.percent}%){acks.data.stats.overdue ? `, ${acks.data.stats.overdue} overdue` : ''}</h3>
+          <div className="actions"><button type="button" className="btn" onClick={exportCsv} disabled={exporting} aria-busy={exporting} data-testid="pd-export">{exporting ? t('policyRegister.exporting') : exportError ? t('policyRegister.exportAgain') : t('policyRegister.exportRows', { n: acks.data.rows.length, version: acks.data.version ?? '' })}</button></div>
+          {exportError && <p className="field-error" role="alert" data-testid="pd-export-error">{exportError}</p>}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyRegister.whoAcknowledged')}><table className="grid"><thead><tr><th>{t('policyRegister.person')}</th><th>{t('policyRegister.status')}</th><th>{t('policyRegister.dueIst')}</th><th>{t('policyRegister.acknowledgedIst')}</th><th>{t('policyRegister.quiz')}</th><th>{t('policyRegister.reminders')}</th></tr></thead>
             <tbody>{acks.data.rows.map((r) => <tr key={r.username} className={r.status === 'OVERDUE' ? 'is-overdue' : ''} data-testid="pd-ack-row"><th scope="row" data-label="Person">{r.name}</th><td data-label="Status">{r.status === 'ACKNOWLEDGED' ? t('policyRegister.acknowledged') : r.status === 'OVERDUE' ? t('policyRegister.overdue') : t('policyRegister.pending')}</td><td data-label="Due">{r.dueAt ? formatDate(r.dueAt) : '—'}</td><td data-label="Acknowledged">{r.acknowledgedAt ? formatDateTime(r.acknowledgedAt) : '—'}</td><td data-label="Quiz">{r.quizScore !== null ? `${r.quizScore}% (${r.attempts} tries)` : '—'}</td><td data-label="Reminders">{r.reminders}{r.escalatedAt ? " " + t('policyRegister.escalated') : ''}</td></tr>)}</tbody></table></div>
         </section>
       )}
@@ -77,32 +147,59 @@ export function Diff({ d }) {
 export default function PolicyRegisterPage() {
   const t = useT('pol');
   usePageTitle(t('policyRegister.policyRegister'));
-  const [f, setF] = useState({ q: '', category: '', status: '', review: '', limit: 25, offset: 0 });
-  const [sel, setSel] = useState(fromUrl);
-  const q = useQuery({ queryKey: ['pol', 'register', f], queryFn: () => pol.list(f), retry: false, placeholderData: (p) => p });
-  useEffect(() => { const g = () => setSel(fromUrl()); window.addEventListener('popstate', g); return () => window.removeEventListener('popstate', g); }, []);
+  const [f, setF] = useState(fromUrl);
+  const [typed, setTyped] = useState(f.q);
+  const pushed = useRef(false);
+  const results = useRef(null);
+  // the address follows the register (replace: a filter is not a step of Back); opening a policy is a step (push)
+  useEffect(() => { if (toUrl(f) !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, '', toUrl(f)); }, [f]);
+  useEffect(() => { const back = () => { pushed.current = false; const n = fromUrl(); setF(n); setTyped(n.q); }; window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
+  // the search waits until typing stops
+  useEffect(() => { const h = setTimeout(() => setF((cur) => (cur.q === typed.trim() ? cur : { ...cur, q: typed.trim(), page: 1, id: null })), 300); return () => clearTimeout(h); }, [typed]);
+  const params = { q: f.q, category: f.category, status: f.status, review: f.review, limit: f.limit, offset: (f.page - 1) * f.limit };
+  const q = useQuery({ queryKey: ['pol', 'register', params], queryFn: () => pol.list(params), retry: false, placeholderData: (p) => p });
+  const total = q.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / f.limit));
+  // a page past the end (rows went away, or an old link) moves to the last page there is
+  useEffect(() => { if (q.data && !q.isPlaceholderData && f.page > pages) setF((cur) => ({ ...cur, page: pages })); }, [q.data, pages]);
   if (q.error?.status === 403) return <NoPermission what="the policy register" permission="pol.policy.view_all" />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  if (q.isError && !q.data) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('policyRegister.loadingTheRegister')} rows={4} />;
   const d = q.data;
-  const set = (p) => setF((cur) => ({ ...cur, offset: 0, ...p }));
-  const choose = (id) => { window.history.pushState(null, '', `/collab/policies?id=${id}`); setSel(id); };
+  const set = (p) => setF((cur) => ({ ...cur, page: 1, id: null, ...p }));
+  const filtered = Boolean(f.q || f.category || f.status || f.review);
+  const clear = () => { setTyped(''); set({ q: '', category: '', status: '', review: '' }); };
+  const choose = (id) => { window.history.pushState(null, '', toUrl({ ...f, id })); pushed.current = true; setF({ ...f, id }); };
+  const close = () => { if (pushed.current) window.history.back(); else setF({ ...f, id: null }); };
+  const turn = (page) => { setF({ ...f, page, id: null }); results.current?.focus(); };
+  const asOf = q.dataUpdatedAt ? formatDateTime(new Date(q.dataUpdatedAt).toISOString()) : '';
+  const offline = q.fetchStatus === 'paused' || (q.isError && q.error?.status === 0);
+  const first = (f.page - 1) * f.limit + 1;
+  const last = Math.min(total, f.page * f.limit);
   return (
     <section aria-labelledby="pr-title" data-testid="policy-register">
       <PageHeader id="pr-title" title={t('policyRegister.policyRegister')} actions={<>{d.canCreate && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/policies/edit')} data-testid="pr-new">{t('policyRegister.newPolicy')}</button>}</>} />
-      <form className="srch-form" role="search" aria-label={t('policyRegister.filterTheRegister')} onSubmit={(e) => e.preventDefault()}>
-        <Field label={t('policyRegister.search')} name="q" error={null}><input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} data-testid="pr-q" /></Field>
+      <p className="muted small" data-testid="pr-scope">{d.canSeeAll ? t('policyRegister.scopeAll') : t('policyRegister.scopeMine')}</p>
+      <form className="srch-form pr-filters" role="search" aria-label={t('policyRegister.filterTheRegister')} onSubmit={(e) => e.preventDefault()}>
+        <Field label={t('policyRegister.search')} name="q" error={null}><input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} data-testid="pr-q" /></Field>
         <Field label={t('policyRegister.category')} name="category" error={null}><select value={f.category} onChange={(e) => set({ category: e.target.value })} data-testid="pr-category"><option value="">{t('policyRegister.all')}</option>{CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label={t('policyRegister.status')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid="pr-status"><option value="">{t('policyRegister.all')}</option>{['DRAFT', 'PUBLISHED', 'ACTIVE', 'UNDER_REVISION', 'ARCHIVED'].map((s) => <option key={s} value={s}>{STATUS[s][1]} ({d.counts[s] ?? 0})</option>)}</select></Field>
-        <Field label={t('policyRegister.review')} name="review" error={null}><select value={f.review} onChange={(e) => set({ review: e.target.value })}><option value="">{t('policyRegister.any')}</option><option value="due">{t('policyRegister.dueSoonOrOverdue')}</option><option value="overdue">{t('policyRegister.overdue')}</option></select></Field>
-        <Field label={t('policyRegister.rows')} name="limit" error={null}><select value={f.limit} onChange={(e) => set({ limit: Number(e.target.value) })}>{[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
+        <Field label={t('policyRegister.status')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid="pr-status"><option value="">{t('policyRegister.all')}</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS[s][1]}</option>)}</select></Field>
+        <Field label={t('policyRegister.review')} name="review" error={null}><select value={f.review} onChange={(e) => set({ review: e.target.value })} data-testid="pr-review"><option value="">{t('policyRegister.any')}</option><option value="due">{t('policyRegister.dueSoonOrOverdue')}</option><option value="overdue">{t('policyRegister.overdue')}</option></select></Field>
+        <Field label={t('policyRegister.rows')} name="limit" error={null}><select value={f.limit} onChange={(e) => set({ limit: Number(e.target.value) })} data-testid="pr-limit">{SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
+        {filtered && <button type="button" className="btn" onClick={clear} data-testid="pr-clear">{t('policyRegister.clearFilters')}</button>}
       </form>
-      {d.rows.length === 0 ? <EmptyState title={t('policyRegister.noPolicyMatches')} message="Write the first policy, or change the filters." action={d.canCreate ? <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/policies/edit')}>{t('policyRegister.newPolicy')}</button> : undefined} /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyRegister.policies')}><table className="grid"><thead><tr><th>{t('policyRegister.no')}</th><th>{t('policyRegister.title')}</th><th>{t('policyRegister.category')}</th><th>{t('policyRegister.owner2')}</th><th>{t('policyRegister.version')}</th><th>{t('policyRegister.status')}</th><th>{t('policyRegister.effective2')}</th><th>{t('policyRegister.reviewBy2')}</th><th>{t('policyRegister.acknowledged')}</th><th>{t('policyRegister.requirements')}</th></tr></thead>
+      <dl className="pr-totals" aria-label={t('policyRegister.totalsFor')} data-testid="pr-totals">
+        <div><dt>{t('policyRegister.totalLabel')}</dt><dd data-testid="pr-total-all">{total}</dd></div>
+        {STATUSES.map((s) => <div key={s}><dt>{STATUS[s][1]}</dt><dd data-testid={`pr-total-${s}`}>{d.counts[s] ?? 0}</dd></div>)}
+      </dl>
+      <p className="muted small" role="status" data-testid="pr-status-line">{total === 0 ? t('policyRegister.showingNone') : t('policyRegister.showing', { first, last, total })}{' '}{offline ? t('policyRegister.offline', { at: asOf }) : q.isError ? t('policyRegister.stale', { at: asOf }) : q.isFetching ? t('policyRegister.updating') : t('policyRegister.asOf', { at: asOf })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="pr-retry">{t('policyRegister.tryAgain')}</button>}</p>
+      <h2 id="pr-results" className="sr-only" tabIndex={-1} ref={results}>{t('policyRegister.policies')}</h2>
+      {d.rows.length === 0 ? <EmptyState title={t('policyRegister.noPolicyMatches')} message={filtered ? t('policyRegister.noneForFilters') : t('policyRegister.writeTheFirst')} action={filtered ? <button type="button" className="btn" onClick={clear} data-testid="pr-clear-empty">{t('policyRegister.clearFilters')}</button> : d.canCreate ? <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/policies/edit')}>{t('policyRegister.newPolicy')}</button> : undefined} /> : (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyRegister.policies')} aria-busy={q.isFetching}><table className="grid"><thead><tr><th>{t('policyRegister.no')}</th><th>{t('policyRegister.title')}</th><th>{t('policyRegister.category')}</th><th>{t('policyRegister.owner2')}</th><th>{t('policyRegister.version')}</th><th>{t('policyRegister.status')}</th><th>{t('policyRegister.effective2')}</th><th>{t('policyRegister.reviewBy2')}</th><th>{t('policyRegister.acknowledged')}</th><th>{t('policyRegister.requirements')}</th></tr></thead>
           <tbody>{d.rows.map((r) => (
-            <tr key={r.id} className={sel === r.id ? 'is-selected' : ''} data-testid="pr-row">
+            <tr key={r.id} className={f.id === r.id ? 'is-selected' : ''} data-testid="pr-row">
               <th scope="row" data-label="No">{r.policyNo}</th>
-              <td data-label="Title"><button type="button" className="link-button" onClick={() => choose(r.id)} data-testid="pr-open">{r.title}</button></td>
+              <td data-label="Title"><button type="button" className="link-button" onClick={() => choose(r.id)} aria-current={f.id === r.id ? 'true' : undefined} data-testid="pr-open">{r.title}</button></td>
               <td data-label="Category">{CATEGORIES.find(([k]) => k === r.category)?.[1]}</td><td data-label="Owner">{r.owner.name}</td><td data-label="Version">{r.currentVersion ?? '—'}</td>
               <td data-label="Status"><StatusBadge status={STATUS[r.status]?.[0] ?? 'DRAFT'} label={STATUS[r.status]?.[1] ?? r.status} /></td>
               <td data-label="Effective">{r.effectiveFrom ? formatDate(r.effectiveFrom) : '—'}</td>
@@ -111,8 +208,14 @@ export default function PolicyRegisterPage() {
               <td data-label="Requirements">{r.requirements}</td>
             </tr>))}</tbody></table></div>
       )}
-      <div className="actions"><button type="button" className="btn" disabled={f.offset === 0} onClick={() => setF({ ...f, offset: Math.max(0, f.offset - f.limit) })}>{t('policyRegister.previous')}</button><span className="muted small" role="status">{d.total === 0 ? 0 : f.offset + 1}–{Math.min(d.total, f.offset + f.limit)}{' '}{t('policyRegister.of3', { total: d.total ?? '' })}</span><button type="button" className="btn" disabled={f.offset + f.limit >= d.total} onClick={() => setF({ ...f, offset: f.offset + f.limit })}>{t('policyRegister.next')}</button></div>
-      {sel && <Detail id={sel} onChanged={q.refetch} />}
+      {pages > 1 && (
+        <nav className="actions pr-pages" aria-label={t('policyRegister.pages')}>
+          <button type="button" className="btn" disabled={f.page <= 1} onClick={() => turn(f.page - 1)} data-testid="pr-prev">{t('policyRegister.previous')}</button>
+          <span data-testid="pr-page">{t('policyRegister.pageOf', { page: f.page, pages })}</span>
+          <button type="button" className="btn" disabled={f.page >= pages} onClick={() => turn(f.page + 1)} data-testid="pr-next">{t('policyRegister.next')}</button>
+        </nav>
+      )}
+      {f.id && <Detail id={f.id} onClose={close} onChanged={q.refetch} />}
     </section>
   );
 }
