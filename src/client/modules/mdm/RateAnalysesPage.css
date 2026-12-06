@@ -1,0 +1,17 @@
+/* Rate Analyses (P166): filters in a sheet that folds on a phone, side by side on a wider screen; totals as a list; 44px targets; a table that scrolls within its region. */
+.ra-page :is(input, select, .btn) { min-height: var(--erp-target-min); }
+.ra-page .btn-small { min-width: var(--erp-target-min); }
+.ra-page a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.ra-page .ra-sheet > summary { display: flex; align-items: center; min-height: var(--erp-target-min); cursor: pointer; font: var(--erp-type-label); overflow-wrap: anywhere; }
+.ra-page .ra-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+.ra-page .ra-filters > .field { flex: 1 1 10rem; margin: 0; }
+.ra-page .ra-filter-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.ra-page .ra-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: var(--erp-space-3) 0 var(--erp-space-1); }
+.ra-page .ra-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+.ra-page .ra-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ra-page .ra-stale p { margin: 0 0 var(--erp-space-2); }
+.ra-page .table-wrap { max-width: 100%; overflow-x: auto; }
+.ra-page .pager { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); align-items: center; }
+@media (max-width: 37.5rem) {
+  .ra-page .ra-filter-actions .btn { flex: 1 1 100%; }
+}

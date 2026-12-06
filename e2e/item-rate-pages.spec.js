@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { menu } from './shell-helpers.js';
 import { api, company, everySize, open, people, watch } from './cls-page-helpers.js';
+import { analysesCompany } from './rate-analyses-seed.js';
 
 // Development-header mode (port 3100; ff.mdm.p0603 and ff.mdm.p0606 are on in test). P161 New Item (NewItemPage.jsx), P162 Item Categories & Attribute Templates (ItemCategoriesPage.jsx), P163 Item
-// Migration (ItemMigrationPage.jsx), P164 Resource Rate Library (RateLibraryPage.jsx) and P165 Schedule of Rates (SchedulesOfRatesPage.jsx): each step or form checked on the page with an error summary that
+// Migration (ItemMigrationPage.jsx), P164 Resource Rate Library (RateLibraryPage.jsx), P165 Schedule of Rates (SchedulesOfRatesPage.jsx) and P166 Rate Analyses (RateAnalysesPage.jsx): each step or form checked on the page with an error summary that
 // links to the field, entries kept on any error, a lost answer sent again done once, someone else's change met, filters and the open record in the address that match the server, totals and exports, and
 // a reader without the keeper's actions. Each scenario checks desktop, tablet and phone itself.
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -364,5 +365,96 @@ test('FR-05 P165 Schedule of Rates: the edition in the address, a new schedule c
   await expect(qs.page.getByTestId('sor-new')).toHaveCount(0);
   await expect(qs.page.getByTestId('sor-paste')).toHaveCount(0);
   await viaMenu(page, '/admin/schedule-of-rates');
+  expect(errors).toEqual([]);
+});
+
+test('FR-06 P166 Rate Analyses: filters and page in the address matching the server, kept after opening an analysis and Back, totals, the export of what matches, a failed refresh kept, a page past the end, the checker and a role without access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(300_000);
+  const g = await analysesCompany(request, `P166${run}`);
+  // a released analysis amended (version 2 is a draft), a Maharashtra draft from April, a Delhi brickwork sent for release, and 50 more drafts so the drafts run to a second page
+  const a = await g.analysis({ workItemId: g.it.m25, title: 'RCC M25 standard', effectiveFrom: '2026-01-01', submit: true });
+  await g.release(a.id);
+  await api(request, g.c, 'EST', g.u.est, 'post', `/mdm/analyses/${a.id}/amend`, { reason: 'cement price revision' });
+  await g.analysis({ workItemId: g.it.m25, title: 'RCC M25 Maharashtra', region: 'MH', effectiveFrom: '2026-04-01' });
+  await g.analysis({ workItemId: g.it.brick, title: 'Brickwork Delhi', region: 'DL', effectiveFrom: '2026-02-01', submit: true });
+  for (let i = 0; i < 50; i += 10) await Promise.all(Array.from({ length: 10 }, (_, j) => g.analysis({ workItemId: g.it.m25, title: `Bulk draft ${i + j + 1}`, effectiveFrom: '2026-01-01' })));
+  const server = (path) => api(request, g.c, 'EST', g.u.est, 'get', `/mdm/analyses?${path}`);
+  // a direct link to the second page of drafts: the rows and the count the server gives
+  const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses?status=DRAFT&page=2');
+  const errors = watch(page);
+  const drafts = await server('status=DRAFT&current=true&limit=50&offset=50');
+  await expect(page.getByTestId('ra-total')).toHaveText(String(drafts.total));
+  await expect(page.getByTestId('ra-row')).toHaveCount(drafts.rows.length);
+  await expect(page.getByTestId('ra-shown')).toHaveText(`51–${drafts.total}`);
+  await expect(page.getByTestId('ra-summary')).toHaveText('Draft · Every scope · Latest only');
+  await expect(page.getByTestId('ra-row').first()).toContainText(drafts.rows[0].ref);
+  // open an analysis and come Back: the same filter and page
+  await page.getByTestId('ra-row').filter({ hasText: 'RCC M25 standard' }).getByRole('link').click();
+  await expect(page).toHaveURL(/\/admin\/rate-analyses\/analysis\?id=/);
+  await page.goBack();
+  await expect(page).toHaveURL(/status=DRAFT&page=2/);
+  await expect(page.getByTestId('ra-status')).toHaveValue('DRAFT');
+  await expect(page.getByTestId('ra-shown')).toHaveText(`51–${drafts.total}`);
+  // every version: the released version 1 is counted too
+  await page.getByTestId('ra-status').selectOption('');
+  await page.getByTestId('ra-versions').selectOption('');
+  await expect(page).toHaveURL(/versions=all/);
+  await expect(page.getByTestId('ra-total')).toHaveText(String((await server('limit=1')).total));
+  // a search, the dates of a version, and the export of exactly what matches
+  await page.getByTestId('ra-q').fill('Maharashtra');
+  await expect(page.getByTestId('ra-row')).toHaveCount(1);
+  await expect(page.getByTestId('ra-row')).toContainText('01-Apr-2026');
+  await expect(page.getByTestId('ra-summary')).toContainText('“Maharashtra”');
+  const csv = await csvLines(page, 'ra-export');
+  expect(csv).toHaveLength(2);
+  expect(csv[1]).toContain('RCC M25 Maharashtra');
+  expect(csv.join('\n')).not.toContain('Brickwork');
+  // a reload keeps the filters
+  await page.reload();
+  await expect(page.getByTestId('ra-q')).toHaveValue('Maharashtra');
+  await expect(page.getByTestId('ra-versions')).toHaveValue('');
+  // the three sizes with the filters open
+  await everySize(page, page.getByTestId('rate-analyses'), 'p166-after');
+  // nothing matches: said, and cleared to the plain register
+  await page.getByTestId('ra-q').fill('no such analysis');
+  await expect(page.getByTestId('ra-empty')).toBeVisible();
+  await page.getByTestId('ra-clear').click();
+  await expect(page).toHaveURL(/\/admin\/rate-analyses$/);
+  await expect(page.getByTestId('ra-total')).toHaveText(String((await server('current=true&limit=1')).total));
+  // a failed refresh keeps the rows with Try again; a failed export is said
+  await page.route('**/api/v1/mdm/analyses?*', (route) => route.abort('connectionreset'));
+  await page.getByTestId('ra-scope').selectOption('PROJECT');
+  await expect(page.getByTestId('ra-stale')).toBeVisible();
+  await expect(page.getByTestId('ra-row').first()).toBeVisible();
+  await page.unroute('**/api/v1/mdm/analyses?*');
+  await page.getByTestId('ra-retry').click();
+  await expect(page.getByTestId('ra-stale')).toHaveCount(0);
+  await expect(page.getByTestId('ra-empty')).toBeVisible();
+  await page.getByTestId('ra-clear').click();
+  await page.route('**/api/v1/mdm/analyses/export*', (route) => route.abort('connectionreset'));
+  await page.getByTestId('ra-export').click();
+  await expect(page.getByTestId('ra-error')).toContainText('did not arrive');
+  await page.unroute('**/api/v1/mdm/analyses/export*');
+  // a page past the end shows the last page there is
+  await page.goto('/admin/rate-analyses?page=9');
+  await expect(page).toHaveURL(/page=2$/);
+  await expect(page.getByTestId('ra-shown')).toHaveText(/^51–/);
+  // on a phone the filters fold into a sheet that says what is filtered
+  const phone = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses?status=SUBMITTED', { viewport: { width: 360, height: 740 } });
+  await expect(phone.page.getByTestId('ra-row')).toHaveCount(1);
+  await expect(phone.page.getByTestId('ra-q')).toBeHidden();
+  await expect(phone.page.getByTestId('ra-sheet-toggle')).toContainText('In approval');
+  await phone.page.getByTestId('ra-sheet-toggle').click();
+  await expect(phone.page.getByTestId('ra-q')).toBeVisible();
+  // the checker (director) reads and exports without New; a site engineer has no access
+  const dir = await open(browser, info, g.c, 'DIR', g.u.dir, '/admin/rate-analyses');
+  await expect(dir.page.getByTestId('ra-row').first()).toBeVisible();
+  await expect(dir.page.getByTestId('ra-new')).toHaveCount(0);
+  await expect(dir.page.getByTestId('ra-export')).toBeVisible();
+  const se = await open(browser, info, g.c, 'SE', g.u.se, '/admin/rate-analyses');
+  await expect(se.page.getByTestId('ra-row')).toHaveCount(0);
+  await expect(se.page.getByTestId('no-permission')).toBeVisible();
+  await viaMenu(page, '/admin/rate-analyses');
   expect(errors).toEqual([]);
 });
