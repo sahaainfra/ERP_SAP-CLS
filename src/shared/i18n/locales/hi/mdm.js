@@ -927,7 +927,7 @@ export default {
   "statutory.errHsn": "एचएसएन/एसएसी कोड में 4 से 8 अंक होते हैं, या इसे खाली छोड़ें।",
   "statutory.correctTheFields": "कृपया चिह्नित फ़ील्ड ठीक करें।",
   "statutory.dateHint": "इस तिथि पर लागू मान (बीजक, बिल या भुगतान की तिथि)।",
-  "statutory.hsnHint": "4 से 8 अंक; खाली होने पर जीएसटी नहीं दिखेगा।",
+  "statutory.hsnHint": "4 से 8 अंक; खाली होने पर GST नहीं दिखेगा।",
   "statutory.looking": "खोज रहे हैं…",
   "statutory.today": "आज के डिफ़ॉल्ट",
   "statutory.changedNote": "ऊपर की प्रविष्टियाँ बदल गई हैं: नीचे के मान अभी भी {date} के हैं। नए मान देखने के लिए दिखाएँ दबाएँ।",

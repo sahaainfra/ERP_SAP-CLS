@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 340 |
+| Form | 341 |
 | Overview page | 49 |
-| Report | 128 |
+| Report | 127 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -535,7 +535,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/items/item` | Item | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/items/new` | New Item | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/items/categories` | Item Categories & Attribute Templates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/admin/items/migration` | Item Migration | mdm | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/admin/items/migration` | Item Migration | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/rate-library` | Resource Rate Library | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/schedule-of-rates` | Schedule of Rates | mdm | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/rate-analyses` | Rate Analyses | mdm | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
