@@ -17,3 +17,5 @@
 .hr-cls :is(td, th) a { min-width: var(--erp-target-min); }
 .hr-cls .hr-card h4 a, .hr-cls dd a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
 .hr-cls .hr-back.hr-links { justify-content: flex-start; }
+/* P201-P210: a file input hidden behind its button-styled label (selfie, group photo, kiosk photo) stays hidden; the label is the 44 px target */
+.hr-cls input.sr-only { min-height: 0; }

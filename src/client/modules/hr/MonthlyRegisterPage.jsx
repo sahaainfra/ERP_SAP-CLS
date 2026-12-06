@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
@@ -7,47 +7,66 @@ import { DAY_STATUS, dayIST, hoursText, regs } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { fmtDate } from '../../../shared/dates.js';
 import { useT } from '../../platform/i18n/index.js';
+import { readAt, writeParam } from './hrAddress.js';
+import './hr-pages.css';
 
 // Monthly Attendance Register (HR, part 07.06, FR-02 and FR-09): the people in the rows, the days of the attendance period in the columns, a code and a colour for each day (the colour is never the only sign: the code is written), and the totals
 // at the right: present days, paid days, days of loss of pay and overtime hours. A day opens to show the punches and what made it. The register can be exported (XLSX, CSV, PDF) and printed; HR recomputes a site and locks the period from here.
+// P208: the period, the site and the day opened are in the address (`period=`, `site=`, `day=<employee>.<date>`), so a reload, a shared link or Back shows the same register; the time it was read is said with the
+// totals; "Work out again" asks first, shows it is working and cannot be pressed twice; every day is a 44 px target (the register scrolls sideways inside its own frame); the texts in en, hi and te.
 const CELL = { P: 'ok', H: 'warn', A: 'bad', M: 'bad', L: 'info', HD: 'muted', WO: 'muted', OD: 'ok', CO: 'info', HW: 'ok', WW: 'ok' };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** The register's parameters in the address: a day of last month, every site and no day opened when absent. */
+export function registerParamsOf(search) {
+  const p = new URLSearchParams(search);
+  const [emp, date] = (p.get('day') ?? '').split('.');
+  return { period: DAY.test(p.get('period') ?? '') ? p.get('period') : dayIST(-31), siteId: /^\d+$/.test(p.get('site') ?? '') ? p.get('site') : '', day: /^\d+$/.test(emp ?? '') && DAY.test(date ?? '') ? { employeeId: Number(emp), date } : null };
+}
 export default function MonthlyRegisterPage() {
   const t = useT('hr');
   usePageTitle(t('monthlyRegister.monthlyAttendanceRegister'));
   const qc = useQueryClient();
-  const [period, setPeriod] = useState(dayIST(-31));
-  const [siteId, setSiteId] = useState('');
-  const [open, setOpen] = useState(null);
+  const [prm, setPrm] = useState(() => registerParamsOf(window.location.search));
+  useEffect(() => { const back = () => setPrm(registerParamsOf(window.location.search)); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
+  const { period, siteId } = prm;
+  const setPeriod = (x) => { setPrm((v) => ({ ...v, period: x, day: null })); writeParam('period', x, dayIST(-31)); writeParam('day', ''); };
+  const setSiteId = (x) => { setPrm((v) => ({ ...v, siteId: x, day: null })); writeParam('site', x); writeParam('day', ''); };
+  const setOpen = (o) => { setPrm((v) => ({ ...v, day: o ? { employeeId: o.employeeId, date: o.date } : null })); writeParam('day', o ? `${o.employeeId}.${o.date}` : ''); };
   const [note, setNote] = useState(null);
   const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
   const filters = { period, siteId: siteId || undefined };
   const q = useQuery({ queryKey: ['att', 'register', period, siteId], queryFn: () => regs.register(filters), retry: false });
   if (q.error?.status === 403) return <NoPermission what="the attendance register" permission="att.register.view" />;
   const d = q.data;
+  const person = prm.day && d?.rows.find((r) => r.employeeId === prm.day.employeeId);
+  const open = person && d.days.includes(prm.day.date) ? { ...prm.day, name: person.name } : null;
   const fq = new URLSearchParams({ [`filter[periodStart]`]: d?.period.start ?? period, ...(siteId ? { 'filter[siteId]': siteId } : {}) }).toString();
   const recompute = async () => {
-    setError(null); setNote(null);
-    try { const r = await regs.recompute({ siteId: Number(siteId), from: d.period.start, to: d.period.end }); setNote(`Worked out again: ${r.employees} people, ${r.days} days (${r.created} new, ${r.updated} changed${r.arrears ? `, ${r.arrears} kept as arrears` : ''}).`); qc.invalidateQueries({ queryKey: ['att'] }); } catch (e) { setError(errorInfo(e)); }
+    if (busy || !window.confirm(t('monthlyRegister.recomputeConfirm', { label: d.period.label }))) return;
+    setError(null); setNote(null); setBusy(true);
+    try { const r = await regs.recompute({ siteId: Number(siteId), from: d.period.start, to: d.period.end }); setNote(t(r.arrears ? 'monthlyRegister.noteRecomputedArrears' : 'monthlyRegister.noteRecomputed', { employees: r.employees, days: r.days, created: r.created, updated: r.updated, arrears: r.arrears })); qc.invalidateQueries({ queryKey: ['att'] }); } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="rgs-title" data-testid="register">
+    <section aria-labelledby="rgs-title" data-testid="register" className="hr-cls">
       <PageHeader id="rgs-title" title={t('monthlyRegister.monthlyAttendanceRegister')} />
       <form className="srch-form" aria-label={t('monthlyRegister.parameters')} onSubmit={(e) => e.preventDefault()}>
-        <Field label={t('monthlyRegister.anyDayOfThe')} name="period" error={null}><input type="date" value={period} onChange={(e) => { setPeriod(e.target.value); setOpen(null); }} data-testid="rgs-period" /></Field>
-        <LookupField id="rgs-site" label={t('monthlyRegister.site')} lookup="iam/sites" value={siteId} onChange={(x) => { setSiteId(x); setOpen(null); }} />
+        <Field label={t('monthlyRegister.anyDayOfThe')} name="period" error={null}><input type="date" value={period} onChange={(e) => { if (DAY.test(e.target.value)) setPeriod(e.target.value); }} data-testid="rgs-period" /></Field>
+        <LookupField id="rgs-site" label={t('monthlyRegister.site')} lookup="iam/sites" value={siteId} onChange={(x) => setSiteId(x)} />
         {d && <a className="btn" href={`/api/v1/att/register/export?format=xlsx&${fq}`} data-testid="rgs-xlsx">{t('monthlyRegister.exportXlsx')}</a>}
         {d && <a className="btn" href={`/api/v1/att/register/export?format=csv&${fq}`} data-testid="rgs-csv">{t('monthlyRegister.exportCsv')}</a>}
         {d && <a className="btn" href={`/api/v1/att/register/export?format=pdf&${fq}`} data-testid="rgs-pdf">{t('monthlyRegister.exportPdf')}</a>}
         {d && <a className="btn" href={`/api/v1/att/register/print?period=${d.period.start}${siteId ? `&siteId=${siteId}` : ''}`} target="_blank" rel="noreferrer" data-testid="rgs-print">{t('monthlyRegister.print')}</a>}
-        {d?.can.recompute && siteId && <button type="button" className="btn" onClick={recompute} data-testid="rgs-recompute">{t('monthlyRegister.workOutAgain')}</button>}
+        {d?.can.recompute && siteId && <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={recompute} data-testid="rgs-recompute">{busy ? t('requisition.working') : t('monthlyRegister.workOutAgain')}</button>}
       </form>
-      {error?.form && <p className="field-error" role="alert">{error.form}</p>}
+      {error?.form && <p className="field-error" role="alert" data-testid="rgs-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="rgs-note">{note}</p>}
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('monthlyRegister.loadingTheRegister')} rows={5} /> : (
         <>
           <p data-testid="rgs-head"><strong>{d.period.label}</strong> ({d.period.start}{' '}{t('monthlyRegister.to', { end: d.period.end ?? '' })}) · {d.lock ? <span data-testid="rgs-locked">{t('monthlyRegister.lockedBy', { lockedBy: d.lock.lockedBy ?? '' })}{d.lock.status === 'REOPEN_PENDING' ? " " + t('monthlyRegister.reopeningIsWaitingFor') : ''}</span> : <span data-testid="rgs-open">{t('monthlyRegister.notLocked')}</span>}</p>
+          <p className="muted small hr-asof" data-testid="rgs-asof">{t('monthlyRegister.shownRead', { n: d.rows.length, ...readAt(q.dataUpdatedAt) })}</p>
           <dl className="op-figures" data-testid="rgs-totals"><div><dt>{t('monthlyRegister.people')}</dt><dd>{d.totals.employees}</dd></div><div><dt>{t('monthlyRegister.presentDays')}</dt><dd>{d.totals.presentDays}</dd></div><div><dt>{t('monthlyRegister.paidDays')}</dt><dd data-testid="rgs-paid">{d.totals.paidDays}</dd></div><div><dt>{t('monthlyRegister.lossOfPayDays')}</dt><dd>{d.totals.lopDays}</dd></div><div><dt>{t('monthlyRegister.overtimeHours')}</dt><dd>{d.totals.otHours}</dd></div><div><dt>{t('monthlyRegister.missingPunches')}</dt><dd>{d.totals.missingPunch}</dd></div></dl>
-          {d.rows.length === 0 ? <EmptyState title={t('monthlyRegister.noAttendanceInThis')} message="Days appear here once people punch or are marked by the register." /> : (
+          {d.rows.length === 0 ? <EmptyState title={t('monthlyRegister.noAttendanceInThis')} message={t('monthlyRegister.emptyHelp')} /> : (
             <>
             {/* part 166.2, U-06: 31 day columns cannot be read at 360 px, so a phone first shows one card per person with the totals and the days */}
             <ul className="ui-phone-only att-phone-list" data-testid="rgs-phone-list" aria-label={t('monthlyRegister.peopleInTheRegister')}>
@@ -74,7 +93,7 @@ export default function MonthlyRegisterPage() {
           )}
           <p className="muted small" data-testid="rgs-legend">{t('monthlyRegister.late', { v: d.legend.map((l) => `${l.code} ${l.label}`).join(' · ') })}</p>
           {open && <DayPanel open={open} close={() => setOpen(null)} />}
-          <p className="small"><Link to="/att/daily">{t('monthlyRegister.dailyAttendance')}</Link> · <Link to="/att/lock">{t('monthlyRegister.periodLock')}</Link> · <Link to="/att/approvals">{t('monthlyRegister.attendanceApprovals')}</Link></p>
+          <p className="small hr-links"><Link to="/att/daily">{t('monthlyRegister.dailyAttendance')}</Link> · <Link to="/att/lock">{t('monthlyRegister.periodLock')}</Link> · <Link to="/att/approvals">{t('monthlyRegister.attendanceApprovals')}</Link></p>
         </>
       )}
     </section>
@@ -85,7 +104,7 @@ function DayPanel({ open, close }) {
   const t = useT('hr');
   const q = useQuery({ queryKey: ['att', 'day', open.employeeId, open.date], queryFn: () => regs.day(open.employeeId, open.date), retry: false });
   return (
-    <aside className="mdm-panel" aria-label={`${open.name} on ${open.date}`} data-testid="rgs-day">
+    <aside className="mdm-panel" aria-label={t('monthlyRegister.dayOf', { name: open.name, date: open.date })} data-testid="rgs-day">
       <h2>{open.name}, {open.date}</h2>
       {q.isPending ? <Skeleton label={t('monthlyRegister.loadingTheDay')} rows={2} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <>

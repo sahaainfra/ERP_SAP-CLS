@@ -131,3 +131,56 @@ export async function hrDeploy(request, h) {
   const policy = await hr('post', '/hr/att/policies', { code: 'STD', name: 'Standard attendance', effectiveFrom: dayIST(1), rules: {}, submit: false });
   return { p2, s2, people, deps, crew: crew.id, crew2: crew2.id, transfer: trf.id, shifts: { gen: gen.id, night: night.id }, policy: policy.id };
 }
+
+/** Attendance of P201-P210: a company with HR managers (maker and checker), a site supervisor, a site engineer, a project manager, an auditor, payroll and two employees; a fenced site (200 m round the
+ * gate), the two employees and the supervisor deployed there, a crew of three workers led by the supervisor, a day shift, an approved policy given to the whole company (Sunday off) and a draft of the next
+ * one; last month's punches (a missing out punch on the 4th for Asha), today's punches (Asha inside the fence, Bhanu 700 m outside: an anomaly to review) and Asha's regularisation of the 4th, sent. */
+export const ATT_LAT = 18.5204;
+export const ATT_LNG = 73.8567;
+export async function attSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase();
+  const u = Object.fromEntries(['hr', 'hr2', 'ws', 'se', 'pm', 'aud', 'pay', 'emp', 'emp2'].map((k) => [k, `${t}-${k}`]));
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  const users = {};
+  for (const [k, roles, display] of [['hr', 'HRMGR', 'Hema HR'], ['hr2', 'HRMGR', 'Harsh HR'], ['ws', 'WSUP', 'Sunil Supervisor'], ['se', 'SE', 'Sanjay Engineer'], ['pm', 'PM', 'Pavan Manager'], ['aud', 'AUD', 'Asha Auditor'], ['pay', 'PAY', 'Pooja Payroll'], ['emp', 'EMP', 'Asha Kulkarni'], ['emp2', 'EMP', 'Bhanu Rao']]) {
+    users[k] = Number(db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, u[k], display, JSON.stringify([roles]), `${u[k]}@example.com`).lastInsertRowid);
+  }
+  const one = (q, ...a) => Number(db.prepare(q).run(...a).lastInsertRowid);
+  const dept = one("INSERT INTO org_departments (company_id, code, name, created_by, source_type) VALUES (?, 'ENG', 'Engineering', 'e2e', 'e2e')", c);
+  const des = one("INSERT INTO org_designations (company_id, code, name, grade, level, created_by, source_type) VALUES (?, 'SE', 'Site Engineer', 'G3', 3, 'e2e', 'e2e')", c);
+  const p1 = one("INSERT INTO org_projects (company_id, code, name, type, status, created_by, source_type) VALUES (?, 'P1', 'Ring Road', 'ROAD', 'ACTIVE', 'e2e', 'e2e')", c);
+  const s1 = one("INSERT INTO org_sites (company_id, org_project_id, code, name, status, latitude, longitude, geofence_type, geofence_radius_m, created_by, source_type) VALUES (?, ?, 'N1', 'Ring Road North', 'ACTIVE', ?, ?, 'CIRCLE', 200, 'e2e', 'e2e')", c, p1, ATT_LAT, ATT_LNG);
+  db.prepare("INSERT INTO org_assignments (company_id, entity_type, entity_id, role, user_id, effective_from, applied, created_by, source_type) VALUES (?, 'PROJECT', ?, 'PROJECT_MANAGER', ?, '2026-01-01', 1, 'e2e', 'e2e')").run(c, p1, users.pm);
+  let n = 0;
+  const emp = (name, ecode, userId = null) => { n += 1; return one("INSERT INTO hr_employees (company_id, emp_code, first_name, full_name, name_key, gender, dob, mobile, department_id, designation_id, employment_type, doj, location_type, employment_status, record_status, user_id, grade, created_by, source_type) VALUES (?, ?, ?, ?, ?, 'MALE', '1990-01-01', ?, ?, ?, 'PERMANENT', '2026-01-01', 'SITE', 'ACTIVE', 'APPROVED', ?, 'G3', 'e2e', 'e2e')", c, ecode, name.split(' ')[0], name, `${t}${n}`, `93${String(c).padStart(4, '0')}${String(n).padStart(4, '0')}`, dept, des, userId); };
+  const dep = (e) => one("INSERT INTO hr_deployments (company_id, doc_no, doc_date, person_type, person_id, dep_project_id, dep_site_id, from_date, is_primary, status, project_id, site_id, created_by, source_type) VALUES (?, ?, '2026-01-01', 'EMPLOYEE', ?, ?, ?, '2026-01-01', 1, 'APPROVED', ?, ?, 'e2e', 'e2e')", c, `DEP-${t}-${e}`, e, p1, s1, p1, s1);
+  const T = t.toUpperCase();
+  const people = { asha: emp('Asha Kulkarni', `${T}A`, users.emp), bhanu: emp('Bhanu Rao', `${T}B`, users.emp2), sup: emp('Sunil Patil', `${T}S`, users.ws) };
+  for (const e of Object.values(people)) dep(e);
+  const crew = one("INSERT INTO hr_crews (company_id, crew_site_id, code, name, trade, supervisor_id, project_id, site_id, created_by, source_type) VALUES (?, ?, 'C1', 'Crew One', 'Fitter', ?, ?, ?, 'e2e', 'e2e')", c, s1, people.sup, p1, s1);
+  const workers = ['Chetan Iyer', 'Deepak Nair', 'Eshwar Rao'].map((nm, i) => { const w = emp(nm, `${T}K${i}`); dep(w); one("INSERT INTO hr_crew_members (company_id, crew_id, person_type, person_id, from_date, project_id, site_id, created_by, source_type) VALUES (?, ?, 'EMPLOYEE', ?, '2026-01-01', ?, ?, 'e2e', 'e2e')", c, crew, w, p1, s1); return w; });
+  const shift = one("INSERT INTO att_shifts (company_id, code, name, start_minute, end_minute, break_minutes, grace_minutes, half_day_minutes, full_day_minutes, ot_after_minutes, status, created_by, source_type) VALUES (?, 'GEN', 'General', 540, 1080, 60, 15, 240, 480, 480, 'ACTIVE', 'e2e', 'e2e')", c);
+  const rules = { late: { enabled: true, countPerHalfDay: 3 }, earlyGoing: { enabled: true, graceMinutes: 10, countPerHalfDay: 3 }, missingPunch: { mode: 'REGULARISE' }, compOff: { enabled: false, minMinutes: 240, expiryDays: 60 }, ot: { enabled: true, multiplier: 2, holidayMultiplier: null, maxPerDayMinutes: 120, maxPerWeekMinutes: 600, eligibleGrades: [], eligibleCategories: [] } };
+  const policy = one("INSERT INTO att_policies (company_id, code, name, version_no, effective_from, rules_json, band, status, created_by, source_type) VALUES (?, 'PO', 'Site attendance', 1, '2026-01-01', ?, 'STANDARD', 'APPROVED', 'e2e', 'e2e')", c, JSON.stringify(rules));
+  const assignment = one("INSERT INTO att_policy_assignments (company_id, scope_type, scope_id, policy_code, shift_id, weekly_off_json, effective_from, created_by, source_type) VALUES (?, 'COMPANY', 0, 'PO', ?, ?, '2026-01-01', 'e2e', 'e2e')", c, shift, JSON.stringify({ type: 'FIXED', days: [0] }));
+  // last month's punches, at India time: Monday to Friday of the first week, Asha without an out punch on the 4th
+  const iso = (date, hhmm) => new Date(Date.parse(`${date}T${hhmm}:00Z`) - 19_800_000).toISOString();
+  const month = dayIST(-31).slice(0, 7);
+  const days = ['02', '03', '04', '05', '06'].map((d) => `${month}-${d}`);
+  let k = 0;
+  const punch = (e, date, type, hhmm) => { k += 1; one("INSERT INTO att_punches (company_id, person_type, person_id, punch_site_id, punch_type, work_date, device_time, server_time, effective_time, method, recorded_by, client_uuid, result, project_id, site_id, created_by, source_type) VALUES (?, 'EMPLOYEE', ?, ?, ?, ?, ?, ?, ?, 'MOBILE', 'e2e', ?, 'ACCEPTED', ?, ?, 'e2e', 'e2e')", c, e, s1, type, date, iso(date, hhmm), iso(date, hhmm), iso(date, hhmm), `${String(c).padStart(8, '0')}-${String(e).padStart(4, '0')}-4000-8000-${String(k).padStart(12, '0')}`, p1, s1); };
+  for (const d of days) for (const e of [people.asha, people.bhanu, people.sup]) { punch(e, d, 'IN', '09:05'); if (!(e === people.asha && d === days[2])) punch(e, d, 'OUT', '18:10'); }
+  db.close();
+  await api(request, c, 'HRMGR', u.hr, 'post', '/att/recompute', { siteId: s1, from: `${month}-01`, to: days[4] });
+  // today: Asha inside the fence, Bhanu 700 m north of it (refused, an outside-fence anomaly)
+  const now = new Date().toISOString();
+  const today = {
+    asha: await api(request, c, 'EMP', u.emp, 'post', '/att/punches', { siteId: s1, punchType: 'IN', deviceTime: now, lat: ATT_LAT, lng: ATT_LNG, accuracyM: 12, deviceId: `${t}-phone-a` }),
+    bhanu: await api(request, c, 'EMP', u.emp2, 'post', '/att/punches', { siteId: s1, punchType: 'IN', deviceTime: now, lat: ATT_LAT + 700 / 111_000, lng: ATT_LNG, accuracyM: 15, deviceId: `${t}-phone-b` }),
+  };
+  const reg = await api(request, c, 'EMP', u.emp, 'post', '/hr/regularisations', { employeeId: people.asha, workDate: days[2], requestedOut: `${days[2]}T18:00`, reason: 'Forgot to punch out at the gate', submit: true });
+  const draft = await api(request, c, 'HRMGR', u.hr, 'post', '/hr/att/policies', { code: 'PO2', name: 'Site attendance (winter)', effectiveFrom: dayIST(10), rules: {}, submit: false });
+  return { c, u, users, dept, des, p1, s1, people, crew, workers, shift, policy, assignment, month, days, today, reg: reg.id, draft: draft.id, code: (x) => `${T}${x}` };
+}
