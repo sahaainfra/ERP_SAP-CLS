@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import '../src/server/modules/registry.js';
 import { setupCompany, startApi } from './helpers.js';
 import { enableFlags } from './tst-fixtures.js';
-import { parseJunit, partOf, scanCatalogue, testNames, typeOf } from '../src/server/modules/tst/catalogue.js';
+import { parseJunit, partOf, requirementRefs, scanCatalogue, testNames, typeOf } from '../src/server/modules/tst/catalogue.js';
 
 // Part 30.04 FR-01 FR-02: the test catalogue mapped to parts and requirements, the runs and their results, the coverage report (parts,
 // workflow document types, the permission matrices), manual cases, export and roles.
@@ -25,6 +25,9 @@ test('FR-01 the scanner reads names, parts, requirement references and types fro
   assert.equal(partOf('tests/x.test.js', "flags('ff.site.p1405'); flags('ff.site.p1405'); flags('ff.inv.p1610')", new Map()), '14.05', 'the flag it uses most');
   assert.equal(partOf('tests/x.test.js', '', new Map([['tests/x.test.js', '02.07']])), '02.07', 'the first completion report naming it');
   assert.equal(typeOf('e2e/a11y.spec.js', 'x', ''), 'ACCESSIBILITY'); assert.equal(typeOf('tests/x.test.js', 'AC-03 roles: SE gets 403', 'startApi'), 'PERMISSION'); assert.equal(typeOf('tests/x.test.js', 'submit and approve the order', 'startApi'), 'WORKFLOW');
+  assert.deepEqual(requirementRefs('FR-01 FR-02 BR-07 AC-03 T-01 IT-4.2 NFR-05 D-973 a test'), ['FR-01', 'FR-02', 'BR-07', 'AC-03', 'T-01', 'IT-4.2', 'NFR-05', 'D-973']);
+  assert.deepEqual(requirementRefs('BR-AUD-009 a flag change waits (audit AUD-DEF-010, ADR-14); U-02 M-07 F-09 F01-1'), ['BR-AUD-009', 'AUD-DEF-010', 'ADR-14', 'U-02', 'M-07', 'F-09', 'F01-1'], 'the audit, decision, UI v3 and fix-list schemes');
+  assert.deepEqual(requirementRefs('PACK-71 a GSTR-1 return, 10-20 mm, Form-16'), [], 'work packages, document names and ranges are not requirements');
   const all = scanCatalogue();
   assert.ok(all.length > 2000, `${all.length} tests`); assert.equal(new Set(all.map((t) => t.testId)).size, all.length, 'stable unique IDs');
   assert.ok(all.filter((t) => t.partId).length / all.length > 0.9, 'nine in ten tests belong to a part');
