@@ -85,6 +85,7 @@ test('AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, a
   await expect(a.page.getByTestId('pe-notice')).toContainText('Saved');
   await noOverflow(a.page);
   await a.page.getByTestId('pe-submit').click();
+  await a.page.getByTestId('pe-submit-confirm').click();
   await expect(a.page.getByTestId('policy-detail')).toBeVisible({ timeout: 20_000 });
   const pid = Number(new URL(a.page.url()).searchParams.get('id'));
   const reg = await api(request, c, 'HRMGR', hr, 'get', `/pol/policies/${pid}`);
@@ -129,6 +130,7 @@ test('AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, a
   await a.page.getByTestId('pe-save').click();
   await expect(a.page.getByTestId('pe-notice')).toContainText('Saved');
   await a.page.getByTestId('pe-submit').click();
+  await a.page.getByTestId('pe-submit-confirm').click();
   await expect(a.page.getByTestId('policy-detail')).toBeVisible({ timeout: 20_000 });
   const v2 = await api(request, c, 'HRMGR', hr, 'get', `/pol/policies/${pid}`);
   await act(request, c, 'CFO', cfo, v2.working.instanceId);

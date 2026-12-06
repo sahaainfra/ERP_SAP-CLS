@@ -1,0 +1,64 @@
+[data-testid="policy-drafts"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="policy-drafts"] :is(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="policy-drafts"] button {
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="policy-drafts"] .link-button {
+  display: inline-flex;
+  align-items: center;
+  text-align: start;
+}
+
+[data-testid="policy-drafts"] .pdr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .5rem;
+}
+
+[data-testid="policy-drafts"] .pdr-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .75rem 0 .25rem;
+}
+
+[data-testid="policy-drafts"] .pdr-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+[data-testid="policy-drafts"] .pdr-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-testid="policy-drafts"] .pdr-pages {
+  align-items: center;
+}
+
+[data-testid="policy-drafts"] .pdr-dismiss {
+  margin-block: .75rem;
+}
+
+[data-testid="policy-drafts"] .pdr-dismiss textarea {
+  width: 100%;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="policy-drafts"] .pdr-filters > * {
+    flex: 1 1 100%;
+  }
+
+  [data-testid="policy-drafts"] .actions .btn {
+    flex: 1 1 100%;
+  }
+}

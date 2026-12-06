@@ -1,0 +1,69 @@
+[data-testid="my-policies"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="my-policies"] button {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="my-policies"] .link-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+[data-testid="my-policies"] .mp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+
+[data-testid="my-policies"] .mp-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .75rem 0 .25rem;
+}
+
+[data-testid="my-policies"] .mp-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+[data-testid="my-policies"] .mp-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-testid="my-policies"] .mp-reader {
+  margin-block-start: 1rem;
+}
+
+[data-testid="my-policies"] .mp-reader-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+[data-testid="my-policies"] .mp-option {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="my-policies"] input[type="radio"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="my-policies"] .btn-large {
+    width: 100%;
+  }
+}

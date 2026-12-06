@@ -42,7 +42,8 @@ export function useMessageActions(convId) {
 }
 export function useCreateConversation() {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: async (b) => (await api.post('/msg/conversations', b, idem())).data, onSuccess: () => qc.invalidateQueries({ queryKey: MSG }) });
+  // the page passes its own key with the body: pressing Start again after a lost answer is answered once
+  return useMutation({ mutationFn: async ({ body, key }) => (await api.post('/msg/conversations', body, key ? { headers: { 'idempotency-key': key } } : idem())).data, onSuccess: () => qc.invalidateQueries({ queryKey: MSG }) });
 }
 /** Upload a file to the conversation through the file service; resolves with the file record whose id goes into the message. */
 export const uploadToConversation = (file, convId, onProgress) => uploadFile(file, { transport: browserTransport(authHeaders), entity: 'msg_conversation', entityId: convId, onProgress });
