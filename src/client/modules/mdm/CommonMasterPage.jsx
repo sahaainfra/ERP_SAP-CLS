@@ -14,8 +14,8 @@ import './CommonMasterPage.css';
 // driven by the master's definition from the server: filters, search, "as of" for the dated masters, the rows with their source (system or the company's own) and dates, a form to add or change a row, and the
 // history of a row with its change requests. A statutory master (GST, HSN/SAC, TDS) is changed by a proposal from a date, approved by an accounts manager and the CFO (it says so before sending).
 // Import and export go through the Excel engine (04.13) with this master's import type; Export CSV downloads every row that matches the filters (page by page from the server, never only the rows on screen).
-// The first register of a page keeps its filters, page and open row in the address: a filter replaces the history entry, opening a row adds one, so Back closes it. A second register (districts, exchange rates)
-// keeps its own state on the page. Every change sends a key made from what it sends, so pressing again after a lost answer acts once.
+// Each register keeps its filters, page and open row in the address (a second register's keys carry its master: districts.q): a filter replaces the history entry, opening a row adds one, so Back closes it.
+// Every change sends a key made from what it sends, so pressing again after a lost answer acts once.
 const PAGES = {
   uom: { title: 'Units of Measure', masters: ['uom'] },
   'gst-rates': { title: 'GST Rates', masters: ['gst-rates'] },
@@ -39,27 +39,30 @@ const show = (fd, v) => (v == null || v === '' ? '—' : fd.type === 'bool' ? (v
 /** A spreadsheet cell that cannot start a formula. */
 export const csvCell = (v) => { const s = String(v ?? ''); const t = /^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s) ? `'${s}` : s; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 
-const START = { q: '', asOf: '', status: 'current', filter: '', offset: 0, limit: 25, row: null };
-/** The first register's state from the address; anything not understood falls back to the start. */
-const fromUrl = (def) => {
+const KEYS = ['q', 'filter', 'asOf', 'status', 'limit', 'offset', 'row'];
+/** A register's state from the address; anything not understood falls back to the start. The first register's keys are plain (q, filter, …); a second register's carry its master (districts.q, exchange-rates.filter, …). */
+const fromUrl = (def, pre) => {
   const s = new URLSearchParams(window.location.search);
-  const limit = Number(s.get('limit'));
-  const offset = Number.parseInt(s.get('offset') ?? '0', 10);
-  const status = ['current', 'all', ...(def.approval ? ['pending'] : [])].includes(s.get('status')) ? s.get('status') : 'current';
+  const get = (k) => s.get(`${pre}${k}`);
+  const limit = Number(get('limit'));
+  const offset = Number.parseInt(get('offset') ?? '0', 10);
+  const status = ['current', 'all', ...(def.approval ? ['pending'] : [])].includes(get('status')) ? get('status') : 'current';
   return {
-    q: (s.get('q') ?? '').slice(0, 80), filter: (s.get('filter') ?? '').slice(0, 40), status,
-    asOf: def.dated && /^\d{4}-\d{2}-\d{2}$/.test(s.get('asOf') ?? '') ? s.get('asOf') : '',
+    q: (get('q') ?? '').slice(0, 80), filter: (get('filter') ?? '').slice(0, 40), status,
+    asOf: def.dated && /^\d{4}-\d{2}-\d{2}$/.test(get('asOf') ?? '') ? get('asOf') : '',
     limit: SIZES.includes(limit) ? limit : 25, offset: Number.isFinite(offset) && offset > 0 ? offset : 0,
-    row: /^\d+$/.test(s.get('row') ?? '') ? Number(s.get('row')) : null,
+    row: /^\d+$/.test(get('row') ?? '') ? Number(get('row')) : null,
   };
 };
-const toUrl = (f) => {
-  const s = new URLSearchParams();
-  for (const k of ['q', 'filter', 'asOf']) if (f[k]) s.set(k, f[k]);
-  if (f.status !== 'current') s.set('status', f.status);
-  if (f.limit !== 25) s.set('limit', String(f.limit));
-  if (f.offset) s.set('offset', String(f.offset));
-  if (f.row) s.set('row', String(f.row));
+/** The address with this register's keys replaced and every other key (the other register's) kept. */
+const toUrl = (f, pre) => {
+  const s = new URLSearchParams(window.location.search);
+  for (const k of KEYS) s.delete(`${pre}${k}`);
+  for (const k of ['q', 'filter', 'asOf']) if (f[k]) s.set(`${pre}${k}`, f[k]);
+  if (f.status !== 'current') s.set(`${pre}status`, f.status);
+  if (f.limit !== 25) s.set(`${pre}limit`, String(f.limit));
+  if (f.offset) s.set(`${pre}offset`, String(f.offset));
+  if (f.row) s.set(`${pre}row`, String(f.row));
   return `${window.location.pathname}${s.toString() ? `?${s}` : ''}`;
 };
 
@@ -86,7 +89,8 @@ export default function CommonMasterPage({ page }) {
 
 function Register({ def, sub }) {
   const tt = useT('mdm');
-  const [f, setF] = useState(() => (sub ? START : fromUrl(def)));
+  const pre = sub ? `${def.code}.` : '';
+  const [f, setF] = useState(() => fromUrl(def, pre));
   const [typed, setTyped] = useState(f.q);
   const pushed = useRef(false);
   const filterKey = def.filters[0];
@@ -97,20 +101,25 @@ function Register({ def, sub }) {
   const formRef = useRef(null);
   const results = useRef(null);
   const [exp, setExp] = useState({ busy: false, done: 0, error: '' });
-  // the address follows the first register; Back and Forward bring it back
-  useEffect(() => { if (!sub && toUrl(f) !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, '', toUrl(f)); }, [f, sub]);
-  useEffect(() => { if (sub) return undefined; const on = () => { pushed.current = false; const next = fromUrl(def); setF(next); setTyped(next.q); }; window.addEventListener('popstate', on); return () => window.removeEventListener('popstate', on); }, [sub, def]);
+  // the address follows each register; Back and Forward bring it back
+  useEffect(() => { if (toUrl(f, pre) !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, '', toUrl(f, pre)); }, [f, pre]);
+  useEffect(() => { const on = () => { pushed.current = false; const next = fromUrl(def, pre); setF(next); setTyped(next.q); }; window.addEventListener('popstate', on); return () => window.removeEventListener('popstate', on); }, [pre, def]);
   // the search waits until typing stops
   useEffect(() => { const h = setTimeout(() => setF((cur) => (cur.q === typed.trim() ? cur : { ...cur, q: typed.trim(), offset: 0 })), 300); return () => clearTimeout(h); }, [typed]);
-  const total = q.data?.total ?? 0;
+  // the last rows the server gave: a read that fails (a new filter offline) keeps them on screen, said to be from before
+  const kept = useRef(null);
+  if (q.data && !q.isPlaceholderData) kept.current = { data: q.data, at: q.dataUpdatedAt };
+  const data = q.data ?? (q.isError ? kept.current?.data : undefined);
+  const older = q.isError && !q.data && Boolean(data);
+  const total = data?.total ?? 0;
   // a page past the end (rows retired, an old link) goes to the last page
   useEffect(() => { if (q.data && !q.isPlaceholderData && f.offset > 0 && f.offset >= total) setF((cur) => ({ ...cur, offset: Math.max(0, Math.floor(Math.max(0, total - 1) / cur.limit) * cur.limit) })); }, [q.data, total]);
   const set = (x) => setF((cur) => ({ ...cur, offset: 0, ...x }));
   const filtered = Boolean(f.q || f.filter || f.asOf || f.status !== 'current');
   const clear = () => { setTyped(''); set({ q: '', filter: '', asOf: '', status: 'current' }); };
   const turn = (offset) => { setF((cur) => ({ ...cur, offset })); results.current?.focus(); };
-  const openRow = (id) => { const next = { ...f, row: id }; if (!sub) { window.history.pushState(null, '', toUrl(next)); pushed.current = true; } setF(next); };
-  const closeRow = () => { if (!sub && pushed.current) window.history.back(); else setF((cur) => ({ ...cur, row: null })); };
+  const openRow = (id) => { const next = { ...f, row: id }; window.history.pushState(null, '', toUrl(next, pre)); pushed.current = true; setF(next); };
+  const closeRow = () => { if (pushed.current) window.history.back(); else setF((cur) => ({ ...cur, row: null })); };
   const cols = def.fields.filter((x) => x.type !== 'json' || def.code === 'payment-terms').slice(0, 8);
   const exportCsv = async () => {
     if (exp.busy) return;
@@ -132,45 +141,50 @@ function Register({ def, sub }) {
       setExp({ busy: false, done: 0, error: e?.status ? (errorInfo(e).form ?? tt('commonMaster.exportFailed')) : tt('commonMaster.exportOffline') });
     }
   };
-  const fetchedAt = q.dataUpdatedAt ? formatDateTime(new Date(q.dataUpdatedAt).toISOString()) : '';
+  const at = older ? kept.current.at : q.dataUpdatedAt;
+  const fetchedAt = at ? formatDateTime(new Date(at).toISOString()) : '';
   const offline = q.fetchStatus === 'paused';
   const first = total ? f.offset + 1 : 0;
   const last = Math.min(total, f.offset + f.limit);
   const pages = Math.max(1, Math.ceil(total / f.limit));
   const pageNo = Math.floor(f.offset / f.limit) + 1;
-  const inForce = q.data?.asOf ?? (def.dated ? todayIST() : null);
+  // the date the rows are in force on: only when the register shows rows in force (not "waiting" or "all")
+  const inForce = f.status === 'current' && def.dated ? (data?.asOf ?? todayIST()) : null;
+  const filterText = f.filter ? (filterField?.options?.find(([k]) => k === f.filter)?.[1] ?? f.filter) : '';
+  const summary = [f.q && tt('commonMaster.sumSearch', { q: f.q }), filterText && `${filterField.label}: ${filterText}`, f.status === 'pending' ? tt('commonMaster.waitingForApproval') : f.status === 'all' ? tt('commonMaster.allWithEndedAnd') : null].filter(Boolean).join(' · ');
   return (
     <section aria-labelledby={`cm-${def.code}`} className={`cm-register${sub ? ' mdm-card' : ''}`} data-testid={`cm-${def.code}`}>
       <div className="page-head cm-head"><h2 id={`cm-${def.code}`}>{def.label}</h2>
         <div className="cm-head-actions">
           {def.canEdit && <button type="button" className="btn btn-primary" onClick={() => formRef.current?.open(null)} data-testid={`cm-new-${def.code}`}>{def.approval ? tt('commonMaster.proposeANewRow') : tt('commonMaster.new')}</button>}
-          <button type="button" className="btn" onClick={exportCsv} disabled={exp.busy || !q.data || total === 0} aria-busy={exp.busy} data-testid={`cm-csv-${def.code}`}>{exp.busy ? tt('commonMaster.exporting', { done: exp.done, total }) : tt('commonMaster.exportCount', { total })}</button>
+          <button type="button" className="btn" onClick={exportCsv} disabled={exp.busy || !data || total === 0} aria-busy={exp.busy} data-testid={`cm-csv-${def.code}`}>{exp.busy ? tt('commonMaster.exporting', { done: exp.done, total }) : tt(total === 1 ? 'commonMaster.exportCountOne' : 'commonMaster.exportCount', { total })}</button>
           {IMPORT[def.code] && <span className="small cm-import"><Link to="/import">{tt('commonMaster.importOrExportExcel')}</Link> <span className="muted">{tt('commonMaster.choose')}{def.label}{' '}{tt('commonMaster.masterData')}</span></span>}
         </div>
       </div>
       {exp.error && <p className="field-error" role="alert" data-testid={`cm-csv-error-${def.code}`}>{exp.error}{' '}<button type="button" className="btn btn-small" onClick={exportCsv}>{tt('commonMaster.tryAgain')}</button></p>}
       <form className="srch-form cm-filters" role="search" aria-label={`Filter ${def.label}`} onSubmit={(e) => e.preventDefault()}>
         <Field label={tt('commonMaster.search')} name="q" error={null}><input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} data-testid={`cm-q-${def.code}`} /></Field>
-        {filterField && <Field label={filterField.label} name="filter" error={null}>{filterField.options ? <select value={f.filter} onChange={(e) => set({ filter: e.target.value })} data-testid={`cm-filter-${def.code}`}><option value="">{tt('commonMaster.all')}</option>{filterField.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : <input value={f.filter} onChange={(e) => set({ filter: e.target.value.toUpperCase() })} placeholder={tt('commonMaster.code')} data-testid={`cm-filter-${def.code}`} />}</Field>}
+        {filterField && <Field label={filterField.label} name="filter" error={null}>{filterField.options ? <select value={f.filter} onChange={(e) => set({ filter: e.target.value })} data-testid={`cm-filter-${def.code}`}><option value="">{tt('commonMaster.all')}</option>{filterField.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : filterField.type === 'ref' ? <RefSelect refCode={filterField.ref} value={f.filter} onChange={(e) => set({ filter: e.target.value })} data-testid={`cm-filter-${def.code}`} empty={tt('commonMaster.all')} /> : <input value={f.filter} onChange={(e) => set({ filter: e.target.value.toUpperCase() })} placeholder={tt('commonMaster.code')} data-testid={`cm-filter-${def.code}`} />}</Field>}
         {def.dated && <Field label={tt('commonMaster.asOf')} name="asOf" error={null} hint={tt('commonMaster.asOfHint')}><input type="date" value={f.asOf} onChange={(e) => set({ asOf: e.target.value })} data-testid={`cm-asof-${def.code}`} /></Field>}
         <Field label={tt('commonMaster.show')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid={`cm-status-${def.code}`}><option value="current">{tt('commonMaster.inForce')}</option>{def.approval && <option value="pending">{tt('commonMaster.waitingForApproval')}</option>}<option value="all">{tt('commonMaster.allWithEndedAnd')}</option></select></Field>
         {filtered && <button type="button" className="btn" onClick={clear} data-testid={`cm-clear-${def.code}`}>{tt('commonMaster.clearFilters')}</button>}
       </form>
-      {q.data && (
+      {data && (
         <div className="cm-status" role="status" data-testid={`cm-status-line-${def.code}`}>
           <dl className="cm-totals">
             <div><dt>{tt('commonMaster.totalRows')}</dt><dd data-testid={`cm-total-${def.code}`}>{total}</dd></div>
             <div><dt>{tt('commonMaster.shown')}</dt><dd>{total ? tt('commonMaster.range', { first, last }) : '0'}</dd></div>
             {inForce && <div><dt>{tt('commonMaster.inForceOn')}</dt><dd data-testid={`cm-inforce-${def.code}`}>{formatDate(inForce)}</dd></div>}
+            <div><dt>{tt('commonMaster.filters')}</dt><dd data-testid={`cm-summary-${def.code}`}>{summary || tt('commonMaster.noFilters')}</dd></div>
           </dl>
-          <p className="muted small">{offline ? tt('commonMaster.offline', { at: fetchedAt }) : q.isError ? tt('commonMaster.stale', { at: fetchedAt }) : q.isFetching ? tt('commonMaster.updating') : tt('commonMaster.fetchedAt', { at: fetchedAt })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid={`cm-retry-${def.code}`}>{tt('commonMaster.tryAgain')}</button>}</p>
+          <p className="muted small">{offline ? tt('commonMaster.offline', { at: fetchedAt }) : older ? tt('commonMaster.staleOther', { at: fetchedAt }) : q.isError ? tt('commonMaster.stale', { at: fetchedAt }) : q.isFetching ? tt('commonMaster.updating') : tt('commonMaster.fetchedAt', { at: fetchedAt })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid={`cm-retry-${def.code}`}>{tt('commonMaster.tryAgain')}</button>}</p>
         </div>
       )}
       <h3 className="sr-only" tabIndex={-1} ref={results}>{tt('commonMaster.rowsOf', { label: def.label })}</h3>
-      {q.isError && !q.data ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={`Loading ${def.label}`} rows={3} /> : q.data.rows.length === 0 ? <EmptyState compact title={tt('commonMaster.nothingHere')} message={filtered ? tt('commonMaster.nothingMatchesTheseFilters') : def.canEdit ? `Add the first row with ${def.approval ? 'Propose a new row' : 'New'}, or import a file.` : tt('commonMaster.noRowsYet')} action={filtered ? <button type="button" className="btn" onClick={clear}>{tt('commonMaster.clearFilters')}</button> : undefined} /> : (
+      {q.isError && !data ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={`Loading ${def.label}`} rows={3} /> : data.rows.length === 0 ? <EmptyState compact title={tt('commonMaster.nothingHere')} message={filtered ? tt('commonMaster.nothingMatchesTheseFilters') : def.canEdit ? `Add the first row with ${def.approval ? 'Propose a new row' : 'New'}, or import a file.` : tt('commonMaster.noRowsYet')} action={filtered ? <button type="button" className="btn" onClick={clear}>{tt('commonMaster.clearFilters')}</button> : undefined} /> : (
         <>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={def.label} aria-busy={q.isFetching}><table className="grid"><thead><tr>{cols.map((x) => <th key={x.key} className={NUM.includes(x.type) ? 'num' : ''}>{x.label}</th>)}{def.dated && <th>{tt('commonMaster.applies')}</th>}<th>{tt('commonMaster.source')}</th><th><span className="sr-only">{tt('commonMaster.actions')}</span></th></tr></thead>
-            <tbody>{q.data.rows.map((r) => (
+            <tbody>{data.rows.map((r) => (
               <tr key={r.id} data-testid={`cm-row-${def.code}`}>
                 {cols.map((x, i) => (i === 0 ? <th key={x.key} scope="row" data-label={x.label}>{show(x, r[x.key])}</th> : <td key={x.key} data-label={x.label} className={NUM.includes(x.type) ? 'num' : ''}>{show(x, r[x.key])}</td>))}
                 {def.dated && <td data-label="Applies">{formatDate(r.effectiveFrom)}{r.effectiveTo ? ` to ${formatDate(r.effectiveTo)}` : " " + tt('commonMaster.onwards')}{r.status !== 'ACTIVE' && <> <StatusBadge status={r.status === 'PENDING' ? 'IN_REVIEW' : r.status} label={r.status === 'PENDING' ? tt('commonMaster.waitingForApproval') : r.status.toLowerCase()} /></>}</td>}
@@ -351,9 +365,9 @@ function RowForm({ ref, def }) {
   );
 }
 
-function RefSelect({ refCode, ...props }) {
+function RefSelect({ refCode, empty, ...props }) {
   const t = useT('mdm');
   const q = useQuery({ queryKey: ['mdm', 'common', refCode, 'options'], queryFn: () => mdm.common(refCode, { limit: 200, offset: 0 }), retry: false, staleTime: 60_000 });
   const keyOf = (r) => r.code ?? r.section;
-  return <select {...props}><option value="">{t('commonMaster.choose2')}</option>{(q.data?.rows ?? []).map((r) => <option key={r.id} value={keyOf(r)}>{keyOf(r)} {r.name ?? r.description ?? ''}</option>)}</select>;
+  return <select {...props}><option value="">{empty ?? t('commonMaster.choose2')}</option>{(q.data?.rows ?? []).map((r) => <option key={r.id} value={keyOf(r)}>{keyOf(r)} {r.name ?? r.description ?? ''}</option>)}</select>;
 }

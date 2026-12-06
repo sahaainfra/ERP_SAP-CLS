@@ -917,4 +917,9 @@ export default {
   "commonMaster.discardTitle": "Discard what you entered?",
   "commonMaster.discard": "Discard",
   "commonMaster.keepEditing": "Keep editing",
+  "commonMaster.sumSearch": "Search “{q}”",
+  "commonMaster.filters": "Filters",
+  "commonMaster.noFilters": "None",
+  "commonMaster.staleOther": "Could not refresh for these filters; the rows below were fetched at {at} IST, before the change.",
+  "commonMaster.exportCountOne": "Export {total} row (CSV)",
 };
