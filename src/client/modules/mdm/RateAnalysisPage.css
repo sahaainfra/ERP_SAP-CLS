@@ -1,0 +1,9 @@
+/* Rate Analysis (P167): 44px targets for the form, its lines and the actions; the component grid scrolls in its region; the error of a line sits under its field. */
+.rad-page :is(input, select, .btn) { min-height: var(--erp-target-min); }
+.rad-page .btn-small { min-width: var(--erp-target-min); }
+.rad-page a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.rad-page .table-wrap { max-width: 100%; overflow-x: auto; }
+.rad-page .ra-grid .field-error { margin-top: var(--erp-space-1); }
+.rad-page .actions-row,
+.rad-page .actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.rad-page .seg .btn { min-height: var(--erp-target-min); }

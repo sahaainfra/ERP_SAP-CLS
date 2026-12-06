@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DiscussionTab, TimelineTab } from '../../platform/collab/CollabTabs.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -6,17 +6,31 @@ import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/stat
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import { api } from '../../platform/api/index.js';
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
+import { ErrorSummary } from '../../platform/forms/index.js';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { CONSTITUTIONS, DOC_TYPES, PARTNER_ROLES, PARTNER_STATUS, partners } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT, translate } from '../../platform/i18n/index.js';
+import './PartnerPage.css';
 
 // Partner 360 (Administration, part 06.04): one business partner. The header: code, status, roles, steward, payments (held or free, and why) and the actions the person may take on this status: send a prospect for
 // approval or edit it, put on hold or release, make inactive, ask to blacklist or lift it, ask for a bank change. Tabs: Details · GST registrations (verify) · Bank accounts (masked; finance may show the full number,
 // logged; a change is confirmed by the partner and approved) · Documents (expiry, verification by a second person) · Contacts and addresses · TDS · Activity (what other modules hold, history) · Approvals ·
 // Timeline · Discussion.
-const TABS = [['details', 'Details'], ['gstins', 'GST registrations'], ['banks', 'Bank accounts'], ['documents', 'Documents'], ['contacts', 'Contacts and addresses'], ['tds', 'TDS'], ['activity', 'Activity'], ['approvals', 'Approvals'], ['timeline', 'Timeline'], ['discussion', 'Discussion']];
-const DOC_STATE = { EXPIRED: ['OVERDUE', 'Expired'], DUE: ['AT_RISK', 'Expires soon'], VALID: ['ACTIVE', 'Valid'], NO_EXPIRY: ['ACTIVE', 'No expiry'] };
+// P170: the open tab is in the address (a reload, a link or Back opens the same tab); the figures that decide whether the partner can be paid and chosen (payments, documents, whether it can be chosen
+// for an order) come first, each with what it counts, the time they were read, and a link to the tab whose rows make it up; a partner with no document on file says so rather than a zero; a reason is
+// checked on the page with an error summary that links to it; 44 px targets.
+const TAB_KEYS = ['details', 'gstins', 'banks', 'documents', 'contacts', 'tds', 'activity', 'approvals', 'timeline', 'discussion'];
+/** The tab of the address; anything else opens Details. */
+export const tabOf = (search) => { const k = new URLSearchParams(search).get('tab'); return TAB_KEYS.includes(k) ? k : 'details'; };
+/** The figures of a partner from its own rows, so each one reconciles with the tab that lists them. `null` means there is nothing to count (no document on file). */
+export function figuresOf(p) {
+  const withExpiry = p.documents.filter((d) => d.validUntil);
+  return { held: p.payment.held, expired: withExpiry.length ? p.documents.filter((d) => d.state === 'EXPIRED').length : null, due: withExpiry.length ? p.documents.filter((d) => d.state === 'DUE').length : null, documents: p.documents.length, gstins: p.gstins.length, banks: p.banks.filter((b) => b.status === 'ACTIVE').length };
+}
+/** The reason of a status action: at least 5 characters, 10 to ask for or lift a blacklist. */
+export const reasonProblem = (mode, reason, t) => ((reason ?? '').trim().length < (mode === 'BLACKLIST' || mode === 'LIFT' ? 10 : 5) ? t(mode === 'BLACKLIST' || mode === 'LIFT' ? 'partner.err.reason10' : 'partner.err.reason5') : null);
+const DOC_STATE = { EXPIRED: 'OVERDUE', DUE: 'AT_RISK', VALID: 'ACTIVE', NO_EXPIRY: 'ACTIVE' };
 const roleLabel = (r) => PARTNER_ROLES.find(([k]) => k === r)?.[1] ?? r;
 export default function PartnerPage() {
   const t = useT('mdm');
@@ -24,37 +38,45 @@ export default function PartnerPage() {
   const id = Number(sp.get('id')) || null;
   const q = useQuery({ queryKey: ['mdm', 'partner', id], queryFn: () => partners.get(id), enabled: Boolean(id), retry: false });
   usePageTitle(q.data ? `${q.data.code} ${q.data.legalName}` : t('partner.partner360'));
-  const [tab, setTab] = useState(() => sp.get('tab') ?? 'details');
-  if (!id) return <ErrorState title={t('partner.noPartnerChosen')} error={{ message: 'Open a partner from Business Partners.' }} />;
-  if (q.error?.status === 403) return <NoPermission what="the business partners" permission="mdm.record.view" />;
+  const [tab, setTab0] = useState(() => tabOf(window.location.search));
+  // the tab follows into the address (replaceState: Back still leaves the partner); Back from another page brings the tab back
+  const setTab = (k) => { setTab0(k); const u = new URLSearchParams(window.location.search); if (k === 'details') u.delete('tab'); else u.set('tab', k); window.history.replaceState(window.history.state, '', `${window.location.pathname}?${u}`); };
+  useEffect(() => { const back = () => setTab0(tabOf(window.location.search)); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
+  const TABS = TAB_KEYS.map((k) => [k, t(`partner.tab.${k}`)]);
+  if (!id) return <ErrorState title={t('partner.noPartnerChosen')} error={{ message: t('partner.openFromList') }} />;
+  if (q.error?.status === 403) return <NoPermission what={t('partner.what')} permission="mdm.record.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('partner.loadingThePartner')} rows={6} />;
   const p = q.data;
+  const fig = figuresOf(p);
+  const go = (k) => (e) => { e.preventDefault(); setTab(k); document.getElementById(`pp-tab-${k}`)?.scrollIntoView({ block: 'nearest' }); };
   const onKey = (e) => { const i = TABS.findIndex(([k]) => k === tab); const n = e.key === 'ArrowRight' ? TABS[(i + 1) % TABS.length] : e.key === 'ArrowLeft' ? TABS[(i - 1 + TABS.length) % TABS.length] : null; if (n) { e.preventDefault(); setTab(n[0]); document.getElementById(`pp-tab-${n[0]}`)?.focus(); } };
   return (
-    <section aria-labelledby="pp-title" data-testid="partner-page">
-      <p><Link to="/admin/partners">{t('partner.businessPartners')}</Link></p>
+    <section aria-labelledby="pp-title" data-testid="partner-page" className="pp-page">
+      <p className="pp-back"><Link to="/admin/partners">{t('partner.businessPartners')}</Link></p>
       {sp.get('sent') && <p className="mdm-banner" role="status" data-testid="pp-sent">{t('partner.sentForApprovalThe')}{' '}{p.stewardRole === 'PROCMGR' ? t('partner.procurement') : t('partner.commercial')}{' '}{t('partner.managerThenTheAccounts')}</p>}
       {sp.get('saved') && p.status === 'PROSPECT' && <p className="mdm-banner" role="status">{t('partner.savedAsAProspect')}</p>}
       <header className="op-header">
         <PageHeader id="pp-title" title={<>{p.code} · {p.legalName}</>} status={<StatusBadge status={PARTNER_STATUS[p.status][0]} label={PARTNER_STATUS[p.status][1]} />} />
-        <dl className="op-figures">
+        <dl className="op-figures pp-figures" data-testid="pp-figures">
+          <div className="pp-decide"><dt>{t('partner.payments')}</dt><dd data-testid="pp-payment">{p.payment.held ? <StatusBadge status="ON_HOLD" label={p.payment.until ? t('partner.onHoldUntil', { date: formatDate(p.payment.until) }) : t('partner.onHold')} /> : t('partner.free')}{p.payment.held && <div className="muted small">{p.payment.reason}</div>}</dd></div>
+          <div className="pp-decide"><dt>{t('partner.documents')}</dt><dd data-testid="pp-docs-figure"><a href={`?id=${p.id}&tab=documents`} onClick={go('documents')} data-testid="pp-docs-link">{fig.expired ? <StatusBadge status="OVERDUE" label={t('partner.nExpired', { n: fig.expired })} /> : fig.due ? <StatusBadge status="AT_RISK" label={t('partner.nExpiring', { n: fig.due })} /> : fig.documents ? t('partner.nOnFile', { n: fig.documents }) : t('partner.noDocumentOnFile')}</a></dd></div>
+          {p.status === 'BLACKLISTED' && <div className="pp-decide"><dt>{t('partner.blacklisted')}</dt><dd>{p.blacklistReason}{p.blacklistUntil ? ` ${t('partner.untilDate', { date: formatDate(p.blacklistUntil) })}` : ''}</dd></div>}
           <div><dt>{t('partner.roles')}</dt><dd data-testid="pp-roles">{p.roles.map(roleLabel).join(', ')}</dd></div><div><dt>{t('partner.constitution')}</dt><dd>{CONSTITUTIONS.find(([k]) => k === p.constitution)?.[1]}</dd></div><div><dt>{t('partner.pan')}</dt><dd data-testid="pp-pan">{p.pan ?? '—'}</dd></div>
-          <div><dt>{t('partner.steward')}</dt><dd>{p.stewardRole === 'PROCMGR' ? t('partner.procurement2') : t('partner.commercial2')}</dd></div><div><dt>{t('partner.payments')}</dt><dd data-testid="pp-payment">{p.payment.held ? <StatusBadge status="ON_HOLD" label={`On hold${p.payment.until ? ` until ${formatDate(p.payment.until)}` : ''}`} /> : t('partner.free')}{p.payment.held && <div className="muted small">{p.payment.reason}</div>}</dd></div>
-          <div><dt>{t('partner.documents')}</dt><dd>{p.expiredDocuments ? <StatusBadge status="OVERDUE" label={`${p.expiredDocuments} expired`} /> : p.dueDocuments ? <StatusBadge status="AT_RISK" label={`${p.dueDocuments} expiring`} /> : `${p.documents.length} on file`}</dd></div>
-          {p.status === 'BLACKLISTED' && <div><dt>{t('partner.blacklisted')}</dt><dd>{p.blacklistReason}{p.blacklistUntil ? ` (until ${formatDate(p.blacklistUntil)})` : ''}</dd></div>}
+          <div><dt>{t('partner.steward')}</dt><dd>{p.stewardRole === 'PROCMGR' ? t('partner.procurement2') : t('partner.commercial2')}</dd></div>
         </dl>
+        <p className="muted small" data-testid="pp-asof">{t('partner.asOf', { at: formatDateTime(new Date(q.dataUpdatedAt).toISOString()) })}</p>
         <Actions p={p} />
       </header>
       <div role="tablist" aria-label={t('partner.partnerSections')} className="op-tabs" onKeyDown={onKey}>{TABS.map(([k, l]) => <button key={k} type="button" role="tab" id={`pp-tab-${k}`} aria-selected={tab === k} aria-controls={`pp-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`pp-tab-${k}`}>{l}</button>)}</div>
       <div role="tabpanel" id={`pp-panel-${tab}`} aria-labelledby={`pp-tab-${tab}`} className="op-panel" tabIndex={0}>
-        {tab === 'details' && <dl className="kv-list">{[['Legal name', p.legalName], ['Trade name', p.tradeName], ['Constitution', CONSTITUTIONS.find(([k]) => k === p.constitution)?.[1]], ['PAN', p.pan], ['Udyam (MSME)', p.msmeNo ? `${p.msmeNo} · ${p.msmeCategory?.toLowerCase()}` : null], ['CIN', p.cin], ['Categories', p.categories.join(', ')], ['Regions', p.regions.join(', ')], ['Requested by', p.requestedBy], ['Active since', p.activatedAt ? formatDateTime(p.activatedAt) : null], ['Status reason', p.statusReason]].map(([k, x]) => <div className="kv" key={k}><dt>{k}</dt><dd>{x || '—'}</dd></div>)}</dl>}
+        {tab === 'details' && <dl className="kv-list">{[['legalName', p.legalName], ['tradeName', p.tradeName], ['constitution', CONSTITUTIONS.find(([k]) => k === p.constitution)?.[1]], ['pan', p.pan], ['msme', p.msmeNo ? `${p.msmeNo} · ${p.msmeCategory?.toLowerCase()}` : null], ['cin', p.cin], ['categories', p.categories.join(', ')], ['regions', p.regions.join(', ')], ['requestedBy', p.requestedBy], ['activeSince', p.activatedAt ? formatDateTime(p.activatedAt) : null], ['statusReason', p.statusReason]].map(([k, x]) => <div className="kv" key={k}><dt>{t(`partner.d.${k}`)}</dt><dd>{x || '—'}</dd></div>)}</dl>}
         {tab === 'gstins' && <Gstins p={p} />}
         {tab === 'banks' && <Banks p={p} />}
         {tab === 'documents' && <Documents p={p} />}
         {tab === 'contacts' && <><h3>{t('partner.contacts')}</h3><ul className="mdm-list">{p.contacts.map((c) => <li key={c.id}>{c.name}{c.designation ? `, ${c.designation}` : ''} · {c.mobile ?? '—'} · {c.email ?? '—'}{c.isPrimary ? " " + t('partner.primary') : ''}</li>)}</ul><h3>{t('partner.addresses')}</h3><ul className="mdm-list">{p.addresses.map((a) => <li key={a.id}><strong>{a.type.toLowerCase()}</strong>: {a.address}{a.city ? `, ${a.city}` : ''}, {a.state}{a.pin ? ` ${a.pin}` : ''}</li>)}</ul></>}
         {tab === 'tds' && <Tds p={p} />}
-        {tab === 'activity' && <Activity p={p} />}
+        {tab === 'activity' && <Activity p={p} fig={fig} go={go} />}
         {tab === 'approvals' && <Approvals p={p} />}
         {tab === 'timeline' && <TimelineTab entity="mdm_partner" id={p.id} />}
         {tab === 'discussion' && <DiscussionTab entity="mdm_partner" id={p.id} />}
@@ -76,23 +98,35 @@ function Actions({ p }) {
   const { run, error, note } = useRun(p);
   const [mode, setMode] = useState(null);
   const [f, setF] = useState({});
-  const st = (action) => run(() => partners.setStatus(p.id, { action, reason: f.reason, version: p.rowVersion }), 'Saved.').then(() => setMode(null));
+  const [problem, setProblem] = useState(null);
+  const st = (action) => run(() => partners.setStatus(p.id, { action, reason: f.reason.trim(), version: p.rowVersion }), t('partner.saved')).then((o) => o && setMode(null));
+  const open = (m, more = {}) => { setProblem(null); setF({ reason: '', ...more }); setMode(m); };
+  const send = (e) => {
+    e.preventDefault();
+    const wrong = reasonProblem(mode, f.reason, t);
+    setProblem(wrong);
+    if (wrong) { document.getElementById('f-reason')?.focus(); return; }
+    if (mode === 'BLACKLIST' || mode === 'LIFT') run(() => partners.blacklist(p.id, { action: mode === 'LIFT' ? 'LIFT_BLACKLIST' : 'BLACKLIST', reason: f.reason.trim(), until: f.until || null }), t('partner.sentToDirector')).then((o) => o && setMode(null)); else st(mode);
+  };
+  const fields = { ...(mode ? error?.fields ?? {} : {}), ...(problem ? { reason: problem } : {}) };
+  const formError = problem ? { form: t('partner.correct') } : mode && error ? { form: error.form, correlationId: error.correlationId } : null;
   return (
     <div data-testid="pp-actions">
       <div className="actions-row">
-        {p.status === 'PROSPECT' && p.canEdit && <><button type="button" className="btn btn-primary" onClick={() => run(() => partners.submit(p.id), 'Sent for approval.')} data-testid="pp-submit">{t('partner.sendForApproval')}</button><button type="button" className="btn" onClick={() => navigateTo(`/admin/partners/new?id=${p.id}`)}>{t('partner.edit')}</button></>}
+        {p.status === 'PROSPECT' && p.canEdit && <><button type="button" className="btn btn-primary" onClick={() => run(() => partners.submit(p.id), t('partner.sentForApprovalNote'))} data-testid="pp-submit">{t('partner.sendForApproval')}</button><button type="button" className="btn" onClick={() => navigateTo(`/admin/partners/new?id=${p.id}`)}>{t('partner.edit')}</button></>}
         {p.status === 'PENDING' && p.canEdit && <button type="button" className="btn" onClick={() => navigateTo(`/admin/partners/new?id=${p.id}`)}>{t('partner.correctIfReturned')}</button>}
-        {p.canHold && p.status === 'ACTIVE' && <button type="button" className="btn" onClick={() => { setF({ reason: '' }); setMode('HOLD'); }} data-testid="pp-hold">{t('partner.putOnHold')}</button>}
-        {p.canHold && p.status === 'ON_HOLD' && <button type="button" className="btn" onClick={() => { setF({ reason: '' }); setMode('RELEASE'); }} data-testid="pp-release">{t('partner.releaseTheHold')}</button>}
-        {p.canEdit && p.status === 'ACTIVE' && <button type="button" className="btn" onClick={() => { setF({ reason: '' }); setMode('INACTIVATE'); }}>{t('partner.makeInactive')}</button>}
-        {p.canEdit && p.status === 'INACTIVE' && <button type="button" className="btn" onClick={() => { setF({ reason: '' }); setMode('REACTIVATE'); }}>{t('partner.makeActiveAgain')}</button>}
-        {p.canBlacklist && ['ACTIVE', 'ON_HOLD', 'INACTIVE'].includes(p.status) && <button type="button" className="btn" onClick={() => { setF({ reason: '', until: '' }); setMode('BLACKLIST'); }} data-testid="pp-blacklist">{t('partner.askToBlacklist')}</button>}
-        {p.canBlacklist && p.status === 'BLACKLISTED' && <button type="button" className="btn" onClick={() => { setF({ reason: '' }); setMode('LIFT'); }}>{t('partner.askToLiftThe')}</button>}
+        {p.canHold && p.status === 'ACTIVE' && <button type="button" className="btn" onClick={() => open('HOLD')} data-testid="pp-hold">{t('partner.putOnHold')}</button>}
+        {p.canHold && p.status === 'ON_HOLD' && <button type="button" className="btn" onClick={() => open('RELEASE')} data-testid="pp-release">{t('partner.releaseTheHold')}</button>}
+        {p.canEdit && p.status === 'ACTIVE' && <button type="button" className="btn" onClick={() => open('INACTIVATE')}>{t('partner.makeInactive')}</button>}
+        {p.canEdit && p.status === 'INACTIVE' && <button type="button" className="btn" onClick={() => open('REACTIVATE')}>{t('partner.makeActiveAgain')}</button>}
+        {p.canBlacklist && ['ACTIVE', 'ON_HOLD', 'INACTIVE'].includes(p.status) && <button type="button" className="btn" onClick={() => open('BLACKLIST', { until: '' })} data-testid="pp-blacklist">{t('partner.askToBlacklist')}</button>}
+        {p.canBlacklist && p.status === 'BLACKLISTED' && <button type="button" className="btn" onClick={() => open('LIFT')}>{t('partner.askToLiftThe')}</button>}
       </div>
-      {mode && <form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); if (mode === 'BLACKLIST' || mode === 'LIFT') run(() => partners.blacklist(p.id, { action: mode === 'LIFT' ? 'LIFT_BLACKLIST' : 'BLACKLIST', reason: f.reason, until: f.until || null }), 'Sent to the director for approval.').then(() => setMode(null)); else st(mode); }} data-testid="pp-action-form">
-        <Field label={t('partner.reasonRequired')} name="reason" error={error}><textarea rows="2" required minLength={mode === 'BLACKLIST' || mode === 'LIFT' ? 10 : 5} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} data-testid="pp-reason" /></Field>
-        {mode === 'BLACKLIST' && <Field label={t('partner.untilEmptyNoEnd')} name="until" error={error}><input type="date" value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>}
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('partner.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="pp-action-go">{mode === 'BLACKLIST' || mode === 'LIFT' ? t('partner.sendForApproval') : t('partner.confirm')}</button></div></form>}
+      {mode && <form className="mdm-panel" onSubmit={send} noValidate data-testid="pp-action-form">
+        <ErrorSummary formError={formError} errors={fields} labelOf={(k) => (k === 'until' ? t('partner.untilEmptyNoEnd') : t('partner.reasonRequired'))} />
+        <Field label={t('partner.reasonRequired')} name="reason" error={{ fields }} hint={t(mode === 'BLACKLIST' || mode === 'LIFT' ? 'partner.err.reason10' : 'partner.err.reason5')}><textarea id="f-reason" rows="2" required maxLength={500} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} data-testid="pp-reason" /></Field>
+        {mode === 'BLACKLIST' && <Field label={t('partner.untilEmptyNoEnd')} name="until" error={{ fields }}><input id="f-until" type="date" value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>}
+        <div className="actions"><button type="button" className="btn" onClick={() => { setProblem(null); setMode(null); }}>{t('partner.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="pp-action-go">{mode === 'BLACKLIST' || mode === 'LIFT' ? t('partner.sendForApproval') : t('partner.confirm')}</button></div></form>}
       {note && <p role="status" className="mdm-banner" data-testid="pp-note">{note}</p>}
       {error?.form && !mode && <p className="field-error" role="alert">{error.form}</p>}
     </div>
@@ -159,7 +193,7 @@ function Documents({ p }) {
     <div data-testid="pp-documents">
       <div className="table-wrap" tabIndex={0} role="region" aria-label={translate('mdm', 'partner.complianceDocuments')}><table className="grid"><thead><tr><th>{translate('mdm', 'partner.document')}</th><th>{translate('mdm', 'partner.number')}</th><th>{translate('mdm', 'partner.valid')}</th><th>{translate('mdm', 'partner.state')}</th><th>{translate('mdm', 'partner.verified')}</th><th><span className="sr-only">{translate('mdm', 'partner.actions')}</span></th></tr></thead>
         <tbody>{p.documents.map((x) => <tr key={x.id} className={x.state === 'EXPIRED' ? 'is-overdue' : x.state === 'DUE' ? 'is-soon' : ''} data-testid="pp-doc"><th scope="row" data-label="Document">{x.typeLabel}</th><td data-label="Number">{x.number ?? '—'}</td><td data-label="Valid">{x.validFrom ? formatDate(x.validFrom) : '—'}{' '}{translate('mdm', 'partner.to')}{' '}{x.validUntil ? formatDate(x.validUntil) : translate('mdm', 'partner.noExpiry')}</td>
-          <td data-label="State"><StatusBadge status={DOC_STATE[x.state][0]} label={DOC_STATE[x.state][1]} /></td><td data-label="Verified">{x.verifiedBy ? `${x.verifiedBy}, ${formatDate(x.verifiedAt)}` : '—'}</td>
+          <td data-label="State"><StatusBadge status={DOC_STATE[x.state]} label={translate('mdm', `partner.docState.${x.state}`)} /></td><td data-label="Verified">{x.verifiedBy ? `${x.verifiedBy}, ${formatDate(x.verifiedAt)}` : '—'}</td>
           <td>{p.canVerify && !x.verifiedBy && <button type="button" className="btn btn-small" onClick={() => run(() => partners.verifyDocument(p.id, x.id))} data-testid="pp-doc-verify">{translate('mdm', 'partner.verify')}</button>}</td></tr>)}</tbody></table></div>
       {p.documents.length === 0 && <p className="muted">{translate('mdm', 'partner.noComplianceDocumentYet')}</p>}
       {(p.canEdit || p.canVerify) && (d ? <form className="mdm-panel mdm-fields" onSubmit={(e) => { e.preventDefault(); run(() => partners.addDocument(p.id, { docType: d.docType, docNo: d.docNo || null, validFrom: d.validFrom || null, validUntil: d.validUntil || null })).then((o) => o && setD(null)); }} data-testid="pp-doc-form">
@@ -193,17 +227,30 @@ function Tds({ p }) {
   );
 }
 
-function Activity({ p }) {
+function Activity({ p, fig, go }) {
+  const t = useT('mdm');
   const q = useQuery({ queryKey: ['mdm', 'partner', p.id, 'summary'], queryFn: () => partners.summary(p.id), retry: false });
-  if (q.isPending) return <Skeleton label={translate('mdm', 'partner.loadingTheActivity')} rows={3} />;
+  if (q.isPending) return <Skeleton label={t('partner.loadingTheActivity')} rows={3} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const s = q.data;
+  // the decision figures first: payments, then expired and expiring documents (each links to the rows it counts), then what is on file
+  const tiles = [
+    { key: 'payments', value: fig.held ? t('partner.onHold') : t('partner.free'), def: t('partner.def.payments') },
+    { key: 'expired', value: fig.expired, def: t('partner.def.expired'), tab: 'documents' },
+    { key: 'due', value: fig.due, def: t('partner.def.due'), tab: 'documents' },
+    { key: 'banks', value: fig.banks, def: t('partner.def.banks'), tab: 'banks' },
+    { key: 'gstins', value: fig.gstins, def: t('partner.def.gstins'), tab: 'gstins' },
+  ];
   return (
     <div data-testid="pp-activity">
-      <div className="cc-tiles">{s.tiles.map((t) => <div key={t.label} className="cc-tile"><span className="cc-value num">{t.value}</span><span className="cc-label">{t.label}</span></div>)}</div>
-      <p>{s.selectable.selectable ? translate('mdm', 'partner.canBeChosenFor') : <strong>{translate('mdm', 'partner.cannotBeChosenFor', { v: s.selectable.reasons.join('; ') })}.</strong>}</p>
-      {s.modules.length ? <ul className="mdm-list">{s.modules.map((m) => <li key={`${m.source}${m.label}`}>{m.source}: {m.route ? <Link to={m.route}>{m.label}</Link> : m.label} {m.value}</li>)}</ul> : <p className="muted">{s.note}</p>}
-      <h3>{translate('mdm', 'partner.history')}</h3><ul className="mdm-list">{s.history.map((h, i) => <li key={i}>{formatDateTime(h.at)} · {h.action.replace(/_/g, ' ')} · {h.by}{h.reason ? `: ${h.reason}` : ''}</li>)}</ul>
+      <p className="muted small" data-testid="pp-activity-asof">{t('partner.asOf', { at: formatDateTime(new Date(q.dataUpdatedAt).toISOString()) })}</p>
+      <dl className="pp-tiles">{tiles.map((x) => <div key={x.key} className="pp-tile" data-testid={`pp-tile-${x.key}`}>
+        <dt>{t(`partner.tile.${x.key}`)}</dt>
+        <dd className="pp-tile-value num" data-testid={`pp-tile-${x.key}-value`}>{x.value == null ? <span className="muted">{t('partner.noDocumentOnFile')}</span> : x.value}</dd>
+        <dd className="muted small">{x.def}{x.tab && <><br /><a href={`?id=${p.id}&tab=${x.tab}`} onClick={go(x.tab)} data-testid={`pp-tile-${x.key}-open`}>{t('partner.seeRows')}</a></>}</dd></div>)}</dl>
+      <p data-testid="pp-selectable">{s.selectable.selectable ? t('partner.canBeChosenFor') : <strong>{t('partner.cannotBeChosenFor', { v: s.selectable.reasons.join('; ') })}.</strong>}</p>
+      {s.modules.length ? <ul className="mdm-list">{s.modules.map((m) => <li key={`${m.source}${m.label}`}>{m.source}: {m.route ? <Link to={m.route}>{m.label}</Link> : m.label} {m.value}</li>)}</ul> : <p className="muted" data-testid="pp-modules-none">{t('partner.modulesNone')}</p>}
+      <h3>{t('partner.history')}</h3>{s.history.length ? <ul className="mdm-list">{s.history.map((h, i) => <li key={i}>{formatDateTime(h.at)} · {h.action.replace(/_/g, ' ')} · {h.by}{h.reason ? `: ${h.reason}` : ''}</li>)}</ul> : <p className="muted">{t('partner.noHistory')}</p>}
     </div>
   );
 }

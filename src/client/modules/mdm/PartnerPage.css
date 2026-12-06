@@ -1,0 +1,11 @@
+/* Partner 360 (P170): 44 px targets for the way back, the tabs, actions and links; the decision figures first; tiles with what each counts, side by side where there is room. */
+.pp-page .pp-back a, .pp-page .pp-figures a, .pp-page .pp-tile a, .pp-page .ff-summary a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.pp-page :is(.btn, .op-tab, input:not([type=checkbox]):not([type=radio]), select, textarea, summary) { min-height: var(--erp-target-min); }
+.pp-page .btn-small { min-width: var(--erp-target-min); }
+.pp-page .op-tabs { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
+.pp-page .pp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--erp-space-3); margin: var(--erp-space-3) 0; }
+.pp-page .pp-tile { border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); padding: var(--erp-space-3); }
+.pp-page .pp-tile dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+.pp-page .pp-tile dd { margin: 0; overflow-wrap: anywhere; }
+.pp-page .pp-tile-value { font: var(--erp-type-kpi); }
+.pp-page .pp-figures dd { overflow-wrap: anywhere; }

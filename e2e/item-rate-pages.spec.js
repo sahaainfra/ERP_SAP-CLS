@@ -458,3 +458,205 @@ test('FR-06 P166 Rate Analyses: filters and page in the address matching the ser
   await viaMenu(page, '/admin/rate-analyses');
   expect(errors).toEqual([]);
 });
+
+test('FR-07 P167 Rate Analysis: the form checked with links to each field and line, entries kept, unsaved changes offered back and an untouched form keeping nothing, a lost answer saved once, someone else\'s change met, Delete and Amend asked first, the tab in the address, the checker and a role without access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(300_000);
+  const g = await analysesCompany(request, `P167${run}`);
+  const draftA = await g.analysis({ workItemId: g.it.m25, title: 'RCC M25 draft', effectiveFrom: '2026-01-01' });
+  const released = await g.analysis({ workItemId: g.it.brick, title: 'Brickwork released', effectiveFrom: '2026-01-01', submit: true });
+  await g.release(released.id);
+  const get = (id) => api(request, g.c, 'EST', g.u.est, 'get', `/mdm/analyses/${id}`);
+  // a new analysis from the M25 template, left untouched: nothing is kept, so nothing is offered next time
+  const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses/analysis?new=1&template=CONCRETE_M25');
+  const errors = watch(page);
+  await expect(page.getByTestId('rad-line').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('rad-line').first()).toBeVisible();
+  await expect(page.getByTestId('rad-kept')).toHaveCount(0);
+  // wrong values: named in a summary that links to the field and the line; the entries stay
+  await page.getByTestId('rad-basis').fill('0');
+  await page.getByTestId('rad-unit').fill('CU M');
+  await page.getByTestId('rad-region').fill('M1');
+  await page.getByTestId('rad-qty').first().fill('abc');
+  await page.getByTestId('rad-wastage').first().fill('150');
+  await page.getByTestId('rad-add-line').click();
+  await page.getByTestId('rad-save').click();
+  const summary = page.getByTestId('rad-form').getByTestId('error-summary');
+  await expect(summary).toContainText('Correct the fields below');
+  for (const text of ['Work item', 'Per (basis quantity', 'Unit:', 'State', 'Line 1, Quantity per basis', 'Line 1, Wastage %', 'Line 8, Description', 'Line 8, Rate: Give the rate']) await expect(summary).toContainText(text);
+  await linkFocuses(page, summary, /^Line 1, Quantity per basis/, 'f-lines-0-qty');
+  await linkFocuses(page, summary, /^State/, 'f-region');
+  await expect(page.getByTestId('rad-qty').first()).toHaveValue('abc');
+  await everySize(page, page.getByTestId('rate-analysis-edit'), 'p167-after');
+  // changed and reloaded: the changes are offered back, not used silently; resumed, they are all there
+  await page.reload();
+  await expect(page.getByTestId('rad-kept')).toBeVisible();
+  await expect(page.getByTestId('rad-basis')).toHaveValue('1');
+  await page.getByTestId('rad-resume').click();
+  await expect(page.getByTestId('rad-basis')).toHaveValue('0');
+  await expect(page.getByTestId('rad-qty').first()).toHaveValue('abc');
+  // corrected, with the work item chosen: saved, and nothing is kept any more
+  await page.getByTestId('rad-remove').last().click();
+  await page.getByTestId('rad-basis').fill('1');
+  await page.getByTestId('rad-unit').fill('CUM');
+  await page.getByTestId('rad-region').fill('');
+  await page.getByTestId('rad-qty').first().fill('0.4');
+  await page.getByTestId('rad-wastage').first().fill('2');
+  // the template's resources this company has no item for are typed, with their rate
+  const typed = page.getByTestId('rad-line').filter({ has: page.getByTestId('rad-desc') });
+  for (let i = 0; i < await typed.count(); i += 1) await typed.nth(i).getByTestId('rad-rate').fill('500');
+  await page.getByTestId('rad-work').click();
+  await page.getByTestId('is-q').fill('RCC M25');
+  await page.getByTestId('is-pick').first().check();
+  await page.getByTestId('is-done').click();
+  await page.getByTestId('rad-save').click();
+  await expect(page.getByTestId('ra-note')).toContainText('Saved RA-');
+  await page.goto('/admin/rate-analyses/analysis?new=1');
+  await expect(page.getByTestId('rad-form')).toBeVisible();
+  await expect(page.getByTestId('rad-kept')).toHaveCount(0);
+  // a change whose first answer is lost: "No answer arrived", the entries kept; sent again, saved once
+  await page.goto(`/admin/rate-analyses/analysis?id=${draftA.id}`);
+  const before = (await get(draftA.id)).rowVersion;
+  await page.getByTestId('ra-edit').click();
+  await page.getByTestId('rad-title-in').fill('RCC M25 draft, checked');
+  let lost = true;
+  await page.route(`**/api/v1/mdm/analyses/${draftA.id}`, async (route) => { if (route.request().method() !== 'PUT' || !lost) return route.continue(); lost = false; await route.fetch(); return route.abort('connectionreset'); });
+  await page.getByTestId('rad-save').click();
+  await expect(page.getByTestId('rad-form')).toContainText('No answer arrived');
+  await expect(page.getByTestId('rad-title-in')).toHaveValue('RCC M25 draft, checked');
+  await page.getByTestId('rad-save').click();
+  await expect(page.getByTestId('ra-note')).toContainText('Saved');
+  await page.unroute(`**/api/v1/mdm/analyses/${draftA.id}`);
+  const once = await get(draftA.id);
+  expect(once.rowVersion).toBe(before + 1);
+  expect(once.title).toBe('RCC M25 draft, checked');
+  // someone else saves while the form is open: met, the entries kept; their version can be loaded
+  await page.getByTestId('ra-edit').click();
+  await page.getByTestId('rad-title-in').fill('My title');
+  await api(request, g.c, 'EST', g.u.est, 'put', `/mdm/analyses/${draftA.id}`, { basisQty: '1', basisUom: 'CUM', lines: g.lines, title: 'Their title', version: once.rowVersion });
+  await page.getByTestId('rad-save').click();
+  await expect(page.getByTestId('rad-form')).toContainText('Someone else changed this analysis');
+  await expect(page.getByTestId('rad-title-in')).toHaveValue('My title');
+  await page.getByTestId('rad-theirs').click();
+  await expect(page.getByTestId('rad-title-in')).toHaveValue('Their title');
+  // Cancel with changes asks; Delete asks; neither acts without the answer
+  await page.getByTestId('rad-title-in').fill('Something else');
+  await page.getByTestId('rad-cancel').click();
+  await expect(page.getByTestId('rad-ask')).toBeVisible();
+  await page.getByTestId('rad-throw').click();
+  await page.getByTestId('ra-delete').click();
+  await expect(page.getByTestId('ra-delete-ask')).toContainText('cannot be undone');
+  await page.getByTestId('ra-delete-no').click();
+  expect((await get(draftA.id)).status).toBe('DRAFT');
+  // the open tab is in the address and kept by a reload
+  await page.getByTestId('ra-tab-versions').click();
+  await expect(page).toHaveURL(/tab=versions/);
+  await page.reload();
+  await expect(page.getByTestId('ra-versions')).toBeVisible();
+  // Amend needs a reason of 5 characters: said at the field, then amended
+  await page.goto(`/admin/rate-analyses/analysis?id=${released.id}`);
+  await page.getByTestId('ra-reason').fill('abc');
+  await page.getByTestId('ra-amend').click();
+  await expect(page.getByTestId('ra-error')).toContainText('Correct the fields below');
+  await expect(page.locator('#f-reason')).toBeFocused();
+  await page.getByTestId('ra-reason').fill('cement price revision');
+  await page.getByTestId('ra-amend').click();
+  await expect(page.getByTestId('ra-note')).toContainText('Version 2 is a draft');
+  await everySize(page, page.getByTestId('rate-analysis'), 'p167-object');
+  // the checker reads without Change or Delete; a site engineer has no access
+  const dir = await open(browser, info, g.c, 'DIR', g.u.dir, `/admin/rate-analyses/analysis?id=${draftA.id}`);
+  await expect(dir.page.getByTestId('ra-line').first()).toBeVisible();
+  await expect(dir.page.getByTestId('ra-edit')).toHaveCount(0);
+  await expect(dir.page.getByTestId('ra-delete')).toHaveCount(0);
+  const se = await open(browser, info, g.c, 'SE', g.u.se, `/admin/rate-analyses/analysis?id=${draftA.id}`);
+  await expect(se.page.getByTestId('no-permission')).toBeVisible();
+  await viaMenu(page, '/admin/rate-analyses/analysis');
+  expect(errors).toEqual([]);
+});
+
+test('FR-08 P168 Rate Change Impact: the question checked with links to the field, the answer matching the server, the question in the address kept on reload and Back, the export of the rows shown, an item no analysis uses, a failure with Try again, the checker and a role without access', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(240_000);
+  const g = await analysesCompany(request, `P168${run}`);
+  // a released Maharashtra analysis, a Delhi draft and a Maharashtra brickwork draft, all using cement
+  const a = await g.analysis({ workItemId: g.it.m25, title: 'RCC M25 Maharashtra', region: 'MH', effectiveFrom: '2026-01-01', submit: true });
+  await g.release(a.id);
+  await g.analysis({ workItemId: g.it.m25, title: 'RCC M25 Delhi', region: 'DL', effectiveFrom: '2026-01-01' });
+  await g.analysis({ workItemId: g.it.brick, title: 'Brickwork Maharashtra', region: 'MH', effectiveFrom: '2026-01-01' });
+  const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses/impact');
+  const errors = watch(page);
+  // nothing chosen, a negative rate, a state of digits: said with links, the entries kept, nothing asked
+  await page.getByTestId('ri-rate').fill('-5');
+  await page.getByTestId('ri-region').fill('M1');
+  await page.getByTestId('ri-run').click();
+  const summary = page.getByTestId('error-summary');
+  await expect(summary).toContainText('Correct the fields below');
+  await expect(summary.getByRole('link')).toHaveCount(3);
+  await linkFocuses(page, summary, 'New rate', 'f-newRate');
+  await linkFocuses(page, summary, 'State', 'f-region');
+  await expect(page.getByTestId('ri-rate')).toHaveValue('-5');
+  await expect(page).toHaveURL(/\/impact$/);
+  await page.getByTestId('ri-rate').fill('abc');
+  await page.getByTestId('ri-run').click();
+  await expect(summary).toContainText('A rate above zero');
+  // choose cement at 8000 in Maharashtra: the rows and total the server gives, largest first
+  await page.getByTestId('ri-pick').click();
+  await page.getByTestId('item-selector').getByTestId('is-q').fill('Cement OPC 53');
+  await page.getByTestId('item-selector').getByTestId('is-pick').first().check();
+  await page.getByTestId('item-selector').getByTestId('is-done').click();
+  await page.getByTestId('ri-rate').fill('8000');
+  await page.getByTestId('ri-region').fill('MH');
+  await page.getByTestId('ri-run').click();
+  const want = await api(request, g.c, 'EST', g.u.est, 'get', `/mdm/analyses/impact?itemId=${g.it.cement}&newRate=8000&region=MH`);
+  await expect(page.getByTestId('ri-row')).toHaveCount(want.count);
+  expect(want.count).toBe(2);
+  await expect(page.getByTestId('ri-count')).toHaveText(String(want.count));
+  await expect(page.getByTestId('ri-total')).toContainText(Number(want.totalDelta).toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+  await expect(page.getByTestId('ri-question')).toContainText('at ₹ 8,000');
+  await expect(page.getByTestId('ri-question')).toContainText('MH');
+  await expect(page).toHaveURL(new RegExp(`item=${g.it.cement}&rate=8000&state=MH`));
+  await expect(page.getByTestId('error-summary')).toHaveCount(0);
+  await everySize(page, page.getByTestId('rate-impact'), 'p168-after');
+  // the export holds exactly the rows shown
+  const csv = await csvLines(page, 'ri-csv');
+  expect(csv).toHaveLength(want.count + 1);
+  expect(csv[0]).toContain('Old item rate');
+  expect(csv.join('\n')).not.toContain('Delhi');
+  // a reload keeps the question and the answer; open an analysis and come Back to the same answer
+  await page.reload();
+  await expect(page.getByTestId('ri-rate')).toHaveValue('8000');
+  await expect(page.getByTestId('ri-row')).toHaveCount(want.count);
+  await page.getByTestId('ri-row').first().getByRole('link').click();
+  await expect(page).toHaveURL(/\/admin\/rate-analyses\/analysis\?id=/);
+  await page.goBack();
+  await expect(page).toHaveURL(/state=MH/);
+  await expect(page.getByTestId('ri-row')).toHaveCount(want.count);
+  // no new rate and every state: the library's rate today, all three analyses
+  await page.goto(`/admin/rate-analyses/impact?item=${g.it.cement}`);
+  await expect(page.getByTestId('ri-question')).toContainText('the library rate in force on');
+  await expect(page.getByTestId('ri-row')).toHaveCount(3);
+  // an item no analysis uses
+  await page.goto(`/admin/rate-analyses/impact?item=${g.it.m25}&rate=100`);
+  await expect(page.getByTestId('ri-none')).toContainText('No current analysis has');
+  await expect(page.getByTestId('ri-csv')).toHaveCount(0);
+  // the answer is lost: said, with Try again that works
+  await page.goto('/admin/rate-analyses/impact');
+  let cut = true;
+  await page.route('**/api/v1/mdm/analyses/impact**', (r) => (cut ? r.abort() : r.continue()));
+  await page.goto(`/admin/rate-analyses/impact?item=${g.it.sand}&rate=2000`);
+  await expect(page.getByTestId('ri-failed')).toContainText('No answer arrived');
+  await expect(page.getByTestId('ri-rate')).toHaveValue('2000');
+  cut = false;
+  await page.getByTestId('ri-retry').click();
+  await expect(page.getByTestId('ri-row')).toHaveCount(3);
+  await expect(page.getByTestId('ri-failed')).toHaveCount(0);
+  await page.unroute('**/api/v1/mdm/analyses/impact**');
+  // the checker reads the same answer; a site engineer has no access
+  const dir = await open(browser, info, g.c, 'DIR', g.u.dir, `/admin/rate-analyses/impact?item=${g.it.cement}&rate=8000&state=MH`);
+  await expect(dir.page.getByTestId('ri-row')).toHaveCount(want.count);
+  const se = await open(browser, info, g.c, 'SE', g.u.se, `/admin/rate-analyses/impact?item=${g.it.cement}`);
+  await expect(se.page.getByTestId('no-permission')).toBeVisible();
+  await viaMenu(page, '/admin/rate-analyses/impact');
+  expect(errors).toEqual([]);
+});
