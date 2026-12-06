@@ -12,7 +12,7 @@ import { formatDateTime } from '../format.js';
 import { confirmLeave } from '../forms/guard.js';
 import { ConfirmDialog } from '../feedback/Dialogs.jsx';
 import { QueryError } from '../feedback/states.jsx';
-import { NO_VALUE, OPERATOR_LABELS, PAGE_SIZES, datePresets, describeFilters, filtersFromSearch, moveColumn, nextSort, removeFilter, setFilter, toQuery, viewConfig, visibleColumns, windowOf } from './state.js';
+import { NO_VALUE, OPERATOR_LABELS, PAGE_SIZES, datePresets, describeFilters, filtersFromSearch, listFromSearch, moveColumn, nextSort, removeFilter, setFilter, toQuery, viewConfig, visibleColumns, windowOf, writeListAddress } from './state.js';
 
 // The List Report (part 03.03): every register's list. The server does the work (BR-01): search, filters with operators, sort, pages of
 // 25-200, the total count and the totals of numeric columns over the whole filtered set. The component adds the filter bar (quick
@@ -171,7 +171,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
   );
 }
 
-export default function ListReport({ listCode, endpoint, exportEndpoint, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [] }) {
+export default function ListReport({ listCode, endpoint, exportEndpoint, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false }) {
   const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
@@ -211,10 +211,20 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
     const base = { q: '', sort: desc.data.defaultSort ?? '', page: 1, pageSize: saved.pageSize ?? 25, filters: [], columns: saved.columns ?? [], hidden: saved.hidden ?? [], widths: saved.widths ?? {} };
     // the address may carry filters (a widget's drill-down, part 03.07): they apply on top of the view and beat the working context
     const fromAddress = filtersFromSearch(window.location.search);
-    const start = def ? { ...base, ...def.config, page: 1 } : base;
+    const start0 = def ? { ...base, ...def.config, page: 1 } : base;
+    // with `address`, the search, sort, page and size the address carries win too (a reload, a shared link, Back from a record)
+    const start = address ? { ...start0, ...listFromSearch(window.location.search) } : start0;
     setState(fromAddress.length ? { ...start, filters: [...(start.filters ?? []).filter((x) => !fromAddress.some((f) => f.key === x.key && f.op === x.op)), ...fromAddress] } : start);
     if (def) setView(def);
   }, [state, desc.data, views.isPending, views.data, prefs.isPending, prefs.data, listCode]);
+
+  // `address`: the list's search, sort, page, size and the person's own filters follow into the address (replaceState: no extra history entry); the page's other parameters stay
+  useEffect(() => {
+    if (!address || !state) return;
+    const next = writeListAddress(window.location.search, state, { sort: desc.data?.defaultSort ?? '', pageSize: 25 });
+    const url = `${window.location.pathname}${next ? `?${next}` : ''}`;
+    if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url);
+  }, [address, state, desc.data?.defaultSort]);
 
   // the working context (part 03.05) narrows the list on top of the person's own filters: { key, op, value } rows of the page
   const addressKeys = useMemo(() => new Set(filtersFromSearch(window.location.search).map((f) => f.key)), []);

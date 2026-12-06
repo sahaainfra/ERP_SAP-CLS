@@ -1,28 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DiscussionTab, TimelineTab } from '../../platform/collab/CollabTabs.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { ErrorSummary } from '../../platform/forms/index.js';
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import ItemSelector from '../../platform/items/ItemSelector.jsx';
 import { api } from '../../platform/api/index.js';
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
-import { ITEM_STATUS, items, mdm } from './api.js';
+import { ITEM_STATUS, items, keyMaker, mdm, todayIST } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import './ItemPage.css';
 
 // Item (Administration, part 06.03): the object page of one item. The header: code and version, status, type, category, base unit, rates where the person may see them, and the actions their role allows on
 // this status (change, new version, out of use). Tabs: Details · Units · Specification · Bill of resources (work items and composites) · Makes and alternates · Documents · Usage (where used) · Price history
 // · Approvals · Timeline · Discussion. A steward of the category changes the item; everyone reads it.
+// P160: the open tab is in the address (a reload, a link or Back keeps it); Change, New version and Out of use are checked on the page with an error summary that links to the field, keep what was typed
+// on any error, say "Saving…" while sent, send one key per body (a retry after a lost answer acts once) and, when someone else changed the item first, keep the entries and offer to reload it.
 const TABS = [['details', 'Details'], ['uoms', 'Units'], ['spec', 'Specification'], ['resources', 'Bill of resources'], ['makes', 'Makes and alternates'], ['documents', 'Documents'], ['usage', 'Usage'], ['prices', 'Price history'], ['approvals', 'Approvals'], ['timeline', 'Timeline'], ['discussion', 'Discussion']];
 const idFromUrl = () => Number(new URLSearchParams(window.location.search).get('id')) || null;
+/** Back to the Item Master as it was left (its category, search, sort and page), when the item was opened from it in this tab. */
+export const LIST_KEY = 'erp.items.list';
+const backTo = () => { try { const u = window.sessionStorage.getItem(LIST_KEY); return u && u.startsWith('/admin/items') ? u : '/admin/items'; } catch { return '/admin/items'; } };
+const tabFromUrl = () => { const k = new URLSearchParams(window.location.search).get('tab'); return TABS.some(([x]) => x === k) ? k : 'details'; };
 export default function ItemPage() {
   const t = useT('mdm');
   const id = idFromUrl();
   const q = useQuery({ queryKey: ['mdm', 'item', id], queryFn: () => items.get(id), enabled: Boolean(id), retry: false });
   usePageTitle(q.data ? `${q.data.code} ${q.data.name}` : t('item.item'));
-  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') ?? 'details');
+  const [tab, setTab] = useState(tabFromUrl);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (tab === 'details') p.delete('tab'); else p.set('tab', tab);
+    const url = `${window.location.pathname}?${p}`;
+    if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url);
+  }, [tab]);
+  useEffect(() => { const back = () => setTab(tabFromUrl()); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
   if (!id) return <ErrorState title={t('item.noItemChosen')} error={{ message: 'Open an item from the Item Master.' }} />;
   if (q.error?.status === 403) return <NoPermission what="the item catalogue" permission="mdm.record.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
@@ -32,8 +47,8 @@ export default function ItemPage() {
   const onKey = (e) => { const i = tabs.findIndex(([k]) => k === tab); const n = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length] : null; if (n) { e.preventDefault(); setTab(n[0]); document.getElementById(`it-tab-${n[0]}`)?.focus(); } };
   const sent = new URLSearchParams(window.location.search).get('sent');
   return (
-    <section aria-labelledby="it-title" data-testid="item-page">
-      <p><Link to="/admin/items">{t('item.itemMaster')}</Link></p>
+    <section aria-labelledby="it-title" data-testid="item-page" className="it-page">
+      <p className="it-back"><Link to={backTo()}>{t('item.itemMaster')}</Link></p>
       {sent && r.status === 'SUBMITTED' && <p className="mdm-banner" role="status" data-testid="it-sent">{t('item.sentTheStewardOf')}{' '}{r.category?.name} ({r.category?.stewardRole}{t('item.approvesItItCan')}</p>}
       <header className="op-header">
         <PageHeader id="it-title" title={<>{r.code}{r.versionNo > 1 ? ` v${r.versionNo}` : ''} · {r.name}</>} status={<StatusBadge status={ITEM_STATUS[r.status][0]} label={ITEM_STATUS[r.status][1]} />} />
@@ -66,38 +81,83 @@ export default function ItemPage() {
   );
 }
 
+const DECIMAL = /^\d{1,13}(\.\d{1,4})?$/;
+/** What is wrong with an item action before it is sent (paths are the field names the server uses). */
+export function checkAction(mode, form, t) {
+  const e = {};
+  if (mode === 'edit') {
+    if (!form.name.trim()) e.name = t('item.errName');
+    if (String(form.standardRate ?? '').trim() && !DECIMAL.test(String(form.standardRate).trim())) e.standardRate = t('item.errRate');
+  }
+  if (mode === 'version') {
+    if (!form.baseUom.trim()) e.baseUom = t('item.errUom');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.effectiveFrom)) e.effectiveFrom = t('item.errFrom');
+    else if (form.effectiveFrom < todayIST()) e.effectiveFrom = t('item.errFromPast');
+    if (form.justification.trim().length < 10) e.justification = t('item.errWhy');
+  }
+  if (mode === 'status' && form.reason.trim().length < 5) e.reason = t('item.errReason');
+  return e;
+}
+
 function Actions({ r }) {
   const t = useT('mdm');
   const qc = useQueryClient();
   const [mode, setMode] = useState(null);
   const [error, setError] = useState(null);
   const [form, setForm] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+  const keyOf = useRef(keyMaker()).current;
   const refresh = () => qc.invalidateQueries({ queryKey: ['mdm'] });
-  const run = async (fn) => { setError(null); try { await fn(); setMode(null); refresh(); } catch (e) { setError(errorInfo(e)); } };
+  const open = (m, f) => { setForm(f); setError(null); setDone(null); setMode(m); };
+  const run = async (fn, body, message) => {
+    if (busy) return;
+    setDone(null);
+    const problems = checkAction(mode, form, t);
+    if (Object.keys(problems).length) { setError({ form: t('item.correctTheFields'), fields: problems }); return; }
+    setBusy(true); setError(null);
+    try { await fn(keyOf(JSON.stringify([mode, r.id, body]))); setMode(null); setDone(message); refresh(); } catch (e) {
+      if (!e?.status) setError({ form: t('item.notSent'), fields: {} });
+      else if (e.status === 409) setError({ ...errorInfo(e), conflict: true });
+      else setError(errorInfo(e));
+    } finally { setBusy(false); }
+  };
   if (!r.canEdit) return r.versions.length > 1 ? <p className="muted small">{t('item.versions')}{' '}{r.versions.map((v) => <a key={v.id} href={`?id=${v.id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/admin/items/item?id=${v.id}`); window.location.reload(); }}>v{v.versionNo} ({v.status.toLowerCase()}) </a>)}</p> : null;
+  const fields = error?.fields ?? {};
+  const labelOf = (p) => ({ name: t('item.name'), standardRate: t('item.standardRate2'), reason: mode === 'status' ? t('item.reasonRequired') : t('item.reason'), baseUom: t('item.baseUnit'), effectiveFrom: t('item.appliesFrom'), justification: t('item.whyRequired') }[p] ?? p);
+  const summary = <>
+    <ErrorSummary formError={error?.form ? { form: error.form, correlationId: error.correlationId } : null} errors={fields} labelOf={labelOf} />
+    {error?.conflict && <div className="actions"><button type="button" className="btn" onClick={() => { setError(null); setMode(null); qc.invalidateQueries({ queryKey: ['mdm', 'item', r.id] }); }} data-testid="it-reload">{t('item.reloadTheItem')}</button></div>}
+  </>;
+  const inv = (k) => (fields[k] ? { 'aria-invalid': true } : {});
+  const saveLabel = (l) => (busy ? t('item.saving') : l);
   return (
     <div className="actions-row" data-testid="it-actions">
-      <button type="button" className="btn btn-primary" onClick={() => { setForm({ name: r.name, description: r.description ?? '', standardRate: r.standardRate ?? '', reason: '' }); setMode('edit'); }} data-testid="it-edit">{t('item.change')}</button>
-      <button type="button" className="btn" onClick={() => { setForm({ baseUom: r.baseUom, effectiveFrom: '', justification: '' }); setMode('version'); }} data-testid="it-version">{t('item.newVersion')}</button>
-      <button type="button" className="btn" onClick={() => { setForm({ reason: '' }); setMode('status'); }} data-testid="it-status">{r.status === 'ACTIVE' ? t('item.outOfUse') : t('item.backInUse')}</button>
-      {mode === 'edit' && <form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); run(() => items.update(r.id, { name: form.name, description: form.description || null, standardRate: form.standardRate || undefined, version: r.rowVersion, reason: form.reason || undefined })); }}>
-        <Field label={t('item.name')} name="name" error={error}><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} data-testid="it-edit-name" /></Field>
-        <Field label={t('item.description')} name="description" error={error}><textarea rows="2" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
-        {!r.ratesMasked && <Field label={t('item.standardRate2')} name="standardRate" error={error}><input inputMode="decimal" value={form.standardRate} onChange={(e) => setForm({ ...form, standardRate: e.target.value })} data-testid="it-edit-rate" /></Field>}
-        <Field label={t('item.reason')} name="reason" error={error}><input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></Field>
-        {error?.form && <p className="field-error" role="alert">{error.form}</p>}
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('item.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="it-edit-save">{t('item.save')}</button></div></form>}
-      {mode === 'version' && <form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); run(() => items.newVersion(r.id, { baseUom: form.baseUom, effectiveFrom: form.effectiveFrom, justification: form.justification })); }}>
-        <p className="muted small">{r.usedInTransactions ? `${r.code} is used in ${r.usedInTransactions} transaction(s): a change of its base unit is a new version (BR-01).` : t('item.aNewVersionFrom')}</p>
-        <Field label={t('item.baseUnit')} name="baseUom" error={error}><input value={form.baseUom} onChange={(e) => setForm({ ...form, baseUom: e.target.value.toUpperCase() })} data-testid="it-v-uom" /></Field>
-        <Field label={t('item.appliesFrom')} name="effectiveFrom" error={error}><input type="date" required value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} /></Field>
-        <Field label={t('item.whyRequired')} name="justification" error={error}><textarea rows="2" required minLength={10} value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} /></Field>
-        {error?.form && <p className="field-error" role="alert">{error.form}</p>}
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('item.cancel')}</button><button type="submit" className="btn btn-primary">{t('item.sendForApproval')}</button></div></form>}
-      {mode === 'status' && <form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); run(() => items.setStatus(r.id, { status: r.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', reason: form.reason, version: r.rowVersion })); }}>
-        <Field label={t('item.reasonRequired')} name="reason" error={error}><input required minLength={5} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></Field>
-        {error?.form && <p className="field-error" role="alert">{error.form}</p>}
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('item.cancel')}</button><button type="submit" className="btn btn-primary">{t('item.confirm')}</button></div></form>}
+      <button type="button" className="btn btn-primary" aria-expanded={mode === 'edit'} onClick={() => open('edit', { name: r.name, description: r.description ?? '', standardRate: r.standardRate ?? '', reason: '' })} data-testid="it-edit">{t('item.change')}</button>
+      <button type="button" className="btn" aria-expanded={mode === 'version'} onClick={() => open('version', { baseUom: r.baseUom, effectiveFrom: '', justification: '' })} data-testid="it-version">{t('item.newVersion')}</button>
+      <button type="button" className="btn" aria-expanded={mode === 'status'} onClick={() => open('status', { reason: '' })} data-testid="it-status">{r.status === 'ACTIVE' ? t('item.outOfUse') : t('item.backInUse')}</button>
+      {done && <p className="mdm-banner it-done" role="status" data-testid="it-done">{done}</p>}
+      {mode === 'edit' && (() => { const body = { name: form.name.trim(), description: form.description || null, standardRate: String(form.standardRate ?? '').trim() || undefined, version: r.rowVersion, reason: form.reason || undefined }; return (
+        <form className="mdm-panel it-form" noValidate data-testid="it-edit-form" onSubmit={(e) => { e.preventDefault(); run((key) => items.update(r.id, body, key), body, t('item.savedChange')); }}>
+          {summary}
+          <Field label={t('item.name')} name="name" error={{ fields }}><input id="f-name" value={form.name} maxLength={200} onChange={(e) => setForm({ ...form, name: e.target.value })} data-testid="it-edit-name" {...inv('name')} /></Field>
+          <Field label={t('item.description')} name="description" error={{ fields }}><textarea id="f-description" rows="2" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} data-testid="it-edit-desc" /></Field>
+          {!r.ratesMasked && <Field label={t('item.standardRate2')} name="standardRate" error={{ fields }} hint={t('item.rateHint')}><input id="f-standardRate" inputMode="decimal" value={form.standardRate} onChange={(e) => setForm({ ...form, standardRate: e.target.value })} data-testid="it-edit-rate" {...inv('standardRate')} /></Field>}
+          <Field label={t('item.reason')} name="reason" error={{ fields }}><input id="f-reason" value={form.reason} maxLength={300} onChange={(e) => setForm({ ...form, reason: e.target.value })} data-testid="it-edit-reason" /></Field>
+          <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)} disabled={busy}>{t('item.cancel')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="it-edit-save">{saveLabel(t('item.save'))}</button></div></form>); })()}
+      {mode === 'version' && (() => { const body = { baseUom: form.baseUom.trim(), effectiveFrom: form.effectiveFrom, justification: form.justification.trim() }; return (
+        <form className="mdm-panel it-form" noValidate data-testid="it-version-form" onSubmit={(e) => { e.preventDefault(); run((key) => items.newVersion(r.id, body, key), body, t('item.sentVersion')); }}>
+          <p className="muted small">{r.usedInTransactions ? `${r.code} is used in ${r.usedInTransactions} transaction(s): a change of its base unit is a new version (BR-01).` : t('item.aNewVersionFrom')}</p>
+          {summary}
+          <Field label={t('item.baseUnit')} name="baseUom" error={{ fields }}><input id="f-baseUom" value={form.baseUom} maxLength={10} onChange={(e) => setForm({ ...form, baseUom: e.target.value.toUpperCase() })} data-testid="it-v-uom" {...inv('baseUom')} /></Field>
+          <Field label={t('item.appliesFrom')} name="effectiveFrom" error={{ fields }}><input id="f-effectiveFrom" type="date" value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} data-testid="it-v-from" {...inv('effectiveFrom')} /></Field>
+          <Field label={t('item.whyRequired')} name="justification" error={{ fields }}><textarea id="f-justification" rows="2" value={form.justification} maxLength={500} onChange={(e) => setForm({ ...form, justification: e.target.value })} data-testid="it-v-why" {...inv('justification')} /></Field>
+          <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)} disabled={busy}>{t('item.cancel')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="it-v-send">{saveLabel(t('item.sendForApproval'))}</button></div></form>); })()}
+      {mode === 'status' && (() => { const body = { status: r.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE', reason: form.reason.trim(), version: r.rowVersion }; return (
+        <form className="mdm-panel it-form" noValidate data-testid="it-status-form" onSubmit={(e) => { e.preventDefault(); run((key) => items.setStatus(r.id, body, key), body, body.status === 'INACTIVE' ? t('item.nowOutOfUse') : t('item.nowInUse')); }}>
+          {summary}
+          <Field label={t('item.reasonRequired')} name="reason" error={{ fields }}><input id="f-reason" value={form.reason} maxLength={300} onChange={(e) => setForm({ ...form, reason: e.target.value })} data-testid="it-status-reason" {...inv('reason')} /></Field>
+          <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)} disabled={busy}>{t('item.cancel')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="it-status-confirm">{saveLabel(t('item.confirm'))}</button></div></form>); })()}
     </div>
   );
 }

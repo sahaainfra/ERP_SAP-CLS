@@ -1,0 +1,19 @@
+/* Lookup List Manager (P158): 44px targets, the filters side by side and stacked on a phone, totals as a list, the grid as labelled cards on a phone. */
+.llm :is(input:not([type=checkbox]), select, textarea, .btn) { min-height: var(--erp-target-min); }
+.llm .btn-small { min-width: var(--erp-target-min); }
+.llm a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.llm .llm-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+.llm .llm-filters > * { flex: 1 1 12rem; margin: 0; }
+.llm .llm-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: var(--erp-space-3) 0; }
+.llm .llm-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+.llm .llm-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.llm .llm-check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); cursor: pointer; }
+.llm .llm-check input { width: 1.5rem; height: 1.5rem; }
+.llm .llm-move { white-space: nowrap; }
+.llm .llm-move .btn + .btn { margin-inline-start: var(--erp-space-2); }
+.llm .llm-ask p, .llm .llm-stale p { margin: 0 0 var(--erp-space-2); }
+.llm .ff-summary a { display: inline-flex; min-height: var(--erp-target-min); }
+.llm .llm-grid .field-error { display: block; }
+@media (max-width: 37.5rem) {
+  .llm .actions .btn { flex: 1 1 100%; }
+}

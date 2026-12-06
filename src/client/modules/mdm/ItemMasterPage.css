@@ -1,0 +1,15 @@
+/* Item Master (P159): 44px targets in the category tree and its links; below 56.25rem (900 px) the tree folds behind a toggle above the list. */
+[data-testid="item-master"] .item-tree-pane .btn, [data-testid="item-master"] .item-scope .btn { min-height: var(--erp-target-min); }
+[data-testid="item-master"] .item-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--erp-space-2); }
+[data-testid="item-master"] .item-links a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="item-master"] .item-scope { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2) var(--erp-space-3); }
+[data-testid="item-master"] .item-tree-toggle { display: none; width: 100%; justify-content: flex-start; }
+@media (max-width: 56.1875rem) {
+  [data-testid="item-master"] .item-tree-toggle { display: inline-flex; }
+  [data-testid="item-master"] .item-tree-body:not(.is-open) { display: none; }
+}
+/* the List Report's own controls (chips, menus, pager, row links) at 44 px on this page; other lists keep theirs until their owners take the same step */
+[data-testid="item-master"] .item-list-pane :is(button, select, input:not([type=checkbox]):not([type=radio]), summary) { min-height: var(--erp-target-min); min-width: var(--erp-target-min); }
+[data-testid="item-master"] .item-list-pane :is(td, th) a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="item-master"] .item-list-pane input[type=checkbox] { width: 1.5rem; height: 1.5rem; }
+[data-testid="item-master"] .item-tree-node.btn-primary .muted { color: inherit; opacity: 1; }
