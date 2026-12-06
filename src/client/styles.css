@@ -1497,3 +1497,16 @@ label.btn { position: relative; overflow: hidden; }
     align-items: center;
   }
 }
+
+.mdm-survivor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--erp-space-3);
+  margin-block: var(--erp-space-3);
+}
+@media (pointer: coarse) {
+  [data-testid="mdm-duplicates"] :is(.btn, select, input[type="number"], .check) {
+    min-height: var(--erp-target-min);
+  }
+  [data-testid="mdm-duplicates"] .check { display: inline-flex; align-items: center; }
+}

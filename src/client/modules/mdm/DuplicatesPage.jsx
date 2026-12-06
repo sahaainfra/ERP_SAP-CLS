@@ -21,28 +21,60 @@ export default function DuplicatesPage() {
   const [error, setError] = useState(null);
   const [note, setNote] = useState(null);
   const dlg = useRef(null);
+  const [busy, setBusy] = useState('');
+  const [justification, setJustification] = useState('');
+  const [reason, setReason] = useState('');
+  const [dismissing, setDismissing] = useState(false);
+  const [scoreInput, setScoreInput] = useState('');
+  const invalidScore = scoreInput !== '' && (!Number.isInteger(Number(scoreInput)) || Number(scoreInput) < 0 || Number(scoreInput) > 100);
   if (q.error?.status === 403) return <NoPermission what="the duplicates report" permission="mdm.governance.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('duplicates.loadingTheDuplicateCandidates')} rows={4} />;
   const d = q.data;
   const set = (p) => setF((cur) => ({ ...cur, ...p }));
   const refresh = () => qc.invalidateQueries({ queryKey: ['mdm'] });
-  const openPair = (p) => { setPair(p); setSurvivor(p.a.dqScore >= p.b.dqScore ? 'a' : 'b'); setError(null); setNote(null); dlg.current?.showModal(); };
-  const scan = async () => { setError(null); try { const r = await mdm.scan(f.type); setNote(`${r.found} new candidate(s) found.`); refresh(); } catch (e) { setError(errorInfo(e)); } };
-  const merge = async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const keep = pair[survivor]; const drop = pair[survivor === 'a' ? 'b' : 'a'];
-    setError(null);
-    try { const r = await mdm.merge({ type: pair.masterType, fromId: drop.id, toId: keep.id, justification: String(fd.get('justification')) }); setNote(`Merge of ${drop.code} into ${keep.code} sent for approval (request ${r.changeRequestId}).`); dlg.current?.close(); refresh(); } catch (err) { setError(errorInfo(err)); }
+  const openPair = (p) => { setJustification(''); setReason(''); setDismissing(false); setPair(p); setSurvivor(p.a.dqScore >= p.b.dqScore ? 'a' : 'b'); setError(null); setNote(null); dlg.current?.showModal(); };
+  const scan = async () => {
+    if (busy) return;
+    setBusy('scan'); setNote(null); setError(null);
+    try {
+      const result = await mdm.scan(f.type);
+      setNote(t('duplicates.scanResult', { found: result.found }));
+      await refresh();
+    } catch (e) { setError(errorInfo(e)); }
+    finally { setBusy(''); }
   };
-  const different = async () => { const why = window.prompt('Why are these two different?') ?? ''; if (why.trim().length < 5) return; setError(null); try { await mdm.dismiss(pair.id, why.trim()); dlg.current?.close(); refresh(); } catch (err) { setError(errorInfo(err)); } };
+  const decide = async (e) => {
+    e.preventDefault();
+    if (busy || !pair || (dismissing ? reason.trim().length < 5 : justification.trim().length < 10)) return;
+    setBusy('decision'); setError(null);
+    try {
+      if (dismissing) {
+        await mdm.dismiss(pair.id, reason.trim());
+        setNote(t('duplicates.dismissed'));
+      } else {
+        const keep = pair[survivor];
+        const drop = pair[survivor === 'a' ? 'b' : 'a'];
+        const result = await mdm.merge({ candidateId: pair.id, type: pair.masterType, fromId: drop.id, toId: keep.id, justification: justification.trim() });
+        setNote(t('duplicates.mergeRequested', { from: drop.code, to: keep.code, id: result.changeRequestId }));
+      }
+      dlg.current?.close();
+      await refresh();
+    } catch (err) {
+      setError(errorInfo(err));
+      if (err.status === 409) await refresh();
+    } finally { setBusy(''); }
+  };
   return (
     <section aria-labelledby="mdu-title" data-testid="mdm-duplicates">
-      <PageHeader id="mdu-title" title={t('duplicates.duplicateCandidates')} actions={<>{d.canMerge && <button type="button" className="btn" onClick={scan} data-testid="mdu-scan">{t('duplicates.scanNow')}</button>}</>} subtitle={t('duplicates.anIdenticalPanOr')} />
+      <PageHeader id="mdu-title" title={t('duplicates.duplicateCandidates')} actions={<>{d.canMerge && <button type="button" className="btn" disabled={Boolean(busy)} onClick={scan} data-testid="mdu-scan">{t(busy === 'scan' ? 'duplicates.scanning' : 'duplicates.scanNow')}</button>}</>} subtitle={t('duplicates.anIdenticalPanOr')} />
       <form className="srch-form" aria-label={t('duplicates.filterTheCandidates')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('duplicates.status')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid="mdu-status"><option value="">{t('duplicates.all')}</option>{Object.entries(DUP_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label={t('duplicates.scoreAtLeast')} name="minScore" error={null}><input type="number" min="0" max="100" value={f.minScore} onChange={(e) => set({ minScore: e.target.value })} /></Field>
+        <Field label={t('duplicates.scoreAtLeast')} name="minScore" error={null}><input type="number" min="0" max="100" value={scoreInput} aria-invalid={invalidScore} aria-describedby={invalidScore ? 'mdu-score-hint' : undefined} onChange={(e) => {
+          setScoreInput(e.target.value);
+          if (e.target.validity.valid) set({ minScore: e.target.value });
+        }} /></Field>
+        {invalidScore && <p id="mdu-score-hint" role="status">{t('duplicates.scoreRange')}</p>}
       </form>
       {note && <p role="status" className="mdm-banner" data-testid="mdu-note">{note}</p>}
       {error?.form && !pair && <p className="field-error" role="alert">{error.form}</p>}
@@ -55,22 +87,37 @@ export default function DuplicatesPage() {
               <td data-label="Looks like">{p.b.code} {p.b.name}<div className="muted small">{p.b.status.toLowerCase()}</div></td>
               <td data-label="Why">{p.rule}</td>
               <td data-label="Status"><StatusBadge status={DUP_STATUS[p.status][0]} label={DUP_STATUS[p.status][1]} />{p.resolution && <div className="muted small">{p.resolution}</div>}</td>
-              <td><button type="button" className="btn btn-small btn-primary" onClick={() => openPair(p)} data-testid="mdu-compare">{t('duplicates.compare')}</button></td>
+              <td><button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy) || q.isPlaceholderData || invalidScore} onClick={() => openPair(p)} data-testid="mdu-compare">{t('duplicates.compare')}</button></td>
             </tr>))}</tbody></table></div>
       )}
-      <dialog ref={dlg} className="dialog dialog-wide" aria-labelledby="mdu-cmp" data-testid="mdu-dialog">
-        {pair && <form onSubmit={merge}>
+      <dialog ref={dlg} onClose={() => { setPair(null); setError(null); }} onCancel={(e) => { if (busy) e.preventDefault(); }} className="dialog dialog-wide" aria-labelledby="mdu-cmp" data-testid="mdu-dialog">
+        {pair && <form onSubmit={decide} aria-busy={Boolean(busy)}>
           <h2 id="mdu-cmp">{t('duplicates.compareAnd', { code: pair.a.code ?? '', code2: pair.b.code ?? '' })}</h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('duplicates.sideBySide')}><table className="grid mdm-cmp"><thead><tr><th>{t('duplicates.field')}</th>{['a', 'b'].map((s) => <th key={s}><label className="check"><input type="radio" name="survivor" checked={survivor === s} disabled={pair.status !== 'OPEN'} onChange={() => setSurvivor(s)} data-testid={`mdu-keep-${s}`} />{' '}{t('duplicates.keep', { code: pair[s].code ?? '' })}</label></th>)}</tr></thead>
+          {pair.status === 'OPEN' && <fieldset className="mdm-survivor" disabled={!d.canMerge || dismissing || Boolean(busy)}>
+            <legend>{t('duplicates.recordToKeep')}</legend>
+            {['a', 'b'].map(s => <label className="check" key={s}><input type="radio" name="survivor" checked={survivor === s} onChange={() => setSurvivor(s)} data-testid={`mdu-keep-${s}`} /> {t('duplicates.keep', { code: pair[s].code })}</label>)}
+          </fieldset>}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('duplicates.sideBySide')}><table className="grid mdm-cmp"><thead><tr><th>{t('duplicates.field')}</th><th scope="col">{pair.a.code}</th><th scope="col">{pair.b.code}</th></tr></thead>
             <tbody>
-              <tr><th scope="row">{t('duplicates.qualityScore')}</th><td>{pair.a.dqScore}</td><td>{pair.b.dqScore}</td></tr>
-              {pair.fields.map((x) => { const same = (pair.a.data[x.key] ?? '') === (pair.b.data[x.key] ?? ''); return <tr key={x.key} className={same ? '' : 'mdm-diff'} data-testid="mdu-field"><th scope="row">{x.label}{!same && <span className="sr-only">{' '}{t('duplicates.different')}</span>}</th><td>{pair.a.data[x.key] ?? '—'}</td><td>{pair.b.data[x.key] ?? '—'}</td></tr>; })}
+              <tr><th scope="row">{t('duplicates.qualityScore')}</th><td data-label={pair.a.code}>{pair.a.dqScore}</td><td data-label={pair.b.code}>{pair.b.dqScore}</td></tr>
+              {pair.fields.map((x) => { const same = (pair.a.data[x.key] ?? '') === (pair.b.data[x.key] ?? ''); return <tr key={x.key} className={same ? '' : 'mdm-diff'} data-testid="mdu-field"><th scope="row">{x.label}{!same && <span className="sr-only">{' '}{t('duplicates.different')}</span>}</th><td data-label={pair.a.code}>{pair.a.data[x.key] ?? '—'}</td><td data-label={pair.b.code}>{pair.b.data[x.key] ?? '—'}</td></tr>; })}
             </tbody></table></div>
           {pair.status === 'OPEN' && d.canMerge ? <>
-            <p className="muted small">{t('duplicates.willBeMergedInto', { code: pair[survivor === 'a' ? 'b' : 'a'].code ?? '', code2: pair[survivor].code ?? '', code3: pair[survivor].code ?? '' })}.</p>
-            <Field label={t('duplicates.justificationRequiredMin10')} name="justification" error={error}><textarea name="justification" rows="2" required minLength={10} maxLength={500} data-testid="mdu-why" /></Field>
+            {dismissing ? <Field label={t('duplicates.dismissReason')} name="reason" error={error}>
+              <textarea autoFocus name="reason" rows="2" required minLength={5} maxLength={300} value={reason} onChange={e => setReason(e.target.value)} disabled={Boolean(busy)} />
+            </Field> : <>
+              <p className="muted small">{t('duplicates.willBeMergedInto', { code: pair[survivor === 'a' ? 'b' : 'a'].code ?? '', code2: pair[survivor].code ?? '', code3: pair[survivor].code ?? '' })}.</p>
+              <Field label={t('duplicates.justificationRequiredMin10')} name="justification" error={error}><textarea name="justification" rows="2" required minLength={10} maxLength={500} value={justification} onChange={e => setJustification(e.target.value)} disabled={Boolean(busy)} data-testid="mdu-why" /></Field>
+            </>}
             {error?.form && <p className="field-error" role="alert" data-testid="mdu-error">{error.form}</p>}
-            <div className="actions"><button type="button" className="btn" onClick={() => dlg.current?.close()}>{t('duplicates.cancel')}</button><button type="button" className="btn" onClick={different} data-testid="mdu-different">{t('duplicates.notADuplicate')}</button><button type="submit" className="btn btn-primary" data-testid="mdu-merge">{t('duplicates.askToMerge')}</button></div>
+            <div className="actions">
+              <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => dlg.current?.close()}>{t('duplicates.cancel')}</button>
+              {dismissing ? <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setDismissing(false); setError(null); }}>{t('duplicates.backToComparison')}</button>
+                : <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setDismissing(true); setError(null); }} data-testid="mdu-different">{t('duplicates.notADuplicate')}</button>}
+              <button type="submit" className="btn btn-primary" disabled={Boolean(busy) || (dismissing ? reason.trim().length < 5 : justification.trim().length < 10)} data-testid={dismissing ? 'mdu-dismiss' : 'mdu-merge'}>
+                {t(busy === 'decision' ? 'duplicates.saving' : dismissing ? 'duplicates.notADuplicate' : 'duplicates.askToMerge')}
+              </button>
+            </div>
           </> : <div className="actions"><button type="button" className="btn" onClick={() => dlg.current?.close()}>{t('duplicates.close')}</button></div>}
         </form>}
       </dialog>

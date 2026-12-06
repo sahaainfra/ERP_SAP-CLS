@@ -133,9 +133,13 @@ test('T-02 FR-02 BR-01 a merge never deletes: the merged record stays, points to
   t.api.db.prepare("INSERT INTO tsk_tasks (company_id, task_no, title, entity, entity_id, assigner, created_by, source_type) VALUES (1, 'TSK-9001', 'Collect the cancelled cheque', 'mdm_record', ?, 'proc1', 't', 't')").run(String(b));
   const before = (await t.call(proc, 'GET', `/masters/PARTNER/records/${b}/references`)).json.data.rows;
   assert.equal(before.length, 1);
+  const candidate = (await t.call(proc, 'GET', '/duplicates?type=PARTNER')).json.data.rows[0];
+  const decision = { type: 'PARTNER', fromId: b, toId: a, justification: 'The same company registered twice' };
+  assert.equal((await t.call(proc, 'POST', '/merge', { ...decision, candidateId: candidate.id + 1 })).status, 404);
   const m = await t.call(proc, 'POST', '/merge', { type: 'PARTNER', fromId: b, toId: a, justification: 'The same company registered twice' });
   assert.equal(m.status, 202, JSON.stringify(m.json));
   assert.equal((await t.call(proc, 'GET', '/duplicates?type=PARTNER')).json.data.rows[0].status, 'MERGE_PENDING');
+  assert.equal((await t.call(proc, 'POST', '/merge', { ...decision, candidateId: candidate.id })).status, 409);
   await act(t.api, steward, m.json.data.workflow.id);
   await act(t.api, acc, m.json.data.workflow.id);
   const merged = (await t.call(proc, 'GET', `/masters/PARTNER/records/${b}`)).json.data;
