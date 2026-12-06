@@ -47,4 +47,4 @@ The baseline was captured as EST at `e40d3d5a`, with the new-rate form open. Fin
 | Restricted roles | QS `p164-qs`, SE `p164-se` | on | QS reads with no New or Retire; SE sees no rows | Pass |
 | Three sizes, menu entry | EST | on | Clean with the form and its errors; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.

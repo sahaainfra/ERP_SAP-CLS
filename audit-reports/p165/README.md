@@ -48,4 +48,4 @@ The baseline was captured as EST at `e40d3d5a`, with an edition open. Findings:
 | Restricted role | QS `p165-qs` | on | Read-only notice, edition shown, no New or paste | Pass |
 | Three sizes, menu entry | EST | on | Clean with the form and its errors; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.

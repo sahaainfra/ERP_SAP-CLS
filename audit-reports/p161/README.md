@@ -45,4 +45,4 @@ The baseline was captured as SE at `e40d3d5a`. Overflow, targets and axe were cl
 | Restricted role | — | on | The wizard only asks; approval stays with the steward (unchanged) | Pass |
 | Three sizes, menu entry and direct link | SE | on | Clean at the units step with errors; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.

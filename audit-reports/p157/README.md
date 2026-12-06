@@ -30,4 +30,4 @@ No change to `CommonMasterPage.jsx` in this round. The register already had the 
 | Restricted roles | PROCMGR `p157-proc`; EMP `p157-emp` | on | No **New**; "You do not have access" | Pass |
 | Three sizes, menu entry and direct link | ACCMGR | on | Clean; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.

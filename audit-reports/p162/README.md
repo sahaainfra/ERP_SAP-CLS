@@ -45,4 +45,4 @@ The baseline was captured as PROCMGR at `e40d3d5a`. Findings:
 | Restricted role | SE `p162-se` | on | Read-only notice; no Save or New | Pass |
 | Three sizes, menu entry | PROCMGR | on | Clean with the error summary; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.

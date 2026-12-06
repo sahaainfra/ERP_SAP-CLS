@@ -42,7 +42,7 @@ The baseline was captured as PROCMGR at `66837834`. Findings:
 | Unknown category | PROCMGR | on | `?category=999999` → said; all items shown | Pass |
 | Three sizes, menu entry and direct link | PROCMGR | on | No overflow, targets ≥ 44 px, axe clean; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.
 
 ## For the module owner
 

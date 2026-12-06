@@ -50,7 +50,7 @@ The baseline was captured as SYSADM at `66837834`. Findings:
 | Server | SYSADM ×2, ACCMGR | n/a | `seen` out of date → 409, nothing saved; same key twice → saved once; ACCMGR → 403 | Pass |
 | Three sizes, menu entry and direct link | SYSADM | on | Clean (also with the error summary); menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.
 
 ## For the module owner
 

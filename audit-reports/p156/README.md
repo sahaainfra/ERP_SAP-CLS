@@ -30,4 +30,4 @@ No change to `CommonMasterPage.jsx` in this round. The register already had the 
 | Restricted role | PROCMGR `p156-proc` | on | Rows shown, no **New** | Pass |
 | Three sizes, menu entry and direct link | ACCMGR | on | No overflow, targets ≥ 44 px, axe clean; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.
