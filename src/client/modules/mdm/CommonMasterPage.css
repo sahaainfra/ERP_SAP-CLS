@@ -1,0 +1,36 @@
+/* Common masters (P144, shared by the 13 common master pages): 44px targets, totals as a list, actions full width on a phone. */
+.cm-register .cm-head { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: center; justify-content: space-between; }
+.cm-register .cm-head-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: center; }
+.cm-register .cm-import a,
+.cm-panel a,
+.cm-dialog .ff-summary a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.cm-register .cm-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+.cm-register .cm-filters > * { min-width: 0; flex: 1 1 10rem; }
+.cm-register .cm-filters > .btn { flex: 0 0 auto; }
+.cm-register input:not([type="checkbox"]),
+.cm-register select,
+.cm-register textarea,
+.cm-register .btn,
+.cm-dialog input:not([type="checkbox"]),
+.cm-dialog select,
+.cm-dialog textarea,
+.cm-dialog .btn { min-height: var(--erp-target-min); }
+.cm-register .btn-small,
+.cm-dialog .btn-small { min-width: var(--erp-target-min); }
+.cm-register .cm-status { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: center; justify-content: space-between; margin-block: var(--erp-space-2); }
+.cm-register .cm-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); margin: 0; }
+.cm-register .cm-totals > div { display: flex; flex-direction: column; }
+.cm-register .cm-totals dt { color: var(--erp-color-text-secondary); font: var(--erp-type-label); }
+.cm-register .cm-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.cm-register .cm-pager { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: center; justify-content: flex-start; margin-block: var(--erp-space-3); }
+.cm-register .cm-pager > * { margin: 0; }
+.cm-register .cm-size { display: inline-flex; flex-direction: row; align-items: center; gap: var(--erp-space-2); }
+.cm-dialog { max-width: min(48rem, calc(100vw - 2 * var(--erp-space-3))); }
+.cm-dialog input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+@media (max-width: 37.5rem) {
+  .cm-register .cm-head-actions,
+  .cm-register .cm-head-actions > .btn { width: 100%; }
+  .cm-register .cm-filters > * { flex-basis: 100%; }
+  .cm-dialog .cm-actions { flex-direction: column-reverse; }
+  .cm-dialog .cm-actions .btn { width: 100%; }
+}
