@@ -1,4 +1,3 @@
-import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
