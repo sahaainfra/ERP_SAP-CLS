@@ -1,0 +1,14 @@
+/* New Item (P161): 44px targets, the steps wrap, the unit rows stack on a phone, the actions full width on a phone (not pinned: the keyboard would cover them). */
+.ni-page :is(input:not([type=checkbox]), select, textarea, .btn) { min-height: var(--erp-target-min); }
+.ni-page .btn-small { min-width: var(--erp-target-min); }
+.ni-page .check { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.ni-page .check input { width: 1.5rem; height: 1.5rem; }
+.ni-page .wizard-steps { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-4); }
+.ni-page .ff-summary a { display: inline-flex; min-height: var(--erp-target-min); }
+.ni-page .ni-units .actions-row { align-items: flex-end; flex-wrap: wrap; }
+.ni-page .ni-kept p { margin: 0 0 var(--erp-space-2); }
+.ni-page .mdm-check a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+@media (max-width: 37.5rem) {
+  .ni-page .ni-actions .btn, .ni-page .ni-kept .btn { flex: 1 1 100%; }
+  .ni-page .ni-units .actions-row > * { flex: 1 1 100%; }
+}

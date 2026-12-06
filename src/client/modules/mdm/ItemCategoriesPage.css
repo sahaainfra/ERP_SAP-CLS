@@ -1,0 +1,16 @@
+/* Item Categories (P162): 44px targets, the tree indented by depth (no inline lengths), the attribute grid as labelled cards on a phone. */
+.ic-page :is(input:not([type=checkbox]), select, .btn) { min-height: var(--erp-target-min); }
+.ic-page .btn-small { min-width: var(--erp-target-min); }
+.ic-page .check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.ic-page .check input { width: 1.5rem; height: 1.5rem; }
+.ic-page .ic-depth-1 { margin-inline-start: var(--erp-space-3); }
+.ic-page .ic-depth-2, .ic-page .ic-depth-3, .ic-page .ic-depth-4 { margin-inline-start: var(--erp-space-3); }
+.ic-page .ic-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2) var(--erp-space-4); }
+.ic-page .ic-head h2 { margin: 0; }
+.ic-page .ic-links a, .ic-page .ff-summary a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.ic-page .ic-grid .field-error { display: block; }
+.ic-page .ic-ask p { margin: 0 0 var(--erp-space-2); }
+@media (max-width: 37.5rem) {
+  .ic-page .actions .btn { flex: 1 1 100%; }
+}
+.ic-page .item-tree-node[aria-current="true"] .muted { color: inherit; }
