@@ -27,7 +27,7 @@ test('D-973 the security values come from the /Encrypt object the trailer names,
   assert.ok(!opensWith(pdf, 'E1'), 'a wrong one still does not');
 });
 
-test('a file that is not a protected PDF opens with nothing', async () => {
+test('D-973 a file that is not a protected PDF opens with nothing', async () => {
   const plain = Buffer.from(await (await PDFDocument.create()).save({ useObjectStreams: false }));
   assert.equal(securityValues(plain), null);
   assert.equal(opensWith(plain, 'x'), false);

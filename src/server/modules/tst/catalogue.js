@@ -27,7 +27,10 @@ import { SANDBOX_FLAG } from './sandbox.js';
  * against every role: the 30.05 authorisation matrix).
  */
 export const TYPES = ['UNIT', 'API', 'WORKFLOW', 'PERMISSION', 'E2E', 'VISUAL', 'ACCESSIBILITY', 'PERFORMANCE', 'SECURITY', 'INTEGRATION', 'DATA'];
-const REF = /\b(?:T-UI-\d+|FR-\d+[a-z]?|BR-\d+|T-\d+|AC-\d+|IT-\d+(?:\.\d+)?|D-\d+|NFR-\d+|Section \d+)\b/g;
+const REF = /\b(?:T-UI-\d+|FR-\d+[a-z]?|BR-AUD-\d+|BR-\d+|AUD-DEF-\d+|T-\d+|AC-\d+|IT-\d+(?:\.\d+)?|D-\d+|NFR-\d+|ADR-\d+|U-\d+|M-\d+|F\d*-\d+|Section \d+)\b/g;
+/** The requirement references a test name gives: FR, BR, AC, T, IT, NFR, D (defects), and the audit rules and findings (BR-AUD, AUD-DEF), the
+ * decisions (ADR), the UI v3 audit (U), the phone rules of the UI v3 standard (M) and the fix lists (F-nn, F01-n) that tests also name. */
+export const requirementRefs = (name) => [...new Set(String(name).match(REF) ?? [])];
 const iso = (d = new Date()) => d.toISOString();
 /** A part of the programme: 30.04, or one of the 166.x verification parts. */
 export const PART = /^(?:\d{2}\.\d{2}|166\.\d)$/;
@@ -94,7 +97,7 @@ export function scanCatalogue(root = process.cwd()) {
       for (const name of testNames(src)) {
         const n = (seen.get(name) ?? 0) + 1; seen.set(name, n);
         const testId = `${f.replace(suffix, '')}#${sha(name).slice(0, 8)}${n > 1 ? `-${n}` : ''}`;
-        const refs = [...new Set(name.match(REF) ?? [])];
+        const refs = requirementRefs(name);
         out.push({ testId, file, name: name.slice(0, 500), partId: part, requirementRef: refs.length ? refs.join(' ') : null, type: typeOf(file, name, src), automated: true });
       }
     }
