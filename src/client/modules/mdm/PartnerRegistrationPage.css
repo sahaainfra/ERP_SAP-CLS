@@ -1,0 +1,8 @@
+/* Partner Registration (P171): 44 px targets for the steps, buttons, fields and the summary's links; rows of a list wrap on a narrow screen. */
+.pr-page :is(.btn, input:not([type=checkbox]):not([type=radio]), select, textarea) { min-height: var(--erp-target-min); }
+.pr-page .btn-small { min-width: var(--erp-target-min); }
+.pr-page .check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.pr-page .ff-summary a, .pr-page .mdm-check a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.pr-page .wizard-steps { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.pr-page .actions-row { flex-wrap: wrap; align-items: flex-end; }
+.pr-page .actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }

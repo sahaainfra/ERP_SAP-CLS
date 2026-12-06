@@ -858,9 +858,9 @@ export function createEmployeeService({ db, vaultKey }) {
       period: { from: f, to: t }, asOf: today,
       tiles: [
         { key: 'headcount', label: 'Headcount', value: headcount, tone: 'neutral', hint: 'Active and on notice', to: '/hr/employees?filter[recordStatus]=APPROVED&filter[status]=ACTIVE,NOTICE' },
-        { key: 'joiners', label: 'Joiners', value: joiners, tone: 'success', hint: `${f} to ${t}`, to: `/hr/employees?filter[doj][between]=${f},${t}` },
-        { key: 'leavers', label: 'Leavers', value: leavers, tone: leavers ? 'warning' : 'neutral', hint: `${f} to ${t}`, to: '/hr/employees?filter[status]=SEPARATED,ABSCONDING' },
-        { key: 'notice', label: 'On notice', value: n(`SELECT COUNT(*) AS n FROM hr_employees e WHERE ${W} AND e.employment_status = 'NOTICE'`, ...a), tone: 'warning', hint: 'Serving notice', to: '/hr/employees?filter[status]=NOTICE' },
+        { key: 'joiners', label: 'Joiners', value: joiners, tone: 'success', hint: `${f} to ${t}`, to: `/hr/employees?filter[recordStatus]=APPROVED&filter[doj][between]=${f},${t}${locationType ? `&filter[locationType]=${locationType}` : ''}` },
+        { key: 'leavers', label: 'Leavers', value: leavers, tone: leavers ? 'warning' : 'neutral', hint: `${f} to ${t}`, to: `/hr/employees?filter[recordStatus]=APPROVED&filter[status]=SEPARATED,ABSCONDING${locationType ? `&filter[locationType]=${locationType}` : ''}` },
+        { key: 'notice', label: 'On notice', value: n(`SELECT COUNT(*) AS n FROM hr_employees e WHERE ${W} AND e.employment_status = 'NOTICE'`, ...a), tone: 'warning', hint: 'Serving notice', to: `/hr/employees?filter[recordStatus]=APPROVED&filter[status]=NOTICE${locationType ? `&filter[locationType]=${locationType}` : ''}` },
         { key: 'pending', label: 'Waiting for approval', value: pendingActivations + pendingChanges, tone: pendingActivations + pendingChanges ? 'warning' : 'success', hint: `${pendingActivations} new, ${pendingChanges} changes`, to: '/hr/employees?filter[recordStatus]=SUBMITTED,RETURNED' },
         { key: 'scheduled', label: 'Changes scheduled', value: scheduled, tone: 'neutral', hint: 'Approved, on their date', to: '/hr/employees' },
       ],

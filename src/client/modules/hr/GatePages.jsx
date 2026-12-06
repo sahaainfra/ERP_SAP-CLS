@@ -7,6 +7,7 @@ import DashboardView from '../../platform/dashboard/DashboardView.jsx';
 import { QueryState, errorInfo, navigateTo } from '../core/pages/ui.jsx';
 import { openFile, useGate, useGates, useReviewCriterion, useSubmitGate } from './gatesApi.js';
 import { useT } from '../../platform/i18n/index.js';
+import './hr-overviews.css';
 
 // Part 07.14 (built in 166.6): the workforce dashboard (cards of the 166.5 framework) and the gates G1–G4: a list of the gates and an object page
 // per gate with its criteria, their evidence, status, reviewer and date, the sign-off and the report.
@@ -23,37 +24,68 @@ const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: '2-
 /** The workforce dashboard: the cards of the person's role on the overview framework (the site cards first, so a phone shows them first). */
 export function WorkforcePage() {
   useEffect(() => title('Workforce Dashboard'), []);
+  const t = useT('hr');
   return (
-    <div data-testid="workforce">
-      <DashboardView code="ov-workforce" heading="Workforce Dashboard" intro="Attendance today, contract labour on site, headcount, overtime, leave liability, attrition, HR approvals and documents that expire. Each card reads its HR service and opens the list behind it." />
+    <div data-testid="workforce" className="hr-ov">
+      <DashboardView code="ov-workforce" heading={t('gatePages.workforceDashboard')} intro={t('gatePages.workforceIntro')} />
     </div>
   );
 }
 
-/** The gates: each with its status and how many of its criteria are met. */
+/** The status of the address that narrows the gates ('' for all). */
+export const gateStatusOf = (search) => { const v = new URLSearchParams(search).get('status') ?? ''; return ['OPEN', 'SUBMITTED', 'PASSED', 'RETURNED'].includes(v) ? v : ''; };
+/** The totals of a set of gates: gates, passed, criteria met, not met, open and in all. */
+export const gateTotals = (gates) => gates.reduce((t, g) => ({ gates: t.gates + 1, passed: t.passed + (g.status === 'PASSED' ? 1 : 0), met: t.met + g.counts.met, notMet: t.notMet + (g.counts.notMet ?? 0), open: t.open + (g.counts.open ?? 0), total: t.total + g.counts.total }), { gates: 0, passed: 0, met: 0, notMet: 0, open: 0, total: 0 });
+
+/** The gates: each with its status and how many of its criteria are met.
+ * P175: a status narrows the gates and is in the address (a reload, a link or Back from a gate keeps it); the totals of what is shown (gates, passed, criteria met of all, not met, open) are said with the
+ * time the gates were read; a status no gate has is said with a way back to all gates; 44 px targets. */
 export function GatesPage() {
   const t = useT('hr');
-  useEffect(() => title('Programme Gates'), []);
+  useEffect(() => title(t('gatePages.programmeGates')), [t]);
   const q = useGates();
+  const [status, setStatus0] = useState(() => gateStatusOf(globalThis.location?.search ?? ''));
+  const setStatus = (v) => {
+    setStatus0(v);
+    const p = new URLSearchParams(window.location.search);
+    if (v) p.set('status', v); else p.delete('status');
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${p.toString() ? `?${p}` : ''}`);
+  };
+  useEffect(() => { const back = () => setStatus0(gateStatusOf(window.location.search)); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
+  const shown = (q.data ?? []).filter((g) => !status || g.status === status);
+  const sum = gateTotals(shown);
   return (
-    <section aria-labelledby="gates-h" data-testid="gates">
-      <PageHeader id="gates-h" title={t('gatePages.programmeGates')} subtitle="Each gate closes a phase of the programme once every criterion is met with evidence and the technical lead and the director have signed it." />
-      <QueryState query={q} what="the gates" />
+    <section aria-labelledby="gates-h" data-testid="gates" className="gates-page">
+      <PageHeader id="gates-h" title={t('gatePages.programmeGates')} subtitle={t('gatePages.gatesIntro')} />
+      <QueryState query={q} what={t('gatePages.theGates')} />
       {q.data && (
         <>
+          <div className="gates-filters" role="group" aria-label={t('gatePages.whichGates')}>
+            {['', 'OPEN', 'SUBMITTED', 'RETURNED', 'PASSED'].map((k) => <button key={k} type="button" aria-pressed={status === k} className={`btn btn-small ${status === k ? 'btn-primary' : ''}`} onClick={() => setStatus(k)} data-testid={`gates-status-${k || 'all'}`}>{k ? t(`gatePages.status.${k}`) : t('gatePages.allGates')} ({(q.data ?? []).filter((g) => !k || g.status === k).length})</button>)}
+          </div>
+          <dl className="gates-totals" data-testid="gates-totals">
+            <div><dt>{t('gatePages.totGates')}</dt><dd data-testid="gates-total-gates">{sum.gates}</dd></div>
+            <div><dt>{t('gatePages.totPassed')}</dt><dd data-testid="gates-total-passed">{sum.passed}</dd></div>
+            <div><dt>{t('gatePages.totMet')}</dt><dd data-testid="gates-total-met">{t('gatePages.nOfM', { n: sum.met, m: sum.total })}</dd></div>
+            <div><dt>{t('gatePages.notMet')}</dt><dd data-testid="gates-total-notmet">{sum.notMet}</dd></div>
+            <div><dt>{t('gatePages.open')}</dt><dd data-testid="gates-total-open">{sum.open}</dd></div>
+          </dl>
+          <p className="muted small" data-testid="gates-asof">{t('gatePages.readAt', { at: day(new Date(q.dataUpdatedAt).toISOString()), time: new Date(q.dataUpdatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) })}</p>
           <p className="muted small" data-testid="gates-derived">{t('gatePages.theCriteriaAreDerived')}</p>
-          <ul className="gate-list">
-            {q.data.map((g) => (
-              <li key={g.code} className="ui-card" data-testid={`gate-${g.code}`}>
-                <div className="ui-card-head"><h2><a href={`/admin/gate?code=${g.code}`} onClick={go(`/admin/gate?code=${g.code}`)}>{g.code} {g.name}</a></h2>{badge(g.status)}</div>
-                <div className="ui-card-body">
-                  <p><strong>{g.counts.met}</strong>{' '}{t('gatePages.ofCriteriaMet', { total: g.counts.total ?? '' })}{g.counts.notMet ? `, ${g.counts.notMet} not met` : ''}{g.counts.open ? `, ${g.counts.open} open` : ''}.</p>
-                  <progress max={g.counts.total} value={g.counts.met} aria-label={`${g.code}: ${g.counts.met} of ${g.counts.total} criteria met`} />
-                  {g.passedAt && <p className="muted small">{t('gatePages.passedOn')}{' '}{day(g.passedAt)}.</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {shown.length === 0 ? <div data-testid="gates-none"><p>{t('gatePages.noneWithStatus', { status: t(`gatePages.status.${status}`) })}</p><button type="button" className="btn" onClick={() => setStatus('')} data-testid="gates-clear">{t('gatePages.allGates')}</button></div> : (
+            <ul className="gate-list">
+              {shown.map((g) => (
+                <li key={g.code} className="ui-card" data-testid={`gate-${g.code}`}>
+                  <div className="ui-card-head"><h2><a href={`/admin/gate?code=${g.code}`} onClick={go(`/admin/gate?code=${g.code}`)}>{g.code} {g.name}</a></h2>{badge(g.status)}</div>
+                  <div className="ui-card-body">
+                    <p><strong>{g.counts.met}</strong>{' '}{t('gatePages.ofCriteriaMet', { total: g.counts.total ?? '' })}{g.counts.notMet ? `, ${t('gatePages.nNotMet', { n: g.counts.notMet })}` : ''}{g.counts.open ? `, ${t('gatePages.nOpen', { n: g.counts.open })}` : ''}.</p>
+                    <progress max={g.counts.total} value={g.counts.met} aria-label={t('gatePages.progressLabel', { code: g.code, met: g.counts.met, total: g.counts.total })} />
+                    {g.passedAt && <p className="muted small">{t('gatePages.passedOn')}{' '}{day(g.passedAt)}.</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>

@@ -1,0 +1,14 @@
+/* HR Overview (P173), Workforce Dashboard (P174) and Programme Gates (P175): 44 px targets on these pages for the cards' own controls (refresh, View all, rows, Show as table) and the filters,
+   without changing the shared dashboard's look on other pages. */
+.hr-ov :is(.btn, select, input:not([type=checkbox]):not([type=radio])) { min-height: var(--erp-target-min); }
+.hr-ov .btn-small { min-width: var(--erp-target-min); }
+.hr-ov .wd a, .hr-ov [data-testid="widget-view-all"], .hr-ov .mdm-list a, .hr-ov .link-button, .hr-ov p.small a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.hr-ov .wd a.wd-row, .hr-ov .wd a.wd-topn-row, .hr-ov .wd a.wd-kpi { display: flex; }
+.hr-ov .hr-bars a { display: flex; align-items: center; min-height: var(--erp-target-min); }
+.gates-page :is(.btn, select) { min-height: var(--erp-target-min); }
+.gates-page .btn-small { min-width: var(--erp-target-min); }
+.gates-page .ui-card-head a, .gates-page .gates-links a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.gates-page .gates-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); }
+.gates-page .gates-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: var(--erp-space-3) 0; }
+.gates-page .gates-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+.gates-page .gates-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
