@@ -1,0 +1,64 @@
+[data-testid="mdm-quality"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="mdm-quality"] :is(button, select, textarea, input) {
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="mdm-quality"] button {
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="mdm-quality"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
+
+[data-testid="mdm-quality"] .mdq-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .25rem 0 .5rem;
+}
+
+[data-testid="mdm-quality"] .mdq-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+[data-testid="mdm-quality"] .mdq-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* a table keeps its words whole and scrolls in its region instead of breaking a name letter by letter */
+[data-testid="mdm-quality"] table {
+  overflow-wrap: normal;
+}
+
+@media (min-width: 37.5rem) {
+  [data-testid="mdm-quality"] [data-testid="mdq-form"] table {
+    min-width: 46rem;
+  }
+}
+
+[data-testid="mdm-quality"] tr.is-invalid :is(td, th) {
+  background: var(--erp-color-status-error-bg);
+}
+
+[data-testid="mdm-quality"] td .field-error {
+  display: block;
+}
+
+[data-testid="mdm-quality"] #f-reason {
+  width: 100%;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="mdm-quality"] .mdq-actions .btn {
+    flex: 1 1 100%;
+  }
+}

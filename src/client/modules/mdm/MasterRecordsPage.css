@@ -1,0 +1,30 @@
+/* Master Records (P143): 44px targets, filters that wrap, the dialogs' actions full width on a phone. */
+[data-testid="mdm-records"] .mdr-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+[data-testid="mdm-records"] .mdr-filters > * { min-width: 0; flex: 1 1 10rem; }
+[data-testid="mdm-records"] .mdr-filters > .btn { flex: 0 0 auto; }
+[data-testid="mdm-records"] input,
+[data-testid="mdm-records"] select,
+[data-testid="mdm-records"] .btn,
+[data-testid="mdm-record"] input,
+[data-testid="mdm-record"] select,
+[data-testid="mdm-record"] .btn,
+.mdr-dialog input:not([type="checkbox"]),
+.mdr-dialog select,
+.mdr-dialog textarea,
+.mdr-dialog .btn { min-height: var(--erp-target-min); }
+[data-testid="mdm-records"] [data-testid="mdr-open"],
+[data-testid="mdm-record"] a,
+.mdr-dialog a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="mdm-records"] .mdr-pages { display: flex; align-items: center; gap: var(--erp-space-3); flex-wrap: wrap; }
+[data-testid="mdm-record"] .mdd-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+[data-testid="mdm-record"] .mdd-heading:focus { outline: none; }
+.mdr-dialog { max-width: min(48rem, calc(100vw - 2 * var(--erp-space-3))); }
+.mdr-dialog label.check { display: inline-flex; flex-direction: row; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.mdr-dialog label.check input { width: 1.5rem; height: 1.5rem; }
+.mdr-dialog .ff-summary a { display: inline-flex; min-height: var(--erp-target-min); align-items: center; }
+@media (max-width: 37.5rem) {
+  [data-testid="mdm-records"] .mdr-filters > * { flex-basis: 100%; }
+  [data-testid="mdm-record"] .mdd-actions > * { flex: 1 1 100%; }
+  .mdr-dialog .mdr-actions { flex-direction: column-reverse; }
+  .mdr-dialog .mdr-actions .btn { width: 100%; }
+}

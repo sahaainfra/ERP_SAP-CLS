@@ -1,7 +1,17 @@
 import { api, authHeaders } from '../../platform/api/index.js';
 
 // The data calls of the master data governance pages (part 06.01).
-const idem = () => ({ headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
+const idem = (key) => ({ headers: { 'idempotency-key': key ?? globalThis.crypto.randomUUID() } });
+/** One key per body: pressing again with the same values after a lost answer sends the same key, so the server acts once. */
+export const keyMaker = () => { let last = { body: '', key: '' }; return (body) => { if (last.body !== body) last = { body, key: globalThis.crypto.randomUUID() }; return last.key; }; };
+/** A file the server makes: a failure says why instead of saving the error as the file. */
+export async function download(path, name, fallback) {
+  const res = await fetch(path, { headers: authHeaders() });
+  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error?.message ?? fallback);
+  const url = URL.createObjectURL(await res.blob());
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  URL.revokeObjectURL(url);
+}
 const q = (o) => Object.entries(o ?? {}).filter(([, v]) => v !== undefined && v !== '' && v !== null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
 export const RECORD_STATUS = { SUBMITTED: ['SUBMITTED', 'Waiting for approval'], ACTIVE: ['ACTIVE', 'Active'], INACTIVE: ['DEACTIVATED', 'Inactive'], MERGED: ['ARCHIVED', 'Merged'], REJECTED: ['REJECTED', 'Rejected'] };
 export const REQUEST_STATUS = { PENDING: ['IN_REVIEW', 'Waiting for approval'], RETURNED: ['RETURNED', 'Returned for correction'], APPROVED: ['APPROVED', 'Approved'], APPLIED: ['COMPLETED', 'Applied'], REJECTED: ['REJECTED', 'Rejected'], CANCELLED: ['CANCELLED', 'Withdrawn'] };
@@ -16,10 +26,10 @@ export const mdm = {
   record: async (type, id, asOf) => (await api.get(`/mdm/masters/${type}/records/${id}?${q({ asOf })}`)).data,
   references: async (type, id) => (await api.get(`/mdm/masters/${type}/records/${id}/references`)).data,
   check: async (type, data, recordId) => (await api.post(`/mdm/masters/${type}/check`, recordId ? { data, recordId } : { data })).data,
-  create: async (type, b) => (await api.post(`/mdm/masters/${type}/records`, b, idem())).data,
-  update: async (type, id, b) => (await api.put(`/mdm/masters/${type}/records/${id}`, b, idem())).data,
-  setStatus: async (type, id, b) => (await api.post(`/mdm/masters/${type}/records/${id}/status`, b, idem())).data,
-  review: async (type, id) => (await api.post(`/mdm/masters/${type}/records/${id}/review`, {}, idem())).data,
+  create: async (type, b, key) => (await api.post(`/mdm/masters/${type}/records`, b, idem(key))).data,
+  update: async (type, id, b, key) => (await api.put(`/mdm/masters/${type}/records/${id}`, b, idem(key))).data,
+  setStatus: async (type, id, b, key) => (await api.post(`/mdm/masters/${type}/records/${id}/status`, b, idem(key))).data,
+  review: async (type, id, key) => (await api.post(`/mdm/masters/${type}/records/${id}/review`, {}, idem(key))).data,
   requests: async (f) => (await api.get(`/mdm/change-requests?${q(f)}`)).data,
   request: async (id) => (await api.get(`/mdm/change-requests/${id}`)).data,
   cancel: async (id, reason) => (await api.post(`/mdm/change-requests/${id}/cancel`, { reason }, idem())).data,
@@ -38,14 +48,14 @@ export const mdm = {
   wages: async (id, month) => (await api.get(`/mdm/statutory/employees/${id}/wages?${q({ month })}`)).data,
   setPay: async (id, b) => (await api.put(`/mdm/statutory/employees/${id}/pay`, b, idem())).data,
   commonRow: async (m, id) => (await api.get(`/mdm/common/${m}/${id}`)).data,
-  commonCreate: async (m, b) => (await api.post(`/mdm/common/${m}`, b, idem())).data,
-  commonUpdate: async (m, id, b) => (await api.put(`/mdm/common/${m}/${id}`, b, idem())).data,
-  commonRetire: async (m, id, b) => (await api.post(`/mdm/common/${m}/${id}/retire`, b, idem())).data,
+  commonCreate: async (m, b, key) => (await api.post(`/mdm/common/${m}`, b, idem(key))).data,
+  commonUpdate: async (m, id, b, key) => (await api.put(`/mdm/common/${m}/${id}`, b, idem(key))).data,
+  commonRetire: async (m, id, b, key) => (await api.post(`/mdm/common/${m}/${id}/retire`, b, idem(key))).data,
   lists: async () => (await api.get('/mdm/lookup-lists')).data,
   listValues: async (code, f) => (await api.get(`/mdm/lookup-lists/${code}?${q(f)}`)).data,
   saveList: async (code, b) => (await api.put(`/mdm/lookup-lists/${code}`, b, idem())).data,
   config: async () => (await api.get('/mdm/config')).data,
-  propose: async (b) => (await api.post('/mdm/config', b, idem())).data,
+  propose: async (b, key) => (await api.post('/mdm/config', b, idem(key))).data,
 };
 
 // ---- part 06.03: the item master ----

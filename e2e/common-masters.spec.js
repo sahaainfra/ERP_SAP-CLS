@@ -111,7 +111,7 @@ test('T-02 T-03 FR-06 FR-08 banks reject an invalid IFSC; the lookup list manage
   await form.getByTestId('cmf-bankName').fill('State Bank of India');
   await form.getByTestId('cmf-branch').fill('Shivajinagar');
   await form.getByTestId('cmf-submit').click();
-  await expect(form.getByText(/not a valid IFSC/)).toBeVisible();
+  await expect(form.getByText(/not a valid IFSC/).first()).toBeVisible();
   await form.getByTestId('cmf-ifsc').fill('sbin0001234');
   await form.getByTestId('cmf-submit').click();
   await expect(form.getByTestId('cmf-done')).toHaveText('Saved.');
