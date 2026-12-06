@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { menu } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 import { gstinCheckChar } from '../src/server/platform/mdm/index.js';
 
@@ -69,6 +70,77 @@ async function governed(request, info, code) {
   };
   return { c, u, partner };
 }
+
+test('FR-02 BR-01 duplicate decisions retain the draft on failure and reject a stale merge', async ({ browser, request }, info) => {
+  const g = await governed(request, info, 'DP' + info.project.name.toUpperCase());
+  const mobile = '9844444433';
+  await g.partner({ name: 'River Bridge Supplies', kind: 'VENDOR', mobile });
+  await g.partner({ name: 'River Bridge Supplies Ltd', kind: 'VENDOR', mobile }, { acknowledgeDuplicates: true });
+  const path = '/admin/master-data/duplicates';
+  const { page } = await open(browser, info, g.c, 'PROCMGR', g.u.proc, path);
+  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(1);
+  await page.goto(path);
+  const compare = page.getByTestId('mdu-compare');
+  const score = page.getByRole('spinbutton', { name: 'Score at least' });
+  await score.fill('101');
+  await expect(score).toHaveAttribute('aria-invalid', 'true');
+  await expect(compare).toBeDisabled();
+  await score.fill('');
+  await compare.click();
+  const dialog = page.getByTestId('mdu-dialog');
+  const why = dialog.getByTestId('mdu-why');
+  await expect(dialog.getByTestId('mdu-merge')).toBeDisabled();
+  await why.fill('Cancelled reason from earlier review');
+  await page.keyboard.press('Escape');
+  await compare.click();
+  await expect(why).toHaveValue('');
+  await why.fill('The registration numbers match');
+  const reader = (await open(browser, info, g.c, 'AUD', 'audit-reader', path)).page;
+  await reader.getByTestId('mdu-compare').click();
+  await expect(reader.getByTestId('mdu-keep-a')).toBeDisabled();
+  await expect(reader.getByTestId('mdu-merge')).toHaveCount(0);
+  await expect(reader.getByTestId('mdu-scan')).toHaveCount(0);
+  const stale = (await open(browser, info, g.c, 'ACCMGR', g.u.acc, path)).page;
+  await stale.getByTestId('mdu-compare').click();
+  await stale.getByTestId('mdu-why').fill('These records look like a match');
+  await dialog.getByTestId('mdu-different').click();
+  const reason = dialog.getByRole('textbox');
+  await expect(reason).toBeFocused();
+  await reason.fill('no');
+  const dismiss = dialog.getByTestId('mdu-dismiss');
+  await expect(dismiss).toBeDisabled();
+  await reason.fill('Separate registered entities');
+  if (info.project.use.hasTouch) expect((await dismiss.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const endpoint = '**/mdm/duplicates/*/dismiss';
+  await page.route(endpoint, route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try dismissal again' } } }));
+  await dismiss.click();
+  await expect(dialog.getByRole('alert')).toContainText('Try dismissal again');
+  await expect(reason).toHaveValue('Separate registered entities');
+  await page.unroute(endpoint);
+  await dismiss.click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+  await stale.getByTestId('mdu-merge').click();
+  await expect(stale.getByTestId('mdu-error')).toContainText('already decided');
+  const queue = await api(request, g.c, 'ACCMGR', g.u.acc, 'get', '/mdm/change-requests?view=all');
+  expect(queue.rows.some(row => row.changeType === 'MERGE')).toBe(false);
+  await page.getByTestId('mdu-status').selectOption('NOT_DUPLICATE');
+  await expect(page.getByTestId('mdu-row')).toContainText('Separate registered entities');
+  await page.route('**/mdm/duplicates/scan', route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Scan unavailable' } } }));
+  await page.getByTestId('mdu-scan').click();
+  await expect(page.getByRole('alert')).toContainText('Scan unavailable');
+  await page.unroute('**/mdm/duplicates/scan');
+  await page.getByTestId('mdu-scan').click();
+  await expect(page.getByTestId('mdu-note')).toContainText('0 new candidate');
+  await noOverflow(page);
+  const emp = (await open(browser, info, g.c, 'EMP', 'outside', path)).page;
+  await expect(emp.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(emp)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  await api(request, g.c, 'SYSADM', g.u.sys, 'patch', '/core/feature-flags/ff.mdm.p0601', { scope: { level: 'company', companyId: g.c }, enabled: false, reason: 'Verify duplicate candidate navigation' });
+  await page.goto(path);
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+});
 
 test('FR-02 BR-01 a similar partner is flagged before it is sent, compared and merged; the merged record stays and points to the survivor', async ({ browser, request }, info) => {
   test.setTimeout(240_000);

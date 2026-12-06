@@ -22,7 +22,7 @@ export const parseCancel = (b) => parse(z.object({ reason: z.string().trim().min
 export const parseResubmit = (b) => parse(z.object({ data: data.optional(), justification: why.optional() }).strict(), b ?? {});
 export const parseDuplicateList = (q) => parse(z.object({ type: type.optional(), status: z.enum(['OPEN', 'NOT_DUPLICATE', 'MERGE_PENDING', 'MERGED']).optional(), minScore: z.coerce.number().int().min(0).max(100).optional(), limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).strict(), q);
 export const parseDismiss = (b) => parse(z.object({ reason: z.string().trim().min(5, 'Say why they are different (at least 5 characters)').max(300) }).strict(), b);
-export const parseMerge = (b) => parse(z.object({ type, fromId: id, toId: id, justification: why }).strict(), b);
+export const parseMerge = (b) => parse(z.object({ candidateId: id.optional(), type, fromId: id, toId: id, justification: why }).strict(), b);
 export const parseScan = (b) => parse(z.object({ type }).strict(), b);
 export const parseQuality = (q) => parse(z.object({ type: type.optional() }).strict(), q);
 const rule = z.object({ masterType: type, field: z.string().trim().max(40).min(1), rule: z.enum(['REQUIRED', 'FORMAT', 'STALE']), param: z.string().trim().max(40).nullable().optional(), severity: z.enum(['ERROR', 'WARNING', 'INFO']), active: z.boolean().default(true) }).strict();

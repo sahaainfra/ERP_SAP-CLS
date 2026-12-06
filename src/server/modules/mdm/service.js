@@ -452,13 +452,19 @@ export function createMdmService({ db }) {
     },
     scanNow(actor, type) { need(actor, 'mdm.record.edit', 'scan for duplicates'); typeOrThrow(type); return { found: scan(actor.companyId, type) }; },
     /** A merge request: approved by the stewards (and the accounts manager for vendors and clients); the merged record is kept and points to the other one (BR-01). */
-    requestMerge(actor, { type, fromId, toId, justification }) {
+    requestMerge(actor, { candidateId, type, fromId, toId, justification }) {
       need(actor, 'mdm.record.edit', 'request a merge');
       const t = typeOrThrow(type);
       if (fromId === toId) throw badRequest('A record cannot be merged into itself.');
       const from = recordRow(actor, type, fromId); const to = recordRow(actor, type, toId);
       for (const r of [from, to]) if (!['ACTIVE', 'INACTIVE'].includes(r.record_status)) throw conflict(`${r.record_code} is ${r.record_status.toLowerCase()} and cannot be merged.`);
       return transaction(db, () => {
+        if (candidateId !== undefined) {
+          const candidate = db.prepare('SELECT duplicate_status FROM mdm_duplicates WHERE id = ? AND company_id = ? AND master_type = ? AND record_a = ? AND record_b = ? AND is_active = 1')
+            .get(candidateId, actor.companyId, type, Math.min(fromId, toId), Math.max(fromId, toId));
+          if (!candidate) throw notFound('That duplicate candidate does not exist.');
+          if (candidate.duplicate_status !== 'OPEN') throw conflict('This candidate was already decided.');
+        }
         if (db.prepare("SELECT 1 FROM mdm_change_requests WHERE (record_id IN (?, ?) OR target_id IN (?, ?)) AND request_status IN ('PENDING', 'RETURNED') AND is_active = 1").get(from.id, to.id, from.id, to.id)) throw conflict('One of these records already has a change waiting.');
         const { id, instance } = submitCr(actor, t, { recordId: from.id, targetId: to.id, changeType: 'MERGE', change: { into: to.record_code }, before: { from: from.record_code }, justification, effectiveFrom: todayIST(), sensitive: true, duplicates: [] });
         const [a, b] = from.id < to.id ? [from.id, to.id] : [to.id, from.id];
