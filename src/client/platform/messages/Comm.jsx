@@ -7,7 +7,8 @@ import { useLiveRefresh } from '../realtime/socket.js';
 import { useT } from '../i18n/index.js';
 
 // The Communication Center pieces of the Messages app (part 05.04): the instruction badge and form on a message, message-to-action, flagging a conversation as unresolved, and the data hooks of the center pages.
-const idem = () => ({ headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
+// a page that may send the same request again (a lost answer, Send pressed twice) passes its own key, so the server answers it once
+const idem = (key) => ({ headers: { 'idempotency-key': key || globalThis.crypto.randomUUID() } });
 const q = (o) => Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && v !== null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
 const errorText = (e) => `${e?.message ?? 'Something went wrong'}${e?.correlationId ? ` (Correlation ID: ${e.correlationId})` : ''}`;
 export const PRIORITY = { URGENT: ['REJECTED', 'Urgent'], HIGH: ['IN_REVIEW', 'High'], NORMAL: ['DRAFT', 'Normal'], LOW: ['DRAFT', 'Low'] };
@@ -27,17 +28,18 @@ export const comm = {
   toAction: async (messageId, body) => (await api.post(`/msg/messages/${messageId}/to-action`, body, idem())).data,
   announcements: async (f) => (await api.get(`/msg/announcements?${q(f)}`)).data,
   announcement: async (id) => (await api.get(`/msg/announcements/${id}`)).data,
-  createAnnouncement: async (b) => (await api.post('/msg/announcements', b, idem())).data,
-  publishAnnouncement: async (id) => (await api.post(`/msg/announcements/${id}/publish`, {}, idem())).data,
-  cancelAnnouncement: async (id, reason) => (await api.post(`/msg/announcements/${id}/cancel`, { reason }, idem())).data,
+  createAnnouncement: async (b, key) => (await api.post('/msg/announcements', b, idem(key))).data,
+  updateAnnouncement: async (id, b, key) => (await api.put(`/msg/announcements/${id}`, b, idem(key))).data,
+  publishAnnouncement: async (id, key) => (await api.post(`/msg/announcements/${id}/publish`, {}, idem(key))).data,
+  cancelAnnouncement: async (id, reason, key) => (await api.post(`/msg/announcements/${id}/cancel`, { reason }, idem(key))).data,
   audience: async (audience) => (await api.post('/msg/announcements/audience', { audience })).data,
   readAnnouncement: async (id) => (await api.post(`/msg/announcements/${id}/read`, {})).data,
-  confirmAnnouncement: async (id, answers) => (await api.post(`/msg/announcements/${id}/confirm`, { answers }, idem())).data,
+  confirmAnnouncement: async (id, answers, key) => (await api.post(`/msg/announcements/${id}/confirm`, { answers }, idem(key))).data,
   escalate: async (convId, body) => (await api.post(`/msg/conversations/${convId}/escalate`, body, idem())).data,
   escalations: async (view) => (await api.get(`/msg/escalations?view=${view}`)).data.rows,
   resolve: async (id, resolution) => (await api.post(`/msg/escalations/${id}/resolve`, { resolution }, idem())).data,
   rules: async () => (await api.get('/msg/auto-group-rules')).data,
-  proposeRules: async (b) => (await api.post('/msg/auto-group-rules/changes', b, idem())).data,
+  proposeRules: async (b, key) => (await api.post('/msg/auto-group-rules/changes', b, idem(key))).data,
   syncGroups: async () => (await api.post('/msg/auto-group-rules/sync', {}, idem())).data,
 };
 export const useCenter = (session) => { useLiveRefresh(session?.user ? [`user:${session.user}`] : [], [['comm']]); return useQuery({ queryKey: ['comm', 'summary'], queryFn: comm.summary, retry: false, refetchInterval: 30_000 }); };

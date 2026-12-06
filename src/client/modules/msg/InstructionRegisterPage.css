@@ -1,0 +1,40 @@
+[data-testid="instruction-register"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="instruction-register"] :is(button, select, input, textarea) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+/* the figure reads first on the tile; the term stays first for assistive technology */
+[data-testid="instruction-register"] .ir-totals .cc-value {
+  order: -1;
+  margin: 0;
+}
+
+[data-testid="instruction-register"] .ir-totals .cc-label {
+  margin: 0;
+}
+
+[data-testid="instruction-register"] .ir-results-title {
+  margin-block: .75rem 0;
+}
+
+[data-testid="instruction-register"] .ir-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.5rem;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="instruction-register"] .ir-filters .field {
+    flex: 1 1 100%;
+  }
+
+  [data-testid="instruction-register"] .ir-filters :is(input, select, button) {
+    width: 100%;
+  }
+}

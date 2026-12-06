@@ -1,0 +1,72 @@
+[data-testid="announcements"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="announcements"] :is(button, select, textarea) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="announcements"] input:is([type="radio"], [type="checkbox"]) {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+[data-testid="announcements"] .an-quiz label {
+  min-height: var(--erp-target-min);
+  align-items: center;
+}
+
+[data-testid="announcements"] :is(.an-views, .an-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+
+[data-testid="announcements"] :is(.an-totals) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .75rem 0 .25rem;
+}
+
+[data-testid="announcements"] .an-totals dt {
+  font: var(--erp-type-label);
+  color: var(--erp-color-text-secondary);
+}
+
+[data-testid="announcements"] .an-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-testid="announcements"] .an-pages {
+  align-items: center;
+}
+
+[data-testid="announcements"] .an-detail {
+  margin-block-start: 1rem;
+}
+
+[data-testid="announcements"] .an-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+[data-testid="announcements"] .an-body {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="announcements"] .an-filters .field,
+  [data-testid="announcements"] .an-filters :is(select, button) {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

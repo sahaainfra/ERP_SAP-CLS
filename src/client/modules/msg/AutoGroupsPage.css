@@ -1,0 +1,51 @@
+[data-testid="auto-groups"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="auto-groups"] :is(button, select, textarea, input:not([type="checkbox"])) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="auto-groups"] input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+[data-testid="auto-groups"] .ag-rule-title {
+  margin: 0 0 .5rem;
+  font-size: 1rem;
+}
+
+[data-testid="auto-groups"] .ag-rule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+/* the whole label is the target: at least 44 pixels high */
+[data-testid="auto-groups"] .ag-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+  cursor: pointer;
+}
+
+@media (max-width: 37.5rem) {
+  [data-testid="auto-groups"] .ag-actions > button,
+  [data-testid="auto-groups"] .ag-rule-actions > button {
+    flex: 1 1 100%;
+  }
+}
+
+/* the summary's links go to the fields: each is a full-height target */
+[data-testid="auto-groups"] .ff-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}

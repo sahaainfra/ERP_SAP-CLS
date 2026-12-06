@@ -1,0 +1,69 @@
+[data-testid="new-announcement"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-testid="new-announcement"] :is(button, select, textarea, input:not([type="checkbox"]):not([type="radio"])) {
+  min-height: var(--erp-target-min);
+  min-width: var(--erp-target-min);
+}
+
+[data-testid="new-announcement"] input:is([type="checkbox"], [type="radio"]) {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+/* the whole label is the target: at least 44 pixels high */
+[data-testid="new-announcement"] .na-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--erp-target-min);
+  cursor: pointer;
+}
+
+[data-testid="new-announcement"] .na-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-block: .5rem;
+}
+
+[data-testid="new-announcement"] .na-group > strong {
+  flex: 1 1 100%;
+}
+
+[data-testid="new-announcement"] .na-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+[data-testid="new-announcement"] .na-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block: .25rem;
+}
+
+[data-testid="new-announcement"] .na-option > input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* the buttons stay in the flow of the form: pinned to the bottom they would sit over the phone's keyboard */
+@media (max-width: 37.5rem) {
+  [data-testid="new-announcement"] .na-actions > button {
+    flex: 1 1 100%;
+  }
+}
+
+/* the summary's links go to the fields: each is a full-height target */
+[data-testid="new-announcement"] .ff-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--erp-target-min);
+}
