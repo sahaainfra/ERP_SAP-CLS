@@ -78,3 +78,56 @@ export async function hrRecruit(request, h, { candidates = true } = {}) {
   out.offer = offer.id;
   return out;
 }
+
+/** The joining checklist of P187: the offer of hrRecruit is approved, sent and accepted, the pre-joining details and the checks are entered by HR, the candidate joins and the employee is approved,
+ * which gives out the onboarding tasks. Returns the candidate and the employee. */
+export async function hrJoin(request, h, rec) {
+  const { c, u } = h;
+  const offer = await api(request, c, 'HRMGR', u.hr, 'get', `/hr/offers/${rec.offer}`);
+  await h.act('HRMGR', u.hr2, offer.instanceId);
+  await api(request, c, 'HRMGR', u.hr, 'post', `/hr/offers/${rec.offer}/send`, {});
+  await api(request, c, 'HRMGR', u.hr, 'post', `/hr/offers/${rec.offer}/accept`, { note: 'Accepted on the phone with HR' });
+  const id = rec.cand.selected;
+  await api(request, c, 'HRMGR', u.hr, 'put', `/hr/candidates/${id}/prejoining`, { firstName: 'Ramesh', lastName: 'Patil', gender: 'MALE', dob: '1990-03-11', contacts: [{ type: 'EMERGENCY', name: 'Sunita Patil', relation: 'Spouse', phone: '9876511199' }], statutory: { pan: 'ABCPP4321K', aadhaar: '123456780001' }, bank: { accountNo: '120045678901', ifsc: 'SBIN0001234', accountName: 'Ramesh Patil' } });
+  await api(request, c, 'HRMGR', u.hr, 'put', `/hr/candidates/${id}/checks`, { bgvStatus: 'CLEAR', medicalStatus: 'FIT' });
+  await api(request, c, 'HRMGR', u.hr, 'post', `/hr/candidates/${id}/join`, {});
+  const cand = await api(request, c, 'HRMGR', u.hr, 'get', `/hr/candidates/${id}`);
+  const emp = await api(request, c, 'HRMGR', u.hr, 'get', `/hr/employees/${cand.employeeId}`);
+  await h.act('HRMGR', u.hr2, emp.instanceId);
+  return { candidate: id, employee: cand.employeeId };
+}
+
+/** Deployment and attendance of P188-P200: a second project (River Bridge, with its own project manager) and site, the plan of the first site, three employees deployed there and approved by
+ * the project manager, a fourth sent and waiting, a crew with a supervisor and a member, a transfer of the supervisor to the bridge waiting for approval, a day and a night shift, and a policy draft. */
+export async function hrDeploy(request, h) {
+  const { c, u } = h;
+  u.pm2 = `${u.pm}2`;
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  const one = (sql, ...a) => Number(db.prepare(sql).run(...a).lastInsertRowid);
+  db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, u.pm2, 'Prerna Manager', '["PM"]', `${u.pm2}@example.com`);
+  const user = (name) => db.prepare('SELECT id FROM iam_users WHERE username = ?').get(name).id;
+  const p2 = one("INSERT INTO org_projects (company_id, code, name, type, status, created_by, source_type) VALUES (?, 'P2', 'River Bridge', 'BRIDGE', 'ACTIVE', 'e2e', 'e2e')", c);
+  const s2 = one("INSERT INTO org_sites (company_id, org_project_id, code, name, status, created_by, source_type) VALUES (?, ?, 'B1', 'Bridge Pier Yard', 'ACTIVE', 'e2e', 'e2e')", c, p2);
+  db.prepare("UPDATE org_sites SET status = 'ACTIVE' WHERE id = ?").run(h.site); // the board and the roster show active sites
+  for (const [p, name] of [[h.project, u.pm], [p2, u.pm2]]) db.prepare("INSERT INTO org_assignments (company_id, entity_type, entity_id, role, user_id, effective_from, applied, created_by, source_type) VALUES (?, 'PROJECT', ?, 'PROJECT_MANAGER', ?, '2026-01-01', 1, 'e2e', 'e2e')").run(c, p, user(name));
+  db.close();
+  const hr = (method, path, data) => api(request, c, 'HRMGR', u.hr, method, path, data);
+  await hr('put', '/hr/site-plans', { siteId: h.site, designationId: h.desig, planned: 4, validFrom: '2026-01-01' });
+  const people = [];
+  for (let i = 0; i < 4; i += 1) people.push((await h.active({ locationType: 'SITE', projectId: h.project, siteId: h.site })).id);
+  const deps = [];
+  for (const [i, p] of people.entries()) {
+    const d = await hr('post', '/hr/deployments', { personId: p, projectId: h.project, siteId: h.site, siteRole: i === 0 ? 'Foreman' : 'Site engineer', fromDate: dayIST(-3), isPrimary: true, submit: true });
+    if (i < 3) await h.act('PM', u.pm, d.workflowInstanceId);
+    deps.push(d.id);
+  }
+  const crew = await hr('post', '/hr/crews', { siteId: h.site, code: 'FIT-1', name: 'Fitters A', trade: 'Fitter', supervisorId: people[0] });
+  await hr('post', `/hr/crews/${crew.id}/members`, { personType: 'EMPLOYEE', personId: people[1], fromDate: dayIST(-1) });
+  const crew2 = await hr('post', '/hr/crews', { siteId: h.site, code: 'FIT-2', name: 'Fitters B', trade: 'Fitter' });
+  const trf = await hr('post', '/hr/transfers', { employeeId: people[0], toProjectId: p2, toSiteId: s2, siteRole: 'Bridge foreman', relieveDate: dayIST(5), joinDate: dayIST(7), reason: 'The bridge needs a foreman for the pier work', travelRequired: true, submit: true });
+  const gen = await hr('post', '/hr/att/shifts', { code: 'GEN', name: 'General day', startTime: '09:00', endTime: '18:00', breakMinutes: 60, graceMinutes: 10, halfDayHours: 4, fullDayHours: 8, otAfterHours: 9 });
+  const night = await hr('post', '/hr/att/shifts', { code: 'NIGHT', name: 'Night', startTime: '21:00', endTime: '06:00', breakMinutes: 30, graceMinutes: 10, halfDayHours: 4, fullDayHours: 8 });
+  const policy = await hr('post', '/hr/att/policies', { code: 'STD', name: 'Standard attendance', effectiveFrom: dayIST(1), rules: {}, submit: false });
+  return { p2, s2, people, deps, crew: crew.id, crew2: crew2.id, transfer: trf.id, shifts: { gen: gen.id, night: night.id }, policy: policy.id };
+}

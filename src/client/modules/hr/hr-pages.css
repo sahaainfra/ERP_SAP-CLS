@@ -13,3 +13,7 @@
 /* the quick filters and the List Report's generic context line: the line above the list already says them in words with Clear */
 .hr-cls [data-testid="list-context"] { display: none; }
 .hr-cls .hr-reason { margin: var(--erp-space-2) 0; }
+/* P186-P200: the deployment board's person cards and the reason and summary panels of the deployment, crew, transfer and attendance pages */
+.hr-cls :is(td, th) a { min-width: var(--erp-target-min); }
+.hr-cls .hr-card h4 a, .hr-cls dd a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.hr-cls .hr-back.hr-links { justify-content: flex-start; }
