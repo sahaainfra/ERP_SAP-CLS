@@ -88,6 +88,8 @@ test('FR-02 BR-01 duplicate decisions retain the draft on failure and reject a s
   await score.fill('');
   await compare.click();
   const dialog = page.getByTestId('mdu-dialog');
+  await expect(dialog.getByRole('group', { name: 'Record to keep' })).toBeVisible();
+  await expect(dialog.getByTestId('mdu-field').first().locator('td').first()).toHaveAttribute('data-label', /BP-/);
   const why = dialog.getByTestId('mdu-why');
   await expect(dialog.getByTestId('mdu-merge')).toBeDisabled();
   await why.fill('Cancelled reason from earlier review');

@@ -93,10 +93,14 @@ export default function DuplicatesPage() {
       <dialog ref={dlg} onClose={() => { setPair(null); setError(null); }} onCancel={(e) => { if (busy) e.preventDefault(); }} className="dialog dialog-wide" aria-labelledby="mdu-cmp" data-testid="mdu-dialog">
         {pair && <form onSubmit={decide} aria-busy={Boolean(busy)}>
           <h2 id="mdu-cmp">{t('duplicates.compareAnd', { code: pair.a.code ?? '', code2: pair.b.code ?? '' })}</h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('duplicates.sideBySide')}><table className="grid mdm-cmp"><thead><tr><th>{t('duplicates.field')}</th>{['a', 'b'].map((s) => <th key={s}><label className="check"><input type="radio" name="survivor" checked={survivor === s} disabled={pair.status !== 'OPEN' || !d.canMerge || dismissing || Boolean(busy)} onChange={() => setSurvivor(s)} data-testid={`mdu-keep-${s}`} />{' '}{t('duplicates.keep', { code: pair[s].code ?? '' })}</label></th>)}</tr></thead>
+          {pair.status === 'OPEN' && <fieldset className="mdm-survivor" disabled={!d.canMerge || dismissing || Boolean(busy)}>
+            <legend>{t('duplicates.recordToKeep')}</legend>
+            {['a', 'b'].map(s => <label className="check" key={s}><input type="radio" name="survivor" checked={survivor === s} onChange={() => setSurvivor(s)} data-testid={`mdu-keep-${s}`} /> {t('duplicates.keep', { code: pair[s].code })}</label>)}
+          </fieldset>}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('duplicates.sideBySide')}><table className="grid mdm-cmp"><thead><tr><th>{t('duplicates.field')}</th><th scope="col">{pair.a.code}</th><th scope="col">{pair.b.code}</th></tr></thead>
             <tbody>
-              <tr><th scope="row">{t('duplicates.qualityScore')}</th><td>{pair.a.dqScore}</td><td>{pair.b.dqScore}</td></tr>
-              {pair.fields.map((x) => { const same = (pair.a.data[x.key] ?? '') === (pair.b.data[x.key] ?? ''); return <tr key={x.key} className={same ? '' : 'mdm-diff'} data-testid="mdu-field"><th scope="row">{x.label}{!same && <span className="sr-only">{' '}{t('duplicates.different')}</span>}</th><td>{pair.a.data[x.key] ?? '—'}</td><td>{pair.b.data[x.key] ?? '—'}</td></tr>; })}
+              <tr><th scope="row">{t('duplicates.qualityScore')}</th><td data-label={pair.a.code}>{pair.a.dqScore}</td><td data-label={pair.b.code}>{pair.b.dqScore}</td></tr>
+              {pair.fields.map((x) => { const same = (pair.a.data[x.key] ?? '') === (pair.b.data[x.key] ?? ''); return <tr key={x.key} className={same ? '' : 'mdm-diff'} data-testid="mdu-field"><th scope="row">{x.label}{!same && <span className="sr-only">{' '}{t('duplicates.different')}</span>}</th><td data-label={pair.a.code}>{pair.a.data[x.key] ?? '—'}</td><td data-label={pair.b.code}>{pair.b.data[x.key] ?? '—'}</td></tr>; })}
             </tbody></table></div>
           {pair.status === 'OPEN' && d.canMerge ? <>
             {dismissing ? <Field label={t('duplicates.dismissReason')} name="reason" error={error}>

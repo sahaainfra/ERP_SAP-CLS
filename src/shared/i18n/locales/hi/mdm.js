@@ -276,6 +276,7 @@ export default {
   "duplicates.compare": "तुलना",
   "duplicates.compareAnd": "{code} और {code2} की तुलना करें",
   "duplicates.field": "क्षेत्र",
+  "duplicates.recordToKeep": "बनाए रखने वाला रिकॉर्ड",
   "duplicates.keep": "{code} रखें",
   "duplicates.qualityScore": "गुणवत्ता अंक",
   "duplicates.different": "(भिन्न)",

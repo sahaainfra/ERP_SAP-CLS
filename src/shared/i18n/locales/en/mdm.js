@@ -276,6 +276,7 @@ export default {
   "duplicates.compare": "Compare",
   "duplicates.compareAnd": "Compare {code} and {code2}",
   "duplicates.field": "Field",
+  "duplicates.recordToKeep": "Record to keep",
   "duplicates.keep": "Keep {code}",
   "duplicates.qualityScore": "Quality score",
   "duplicates.different": "(different)",
