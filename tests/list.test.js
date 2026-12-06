@@ -114,3 +114,17 @@ test('an address carries list filters (a widget drill-down) and replays as the s
   assert.deepEqual(filtersFromSearch('?filter[a]=1&filter[a]=2'), [{ key: 'a', op: 'eq', value: '2' }], 'the later one replaces the earlier');
   assert.deepEqual(filtersFromSearch('?filter[note][empty]=1'), [{ key: 'note', op: 'empty', value: '' }]);
 });
+
+test('a list with address state writes its search, sort, page, size and filters and reads them back, keeping the page\'s other parameters (P159)', async () => {
+  const { writeListAddress, listFromSearch, filtersFromSearch: back } = await import('../src/client/platform/list/state.js');
+  const state = { q: ' cement ', sort: '-code', page: 3, pageSize: 50, filters: [{ key: 'status', op: 'in', value: 'ACTIVE,INACTIVE' }, { key: 'type', op: 'eq', value: '' }] };
+  const out = writeListAddress('?category=7&page=9&filter[old]=1', state, { sort: 'code', pageSize: 25 });
+  const p = new URLSearchParams(out);
+  assert.equal(p.get('category'), '7');
+  assert.equal(p.get('filter[old]'), null);
+  assert.deepEqual(listFromSearch(`?${out}`), { q: 'cement', sort: '-code', page: 3, pageSize: 50 });
+  assert.deepEqual(back(`?${out}`), [{ key: 'status', op: 'in', value: 'ACTIVE,INACTIVE' }]);
+  // the defaults are left out, and nonsense in the address is ignored
+  assert.equal(writeListAddress('', { q: '', sort: 'code', page: 1, pageSize: 25, filters: [] }, { sort: 'code', pageSize: 25 }), '');
+  assert.deepEqual(listFromSearch('?page=-2&pageSize=7'), {});
+});

@@ -1,0 +1,9 @@
+/* Item (P160): 44px targets for the link back and the actions; action forms one column, the summary across. */
+.it-page .it-back a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.it-page .it-form :is(input, select, textarea, .btn) { min-height: var(--erp-target-min); }
+.it-page .it-form { flex: 1 1 100%; }
+.it-page .it-form .ff-summary a { display: inline-flex; min-height: var(--erp-target-min); }
+.it-page .it-done { flex: 1 1 100%; margin: 0; }
+@media (max-width: 37.5rem) {
+  .it-page .it-form .actions .btn { flex: 1 1 100%; }
+}

@@ -111,3 +111,33 @@ export function describeFilters(filters, columns) {
   };
   return filters.map((f) => `${label(f.key)} ${OPERATOR_LABELS[f.op] ?? f.op}${NO_VALUE.has(f.op) ? '' : ` ${value(f)}`}`);
 }
+
+/**
+ * A list's own place in the address (opt-in, `address` on ListReport): search, sort, page, page size and the person's filters, so a reload, a shared link or Back from a record
+ * opens the list as it was. Other parameters of the page are kept. `listFromSearch` reads them back; filters come from `filtersFromSearch`.
+ */
+export function writeListAddress(search, { q = '', sort = '', page = 1, pageSize = 25, filters = [] }, defaults = {}) {
+  const p = new URLSearchParams(search ?? '');
+  for (const k of [...p.keys()]) if (['q', 'sort', 'page', 'pageSize'].includes(k) || /^filter\[/.test(k)) p.delete(k);
+  if (q.trim()) p.set('q', q.trim());
+  if (sort && sort !== (defaults.sort ?? '')) p.set('sort', sort);
+  if (page > 1) p.set('page', String(page));
+  if (pageSize !== (defaults.pageSize ?? 25)) p.set('pageSize', String(pageSize));
+  for (const f of filters) {
+    if (!f.key || !f.op) continue;
+    if (!NO_VALUE.has(f.op) && (f.value === '' || f.value === undefined || f.value === null)) continue;
+    p.set(f.op === 'eq' ? `filter[${f.key}]` : `filter[${f.key}][${f.op}]`, NO_VALUE.has(f.op) ? '1' : String(f.value));
+  }
+  return p.toString();
+}
+export function listFromSearch(search) {
+  const p = new URLSearchParams(search ?? '');
+  const out = {};
+  if (p.get('q')) out.q = p.get('q');
+  if (p.get('sort')) out.sort = p.get('sort');
+  const page = Number(p.get('page'));
+  if (Number.isInteger(page) && page > 1) out.page = page;
+  const size = Number(p.get('pageSize'));
+  if (PAGE_SIZES.includes(size)) out.pageSize = size;
+  return out;
+}

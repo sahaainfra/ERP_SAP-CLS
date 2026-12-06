@@ -272,3 +272,38 @@ test('the common list accepts every filter a master declares (TDS form purpose, 
   assert.throws(() => parseCommonList({ periodKind: 'WEEK' }));
   assert.throws(() => parseCommonList({ somethingElse: 'X' }));
 });
+
+test('P158 the Lookup List Manager saves with the versions it read: someone else\'s change in between is a conflict and nothing is saved; a retry with the same key saves once', async () => {
+  const api = await startApi();
+  opened.push(api);
+  await setupCompany(api);
+  user(api, 'sys1', ['SYSADM']); user(api, 'sys2', ['SYSADM']); user(api, 'acc1', ['ACCMGR']);
+  const sys2 = as('SYSADM', 'sys2');
+  const read = async () => (await api.call('GET', `${M}/lookup-lists/WEATHER?all=true&lang=en`, sys)).json.data.rows;
+  const rows = await read();
+  const seen = Object.fromEntries(rows.map((r) => [r.code, `${r.id}:${r.rowVersion}`]));
+  const values = rows.map((r, i) => ({ code: r.code, labelEn: r.labelEn, labelHi: r.labelHi, sortOrder: (i + 1) * 10, active: r.active }));
+  // the second administrator renames the first value
+  const theirs = await api.call('PUT', `${M}/lookup-lists/WEATHER`, { ...sys2, headers: key('l2'), body: { values: values.map((v, i) => (i === 0 ? { ...v, labelEn: `${v.labelEn} (site)` } : v)), reason: 'Site wording for the first value' } });
+  assert.equal(theirs.status, 200, JSON.stringify(theirs.json));
+  // the first, from what they read before: refused, and the list is as the second left it
+  const mine = await api.call('PUT', `${M}/lookup-lists/WEATHER`, { ...sys, headers: key('l1'), body: { values: [...values, { code: 'DUST', labelEn: 'Dust storm' }], reason: 'Dust storms stop work', seen } });
+  assert.equal(mine.status, 409, JSON.stringify(mine.json));
+  assert.match(mine.json.error.message, new RegExp(rows[0].code));
+  const after1 = await read();
+  assert.equal(after1.some((r) => r.code === 'DUST'), false);
+  assert.match(after1[0].labelEn, /\(site\)$/);
+  // read again and send: saved; the same body and key again changes nothing more
+  const seen2 = Object.fromEntries(after1.map((r) => [r.code, `${r.id}:${r.rowVersion}`]));
+  const body = { values: [...after1.map((r, i) => ({ code: r.code, labelEn: r.labelEn, labelHi: r.labelHi, sortOrder: (i + 1) * 10, active: r.active })), { code: 'DUST', labelEn: 'Dust storm' }], reason: 'Dust storms stop work', seen: seen2 };
+  const headers = key('same');
+  const first = await api.call('PUT', `${M}/lookup-lists/WEATHER`, { ...sys, headers, body });
+  assert.equal(first.status, 200, JSON.stringify(first.json));
+  assert.equal(first.json.data.added, 1);
+  const again = await api.call('PUT', `${M}/lookup-lists/WEATHER`, { ...sys, headers, body });
+  assert.equal(again.status, 200);
+  assert.equal((await read()).filter((r) => r.code === 'DUST').length, 1);
+  // a reader without the right is refused
+  const denied = await api.call('PUT', `${M}/lookup-lists/WEATHER`, { ...acc, headers: key('a'), body: { values: [], reason: 'Not mine to change' } });
+  assert.equal(denied.status, 403);
+});

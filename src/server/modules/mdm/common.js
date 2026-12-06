@@ -483,8 +483,9 @@ export function createCommonService({ db, flags = null }) {
       const rows = db.prepare(`SELECT t.* FROM mdm_lookups t WHERE ${where.join(' AND ')} AND t.list_code = ? ${all ? '' : 'AND t.active = 1'} ORDER BY t.sort_order, t.code`).all(...args, code);
       return { list: code, language: hi ? 'hi' : 'en', rows: rows.map((r) => ({ ...view(COMMON.lookups, r), label: hi && r.label_hi ? r.label_hi : r.label_en })) };
     },
-    /** The Lookup List Manager saves a whole list at once: new values are added, changed ones updated, values not sent are made inactive (never deleted: old records keep their code). */
-    save(actor, listCode, { values, reason }) {
+    /** The Lookup List Manager saves a whole list at once: new values are added, changed ones updated, values not sent are made inactive (never deleted: old records keep their code). With `seen` (code →
+     * "id:row version" as read; a system value changed by a company becomes a new row, so the id counts too) a list changed by someone else in between is refused with a conflict. */
+    save(actor, listCode, { values, reason, seen: read }) {
       if (!may(actor, 'mdm.lookup.edit')) throw forbidden('You may not change lookup lists (permission mdm.lookup.edit).');
       const code = listCode.toUpperCase().replace(/-/g, '_');
       if (!refExists(actor.companyId, 'lookup-lists', code)) throw notFound(`There is no lookup list ${code}.`);
@@ -492,6 +493,12 @@ export function createCommonService({ db, flags = null }) {
       for (const v of values) { const c = String(v.code ?? '').trim().toUpperCase(); if (seen.has(c)) throw badRequest(`${c} is in the list twice.`, [{ field: 'values', message: `${c} twice` }]); seen.add(c); }
       return transaction(db, () => {
         const current = lookups.values(actor, code, { all: true }).rows;
+        // the versions the page read (optional): a value changed, added or removed by someone else since then is a conflict, not overwritten
+        if (read) {
+          const moved = current.filter((x) => read[x.code] !== `${x.id}:${x.rowVersion}`).map((x) => x.code);
+          const gone = Object.keys(read).filter((k) => !current.some((x) => x.code === k));
+          if (moved.length || gone.length) throw conflict(`Someone else changed this list since you opened it (${[...moved, ...gone].slice(0, 5).join(', ')}). Your edits are kept: reload the list to see theirs, then make your changes again.`);
+        }
         let added = 0; let changed = 0; let ended = 0;
         values.forEach((v, i) => {
           const data = { listCode: code, code: v.code, labelEn: v.labelEn, labelHi: v.labelHi ?? null, sortOrder: v.sortOrder ?? (i + 1) * 10, active: v.active !== false };
