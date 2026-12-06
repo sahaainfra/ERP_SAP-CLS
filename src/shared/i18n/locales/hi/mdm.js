@@ -917,4 +917,9 @@ export default {
   "commonMaster.discardTitle": "आपने जो दर्ज किया उसे छोड़ दें?",
   "commonMaster.discard": "छोड़ें",
   "commonMaster.keepEditing": "संपादन जारी रखें",
+  "commonMaster.sumSearch": "खोज “{q}”",
+  "commonMaster.filters": "फ़िल्टर",
+  "commonMaster.noFilters": "कोई नहीं",
+  "commonMaster.staleOther": "इन फ़िल्टर के लिए ताज़ा नहीं हो सका; नीचे की पंक्तियाँ बदलाव से पहले {at} IST पर लाई गई थीं।",
+  "commonMaster.exportCountOne": "{total} पंक्ति निर्यात करें (CSV)",
 };
