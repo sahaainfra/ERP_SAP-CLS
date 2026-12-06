@@ -1,0 +1,11 @@
+/* Business Partners (P169): quick filters in a sheet that folds on a phone, side by side on a wider screen; the List Report's own controls (chips, menus, pager, row links) at 44 px on this page. */
+.bp-page .bp-sheet > summary { display: flex; align-items: center; min-height: var(--erp-target-min); cursor: pointer; font: var(--erp-type-label); overflow-wrap: anywhere; }
+.bp-page .bp-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+.bp-page .bp-filters > .field { flex: 1 1 12rem; margin: 0; }
+.bp-page .check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.bp-page .bp-said { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); margin: var(--erp-space-2) 0; overflow-wrap: anywhere; }
+.bp-page :is(button, select, input:not([type=checkbox]):not([type=radio]), summary) { min-height: var(--erp-target-min); min-width: var(--erp-target-min); }
+.bp-page :is(td, th) a, .bp-page .bp-links a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.bp-page .bp-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--erp-space-2); }
+/* the quick filters are this page's only context filters, and the line above the list says them in words with Clear: the List Report's generic context line would repeat them with a raw date */
+.bp-page [data-testid="list-context"] { display: none; }

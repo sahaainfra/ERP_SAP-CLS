@@ -24,5 +24,5 @@ export async function analysesCompany(request, code) {
     const task = (await api(request, c, 'DIR', u.dir, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === a.instanceId);
     await api(request, c, 'DIR', u.dir, 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'checked the components' });
   };
-  return { c, u, it, analysis, release };
+  return { c, u, it, lines, analysis, release };
 }

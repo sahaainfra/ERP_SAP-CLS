@@ -1,0 +1,6 @@
+/* Rate Change Impact (P168): 44px targets; the table scrolls within its region. */
+.ri-page :is(input, select, .btn) { min-height: var(--erp-target-min); }
+.ri-page .btn-small { min-width: var(--erp-target-min); }
+.ri-page a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.ri-page .table-wrap { max-width: 100%; overflow-x: auto; }
+.ri-page .actions-row { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
