@@ -1396,3 +1396,23 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
 - *Consequences.*
   - **No change by default:** nothing changes for an installation until both settings are configured; the route answers 404 until then.
   - **Before a listing:** the owner chooses the package name, creates the upload key (Play App Signing), puts both fingerprints in the configuration, and reviews the Play listing and data-safety form.
+
+## UI v3 parts ported from the closed PR #8 (owner: "close both and port the useful parts in a new PR", 2026-12-06)
+- **ADR-827 The text size is a choice of the device, kept with the appearance and applied by scaling the type tokens.** PR #8 (the
+  first UI v3 layer) had a text-size setting; main's layer (166.2) did not (D-665). It is ported into `platform/design/appearance.js`
+  (`textSize`: s, m, l, xl; `<html data-text-size>`), chosen in the account menu, and kept in this browser only, not with the person's
+  saved preferences: site teams read phones in sunlight, and the same person may want normal text at a desk. No server change.
+  `src/client/text-size.css` scales the generated type tokens, the density's table text and the root size (for rem) by one factor.
+  Normal (M) leaves every token exactly as generated, so the default look is unchanged. PR #8's own token values (an older type scale)
+  were not taken. On a touch screen at size S, inputs keep 16 px so phones do not zoom on focus. `tests/text-size.test.js` keeps the
+  scaled block in step with `design-tokens.css`.
+- **ADR-828 Missing card labels are filled from the column header; labels written by the page win.** Main already shows every table
+  as cards below 640 px through CSS, naming each value with `data-label`. Tables written before that leave some cells unnamed.
+  `platform/design/tableLabels.js` (from PR #8's `responsiveTables.js`) watches the page and gives a `td` without `data-label` the name
+  of its column. It never changes a label the page wrote (often translated or shorter), skips row headers, cells spanning columns,
+  tables with more than one header row and tables under `data-no-cards`, and it does not decide which tables become cards (the CSS does).
+- **ADR-829 The UI v3 standard is main's, not PR #8's.** `docs/erp/UI_V3_DESIGN_AND_MOBILE_STANDARD.md` keeps PR #8's page patterns,
+  phone checklist M-01…M-10, desktop rules and evidence list, rewritten for main's components and checks. PR #8's own look is left
+  out: the navy band, the amber main action, and the light menu with a blue pill. So is its home page. PR #8 was closed unmerged: it
+  shared no history with main, conflicted in about 85 of its 97 files, and would have put a second look on every page. Its date fix
+  (D-663 of that branch) was already superseded by `shared/dates.js`.

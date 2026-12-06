@@ -1,0 +1,45 @@
+/*
+ * Text size of this device (S / M / L / XL), chosen in the account menu and kept in this browser (platform/design/appearance.js
+ * sets <html data-text-size>). It scales the type tokens of design-tokens.css by one factor; line heights are unitless, so they
+ * follow; the density's table text and the root size (for rem) scale with them. Normal (M) is not listed: the tokens stay exactly as generated. Ported from the first UI v3 layer (closed PR #8) onto
+ * the type scale of part 166.2; the sizes below repeat the generated tokens, so regenerate this block if the type scale changes
+ * (scripts/build_tokens.mjs) — tests/text-size.test.js checks that they agree.
+ */
+:root[data-text-size='s'] { --erp-text-scale: 0.9; }
+:root[data-text-size='l'] { --erp-text-scale: 1.125; }
+:root[data-text-size='xl'] { --erp-text-scale: 1.25; }
+:root:is([data-text-size='s'], [data-text-size='l'], [data-text-size='xl']) {
+  --erp-density-font-size: calc(14px * var(--erp-text-scale));
+  --erp-type-caption: 400 calc(12px * var(--erp-text-scale))/1.3333 var(--erp-font-sans);
+  --erp-font-size-caption: calc(12px * var(--erp-text-scale));
+  --erp-type-body-sm: 400 calc(13px * var(--erp-text-scale))/1.3846 var(--erp-font-sans);
+  --erp-font-size-body-sm: calc(13px * var(--erp-text-scale));
+  --erp-type-body: 400 calc(14px * var(--erp-text-scale))/1.4286 var(--erp-font-sans);
+  --erp-font-size-body: calc(14px * var(--erp-text-scale));
+  --erp-type-body-lg: 400 calc(16px * var(--erp-text-scale))/1.5 var(--erp-font-sans);
+  --erp-font-size-body-lg: calc(16px * var(--erp-text-scale));
+  --erp-type-label: 500 calc(13px * var(--erp-text-scale))/1.3846 var(--erp-font-sans);
+  --erp-font-size-label: calc(13px * var(--erp-text-scale));
+  --erp-type-title-sm: 600 calc(15px * var(--erp-text-scale))/1.3333 var(--erp-font-sans);
+  --erp-font-size-title-sm: calc(15px * var(--erp-text-scale));
+  --erp-type-title: 600 calc(18px * var(--erp-text-scale))/1.3333 var(--erp-font-sans);
+  --erp-font-size-title: calc(18px * var(--erp-text-scale));
+  --erp-type-page-title: 600 calc(clamp(19px, calc(19px + 3 * (100vw - 360px) / 920), 22px) * var(--erp-text-scale))/1.2727 var(--erp-font-sans);
+  --erp-font-size-page-title: calc(clamp(19px, calc(19px + 3 * (100vw - 360px) / 920), 22px) * var(--erp-text-scale));
+  --erp-type-kpi: 600 calc(clamp(22px, calc(22px + 6 * (100vw - 360px) / 920), 28px) * var(--erp-text-scale))/1.1429 var(--erp-font-sans);
+  --erp-font-size-kpi: calc(clamp(22px, calc(22px + 6 * (100vw - 360px) / 920), 28px) * var(--erp-text-scale));
+  --erp-type-kpi-hero: 600 calc(clamp(26px, calc(26px + 10 * (100vw - 360px) / 920), 36px) * var(--erp-text-scale))/1.1111 var(--erp-font-sans);
+  --erp-font-size-kpi-hero: calc(clamp(26px, calc(26px + 10 * (100vw - 360px) / 920), 36px) * var(--erp-text-scale));
+  --erp-type-display: 600 calc(clamp(24px, calc(24px + 8 * (100vw - 360px) / 920), 32px) * var(--erp-text-scale))/1.25 var(--erp-font-sans);
+  --erp-font-size-display: calc(clamp(24px, calc(24px + 8 * (100vw - 360px) / 920), 32px) * var(--erp-text-scale));
+}
+/* the table cells of each density (design-tokens.css [data-density]) */
+:root[data-density='compact']:is([data-text-size='s'], [data-text-size='l'], [data-text-size='xl']) {
+  --erp-density-font-size: calc(13px * var(--erp-text-scale));
+}
+/* sizes written in rem follow too, as with the browser's own text setting (which e2e/ui-v3.spec.js T-04 checks at 125 %) */
+:root:is([data-text-size='s'], [data-text-size='l'], [data-text-size='xl']) { font-size: calc(100% * var(--erp-text-scale)); }
+/* On a touch screen the inputs keep 16 px (body-lg) even with small text: below it, phones zoom the page on focus. */
+@media (pointer: coarse) {
+  :root[data-text-size='s'] { font-size: 100%; --erp-type-body-lg: 400 1rem/1.5 var(--erp-font-sans); --erp-font-size-body-lg: 1rem; }
+}

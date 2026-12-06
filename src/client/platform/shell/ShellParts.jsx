@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../design/Icon.jsx';
-import { LANGUAGES, THEMES } from '../design/appearance.js';
+import { LANGUAGES, TEXT_SIZES, THEMES, applyAppearance, storedAppearance } from '../design/appearance.js';
 import { breadcrumbs, entryFor, groupHolds } from './nav.js';
 import { useFavouriteActions, useFavourites, useFlagOn } from './api.js';
 import { useToast } from '../feedback/Feedback.jsx';
@@ -134,11 +134,15 @@ export function Bell({ count, to, go }) {
   );
 }
 
+const applyTextSize = (textSize) => { applyAppearance({ textSize }); return textSize; };
+
 export function UserMenu({ name, theme, setTheme, language, setLanguage, profileRoute, go, onSignOut, deviceMenu = null }) {
   const teluguOn = useFlagOn('ff.field.p16603');
   const t = useT('shell');
   const tc = useT('common');
   const { open, setOpen, box, button } = usePopover();
+  // the text size is this device's choice (not saved with the person's preferences): it applies at once
+  const [textSize, setTextSize] = useState(() => storedAppearance().textSize);
   return (
     <span className="sh-menu" ref={box}>
       <button type="button" ref={button} className="sh-user" aria-haspopup="menu" aria-expanded={open} aria-label={t('account.menuFor', { name })} onClick={() => setOpen(!open)} data-testid="user-menu">
@@ -152,6 +156,9 @@ export function UserMenu({ name, theme, setTheme, language, setLanguage, profile
           </label>
           <label className="shell-field"><span>{t('account.theme')}</span>
             <select value={theme} onChange={(e) => setTheme(e.target.value)}>{THEMES.map((th) => <option key={th} value={th}>{tc(`theme.${th}`)}</option>)}</select>
+          </label>
+          <label className="shell-field"><span>{t('account.textSize')}</span>
+            <select value={textSize} onChange={(e) => setTextSize(applyTextSize(e.target.value))} data-testid="text-size">{TEXT_SIZES.map((v) => <option key={v} value={v}>{t(`account.textSize.${v}`)}</option>)}</select>
           </label>
           {deviceMenu}
           {onSignOut && <button type="button" role="menuitem" className="btn btn-small" onClick={() => { setOpen(false); onSignOut(); }}>{t('account.signOut')}</button>}

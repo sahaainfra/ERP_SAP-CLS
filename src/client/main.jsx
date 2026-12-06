@@ -14,6 +14,7 @@ import './design-tokens.css';
 import './styles.css';
 import './ui-v3.css'; // the UI v3 page patterns (part 166.2)
 import './field-v3.css'; // the mobile site app (part 166.3)
+import './text-size.css'; // the text size of this device (S / M / L / XL), after the layers that use the type tokens
 import './modules/core/index.js'; // each module registers its pages with the shell
 import './modules/iam/index.js';
 import './modules/ui/index.js';
@@ -49,6 +50,7 @@ import { initAuth, signedInUser } from './platform/api/index.js';
 import { loadLanguage, translate } from './platform/i18n/index.js';
 import { findRoute } from './platform/shell/registry.js';
 import { storedAppearance } from './platform/design/appearance.js';
+import { installTableLabels } from './platform/design/tableLabels.js';
 import { installPrintLogging } from './platform/audit/index.js';
 import { createQueryClient } from './platform/query/client.js';
 import { primeShellFlags } from './platform/shell/api.js';
@@ -58,6 +60,7 @@ import App from './App.jsx';
 // the address the person opened, before the shell replaces '/' with its first page: a saved start page applies only then
 window.__erpBooted = true; // every script of the shell arrived: public/boot-guard.js leaves the page alone (part 166.4)
 window.__erpOpenedAt = window.location.pathname;
+installTableLabels(); // a table cell without data-label takes its column's name, so phone cards name every value
 if (['/portal', '/portal/'].includes(window.location.pathname)) {
   const invitationToken = new URLSearchParams(window.location.hash.slice(1)).get('invite');
   if (invitationToken) window.history.replaceState(null, '', window.location.pathname);
