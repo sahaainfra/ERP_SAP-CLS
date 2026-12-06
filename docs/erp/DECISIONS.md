@@ -1405,7 +1405,7 @@ The server needs `max_locks_per_transaction` ≥ 1024, because the schema is cre
   `src/client/text-size.css` scales the generated type tokens, the density's table text and the root size (for rem) by one factor.
   Normal (M) leaves every token exactly as generated, so the default look is unchanged. PR #8's own token values (an older type scale)
   were not taken. On a touch screen at size S, inputs keep 16 px so phones do not zoom on focus. `tests/text-size.test.js` keeps the
-  scaled block in step with `design-tokens.css`.
+  scaled block in step with `design-tokens.css`. The look at L and XL was approved by the owner on 2026-12-06.
 - **ADR-828 Missing card labels are filled from the column header; labels written by the page win.** Main already shows every table
   as cards below 640 px through CSS, naming each value with `data-label`. Tables written before that leave some cells unnamed.
   `platform/design/tableLabels.js` (from PR #8's `responsiveTables.js`) watches the page and gives a `td` without `data-label` the name

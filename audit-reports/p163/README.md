@@ -40,4 +40,4 @@ The baseline was captured as PROCMGR at `e40d3d5a`. Overflow, targets and axe we
 | Restricted role | SE `p163-se` | on | No rows (no `mdm.item.migrate`) | Pass |
 | Three sizes, menu entry | PROCMGR | on | Clean; menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.

@@ -46,4 +46,4 @@ The baseline was captured as PROCMGR at `66837834`. Findings:
 | Restricted role | SE `p160-se` | on | Item shown, no actions | Pass |
 | Three sizes, menu entry and direct link | PROCMGR | on | Clean (also the form with errors); menu link present | Pass |
 
-Visual approval: pending.
+Visual approval: approved by the page owner on 2026-12-06.
