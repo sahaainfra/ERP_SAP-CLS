@@ -1,3 +1,4 @@
+import { SOR_COLUMNS } from '../../../shared/sor-import.js';
 import { lookupRegistry } from '../../platform/lookups/index.js';
 import { registerImportType } from '../eng/excel.js';
 import { PRICE_BASES, ratesOf } from './rates.js';
@@ -40,14 +41,7 @@ registerImportType({
   code: 'MDM_SOR_ITEM', label: 'Schedule of rates items (DSR / SOR)', module: 'master data',
   description: 'Each row is an item of a schedule of rates (CPWD DSR, state PWD or client SOR) added to the draft edition of the book named in the row; an item already in it is replaced. Put the edition in use afterwards.',
   permission: 'mdm.rate.edit', exportPermission: 'mdm.analyse.view', onExisting: ['ERROR'], chunked: false,
-  columns: [
-    { key: 'bookCode', label: 'Book code', type: 'text', required: true, maxLength: 20 },
-    { key: 'itemCode', label: 'Item code', type: 'text', required: true, maxLength: 30 },
-    { key: 'parentCode', label: 'Parent item code', type: 'text', maxLength: 30 },
-    { key: 'description', label: 'Description', type: 'text', required: true, maxLength: 2000 },
-    { key: 'uom', label: 'Unit', type: 'text', maxLength: 10 },
-    { key: 'rate', label: 'Rate', type: 'text', maxLength: 20, help: 'Empty for a heading' },
-  ],
+  columns: SOR_COLUMNS,
   keys: ['bookCode', 'itemCode'],
   findExisting: () => null,
   validateRow(ctx, row) {

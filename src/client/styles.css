@@ -1487,3 +1487,13 @@ label.btn { position: relative; overflow: hidden; }
   :is([data-testid="alert-rules"], [data-testid="rule-builder"], [data-testid="doc-register"]) :is(.btn, select, input:not([type="checkbox"]), textarea, a) { min-height: var(--erp-target-min); }
   :is([data-testid="alert-rules"], [data-testid="rule-builder"], [data-testid="doc-register"]) a { display: inline-flex; align-items: center; }
 }
+
+@media (pointer: coarse) {
+  :is([data-testid="mdm-dashboard"], [data-testid="mdm-requests"]) :is(.btn, select, .mdm-list a, th a) {
+    min-height: var(--erp-target-min);
+  }
+  :is([data-testid="mdm-dashboard"], [data-testid="mdm-requests"]) :is(.mdm-list a, th a) {
+    display: inline-flex;
+    align-items: center;
+  }
+}

@@ -1,5 +1,10 @@
 // हिन्दी text of the area `mdm` (audit AUD-DEF-016: the mdm screens).
 export default {
+  "masterDataGovernance.scopeAsOf": "वर्तमान कंपनी · {time} तक",
+  "changeRequests.waitingGroup": "प्रतीक्षारत या लौटाए गए",
+  "changeRequests.fixLength": "कम से कम 10 अक्षर लिखें या सुधार खाली छोड़ें।",
+  "changeRequests.showing": "{total} मिलते-जुलते अनुरोधों में से {count} दिखाए जा रहे हैं।",
+  "changeRequests.reasonLength": "वापसी का कारण (कम से कम 5 अक्षर)",
   "masterDataGovernance.everyChangeOfA": "शासित मास्टर का हर बदलाव उसका स्टीवर्ड अनुमोदित करता है (और विक्रेताओं व ग्राहकों के लिए लेखा प्रबंधक भी)। लक्ष्य गुणवत्ता अंक: {target}",
   "masterDataGovernance.stewards": "स्टीवर्ड:",
   "masterDataGovernance.waitingForMe": "मेरी प्रतीक्षा में",

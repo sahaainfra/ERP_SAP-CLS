@@ -317,10 +317,14 @@ export function createMdmService({ db }) {
       if (view === 'mine') { where.push('lower(requested_by) = lower(?)'); args.push(actor.user); }
       else if (view === 'review') { const mine = masterTypes.list().filter((t) => isSteward(actor, t.type)).map((t) => t.type); if (!mine.length && !anywhere(actor, 'mdm.governance.view')) return { rows: [], counts: {} }; if (mine.length) { where.push(`master_type IN (${mine.map(() => '?').join(',')})`); args.push(...mine); } where.push("request_status IN ('PENDING', 'RETURNED')"); }
       else if (!anywhere(actor, 'mdm.governance.view')) throw forbidden('You may not see all change requests (permission mdm.governance.view).');
-      if (status) { where.push('request_status = ?'); args.push(status); }
+      if (status === 'WAITING') where.push("request_status IN ('PENDING', 'RETURNED')");
+      else if (status) { where.push('request_status = ?'); args.push(status); }
       if (type) { where.push('master_type = ?'); args.push(type); }
       const rows = db.prepare(`SELECT * FROM mdm_change_requests WHERE ${where.join(' AND ')} ORDER BY CASE request_status WHEN 'PENDING' THEN 0 WHEN 'RETURNED' THEN 1 ELSE 2 END, created_at LIMIT 500`).all(...args).map((c) => crView(actor, c));
-      const counts = {}; for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
+      const counts = rows.length < 500 ? rows.reduce((out, row) => {
+        out[row.status] = (out[row.status] ?? 0) + 1;
+        return out;
+      }, {}) : Object.fromEntries(db.prepare(`SELECT request_status, COUNT(*) AS n FROM mdm_change_requests WHERE ${where.join(' AND ')} GROUP BY request_status`).all(...args).map(row => [row.request_status, row.n]));
       return { rows, counts };
     },
     get(actor, id) {
@@ -559,20 +563,22 @@ export function createMdmService({ db }) {
   function dashboard(actor) {
     need(actor, 'mdm.governance.view', 'see the master data dashboard');
     const q = quality.summary(actor);
+    const asOf = new Date();
+    const since = new Date(asOf.getTime() - 30 * 86_400_000).toISOString();
     const masters = masterTypes.list().map((t) => {
       const counts = Object.fromEntries(db.prepare('SELECT record_status AS s, COUNT(*) AS n FROM mdm_records WHERE company_id = ? AND master_type = ? AND is_active = 1 GROUP BY record_status').all(actor.companyId, t.type).map((r) => [r.s, r.n]));
       const pending = db.prepare("SELECT COUNT(*) AS n, MIN(created_at) AS oldest FROM mdm_change_requests WHERE company_id = ? AND master_type = ? AND request_status IN ('PENDING', 'RETURNED') AND is_active = 1").get(actor.companyId, t.type);
       const dups = db.prepare("SELECT COUNT(*) AS n FROM mdm_duplicates WHERE company_id = ? AND master_type = ? AND duplicate_status = 'OPEN' AND is_active = 1").get(actor.companyId, t.type).n;
       const qs = q.rows.find((r) => r.type === t.type);
-      const last30 = db.prepare("SELECT COUNT(*) AS n FROM mdm_change_requests WHERE company_id = ? AND master_type = ? AND created_at >= ? AND is_active = 1").get(actor.companyId, t.type, new Date(Date.now() - 30 * 86_400_000).toISOString()).n;
+      const last30 = db.prepare("SELECT COUNT(*) AS n FROM mdm_change_requests WHERE company_id = ? AND master_type = ? AND created_at BETWEEN ? AND ? AND is_active = 1").get(actor.companyId, t.type, since, asOf.toISOString()).n;
       return { type: t.type, label: t.label, active: counts.ACTIVE ?? 0, inactive: counts.INACTIVE ?? 0, submitted: counts.SUBMITTED ?? 0, merged: counts.MERGED ?? 0, pending: pending.n, oldestPendingHours: pending.oldest ? Math.floor((Date.now() - Date.parse(pending.oldest)) / 3_600_000) : null, duplicates: dups, score: qs?.score ?? null, below70: qs?.below70 ?? 0, stale: qs?.stale ?? 0, changes30d: last30, stewards: stewardsOf(actor.companyId, t.type).map((s) => s.username) };
     });
     const mine = requests.list(actor, { view: 'review' }).rows.filter((r) => r.status === 'PENDING' && !r.mine);
-    const exceptions = [...masters.filter((m) => m.oldestPendingHours > 48).map((m) => ({ kind: 'OLD_REQUEST', text: `${m.label}: a change has waited ${Math.floor(m.oldestPendingHours / 24)} days`, link: `/admin/master-data/change-requests?type=${m.type}` })),
+    const exceptions = [...masters.filter((m) => m.oldestPendingHours > 48).map((m) => ({ kind: 'OLD_REQUEST', text: `${m.label}: a change has waited ${Math.floor(m.oldestPendingHours / 24)} days`, link: `/admin/master-data/change-requests?view=all&type=${m.type}&status=WAITING` })),
       ...masters.filter((m) => m.duplicates > 0).map((m) => ({ kind: 'DUPLICATES', text: `${m.label}: ${m.duplicates} possible duplicate(s)`, link: `/admin/master-data/duplicates?type=${m.type}` })),
       ...masters.filter((m) => m.below70 > 0).map((m) => ({ kind: 'QUALITY', text: `${m.label}: ${m.below70} record(s) score below 70`, link: `/admin/master-data/records?type=${m.type}&maxScore=69` })),
       ...masters.filter((m) => !m.stewards.length).map((m) => ({ kind: 'NO_STEWARD', text: `${m.label} has no steward: its changes go to the workflow administrators`, link: '/admin/master-data/quality' }))];
-    return { masters, myPending: mine.slice(0, 10), exceptions, target: 90 };
+    return { asOf: asOf.toISOString(), masters, myPending: mine.slice(0, 10), exceptions, target: 90 };
   }
 
   /** The hourly job: versions whose date has come, records whose start date has come, duplicates of the day. */
