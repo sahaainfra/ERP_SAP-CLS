@@ -1,5 +1,10 @@
 // English text of the area `mdm` (audit AUD-DEF-016: the mdm screens).
 export default {
+  "masterDataGovernance.scopeAsOf": "Current company · As of {time}",
+  "changeRequests.waitingGroup": "Waiting or returned",
+  "changeRequests.fixLength": "Enter at least 10 characters or leave the correction blank.",
+  "changeRequests.showing": "Showing {count} of {total} matching requests.",
+  "changeRequests.reasonLength": "Withdrawal reason (at least 5 characters)",
   "masterDataGovernance.everyChangeOfA": "Every change of a governed master is approved by its steward (and by the accounts manager for vendors and clients). Target quality score: {target}",
   "masterDataGovernance.stewards": "Stewards:",
   "masterDataGovernance.waitingForMe": "Waiting for me",

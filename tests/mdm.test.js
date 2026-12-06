@@ -241,6 +241,13 @@ test('BR-02 FR-07 an inactive partner cannot be chosen but stays visible; the ru
   const dash = (await t.call(acc, 'GET', '/dashboard')).json.data;
   assert.equal(dash.masters[0].type, 'PARTNER');
   assert.equal(dash.masters[0].inactive, 1);
+  const setCreated = t.api.db.prepare('UPDATE mdm_change_requests SET created_at = ? WHERE company_id = 1 AND master_type = ?');
+  const cases = [[-31, 0], [-29, dash.masters[0].changes30d], [1, 0]];
+  assert.ok(dash.masters[0].changes30d > 0);
+  for (const [offsetDays, expected] of cases) {
+    setCreated.run(new Date(Date.now() + offsetDays * 86_400_000).toISOString(), 'PARTNER');
+    assert.equal((await t.call(acc, 'GET', '/dashboard')).json.data.masters[0].changes30d, expected);
+  }
   assert.equal((await t.call(acc, 'GET', '/quality')).status, 200);
   assert.equal((await t.call(se, 'GET', '/dashboard')).status, 403);
 });
