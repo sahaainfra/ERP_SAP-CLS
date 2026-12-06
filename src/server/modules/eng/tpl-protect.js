@@ -65,12 +65,44 @@ export async function protectPdf(bytes, password) {
   return Buffer.from(await pdf.save({ useObjectStreams: false, updateFieldAppearances: false }));
 }
 
+/**
+ * The security values of a protected PDF, read the way a reader finds them: `startxref` names the cross-reference table, the trailer after it
+ * names the /Encrypt object and the /ID, and the table gives the offset of that object. Searching the whole file for `/P` or `/O` is not enough:
+ * the encrypted streams come before the /Encrypt dictionary and their random bytes sometimes hold those letters (D-973). Null if not found.
+ */
+export function securityValues(bytes) {
+  const text = Buffer.from(bytes).toString('latin1');
+  const sx = /startxref\s+(\d+)\s*%%EOF\s*$/.exec(text.slice(-1024));
+  if (!sx) return null;
+  const xref = Number(sx[1]);
+  if (text.slice(xref, xref + 4) !== 'xref') return null;
+  const trailerAt = text.indexOf('trailer', xref);
+  if (trailerAt < 0) return null;
+  const trailer = text.slice(trailerAt, text.indexOf('startxref', trailerAt));
+  const ref = /\/Encrypt\s+(\d+)\s+(\d+)\s+R/.exec(trailer);
+  const id = /\/ID\s*\[\s*<([0-9A-Fa-f]+)>/.exec(trailer);
+  if (!ref || !id) return null;
+  // the offset of the /Encrypt object, from the subsections of the table (first object number, count, then 20-byte entries)
+  const num = Number(ref[1]);
+  const lines = text.slice(xref + 4, trailerAt).trim().split(/\r?\n/);
+  let offset = null;
+  for (let i = 0; i < lines.length && offset == null;) {
+    const [first, count] = lines[i].trim().split(/\s+/).map(Number);
+    if (num >= first && num < first + count) { const e = /^(\d{10}) (\d{5}) n/.exec(lines[i + 1 + num - first] ?? ''); if (e) offset = Number(e[1]); }
+    i += 1 + count;
+  }
+  if (offset == null || !text.startsWith(`${num} ${ref[2]} obj`, offset)) return null;
+  const dict = text.slice(offset, text.indexOf('endobj', offset));
+  const hex = (name) => { const m = new RegExp(`/${name}\\s*<([0-9A-Fa-f]+)>`).exec(dict); return m ? Buffer.from(m[1], 'hex') : null; };
+  const O = hex('O'); const U = hex('U'); const P = /\/P\s+(-?\d+)/.exec(dict);
+  if (!O || !U || !P) return null;
+  return { O, U, P: Number(P[1]), id0: Buffer.from(id[1], 'hex') };
+}
+
 /** Does `password` open this protected PDF? (Algorithm 6: the U entry recomputed from the password.) For the tests and the support desk. */
 export function opensWith(bytes, password) {
-  const text = Buffer.from(bytes).toString('latin1');
-  const hex = (name) => { const m = new RegExp(`/${name}\\s*<([0-9A-Fa-f]+)>`).exec(text); return m ? Buffer.from(m[1], 'hex') : null; };
-  const O = hex('O'); const U = hex('U'); const p = /\/P\s+(-?\d+)/.exec(text); const id = /\/ID\s*\[\s*<([0-9A-Fa-f]+)>/.exec(text);
-  if (!O || !U || !p || !id) return false;
-  const key = fileKey(password, O, Number(p[1]), Buffer.from(id[1], 'hex'));
-  return userEntry(key, Buffer.from(id[1], 'hex')).subarray(0, 16).equals(U.subarray(0, 16));
+  const v = securityValues(bytes);
+  if (!v) return false;
+  const key = fileKey(password, v.O, v.P, v.id0);
+  return userEntry(key, v.id0).subarray(0, 16).equals(v.U.subarray(0, 16));
 }
