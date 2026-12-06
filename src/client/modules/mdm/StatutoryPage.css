@@ -1,0 +1,14 @@
+/* Statutory Changes (P153): 44px targets, the masters as wrapping links, totals as a list, actions full width on a phone. */
+[data-testid="statutory"] .st-masters { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--erp-space-3); margin-block: var(--erp-space-3); }
+[data-testid="statutory"] a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+[data-testid="statutory"] :is(input, select, .btn) { min-height: var(--erp-target-min); }
+[data-testid="statutory"] .btn-small { min-width: var(--erp-target-min); }
+[data-testid="statutory"] .st-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); align-items: flex-end; }
+[data-testid="statutory"] .st-form > .ff-summary { grid-column: 1 / -1; }
+[data-testid="statutory"] .ff-summary a { display: inline-flex; min-height: var(--erp-target-min); }
+[data-testid="statutory"] .st-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: 0 0 var(--erp-space-3); }
+[data-testid="statutory"] .st-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
+[data-testid="statutory"] .st-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 37.5rem) {
+  [data-testid="statutory"] .st-actions .btn { flex: 1 1 100%; }
+}

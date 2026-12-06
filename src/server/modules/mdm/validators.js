@@ -35,7 +35,7 @@ const value = z.union([z.string().max(2000), z.number(), z.boolean(), z.null(), 
 const cdata = z.record(z.string().max(40), value).refine((d) => Object.keys(d).length <= 20, 'Too many fields');
 export const parseMaster = (v) => parse(master, v);
 export const parseCommonList = (q) => parse(z.object({ q: text(80).optional(), asOf: date.optional(), status: z.enum(['current', 'all', 'pending']).optional(), key: text(40).optional(),
-  category: z.string().max(10).optional(), codeType: z.enum(['HSN', 'SAC']).optional(), taxKind: z.enum(['TDS', 'TCS']).optional(), stateCode: z.string().max(3).optional(), currencyCode: z.string().max(3).optional(), termKind: z.enum(['PAYMENT', 'DELIVERY', 'INCOTERM']).optional(), listCode: z.string().max(30).optional(),
+  category: z.string().max(10).optional(), codeType: z.enum(['HSN', 'SAC']).optional(), taxKind: z.enum(['TDS', 'TCS']).optional(), stateCode: z.string().max(3).optional(), currencyCode: z.string().max(3).optional(), termKind: z.enum(['PAYMENT', 'DELIVERY', 'INCOTERM']).optional(), listCode: z.string().max(30).optional(), purpose: z.string().max(30).optional(), periodKind: z.enum(['MONTH', 'QUARTER', 'YEAR']).optional(), codeKind: z.string().max(30).optional(), wageClass: z.string().max(30).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).strict(), q);
 export const parseCommonCreate = (b) => parse(z.object({ data: cdata, effectiveFrom: date.optional(), justification: z.string().trim().max(500).optional() }).strict(), b);
 export const parseCommonUpdate = (b) => parse(z.object({ data: cdata, effectiveFrom: date.optional(), justification: z.string().trim().max(500).optional(), version: z.number().int().min(1) }).strict(), b);
