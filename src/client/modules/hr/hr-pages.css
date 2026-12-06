@@ -1,0 +1,15 @@
+/* The employee master and recruitment pages (P177-P185): 44 px targets for each page's own controls and for the List Report's chips, menus, sort headers, pager and row links on these pages only,
+   the "narrowed to … Clear" line, the links under a page, the link back to a register, buttons drawn as links, the error summary of a form and the inline reason panels. */
+.hr-cls :is(button, select, input:not([type=checkbox]):not([type=radio]), textarea, summary) { min-height: var(--erp-target-min); }
+.hr-cls :is(button, summary) { min-width: var(--erp-target-min); }
+.hr-cls :is(td, th) a, .hr-cls .hr-links a, .hr-cls .hr-back a, .hr-cls .hr-card h3 a, .hr-cls .hr-summary a, .hr-cls .mdm-list a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.hr-cls a.btn, .hr-cls .actions-row > a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.hr-cls .hr-links a { min-width: var(--erp-target-min); justify-content: center; }
+.hr-cls .hr-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--erp-space-2); }
+.hr-cls .hr-back { margin: 0 0 var(--erp-space-2); }
+.hr-cls .hr-said { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); margin: var(--erp-space-2) 0; overflow-wrap: anywhere; }
+.hr-cls .check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.hr-cls .hr-asof { margin: var(--erp-space-1) 0 var(--erp-space-3); }
+/* the quick filters and the List Report's generic context line: the line above the list already says them in words with Clear */
+.hr-cls [data-testid="list-context"] { display: none; }
+.hr-cls .hr-reason { margin: var(--erp-space-2) 0; }
