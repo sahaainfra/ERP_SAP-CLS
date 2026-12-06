@@ -1,25 +1,46 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
-import { formatDate } from '../../platform/format.js';
+import { formatDate, formatDateTime } from '../../platform/format.js';
 import { Field, Link, Tile, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { dayIST, employees } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../platform/design/Kpi.jsx';
 import OverviewSwitch from '../../platform/dashboard/OverviewSwitch.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import './hr-overviews.css';
 
 // HR Overview (HR, part 07.01): the headcount (active and on notice), joiners and leavers in the chosen period, people on notice, what waits for approval and the changes scheduled, from the live records. Headcount by department, by
 // site and by type as bars that open the directory behind them; what needs attention (expired and expiring documents, a separated person whose access could not be removed, people with no user account); the recent joiners and
 // leavers and "My pending actions". Filters: period and work location. Every tile and bar opens the filtered list.
+// P173: the overview of cards and the detailed page both get 44 px targets on this page. The detailed page keeps its period and work location in the address (a reload, a link or Back from the directory
+// opens the same figures), refuses a period that ends before it starts instead of asking the server, and says when the figures were read.
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** The filters of the address, else the last 30 days and every location. */
+export const filtersOf = (search) => {
+  const p = new URLSearchParams(search);
+  const from = p.get('from'); const to = p.get('to'); const loc = p.get('location');
+  return { from: DAY.test(from ?? '') ? from : dayIST(-30), to: DAY.test(to ?? '') ? to : dayIST(0), locationType: ['HO', 'SITE'].includes(loc) ? loc : '' };
+};
 const KIND = { ERROR: 'is-overdue', WARNING: 'is-soon', INFO: '' };
 function HrOverviewPageClassic() {
   const tt = useT('hr');
   usePageTitle(tt('hrOverview.hrOverview'));
-  const [f, setF] = useState({ from: dayIST(-30), to: dayIST(0), locationType: '' });
-  const q = useQuery({ queryKey: ['hr', 'overview', f], queryFn: () => employees.overview(f), retry: false });
+  const [f, setF] = useState(() => filtersOf(window.location.search));
+  const wrong = f.from > f.to;
+  // the period and location follow into the address (the view=detail of the switch is kept)
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    p.set('from', f.from); p.set('to', f.to);
+    if (f.locationType) p.set('location', f.locationType); else p.delete('location');
+    const url = `${window.location.pathname}?${p}`;
+    if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url);
+  }, [f]);
+  const [asked, setAsked] = useState(f);
+  useEffect(() => { if (!wrong) setAsked(f); }, [f, wrong]);
+  const q = useQuery({ queryKey: ['hr', 'overview', asked], queryFn: () => employees.overview(asked), retry: false });
   const w = useQuery({ queryKey: ['hr', 'queue'], queryFn: () => employees.queue(), retry: false });
-  if (q.error?.status === 403) return <NoPermission what="the HR overview" permission="hr.employee.view" />;
+  if (q.error?.status === 403) return <NoPermission what={tt('hrOverview.what')} permission="hr.employee.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const d = q.data;
   const max = (rows) => Math.max(1, ...rows.map((r) => r.n));
@@ -32,10 +53,12 @@ function HrOverviewPageClassic() {
     <section aria-labelledby="hro-title" data-testid="hr-overview">
       <PageHeader id="hro-title" title={tt('hrOverview.hrOverview')} />
       <form className="srch-form" aria-label={tt('hrOverview.filters')} onSubmit={(e) => e.preventDefault()}>
-        <Field label={tt('hrOverview.joinersAndLeaversFrom')} name="from" error={null}><input type="date" value={f.from} max={f.to} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="hro-from" /></Field>
-        <Field label={tt('hrOverview.to')} name="to" error={null}><input type="date" value={f.to} min={f.from} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="hro-to" /></Field>
+        <Field label={tt('hrOverview.joinersAndLeaversFrom')} name="from" error={null}><input type="date" id="f-from" value={f.from} aria-invalid={wrong || undefined} aria-describedby={wrong ? 'hro-wrong' : undefined} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="hro-from" /></Field>
+        <Field label={tt('hrOverview.to')} name="to" error={null}><input type="date" id="f-to" value={f.to} aria-invalid={wrong || undefined} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="hro-to" /></Field>
         <Field label={tt('hrOverview.workLocation')} name="locationType" error={null}><select value={f.locationType} onChange={(e) => setF({ ...f, locationType: e.target.value })} data-testid="hro-location"><option value="">{tt('hrOverview.all')}</option><option value="HO">{tt('hrOverview.headOffice')}</option><option value="SITE">{tt('hrOverview.site')}</option></select></Field>
       </form>
+      {wrong && <p className="field-error" role="alert" id="hro-wrong" data-testid="hro-wrong">{tt('hrOverview.wrongPeriod')}</p>}
+      {q.data && <p className="muted small" data-testid="hro-asof">{tt('hrOverview.asOf', { at: formatDateTime(new Date(q.dataUpdatedAt).toISOString()), from: formatDate(asked.from), to: formatDate(asked.to) })}</p>}
       {q.isPending ? <Skeleton label={tt('hrOverview.loadingTheHrOverview')} rows={4} /> : (
         <>
           <KpiRow data-testid="hro-tiles">{d.tiles.map((t) => <Tile key={t.key} label={t.label} value={t.value} status={t.tone} hint={t.hint} to={t.to} testId={`hro-${t.key}`} />)}</KpiRow>
@@ -58,7 +81,7 @@ function HrOverviewPageClassic() {
               {d.recentJoiners.length + d.recentLeavers.length === 0 && <EmptyState compact title={tt('hrOverview.noJoinersOrLeavers')} message="Joiners and leavers appear here as employees are approved and separated." />}
             </section>
           </div>
-          <p className="small"><Link to="/hr/employees">{tt('hrOverview.employeeDirectory')}</Link>{w.data ? ` · ${Object.values(w.data.counts).reduce((a, b) => a + b, 0)} item(s) in the HR worklist` : ''}</p>
+          <p className="small"><Link to="/hr/employees">{tt('hrOverview.employeeDirectory')}</Link>{w.data ? ` · ${tt('hrOverview.inWorklist', { n: Object.values(w.data.counts).reduce((a, b) => a + b, 0) })}` : ''}</p>
         </>
       )}
     </section>
@@ -67,5 +90,6 @@ function HrOverviewPageClassic() {
 
 /** With ff.ui.p16605 the overview page of cards (part 166.5), else the page as it was. */
 export default function HrOverviewPage() {
-  return <OverviewSwitch code="ov-hr" heading="HR Overview" intro="Headcount, joiners and leavers, what waits for approval and where people work, from the employee overview service." Classic={HrOverviewPageClassic} />;
+  const t = useT('hr');
+  return <div className="hr-ov" data-testid="hr-overview-page"><OverviewSwitch code="ov-hr" heading={t('hrOverview.hrOverview')} intro={t('hrOverview.intro')} Classic={HrOverviewPageClassic} /></div>;
 }

@@ -1,0 +1,8 @@
+/* Partner Approvals (P172): the kinds as buttons that wrap, 44 px targets for them, the row links and actions. */
+.pa-page .pa-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); }
+.pa-page .btn { min-height: var(--erp-target-min); }
+.pa-page .btn-small { min-width: var(--erp-target-min); }
+.pa-page .check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.pa-page :is(td, th) a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.pa-page .pa-count { font-variant-numeric: tabular-nums; }
+.pa-page .pa-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2) var(--erp-space-3); }

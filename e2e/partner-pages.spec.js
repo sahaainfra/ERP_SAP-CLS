@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
 import { H, api, everySize, open, watch } from './cls-page-helpers.js';
-import { partnersCompany, day } from './partners-seed.js';
+import { partnersCompany, day, gst } from './partners-seed.js';
 
 // Development-header mode (port 3100; ff.mdm.p0604 is on in test). P169 Business Partners (BusinessPartnersPage.jsx) and P170 Partner 360 (PartnerPage.jsx): the quick filters and the list's own
 // search, sort and page in the address matching the server, Back from a partner, the export of what matches, the expiry window's last day, nothing matching; the open tab in the address, the decision
@@ -196,5 +196,208 @@ test('FR-10 P170 Partner 360: the tab in the address, the decision figures first
   await expect(se.page.getByTestId('pp-hold')).toHaveCount(0);
   await expect(se.page.getByTestId('pp-release')).toHaveCount(0);
   await viaMenu(page, '/admin/partners/partner');
+  expect(errors).toEqual([]);
+});
+
+/** The summary's link moves focus to the field it names. */
+const linkFocuses = async (page, summary, text, fieldId) => {
+  await summary.getByRole('link', { name: text }).first().click();
+  await expect(page.locator(`#${fieldId}`)).toBeFocused();
+};
+
+test('FR-11 P171 Partner Registration: each step checked with links to the field, the step in the address, an untouched form keeping nothing, a kept registration offered back, a lost answer registered once, a duplicate met, someone else\'s change met, Cancel asked, and a reader refused', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(240_000);
+  const g = await partnersCompany(request, `P171${run}`);
+  const { page } = await open(browser, info, g.c, 'PROCMGR', g.u.proc, '/admin/partners/new');
+  const errors = watch(page);
+  const draft = () => page.evaluate(() => localStorage.getItem('erp.mdm.partner-draft'));
+  // an untouched form keeps nothing and Cancel leaves without asking
+  await expect(page.getByTestId('pr-legal')).toBeVisible();
+  expect(await draft()).toBeNull();
+  await page.getByTestId('pr-cancel').click();
+  await expect(page).toHaveURL(/\/admin\/partners$/);
+  expect(await draft()).toBeNull();
+  await page.goto('/admin/partners/new');
+  // Next with nothing: said with a link to each field, nothing kept
+  await page.getByTestId('pr-next').click();
+  const summary = page.getByTestId('pr-error').getByTestId('error-summary');
+  await expect(summary).toContainText('Correct the fields below');
+  await expect(summary.getByRole('link')).toHaveCount(4);
+  await linkFocuses(page, summary, 'Legal name', 'f-legalName');
+  await linkFocuses(page, summary, 'Roles', 'f-roles');
+  // wrong PAN and Udyam: said, the entries kept
+  await page.getByTestId('pr-legal').fill('Sahyadri Cement Agencies Private Limited');
+  await page.getByTestId('pr-constitution').selectOption('PRIVATE_LIMITED');
+  await page.getByTestId('pr-pan').fill('ABC123');
+  await page.getByTestId('pr-udyam').fill('UDYAM-1');
+  await page.getByTestId('pr-role-VENDOR').check();
+  await page.getByTestId('pr-next').click();
+  await expect(summary).toContainText('five letters, four digits and a letter');
+  await expect(summary).toContainText('UDYAM-MH-26-0012345');
+  await expect(page.getByTestId('pr-pan')).toHaveValue('ABC123');
+  await expect(page).not.toHaveURL(/step=/);
+  const pan = 'AABCS7777S';
+  await page.getByTestId('pr-pan').fill(pan);
+  await page.getByTestId('pr-udyam').fill('');
+  await page.getByTestId('pr-next').click();
+  await expect(page).toHaveURL(/step=gst/);
+  // the GST step: a GSTIN of another PAN, a short PIN and no address: said with links
+  await page.getByTestId('pr-add-gstin').click();
+  await page.getByTestId('pr-gst-state').selectOption('MH');
+  await page.getByTestId('pr-gstin').fill(gst('AAFFK4321K'));
+  await page.getByTestId('pr-pin').fill('41');
+  await page.getByTestId('pr-next').click();
+  await expect(summary).toContainText('Characters 3 to 12 of the GSTIN are the PAN');
+  await expect(summary).toContainText('A PIN code is 6 digits');
+  await linkFocuses(page, summary, 'GST registration 1: GSTIN', 'f-gstins-0-gstin');
+  await linkFocuses(page, summary, 'Address 1: Address', 'f-addresses-0-address');
+  await page.getByTestId('pr-gstin').fill(gst(pan));
+  await page.getByTestId('pr-addr').fill('Gat 45, Chakan MIDC');
+  await page.getByTestId('pr-addr-state').selectOption('MH');
+  await page.getByTestId('pr-pin').fill('410501');
+  // a reload: the step stays in the address and the kept registration is offered back, not filled in silently
+  expect(await draft()).toContain('Sahyadri');
+  await page.reload();
+  await expect(page.getByTestId('pr-kept')).toContainText('Sahyadri Cement Agencies');
+  await expect(page.getByTestId('pr-gstin')).toHaveCount(0);
+  await page.getByTestId('pr-resume').click();
+  await expect(page.getByTestId('pr-gstin')).toHaveValue(gst(pan));
+  await page.getByTestId('pr-next').click();
+  await expect(page).toHaveURL(/step=contacts/);
+  // contacts: a short mobile and a broken e-mail
+  await page.getByTestId('pr-contact-name').fill('Vijay Jadhav');
+  await page.getByTestId('pr-contact-mobile').fill('12345');
+  await page.getByTestId('pr-contact-email').fill('vijay@');
+  await page.getByTestId('pr-next').click();
+  await expect(summary).toContainText('10 digits starting 6 to 9');
+  await expect(summary).toContainText('name@example.com');
+  await page.getByTestId('pr-contact-mobile').fill('9822077771');
+  await page.getByTestId('pr-contact-email').fill('accounts@sahyadri.example.com');
+  await page.getByTestId('pr-next').click();
+  // bank: a short account number and a bad IFSC
+  await page.getByTestId('pr-acct').fill('12');
+  await page.getByTestId('pr-ifsc').fill('SBI1');
+  await page.getByTestId('pr-acct-name').fill('Sahyadri Cement Agencies Pvt Ltd');
+  await page.getByTestId('pr-next').click();
+  await expect(summary).toContainText('9 to 18 digits');
+  await expect(summary).toContainText('four letters, a zero');
+  await page.getByTestId('pr-acct').fill('50200077771234');
+  await page.getByTestId('pr-ifsc').fill('HDFC0001234');
+  await page.getByTestId('pr-next').click();
+  await expect(page).toHaveURL(/step=review/);
+  await expect(page.getByTestId('pr-review')).toContainText('account ending 1234, HDFC0001234');
+  await everySize(page, page.getByTestId('partner-registration'), 'p171-after');
+  // Cancel with entries: asked; Keep editing keeps them
+  await page.getByTestId('pr-cancel').click();
+  await expect(page.getByTestId('pr-ask')).toBeVisible();
+  await page.getByTestId('pr-stay').click();
+  await expect(page.getByTestId('pr-review')).toBeVisible();
+  // the answer to Send is lost after the server registered it: said; sent again, registered once
+  let lost = true;
+  await page.route('**/api/v1/mdm/partners', async (route) => { if (route.request().method() !== 'POST') return route.continue(); if (lost) { lost = false; await route.fetch(); return route.abort('connectionreset'); } return route.continue(); });
+  await page.getByTestId('pr-send').click();
+  await expect(summary).toContainText('No answer arrived');
+  await page.getByTestId('pr-send').click();
+  await expect(page).toHaveURL(/\/admin\/partners\/partner\?id=\d+&sent=1/);
+  await page.unroute('**/api/v1/mdm/partners');
+  const reg = await request.get(`/api/v1/mdm/partners/register?q=${pan}&page=1&pageSize=25`, { headers: H('PROCMGR', g.c, g.u.proc) });
+  expect((await reg.json()).meta.total).toBe(1);
+  expect(await draft()).toBeNull();
+  // the same PAN again: already registered, Send refused
+  await page.goto('/admin/partners/new');
+  await page.getByTestId('pr-legal').fill('Sahyadri Cement Agencies');
+  await page.getByTestId('pr-pan').fill(pan);
+  await expect(page.getByTestId('pr-duplicates')).toContainText('Sahyadri Cement Agencies Private Limited');
+  await page.getByTestId('pr-cancel').click();
+  await page.getByTestId('pr-leave').click();
+  // a prospect changed by someone else after it was opened: said, with their version to load
+  const narmada = g.vendor({ legalName: 'Narmada Labour Contractors', tradeName: 'Narmada', constitution: 'PROPRIETORSHIP', pan: 'AAAPN5555N', gstins: [], bank: null, tds: [] });
+  const pr = await g.prospect(narmada);
+  await page.goto(`/admin/partners/new?id=${pr.id}&step=review`);
+  await expect(page.getByTestId('pr-review')).toContainText('Narmada Labour Contractors');
+  const cur = await api(request, g.c, 'PROCMGR', g.u.proc2, 'get', `/mdm/partners/${pr.id}`);
+  await api(request, g.c, 'PROCMGR', g.u.proc2, 'put', `/mdm/partners/${pr.id}`, { ...narmada, bank: undefined, tradeName: 'Narmada LC', version: cur.rowVersion });
+  await page.getByTestId('pr-save').click();
+  await expect(summary).toContainText('Someone else changed this partner');
+  await page.getByTestId('pr-theirs').click();
+  await page.getByTestId('pr-step-identity').click();
+  await expect(page.locator('#f-tradeName')).toHaveValue('Narmada LC');
+  // a site engineer, who reads partners, may not register one
+  const se = await open(browser, info, g.c, 'SE', g.u.se, '/admin/partners/new');
+  await expect(se.page.getByTestId('pr-next')).toHaveCount(0);
+  await expect(se.page.locator('main')).toContainText('mdm.partner.edit');
+  await viaMenu(page, '/admin/partners/new');
+  expect(errors).toEqual([]);
+});
+
+test('FR-12 P172 Partner Approvals: each kind\'s count the number of its rows and of the server\'s worklist, the kind and "waits for me" in the address kept on reload and Back, an empty kind said, a failed refresh kept, a phone, and a reader refused', async ({ browser, request }, info) => {
+  test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
+  test.setTimeout(240_000);
+  const g = await partnersCompany(request, `P172${run}`);
+  // an active vendor with an insurance expiring in 10 days and a bank change asked for; a transporter sent for approval (the second procurement manager decides it)
+  const v = await g.active(g.vendor());
+  await api(request, g.c, 'PROCMGR', g.u.proc, 'post', `/mdm/partners/${v.id}/documents`, { docType: 'INSURANCE', docNo: 'POL-10', validFrom: day(-300), validUntil: day(10) });
+  await api(request, g.c, 'PROCMGR', g.u.proc, 'post', `/mdm/partners/${v.id}/banks`, { accountNo: '55667788990011', ifsc: 'HDFC0001234', accountName: 'Shree Ganesh Steel Traders Pvt Ltd', reason: 'The partner moved its account to HDFC' });
+  await api(request, g.c, 'PROCMGR', g.u.proc, 'post', '/mdm/partners', { ...g.vendor({ legalName: 'Kaveri Transport Company', tradeName: 'Kaveri', constitution: 'PARTNERSHIP', pan: 'AAFFK4321K', roles: ['TRANSPORTER'], categories: ['TRANSPORT'], gstins: [], bank: null }), submit: true });
+  const server = await api(request, g.c, 'PROCMGR', g.u.proc2, 'get', '/mdm/partners/queue');
+  const byKind = (k) => server.rows.filter((r) => r.kind === k).length;
+  const { page } = await open(browser, info, g.c, 'PROCMGR', g.u.proc2, '/admin/partners/approvals');
+  const errors = watch(page);
+  // every row the server gives, each kind's count its rows, the counts adding up
+  await expect(page.getByTestId('pa-row')).toHaveCount(server.rows.length);
+  await expect(page.getByTestId('pa-count-all')).toHaveText(`(${server.rows.length})`);
+  for (const k of ['REGISTRATION', 'BANK', 'STATUS', 'DOCUMENT']) await expect(page.getByTestId(`pa-count-${k}`)).toHaveText(`(${byKind(k)})`);
+  expect(byKind('REGISTRATION') + byKind('BANK') + byKind('STATUS') + byKind('DOCUMENT')).toBe(server.rows.length);
+  await expect(page.getByTestId('pa-summary')).toContainText(`${server.rows.length} shown of ${server.rows.length} waiting`);
+  await expect(page.getByTestId('pa-row').first()).toContainText('Waits for you');
+  // a kind: in the address, the server's own rows of that kind
+  await page.getByTestId('pa-kind-DOCUMENT').click();
+  await expect(page).toHaveURL(/kind=DOCUMENT/);
+  await expect(page.getByTestId('pa-row')).toHaveCount(byKind('DOCUMENT'));
+  const kindRows = await api(request, g.c, 'PROCMGR', g.u.proc2, 'get', '/mdm/partners/queue?kind=DOCUMENT');
+  expect(kindRows.rows.length).toBe(byKind('DOCUMENT'));
+  await expect(page.getByTestId('pa-row').first()).toContainText('expires soon');
+  // a reload keeps it; open the partner and come Back to the same kind
+  await page.reload();
+  await expect(page.getByTestId('pa-kind-DOCUMENT')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('pa-row').first().getByRole('link').click();
+  await expect(page).toHaveURL(/tab=documents/);
+  await page.goBack();
+  await expect(page).toHaveURL(/kind=DOCUMENT/);
+  await expect(page.getByTestId('pa-row')).toHaveCount(byKind('DOCUMENT'));
+  // what waits for me: the registration only
+  await page.getByTestId('pa-kind-all').click();
+  await page.getByTestId('pa-mine').check();
+  await expect(page).toHaveURL(/mine=1/);
+  await expect(page.getByTestId('pa-row')).toHaveCount(server.rows.filter((r) => r.mine).length);
+  await expect(page.getByTestId('pa-decide')).toHaveCount(server.rows.filter((r) => r.mine).length);
+  await page.getByTestId('pa-mine').uncheck();
+  await everySize(page, page.getByTestId('partner-approvals'), 'p172-after');
+  // an empty kind: said, with a way back to everything
+  await page.getByTestId('pa-kind-STATUS').click();
+  await expect(page.getByTestId('pa-empty')).toContainText('Nothing here: Blacklisting');
+  await page.getByTestId('pa-clear').click();
+  await expect(page.getByTestId('pa-row')).toHaveCount(server.rows.length);
+  // a refresh refused: the rows kept, the time they were read said, Try again
+  let cut = true;
+  await page.route('**/api/v1/mdm/partners/queue**', (r) => (cut ? r.abort() : r.continue()));
+  await page.getByTestId('pa-refresh').click();
+  await expect(page.getByTestId('pa-stale')).toContainText('could not be refreshed');
+  await expect(page.getByTestId('pa-row')).toHaveCount(server.rows.length);
+  cut = false;
+  await page.getByTestId('pa-retry').click();
+  await expect(page.getByTestId('pa-stale')).toHaveCount(0);
+  await page.unroute('**/api/v1/mdm/partners/queue**');
+  // a phone: the rows are labelled cards, no sideways scroll
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.getByTestId('pa-row').first().locator('[data-label="Kind"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // a site engineer may not see the worklist
+  const se = await open(browser, info, g.c, 'SE', g.u.se, '/admin/partners/approvals');
+  await expect(se.page.getByTestId('pa-row')).toHaveCount(0);
+  await expect(se.page.locator('main')).toContainText('mdm.partner.queue');
+  await viaMenu(page, '/admin/partners/approvals');
   expect(errors).toEqual([]);
 });
