@@ -69,6 +69,7 @@ test('AC-01 client BOQ imported with the wizard, mapped to the WBS with norms, f
   const shot = async (page, name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/${name}${sfx}.png`, fullPage: true }); };
   const qs = await open(browser, info, c, 'QS', g.u('qs'), '/proj/boq-import');
   const errors = watch(qs.page);
+  qs.page.on('dialog', (d) => d.accept());
   await expect(qs.page.getByTestId('boq-import-wizard')).toBeVisible();
   await qs.page.getByTestId('imp2-project').selectOption(String(g.id)); await qs.page.getByTestId('imp2-name').fill('Client BOQ, package 2');
   // step 1: the sheet with two wrong rows; step 2: the columns are guessed from the headings; step 3: the rows to correct
@@ -105,11 +106,11 @@ test('AC-01 client BOQ imported with the wizard, mapped to the WBS with norms, f
   await expect(qs.page.locator('[data-testid="map-row"][data-code="1.01"]')).toHaveAttribute('data-mapped', 'MAPPED');
   await qs.page.getByTestId('map-splits-2.01').click(); await qs.page.getByTestId('split-add').click(); await qs.page.getByTestId('split-wbs-0').selectOption({ label: '2 Pavement'}); await qs.page.getByTestId('split-add').click();
   await qs.page.getByTestId('split-qty-0').fill('60'); await qs.page.getByTestId('split-wbs-1').selectOption({ label: '1 Earthwork' }); await qs.page.getByTestId('split-qty-1').fill('30');
-  await expect(qs.page.getByTestId('split-save')).toBeDisabled(); await expect(qs.page.getByTestId('split-sum')).toContainText('90');
-  await qs.page.getByTestId('split-qty-1').fill('35'); await expect(qs.page.getByTestId('split-save')).toBeEnabled(); await shot(qs.page, '05-mapping-splits');
+  await expect(qs.page.getByTestId('split-sum')).toContainText('90'); await qs.page.getByTestId('split-save').click(); await expect(qs.page.getByTestId('split-error')).toContainText(/add up/i);
+  await qs.page.getByTestId('split-qty-1').fill('35'); await shot(qs.page, '05-mapping-splits');
   await qs.page.getByTestId('split-save').click(); await expect(qs.page.locator('[data-testid="map-row"][data-code="2.01"]')).toHaveAttribute('data-mapped', 'MAPPED');
   await qs.page.getByTestId('map-norms-1.01').click(); await qs.page.getByTestId('norm-add').click(); await qs.page.getByTestId('norm-desc-0').fill('Excavator 1.0 cum');
-  await qs.page.getByTestId('norm-qty-0').fill('0.05'); await qs.page.getByTestId('norm-save').click(); await expect(qs.page.locator('[data-testid="map-row"][data-code="1.01"]')).toContainText('1');
+  await qs.page.getByTestId('norm-uom-0').fill('HR'); await qs.page.getByTestId('norm-qty-0').fill('0.05'); await qs.page.getByTestId('norm-save').click(); await expect(qs.page.locator('[data-testid="map-row"][data-code="1.01"]')).toContainText('1');
   await shot(qs.page, '06-mapping');
   // the contract version from the tender; the estimator sends it for the freeze
   await qs.page.goto('/proj/versions'); await qs.page.getByTestId('bq-new').click();

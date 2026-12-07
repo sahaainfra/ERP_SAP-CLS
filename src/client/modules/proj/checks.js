@@ -133,3 +133,112 @@ export function checkMeeting(m) {
   });
   return out;
 }
+
+// P311-P320: the structure, BOQ, team and stakeholder forms (validators.js parts 10.03 to 10.05).
+const isDec = (x) => /^\d+(\.\d+)?$/.test(String(x ?? '').trim());
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A location: code (40) and name (200); a chainage from and to in whole metres, the end not before the start. */
+export function checkLocation(f) {
+  const out = {};
+  if (blank(f.code)) out.code = 'codeGiven'; else if (len(f.code) > 40) out.code = 'code40';
+  if (blank(f.name)) out.name = 'nameGiven';
+  for (const k of ['chainageFrom', 'chainageTo']) if (!blank(f[k]) && !/^\d+$/.test(String(f[k]).trim())) out[k] = 'metres';
+  if (!out.chainageFrom && !out.chainageTo && !blank(f.chainageFrom) && !blank(f.chainageTo) && Number(f.chainageTo) < Number(f.chainageFrom)) out.chainageTo = 'chainageOrder';
+  return out;
+}
+
+/** A work package: code (40) and name (200); at most 500 WBS nodes. */
+export function checkWorkPackage(f) {
+  const out = {};
+  if (blank(f.code)) out.code = 'codeGiven'; else if (len(f.code) > 40) out.code = 'code40';
+  if (blank(f.name)) out.name = 'nameGiven';
+  if ((f.wbsIds ?? []).length > 500) out.wbsIds = 'tooMany';
+  return out;
+}
+
+/** A new BOQ version: the project, a name, and the version it is copied from when made from a version. */
+export function checkBoqVersion(f) {
+  const out = {};
+  if (!f.projectId) out.projectId = 'project';
+  if (blank(f.name)) out.name = 'nameGiven';
+  if (f.from === 'VERSION' && !f.sourceVersionId) out.sourceVersionId = 'sourceVersion';
+  return out;
+}
+
+/** A BOQ line: item code (60), description; for an item, a unit (20) and the quantity and rate as numbers. */
+export function checkBoqLine(f) {
+  const out = {};
+  if (blank(f.itemCode)) out.itemCode = 'itemCode'; else if (len(f.itemCode) > 60) out.itemCode = 'itemCode';
+  if (blank(f.description)) out.description = 'description';
+  if (len(f.uom) > 20) out.uom = 'uom';
+  if (['ITEM', 'SUBITEM'].includes(f.kind)) for (const k of ['qty', 'rate']) if (!blank(f[k]) && !isDec(f[k])) out[k] = 'number';
+  return out;
+}
+
+/** A change of quantity: a number. */
+export const checkQty = (q) => (isDec(q) ? {} : { qty: 'number' });
+
+/** Splits of a line to WBS nodes: each with a node and a quantity, summing to the quantity of the line; a reason (5) when the version is frozen. Keys are `splits.i.field`, `sum` and `reason`. */
+export function checkSplits(rows, { qty, frozen, reason }) {
+  const out = {};
+  let sum = 0;
+  rows.forEach((r, i) => {
+    if (!r.wbsId) out[`splits.${i}.wbsId`] = 'node';
+    if (!isDec(r.qty)) out[`splits.${i}.qty`] = 'number'; else sum += Number(r.qty);
+  });
+  if (rows.length && Math.abs(sum - Number(qty)) >= 0.0005) out.sum = 'splitSum';
+  if (frozen && len(reason) < 5) out.reason = 'reason5';
+  return out;
+}
+
+/** Resource norms of a line: each with its description (300), unit (20) and quantity per unit, the wastage a number. */
+export function checkNorms(rows, { frozen, reason } = {}) {
+  const out = {};
+  rows.forEach((r, i) => {
+    if (blank(r.description) || len(r.description) > 300) out[`norms.${i}.description`] = 'description';
+    if (blank(r.uom) || len(r.uom) > 20) out[`norms.${i}.uom`] = 'uom';
+    if (!isDec(r.qtyPerUnit)) out[`norms.${i}.qtyPerUnit`] = 'number';
+    if (!blank(r.wastagePct) && !isDec(r.wastagePct)) out[`norms.${i}.wastagePct`] = 'number';
+  });
+  if (frozen && len(reason) < 5) out.reason = 'reason5';
+  return out;
+}
+
+/** The first step of the BOQ import: the project, rows pasted, and a name of up to 200. */
+export function checkImport(f) {
+  const out = {};
+  if (!f.projectId) out.projectId = 'project';
+  if (!(f.rows > 0)) out.text = 'rows';
+  if (len(f.name) > 200) out.name = 'name200';
+  return out;
+}
+
+/** A team request: the person, the role, the start, an end not before the start, and why (5). */
+export function checkTeam(f) {
+  const out = {};
+  if (blank(f.username)) out.username = 'person';
+  if (blank(f.projectRole)) out.projectRole = 'role';
+  if (!DAY.test(f.fromDate ?? '')) out.fromDate = 'date';
+  if (!blank(f.toDate) && (!DAY.test(f.toDate) || (DAY.test(f.fromDate ?? '') && f.toDate < f.fromDate))) out.toDate = 'datesOrder';
+  if (len(f.reason) < 5) out.reason = 'reason5';
+  return out;
+}
+
+/** A stakeholder: the organisation (200) and the name (160), a valid e-mail when given, a phone of up to 30. */
+export function checkStakeholder(f) {
+  const out = {};
+  if (blank(f.organisation) || len(f.organisation) > 200) out.organisation = 'organisation';
+  if (blank(f.name) || len(f.name) > 160) out.name = 'nameGiven';
+  if (!blank(f.email) && !EMAIL.test(String(f.email).trim())) out.email = 'email';
+  if (len(f.phone) > 30) out.phone = 'phone';
+  return out;
+}
+
+/** A line of the communication matrix: what is reported (300); an audience of up to 160. */
+export function checkComm(f) {
+  const out = {};
+  if (blank(f.info) || len(f.info) > 300) out.info = 'info';
+  if (len(f.audience) > 160) out.audience = 'audience';
+  return out;
+}
