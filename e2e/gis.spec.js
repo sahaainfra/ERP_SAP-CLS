@@ -68,6 +68,7 @@ test('AC-01 project map with layers and overlays, list mode, progress and the ch
   const shot = async (page, name) => { await page.waitForTimeout(600); await page.screenshot({ path: `${OUT}/${name}${sfx}.png`, fullPage: true }); };
   const se = await open(browser, info, c, 'SE', g.u('se'), `/proj/gis-config?projectId=${g.id}`);
   const errors = watch(se.page);
+  se.page.on('dialog', (x) => x.accept()); // sending a layer is asked first (P331)
   await expect(se.page.getByTestId('gis-config')).toBeVisible(); await expect(se.page.getByTestId('gisc-layers-empty')).toBeVisible();
   // a layer is proposed, sent and approved by the project manager (not the maker)
   await se.page.getByTestId('gisc-f-name').fill('Site boundary and gates'); await se.page.getByTestId('gisc-f-type').selectOption('BOUNDARY'); await se.page.getByTestId('gisc-f-content').fill(GEO); await se.page.getByTestId('gisc-f-save').click();

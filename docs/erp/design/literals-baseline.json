@@ -375,14 +375,6 @@
   "colours": 0,
   "lengths": 2
  },
- "src/client/modules/proj/PortfolioPage.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
- "src/client/modules/proj/Project360Page.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
  "src/client/modules/proj/WizardPage.jsx": {
   "colours": 0,
   "lengths": 1

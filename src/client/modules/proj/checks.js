@@ -358,3 +358,29 @@ export function checkProgress(f) {
   if (!DAY.test(f.asOf ?? '')) out.asOf = 'date';
   return out;
 }
+
+// P331: a layer and an overlay of Layers and Overlays (proj/validators.js parseLayerImport, parseOverlayCreate and the service's corner rule). Keys: name, content, imageUrl, s, w, n, e, opacity.
+const IMG = /^(https?:\/\/|\/api\/|data:image\/(png|jpeg|webp|gif);base64,)/i;
+/** A layer: a name of 2 to 120 and the content; GeoJSON that is not JSON is said (KML is read by the server). */
+export function checkLayer(f) {
+  const out = {};
+  if (len(f.name) < 2 || len(f.name) > 120) out.name = 'name2';
+  if (len(f.content) < 2) out.content = 'content';
+  else if (String(f.content).length > 45000) out.content = 'contentLong';
+  else if (f.format === 'geojson') { try { JSON.parse(f.content); } catch { out.content = 'geojson'; } }
+  return out;
+}
+/** An overlay: a name of 2 to 120, an https, /api/ or embedded image address, the four corners in range with the south-west below and left of the north-east, an opacity of 5 to 100. */
+export function checkOverlay(o) {
+  const out = {};
+  if (len(o.name) < 2 || len(o.name) > 120) out.name = 'name2';
+  if (!IMG.test(String(o.imageUrl ?? '').trim())) out.imageUrl = 'imageUrl';
+  if (!isNum(o.s, -90, 90)) out.s = 'lat';
+  if (!isNum(o.n, -90, 90)) out.n = 'lat';
+  if (!isNum(o.w, -180, 180)) out.w = 'lng';
+  if (!isNum(o.e, -180, 180)) out.e = 'lng';
+  if (!out.s && !out.n && Number(o.s) >= Number(o.n)) out.n = 'corners';
+  if (!out.w && !out.e && Number(o.w) >= Number(o.e)) out.e = 'corners';
+  if (!isInt(o.opacity, 5, 100)) out.opacity = 'opacity';
+  return out;
+}

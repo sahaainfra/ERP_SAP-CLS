@@ -136,7 +136,7 @@ test('AC-01 RFI raised with a photo markup, routed, answered, verified and close
   await expect(d.page.getByRole('heading', { name: 'RFI Dashboard', level: 1 })).toBeVisible();
   await expect(d.page.getByTestId('rfid-tile-closed')).toHaveAttribute('data-value', '1');
   await expect(d.page.getByTestId('rfid-tile-open')).toHaveAttribute('data-value', '0');
-  await expect(d.page.getByTestId('rfid-impact')).toContainText('25000.50');
+  await expect(d.page.getByTestId('rfid-impact')).toContainText('25,000.50');
   await shot(d.page, 'dashboard', info);
   await noOverflow(d.page);
   expect(errors).toEqual([]); expect(e2).toEqual([]);
