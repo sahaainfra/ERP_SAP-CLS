@@ -47,6 +47,22 @@ export async function openPrint(path, name) {
   try { const res = await fetch(`/api/v1/engg${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status)); const url = URL.createObjectURL(await res.blob()); if (w) w.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); } } catch { w?.close(); }
 }
 
+/** P336/P338: a printable page or file of the drawing API with the sign-in of this session, saying what went wrong (openPrint closed the window and said nothing). Opens it in a new window when `open`,
+ * else downloads it under the server's name. Throws an ApiError the page shows in its summary. */
+export async function fetchEnggFile(path, { open = false, name = 'download', t }) {
+  const { ApiError, authHeaders } = await import('../../platform/api/index.js');
+  const win = open ? window.open('', '_blank') : null;
+  let res;
+  try { res = await fetch(`/api/v1/engg${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } }); } catch { win?.close(); throw new ApiError({ status: 0, code: 'OFFLINE', message: t('cls.offline') }); }
+  if (!res.ok) { win?.close(); const e = await res.json().catch(() => null); throw new ApiError({ status: res.status, code: e?.error?.code ?? 'ERROR', message: e?.error?.message ?? t('cls.answered', { status: res.status }), correlationId: e?.error?.correlationId ?? null }); }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) { win.location.href = url; return null; }
+  const file = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? name;
+  Object.assign(document.createElement('a'), { href: url, download: file }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return file;
+}
+
 // Part 11.02: RFI management.
 export const RFI_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 export const RESPONSE_TYPES = ['CLARIFICATION', 'DESIGN_CHANGE', 'INSTRUCTION'];

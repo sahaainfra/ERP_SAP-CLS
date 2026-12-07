@@ -179,8 +179,8 @@ export function navigateTo(path, { force = false, state = null } = {}) {
   return true;
 }
 
-export const Link = ({ to, children }) => (
-  <a href={to} onClick={(e) => { e.preventDefault(); navigateTo(to); }}>{children}</a>
+export const Link = ({ to, children, onClick, ...rest }) => (
+  <a {...rest} href={to} onClick={(e) => { onClick?.(e); e.preventDefault(); navigateTo(to); }}>{children}</a>
 );
 
 /** A KPI tile: value, caption and a status colour; becomes a link when `to` is given (drill-down). Since part 166.2 it is the shared KpiTile

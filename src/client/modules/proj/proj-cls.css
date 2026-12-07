@@ -1,0 +1,49 @@
+/* P321-P330: the risk dashboard, the risk page, the project map and the strip chart. Tokens only: the tiles a stable grid of 44 px links (the decision figures first on a phone), the heat-map cells
+   44 px targets in the status tones, the exposure trend at a fixed height, the map's layer list beside the map from a tablet up and above it on a phone, the strip chart readable in a scroll region. */
+.rk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--erp-space-3); list-style: none; padding: 0; margin: 0 0 var(--erp-space-4); }
+.rk-tiles > li { margin: 0; }
+.bd-pages.hr-cls .rk-tiles a:not(.btn) { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: var(--erp-space-1); min-height: var(--erp-target-min); text-decoration: none; }
+.rk-tile-value { font-size: var(--erp-font-size-kpi); line-height: 1.1; }
+.rk-grid { display: grid; gap: var(--erp-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.rk-heat { border-collapse: collapse; }
+.rk-heat :is(th, td) { min-width: var(--erp-target-min); height: var(--erp-target-min); text-align: center; }
+@media (max-width: 40rem) {
+  /* the heat map stays a 5 by 5 grid on a phone (the phone card layout of tables would stack its cells) */
+  .rk-heat { display: table; width: auto; }
+  .rk-heat thead { display: table-header-group; }
+  .rk-heat tbody { display: table-row-group; width: auto; }
+  .rk-heat tr { display: table-row; width: auto; padding: 0; border: 0; }
+  .rk-heat :is(th, td) { display: table-cell; width: auto; padding: 0; }
+  .rk-heat td::before { content: none; }
+  .rk-heat caption { caption-side: top; text-align: start; }
+}
+.rk-cell { border: 1px solid var(--erp-color-border-strong); }
+.bd-pages.hr-cls .rk-cell a:not(.btn) { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); color: inherit; }
+.rk-cell-success { background: var(--erp-color-status-success-bg); color: var(--erp-color-status-success-fg); }
+.rk-cell-warning { background: var(--erp-color-status-warning-bg); color: var(--erp-color-status-warning-fg); }
+.rk-cell-danger { background: var(--erp-color-status-error-bg); color: var(--erp-color-status-error-fg); }
+.rk-cell-strong { font-weight: 700; }
+.rk-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--erp-space-1) var(--erp-space-3); }
+.rk-dl dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.rk-trend-svg { display: block; width: 100%; max-width: 40rem; height: auto; max-height: 14rem; }
+.rk-inline-input { width: 7rem; }
+.gis-body { display: grid; gap: var(--erp-space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .gis-body { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); } }
+.gis-toggles label { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.gis-canvas { min-height: 26rem; min-width: 0; }
+.gis-legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-4); }
+.gis-swatch { display: inline-block; width: var(--erp-space-4); height: var(--erp-space-4); margin-inline-end: var(--erp-space-2); vertical-align: middle; border: 1px solid var(--erp-color-border-strong); }
+.strip-scroll { overflow-x: auto; }
+.strip-svg { display: block; width: 100%; min-width: 40rem; height: auto; }
+
+/* P332-P333: Project 360 and the portfolio. The health tiles, widgets and project cards a stable grid (the inline pixel styles before), the drill links 44 px, the counters 44 px with their figure first. */
+.p3-health, .pf-tiles, .pf-health { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); list-style: none; padding: 0; margin: var(--erp-space-3) 0; }
+.p3-health > li { flex: 1 1 12rem; margin: 0; }
+.pf-health { gap: var(--erp-space-2); margin: var(--erp-space-2) 0; }
+.p3-grid { display: grid; gap: var(--erp-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.p3-figures > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--erp-space-2); }
+.p3-figures dd { margin: 0; }
+.bd-pages.hr-cls :is(.p3-drill, .p3-open):not(.btn) { display: inline-flex; align-items: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); justify-content: center; }
+.pf-tile { display: inline-flex; align-items: baseline; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.pf-tile-value { font: var(--erp-type-kpi); }
+.pf-card-title { font: var(--erp-type-title-sm); }

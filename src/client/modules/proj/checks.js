@@ -242,3 +242,145 @@ export function checkComm(f) {
   if (len(f.audience) > 160) out.audience = 'audience';
   return out;
 }
+
+// P321-P330: the meeting, risk, issue and progress forms (validators.js parts 10.05 to 10.07).
+const isMoney2 = (x) => /^\d+(\.\d+)?$/.test(String(x ?? '').trim()) && Number(x) <= 1e12;
+const isWhole = (x, lo, hi) => /^-?\d+$/.test(String(x ?? '').trim()) && Number(x) >= lo && Number(x) <= hi;
+
+/** A new meeting: the project, a title (200), the date, the chair and the minute-taker. */
+export function checkNewMeeting(f) {
+  const out = {};
+  if (!f.projectId) out.projectId = 'project';
+  if (blank(f.title) || len(f.title) > 200) out.title = 'title200';
+  if (!DAY.test(f.meetingDate ?? '')) out.meetingDate = 'date';
+  if (blank(f.chairUser)) out.chairUser = 'person';
+  if (blank(f.minuteTaker)) out.minuteTaker = 'person';
+  return out;
+}
+
+/** A meeting saved: a title and date; each agenda item, decision and external attendee named; each action described with its owner and due date. Keys are the server's (`agenda.i.title`, `actions.i.ownerUser`). */
+export function checkMeetingEdit(f) {
+  const out = {};
+  if (blank(f.title) || len(f.title) > 200) out.title = 'title200';
+  if (!DAY.test(f.meetingDate ?? '')) out.meetingDate = 'date';
+  if (blank(f.chairUser)) out.chairUser = 'person';
+  if (blank(f.minuteTaker)) out.minuteTaker = 'person';
+  f.attendees.forEach((a, i) => { if (blank(a.name)) out[`attendees.${i}.name`] = a.kind === 'INTERNAL' ? 'person' : 'nameGiven'; });
+  f.agenda.forEach((a, i) => { if (blank(a.title)) out[`agenda.${i}.title`] = 'agendaItem'; });
+  f.decisions.forEach((d, i) => { if (blank(d.text)) out[`decisions.${i}.text`] = 'decisionText'; });
+  f.actions.forEach((a, i) => {
+    if (blank(a.description)) out[`actions.${i}.description`] = 'actionTitle';
+    if (blank(a.ownerUser)) out[`actions.${i}.ownerUser`] = 'actionOwner';
+    if (!DAY.test(a.dueDate ?? '')) out[`actions.${i}.dueDate`] = 'date';
+  });
+  return out;
+}
+
+/** A new risk or opportunity: the project, a title of 3 to 200, the owner, the most likely cost as an amount; a first action with its due date. */
+export function checkNewRisk(f) {
+  const out = {};
+  if (!f.projectId) out.projectId = 'project';
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title3';
+  if (blank(f.ownerUser)) out.ownerUser = 'person';
+  if (!blank(f.mostLikely) && !isMoney2(f.mostLikely)) out.exposureCost = 'money';
+  if (!blank(f.actionText) && !DAY.test(f.actionDue ?? '')) out.actionDue = 'date';
+  return out;
+}
+
+/** A risk saved: a title of 3, the owner, the exposure as amounts and whole days (0 to 36,500), each action complete and each trigger named with a whole threshold. */
+export function checkRiskEdit(f) {
+  const out = {};
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title3';
+  if (blank(f.ownerUser)) out.ownerUser = 'person';
+  for (const k of ['min', 'mostLikely', 'max']) {
+    if (!isMoney2(f.exposureCost[k])) out[`exposureCost.${k}`] = 'money';
+    if (!isWhole(f.exposureDays[k], 0, 36500)) out[`exposureDays.${k}`] = 'days';
+  }
+  f.actions.forEach((a, i) => {
+    if (blank(a.description)) out[`actions.${i}.description`] = 'actionTitle';
+    if (blank(a.ownerUser)) out[`actions.${i}.ownerUser`] = 'actionOwner';
+    if (!DAY.test(a.dueDate ?? '')) out[`actions.${i}.dueDate`] = 'date';
+  });
+  f.triggers.forEach((x, i) => {
+    if (blank(x.name)) out[`triggers.${i}.name`] = 'indicator';
+    if (!isWhole(x.threshold, -1e12, 1e12)) out[`triggers.${i}.threshold`] = 'whole';
+  });
+  return out;
+}
+
+/** Contingency: an amount and why (5). */
+export function checkContingency(f) {
+  const out = {};
+  if (!isMoney2(f.amount)) out.amount = 'money';
+  if (len(f.reason) < 5) out.reason = 'reason5';
+  return out;
+}
+
+/** A reading of a trigger: a whole number. */
+export const checkReading = (v) => (isWhole(v, -1e12, 1e12) ? {} : { value: 'whole' });
+
+/** The thresholds and the pool: the pool an amount; medium 2 to 24, high 3 to 25, critical 4 to 25, each above the one before. */
+export function checkRiskSettings(f) {
+  const out = {};
+  if (!isMoney2(f.pool)) out.pool = 'money';
+  if (!isWhole(f.medium, 2, 24)) out.medium = 'medium';
+  if (!isWhole(f.high, 3, 25)) out.high = 'high';
+  if (!isWhole(f.critical, 4, 25)) out.critical = 'critical';
+  if (!out.medium && !out.high && Number(f.high) <= Number(f.medium)) out.high = 'levelsOrder';
+  if (!out.high && !out.critical && Number(f.critical) <= Number(f.high)) out.critical = 'levelsOrder';
+  return out;
+}
+
+/** A monthly review: a month such as 2026-11. */
+export const checkPeriod = (p) => (/^\d{4}-(0[1-9]|1[0-2])$/.test(String(p ?? '')) ? {} : { period: 'month' });
+
+/** A new issue: the project, a title of 3 to 200, the owner, a due date when given, the cost impact an amount and the delay whole days. */
+export function checkNewIssue(f) {
+  const out = {};
+  if (!f.projectId) out.projectId = 'project';
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title3';
+  if (blank(f.ownerUser)) out.ownerUser = 'person';
+  if (!blank(f.dueDate) && !DAY.test(f.dueDate)) out.dueDate = 'date';
+  if (!blank(f.impactCost) && !isMoney2(f.impactCost)) out.impactCost = 'money';
+  if (!blank(f.impactTime) && !isWhole(f.impactTime, 0, 36500)) out.impactTime = 'days';
+  return out;
+}
+
+/** Why something closes or resolves: at least 10 characters. */
+export const checkWhy10 = (text, key = 'reason') => (len(text) < 10 ? { [key]: 'reason10' } : {});
+
+/** Progress by location: the location, an activity of 2 to 80, a percentage of 0 to 100, the date. */
+export function checkProgress(f) {
+  const out = {};
+  if (!f.locationId) out.locationId = 'location';
+  if (len(f.activity) < 2 || len(f.activity) > 80) out.activity = 'activity';
+  if (!(/^\d+(\.\d+)?$/.test(String(f.pct ?? '').trim()) && Number(f.pct) <= 100)) out.pct = 'pct';
+  if (!DAY.test(f.asOf ?? '')) out.asOf = 'date';
+  return out;
+}
+
+// P331: a layer and an overlay of Layers and Overlays (proj/validators.js parseLayerImport, parseOverlayCreate and the service's corner rule). Keys: name, content, imageUrl, s, w, n, e, opacity.
+const IMG = /^(https?:\/\/|\/api\/|data:image\/(png|jpeg|webp|gif);base64,)/i;
+/** A layer: a name of 2 to 120 and the content; GeoJSON that is not JSON is said (KML is read by the server). */
+export function checkLayer(f) {
+  const out = {};
+  if (len(f.name) < 2 || len(f.name) > 120) out.name = 'name2';
+  if (len(f.content) < 2) out.content = 'content';
+  else if (String(f.content).length > 45000) out.content = 'contentLong';
+  else if (f.format === 'geojson') { try { JSON.parse(f.content); } catch { out.content = 'geojson'; } }
+  return out;
+}
+/** An overlay: a name of 2 to 120, an https, /api/ or embedded image address, the four corners in range with the south-west below and left of the north-east, an opacity of 5 to 100. */
+export function checkOverlay(o) {
+  const out = {};
+  if (len(o.name) < 2 || len(o.name) > 120) out.name = 'name2';
+  if (!IMG.test(String(o.imageUrl ?? '').trim())) out.imageUrl = 'imageUrl';
+  if (!isNum(o.s, -90, 90)) out.s = 'lat';
+  if (!isNum(o.n, -90, 90)) out.n = 'lat';
+  if (!isNum(o.w, -180, 180)) out.w = 'lng';
+  if (!isNum(o.e, -180, 180)) out.e = 'lng';
+  if (!out.s && !out.n && Number(o.s) >= Number(o.n)) out.n = 'corners';
+  if (!out.w && !out.e && Number(o.w) >= Number(o.e)) out.e = 'corners';
+  if (!isInt(o.opacity, 5, 100)) out.opacity = 'opacity';
+  return out;
+}

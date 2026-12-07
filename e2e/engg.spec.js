@@ -69,6 +69,7 @@ test('AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, com
   // the document controller registers the drawing with the form
   const d = await open(browser, info, c, 'DOC', doc1, '/engg/drawings');
   const errors = watch(d.page);
+  d.page.on('dialog', (x) => x.accept()); // sending a revision or a transmittal is asked first (P336, P338)
   await expect(d.page.getByRole('heading', { name: 'Drawing Register', level: 1 })).toBeVisible();
   await d.page.getByTestId('eg-new').click();
   await d.page.getByTestId('eg-f-project').selectOption(String(s.project));

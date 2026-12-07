@@ -1,0 +1,31 @@
+/* P334-P340: the drawings dashboard, register, drawing, transmittals, the site's drawings and the RFI dashboard. Tokens only: the tiles a stable grid with the figure first (a tile that links is one
+   44 px target), labelled figures as pairs, the compare viewer side by side from a tablet up, the drawings to pick and the response controls 44 px, the site's cards a list. */
+.eg-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--erp-space-3); list-style: none; padding: 0; margin: 0 0 var(--erp-space-4); }
+.eg-tiles > li { margin: 0; display: flex; flex-direction: column; gap: var(--erp-space-1); }
+.eg-tile-value { font: var(--erp-type-kpi); }
+.bd-pages.hr-cls .eg-tile-link:not(.btn) { display: flex; flex-direction: column; align-items: flex-start; gap: var(--erp-space-1); width: 100%; min-height: var(--erp-target-min); text-decoration: none; }
+.eg-grid { display: grid; gap: var(--erp-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.eg-progress { width: 100%; }
+.eg-dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--erp-space-2); padding: var(--erp-space-1) 0; border-bottom: 1px solid var(--erp-color-border-subtle); }
+.eg-dl dd { margin: 0; font-weight: 600; }
+.eg-side { display: grid; gap: var(--erp-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.eg-file img { max-width: 100%; max-height: 22rem; object-fit: contain; }
+.eg-pick ul { list-style: none; padding: 0; margin: 0; }
+.eg-pick label { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.eg-pick input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }
+.eg-resp { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.eg-resp :is(select, input) { min-height: var(--erp-target-min); }
+.eg-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--erp-space-3); }
+.eg-card-title { font: var(--erp-type-title-sm); }
+/* P341-P350: the RFI's question and answer keep their lines; the raise page's fields, the hold's and the raise page's boxes 44 px; the marked-up photo fits the screen; the S-curve scales with its key. */
+.eg-pre { white-space: pre-wrap; }
+.eg-raise :is(input:not([type=checkbox]), select) { min-height: var(--erp-target-min); }
+.eg-checks { border: 0; padding: 0; margin: var(--erp-space-2) 0; display: flex; flex-wrap: wrap; gap: var(--erp-space-1) var(--erp-space-4); }
+.eg-check { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.eg-check input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }
+.eg-canvas { display: block; width: 100%; max-height: 60vh; object-fit: contain; touch-action: none; background: var(--erp-color-bg-surface-sunken); }
+.eg-canvas[hidden] { display: none; }
+.eg-figure { margin: 0; }
+.eg-scurve { width: 100%; height: auto; max-height: 18rem; }
+.eg-key-planned { color: var(--erp-color-status-info-fg); }
+.eg-key-actual { color: var(--erp-color-status-success-fg); }

@@ -6,21 +6,26 @@ import { Link, usePageTitle } from '../core/pages/ui.jsx';
 import { gs } from './api.js';
 import ProjectPicker from './ProjectPicker.jsx';
 import { useSearch } from './parts.jsx';
+import { AsOf, writeParam } from '../bd/cls.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import './proj-cls.css';
 
 // Project Map (part 10.07, FR-01 to FR-04, FR-07, BR-01): the sites with their geofences, the location breakdown, the custom layers, the plan overlays, the points that other modules offer and the punch aggregates, with layer toggles, the progress heatmap,
 // a legend and click-through to the records. The map library loads on demand; without it, without a base map or on request the same data is shown as a list (degraded list mode).
+// P329: list mode in the address (`view=list`: a reload, a shared link and Back keep it); read in India time with Refresh; the layer list beside the map from a tablet up and above it on a phone, each
+// toggle a 44 px target; the list a labelled region with its caption and row headers, the totals of sites, layers and located locations above it; the empty map said with the way to add layers; 44 px
+// targets. What is on the map, the progress bands and the punch aggregate (shown only above its privacy floor) are the server's.
 const token = (name) => (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || 'currentColor';
 const toneColor = (tone) => token(`--erp-color-status-${tone}-fg`);
 function anchor(text, href) { const a = document.createElement('a'); a.href = href; a.textContent = text; return a; }
 function popup(title, lines, href, linkText) { const d = document.createElement('div'); const b = document.createElement('strong'); b.textContent = title; d.append(b); for (const l of lines.filter(Boolean)) { const p = document.createElement('div'); p.textContent = l; d.append(p); } if (href) d.append(anchor(linkText, href)); return d; }
 export default function ProjectMapPage() {
   const t = useT('proj');
-  const projectId = Number(useSearch().get('projectId')) || null;
+  const sp = useSearch(); const projectId = Number(sp.get('projectId')) || null;
   usePageTitle(t('gis.mapTitle'));
   const q = useQuery({ queryKey: ['proj', 'gismap', projectId], queryFn: () => gs.map(projectId), enabled: Boolean(projectId), retry: false });
   const box = useRef(null); const mapRef = useRef(null);
-  const [off, setOff] = useState({}); const [heat, setHeat] = useState(true); const [listMode, setListMode] = useState(false); const [broken, setBroken] = useState(false);
+  const [off, setOff] = useState({}); const [heat, setHeat] = useState(true); const [listMode, setList0] = useState(sp.get('view') === 'list'); const setListMode = (v) => { setList0(v); writeParam('view', v ? 'list' : '', ''); }; const [broken, setBroken] = useState(false);
   const d = q.data; const list = listMode || broken;
   const on = (k) => !off[k]; const toggle = (k) => setOff((x) => ({ ...x, [k]: !x[k] }));
   useEffect(() => {
@@ -61,10 +66,10 @@ export default function ProjectMapPage() {
   const head = (
     <header>
       <PageHeader id="gis-h" title={t('gis.mapTitle')} />
-      <div className="actions-row no-print"><ProjectPicker route="/proj/map" projectId={projectId} testId="gis-project" /><Link to={projectId ? `/proj/strip-chart?projectId=${projectId}` : '/proj/strip-chart'}>{t('gis.stripTitle')}</Link><Link to={projectId ? `/proj/gis-config?projectId=${projectId}` : '/proj/gis-config'}>{t('gis.configTitle')}</Link></div>
+      <div className="actions-row no-print"><ProjectPicker route="/proj/map" projectId={projectId} testId="gis-project" /><span className="hr-links"><Link to={projectId ? `/proj/strip-chart?projectId=${projectId}` : '/proj/strip-chart'}>{t('gis.stripTitle')}</Link> · <Link to={projectId ? `/proj/gis-config?projectId=${projectId}` : '/proj/gis-config'}>{t('gis.configTitle')}</Link></span></div>
     </header>
   );
-  if (!projectId) return <section aria-labelledby="gis-h" data-testid="project-map">{head}<p className="muted">{t('gis.chooseProject')}</p></section>;
+  if (!projectId) return <section aria-labelledby="gis-h" data-testid="project-map" className="hr-cls bd-pages">{head}<p className="muted">{t('gis.chooseProject')}</p></section>;
   if (q.error?.status === 403) return <NoPermission what={t('gis.mapTitle')} permission="proj.gis.view" />;
   if (q.isPending) return <Skeleton label={t('gis.mapTitle')} rows={6} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
@@ -74,28 +79,30 @@ export default function ProjectMapPage() {
     ...d.points.map((p) => ({ key: `pt${p.code}`, label: p.live ? p.label : `${p.label} · ${t('gis.notLive', { module: p.ownerModule })}`, n: p.features.length, disabled: !p.live })), { key: 'punches', label: t('gis.punches'), n: d.punches.cells.length },
   ];
   return (
-    <section aria-labelledby="gis-h" data-testid="project-map" data-mode={list ? 'list' : 'map'}>
+    <section aria-labelledby="gis-h" data-testid="project-map" data-mode={list ? 'list' : 'map'} className="hr-cls bd-pages">
       {head}
-      <p className="muted">{d.projectCode} · {d.projectName} · {t('gis.summary', { sites: d.summary.sites, layers: d.summary.layers, located: d.summary.located, locations: d.summary.locations })}</p>
+      <AsOf query={q} t={t} testid="gis-asof" />
+      <p className="muted" data-testid="gis-summary">{d.projectCode} · {d.projectName} · {t('gis.summary', { sites: d.summary.sites, layers: d.summary.layers, located: d.summary.located, locations: d.summary.locations })}</p>
       {broken && <p className="mdm-banner" role="status" data-testid="gis-degraded">{t('gis.degraded')}</p>}
-      <div className="form-grid">
-        <fieldset className="mdm-panel" data-testid="gis-toggles"><legend>{t('gis.layersToggle')}</legend>
-          {groups.map((g) => <label key={g.key} style={{ display: 'block' }}><input type="checkbox" checked={on(g.key) && !g.disabled} disabled={g.disabled} onChange={() => toggle(g.key)} data-testid={`gis-toggle-${g.key}`} /> {g.label} ({g.n})</label>)}
-          <label style={{ display: 'block' }}><input type="checkbox" checked={heat} onChange={() => setHeat(!heat)} data-testid="gis-heat" /> {t('gis.heatmap')}</label>
+      <div className="gis-body">
+        <fieldset className="mdm-panel gis-toggles" data-testid="gis-toggles"><legend>{t('gis.layersToggle')}</legend>
+          {groups.map((g) => <label key={g.key}><input type="checkbox" checked={on(g.key) && !g.disabled} disabled={g.disabled} onChange={() => toggle(g.key)} data-testid={`gis-toggle-${g.key}`} /> {g.label} ({g.n})</label>)}
+          <label><input type="checkbox" checked={heat} onChange={() => setHeat(!heat)} data-testid="gis-heat" /> {t('gis.heatmap')}</label>
           <button type="button" className="btn" onClick={() => setListMode(!listMode)} data-testid="gis-list-mode" aria-pressed={listMode}>{listMode ? t('gis.showMap') : t('gis.showList')}</button>
-          <ul className="legend" aria-label={t('gis.legend')} data-testid="gis-legend">{d.legend.map((b) => <li key={b.tone}><span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, marginRight: 6, background: toneColor(b.tone) }} />{b.from}–{b.to}%</li>)}</ul>
+          <h3 id="gis-legend-h">{t('gis.legend')}</h3>
+          <ul className="gis-legend" aria-labelledby="gis-legend-h" data-testid="gis-legend">{d.legend.map((b) => <li key={b.tone}><span aria-hidden="true" className="gis-swatch" style={{ background: toneColor(b.tone) }} />{b.from}–{b.to}%</li>)}</ul>
         </fieldset>
-        {!list && <div ref={box} role="application" aria-label={t('gis.mapTitle')} data-testid="gis-canvas" style={{ minHeight: 420, minWidth: 0, flex: 1 }} />}
+        {!list && <div ref={box} role="application" aria-label={t('gis.mapAlt', { n: d.summary.located })} className="gis-canvas" data-testid="gis-canvas" />}
       </div>
       <div className="mdm-panel" data-testid="gis-list"><h2>{t('gis.listTitle')}</h2>
-        <table className="data-table"><thead><tr><th scope="col">{t('gis.col.what')}</th><th scope="col">{t('gis.col.name')}</th><th scope="col">{t('gis.col.where')}</th><th scope="col">{t('gis.col.progress')}</th></tr></thead>
+        <div className="table-wrap" role="region" aria-label={t('gis.listTitle')} tabIndex={0}><table className="data-table"><caption className="sr-only">{t('gis.listTitle')}</caption><thead><tr><th scope="col">{t('gis.col.what')}</th><th scope="col">{t('gis.col.name')}</th><th scope="col">{t('gis.col.where')}</th><th scope="col">{t('gis.col.progress')}</th></tr></thead>
           <tbody>
-            {d.sites.map((s) => <tr key={`s${s.id}`}><td>{t('gis.site')}</td><td>{s.code} {s.name}</td><td>{s.lat != null ? `${s.lat}, ${s.lng}` : '—'}</td><td>—</td></tr>)}
-            {d.locations.map((x) => <tr key={`l${x.id}`} data-testid={`gis-loc-${x.code}`}><td>{t('gis.location')}</td><td><Link to={`/proj/locations?projectId=${projectId}`}>{x.code}</Link> {x.name}</td><td>{x.lat != null ? `${x.lat}, ${x.lng}` : '—'}{x.chainageFrom != null ? ` · ${x.chainageFrom}–${x.chainageTo} m` : ''}</td><td>{x.pct == null ? '—' : `${x.pct}%`}</td></tr>)}
-            {d.layers.map((l) => <tr key={`y${l.id}`}><td>{l.ltypeLabel}</td><td>{l.name}</td><td>{t('gis.features', { n: l.geojson.features.length })}</td><td>—</td></tr>)}
-            {d.points.flatMap((p) => p.features.map((f) => <tr key={`${p.code}${f.id}`}><td>{p.label}</td><td><a href={f.route}>{f.title}</a></td><td>{f.lat}, {f.lng}</td><td>{f.status ?? '—'}</td></tr>))}
-            {d.punches.cells.map((c, i) => <tr key={`p${i}`}><td>{t('gis.punches')}</td><td>{t('gis.punchCell', { n: c.people })}</td><td>{c.lat}, {c.lng}</td><td>—</td></tr>)}
-          </tbody></table>
+            {d.sites.map((s) => <tr key={`s${s.id}`}><td>{t('gis.site')}</td><th scope="row">{s.code} {s.name}</th><td>{s.lat != null ? `${s.lat}, ${s.lng}` : '—'}</td><td>—</td></tr>)}
+            {d.locations.map((x) => <tr key={`l${x.id}`} data-testid={`gis-loc-${x.code}`}><td>{t('gis.location')}</td><th scope="row"><Link to={`/proj/locations?projectId=${projectId}`}>{x.code}</Link> {x.name}</th><td>{x.lat != null ? `${x.lat}, ${x.lng}` : '—'}{x.chainageFrom != null ? ` · ${x.chainageFrom}–${x.chainageTo} m` : ''}</td><td>{x.pct == null ? '—' : `${x.pct}%`}</td></tr>)}
+            {d.layers.map((l) => <tr key={`y${l.id}`}><td>{l.ltypeLabel}</td><th scope="row">{l.name}</th><td>{t('gis.features', { n: l.geojson.features.length })}</td><td>—</td></tr>)}
+            {d.points.flatMap((p) => p.features.map((f) => <tr key={`${p.code}${f.id}`}><td>{p.label}</td><th scope="row"><a href={f.route}>{f.title}</a></th><td>{f.lat}, {f.lng}</td><td>{f.status ?? '—'}</td></tr>))}
+            {d.punches.cells.map((c, i) => <tr key={`p${i}`}><td>{t('gis.punches')}</td><th scope="row">{t('gis.punchCell', { n: c.people })}</th><td>{c.lat}, {c.lng}</td><td>—</td></tr>)}
+          </tbody></table></div>
         {d.summary.sites + d.summary.layers + d.summary.locations === 0 && <p className="muted" data-testid="gis-empty">{t('gis.emptyText')} <Link to={`/proj/gis-config?projectId=${projectId}`}>{t('gis.configTitle')}</Link></p>}
       </div>
     </section>

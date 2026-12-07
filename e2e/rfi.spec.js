@@ -62,6 +62,7 @@ test('AC-01 RFI raised with a photo markup, routed, answered, verified and close
   const s = seed(c, t); const se = s.u('se'); const des = s.u('des'); const pm = s.u('pm');
   const r = await open(browser, info, c, 'SE', se, '/engg/rfi-raise');
   const errors = watch(r.page);
+  r.page.on('dialog', (x) => x.accept());
   await expect(r.page.getByRole('heading', { name: 'Raise RFI', level: 1 })).toBeVisible();
   await r.page.getByTestId('raise-project').selectOption(String(s.project));
   await r.page.getByTestId('raise-subject').fill('Sleeve clashes with beam B12 bars');
@@ -105,11 +106,11 @@ test('AC-01 RFI raised with a photo markup, routed, answered, verified and close
   await d.page.getByTestId('ans-cost').fill('25000.50');
   await d.page.getByTestId('ans-days').fill('4');
   await d.page.getByTestId('ans-save').click();
-  await expect(d.page.getByTestId('rfi-error')).toContainText('design change');
+  await expect(d.page.getByTestId('rfi-ans-error')).toContainText('design change');
   await d.page.getByTestId('ans-instruction').fill('CI-014');
   await d.page.getByTestId('ans-save').click();
   await expect(d.page.getByTestId('rfi-note')).toContainText('answer is recorded');
-  await expect(d.page.getByTestId('rfi-cost')).toContainText('25000.50');
+  await expect(d.page.getByTestId('rfi-cost')).toContainText('25,000.50');
   await expect(d.page.getByTestId('rfi-delay')).toContainText('4 days');
   await expect(d.page.getByTestId('rfi')).toHaveAttribute('data-ball', 'VERIFIER');
   await shot(d.page, 'rfi-answered', info);
@@ -136,7 +137,7 @@ test('AC-01 RFI raised with a photo markup, routed, answered, verified and close
   await expect(d.page.getByRole('heading', { name: 'RFI Dashboard', level: 1 })).toBeVisible();
   await expect(d.page.getByTestId('rfid-tile-closed')).toHaveAttribute('data-value', '1');
   await expect(d.page.getByTestId('rfid-tile-open')).toHaveAttribute('data-value', '0');
-  await expect(d.page.getByTestId('rfid-impact')).toContainText('25000.50');
+  await expect(d.page.getByTestId('rfid-impact')).toContainText('25,000.50');
   await shot(d.page, 'dashboard', info);
   await noOverflow(d.page);
   expect(errors).toEqual([]); expect(e2).toEqual([]);

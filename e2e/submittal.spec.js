@@ -62,6 +62,7 @@ test('AC-01 a material approval reviewed through two cycles, approved make visib
   const s = seed(c, t); const qce = s.u('qce'); const qcm = s.u('qcm');
   const r = await open(browser, info, c, 'QCE', qce, '/engg/submittals');
   const errors = watch(r.page);
+  r.page.on('dialog', (x) => x.accept());
   await expect(r.page.getByRole('heading', { name: 'Submittal Register', level: 1 })).toBeVisible();
   await r.page.getByTestId('sub-new').click();
   await r.page.getByTestId('sub-f-project').selectOption(String(s.project));
@@ -94,7 +95,7 @@ test('AC-01 a material approval reviewed through two cycles, approved make visib
   const e2 = watch(m.page);
   await m.page.getByTestId('sub-code').selectOption('C');
   await m.page.getByTestId('sub-record').click();
-  await expect(m.page.getByTestId('sub-act-error')).toContainText('comments');
+  await expect(m.page.getByTestId('sub-resp-error')).toContainText('comments');
   await m.page.getByTestId('sub-comment').fill('Add the manufacturer test certificate for the 28-day strength');
   await m.page.getByTestId('sub-record').click();
   await expect(m.page.getByTestId('sub-note')).toContainText('response is recorded');

@@ -70,7 +70,7 @@ test('AC-01 risk dashboard, register, risk page, trigger, contingency, closure, 
   const errors = watch(pm.page);
   await expect(pm.page.getByTestId('risk-dashboard')).toBeVisible(); await expect(pm.page.getByTestId('rk-top')).toContainText(/no open risks/i);
   // the pool and the thresholds (BR-01)
-  await pm.page.getByTestId('rk-cfg-pool').fill('10000000'); await pm.page.getByTestId('rk-cfg-save').click(); await expect(pm.page.getByTestId('rk-note')).toBeVisible();
+  pm.page.on('dialog', (d) => d.accept()); await pm.page.getByTestId('rk-cfg-pool').fill('10000000'); await pm.page.getByTestId('rk-cfg-save').click(); await expect(pm.page.getByTestId('rk-note')).toBeVisible();
   const r1 = await api(request, c, 'SE', g.u('se'), 'post', '/proj/risks', risk(g));
   await api(request, c, 'SE', g.u('se'), 'post', '/proj/risks', risk(g, { title: 'Cement price rises', category: 'COMMERCIAL', probability: 2, impactCost: 2, impactTime: 3, strategy: 'ACCEPT', actions: [], triggers: [], exposureCost: { min: '500000', mostLikely: '1000000', max: '1500000' } }));
   await pm.page.reload();
