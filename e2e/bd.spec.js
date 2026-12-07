@@ -68,6 +68,7 @@ test('AC-01 a lead is qualified and converted, the opportunity gets the go-ahead
   // the lead on the form
   const bd1 = await open(browser, info, c, 'BD', g.u('bd1'), '/bd/lead/new');
   const errors = watch(bd1.page);
+  bd1.page.on('dialog', (d) => d.accept()); // the confirms of P265-P270 (send for review, convert, move, go-ahead)
   await expect(bd1.page.getByTestId('lead-new')).toBeVisible();
   await bd1.page.getByTestId('ld-title').fill('Godavari bridge at Nashik'); await bd1.page.getByTestId('ld-source').selectOption('TENDER_PORTAL'); await bd1.page.getByTestId('ld-source-ref').fill('GEM-2027-4471');
   await pick(bd1.page, 'ld-client', 'National', /National Highways/);
@@ -103,7 +104,7 @@ test('AC-01 a lead is qualified and converted, the opportunity gets the go-ahead
   // a stage that pursues a tender is refused until the go-ahead
   await bd1.page.getByTestId('tab-pipeline').click();
   await bd1.page.getByTestId('op-track-stage').selectOption('PRE_BID'); await bd1.page.getByTestId('op-track-save').click();
-  await expect(bd1.page.getByTestId('op-error')).toContainText('go-ahead');
+  await expect(bd1.page.getByTestId('op-track-error')).toContainText('go-ahead');
   // the go-ahead: a colleague, then the director because the value is above ₹10 crore
   await bd1.page.getByTestId('op-submit').click();
   await expect(bd1.page.getByTestId('opportunity')).toHaveAttribute('data-status', 'SUBMITTED');
@@ -114,7 +115,7 @@ test('AC-01 a lead is qualified and converted, the opportunity gets the go-ahead
   await bd1.page.getByTestId('tab-pipeline').click();
   await bd1.page.getByTestId('op-track-stage').selectOption('PRE_BID');
   await bd1.page.getByTestId('op-track-prob').fill('40'); await bd1.page.getByTestId('op-track-save').click();
-  await expect(bd1.page.getByTestId('op-error')).toContainText('why');
+  await expect(bd1.page.getByTestId('op-track-error')).toContainText('why');
   await bd1.page.getByTestId('op-track-prob-reason').fill('The client asked us to present'); await bd1.page.getByTestId('op-track-save').click();
   await expect(bd1.page.getByTestId('op-fig-prob')).toContainText('40%');
   await expect(bd1.page.getByTestId('opportunity')).toHaveAttribute('data-stage', 'PRE_BID');

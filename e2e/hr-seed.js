@@ -394,3 +394,14 @@ export async function exitSeed(request, code) {
   const grvDraft = await api(request, c, 'EMP', u.emp, 'post', '/hr/grievances', { category: 'ACCOMMODATION', subject: 'Fan in the site office', description: 'The fan in the site office has not worked for a week.', anonymous: false, complainantType: 'EMPLOYEE', submit: false });
   return { ...g, policies: { lodging: lodging.id, perDiem: perDiem.id }, bhanuClaim: bhanuClaim.id, bhanuClaimNo: bhanuClaim.docNo, sep: sep.id, sepNo: sep.docNo, grv: grv.id, grvNo: grv.docNo, grvDraft: grvDraft.id };
 }
+
+/** Disciplinary cases of P261-P262: the attendance company above; HR opened a case about Asha (a show-cause issued, to answer within three days) and one about Bhanu (open). */
+export async function dscSeed(request, code) {
+  const g = await attSeed(request, code);
+  const { c, u, people } = g;
+  const open = (employeeId, category, severity, incident) => api(request, c, 'HRMGR', u.hr, 'post', '/hr/disciplinary', { employeeId, incidentDate: dayIST(-4), category, severity, incident });
+  const asha = await open(people.asha, 'SAFETY_BREACH', 'MAJOR', 'Allowed work at height without harnesses on block C.');
+  await api(request, c, 'HRMGR', u.hr, 'post', `/hr/disciplinary/${asha.id}/step`, { stage: 'SHOW_CAUSE', text: 'Explain why the permit to work was not followed.', dueDate: dayIST(3), version: asha.rowVersion });
+  const bhanu = await open(people.bhanu, 'ATTENDANCE', 'MINOR', 'Absent without leave on three days of the last fortnight.');
+  return { ...g, cases: { asha: asha.id, ashaNo: asha.docNo, bhanu: bhanu.id, bhanuNo: bhanu.docNo } };
+}

@@ -38,3 +38,6 @@
 .hr-cls .mdm-fields > .actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); align-items: center; }
 /* P260: a checkbox, a hint or a message that takes the full width of a grid of fields and keeps its own box (hr-full is display: contents) */
 .hr-cls .mdm-fields > .hr-wide { grid-column: 1 / -1; }
+/* P263-P270: the business development pages: a figure's link, a card's link, a stage's link and the client in a heading are 44 px targets */
+.bd-pages.hr-cls a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+.bd-pages.hr-cls dd a { min-width: var(--erp-target-min); justify-content: center; }
