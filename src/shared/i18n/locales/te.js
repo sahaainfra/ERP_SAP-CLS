@@ -55,6 +55,7 @@ import plat from "./te/plat.js";
 import ess from './te/ess.js';
 import trn from './te/trn.js';
 import prf from './te/prf.js';
+import exp from './te/exp.js';
 
 export default {
   fin,
@@ -108,4 +109,5 @@ export default {
   ess,
   trn,
   prf,
+  exp,
 };

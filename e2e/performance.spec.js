@@ -82,6 +82,7 @@ test('AC-01 KPI library, cycle, KPIs with evidence and a dispute, goals, the rev
   const prev = (() => { const d = new Date(Date.now() + 19_800_000); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); })();
   const nextYear = new Date(Date.now() + 19_800_000).getUTCFullYear() + 1;
   const hr = await open(browser, info, c, 'HRMGR', g.u('hr'), '/performance/kpis');
+  hr.page.on('dialog', (d) => d.accept()); // P246/P243/P244: activating, opening, making reviews, sending for approval and the letter ask first
   const errors = watch(hr.page);
   await expect(hr.page.getByTestId('kpi-library')).toBeVisible();
   await hr.page.getByTestId('kl-code').fill('TASKS'); await hr.page.getByTestId('kl-name').fill('Tasks on time'); await hr.page.getByTestId('kl-metric').selectOption('TASK_ONTIME_PCT');
@@ -92,10 +93,12 @@ test('AC-01 KPI library, cycle, KPIs with evidence and a dispute, goals, the rev
   await expect(hr.page.getByTestId('kl-row').filter({ hasText: 'TASKS' })).toHaveAttribute('data-status', 'DRAFT');
   // a second person activates it
   const hr2 = await open(browser, info, c, 'HRMGR', g.u('hr2'), '/performance/kpis');
+  hr2.page.on('dialog', (d) => d.accept());
   await hr2.page.getByTestId('kl-row').filter({ hasText: 'TASKS' }).getByTestId('kl-activate').click();
   await expect(hr2.page.getByTestId('kl-row').filter({ hasText: 'TASKS' })).toHaveAttribute('data-status', 'ACTIVE');
   // the cycle
   await hr.page.reload();
+  await hr.page.getByTestId('kl-tab-cycles').click(); // P246: the cycles are a tab of their own
   await hr.page.getByTestId('cy-code').fill('FY27'); await hr.page.getByTestId('cy-name').fill('Appraisal cycle'); await hr.page.getByTestId('cy-start').fill(`${prev}-01`); await hr.page.getByTestId('cy-end').fill(`${nextYear}-03-31`);
   await hr.page.getByTestId('cy-save').click();
   await expect(hr.page.getByTestId('cy-row').filter({ hasText: 'FY27' })).toHaveAttribute('data-status', 'DRAFT');

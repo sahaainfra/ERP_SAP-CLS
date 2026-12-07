@@ -325,3 +325,30 @@ export async function trnSeed(request, code) {
   await hr('post', '/hr/performance/compute', { month: prev });
   return { ...g, prev, day, later, letters: { asha: ashaLetter.id, ashaNo: ashaLetter.docNo, draft: ashaDraftLetter.id, bhanu: bhanuLetter.id }, wah: wah.id, session: session.id, sessionNo: session.docNo, draftSession: draftSession.id, draftNo: draftSession.docNo, certs: { asha: ashaCert.id, bhanu: bhanuCert.id }, kpi: kpi.id, cycle: cycle.id };
 }
+
+/** Performance and expenses of P241-P250: the training company above with goals, reviews, feedback, claims, advances and travel. Goals: Asha's "Finish the north wall formwork" (40%) sent to the
+ * supervisor and her draft "Safety walk every week" (20%); the reviews of the cycle made by HR, Asha's self-review sent (waiting for the supervisor), Bhanu's at the self-review; the supervisor's
+ * recognition of Asha; expenses: Asha's claim for a site visit (a lodging bill of 480 and food of 350) sent, her draft claim (local conveyance 180), her salary advance of 12 000 in four instalments sent,
+ * and her train trip to Nagpur in five days sent, with a draft trip of Bhanu. */
+export async function perfSeed(request, code) {
+  const g = await trnSeed(request, code);
+  const { c, u, people } = g;
+  const hr = (method, path, data) => api(request, c, 'HRMGR', u.hr, method, path, data);
+  const asha = (method, path, data) => api(request, c, 'EMP', u.emp, method, path, data);
+  const goalSent = await asha('post', '/hr/performance/goals', { cycleId: g.cycle, title: 'Finish the north wall formwork', measure: 'Wall poured', target: 'By the end of the quarter', weight: 40 });
+  await asha('post', `/hr/performance/goals/${goalSent.id}/propose`, {});
+  const goalDraft = await asha('post', '/hr/performance/goals', { cycleId: g.cycle, title: 'Safety walk every week', measure: 'Walks recorded', target: '12 walks', weight: 20 });
+  const launched = await hr('post', '/hr/reviews/launch', { cycleId: g.cycle });
+  const list = await hr('get', '/hr/reviews?page=1&pageSize=100');
+  const reviewOf = (name) => list.find((r) => r.employee === name) ?? null;
+  const ashaReview = reviewOf('Asha Kulkarni'); const bhanuReview = reviewOf('Bhanu Rao');
+  await asha('post', `/hr/reviews/${ashaReview.id}/self`, { rating: 4, comments: 'Finished the formwork of two blocks ahead of time' });
+  await api(request, c, 'WSUP', u.ws, 'post', '/hr/performance/feedback', { employeeId: people.asha, kind: 'RECOGNITION', body: 'Kept the pour on time in the rain', shared: true, meetingDate: null });
+  const line = (category, date, description, amount, more = {}) => ({ category, date, description, amount, gst: 0, vendorName: null, vendorGstin: null, invoiceNo: null, fileId: null, costCodeId: null, projectId: null, km: null, days: null, justification: null, ...more });
+  const claimSent = await asha('post', '/hr/claims', { periodFrom: dayIST(-6), periodTo: dayIST(-4), purpose: 'Site visit to the batching plant', cityTier: 'T2', travelRequestId: null, advanceId: null, lines: [line('LODGING', dayIST(-5), 'Hotel near the plant', 480, { vendorName: 'Hotel Sai', invoiceNo: 'HS-41' }), line('FOOD', dayIST(-5), 'Meals', 350)], submit: true });
+  const claimDraft = await asha('post', '/hr/claims', { periodFrom: dayIST(-2), periodTo: dayIST(-2), purpose: 'Auto to the site office', cityTier: 'T2', travelRequestId: null, advanceId: null, lines: [line('LOCAL_CONVEYANCE', dayIST(-2), 'Auto fare', 180)], submit: false });
+  const advance = await asha('post', '/hr/advances', { type: 'SALARY', amount: 12000, purpose: 'School fees of my son', instalments: 4, travelRequestId: null, submit: true });
+  const trip = await asha('post', '/hr/travel-requests', { purpose: 'Vendor inspection of the steel yard', fromPlace: 'Pune', toPlace: 'Nagpur', startDate: dayIST(5), endDate: dayIST(7), mode: 'TRAIN', estCost: 6500, advance: 3000, projectId: g.p1, submit: true });
+  const bhanuTrip = await api(request, c, 'EMP', u.emp2, 'post', '/hr/travel-requests', { purpose: 'Training at the head office', fromPlace: 'Pune', toPlace: 'Mumbai', startDate: dayIST(10), endDate: dayIST(11), mode: 'BUS', estCost: 1200, advance: 0, projectId: null, submit: false });
+  return { ...g, goals: { sent: goalSent.id, draft: goalDraft.id }, reviews: { made: launched.made, asha: ashaReview.id, ashaNo: ashaReview.docNo, bhanu: bhanuReview?.id ?? null }, claims: { sent: claimSent.id, sentNo: claimSent.docNo, draft: claimDraft.id }, advance: advance.id, advanceNo: advance.docNo, trips: { asha: trip.id, ashaNo: trip.docNo, bhanu: bhanuTrip.id } };
+}
