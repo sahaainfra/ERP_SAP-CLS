@@ -143,3 +143,83 @@ export function monthOf(search) {
   const m = new URLSearchParams(search).get('month') ?? '';
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : '';
 }
+
+/** An EMD or fee asked of finance (part 08.03): an exemption says why (5 characters); needed by the submission at the latest. `deadline` is the tender's submission day. */
+export function checkEmd(v, { deadline } = {}) {
+  const out = {};
+  if (v.mode === 'EXEMPT' && String(v.exemptionReason ?? '').trim().length < 5) out.exemptionReason = 'exemption';
+  if (v.neededBy && deadline && v.neededBy > deadline) out.neededBy = 'neededBy';
+  return out;
+}
+
+/** The instrument recorded by accounts: a number of 3, issued today or earlier; a bank guarantee valid at least until the opening (`opening`, a day) and after its issue. */
+export function checkInstrument(v, { mode, today, opening } = {}) {
+  const out = {};
+  if (String(v.instrumentNo ?? '').trim().length < 3) out.instrumentNo = 'instrument';
+  if (!DAY.test(v.issueDate ?? '') || (today && v.issueDate > today)) out.issueDate = 'issued';
+  if (mode === 'BG' && (!v.validUntil || (opening && v.validUntil < opening) || (v.issueDate && v.validUntil < v.issueDate))) out.validUntil = 'bgValid';
+  return out;
+}
+
+/** The refund step: a refund gives its reference; the date is today or earlier. */
+export function checkRefund(v, { today } = {}) {
+  const out = {};
+  if (v.action === 'REFUNDED' && String(v.reference ?? '').trim() === '') out.reference = 'refundRef';
+  if (!DAY.test(v.date ?? '') || (today && v.date > today)) out.date = 'notFuture';
+  return out;
+}
+
+/** The price of the bid: amounts from 0; a bid that differs from the estimate says why (10 characters). */
+export function checkBidPrice(v) {
+  const out = {};
+  if (badAmount(v.estimate)) out.estimate = 'amount';
+  if (badAmount(v.bidAmount)) out.bidAmount = 'amount';
+  if (!out.estimate && !out.bidAmount && !blank(v.estimate) && !blank(v.bidAmount) && Number(v.estimate) !== Number(v.bidAmount) && String(v.adjustmentReason ?? '').trim().length < 10) out.adjustmentReason = 'adjustment';
+  return out;
+}
+
+/** The upload on the portal: when (not after the deadline `deadline`, a date and time, nor in the future `now`) and the acknowledgement (3 characters). */
+export function checkUpload(v, { deadline, now } = {}) {
+  const out = {};
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v.submittedAt ?? '')) out.submittedAt = 'uploadAt';
+  else if ((deadline && v.submittedAt > deadline) || (now && v.submittedAt > now)) out.submittedAt = 'uploadLate';
+  if (String(v.portalRef ?? '').trim().length < 3) out.portalRef = 'ack';
+  return out;
+}
+
+/** The opening results: opened today or earlier; each named bidder of 2 characters, named once; exactly one line ours; a qualified bidder's price given and from 0. Rows without a name are left out, as the server does. */
+export function checkResults(rows, openedOn, { today } = {}) {
+  const out = {};
+  if (!DAY.test(openedOn ?? '') || (today && openedOn > today)) out.openedOn = 'notFuture';
+  const named = rows.map((r, i) => [r, i]).filter(([r]) => String(r.name ?? '').trim() !== '');
+  named.forEach(([r, i]) => {
+    if (String(r.name).trim().length < 2) out[`bidders.${i}.name`] = 'bidderName';
+    if (r.qualified && blank(r.quoted)) out[`bidders.${i}.quoted`] = 'price';
+    else if (badAmount(r.quoted)) out[`bidders.${i}.quoted`] = 'amount';
+  });
+  const keys = named.map(([r]) => String(r.name).trim().toLowerCase());
+  if (new Set(keys).size !== keys.length) out.bidders = 'twice';
+  else if (named.filter(([r]) => r.isUs).length !== 1) out.bidders = 'oneUs';
+  return out;
+}
+
+/** A negotiation round: held today or earlier, amounts from 0, what was discussed (5 characters). */
+export function checkRound(v, { today } = {}) {
+  const out = {};
+  if (!DAY.test(v.heldOn ?? '') || (today && v.heldOn > today)) out.heldOn = 'notFuture';
+  if (badAmount(v.ourOffer)) out.ourOffer = 'amount';
+  if (badAmount(v.clientCounter)) out.clientCounter = 'amount';
+  if (String(v.notes ?? '').trim().length < 5) out.notes = 'discussed';
+  return out;
+}
+
+/** The outcome: a win gives the letter of acceptance (number, a date today or earlier) and a contract value above 0; a loss gives its reason from the list. */
+export function checkOutcome(v, { today } = {}) {
+  const out = {};
+  if (v.outcome === 'WON') {
+    if (String(v.loaNo ?? '').trim() === '') out.loaNo = 'loaNo';
+    if (!DAY.test(v.loaDate ?? '') || (today && v.loaDate > today)) out.loaDate = 'loaDate';
+    if (blank(v.awardedValue) || badAmount(v.awardedValue) || Number(v.awardedValue) <= 0) out.awardedValue = 'awardValue';
+  } else if (blank(v.lossReasonCode)) out.lossReasonCode = 'lossCode';
+  return out;
+}

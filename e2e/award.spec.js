@@ -80,6 +80,7 @@ test('AC-01 credentials, EMD, submission, opening results, award and EMD refund,
 
   // FR-01: the credentials library
   const est = await open(browser, info, c, 'EST', g.u('est'), '/bd/credentials');
+  est.page.on('dialog', (d) => d.accept()); // P282, P283, P286: sending is asked first
   const errors = watch(est.page);
   await expect(est.page.getByTestId('credentials')).toBeVisible();
   await est.page.getByRole('button', { name: 'Add credential' }).first().click();
@@ -105,6 +106,7 @@ test('AC-01 credentials, EMD, submission, opening results, award and EMD refund,
   await call(A, 'post', `/bd/emd/${fee.id}/issue`, { instrumentNo: 'UTR778812345', bank: 'State Bank of India', issueDate: day(0) });
   // accounts records the bank guarantee
   const acc = await open(browser, info, c, 'ACCMGR', g.u('acc'), `/bd/emd/record?id=${emdId}`);
+  acc.page.on('dialog', (d) => d.accept());
   const accErrors = watch(acc.page);
   await expect(acc.page.getByTestId('emd')).toHaveAttribute('data-status', 'APPROVED');
   await acc.page.getByTestId('emd-instrument-no').fill('BG/SBI/2027/0091'); await acc.page.getByTestId('emd-bank').fill('State Bank of India'); await acc.page.getByTestId('emd-valid').fill(day(200));
