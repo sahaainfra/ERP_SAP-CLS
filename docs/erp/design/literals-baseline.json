@@ -383,22 +383,6 @@
   "colours": 0,
   "lengths": 3
  },
- "src/client/modules/proj/ProjectMapPage.jsx": {
-  "colours": 0,
-  "lengths": 4
- },
- "src/client/modules/proj/RiskDashboardPage.jsx": {
-  "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/proj/RiskPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/proj/StripChartPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/proj/WizardPage.jsx": {
   "colours": 0,
   "lengths": 1

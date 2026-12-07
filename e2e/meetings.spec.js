@@ -99,7 +99,7 @@ test('AC-01 team, stakeholders, communication matrix, minutes issued by the chai
   await mt.page.getByTestId('mtg-save').click(); await expect(mt.page.getByTestId('mtg-note')).toBeVisible();
   if (phone) await noOverflow(mt.page);
   await shot(mt.page, '04-meeting-draft');
-  await mt.page.getByTestId('mtg-submit').click(); await expect(mt.page.getByTestId('meeting')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 15_000 });
+  mt.page.once('dialog', (d) => d.accept()); await mt.page.getByTestId('mtg-submit').click(); await expect(mt.page.getByTestId('meeting')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 15_000 });
   const winst = (await api(request, c, 'SE', g.u('se'), 'get', `/proj/meetings/${meetingId}`)).workflowInstanceId;
   await decide(request, c, 'PM', g.u('pm'), winst);
   await mt.page.reload(); await expect(mt.page.getByTestId('meeting')).toHaveAttribute('data-status', 'APPROVED'); await expect(mt.page.getByTestId('mtg-issued')).toBeVisible();
@@ -113,7 +113,7 @@ test('AC-01 team, stakeholders, communication matrix, minutes issued by the chai
   await plan.page.getByTestId('act-done-1').click(); await expect(plan.page.getByTestId('act-view')).toHaveAttribute('data-status', 'DONE');
   await plan.page.goto('/proj/action-tracker'); await expect(plan.page.getByTestId('trk-done')).toHaveText('1'); await expect(plan.page.getByTestId('trk-total')).toHaveText('1'); if (phone) await noOverflow(plan.page); await shot(plan.page, '06-action-tracker');
   // the issued minutes are locked; a revision corrects them
-  await pm.page.goto(`/proj/meeting?id=${meetingId}`); await expect(pm.page.getByTestId('mtg-save')).toHaveCount(0); pm.page.on('dialog', (d) => d.accept('The due date of the action moved')); await pm.page.getByTestId('mtg-revise').click();
+  await pm.page.goto(`/proj/meeting?id=${meetingId}`); await expect(pm.page.getByTestId('mtg-save')).toHaveCount(0); await pm.page.getByTestId('mtg-revise').click(); await pm.page.getByTestId('mtg-reason').fill('The due date of the action moved'); await pm.page.getByTestId('mtg-reason-go').click();
   await expect(pm.page.getByTestId('meeting')).toHaveAttribute('data-rev', '1', { timeout: 15_000 }); await expect(pm.page.getByTestId('meeting')).toHaveAttribute('data-status', 'DRAFT');
   await shot(pm.page, '07-meeting-revision');
   // a business developer sees the no-permission state
