@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Field } from '../core/pages/ui.jsx';
+import { writeParam } from '../hr/hrAddress.js';
 import { useT } from '../../platform/i18n/index.js';
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
 import { fetchFileUrl, useFiles } from '../core/api/index.js';
@@ -8,6 +10,15 @@ export function useSearch() {
   const [search, setSearch] = useState(window.location.search);
   useEffect(() => { const on = () => setSearch(window.location.search); window.addEventListener('popstate', on); return () => window.removeEventListener('popstate', on); }, []);
   return new URLSearchParams(search);
+}
+/** P291-P300: one parameter of a report or form kept in the address (`key=`): read on load and on Back, written without a new history entry ('' or `fallback` removes it). `kind` 'id' reads a number or null,
+ * 'flag' reads '1' as true (written only when it differs from `fallback`), 'text' the text. */
+export function useParam(key, kind = 'id', fallback = kind === 'flag' ? false : kind === 'id' ? null : '') {
+  const read = () => { const v = new URLSearchParams(window.location.search).get(key); if (v == null) return fallback; return kind === 'id' ? (Number(v) || null) : kind === 'flag' ? v === '1' : v; };
+  const [value, setValue] = useState(read);
+  useEffect(() => { const on = () => setValue(read()); window.addEventListener('popstate', on); return () => window.removeEventListener('popstate', on); }, []);
+  const set = (v) => { setValue(v); writeParam(key, kind === 'flag' ? (v === fallback ? '' : v ? '1' : '0') : v == null ? '' : String(v)); };
+  return [value, set];
 }
 /** The tabs of the estimate: a tab list a keyboard walks with the arrow keys. */
 export function Tabs({ tabs, active, onChange, label }) {
@@ -45,4 +56,44 @@ export function DrawingViewer({ entity, entityId, canEdit }) {
       <AttachmentList entity={entity} entityId={entityId} canEdit={canEdit} />
     </aside>
   );
+}
+
+// P295, P297: a new revision asked on the page instead of two browser prompts: the drawing revision (up to 20 characters, may stay empty) and, for a released sheet, why (at least 5 characters).
+// What the server refuses is said in the panel and what was typed stays; it closes only when `onSend` resolves true.
+/** @param {{ title: string, needsReason: boolean, busy: boolean, error?: string | null, onSend: (b: { drawingRev: string | null, reason?: string }) => Promise<boolean>, onClose: () => void, testid: string }} props */
+export function RevisePanel({ title, needsReason, busy, error, onSend, onClose, testid }) {
+  const t = useT('est');
+  const [rev, setRev] = useState(''); const [why, setWhy] = useState(''); const [mine, setMine] = useState(null);
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  const said = mine ?? (error ? { form: error } : null);
+  const send = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const f = {};
+    if (rev.trim().length > 20) f.drawingRev = t('check.rev20');
+    if (needsReason && why.trim().length < 5) f.reason = t('act.why');
+    if (Object.keys(f).length) { setMine({ form: Object.values(f)[0], fields: f }); document.getElementById(f.drawingRev ? `${testid}-rev` : `${testid}-why`)?.focus(); return; }
+    setMine(null);
+    if (await onSend({ drawingRev: rev.trim() || null, ...(needsReason ? { reason: why.trim() } : {}) })) onClose();
+  };
+  return (
+    <form className="mdm-panel" noValidate aria-label={title} onSubmit={send} data-testid={`${testid}-form`}>
+      <h3>{title}</h3>
+      {said && <p className="field-error" role="alert" data-testid={`${testid}-error`}>{said.form}</p>}
+      <Field label={t('to.newDrawingRev')} name="drawingRev" error={said?.fields?.drawingRev ? said : null}><input id={`${testid}-rev`} ref={ref} maxLength={40} value={rev} onChange={(e) => setRev(e.target.value)} data-testid={`${testid}-rev`} /></Field>
+      {needsReason && <Field label={t('act.reason')} name="reason" error={said?.fields?.reason ? said : null}><textarea id={`${testid}-why`} rows={2} maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} data-testid={`${testid}-why`} /></Field>}
+      <div className="actions">
+        <button type="button" className="btn" onClick={onClose} data-testid={`${testid}-close`}>{t('act.close')}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid={`${testid}-go`}>{busy ? t('cls.working') : t('to.revise')}</button>
+      </div>
+    </form>
+  );
+}
+
+/** The label of a field of a line of a sheet (`lines.3.length` -> "Line 4 (B.1), Length"); `labels` maps the field to its text key. */
+export function lineLabel(t, key, lines, labels, refOf) {
+  const m = /^lines\.(\d+)\.(\w+)$/.exec(key); if (!m) return null;
+  const i = Number(m[1]); const ref = refOf(lines[i] ?? {});
+  return { i, field: m[2], label: t('to.rowField', { row: i + 1, ref: ref ? ` (${ref})` : '', field: labels[m[2]] ? t(labels[m[2]]) : m[2] }) };
 }

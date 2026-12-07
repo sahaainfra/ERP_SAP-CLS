@@ -31,3 +31,64 @@ export function checkItems(rows) {
   });
   return out;
 }
+
+// P295, P297: what the take-off and BBS API refuses (src/server/modules/est/mto-validators.js and mto.js), said before anything is sent.
+const tooLong = (x, max) => String(x ?? '').trim().length > max;
+/** The header of a new take-off sheet or BBS: a title of 3, the project, the drawing number; a BBS its member; a drawing revision of up to 20. */
+export function checkSheetHead(v, { bbs = false } = {}) {
+  const out = {};
+  if (String(v.title ?? '').trim().length < 3) out.title = 'title3';
+  if (!v.projectId) out.projectId = 'project';
+  if (blank(v.drawingRef)) out.drawingRef = 'drawing';
+  if (tooLong(v.drawingRev, 20)) out.drawingRev = 'rev20';
+  if (bbs && blank(v.member)) out.member = 'member';
+  return out;
+}
+
+/** The measurement lines of a take-off: each described, with its template; a measured line its dimensions (from 0) and deductions not above the measured quantity; a line as given its quantity;
+ * on a take-off (not an engineering MTO) a line as given carries its work or material item; the unit. Keys are `lines.i.field` as the server's. */
+export function checkTakeoffLines(rows, tpls, { kind = 'TAKEOFF' } = {}) {
+  const out = {};
+  rows.forEach((l, i) => {
+    const at = (f) => `lines.${i}.${f}`;
+    const tpl = tpls.find((p) => p.code === l.template);
+    if (blank(l.description)) out[at('description')] = 'lineDescription';
+    if (!tpl) { out[at('template')] = 'template'; return; }
+    if (tpl.code === 'DIRECT') {
+      if (blank(l.quantity) || badNumber(l.quantity, 1e9)) out[at('quantity')] = 'qty';
+      if (kind === 'TAKEOFF' && !l.workItemId && !l.materialItemId) out[at('template')] = 'measured';
+    } else {
+      if (blank(l.nos) || badNumber(l.nos, 1e6)) out[at('nos')] = 'qty';
+      for (const d of tpl.dims) if (blank(l[d]) || badNumber(l[d], 1e6)) out[at(d)] = 'dimension';
+      if (badNumber(l.deduction, 1e9)) out[at('deduction')] = 'qty';
+      else if (!tpl.dims.some((d) => out[at(d)]) && !out[at('nos')]) {
+        const gross = Number(l.nos || 1) * ['length', 'breadth', 'height'].reduce((s, d) => s * (tpl.dims.includes(d) ? Number(l[d]) : 1), 1);
+        if (Number(l.deduction || 0) > Math.round(gross * 1000) / 1000) out[at('deduction')] = 'deduction';
+      }
+    }
+    if (blank(l.uom || tpl.uom)) out[at('uom')] = 'uom';
+  });
+  return out;
+}
+
+/** The bar marks of a BBS: a mark, once per member; a diameter of 6 to 50 mm; a shape of the library with each of its legs (0 to 100 m); members and bars from 1, whole numbers. Keys are `lines.i.field`. */
+export function checkBbsLines(rows, shapes) {
+  const out = {}; const seen = new Map();
+  rows.forEach((l, i) => {
+    const at = (f) => `lines.${i}.${f}`;
+    if (blank(l.barMark)) out[at('barMark')] = 'barMark';
+    else { const k = `${String(l.member ?? '').trim()}|${String(l.barMark).trim()}`.toLowerCase(); if (seen.has(k)) out[at('barMark')] = 'markTwice'; seen.set(k, i); }
+    const dia = Number(l.dia); if (!Number.isInteger(dia) || dia < 6 || dia > 50) out[at('dia')] = 'dia';
+    const sh = shapes.find((s) => s.code === l.shapeCode);
+    if (!sh) out[at('shapeCode')] = 'shape';
+    else for (const k of Object.keys(sh.legs ?? {})) if (blank(l[k]) || badNumber(l[k], 100)) out[at(k)] = 'leg';
+    for (const f of ['membersCount', 'barsEach']) { const n = Number(l[f]); if (!Number.isInteger(n) || n < 1) out[at(f)] = 'bars'; }
+  });
+  return out;
+}
+
+/** Two versions to compare: both chosen, not the same one. */
+export function checkPair(from, to) {
+  if (!from || !to) return null;
+  return from === to ? 'samePair' : null;
+}
