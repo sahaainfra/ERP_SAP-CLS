@@ -63,6 +63,7 @@ test('AC-01 deliverable register with weighted progress, S-curve, comments, hold
   await api(request, c, 'PLAN', plan, 'post', '/engg/deliverables', { projectId: s.project, deliverableNo: `${t.toUpperCase()}-PIP-001`, title: 'Piping layout, compressor house', discipline: 'PIPING', type: 'DRAWING', weight: 100, packageName: 'PK2', planIfr: '2026-01-10', planIfa: '2026-02-10', planIfc: '2026-03-10' });
   const r = await open(browser, info, c, 'PLAN', plan, '/engg/deliverables');
   const errors = watch(r.page);
+  r.page.on('dialog', (x) => x.accept());
   await expect(r.page.getByRole('heading', { name: 'Deliverable Register', level: 1 })).toBeVisible();
   await r.page.getByTestId('del-new').click();
   await r.page.getByTestId('del-f-project').selectOption(String(s.project));

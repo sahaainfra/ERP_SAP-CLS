@@ -17,3 +17,15 @@
 .eg-resp :is(select, input) { min-height: var(--erp-target-min); }
 .eg-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--erp-space-3); }
 .eg-card-title { font: var(--erp-type-title-sm); }
+/* P341-P350: the RFI's question and answer keep their lines; the raise page's fields, the hold's and the raise page's boxes 44 px; the marked-up photo fits the screen; the S-curve scales with its key. */
+.eg-pre { white-space: pre-wrap; }
+.eg-raise :is(input:not([type=checkbox]), select) { min-height: var(--erp-target-min); }
+.eg-checks { border: 0; padding: 0; margin: var(--erp-space-2) 0; display: flex; flex-wrap: wrap; gap: var(--erp-space-1) var(--erp-space-4); }
+.eg-check { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.eg-check input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }
+.eg-canvas { display: block; width: 100%; max-height: 60vh; object-fit: contain; touch-action: none; background: var(--erp-color-bg-surface-sunken); }
+.eg-canvas[hidden] { display: none; }
+.eg-figure { margin: 0; }
+.eg-scurve { width: 100%; height: auto; max-height: 18rem; }
+.eg-key-planned { color: var(--erp-color-status-info-fg); }
+.eg-key-actual { color: var(--erp-color-status-success-fg); }

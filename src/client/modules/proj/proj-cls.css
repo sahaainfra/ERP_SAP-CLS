@@ -21,7 +21,7 @@
 .bd-pages.hr-cls .rk-cell a:not(.btn) { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); color: inherit; }
 .rk-cell-success { background: var(--erp-color-status-success-bg); color: var(--erp-color-status-success-fg); }
 .rk-cell-warning { background: var(--erp-color-status-warning-bg); color: var(--erp-color-status-warning-fg); }
-.rk-cell-danger { background: var(--erp-color-status-danger-bg); color: var(--erp-color-status-danger-fg); }
+.rk-cell-danger { background: var(--erp-color-status-error-bg); color: var(--erp-color-status-error-fg); }
 .rk-cell-strong { font-weight: 700; }
 .rk-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--erp-space-1) var(--erp-space-3); }
 .rk-dl dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
