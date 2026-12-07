@@ -28,6 +28,7 @@ const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
   const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // P351-P370: sending, deleting, generating and recording are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
   await page.goto(path);
   return { page, context };
@@ -99,8 +100,9 @@ test('AC-01 department budget prepared, approved by the chain, compared with a n
   await expect(r.page.getByTestId('dp-history')).toContainText('DEPT_HEAD');
   await shot(r.page, 'budget-approved', info); await noOverflow(r.page);
   // a new version, compared with the one in force
-  r.page.on('dialog', (d) => d.accept('Rent goes up from July'));
   await r.page.getByTestId('dp-amend').click();
+  await r.page.getByTestId('dp-reason-panel').fill('Rent goes up from July'); // P365: the reason is asked on the page
+  await r.page.getByTestId('dp-reason-panel-go').click();
   await expect(r.page.getByTestId('dept-budget')).toHaveAttribute('data-version', '2');
   await r.page.getByTestId('dp-edit').click();
   await r.page.getByTestId('dp-row').nth(1).getByTestId('dp-cell').nth(8).fill('9000');

@@ -28,6 +28,7 @@ const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
   const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // P351-P370: sending, deleting, generating and recording are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
   await page.goto(path);
   return { page, context };

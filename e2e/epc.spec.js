@@ -123,6 +123,7 @@ test('AC-01 deliverable register with weighted progress, S-curve, comments, hold
   await shot(d.page, 'progress', info);
   await noOverflow(d.page);
   // vendor document requirement
+  d.page.on('dialog', (x) => x.accept()); // P351: receiving and sending the review code are asked first
   await d.page.goto('/engg/vdr');
   await expect(d.page.getByRole('heading', { name: 'VDR Tracker', level: 1 })).toBeVisible();
   await d.page.getByTestId('vdr-new').click();

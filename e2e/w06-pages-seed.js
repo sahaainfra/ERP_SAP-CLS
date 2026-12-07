@@ -1,0 +1,122 @@
+import { DatabaseSync } from 'node:sqlite';
+import { api, company } from './cls-page-helpers.js';
+import { enggDocsSeed } from './engg-docs-seed.js';
+
+// Synthetic data for the CLS checks of P351-P370 (parts 11.04, 11.05, 12.01-12.04, 13.01). The recipes are those of e2e/epc.spec.js, letters.spec.js, budget.spec.js, budget-changes.spec.js,
+// budget-check.spec.js, dept-budget.spec.js and plan.spec.js; every figure on the pages is worked out by the server from these.
+const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
+const open = () => { const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;'); return db; };
+const person = (db, c, user, roles, name) => db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, user, name, JSON.stringify(roles), `${user}@example.com`);
+async function decide(request, c, roles, user, instanceId, action = 'approve') {
+  const task = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+  if (!task) throw new Error(`${user} has no task of instance ${instanceId}`);
+  await api(request, c, roles, user, 'post', `/workflow/tasks/${task.id}/act`, { action, comment: 'checked' });
+}
+
+/** Correspondence and vendor documents, on top of enggDocsSeed (the ring road; the vendor document "GA drawing of the cooling water pump" from Kirloskar Pumps on PO-2001, overdue).
+ * Letters of the ring road: an inward instruction "Accelerate the deck slab of span 3" from Mehta Associates, its reply due 2 days ago (overdue), assigned to the site engineer; an outward draft
+ * "Reply on the deck slab programme" answering it, drafted by document control. A time bar "Notice of delay for the late pier drawings" (clause 20.1, event 20 days ago, 28 days: 8 days left).
+ * The vendor document received by design and waiting for its review code. */
+export async function lettersSeed(request, code) {
+  const g = await enggDocsSeed(request, code);
+  const { c, U, id } = g;
+  const as = (role, user) => (m, p, d) => api(request, c, role, U(user), m, p, d);
+  const DOC = as('DOC', 'doc1'); const PM = as('PM', 'pm'); const DES = as('DESIGN', 'des');
+  const inward = await DOC('post', '/engg/letters', { projectId: id, direction: 'IN', theirRef: 'ME/RR2/2026/118', letterDate: day(-9), party: 'Mehta Associates (engineer)', subject: 'Accelerate the deck slab of span 3', category: 'INSTRUCTION', clauseRef: '8.6', responseDue: day(-2), assignedTo: U('se'), tags: 'deck, programme' });
+  const outward = await DOC('post', '/engg/letters', { projectId: id, direction: 'OUT', letterDate: day(0), party: 'Mehta Associates (engineer)', subject: 'Reply on the deck slab programme', category: 'OTHER', bodyText: 'We refer to your instruction and confirm that the deck slab of span 3 will be cast in two pours.', parentLetterId: inward.id });
+  const bar = await PM('post', '/engg/time-bars', { projectId: id, description: 'Notice of delay for the late pier drawings', clauseRef: '20.1', eventDate: day(-20), limitDays: 28, ownerUser: U('pm') });
+  await DES('post', `/engg/vdr-items/${g.vdr}/receive`, {});
+  return { ...g, inward: inward.id, inwardNo: inward.letterNo ?? null, outward: outward.id, bar: bar.id, barNo: bar.barNo };
+}
+
+/** A project's budget and its control, and head office's department budgets (parts 12.01-12.04).
+ * Project "Alpha towers" (contract 1,00,00,00,000) with the signed-off baseline pack and the contract BOQ of budget.spec.js: budget v1 generated, phased on an S-curve and approved by the project control
+ * manager, the project manager and the project director (6,64,200.00); a revision "Cement price rise" (+20,000 on the cement line) a draft of the project manager. Project "Beta bridge" with its own
+ * baseline and no budget yet, to generate one. A purchase order of 1,00,000 and a goods receipt of 40,000 on W2 material (the ledger). A budget check setting (warn at the PO stage) in force and another
+ * (block at the WO stage) waiting for the project director.
+ * Head office: the HR cost centre's department budget for the open year (2 accounts, 1,80,000.00) approved by the head, the CFO and the director; 18,500.00 posted against it; the overhead rule
+ * "Head office by contract value" in force. */
+export async function budPagesSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`;
+  const db = open();
+  for (const [k, roles, name] of [['qs', ['QS'], 'Qadir Surveyor'], ['pcm', ['PCMGR'], 'Priya Controls'], ['pm', ['PM'], 'Manoj Manager'], ['pd', ['PD'], 'Dinesh Director'], ['se', ['SE'], 'Suresh Engineer'],
+    ['bd', ['BD'], 'Bala Business'], ['prep', ['HRMGR'], 'Hema Preparer'], ['head', ['HRMGR'], 'Harish Head'], ['cfo', ['CFO'], 'Chitra Finance'], ['dir', ['DIR'], 'Deva Director'], ['acc', ['ACCMGR'], 'Anil Accounts'], ['sys', ['SYSADM'], 'System']]) person(db, c, U(k), roles, name);
+  const projectOf = (pcode, name, cv) => {
+    const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, pcode, name).lastInsertRowid);
+    db.prepare("INSERT INTO proj_projects (company_id, project_id, lifecycle_state, pm_user, contract_value, start_date, scheduled_completion, created_by) VALUES (?, ?, 'EXECUTION', ?, ?, '2026-01-01', '2026-12-31', 'e2e')").run(c, pid, U('pm'), cv);
+    const wbs = (wc, wn, parent, ca) => Number(db.prepare('INSERT INTO proj_wbs (company_id, project_id, parent_id, code, name, level, is_control_account, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(c, pid, parent, wc, wn, parent ? 2 : 1, ca, 'e2e').lastInsertRowid);
+    const w1 = wbs('W1', 'Superstructure', null, 1); const w11 = wbs('W1.1', 'Columns', w1, 0); const w2 = wbs('W2', 'Foundations', null, 1);
+    db.prepare("INSERT INTO proj_work_packages (company_id, project_id, code, name, wbs_ids_json, created_by) VALUES (?, ?, 'WP1', 'Concrete works', ?, 'e2e')").run(c, pid, JSON.stringify([w11, w2]));
+    const snapshot = { boq: [{ itemNo: '1.1', description: 'M25 concrete', uom: 'cum', qty: '100', costRate: '4842', norms: { lines: [{ type: 'MATERIAL', description: 'Cement', uom: 'bag', rate: '380' }, { type: 'LABOUR', description: 'Mason', uom: 'day', rate: '900' }] } }, { itemNo: '1.2', description: 'Excavation in soil', uom: 'cum', qty: '200', costRate: '150', norms: { lines: [] } }], boqCost: '484200.00', indirects: [{ category: 'Site overhead', description: 'Site office and staff', basis: 'LS', amount: '100000.00' }], commercials: { contingency: '50000.00', risk: '30000.00' } };
+    db.prepare("INSERT INTO proj_baseline_packs (company_id, doc_no, doc_date, pack_no, project_id, contract_value, snapshot_json, status, created_by) VALUES (?, ?, '2026-01-02', 1, ?, ?, ?, 'APPROVED', 'e2e')").run(c, `BP/${pcode}`, pid, cv, JSON.stringify(snapshot));
+    const ver = Number(db.prepare("INSERT INTO proj_boq_versions (company_id, doc_no, org_project_id, vtype, version_no, name, status, created_by) VALUES (?, ?, ?, 'CONTRACT', 1, 'Contract BOQ', 'APPROVED', 'e2e')").run(c, `BQ/${pcode}`, pid).lastInsertRowid);
+    const item = (ic, desc, uom, qty) => Number(db.prepare("INSERT INTO proj_boq_lines (company_id, version_id, line_kind, item_code, description, uom, qty, rate, amount, created_by) VALUES (?, ?, 'ITEM', ?, ?, ?, ?, 0, 0, 'e2e')").run(c, ver, ic, desc, uom, qty).lastInsertRowid);
+    const i1 = item('1.1', 'M25 concrete', 'cum', 100_000); const i2 = item('1.2', 'Excavation in soil', 'cum', 200_000);
+    const split = (line, w, qty) => db.prepare('INSERT INTO proj_boq_line_wbs (company_id, line_id, wbs_id, qty, created_by) VALUES (?, ?, ?, ?, ?)').run(c, line, w, qty, 'e2e');
+    split(i1, w11, 60_000); split(i1, w2, 40_000); split(i2, w11, 200_000);
+    const norm = (type, desc, uom, q, wst) => db.prepare('INSERT INTO proj_boq_line_norms (company_id, line_id, norm_type, description, uom, qty_per_unit, wastage_pct, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(c, i1, type, desc, uom, q, wst, 'e2e');
+    norm('MATERIAL', 'Cement', 'bag', 8000, 50_000); norm('LABOUR', 'Mason', 'day', 1500, 0);
+    return pid;
+  };
+  const project = projectOf(`${code}-A`, 'Alpha towers', 1_000_000_000);
+  const other = projectOf(`${code}-B`, 'Beta bridge', 300_000_000);
+  // head office: the HR department, its cost centre and its head
+  const uid = Number(db.prepare('SELECT id FROM iam_users WHERE username = ?').get(U('head')).id);
+  const dept = Number(db.prepare("INSERT INTO org_departments (company_id, kind, code, name, created_by, source_type) VALUES (?, 'DEPARTMENT', ?, 'Human resources', 'e2e', 'e2e')").run(c, `HR-${code}`).lastInsertRowid);
+  db.prepare("INSERT INTO org_assignments (company_id, entity_type, entity_id, role, user_id, effective_from, created_by, source_type) VALUES (?, 'DEPARTMENT', ?, 'HEAD', ?, '2026-01-01', 'e2e', 'e2e')").run(c, dept, uid);
+  const cc = Number(db.prepare("INSERT INTO org_cost_centres (company_id, code, name, type, linked_type, linked_id, created_by, source_type) VALUES (?, ?, 'HR cost centre', 'COST', 'DEPARTMENT', ?, 'e2e', 'e2e')").run(c, `CC-${code}`, dept).lastInsertRowid);
+  db.close();
+  const as = (role, user) => (m, p, d) => api(request, c, role, U(user), m, p, d);
+  const QS = as('QS', 'qs'); const PM = as('PM', 'pm'); const SYS = as('SYSADM', 'sys'); const PREP = as('HRMGR', 'prep'); const ACC = as('ACCMGR', 'acc'); const CFO = as('CFO', 'cfo');
+  // the approved budget v1
+  const gen = await QS('post', '/bud/generate', { projectId: project });
+  await QS('post', `/bud/budgets/${gen.id}/phasing/generate`, { method: 'SCURVE', profile: 'SCURVE' });
+  const sub = await QS('post', `/bud/budgets/${gen.id}/submit`, {});
+  for (const [r, u] of [['PCMGR', 'pcm'], ['PM', 'pm'], ['PD', 'pd']]) await decide(request, c, r, U(u), sub.workflowInstanceId);
+  // a draft revision of the project manager on the cement line
+  const opts = await PM('get', `/bud/change-options?projectId=${project}`);
+  const cement = opts.lines.find((l) => l.resourceName === 'Cement' && l.wbsCode === 'W2') ?? opts.lines.find((l) => l.resourceName === 'Cement');
+  const change = await PM('post', '/bud/changes', { projectId: project, changeType: 'REVISION', reasonCode: 'RATE_ESCALATION', title: 'Cement price rise', justification: 'Cement rose 15 % since the estimate (supplier letters attached).', lines: [{ lineId: cement.id, qtyDelta: 0, amountDelta: 20000 }] });
+  // the ledger: a purchase order and a goods receipt on W2 material
+  const st = await PM('get', `/bud/structure-options?projectId=${project}`); const w2 = st.wbs.find((w) => w.code === 'W2').id; const mat = st.costCodes.find((x) => x.code === 'MAT-OTH').id;
+  const line = (amount, qty) => [{ lineId: '1', wbsId: w2, costCodeId: mat, resourceType: 'MATERIAL', qty, amount, description: 'Cement 53 grade' }];
+  await SYS('post', '/bud/ingest/commitment', { action: 'UPSERT', projectId: project, stage: 'PO', sourceType: 'proc_po', sourceId: `PO-${code}`, docRef: 'PO/2026/001', vendorRef: 'V-77', vendorName: 'Shree Cement Traders', lines: line(100000, 300) });
+  await SYS('post', '/bud/ingest/actual', { action: 'POST', projectId: project, sourceType: 'inv_grn', sourceId: `GRN-${code}`, docRef: 'GRN/2026/001', vendorRef: 'V-77', vendorName: 'Shree Cement Traders', date: '2026-03-10', lines: [{ ...line(40000, 100)[0], commitment: { sourceType: 'proc_po', sourceId: `PO-${code}`, lineId: '1' } }] });
+  // the check settings: one in force, one waiting
+  await PM('post', '/bud/check-config', { stage: 'PO', mode: 'WARN', tolerancePct: 5, effectiveFrom: '2026-01-01', reason: 'Warn when a purchase order passes its budget.' });
+  const cfg = (await PM('get', '/bud/check-config')).rows[0];
+  await decide(request, c, 'PD', U('pd'), cfg.workflowInstanceId);
+  await PM('post', '/bud/check-config', { stage: 'WO', mode: 'BLOCK', tolerancePct: 0, effectiveFrom: day(1), reason: 'Work orders must not overrun their budget.' });
+  // head office: the department budget approved, actuals posted, the overhead rule in force
+  const o = await PREP('get', '/bud/dept-options'); const fy = o.fys.find((x) => x.status === 'Open') ?? o.fys[0]; const accounts = o.accounts.slice(0, 2);
+  const months = (n) => Array(12).fill(n);
+  const dbud = await PREP('post', '/bud/dept-budgets', { fyId: fy.id, costCentreId: cc, name: 'HR cost centre budget', lines: [{ accountId: accounts[0].id, note: 'Salaries', months: months(10000) }, { accountId: accounts[1].id, note: 'Rent', months: months(5000) }] });
+  const dsub = await PREP('post', `/bud/dept-budgets/${dbud.id}/submit`, {});
+  for (const [r, u] of [['HRMGR', 'head'], ['CFO', 'cfo'], ['DIR', 'dir']]) await decide(request, c, r, U(u), dsub.workflowInstanceId);
+  await SYS('post', '/bud/dept-actuals', { action: 'POST', sourceType: 'fin_journal', sourceId: `JV-${code}`, docRef: 'JV/2026/001', date: '2026-04-30', lines: [{ lineId: '1', costCentreId: cc, accountId: accounts[0].id, amount: 12000, narration: 'April salaries' }, { lineId: '2', costCentreId: cc, accountId: accounts[1].id, amount: 6500 }] });
+  const rule = await ACC('post', '/bud/alloc-rules', { fyId: fy.id, name: 'Head office by contract value', basis: 'REVENUE', pool: { costCentreIds: [cc], accountIds: [] }, projectIds: [], fixed: [], reason: 'Share head-office cost by contract value' });
+  await CFO('post', `/bud/alloc-rules/${rule.id}/activate`, {});
+  return { c, U, code, project, other, budget: gen.id, budgetNo: gen.docNo, change: change.id, changeNo: change.docNo, cc, fy: fy.id, fyCode: fy.code, dept: dbud.id, deptNo: dbud.docNo, rule: rule.id, accounts: accounts.map((a) => a.id) };
+}
+
+/** A schedule of "Tower A" (part 13.01): the six-day calendar drafted by the planner and put in force by the project controls manager; the schedule "Tower A working schedule" from 06-Apr-2026 with
+ * the RCC floor cycle generated for floors 1 to 3 under WBS 2 (15 activities) and calculated by the server (its critical path). */
+export async function planPagesSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`;
+  const db = open();
+  for (const [k, roles, name] of [['plan', ['PLAN'], 'Prakash Planner'], ['pcm', ['PCMGR'], 'Priya Controls'], ['pm', ['PM'], 'Manoj Manager'], ['se', ['SE'], 'Suresh Engineer'], ['bd', ['BD'], 'Bala Business']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower A', 'BUILDING', 'ACTIVE')").run(c, `${code}-T`).lastInsertRowid);
+  const w = Number(db.prepare("INSERT INTO proj_wbs (company_id, project_id, code, name, level, created_by) VALUES (?, ?, '2', 'Superstructure', 1, 'e2e')").run(c, pid).lastInsertRowid);
+  const floors = ['F1', 'F2', 'F3'].map((fc, i) => Number(db.prepare("INSERT INTO proj_locations (company_id, project_id, loc_type, code, name, sort_order, created_by) VALUES (?, ?, 'FLOOR', ?, ?, ?, 'e2e')").run(c, pid, fc, `Floor ${i + 1}`, i + 1).lastInsertRowid));
+  db.close();
+  const PLAN = (m, p, d) => api(request, c, 'PLAN', U('plan'), m, p, d);
+  const cal = await PLAN('post', '/plan/calendars', { code: 'SIX', name: 'Six-day week', workWeek: '1111110', reason: 'The site works Monday to Saturday' });
+  await api(request, c, 'PCMGR', U('pcm'), 'post', `/plan/calendars/${cal.id}/activate`, {});
+  const s = await PLAN('post', '/plan/schedules', { projectId: pid, name: 'Tower A working schedule', calendarId: cal.id, startDate: '2026-04-06' });
+  const o = await PLAN('get', `/plan/options?projectId=${pid}`); const tpl = o.templates.find((x) => x.code === 'STD-RCC-FLOOR');
+  await PLAN('post', `/plan/schedules/${s.id}/generate`, { mode: 'TEMPLATE', templateId: tpl.id, wbsIds: [], locationIds: floors, wbsId: w, chain: true, duration: 5, prefix: '' });
+  await PLAN('post', `/plan/schedules/${s.id}/calculate`, {});
+  return { c, U, code, pid, w, floors, calendar: cal.id, schedule: s.id, scheduleNo: s.docNo, template: tpl.id };
+}

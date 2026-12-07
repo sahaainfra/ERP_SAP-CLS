@@ -31,7 +31,7 @@ export default function CostControlPanel({ projectId }) {
             <tr key={r.costCodeId ?? 0} data-testid="cc-row" data-level={r.level}>
               <td>{r.costCode ?? t('cc.noCode')}</td><td className="num">{inr(r.budget)}</td><td className="num">{inr(r.committed)}</td><td className="num">{inr(r.actual)}</td>
               <td className={`num${Number(r.available) < 0 ? ' field-error' : ''}`}>{inr(r.available)}</td>
-              <td style={{ minWidth: '6rem' }}>{r.usedPct == null ? (Number(r.committed) + Number(r.actual) > 0 ? t('cc.noBudget') : '—') : <><ShareBar pct={Math.min(r.usedPct, 100)} label={`${r.usedPct} %`} /> {r.usedPct} %</>}</td>
+              <td className="bd-bar-cell">{r.usedPct == null ? (Number(r.committed) + Number(r.actual) > 0 ? t('cc.noBudget') : '—') : <><ShareBar pct={Math.min(r.usedPct, 100)} label={`${r.usedPct} %`} /> {r.usedPct} %</>}</td>
               <td><StatusBadge status={TONE[r.level]} label={t(`cc.level.${r.level}`)} /></td>
             </tr>))}
             <tr><th scope="row">{t('gen.t.total')}</th><td className="num">{inr(d.totals.budget)}</td><td className="num">{inr(d.totals.committed)}</td><td className="num">{inr(d.totals.actual)}</td><td className="num">{inr(d.totals.available)}</td><td /><td /></tr>
