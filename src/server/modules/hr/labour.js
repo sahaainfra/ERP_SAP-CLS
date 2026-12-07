@@ -438,7 +438,7 @@ export function createLabourService({ db, dep, vaultKey }) {
   /** The rate to pay a worker today: the contracted rate when there is one, else the minimum wage; never below the minimum (BR-04). */
   function applicable(companyId, { contractorId, tradeCode, skillCategory, stateCode, payBasis = 'DAILY', date = today() }) {
     const min = stateCode ? minimumWage(companyId, { stateCode, skillCategory, tradeCode, payBasis, date }) : null;
-    const cands = db.prepare("SELECT * FROM lab_wage_rates WHERE company_id = ? AND kind = 'CONTRACT' AND status = 'APPROVED' AND deleted_at IS NULL AND contractor_id = ? AND skill_category = ? AND (trade_code = ? OR trade_code IS NULL) AND effective_from <= ? ORDER BY (trade_code IS NULL), effective_from DESC, id DESC").all(companyId, contractorId, skillCategory, tradeCode, date);
+    const cands = db.prepare("SELECT * FROM lab_wage_rates WHERE company_id = ? AND kind = 'CONTRACT' AND status = 'APPROVED' AND deleted_at IS NULL AND contractor_id = ? AND skill_category = ? AND (trade_code = ? OR trade_code IS NULL) AND effective_from <= ? ORDER BY (trade_code IS NULL), effective_from DESC, id DESC").all(companyId, contractorId, skillCategory, tradeCode ?? null, date); // P226: "what to pay" without a trade asked SQLite to bind undefined (a 500)
     const hit = cands.find((r) => (stateCode ? r.state_code === stateCode : true) && convertRate(r.rate_minor, r.pay_basis, payBasis) != null);
     const contract = hit ? { id: hit.id, docNo: hit.doc_no, rateMinor: convertRate(hit.rate_minor, hit.pay_basis, payBasis), effectiveFrom: hit.effective_from } : null;
     const rate = contract && (!min || contract.rateMinor >= min.rateMinor) ? contract : min;

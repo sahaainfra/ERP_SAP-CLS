@@ -5,9 +5,13 @@ import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/stat
 import { Link, usePageTitle } from '../core/pages/ui.jsx';
 import { ess } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import { readAt } from './hrAddress.js';
+import './hr-pages.css';
 
 // My HR (HR, part 07.09, FR-01 and FR-04): the home of an employee on a phone or a computer, in English or Hindi: where I stand today (in, out, late), the month so far, my leave balances, what is waiting (my requests in approval,
 // what was returned to me, what waits for my decision, policies to acknowledge) and the doors to what I do most: punch, apply for leave, correct a punch, ask for a letter, change my details. Everything on it is my own.
+// P228: the time the page was read is shown (India time) with Refresh, so a phone left open says how old its figures are; each count is the server's own and opens the list behind it; 44 px targets
+// for the links and the doors; the texts in en, hi and te.
 const TONE = { WORKING: 'ACTIVE', PRESENT: 'ACTIVE', ON_DUTY: 'ACTIVE', HALF_DAY: 'AT_RISK', NOT_IN: 'AT_RISK', ON_LEAVE: 'IN_REVIEW', ABSENT: 'OVERDUE', MISSING_PUNCH: 'OVERDUE', WEEKLY_OFF: 'CLOSED', HOLIDAY: 'CLOSED', COMP_OFF: 'ACTIVE' };
 export default function MyHrPage() {
   const t = useT('ess');
@@ -20,8 +24,9 @@ export default function MyHrPage() {
   const pend = [['leave', '/leave/my'], ['regularisations', '/att/regularisation'], ['overtime', '/att/overtime'], ['letters', '/my-hr/letters'], ['profile', '/my-hr/profile']].filter(([k]) => h.pending[k] > 0);
   const stat = (k, v) => <div key={k}><dt>{t(`month.${k}`)}</dt><dd data-testid={`mh-month-${k}`}>{v}</dd></div>;
   return (
-    <section aria-labelledby="mh-title" data-testid="my-hr">
+    <section aria-labelledby="mh-title" data-testid="my-hr" className="hr-cls">
       <PageHeader id="mh-title" title={t('home.title')} />
+      <p className="muted small hr-asof hr-said" data-testid="mh-asof"><span>{t('home.readAt', readAt(q.dataUpdatedAt))}</span><button type="button" className="btn btn-small" onClick={() => q.refetch()} disabled={q.isFetching} data-testid="mh-refresh">{q.isFetching ? t('home.refreshing') : t('home.refresh')}</button></p>
       <p data-testid="mh-who"><strong>{h.employee.name}</strong> <span className="muted small">{h.employee.code}{h.employee.designation ? ` · ${h.employee.designation}` : ''}{h.employee.site ? ` · ${h.employee.site}` : ''}</span></p>
       <div className="mdm-panel" data-testid="mh-today">
         <h2>{t('home.today')}</h2>
@@ -34,7 +39,7 @@ export default function MyHrPage() {
       <h2>{t('home.pending')}</h2>
       <ul className="mdm-list" data-testid="mh-pending">
         {h.waitingForMe > 0 && <li><Link to="/work/approvals">{t('pending.waiting')}: {h.waitingForMe}</Link></li>}
-        {h.pending.returned > 0 && <li>{t('pending.returned')}: {h.pending.returned}</li>}
+        {h.pending.returned > 0 && <li data-testid="mh-returned">{t('pending.returned')}: {h.pending.returned}</li>}
         {pend.map(([k, to]) => <li key={k}><Link to={to}>{t(`pending.${k}`)}: {h.pending[k]}</Link></li>)}
         {h.policies?.toAcknowledge > 0 && <li><Link to="/collab/my-policies">{t('pending.policies')}: {h.policies.toAcknowledge}</Link></li>}
         {!h.waitingForMe && !h.pending.returned && pend.length === 0 && !(h.policies?.toAcknowledge > 0) && <li className="muted">{t('pending.none')}</li>}
