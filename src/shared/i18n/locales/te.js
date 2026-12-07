@@ -53,6 +53,8 @@ import plant from "./te/plant.js";
 import plan from "./te/plan.js";
 import plat from "./te/plat.js";
 import ess from './te/ess.js';
+import trn from './te/trn.js';
+import prf from './te/prf.js';
 
 export default {
   fin,
@@ -104,4 +106,6 @@ export default {
   plan,
   plat,
   ess,
+  trn,
+  prf,
 };

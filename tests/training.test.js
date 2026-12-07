@@ -288,3 +288,15 @@ test('AC-03 roles and permissions: set-up and cost reports are for HR; my traini
   assert.ok(audit >= 2);
   void a;
 });
+
+test('P238 an employee lists the certificate types to record their own certificate; a role with neither the register nor own training may not', async () => {
+  const t = await setup();
+  assert.equal((await t.put(hr1, `${H}/training/cert-types`, { code: 'WAHT', name: 'Working at height ticket', validityMonths: 12, alertDays: 30 })).status, 200);
+  const emp = await t.call(as('EMP', 'emp1'), 'GET', `${H}/training/cert-types`);
+  assert.equal(emp.status, 200, JSON.stringify(emp.json));
+  assert.deepEqual(emp.json.data.map((x) => x.code), ['WAHT']);
+  const own = await t.post(as('EMP', 'emp1'), `${H}/training/certs`, { personType: 'EMPLOYEE', personId: t.ids.a, certType: 'WAHT', number: 'W-1', issuer: 'Site cell', validFrom: ist(0), validUntil: null, fileId: null });
+  assert.equal(own.status, 201, JSON.stringify(own.json));
+  assert.equal((await t.call(as('GUARD', 'g1'), 'GET', `${H}/training/cert-types`)).status, 403);
+  assert.equal((await t.call(as('EMP', 'emp1'), 'GET', `${H}/training/certs`)).status, 403);
+});

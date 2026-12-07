@@ -7,35 +7,54 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { dayIST, trn } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import './hr-pages.css';
+import AsOf from './AsOf.jsx';
+import { useAddressTab, writeParam } from './hrAddress.js';
 
 // Mandatory Training Compliance (HR, part 07.10, FR-02 and FR-06): for every mandatory course, who has done it, whose is due within 30 days, whose has lapsed and who has never done it, for a site and a course, with the sessions that
 // will close each gap; and the cost of training by project and department for a period. A figure opens the people behind it; the tables export to CSV; the page prints.
+// P237: the tab, the site, course and status, and the period of the cost are in the address (`tab=`, `site=`, `course=`, `status=`, `from=`, `to=`); a figure is a button that shows the people
+// behind it (and again for all); both reports are dated in India time with a way to read them again; the CSV headings follow the language; 44 px; the texts in en, hi and te.
 const TONE = { COMPLIANT: 'COMPLETED', DUE_SOON: 'AT_RISK', OVERDUE: 'OVERDUE', NOT_DONE: 'REJECTED' };
 const inr = (n) => (n == null ? '—' : `₹ ${Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const saveCsv = (name, lines) => {
   const blob = new Blob([lines.map((l) => l.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 };
+const FIGURE = { compliant: 'COMPLIANT', dueSoon: 'DUE_SOON', overdue: 'OVERDUE', notDone: 'NOT_DONE' };
+/** The filters and the period the address asks for. */
+export const complianceOf = (search) => {
+  const p = new URLSearchParams(search); const day = (k, d) => (/^\d{4}-\d{2}-\d{2}$/.test(p.get(k) ?? '') ? p.get(k) : d);
+  return { f: { siteId: /^\d+$/.test(p.get('site') ?? '') ? p.get('site') : '', courseId: /^\d+$/.test(p.get('course') ?? '') ? p.get('course') : '', status: TONE[p.get('status')] ? p.get('status') : '' }, range: { from: day('from', `${dayIST(0).slice(0, 4)}-04-01`), to: day('to', dayIST(0)) } };
+};
 export default function ComplianceReportPage() {
   const t = useT('trn');
   usePageTitle(t('comp.title'));
-  const [tab, setTab] = useState('compliance');
-  const [f, setF] = useState({ siteId: '', courseId: '', status: '' });
-  const [range, setRange] = useState({ from: `${dayIST(0).slice(0, 4)}-04-01`, to: dayIST(0) });
+  const [tab0, setTab] = useAddressTab('compliance');
+  const tab = tab0 === 'cost' ? 'cost' : 'compliance';
+  const [start] = useState(() => complianceOf(window.location.search));
+  const [f, setF0] = useState(start.f);
+  const setF = (x) => { setF0(x); writeParam('site', x.siteId); writeParam('course', x.courseId); writeParam('status', x.status); };
+  const [range, setRange0] = useState(start.range);
+  const setRange = (x) => { setRange0(x); writeParam('from', x.from, `${dayIST(0).slice(0, 4)}-04-01`); writeParam('to', x.to, dayIST(0)); };
   const courses = useQuery({ queryKey: ['trn', 'courses'], queryFn: trn.courses, retry: false });
   const q = useQuery({ queryKey: ['trn', 'compliance', f], queryFn: () => trn.compliance({ siteId: f.siteId || undefined, courseId: f.courseId || undefined, status: f.status || undefined, limit: 500 }), retry: false });
   const cost = useQuery({ queryKey: ['trn', 'costs', range], queryFn: () => trn.costs(range), enabled: tab === 'cost', retry: false });
   if (q.error?.status === 403) return <NoPermission what={t('comp.title')} permission="hr.training.report" />;
   const d = q.data;
-  const tile = (k, v) => <div key={k}><dt>{t(`comp.${k}`)}</dt><dd data-testid={`cp-${k}`}>{v}</dd></div>;
+  const tile = (k, v) => {
+    const st = FIGURE[k] ?? '';
+    const on = f.status === st;
+    return <div key={k}><dt>{t(`comp.${k}`)}</dt><dd><button type="button" className={`btn btn-small${on ? ' btn-primary' : ''}`} aria-pressed={on} onClick={() => setF({ ...f, status: on ? '' : st })} aria-label={`${t(`comp.${k}`)}: ${v}. ${on ? t('comp.showAll') : t('comp.showThese')}`} data-testid={`cp-tile-${k}`}><span data-testid={`cp-${k}`}>{v}</span></button></dd></div>;
+  };
   return (
-    <section aria-labelledby="cp-title" data-testid="compliance">
+    <section aria-labelledby="cp-title" data-testid="compliance" className="hr-cls">
       <PageHeader id="cp-title" title={t('comp.title')} />
       <div className="actions-row no-print">
         <div role="tablist" aria-label={t('comp.title')} className="tab-set">
         <button type="button" role="tab" aria-selected={tab === 'compliance'} className={`btn${tab === 'compliance' ? ' btn-primary' : ''}`} onClick={() => setTab('compliance')} data-testid="cp-tab-compliance">{t('comp.tabCompliance')}</button>
         <button type="button" role="tab" aria-selected={tab === 'cost'} className={`btn${tab === 'cost' ? ' btn-primary' : ''}`} onClick={() => setTab('cost')} data-testid="cp-tab-cost">{t('comp.tabCost')}</button></div>
-        <button type="button" className="btn" onClick={() => window.print()}>{t('cal.print')}</button>
+        <button type="button" className="btn" onClick={() => window.print()} data-testid="cp-print">{t('cal.print')}</button>
       </div>
       {tab === 'compliance' ? (
         <>
@@ -46,9 +65,10 @@ export default function ComplianceReportPage() {
           </form>
           {q.isPending ? <Skeleton label={t('comp.title')} rows={5} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
             <>
+              <AsOf query={q} t={t} testid="cp-asof" />
               <dl className="op-figures" data-testid="cp-summary">{tile('required', d.summary.required)}{tile('compliant', d.summary.compliant)}{tile('dueSoon', d.summary.dueSoon)}{tile('overdue', d.summary.overdue)}{tile('notDone', d.summary.notDone)}</dl>
               {d.byCourse.length > 0 && <ul className="trn-bars" aria-label={t('comp.byCourse')} data-testid="cp-bars">{d.byCourse.map((c) => <li key={c.courseId}><span>{c.course}</span><span className="trn-bar" role="img" aria-label={`${c.pct ?? 0}%`}><span style={{ inlineSize: `${c.pct ?? 0}%` }} /></span><span>{c.compliant}/{c.required}</span></li>)}</ul>}
-              <div className="actions-row no-print"><button type="button" className="btn" onClick={() => saveCsv('mandatory-training.csv', [[t('skill.person'), t('skill.code'), t('s.course'), t('comp.doneOn'), t('comp.dueOn'), t('s.status'), t('comp.next')], ...d.rows.map((r) => [r.person, r.code, r.course, r.doneOn, r.dueOn, r.status, r.nextSession])])} data-testid="cp-export">{t('act.csv')}</button></div>
+              <div className="actions-row no-print"><button type="button" className="btn" onClick={() => saveCsv('mandatory-training.csv', [[t('skill.person'), t('skill.code'), t('s.course'), t('comp.doneOn'), t('comp.dueOn'), t('s.status'), t('comp.next')], ...d.rows.map((r) => [r.person, r.code, r.course, r.doneOn, r.dueOn, t(`comp.st.${r.status}`), r.nextSession])])} data-testid="cp-export">{t('act.csv')}</button></div>
               {d.rows.length === 0 ? <EmptyState title={t('comp.none')} message={t('comp.noneHint')} /> : (
                 <div className="table-wrap" tabIndex={0} role="region" aria-label={t('comp.title')}>
                   <table className="grid" data-testid="cp-table"><thead><tr><th>{t('skill.person')}</th><th>{t('s.course')}</th><th>{t('comp.doneOn')}</th><th>{t('comp.dueOn')}</th><th>{t('s.status')}</th><th>{t('comp.next')}</th></tr></thead>
@@ -70,6 +90,7 @@ export default function ComplianceReportPage() {
           </form>
           {cost.isPending ? <Skeleton label={t('comp.tabCost')} rows={3} /> : cost.isError ? <ErrorState error={cost.error} onRetry={cost.refetch} /> : (
             <>
+              <AsOf query={cost} t={t} testid="cc-asof" />
               <dl className="op-figures" data-testid="cc-summary"><div><dt>{t('comp.total')}</dt><dd data-testid="cc-total">{inr(cost.data.total)}</dd></div><div><dt>{t('comp.sessions')}</dt><dd>{cost.data.sessions}</dd></div><div><dt>{t('comp.attended')}</dt><dd>{cost.data.attended}</dd></div></dl>
               {[['byProject', 'comp.byProject'], ['byDepartment', 'comp.byDepartment']].map(([k, label]) => (
                 <div key={k}><h2>{t(label)}</h2>
@@ -78,12 +99,12 @@ export default function ComplianceReportPage() {
                       <tbody>{cost.data[k].map((g) => <tr key={g.id ?? 'none'}><th scope="row" data-label={t(label)}>{g.name}</th><td data-label={t('comp.sessions')}>{g.sessions}</td><td data-label={t('comp.attended')}>{g.attended}</td><td data-label={t('comp.total')}>{inr(g.cost)}</td><td data-label={t('comp.perHead')}>{inr(g.perHead)}</td></tr>)}</tbody></table></div>
                   )}
                 </div>))}
-              <div className="actions-row no-print"><button type="button" className="btn" onClick={() => saveCsv('training-cost.csv', [['Group', 'Name', 'Sessions', 'Attended', 'Cost', 'Per head'], ...cost.data.byProject.map((g) => ['Project', g.name, g.sessions, g.attended, g.cost, g.perHead]), ...cost.data.byDepartment.map((g) => ['Department', g.name, g.sessions, g.attended, g.cost, g.perHead])])}>{t('act.csv')}</button></div>
+              <div className="actions-row no-print"><button type="button" className="btn" onClick={() => saveCsv('training-cost.csv', [[t('comp.group'), t('comp.name'), t('comp.sessions'), t('comp.attended'), t('comp.total'), t('comp.perHead')], ...cost.data.byProject.map((g) => [t('comp.byProject'), g.name, g.sessions, g.attended, g.cost, g.perHead]), ...cost.data.byDepartment.map((g) => [t('comp.byDepartment'), g.name, g.sessions, g.attended, g.cost, g.perHead])])} data-testid="cc-export">{t('act.csv')}</button></div>
             </>
           )}
         </>
       )}
-      <p className="small"><Link to="/training">{t('cal.title')}</Link> · <Link to="/training/certifications">{t('cert.title')}</Link></p>
+      <p className="small hr-links"><Link to="/training">{t('cal.title')}</Link><Link to="/training/certifications">{t('cert.title')}</Link></p>
     </section>
   );
 }

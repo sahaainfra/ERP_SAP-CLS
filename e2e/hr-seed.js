@@ -267,3 +267,61 @@ export async function labSeed(request, code) {
   const profile = await api(request, c, 'EMP', u.emp, 'post', '/hr/employees/me/changes', { type: 'PROFILE', changes: { mobile: '9812345670' }, reason: 'I changed my phone number' });
   return { ...g, k1, k2, workers, ids: { ramesh: aadhaar(1) }, minWage: min.id, profile: profile?.id ?? null };
 }
+
+/** Letters, team, training and performance of P231-P240: the leave company above (Asha and Bhanu report to the supervisor Sunil) with a safety engineer; letters: Asha's employment certificate
+ * sent and approved by the HR manager (waiting to be issued), her salary certificate a draft, Bhanu's no-objection certificate waiting; training: the certificate type WAHT (12 months), the mandatory
+ * course WAH that gives it (pass mark 60) and an external course, the skills Shuttering and Welding; a session of WAH open in two days with Asha and Bhanu nominated, a draft session in four days;
+ * Asha's WAHT verified, Bhanu's expired crane licence; the supervisor's level 3 for Asha in Shuttering; performance: the KPI Tasks on time (made by one HR manager, activated by the other), an open
+ * cycle, two tasks of Asha last month (one on time, one late) and the KPIs computed. */
+export async function trnSeed(request, code) {
+  const g = await lvSeed(request, code);
+  const { c, u, people } = g;
+  const t = code.toLowerCase();
+  u.hse = `${t}-hse`;
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, u.hse, 'Harish Safety', JSON.stringify(['HSEE']), `${u.hse}@example.com`);
+  const prev = (() => { const d = new Date(Date.now() + 19_800_000); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); })();
+  const task = (no, due, done) => {
+    const id = Number(db.prepare("INSERT INTO tsk_tasks (company_id, task_no, title, status, due_date, completed_at, assigner, created_by, source_type) VALUES (?, ?, ?, 'DONE', ?, ?, 'e2e', 'e2e', 'e2e')").run(c, `${t}-${no}`, `Task ${no}`, due, done).lastInsertRowid);
+    db.prepare("INSERT INTO tsk_assignees (company_id, task_id, user_ref, role, created_by, source_type) VALUES (?, ?, ?, 'ASSIGNEE', 'e2e', 'e2e')").run(c, id, u.emp);
+  };
+  task('A', `${prev}-05`, `${prev}-04T10:00:00Z`); task('B', `${prev}-12`, `${prev}-14T10:00:00Z`);
+  db.close();
+  const hr = (method, path, data) => api(request, c, 'HRMGR', u.hr, method, path, data);
+  const act = async (roles, user, instanceId) => {
+    const tk = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+    await api(request, c, roles, user, 'post', `/workflow/tasks/${tk.id}/act`, { action: 'approve', comment: 'checked the request' });
+  };
+  // letters
+  const letter = (user, b) => api(request, c, 'EMP', user, 'post', '/hr/ess/letters', b);
+  const ashaLetter = await letter(u.emp, { letterType: 'EMPLOYMENT', purpose: 'Home loan application', addressedTo: 'The Manager, State Bank of India', submit: true });
+  await act('HRMGR', u.hr, ashaLetter.workflowInstanceId);
+  const ashaDraftLetter = await letter(u.emp, { letterType: 'SALARY', purpose: 'Rental agreement for a flat', submit: false });
+  const bhanuLetter = await letter(u.emp2, { letterType: 'NOC', purpose: 'Passport application', submit: true });
+  // training set-up
+  await hr('put', '/hr/training/cert-types', { code: 'WAHT', name: 'Working at height ticket', validityMonths: 12, alertDays: 30, requiredFor: {}, mandatory: true });
+  await hr('put', '/hr/training/cert-types', { code: 'OPLIC', name: 'Crane operator licence', validityMonths: 24, alertDays: 30, requiredFor: {}, mandatory: true });
+  await hr('put', '/hr/training/courses', { code: 'WAH', title: 'Working at height', titleHi: null, category: 'SAFETY', mode: 'INTERNAL', mandatoryFor: { all: true }, validityMonths: 12, passScore: 60, certTypeCode: 'WAHT' });
+  await hr('put', '/hr/training/courses', { code: 'FA', title: 'First aid (external)', titleHi: null, category: 'SAFETY', mode: 'EXTERNAL', mandatoryFor: {}, validityMonths: 24, passScore: null, certTypeCode: null });
+  await hr('put', '/hr/training/skill-defs', { code: 'SHUTTER', name: 'Shuttering', trade: 'Carpentry' });
+  await hr('put', '/hr/training/skill-defs', { code: 'WELD', name: 'Welding', trade: 'Fabrication' });
+  const courses = await hr('get', '/hr/training/courses');
+  const wah = courses.find((x) => x.code === 'WAH');
+  const day = workday(2); const later = workday(4);
+  const session = await hr('post', '/hr/sessions', { courseId: wah.id, startAt: `${day}T10:00`, endAt: `${day}T13:00`, trainer: 'Ravi Trainer', venue: 'Site hall', capacity: 10, cost: 0, projectId: null, siteId: null, submit: true });
+  await hr('post', `/hr/sessions/${session.id}/nominations`, { people: [{ personType: 'EMPLOYEE', personId: people.asha }, { personType: 'EMPLOYEE', personId: people.bhanu }] });
+  const draftSession = await hr('post', '/hr/sessions', { courseId: wah.id, startAt: `${later}T14:00`, endAt: `${later}T16:00`, trainer: 'Ravi Trainer', venue: 'Store yard', capacity: 6, cost: 0, projectId: null, siteId: null, submit: false });
+  const ashaCert = await api(request, c, 'HSEE', u.hse, 'post', '/hr/training/certs', { personType: 'EMPLOYEE', personId: people.asha, certType: 'WAHT', number: 'WAH-101', issuer: 'Site safety cell', validFrom: dayIST(-30), validUntil: dayIST(335), fileId: null });
+  await hr('post', `/hr/training/certs/${ashaCert.id}/verify`, {});
+  const bhanuCert = await hr('post', '/hr/training/certs', { personType: 'EMPLOYEE', personId: people.bhanu, certType: 'OPLIC', number: 'LIC-77', issuer: 'RTO', validFrom: '2020-01-01', validUntil: '2024-01-01', fileId: null });
+  await api(request, c, 'WSUP', u.ws, 'post', '/hr/training/skills/assess', { personType: 'EMPLOYEE', personId: people.asha, skillCode: 'SHUTTER', level: 3 });
+  // performance
+  const nextYear = Number(dayIST(0).slice(0, 4)) + 1;
+  const kpi = await hr('put', '/hr/performance/kpis', { code: 'TASKS', name: 'Tasks on time', nameHi: null, formulaRef: 'TASK_ONTIME_PCT', direction: 'HIGHER', target: 80, weight: 60, appliesTo: { all: true }, effectiveFrom: `${prev}-01`, effectiveTo: null });
+  await api(request, c, 'HRMGR', u.hr2, 'post', `/hr/performance/kpis/${kpi.id}/activate`, {});
+  const cycle = await hr('put', '/hr/performance/cycles', { code: 'FY', name: 'Appraisal cycle', kind: 'ANNUAL', startDate: `${prev}-01`, endDate: `${nextYear}-03-31`, selfDue: null, seniorFromLevel: 5 });
+  await hr('post', `/hr/performance/cycles/${cycle.id}/open`, {});
+  await hr('post', '/hr/performance/compute', { month: prev });
+  return { ...g, prev, day, later, letters: { asha: ashaLetter.id, ashaNo: ashaLetter.docNo, draft: ashaDraftLetter.id, bhanu: bhanuLetter.id }, wah: wah.id, session: session.id, sessionNo: session.docNo, draftSession: draftSession.id, draftNo: draftSession.docNo, certs: { asha: ashaCert.id, bhanu: bhanuCert.id }, kpi: kpi.id, cycle: cycle.id };
+}

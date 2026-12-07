@@ -21,3 +21,15 @@
 .hr-cls input.sr-only { min-height: 0; }
 /* P220: a link inside a message (the year-end's "decide them first") is a target too */
 .hr-cls .field-error a, .hr-cls .mdm-banner a { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+/* P233: a session on the training calendar is a 44 px target */
+.hr-cls .trn-chip { display: flex; align-items: center; min-height: var(--erp-target-min); }
+.hr-cls .btn { min-width: var(--erp-target-min); }
+/* ui-v3 lets a child of an actions row shrink to nothing (min-width: 0): a lone arrow button of these pages keeps its 44 px */
+:root[data-ui-v3] main .hr-cls .actions-row > .btn { min-width: var(--erp-target-min); }
+/* a form's summary inside a grid of fields: no empty slot while there is none, the full width when there is */
+.hr-cls .hr-full { display: contents; }
+.hr-cls .hr-full > * { grid-column: 1 / -1; }
+/* P239: a form's heading spans its grid of fields; a checkbox stays beside its words */
+.hr-cls .mdm-fields > h3 { grid-column: 1 / -1; }
+.hr-cls .mdm-fields > .check { justify-content: flex-start; align-self: end; min-height: var(--erp-target-min); }
+.hr-cls .mdm-fields .check input { width: auto; }

@@ -6,9 +6,15 @@ import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/stat
 import { Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { perf } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import './hr-pages.css';
+import AsOf from './AsOf.jsx';
+import { writeParam } from './hrAddress.js';
 
 // My Performance (HR, part 07.11, FR-03 and FR-06): the person's KPIs of the open cycle: each with its value, target, score, the last six months as bars, and what it was computed from. A figure opens its evidence (the records behind it, the days
 // left out for leave and transfer, and the same figure computed again from the same query); the person can dispute it, and it is frozen until HR decides. Beside them: goals, the review of the cycle and what waits for the person.
+// P240: the open evidence of a figure is in the address (`kpi=<value id>`; a reload, a shared link and Back show it again); "Compute again" computes the person's own KPIs (it asked for everybody's
+// before, which only HR may do, so it always failed for an employee) and shows it is working; a dispute's reason is checked before it is sent and kept, with the panel open, when the server
+// refuses; the figures are dated in India time; 44 px; the texts in en, hi and te.
 const TONE = { GREEN: 'COMPLETED', AMBER: 'AT_RISK', RED: 'OVERDUE', NONE: 'DRAFT' };
 const fmt = (v, unit) => (v == null ? '—' : unit === 'PERCENT' ? `${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 1 })}%` : Number(v).toLocaleString('en-IN', { maximumFractionDigits: 1 }));
 export default function MyPerformancePage() {
@@ -16,21 +22,28 @@ export default function MyPerformancePage() {
   usePageTitle(t('my.title'));
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['perf', 'my'], queryFn: () => perf.my(), retry: false });
-  const [open, setOpen] = useState(null); const [note, setNote] = useState(null); const [error, setError] = useState(null); const [reason, setReason] = useState('');
+  const [open, setOpen0] = useState(() => Number(new URLSearchParams(window.location.search).get('kpi')) || null); const [note, setNote] = useState(null); const [error, setError] = useState(null); const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(null); const [evError, setEvError] = useState(null);
+  const setOpen = (id) => { setOpen0(id); setEvError(null); writeParam('kpi', id ? String(id) : ''); };
   const ev = useQuery({ queryKey: ['perf', 'evidence', open], queryFn: () => perf.evidence(open), enabled: Boolean(open), retry: false });
   if (q.error?.status === 403) return <NoPermission what={t('my.title')} permission="hr.perf.own" />;
   if (q.isPending) return <Skeleton label={t('my.title')} rows={6} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const d = q.data;
   const refresh = () => qc.invalidateQueries({ queryKey: ['perf'] });
-  const run = async (fn, done) => { setError(null); setNote(null); try { await fn(); setNote(done); refresh(); } catch (e) { setError(errorInfo(e)); } };
+  const run = async (key, fn, done, onError = setError) => { if (busy) return false; setBusy(key); setError(null); setEvError(null); setNote(null); try { await fn(); setNote(done); refresh(); return true; } catch (e) { onError(errorInfo(e)); return false; } finally { setBusy(null); } };
+  const dispute = async () => {
+    if (reason.trim().length < 5) { setEvError({ form: t('ev.reasonShort'), fields: {} }); return; }
+    if (await run('dispute', () => perf.dispute(open, reason.trim()), t('ev.disputed'), setEvError)) { setOpen(null); setReason(''); }
+  };
   const name = (k) => (lang === 'hi' && k.nameHi ? k.nameHi : k.name);
   return (
-    <section aria-labelledby="mp-title" data-testid="my-performance">
+    <section aria-labelledby="mp-title" data-testid="my-performance" className="hr-cls">
       <PageHeader id="mp-title" title={t('my.title')} />
       <p className="muted" data-testid="mp-cycle">{d.cycle ? `${d.cycle.name} · ${d.cycle.startDate} → ${d.cycle.endDate}` : t('my.noCycle')}</p>
       {error?.form && <p className="field-error" role="alert" data-testid="mp-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="mp-note">{note}</p>}
+      <AsOf query={q} t={t} testid="mp-asof" />
       <dl className="op-figures" data-testid="mp-tiles">
         <div><dt>{t('my.kpiScore')}</dt><dd data-testid="mp-score"><StatusBadge status={TONE[d.tone]} label={d.kpiScore == null ? '—' : String(d.kpiScore)} /></dd></div>
         <div><dt>{t('my.goalScore')}</dt><dd>{d.goalScore == null ? '—' : `${d.goalScore}%`}</dd></div>
@@ -38,7 +51,7 @@ export default function MyPerformancePage() {
         <div><dt>{t('my.disputes')}</dt><dd>{d.openDisputes}</dd></div>
       </dl>
       {d.pending.length > 0 && <><h2>{t('my.pending')}</h2><ul className="mdm-list" data-testid="mp-pending">{d.pending.map((p) => <li key={p.kind}><Link to={p.to}>{t(`pending.${p.kind}`, { n: p.n ?? 0 })}</Link></li>)}</ul></>}
-      <div className="actions-row no-print"><button type="button" className="btn" onClick={() => run(() => perf.compute({}), t('my.refreshed'))} data-testid="mp-refresh">{t('my.refresh')}</button>
+      <div className="actions-row no-print"><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'compute'} onClick={() => run('compute', () => perf.compute({ employeeId: d.employee.id }), t('my.refreshed'))} data-testid="mp-refresh">{busy === 'compute' ? t('my.computing') : t('my.refresh')}</button>
         <Link to="/performance/goals">{t('goal.title')}</Link> · <Link to="/performance/feedback">{t('fb.title')}</Link></div>
       <h2>{t('my.kpis')}</h2>
       {d.kpis.length === 0 ? <p className="muted" data-testid="mp-none">{t('my.noKpis')}</p> : (
@@ -47,7 +60,7 @@ export default function MyPerformancePage() {
             <div className="prf-kpi-head"><strong>{name(k)}</strong> <StatusBadge status={TONE[k.tone]} label={k.latest?.score == null ? '—' : String(k.latest.score)} /></div>
             <p className="muted small">{t('my.value')}: <span data-testid="mp-value">{fmt(k.latest?.value, k.unit)}</span> · {t('my.target')}: {fmt(k.target, k.unit)} {k.direction === 'LOWER' ? t('my.lower') : ''} · {t('my.weight')} {k.weight}%{k.latest?.excludedDays ? ` · ${t('my.excluded', { n: k.latest.excludedDays })}` : ''}{k.latest?.status === 'DISPUTED' ? ` · ${t('my.frozen')}` : ''}</p>
             <div className="prf-trend" role="img" aria-label={t('my.trend')}>{k.trend.map((x) => <span key={x.id} className="prf-bar" title={`${x.period}: ${fmt(x.value, k.unit)}`}><span style={{ blockSize: `${x.score ?? 0}%` }} /></span>)}</div>
-            {k.latest && <button type="button" className="btn btn-small" onClick={() => { setOpen(k.latest.id); setReason(''); }} data-testid="mp-evidence">{t('my.evidence')}</button>}
+            {k.latest && <button type="button" className="btn btn-small" aria-expanded={open === k.latest.id} onClick={() => { setOpen(k.latest.id); setReason(''); }} data-testid="mp-evidence">{t('my.evidence')}</button>}
           </li>))}</ul>
       )}
       {open && (
@@ -65,14 +78,15 @@ export default function MyPerformancePage() {
               )}
               {ev.data.dispute && <p data-testid="ev-dispute">{t('ev.dispute')}: {t(`dispute.${ev.data.dispute.status}`)}{ev.data.dispute.resolution ? ` · ${ev.data.dispute.resolution}` : ''}</p>}
               {ev.data.can.dispute && (
-                <form className="mdm-fields" onSubmit={(e) => { e.preventDefault(); run(() => perf.dispute(open, reason.trim()), t('ev.disputed')); setOpen(null); }} data-testid="ev-dispute-form" aria-label={t('ev.raise')}>
-                  <label>{t('ev.reason')} <textarea rows="2" value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} required data-testid="ev-reason" /></label>
-                  <div className="actions"><button type="submit" className="btn btn-primary" data-testid="ev-raise">{t('ev.raise')}</button></div>
+                <form className="mdm-fields" noValidate onSubmit={(e) => { e.preventDefault(); dispute(); }} data-testid="ev-dispute-form" aria-label={t('ev.raise')}>
+                  {evError?.form && <p className="field-error" role="alert" data-testid="ev-error">{evError.form}</p>}
+                  <label className="field">{t('ev.reason')} <textarea id="ev-f-reason" rows="2" value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={500} required aria-invalid={evError ? true : undefined} data-testid="ev-reason" /></label>
+                  <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'dispute'} data-testid="ev-raise">{busy === 'dispute' ? t('my.sending') : t('ev.raise')}</button></div>
                 </form>
               )}
             </>
           )}
-          <div className="actions"><button type="button" className="btn" onClick={() => setOpen(null)}>{t('act.close')}</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={() => setOpen(null)} data-testid="ev-close">{t('act.close')}</button></div>
         </div>
       )}
     </section>

@@ -75,10 +75,12 @@ test('AC-01 course set-up, a session with QR sign-in, attendance, completion, ca
   const hr = await open(browser, info, c, 'HRMGR', g.u('hr'), '/training/setup');
   const errors = watch(hr.page);
   await expect(hr.page.getByTestId('training-setup')).toBeVisible();
+  await hr.page.getByTestId('su-tab-types').click();
   await hr.page.getByTestId('su-t-code').fill('WAHT'); await hr.page.getByTestId('su-t-name').fill('Working at height ticket'); await hr.page.getByTestId('su-t-validity').fill('12');
   await hr.page.getByTestId('su-t-save').click();
   await expect(hr.page.getByTestId('su-note')).toContainText('Saved');
   await expect(hr.page.getByTestId('su-types')).toContainText('Working at height ticket');
+  await hr.page.getByTestId('su-tab-courses').click();
   await hr.page.getByTestId('su-c-code').fill('WAH'); await hr.page.getByTestId('su-c-title').fill('Working at height'); await hr.page.getByTestId('su-c-all').check();
   await hr.page.getByTestId('su-c-validity').fill('12'); await hr.page.getByTestId('su-c-pass').fill('60'); await hr.page.getByTestId('su-c-cert').selectOption('WAHT');
   if (phone) await noOverflow(hr.page);
@@ -123,6 +125,7 @@ test('AC-01 course set-up, a session with QR sign-in, attendance, completion, ca
   await row.getByTestId('ts-score').fill('85');
   await row.getByTestId('ts-present').click();
   await expect(hr.page.getByTestId('ts-note')).toContainText('Attendance recorded');
+  hr.page.once('dialog', (d) => d.accept());
   await hr.page.getByTestId('ts-complete').click();
   await expect(hr.page.getByTestId('ts-note')).toContainText('1 certificate');
   await expect(hr.page.getByTestId('training-session')).toHaveAttribute('data-status', 'COMPLETED');
@@ -150,6 +153,7 @@ test('AC-01 course set-up, a session with QR sign-in, attendance, completion, ca
   const dayAfter = new Date(Date.now() + 19_800_000 + 2 * 86_400_000).toISOString().slice(0, 10);
   if (dayAfter.slice(0, 7) === today.slice(0, 7)) {
     await hr.page.getByTestId('tcal-table').locator('tr', { hasText: draft.docNo }).getByTestId('tcal-move').fill(dayAfter);
+    await hr.page.getByTestId('tcal-table').locator('tr', { hasText: draft.docNo }).getByTestId('tcal-move-go').click();
     await expect(hr.page.getByTestId('tcal-note')).toContainText('moved');
     await hr.page.getByTestId('tcal-undo').click();
     await expect(hr.page.getByTestId('tcal-note')).toContainText('undone');

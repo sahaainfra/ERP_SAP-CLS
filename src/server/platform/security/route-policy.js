@@ -1600,7 +1600,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/hr/training/mine', g: 'permission', k: 'hr.training.own', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hr/training/courses', g: 'permission', k: 'hr.session.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'PUT', p: '/api/v1/hr/training/courses', g: 'permission', k: 'hr.training.configure', s: 'parseCourse', scope: 'company', rate: 'write', audit: true },
-  { m: 'GET', p: '/api/v1/hr/training/cert-types', g: 'permission', k: 'hr.cert.view', s: null, scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/hr/training/cert-types', g: 'permission', k: ['hr.cert.view', 'hr.training.own'], s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'PUT', p: '/api/v1/hr/training/cert-types', g: 'permission', k: 'hr.training.configure', s: 'parseCertType', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/hr/training/skill-defs', g: 'permission', k: 'hr.skill.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'PUT', p: '/api/v1/hr/training/skill-defs', g: 'permission', k: 'hr.training.configure', s: 'parseSkillDef', scope: 'company', rate: 'write', audit: true },
