@@ -33,7 +33,7 @@ export const KINDS = {
 const listFor = (kind) => {
   const k = KINDS[kind];
   const extra = kind === 'regularisation' ? { requestedIn: { sql: 'x.requested_in', type: 'text', label: 'Requested in' }, requestedOut: { sql: 'x.requested_out', type: 'text', label: 'Requested out' } }
-    : kind === 'overtime' ? { otType: { sql: 'x.ot_type', type: 'enum', label: 'When', options: [['PRE', 'Before the work'], ['POST', 'After the work']] }, minutes: { sql: 'COALESCE(x.minutes_approved, x.minutes_requested)', type: 'number', label: 'Minutes' } }
+    : kind === 'overtime' ? { otType: { sql: 'x.ot_type', type: 'enum', label: 'When', options: [['PRE', 'Before the work'], ['POST', 'After the work']] }, minutes: { sql: 'COALESCE(x.minutes_approved, x.minutes_requested)', type: 'number', label: 'Minutes', total: true } }
       : { entryStatus: { sql: 'x.entry_status', type: 'enum', label: 'Entry', options: [['PRESENT', 'Present'], ['HALF_DAY', 'Half day'], ['ABSENT', 'Absent'], ['ON_DUTY', 'On duty'], ['COMP_OFF', 'Comp-off']] }, inTime: { sql: 'x.in_time', type: 'text', label: 'In' }, outTime: { sql: 'x.out_time', type: 'text', label: 'Out' } };
   return defineList({
     code: { regularisation: 'hr.regularisations', overtime: 'hr.overtime_requests', manual: 'att.manual_entries' }[kind], label: { regularisation: 'Regularisation requests', overtime: 'Overtime register', manual: 'Manual attendance entries' }[kind], permission: `${k.perm}.view`,

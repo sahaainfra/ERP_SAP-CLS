@@ -184,3 +184,32 @@ export async function attSeed(request, code) {
   const draft = await api(request, c, 'HRMGR', u.hr, 'post', '/hr/att/policies', { code: 'PO2', name: 'Site attendance (winter)', effectiveFrom: dayIST(10), rules: {}, submit: false });
   return { c, u, users, dept, des, p1, s1, people, crew, workers, shift, policy, assignment, month, days, today, reg: reg.id, draft: draft.id, code: (x) => `${T}${x}` };
 }
+
+/** The next day from `n` days ahead (India time) that is not a Sunday (the weekly off of the seeded policy). */
+export const workday = (n) => { for (let k = n; ; k += 1) { const d = dayIST(k); if (new Date(`${d}T00:00:00Z`).getUTCDay() !== 0) return d; } };
+/** Leave and the attendance approvals of P211-P220: the attendance company above, with Asha and Bhanu reporting to the supervisor (Sunil) and working at the site, joined a year before last; the
+ * accrual run for last year and this year; Bhanu's casual leave next week waiting for the supervisor; Asha's draft and her casual leave the week after, sent; Asha's overtime claim of last month, sent
+ * (with her regularisation of the 4th, the supervisor has two attendance approvals). */
+export async function lvSeed(request, code) {
+  const g = await attSeed(request, code);
+  const { c, u, people } = g;
+  const year = Number(dayIST(0).slice(0, 4));
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  for (const e of [people.asha, people.bhanu]) db.prepare("UPDATE hr_employees SET manager_id = ?, site_id = ?, project_id = ?, doj = ? WHERE id = ?").run(people.sup, g.s1, g.p1, `${year - 2}-01-01`, e);
+  db.prepare('UPDATE hr_employees SET site_id = ?, project_id = ? WHERE id = ?').run(g.s1, g.p1, people.sup);
+  db.close();
+  const hr = (method, path, data) => api(request, c, 'HRMGR', u.hr, method, path, data);
+  await hr('post', '/hr/leave/accrual/run', { from: `${year - 1}-01-01`, to: `${year - 1}-12-31` });
+  await hr('post', '/hr/leave/accrual/run', { from: `${year}-01-01`, to: `${year}-12-31` });
+  const types = await hr('get', '/hr/leave/types');
+  const cl = types.find((x) => x.code === 'CL');
+  const next = workday(7);
+  const later = workday(14);
+  const later2 = workday(21);
+  const bhanuLeave = await api(request, c, 'EMP', u.emp2, 'post', '/hr/applications', { employeeId: people.bhanu, leaveTypeId: cl.id, fromDate: next, toDate: next, halfDay: 'NONE', reason: 'Visiting the bank', submit: true });
+  const ashaDraft = await api(request, c, 'EMP', u.emp, 'post', '/hr/applications', { employeeId: people.asha, leaveTypeId: cl.id, fromDate: later2, toDate: later2, halfDay: 'NONE', reason: 'Family function', submit: false });
+  const ashaLeave = await api(request, c, 'EMP', u.emp, 'post', '/hr/applications', { employeeId: people.asha, leaveTypeId: cl.id, fromDate: later, toDate: later, halfDay: 'NONE', reason: 'School admission of my son', submit: true });
+  const ot = await api(request, c, 'EMP', u.emp, 'post', '/hr/overtime-requests', { employeeId: people.asha, workDate: g.days[0], otType: 'POST', minutes: 90, reason: 'Concrete pour ran late', submit: true });
+  return { ...g, year, types, cl: cl.id, next, later, later2, bhanuLeave: bhanuLeave.id, ashaDraft: ashaDraft.id, ashaLeave: ashaLeave.id, ot: ot.id };
+}

@@ -91,6 +91,7 @@ test('AC-01 apply, approve and cancel leave, the balance, the team calendar, the
   // the manager approves from the worklist
   const mgr = await open(browser, info, c, 'PM', g.u('mgr'), '/leave/approvals');
   const mErrors = watch(mgr.page);
+  mgr.page.on('dialog', (d) => d.accept()); // the decision asks first (P216)
   await expect(mgr.page.getByTestId('la-row')).toHaveCount(2);
   await mgr.page.getByLabel(/Pick LV-\d+, Asha Kulkarni/).check();
   if (phone) await noOverflow(mgr.page);
@@ -110,8 +111,9 @@ test('AC-01 apply, approve and cancel leave, the balance, the team calendar, the
   await shot(hr.page, '04-calendar');
   // Asha cancels before it starts: the days go back
   await emp.page.goto('/leave/my');
-  emp.page.once('dialog', (d) => d.accept('Plans changed, the wedding moved'));
   await emp.page.getByTestId('ml-row').first().getByTestId('ml-cancel').click();
+  await emp.page.getByTestId('ml-reason').fill('Plans changed, the wedding moved'); // the reason is asked on the page (P215)
+  await emp.page.getByTestId('ml-reason-go').click();
   await expect(emp.page.getByTestId('ml-note')).toContainText('days went back');
   await expect(emp.page.getByTestId('ml-balance').filter({ hasText: 'Casual' })).toContainText('12');
   await shot(emp.page, '05-cancelled');

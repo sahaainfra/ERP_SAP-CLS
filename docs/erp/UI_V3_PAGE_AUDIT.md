@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 341 |
+| Form | 342 |
 | Overview page | 49 |
-| Report | 127 |
+| Report | 126 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -359,7 +359,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/att/approvals` | Attendance Approvals | hr | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/att/lock` | Period Lock | hr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/leave/apply` | Apply Leave | hr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/leave/my` | My Leave | hr | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/leave/my` | My Leave | hr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/leave/approvals` | Leave Approvals | hr | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/leave/calendar` | Team Leave Calendar | hr | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/leave/balances` | Leave Balance Report | hr | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
