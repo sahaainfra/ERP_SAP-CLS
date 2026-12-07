@@ -198,4 +198,10 @@ export default {
   'cyc.kind.ANNUAL': 'Annual',
   'cyc.kind.HALF_YEARLY': 'Half-yearly',
   'cyc.kind.QUARTERLY': 'Quarterly',
+  "cls.readAt": "Read on {at} at {time}",
+  "cls.refresh": "Refresh",
+  "cls.refreshing": "Refreshing…",
+  "ev.reasonShort": "Say why the figure is wrong, in at least 5 characters.",
+  "my.computing": "Computing…",
+  "my.sending": "Sending…",
 };

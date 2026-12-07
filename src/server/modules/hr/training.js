@@ -108,7 +108,8 @@ export function createTrainingService({ db, dep }) {
     },
     certTypes: {
       list(actor) {
-        need(actor, 'hr.cert.view', 'see certificate types');
+        // P238: a person who records their own certificate (hr.training.own) picks its type from this list too
+        if (!may(actor, 'hr.training.own')) need(actor, 'hr.cert.view', 'see certificate types');
         return db.prepare('SELECT * FROM trn_cert_types WHERE company_id = ? AND deleted_at IS NULL ORDER BY name').all(actor.companyId).map((t) => ({ id: t.id, code: t.code, name: t.name, nameHi: t.name_hi, validityMonths: t.validity_months, alertDays: t.alert_days, requiredFor: json(t.required_for_json, {}), mandatory: Boolean(t.mandatory), rowVersion: t.version }));
       },
       save(actor, b) {
@@ -598,7 +599,7 @@ export function createTrainingService({ db, dep }) {
       const deployedAt = siteId ? new Set(db.prepare("SELECT person_id FROM hr_deployments WHERE company_id = ? AND person_type = ? AND dep_site_id = ? AND deleted_at IS NULL AND status = 'APPROVED' AND from_date <= ? AND (to_date IS NULL OR to_date >= ?)").all(actor.companyId, kind, siteId, today(), today()).map((d) => d.person_id)) : null;
       const rows = people.filter((p) => !deployedAt || deployedAt.has(p.id)).slice(0, 300);
       const latest = db.prepare("SELECT s.skill_code, s.level, s.assessed_on FROM trn_skills s WHERE s.company_id = ? AND s.person_type = ? AND s.person_id = ? AND s.deleted_at IS NULL AND s.id = (SELECT s2.id FROM trn_skills s2 WHERE s2.company_id = s.company_id AND s2.person_type = s.person_type AND s2.person_id = s.person_id AND s2.skill_code = s.skill_code AND s2.deleted_at IS NULL ORDER BY s2.assessed_on DESC, s2.id DESC LIMIT 1)");
-      const out = rows.map((p) => { const cells = {}; for (const l of latest.all(actor.companyId, kind, p.id)) cells[l.skill_code.toUpperCase()] = { level: l.level, assessedOn: l.assessed_on }; return { ...p, cells }; });
+      const out = rows.map((p) => { const cells = {}; for (const l of latest.all(actor.companyId, kind, p.id)) cells[l.skill_code.toUpperCase()] = { level: l.level, assessedOn: l.assessed_on }; return { ...p, cells, self: kind === 'EMPLOYEE' && p.id === me }; });
       const totals = defs.map((d) => { const ls = out.map((p) => p.cells[d.code.toUpperCase()]?.level).filter((x) => x != null); return { code: d.code, assessed: ls.length, skilled: ls.filter((x) => x >= 3).length, trainers: ls.filter((x) => x === 4).length }; });
       return { skills: defs.map((d) => ({ code: d.code, name: d.name, nameHi: d.name_hi, trade: d.trade })), people: out, totals, levels: LEVELS };
     },

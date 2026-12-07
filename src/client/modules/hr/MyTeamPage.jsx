@@ -6,24 +6,33 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { dayIST, ess } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
+import './hr-pages.css';
+import AsOf from './AsOf.jsx';
+import { writeParam } from './hrAddress.js';
 
 // My Team (HR, part 07.09, FR-02): for a manager, the people who report to them, directly or through others: who is in, on leave, absent or not in yet on a day, what waits for the manager's decision (leave, regularisation, overtime, letters
 // and the rest), who is away in the next 14 days. A team member shows name, post, place and today only: no bank, ID, salary or address. Works on a phone, in English or Hindi.
 const TONE = { WORKING: 'ACTIVE', PRESENT: 'ACTIVE', ON_DUTY: 'ACTIVE', HALF_DAY: 'AT_RISK', NOT_IN: 'AT_RISK', ON_LEAVE: 'IN_REVIEW', ABSENT: 'OVERDUE', MISSING_PUNCH: 'OVERDUE', WEEKLY_OFF: 'CLOSED', HOLIDAY: 'CLOSED', COMP_OFF: 'ACTIVE' };
 const WHERE = { leave: '/leave/approvals', regularisation: '/att/approvals', overtime: '/att/approvals', manual: '/att/approvals', letter: '/work/approvals', worker: '/work/approvals', visit: '/work/approvals' };
+// P232: the day is in the address (`date=`; a reload, a shared link and Back show the same day), with a button back to today; the figures are the server's own, dated in India time with a way
+// to read them again; each link and control is 44 px; the texts in en, hi and te.
+/** The day the address asks for (yyyy-mm-dd), or today in India. */
+export const teamDayOf = (search) => { const d = new URLSearchParams(search).get('date'); return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : dayIST(0); };
 export default function MyTeamPage() {
   const t = useT('ess');
   usePageTitle(t('team.title'));
-  const [date, setDate] = useState(dayIST(0));
+  const [date, setDate0] = useState(() => teamDayOf(window.location.search));
+  const setDate = (d) => { setDate0(d); writeParam('date', d, dayIST(0)); };
   const q = useQuery({ queryKey: ['ess', 'team', date], queryFn: () => ess.team(date), retry: false });
   if (q.error?.status === 403) return <NoPermission what={t('team.title')} permission="hr.ess.team" />;
   const d = q.data;
   return (
-    <section aria-labelledby="mt-title" data-testid="my-team">
+    <section aria-labelledby="mt-title" data-testid="my-team" className="hr-cls">
       <PageHeader id="mt-title" title={t('team.title')} />
-      <form className="srch-form" aria-label={t('team.date')} onSubmit={(e) => e.preventDefault()}><Field label={t('team.date')} name="date" error={null}><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} data-testid="mt-date" /></Field></form>
+      <form className="srch-form" aria-label={t('team.date')} onSubmit={(e) => e.preventDefault()}><Field label={t('team.date')} name="date" error={null}><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} data-testid="mt-date" /></Field>{date !== dayIST(0) && <div className="actions"><button type="button" className="btn" onClick={() => setDate(dayIST(0))} data-testid="mt-today">{t('team.today')}</button></div>}</form>
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('team.title')} rows={5} /> : d.members.length === 0 ? <EmptyState title={t('team.none')} message="" /> : (
         <>
+          <AsOf query={q} t={t} keys={['home.readAt', 'home.refresh', 'home.refreshing']} testid="mt-asof" />
           <dl className="op-figures" data-testid="mt-summary">{[['total', d.summary.total], ['present', d.summary.present], ['onLeave', d.summary.onLeave], ['absent', d.summary.absent], ['notIn', d.summary.notIn], ['late', d.summary.late]].map(([k, n]) => <div key={k}><dt>{t(`team.${k}`)}</dt><dd data-testid={`mt-${k}`}>{n}</dd></div>)}</dl>
           <h2>{t('team.approvals')}</h2>
           {d.approvalsTotal === 0 ? <p className="muted">{t('pending.none')}</p> : <ul className="mdm-list" data-testid="mt-approvals">{Object.entries(d.approvals).map(([k, n]) => <li key={k}><Link to={WHERE[k] ?? '/work/approvals'}>{t(`team.kind.${k}`)}: {n}</Link></li>)}</ul>}
@@ -35,10 +44,10 @@ export default function MyTeamPage() {
               <tbody>{d.members.map((m) => (
                 <tr key={m.id} data-testid="mt-row" data-code={m.code} data-status={m.status}>
                   <th scope="row" data-label={t('team.members')}>{m.name} <span className="muted small">{m.code}{m.designation ? ` · ${m.designation}` : ''}{m.direct ? '' : ` · ${t('team.indirect')}`}</span></th>
-                  <td data-label={t('att.title')}><StatusBadge status={TONE[m.status] ?? 'ACTIVE'} label={m.leaveType && m.status === 'ON_LEAVE' ? `${t('status.ON_LEAVE')}: ${m.leaveType}` : t(`status.${m.status}`)} />{m.late ? ` · ${t('home.late')}` : ''}</td><td data-label="In">{m.inTime ?? '—'}</td><td data-label="Out">{m.outTime ?? '—'}</td>
+                  <td data-label={t('att.title')}><StatusBadge status={TONE[m.status] ?? 'ACTIVE'} label={m.leaveType && m.status === 'ON_LEAVE' ? `${t('status.ON_LEAVE')}: ${m.leaveType}` : t(`status.${m.status}`)} />{m.late ? ` · ${t('home.late')}` : ''}</td><td data-label={t('home.in', { time: '' }).trim()}>{m.inTime ?? '—'}</td><td data-label={t('home.out', { time: '' }).trim()}>{m.outTime ?? '—'}</td>
                 </tr>))}</tbody></table>
           </div>
-          <p className="small"><Link to="/leave/calendar">{t('act.myleave')}</Link> · <Link to="/my-hr">{t('home.title')}</Link></p>
+          <p className="small hr-links"><Link to="/leave/calendar">{t('act.myleave')}</Link> · <Link to="/my-hr">{t('home.title')}</Link></p>
         </>
       )}
     </section>

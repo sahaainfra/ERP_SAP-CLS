@@ -198,4 +198,10 @@ export default {
   "cyc.kind.ANNUAL": "वार्षिक",
   "cyc.kind.HALF_YEARLY": "छमाही",
   "cyc.kind.QUARTERLY": "तिमाही",
+  "cls.readAt": "{at} को {time} बजे पढ़ा गया",
+  "cls.refresh": "ताज़ा करें",
+  "cls.refreshing": "ताज़ा हो रहा है…",
+  "ev.reasonShort": "कम से कम 5 अक्षरों में बताएँ कि आँकड़ा गलत क्यों है।",
+  "my.computing": "गणना हो रही है…",
+  "my.sending": "भेजा जा रहा है…",
 };

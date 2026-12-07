@@ -461,6 +461,8 @@ html:has(.ff-actionbar) { scroll-padding-bottom: 7rem; }
 .lr-table { border-collapse: separate; border-spacing: 0; min-width: 100%; }
 .lr-table th, .lr-table td { background: var(--erp-color-bg-surface); white-space: nowrap; }
 .lr-table td { max-width: 28rem; overflow: hidden; text-overflow: ellipsis; }
+/* P235: the cell of a row's action menu does not clip the menu (with overflow hidden its items were cut off and could not be pressed) */
+.lr-table td:has(> .lr-rowmenu) { overflow: visible; }
 .lr-table thead th { position: sticky; top: 0; z-index: 2; background: var(--erp-color-bg-surface-sunken); }
 .lr-table .lr-freeze { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--erp-color-border-strong); }
 .lr-table thead .lr-freeze { z-index: 3; }

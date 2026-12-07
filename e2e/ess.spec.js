@@ -108,6 +108,7 @@ test('AC-01 My HR, My Attendance, a letter from request to PDF, a profile change
   const hr = await open(browser, info, c, 'HRMGR', g.u('hr'), '/my-hr/letters');
   const hErrors = watch(hr.page);
   await expect(hr.page.getByTestId('lq-row')).toHaveCount(1);
+  hr.page.once('dialog', (d) => d.accept());
   await hr.page.getByTestId('lq-issue').click();
   await expect(hr.page.getByTestId('lr-note')).toContainText('issued');
   await shot(hr.page, '05-hr-issue');
