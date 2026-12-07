@@ -56,6 +56,7 @@ import ess from './te/ess.js';
 import trn from './te/trn.js';
 import prf from './te/prf.js';
 import exp from './te/exp.js';
+import sep from './te/sep.js';
 
 export default {
   fin,
@@ -110,4 +111,5 @@ export default {
   trn,
   prf,
   exp,
+  sep,
 };

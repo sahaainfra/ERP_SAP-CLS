@@ -352,3 +352,45 @@ export async function perfSeed(request, code) {
   const bhanuTrip = await api(request, c, 'EMP', u.emp2, 'post', '/hr/travel-requests', { purpose: 'Training at the head office', fromPlace: 'Pune', toPlace: 'Mumbai', startDate: dayIST(10), endDate: dayIST(11), mode: 'BUS', estCost: 1200, advance: 0, projectId: null, submit: false });
   return { ...g, goals: { sent: goalSent.id, draft: goalDraft.id }, reviews: { made: launched.made, asha: ashaReview.id, ashaNo: ashaReview.docNo, bhanu: bhanuReview?.id ?? null }, claims: { sent: claimSent.id, sentNo: claimSent.docNo, draft: claimDraft.id }, advance: advance.id, advanceNo: advance.docNo, trips: { asha: trip.id, ashaNo: trip.docNo, bhanu: bhanuTrip.id } };
 }
+
+/** Approvals, analysis, policies, exit and grievances of P251-P260: the performance company above with an accounts manager, a CFO and IT. Expenses: Bhanu's claim (food 600) approved through
+ * its chain (lunch 400 and dinner 200 on the project; waiting to be passed for payment, counted in the analysis); Asha's claim, advance and trip waiting for the supervisor; an active lodging policy for G3 (limit 3 000, made by accounts,
+ * activated by the CFO) and a draft per diem. Exit: Bhanu's resignation submitted a month ago, accepted by the supervisor and HR (approved, with the clearances of each department). Grievances:
+ * Asha's grievance about wages sent, and her draft. */
+export async function exitSeed(request, code) {
+  const g = await perfSeed(request, code);
+  const { c, u } = g;
+  const t = code.toLowerCase();
+  Object.assign(u, { acc: `${t}-acc`, cfo: `${t}-cfo`, it: `${t}-it` });
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  for (const [k, role, name] of [['acc', 'ACCMGR', 'Anil Accounts'], ['cfo', 'CFO', 'Chitra CFO'], ['it', 'ITADM', 'Irfan IT']]) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, u[k], name, JSON.stringify([role]), `${u[k]}@example.com`);
+  db.close();
+  /** Approves every step of a workflow instance whose task waits for one of the given people. */
+  const through = async (instanceId, people) => {
+    for (let step = 0; step < 6; step += 1) {
+      let acted = false;
+      for (const [roles, user] of people) {
+        const tk = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+        if (tk) { await api(request, c, roles, user, 'post', `/workflow/tasks/${tk.id}/act`, { action: 'approve', comment: 'checked it' }); acted = true; break; }
+      }
+      if (!acted) return;
+    }
+  };
+  const chain = [['WSUP', u.ws], ['HRMGR', u.hr], ['ACCMGR', u.acc], ['CFO', u.cfo]];
+  // policies: lodging for G3 active, a per diem draft
+  const lodging = await api(request, c, 'ACCMGR', u.acc, 'put', '/hr/expenses/policies', { grade: 'G3', category: 'LODGING', cityTier: '*', limit: 3000, receiptAbove: 500, effectiveFrom: '2026-01-01' });
+  await api(request, c, 'CFO', u.cfo, 'post', `/hr/expenses/policies/${lodging.id}/activate`, {});
+  const perDiem = await api(request, c, 'ACCMGR', u.acc, 'put', '/hr/expenses/policies', { grade: 'G3', category: 'PER_DIEM', cityTier: '*', perDiem: 450, effectiveFrom: '2026-01-01' });
+  // Bhanu's claim through its chain
+  const food = (description, amount) => ({ category: 'FOOD', date: dayIST(-9), description, amount, gst: 0, vendorName: null, vendorGstin: null, invoiceNo: null, fileId: null, costCodeId: null, projectId: g.p1, km: null, days: null, justification: null });
+  const bhanuClaim = await api(request, c, 'EMP', u.emp2, 'post', '/hr/claims', { periodFrom: dayIST(-9), periodTo: dayIST(-9), purpose: 'Meals at the client meeting', cityTier: 'T2', travelRequestId: null, advanceId: null, lines: [food('Lunch', 400), food('Dinner', 200)], submit: true });
+  await through((await api(request, c, 'EMP', u.emp2, 'get', `/hr/claims/${bhanuClaim.id}`)).workflowInstanceId, chain);
+  // Bhanu's resignation, accepted
+  const sep = await api(request, c, 'EMP', u.emp2, 'post', '/hr/separations', { type: 'RESIGNATION', reasonCode: 'PERSONAL', reason: 'Moving back to my home town', submittedOn: dayIST(-30), requestedLwd: null, earlyMode: 'NONE', submit: true });
+  await through((await api(request, c, 'EMP', u.emp2, 'get', `/hr/separations/${sep.id}`)).workflowInstanceId, chain);
+  // grievances
+  const grv = await api(request, c, 'EMP', u.emp, 'post', '/hr/grievances', { category: 'WAGES', subject: 'Overtime of last month not paid', description: 'The overtime of the pour on the 2nd was approved but is missing from the payslip.', anonymous: false, complainantType: 'EMPLOYEE', submit: true });
+  const grvDraft = await api(request, c, 'EMP', u.emp, 'post', '/hr/grievances', { category: 'ACCOMMODATION', subject: 'Fan in the site office', description: 'The fan in the site office has not worked for a week.', anonymous: false, complainantType: 'EMPLOYEE', submit: false });
+  return { ...g, policies: { lodging: lodging.id, perDiem: perDiem.id }, bhanuClaim: bhanuClaim.id, bhanuClaimNo: bhanuClaim.docNo, sep: sep.id, sepNo: sep.docNo, grv: grv.id, grvNo: grv.docNo, grvDraft: grvDraft.id };
+}
