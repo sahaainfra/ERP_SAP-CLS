@@ -12,8 +12,8 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 457 |
-| Migrated (partly) | 223 |
+| Migrated | 459 |
+| Migrated (partly) | 221 |
 | Exception | 76 |
 
 | Pattern | Pages |
@@ -258,8 +258,8 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/est/estimates` | Estimates | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/est/estimate` | Estimate | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/est/estimate/new` | New Estimate | est | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/est/import` | Import Client BOQ | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/est/compare` | Version Comparison | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/est/import` | Import Client BOQ | est | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/est/compare` | Version Comparison | est | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/est/resources` | Resource Summary | est | Overview page | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/est/takeoffs` | Take-off Sheets | est | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/est/takeoff` | Take-off Sheet | est | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |

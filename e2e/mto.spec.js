@@ -116,8 +116,9 @@ test('AC-01 take-off and BBS sheets give quantities with revisions and deltas; t
 
   // FR-05 revision 1 for drawing revision B: 8 beams; the delta against R0
   await qs.page.goto(`/est/takeoff?id=${id}`);
-  replies.push('B', 'drawing revision B: two more beams');
   await qs.page.getByTestId('to-revise').click();
+  await qs.page.getByTestId('to-revise-panel-rev').fill('B'); await qs.page.getByTestId('to-revise-panel-why').fill('drawing revision B: two more beams');
+  await qs.page.getByTestId('to-revise-panel-go').click();
   await qs.page.waitForURL((u) => Number(u.searchParams.get('id')) !== id);
   await expect(qs.page.getByTestId('takeoff')).toHaveAttribute('data-status', 'DRAFT');
   await qs.page.getByTestId('to-nos-1').fill('8'); await qs.page.getByTestId('to-save').click(); await expect(qs.page.getByTestId('to-note')).toBeVisible();
