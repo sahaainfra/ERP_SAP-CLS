@@ -33,3 +33,6 @@
 .hr-cls .mdm-fields > h3 { grid-column: 1 / -1; }
 .hr-cls .mdm-fields > .check { justify-content: flex-start; align-self: end; min-height: var(--erp-target-min); }
 .hr-cls .mdm-fields .check input { width: auto; }
+/* P248: a table, a row of actions, a set of figures or a list inside a grid of fields takes the full width (the claim's lines were squeezed into one column) */
+.hr-cls .mdm-fields > :is(.table-wrap, .actions, .actions-row, dl.op-figures, ul) { grid-column: 1 / -1; }
+.hr-cls .mdm-fields > .actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); align-items: center; }

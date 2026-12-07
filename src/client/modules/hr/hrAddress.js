@@ -36,3 +36,12 @@ export function focusField(id) {
   target?.scrollIntoView({ block: 'center' });
   target?.focus();
 }
+
+/** "dd-Mon-yyyy HH:MM" in India time of a stored moment (an ISO time, or SQLite's "yyyy-mm-dd hh:mm:ss" in UTC). */
+export const whenIST = (at) => {
+  const s = String(at ?? '');
+  const ms = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s.replace(' ', 'T')}Z`);
+  if (Number.isNaN(ms)) return s;
+  const r = readAt(ms);
+  return `${r.at} ${r.time}`;
+};
