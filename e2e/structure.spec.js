@@ -64,6 +64,7 @@ test('AC-01 WBS from a template, edited and baselined; work packages, locations 
   const shot = async (page, name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/${name}${sfx}.png`, fullPage: true }); };
   const plan = await open(browser, info, c, 'PLAN', g.u('plan'), `/proj/wbs?projectId=${g.a}`);
   const errors = watch(plan.page);
+  plan.page.on('dialog', (d) => d.accept()); // P310: applying a template and sending a change are asked first
   await expect(plan.page.getByTestId('wbs-empty')).toBeVisible();
   await shot(plan.page, '01-wbs-empty');
   // the template
@@ -146,6 +147,7 @@ test('AC-01 WBS from a template, edited and baselined; work packages, locations 
   const inst = list[0].workflowInstanceId;
   await decide(request, c, 'PLAN', g.u('plan2'), inst); await decide(request, c, 'PM', g.u('pm'), inst); await decide(request, c, 'PCMGR', g.u('pcm'), inst);
   await plan.page.reload(); await expect(plan.page.getByTestId('wbs-state')).toContainText('version 2');
+  await expect(plan.page).toHaveURL(/tab=changes/); await plan.page.getByTestId('tab-tree').click(); // P310: the tab is kept in the address
   await expect(plan.page.locator('[data-testid="wbs-row"]', { hasText: 'Pile load test' })).toBeVisible();
   await plan.page.getByRole('tab', { name: /versions/i }).click(); await plan.page.getByRole('button', { name: /^Version 2$/ }).click();
   await expect(plan.page.getByTestId('version-detail')).toContainText('Pile load test');

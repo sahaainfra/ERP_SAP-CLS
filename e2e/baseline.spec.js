@@ -77,6 +77,7 @@ test('AC-01 award to project to a signed-off baseline pack, with links to the te
   const code = phone ? 'NH48-BM' : 'NH48-BD';
   const pcm = await open(browser, info, c, 'PCMGR', g.u('pcm'), '/proj/from-award');
   const errors = watch(pcm.page);
+  pcm.page.on('dialog', (d) => d.accept()); // P306, P308: creating the project and sending the pack are asked first
   await expect(pcm.page.getByTestId('from-award')).toBeVisible();
   await pcm.page.getByTestId('fa-tender').selectOption(String(g.tid));
   // the preview: what will be copied

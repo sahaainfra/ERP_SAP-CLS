@@ -246,3 +246,19 @@ export async function downloadFile(path, name) {
   const w = /format=html|\/print/.test(path) ? window.open('', '_blank') : null;
   try { const res = await fetch(`/api/v1/proj${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status)); const url = URL.createObjectURL(await res.blob()); if (w) w.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); } } catch { w?.close(); }
 }
+
+/** P304, P308, P310: a document of the project master (print, PDF, Excel, CSV) fetched with this session's sign-in. A print opens in a new tab, a file downloads under the server's name. Unlike
+ * openDocument and downloadWbs it says what went wrong: the server's message and its reference are thrown for the page to show, in the page's words (`t`). */
+export async function fetchProjFile(path, { open = false, name = 'download', t }) {
+  const { ApiError, authHeaders } = await import('../../platform/api/index.js');
+  const win = open ? window.open('', '_blank') : null;
+  let res;
+  try { res = await fetch(`/api/v1/proj${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } }); } catch { win?.close(); throw new ApiError({ status: 0, code: 'OFFLINE', message: t('cls.offline') }); }
+  if (!res.ok) { win?.close(); const e = await res.json().catch(() => null); throw new ApiError({ status: res.status, code: e?.error?.code ?? 'ERROR', message: e?.error?.message ?? t('cls.answered', { status: res.status }), correlationId: e?.error?.correlationId ?? null }); }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) { win.location.href = url; return null; }
+  const file = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? name;
+  Object.assign(document.createElement('a'), { href: url, download: file }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return file;
+}

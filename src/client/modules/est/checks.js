@@ -92,3 +92,26 @@ export function checkPair(from, to) {
   if (!from || !to) return null;
   return from === to ? 'samePair' : null;
 }
+
+// P301, P302: what the review and bid price API refuses (src/server/modules/est/review-validators.js and review.js), said on the page before anything is sent.
+/** The discount: a percentage from 0 to 100 with up to 2 decimals; above 0, why (at least 10 characters). */
+export function checkDiscount(v) {
+  const out = {};
+  const p = String(v.discountPct ?? '').trim();
+  if (p === '' || !/^\d{1,3}(\.\d{1,2})?$/.test(p) || Number(p) > 100) out.discountPct = 'discount';
+  else if (Number(p) > 0 && String(v.discountReason ?? '').trim().length < 10) out.discountReason = 'discountReason';
+  return out;
+}
+/** A review: a note or a return says what needs attention (at least 5 characters); an approval needs every checklist item ticked. */
+export function checkReview({ verdict, comments, checked, items }) {
+  const out = {};
+  if (verdict !== 'APPROVE' && String(comments ?? '').trim().length < 5) out.comments = 'comments';
+  if (verdict === 'APPROVE' && checked.length !== items) out.checked = 'checklist';
+  return out;
+}
+/** The register of assumptions: each line of at least 3 characters (up to 1000). Keys are `lines.i.text`. */
+export function checkAssumptions(rows) {
+  const out = {};
+  rows.forEach((r, i) => { const n = String(r.text ?? '').trim().length; if (n < 3 || n > 1000) out[`lines.${i}.text`] = 'assumption'; });
+  return out;
+}
