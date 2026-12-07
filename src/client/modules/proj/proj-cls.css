@@ -7,6 +7,16 @@
 .rk-grid { display: grid; gap: var(--erp-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .rk-heat { border-collapse: collapse; }
 .rk-heat :is(th, td) { min-width: var(--erp-target-min); height: var(--erp-target-min); text-align: center; }
+@media (max-width: 40rem) {
+  /* the heat map stays a 5 by 5 grid on a phone (the phone card layout of tables would stack its cells) */
+  .rk-heat { display: table; width: auto; }
+  .rk-heat thead { display: table-header-group; }
+  .rk-heat tbody { display: table-row-group; width: auto; }
+  .rk-heat tr { display: table-row; width: auto; padding: 0; border: 0; }
+  .rk-heat :is(th, td) { display: table-cell; width: auto; padding: 0; }
+  .rk-heat td::before { content: none; }
+  .rk-heat caption { caption-side: top; text-align: start; }
+}
 .rk-cell { border: 1px solid var(--erp-color-border-strong); }
 .bd-pages.hr-cls .rk-cell a:not(.btn) { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); color: inherit; }
 .rk-cell-success { background: var(--erp-color-status-success-bg); color: var(--erp-color-status-success-fg); }
