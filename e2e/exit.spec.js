@@ -85,6 +85,7 @@ test('T-01 resignation, approvals, interview, a termination whose last day passe
   const day = (n) => new Date(Date.now() + 19_800_000 + n * 86_400_000).toISOString().slice(0, 10);
   // Asha resigns: the notice of the policy and the day it gives
   const emp = await open(browser, info, c, 'EMP', g.u('emp'), '/exit/resign');
+  emp.page.on('dialog', (d) => d.accept()); // the confirms of P254-P260 (send, release, letters, accept)
   const eErrors = watch(emp.page);
   await expect(emp.page.getByTestId('resignation')).toHaveAttribute('data-status', 'NONE');
   await expect(emp.page.getByTestId('rs-policy')).toContainText('Asha Kulkarni');
@@ -107,6 +108,7 @@ test('T-01 resignation, approvals, interview, a termination whose last day passe
   await shot(emp.page, '02-resignation-accepted');
   // HR starts a termination of Bhanu with a day already passed; the director approves
   const hr = await open(browser, info, c, 'HRMGR', g.u('hr'), '/exit/separations');
+  hr.page.on('dialog', (d) => d.accept()); // the confirms of P254-P260 (send, release, letters, accept)
   const hErrors = watch(hr.page);
   await expect(hr.page.getByTestId('separations')).toBeVisible();
   await hr.page.getByRole('button', { name: 'Initiate termination' }).first().click();
@@ -125,6 +127,7 @@ test('T-01 resignation, approvals, interview, a termination whose last day passe
   await expect(hr.page.getByTestId('fnf-blockers')).toContainText('Clearance pending');
   // IT clears its item from the worklist: the account went on the last working day
   const it = await open(browser, info, c, 'ITADM', g.u('it'), '/exit/clearances');
+  it.page.on('dialog', (d) => d.accept()); // the confirms of P254-P260 (send, release, letters, accept)
   const iErrors = watch(it.page);
   const item = it.page.getByTestId('cw-item').filter({ hasText: 'Bhanu Rao' });
   await expect(item).toHaveAttribute('data-tone', 'RED');
@@ -135,13 +138,12 @@ test('T-01 resignation, approvals, interview, a termination whose last day passe
   await shot(it.page, '04-clearances');
   // HR waives the rest; the F&F goes to payroll; the relieving letter
   await hr.page.reload();
-  hr.page.on('dialog', (d) => d.accept('Handled offline by the department head'));
   for (let i = 0; i < 6; i += 1) {
     await expect(hr.page.getByTestId('sp-clr-row').first()).toBeVisible();
     if (!(await hr.page.getByTestId('sp-waive').count())) break;
-    await hr.page.getByTestId('sp-waive').first().click(); await expect(hr.page.getByTestId('sp-note')).toContainText('waived'); await hr.page.reload();
+    await hr.page.getByTestId('sp-waive').first().click(); await hr.page.getByTestId('sp-reason').fill('Handled offline by the department head'); await hr.page.getByTestId('sp-reason-go').click(); await expect(hr.page.getByTestId('sp-note')).toContainText('waived'); await hr.page.reload();
   }
-  await expect(hr.page.getByTestId('sp-clr-row').filter({ hasText: 'Pending' })).toHaveCount(0);
+  await expect(hr.page.getByTestId('sp-waive')).toHaveCount(0); // every department cleared or waived (its items still say what was done)
   await expect(hr.page.getByTestId('fnf-release')).toBeEnabled();
   if (phone) await noOverflow(hr.page);
   await shot(hr.page, '05-fnf-ready');
@@ -168,7 +170,7 @@ test('T-01 resignation, approvals, interview, a termination whose last day passe
   await expect(hr.page.getByTestId('grievance')).toHaveAttribute('data-status', 'SUBMITTED');
   await hr.page.getByTestId('gv-text').fill('Plumber booked for tomorrow'); await hr.page.getByTestId('gv-note-add').click();
   await expect(hr.page.getByTestId('gv-note')).toContainText('Note added');
-  await hr.page.getByTestId('gv-text').fill('The filter was replaced and the water tested.'); await hr.page.getByTestId('gv-resolve').click();
+  await hr.page.getByTestId('gv-resolve').click(); await hr.page.getByTestId('gv-reason').fill('The filter was replaced and the water tested.'); await hr.page.getByTestId('gv-reason-go').click();
   await expect(hr.page.getByTestId('grievance')).toHaveAttribute('data-status', 'RESOLVED');
   if (phone) await noOverflow(hr.page);
   await shot(hr.page, '09-grievance-resolved');
@@ -196,6 +198,7 @@ test('T-01 resignation, approvals, interview, a termination whose last day passe
   if (phone) await noOverflow(hr.page);
   await shot(hr.page, '11-disciplinary');
   const mgr = await open(browser, info, c, 'PM', g.u('mgr'), '/disciplinary/mine');
+  mgr.page.on('dialog', (d) => d.accept()); // the confirms of P254-P260 (send, release, letters, accept)
   const mErrors = watch(mgr.page);
   await mgr.page.getByTestId('dc-open').first().click();
   await expect(mgr.page.getByTestId('dc-incident-text')).toHaveCount(0);

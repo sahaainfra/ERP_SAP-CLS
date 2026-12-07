@@ -85,6 +85,7 @@ test('AC-01 policy, a claim with a bill photo and a flag, the approvals by band,
   const day = (n) => new Date(Date.now() + 19_800_000 + n * 86_400_000).toISOString().slice(0, 10);
   // the accounts manager makes the policies, the CFO activates them
   const acc = await open(browser, info, c, 'ACCMGR', g.u('acc'), '/expenses/policies');
+  acc.page.on('dialog', (d) => d.accept()); // the confirms of P251-P253 (approve, pass, activate)
   const errors = watch(acc.page);
   await expect(acc.page.getByTestId('policies')).toBeVisible();
   await acc.page.getByTestId('po-grade').fill('G3'); await acc.page.getByTestId('po-category').selectOption('LODGING'); await acc.page.getByTestId('po-limit').fill('3000'); await acc.page.getByTestId('po-receipt').fill('500'); await acc.page.getByTestId('po-from').fill('2026-01-01');
@@ -93,12 +94,14 @@ test('AC-01 policy, a claim with a bill photo and a flag, the approvals by band,
   await acc.page.getByTestId('po-save').click();
   await expect(acc.page.getByTestId('po-row').first()).toHaveAttribute('data-status', 'DRAFT');
   const cfo = await open(browser, info, c, 'CFO', g.u('cfo'), '/expenses/policies');
+  cfo.page.on('dialog', (d) => d.accept()); // the confirms of P251-P253 (approve, pass, activate)
   await cfo.page.getByTestId('po-row').first().getByTestId('po-activate').click();
   await expect(cfo.page.getByTestId('po-row').first()).toHaveAttribute('data-status', 'ACTIVE');
   const pd = (await api(request, c, 'ACCMGR', g.u('acc'), 'put', '/hr/expenses/policies', { grade: 'G3', category: 'PER_DIEM', cityTier: '*', perDiem: 500, effectiveFrom: '2026-01-01' }));
   await api(request, c, 'CFO', g.u('cfo'), 'post', `/hr/expenses/policies/${pd.id}/activate`, {});
   // Asha: the claim, with a flag, a bill photo and a per diem
   const emp = await open(browser, info, c, 'EMP', g.u('emp'), '/expenses/claim');
+  emp.page.on('dialog', (d) => d.accept()); // the confirms of P251-P253 (approve, pass, activate)
   const eErrors = watch(emp.page);
   await emp.page.getByTestId('cl-purpose').fill('Site inspection at Nagpur');
   const first = emp.page.getByTestId('cl-line').first();
@@ -130,6 +133,7 @@ test('AC-01 policy, a claim with a bill photo and a flag, the approvals by band,
   const claimId = Number(new URL(emp.page.url()).searchParams.get('id'));
   // the manager sees the flag, approves; the accounts manager approves, passes for payment and records the payment
   const mgr = await open(browser, info, c, 'PM', g.u('mgr'), '/expenses/approvals');
+  mgr.page.on('dialog', (d) => d.accept()); // the confirms of P251-P253 (approve, pass, activate)
   const mErrors = watch(mgr.page);
   const row = mgr.page.getByTestId('ca-row');
   await expect(row).toHaveCount(1); await expect(row).toHaveAttribute('data-flags', '1');
@@ -144,8 +148,8 @@ test('AC-01 policy, a claim with a bill photo and a flag, the approvals by band,
   await acc.page.reload();
   await acc.page.getByTestId('ca-pass').click();
   await expect(acc.page.getByTestId('ca-note')).toContainText('passed');
-  acc.page.once('dialog', (d) => d.accept('NEFT-4471'));
   await acc.page.getByTestId('ca-paid').click();
+  await acc.page.getByTestId('ca-pay').fill('NEFT-4471'); await acc.page.getByTestId('ca-pay-go').click();
   await expect(acc.page.getByTestId('ca-note')).toContainText('payment');
   await emp.page.goto(`/expenses/claim?id=${claimId}`);
   await expect(emp.page.getByTestId('claim')).toHaveAttribute('data-status', 'PAID');
@@ -161,8 +165,8 @@ test('AC-01 policy, a claim with a bill photo and a flag, the approvals by band,
   const inst = (await api(request, c, 'EMP', g.u('emp'), 'get', `/hr/advances/${advId}`)).workflowInstanceId;
   await decide(request, c, 'PM', g.u('mgr'), inst, 'approve'); await decide(request, c, 'HRMGR', g.u('hr'), inst, 'approve');
   await acc.page.goto('/expenses/approvals');
-  acc.page.once('dialog', (d) => d.accept('UTR-5521'));
   await acc.page.getByTestId('ca-disburse').click();
+  await acc.page.getByTestId('ca-pay').fill('UTR-5521'); await acc.page.getByTestId('ca-pay-go').click();
   await expect(acc.page.getByTestId('ca-note')).toContainText('payment');
   await emp.page.reload();
   await expect(emp.page.getByTestId('advance')).toHaveAttribute('data-status', 'DISBURSED');
