@@ -40,6 +40,7 @@ export function formatCell(col, value) {
   // an amount in rupees arrives as a JSON number (25000.75): the decimal helper takes a fractional value only as a string (part 23.01 found a list crashing on one)
   const n = typeof value === 'number' ? String(value) : value;
   if (col.type === 'money') return formatNumberInput(n);
+  if (col.type === 'number' && col.plain) return String(value); // a year or a number that is a name, not an amount: no grouping
   if (col.type === 'number') return formatNumberInput(n, { scale: Number.isInteger(Number(value)) ? 0 : 2, trim: true });
   if (col.type === 'date') return formatBusinessDate(value);
   if (col.type === 'datetime') return formatDateTime(value);

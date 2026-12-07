@@ -106,6 +106,7 @@ test('AC-01 the register, a regularisation from the employee to the supervisor, 
   // the supervisor approves it from the worklist
   const ws = await open(browser, info, c, 'WSUP', g.u('ws'), '/att/approvals');
   const wsErrors = watch(ws.page);
+  ws.page.on('dialog', (d) => d.accept()); // the decision asks first (P212)
   await expect(ws.page.getByTestId('ap-row')).toHaveCount(1);
   await expect(ws.page.getByTestId('ap-row')).toContainText('Asha Kulkarni');
   if (phone) await noOverflow(ws.page);
@@ -129,6 +130,7 @@ test('AC-01 the register, a regularisation from the employee to the supervisor, 
   await emp.page.getByTestId('rq-send').click();
   await expect(emp.page.getByTestId('rq-note')).toContainText('was sent for approval');
   // the period lock: the overtime request still waits, so the checklist says so; once decided, HR locks
+  hr.page.on('dialog', (d) => d.accept()); // the lock asks first (P213)
   await hr.page.goto('/att/lock');
   await hr.page.getByTestId('pl-period').fill('2026-08-15');
   await expect(hr.page.getByTestId('pl-checklist')).toContainText('1 overtime request(s) wait');

@@ -43,7 +43,7 @@ export const balanceList = defineList({
   where: 'n.deleted_at IS NULL', searchable: ['e.full_name', 'e.emp_code', 't.name'], defaultSort: 'employee',
   columns: {
     code: { sql: 'e.emp_code', type: 'text', label: 'Code' }, employee: { sql: 'e.full_name', type: 'text', label: 'Employee' }, department: { sql: 'd.name', type: 'text', label: 'Department' }, departmentId: { sql: 'e.department_id', type: 'number', label: 'Department id' },
-    type: { sql: 't.name', type: 'text', label: 'Leave type' }, typeCode: { sql: 't.code', type: 'text', label: 'Type code' }, year: { sql: 'n.year', type: 'number', label: 'Year' },
+    type: { sql: 't.name', type: 'text', label: 'Leave type' }, typeCode: { sql: 't.code', type: 'text', label: 'Type code' }, year: { sql: 'n.year', type: 'number', label: 'Year', plain: true },
     opening: { sql: 'n.opening', type: 'number', label: 'Opening', total: true }, accrued: { sql: 'n.accrued', type: 'number', label: 'Accrued', total: true }, adjusted: { sql: 'n.adjusted', type: 'number', label: 'Adjusted', total: true },
     availed: { sql: 'n.availed', type: 'number', label: 'Availed', total: true }, lapsed: { sql: 'n.lapsed', type: 'number', label: 'Lapsed', total: true }, encashed: { sql: 'n.encashed', type: 'number', label: 'Encashed', total: true },
     remaining: { sql: 'n.remaining', type: 'number', label: 'Balance', total: true },

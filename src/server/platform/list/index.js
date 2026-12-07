@@ -7,7 +7,7 @@ import { parse } from '../validation/index.js';
  * The List Report contract (part 03.03, FR-01, FR-02, FR-09, BR-01). A register declares its columns once:
  *
  *   defineList({ code, label, from, where?, searchable: ['r.title', ...], defaultSort: '-createdAt',
- *                columns: { key: { sql, type: 'text'|'number'|'money'|'date'|'datetime'|'enum'|'id', label, sortable?, filterable?, total?, options? } } })
+ *                columns: { key: { sql, type: 'text'|'number'|'money'|'date'|'datetime'|'enum'|'id', label, sortable?, filterable?, total?, options?, plain? } } })  (plain: a number shown without grouping, such as a year)
  *
  * and the same definition turns a request into SQL for the page, the total count and the totals of numeric columns over the whole
  * filtered set, and into the query an export runs (BR-02: the export is the screen's own query). Filters:
@@ -64,7 +64,7 @@ export const describeList = (def) => ({
   code: def.code,
   label: def.label,
   defaultSort: def.defaultSort,
-  columns: Object.entries(def.columns).map(([key, c]) => ({ key, label: c.label ?? key, type: c.type, sortable: c.sortable !== false, filterable: c.filterable !== false, total: Boolean(c.total), operators: c.filterable === false ? [] : operatorsFor(c.type), ...(c.options ? { options: c.options } : {}), ...(c.sensitive ? { sensitive: true } : {}) })),
+  columns: Object.entries(def.columns).map(([key, c]) => ({ key, label: c.label ?? key, type: c.type, sortable: c.sortable !== false, filterable: c.filterable !== false, total: Boolean(c.total), operators: c.filterable === false ? [] : operatorsFor(c.type), ...(c.options ? { options: c.options } : {}), ...(c.sensitive ? { sensitive: true } : {}), ...(c.plain ? { plain: true } : {}) })),
 });
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

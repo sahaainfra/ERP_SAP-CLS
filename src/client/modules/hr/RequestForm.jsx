@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
@@ -8,12 +8,22 @@ import { useSession } from '../core/api/index.js';
 import { BAND_TEXT, MANUAL_ENTRIES, REQ_STATUS, dayIST, employees, regs } from './api.js';
 import { useT } from '../../platform/i18n/index.js';
 import FormSummary from './FormSummary.jsx';
-import { readAt } from './hrAddress.js';
+import { readAt, writeParam } from './hrAddress.js';
 
 // The form of a request about a day of attendance (part 07.06): a regularisation of the punches, an overtime request or a manual entry. The person asks for themself; a supervisor or HR names the employee. A day in a locked period is raised as
 // arrears and says so. Below the form are the requests made, with what can be done with each (send, withdraw, cancel, amend, delete, print).
 // P210: what is wrong is said in a summary at the top before anything is sent, each line a link to its field, with the server's refusals in the same summary; what was typed stays; a withdrawal asks for its
 // reason on the page (no browser prompt) and a draft is deleted only after asking; an action shows it is working and cannot be pressed twice; the time the requests were read is shown; the texts in en, hi and te.
+// P211: for overtime the requests below the form are a small report: the month and the status shown are in the address (`month=`, `status=`), with the count, the hours over the whole filtered set (the
+// server's totals) and the time read; a month or status with nothing says so.
+const OT_STATUS = ['', 'DRAFT', 'SUBMITTED', 'APPROVED', 'RETURNED', 'REJECTED', 'CANCELLED'];
+/** The overtime report's filters in the address: every month and every status when absent. */
+export function otReportOf(search) {
+  const p = new URLSearchParams(search);
+  return { month: /^\d{4}-\d{2}$/.test(p.get('month') ?? '') ? p.get('month') : '', status: OT_STATUS.includes(p.get('status') ?? '') ? (p.get('status') ?? '') : '' };
+}
+/** The first and last day of a month (yyyy-mm), for the list's between filter. */
+export const monthSpan = (m) => { const [y, mo] = m.split('-').map(Number); return `${m}-01,${new Date(Date.UTC(y, mo, 0)).toISOString().slice(0, 10)}`; };
 const LABELS = { regularisation: 'Regularisation', overtime: 'Overtime request', manual: 'Manual attendance entry' };
 const IDS = { employeeId: 'rq-employee', workDate: 'rq-f-date', requestedIn: 'rq-f-in', requestedOut: 'rq-f-out', inTime: 'rq-f-in', outTime: 'rq-f-out', otType: 'rq-f-ottype', minutes: 'rq-f-hours', entryStatus: 'rq-f-entry', reason: 'rq-f-reason' };
 /** What is wrong with a request before it is sent: the employee (when one is named), the day (not later than today for a correction or a manual entry), the reason (at least 5 characters), for a regularisation
@@ -43,7 +53,11 @@ export default function RequestForm({ kind, testid }) {
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
   const [withdrawing, setWithdrawing] = useState(null);
-  const mine = useQuery({ queryKey: ['hr', 'regs', kind], queryFn: () => regs[kind].list({ pageSize: 25 }), retry: false });
+  const report = kind === 'overtime';
+  const [rf, setRf] = useState(() => (report ? otReportOf(window.location.search) : { month: '', status: '' }));
+  useEffect(() => { if (!report) return undefined; const back = () => setRf(otReportOf(window.location.search)); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, [report]);
+  const setReport = (p) => { setRf((x) => ({ ...x, ...p })); for (const [k, val] of Object.entries(p)) writeParam(k, val); };
+  const mine = useQuery({ queryKey: ['hr', 'regs', kind, rf.month, rf.status], queryFn: () => regs[kind].list({ pageSize: 25, 'filter[status]': rf.status || undefined, 'filter[workDate][between]': rf.month ? monthSpan(rf.month) : undefined }), retry: false });
   if (session.isPending) return <Skeleton label={t('requestForm.loading')} rows={3} />;
   const form = v ?? blank(kind, me.data?.id ?? '');
   const set = (p) => setV({ ...form, ...p });
@@ -102,14 +116,21 @@ export default function RequestForm({ kind, testid }) {
         <button type="button" className="btn btn-primary" disabled={busy || (!others && !me.data)} aria-busy={busy} onClick={() => save(true)} data-testid="rq-send">{busy ? t('requestForm.saving') : t('requestForm.sendForApproval')}</button>
       </div>
       <h2>{t('requestForm.sMade', { v: LABELS[kind] ?? '' })}</h2>
+      {report && (
+        <form className="srch-form" aria-label={t('requestForm.reportFilters')} onSubmit={(e) => e.preventDefault()} data-testid="rq-filters">
+          <Field label={t('requestForm.month')} name="month" error={null}><input type="month" value={rf.month} onChange={(e) => setReport({ month: e.target.value })} data-testid="rq-month" /></Field>
+          <Field label={t('requestForm.status')} name="status" error={null}><select value={rf.status} onChange={(e) => setReport({ status: e.target.value })} data-testid="rq-status">{OT_STATUS.map((k) => <option key={k} value={k}>{t(`requestForm.st.${k || 'ALL'}`)}</option>)}</select></Field>
+        </form>
+      )}
+      {report && mine.data && <p className="small" role="status" data-testid="rq-totals">{t('requestForm.otTotals', { n: mine.data.meta?.total ?? rows.length, hours: Math.round(((mine.data.meta?.totals?.minutes ?? 0) / 60) * 100) / 100, scope: rf.month ? t('requestForm.inMonth', { month: rf.month }) : t('requestForm.allMonths'), status: t(`requestForm.st.${rf.status || 'ALL'}`) })}</p>}
       {mine.data && <p className="muted small hr-asof" data-testid="rq-asof">{t('requisition.readAt', readAt(mine.dataUpdatedAt))}</p>}
       {withdrawing && <Withdraw key={withdrawing.id} row={withdrawing} busy={busy} failed={error?.form} close={() => { setWithdrawing(null); setError(null); }} go={async (why) => { if (await act(() => regs[kind].withdraw(withdrawing.id, why), t('requestForm.noteWithdrawn', { docNo: withdrawing.docNo }))) setWithdrawing(null); }} />}
-      {mine.isError ? <ErrorState error={mine.error} onRetry={mine.refetch} /> : mine.isPending ? <Skeleton label={t('requestForm.loading')} rows={3} /> : rows.length === 0 ? <p className="muted" data-testid="rq-empty">{t('requestForm.nothingYet')}</p> : (
+      {mine.isError ? <ErrorState error={mine.error} onRetry={mine.refetch} /> : mine.isPending ? <Skeleton label={t('requestForm.loading')} rows={3} /> : rows.length === 0 ? <p className="muted" data-testid="rq-empty">{report && (rf.month || rf.status) ? t('requestForm.nothingMatches') : t('requestForm.nothingYet')}</p> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('requestForm.requestsMade')}>
-          <table className="grid" data-testid="rq-table"><thead><tr><th>{t('requestForm.request')}</th><th>{t('requestForm.employee')}</th><th>{t('requestForm.day')}</th><th>{t('requestForm.status')}</th><th><span className="sr-only">{t('requestForm.actions')}</span></th></tr></thead>
+          <table className="grid" data-testid="rq-table"><thead><tr><th>{t('requestForm.request')}</th><th>{t('requestForm.employee')}</th><th>{t('requestForm.day')}</th>{report && <th className="num">{t('requestForm.hoursCol')}</th>}<th>{t('requestForm.status')}</th><th><span className="sr-only">{t('requestForm.actions')}</span></th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} data-testid="rq-row">
-                <td data-label="Request">{r.docNo}{r.arrears ? " " + t('requestForm.arrears') : ''}</td><td data-label="Employee">{r.employee}</td><td data-label="Day">{r.workDate}</td>
+                <td data-label="Request">{r.docNo}{r.arrears ? " " + t('requestForm.arrears') : ''}</td><td data-label="Employee">{r.employee}</td><td data-label="Day">{r.workDate}</td>{report && <td className="num" data-label={t('requestForm.hoursCol')}>{Math.round(((r.minutes ?? 0) / 60) * 100) / 100}</td>}
                 <td data-label="Status"><StatusBadge status={(REQ_STATUS[r.status] ?? [r.status])[0]} label={r.statusLabel} /></td>
                 <td data-label="Actions">
                   {['DRAFT', 'RETURNED'].includes(r.status) && <button type="button" className="btn btn-small" disabled={busy} onClick={() => act(() => regs[kind].submit(r.id), `${t('requestForm.noteSent', { docNo: r.docNo })}.`)} aria-label={t('requestForm.sendRow', { docNo: r.docNo })} data-testid="rq-submit">{t('requestForm.send')}</button>}{' '}
