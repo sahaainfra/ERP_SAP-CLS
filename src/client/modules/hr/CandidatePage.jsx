@@ -10,10 +10,14 @@ import { REQ_STATUS, recruit, rupees } from './api.js';
 import PrejoiningForm from './PrejoiningForm.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT, translate } from '../../platform/i18n/index.js';
+import { readAt, shownTab, useAddressTab } from './hrAddress.js';
+import './hr-pages.css';
 
 // Candidate (HR, part 07.02): one candidate. Header: name, stage, requisition, source, days in the stage, what they ask; actions for the stage: reject (with a reason), make an offer, join. Tabs: Details · Interviews
 // (schedule, the panel's feedback with scores and recommendation, the result) · Offer (the offers and their answer) · Pre-joining (background verification, medical fitness, the details of the candidate, whose
 // sensitive part is masked) · Joining (the checklist after joining and the employee record) · Documents (the resume and joining documents) · Timeline · Discussion. A panel member sees the basic data and gives feedback; pay is not shown to them.
+// P184: the tab is in the address (`tab=`; a tab the person may not see opens the first); the time the candidate was read is said; an action shows that it is working and cannot be pressed twice;
+// a reason under five characters is said on the page before anything is sent; cancelling an interview asks for its reason on the page instead of a browser prompt; 44 px targets.
 const TABS = [['details', 'Details'], ['interviews', 'Interviews'], ['offer', 'Offer'], ['prejoining', 'Pre-joining'], ['joining', 'Joining'], ['documents', 'Documents'], ['timeline', 'Timeline'], ['discussion', 'Discussion']];
 export default function CandidatePage() {
   const t = useT('hr');
@@ -21,7 +25,7 @@ export default function CandidatePage() {
   const id = Number(sp.get('id')) || null;
   const q = useQuery({ queryKey: ['hr', 'candidate', id], queryFn: () => recruit.candidate(id), enabled: Boolean(id), retry: false });
   usePageTitle(q.data ? q.data.name : t('candidate.candidate'));
-  const [tab, setTab] = useState(() => sp.get('tab') ?? 'details');
+  const [tab0, setTab] = useAddressTab('details');
   if (!id) return <ErrorState title={t('candidate.noCandidateChosen')} error={{ message: 'Open a candidate from the Candidate Pipeline.' }} />;
   if (q.error?.status === 403) return <NoPermission what="candidates" permission="hr.candidate.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
@@ -29,15 +33,17 @@ export default function CandidatePage() {
   const c = q.data;
   const hr = c.accessLevel === 'full';
   const tabs = TABS.filter(([k]) => hr || ['details', 'interviews', 'timeline', 'discussion'].includes(k));
+  const tab = shownTab(tab0, tabs);
   return (
-    <section aria-labelledby="cd-title" data-testid="candidate-page">
-      <p><Link to="/hr/recruitment">{t('candidate.candidatePipeline')}</Link></p>
+    <section aria-labelledby="cd-title" data-testid="candidate-page" className="hr-cls">
+      <p className="hr-back"><Link to="/hr/recruitment">{t('candidate.candidatePipeline')}</Link></p>
       <header className="op-header">
         <PageHeader id="cd-title" title={c.name} status={<StatusBadge status={c.stage === 'REJECTED' ? 'REJECTED' : c.stage === 'JOINED' ? 'COMPLETED' : 'ACTIVE'} label={c.stageLabel} />} />
         <dl className="op-figures">
           <div><dt>{t('candidate.requisition')}</dt><dd>{c.requisition} · {c.designation}</dd></div><div><dt>{t('candidate.department')}</dt><dd>{c.department}</dd></div><div><dt>{t('candidate.source')}</dt><dd>{c.sourceLabel}{c.sourceDetail ? `: ${c.sourceDetail}` : ''}</dd></div>
           <div><dt>{t('candidate.inThisStage')}</dt><dd>{t('candidate.dayS', { daysInStage: c.daysInStage ?? '' })}</dd></div>{c.expectedCtc && <div><dt>{t('candidate.expectsHas')}</dt><dd>{rupees(c.expectedCtc)} / {rupees(c.currentCtc)}</dd></div>}{c.noticeDays != null && <div><dt>{t('candidate.notice')}</dt><dd>{t('candidate.days', { noticeDays: c.noticeDays ?? '' })}</dd></div>}
         </dl>
+        <p className="muted small hr-asof" data-testid="cd-asof">{t('candidate.readAt', readAt(q.dataUpdatedAt))}</p>
         {hr && <Actions c={c} />}
       </header>
       <div role="tablist" aria-label={t('candidate.candidateSections')} className="op-tabs">{tabs.map(([k, l]) => <button key={k} type="button" role="tab" id={`cd-tab-${k}`} aria-selected={tab === k} aria-controls={`cd-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`cd-tab-${k}`}>{l}</button>)}</div>
@@ -59,32 +65,41 @@ function useRun() {
   const qc = useQueryClient();
   const [error, setError] = useState(null);
   const [note, setNote] = useState(null);
-  const run = async (fn, done) => { setError(null); setNote(null); try { const out = await fn(); if (done) setNote(typeof done === 'function' ? done(out) : done); qc.invalidateQueries({ queryKey: ['hr'] }); return out; } catch (e) { setError(errorInfo(e)); return null; } };
-  return { run, error, note };
+  const [busy, setBusy] = useState(false);
+  // `once`: an action that must not be sent twice (join, reject, cancel an interview) waits for the one in flight; independent saves (the pre-joining checks) are never dropped
+  const run = async (fn, done, { once = false } = {}) => {
+    if (once && busy) return null;
+    setError(null); setNote(null); setBusy(true);
+    try { const out = await fn(); if (done) setNote(typeof done === 'function' ? done(out) : done); qc.invalidateQueries({ queryKey: ['hr'] }); return out; } catch (e) { setError(errorInfo(e)); return null; } finally { setBusy(false); }
+  };
+  /** A reason of at least five characters, said on the page before anything is sent. */
+  const needReason = (text, name = 'reason') => { if ((text ?? '').trim().length >= 5) return true; setNote(null); setError({ form: translate('hr', 'candidate.reasonTooShort'), fields: { [name]: translate('hr', 'candidate.reasonTooShort') } }); return false; };
+  return { run, error, note, busy, needReason };
 }
 
 function Actions({ c }) {
   const t = useT('hr');
-  const { run, error, note } = useRun();
+  const { run, error, note, busy, needReason } = useRun();
   const [rej, setRej] = useState(null);
   return (
     <div data-testid="cd-actions">
       <div className="actions-row">
         {c.stage === 'SELECTED' && c.canEdit && <button type="button" className="btn btn-primary" onClick={() => navigateTo(`/hr/offers/offer?candidateId=${c.id}`)} data-testid="cd-make-offer">{t('candidate.makeAnOffer')}</button>}
-        {c.stage === 'ACCEPTED' && c.canEdit && <button type="button" className="btn btn-primary" onClick={() => run(() => recruit.join(c.id), (o) => `Joined: employee ${o.employee.code} was created and sent for approval; ${o.tasks.length} joining tasks were given out.`)} data-testid="cd-join">{t('candidate.convertToEmployee')}</button>}
+        {c.stage === 'ACCEPTED' && c.canEdit && <button type="button" className="btn btn-primary" onClick={() => run(() => recruit.join(c.id), (o) => t('candidate.noteJoined', { code: o.employee.code, n: o.tasks.length }), { once: true })} disabled={busy} aria-busy={busy} data-testid="cd-join">{busy ? t('candidate.working') : t('candidate.convertToEmployee')}</button>}
         {c.employeeId && <Link to={`/hr/employees/employee?id=${c.employeeId}`}>{t('candidate.employeeRecord')}</Link>}
         {!['JOINED', 'REJECTED'].includes(c.stage) && c.canEdit && <button type="button" className="btn" onClick={() => setRej('')} data-testid="cd-reject">{t('candidate.reject')}</button>}
       </div>
-      {rej !== null && <form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); run(() => recruit.stage(c.id, { stage: 'REJECTED', reason: rej, version: c.rowVersion }), 'Rejected.').then(() => setRej(null)); }}><Field label={t('candidate.whyRequired')} name="reason" error={error}><textarea rows="2" required minLength={5} value={rej} onChange={(e) => setRej(e.target.value)} data-testid="cd-reject-reason" /></Field><div className="actions"><button type="button" className="btn" onClick={() => setRej(null)}>{t('candidate.close')}</button><button type="submit" className="btn btn-primary" data-testid="cd-reject-go">{t('candidate.reject')}</button></div></form>}
-      {note && <p role="status" className="mdm-banner" data-testid="cd-note">{note}</p>}{error?.form && <p className="field-error" role="alert" data-testid="cd-error">{error.form}</p>}
+      {rej !== null && <form className="mdm-panel hr-reason" noValidate data-testid="cd-reject-form" onSubmit={(e) => { e.preventDefault(); if (needReason(rej)) run(() => recruit.stage(c.id, { stage: 'REJECTED', reason: rej.trim(), version: c.rowVersion }), t('candidate.noteRejected'), { once: true }).then((o) => o && setRej(null)); }}><Field label={t('candidate.whyRequired')} name="reason" error={error}><textarea rows="2" required minLength={5} value={rej} onChange={(e) => setRej(e.target.value)} data-testid="cd-reject-reason" /></Field><div className="actions"><button type="button" className="btn" onClick={() => setRej(null)}>{t('candidate.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="cd-reject-go">{t('candidate.reject')}</button></div></form>}
+      {note && <p role="status" className="mdm-banner" data-testid="cd-note">{note}</p>}{error?.form && rej === null && <p className="field-error" role="alert" data-testid="cd-error">{error.form}</p>}
     </div>
   );
 }
 
 function Interviews({ c }) {
   const t = useT('hr');
-  const { run, error, note } = useRun();
+  const { run, error, note, busy, needReason } = useRun();
   const [s, setS] = useState(null);
+  const [cancelling, setCancelling] = useState(null);
   const [fb, setFb] = useState(null);
   return (
     <div data-testid="cd-interviews">
@@ -94,16 +109,19 @@ function Interviews({ c }) {
           <p>{t('candidate.panelResult', { v: i.panel.join(', ') })}{' '}<strong data-testid="cd-result">{i.result.toLowerCase()}</strong>{i.score != null ? ` · score ${i.score}/5` : ''}</p>
           {i.feedback.length > 0 && <ul className="mdm-list">{i.feedback.map((f) => <li key={f.by}>{f.by}: {f.recommendation.toLowerCase()}{' '}{t('candidate.average', { average: f.average ?? '' })}{f.comments ? ` · ${f.comments}` : ''}</li>)}</ul>}
           {i.canGive && <button type="button" className="btn btn-small" onClick={() => setFb({ id: i.id, technical: 3, communication: 3, comments: '', recommendation: 'PASS' })} data-testid="cd-feedback-open">{t('candidate.giveFeedback')}</button>}
-          {i.result === 'PENDING' && c.canEdit && <button type="button" className="btn btn-small" onClick={() => { const r = window.prompt('Why is the interview cancelled?'); if (r && r.length >= 5) run(() => recruit.cancelInterview(i.id, r), 'Cancelled.'); }}>{t('candidate.cancel')}</button>}
+          {i.result === 'PENDING' && c.canEdit && cancelling?.id !== i.id && <button type="button" className="btn btn-small" onClick={() => setCancelling({ id: i.id, reason: '' })} data-testid="cd-iv-cancel">{t('candidate.cancel')}</button>}
+          {cancelling?.id === i.id && <form className="mdm-panel hr-reason" noValidate data-testid="cd-iv-cancel-form" onSubmit={(e) => { e.preventDefault(); if (needReason(cancelling.reason, 'cancelReason')) run(() => recruit.cancelInterview(i.id, cancelling.reason.trim()), t('candidate.noteCancelled'), { once: true }).then((o) => o !== null && setCancelling(null)); }}>
+            <Field label={t('candidate.whyCancelled')} name="cancelReason" error={error}><textarea rows="2" required value={cancelling.reason} onChange={(e) => setCancelling({ ...cancelling, reason: e.target.value })} data-testid="cd-iv-cancel-reason" /></Field>
+            <div className="actions"><button type="button" className="btn" onClick={() => setCancelling(null)}>{t('candidate.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="cd-iv-cancel-go">{t('candidate.cancelInterview')}</button></div></form>}
         </article>
       ))}
-      {fb && <form className="mdm-panel mdm-fields" onSubmit={(e) => { e.preventDefault(); run(() => recruit.feedback(fb.id, { scores: { technical: Number(fb.technical), communication: Number(fb.communication) }, comments: fb.comments || undefined, recommendation: fb.recommendation }), 'Feedback saved.').then((o) => o && setFb(null)); }} data-testid="cd-feedback-form">
+      {fb && <form className="mdm-panel mdm-fields" onSubmit={(e) => { e.preventDefault(); run(() => recruit.feedback(fb.id, { scores: { technical: Number(fb.technical), communication: Number(fb.communication) }, comments: fb.comments || undefined, recommendation: fb.recommendation }), t('candidate.noteFeedback')).then((o) => o && setFb(null)); }} data-testid="cd-feedback-form">
         <Field label={t('candidate.technical1To5')} name="scores" error={error}><input type="number" min="1" max="5" value={fb.technical} onChange={(e) => setFb({ ...fb, technical: e.target.value })} data-testid="cd-fb-technical" /></Field>
         <Field label={t('candidate.communication1To5')} name="scores" error={error}><input type="number" min="1" max="5" value={fb.communication} onChange={(e) => setFb({ ...fb, communication: e.target.value })} data-testid="cd-fb-communication" /></Field>
         <Field label={t('candidate.recommendation')} name="recommendation" error={error}><select value={fb.recommendation} onChange={(e) => setFb({ ...fb, recommendation: e.target.value })} data-testid="cd-fb-reco"><option value="PASS">{t('candidate.pass')}</option><option value="HOLD">{t('candidate.hold')}</option><option value="FAIL">{t('candidate.fail')}</option></select></Field>
         <Field label={t('candidate.comments')} name="comments" error={error}><textarea rows="2" value={fb.comments} onChange={(e) => setFb({ ...fb, comments: e.target.value })} /></Field>
         <div className="actions"><button type="button" className="btn" onClick={() => setFb(null)}>{t('candidate.close')}</button><button type="submit" className="btn btn-primary" data-testid="cd-fb-save">{t('candidate.saveFeedback')}</button></div></form>}
-      {c.canEdit && !['REJECTED', 'JOINED', 'OFFERED', 'ACCEPTED'].includes(c.stage) && (s ? <form className="mdm-panel mdm-fields" onSubmit={(e) => { e.preventDefault(); run(() => recruit.schedule(c.id, { scheduledAt: s.at, mode: s.mode, panel: s.panel.split(',').map((x) => x.trim()).filter(Boolean) }), 'Scheduled; the panel was told.').then((o) => o && setS(null)); }} data-testid="cd-schedule-form">
+      {c.canEdit && !['REJECTED', 'JOINED', 'OFFERED', 'ACCEPTED'].includes(c.stage) && (s ? <form className="mdm-panel mdm-fields" onSubmit={(e) => { e.preventDefault(); run(() => recruit.schedule(c.id, { scheduledAt: s.at, mode: s.mode, panel: s.panel.split(',').map((x) => x.trim()).filter(Boolean) }), t('candidate.noteScheduled')).then((o) => o && setS(null)); }} data-testid="cd-schedule-form">
         <Field label={t('candidate.dateAndTime')} name="scheduledAt" error={error}><input type="datetime-local" value={s.at} onChange={(e) => setS({ ...s, at: e.target.value })} required data-testid="cd-sch-at" /></Field>
         <Field label={t('candidate.mode')} name="mode" error={error}><select value={s.mode} onChange={(e) => setS({ ...s, mode: e.target.value })}><option value="IN_PERSON">{t('candidate.inPerson')}</option><option value="PHONE">{t('candidate.phone')}</option><option value="VIDEO">{t('candidate.video')}</option></select></Field>
         <Field label={t('candidate.panelUserNamesComma')} name="panel" error={error}><input value={s.panel} onChange={(e) => setS({ ...s, panel: e.target.value })} required data-testid="cd-sch-panel" /></Field>
@@ -129,8 +147,8 @@ function Prejoining({ c }) {
   return (
     <div data-testid="cd-prejoining">
       <div className="mdm-fields">
-        <Field label={t('candidate.backgroundVerification')} name="bgvStatus" error={error}><select value={c.bgvStatus} onChange={(e) => run(() => recruit.checks(c.id, { bgvStatus: e.target.value }), 'Saved.')} disabled={!c.canEdit} data-testid="cd-bgv">{[['NOT_STARTED', 'Not started'], ['IN_PROGRESS', 'In progress'], ['CLEAR', 'Clear'], ['ADVERSE', 'Adverse']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label={t('candidate.medicalFitness')} name="medicalStatus" error={error}><select value={c.medicalStatus} onChange={(e) => run(() => recruit.checks(c.id, { medicalStatus: e.target.value }), 'Saved.')} disabled={!c.canEdit} data-testid="cd-medical">{[['PENDING', 'Pending'], ['FIT', 'Fit'], ['UNFIT', 'Unfit']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={t('candidate.backgroundVerification')} name="bgvStatus" error={error}><select value={c.bgvStatus} onChange={(e) => run(() => recruit.checks(c.id, { bgvStatus: e.target.value }), t('candidate.noteSaved'))} disabled={!c.canEdit} data-testid="cd-bgv">{[['NOT_STARTED', 'Not started'], ['IN_PROGRESS', 'In progress'], ['CLEAR', 'Clear'], ['ADVERSE', 'Adverse']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={t('candidate.medicalFitness')} name="medicalStatus" error={error}><select value={c.medicalStatus} onChange={(e) => run(() => recruit.checks(c.id, { medicalStatus: e.target.value }), t('candidate.noteSaved'))} disabled={!c.canEdit} data-testid="cd-medical">{[['PENDING', 'Pending'], ['FIT', 'Fit'], ['UNFIT', 'Unfit']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
       </div>
       <p data-testid="cd-pj-state">{c.prejoiningDone ? `The details are in${c.sensitive ? `: PAN ${c.sensitive.pan ?? '—'}, Aadhaar ${c.sensitive.aadhaar ?? '—'}, bank ${c.sensitive.bank ?? '—'}` : ''}.` : t('candidate.theDetailsAreNot')}</p>
       {c.canEdit && ['SELECTED', 'OFFERED', 'ACCEPTED'].includes(c.stage) && <details><summary>{t('candidate.enterTheDetailsHere')}</summary><PrejoiningForm initialName={c.name} onSave={async (b) => { await recruit.prejoining(c.id, b); run(async () => null); }} /></details>}
@@ -144,7 +162,7 @@ function Joining({ c }) {
     <div data-testid="cd-joining">
       {c.employeeId ? <p>{translate('hr', 'candidate.employeeRecord2')}{' '}<Link to={`/hr/employees/employee?id=${c.employeeId}`}>{translate('hr', 'candidate.openIt')}</Link>{' '}{translate('hr', 'candidate.joined')}{' '}{c.joinedOn ? formatDate(c.joinedOn) : ''}).</p> : <p className="muted">{translate('hr', 'candidate.theEmployeeRecordIs')}</p>}
       {c.tasks.length > 0 && <ul className="mdm-list">{c.tasks.map((t) => <li key={t.id}>{t.title} · {t.role}{' '}{translate('hr', 'candidate.due', { dueDate: formatDate(t.dueDate) })} · {t.status.toLowerCase()}</li>)}</ul>}
-      {c.tasks.length > 0 && <p><Link to="/hr/onboarding">{translate('hr', 'candidate.onboardingChecklist')}</Link></p>}
+      {c.tasks.length > 0 && <p className="hr-links"><Link to="/hr/onboarding">{translate('hr', 'candidate.onboardingChecklist')}</Link></p>}
     </div>
   );
 }

@@ -7,15 +7,22 @@ import { attp, deploy, deviceId, readPosition, smallPhoto } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import { enqueue, useOffline } from '../../platform/offline/engine.js';
+import { readAt, writeParam } from './hrAddress.js';
+import './hr-pages.css';
 
 // Crew Punch (HR, part 07.05, FR-03): the supervisor marks the crew members who are on site (tick all, then untick), takes one group photo and sends. The supervisor's own position is read at that moment; every member's punch
 // names the supervisor as the recorder. The same group sent twice is the same punches. Only the supervisor of the crew punches for it.
+// P204: the crew and In or Out are in the address (`crew=`, `type=OUT`); the page says what is still needed before the punch can be sent (a member ticked, the group photo); sending shows it is working and
+// cannot be pressed twice; the time the crew was read is shown; 44 px targets; the texts in en, hi and te.
 export default function CrewPunchPage() {
   const tt = useT('hr');
   usePageTitle(tt('crewPunch.crewPunch'));
   const qc = useQueryClient();
-  const [crewId, setCrewId] = useState('');
-  const [type, setType] = useState('IN');
+  const sp = new URLSearchParams(window.location.search);
+  const [crewId, setCrewId0] = useState(() => sp.get('crew') ?? '');
+  const [type, setType0] = useState(() => (sp.get('type') === 'OUT' ? 'OUT' : 'IN'));
+  const setCrewId = (x) => { setCrewId0(x); writeParam('crew', x); };
+  const setType = (x) => { setType0(x); writeParam('type', x, 'IN'); };
   const [ticked, setTicked] = useState([]);
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -34,6 +41,7 @@ export default function CrewPunchPage() {
   const toggle = (id) => setTicked((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
   const take = async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await smallPhoto(f)); } catch (x) { setError(errorInfo(x)); } };
   const send = async () => {
+    if (busy) return;
     setBusy(true); setError(null); setOut(null);
     try {
       let pos = null; try { pos = await readPosition(); } catch { pos = null; }
@@ -50,7 +58,7 @@ export default function CrewPunchPage() {
     } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="cp-title" data-testid="crew-punch" className="att-punch">
+    <section aria-labelledby="cp-title" data-testid="crew-punch" className="att-punch hr-cls">
       <PageHeader id="cp-title" title={tt('crewPunch.crewPunch')} />
       <div className="mdm-fields">
         {useOff ? <Field label={tt('crewPunch.crew')} name="crewId" error={null}><select value={crewId} onChange={(e) => { setCrewId(e.target.value); setTicked([]); }} data-testid="cp-crew-offline"><option value="">{tt('crewPunch.chooseCrew')}</option>{offCrews.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></Field>
@@ -61,16 +69,18 @@ export default function CrewPunchPage() {
       {!crewId ? <p className="muted">{tt('crewPunch.chooseYourCrewTo')}</p> : !useOff && crew.isPending ? <Skeleton label={tt('crewPunch.loadingTheCrew')} rows={3} /> : !useOff && crew.isError ? <ErrorState error={crew.error} onRetry={crew.refetch} /> : members.length === 0 ? <p className="muted">{tt('crewPunch.thisCrewHasNo')}</p> : (
         <>
           <label className="check att-all"><input type="checkbox" checked={all} onChange={(e) => setTicked(e.target.checked ? members.map((m) => m.personId) : [])} data-testid="cp-all" />{' '}{tt('crewPunch.tickAll', { membersCount: members.length ?? '' })})</label>
+          {!useOff && crew.data && <p className="muted small hr-asof" data-testid="cp-asof">{tt('crewPunch.shownRead', { n: members.length, ...readAt(crew.dataUpdatedAt) })}</p>}
           <ul className="att-members" data-testid="cp-members">{members.map((m) => <li key={m.id}><label className="check att-member"><input type="checkbox" checked={ticked.includes(m.personId)} onChange={() => toggle(m.personId)} data-testid="cp-member" /> {m.name} <span className="muted small">{m.code ?? ''}</span></label></li>)}</ul>
           <div className="actions-row"><label className="btn">{photo ? tt('crewPunch.retakeGroupPhoto') : tt('crewPunch.takeTheGroupPhoto')}<input type="file" accept="image/*" capture="environment" onChange={take} className="sr-only" data-testid="cp-photo" /></label></div>
           {photo && <img src={photo} alt={tt('crewPunch.groupPhotoOfThe')} className="att-thumb" data-testid="cp-thumb" />}
           {error?.form && <p className="field-error" role="alert" data-testid="cp-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
-          <button type="button" className="btn btn-primary att-big" disabled={busy || !ticked.length || !photo} onClick={send} data-testid="cp-send">{busy ? tt('crewPunch.sending') : `Punch ${type} for ${ticked.length}`}</button>
+          {(!ticked.length || !photo) && <p className="muted small" role="status" data-testid="cp-needs">{!ticked.length && !photo ? tt('crewPunch.needsBoth') : !ticked.length ? tt('crewPunch.needsMember') : tt('crewPunch.needsPhoto')}</p>}
+          <button type="button" className="btn btn-primary att-big" disabled={busy || !ticked.length || !photo} aria-busy={busy} onClick={send} data-testid="cp-send">{busy ? tt('crewPunch.sending') : tt(type === 'IN' ? 'crewPunch.punchInFor' : 'crewPunch.punchOutFor', { n: ticked.length })}</button>
         </>
       )}
       {out?.offline && <p className="mdm-banner" role="status" data-testid="cp-offline-saved">{tt('crewPunch.savedOffline', { count: out.count })}</p>}
-      {out && !out.offline && <p className="mdm-banner" role="status" data-testid="cp-result">{tt('crewPunch.ofRecorded', { accepted: out.accepted ?? '', count: out.count ?? '' })}{out.rejected ? `, ${out.rejected} rejected` : ''}{out.replayed ? ` (${out.replayed} were already recorded)` : ''}{tt('crewPunch.eachPunchNamesYou')}</p>}
-      <p className="small"><Link to="/hr/crews">{tt('crewPunch.crewsGangs')}</Link> · <Link to="/att/today">{tt('crewPunch.todaySAttendance')}</Link></p>
+      {out && !out.offline && <p className="mdm-banner" role="status" data-testid="cp-result">{tt('crewPunch.ofRecorded', { accepted: out.accepted ?? '', count: out.count ?? '' })}{out.rejected ? `, ${tt('crewPunch.nRejected', { n: out.rejected })}` : ''}{out.replayed ? ` (${tt('crewPunch.nReplayed', { n: out.replayed })})` : ''}{tt('crewPunch.eachPunchNamesYou')}</p>}
+      <p className="small hr-links"><Link to="/hr/crews">{tt('crewPunch.crewsGangs')}</Link> · <Link to="/att/today">{tt('crewPunch.todaySAttendance')}</Link></p>
     </section>
   );
 }

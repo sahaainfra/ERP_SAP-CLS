@@ -12,3 +12,7 @@
 .gates-page .gates-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-2) var(--erp-space-5); margin: var(--erp-space-3) 0; }
 .gates-page .gates-totals dt { font: var(--erp-type-label); color: var(--erp-color-text-secondary); }
 .gates-page .gates-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Gate (P176): 44 px for the gate's own controls (the link back to the gates, evidence, Met / Not met, the note, the report) on this page only. */
+.gate-page :is(.btn, select, input:not([type=checkbox]):not([type=radio])) { min-height: var(--erp-target-min); }
+.gate-page .btn-small { min-width: var(--erp-target-min); }
+.gate-page [data-testid="gate-back"] { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }

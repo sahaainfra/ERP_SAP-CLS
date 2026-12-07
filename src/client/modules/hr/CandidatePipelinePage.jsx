@@ -1,22 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { SOURCES, STAGES, recruit, rupees } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
+import { writeParam } from './hrAddress.js';
+import './hr-pages.css';
 
 // Candidate Pipeline (HR, part 07.02): the board of candidates in a column per stage (Applied, Screened, Interview, Selected, Offered, Accepted, Joined, Rejected), filtered by requisition and name, with the source of each.
 // A card moves one step by drag and drop or by its "Move to" list (keyboard); the server decides whether the move is allowed (an interview must be passed before Selected; Offered, Accepted and Joined come from the offer and
 // the joining) and says why not. A move forward in the first stages is undone with Undo; Rejected asks for the reason. "Add a candidate" enters one against an approved requisition; Print prints the board.
+// P183: the requisition and the name searched are in the address (`requisitionId=`, `q=`; a reload, a shared link or Back from a candidate opens the same board); the search waits 300 ms after the last key;
+// what is shown is said ("n candidates"); Rejected asks for the reason on the page (at least 5 characters, said before anything is sent) instead of a browser prompt; a move shows that it is working and
+// cannot be sent twice; 44 px targets.
 const NEXT = { APPLIED: ['SCREENED'], SCREENED: ['INTERVIEW'], INTERVIEW: ['SELECTED'] };
 export default function CandidatePipelinePage() {
   const t = useT('hr');
   usePageTitle(t('candidatePipeline.candidatePipeline'));
   const qc = useQueryClient();
   const sp = new URLSearchParams(window.location.search);
-  const [reqId, setReqId] = useState(sp.get('requisitionId') ?? '');
-  const [text, setText] = useState('');
+  const [reqId, setReqId0] = useState(sp.get('requisitionId') ?? '');
+  const [typed, setTyped] = useState(sp.get('q') ?? '');
+  const [text, setText] = useState(sp.get('q') ?? '');
+  const [rejecting, setRejecting] = useState(null);
+  const [moving, setMoving] = useState(false);
+  const setReqId = (v) => { setReqId0(v); writeParam('requisitionId', v); };
+  // the name searched reaches the server and the address 300 ms after the last key
+  useEffect(() => { const h = setTimeout(() => { setText(typed.trim()); writeParam('q', typed.trim()); }, 300); return () => clearTimeout(h); }, [typed]);
+  useEffect(() => { const back = () => { const p = new URLSearchParams(window.location.search); setReqId0(p.get('requisitionId') ?? ''); setTyped(p.get('q') ?? ''); setText(p.get('q') ?? ''); }; window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
   const [error, setError] = useState(null);
   const [undo, setUndo] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -27,25 +39,38 @@ export default function CandidatePipelinePage() {
   const b = q.data;
   const refresh = () => qc.invalidateQueries({ queryKey: ['hr', 'board'] });
   const move = async (c, stage, { reason, isUndo = false } = {}) => {
-    setError(null);
+    if (moving) return false;
+    setError(null); setMoving(true);
     try {
       const out = await recruit.stage(c.id, { stage, version: c.rowVersion, reason, undo: isUndo });
       setUndo(!isUndo && ['SCREENED', 'INTERVIEW', 'SELECTED'].includes(stage) ? { id: c.id, from: c.stage, version: out.rowVersion, name: c.name } : null);
       refresh();
-    } catch (e) { setError(errorInfo(e)); }
+      return true;
+    } catch (e) { setError(errorInfo(e)); return false; } finally { setMoving(false); }
   };
-  const reject = (c) => { const reason = window.prompt(`Why is ${c.name} rejected? (at least 5 characters)`); if (reason && reason.trim().length >= 5) move(c, 'REJECTED', { reason: reason.trim() }); };
+  const reject = (c) => { setError(null); setRejecting({ c, reason: '', error: null }); };
+  const confirmReject = async (e) => {
+    e.preventDefault();
+    if (rejecting.reason.trim().length < 5) { setRejecting({ ...rejecting, error: { fields: { reason: t('candidatePipeline.reasonTooShort') } } }); return; }
+    if (await move(rejecting.c, 'REJECTED', { reason: rejecting.reason.trim() })) setRejecting(null);
+  };
+  const count = b ? b.stages.reduce((n, s0) => n + s0.candidates.length, 0) : 0;
   return (
-    <section aria-labelledby="cp-title" data-testid="pipeline">
+    <section aria-labelledby="cp-title" data-testid="pipeline" className="hr-cls">
       <PageHeader id="cp-title" title={t('candidatePipeline.candidatePipeline')} />
       <form className="srch-form" aria-label={t('candidatePipeline.filters')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('candidatePipeline.requisition')} name="requisition" error={null}><select value={reqId} onChange={(e) => setReqId(e.target.value)} data-testid="cp-requisition"><option value="">{t('candidatePipeline.allRequisitions')}</option>{(b?.requisitions ?? []).map((r) => <option key={r.id} value={r.id}>{r.docNo} · {r.designation} ({r.positions})</option>)}</select></Field>
-        <Field label={t('candidatePipeline.candidate')} name="q" error={null}><input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('candidatePipeline.name')} data-testid="cp-search" /></Field>
+        <Field label={t('candidatePipeline.candidate')} name="q" error={null}><input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('candidatePipeline.name')} data-testid="cp-search" /></Field>
         <button type="button" className="btn" onClick={() => setAdding(!adding)} data-testid="cp-add">{t('candidatePipeline.addACandidate')}</button>
         <button type="button" className="btn" onClick={() => window.print()}>{t('candidatePipeline.print')}</button>
       </form>
       {adding && <AddCandidate requisitions={b?.requisitions ?? []} reqId={reqId} done={(c) => { setAdding(false); refresh(); navigateTo(`/hr/recruitment/candidate?id=${c.id}`); }} close={() => setAdding(false)} />}
       {error?.form && <p className="field-error" role="alert" data-testid="cp-error">{error.form}</p>}
+      {rejecting && <form className="mdm-panel hr-reason" noValidate onSubmit={confirmReject} data-testid="cp-reject-form" aria-label={t('candidatePipeline.rejectName', { name: rejecting.c.name })}>
+        <Field label={t('candidatePipeline.whyRejected', { name: rejecting.c.name })} name="reason" error={rejecting.error}><textarea rows="2" required autoFocus value={rejecting.reason} onChange={(e) => setRejecting({ ...rejecting, reason: e.target.value, error: null })} data-testid="cp-reject-reason" /></Field>
+        <div className="actions"><button type="button" className="btn" onClick={() => setRejecting(null)}>{t('candidatePipeline.close')}</button><button type="submit" className="btn btn-primary" disabled={moving} aria-busy={moving} data-testid="cp-reject-go">{t('candidatePipeline.reject')}</button></div>
+      </form>}
+      {b && !q.isPending && <p className="muted small" data-testid="cp-count" aria-live="polite">{t('candidatePipeline.nShown', { n: count })}{text ? ` · ${t('candidatePipeline.namedLike', { q: text })}` : ''}</p>}
       {undo && <p className="mdm-banner" role="status" data-testid="cp-undo">{t('candidatePipeline.moved', { name: undo.name ?? '' })}{' '}<button type="button" className="btn btn-small" onClick={() => move({ id: undo.id, stage: '', rowVersion: undo.version, name: undo.name }, undo.from, { isUndo: true })} data-testid="cp-undo-go">{t('candidatePipeline.undo')}</button></p>}
       {q.isPending ? <Skeleton label={t('candidatePipeline.loadingThePipeline')} rows={4} /> : b.total === 0 && !text ? <EmptyState title={t('candidatePipeline.noCandidateYet')} message={b.requisitions.length ? t('candidatePipeline.addTheFirstCandidate') : t('candidatePipeline.candidatesAreEnteredAgainst')} /> : (
         <>
@@ -61,7 +86,7 @@ export default function CandidatePipelinePage() {
                     {c.expectedCtc && <p className="small">{t('candidatePipeline.expects')}{' '}{rupees(c.expectedCtc)}</p>}
                     {c.lastInterview && <p className="small">{t('candidatePipeline.interview')}{' '}{c.lastInterview.toLowerCase()}</p>}
                     {!['JOINED', 'REJECTED', 'OFFERED', 'ACCEPTED'].includes(c.stage) && (
-                      <label className="small">{t('candidatePipeline.moveTo')}{' '}<select aria-label={`Move ${c.name}`} value="" onChange={(e) => { const v = e.target.value; if (v === 'REJECTED') reject(c); else if (v) move(c, v); }} data-testid="cp-move">
+                      <label className="small">{t('candidatePipeline.moveTo')}{' '}<select aria-label={`Move ${c.name}`} value="" disabled={moving} onChange={(e) => { const v = e.target.value; if (v === 'REJECTED') reject(c); else if (v) move(c, v); }} data-testid="cp-move">
                         <option value="">…</option>{(NEXT[c.stage] ?? []).map((n) => <option key={n} value={n}>{STAGES.find(([k]) => k === n)[1]}</option>)}<option value="REJECTED">{t('candidatePipeline.reject')}</option></select></label>
                     )}
                   </article>
@@ -72,7 +97,7 @@ export default function CandidatePipelinePage() {
           <p className="muted small" data-testid="cp-sources">{t('candidatePipeline.sourcesOfferedAcceptedAnd', { v: SOURCES.map(([k, l]) => `${l} ${b.sources[k] ?? 0}`).join(' · ') })}</p>
         </>
       )}
-      <p className="small"><Link to="/hr/requisitions">{t('candidatePipeline.manpowerRequisitions')}</Link> · <Link to="/hr/offers">{t('candidatePipeline.offers')}</Link> · <Link to="/hr/onboarding">{t('candidatePipeline.onboardingChecklist')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/requisitions">{t('candidatePipeline.manpowerRequisitions')}</Link> · <Link to="/hr/offers">{t('candidatePipeline.offers')}</Link> · <Link to="/hr/onboarding">{t('candidatePipeline.onboardingChecklist')}</Link></p>
     </section>
   );
 }

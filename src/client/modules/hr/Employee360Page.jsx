@@ -14,12 +14,15 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useFlagOn } from '../../platform/shell/api.js';
 import { mdm } from '../mdm/api.js';
 import { useT, translate } from '../../platform/i18n/index.js';
+import { readAt, shownTab, useAddressTab } from './hrAddress.js';
+import './hr-pages.css';
 
 // Employee 360 (HR, part 07.01): one employee. Header: code, name, record status (Draft to Approved) and employment status (Active, Notice, Separated, Absconding), department, designation, grade, type, joining, manager, work
 // location and user account, with the actions allowed for this person and status: send a draft for approval, correct it, withdraw, cancel, amend (personal, employment, statutory, bank, status), create or link the user account,
 // print. Tabs: Personal · Employment · Statutory (restricted) · Bank (restricted, masked, shown on request and logged) · Documents (with expiry) · History (promotions, transfers, increments, with effective dates) ·
 // Changes (requests and their dates) · Approvals · Timeline · Discussion · and a tab for each part that holds data for the person (attendance, leave, assets, training) once it is in use.
 // `?me=1` (or no `id`) opens the signed-in person's own record, where they ask for a change of their contact details; any signed-in person may open the page, the service decides what they see.
+// P178: the tab is in the address (`tab=`, kept on reload, a link and Back; a tab the person may not see opens the first); the time the record was read is said under the header; 44 px targets.
 const BASE_TABS = [['personal', 'Personal'], ['employment', 'Employment'], ['statutory', 'Statutory'], ['bank', 'Bank'], ['documents', 'Documents'], ['history', 'History'], ['changes', 'Changes'], ['approvals', 'Approvals'], ['timeline', 'Timeline'], ['discussion', 'Discussion']];
 const DOC_STATE = { EXPIRED: ['OVERDUE', 'Expired'], DUE: ['AT_RISK', 'Expires soon'], VALID: ['ACTIVE', 'Valid'], NO_EXPIRY: ['ACTIVE', 'No expiry'] };
 const yn = (b) => (b ? 'Yes' : 'No');
@@ -31,7 +34,7 @@ export default function Employee360Page() {
   const mine = sp.get('me') === '1' || !id; // without an employee chosen the page shows the signed-in person's own record
   const q = useQuery({ queryKey: ['hr', 'employee', mine ? 'me' : id], queryFn: () => (mine ? employees.me() : employees.get(id)), enabled: mine || Boolean(id), retry: false });
   usePageTitle(q.data ? `${q.data.code} ${q.data.name}` : t('employee360.employee360'));
-  const [tab, setTab] = useState(() => sp.get('tab') ?? 'personal');
+  const [tab0, setTab] = useAddressTab('personal');
   const v8 = useFlagOn('ff.mdm.p16608'); // part 166.8: the salary tab with the wages under the Code on Wages
   if (q.error?.status === 403) return <NoPermission what="employees" permission="hr.employee.team.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
@@ -39,12 +42,13 @@ export default function Employee360Page() {
   const e = q.data;
   const restricted = e.accessLevel === 'team';
   const tabs = [...BASE_TABS.filter(([k]) => !(restricted && ['documents', 'changes'].includes(k))), ...(v8 && !mine && !restricted && !e.masked ? [['salary', 'Salary']] : []), ...(e.relatedTabs ?? []).map((r) => [`rel-${r.code}`, r.label])];
+  const tab = shownTab(tab0, tabs);
   const onKey = (ev) => { const i = tabs.findIndex(([k]) => k === tab); const n = ev.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : ev.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length] : null; if (n) { ev.preventDefault(); setTab(n[0]); document.getElementById(`e3-tab-${n[0]}`)?.focus(); } };
   const [recStatus, recLabel] = RECORD_STATUS[e.status];
   const [empStatus, empLabel] = EMPLOYMENT_STATUS[e.employmentStatus];
   return (
-    <section aria-labelledby="e3-title" data-testid="employee-page">
-      <p><Link to="/hr/employees">{t('employee360.employeeDirectory')}</Link></p>
+    <section aria-labelledby="e3-title" data-testid="employee-page" className="hr-cls">
+      <p className="hr-back"><Link to="/hr/employees">{t('employee360.employeeDirectory')}</Link></p>
       {sp.get('sent') === '1' && <p className="mdm-banner" role="status" data-testid="e3-sent">{t('employee360.sentForApprovalTo')}</p>}
       <header className="op-header">
         <PageHeader id="e3-title" title={<>{e.code} · {e.name}</>} status={<StatusBadge status={recStatus} label={recLabel} />} actions={<>{e.status === 'APPROVED' && <StatusBadge status={empStatus} label={empLabel} />}</>} />
@@ -56,6 +60,7 @@ export default function Employee360Page() {
           {e.lastWorkingDate && <div><dt>{t('employee360.lastWorkingDay')}</dt><dd>{formatDate(e.lastWorkingDate)}</dd></div>}
           {e.masked && !restricted && <div><dt>{t('employee360.statutoryAndBank')}</dt><dd>{t('employee360.maskedForYourRole')}</dd></div>}
         </dl>
+        <p className="muted small hr-asof" data-testid="e3-asof">{t('employee360.readAt', readAt(q.dataUpdatedAt))}</p>
         <Actions e={e} mine={mine} />
       </header>
       <div role="tablist" aria-label={t('employee360.employeeSections')} className="op-tabs" onKeyDown={onKey}>{tabs.map(([k, l]) => <button key={k} type="button" role="tab" id={`e3-tab-${k}`} aria-selected={tab === k} aria-controls={`e3-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`e3-tab-${k}`}>{l}</button>)}</div>
