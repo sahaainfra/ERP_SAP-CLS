@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { api, company } from './cls-page-helpers.js';
+import { verhoeffValid } from '../src/shared/forms/indian-ids.js';
 
 // Synthetic HR data for the CLS checks of P173-P175 and P176-P185 (gates, the employee master and recruitment): a company with HR managers (maker and checker), payroll, a project manager, a site
 // engineer, a director, an auditor, an IT administrator (gate reviewer), an employee and a construction manager (hiring manager); two departments, a project with a site; employees entered by one HR manager and approved by the other.
@@ -212,4 +213,57 @@ export async function lvSeed(request, code) {
   const ashaLeave = await api(request, c, 'EMP', u.emp, 'post', '/hr/applications', { employeeId: people.asha, leaveTypeId: cl.id, fromDate: later, toDate: later, halfDay: 'NONE', reason: 'School admission of my son', submit: true });
   const ot = await api(request, c, 'EMP', u.emp, 'post', '/hr/overtime-requests', { employeeId: people.asha, workDate: g.days[0], otType: 'POST', minutes: 90, reason: 'Concrete pour ran late', submit: true });
   return { ...g, year, types, cl: cl.id, next, later, later2, bhanuLeave: bhanuLeave.id, ashaDraft: ashaDraft.id, ashaLeave: ashaLeave.id, ot: ot.id };
+}
+
+/** Contract labour and self-service of P221-P230: the leave company above with a subcontractor coordinator, a safety engineer and a commercial manager; two labour contractors in the partner master
+ * (Shiv Labour Supply with a licence for 25 workers valid 200 days, Ganga Manpower with one ending in 8 days); three workers registered by the coordinator and approved by the supervisor and the HR manager
+ * (two of Shiv, one of Ganga; the first cleared for work), a fourth sent and waiting for the supervisor, a fifth a draft; the minimum wage of Bihar for skilled work (420 a day) approved; and Asha's request
+ * to change her mobile number, waiting for HR. */
+export async function labSeed(request, code) {
+  const g = await lvSeed(request, code);
+  const { c, u } = g;
+  const t = code.toLowerCase();
+  Object.assign(u, { sub: `${t}-sub`, hse: `${t}-hse`, com: `${t}-com` });
+  const db = new DatabaseSync('data/e2e.sqlite');
+  db.exec('PRAGMA busy_timeout = 8000;');
+  for (const [k, roles, display] of [['sub', 'SUBCO', 'Suresh Coordinator'], ['hse', 'HSEE', 'Harish Safety'], ['com', 'COMMGR', 'Kavita Commercial']]) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, u[k], display, JSON.stringify([roles]), `${u[k]}@example.com`);
+  const one = (q, ...a) => Number(db.prepare(q).run(...a).lastInsertRowid);
+  const partner = (pc, name) => { const k = one("INSERT INTO mdm_partners (company_id, code, legal_name, name_key, constitution, partner_status, steward_role, created_by, source_type) VALUES (?, ?, ?, ?, 'PROPRIETORSHIP', 'ACTIVE', 'COMMGR', 'e2e', 'e2e')", c, pc, name, name.toLowerCase()); one("INSERT INTO mdm_partner_roles (company_id, partner_id, partner_role, created_by, source_type) VALUES (?, ?, 'LABOUR_CONTRACTOR', 'e2e', 'e2e')", c, k); return k; };
+  const k1 = partner('LC1', 'Shiv Labour Supply');
+  const k2 = partner('LC2', 'Ganga Manpower');
+  db.close();
+  const hr = (method, path, data) => api(request, c, 'HRMGR', u.hr, method, path, data);
+  await hr('put', `/hr/labour/contractors/${k1}/compliance`, { clraLicenceNo: 'CLRA/2026/77', licenceValidUntil: dayIST(200), maxWorkers: 25, pfCode: 'MHPUN0012345', version: 0 });
+  await hr('put', `/hr/labour/contractors/${k2}/compliance`, { clraLicenceNo: 'CLRA/2026/91', licenceValidUntil: dayIST(8), maxWorkers: 10, version: 0 });
+  const act = async (roles, user, instanceId) => {
+    const task = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+    await api(request, c, roles, user, 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'checked the ID and the details' });
+  };
+  const year = Number(dayIST(0).slice(0, 4));
+  let n = 0;
+  /** A synthetic ID number that passes the checksum (12 digits, not starting with 0 or 1). */
+  const aadhaar = (k) => { const base = `4${String(c).padStart(5, '0').slice(-5)}${String(k).padStart(5, '0')}`; for (let d = 0; d < 10; d += 1) if (verhoeffValid(`${base}${d}`)) return `${base}${d}`; return null; };
+  const worker = async (name, contractorId, over = {}, submit = true) => {
+    n += 1;
+    return api(request, c, 'SUBCO', u.sub, 'post', '/hr/workers', { name, aadhaar: aadhaar(n), dob: `${year - 25 - n}-03-1${n}`, gender: 'MALE', mobile: `98000${String(c).padStart(3, '0').slice(-3)}${String(n).padStart(2, '0')}`, homeState: 'Bihar', tradeCode: 'MASON', skillCategory: 'SKILLED', contractorId, ...over, submit });
+  };
+  const approved = async (name, contractorId, over) => {
+    const w = await worker(name, contractorId, over);
+    const full = await hr('get', `/hr/workers/${w.id}`);
+    await act('WSUP', u.ws, full.workflowInstanceId);
+    await act('HRMGR', u.hr, full.workflowInstanceId);
+    return w.id;
+  };
+  const workers = {
+    ramesh: await approved('Ramesh Yadav', k1),
+    sita: await approved('Sita Devi', k1, { gender: 'FEMALE', tradeCode: 'HELPER', skillCategory: 'UNSKILLED' }),
+    mukesh: await approved('Mukesh Kumar', k2, { tradeCode: 'CARPENTER', homeState: 'Uttar Pradesh' }),
+  };
+  workers.waiting = (await worker('Arjun Paswan', k1, { tradeCode: 'HELPER', skillCategory: 'UNSKILLED' })).id;
+  workers.draft = (await worker('Bablu Mandal', k2, {}, false)).id;
+  await hr('put', `/hr/workers/${workers.ramesh}/clearance`, { inductionStatus: 'CLEARED', inductionDate: dayIST(-2), medicalStatus: 'FIT', medicalValidUntil: dayIST(180) });
+  const min = await hr('post', '/hr/labour/wage-rates', { kind: 'MINIMUM', skillCategory: 'SKILLED', stateCode: 'Bihar', payBasis: 'DAILY', rate: 420, minWageRef: 'Notification 12/2026', effectiveFrom: `${year}-01-01`, submit: true });
+  await act('HRMGR', u.hr2, (await hr('get', `/hr/labour/wage-rates/${min.id}`)).workflowInstanceId);
+  const profile = await api(request, c, 'EMP', u.emp, 'post', '/hr/employees/me/changes', { type: 'PROFILE', changes: { mobile: '9812345670' }, reason: 'I changed my phone number' });
+  return { ...g, k1, k2, workers, ids: { ramesh: aadhaar(1) }, minWage: min.id, profile: profile?.id ?? null };
 }

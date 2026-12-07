@@ -52,6 +52,7 @@ import rmc from "./te/rmc.js";
 import plant from "./te/plant.js";
 import plan from "./te/plan.js";
 import plat from "./te/plat.js";
+import ess from './te/ess.js';
 
 export default {
   fin,
@@ -102,4 +103,5 @@ export default {
   plant,
   plan,
   plat,
+  ess,
 };

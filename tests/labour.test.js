@@ -146,6 +146,9 @@ test('T-03 BR-04 FR-04 a contracted rate below the minimum wage of the state and
   assert.equal(h.rate.rate, 56.25);
   const none = (await t.call(hr1, 'GET', `${H}/labour/wage-rates/applicable?${q.replace('contractorId=' + t.ids.k1, 'contractorId=' + t.ids.k2)}`)).json.data;
   assert.deepEqual([none.rate.rate, none.rate.source], [400, 'MINIMUM'], 'with no contract the minimum wage is paid');
+  const anyTrade = await t.call(hr1, 'GET', `${H}/labour/wage-rates/applicable?${q.replace('tradeCode=MASON&', '')}`);
+  assert.equal(anyTrade.status, 200, 'P226: what to pay without a trade (the page asks so) answers, as it once did not');
+  assert.deepEqual([anyTrade.json.data.rate.rate, anyTrade.json.data.rate.source], [400, 'MINIMUM'], 'the contract rate is for masons; without a trade only a rate for every trade would apply');
   // an approved rate is locked: a draft changes, an approved one is replaced by a later one
   assert.equal((await t.call(hr1, 'PATCH', `${H}/labour/wage-rates/${good.id}`, { ...c, rate: 460, version: 1 }, uid())).status, 409);
   const list = (await t.call(com1, 'GET', `${H}/labour/wage-rates?filter[kind]=CONTRACT`)).json;
