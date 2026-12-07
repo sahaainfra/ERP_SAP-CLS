@@ -69,6 +69,7 @@ test('AC-01 a tender is registered, evaluated, worked on (eligibility, addenda, 
   // registration by business development
   const bd1 = await open(browser, info, c, 'BD', g.u('bd1'), '/bd/tender/new');
   const errors = watch(bd1.page);
+  bd1.page.on('dialog', (d) => d.accept()); // the confirms of P275-P278 (send for registration, send for approval, mark ready)
   await expect(bd1.page.getByTestId('tender-new')).toBeVisible();
   await pick(bd1.page, 'td-client', 'National', /National Highways/);
   await bd1.page.getByTestId('td-reference').fill('NHAI/2027/PKG-3'); await bd1.page.getByTestId('td-portal').selectOption('CPPP');
@@ -88,6 +89,7 @@ test('AC-01 a tender is registered, evaluated, worked on (eligibility, addenda, 
   // the estimation manager: capacity, eligibility
   const est = await open(browser, info, c, 'EST', g.u('est'), `/bd/tender?id=${tenderId}`);
   const eErrors = watch(est.page);
+  est.page.on('dialog', (d) => d.accept()); // the confirms of P275-P278
   await expect(est.page.getByTestId('tender')).toHaveAttribute('data-stage', 'OPEN');
   await expect(est.page.getByTestId('readiness')).toHaveAttribute('data-ready', 'no');
   await est.page.getByTestId('cap-turnover').fill('400000000'); await est.page.getByTestId('cap-commitments').fill('300000000'); await est.page.getByTestId('cap-save').click();
@@ -146,7 +148,6 @@ test('AC-01 a tender is registered, evaluated, worked on (eligibility, addenda, 
   await est.page.getByTestId('tab-details').click();
   await expect(est.page.locator('[data-testid="rd-item"][data-code="ADDENDA"]')).toHaveAttribute('data-ok', 'no');
   await expect(est.page.getByTestId('td-ready')).toBeVisible();
-  est.page.once('dialog', (d) => d.dismiss());
   await est.page.getByTestId('td-ready').click();
   await expect(est.page.getByTestId('td-error')).toContainText('addendum');
   await est.page.getByTestId('tab-addenda').click(); await est.page.getByTestId('ad-ack').click();

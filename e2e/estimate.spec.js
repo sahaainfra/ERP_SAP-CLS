@@ -75,6 +75,7 @@ test('AC-01 an estimate built from the pasted client BOQ with analyses, indirect
 
   // FR-01 the header
   const est = await open(browser, info, c, 'EST', g.u('est'), `/est/estimate/new?projectId=${g.project}`);
+  est.page.on('dialog', (d) => d.accept()); // P289: sending and a new version are asked first
   const errors = watch(est.page);
   await expect(est.page.getByTestId('estimate-new')).toBeVisible();
   await est.page.getByTestId('est-title').fill('Alpha towers, civil works'); await est.page.getByTestId('est-hoOverheadPct').fill('2'); await est.page.getByTestId('est-contingencyPct').fill('1'); await est.page.getByTestId('est-escalationPct').fill('1.5');

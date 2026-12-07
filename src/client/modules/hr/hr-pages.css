@@ -41,3 +41,8 @@
 /* P263-P270: the business development pages: a figure's link, a card's link, a stage's link and the client in a heading are 44 px targets */
 .bd-pages.hr-cls a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
 .bd-pages.hr-cls dd a { min-width: var(--erp-target-min); justify-content: center; }
+/* P279: the tender calendar: the agenda first on a phone and a tablet, the month first from 1024 px */
+.bd-pages.cal-page .cal-body { display: flex; flex-direction: column; gap: var(--erp-space-3); }
+@media (min-width: 64rem) { .bd-pages.cal-page .cal-month { order: -1; } }
+/* P273: a count that is a link (the approvals waiting) is a 44 px square target */
+.bd-pages.hr-cls .bd-count a { min-width: var(--erp-target-min); justify-content: center; }

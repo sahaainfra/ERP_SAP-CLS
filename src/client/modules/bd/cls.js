@@ -5,4 +5,5 @@ export { default as FormSummary } from '../hr/FormSummary.jsx';
 export { default as ReasonPanel } from '../hr/ReasonPanel.jsx';
 export { useAddressTab, whenIST, writeParam } from '../hr/hrAddress.js';
 export { eventWords } from '../hr/HistoryList.jsx';
+export { default as useAct } from '../hr/useAct.js';
 import '../hr/hr-pages.css';
