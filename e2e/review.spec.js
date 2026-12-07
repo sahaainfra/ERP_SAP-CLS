@@ -75,6 +75,7 @@ test('AC-01 an estimate reviewed and approved with its bid summary; the priced B
   // FR-02, BR-01 the discount: 3 % is above the threshold, the director approves it
   const est = await open(browser, info, c, 'EST', g.u('est'), `/est/bid-price?id=${e.id}`);
   const errors = watch(est.page);
+  est.page.on('dialog', (d) => d.accept()); // P302: sending is asked first
   await expect(est.page.getByTestId('bid-price')).toBeVisible();
   await expect(est.page.getByTestId('sum-bid')).toContainText('23,70,620.00');
   await est.page.getByTestId('bid-pct').fill('3'); await est.page.getByTestId('bid-reason').fill('to beat the expected L1 by a small margin');
@@ -99,6 +100,7 @@ test('AC-01 an estimate reviewed and approved with its bid summary; the priced B
   // FR-01, FR-04 the commercial manager reviews on the panel
   const com = await open(browser, info, c, 'COMMGR', g.u('com'), `/est/review?id=${e.id}`);
   const comErrors = watch(com.page);
+  com.page.on('dialog', (d) => d.accept()); // P301: the approval is asked first
   await expect(com.page.getByTestId('rev-task')).toBeVisible();
   await expect(com.page.getByTestId('rev-approve')).toBeDisabled();
   for (const k of ['QUANTITIES', 'RATES', 'INDIRECTS', 'RISKS', 'ASSUMPTIONS']) await com.page.getByTestId(`rev-item-${k}`).check();

@@ -66,16 +66,17 @@ test('AC-01 a project set up with the wizard, activated with approval, and moved
   const code = phone ? 'NH48-M' : 'NH48-D';
   const pcm = await open(browser, info, c, 'PCMGR', g.u('pcm'), '/proj/wizard');
   const errors = watch(pcm.page);
+  pcm.page.on('dialog', (d) => d.accept()); // P305: sending for activation is asked first
   await expect(pcm.page.getByTestId('wizard')).toBeVisible();
-  // 1 basics
-  await expect(pcm.page.getByTestId('wiz-next')).toBeDisabled();
+  // 1 basics: Next says what the step still needs (P305)
+  await pcm.page.getByTestId('wiz-next').click(); await expect(pcm.page.getByTestId('wiz-step-problems')).toBeVisible();
   await pcm.page.getByTestId('wz-code').fill(code); await pcm.page.getByTestId('wz-name').fill('Four-laning of NH-48, package 3'); await pcm.page.getByTestId('wz-type').selectOption('ROAD'); await pcm.page.getByTestId('wz-sector').selectOption('ROADS'); await pcm.page.getByTestId('wz-location').fill('Pune');
   await pick(pcm.page, 'wz-client', 'National', /National Highways/); await pick(pcm.page, 'wz-consultant', 'Mott', /Mott Engineers/);
   if (phone) await noOverflow(pcm.page);
   await shot(pcm.page, '01-wizard-basics');
   await pcm.page.getByTestId('wiz-next').click();
   // 2 contract
-  await expect(pcm.page.getByTestId('wiz-next')).toBeDisabled();
+  await pcm.page.getByTestId('wiz-next').click(); await expect(pcm.page.getByTestId('wiz-step-problems')).toBeVisible();
   await pcm.page.getByTestId('wz-cno').fill('NHAI/2027/118'); await pcm.page.getByTestId('wz-cvalue').fill('972000000'); await pcm.page.getByTestId('wz-start').fill('2026-12-01'); await pcm.page.getByTestId('wz-end').fill('2028-11-30'); await pcm.page.getByTestId('wz-dlp').fill('24'); await pcm.page.getByTestId('wz-ld').fill('0.05 % per day up to 10 % of the contract value');
   await pcm.page.getByTestId('wiz-next').click();
   // 3 sites with circle geofences
@@ -116,6 +117,7 @@ test('AC-01 a project set up with the wizard, activated with approval, and moved
   // FR-02 the project manager moves it to execution with the checklist; the budget and the baseline are warnings
   const pm = await open(browser, info, c, 'PM', g.u('pm'), `/proj/project?id=${id}`);
   const pmErrors = watch(pm.page);
+  pm.page.on('dialog', (d) => d.accept()); // P304: moves and achieving a milestone are asked first
   await pm.page.getByTestId('proj-move-EXECUTION').click();
   await expect(pm.page.getByTestId('ready-BUDGET')).toContainText('12.01'); await expect(pm.page.getByTestId('ready-BASELINE')).toContainText('13.03');
   await expect(pm.page.getByTestId('move-go')).toBeDisabled();
