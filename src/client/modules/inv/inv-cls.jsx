@@ -5,6 +5,7 @@ import { useAct } from '../bd/cls.js';
 import { Act, Related, Said, Why } from '../proc/proc-parts.jsx';
 import { checkDecision } from './inv-checks.js';
 import { iv } from './api.js';
+import './inv-cls.css';
 
 // P444-P450: the pieces the stores and stock pages share. The procurement pieces (related pages as 44 px tabs, what was found said in a summary linked to the field, a reason asked on the page,
 // one action at a time with a working label) with the stores texts; every action refreshes the stock queries and the lists. The approvals, balances and values stay the server's.

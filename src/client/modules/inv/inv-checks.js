@@ -111,3 +111,166 @@ export function checkStoreChange(c) {
 
 /** An approver's decision: a return or a rejection says why in 5 or more characters. */
 export const checkDecision = (action, comment) => (action !== 'approve' && len(comment) < 5 ? { comment: 'reason5' } : {});
+
+// P451-P460: the gate, receipt and issue forms (inv/validators.js, gate.js, grn.js, issue.js, parts 16.02-16.04). The same shape: { field: key }, the field named as the server names it.
+const VEHICLE = /^[A-Za-z0-9][A-Za-z0-9 -]*$/;
+/** A weight in kg above zero up to 1e6 with at most 3 decimals. */
+const weight = (x) => { if (blank(x)) return false; const n = Number(x); return Number.isFinite(n) && n >= 0.001 && n <= 1e6 && dp(n, 3); };
+/** A quantity of zero or more up to 1e9 with at most 3 decimals (blank is zero). */
+const zeroQty = (x) => { if (blank(x)) return true; const n = Number(x); return Number.isFinite(n) && n >= 0 && n <= 1e9 && dp(n, 3); };
+const vehicleOk = (v) => len(v) >= 4 && len(v) <= 20 && VEHICLE.test(String(v).trim());
+
+/** A vehicle at the gate: the site, the vehicle number (4 to 20 letters, digits, spaces or -), the driver (2 to 80), a phone of 7 to 14 digits, the challan weight, the material (3 to 300). */
+export function checkInward(f, { editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.siteId) out.siteId = 'site';
+  if (!vehicleOk(f.vehicleNo)) out.vehicleNo = 'vehicle';
+  if (len(f.driverName) < 2 || len(f.driverName) > 80) out.driverName = 'driver';
+  if (!blank(f.driverPhone) && !/^\+?\d{7,14}$/.test(String(f.driverPhone).trim())) out.driverPhone = 'phone';
+  if (len(f.transporter) > 120) out.transporter = 'text120';
+  if (len(f.challanNo) > 40) out.challanNo = 'text40';
+  if (!blank(f.challanKg) && !weight(f.challanKg)) out.challanKg = 'weight';
+  if (len(f.ewayBillNo) > 20) out.ewayBillNo = 'text20';
+  if (len(f.materialDesc) < 3 || len(f.materialDesc) > 300) out.materialDesc = 'material';
+  return out;
+}
+
+/** A weighment: the gross or the tare (each a weight), the tare under the gross when both are given, a device reference up to 60. */
+export function checkWeighment(w) {
+  const out = {};
+  if (blank(w.grossKg) && blank(w.tareKg)) { out.grossKg = 'grossOrTare'; return out; }
+  if (!blank(w.grossKg) && !weight(w.grossKg)) out.grossKg = 'weight';
+  if (!blank(w.tareKg) && !weight(w.tareKg)) out.tareKg = 'weight';
+  if (!out.grossKg && !out.tareKg && !blank(w.grossKg) && !blank(w.tareKg) && Number(w.tareKg) >= Number(w.grossKg)) out.tareKg = 'tareBelowGross';
+  if (len(w.deviceRef) > 60) out.deviceRef = 'text60';
+  return out;
+}
+
+/** The gate pass code read at the gate (6 to 60) and, when given, the vehicle number. */
+export function checkVerify({ code, vehicleNo } = {}) {
+  const out = {};
+  if (len(code) < 6 || len(code) > 60) out.code = 'passCode';
+  if (!blank(vehicleNo) && !vehicleOk(vehicleNo)) out.vehicleNo = 'vehicle';
+  return out;
+}
+
+/** A gate pass: the site (new only), a returnable one's return date (not before today), a vendor return's vendor, the destination (2 to 200), the purpose (3 to 300), the vehicle, and 1 to 100
+ *  items each described (2 to 200) with a quantity above zero and a unit. */
+export function checkPass(f, { today = null, editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.siteId) out.siteId = 'site';
+  if (f.type === 'RETURNABLE') { if (blank(f.expectedReturn)) out.expectedReturn = 'returnDate'; else if (!realDay(f.expectedReturn)) out.expectedReturn = 'date'; else if (today && f.expectedReturn < today) out.expectedReturn = 'returnPast'; }
+  if (f.type === 'VENDOR_RETURN' && !f.vendorId) out.vendorId = 'vendor';
+  if (len(f.destination) < 2 || len(f.destination) > 200) out.destination = 'destination';
+  if (len(f.purpose) < 3 || len(f.purpose) > 300) out.purpose = 'purpose';
+  if (!blank(f.vehicleNo) && !vehicleOk(f.vehicleNo)) out.vehicleNo = 'vehicle';
+  if (len(f.driverName) > 80) out.driverName = 'text80';
+  const items = f.items ?? [];
+  if (items.length === 0) out.items = 'passItems';
+  if (items.length > 100) out.items = 'items100';
+  items.forEach((l, i) => {
+    if (len(l.description) < 2 || len(l.description) > 200) out[`items.${i}.description`] = 'passItem';
+    if (!qty(l.qty)) out[`items.${i}.qty`] = 'qtyAbove';
+    if (len(l.uom) < 1 || len(l.uom) > 20) out[`items.${i}.uom`] = 'uom';
+  });
+  return out;
+}
+
+/** A goods receipt: the store, at least one line counted; each counted line's received above zero, accepted (blank is all) of zero or more and not above received, the challan quantity of zero or
+ *  more, batch and heat up to 40, the manufacture date not after today; the challan and invoice numbers up to 40. `offline` drops the store (the phone's copy chooses it later). */
+export function checkGrn(f, { today = null, offline = false } = {}) {
+  const out = {};
+  if (!offline && !f.storeId) out.storeId = 'store';
+  if (len(f.challanNo) > 40) out.challanNo = 'text40';
+  if (len(f.invoiceNo) > 40) out.invoiceNo = 'text40';
+  const lines = f.lines ?? [];
+  let counted = 0;
+  lines.forEach((l, i) => {
+    const k = (x) => `lines.${i}.${x}`;
+    if (blank(l.receivedQty) && blank(l.acceptedQty)) return;
+    counted += 1;
+    if (!qty(l.receivedQty)) out[k('receivedQty')] = 'qtyAbove';
+    if (!zeroQty(l.acceptedQty)) out[k('acceptedQty')] = 'qtyZero';
+    else if (!out[k('receivedQty')] && !blank(l.acceptedQty) && Number(l.acceptedQty) > Number(l.receivedQty)) out[k('acceptedQty')] = 'acceptedOver';
+    if (!zeroQty(l.challanQty)) out[k('challanQty')] = 'qtyZero';
+    if (len(l.batchNo) > 40) out[k('batchNo')] = 'text40';
+    if (len(l.heatNo) > 40) out[k('heatNo')] = 'text40';
+    if (!blank(l.mfgDate)) { if (!realDay(l.mfgDate)) out[k('mfgDate')] = 'date'; else if (today && l.mfgDate > today) out[k('mfgDate')] = 'notFuture'; }
+  });
+  if (counted === 0) out.lines = 'receivedSome';
+  return out;
+}
+
+/** Quality control's results: for each line a passed and a failed quantity of zero or more, together not above what waits; at least one given. `rows` = [{ id, awaitingQc }], `res` = { id: { p, f } }. */
+export function checkInspection(rows, res) {
+  const out = {};
+  let given = 0;
+  for (const l of rows) {
+    const v = res[l.id] ?? {};
+    if (blank(v.p) && blank(v.f)) continue;
+    if (!zeroQty(v.p) || !zeroQty(v.f)) { out[`results.${l.id}`] = 'qtyZero'; continue; }
+    const sum = Number(v.p || 0) + Number(v.f || 0);
+    if (sum <= 0) continue;
+    given += 1;
+    if (sum > l.awaitingQc + 1e-9) out[`results.${l.id}`] = 'inspectOver';
+  }
+  if (given === 0 && Object.keys(out).length === 0) out.results = 'inspectSome';
+  return out;
+}
+
+/** A return to the vendor: a reason of 5 to 1000 and at least one line with a quantity above zero, no more than can be returned. `rows` = [{ id, returnableQty }], `qtys` = { id: text }. */
+export function checkRtv(rows, qtys, reason) {
+  const out = {};
+  let chosen = 0;
+  for (const l of rows) {
+    const v = qtys[l.id];
+    if (blank(v)) continue;
+    if (!qty(v)) { if (Number(v) !== 0) out[`lines.${l.id}`] = 'qtyAbove'; continue; }
+    chosen += 1;
+    if (Number(v) > l.returnableQty + 1e-9) out[`lines.${l.id}`] = 'returnOver';
+  }
+  if (chosen === 0 && Object.keys(out).length === 0) out.lines = 'returnSome';
+  Object.assign(out, checkReason(reason));
+  return out;
+}
+
+/** A material issue: the work authorisation, the store, who receives (a subcontractor chosen, a crew chosen, or a name of up to 120), the receiver's user up to 60, at least one line with a
+ *  quantity above zero, batch up to 40, a chargeable issue's rate of zero or more with 2 decimals. */
+export function checkIssue(f) {
+  const out = {};
+  if (!f.waId) out.waId = 'wa';
+  if (!f.storeId) out.storeId = 'store';
+  const sub = String(f.type ?? '').startsWith('SUBCO');
+  if (sub) { if (!f.toId) out.toId = 'subcontractor'; }
+  else if (f.toKind === 'CREW') { if (!f.toId) out.toId = 'crew'; }
+  else if (blank(f.toName)) out.toName = 'receiverWho'; else if (len(f.toName) > 120) out.toName = 'text120';
+  if (len(f.receiverUser) > 60) out.receiverUser = 'text60';
+  const lines = f.lines ?? [];
+  let some = 0;
+  lines.forEach((l, i) => {
+    if (blank(l.qty)) return;
+    if (!qty(l.qty)) { if (Number(l.qty) !== 0) out[`lines.${i}.qty`] = 'qtyAbove'; return; }
+    some += 1;
+    if (len(l.batchNo) > 40) out[`lines.${i}.batchNo`] = 'text40';
+    if (f.type === 'SUBCO_CHARGEABLE' && !blank(l.chargeRate) && !money(l.chargeRate)) out[`lines.${i}.chargeRate`] = 'rate';
+  });
+  if (f.waId && some === 0 && !Object.keys(out).some((k) => k.startsWith('lines.'))) out.lines = 'issueSome';
+  return out;
+}
+
+/** The receiver's acknowledgement: the six-digit code, or a name of 2 to 120 and the photo of the signature. */
+export function checkAck(method, { otp, name, file } = {}) {
+  if (method === 'OTP') return /^\d{6}$/.test(String(otp ?? '')) ? {} : { otp: 'otp6' };
+  const out = {};
+  if (len(name) < 2 || len(name) > 120) out.receiverName = 'signatureName';
+  if (!file) out.signatureFileId = 'signatureFile';
+  return out;
+}
+
+/** A receipt's documents amended after approval: a new invoice number of 1 to 40 and a reason of 5 to 1000. */
+export function checkGrnAmend({ invoiceNo, reason }) {
+  const out = {};
+  if (blank(invoiceNo)) out.invoiceNo = 'invoiceNo'; else if (len(invoiceNo) > 40) out.invoiceNo = 'text40';
+  Object.assign(out, checkReason(reason));
+  return out;
+}
