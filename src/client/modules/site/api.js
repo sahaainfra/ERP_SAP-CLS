@@ -172,3 +172,16 @@ export async function shareText(id, lang) {
   globalThis.open?.(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); return 'whatsapp';
 }
 
+/** P381-P390: a site file (a print or a PDF) fetched with what went wrong said in the person's language and a reference for support; `open` shows it in a new tab. */
+export async function fetchSiteFile(path, { open = false, name = 'download', t }) {
+  const { ApiError } = await import('../../platform/api/index.js');
+  const win = open ? window.open('', '_blank') : null;
+  let res;
+  try { res = await fetch(`/api/v1/site${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } }); } catch { win?.close(); throw new ApiError({ status: 0, code: 'OFFLINE', message: t('cls.offline') }); }
+  if (!res.ok) { win?.close(); const e = await res.json().catch(() => null); throw new ApiError({ status: res.status, code: e?.error?.code ?? 'ERROR', message: e?.error?.message ?? t('cls.answered', { status: res.status }), correlationId: e?.error?.correlationId ?? null }); }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) { win.location.href = url; return null; }
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return name;
+}

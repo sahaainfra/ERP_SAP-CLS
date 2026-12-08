@@ -7,7 +7,10 @@ import { enqueue, isWaiting, useOffline } from '../../platform/offline/engine.js
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { NOTE_TYPES, WEATHER_CODES, fmtQty, st, today } from './api.js';
+import { checkDpr } from './checks.js';
 import { SiteDay, useSearch } from './parts.jsx';
+import { AsOf, FormSummary, writeParam } from '../bd/cls.js';
+import './site-cls.css';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useFlagOn } from '../../platform/shell/api.js';
 import { useLongFormDraft } from '../../platform/forms/useLongFormDraft.js';
@@ -34,9 +37,18 @@ async function stampedPhotos(files) {
 // DPR Entry (part 14.02, FR-01 to FR-04, on a phone): a step at a time, with large buttons. The day's work authorisations, attendance, material issues and plant logs are offered; the person confirms
 // them or changes them with a reason; photos come from the camera. The report is sent through the offline engine (04.15): with a signal it goes at once, without one it waits on the phone with its photos
 // and goes when the signal returns. The server checks every rule again.
+// P389: the site, day and scope in the address; every number checked before sending (quantities of zero or more, whole head counts, 0 to 24 hours, whole millimetres of rain) and each line still
+// needing a reason, in one summary that names the step and line and links to the field (the step is opened for it); the prefill's failure and the server's refusal in the same summary with the
+// reference for support; sending for approval asked first, each send with a working label; the offline state, the queue and its count kept in sight; each remove button named by its line; the
+// edited report read in India time with Refresh; 44 px targets and the large buttons through classes (no inline sizes). The tolerance, the reasons and the approval stay the server's.
 const transport = browserTransport(authHeaders);
 const STEPS = ['day', 'work', 'labour', 'materials', 'notes', 'photos', 'send'];
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
+const SCOPES = ['SITE', 'SUPERVISOR'];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const SEC_STEP = { work: 1, labour: 2, materials: 3, equipment: 3, rainMm: 4, summary: 4, notes: 4 };
+/** The control of a field the check or the server named (work.0.qty → dpr-work-0-qty). */
+const fieldId = (k) => { const m = /^(work|labour|materials|equipment)\.(\d+)\.(\w+)$/.exec(k); return m ? `dpr-${m[1]}-${m[2]}-${m[3]}` : k === 'rainMm' ? 'dpr-rain' : k === 'summary' ? 'dpr-f-summary' : k === 'siteId' ? 'dpr-site' : 'dpr-h'; };
+const stepOf = (k) => SEC_STEP[String(k).split('.')[0]] ?? null;
 const num = (v) => (v === '' || v == null ? 0 : Number(v));
 const fromPrefill = (p) => ({
   weatherCode: '', rainMm: '', summary: '', nextDay: p.nextDay ?? '',
@@ -73,9 +85,11 @@ const missingReasons = (f, tol) => {
 };
 
 export default function DprEntryPage() {
-  const t = useT('site'); const common = useT('common'); usePageTitle(t('dpr.entry'));
+  const t = useT('site'); usePageTitle(t('dpr.entry'));
   const sp = useSearch(); const editId = Number(sp.get('id')) || null; const offline = useOffline(); const online = offline.online !== false && navigator.onLine;
-  const [step, setStep] = useState(0); const [siteId, setSiteId] = useState(Number(sp.get('siteId')) || null); const [date, setDate] = useState(sp.get('date') ?? today()); const [scope, setScope] = useState('SITE');
+  const [step, setStep] = useState(0); const [siteId, setSiteId] = useState(Number(sp.get('siteId')) || null); const [date, setDateState] = useState(DAY.test(sp.get('date') ?? '') ? sp.get('date') : today()); const [scope, setScopeState] = useState(SCOPES.includes(sp.get('scope')) ? sp.get('scope') : 'SITE');
+  const setDate = (v) => { setDateState(v); if (!editId) writeParam('date', v, today()); };
+  const setScope = (v) => { setScopeState(v); if (!editId) writeParam('scope', v, 'SITE'); };
   const stepHeading = useRef(null);
   const focusStep = useRef(false);
   const goToStep = (next) => {
@@ -88,7 +102,7 @@ export default function DprEntryPage() {
     focusStep.current = false;
     stepHeading.current?.focus();
   }, [step]);
-  const [form, setForm] = useState(null); const [meta, setMeta] = useState(null); const [existing, setExisting] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(false); const [note, setNote] = useState(null);
+  const [form, setForm] = useState(null); const [meta, setMeta] = useState(null); const [existing, setExisting] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(null); const [note, setNote] = useState(null); const going = useRef(false);
   const [photos, setPhotos] = useState([]); const [cmd, setCmd] = useState(null);
   const fieldOn = useFlagOn('ff.field.p16603'); const tf = useT('field'); const [voice, setVoice] = useState(null); const [sameNote, setSameNote] = useState(null);
   // PACK-09: a draft of the report on the server (every 30 s and on leaving a field) and a question before leaving with unsaved changes
@@ -98,15 +112,17 @@ export default function DprEntryPage() {
   const sitesQ = useQuery({ queryKey: ['site', 'dpr-sites'], queryFn: st.dprSites, retry: false, enabled: online });
   const optQ = useQuery({ queryKey: ['site', 'dpr-options', siteId], queryFn: () => st.dprOptions(siteId), enabled: Boolean(siteId) && online, retry: false });
   const eq = useQuery({ queryKey: ['site', 'dpr-edit', editId], queryFn: () => st.dpr(editId), enabled: Boolean(editId), retry: false });
-  const onSite = useCallback((v) => setSiteId(v), []);
+  const onSite = useCallback((v) => { setSiteId(v); if (!editId) writeParam('siteId', v ? String(v) : ''); }, [editId]);
   const contractors = optQ.data?.contractors ?? offline.masters?.dpr_contractors ?? []; const items = optQ.data?.items ?? offline.masters?.dpr_items ?? [];
-  useEffect(() => { if (eq.data && !form) { setForm(fromDpr(eq.data)); setMeta({ site: `${eq.data.siteCode}`, tolerance: eq.data.tolerance ? { qtyPct: eq.data.tolerance.qtyPct, labourPct: eq.data.tolerance.labourPct } : { qtyPct: 5, labourPct: 10 }, date: eq.data.dprDate, scope: eq.data.scope }); setSiteId(eq.data.siteId); setDate(eq.data.dprDate); setScope(eq.data.scope); setStep(1); } }, [eq.data, form]);
+  useEffect(() => { if (eq.data && !form) { setForm(fromDpr(eq.data)); setMeta({ site: `${eq.data.siteCode}`, tolerance: eq.data.tolerance ? { qtyPct: eq.data.tolerance.qtyPct, labourPct: eq.data.tolerance.labourPct } : { qtyPct: 5, labourPct: 10 }, date: eq.data.dprDate, scope: eq.data.scope }); setSiteId(eq.data.siteId); setDateState(eq.data.dprDate); setScopeState(eq.data.scope); setStep(1); } }, [eq.data, form]);
   // the command of a report sent through the engine: it leaves the queue when the server has taken it and its photos
   const queued = cmd ? offline.queue?.find((c) => c.id === cmd.id) : null;
   const sent = cmd && !queued;
 
   const start = async () => {
-    setError(null); setBusy(true); setExisting(null);
+    if (!siteId) { setError({ form: t('cls.fixFirst'), fields: { siteId: t('check.site') } }); return; }
+    if (going.current) return; going.current = true;
+    setError(null); setBusy('start'); setExisting(null);
     try {
       let p = null;
       if (online) { try { p = await st.dprPrefill(siteId, date, scope); } catch (e) { if (e?.status) throw e; } }
@@ -114,8 +130,8 @@ export default function DprEntryPage() {
       const row = (offline.masters?.dpr_prefill ?? []).find((r) => r.id === `${siteId}:${date}`);
       setMeta({ site: row?.site ?? String(siteId), tolerance: { qtyPct: 5, labourPct: 10 }, date, scope, cached: Boolean(row) }); setForm(fromPrefill(row ?? { work: [], labour: [], materials: [], equipment: [], notes: [], nextDay: null })); setNote(row ? t('dpr.fromPhone') : t('dpr.noCache')); goToStep(1);
     } catch (e) {
-      setError({ key: 'dpr.prefillFailed', correlationId: e?.correlationId });
-    } finally { setBusy(false); }
+      setError({ form: t('dpr.prefillFailed'), correlationId: e?.correlationId ?? null });
+    } finally { setBusy(null); going.current = false; }
   };
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const setLine = (sec, i, patch) => setForm((f) => ({ ...f, [sec]: f[sec].map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
@@ -135,9 +151,14 @@ export default function DprEntryPage() {
     } catch (e) { setError(errorInfo(e)); }
   };
   const send = async (submit) => {
+    if (going.current) return;
     setError(null); setNote(null);
-    if (submit && need.length) { setError({ form: t('dpr.needReasons', { n: need.length }) }); goToStep(1); return; }
-    setBusy(true);
+    const bad = checkDpr(form); const fields = Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, t(`check.${v}`)]));
+    if (submit) for (const k of need) fields[`${k}.reason`] = t('check.reason5');
+    const keys = Object.keys(fields);
+    if (keys.length) { setError({ form: submit && need.length ? t('dpr.needReasons', { n: need.length }) : t('cls.fixFirst'), fields }); const s0 = stepOf(keys[0]); if (s0) goToStep(s0); return; }
+    if (submit && !window.confirm(t('dpr.sendAsk', { s: meta.site, d: date }))) return;
+    going.current = true; setBusy(submit ? 'submit' : 'draft');
     try {
       const b = body(form); const gps = await new Promise((res) => (navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => res({ lat: Number(p.coords.latitude.toFixed(6)), lng: Number(p.coords.longitude.toFixed(6)) }), () => res(null), { timeout: 4000, maximumAge: 60_000 }) : res(null)));
       if (editId) {
@@ -150,23 +171,34 @@ export default function DprEntryPage() {
         const c = await enqueue({ type: 'dpr', values: { siteId, dprDate: date, scope, ...b, ...(submit ? { submit: true } : {}) }, label: `DPR ${meta.site} ${date}`, photos: [...photos.map((p) => p.file), ...(voice ? [voice] : [])] }); setCmd(c); setPhotos([]); setVoice(null); await finished(); return;
       }
       const d = await st.createDpr({ siteId, dprDate: date, scope, ...b }); if (submit) await st.dprAct(d.id, 'submit'); await finished(); navigateTo(`/site/dprs?id=${d.id}`);
-    } catch (e) { setError(e?.errors?.length ? { form: e.message } : errorInfo(e)); } finally { setBusy(false); }
+    } catch (e) { const x = e?.errors?.length ? { form: e.message } : errorInfo(e); setError(x); const s0 = stepOf(Object.keys(x?.fields ?? {})[0]); if (s0) goToStep(s0); } finally { setBusy(null); going.current = false; }
   };
+  const bad = (k) => Boolean(error?.fields?.[k]);
+  const fieldLabel = (k) => {
+    const m = /^(work|labour|materials|equipment)\.(\d+)\.(\w+)$/.exec(k); if (!m) return k === 'rainMm' ? t('dpr.rain') : k === 'summary' ? t('dpr.summary') : k === 'siteId' ? t('f.site') : k;
+    const [, sec, n, f] = m; const line = form?.[sec]?.[Number(n)];
+    const name = { qty: sec === 'work' ? t('dpr.qtyDone', { u: line?.uom ?? '' }) : t('dpr.qtyUsed', { u: line?.uom ?? '' }), headcount: t('dpr.headcount'), manDays: t('dpr.manDays'), otHours: t('dpr.ot'), hoursWorked: t('dpr.hWorked'), hoursIdle: t('dpr.hIdle'), hoursBreakdown: t('dpr.hBreakdown'), reason: t('dpr.reason') }[f] ?? f;
+    return t('dpr.lineField', { s: t(`dpr.s.${sec}`), n: Number(n) + 1, f: name });
+  };
+  const errorItems = Object.entries(error?.fields ?? {}).map(([k, m]) => [fieldId(k), fieldLabel(k), m]);
+  const label = (key, text) => (busy === key ? t('cls.working') : text);
 
   if (sitesQ.error?.status === 403) return <NoPermission what={t('dpr.entry')} permission="site.dpr.create" />;
-  const reasonField = (sec, i, line) => (need.includes(`${sec}.${i}`) ? <Field label={t('dpr.reason')} name={`${sec}-${i}-reason`}><input value={line.reason} onChange={(e) => setLine(sec, i, { reason: e.target.value })} style={big} maxLength={500} data-testid={`dpr-reason-${sec}`} /></Field> : null);
+  const reasonField = (sec, i, line) => (need.includes(`${sec}.${i}`) ? <Field label={t('dpr.reason')} name={`${sec}.${i}.reason`} error={error}><input id={`dpr-${sec}-${i}-reason`} className="st-big-input" value={line.reason} aria-invalid={bad(`${sec}.${i}.reason`)} onChange={(e) => setLine(sec, i, { reason: e.target.value })} maxLength={500} data-testid={`dpr-reason-${sec}`} /></Field> : null);
+  const removeBtn = (sec, i, name) => <button type="button" className="btn" onClick={() => drop(sec, i)} aria-label={t('dpr.removeOf', { s: t(`dpr.s.${sec}`), n: i + 1, l: name })} data-testid={`dpr-remove-${sec}`}>{t('act.remove')}</button>;
   const Nav = ({ last = false }) => (
-    <div className="actions-row" style={{ marginTop: 12 }}>
-      <button type="button" className="btn" style={big} onClick={() => goToStep(step - 1)} disabled={step === (editId ? 1 : 0)} data-testid="dpr-back">{t('dpr.back')}</button>
-      {!last && <button type="button" className="btn btn-primary" style={big} onClick={() => goToStep(step + 1)} data-testid="dpr-next">{t('dpr.next')}</button>}
+    <div className="actions-row st-big st-nav">
+      <button type="button" className="btn" onClick={() => goToStep(step - 1)} disabled={step === (editId ? 1 : 0)} data-testid="dpr-back">{t('dpr.back')}</button>
+      {!last && <button type="button" className="btn btn-primary" onClick={() => goToStep(step + 1)} data-testid="dpr-next">{t('dpr.next')}</button>}
     </div>
   );
   return (
-    <section aria-labelledby="dpr-h" data-testid="site-dpr-entry" style={{ maxWidth: 720 }} onBlur={pack09 ? ld.onBlur : undefined}>
+    <section className="hr-cls bd-pages st-entry" aria-labelledby="dpr-h" data-testid="site-dpr-entry" aria-busy={Boolean(busy)} onBlur={pack09 ? ld.onBlur : undefined}>
       <PageHeader id="dpr-h" title={t('dpr.entry')} />
       <p className={`att-net${online ? '' : ' is-off'}`} role="status" data-testid="dpr-net">{online ? t('dpr.online') : t('dpr.offline')}{offline.queue?.filter(isWaiting).length ? ` · ${t('dpr.waiting', { n: offline.queue.filter(isWaiting).length })}` : ''} · <Link to="/field/sync">{t('dpr.syncStatus')}</Link></p>
-      <ol className="steps" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', listStyle: 'none', padding: 0 }} aria-label={t('dpr.steps')}>{STEPS.map((k, i) => <li key={k}><button type="button" className={`btn${i === step ? ' btn-primary' : ''}`} style={{ minHeight: 40 }} onClick={() => form && goToStep(i)} disabled={(!form && i > 0) || (Boolean(editId) && i === 0)} aria-current={i === step ? 'step' : undefined} data-testid={`dpr-step-${k}`}>{i + 1}. {t(`dpr.s.${k}`)}</button></li>)}</ol>
-      {(error?.key || error?.form) && <p className="field-error" role="alert" data-testid="dpr-error">{error.key ? t(error.key) : error.form}{error.correlationId && <> {common('error.correlation', { id: '' })}<code>{error.correlationId}</code></>}{error.fields ? ` ${Object.entries(error.fields).slice(0, 4).map(([k, v]) => `${k}: ${v}`).join('; ')}` : ''}</p>}
+      <ol className="steps st-steps" aria-label={t('dpr.steps')}>{STEPS.map((k, i) => <li key={k}><button type="button" className={`btn${i === step ? ' btn-primary' : ''}`} onClick={() => form && goToStep(i)} disabled={(!form && i > 0) || (Boolean(editId) && i === 0)} aria-current={i === step ? 'step' : undefined} data-testid={`dpr-step-${k}`}>{i + 1}. {t(`dpr.s.${k}`)}</button></li>)}</ol>
+      <FormSummary title={error?.form ?? ''} items={errorItems} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid="dpr-error" />
+      {editId && eq.data && <AsOf query={eq} t={t} testid="dpr-asof" />}
       {note && <p className="mdm-banner" role="status" data-testid="dpr-note">{note}</p>}
       {pack09 && <DraftBanner draft={ld.draft} onResume={() => { const p = ld.resume(); if (p?.form) { setForm(p.form); setMeta(p.meta); goToStep(1); } }} onDiscard={ld.discard} />}
       {eq.isPending && editId && <Skeleton label={t('dpr.entry')} rows={4} />}
@@ -176,9 +208,9 @@ export default function DprEntryPage() {
         <div className="mdm-panel" data-testid="dpr-day">
           <h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.day')}</h2>
           <SiteDay siteId={siteId} date={date} onSite={onSite} onDate={setDate} testId="dpr" />
-          <fieldset><legend>{t('dpr.scope')}</legend>{['SITE', 'SUPERVISOR'].map((k) => <label key={k} className="check" style={{ marginRight: 16, minHeight: 'var(--erp-target-min)' }}><input type="radio" name="scope" checked={scope === k} onChange={() => setScope(k)} data-testid={`dpr-scope-${k}`} /> {t(`dpr.scope.${k}`)}</label>)}</fieldset>
+          <fieldset className="st-pick"><legend>{t('dpr.scope')}</legend>{SCOPES.map((k) => <label key={k}><input type="radio" name="scope" checked={scope === k} onChange={() => setScope(k)} data-testid={`dpr-scope-${k}`} /> {t(`dpr.scope.${k}`)}</label>)}</fieldset>
           {existing && <p className="mdm-banner" data-testid="dpr-existing">{t('dpr.existing', { n: existing.docNo })} <Link to={['DRAFT', 'RETURNED'].includes(existing.status) ? `/site/dpr-entry?id=${existing.id}` : `/site/dprs?id=${existing.id}`}>{t('dpr.open')}</Link></p>}
-          <div className="actions"><button type="button" className="btn btn-primary" style={big} disabled={!siteId || busy} onClick={start} data-testid="dpr-start">{t('dpr.start')}</button></div>
+          <div className="actions st-big"><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'start'} onClick={start} data-testid="dpr-start">{label('start', t('dpr.start'))}</button></div>
           <p className="muted">{t('dpr.startHelp')}</p>
         </div>
       )}
@@ -189,8 +221,8 @@ export default function DprEntryPage() {
           {form.work.map((w, i) => (
             <fieldset key={w.waId} className="mdm-panel" data-testid="dpr-work-line"><legend>{w.waNo} · {w.activity}</legend>
               <p className="muted">{w.location ?? ''} · {t('dpr.planned')} {fmtQty(w.plannedQty)} {w.uom ?? ''}{w.offerQty != null ? ` · ${t('dpr.offered')} ${fmtQty(w.offerQty)}` : ''}</p>
-              <Field label={t('dpr.qtyDone', { u: w.uom ?? '' })} name={`work-${i}`}><input type="number" inputMode="decimal" min="0" step="0.001" value={w.qty} onChange={(e) => setLine('work', i, { qty: e.target.value })} style={big} data-testid="dpr-work-qty" /></Field>
-              {reasonField('work', i, w)}<button type="button" className="btn" onClick={() => drop('work', i)}>{t('act.remove')}</button>
+              <Field label={t('dpr.qtyDone', { u: w.uom ?? '' })} name={`work.${i}.qty`} error={error}><input id={`dpr-work-${i}-qty`} className="st-big-input" type="number" inputMode="decimal" min="0" step="0.001" value={w.qty} aria-invalid={bad(`work.${i}.qty`)} onChange={(e) => setLine('work', i, { qty: e.target.value })} data-testid="dpr-work-qty" /></Field>
+              {reasonField('work', i, w)}{removeBtn('work', i, w.waNo)}
             </fieldset>
           ))}
           <Nav />
@@ -199,16 +231,16 @@ export default function DprEntryPage() {
 
       {form && step === 2 && (
         <div data-testid="dpr-labour"><h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.labour')}</h2><p className="muted">{t('dpr.labourHelp', { p: meta.tolerance.labourPct })}</p>
-          {fieldOn && online && <p><button type="button" className="btn" style={big} onClick={sameAsYesterday} data-testid="dpr-same-as-yesterday">{tf('sameAsYesterday')}</button>{sameNote && <span role="status" className="muted" data-testid="dpr-same-note"> {sameNote}</span>}</p>}
+          {fieldOn && online && <p className="st-big"><button type="button" className="btn" onClick={sameAsYesterday} data-testid="dpr-same-as-yesterday">{tf('sameAsYesterday')}</button>{sameNote && <span role="status" className="muted" data-testid="dpr-same-note"> {sameNote}</span>}</p>}
           {form.labour.map((l, i) => (
             <fieldset key={`${l.category}-${l.contractorId}-${l.trade}-${i}`} className="mdm-panel" data-testid="dpr-labour-line"><legend>{t(`dpr.cat.${l.category}`)} · {l.trade}{l.contractor ? ` · ${l.contractor}` : ''}</legend>
               <p className="muted">{t('dpr.attendance')}: {l.offerManDays == null ? '—' : `${fmtQty(l.offerHeadcount)} / ${fmtQty(l.offerManDays)}`}</p>
               <div className="form-grid">
-                <Field label={t('dpr.headcount')} name={`l-${i}-h`}><input type="number" inputMode="numeric" min="0" step="1" value={l.headcount} onChange={(e) => setLine('labour', i, { headcount: e.target.value })} style={big} data-testid="dpr-labour-head" /></Field>
-                <Field label={t('dpr.manDays')} name={`l-${i}-m`}><input type="number" inputMode="decimal" min="0" step="0.5" value={l.manDays} onChange={(e) => setLine('labour', i, { manDays: e.target.value })} style={big} data-testid="dpr-labour-md" /></Field>
-                <Field label={t('dpr.ot')} name={`l-${i}-o`}><input type="number" inputMode="decimal" min="0" step="0.5" value={l.otHours} onChange={(e) => setLine('labour', i, { otHours: e.target.value })} style={big} /></Field>
+                <Field label={t('dpr.headcount')} name={`labour.${i}.headcount`} error={error}><input id={`dpr-labour-${i}-headcount`} className="st-big-input" type="number" inputMode="numeric" min="0" step="1" value={l.headcount} aria-invalid={bad(`labour.${i}.headcount`)} onChange={(e) => setLine('labour', i, { headcount: e.target.value })} data-testid="dpr-labour-head" /></Field>
+                <Field label={t('dpr.manDays')} name={`labour.${i}.manDays`} error={error}><input id={`dpr-labour-${i}-manDays`} className="st-big-input" type="number" inputMode="decimal" min="0" step="0.5" value={l.manDays} aria-invalid={bad(`labour.${i}.manDays`)} onChange={(e) => setLine('labour', i, { manDays: e.target.value })} data-testid="dpr-labour-md" /></Field>
+                <Field label={t('dpr.ot')} name={`labour.${i}.otHours`} error={error}><input id={`dpr-labour-${i}-otHours`} className="st-big-input" type="number" inputMode="decimal" min="0" step="0.5" value={l.otHours} aria-invalid={bad(`labour.${i}.otHours`)} onChange={(e) => setLine('labour', i, { otHours: e.target.value })} data-testid="dpr-labour-ot" /></Field>
               </div>
-              {reasonField('labour', i, l)}<button type="button" className="btn" onClick={() => drop('labour', i)}>{t('act.remove')}</button>
+              {reasonField('labour', i, l)}{removeBtn('labour', i, l.trade)}
             </fieldset>
           ))}
           <AddLabour t={t} contractors={contractors} onAdd={(l) => add('labour', l)} />
@@ -220,8 +252,8 @@ export default function DprEntryPage() {
         <div data-testid="dpr-materials"><h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.materials')}</h2>
           {form.materials.map((m, i) => (
             <fieldset key={`${m.itemId}-${m.waId}-${i}`} className="mdm-panel" data-testid="dpr-material-line"><legend>{m.item}</legend>
-              <Field label={t('dpr.qtyUsed', { u: m.uom ?? '' })} name={`m-${i}`}><input type="number" inputMode="decimal" min="0" step="0.001" value={m.qty} onChange={(e) => setLine('materials', i, { qty: e.target.value })} style={big} /></Field>
-              {m.offerQty != null && <p className="muted">{t('dpr.issued')} {fmtQty(m.offerQty)}</p>}{reasonField('materials', i, m)}<button type="button" className="btn" onClick={() => drop('materials', i)}>{t('act.remove')}</button>
+              <Field label={t('dpr.qtyUsed', { u: m.uom ?? '' })} name={`materials.${i}.qty`} error={error}><input id={`dpr-materials-${i}-qty`} className="st-big-input" type="number" inputMode="decimal" min="0" step="0.001" value={m.qty} aria-invalid={bad(`materials.${i}.qty`)} onChange={(e) => setLine('materials', i, { qty: e.target.value })} data-testid="dpr-material-qty" /></Field>
+              {m.offerQty != null && <p className="muted">{t('dpr.issued')} {fmtQty(m.offerQty)}</p>}{reasonField('materials', i, m)}{removeBtn('materials', i, m.item)}
             </fieldset>
           ))}
           <AddMaterial t={t} items={items} onAdd={(m) => add('materials', m)} />
@@ -229,10 +261,10 @@ export default function DprEntryPage() {
           {form.equipment.map((e, i) => (
             <fieldset key={`${e.equipmentKey}-${i}`} className="mdm-panel" data-testid="dpr-equipment-line"><legend>{e.label}</legend>
               <div className="form-grid">
-                <Field label={t('dpr.hWorked')} name={`e-${i}-w`}><input type="number" inputMode="decimal" min="0" max="24" step="0.5" value={e.hoursWorked} onChange={(x) => setLine('equipment', i, { hoursWorked: x.target.value })} style={big} /></Field>
-                <Field label={t('dpr.hIdle')} name={`e-${i}-i`}><input type="number" inputMode="decimal" min="0" max="24" step="0.5" value={e.hoursIdle} onChange={(x) => setLine('equipment', i, { hoursIdle: x.target.value })} style={big} /></Field>
-                <Field label={t('dpr.hBreakdown')} name={`e-${i}-b`}><input type="number" inputMode="decimal" min="0" max="24" step="0.5" value={e.hoursBreakdown} onChange={(x) => setLine('equipment', i, { hoursBreakdown: x.target.value })} style={big} /></Field>
-              </div>{reasonField('equipment', i, e)}<button type="button" className="btn" onClick={() => drop('equipment', i)}>{t('act.remove')}</button>
+                <Field label={t('dpr.hWorked')} name={`equipment.${i}.hoursWorked`} error={error}><input id={`dpr-equipment-${i}-hoursWorked`} className="st-big-input" type="number" inputMode="decimal" min="0" max="24" step="0.5" value={e.hoursWorked} aria-invalid={bad(`equipment.${i}.hoursWorked`)} onChange={(x) => setLine('equipment', i, { hoursWorked: x.target.value })} /></Field>
+                <Field label={t('dpr.hIdle')} name={`equipment.${i}.hoursIdle`} error={error}><input id={`dpr-equipment-${i}-hoursIdle`} className="st-big-input" type="number" inputMode="decimal" min="0" max="24" step="0.5" value={e.hoursIdle} aria-invalid={bad(`equipment.${i}.hoursIdle`)} onChange={(x) => setLine('equipment', i, { hoursIdle: x.target.value })} /></Field>
+                <Field label={t('dpr.hBreakdown')} name={`equipment.${i}.hoursBreakdown`} error={error}><input id={`dpr-equipment-${i}-hoursBreakdown`} className="st-big-input" type="number" inputMode="decimal" min="0" max="24" step="0.5" value={e.hoursBreakdown} aria-invalid={bad(`equipment.${i}.hoursBreakdown`)} onChange={(x) => setLine('equipment', i, { hoursBreakdown: x.target.value })} /></Field>
+              </div>{reasonField('equipment', i, e)}{removeBtn('equipment', i, e.label)}
             </fieldset>
           ))}
           <AddEquipment t={t} onAdd={(e) => add('equipment', e)} />
@@ -243,21 +275,21 @@ export default function DprEntryPage() {
       {form && step === 4 && (
         <div data-testid="dpr-notes"><h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.notes')}</h2>
           <div className="form-grid">
-            <Field label={t('dpr.weather')} name="weatherCode"><select value={form.weatherCode} onChange={(e) => set('weatherCode', e.target.value)} style={big} data-testid="dpr-weather"><option value="">—</option>{WEATHER_CODES.map((k) => <option key={k} value={k}>{t(`dpr.w.${k}`)}</option>)}</select></Field>
-            <Field label={t('dpr.rain')} name="rainMm"><input type="number" inputMode="numeric" min="0" max="2000" value={form.rainMm} onChange={(e) => set('rainMm', e.target.value)} style={big} /></Field>
+            <Field label={t('dpr.weather')} name="weatherCode"><select id="dpr-weather" className="st-big-input" value={form.weatherCode} onChange={(e) => set('weatherCode', e.target.value)} data-testid="dpr-weather"><option value="">—</option>{WEATHER_CODES.map((k) => <option key={k} value={k}>{t(`dpr.w.${k}`)}</option>)}</select></Field>
+            <Field label={t('dpr.rain')} name="rainMm" error={error}><input id="dpr-rain" className="st-big-input" type="number" inputMode="numeric" min="0" max="2000" step="1" value={form.rainMm} aria-invalid={bad('rainMm')} onChange={(e) => set('rainMm', e.target.value)} data-testid="dpr-rain" /></Field>
           </div>
-          <Field label={t('dpr.summary')} name="summary"><textarea value={form.summary} onChange={(e) => set('summary', e.target.value)} rows={2} maxLength={4000} style={{ fontSize: '1rem' }} /></Field>
-          {form.notes.map((n, i) => <fieldset key={i} className="mdm-panel" data-testid="dpr-note-line"><legend>{t(`dpr.n.${n.type}`)}</legend><textarea aria-label={t(`dpr.n.${n.type}`)} value={n.text} onChange={(e) => setLine('notes', i, { text: e.target.value })} rows={2} maxLength={2000} style={{ width: '100%', fontSize: '1rem' }} /><button type="button" className="btn" onClick={() => drop('notes', i)}>{t('act.remove')}</button></fieldset>)}
+          <Field label={t('dpr.summary')} name="summary" error={error}><textarea id="dpr-f-summary" className="st-big-input" value={form.summary} aria-invalid={bad('summary')} onChange={(e) => set('summary', e.target.value)} rows={2} maxLength={4000} data-testid="dpr-f-summary" /></Field>
+          {form.notes.map((n, i) => <fieldset key={i} className="mdm-panel" data-testid="dpr-note-line"><legend>{t(`dpr.n.${n.type}`)}</legend><textarea className="st-big-input st-wide" aria-label={t(`dpr.n.${n.type}`)} value={n.text} onChange={(e) => setLine('notes', i, { text: e.target.value })} rows={2} maxLength={2000} />{removeBtn('notes', i, t(`dpr.n.${n.type}`))}</fieldset>)}
           <AddNote t={t} onAdd={(n) => add('notes', n)} />
-          <Field label={t('dpr.n.NEXT_DAY')} name="nextDay"><textarea value={form.nextDay} onChange={(e) => set('nextDay', e.target.value)} rows={2} maxLength={2000} style={{ fontSize: '1rem' }} data-testid="dpr-nextday" /></Field>
+          <Field label={t('dpr.n.NEXT_DAY')} name="nextDay"><textarea className="st-big-input" value={form.nextDay} onChange={(e) => set('nextDay', e.target.value)} rows={2} maxLength={2000} data-testid="dpr-nextday" /></Field>
           <Nav />
         </div>
       )}
 
       {form && step === 5 && (
         <div data-testid="dpr-photos"><h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.photos')}</h2><p className="muted">{t('dpr.photosHelp')}</p>
-          <label className="btn btn-primary" style={{ ...big, display: 'inline-flex', alignItems: 'center' }}>{t('dpr.takePhoto')}<input type="file" accept="image/*" capture="environment" multiple onChange={async (e) => { const files = [...e.target.files]; e.target.value = ''; const lines = fieldOn ? await stampedPhotos(files) : files.map((file) => ({ file, caption: '' })); setPhotos((p) => [...p, ...lines]); }} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} data-testid="dpr-photo-input" /></label>
-          <ul style={{ listStyle: 'none', padding: 0 }}>{photos.map((p, i) => <li key={i} className="mdm-panel" data-testid="dpr-photo-line"><strong>{p.file.name}</strong> · {p.info ? tf('photo.made', { before: `${Math.round(p.info.before / 1024)} KB`, after: `${Math.round(p.info.after / 1024)} KB` }) : `${Math.round(p.file.size / 1024)} KB`}{p.info?.stamp && <span className="muted small" data-testid="dpr-photo-stamp"> · {p.info.stamp}</span>} <input aria-label={t('dpr.caption')} placeholder={t('dpr.caption')} value={p.caption} onChange={(e) => setPhotos((l) => l.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} style={big} maxLength={300} /> <button type="button" className="btn" onClick={() => setPhotos((l) => l.filter((_, j) => j !== i))}>{t('act.remove')}</button></li>)}</ul>
+          <label className="btn btn-primary st-file">{t('dpr.takePhoto')}<input type="file" accept="image/*" capture="environment" multiple onChange={async (e) => { const files = [...e.target.files]; e.target.value = ''; const lines = fieldOn ? await stampedPhotos(files) : files.map((file) => ({ file, caption: '' })); setPhotos((p) => [...p, ...lines]); }} data-testid="dpr-photo-input" /></label>
+          <ul className="st-plain">{photos.map((p, i) => <li key={i} className="mdm-panel" data-testid="dpr-photo-line"><strong>{p.file.name}</strong> · {p.info ? tf('photo.made', { before: `${Math.round(p.info.before / 1024)} KB`, after: `${Math.round(p.info.after / 1024)} KB` }) : `${Math.round(p.file.size / 1024)} KB`}{p.info?.stamp && <span className="muted small" data-testid="dpr-photo-stamp"> · {p.info.stamp}</span>} <input className="st-big-input" aria-label={t('dpr.captionOf', { n: i + 1 })} placeholder={t('dpr.caption')} value={p.caption} onChange={(e) => setPhotos((l) => l.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} maxLength={300} /> <button type="button" className="btn" onClick={() => setPhotos((l) => l.filter((_, j) => j !== i))} aria-label={t('dpr.removePhoto', { n: i + 1 })}>{t('act.remove')}</button></li>)}</ul>
           {fieldOn && <VoiceNote value={voice} onChange={setVoice} testid="dpr-voice" />}
           <Nav />
         </div>
@@ -266,12 +298,12 @@ export default function DprEntryPage() {
       {form && step === 6 && (
         <div className="mdm-panel" data-testid="dpr-send"><h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.send')}</h2>
           <ul data-testid="dpr-summary"><li>{t('dpr.sum.work', { n: form.work.length })}</li><li>{t('dpr.sum.labour', { n: form.labour.length, d: fmtQty(form.labour.reduce((s, l) => s + num(l.manDays), 0)) })}</li><li>{t('dpr.sum.materials', { n: form.materials.length })}</li><li>{t('dpr.sum.equipment', { n: form.equipment.length })}</li><li>{t('dpr.sum.photos', { n: photos.length })}</li></ul>
-          {need.length > 0 && <p className="field-error" role="alert" data-testid="dpr-need">{t('dpr.needReasons', { n: need.length })}</p>}
+          {need.length > 0 && <p className="field-error" role="status" data-testid="dpr-need">{t('dpr.needReasons', { n: need.length })}</p>}
           {!online && <p className="muted" data-testid="dpr-offline-help">{t('dpr.offlineHelp')}</p>}
           {cmd ? (
             <p className="mdm-banner" role="status" data-testid="dpr-queued" data-state={sent ? 'sent' : queued?.status ?? 'PENDING'}>{sent ? t('dpr.sent') : queued?.status === 'ERROR' ? `${t('dpr.refused')}: ${queued.error ?? ''}` : t('dpr.queued')} <Link to="/field/sync">{t('dpr.syncStatus')}</Link></p>
           ) : (
-            <div className="actions-row"><button type="button" className="btn" style={big} disabled={busy} onClick={() => send(false)} data-testid="dpr-save">{t('dpr.saveDraft')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => send(true)} data-testid="dpr-submit">{t('dpr.sendApproval')}</button></div>
+            <div className="actions-row st-big"><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'draft'} onClick={() => send(false)} data-testid="dpr-save">{label('draft', t('dpr.saveDraft'))}</button><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'submit'} onClick={() => send(true)} data-testid="dpr-submit">{label('submit', t('dpr.sendApproval'))}</button></div>
           )}
           <Nav last />
         </div>
@@ -283,37 +315,37 @@ export default function DprEntryPage() {
 function AddLabour({ t, contractors, onAdd }) {
   const [c, setC] = useState({ category: 'CONTRACT', contractorId: '', trade: '' });
   return (
-    <details className="mdm-panel"><summary style={{ minHeight: 'var(--erp-target-min)' }}>{t('dpr.addLabour')}</summary>
+    <details className="mdm-panel"><summary className="st-summary">{t('dpr.addLabour')}</summary>
       <div className="form-grid">
-        <Field label={t('dpr.category')} name="category"><select value={c.category} onChange={(e) => setC({ ...c, category: e.target.value })} style={big}>{['STAFF', 'CONTRACT'].map((k) => <option key={k} value={k}>{t(`dpr.cat.${k}`)}</option>)}</select></Field>
-        {c.category === 'CONTRACT' && <Field label={t('dpr.contractor')} name="contractor"><select value={c.contractorId} onChange={(e) => setC({ ...c, contractorId: e.target.value })} style={big}><option value="">—</option>{contractors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>}
-        <Field label={t('dpr.trade')} name="trade"><input value={c.trade} onChange={(e) => setC({ ...c, trade: e.target.value })} style={big} maxLength={60} data-testid="dpr-add-trade" /></Field>
+        <Field label={t('dpr.category')} name="category"><select value={c.category} onChange={(e) => setC({ ...c, category: e.target.value })} className="st-big-input">{['STAFF', 'CONTRACT'].map((k) => <option key={k} value={k}>{t(`dpr.cat.${k}`)}</option>)}</select></Field>
+        {c.category === 'CONTRACT' && <Field label={t('dpr.contractor')} name="contractor"><select value={c.contractorId} onChange={(e) => setC({ ...c, contractorId: e.target.value })} className="st-big-input"><option value="">—</option>{contractors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>}
+        <Field label={t('dpr.trade')} name="trade"><input value={c.trade} onChange={(e) => setC({ ...c, trade: e.target.value })} className="st-big-input" maxLength={60} data-testid="dpr-add-trade" /></Field>
       </div>
-      <button type="button" className="btn" style={big} disabled={c.trade.trim().length < 2 || (c.category === 'CONTRACT' && !c.contractorId)} onClick={() => { const k = contractors.find((x) => String(x.id) === String(c.contractorId)); onAdd({ category: c.category, contractorId: c.category === 'CONTRACT' ? Number(c.contractorId) : null, contractor: k?.name ?? null, trade: c.trade.trim(), offerHeadcount: null, offerManDays: null, headcount: '0', manDays: '0', otHours: '0', reason: '' }); setC({ ...c, trade: '' }); }} data-testid="dpr-add-labour">{t('dpr.add')}</button>
+      <button type="button" className="btn st-big-btn" disabled={c.trade.trim().length < 2 || (c.category === 'CONTRACT' && !c.contractorId)} onClick={() => { const k = contractors.find((x) => String(x.id) === String(c.contractorId)); onAdd({ category: c.category, contractorId: c.category === 'CONTRACT' ? Number(c.contractorId) : null, contractor: k?.name ?? null, trade: c.trade.trim(), offerHeadcount: null, offerManDays: null, headcount: '0', manDays: '0', otHours: '0', reason: '' }); setC({ ...c, trade: '' }); }} data-testid="dpr-add-labour">{t('dpr.add')}</button>
     </details>
   );
 }
 function AddMaterial({ t, items, onAdd }) {
   const [id, setId] = useState('');
   return (
-    <details className="mdm-panel"><summary style={{ minHeight: 'var(--erp-target-min)' }}>{t('dpr.addMaterial')}</summary>
-      <Field label={t('dpr.item')} name="item"><select value={id} onChange={(e) => setId(e.target.value)} style={big}><option value="">—</option>{items.map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></Field>
-      <button type="button" className="btn" style={big} disabled={!id} onClick={() => { const x = items.find((i) => String(i.id) === id); onAdd({ itemId: x.id, item: `${x.code} ${x.name}`, uom: x.uom, waId: null, issueRef: null, offerQty: null, qty: '0', reason: '' }); setId(''); }}>{t('dpr.add')}</button>
+    <details className="mdm-panel"><summary className="st-summary">{t('dpr.addMaterial')}</summary>
+      <Field label={t('dpr.item')} name="item"><select value={id} onChange={(e) => setId(e.target.value)} className="st-big-input"><option value="">—</option>{items.map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></Field>
+      <button type="button" className="btn st-big-btn" disabled={!id} onClick={() => { const x = items.find((i) => String(i.id) === id); onAdd({ itemId: x.id, item: `${x.code} ${x.name}`, uom: x.uom, waId: null, issueRef: null, offerQty: null, qty: '0', reason: '' }); setId(''); }}>{t('dpr.add')}</button>
     </details>
   );
 }
 function AddEquipment({ t, onAdd }) {
   const [label, setLabel] = useState('');
   return (
-    <details className="mdm-panel"><summary style={{ minHeight: 'var(--erp-target-min)' }}>{t('dpr.addEquipment')}</summary>
-      <Field label={t('dpr.equipment')} name="equipment"><input value={label} onChange={(e) => setLabel(e.target.value)} style={big} maxLength={120} /></Field>
-      <button type="button" className="btn" style={big} disabled={label.trim().length < 2} onClick={() => { onAdd({ equipmentKey: null, label: label.trim(), logRef: null, offerHours: null, hoursWorked: '0', hoursIdle: '0', hoursBreakdown: '0', reason: '' }); setLabel(''); }}>{t('dpr.add')}</button>
+    <details className="mdm-panel"><summary className="st-summary">{t('dpr.addEquipment')}</summary>
+      <Field label={t('dpr.equipment')} name="equipment"><input value={label} onChange={(e) => setLabel(e.target.value)} className="st-big-input" maxLength={120} /></Field>
+      <button type="button" className="btn st-big-btn" disabled={label.trim().length < 2} onClick={() => { onAdd({ equipmentKey: null, label: label.trim(), logRef: null, offerHours: null, hoursWorked: '0', hoursIdle: '0', hoursBreakdown: '0', reason: '' }); setLabel(''); }}>{t('dpr.add')}</button>
     </details>
   );
 }
 function AddNote({ t, onAdd }) {
   const [type, setType] = useState('HINDRANCE');
   return (
-    <div className="actions-row"><label>{t('dpr.noteKind')}<select value={type} onChange={(e) => setType(e.target.value)} style={big} data-testid="dpr-note-kind">{NOTE_TYPES.filter((k) => k !== 'NEXT_DAY').map((k) => <option key={k} value={k}>{t(`dpr.n.${k}`)}</option>)}</select></label><button type="button" className="btn" style={big} onClick={() => onAdd({ type, text: '' })} data-testid="dpr-add-note">{t('dpr.addNote')}</button></div>
+    <div className="actions-row st-big"><label className="st-inline-label">{t('dpr.noteKind')}<select value={type} onChange={(e) => setType(e.target.value)} className="st-big-input" data-testid="dpr-note-kind">{NOTE_TYPES.filter((k) => k !== 'NEXT_DAY').map((k) => <option key={k} value={k}>{t(`dpr.n.${k}`)}</option>)}</select></label><button type="button" className="btn st-big-btn" onClick={() => onAdd({ type, text: '' })} data-testid="dpr-add-note">{t('dpr.addNote')}</button></div>
   );
 }

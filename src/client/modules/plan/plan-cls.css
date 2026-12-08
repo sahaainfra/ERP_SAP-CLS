@@ -51,3 +51,18 @@
 .pl-sw-summary { background: var(--erp-color-text-primary); block-size: 0.35rem; opacity: 0.75; }
 .pl-sw-datadate { background: transparent; block-size: 0; border-block-start: 0.125rem dashed var(--erp-color-status-warning-solid); }
 .pl-sw-today { background: var(--erp-color-status-info-solid); inline-size: 0.125rem; block-size: 0.8rem; }
+/* P381-P384: the delay's activity list scrolling in its own box, evidence rows, the summary and time-impact bars (a label, the bar, the figure in words), the month's days and the row actions. */
+.pl-scroll { max-block-size: 14rem; overflow-y: auto; }
+.pl-row { flex-direction: row; flex-wrap: wrap; gap: var(--erp-space-1) var(--erp-space-3); }
+.pl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--erp-space-2); }
+.pl-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--erp-space-2); }
+.pl-hbars { list-style: none; padding: 0; margin: 0 0 var(--erp-space-3); display: grid; gap: var(--erp-space-2); }
+.pl-hbars > li { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) auto; align-items: center; gap: var(--erp-space-2); }
+.pl-hbar { inline-size: 100%; }
+.pl-hbar-label { color: var(--erp-color-text-secondary); }
+.pl-bar-muted { background: var(--erp-color-text-muted); }
+.pl-days { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
+.pl-day { min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); display: grid; place-items: center; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); color: var(--erp-color-text-muted); }
+.pl-day.is-working { background: var(--erp-color-status-success-bg); color: var(--erp-color-status-success-fg); font-weight: 600; }
+.pl-row-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
+@media (max-width: 40rem) { .pl-hbars > li { grid-template-columns: minmax(0, 1fr) auto; } .pl-hbars .pl-hbar { grid-column: 1 / -1; grid-row: 2; } }

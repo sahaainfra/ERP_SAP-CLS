@@ -182,7 +182,7 @@ export default function GanttPage() {
             <div ref={scrollRef} className="pgt-scroll pl-gantt" data-no-cards="" data-testid="pgt-chart" aria-label={t('g.chart')} role="region" tabIndex={-1}>
               <div style={{ display: 'grid', gridTemplateColumns: `${leftW}px ${chartW}px`, width: leftW + chartW }}>
                 <div style={{ position: 'sticky', top: 0, left: 0, zIndex: 4, height: HEAD, display: 'flex', alignItems: 'flex-end', background: 'var(--erp-color-bg-surface-sunken)', borderBottom: '1px solid var(--erp-color-border-subtle)' }} aria-hidden="true">
-                  {shownCols.map((c) => <span key={c.key} style={{ width: c.w, padding: '0 6px 6px', fontWeight: 600, fontSize: '0.8rem', textAlign: c.num ? 'right' : 'left' }}>{t(`g.col.${c.key}`)}</span>)}
+                  {shownCols.map((c) => <span key={c.key} data-testid="pgt-col" style={{ width: c.w, padding: '0 6px 6px', fontWeight: 600, fontSize: '0.8rem', textAlign: c.num ? 'right' : 'left' }}>{t(`g.col.${c.key}`)}</span>)}
                 </div>
                 <div style={{ position: 'sticky', top: 0, zIndex: 3, height: HEAD, background: 'var(--erp-color-bg-surface-sunken)', borderBottom: '1px solid var(--erp-color-border-subtle)' }}><Timescale from={range.from} days={range.days} ppd={ppd} zoom={zoom} width={chartW} /></div>
                 <div style={{ position: 'sticky', left: 0, zIndex: 2, height: rows.length * ROW, background: 'var(--erp-color-bg-surface)', borderRight: '1px solid var(--erp-color-border-subtle)' }}>

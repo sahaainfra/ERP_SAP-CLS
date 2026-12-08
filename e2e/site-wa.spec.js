@@ -30,6 +30,7 @@ const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // P386-P390: submit, approve, close and issue are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
   await page.goto(path);
   return { page, context };
@@ -76,7 +77,7 @@ test('AC-01 a daily plan raises a WA, approved on the phone; stores and DPR book
   await page.getByTestId('dp-date').fill(DAY); await page.getByTestId('dp-from-WEEKLY').check(); await page.getByTestId('dp-create').click();
   await expect(page.getByTestId('dp-object')).toHaveAttribute('data-status', 'DRAFT'); await expect(page.getByTestId('dp-line')).toHaveCount(1); await expect(page.getByTestId('dp-qty')).toHaveValue('10');
   await shot(page, '01-daily-plan', info);
-  page.once('dialog', (d) => d.accept()); await page.getByTestId('dp-issue').click();
+  await page.getByTestId('dp-issue').click();
   await expect(page.getByTestId('dp-object')).toHaveAttribute('data-status', 'ISSUED'); const waLink = page.getByTestId('dp-line').getByRole('link'); await expect(waLink).toHaveText(/^WA/);
   await waLink.click(); await expect(page.getByTestId('wa-object')).toHaveAttribute('data-status', 'DRAFT');
   await expect(page.locator('[data-testid="wa-check"][data-code="PLAN"]')).toHaveAttribute('data-result', 'PASS'); await expect(page.getByTestId('wa-resource')).toHaveCount(2);
