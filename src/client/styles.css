@@ -804,7 +804,7 @@ kbd { font: var(--erp-type-caption); border: 1px solid var(--erp-color-border-co
 }
 
 /* dashboards and widgets (part 03.07) */
-.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll { overflow-x: auto; max-width: 100%; position: relative; } /* a visually hidden header label stays inside the scroll box */
 .dash-filters { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); align-items: flex-end; margin: var(--erp-space-4) 0; }
 .dash-filters label, .dash-add, .dd-pick label, .dd-request label { display: flex; flex-direction: column; gap: var(--erp-space-1); font: var(--erp-type-label); }
 .dash-filters select, .dash-filters input { min-height: 36px; max-width: 100%; }

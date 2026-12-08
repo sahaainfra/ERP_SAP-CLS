@@ -29,3 +29,8 @@
 .eg-scurve { width: 100%; height: auto; max-height: 18rem; }
 .eg-key-planned { color: var(--erp-color-status-info-fg); }
 .eg-key-actual { color: var(--erp-color-status-success-fg); }
+/* P351-P355: the letter thread a list indented by its depth, each line 44 px; the time bars' tiles and table. */
+.eg-thread { list-style: none; padding: 0; margin: 0; }
+.eg-thread-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-1); min-height: var(--erp-target-min); padding-inline-start: calc(var(--eg-depth, 0) * var(--erp-space-4)); }
+.eg-thread-item[aria-current] { font-weight: 600; }
+.eg-tpl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--erp-space-2); }

@@ -28,6 +28,7 @@ const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
   const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // P351-P370: sending, deleting, generating and recording are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
   await page.goto(path);
   return { page, context };
@@ -138,8 +139,9 @@ test('AC-01 generate from the baseline, adjust, phase, approve and revise, in th
   await expect(r.page.getByTestId('bd-add')).toHaveCount(0);
   await shot(r.page, 'approved', info);
   // a revision is version 2; the approved original stays
-  r.page.once('dialog', (d) => d.accept('Client variation VO-3 adds a basement'));
   await r.page.getByTestId('bd-amend').click();
+  await r.page.getByTestId('bd-reason').fill('Client variation VO-3 adds a basement'); // P357: the reason is asked on the page
+  await r.page.getByTestId('bd-reason-go').click();
   await expect(r.page.getByTestId('budget')).toHaveAttribute('data-version', '2');
   await expect(r.page.getByTestId('budget')).toHaveAttribute('data-status', 'DRAFT');
   await r.page.getByRole('tab', { name: 'Versions and history' }).click();

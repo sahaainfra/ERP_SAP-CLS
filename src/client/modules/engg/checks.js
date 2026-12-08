@@ -125,3 +125,34 @@ export function checkVdr(f) {
   if (!DAY.test(String(f.dueDate ?? ''))) out.dueDate = 'date';
   return out;
 }
+// P351-P355: what the correspondence API refuses (validators.js, part 11.05), said on the page before anything is sent.
+/** A letter registered or drafted: the project (when new), the other party (2 to 160), a subject of 3 to 300, the letter date and the reply date when given. */
+export function checkLetter(f, withProject = true) {
+  const out = {};
+  if (withProject && blank(f.projectId)) out.projectId = 'project';
+  if (len(f.party) < 2 || len(f.party) > 160) out.party = 'party';
+  if (len(f.subject) < 3 || len(f.subject) > 300) out.subject = 'subject300';
+  if (Object.hasOwn(f, 'letterDate') && !DAY.test(String(f.letterDate ?? ''))) out.letterDate = 'date';
+  if (!blank(f.responseDue) && !DAY.test(f.responseDue)) out.responseDue = 'date';
+  return out;
+}
+/** A letter's subject and reply date edited. */
+export function checkLetterEdit(f) {
+  const out = {};
+  if (len(f.subject) < 3 || len(f.subject) > 300) out.subject = 'subject300';
+  if (!blank(f.responseDue) && !DAY.test(f.responseDue)) out.responseDue = 'date';
+  return out;
+}
+/** The acknowledgement of an issued letter: who acknowledged it (2 to 160). */
+export function checkAck(f) {
+  return len(f.ackBy) < 2 || len(f.ackBy) > 160 ? { ackBy: 'ackBy' } : {};
+}
+/** A time bar: the project, what must be notified (5 to 500), the event date and the limit in whole days (1 to 1000). */
+export function checkTimeBar(f) {
+  const out = {};
+  if (blank(f.projectId)) out.projectId = 'project';
+  if (len(f.description) < 5 || len(f.description) > 500) out.description = 'tbDescription';
+  if (!DAY.test(String(f.eventDate ?? ''))) out.eventDate = 'date';
+  if (!whole(f.limitDays, 1, 1000)) out.limitDays = 'limitDays';
+  return out;
+}

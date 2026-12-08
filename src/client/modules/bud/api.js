@@ -41,6 +41,20 @@ export const cc = {
   alerts: async (projectId) => (await api.get(`/bud/cost-alerts?projectId=${projectId}`)).data,
   acknowledge: async (id, b) => (await api.post(`/bud/cost-alerts/${id}/acknowledge`, b, idem())).data,
 };
+/** P356-P367: a file of the budget API (a print or an export) fetched with what went wrong said in the person's language and a reference for support; `open` shows it in a new tab. */
+export async function fetchBudFile(path, { open = false, name = 'download', t }) {
+  const { ApiError, authHeaders } = await import('../../platform/api/index.js');
+  const win = open ? window.open('', '_blank') : null;
+  let res;
+  try { res = await fetch(`/api/v1/bud${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } }); } catch { win?.close(); throw new ApiError({ status: 0, code: 'OFFLINE', message: t('cls.offline') }); }
+  if (!res.ok) { win?.close(); const e = await res.json().catch(() => null); throw new ApiError({ status: res.status, code: e?.error?.code ?? 'ERROR', message: e?.error?.message ?? t('cls.answered', { status: res.status }), correlationId: e?.error?.correlationId ?? null }); }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) { win.location.href = url; return null; }
+  const file = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? name;
+  Object.assign(document.createElement('a'), { href: url, download: file }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return file;
+}
 export async function download(path, name) {
   const { authHeaders } = await import('../../platform/api/index.js');
   const res = await fetch(`/api/v1/bud${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status));

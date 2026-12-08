@@ -1,0 +1,21 @@
+/* P356-P367: the project and department budget pages. Tokens only: the share bars drawn from a percentage (--bd-pct), the bar column wide enough to read, the change grid's inputs a steady width, the
+   department grid's account column and month cells, the pool and share pickers 44 px, the S-curve scaled with the screen. */
+.bd-bar { display: inline-block; inline-size: 100%; min-inline-size: 4rem; block-size: 0.6rem; background: var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); overflow: hidden; vertical-align: middle; }
+.bd-bar-fill { display: block; block-size: 100%; inline-size: calc(var(--bd-pct, 0) * 1%); background: var(--erp-color-status-info-solid); }
+.bd-bar-up { background: var(--erp-color-status-success-solid); }
+.bd-bar-down { background: var(--erp-color-status-error-solid); }
+.bd-bar-cell { min-inline-size: 6rem; }
+.bd-delta { max-inline-size: 9rem; min-height: var(--erp-target-min); }
+.bd-acct { min-inline-size: 14rem; }
+.bd-acct > :is(select, input) { display: block; inline-size: 100%; min-height: var(--erp-target-min); margin-block-end: var(--erp-space-1); }
+.bd-cell { min-inline-size: 5.5rem; min-height: var(--erp-target-min); }
+.bd-chart { margin: 0; }
+.bd-chart svg { inline-size: 100%; block-size: auto; max-block-size: 16rem; }
+.bd-pick { border: 0; padding: 0; margin: var(--erp-space-2) 0; display: flex; flex-wrap: wrap; gap: var(--erp-space-1) var(--erp-space-4); }
+.bd-pick > legend { font-weight: 600; margin-block-end: var(--erp-space-1); }
+.bd-pick label { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.bd-pick input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }
+.bd-row-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
+.bd-params :is(select, input:not([type=checkbox])) { min-height: var(--erp-target-min); }
+.bd-check { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.bd-check input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }

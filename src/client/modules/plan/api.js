@@ -132,6 +132,19 @@ export async function download(path, name) {
   const res = await fetch(`/api/v1/plan${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status));
   const url = URL.createObjectURL(await res.blob()); const a = document.createElement('a'); a.href = url; a.download = name; a.click();
 }
+/** P368-P370: a file of the planning API (a print) fetched with what went wrong said in the person's language and a reference for support; `open` shows it in a new tab. */
+export async function fetchPlanFile(path, { open = false, name = 'download', t }) {
+  const { ApiError } = await import('../../platform/api/index.js');
+  const win = open ? window.open('', '_blank') : null;
+  let res;
+  try { res = await fetch(`/api/v1/plan${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } }); } catch { win?.close(); throw new ApiError({ status: 0, code: 'OFFLINE', message: t('cls.offline') }); }
+  if (!res.ok) { win?.close(); const e = await res.json().catch(() => null); throw new ApiError({ status: res.status, code: e?.error?.code ?? 'ERROR', message: e?.error?.message ?? t('cls.answered', { status: res.status }), correlationId: e?.error?.correlationId ?? null }); }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) { win.location.href = url; return null; }
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return name;
+}
 export async function openPrint(path) {
   const w = window.open('', '_blank');
   const res = await fetch(`/api/v1/plan${path}`, { headers: authHeaders() }); if (!res.ok) { w?.close(); throw new Error(String(res.status)); }
