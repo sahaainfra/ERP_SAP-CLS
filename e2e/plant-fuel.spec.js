@@ -18,7 +18,7 @@ async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
 const open = async (browser, info, c, roles, user, path) => {
-  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
+  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage(); page.on('dialog', (d) => d.accept());
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -58,7 +58,7 @@ test('Plant fuel: the issue entered on the phone, flagged above the norm, verifi
   const sk = await open(browser, info, c, 'SK', s.u('sk'), '/plant/fuel-issue'); const p = sk.page; const errors = watch(p);
   await expect(p.getByTestId('plant-fuel-issue')).toBeVisible(); await p.getByTestId('fi-tankId').selectOption(String(tank.id)); await p.getByTestId('fi-equipmentId').selectOption(String(s.eq)); await expect(p.getByTestId('fi-machine')).toContainText('200'); await expect(p.getByTestId('fi-meterReading')).toHaveValue('1000');
   await p.getByTestId('fi-meterReading').fill('1010'); await p.getByTestId('fi-litres').fill('150'); await p.getByTestId('fi-receivedBy').fill('Operator Ram'); await noOverflow(p); await shot(p, '1-issue', info); await p.getByTestId('fi-save').click(); await expect(p.getByTestId('fi-review')).toBeVisible(); await expect(p.getByTestId('fi-calc')).toContainText('15');
-  await expect(p.getByTestId('fi-send')).toBeDisabled(); await p.getByTestId('fi-photo').setInputFiles({ name: 'meter.png', mimeType: 'image/png', buffer: PNG }); await expect(p.getByTestId('fi-note')).toContainText('photograph'); await p.getByTestId('fi-send').click();
+  await p.getByTestId('fi-send').click(); await expect(p.getByTestId('fi-error')).toContainText('photograph'); await p.getByTestId('fi-photo').setInputFiles({ name: 'meter.png', mimeType: 'image/png', buffer: PNG }); await expect(p.getByTestId('fi-note')).toContainText('photograph'); await p.getByTestId('fi-send').click();
   await expect(p.getByTestId('fi-object')).toHaveAttribute('data-status', 'SUBMITTED'); await expect(p.getByTestId('fis-flags')).toContainText('above the norm'); const url = p.url().replace(/^https?:\/\/[^/]+/, ''); await noOverflow(p); await shot(p, '2-issue-flagged', info);
   // the plant supervisor verifies
   const su = await open(browser, info, c, 'PMSUP', s.u('su1'), url); await expect(su.page.getByTestId('fis-decide')).toBeVisible(); await su.page.getByTestId('fis-approve').click(); await expect(su.page.getByTestId('fis-note')).toBeVisible(); await expect(su.page.getByTestId('fi-object')).toHaveAttribute('data-status', 'APPROVED'); await su.context.close();

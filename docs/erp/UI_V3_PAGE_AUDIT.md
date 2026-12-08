@@ -12,17 +12,17 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 465 |
-| Migrated (partly) | 216 |
+| Migrated | 469 |
+| Migrated (partly) | 212 |
 | Exception | 75 |
 
 | Pattern | Pages |
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 346 |
+| Form | 347 |
 | Overview page | 49 |
-| Report | 122 |
+| Report | 121 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -595,16 +595,16 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/plant/equipment/new` | New Equipment | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/requisitions` | Equipment Requisitions | plant | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/requisitions/new` | New Equipment Requisition | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plant/allocations` | Equipment Allocations | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plant/allocations/new` | New Allocation | plant | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plant/gantt` | Equipment Availability Gantt | plant | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plant/allocations` | Equipment Allocations | plant | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plant/allocations/new` | New Allocation | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plant/gantt` | Equipment Availability Gantt | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/log-entry` | Daily Equipment Log | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plant/logs` | Equipment Log Books | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plant/logs` | Equipment Log Books | plant | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/log-verification` | Log Verification | plant | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/plant/utilisation` | Utilisation and Availability | plant | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plant/utilisation` | Utilisation and Availability | plant | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-issue` | Fuel Issue | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-dip` | Tank Dip Entry | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plant/fuel-issues` | Fuel Issues | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plant/fuel-issues` | Fuel Issues | plant | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-tanks` | Fuel Stores | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-reports` | Fuel Reports | plant | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-anomalies` | Fuel Anomalies | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |

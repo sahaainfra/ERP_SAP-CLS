@@ -81,3 +81,151 @@ export function checkHire(h, { open = 1000 } = {}) {
   if (len(h.reason) < 5) out.reason = 'reason5'; else if (len(h.reason) > 500) out.reason = 'text500';
   return out;
 }
+
+// P491-P500: allocations and their movements (alloc.js acheck, mobilise, arrive, demobilise, transfer; validators parseAlloc*, parseMobilise, parseArrive, parseDemobilise, parseTransfer, parseAssign), daily logs (logs.js derive
+// and submit, parseLog*), fuel issues and dips (fuel.js issue derive and submit, dip; parseFuelIssue*, parseDipRecord). Meters only go forward; a correction of a verified record is the amend of an authorised person on the record.
+const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+/** Required: a number of zero or more with at most 3 decimals (meters, hours, litres). */
+const need3 = (x, max = 1e9) => !blank(x) && amount(x, 3, max);
+const lateDay = (v, today) => Boolean(today) && realDay(v) && v > today;
+
+/** A period of days (reports, the calendar): real days with the end not before the start, and with `maxDays` no longer than that. */
+export function checkPeriod({ from, to }, { maxDays = 0 } = {}) {
+  const out = {};
+  if (!realDay(from)) out.from = 'date';
+  if (!realDay(to)) out.to = 'date';
+  if (!out.from && !out.to && to < from) out.to = 'toBeforeFrom';
+  else if (!out.from && !out.to && maxDays && (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000 > maxDays) out.to = `period${maxDays}`;
+  return out;
+}
+
+/** An allocation: the project, the machine, real dates in order, a site only with its project, the internal rate in rupees. */
+export function checkAllocation(f) {
+  const out = {};
+  if (!f.projectId) out.projectId = 'project';
+  if (f.siteId && !f.projectId) out.siteId = 'siteNeedsProject';
+  if (!f.equipmentId) out.equipmentId = 'machine';
+  if (!realDay(f.fromDate)) out.fromDate = 'date';
+  if (!realDay(f.toDate)) out.toDate = 'date';
+  if (!out.fromDate && !out.toDate && f.toDate < f.fromDate) out.toDate = 'toBeforeFrom';
+  if (!amount(f.internalRate, 2, 1e11)) out.internalRate = 'money';
+  return out;
+}
+
+/** Sending a machine: the transport lengths, the meter at departure (blank or 3 decimals) and a day that has come. */
+export function checkMobilise(f, { today } = {}) {
+  const out = {};
+  longer(f, out, { vehicleNo: 20, trailerNo: 20, driverName: 80, gatePassNo: 40 });
+  if (!amount(f.dispatchMeter, 3, 1e9)) out.dispatchMeter = 'qty3';
+  if (!realDay(f.dispatchedOn)) out.dispatchedOn = 'date'; else if (lateDay(f.dispatchedOn, today)) out.dispatchedOn = 'notFuture';
+  return out;
+}
+
+/** The arrival: the meter (never below the reading at departure), a day not before the machine left and not to come, the checklist notes up to 300. */
+export function checkArrive(f, { dispatchMeter = null, dispatchedOn = null, today } = {}) {
+  const out = {};
+  if (blank(f.arrivalMeter)) out.arrivalMeter = 'meterNeeded'; else if (!need3(f.arrivalMeter)) out.arrivalMeter = 'qty3'; else if (dispatchMeter != null && Number(f.arrivalMeter) < dispatchMeter) out.arrivalMeter = 'meterBack';
+  if (!realDay(f.arrivedOn)) out.arrivedOn = 'date'; else if (lateDay(f.arrivedOn, today)) out.arrivedOn = 'notFuture'; else if (dispatchedOn && f.arrivedOn < dispatchedOn) out.arrivedOn = 'beforeLeft';
+  for (const [code, line] of Object.entries(f.checklist ?? {})) if (len(line.note) > 300) out[`checklist.${code}`] = 'text300';
+  return out;
+}
+
+/** The departure: the meter (never below the reading on arrival), a day not before the arrival and not to come, a note up to 300. */
+export function checkDemobilise(f, { arrivalMeter = null, arrivedOn = null, today } = {}) {
+  const out = {};
+  if (blank(f.departureMeter)) out.departureMeter = 'meterNeeded'; else if (!need3(f.departureMeter)) out.departureMeter = 'qty3'; else if (arrivalMeter != null && Number(f.departureMeter) < arrivalMeter) out.departureMeter = 'meterBack';
+  if (!realDay(f.departedOn)) out.departedOn = 'date'; else if (lateDay(f.departedOn, today)) out.departedOn = 'notFuture'; else if (arrivedOn && f.departedOn < arrivedOn) out.departedOn = 'beforeArrived';
+  if (len(f.note) > 300) out.note = 'text300';
+  return out;
+}
+
+/** A transfer: the project it goes to (another project or site than now), a real day, and why in 5 to 300 characters. */
+export function checkTransfer(f, { projectId = null, siteId = null } = {}) {
+  const out = {};
+  if (!f.toProjectId) out.toProjectId = 'project';
+  else if (String(f.toProjectId) === String(projectId ?? '') && String(f.toSiteId || '') === String(siteId ?? '')) out.toSiteId = 'samePlace';
+  if (!blank(f.onDate) && !realDay(f.onDate)) out.onDate = 'date';
+  if (len(f.reason) < 5) out.reason = 'reason5'; else if (len(f.reason) > 300) out.reason = 'text300';
+  return out;
+}
+
+/** An operator for the machine: the person and real dates in order. */
+export function checkOperator(f) {
+  const out = {};
+  if (!f.pick) out.personId = 'operator';
+  if (!realDay(f.fromDate)) out.fromDate = 'date';
+  if (!realDay(f.toDate)) out.toDate = 'date';
+  if (!out.fromDate && !out.toDate && f.toDate < f.fromDate) out.toDate = 'toBeforeFrom';
+  return out;
+}
+
+/** A daily log: the machine and a day that has come; both meters, the end not below the start; the hours (3 decimals) adding up to more than nothing and no more than a shift; why the machine was idle;
+ *  the unit of work done; the operator of a machine that needs one; the text lengths. */
+export function checkLog(f, { today, shiftHours = 24, needsOperator = false } = {}) {
+  const out = {};
+  if (!f.equipmentId) out.equipmentId = 'machine';
+  if (!realDay(f.logDate)) out.logDate = 'date'; else if (lateDay(f.logDate, today)) out.logDate = 'notFuture';
+  if (blank(f.startMeter)) out.startMeter = 'meterNeeded'; else if (!need3(f.startMeter)) out.startMeter = 'qty3';
+  if (blank(f.endMeter)) out.endMeter = 'meterNeeded'; else if (!need3(f.endMeter)) out.endMeter = 'qty3';
+  if (!out.startMeter && !out.endMeter && Number(f.endMeter) < Number(f.startMeter)) out.endMeter = 'endBelowStart';
+  const hrs = ['workingHrs', 'idleHrs', 'breakdownHrs']; for (const k of hrs) if (!amount(f[k], 3, 100000)) out[k] = 'qty3';
+  const total = hrs.reduce((s, k) => s + (Number(f[k]) || 0), 0);
+  if (!out.workingHrs) { if (total === 0) out.workingHrs = 'hoursNeeded'; else if (total > shiftHours + 1e-9) out.workingHrs = 'shiftTooLong'; }
+  if (Number(f.idleHrs) > 0 && !f.idleReason) out.idleReason = 'idleReason';
+  for (const k of ['workQty', 'fuelLitres']) if (!amount(f[k], 3, 100000)) out[k] = 'qty3';
+  if (Number(f.workQty) > 0 && blank(f.workUom)) out.workUom = 'workUom';
+  if (needsOperator && !f.operator) out.operator = 'operatorNeeded';
+  longer(f, out, { workUom: 20, fuelRef: 60, remarks: 300 });
+  return out;
+}
+
+/** Sending a log: a flagged reading is explained (5 to 300), the photograph of the meter when the company asks for it, and the vendor's signature on hired equipment. */
+export function checkLogSend({ flags = 0, note = '', requirePhoto = false, photo = false, hire = false, signed = false }) {
+  const out = {};
+  if (flags > 0 && len(note) < 5) out.anomalyNote = 'explainFlag'; else if (len(note) > 300) out.anomalyNote = 'text300';
+  if (requirePhoto && !photo) out.meterPhoto = 'meterPhoto';
+  if (hire && !signed) out.vendorSignature = 'vendorSign';
+  return out;
+}
+
+/** A fuel issue: the tank and the machine; a date and time that has come; a meter that never goes back (an unchanged one says why); litres more than zero, within the machine's tank and what the tank holds;
+ *  the text lengths. */
+export function checkFuelIssue(f, { now, lastMeter = null, capacity = 0, inTank = null } = {}) {
+  const out = {};
+  if (!f.tankId) out.tankId = 'tank';
+  if (!f.equipmentId) out.equipmentId = 'machine';
+  if (!STAMP.test(String(f.issueAt ?? '')) || !realDay(String(f.issueAt).slice(0, 10))) out.issueAt = 'stamp'; else if (now && String(f.issueAt).slice(0, 10) > String(now).slice(0, 10)) out.issueAt = 'notFuture';
+  if (blank(f.meterReading)) out.meterReading = 'meterNeeded'; else if (!need3(f.meterReading, 1e7)) out.meterReading = 'qty3';
+  else if (lastMeter != null && Number(f.meterReading) < lastMeter) out.meterReading = 'meterBack';
+  else if (lastMeter != null && Number(f.meterReading) === lastMeter && blank(f.noAdvanceReason)) out.noAdvanceReason = 'noAdvance';
+  if (blank(f.litres) || !(Number(f.litres) > 0)) out.litres = 'litres'; else if (!need3(f.litres, 1e7)) out.litres = 'qty3';
+  else if (capacity > 0 && Number(f.litres) > capacity) out.litres = 'overTank'; else if (inTank != null && Number(f.litres) > inTank) out.litres = 'tankShort';
+  longer(f, out, { noAdvanceReason: 200, receivedBy: 80 });
+  return out;
+}
+
+/** Sending a fuel issue for verification: the photograph of the meter and the pump, and who received the fuel. */
+export function checkFuelSend({ photo = false, receivedBy = '' }) {
+  const out = {};
+  if (!photo) out.photo = 'pumpPhoto';
+  if (blank(receivedBy)) out.receivedBy = 'receivedBy';
+  return out;
+}
+
+/** A tank dip: the tank; a day that has come and not before the tank opened; the litres (3 decimals) up to the capacity; a note up to 300. */
+export function checkDip(f, { today, capacity = 0, openingDate = null } = {}) {
+  const out = {};
+  if (!f.tankId) out.tankId = 'tank';
+  if (!realDay(f.dipDate)) out.dipDate = 'date'; else if (lateDay(f.dipDate, today)) out.dipDate = 'notFuture'; else if (openingDate && f.dipDate < openingDate) out.dipDate = 'beforeOpening';
+  if (blank(f.dipLitres)) out.dipLitres = 'litresNeeded'; else if (!need3(f.dipLitres, 1e7)) out.dipLitres = 'qty3'; else if (capacity > 0 && Number(f.dipLitres) > capacity) out.dipLitres = 'overCapacity';
+  if (len(f.note) > 300) out.note = 'text300';
+  return out;
+}
+
+/** A breakdown report: the machine and what happened in 5 to 500 characters. */
+export function checkBreakdown(f) {
+  const out = {};
+  if (!f.equipmentId) out.equipmentId = 'machine';
+  if (len(f.description) < 5) out.description = 'happened5'; else if (len(f.description) > 500) out.description = 'text500';
+  return out;
+}

@@ -9,3 +9,29 @@
 .pl-list { margin: 0; padding-inline-start: var(--erp-space-5); }
 .pl-list > li { overflow-wrap: anywhere; }
 .pl-tile { display: grid; gap: var(--erp-space-2); align-content: start; }
+
+/* P491-P500: the availability calendar (a lane per machine; bars keep 44 px of height so a finger can take them; positions are worked out by the page), its legend, and the totals of a report. */
+.pl-legend { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); list-style: none; margin: 0; padding: 0; }
+.pl-swatch { display: inline-block; inline-size: var(--erp-space-4); block-size: var(--erp-space-4); border-radius: var(--erp-radius-sm); margin-inline-end: var(--erp-space-1); vertical-align: middle; }
+.pl-st-DRAFT { background: var(--erp-color-status-neutral-solid); }
+.pl-gantt-bar.pl-st-DRAFT { background: var(--erp-color-status-neutral-bg); color: var(--erp-color-status-neutral-fg); border-inline-start: 0.25rem solid var(--erp-color-status-neutral-solid); }
+.pl-st-RETURNED { background: var(--erp-color-status-warning-solid); }
+.pl-gantt-bar.pl-st-RETURNED { background: var(--erp-color-status-warning-bg); color: var(--erp-color-status-warning-fg); border-inline-start: 0.25rem solid var(--erp-color-status-warning-solid); }
+.pl-st-SUBMITTED { background: var(--erp-color-status-info-solid); }
+.pl-gantt-bar.pl-st-SUBMITTED { background: var(--erp-color-status-info-bg); color: var(--erp-color-status-info-fg); border-inline-start: 0.25rem solid var(--erp-color-status-info-solid); }
+.pl-st-APPROVED { background: var(--erp-color-status-success-solid); }
+.pl-gantt-bar.pl-st-APPROVED { background: var(--erp-color-status-success-bg); color: var(--erp-color-status-success-fg); border-inline-start: 0.25rem solid var(--erp-color-status-success-solid); }
+.pl-gantt { overflow-x: auto; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); }
+.pl-gantt-inner { position: relative; }
+.pl-gantt-head { display: flex; position: sticky; inset-block-start: 0; background: var(--erp-color-bg-surface); z-index: 2; }
+.pl-gantt-name { inline-size: 9.5rem; flex: none; padding: var(--erp-space-2); overflow-wrap: anywhere; }
+.pl-gantt-ticks { position: relative; block-size: var(--erp-space-6); }
+.pl-gantt-tick { position: absolute; inset-block-start: var(--erp-space-1); white-space: nowrap; }
+.pl-gantt-row { display: flex; border-block-start: 1px solid var(--erp-color-border-subtle); }
+.pl-gantt-lane { position: relative; block-size: 3.5rem; }
+.pl-gantt-today { position: absolute; inset-block: 0; inline-size: 0.125rem; background: var(--erp-color-status-error-solid); }
+.pl-gantt-expiry { position: absolute; inset-block-end: 0; color: var(--erp-color-status-error-solid); }
+.pl-gantt-bar { position: absolute; inset-block-start: var(--erp-space-1); block-size: var(--erp-target-min); min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); border: 0; border-radius: var(--erp-radius-sm); font-size: var(--erp-font-size-caption); overflow: hidden; white-space: nowrap; padding: 0 var(--erp-space-1); text-align: start; cursor: pointer; }
+.pl-gantt-bar[data-editable='true'] { cursor: grab; touch-action: none; }
+.pl-gantt-bar.is-picked { outline: 0.125rem solid var(--erp-color-text-primary); outline-offset: 1px; }
+.pl-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--erp-space-3); }
