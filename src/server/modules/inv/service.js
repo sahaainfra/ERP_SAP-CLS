@@ -158,7 +158,7 @@ export function createInvService({ db, base }) {
   const balances = {
     list(actor, query) {
       const sc = storeScope(actor, 'inv.stock.view');
-      const rows = runList(db, balanceList, parseListRequest(balanceList, query), { select: 'x.*', scopeSql: sc.sql, params: sc.params, tieBreaker: 'x.id', map: (x) => { const m = balanceMap(actor)(x); return { id: x.id, itemCode: m.item.code, item: m.item.name, uom: m.item.base_uom, store: m.store.code, bin: m.bin, batch: m.batch, project: m.owner, onHand: m.onHand, reserved: m.reserved, inspection: m.inspection, inTransit: m.inTransit, available: m.available, avgRate: m.avgRate, value: m.value }; } });
+      const rows = runList(db, balanceList, parseListRequest(balanceList, query), { select: 'x.*', scopeSql: sc.sql, params: sc.params, tieBreaker: 'x.id', map: (x) => { const m = balanceMap(actor)(x); return { id: x.id, itemId: x.item_id, storeId: x.store_id, itemCode: m.item.code, item: m.item.name, uom: m.item.base_uom, store: m.store.code, bin: m.bin, batch: m.batch, project: m.owner, onHand: m.onHand, reserved: m.reserved, inspection: m.inspection, inTransit: m.inTransit, available: m.available, avgRate: m.avgRate, value: m.value }; } });
       return rows;
     },
     exportSource(actor, req) { need(actor, 'inv.stock.export', 'export stock balances'); return balances.list(actor, { ...req, page: 1, pageSize: 100 }); },

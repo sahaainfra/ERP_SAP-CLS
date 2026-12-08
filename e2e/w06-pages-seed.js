@@ -523,3 +523,66 @@ export async function procVendorsSeed(request, code) {
   await api(request, c, 'PROCMGR', U('mgr'), 'post', '/proc/vendor-scorecards/compute', { partnerId: v1, period });
   return { c, U, code, T, pid, pid2, cat, cat2, cement, v1, v2, po, poNo: `${T}/PO/1`, poLine, insp: insp.id, inspNo: insp.docNo, insp2: insp2.id, insp2No: insp2.docNo, sh: sh.id, shNo: sh.docNo, sh2: sh2.id, sh2No: sh2.docNo, pq: pq.id, pqNo: pq.docNo, pq2: pq2.id, pq2No: pq2.docNo, period };
 }
+
+/** P441-P450: the procurement reports (spend, cycle time, compliance) and the stores pages (dashboard, stores and bins, balances, ledger, valuation, adjustments, posting).
+ * Projects Tower X (one site) and Tower Y (nothing bought, no store); categories Cement and Steel; vendors Ambuja Traders and Birla Dealers.
+ * Procurement: a requisition approved 20 days ago and an emergency one approved 5 days ago (Tower X); a direct order of 1,000 bags of cement (₹4,00,000) to Ambuja approved 10 days ago against the
+ * first requisition (a cycle of 10 days); an order of 2 MT of steel (₹1,50,000) to Birla from a comparative statement approved 3 days ago; two statements approved, one not the lowest quote.
+ * Stores: the site store X-SS of Tower X (approved by a second store manager, a bin A-01 added) and the central warehouse CW-1 (common pool); cement received 100 bags at ₹400 and 100 at ₹420 and
+ * 50 issued (150 bags, ₹61,500 at the weighted average, below its reorder level of 500); steel 10 MT at ₹60,000 in CW-1 (₹6,00,000); 20 bags of cement reserved; an adjustment of −3 bags in draft
+ * and one of −2 bags sent for approval. */
+export async function storesReportsSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase();
+  const db = open();
+  for (const [k, roles, name] of [['mgr', ['PROCMGR'], 'Meena Procurement'], ['ic', ['PROCIC'], 'Iqbal Buyer'], ['sm1', ['STOREMGR'], 'Sunil Stores'], ['sm2', ['STOREMGR'], 'Shobha Stores'], ['sk', ['SK'], 'Sanjay Keeper'], ['bd', ['BD'], 'Bharat Business'], ['pm', ['PM'], 'Manoj Manager']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower X', 'BUILDING', 'ACTIVE')").run(c, `${T}-X`).lastInsertRowid);
+  db.prepare("INSERT INTO proj_projects (company_id, project_id, pm_user, created_by) VALUES (?, ?, ?, 'e2e')").run(c, pid, U('pm'));
+  const pid2 = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower Y', 'BUILDING', 'ACTIVE')").run(c, `${T}-Y`).lastInsertRowid);
+  db.prepare("INSERT INTO proj_projects (company_id, project_id, pm_user, created_by) VALUES (?, ?, ?, 'e2e')").run(c, pid2, U('pm'));
+  const s1 = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower X site', 'ACTIVE')").run(c, pid, `${T}-S1`).lastInsertRowid);
+  const cat = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'CEMENT', 'Cement', 'CMT', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const cat2 = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'STEEL', 'Steel', 'STL', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const cement = Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked, reorder_level, standard_amount) VALUES (?, ?, 'Cement OPC 53', 'MATERIAL', ?, 'bag', '2026-01-01', 'ACTIVE', 1, 500000, 40000)").run(c, `${T}-CEM`, cat).lastInsertRowid);
+  const steel = Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked, reorder_level, standard_amount) VALUES (?, ?, 'TMT bar 12 mm', 'MATERIAL', ?, 'MT', '2026-01-01', 'ACTIVE', 1, 0, 7500000)").run(c, `${T}-STL`, cat2).lastInsertRowid);
+  const vendor = (pc, name) => { const id = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, ?, 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'e2e')").run(c, `${T}-${pc}`, name, name).lastInsertRowid);
+    db.prepare("INSERT INTO mdm_partner_roles (company_id, partner_id, partner_role, categories_json, regions_json, created_by) VALUES (?, ?, 'VENDOR', '[]', '[]', 'e2e')").run(c, id); return id; };
+  const v1 = vendor('V1', 'Ambuja Traders'); const v2 = vendor('V2', 'Birla Dealers');
+  const at = (n) => `${day(n)}T05:00:00.000Z`;
+  const pr = Number(db.prepare("INSERT INTO proc_requisitions (company_id, doc_no, doc_date, org_project_id, pr_site_id, pr_source, requested_by, required_by, status, total_amount, approved_at, created_by) VALUES (?, ?, ?, ?, ?, 'DIRECT', ?, ?, 'APPROVED', 40000000, ?, 'e2e')").run(c, `${T}/PR/1`, day(-21), pid, s1, U('ic'), day(30), at(-20)).lastInsertRowid);
+  const prLine = Number(db.prepare("INSERT INTO proc_pr_lines (company_id, pr_id, line_no, item_id, qty, uom, est_rate, est_amount, valued_from, required_by, delivery_site_id, balance_qty, created_by) VALUES (?, ?, 1, ?, 1000000, 'bag', 40000, 40000000, 'MANUAL', ?, ?, 0, 'e2e')").run(c, pr, cement, day(30), s1).lastInsertRowid);
+  const em = Number(db.prepare("INSERT INTO proc_requisitions (company_id, doc_no, doc_date, org_project_id, pr_site_id, pr_source, requested_by, required_by, status, total_amount, approved_at, is_emergency, emergency_reason, created_by) VALUES (?, ?, ?, ?, ?, 'DIRECT', ?, ?, 'APPROVED', 15000000, ?, 1, 'Slab pour held for want of steel', 'e2e')").run(c, `${T}/PR/2`, day(-5), pid, s1, U('ic'), day(2), at(-5)).lastInsertRowid);
+  db.prepare("INSERT INTO proc_pr_lines (company_id, pr_id, line_no, item_id, qty, uom, est_rate, est_amount, valued_from, required_by, delivery_site_id, balance_qty, created_by) VALUES (?, ?, 1, ?, 2000, 'MT', 7500000, 15000000, 'MANUAL', ?, ?, 0, 'e2e')").run(c, em, steel, day(2), s1);
+  const po = Number(db.prepare("INSERT INTO proc_purchase_orders (company_id, doc_no, doc_date, org_project_id, vendor_id, po_source, direct_reason, status, requested_by, total_amount, approved_at, created_by) VALUES (?, ?, ?, ?, ?, 'DIRECT', 'Rate contract vendor, urgent pour', 'APPROVED', ?, 40000000, ?, 'e2e')").run(c, `${T}/PO/1`, day(-10), pid, v1, U('ic'), at(-10)).lastInsertRowid);
+  db.prepare("INSERT INTO proc_po_lines (company_id, po_id, line_no, item_id, pr_line_id, description, qty, uom, rate, line_amount, balance_qty, created_by) VALUES (?, ?, 1, ?, ?, 'Cement OPC 53', 1000000, 'bag', 40000, 40000000, 1000000, 'e2e')").run(c, po, cement, prLine);
+  const rfq = (n) => Number(db.prepare("INSERT INTO proc_rfqs (company_id, doc_no, doc_date, org_project_id, title, due_date, requested_by, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, 'e2e')").run(c, `${T}/RFQ/${n}`, day(-9), pid, `Steel lot ${n}`, day(-6), U('ic')).lastInsertRowid);
+  const cs = (n, nonL1) => Number(db.prepare("INSERT INTO proc_comparative_statements (company_id, doc_no, doc_date, rfq_id, org_project_id, requested_by, status, non_l1, reason_code, total_value, approved_at, created_by) VALUES (?, ?, ?, ?, ?, ?, 'APPROVED', ?, ?, 15000000, ?, 'e2e')").run(c, `${T}/CS/${n}`, day(-4), rfq(n), pid, U('ic'), nonL1, nonL1 ? 'DELIVERY' : null, at(-4)).lastInsertRowid);
+  const csId = cs(1, 1); cs(2, 0);
+  const po2 = Number(db.prepare("INSERT INTO proc_purchase_orders (company_id, doc_no, doc_date, org_project_id, vendor_id, po_source, cs_id, status, requested_by, total_amount, approved_at, created_by) VALUES (?, ?, ?, ?, ?, 'CS', ?, 'APPROVED', ?, 15000000, ?, 'e2e')").run(c, `${T}/PO/2`, day(-3), pid, v2, csId, U('ic'), at(-3)).lastInsertRowid);
+  db.prepare("INSERT INTO proc_po_lines (company_id, po_id, line_no, item_id, description, qty, uom, rate, line_amount, balance_qty, created_by) VALUES (?, ?, 1, ?, 'TMT bar 12 mm', 2000, 'MT', 7500000, 15000000, 2000, 'e2e')").run(c, po2, steel);
+  db.close();
+  // stores: made by one store manager, approved by the other
+  const SM = (m, p, d) => api(request, c, 'STOREMGR', U('sm1'), m, p, d);
+  const approve = async (instanceId) => {
+    const task = (await api(request, c, 'STOREMGR', U('sm2'), 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+    if (!task) throw new Error(`no task for instance ${instanceId}`);
+    await api(request, c, 'STOREMGR', U('sm2'), 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'checked' });
+  };
+  const store = async (scode, name, type, projectId, siteId) => {
+    const s = await SM('post', '/inv/stores', { code: scode, name, type, projectId, siteId, keepers: [U('sk')], valuation: 'WAVG' });
+    const sent = await SM('post', `/inv/stores/${s.id}/submit`, {}); await approve(sent.workflowInstanceId); return s.id;
+  };
+  const ss = await store(`${T.slice(-4)}-SS`, 'Tower X site store', 'SITE_STORE', pid, s1);
+  const cw = await store(`${T.slice(-4)}-CW`, 'Central warehouse', 'CENTRAL_WAREHOUSE', null, null);
+  await SM('post', `/inv/stores/${ss}/bins`, { code: 'A-01', zone: 'A', rack: '1', shelf: '1' });
+  const move = (b) => SM('post', '/inv/movements', { reason: 'Stock taken on from the site register', ...b });
+  await move({ storeId: ss, itemId: cement, type: 'RECEIPT', qty: 100, rate: 400, date: day(-8) });
+  await move({ storeId: ss, itemId: cement, type: 'RECEIPT', qty: 100, rate: 420, date: day(-6) });
+  await move({ storeId: ss, itemId: cement, type: 'ISSUE', qty: 50, date: day(-2) });
+  await move({ storeId: cw, itemId: steel, type: 'RECEIPT', qty: 10, rate: 60000, date: day(-7) });
+  await SM('post', '/inv/reservations', { storeId: ss, itemId: cement, qty: 20, sourceType: 'WORK_AUTHORISATION', sourceId: 'WA-17', neededBy: day(5) });
+  const adj = await SM('post', '/inv/adjustments', { storeId: ss, type: 'QUANTITY', reason: 'Count found 3 bags short', lines: [{ itemId: cement, qtyDelta: -3 }] });
+  const adj2 = await SM('post', '/inv/adjustments', { storeId: ss, type: 'QUANTITY', reason: 'Two bags set hard in the rain', lines: [{ itemId: cement, qtyDelta: -2 }] });
+  await SM('post', `/inv/adjustments/${adj2.id}/submit`, {});
+  return { c, U, code, T, pid, pid2, s1, cat, cat2, cement, steel, v1, v2, pr, em, po, po2, poNo: `${T}/PO/1`, po2No: `${T}/PO/2`, ss, cw, ssCode: `${T.slice(-4)}-SS`, cwCode: `${T.slice(-4)}-CW`, adj: adj.id, adjNo: adj.docNo, adj2: adj2.id, adj2No: adj2.docNo };
+}
