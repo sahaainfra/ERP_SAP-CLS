@@ -159,18 +159,6 @@
   "colours": 0,
   "lengths": 1
  },
- "src/client/modules/plant/FuelDipPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/plant/FuelIssuePage.jsx": {
-  "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/plant/GanttPage.jsx": {
-  "colours": 0,
-  "lengths": 18
- },
  "src/client/modules/plant/HireAgreementsPage.jsx": {
   "colours": 0,
   "lengths": 7
@@ -182,14 +170,6 @@
  "src/client/modules/plant/JobCardsPage.jsx": {
   "colours": 0,
   "lengths": 7
- },
- "src/client/modules/plant/LogEntryPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/plant/LogVerificationPage.jsx": {
-  "colours": 0,
-  "lengths": 2
  },
  "src/client/modules/plant/PmSchedulePage.jsx": {
   "colours": 0,
