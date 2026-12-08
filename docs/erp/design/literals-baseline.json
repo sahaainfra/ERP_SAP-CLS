@@ -403,18 +403,6 @@
   "colours": 0,
   "lengths": 2
  },
- "src/client/modules/site/HindrancesPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/site/InstructionIssuePage.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
- "src/client/modules/site/InstructionsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/site/PeriodsPage.jsx": {
   "colours": 0,
   "lengths": 1

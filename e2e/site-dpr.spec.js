@@ -143,7 +143,7 @@ test('PACK-28 contractor attendance remains visible before the first approved DP
   const { page } = await open(browser, info, companyId, 'PM', site.u('pm'), '/site/dpr-report');
   const table = page.getByRole('table', { name: 'Attendance and DPR headcount by contractor' });
   const contractor = table.getByRole('row').filter({ hasText: 'Ace Labour' });
-  await expect(contractor.getByRole('cell')).toHaveText([code + '-S1', 'Ace Labour', '4', '0', '-4']);
+  await expect(contractor.locator('th, td')).toHaveText([code + '-S1', 'Ace Labour', '4', '0', '-4']); // P391: the site is the row's header
   for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await noOverflow(page);

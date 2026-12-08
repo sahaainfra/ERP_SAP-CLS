@@ -32,6 +32,8 @@ const open = async (browser, info, c, roles, user, path) => {
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
+  // P393-P398: sending, signing, approving and deleting are asked first (window.confirm); these end-to-end runs answer yes
+  page.on('dialog', (d) => d.accept());
   await page.goto(path);
   return { page, context };
 };
@@ -57,7 +59,7 @@ test('weather, hindrance, diary and visitors work end to end', async ({ browser,
   const se = await open(browser, info, c, 'SE', s.u('se'), '/site/weather'); const errors = watch(se.page); const p = se.page;
   await expect(p.getByTestId('site-weather')).toBeVisible(); await expect(p.getByTestId('wx-chart-empty')).toBeVisible();
   await p.getByTestId('wx-site').selectOption({ index: 1 }); await p.getByTestId('wx-date').fill(Y); await p.getByTestId('wx-rain').fill('80'); await p.getByTestId('wx-tmin').fill('22'); await p.getByTestId('wx-tmax').fill('27'); await p.getByTestId('wx-hours').fill('8');
-  await p.getByTestId('wx-shutdown').check(); await p.getByTestId('wx-save').click(); await expect(p.getByTestId('wx-error')).toBeVisible(); await expect(p.getByText(/at least 5 characters/i).first()).toBeVisible();
+  await p.getByTestId('wx-shutdown').check(); await p.getByTestId('wx-save').click(); await expect(p.getByTestId('wx-error')).toBeVisible(); await expect(p.getByTestId('wx-error')).toContainText(/5 characters/i);
   await p.getByTestId('wx-reason').fill('The pits are flooded and the roads are cut'); await p.getByTestId('wx-save').click();
   await expect(p.getByTestId('wx-note')).toContainText(/Heavy rain/); await expect(p.getByTestId('wx-note')).toContainText(/Do not pour concrete/); await expect(p.getByTestId('wx-note')).toContainText(/delay draft/i);
   await p.getByTestId('wx-year').fill(String(Y.slice(0, 4))); await expect(p.getByTestId('wx-total-rain')).toContainText('80'); await expect(p.getByTestId('wx-total-shut')).toContainText('1');
