@@ -1,0 +1,9 @@
+/* P451-P460: the gate, receipt and issue pages. Tokens only: a form's fieldset draws no box, the gate result is large enough to read at the gate, a list of vehicles or lines keeps its buttons at
+   44 px and wraps on a phone. */
+.iv-fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.iv-result { font-size: var(--erp-font-size-body-lg); }
+.iv-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--erp-space-2); }
+.iv-rows > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--erp-space-2); overflow-wrap: anywhere; }
+.iv-kpi { min-block-size: var(--erp-target-large); }
+.iv-rows-reset { list-style: none; padding: 0; margin-block: 0 var(--erp-space-3); }
+.iv-rows-reset > li { display: contents; }

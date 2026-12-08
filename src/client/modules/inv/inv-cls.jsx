@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Field } from '../core/pages/ui.jsx';
 import { useAct } from '../bd/cls.js';
 import { Act, Related, Said, Why } from '../proc/proc-parts.jsx';
 import { checkDecision } from './inv-checks.js';
 import { iv } from './api.js';
+import './inv-cls.css';
 
 // P444-P450: the pieces the stores and stock pages share. The procurement pieces (related pages as 44 px tabs, what was found said in a summary linked to the field, a reason asked on the page,
 // one action at a time with a working label) with the stores texts; every action refreshes the stock queries and the lists. The approvals, balances and values stay the server's.
@@ -34,4 +35,18 @@ export function Decide({ t, act, taskId, testid, approveLabel = null }) {
       </div>
     </section>
   );
+}
+
+/** P461-P470: a report's parameters kept in the address (`keys` = { name: default }), so a reload or Back shows the same report. `set(name, value)` writes it in place (a default leaves the address). */
+export function useAddress(keys) {
+  const read = () => { const p = new URLSearchParams(window.location.search); return Object.fromEntries(Object.entries(keys).map(([k, d]) => [k, p.get(k) ?? d])); };
+  const [v, setV] = useState(read);
+  useEffect(() => { const back = () => setV(read()); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
+  const set = (k, value) => {
+    const p = new URLSearchParams(window.location.search);
+    if (value === keys[k] || value === '' || value == null) p.delete(k); else p.set(k, String(value));
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${p.toString() ? `?${p}` : ''}`);
+    setV((x) => ({ ...x, [k]: value ?? keys[k] }));
+  };
+  return [v, set];
 }

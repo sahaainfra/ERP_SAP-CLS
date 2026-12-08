@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 343 |
+| Form | 344 |
 | Overview page | 49 |
-| Report | 125 |
+| Report | 124 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -493,7 +493,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/inv/transfer-receive` | Receive Transfer | inv | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/in-transit` | In-Transit Stock Ageing | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/count-plans` | Count Plans | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/inv/blind-count` | Blind Count | inv | Report | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/inv/blind-count` | Blind Count | inv | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/count-variance` | Count Variance | inv | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/scrap` | Scrap, Disposal and Expiry | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/reorder-params` | Reorder Parameters | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
