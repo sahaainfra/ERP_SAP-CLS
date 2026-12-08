@@ -301,3 +301,135 @@ export function checkMilestone(e, { today = null } = {}) {
   if (len(e.remarks) > 500) out.remarks = 'text500';
   return out;
 }
+
+// P431-P440: what the inspection, shipment, prequalification, scorecard, action, survey and index APIs refuse (validators.js parts 15.07 to 15.09, xpd.js, vnd.js, rti.js), said first.
+const PERIOD = /^\d{4}-(Q[1-4]|0[1-9]|1[0-2])$/;
+const notFuture = (out, key, v, today) => { if (!DAY.test(String(v ?? ''))) out[key] = 'date'; else if (today && v > today) out[key] = 'dateNotFuture'; };
+const most = (out, key, v, n) => { if (len(v) > n) out[key] = `text${n}`; };
+
+/** An inspection call: the order (new only), the type, the call date, the inspector up to 80, the agency up to 120, the place up to 160, the scope up to 1000. */
+export function checkInspection(f, { editing = false, orderId = '' } = {}) {
+  const out = {};
+  if (!editing && !orderId) out.poId = 'chooseOrder';
+  if (!['STAGE', 'FINAL', 'TPI'].includes(f.itype)) out.itype = 'inspType';
+  date(out, 'callDate', f.callDate, null);
+  most(out, 'inspector', f.inspector, 80); most(out, 'agency', f.agency, 120); most(out, 'location', f.location, 160); most(out, 'scope', f.scope, 1000);
+  return out;
+}
+/** The result of an inspection: the date not after today, the result, and with "passed with punch points" at least one point; each point 3 to 300. */
+export function checkInspResult(f, points, { today = null } = {}) {
+  const out = {};
+  notFuture(out, 'inspectionDate', f.inspectionDate, today);
+  if (!['PASSED', 'PASSED_WITH_PUNCH', 'FAILED'].includes(f.result)) out.result = 'inspResult';
+  if (f.result === 'PASSED_WITH_PUNCH' && points.length === 0) out.punchPoints = 'punchNeeded';
+  if (points.some((p) => len(p) < 3 || len(p) > 300)) out.punchPoints = 'punch300';
+  if (points.length > 200) out.punchPoints = 'punch200';
+  return out;
+}
+/** A shipment: the order (new only), the transporter up to 120, vehicle and e-way bill up to 30, LR up to 60, the expected arrival a date when given; an over-dimensional consignment names its
+ *  permit and the date it is valid to, not before the arrival; each line's quantity, when given, above zero and no more than the line's balance. */
+export function checkShipment(f, rows, { editing = false, orderId = '', balance = {} } = {}) {
+  const out = {};
+  if (!editing && !orderId) out.poId = 'chooseOrder';
+  most(out, 'transporter', f.transporter, 120); most(out, 'vehicleNo', f.vehicleNo, 30); most(out, 'ewayBillNo', f.ewayBillNo, 30); most(out, 'lrNo', f.lrNo, 60);
+  if (!blank(f.eta)) date(out, 'eta', f.eta, null);
+  if (f.isOdc) {
+    if (blank(f.odcPermitNo)) out.odcPermitNo = 'permit'; else most(out, 'odcPermitNo', f.odcPermitNo, 60);
+    if (blank(f.odcValidTo)) out.odcValidTo = 'permitTo'; else { date(out, 'odcValidTo', f.odcValidTo, null); if (!out.odcValidTo && !blank(f.eta) && !out.eta && f.odcValidTo < f.eta) out.odcValidTo = 'permitBeforeEta'; }
+  }
+  for (const [id, q] of Object.entries(rows)) {
+    if (blank(q)) continue;
+    if (!num(q, { above: true })) out[`lines.${id}.qty`] = 'qtyAbove';
+    else if (balance[id] != null && Number(q) > balance[id] + 1e-9) out[`lines.${id}.qty`] = 'qtyBalance';
+  }
+  return out;
+}
+/** A dispatch: the expected arrival, not before the dispatch date; the LR or bill of lading given on the shipment. */
+export function checkDispatch(f, { hasLr = true } = {}) {
+  const out = {};
+  if (!blank(f.dispatchedOn)) date(out, 'dispatchedOn', f.dispatchedOn, null);
+  if (blank(f.eta)) out.eta = 'etaNeeded'; else { date(out, 'eta', f.eta, null); if (!out.eta && !blank(f.dispatchedOn) && !out.dispatchedOn && f.eta < f.dispatchedOn) out.eta = 'etaBeforeDispatch'; }
+  if (!hasLr) out.lrNo = 'lrNeeded';
+  return out;
+}
+/** A tracking event: the place up to 120, a note up to 300, a new arrival a date when given, and at least one of them. */
+export function checkTrack(f) {
+  const out = {};
+  most(out, 'location', f.location, 120); most(out, 'note', f.note, 300);
+  if (!blank(f.eta)) date(out, 'eta', f.eta, null);
+  if (blank(f.location) && blank(f.note) && blank(f.eta)) out.location = 'trackSomething';
+  return out;
+}
+/** A prequalification: the vendor (new only), at least one category (at most 30), at most 20 regions of up to 30, each section's score 0 to 100 and note up to 500, the visit date not after today,
+ *  its notes up to 2000, the conditions up to 1000. Sending also needs every section scored, a validity after today and, for a strategic category, the visit report. */
+export function checkPreq(f, sections, { editing = false, send = false, today = null } = {}) {
+  const out = {};
+  if (!editing && !f.partnerId) out.partnerId = 'vendor';
+  if (f.categoryIds.length === 0) out.categoryIds = 'category'; else if (f.categoryIds.length > 30) out.categoryIds = 'category30';
+  const regions = String(f.regions ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (regions.length > 20 || regions.some((r) => r.length > 30)) out.regions = 'regions20';
+  for (const s of sections) {
+    const v = f.scores[s.code];
+    if (blank(v)) { if (send) out[`scores.${s.code}`] = 'scoreAll'; } else if (!num(v, { max: 100, k: 2 })) out[`scores.${s.code}`] = 'score100';
+    most(out, `notes.${s.code}`, f.notes[s.code], 500);
+  }
+  if (!blank(f.validUntil)) { date(out, 'validUntil', f.validUntil, null); if (!out.validUntil && send && today && f.validUntil <= today) out.validUntil = 'validFuture'; } else if (send) out.validUntil = 'validNeeded';
+  if (!blank(f.visitDate)) notFuture(out, 'visitDate', f.visitDate, today);
+  most(out, 'visitNotes', f.visitNotes, 2000); most(out, 'conditions', f.conditions, 1000);
+  if (send && f.strategic && (blank(f.visitDate) || blank(f.visitNotes))) out.visitNotes = 'visitReport';
+  return out;
+}
+/** A scorecard period: a quarter such as 2026-Q3 or a month such as 2026-09. */
+export const checkScorePeriod = (p) => (PERIOD.test(String(p ?? '').trim()) ? {} : { period: 'period' });
+/** A score input: the period, a value of 0 to 100, a note up to 500. */
+export function checkScoreInput(f) {
+  const out = { ...checkScorePeriod(f.period) };
+  if (!num(f.value, { max: 100, k: 2 })) out.value = 'score100';
+  most(out, 'note', f.note, 500);
+  return out;
+}
+/** A review, corrective action request or development note: a title of 3 to 200, the owner up to 60, the detail up to 2000; a corrective action request needs a due date; a due date not before today. */
+export function checkVendorAction(f, { today = null } = {}) {
+  const out = {};
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title3';
+  most(out, 'owner', f.owner, 60); most(out, 'detail', f.detail, 2000);
+  if (blank(f.dueDate)) { if (f.kind === 'CAR') out.dueDate = 'carDue'; } else date(out, 'dueDate', f.dueDate, today, 'dueNotPast');
+  return out;
+}
+/** The vendor's answer to an action: 3 to 2000. */
+export const checkResponse = (x) => (len(x) < 3 ? { response: 'response3' } : len(x) > 2000 ? { response: 'text2000' } : {});
+/** A market survey: the item, the unit (1 to 20), a rate above zero with 2 decimals, the date not after today, the region up to 30, the specification up to 80, a note up to 500. */
+export function checkSurvey(f, { today = null } = {}) {
+  const out = {};
+  if (!f.itemId) out.itemId = 'item';
+  if (blank(f.uom) || len(f.uom) > 20) out.uom = 'uom';
+  if (!num(f.rate, { k: 2, above: true })) out.rate = 'moneyAbove';
+  notFuture(out, 'date', f.date, today);
+  most(out, 'region', f.region, 30); most(out, 'spec', f.spec, 80); most(out, 'note', f.note, 500);
+  return out;
+}
+/** A correction of an observation: the new rate above zero and why (5 to 1000). */
+export function checkCorrection(f) {
+  const out = {};
+  if (!num(f.rate, { k: 2, above: true })) out.rate = 'moneyAbove';
+  if (len(f.reason) < 5) out.reason = 'reason5'; else most(out, 'reason', f.reason, 1000);
+  return out;
+}
+/** A price index: the group (2 to 40), the region up to 30, the month not after this one, a value above zero. */
+export function checkRateIndex(f, { today = null } = {}) {
+  const out = {};
+  if (len(f.group) < 2 || len(f.group) > 40) out.group = 'group40';
+  most(out, 'region', f.region, 30);
+  if (!MONTH.test(String(f.period ?? ''))) out.period = 'month'; else if (today && f.period > today.slice(0, 7)) out.period = 'monthNotFuture';
+  if (!num(f.value, { max: 1e7, k: 4, above: true })) out.value = 'positive';
+  return out;
+}
+/** Pasted index lines `group, region, month, value`: 1 to 500, each checked; returns the rows and the number of the first wrong line. */
+export function readIndexLines(text, { today = null } = {}) {
+  const lines = String(text ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const rows = lines.map((l) => { const [group, region, period, value] = l.split(',').map((s) => s.trim()); return { group: group ?? '', region: region ?? '', period: period ?? '', value: value ?? '' }; });
+  if (rows.length === 0) return { rows, found: { paste: 'pasteNone' }, line: null };
+  if (rows.length > 500) return { rows, found: { paste: 'paste500' }, line: null };
+  const bad = rows.findIndex((r) => Object.keys(checkRateIndex(r, { today })).length > 0);
+  return bad < 0 ? { rows: rows.map((r) => ({ group: r.group, region: r.region || undefined, period: r.period, value: Number(r.value) })), found: {}, line: null } : { rows, found: { paste: 'pasteLine' }, line: bad + 1 };
+}

@@ -283,18 +283,6 @@
   "colours": 0,
   "lengths": 5
  },
- "src/client/modules/proc/PrequalificationsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/proc/RateIntelligencePage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/proc/ShipmentsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/proc/VendorPoPage.jsx": {
   "colours": 0,
   "lengths": 2
@@ -302,10 +290,6 @@
  "src/client/modules/proc/VendorQuotePage.jsx": {
   "colours": 0,
   "lengths": 5
- },
- "src/client/modules/proc/VendorScorecardsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
  },
  "src/client/modules/proj/BaselineComparePage.jsx": {
   "colours": 0,

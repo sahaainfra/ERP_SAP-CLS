@@ -12,17 +12,17 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 459 |
+| Migrated | 460 |
 | Migrated (partly) | 221 |
-| Exception | 76 |
+| Exception | 75 |
 
 | Pattern | Pages |
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 343 |
+| Form | 345 |
 | Overview page | 49 |
-| Report | 125 |
+| Report | 123 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -651,10 +651,10 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/proc/shipments` | Shipments Tracker | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/proc/prequalifications` | Vendor Prequalifications | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/proc/avl` | Approved Vendor List | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/vendor-scorecards` | Vendor Scorecards | proc | Overview page | PageHeader, ListReport | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
-| `/proc/vendor-ranking` | Vendor Ranking | proc | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/vendor-scorecards` | Vendor Scorecards | proc | Overview page | PageHeader, ListReport, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/vendor-ranking` | Vendor Ranking | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/proc/rate-intelligence` | Rate Intelligence | proc | List report | PageHeader, ListReport, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/proc/rate-exposure` | Project Rate Exposure | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/rate-exposure` | Project Rate Exposure | proc | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/proc/rate-survey` | Market Survey and Index Upload | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/proc/dashboard` | Procurement Dashboard | proc | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
 | `/proc/spend-analysis` | Spend Analysis | proc | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
