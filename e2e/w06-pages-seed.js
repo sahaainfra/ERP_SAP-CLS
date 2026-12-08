@@ -586,3 +586,53 @@ export async function storesReportsSeed(request, code) {
   await SM('post', `/inv/adjustments/${adj2.id}/submit`, {});
   return { c, U, code, T, pid, pid2, s1, cat, cat2, cement, steel, v1, v2, pr, em, po, po2, poNo: `${T}/PO/1`, po2No: `${T}/PO/2`, ss, cw, ssCode: `${T.slice(-4)}-SS`, cwCode: `${T.slice(-4)}-CW`, adj: adj.id, adjNo: adj.docNo, adj2: adj2.id, adj2No: adj2.docNo };
 }
+
+/** The gate, receipt and issue pages of part 16.02-16.04 (P451-P460). Project "Tower Z" with its site, an active site store (bin MAIN) kept by the storekeeper, cement (bag), the vendor Ambuja
+ * Traders and its approved order PO/1 (1,000 bags at ₹400). At the gate: MH12AB1234 unloading the order (challan CH-77, for a new receipt) and KA01CD5678 handed over and waiting to leave. A returnable
+ * pass (a bar bending machine to the workshop, back in 7 days) approved by the construction manager, with its QR code. A receipt of 100 bags (90 accepted, held for inspection) against the order, approved, and a return of
+ * 5 bags of it waiting for the procurement manager. Stock of 300 bags at ₹40 in the store, a work authorisation for 100 bags (activity Slab, WBS Frame) and a slip of 20 bags against it ready to hand over. */
+export async function inwardSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase();
+  const db = open();
+  for (const [k, roles, name] of [['guard', ['GUARD'], 'Gopal Guard'], ['sk', ['SK'], 'Sanjay Keeper'], ['sm1', ['STOREMGR'], 'Sunil Stores'], ['cm', ['CM'], 'Chetan Construction'], ['pr', ['PROCMGR'], 'Meena Procurement'], ['qc', ['QCE'], 'Qadir Quality'], ['bd', ['BD'], 'Bharat Business'], ['acc', ['ACCMGR'], 'Asha Accounts']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower Z', 'BUILDING', 'ACTIVE')").run(c, `${T}-Z`).lastInsertRowid);
+  const site = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower Z site', 'ACTIVE')").run(c, pid, `${T}-ZS`).lastInsertRowid);
+  const cat = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'CEMENT', 'Cement', 'CEM', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const item = Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked) VALUES (?, ?, 'Cement OPC 53', 'MATERIAL', ?, 'bag', '2026-01-01', 'ACTIVE', 1)").run(c, `${T}-CEM`, cat).lastInsertRowid);
+  const vendor = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, 'Ambuja Traders', 'Ambuja Traders', 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'e2e')").run(c, `${T}-V`).lastInsertRowid);
+  db.prepare("INSERT INTO mdm_partner_roles (company_id, partner_id, partner_role, categories_json, regions_json, created_by) VALUES (?, ?, 'VENDOR', '[]', '[]', 'e2e')").run(c, vendor);
+  const po = Number(db.prepare("INSERT INTO proc_purchase_orders (company_id, doc_no, doc_date, org_project_id, po_site_id, vendor_id, status, requested_by, created_by) VALUES (?, ?, ?, ?, ?, ?, 'APPROVED', 'e2e', 'e2e')").run(c, `PO/${T}/1`, day(-5), pid, site, vendor).lastInsertRowid);
+  const pol = Number(db.prepare("INSERT INTO proc_po_lines (company_id, po_id, line_no, item_id, description, qty, uom, rate, balance_qty, created_by) VALUES (?, ?, 1, ?, 'Cement OPC 53', 1000000, 'bag', 40000, 1000000, 'e2e')").run(c, po, item).lastInsertRowid);
+  const st = Number(db.prepare("INSERT INTO inv_stores (company_id, code, name, store_type, org_project_id, org_site_id, keeper_ids_json, store_status, requested_by, created_by) VALUES (?, ?, 'Tower Z store', 'SITE_STORE', ?, ?, ?, 'ACTIVE', 'e2e', 'e2e')").run(c, `${T.slice(-4)}-ST`, pid, site, JSON.stringify([U('sk')])).lastInsertRowid);
+  db.prepare("INSERT INTO inv_bins (company_id, store_id, code, is_default, created_by) VALUES (?, ?, 'MAIN', 1, 'e2e')").run(c, st);
+  const gate = (n, vehicle, status, extra = {}) => Number(db.prepare("INSERT INTO inv_gate_inward (company_id, doc_no, entry_date, org_project_id, org_site_id, vehicle_no, driver_name, material_desc, po_id, vendor_id, challan_no, unloading_store_id, status, requested_by, time_in, created_by) VALUES (?, ?, ?, ?, ?, ?, 'Ramesh Patil', 'OPC 53 cement', ?, ?, ?, ?, ?, 'e2e', ?, 'e2e')")
+    .run(c, `GIN/${T}/${n}`, day(0), pid, site, vehicle, po, vendor, extra.challan ?? null, st, status, new Date(Date.now() - n * 3_600_000).toISOString()).lastInsertRowid);
+  const unloading = gate(1, 'MH12AB1234', 'UNLOADING', { challan: 'CH-77' }); const waiting = gate(2, 'KA01CD5678', 'HANDED_OVER');
+  const wbs = Number(db.prepare("INSERT INTO proj_wbs (company_id, project_id, code, name, level, weight, created_by) VALUES (?, ?, 'W1', 'Frame', 1, 0, 'e2e')").run(c, pid).lastInsertRowid);
+  const cal = Number(db.prepare("INSERT INTO plan_calendars (company_id, code, name, status, created_by) VALUES (?, 'C1', 'Calendar', 'ACTIVE', 'e2e')").run(c).lastInsertRowid);
+  const sch = Number(db.prepare("INSERT INTO plan_schedules (company_id, doc_no, doc_date, org_project_id, name, calendar_id, start_date, status, created_by) VALUES (?, ?, ?, ?, 'Plan', ?, ?, 'APPROVED', 'e2e')").run(c, `SCH/${T}`, day(0), pid, cal, day(0)).lastInsertRowid);
+  const act = Number(db.prepare("INSERT INTO plan_activities (company_id, schedule_id, code, name, created_by) VALUES (?, ?, 'A1', 'Slab', 'e2e')").run(c, sch).lastInsertRowid);
+  const wa = Number(db.prepare("INSERT INTO site_work_authorisations (company_id, wa_no, org_project_id, wa_site_id, plan_date, activity_id, wbs_id, planned_qty, start_time, end_time, supervisor, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, 1000, '08:00', '17:00', 'x', 'APPROVED', 'e2e')").run(c, `WA/${T}/1`, pid, site, day(0), act, wbs).lastInsertRowid);
+  db.prepare("INSERT INTO site_wa_resources (company_id, wa_id, resource_type, item_id, res_key, label, uom, planned_qty) VALUES (?, ?, 'MATERIAL', ?, ?, 'Cement', 'bag', 100000)").run(c, wa, item, `item:${item}`);
+  db.close();
+  const as = (role, k) => (m, p, d) => api(request, c, role, U(k), m, p, d);
+  const SK = as('SK', 'sk'); const SM = as('STOREMGR', 'sm1');
+  // the returnable pass, approved by the construction manager
+  const pass = await SK('post', '/inv/passes', { siteId: site, type: 'RETURNABLE', expectedReturn: day(7), destination: 'Workshop, Pune', purpose: 'Repair of the bending arm', vehicleNo: 'MH14XY9999', items: [{ description: 'Bar bending machine', qty: 1, uom: 'nos' }] });
+  const sentPass = await SK('post', `/inv/passes/${pass.id}/submit`, {});
+  await decide(request, c, 'CM', U('cm'), sentPass.workflowInstanceId);
+  // a receipt against the order, approved, and a return of part of it waiting for the procurement manager
+  const grn = await SK('post', '/inv/grns', { storeId: st, poId: po, challanNo: 'CH-70', lines: [{ poLineId: pol, receivedQty: 100, acceptedQty: 90, inspectionRequired: true }] });
+  const sentGrn = await SK('post', `/inv/grns/${grn.id}/submit`, {});
+  await decide(request, c, 'CM', U('cm'), sentGrn.workflowInstanceId);
+  const grnLine = (await SK('get', `/inv/grns/${grn.id}`)).lines[0].id;
+  const rtv = await SK('post', '/inv/rtvs', { grnId: grn.id, reason: 'Ten bags torn at unloading', lines: [{ grnLineId: grnLine, qty: 5 }] });
+  await SK('post', `/inv/rtvs/${rtv.id}/submit`, {});
+  // stock, and a slip against the work authorisation ready to hand over
+  await SM('post', '/inv/movements', { storeId: st, itemId: item, type: 'RECEIPT', qty: 300, rate: 40, date: day(0), reason: 'Opening stock for the slab' });
+  const issue = await SK('post', '/inv/issues', { storeId: st, waId: wa, type: 'OWN_CREW', issuedTo: { type: 'PERSON', name: 'Mason gang A' }, lines: [{ itemId: item, qty: 20 }] });
+  await SK('post', `/inv/issues/${issue.id}/submit`, {});
+  const passNo = (await SK('get', `/inv/passes/${pass.id}`));
+  return { c, U, T, code, pid, site, item, vendor, po, pol, poNo: `PO/${T}/1`, st, stCode: `${T.slice(-4)}-ST`, unloading, waiting, wa, waNo: `WA/${T}/1`, pass: pass.id, passNo: passNo.docNo, qr: passNo.qrCode, grn: grn.id, grnNo: grn.docNo, rtv: rtv.id, rtvNo: rtv.docNo, issue: issue.id, issueNo: issue.docNo };
+}
