@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { everySize, open, watch } from './cls-page-helpers.js';
 import { siteRecordsSeed } from './w06-pages-seed.js';
 
+// Parts 14.02 to 14.05 (DPR reports, site conditions, instructions, progress) through the site routes of W08.
 // Development-header mode (port 3100). The CLS checks of P391 DPR Report, P392 DPR Compliance, P393 Weather, P394 Hindrances, P395 Site Diary, P396 Visitors, P397 Instructions, P398 Issue an
 // Instruction, P399 Progress Dashboard and P400 Progress Report: each figure the server's (the recipes of e2e/site-dpr.spec.js, site-conditions.spec.js, site-instructions.spec.js and
 // site-progress.spec.js), each page's state in the address (kept on reload), every form's problems said before anything is sent, sending, signing, approving and deleting asked first, India time,

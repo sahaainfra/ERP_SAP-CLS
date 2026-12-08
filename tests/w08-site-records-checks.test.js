@@ -5,6 +5,7 @@ import en from '../src/shared/i18n/locales/en/site.js';
 import hi from '../src/shared/i18n/locales/hi/site.js';
 import te from '../src/shared/i18n/locales/te/site.js';
 
+// Parts 14.02 to 14.05 (DPR reports, site conditions, instructions, progress).
 // P391-P400: the checks the DPR report, compliance, weather, hindrance, diary, visitor and instruction pages say before anything is sent mirror the server's (site/validators.js parts 14.02 to 14.05,
 // dpr-reports.js). Each returns the field and a key the page words as site.check.<key>; an empty result means the page sends and the server decides.
 const seen = new Set(); const keep = (o) => { Object.values(o).forEach((v) => seen.add(v)); return o; };
