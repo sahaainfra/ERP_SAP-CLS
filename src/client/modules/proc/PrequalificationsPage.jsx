@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -61,6 +61,7 @@ function Preq({ t, id }) {
 }
 
 function PreqForm({ t, editId }) {
+  const qc = useQueryClient();
   const oq = useQuery({ queryKey: ['proc', 'preq-options'], queryFn: pv8.options, retry: false }); const eq = useQuery({ queryKey: ['proc', 'preq', editId], queryFn: () => pv8.preq(editId), enabled: Boolean(editId), retry: false }); const e = eq.data;
   const [f, setF] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(null);
   const ask = (text) => (typeof window === 'undefined' || typeof window.confirm !== 'function' ? true : window.confirm(text));
@@ -78,7 +79,7 @@ function PreqForm({ t, editId }) {
     const found = checkPreq(form, o.sections, { editing: Boolean(editId), send, today: today() }); if (Object.keys(found).length) { setError(mineOf(t, found)); return; }
     if (send && !ask(t('cls.sendAsk', { no: e?.docNo ?? t('v.newPreq') }))) return;
     setError(null); setBusy(send ? 'send' : 'save');
-    try { let d = editId ? await pv8.preqUpdate(editId, { ...body(), rowVersion: e.rowVersion }) : await pv8.preqCreate({ partnerId: Number(form.partnerId), ...body() }); if (send) d = await pv8.preqAct(d.id, 'submit'); navigateTo(`/proc/prequalifications?id=${d.id}`); } catch (x) { setError(errorInfo(x)); } finally { setBusy(null); }
+    try { let d = editId ? await pv8.preqUpdate(editId, { ...body(), rowVersion: e.rowVersion }) : await pv8.preqCreate({ partnerId: Number(form.partnerId), ...body() }); if (send) d = await pv8.preqAct(d.id, 'submit'); await qc.invalidateQueries({ queryKey: ['proc'] }); navigateTo(`/proc/prequalifications?id=${d.id}`); } catch (x) { setError(errorInfo(x)); } finally { setBusy(null); }
   };
   // the weighted score of what is entered, the way the server works it out (each scored section's score by its weight, over the weights scored); the server's figure is the one kept
   const entered = o.sections.filter((s) => form.scores[s.code] !== '' && form.scores[s.code] != null && Number.isFinite(Number(form.scores[s.code])));

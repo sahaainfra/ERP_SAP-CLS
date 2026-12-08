@@ -18,7 +18,7 @@ async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
 const open = async (browser, info, c, roles, user, path) => {
-  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
+  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage(); page.on('dialog', (d) => d.accept());
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -60,7 +60,7 @@ test('Vendor list: prequalified and approved, scored with evidence, ranked, then
   // the ranking
   await mp.goto('/proc/vendor-ranking'); await expect(mp.getByTestId('vr-pick')).toBeVisible(); await mp.getByTestId('vr-category').selectOption({ label: 'Cement' }); await expect(mp.getByTestId('vr-row')).toHaveCount(1); await noOverflow(mp); await shot(mp, '5-ranking', info);
   // a suspension: proposed by procurement, approved by the procurement manager and the direction
-  await p.goto(`/proc/vendor-scorecards?partner=${s.vid}`); p.once('dialog', (d) => d.accept('Repeated quality failures at the works')); await p.getByTestId('vs-propose').click(); await expect(p.getByTestId('su-object')).toHaveAttribute('data-status', 'DRAFT'); const su = here(p);
+  await p.goto(`/proc/vendor-scorecards?partner=${s.vid}`); await p.getByTestId('vs-propose').click(); await p.getByTestId('vs-reason-panel').fill('Repeated quality failures at the works'); await p.getByTestId('vs-reason-panel-go').click(); await expect(p.getByTestId('su-object')).toHaveAttribute('data-status', 'DRAFT'); const su = here(p);
   await p.getByTestId('su-submit').click(); await expect(p.getByTestId('su-object')).toHaveAttribute('data-status', 'SUBMITTED'); await approve(browser, info, c, 'PROCMGR', s.u('mgr'), su, 'su'); await approve(browser, info, c, 'DIR', s.u('dir'), su, 'su');
   await p.reload(); await expect(p.getByTestId('su-object')).toHaveAttribute('data-status', 'APPROVED'); await noOverflow(p); await shot(p, '6-suspension', info);
   await p.goto(`/proc/vendor-scorecards?partner=${s.vid}`); await expect(p.getByTestId('vs-avl')).toContainText('Suspended'); await m.context.close();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -80,6 +80,7 @@ function Insp({ t, id }) {
 }
 
 function InspForm({ t, editId, project0, po0 }) {
+  const qc = useQueryClient();
   const eq = useQuery({ queryKey: ['proc', 'insp', editId], queryFn: () => px.insp(editId), enabled: Boolean(editId), retry: false }); const e = eq.data;
   const [projectId, setProjectId] = useState(project0 ? String(project0) : ''); const [orderId, setOrderId] = useState(po0 ? String(po0) : ''); const [f, setF] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(false);
   usePageTitle(editId ? t('x.edit') : t('x.newInsp'));
@@ -92,7 +93,7 @@ function InspForm({ t, editId, project0, po0 }) {
     if (busy) return;
     const found = checkInspection(form, { editing: Boolean(editId), orderId }); if (Object.keys(found).length) { setError(mineOf(t, found)); return; }
     setError(null); setBusy(true);
-    try { const d = editId ? await px.inspUpdate(editId, { ...body(), rowVersion: e.rowVersion }) : await px.inspCreate({ poId: Number(orderId), ...body() }); navigateTo(`/proc/inspections?id=${d.id}`); } catch (x) { setError(errorInfo(x)); } finally { setBusy(false); }
+    try { const d = editId ? await px.inspUpdate(editId, { ...body(), rowVersion: e.rowVersion }) : await px.inspCreate({ poId: Number(orderId), ...body() }); await qc.invalidateQueries({ queryKey: ['proc'] }); navigateTo(`/proc/inspections?id=${d.id}`); } catch (x) { setError(errorInfo(x)); } finally { setBusy(false); }
   };
   const fieldOf = { projectId: ['inn-project-i', t('x.project')], poId: [projectId ? 'inn-order-i' : 'inn-project-i', t('x.order')], itype: ['inn-type-i', t('x.type')], callDate: ['inn-call-i', t('x.callDate')], inspector: ['inn-inspector-i', t('x.inspector')], agency: ['inn-agency-i', t('x.agency')], location: ['inn-location-i', t('x.location')], scope: ['inn-scope-i', t('x.scope')] };
   return (

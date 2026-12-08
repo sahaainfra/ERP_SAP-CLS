@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -78,6 +78,7 @@ function Ship({ t, id }) {
 }
 
 function ShipForm({ t, editId, project0, po0 }) {
+  const qc = useQueryClient();
   const eq = useQuery({ queryKey: ['proc', 'ship', editId], queryFn: () => px.ship(editId), enabled: Boolean(editId), retry: false }); const e = eq.data;
   const [projectId, setProjectId] = useState(project0 ? String(project0) : ''); const [orderId, setOrderId] = useState(po0 ? String(po0) : ''); const [f, setF] = useState(null); const [qty, setQty] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(false);
   const oq = useQuery({ queryKey: ['proc', 'xpd-orders', projectId], queryFn: () => px.orders(projectId), enabled: Boolean(projectId) && !editId, retry: false });
@@ -94,7 +95,7 @@ function ShipForm({ t, editId, project0, po0 }) {
     const balance = Object.fromEntries(lines.map((l) => [l.id, Number(l.balance)]));
     const found = checkShipment(form, q, { editing: Boolean(editId), orderId, balance }); if (Object.keys(found).length) { setError(mineOf(t, found)); return; }
     setError(null); setBusy(true);
-    try { const d = editId ? await px.shipUpdate(editId, { ...body(), rowVersion: e.rowVersion }) : await px.shipCreate({ poId: Number(orderId), ...body() }); navigateTo(`/proc/shipments?id=${d.id}`); } catch (x) { setError(errorInfo(x)); } finally { setBusy(false); }
+    try { const d = editId ? await px.shipUpdate(editId, { ...body(), rowVersion: e.rowVersion }) : await px.shipCreate({ poId: Number(orderId), ...body() }); await qc.invalidateQueries({ queryKey: ['proc'] }); navigateTo(`/proc/shipments?id=${d.id}`); } catch (x) { setError(errorInfo(x)); } finally { setBusy(false); }
   };
   const text = (k, label, max, tid) => <Field label={label} name={k} error={error}><input id={`shn-${k}-i`} value={form[k]} maxLength={max} onChange={(ev) => set(k, ev.target.value)} data-testid={tid} /></Field>;
   const fieldOf = { projectId: ['shn-project-i', t('x.project')], poId: [projectId ? 'shn-order-i' : 'shn-project-i', t('x.order')], ...Object.fromEntries([['transporter', t('x.transporter')], ['vehicleNo', t('x.vehicle')], ['lrNo', t('x.lr')], ['blNo', t('x.bl')], ['ewayBillNo', t('x.eway')], ['odcPermitNo', t('x.odcPermit')], ['odcDimensions', t('x.dimensions')]].map(([k, l]) => [k, [`shn-${k}-i`, l]])),
