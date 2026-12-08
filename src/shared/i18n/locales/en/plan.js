@@ -911,4 +911,5 @@ export default {
   "g.unlinkAsk": "Remove the link from {p} to {s}? The dates are worked out again.",
   "check.ganttDuration": "Use whole days from 0 to 5000",
   "check.ganttLag": "A lag is whole days from -999 to 999",
+  "la.pickFirst": "Choose the ready activities on the board first, then plan the week with them.",
 };
