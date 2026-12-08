@@ -223,10 +223,6 @@
   "colours": 0,
   "lengths": 22
  },
- "src/client/modules/plan/DelaysPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/plan/GanttPage.jsx": {
   "colours": 0,
   "lengths": 4
@@ -407,22 +403,6 @@
   "colours": 0,
   "lengths": 2
  },
- "src/client/modules/site/BoardPage.jsx": {
-  "colours": 0,
-  "lengths": 4
- },
- "src/client/modules/site/DailyPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/site/DprEntryPage.jsx": {
-  "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/site/DprsPage.jsx": {
-  "colours": 0,
-  "lengths": 4
- },
  "src/client/modules/site/HindrancesPage.jsx": {
   "colours": 0,
   "lengths": 2
@@ -434,10 +414,6 @@
  "src/client/modules/site/InstructionsPage.jsx": {
   "colours": 0,
   "lengths": 1
- },
- "src/client/modules/site/MobilePage.jsx": {
-  "colours": 0,
-  "lengths": 2
  },
  "src/client/modules/site/PeriodsPage.jsx": {
   "colours": 0,

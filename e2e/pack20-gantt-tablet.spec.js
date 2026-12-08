@@ -63,7 +63,7 @@ for (const [label, viewport] of [['tablet-portrait', { width: 768, height: 1024 
     const errors = watch(page); await page.goto(`/plan/gantt?scheduleId=${sch.id}`);
     await expect(page.getByTestId('pgt-bar')).toHaveCount(4); await noOverflow(page);
     // PACK-28 (D-875, ff.fixes.pack28): below 900 px the grid starts with code and activity only, so the bars get the width; landscape keeps every column
-    await expect(page.getByRole('columnheader')).toHaveCount(viewport.width < 900 ? 2 : 7);
+    await expect(page.getByTestId('pgt-col')).toHaveCount(viewport.width < 900 ? 2 : 7); // P372: the drawn chart's headings (the table view is the one with grid roles)
     const chart = await page.getByTestId('pgt-chart').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth, ox: getComputedStyle(el).overflowX }));
     expect(['auto', 'scroll']).toContain(chart.ox);
     const sel = page.locator('[data-testid="pgt-row"][data-code="A40"] [data-testid="pgt-select"]'); const box = await sel.boundingBox(); expect(box.height, 'row select target').toBeGreaterThanOrEqual(44);

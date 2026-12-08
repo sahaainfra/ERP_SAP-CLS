@@ -161,3 +161,53 @@ export function checkWindow(from, to) {
   else if (!blank(from) && !blank(to) && DAY.test(String(from)) && to < from) out.to = 'toBeforeFrom';
   return out;
 }
+// P381-P384: delays, the time-impact fragnet and calendars (src/server/modules/plan/validators.js, parts 13.01 and 13.05).
+const FRAG = /^[A-Za-z0-9._-]{1,30}$/;
+/** A delay recorded or edited: the project (new only), an event of 3 to 200, both dates with the end on or after the start, a description up to 4000, mitigation and concurrency up to 2000. */
+export function checkDelay(f, { edit = false } = {}) {
+  const out = {};
+  if (!edit && blank(f.projectId)) out.projectId = 'project';
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'delayTitle';
+  if (!DAY.test(String(f.startDate ?? ''))) out.startDate = 'date';
+  if (!DAY.test(String(f.endDate ?? ''))) out.endDate = 'date';
+  else if (DAY.test(String(f.startDate ?? '')) && f.endDate < f.startDate) out.endDate = 'toBeforeFrom';
+  if (len(f.description) > 4000) out.description = 'text4000';
+  if (len(f.mitigation) > 2000) out.mitigation = 'text2000';
+  if (len(f.concurrency) > 2000) out.concurrency = 'text2000';
+  return out;
+}
+/** A fragnet: the data date; each activity a code of 1 to 30 letters, digits, dot, dash or underscore (not repeated), a name of 2 to 200 and whole days 0 to 3650; at least one link with both ends
+ * and a lag of whole days -999 to 999. Keys name the row: acts.0.name, links.1.lag. */
+export function checkFragnet({ dataDate, acts, links }) {
+  const out = {};
+  if (!DAY.test(String(dataDate ?? ''))) out.dataDate = 'date';
+  if (!acts.length) out.acts = 'fragOne';
+  const seen = new Set();
+  acts.forEach((a, i) => {
+    const code = String(a.code ?? '').trim();
+    if (!FRAG.test(code)) out[`acts.${i}.code`] = 'fragCode'; else if (seen.has(code)) out[`acts.${i}.code`] = 'fragCodeTwice';
+    seen.add(code);
+    if (len(a.name) < 2 || len(a.name) > 200) out[`acts.${i}.name`] = 'activityName';
+    if (!whole(a.duration, 0, 3650)) out[`acts.${i}.duration`] = 'genDuration';
+  });
+  const given = links.filter((l) => !blank(l.pred) || !blank(l.succ));
+  if (!given.length) out.links = 'linkOne';
+  links.forEach((l, i) => {
+    if (blank(l.pred) && blank(l.succ)) return;
+    if (!FRAG.test(String(l.pred ?? '').trim())) out[`links.${i}.pred`] = 'fragCode';
+    if (!FRAG.test(String(l.succ ?? '').trim())) out[`links.${i}.succ`] = 'fragCode';
+    if (!blank(l.lag) && !whole(l.lag, -999, 999)) out[`links.${i}.lag`] = 'ganttLag';
+  });
+  return out;
+}
+/** A calendar drafted: a code of 1 to 30, a name of 3 to 120, whole hours 1 to 24, at least one working day, a reason of 5 to 1000 and each exception a date (keys exceptions.0.date). */
+export function checkCalendar(f) {
+  const out = {};
+  if (len(f.code) < 1 || len(f.code) > 30) out.code = 'code30';
+  if (len(f.name) < 3 || len(f.name) > 120) out.name = 'name120';
+  if (!whole(f.hoursPerDay, 1, 24)) out.hoursPerDay = 'hours';
+  if (!f.week.some(Boolean)) out.week = 'workDay';
+  if (len(f.reason) < 5 || len(f.reason) > 1000) out.reason = 'reason';
+  f.exceptions.forEach((x, i) => { if (!DAY.test(String(x.date ?? ''))) out[`exceptions.${i}.date`] = 'date'; if (len(x.note) > 120) out[`exceptions.${i}.note`] = 'text120'; });
+  return out;
+}

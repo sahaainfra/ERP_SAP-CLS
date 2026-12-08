@@ -153,3 +153,53 @@ export async function planToolsSeed(request, code) {
   const s2 = await PLAN('post', '/plan/schedules', { projectId: pid2, name: 'Tower M from the file', calendarId: cal.id, startDate: monday });
   return { c, U, code, pid, pid2, site, crew, monday, calendar: cal.id, schedule: s.id, scheduleNo: s.docNo, schedule2: s2.id, baseline: b.id, baselineNo: b.docNo, constraint: con.id, weekly: wk.id, weeklyNo: wk.docNo, acts: Object.fromEntries(acts.map((a) => [a.code, a.id])) };
 }
+
+/** Delays, calendars and the site's day (parts 13.01, 13.05, 14.01, 14.02), the recipes of e2e/plan-delays.spec.js, site-wa.spec.js and site-dpr.spec.js. Tower N with one site, zone A, the masons gang,
+ * cement and the work front "Zone A pit"; the six-day calendar in force and a draft five-day calendar waiting to be put in force; the schedule from this week's Monday with Excavation (100000 m3 at zone A,
+ * cement 40000 bags a day), the PCC bed after it and the footing concrete after that, calculated. Delays: "Footing levels changed by the consultant" (late drawings, the employer's, on the PCC bed, with a
+ * time-impact analysis of a four-day redesign between excavation and the bed) approved by the project manager and the commercial manager, and "Pump breakdown at the pit" (the contractor's) in draft.
+ * The site's day: a draft WA of 10 m3 of excavation on the front, a second WA of 5 m3 sent and waiting for the construction manager, tomorrow's daily plan in draft with one line, and today's DPR in draft. */
+export async function delaySiteSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase(); const monday = mondayIst(); const today = day(0); const tomorrow = day(1);
+  const db = open();
+  for (const [k, roles, name] of [['plan', ['PLAN'], 'Prakash Planner'], ['pcm', ['PCMGR'], 'Priya Controls'], ['pm', ['PM'], 'Manoj Manager'], ['com', ['COMMGR'], 'Kavita Commercial'], ['se', ['SE'], 'Suresh Engineer'], ['cm', ['CM'], 'Chandra Construction'], ['bd', ['BD'], 'Bala Business']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower N', 'BUILDING', 'ACTIVE')").run(c, `${T}-N`).lastInsertRowid);
+  const site = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower N site', 'ACTIVE')").run(c, pid, `${T}-S1`).lastInsertRowid);
+  const zone = Number(db.prepare("INSERT INTO proj_locations (company_id, project_id, loc_type, code, name, created_by) VALUES (?, ?, 'ZONE', 'ZA', 'Zone A', 'e2e')").run(c, pid).lastInsertRowid);
+  const crew = Number(db.prepare("INSERT INTO hr_crews (company_id, crew_site_id, code, name, trade) VALUES (?, ?, ?, 'Masons gang', 'Mason')").run(c, site, `${T}-M1`).lastInsertRowid);
+  for (const p of [1, 2, 3]) db.prepare("INSERT INTO hr_crew_members (company_id, crew_id, person_type, person_id, from_date) VALUES (?, ?, 'WORKER', ?, '2026-01-01')").run(c, crew, p);
+  const cat = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, ?, 'Site e2e', ?, '[]', '[]', 'EST', 'ACTIVE')").run(c, `${T}C`, `N${T.slice(-4)}`).lastInsertRowid);
+  const cement = Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status) VALUES (?, ?, 'Cement', 'MATERIAL', ?, 'BAG', '2026-01-01', 'ACTIVE')").run(c, `${T}-CEM`, cat).lastInsertRowid);
+  const front = Number(db.prepare("INSERT INTO site_work_fronts (company_id, org_project_id, wf_site_id, location_id, code, name, project_id, site_id, created_by) VALUES (?, ?, ?, ?, 'FA', 'Zone A pit', ?, ?, 'e2e')").run(c, pid, site, zone, pid, site).lastInsertRowid);
+  const rfi = Number(db.prepare("INSERT INTO engg_rfis (company_id, rfi_no, org_project_id, subject, question, discipline, activity_ref, required_by, status) VALUES (?, ?, ?, 'Footing level', 'What is the footing level?', 'STRUCTURAL', 'A20', ?, 'RESPONDED')").run(c, `${T}-RFI/1`, pid, day(-7)).lastInsertRowid);
+  db.close();
+  const PLAN = (m, p, d) => api(request, c, 'PLAN', U('plan'), m, p, d);
+  const SE = (m, p, d) => api(request, c, 'SE', U('se'), m, p, d);
+  const cal = await PLAN('post', '/plan/calendars', { code: 'SIX', name: 'Six-day week', workWeek: '1111110', reason: 'The site works Monday to Saturday' });
+  await api(request, c, 'PCMGR', U('pcm'), 'post', `/plan/calendars/${cal.id}/activate`, {});
+  const cal5 = await PLAN('post', '/plan/calendars', { code: 'FIVE', name: 'Five-day week for the office', workWeek: '1111100', reason: 'The design office works Monday to Friday' });
+  const s = await PLAN('post', '/plan/schedules', { projectId: pid, name: 'Tower N working schedule', calendarId: cal.id, startDate: monday });
+  await PLAN('post', `/plan/schedules/${s.id}/import`, { rows: [{ code: 'A10', name: 'Excavation', duration: 5 }, { code: 'A20', name: 'PCC bed', duration: 3, predecessors: 'A10' }, { code: 'A30', name: 'Footing concrete', duration: 2, predecessors: 'A20' }] });
+  await PLAN('post', `/plan/schedules/${s.id}/calculate`, {});
+  const acts = (await PLAN('get', `/plan/schedules/${s.id}/activities?pageSize=1000`)).rows; const id = (k) => acts.find((a) => a.code === k).id;
+  const db2 = open();
+  db2.prepare("UPDATE plan_activities SET qty = 100000, uom = 'm3', location_id = ? WHERE id = ?").run(zone, id('A10'));
+  db2.prepare("INSERT INTO plan_activity_resources (company_id, schedule_id, activity_id, resource_type, item_id, res_key, label, uom, basis, qty_total, qty_per_day) VALUES (?, ?, ?, 'MATERIAL', ?, ?, 'Cement', 'BAG', 'TOTAL', 200000, 40000)").run(c, s.id, id('A10'), cement, `item:${cement}`);
+  db2.close();
+  // the delays
+  const d1 = await PLAN('post', '/plan/delays', { projectId: pid, title: 'Footing levels changed by the consultant', cause: 'LATE_DRAWINGS', responsibility: 'EMPLOYER', startDate: day(-6), endDate: day(-2), activityIds: [id('A20')], mitigation: 'Crew moved to the boundary wall' });
+  await PLAN('post', `/plan/delays/${d1.id}/tia`, { dataDate: monday, fragnet: { activities: [{ code: 'F10', name: 'Redesign of the footings', duration: 4 }], links: [{ pred: 'A10', succ: 'F10', type: 'FS', lag: 0 }, { pred: 'F10', succ: 'A20', type: 'FS', lag: 0 }] }, note: 'Four days of redesign' });
+  await PLAN('post', `/plan/delays/${d1.id}/evidence`, { entity: 'engg_rfi', entityId: rfi, note: 'The consultant answered after six days' });
+  const sub = await PLAN('post', `/plan/delays/${d1.id}/submit`, {});
+  const inst = sub.workflowInstanceId ?? (await PLAN('get', `/plan/delays/${d1.id}`)).workflowInstanceId;
+  await decide(request, c, 'PM', U('pm'), inst); await decide(request, c, 'COMMGR', U('com'), inst);
+  const d2 = await PLAN('post', '/plan/delays', { projectId: pid, title: 'Pump breakdown at the pit', cause: 'CONTRACTOR_RESOURCES', responsibility: 'CONTRACTOR', startDate: day(-1), endDate: day(-1), activityIds: [id('A10')] });
+  // the site's day
+  const wa1 = await SE('post', '/site/work-authorisations', { siteId: site, planDate: today, activityId: id('A10'), workFrontId: front, plannedQty: 10, startTime: '08:00', endTime: '17:00', crews: [{ crewId: crew }] });
+  const wa2 = await SE('post', '/site/work-authorisations', { siteId: site, planDate: today, activityId: id('A10'), workFrontId: front, plannedQty: 5, startTime: '08:00', endTime: '12:00', crews: [{ crewId: crew }] });
+  await SE('post', `/site/work-authorisations/${wa2.id}/submit`, {});
+  const dp = await SE('post', '/site/daily-plans', { siteId: site, planDate: tomorrow, from: 'EMPTY', lines: [{ activityId: id('A10'), workFrontId: front, crewId: crew, plannedQty: 12 }] });
+  const dpr = await SE('post', '/site/dprs', { siteId: site, dprDate: today, scope: 'SITE', summary: 'Excavation of zone A started', weatherCode: 'CLEAR' });
+  return { c, U, code, pid, site, zone, crew, front, cement, monday, today, tomorrow, calendar: cal.id, calendar2: cal5.id, schedule: s.id, delay: d1.id, delayNo: d1.docNo, delay2: d2.id, delay2No: d2.docNo, wa: wa1.id, waNo: wa1.waNo, wa2: wa2.id, wa2No: wa2.waNo, daily: dp.id, dailyNo: dp.docNo, dpr: dpr.id, dprNo: dpr.docNo, acts: Object.fromEntries(acts.map((a) => [a.code, a.id])) };
+}
