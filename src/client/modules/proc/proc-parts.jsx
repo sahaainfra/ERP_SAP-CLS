@@ -38,8 +38,8 @@ export function Why({ t, act, titles, send, testid }) {
   );
 }
 
-/** The approver's decision: approve, return or reject; a return or a rejection says why first. */
-export function Decide({ t, act, taskId, testid }) {
+/** The approver's decision: approve (or `approveLabel`, e.g. certify), return or reject; a return or a rejection says why first. */
+export function Decide({ t, act, taskId, testid, approveLabel = null }) {
   const [comment, setComment] = useState('');
   const go = (action) => {
     const found = checkDecision(action, comment);
@@ -51,7 +51,7 @@ export function Decide({ t, act, taskId, testid }) {
       <h2 id={`${testid}-h`}>{t('p.decide')}</h2>
       <Field label={t('p.comment')} name="comment" error={act.error}><input id={`${testid}-comment-i`} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} data-testid={`${testid.replace(/-decide$/, '')}-comment`} /></Field>
       <div className="pr-actions pr-big">
-        {['approve', 'return', 'reject'].map((a) => <button key={a} type="button" className={a === 'approve' ? 'btn btn-primary' : 'btn'} disabled={Boolean(act.busy)} aria-busy={act.busy === a} onClick={() => go(a)} data-testid={`${testid.replace(/-decide$/, '')}-${a}`}>{act.busy === a ? t('cls.working') : t(`p.${a}`)}</button>)}
+        {['approve', 'return', 'reject'].map((a) => <button key={a} type="button" className={a === 'approve' ? 'btn btn-primary' : 'btn'} disabled={Boolean(act.busy)} aria-busy={act.busy === a} onClick={() => go(a)} data-testid={`${testid.replace(/-decide$/, '')}-${a}`}>{act.busy === a ? t('cls.working') : a === 'approve' && approveLabel ? approveLabel : t(`p.${a}`)}</button>)}
       </div>
     </section>
   );

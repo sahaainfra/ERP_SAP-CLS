@@ -283,31 +283,11 @@
   "colours": 0,
   "lengths": 5
  },
- "src/client/modules/proc/ComparativeStatementsPage.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
- "src/client/modules/proc/PoNewPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/proc/PrequalificationsPage.jsx": {
   "colours": 0,
   "lengths": 1
  },
- "src/client/modules/proc/PurchaseOrdersPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/proc/RateContractsPage.jsx": {
-  "colours": 0,
-  "lengths": 4
- },
  "src/client/modules/proc/RateIntelligencePage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/proc/ServiceEntriesPage.jsx": {
   "colours": 0,
   "lengths": 1
  },
