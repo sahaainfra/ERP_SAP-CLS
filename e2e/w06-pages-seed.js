@@ -120,3 +120,36 @@ export async function planPagesSeed(request, code) {
   await PLAN('post', `/plan/schedules/${s.id}/calculate`, {});
   return { c, U, code, pid, w, floors, calendar: cal.id, schedule: s.id, scheduleNo: s.docNo, template: tpl.id };
 }
+
+const mondayIst = () => { const d = new Date(Date.now() + 19_800_000); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+/** The planning tools of Tower L (parts 13.01-13.04), the recipes of e2e/plan-baselines.spec.js and plan-lookahead.spec.js: the six-day calendar in force; the working schedule from this week's Monday
+ * with Excavation (5 days, under 1.1 Footings), the PCC bed after it (3 days) and the ground floor columns (4 days, under 2 Superstructure), calculated; its original baseline "Contract programme"
+ * approved by the project manager and the project director (current); a hot work permit constraint on the columns; a draft weekly plan of this week committing 50 cum of excavation to the masons gang.
+ * A second project, Tower M, has a draft schedule with no activities (to import into). */
+export async function planToolsSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase(); const monday = mondayIst();
+  const db = open();
+  for (const [k, roles, name] of [['plan', ['PLAN'], 'Prakash Planner'], ['pcm', ['PCMGR'], 'Priya Controls'], ['pm', ['PM'], 'Manoj Manager'], ['pd', ['PD'], 'Dinesh Director'], ['se', ['SE'], 'Suresh Engineer'], ['cm', ['CM'], 'Chandra Construction'], ['bd', ['BD'], 'Bala Business']]) person(db, c, U(k), roles, name);
+  const project = (pc, name) => Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-${pc}`, name).lastInsertRowid);
+  const pid = project('L', 'Tower L'); const pid2 = project('M', 'Tower M');
+  const wbs = (p, parent, wc, wn, level) => Number(db.prepare('INSERT INTO proj_wbs (company_id, project_id, parent_id, code, name, level, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)').run(c, p, parent, wc, wn, level, 'e2e').lastInsertRowid);
+  const w1 = wbs(pid, null, '1', 'Substructure', 1); wbs(pid, w1, '1.1', 'Footings', 2); wbs(pid, null, '2', 'Superstructure', 1); wbs(pid2, null, '1', 'Substructure', 1);
+  const site = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name) VALUES (?, ?, ?, 'Site 1')").run(c, pid, `${T}-S1`).lastInsertRowid);
+  const crew = Number(db.prepare("INSERT INTO hr_crews (company_id, crew_site_id, code, name, trade) VALUES (?, ?, ?, 'Masons gang', 'Mason')").run(c, site, `${T}-M1`).lastInsertRowid);
+  db.close();
+  const PLAN = (m, p, d) => api(request, c, 'PLAN', U('plan'), m, p, d);
+  const cal = await PLAN('post', '/plan/calendars', { code: 'SIX', name: 'Six-day week', workWeek: '1111110', reason: 'The site works Monday to Saturday' });
+  await api(request, c, 'PCMGR', U('pcm'), 'post', `/plan/calendars/${cal.id}/activate`, {});
+  const s = await PLAN('post', '/plan/schedules', { projectId: pid, name: 'Tower L working schedule', calendarId: cal.id, startDate: monday });
+  await PLAN('post', `/plan/schedules/${s.id}/import`, { rows: [{ code: 'A10', name: 'Excavation', wbsCode: '1.1', duration: 5 }, { code: 'A20', name: 'PCC under footings', wbsCode: '1.1', duration: 3, predecessors: 'A10' }, { code: 'A30', name: 'Ground floor columns', wbsCode: '2', duration: 4 }] });
+  await PLAN('post', `/plan/schedules/${s.id}/calculate`, {});
+  const acts = (await PLAN('get', `/plan/schedules/${s.id}/activities?pageSize=1000`)).rows; const id = (k) => acts.find((a) => a.code === k).id;
+  const b = await PLAN('post', '/plan/baselines', { scheduleId: s.id, name: 'Contract programme', revisionType: 'ORIGINAL', reason: 'The programme agreed with the client at award' });
+  const sub = await PLAN('post', `/plan/baselines/${b.id}/submit`, {});
+  for (const [r, u] of [['PM', 'pm'], ['PD', 'pd']]) await decide(request, c, r, U(u), sub.workflowInstanceId ?? (await PLAN('get', `/plan/baselines/${b.id}`)).workflowInstanceId);
+  const con = await PLAN('post', '/plan/constraints', { activityId: id('A30'), type: 'PERMIT', description: 'Hot work permit for the column cutting', owner: U('se'), dueDate: day(5) });
+  const wk = await PLAN('post', '/plan/weekly-plans', { scheduleId: s.id, siteId: site, weekStart: monday, note: 'Excavation of the footings', items: [{ activityId: id('A10'), crewId: crew, committedQty: 50, uom: 'cum' }] });
+  const s2 = await PLAN('post', '/plan/schedules', { projectId: pid2, name: 'Tower M from the file', calendarId: cal.id, startDate: monday });
+  return { c, U, code, pid, pid2, site, crew, monday, calendar: cal.id, schedule: s.id, scheduleNo: s.docNo, schedule2: s2.id, baseline: b.id, baselineNo: b.docNo, constraint: con.id, weekly: wk.id, weeklyNo: wk.docNo, acts: Object.fromEntries(acts.map((a) => [a.code, a.id])) };
+}

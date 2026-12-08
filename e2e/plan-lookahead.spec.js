@@ -31,6 +31,7 @@ const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // P371-P380: sending, closing, applying, deleting and putting in force are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
   await page.goto(path);
   return { page, context };
@@ -89,7 +90,7 @@ test('AC-01 the look-ahead board shows the constraints found in engineering; a r
   await page.goto(`/plan/constraints?scheduleId=${sch.id}`); await expect(page.getByTestId('plan-constraints')).toBeVisible(); const permit = (await P('get', '/plan/constraints?q=hot%20work')).find((x) => x.type === 'PERMIT');
   if (desktop) await page.getByRole('row').filter({ hasText: 'Hot work permit for the cutting' }).getByRole('link').first().click(); else await page.goto(`/plan/constraints?id=${permit.id}`);
   await expect(page.getByTestId('con-detail')).toHaveAttribute('data-status', 'OPEN'); await shot(page, 'constraints', info); await noOverflow(page);
-  page.once('dialog', (d) => d.accept('Permit received')); await page.getByTestId('con-clear').click(); await expect(page.getByTestId('con-detail')).toHaveAttribute('data-status', 'CLEARED');
+  await page.getByTestId('con-clear').click(); await page.getByTestId('con-clear-reason').fill('Permit received'); await page.getByTestId('con-clear-reason-go').click(); await expect(page.getByTestId('con-detail')).toHaveAttribute('data-status', 'CLEARED'); // P379: the note is asked on the page
 
   // ---- a ready card is planned for the week; the form is filled from the board ----
   await page.goto(`/plan/lookahead?scheduleId=${sch.id}`); await expect(card('A30')).toHaveAttribute('data-ready', '1'); await card('A10').getByTestId('la-pick').check(); await card('A30').getByTestId('la-pick').check(); await page.getByTestId('la-plan').click();

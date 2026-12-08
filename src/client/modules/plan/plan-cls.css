@@ -11,3 +11,43 @@
 .pl-grid input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; }
 .pl-pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); margin-block: var(--erp-space-3); }
 .pl-chips { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); align-items: center; }
+/* P371-P380: the float bars (each band's share as --pl-share), the Gantt legend's swatches and bars, the look-ahead board, the programme preview and the phone tables. */
+.pl-bar { display: inline-block; inline-size: 10rem; max-inline-size: 100%; block-size: 0.7rem; background: var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); overflow: hidden; vertical-align: middle; }
+.pl-bar-fill { display: block; inline-size: var(--pl-share, 0%); block-size: 100%; background: var(--erp-color-status-info-solid); }
+.pl-preview { border: 1px solid var(--erp-color-border-subtle); background: var(--erp-color-bg-surface); }
+.pl-preview img { display: block; max-inline-size: none; inline-size: 100%; min-inline-size: 45rem; }
+.pl-svg { max-inline-size: 100%; }
+.pl-bar-cell { inline-size: 10rem; }
+.pl-pickable { cursor: pointer; }
+.pl-legend { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); }
+.pl-key { display: inline-block; inline-size: 0.75rem; block-size: 0.625rem; vertical-align: middle; }
+.pl-key-demand { background: var(--erp-chart-1); }
+.pl-key-over { background: var(--erp-color-status-error-solid); }
+.pl-key-line { inline-size: 0.875rem; block-size: 0.125rem; background: var(--erp-color-status-success-solid); }
+.pl-figure { margin: 0; }
+/* the look-ahead board: the weeks side by side where there is room, one under the other on a phone */
+.pl-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: var(--erp-space-3); }
+.pl-board-col { background: var(--erp-color-bg-surface-sunken); border-radius: var(--erp-radius-md); padding: var(--erp-space-2); min-inline-size: 0; }
+.pl-board-h { font-size: var(--erp-font-size-label); margin: 0 0 var(--erp-space-2); }
+.pl-board-list { margin: 0; padding: 0; }
+.pl-card { list-style: none; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); padding: var(--erp-space-2); margin-block-end: var(--erp-space-2); background: var(--erp-color-bg-surface); overflow-wrap: anywhere; }
+.pl-card-blocked { border-color: var(--erp-color-status-error-solid); }
+.pl-card-head { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); align-items: center; }
+.pl-card-head input[type=checkbox] { inline-size: 1.5rem; block-size: 1.5rem; }
+.pl-card-status { margin-block-start: var(--erp-space-1); }
+.pl-ok { color: var(--erp-color-status-success-fg, var(--erp-color-text-primary)); }
+.pl-bad { color: var(--erp-color-status-error-fg); }
+.pl-card-list { margin: var(--erp-space-1) 0 0; padding-inline-start: var(--erp-space-4); }
+.pl-card-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); margin-block-start: var(--erp-space-2); }
+.pl-card-actions select { min-height: var(--erp-target-min); max-inline-size: 100%; }
+@media (max-width: 40rem) { .pl-board { grid-auto-flow: row; grid-auto-columns: auto; } }
+/* the Gantt: the chart's frame, the toolbar and the legend's swatches */
+.pl-gantt { overflow: auto; max-block-size: 70vh; max-inline-size: 100%; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); background: var(--erp-color-bg-surface); }
+.pl-toolbar { flex-wrap: wrap; align-items: flex-end; }
+.pl-sw { display: inline-block; inline-size: 1.4rem; block-size: 0.6rem; border-radius: var(--erp-radius-xs); vertical-align: middle; margin-inline-end: var(--erp-space-1); }
+.pl-sw-critical { background: var(--erp-color-status-error-solid); }
+.pl-sw-normal { background: var(--erp-chart-1); }
+.pl-sw-progress { background: var(--erp-color-text-primary); block-size: 0.25rem; opacity: 0.6; }
+.pl-sw-summary { background: var(--erp-color-text-primary); block-size: 0.35rem; opacity: 0.75; }
+.pl-sw-datadate { background: transparent; block-size: 0; border-block-start: 0.125rem dashed var(--erp-color-status-warning-solid); }
+.pl-sw-today { background: var(--erp-color-status-info-solid); inline-size: 0.125rem; block-size: 0.8rem; }

@@ -229,23 +229,7 @@
  },
  "src/client/modules/plan/GanttPage.jsx": {
   "colours": 0,
-  "lengths": 7
- },
- "src/client/modules/plan/HistogramPage.jsx": {
-  "colours": 0,
-  "lengths": 6
- },
- "src/client/modules/plan/LookaheadPage.jsx": {
-  "colours": 0,
-  "lengths": 16
- },
- "src/client/modules/plan/ProgrammePage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/plan/WeeklyPage.jsx": {
-  "colours": 0,
-  "lengths": 1
+  "lengths": 4
  },
  "src/client/modules/plant/EquipmentPage.jsx": {
   "colours": 0,
