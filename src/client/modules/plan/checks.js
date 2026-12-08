@@ -61,3 +61,103 @@ export function checkGenerate(f, target) {
   else if (target === 'LOCATION' && (f.locationIds ?? []).length === 0) out.locationIds = 'targets';
   return out;
 }
+
+// P371-P380: the Gantt, histogram, import, baselines, variance, look-ahead, constraints and weekly plans (parts 13.02-13.04).
+const qty3 = (x, min = 0) => { if (blank(x)) return false; const n = Number(x); return Number.isFinite(n) && n >= min && n <= 1e12 && Math.abs(n * 1000 - Math.round(n * 1000)) < 1e-6; };
+/** An activity added or edited on the Gantt: a name of 2 to 200 (when given) and a duration of whole days 0 to 5000; for an edit, a finish not before its start. */
+export function checkGanttActivity(f, { edit = false } = {}) {
+  const out = {};
+  if ((!edit || !blank(f.name)) && (len(f.name) < 2 || len(f.name) > 200)) out.name = 'activityName';
+  if (f.type !== 'MILESTONE' && !blank(f.duration) && !whole(f.duration, 0, 5000)) out.duration = 'ganttDuration';
+  if (!edit && f.type !== 'MILESTONE' && blank(f.duration)) out.duration = 'ganttDuration';
+  if (!blank(f.start) && !DAY.test(String(f.start))) out.start = 'date';
+  if (!blank(f.finish) && !DAY.test(String(f.finish))) out.finish = 'date';
+  else if (!blank(f.start) && !blank(f.finish) && f.finish < f.start) out.finish = 'finishBeforeStart';
+  return out;
+}
+/** A Gantt link: the other activity chosen and a lag of whole days from -999 to 999. */
+export function checkGanttLink(f) {
+  const out = {};
+  if (blank(f.otherId)) out.otherId = 'pred';
+  if (!blank(f.lag) && !whole(f.lag, -999, 999)) out.lag = 'ganttLag';
+  return out;
+}
+/** Capacity: an item or a trade, a quantity a day above zero with three decimals, a from and a to on or after it, and a reason of 5 to 1000. */
+export function checkCapacity(f) {
+  const out = {};
+  if (blank(f.itemId) && blank(f.trade)) out.trade = 'itemOrTrade';
+  if (!qty3(f.qtyPerDay) || Number(f.qtyPerDay) <= 0) out.qtyPerDay = 'qtyAbove';
+  if (!DAY.test(String(f.from ?? ''))) out.from = 'date';
+  if (!DAY.test(String(f.to ?? ''))) out.to = 'date';
+  else if (DAY.test(String(f.from ?? '')) && f.to < f.from) out.to = 'toBeforeFrom';
+  if (len(f.reason) < 5 || len(f.reason) > 1000) out.reason = 'reason';
+  return out;
+}
+/** Reading a planning file: a schedule and a file of MS Project XML, Primavera P6 XML or XER, with a name up to 200. */
+export function checkImportFile(f) {
+  const out = {};
+  if (blank(f.scheduleId)) out.scheduleId = 'schedule';
+  if (!f.file) out.file = 'file';
+  else if (len(f.file.name) > 200) out.file = 'fileName';
+  return out;
+}
+/** A baseline: a name of 3 to 200, a reason of 5 to 1000, a change summary up to 2000 and a reference up to 80; an amendment also needs its revision type. */
+export function checkBaseline(f, { amend = false, edit = false } = {}) {
+  const out = {};
+  if (!amend && !edit && blank(f.scheduleId)) out.scheduleId = 'schedule';
+  if ((!amend || !blank(f.name)) && (len(f.name) < 3 || len(f.name) > 200)) out.name = 'name200';
+  if (amend && blank(f.revisionType)) out.revisionType = 'revision';
+  if ((!edit || !blank(f.reason)) && (len(f.reason) < 5 || len(f.reason) > 1000)) out.reason = 'reason';
+  if (len(f.changeSummary) > 2000) out.changeSummary = 'text2000';
+  if (len(f.referenceNo) > 80) out.referenceNo = 'text80';
+  return out;
+}
+/** The quality limits: whole days from 1 to 2000 for high float and long duration, a tolerance of 0 to 100. */
+export function checkQualityLimits(f) {
+  const out = {};
+  if (!whole(f.highFloat, 1, 2000)) out.highFloat = 'limitDays';
+  if (!whole(f.longDuration, 1, 2000)) out.longDuration = 'limitDays';
+  const tol = Number(f.tolerance);
+  if (blank(f.tolerance) || !Number.isFinite(tol) || tol < 0 || tol > 100) out.tolerance = 'tolerance';
+  return out;
+}
+/** A constraint: the activity, its type, a description of 3 to 500, an owner up to 60 and a due date. */
+export function checkConstraint(f, { edit = false } = {}) {
+  const out = {};
+  if (!edit && blank(f.activityId)) out.activityId = 'activity';
+  if (blank(f.type)) out.type = 'conType';
+  if (len(f.description) < 3 || len(f.description) > 500) out.description = 'description500';
+  if (len(f.owner) > 60) out.owner = 'text60';
+  if (!blank(f.dueDate) && !DAY.test(String(f.dueDate))) out.dueDate = 'date';
+  return out;
+}
+/** A weekly plan: the schedule, the week's start, a note up to 1000 and at least one activity, each with a quantity above zero (three decimals). Returns the first wrong item as `row`. */
+export function checkWeekly(f) {
+  const out = {};
+  if (blank(f.scheduleId)) out.scheduleId = 'schedule';
+  if (!DAY.test(String(f.weekStart ?? ''))) out.weekStart = 'date';
+  if (len(f.note) > 1000) out.note = 'text1000';
+  const items = f.items ?? [];
+  if (items.length === 0) out.items = 'commitOne';
+  else items.forEach((r, i) => { if (out.items) return; if (blank(r.activityId)) { out.items = 'activity'; out.row = String(i); } else if (!qty3(r.committedQty) || Number(r.committedQty) <= 0) { out.items = 'qtyAbove'; out.row = String(i); } });
+  return out;
+}
+/** Recording a week: each completed quantity 0 or more with three decimals, a note up to 500. Returns the first wrong item as `row`. */
+export function checkRecord(rows) {
+  const out = {};
+  for (const [id, r] of Object.entries(rows ?? {})) {
+    if (!blank(r.completedQty) && !qty3(r.completedQty)) { out.items = 'qty'; out.row = id; break; }
+    if (len(r.note) > 500) { out.items = 'text500'; out.row = id; break; }
+  }
+  return out;
+}
+/** The near-critical threshold of the float report: whole days from 0 to 100. */
+export function checkNear(near) { return whole(near, 0, 100) ? {} : { near: 'near' }; }
+/** A window of dates (programme, histogram): each a date when given, the end on or after the start. */
+export function checkWindow(from, to) {
+  const out = {};
+  if (!blank(from) && !DAY.test(String(from))) out.from = 'date';
+  if (!blank(to) && !DAY.test(String(to))) out.to = 'date';
+  else if (!blank(from) && !blank(to) && DAY.test(String(from)) && to < from) out.to = 'toBeforeFrom';
+  return out;
+}

@@ -37,6 +37,7 @@ const useMedia = (q) => {
 export function formatCell(col, value) {
   if (value === null || value === undefined || value === '') return '';
   if (typeof value === 'string' && /^•+$/.test(value)) return value; // masked
+  if (typeof value === 'boolean') return value ? '✓' : ''; // P376: a yes/no column (the current baseline) arrived as true and the number formatter threw, taking the list down
   // an amount in rupees arrives as a JSON number (25000.75): the decimal helper takes a fractional value only as a string (part 23.01 found a list crashing on one)
   const n = typeof value === 'number' ? String(value) : value;
   if (col.type === 'money') return formatNumberInput(n);

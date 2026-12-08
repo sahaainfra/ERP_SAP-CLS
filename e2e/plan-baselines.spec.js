@@ -31,6 +31,7 @@ const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
+  page.on('dialog', (d) => d.accept()); // P371-P380: sending, closing, applying, deleting and putting in force are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
   await page.goto(path);
   return { page, context };
@@ -102,7 +103,7 @@ test('AC-01 baselines are approved and frozen; variance, quality, the baseline b
   await shot(page, 'revision', info); await noOverflow(page);
   // ---- the import wizard: the schedule written as an MS Project file is read into the blank schedule of the other project ----
   const file = await request.get(`/api/v1/plan/schedules/${sch.id}/exchange?format=msp`, { headers: H('PLAN', c, planner) }); expect(file.status()).toBe(200);
-  await page.goto(`/plan/import?scheduleId=${sch2.id}`); await expect(page.getByRole('heading', { name: 'Import Schedule', level: 1 })).toBeVisible(); await expect(page.getByTestId('imp-read')).toBeDisabled();
+  await page.goto(`/plan/import?scheduleId=${sch2.id}`); await expect(page.getByRole('heading', { name: 'Import Schedule', level: 1 })).toBeVisible(); await page.getByTestId('imp-read').click(); await expect(page.getByTestId('imp-error')).toContainText('Choose a file of MS Project XML'); // P375: said before sending, linked to the field
   await page.getByTestId('imp-file').setInputFiles({ name: 'tower-b.xml', mimeType: 'application/xml', buffer: await file.body() }); await page.getByTestId('imp-read').click();
   await expect(page.getByTestId('imp-current')).toHaveAttribute('data-status', 'ANALYSED'); await expect(page.getByTestId('imp-n-acts')).toHaveText('5'); await expect(page.getByTestId('imp-ok')).toBeVisible();
   await expect(page.getByTestId('imp-cal-map')).toHaveValue(String(cal.id)); await expect(page.getByTestId('imp-wbs-map')).toHaveCount(3); await expect(page.getByTestId('imp-codefrom')).toHaveValue('TEXT1');
