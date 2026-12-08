@@ -12,7 +12,7 @@
 .iv-bar { display: grid; grid-template-columns: minmax(5rem, auto) 1fr minmax(7rem, auto); gap: var(--erp-space-2); align-items: center; }
 .iv-bar-track { background: var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); block-size: var(--erp-space-4); overflow: hidden; }
 .iv-bar-fill { display: block; block-size: 100%; background: var(--erp-color-border-strong); border-radius: var(--erp-radius-sm); }
-@media (max-width: 480px) { .iv-bar { grid-template-columns: 1fr; } }
+@media (max-width: 30rem) { .iv-bar { grid-template-columns: 1fr; } }
 /* P474: the label sheet. A thermal roll prints one 50 x 25 mm label a page; an A4 sheet three across. The code is drawn by the server. */
 .iv-sheet { display: grid; gap: var(--erp-space-2); }
 .iv-sheet-a4 { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
