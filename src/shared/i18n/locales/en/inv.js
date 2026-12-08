@@ -1616,4 +1616,5 @@ export default {
   "md.watch": "Watch",
   "md.upPct": "▲ {n}% against last month end",
   "md.downPct": "▼ {n}% against last month end",
+  "check.fromAfterToday": "With no end date the period ends today: the start must not be after today.",
 };

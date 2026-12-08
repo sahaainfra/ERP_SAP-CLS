@@ -42,6 +42,6 @@ export function RecordTable({ rows, testId = 'md-drill-table', empty, caption })
 /** CSV download of what is on screen: the server applies the same filters, scope and value masks. One at a time; ready or failed is said by the page's `act`. */
 export function ExportButton({ act, query, name, label, testId = 'md-export' }) {
   const t = useT('inv');
-  const go = () => act.run(testId, async () => { try { await mm.exportFile(query, name); return true; } catch (e) { throw Object.assign(new Error(t('md.exportFailed')), { status: e?.status }); } }, t('cls.fileReady'));
+  const go = () => { act.setError(null); return act.run(testId, async () => { await mm.exportFile(query, name); return true; }, t('cls.fileReady'), () => act.setError({ form: t('md.exportFailed') })); };
   return <Act t={t} act={act} k={testId} label={label ?? t('md.export')} onClick={go} testid={testId} />;
 }

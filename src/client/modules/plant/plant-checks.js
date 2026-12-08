@@ -16,10 +16,16 @@ export const checkReason = (text) => (len(text) < 5 ? { reason: 'reason5' } : le
 /** An approver's decision: a return or a rejection says why in 5 or more characters. */
 export const checkDecision = (action, comment) => (action !== 'approve' && len(comment) < 5 ? { comment: 'reason5' } : {});
 
-/** A machine: the class; for a hired or a subcontractor's machine its owner; a year of manufacture from 1950 to next year; the purchase value in rupees (2 decimals); tank and norm (3 decimals);
+/** A machine: the class (and, with `submit`, what sending for approval needs); for a hired or a subcontractor's machine its owner; a year of manufacture from 1950 to next year; the purchase value in rupees (2 decimals); tank and norm (3 decimals);
  *  a site only with its project; the text lengths of the server. */
-export function checkEquipment(f, { thisYear = new Date().getFullYear() } = {}) {
+export function checkEquipment(f, { thisYear = new Date().getFullYear(), submit = false } = {}) {
   const out = {};
+  if (submit) {
+    // what sending for approval also needs (equipment.js submit): a road vehicle's registration, a lifting machine's rated capacity, the fuel norm of a machine that burns fuel
+    if (f.roadVehicle && blank(f.regNo)) out.regNo = 'regNoRoad';
+    if (f.lifting && blank(f.capacity)) out.capacity = 'capacityLifting';
+    if (f.fuelType !== 'NONE' && f.fuelType !== 'ELECTRIC' && !(Number(f.fuelNorm) > 0)) out.fuelNorm = 'fuelNormNeeded';
+  }
   if (!f.classItemId) out.classItemId = 'classItem';
   if (f.ownership !== 'OWNED' && !f.ownerPartnerId) out.ownerPartnerId = 'owner';
   if (!blank(f.year)) { const y = Number(f.year); if (!Number.isInteger(y) || y < 1950 || y > thisYear + 1) out.year = 'year'; }

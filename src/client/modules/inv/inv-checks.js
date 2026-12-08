@@ -570,3 +570,10 @@ export function checkReconLines(lines, ed) {
 
 /** A note on a reconciliation: 3 to 1000 characters. */
 export const checkNote = (text) => (len(text) < 3 ? { note: 'note3' } : len(text) > 1000 ? { note: 'text1000' } : {});
+
+/** The period of the materials dashboard and the funnel (mmd.js ctx): real days, the end not before the start, and with no end given (the server's today) a start that is not after today. */
+export function checkMmdPeriod({ from, to } = {}, { today } = {}) {
+  const out = checkPeriod({ from, to });
+  if (!out.from && blank(to) && !blank(from) && today && from > today) out.from = 'fromAfterToday';
+  return out;
+}

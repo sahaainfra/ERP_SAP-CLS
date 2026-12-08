@@ -1051,4 +1051,7 @@ export default {
   "submitNewAsk": "Save and send {what} for approval?",
   "tankL": "Tank (litres)",
   "watch": "Watch",
+  "check.regNoRoad": "A road vehicle needs its registration number before it is sent.",
+  "check.capacityLifting": "Give the rated capacity of lifting equipment before it is sent.",
+  "check.fuelNormNeeded": "Give the standard fuel norm, more than zero, before it is sent.",
 };

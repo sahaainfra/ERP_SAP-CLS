@@ -5,9 +5,9 @@ import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { Region, mineOf } from '../site/records-parts.jsx';
 import { AsOf } from '../bd/cls.js';
 import { Bars } from '../proc/AnaParts.jsx';
-import { fmtDate, fmtQty, mm } from './api.js';
+import { fmtDate, fmtQty, mm, today } from './api.js';
 import { Related, Said, useAddress, useInvAct } from './inv-cls.jsx';
-import { checkPeriod } from './inv-checks.js';
+import { checkMmdPeriod } from './inv-checks.js';
 import { ExportButton, FilterPanel, RecordTable } from './MmdParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
@@ -21,7 +21,7 @@ const KEYS = { projectId: '', from: '', to: '', categoryId: '', q: '', itemId: '
 export default function MaterialFunnelPage() {
   const t = useT('inv'); usePageTitle(t('md.funnelTitle')); const act = useInvAct();
   const [a, set] = useAddress(KEYS); const f = { projectId: a.projectId, from: a.from, to: a.to, categoryId: a.categoryId, q: a.q }; const pick = a.itemId && a.stage ? { itemId: Number(a.itemId), stage: a.stage } : null;
-  const found = checkPeriod(f); const ok = Object.keys(found).length === 0; const err = ok ? null : mineOf(t, found);
+  const found = checkMmdPeriod(f, { today: today() }); const ok = Object.keys(found).length === 0; const err = ok ? null : mineOf(t, found);
   const cq = useQuery({ queryKey: ['inv', 'mm-cats'], queryFn: mm.categories, retry: false });
   const q = useQuery({ queryKey: ['inv', 'mm-funnel', f], queryFn: () => mm.funnel(f), retry: false, enabled: ok, placeholderData: (x) => x });
   const sq = useQuery({ queryKey: ['inv', 'mm-stage', f, pick], queryFn: () => mm.stage({ projectId: f.projectId, from: f.from, to: f.to, itemId: pick.itemId, stage: pick.stage }), enabled: Boolean(pick) && ok, retry: false });
