@@ -4,36 +4,48 @@ import { useT } from '../../platform/i18n/index.js';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
+import { mineOf } from '../site/records-parts.jsx';
 import { ro } from './api.js';
-import { useRunner } from './InvParts.jsx';
+import { Act, Related, Said, useAddress, useInvAct } from './inv-cls.jsx';
+import { checkLabels } from './inv-checks.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Print Labels (part 16.07, FR-04): QR labels for items, bins and batches, on a thermal roll (50 x 25 mm) or an A4 sheet; every print is logged. The store screens scan the same code.
+// P474: the kind of label, the format and the store are kept in the address. What is asked is checked before it is sent (at least one chosen, at most 200, copies a whole number 1 to 100), said in one summary
+// linked to the field, and the choices stay when the server refuses or the connection drops; making the labels goes once however often it is pressed and says how many were made. The sheet is drawn by tokens.
 export default function LabelsPage() {
-  const t = useT('inv'); usePageTitle(t('lb.title')); const session = useSession(); const perms = session.data?.permissions ?? [];
-  const [type, setType] = useState('ITEM'); const [format, setFormat] = useState('THERMAL'); const [copies, setCopies] = useState('1'); const [storeId, setStoreId] = useState(''); const [q, setQ] = useState(''); const [picked, setPicked] = useState([]); const [out, setOut] = useState(null); const { error, run, busy } = useRunner();
+  const t = useT('inv'); usePageTitle(t('lb.title')); const session = useSession(); const perms = session.data?.permissions ?? []; const [p, setP] = useAddress({ type: 'ITEM', format: 'THERMAL', store: '' });
+  const type = ['ITEM', 'BIN', 'BATCH'].includes(p.type) ? p.type : 'ITEM'; const format = p.format === 'A4' ? 'A4' : 'THERMAL'; const storeId = p.store;
+  const [copies, setCopies] = useState('1'); const [q, setQ] = useState(''); const [picked, setPicked] = useState([]); const [out, setOut] = useState(null); const act = useInvAct();
   const tq = useQuery({ queryKey: ['inv', 'label-targets', q, storeId], queryFn: () => ro.targets({ q, storeId }), retry: false });
   if (tq.error?.status === 403 || (session.isSuccess && !perms.includes('inv.label.print'))) return <NoPermission what={t('lb.title')} permission="inv.label.print" />;
   const d = tq.data; const key = (r) => JSON.stringify(r);
   const choices = !d ? [] : type === 'ITEM' ? d.items.map((i) => ({ k: key({ itemId: i.id }), ref: { itemId: i.id }, label: `${i.code} · ${i.name}` })) : type === 'BIN' ? d.bins.map((b) => ({ k: key({ binId: b.id }), ref: { binId: b.id }, label: `${b.code}${b.zone ? ` · ${b.zone}` : ''}` })) : d.batches.map((b) => ({ k: key({ itemId: b.itemId, batchNo: b.batchNo }), ref: { itemId: b.itemId, batchNo: b.batchNo }, label: `${b.code} · ${b.batchNo}` }));
   const toggle = (k) => setPicked((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
-  const go = async () => { const refs = choices.filter((c) => picked.includes(c.k)).map((c) => c.ref); const r = await run(() => ro.print({ type, format, copies: Number(copies) || 1, ...(storeId ? { storeId: Number(storeId) } : {}), refs })); if (r) setOut(r); };
-  const sheetStyle = out?.format === 'A4' ? { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 } : { display: 'grid', gap: 8 };
+  const go = async () => {
+    const found = checkLabels({ picked, copies }); if (Object.keys(found).length) { act.setError(mineOf(t, found)); return; }
+    const refs = choices.filter((c) => picked.includes(c.k)).map((c) => c.ref);
+    const r = await act.run('make', () => ro.print({ type, format, copies: Number(copies), ...(storeId ? { storeId: Number(storeId) } : {}), refs })); if (r) { setOut(r); act.setNote(t('lb.made', { n: r.labels.length * r.copies })); }
+  };
+  const fieldOf = { picked: [choices.length ? 'lb-pick-0-i' : 'lb-type-i', t('lb.pick')], copies: ['lb-copies-i', t('lb.copies')], type: ['lb-type-i', t('lb.type')], format: ['lb-format-i', t('lb.format')], storeId: ['lb-store-i', t('tr.store')] };
+  const thermal = out?.format === 'THERMAL';
   return (
-    <section aria-labelledby="lb-h" data-testid="labels"><PageHeader id="lb-h" className="no-print" title={t('lb.title')} /><p className="muted no-print">{t('lb.intro')}</p>
-      <style>{`@media print { .no-print { display: none !important; } ${out?.format === 'THERMAL' ? '@page { size: 50mm 25mm; margin: 1mm; } .label-card { page-break-after: always; }' : '@page { size: A4; margin: 8mm; }'} .label-card { border: 0 !important; } }`}</style>
-      <div className="mdm-panel no-print"><div className="form-grid">
-        <Field label={t('lb.type')} name="type" error={error}><select value={type} onChange={(ev) => { setType(ev.target.value); setPicked([]); setOut(null); }} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="lb-type">{['ITEM', 'BIN', 'BATCH'].map((x) => <option key={x} value={x}>{t(`lb.t.${x}`)}</option>)}</select></Field>
-        <Field label={t('lb.format')} name="format" error={error}><select value={format} onChange={(ev) => setFormat(ev.target.value)} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="lb-format"><option value="THERMAL">{t('lb.f.THERMAL')}</option><option value="A4">{t('lb.f.A4')}</option></select></Field>
-        {type !== 'ITEM' && <Field label={t('tr.store')} name="storeId" error={error}><select value={storeId} onChange={(ev) => { setStoreId(ev.target.value); setPicked([]); }} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="lb-store"><option value="">—</option>{(d?.stores ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}</select></Field>}
-        {type !== 'BIN' && <Field label={t('lb.search')} name="q" error={null}><input value={q} onChange={(ev) => setQ(ev.target.value)} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="lb-search" /></Field>}
-        <Field label={t('lb.copies')} name="copies" error={error}><input type="number" min="1" max="100" value={copies} onChange={(ev) => setCopies(ev.target.value)} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="lb-copies" /></Field></div>
-        {error?.form && <p className="field-error" role="alert" data-testid="lb-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
-        {tq.isPending ? <Skeleton label={t('lb.title')} rows={2} /> : tq.isError ? <ErrorState error={tq.error} onRetry={tq.refetch} /> : choices.length === 0 ? <p className="muted" data-testid="lb-empty">{type === 'ITEM' ? t('lb.noItems') : t('lb.pickStore')}</p> : <fieldset><legend>{t('lb.pick')}</legend>{choices.map((c) => <label key={c.k} className="check"><input type="checkbox" checked={picked.includes(c.k)} onChange={() => toggle(c.k)} data-testid={`lb-pick-${choices.indexOf(c)}`} /> {c.label}</label>)}</fieldset>}
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || picked.length === 0} onClick={go} data-testid="lb-make">{t('lb.make', { n: picked.length })}</button>{out && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-large)' }} onClick={() => window.print()} data-testid="lb-print">{t('g.print')}</button>}</div></div>
-      {out && <div data-testid="lb-sheet" style={sheetStyle}>{out.labels.flatMap((l, n) => Array.from({ length: out.copies }, (_, c) => (
-        <div key={`${n}-${c}`} className="label-card mdm-panel" style={{ display: 'flex', gap: 8, alignItems: 'center', width: out.format === 'THERMAL' ? '50mm' : 'auto', minHeight: out.format === 'THERMAL' ? '25mm' : '40mm', padding: 4 }} data-testid={`lb-card-${n}-${c}`}>
-          <span style={{ width: out.format === 'THERMAL' ? '20mm' : '30mm', flex: 'none' }} dangerouslySetInnerHTML={{ __html: l.svg }} /><span style={{ fontSize: out.format === 'THERMAL' ? 9 : 13, lineHeight: 1.2 }}><strong>{l.title}</strong>{l.lines.map((x) => <span key={x} style={{ display: 'block' }}>{x}</span>)}<span style={{ display: 'block', fontFamily: 'monospace' }}>{l.code}</span></span></div>)))}</div>}
+    <section className="hr-cls bd-pages" aria-labelledby="lb-h" data-testid="labels"><PageHeader id="lb-h" className="no-print" title={t('lb.title')} subtitle={t('lb.intro')} />
+      <style>{`@media print { .no-print { display: none !important; } ${thermal ? '@page { size: 50mm 25mm; margin: 1mm; }' : '@page { size: A4; margin: 8mm; }'} }`}</style>
+      <div className="no-print"><Related t={t} links={[{ to: '/inv/reorder-params', text: t('ro.title'), testid: 'lb-reorder' }, { to: '/inv/transfer-new', text: t('tr.newTitle'), testid: 'lb-transfer' }]} /></div>
+      <form className="mdm-panel pr-form no-print" onSubmit={(ev) => { ev.preventDefault(); go(); }} noValidate><Said t={t} act={act} fieldOf={fieldOf} fallback="lb-h" testid="lb" />
+        <div className="form-grid">
+          <Field label={t('lb.type')} name="type" error={act.error}><select id="lb-type-i" value={type} onChange={(ev) => { setP('type', ev.target.value); setPicked([]); setOut(null); }} data-testid="lb-type">{['ITEM', 'BIN', 'BATCH'].map((x) => <option key={x} value={x}>{t(`lb.t.${x}`)}</option>)}</select></Field>
+          <Field label={t('lb.format')} name="format" error={act.error}><select id="lb-format-i" value={format} onChange={(ev) => setP('format', ev.target.value)} data-testid="lb-format"><option value="THERMAL">{t('lb.f.THERMAL')}</option><option value="A4">{t('lb.f.A4')}</option></select></Field>
+          {type !== 'ITEM' && <Field label={t('tr.store')} name="storeId" error={act.error}><select id="lb-store-i" value={storeId} onChange={(ev) => { setP('store', ev.target.value); setPicked([]); }} data-testid="lb-store"><option value="">{t('choose')}</option>{(d?.stores ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}</select></Field>}
+          {type !== 'BIN' && <Field label={t('lb.search')} name="q" error={null}><input id="lb-search-i" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} data-testid="lb-search" /></Field>}
+          <Field label={t('lb.copies')} name="copies" error={act.error}><input id="lb-copies-i" type="number" inputMode="numeric" min="1" max="100" step="1" value={copies} onChange={(ev) => setCopies(ev.target.value)} data-testid="lb-copies" /></Field></div>
+        {tq.isPending ? <Skeleton label={t('lb.title')} rows={2} /> : tq.isError ? <ErrorState error={tq.error} onRetry={tq.refetch} /> : choices.length === 0 ? <p className="muted" data-testid="lb-empty">{type === 'ITEM' ? t('lb.noItems') : t('lb.pickStore')}</p>
+          : <fieldset className="iv-fieldset"><legend>{t('lb.pick')} <span className="muted" data-testid="lb-picked">{t('i.filledOf', { n: picked.length, of: choices.length })}</span></legend><ul className="iv-rows">{choices.map((c, i) => <li key={c.k}><label className="check"><input id={`lb-pick-${i}-i`} type="checkbox" checked={picked.includes(c.k)} onChange={() => toggle(c.k)} data-testid={`lb-pick-${i}`} /> {c.label}</label></li>)}</ul></fieldset>}
+        <div className="pr-actions pr-big"><button type="submit" className="btn btn-primary" disabled={Boolean(act.busy)} aria-busy={act.busy === 'make'} data-testid="lb-make">{act.busy === 'make' ? t('cls.working') : t('lb.make', { n: picked.length })}</button>{out && <Act t={t} act={act} k="print" label={t('g.print')} onClick={() => window.print()} testid="lb-print" />}</div></form>
+      {out && <div className={`iv-sheet${out.format === 'A4' ? ' iv-sheet-a4' : ''}`} data-testid="lb-sheet" aria-label={t('lb.title')}>{out.labels.flatMap((l, n) => Array.from({ length: out.copies }, (_, c) => (
+        <div key={`${n}-${c}`} className={`label-card mdm-panel iv-label ${thermal ? 'iv-label-thermal' : 'iv-label-a4'}`} data-testid={`lb-card-${n}-${c}`}>
+          <span className="iv-label-code" dangerouslySetInnerHTML={{ __html: l.svg }} /><span className="iv-label-text"><strong>{l.title}</strong>{l.lines.map((x) => <span key={x}>{x}</span>)}<span className="iv-label-mono">{l.code}</span></span></div>)))}</div>}
     </section>
   );
 }

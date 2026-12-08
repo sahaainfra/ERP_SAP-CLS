@@ -400,3 +400,124 @@ export function checkDisposal(f) {
 
 /** The sale invoice of a disposal: 1 to 40. */
 export const checkInvoice = (v) => (blank(v) ? { invoiceNo: 'invoiceNo' } : len(v) > 40 ? { invoiceNo: 'text40' } : {});
+
+// ---- P471-P480: reorder, labels, returnable assets and small assets (parts 16.07 to 16.09) ----
+const intIn = (x, lo, hi) => { const n = Number(x); return !blank(x) && Number.isInteger(n) && n >= lo && n <= hi; };
+
+/** A reorder change set: a real effective day, a reason up to 500, lines (1 to 500) each with an item once and quantities of zero or more with 3 decimals, the lead days a whole number 0 to 365.
+ *  `lines` = [{ itemId, minQty, reorderLevel, reorderQty, maxQty, leadDays }]; a blank quantity is zero, as the page sends it. */
+export function checkReorderChange({ lines = [], effectiveFrom, reason } = {}) {
+  const out = {};
+  if (!blank(effectiveFrom) && !realDay(effectiveFrom)) out.effectiveFrom = 'date';
+  if (len(reason) > 500) out.reason = 'text500';
+  const seen = new Set(); let some = 0;
+  lines.forEach((l, i) => {
+    if (!l.itemId) { if (['minQty', 'reorderLevel', 'reorderQty', 'maxQty'].some((k) => !blank(l[k]))) out[`l.${i}.itemId`] = 'item'; return; }
+    if (seen.has(String(l.itemId))) out[`l.${i}.itemId`] = 'itemTwice'; seen.add(String(l.itemId)); some += 1;
+    for (const k of ['minQty', 'reorderLevel', 'reorderQty', 'maxQty']) if (!blank(l[k]) && !qtyZero(l[k])) out[`l.${i}.${k}`] = 'qtyZero';
+    if (!blank(l.leadDays) && !intIn(l.leadDays, 0, 365)) out[`l.${i}.leadDays`] = 'leadDays';
+  });
+  if (some === 0 && !Object.keys(out).some((k) => k.startsWith('l.'))) out.lines = 'reorderSome';
+  if (lines.length > 500) out.lines = 'lines500';
+  return out;
+}
+
+/** Labels to print: at least one chosen (at most 200), copies a whole number 1 to 100. */
+export function checkLabels({ picked = [], copies } = {}) {
+  const out = {};
+  if (!picked.length) out.picked = 'pickLabel'; else if (picked.length > 200) out.picked = 'lines200';
+  if (!intIn(copies, 1, 100)) out.copies = 'copies';
+  return out;
+}
+
+/** An asset in the returnable catalogue: the item, a unit weight of zero or more (3 decimals), the internal rate and replacement value in rupees (2 decimals), the life 0 to 600 months. */
+export function checkRtaAsset(f) {
+  const out = {};
+  if (!f.itemId) out.itemId = 'item';
+  if (!blank(f.unitWeight) && !qtyZero(f.unitWeight)) out.unitWeight = 'qtyZero';
+  if (!money(f.internalRate)) out.internalRate = 'money';
+  if (!money(f.replacementValue)) out.replacementValue = 'money';
+  if (!blank(f.lifeMonths) && !intIn(f.lifeMonths, 0, 600)) out.lifeMonths = 'life';
+  return out;
+}
+
+const RTA_FROM = ['ISSUE', 'TRANSFER', 'HIRE_OUT', 'REPAIR_OUT', 'REPAIR_IN']; const RTA_TO = ['RECEIPT', 'TRANSFER', 'HIRE_IN', 'RETURN'];
+/** A returnable asset movement, as the server checks it (rta.js prepare): the stores its type needs (not the same twice), for an issue a work front or subcontractor, the project and an expected return
+ *  not before the day, a hire for hired assets; for a return what is held and a split above zero and not above it; for a hire-in the vendor, a rate above zero; a quantity above zero; a day not after
+ *  today; the texts within their lengths. `held` is the quantity the chosen holding has, when known. */
+export function checkRtaMovement(f, { today = null, held = null } = {}) {
+  const out = {}; const T = f.type;
+  if (!f.itemId) out.itemId = 'item';
+  if (RTA_FROM.includes(T) && !f.fromStoreId) out.fromStoreId = 'store';
+  if (RTA_TO.includes(T) && !f.toStoreId) out.toStoreId = 'toStore';
+  if (T === 'TRANSFER' && f.fromStoreId && String(f.fromStoreId) === String(f.toStoreId)) out.toStoreId = 'otherStore';
+  if (T === 'ISSUE') {
+    if (!f.partyId && blank(f.workFront)) out.workFront = 'frontOrParty'; else if (len(f.workFront) > 80) out.workFront = 'text80';
+    if (!f.projectId) out.projectId = 'project';
+    if (blank(f.expectedReturn)) out.expectedReturn = 'expectedReturn'; else if (!realDay(f.expectedReturn)) out.expectedReturn = 'date'; else if (realDay(f.movementDate) && f.expectedReturn < f.movementDate) out.expectedReturn = 'expectedBefore';
+    if (f.ownership === 'HIRED' && !f.hireId) out.hireId = 'hire';
+  }
+  if (T === 'HIRE_OUT' && !f.hireId) out.hireId = 'hire';
+  if (T === 'RETURN') {
+    if (!f.holdingId) out.holdingId = 'holding';
+    const parts = ['qtyGood', 'qtyRepairable', 'qtyScrap', 'qtyLost']; let sum = 0;
+    for (const k of parts) { if (blank(f[k])) continue; if (!qtyZero(f[k])) out[k] = 'qtyZero'; else sum += Number(f[k]); }
+    if (!parts.some((k) => out[k])) { if (sum <= 0) out.qtyGood = 'returnSome'; else if (held != null && sum > Number(held) + 1e-9) out.qtyGood = 'holdOnly'; }
+  } else if (!qty(f.qty)) out.qty = 'qtyAbove';
+  if (T === 'HIRE_IN') {
+    if (!f.vendorId) out.vendorId = 'hireVendor';
+    if (blank(f.hireRate) || !(Number(f.hireRate) > 0) || Number(f.hireRate) > 1e8) out.hireRate = 'hireRate';
+    if (len(f.orderRef) > 60) out.orderRef = 'text60';
+  }
+  if (blank(f.movementDate) || !realDay(f.movementDate)) out.movementDate = 'date'; else if (today && f.movementDate > today) out.movementDate = 'notFuture';
+  if (len(f.reason) > 500) out.reason = 'text500';
+  return out;
+}
+
+/** The vendor's bill against a hire period: its number (1 to 40) and amount in rupees (2 decimals). */
+export function checkHireBill({ no, amount } = {}) {
+  const out = {};
+  if (blank(no)) out.billNo = 'billNo'; else if (len(no) > 40) out.billNo = 'text40';
+  if (!money(amount)) out.billAmount = 'money';
+  return out;
+}
+
+/** A small asset: the item and store, the texts up to 60, a value in rupees, inspection every 0 to 3650 days, a calibration due day when it needs calibration. */
+export function checkSmallAsset(f) {
+  const out = {};
+  if (!f.itemId) out.itemId = 'item';
+  if (!f.storeId) out.storeId = 'store';
+  for (const k of ['serialNo', 'make', 'model', 'purchaseRef']) if (len(f[k]) > 60) out[k] = 'text60';
+  if (!blank(f.value) && !money(f.value)) out.value = 'money';
+  if (!blank(f.inspectionDays) && !intIn(f.inspectionDays, 0, 3650)) out.inspectionDays = 'days3650';
+  if (f.calibrationRequired) { if (blank(f.calibrationDue)) out.calibrationDue = 'calDue'; else if (!realDay(f.calibrationDue)) out.calibrationDue = 'date'; }
+  return out;
+}
+
+/** One action on a small asset (`kind` as the page names it), with what was typed `v`. */
+export function checkAssetAction(kind, v = {}) {
+  const out = {};
+  if (kind === 'issue' || kind === 'transfer') { if (!v.custodianId) out.custodianId = 'custodian'; }
+  if (kind === 'ack') { if (!/^\d{6}$/.test(String(v.otp ?? '').trim())) out.otp = 'otp6'; }
+  if (kind === 'sign') { if (blank(v.signedBy)) out.signedBy = 'signatureName'; else if (len(v.signedBy) > 80) out.signedBy = 'text80'; }
+  if (kind === 'inspect' && !blank(v.nextDays) && !intIn(v.nextDays, 0, 3650)) out.nextDays = 'days3650';
+  if (kind === 'calibrate') { if (len(v.certificateNo) < 2) out.certificateNo = 'certificate'; else if (len(v.certificateNo) > 60) out.certificateNo = 'text60'; if (len(v.lab) > 120) out.lab = 'text120'; if (!realDay(v.dueDate)) out.dueDate = 'date'; }
+  if (kind === 'repairOut' && len(v.reference) > 80) out.reference = 'text80';
+  if (kind === 'repairIn' && !blank(v.cost) && !money(v.cost)) out.cost = 'money';
+  if (kind === 'dispose') { if (len(v.reason) < 5) out.reason = 'reason5'; else if (len(v.reason) > 1000) out.reason = 'text1000'; if ((v.method ?? 'SCRAP') === 'SALE' && !blank(v.amount) && !money(v.amount)) out.amount = 'money'; }
+  if (kind === 'loss') { if (len(v.description) < 5) out.description = 'lossWhat'; else if (len(v.description) > 1000) out.description = 'text1000'; }
+  if (['return', 'inspect'].includes(kind) && len(v.note) > 300) out.note = 'text300';
+  return out;
+}
+
+/** The investigation of a loss: up to 2000; recovered from salary or a subcontractor needs the person and an amount above zero, not above the value of the asset (paise). */
+export function checkLossReport(e, assetValue = null) {
+  const out = {};
+  if (len(e.investigation) > 2000) out.investigation = 'text2000';
+  if (['SALARY', 'SUBCONTRACTOR'].includes(e.recoveryFrom)) {
+    if (!e.recoveryPartyId) out.recoveryPartyId = 'recoverWho';
+    if (!money(e.recoveryAmount) || Number(e.recoveryAmount) <= 0) out.recoveryAmount = 'recoverAmount';
+    else if (assetValue != null && Number(e.recoveryAmount) * 100 > assetValue + 1e-6) out.recoveryAmount = 'recoverAbove';
+  }
+  return out;
+}

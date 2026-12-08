@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkCountPlan, checkCounts, checkDispatch, checkDisposal, checkInvoice, checkReceive, checkReconcile, checkScrapEntry, checkSiteReturn, checkTransfer, checkVarianceReasons } from '../src/client/modules/inv/inv-checks.js';
 
-// P461-P470: the checks the return, transfer, count and scrap pages make before anything is sent follow what the server refuses (inv/validators.js, issue.js, transfer.js, count.js; parts 16.04-16.06).
+// Parts 16.04 and on (P461-P470): the checks the return, transfer, count and scrap pages make before anything is sent follow what the server refuses (inv/validators.js, issue.js, transfer.js, count.js; parts 16.04-16.06).
 
 test('a return from site: a reason of 5 or more, a quantity above zero and no more than is still out', () => {
   const rows = [{ id: 1, qty: 60, returnedQty: 20 }, { id: 2, qty: 10, returnedQty: 0 }];
