@@ -46,3 +46,15 @@
 .st-marked { position: relative; display: inline-block; max-inline-size: 100%; cursor: crosshair; }
 .st-marked img { max-inline-size: 100%; display: block; }
 .st-mark { position: absolute; inset-inline-start: var(--st-x, 0%); inset-block-start: var(--st-y, 0%); background: var(--erp-color-status-warning-bg); color: var(--erp-color-status-warning-fg); padding: 0 var(--erp-space-1); border-radius: var(--erp-radius-sm); font-size: var(--erp-font-size-caption); }
+/* P391-P400: the site records. The lists of choices scroll in their own box with each choice at 44 px; a diary's text keeps its lines; a WBS name indented by its level (--st-level);
+   the instruction tabs at 44 px with the current one marked by weight as well as aria-current; the curve's values folded under a 44 px summary. */
+.st-checks { max-block-size: 16rem; overflow-y: auto; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); padding: var(--erp-space-2); }
+.st-checks label { display: flex; align-items: center; gap: var(--erp-space-2); min-height: var(--erp-target-min); }
+.st-checks input:is([type=checkbox], [type=radio]) { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }
+.st-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-indent { padding-inline-start: calc(var(--erp-space-2) + var(--st-level, 0) * var(--erp-space-3)); }
+.st-tabs { align-items: center; }
+.st-tab { display: inline-flex; align-items: center; justify-content: center; min-height: var(--erp-target-min); min-inline-size: var(--erp-target-min); padding-inline: var(--erp-space-2); }
+.st-tab.is-current { font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+.st-values > summary { min-height: var(--erp-target-min); display: flex; align-items: center; cursor: pointer; }
+.hr-cls .kpi-unit { margin-inline-start: var(--erp-space-1); }

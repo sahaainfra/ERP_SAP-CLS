@@ -23,7 +23,10 @@ async function company(request, code) {
 }
 const open = async (browser, info, c, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
-  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
+  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
+  // P393-P398: sending, signing, approving and deleting are asked first (window.confirm); these end-to-end runs answer yes
+  page.on('dialog', (d) => d.accept());
+  await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 const OUT = evidence('docs/erp/screenshots/site-instructions');
@@ -57,7 +60,7 @@ test('instructions are registered, issued, acknowledged, complied with and close
   await p.getByTestId('ins-send').click(); await expect(p.getByTestId('ins-object')).toHaveAttribute('data-status', 'OPEN'); await expect(p.getByTestId('ins-ack')).toHaveAttribute('data-state', 'PENDING'); const iid = Number(new URL(p.url()).searchParams.get('id')); await noOverflow(p);
   const sc = await open(browser, info, c, 'SUBCO', s.u('subco'), `/site/instructions?id=${iid}`); await sc.page.getByTestId('ins-ack-go').click(); await expect(sc.page.getByTestId('ins-ack')).toHaveAttribute('data-state', 'ACKNOWLEDGED');
   const ackId = (await api(request, c, 'SUBCO', s.u('subco'), 'get', `/site/instructions/${iid}`)).acks[0].id;
-  await sc.page.getByTestId('ins-comply-note').fill('Re-fixed and checked with the level'); await sc.page.getByTestId('ins-comply-go').click(); await expect(sc.page.getByTestId('ins-obj-error')).toContainText(/evidence/i);
+  await sc.page.getByTestId('ins-comply-note').fill('Re-fixed and checked with the level'); await sc.page.getByTestId('ins-comply-go').click(); await expect(sc.page.getByTestId('ins-ack-error')).toContainText(/evidence/i);
   const up = await request.post('/api/v1/core/files', { headers: { 'x-erp-user': s.u('subco'), 'x-erp-roles': 'SUBCO', 'x-erp-company': String(c) }, multipart: { file: { name: 'refixed.png', mimeType: 'image/png', buffer: PNG }, entity: 'site_instruction_ack', entityId: String(ackId) } }); expect(up.status(), await up.text()).toBe(201);
   await sc.page.reload(); await sc.page.getByTestId('ins-comply-note').fill('Re-fixed and checked with the level'); await sc.page.getByTestId('ins-comply-go').click(); await expect(sc.page.getByTestId('ins-ack')).toHaveAttribute('data-state', 'COMPLIED'); await shot(sc.page, 'recipients', info); await sc.context.close();
   await p.reload(); await p.getByTestId('ins-close-open').click(); await p.getByTestId('ins-close-notes').fill('The recipient has complied'); await p.getByTestId('ins-close-go').click(); await expect(p.getByTestId('ins-object')).toHaveAttribute('data-status', 'CLOSED');

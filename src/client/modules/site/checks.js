@@ -72,3 +72,90 @@ export function checkDpr(f) {
   if (len(f.summary) > 4000) out.summary = 'text4000';
   return out;
 }
+
+// P391-P400: what the report, site conditions and instruction API refuse (validators.js parts 14.02 to 14.05 and dpr-reports.js), said on the page before anything is sent or asked for.
+const ord = (d) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
+const dec = (n, places) => Math.abs(n * 10 ** places - Math.round(n * 10 ** places)) < 1e-6;
+const num = (x, { min = 0, max, places = 3, whole = false }) => { const n = Number(x); return Number.isFinite(n) && n >= min && n <= max && (whole ? Number.isInteger(n) : dec(n, places)); };
+/** A window of days for a report: both dates, the end not before the start, at most `max` days (the server's 93). */
+export function checkRange({ from, to }, { max = 93 } = {}) {
+  const out = {};
+  if (!DAY.test(String(from ?? ''))) out.from = 'date';
+  if (!DAY.test(String(to ?? ''))) out.to = 'date';
+  if (!out.from && !out.to) { if (to < from) out.to = 'toBeforeFrom'; else if (ord(to) - ord(from) + 1 > max) out.to = 'range93'; }
+  return out;
+}
+/** A weather record: the site (new only), rain 0 to 2000 mm, temperatures -80 to 70 with the lowest not above the highest, humidity a whole 0 to 100, wind 0 to 500, hours lost 0 to 24, a shutdown's reason of 5 or more, notes up to 1000. */
+export function checkWeather(f, { editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.siteId) out.siteId = 'site';
+  if (!editing && !DAY.test(String(f.date ?? ''))) out.date = 'date';
+  if (!blank(f.rainfallMm) && !num(f.rainfallMm, { max: 2000 })) out.rainfallMm = 'rainMm';
+  for (const k of ['tempMin', 'tempMax']) if (!blank(f[k]) && !num(f[k], { min: -80, max: 70 })) out[k] = 'temp';
+  if (!out.tempMin && !out.tempMax && !blank(f.tempMin) && !blank(f.tempMax) && Number(f.tempMin) > Number(f.tempMax)) out.tempMin = 'tempOrder';
+  if (!blank(f.humidityPct) && !num(f.humidityPct, { max: 100, whole: true })) out.humidityPct = 'pct';
+  if (!blank(f.windKmh) && !num(f.windKmh, { max: 500 })) out.windKmh = 'wind';
+  if (!blank(f.hoursLost) && !num(f.hoursLost, { max: 24 })) out.hoursLost = 'hours24';
+  if (f.shutdown && len(f.shutdownReason) < 5) out.shutdownReason = 'reason5';
+  if (len(f.notes) > 1000) out.notes = 'text1000';
+  return out;
+}
+/** A hindrance raised or edited: the site (new only), a title of 3 to 200, the start date, the end not before it, a description up to 4000 (5 or more to send it). */
+export function checkHindrance(f, { editing = false, sending = false } = {}) {
+  const out = {};
+  if (!editing && !f.siteId) out.siteId = 'site';
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title200';
+  if (!DAY.test(String(f.startDate ?? ''))) out.startDate = 'date';
+  if (!blank(f.endDate) && DAY.test(String(f.startDate ?? '')) && f.endDate < f.startDate) out.endDate = 'toBeforeFrom';
+  if (len(f.description) > 4000) out.description = 'text4000';
+  else if (sending && len(f.description) < 5) out.description = 'describe5';
+  if (len(f.responsibleName) > 120) out.responsibleName = 'text120';
+  if (len(f.text) > 500) out.text = 'text500';
+  return out;
+}
+/** A hindrance or instruction closed: the end date (a hindrance) not before the start and not after today, how it was resolved in 5 or more. */
+export function checkClosing({ endDate, startDate, today, notes }, { dated = true } = {}) {
+  const out = {};
+  if (dated) { if (!DAY.test(String(endDate ?? ''))) out.endDate = 'date'; else if (startDate && endDate < startDate) out.endDate = 'toBeforeFrom'; else if (today && endDate > today) out.endDate = 'notFuture'; }
+  if (len(notes) < 5) out.closureNotes = 'reason5';
+  else if (len(notes) > 2000) out.closureNotes = 'text2000';
+  return out;
+}
+/** A diary note: the site and day (new only), 3 to 4000 characters. */
+export function checkDiary(f, { editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.siteId) out.siteId = 'site';
+  if (!editing && !DAY.test(String(f.date ?? ''))) out.date = 'date';
+  if (len(f.text) < 3) out.text = 'note3'; else if (len(f.text) > 4000) out.text = 'text4000';
+  return out;
+}
+/** A visit: the site and day (new only), the name 2 to 120, the purpose 3 to 500, the time out not before the time in. */
+export function checkVisitor(f, { editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.siteId) out.siteId = 'site';
+  if (!editing && !DAY.test(String(f.date ?? ''))) out.date = 'date';
+  if (len(f.visitorName) < 2 || len(f.visitorName) > 120) out.visitorName = 'name120';
+  if (len(f.purpose) < 3 || len(f.purpose) > 500) out.purpose = 'purpose500';
+  for (const k of ['timeIn', 'timeOut']) if (!blank(f[k]) && !TIME.test(String(f[k]))) out[k] = 'time';
+  if (!out.timeIn && !out.timeOut && !blank(f.timeIn) && !blank(f.timeOut) && f.timeOut < f.timeIn) out.timeOut = 'endBeforeStart';
+  if (len(f.organisation) > 160) out.organisation = 'text160';
+  if (len(f.instructions) > 2000) out.instructions = 'text2000';
+  return out;
+}
+/** An instruction or memo: the site, the date, who it is from (2 to 160), a subject of 3 to 200; an internal site instruction names its recipients (unless an edit keeps those the server holds); a back-charge names the subcontractor and an amount of zero or more. */
+export function checkInstruction(f, { siteId = f.siteId, keepParties = false } = {}) {
+  const out = {};
+  const received = f.type === 'EI' || f.type === 'CI';
+  if (!siteId) out.siteId = 'site';
+  if (!DAY.test(String(f.date ?? ''))) out.date = 'date';
+  if (len(f.fromParty) < 2 || len(f.fromParty) > 160) out.fromParty = 'from160';
+  if (len(f.subject) < 3 || len(f.subject) > 200) out.subject = 'subject200';
+  if (!blank(f.dueDate) && DAY.test(String(f.date ?? '')) && f.dueDate < f.date) out.dueDate = 'dueBeforeDate';
+  if (len(f.description) > 4000) out.description = 'text4000';
+  if (f.type === 'ISI' && !keepParties && !f.subs?.length && !f.crews?.length && blank(f.person)) out.parties = 'recipients';
+  if (!received && f.type === 'ISI' && f.backcharge) {
+    if (blank(f.backchargePartnerId)) out.backchargePartnerId = 'chargeTo';
+    if (!blank(f.backchargeAmount) && !money(f.backchargeAmount)) out.backchargeAmount = 'money';
+  }
+  return out;
+}

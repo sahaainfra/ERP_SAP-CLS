@@ -203,3 +203,61 @@ export async function delaySiteSeed(request, code) {
   const dpr = await SE('post', '/site/dprs', { siteId: site, dprDate: today, scope: 'SITE', summary: 'Excavation of zone A started', weatherCode: 'CLEAR' });
   return { c, U, code, pid, site, zone, crew, front, cement, monday, today, tomorrow, calendar: cal.id, calendar2: cal5.id, schedule: s.id, delay: d1.id, delayNo: d1.docNo, delay2: d2.id, delay2No: d2.docNo, wa: wa1.id, waNo: wa1.waNo, wa2: wa2.id, wa2No: wa2.waNo, daily: dp.id, dailyNo: dp.docNo, dpr: dpr.id, dprNo: dpr.docNo, acts: Object.fromEntries(acts.map((a) => [a.code, a.id])) };
 }
+
+/** Daily reports, site conditions, instructions and progress (parts 14.02 to 14.05), the recipes of e2e/site-dpr.spec.js, site-conditions.spec.js, site-instructions.spec.js and site-progress.spec.js.
+ * Tower R with one site, the masons gang and two WBS nodes (Substructure, Superstructure); the approved schedule of Excavation (100000 m3), Raft concrete (50000 m3) and the milestone "Raft complete",
+ * its baseline and budget, and the quantities of two approved reports (50000 and 5000 m3). The daily reports: yesterday's report of the site sent and approved by the construction manager (the
+ * project manager after, when the chain asks), today's in draft. Yesterday's weather (12 mm, two hours lost); a hindrance "East plot not handed over" in draft and "Drawings of the raft pending"
+ * sent and waiting; a diary note written by the site engineer; the visit of R. Deshmukh of Mehta Associates; an instruction to the masons gang "Shift the shuttering to grid C" issued and open, and a
+ * memo "Hold the east footing" in draft. */
+export async function siteRecordsSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase(); const today = day(0); const yesterday = day(-1);
+  const db = open();
+  for (const [k, roles, name] of [['plan', ['PLAN']], ['pcm', ['PCMGR']], ['pm', ['PM']], ['se', ['SE']], ['cm', ['CM']], ['bd', ['BD']]].map(([k, r]) => [k, r, { plan: 'Prakash Planner', pcm: 'Priya Controls', pm: 'Manoj Manager', se: 'Suresh Engineer', cm: 'Chandra Construction', bd: 'Bala Business' }[k]])) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower R', 'BUILDING', 'ACTIVE')").run(c, `${T}-R`).lastInsertRowid);
+  const site = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower R site', 'ACTIVE')").run(c, pid, `${T}-S1`).lastInsertRowid);
+  const crew = Number(db.prepare("INSERT INTO hr_crews (company_id, crew_site_id, code, name, trade) VALUES (?, ?, ?, 'Masons gang', 'Mason')").run(c, site, `${T}-M1`).lastInsertRowid);
+  const w1 = Number(db.prepare("INSERT INTO proj_wbs (company_id, project_id, code, name, level, created_by) VALUES (?, ?, '1', 'Substructure', 1, 'e2e')").run(c, pid).lastInsertRowid);
+  const w2 = Number(db.prepare("INSERT INTO proj_wbs (company_id, project_id, code, name, level, created_by) VALUES (?, ?, '2', 'Superstructure', 1, 'e2e')").run(c, pid).lastInsertRowid);
+  db.close();
+  const as = (role, user) => (m, p, d) => api(request, c, role, U(user), m, p, d);
+  const PLAN = as('PLAN', 'plan'); const SE = as('SE', 'se');
+  const cal = await PLAN('post', '/plan/calendars', { code: 'SIX', name: 'Six-day week', workWeek: '1111110', reason: 'The site works Monday to Saturday' });
+  await api(request, c, 'PCMGR', U('pcm'), 'post', `/plan/calendars/${cal.id}/activate`, {});
+  const sch = await PLAN('post', '/plan/schedules', { projectId: pid, name: 'Tower R schedule', calendarId: cal.id, startDate: '2026-04-06' });
+  await PLAN('post', `/plan/schedules/${sch.id}/import`, { rows: [{ code: 'A10', name: 'Excavation', duration: 20 }, { code: 'A20', name: 'Raft concrete', duration: 10, predecessors: 'A10' }, { code: 'M1', name: 'Raft complete', duration: 1, predecessors: 'A20' }] });
+  await PLAN('post', `/plan/schedules/${sch.id}/calculate`, {});
+  const d = open(); const a = Object.fromEntries(d.prepare('SELECT id, code FROM plan_activities WHERE schedule_id = ?').all(sch.id).map((x) => [x.code, x.id]));
+  d.prepare("UPDATE plan_activities SET qty = 100000, uom = 'm3', wbs_id = ? WHERE id = ?").run(w1, a.A10); d.prepare("UPDATE plan_activities SET qty = 50000, uom = 'm3', wbs_id = ? WHERE id = ?").run(w2, a.A20); d.prepare("UPDATE plan_activities SET act_type = 'MILESTONE', duration_days = 0, wbs_id = ? WHERE id = ?").run(w2, a.M1);
+  d.prepare("UPDATE plan_schedules SET status = 'APPROVED', start_date = ? WHERE id = ?").run(day(-9), sch.id);
+  d.prepare('UPDATE plan_activities SET ef = ? WHERE id = ?').run(day(12), a.A10); d.prepare('UPDATE plan_activities SET ef = ? WHERE id = ?').run(day(9), a.A20); d.prepare('UPDATE plan_activities SET ef = ? WHERE id = ?').run(day(4), a.M1);
+  const bud = Number(d.prepare("INSERT INTO bud_budgets (company_id, doc_no, doc_date, org_project_id, name, status, created_by, source_type) VALUES (?, ?, ?, ?, 'Budget', 'APPROVED', 'e2e', 'e2e')").run(c, `BUD/${T}`, day(-30), pid).lastInsertRowid);
+  for (const [w, amt] of [[w1, 60_000_000], [w2, 40_000_000]]) d.prepare("INSERT INTO bud_lines (company_id, budget_id, line_kind, wbs_id, resource_type, resource_name, amount, created_by, source_type) VALUES (?, ?, 'DIRECT', ?, 'OTHER', 'Work', ?, 'e2e', 'e2e')").run(c, bud, w, amt);
+  const snap = { v: 1, activities: [{ code: 'A10', start: day(-9), finish: day(10) }, { code: 'A20', start: day(-4), finish: day(5) }, { code: 'M1', start: day(-3), finish: day(-3) }] };
+  d.prepare("INSERT INTO plan_baselines (company_id, doc_no, doc_date, org_project_id, schedule_id, baseline_no, name, reason, snapshot_json, snapshot_hash, status, is_current, created_by, source_type) VALUES (?, ?, ?, ?, ?, 0, 'Baseline', 'Original', ?, 'h', 'APPROVED', 1, 'e2e', 'e2e')").run(c, `BL/${T}`, day(-20), pid, sch.id, JSON.stringify(snap));
+  for (const [ac, qty] of [['A10', 50000], ['A20', 5000]]) { const did = Number(d.prepare("INSERT INTO site_dprs (company_id, doc_no, org_project_id, dpr_site_id, dpr_date, supervisor, scope, status, requested_by, project_id, site_id, created_by) VALUES (?, ?, ?, ?, ?, 'x', 'SITE', 'SUPERSEDED', 'x', ?, ?, 'e2e')").run(c, `DPR/${T}/${ac}`, pid, site, day(-30), pid, site).lastInsertRowid); d.prepare("INSERT INTO prs_activity_progress (company_id, org_project_id, activity_id, activity_code, work_date, qty, cum_qty, pct_complete, source, dpr_id, dpr_scope, prog_site_id, project_id, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'DPR', ?, 'SITE', ?, ?, 'e2e', 'site_dpr')").run(c, pid, a[ac], ac, day(0), qty, qty, ac === 'A10' ? 5000 : 1000, did, site, pid); }
+  d.close();
+  // the daily reports: yesterday's approved, today's in draft
+  const dpr = await SE('post', '/site/dprs', { siteId: site, dprDate: yesterday, scope: 'SITE', summary: 'Excavation of the raft pit', weatherCode: 'RAIN', rainMm: 12, labour: [{ category: 'STAFF', trade: 'Mason', headcount: 6, manDays: 6, reason: 'Gang hired for the day' }], notes: [{ type: 'HINDRANCE', text: 'Rain stopped the excavation after lunch' }] });
+  const sent = await SE('post', `/site/dprs/${dpr.id}/submit`, {});
+  const inst = sent.workflowInstanceId ?? (await SE('get', `/site/dprs/${dpr.id}`)).workflowInstanceId;
+  for (const [role, k] of [['CM', 'cm'], ['PM', 'pm']]) {
+    const task = (await api(request, c, role, U(k), 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === inst);
+    if (task) await api(request, c, role, U(k), 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'checked' });
+  }
+  const dpr2 = await SE('post', '/site/dprs', { siteId: site, dprDate: today, scope: 'SITE', summary: 'Raft shuttering', weatherCode: 'CLEAR' });
+  // the site's conditions
+  const wx = await SE('post', '/site/weather', { siteId: site, date: yesterday, rainfallMm: 12, tempMin: 22, tempMax: 29, humidityPct: 80, windKmh: 10, hoursLost: 2, shutdown: false, notes: 'Showers in the afternoon' });
+  const hin = await SE('post', '/site/hindrances', { siteId: site, title: 'East plot not handed over', description: 'The east plot is occupied by the client\'s other contractor', type: 'SITE_NOT_HANDED_OVER', startDate: day(-3), responsibleParty: 'CLIENT' });
+  const hin2 = await SE('post', '/site/hindrances', { siteId: site, title: 'Drawings of the raft pending', description: 'The reinforcement drawings of the raft are not issued', type: 'DRAWINGS_PENDING', startDate: day(-2), responsibleParty: 'CONSULTANT' });
+  await SE('post', `/site/hindrances/${hin2.id}/submit`, {});
+  const diary = await SE('post', '/site/diary', { siteId: site, date: yesterday, category: 'INSTRUCTION', text: 'The consultant told us to hold the east footing until the drawing is reissued' });
+  const vis = await SE('post', '/site/visitors', { siteId: site, date: yesterday, visitorName: 'R. Deshmukh', organisation: 'Mehta Associates', visitorType: 'CONSULTANT', purpose: 'Inspection of the east footing', timeIn: '10:00', timeOut: '11:30' });
+  const PM = as('PM', 'pm');
+  // the instructions
+  const ins = await PM('post', '/site/instructions', { siteId: site, type: 'ISI', date: yesterday, fromParty: 'Manoj Manager', subject: 'Shift the shuttering to grid C', description: 'Move the raft shuttering to grid C before the pour', dueDate: day(2), parties: [{ type: 'CREW', id: crew }] });
+  await PM('post', `/site/instructions/${ins.id}/submit`, {});
+  const memo = await PM('post', '/site/instructions', { siteId: site, type: 'MEMO', date: today, fromParty: 'Manoj Manager', subject: 'Hold the east footing', parties: [{ type: 'PERSON', name: 'Foreman Ravi' }] });
+  return { c, U, code, pid, site, crew, w1, w2, today, yesterday, schedule: sch.id, dpr: dpr.id, dprNo: dpr.docNo, dpr2: dpr2.id, weather: wx.id, hin: hin.id, hinNo: hin.docNo, hin2: hin2.id, hin2No: hin2.docNo, diary: diary.id, visitor: vis.id, ins: ins.id, insNo: ins.docNo, memo: memo.id, memoNo: memo.docNo };
+}
