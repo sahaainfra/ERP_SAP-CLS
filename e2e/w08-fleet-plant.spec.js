@@ -1,3 +1,4 @@
+// Part 17.02: allocations, the Gantt, daily logs, verification, utilisation and fuel (P491-P500) at three sizes, with the restricted roles.
 import { DatabaseSync } from 'node:sqlite';
 import { test, expect } from '@playwright/test';
 import { everySize, open, watch } from './cls-page-helpers.js';

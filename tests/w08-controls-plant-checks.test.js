@@ -1,3 +1,4 @@
+// Part 16.10: custody, reconciliation, wastage, the materials dashboard and the plant register (P481-P490) — the page checks said before anything is sent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkDueDays, checkKeyMaterial, checkMmdPeriod, checkMonth, checkMonths, checkNote, checkReconLines } from '../src/client/modules/inv/inv-checks.js';

@@ -1,3 +1,4 @@
+// Part 17.02: allocations, the Gantt, daily logs, verification, utilisation and fuel (P491-P500) — the page checks said before anything is sent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkAllocation, checkArrive, checkBreakdown, checkDemobilise, checkDip, checkFuelIssue, checkFuelSend, checkLog, checkLogSend, checkMobilise, checkOperator, checkPeriod, checkTransfer } from '../src/client/modules/plant/plant-checks.js';
