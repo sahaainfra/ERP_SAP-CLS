@@ -707,3 +707,52 @@ export async function movementSeed(request, code) {
   return { c, U, T, code, pid, site, item, sub, bl, wa, a, b, cc, aCode: `${T.slice(-4)}-A`, bCode: `${T.slice(-4)}-B`, issue: issue.id, issueNo: issue.docNo, issueLine: issue.lines[0].id, free: free.id, ret: ret.id, retNo: ret.docNo, retFlow: sentRet.workflowInstanceId,
     trf: trf.id, trfNo: trf.docNo, draft: draft.id, draftNo: draft.docNo, done: done.id, doneNo: done.docNo, running: running.id, runningNo: running.docNo, held: held.id, heldNo: held.docNo, disp: disp.id, dispNo: disp.docNo };
 }
+
+/** P471-P480 (parts 16.07-16.09): reorder control, returnable site assets and small assets for one company. Store A (keepers sk and sk2) holds 100 bags of cement; its reorder parameters (level 40) were
+ *  approved by sm2 and 70 bags were issued, so a run of the suggestions finds it short; a second change is a draft. The shuttering plate is in the returnable catalogue: 200 received in A, 40 issued to the
+ *  subcontractor and overdue since yesterday, 100 hired in from the rental vendor, and a return of 20 (15 good, 5 repairable) waiting for the store manager. The rotary hammer is registered and approved;
+ *  the auto level is approved with its calibration overdue; a third tool is a draft. Every figure on the pages is the server's. */
+export async function assetSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase();
+  const db = open();
+  for (const [k, roles, name] of [['sk', ['SK'], 'Sanjay Keeper'], ['sk2', ['SK'], 'Kiran Keeper'], ['sm1', ['STOREMGR'], 'Sunil Stores'], ['sm2', ['STOREMGR'], 'Sarita Stores'], ['cm', ['CM'], 'Chetan Construction'], ['qs', ['QS'], 'Quresh Surveyor'], ['pm', ['PM'], 'Pooja Project'], ['pr', ['PROCMGR'], 'Meena Procurement'], ['bd', ['BD'], 'Bharat Business'], ['emp1', ['EMP'], 'Ravi Kumar']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower R', 'BUILDING', 'ACTIVE')").run(c, `${T}-R`).lastInsertRowid);
+  const site = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower R site', 'ACTIVE')").run(c, pid, `${T}-RS`).lastInsertRowid);
+  const cat = (k, name, prefix) => Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, ?, ?, ?, '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c, k, name, prefix).lastInsertRowid);
+  const cem = cat('CEMENT', 'Cement', 'CEM'); const frm = cat('FORM', 'Formwork', 'FRM'); const tls = cat('TOOLS', 'Tools', 'TLS');
+  const item = (k, name, type, cid, uom) => Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked) VALUES (?, ?, ?, ?, ?, ?, '2026-01-01', 'ACTIVE', 1)").run(c, `${T}-${k}`, name, type, cid, uom).lastInsertRowid);
+  const cement = item('CEM', 'Cement OPC 53', 'MATERIAL', cem, 'bag'); const plate = item('PLT', 'Shuttering plate', 'RETURNABLE', frm, 'nos'); const pipe = item('PIP', 'Scaffold pipe', 'RETURNABLE', frm, 'nos');
+  const drill = item('DRL', 'Rotary hammer', 'TOOL', tls, 'nos'); const level = item('LVL', 'Auto level', 'EQUIPMENT', tls, 'nos'); const grinder = item('GRN', 'Angle grinder', 'TOOL', tls, 'nos');
+  const store = (k, name, keepers) => { const s = Number(db.prepare("INSERT INTO inv_stores (company_id, code, name, store_type, org_project_id, org_site_id, keeper_ids_json, store_status, requested_by, created_by) VALUES (?, ?, ?, 'SITE_STORE', ?, ?, ?, 'ACTIVE', 'e2e', 'e2e')").run(c, `${T.slice(-4)}-${k}`, name, pid, site, JSON.stringify(keepers.map(U))).lastInsertRowid); db.prepare("INSERT INTO inv_bins (company_id, store_id, code, is_default, created_by) VALUES (?, ?, 'MAIN', 1, 'e2e')").run(c, s); return s; };
+  const a = store('A', 'Tower R store A', ['sk', 'sk2']); const b = store('B', 'Tower R store B', ['sk', 'sk2']);
+  const partner = (k, name) => Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, ?, 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'e2e')").run(c, `${T}-${k}`, `${T} ${name} Ltd`, name).lastInsertRowid);
+  const subco = partner('SUB', 'Shuttering'); const vendor = partner('RENT', 'Rentals');
+  const uid = db.prepare('SELECT id FROM iam_users WHERE company_id = ? AND username = ?').get(c, U('emp1')).id;
+  const emp = Number(db.prepare("INSERT INTO hr_employees (company_id, emp_code, first_name, full_name, name_key, gender, dob, mobile, employment_type, doj, location_type, employment_status, user_id) VALUES (?, ?, 'Ravi', ?, 'ravi kumar', 'MALE', '1990-01-01', '9000000000', 'PERMANENT', '2024-01-01', 'SITE', 'ACTIVE', ?)").run(c, `${T}-E1`, `Ravi Kumar ${T}`, uid).lastInsertRowid);
+  db.close();
+  const as = (role, k) => (m, p, d) => api(request, c, role, U(k), m, p, d);
+  const SK = as('SK', 'sk'); const SM = as('STOREMGR', 'sm1');
+  // reorder: stock, approved parameters, an issue below the level, and a draft change
+  await SM('post', '/inv/movements', { storeId: a, itemId: cement, type: 'RECEIPT', qty: 100, rate: 40, date: day(0), reason: 'Opening stock for the tower' });
+  const ch = await SM('post', '/inv/reorder-changes', { storeId: a, effectiveFrom: day(0), reason: 'Levels for the slab cycle', lines: [{ itemId: cement, minQty: 10, reorderLevel: 40, reorderQty: 100, maxQty: 200, leadDays: 3, autoCalc: false }] });
+  const sent = await SM('post', `/inv/reorder-changes/${ch.id}/submit`, {}); await decide(request, c, 'STOREMGR', U('sm2'), sent.workflowInstanceId);
+  await SM('post', '/inv/movements', { storeId: a, itemId: cement, type: 'ISSUE', qty: 70, date: day(0), reason: 'Issued to the slab' });
+  const draftChange = await SM('post', '/inv/reorder-changes', { storeId: a, effectiveFrom: day(1), reason: 'Monsoon cover', lines: [{ itemId: cement, minQty: 20, reorderLevel: 50, reorderQty: 120, maxQty: 250, leadDays: 5, autoCalc: false }] });
+  // returnable assets
+  await SM('post', '/inv/rta/catalogue', { itemId: plate, group: 'FORMWORK', unitWeight: 12.5, internalRate: 2, rateBasis: 'DAY', replacementValue: 1000, lifeMonths: 60 });
+  const moved = async (body) => { const m = await SK('post', '/inv/rta/movements', body); const s = await SK('post', `/inv/rta/movements/${m.id}/submit`, {}); await decide(request, c, 'STOREMGR', U('sm1'), s.workflowInstanceId); return m; };
+  await moved({ type: 'RECEIPT', itemId: plate, toStoreId: a, qty: 200, movementDate: day(-20) });
+  const out = await moved({ type: 'ISSUE', itemId: plate, fromStoreId: a, partyId: subco, projectId: pid, expectedReturn: day(-1), ownership: 'OWNED', qty: 40, movementDate: day(-10) });
+  const hireIn = await moved({ type: 'HIRE_IN', itemId: plate, toStoreId: b, vendorId: vendor, hireRate: 5, hireBasis: 'DAY', qty: 100, movementDate: day(-5) });
+  const holding = (await SK('get', `/inv/rta/holdings?itemId=${plate}`))[0];
+  const ret = await SK('post', '/inv/rta/movements', { type: 'RETURN', itemId: plate, holdingId: holding.id, toStoreId: a, qtyGood: 15, qtyRepairable: 5, qtyScrap: 0, qtyLost: 0, movementDate: day(0) });
+  const retSent = await SK('post', `/inv/rta/movements/${ret.id}/submit`, {});
+  // small assets
+  const tool = async (body) => { const x = await SK('post', '/inv/small-assets', body); const s = await SK('post', `/inv/small-assets/${x.id}/submit`, {}); await decide(request, c, 'STOREMGR', U('sm1'), s.workflowInstanceId); return SK('get', `/inv/small-assets/${x.id}`); };
+  const hammer = await tool({ itemId: drill, storeId: a, serialNo: 'RH-100', make: 'Bosch', value: 9500 });
+  const auto = await tool({ itemId: level, storeId: a, serialNo: 'LV-1', value: 30000, calibrationRequired: true, calibrationDue: day(-4) });
+  const draftTool = await SK('post', '/inv/small-assets', { itemId: grinder, storeId: a, serialNo: 'AG-7', value: 4500 });
+  return { c, U, T, code, pid, site, a, b, aCode: `${T.slice(-4)}-A`, bCode: `${T.slice(-4)}-B`, cement, plate, pipe, drill, level, grinder, subco, vendor, emp, change: ch.id, changeNo: ch.docNo, draftChange: draftChange.id, draftChangeNo: draftChange.docNo,
+    out: out.id, hireIn: hireIn.id, holding: holding.id, ret: ret.id, retNo: ret.docNo, retFlow: retSent.workflowInstanceId, hammer: hammer.id, hammerTag: hammer.tag, auto: auto.id, autoTag: auto.tag, draftTool: draftTool.id };
+}

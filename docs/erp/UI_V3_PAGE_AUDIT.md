@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 344 |
+| Form | 346 |
 | Overview page | 49 |
-| Report | 124 |
+| Report | 122 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -497,13 +497,13 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/inv/count-variance` | Count Variance | inv | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/scrap` | Scrap, Disposal and Expiry | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/reorder-params` | Reorder Parameters | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/inv/reorder-suggestions` | Reorder Suggestions | inv | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/inv/reorder-suggestions` | Reorder Suggestions | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/ageing` | Stock Ageing and Non-moving | inv | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/labels` | Print Labels | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/rta` | Formwork and Scaffolding | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/rta-movements` | Returnable Asset Movements | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/rta-issue` | Issue or Return Assets | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/inv/rta-hire` | Hire Charges and Recoveries | inv | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/inv/rta-hire` | Hire Charges and Recoveries | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/small-assets` | Small Asset Register | inv | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/inv/asset-scan` | Issue or Return by QR | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/inv/custody` | Custody Statement and Calibration Due | inv | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |

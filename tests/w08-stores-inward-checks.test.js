@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkAck, checkGrn, checkGrnAmend, checkInspection, checkInward, checkIssue, checkPass, checkRtv, checkVerify, checkWeighment } from '../src/client/modules/inv/inv-checks.js';
 
-// P451-P460: the checks the gate, receipt and issue pages make before anything is sent follow what the server refuses (inv/validators.js, gate.js, grn.js, issue.js; parts 16.02-16.04).
+// Parts 16.02 and on (P451-P460): the checks the gate, receipt and issue pages make before anything is sent follow what the server refuses (inv/validators.js, gate.js, grn.js, issue.js; parts 16.02-16.04).
 
 const entry = { siteId: '3', vehicleNo: 'MH12AB1234', driverName: 'Ramesh', driverPhone: '', transporter: '', challanNo: '', challanKg: '', ewayBillNo: '', materialDesc: 'Cement' };
 

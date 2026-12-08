@@ -7,3 +7,25 @@
 .iv-kpi { min-block-size: var(--erp-target-large); }
 .iv-rows-reset { list-style: none; padding: 0; margin-block: 0 var(--erp-space-3); }
 .iv-rows-reset > li { display: contents; }
+/* P471-P480: the ageing chart as bars drawn with tokens, the label sheet and a returnable-asset split that wraps on a phone. */
+.iv-bars { display: grid; gap: var(--erp-space-2); margin: 0; padding: 0; list-style: none; }
+.iv-bar { display: grid; grid-template-columns: minmax(5rem, auto) 1fr minmax(7rem, auto); gap: var(--erp-space-2); align-items: center; }
+.iv-bar-track { background: var(--erp-color-border-subtle); border-radius: var(--erp-radius-sm); block-size: var(--erp-space-4); overflow: hidden; }
+.iv-bar-fill { display: block; block-size: 100%; background: var(--erp-color-border-strong); border-radius: var(--erp-radius-sm); }
+@media (max-width: 480px) { .iv-bar { grid-template-columns: 1fr; } }
+/* P474: the label sheet. A thermal roll prints one 50 x 25 mm label a page; an A4 sheet three across. The code is drawn by the server. */
+.iv-sheet { display: grid; gap: var(--erp-space-2); }
+.iv-sheet-a4 { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.iv-label { display: flex; gap: var(--erp-space-2); align-items: center; padding: var(--erp-space-1); overflow-wrap: anywhere; }
+.iv-label-code { flex: none; inline-size: 30mm; }
+.iv-label-text { line-height: 1.2; }
+.iv-label-text > span { display: block; }
+.iv-label-mono { font-family: monospace; }
+.iv-label-thermal { inline-size: 50mm; max-inline-size: 100%; min-block-size: 25mm; font-size: var(--erp-font-size-caption, 0.75rem); }
+.iv-label-thermal .iv-label-code { inline-size: 20mm; }
+.iv-label-a4 { min-block-size: 40mm; }
+@media print { .iv-sheet-a4 { grid-template-columns: repeat(3, 1fr); } .iv-label { border: 0 !important; } .iv-label-thermal { break-after: page; } }
+/* P479-P480: an asset's tag shown on the page, and the code box of a scan, wrap on a phone. */
+.iv-qr { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); align-items: center; }
+.iv-qr-code { flex: none; inline-size: 7.5rem; }
+.iv-wide { inline-size: 100%; }
