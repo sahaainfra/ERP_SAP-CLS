@@ -59,7 +59,7 @@ function withHelpers(file, body) {
 const has = (s, re) => re.test(s);
 function classify(route, label, src) {
   const lr = has(src, /<ListReport\b/); const op = has(src, /<ObjectPage\b/); const dash = has(src, /<DashboardView\b|<Dashboard\b/);
-  const kpi = has(src, /<KpiRow\b|<KpiTile\b|<Tile\b/); const card = has(src, /<Card\b|<CardGrid\b/); const chart = has(src, /<Chart\b/);
+  const kpi = has(src, /<KpiRow\b|<KpiTile\b|<Tile\b/); const card = has(src, /<Card\b|<CardGrid\b/); const chart = has(src, /<Chart\b|<Bars\b/); // the shared bar chart of the analytics pages (proc AnaParts) is a chart too
   const form = has(src, /<form\b|<Field\b|registerFormPage|onSubmit=/);
   const table = has(src, /<table\b/);
   const record = has(src, /useRecord\(|\.get\('id'\)/);

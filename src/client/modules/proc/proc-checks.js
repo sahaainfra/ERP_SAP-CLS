@@ -433,3 +433,14 @@ export function readIndexLines(text, { today = null } = {}) {
   const bad = rows.findIndex((r) => Object.keys(checkRateIndex(r, { today })).length > 0);
   return bad < 0 ? { rows: rows.map((r) => ({ group: r.group, region: r.region || undefined, period: r.period, value: Number(r.value) })), found: {}, line: null } : { rows, found: { paste: 'pasteLine' }, line: bad + 1 };
 }
+
+// P441-P443: the period of a procurement report (spend, cycle time, compliance). The server refuses a period that starts after it ends (ana.js period()); said on the page and not asked for.
+/** A report period: each date given is a real day, and the end is not before the start. Blank dates are the server's defaults (the financial year to today). */
+export function checkPeriod({ from, to } = {}) {
+  const out = {};
+  const real = (v) => DAY.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+  if (!blank(from) && !real(from)) out.from = 'date';
+  if (!blank(to) && !real(to)) out.to = 'date';
+  if (!out.from && !out.to && !blank(from) && !blank(to) && to < from) out.to = 'toBeforeFrom';
+  return out;
+}
