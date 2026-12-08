@@ -31,7 +31,7 @@ export function audit() {
     const writes = WRITE_API.test(s) || WRITE_UI.test(s) || WRITE_TESTID.test(s);
     const onlyFlagWrites = !WRITE_UI.test(s) && !WRITE_TESTID.test(s) && WRITE_API.test(s) && [...s.matchAll(/request\.(post|put|patch|delete)\(\s*['"`]([^'"`]+)/g)].every((m) => /\/core\/feature-flags\/ff\./.test(m[2]));
     let kind;
-    if (/isolatedCompany\(|iam\/org\/companies['`]|\bcompany\(request\b|\b(?:partners|hr|analyses)Company\(request\b|\b(?:att|lv|lab|trn|perf|exit|dsc|bd|tdr|awd|est|estProj|projBoq|projRisk|projEngg|enggDocs|letters|budPages|planPages|planTools|delaySite|siteRecords|siteControl|procPages|procOrders|procVendors|storesReports|inward)Seed\(request\b|INSERT INTO org_companies/.test(s)) kind = 'own-company';
+    if (/isolatedCompany\(|iam\/org\/companies['`]|\bcompany\(request\b|\b(?:partners|hr|analyses)Company\(request\b|\b(?:att|lv|lab|trn|perf|exit|dsc|bd|tdr|awd|est|estProj|projBoq|projRisk|projEngg|enggDocs|letters|budPages|planPages|planTools|delaySite|siteRecords|siteControl|procPages|procOrders|procVendors|storesReports|inward|movement)Seed\(request\b|INSERT INTO org_companies/.test(s)) kind = 'own-company';
     else if (/localhost:3101/.test(s)) kind = 'sign-in-server';
     else if (!writes) kind = 'reads-only';
     else if (ids.size) kind = 'reserved-ids';
