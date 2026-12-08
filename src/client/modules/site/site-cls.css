@@ -58,3 +58,7 @@
 .st-tab.is-current { font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
 .st-values > summary { min-height: var(--erp-target-min); display: flex; align-items: center; cursor: pointer; }
 .hr-cls .kpi-unit { margin-inline-start: var(--erp-space-1); }
+/* P401-P410: the links inside lists and tables reach 44 px as the tabs do; a list's "remove the filter" button (a drill-down arrives with one) reaches it too. */
+.hr-cls .lr-active button.link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
+.hr-cls :is(.lr-sort, .lr-chip) { min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.hr-cls .lr-table tbody a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }

@@ -20,7 +20,7 @@ async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
 const open = async (browser, info, c, roles, user, path) => {
-  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
+  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage(); page.on('dialog', (d) => d.accept());
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -57,7 +57,7 @@ test('a progress period is prepared, closed and shown on the dashboard, the repo
   const t = `p${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(request, c, t);
   const plan = await open(browser, info, c, 'PLAN', s.u('plan'), '/site/periods?new=1'); const p = plan.page; const errors = watch(p);
   await expect(p.getByTestId('per-form')).toBeVisible(); await p.getByTestId('per-project').selectOption({ index: 1 }); await expect(p.getByTestId('per-start')).toHaveValue(ist(9)); await p.getByTestId('per-type').selectOption('MONTH'); await p.getByTestId('per-cost').fill('420000');
-  await p.getByTestId('per-adj-add').click(); await p.getByTestId('per-adj-code').selectOption({ index: 2 }); await p.getByTestId('per-adj-qty').fill('5'); await p.getByTestId('per-adj-reason').fill('x'); await p.getByTestId('per-send').click(); await expect(p.getByTestId('per-error')).toBeVisible(); await expect(p.getByText(/at least 5 characters/i).first()).toBeVisible();
+  await p.getByTestId('per-adj-add').click(); await p.getByTestId('per-adj-code').selectOption({ index: 2 }); await p.getByTestId('per-adj-qty').fill('5'); await p.getByTestId('per-adj-reason').fill('x'); await p.getByTestId('per-send').click(); await expect(p.getByTestId('per-error')).toBeVisible(); await expect(p.getByText(/at least 5 characters|5 characters or more/i).first()).toBeVisible();
   await p.getByTestId('per-adj-reason').fill('The measured sheet shows five cubic metres more'); await noOverflow(p); await shot(p, 'period-form', info); await p.getByTestId('per-send').click();
   await expect(p.getByTestId('per-object')).toHaveAttribute('data-status', 'SUBMITTED'); await expect(p.getByTestId('per-physical')).toContainText('38'); await expect(p.getByTestId('per-planned')).toContainText('50'); await expect(p.getByTestId('per-spi')).toContainText('0.76'); const id = Number(new URL(p.url()).searchParams.get('id')); await noOverflow(p);
   const pm = await open(browser, info, c, 'PM', s.u('pm'), `/site/periods?id=${id}`); await pm.page.getByTestId('per-comment').fill('checked'); await pm.page.getByTestId('per-approve').click(); await expect(pm.page.getByTestId('per-object')).toHaveAttribute('data-status', 'APPROVED'); await expect(pm.page.getByTestId('per-locked')).toBeVisible(); await expect(pm.page.getByTestId('per-wbs-row')).toHaveCount(2); await shot(pm.page, 'period-closed', info); await pm.context.close();
