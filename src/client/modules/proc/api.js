@@ -18,6 +18,18 @@ export async function download(path, name) {
   const res = await fetch(`/api/v1/proc${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status));
   const url = URL.createObjectURL(await res.blob()); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+/** P411-P420: a file the server makes, with the reason it was refused (offline, the server's message and its reference) so the page can say it; `open` shows a PDF in a new tab. */
+export async function procFile(path, { name = 'download', t, open = false }) {
+  const { ApiError } = await import('../../platform/api/index.js');
+  const win = open ? window.open('', '_blank') : null;
+  let res;
+  try { res = await fetch(`/api/v1/proc${path}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } }); } catch { win?.close(); throw new ApiError({ status: 0, code: 'OFFLINE', message: t('cls.offline') }); }
+  if (!res.ok) { win?.close(); const e = await res.json().catch(() => null); throw new ApiError({ status: res.status, code: e?.error?.code ?? 'ERROR', message: e?.error?.message ?? t('cls.answered', { status: res.status }), correlationId: e?.error?.correlationId ?? null }); }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) { win.location.href = url; return null; }
+  Object.assign(document.createElement('a'), { href: url, download: name }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
 const get = async (p) => (await api.get(`/proc${p}`)).data; const post = async (p, b, ok) => (await api.post(`/proc${p}`, b ?? {}, ok ?? idem())).data;
 export const RFQ_TONE = { DRAFT: 'DRAFT', SUBMITTED: 'IN_REVIEW', RETURNED: 'RETURNED', ISSUED: 'APPROVED', CLOSED: 'COMPLETED', CANCELLED: 'CANCELLED', SUPERSEDED: 'CANCELLED' };
 export const QUOTE_TONE = { DRAFT: 'DRAFT', RECEIVED: 'APPROVED', SUPERSEDED: 'CANCELLED', WITHDRAWN: 'RETURNED', CANCELLED: 'CANCELLED' };

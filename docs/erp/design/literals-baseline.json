@@ -287,14 +287,6 @@
   "colours": 0,
   "lengths": 3
  },
- "src/client/modules/proc/ConsolidatePage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/proc/MrpProposalsPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
  "src/client/modules/proc/PoNewPage.jsx": {
   "colours": 0,
   "lengths": 1
@@ -307,23 +299,11 @@
   "colours": 0,
   "lengths": 2
  },
- "src/client/modules/proc/QuotationEntryPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/proc/RateContractsPage.jsx": {
   "colours": 0,
   "lengths": 4
  },
  "src/client/modules/proc/RateIntelligencePage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/proc/RfqNewPage.jsx": {
-  "colours": 0,
-  "lengths": 7
- },
- "src/client/modules/proc/RfqsPage.jsx": {
   "colours": 0,
   "lengths": 1
  },
@@ -402,10 +382,6 @@
  "src/client/modules/rmc/TicketPages.jsx": {
   "colours": 0,
   "lengths": 2
- },
- "src/client/modules/site/PeriodsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
  },
  "src/client/modules/tst/GoLive.jsx": {
   "colours": 0,

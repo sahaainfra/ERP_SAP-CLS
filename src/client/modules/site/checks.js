@@ -159,3 +159,55 @@ export function checkInstruction(f, { siteId = f.siteId, keepParties = false } =
   }
   return out;
 }
+
+// P401-P410: what the period, productivity and control API refuse (validators.js parts 14.05 to 14.07 and control.js), said on the page before anything is sent or asked for.
+const PERIOD_DAYS = { WEEK: 8, MONTH: 32 };
+/** A period: an end date not before the start and not after today, at most 8 days for a week and 32 for a month; an actual cost of zero or more; each adjustment names a new activity, a quantity
+ * other than zero with at most 3 decimals and a reason of 5 to 1000 (keys adjustments.0.qty). */
+export function checkPeriod(f, { start = null, today = null, cost = true } = {}) {
+  const out = {};
+  if (!DAY.test(String(f.periodEnd ?? ''))) out.periodEnd = 'date';
+  else if (start && DAY.test(start) && f.periodEnd < start) out.periodEnd = 'toBeforeFrom';
+  else if (today && f.periodEnd > today) out.periodEnd = 'notFuture';
+  else if (start && DAY.test(start) && ord(f.periodEnd) - ord(start) + 1 > (PERIOD_DAYS[f.periodType] ?? 32)) out.periodEnd = f.periodType === 'WEEK' ? 'week8' : 'month32';
+  if (cost && !blank(f.actualCost) && !money(f.actualCost)) out.actualCost = 'money';
+  const seen = new Set();
+  (f.adjustments ?? []).forEach((a, i) => {
+    if (blank(a.activityCode)) out[`adjustments.${i}.activityCode`] = 'activity';
+    else if (seen.has(a.activityCode)) out[`adjustments.${i}.activityCode`] = 'oncePerActivity';
+    seen.add(a.activityCode);
+    const n = Number(a.qty); if (blank(a.qty) || !Number.isFinite(n) || n === 0 || Math.abs(n) > 1e9 || !dec(n, 3)) out[`adjustments.${i}.qty`] = 'adjQty';
+    if (len(a.reason) < 5) out[`adjustments.${i}.reason`] = 'reason5'; else if (len(a.reason) > 1000) out[`adjustments.${i}.reason`] = 'text1000';
+  });
+  return out;
+}
+/** A productivity norm: the project (new only), the activity, an output per unit above zero up to 10 000 000 with at most 3 decimals, the date it applies from, a note up to 500. */
+export function checkNorm(f, { editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.projectId) out.projectId = 'project';
+  if (!editing && blank(f.activityCode)) out.activityCode = 'activity';
+  if (!num(f.outputPerUnit, { max: 1e7 }) || Number(f.outputPerUnit) <= 0 || blank(f.outputPerUnit)) out.outputPerUnit = 'output';
+  if (!DAY.test(String(f.effectiveFrom ?? ''))) out.effectiveFrom = 'date';
+  if (len(f.note) > 500) out.note = 'text500';
+  return out;
+}
+/** Man-hours lost: the site, the day (not after today), a reason, hours above zero up to 240 with at most 3 decimals, a note up to 500. */
+export function checkLoss(f, { today = null } = {}) {
+  const out = {};
+  if (!f.siteId) out.siteId = 'site';
+  if (!DAY.test(String(f.date ?? ''))) out.date = 'date'; else if (today && f.date > today) out.date = 'notFuture';
+  if (blank(f.reasonCode)) out.reasonCode = 'lossReason';
+  if (blank(f.hoursLost) || !num(f.hoursLost, { max: 240 }) || Number(f.hoursLost) <= 0) out.hoursLost = 'hours240';
+  if (len(f.note) > 500) out.note = 'text500';
+  return out;
+}
+/** An unallocated cost proposed: the WBS node when it came without one, the cost code when it came without one, a note up to 500. */
+export function checkAlloc(f, reason) {
+  const out = {};
+  if (['NO_WBS', 'NO_WBS_NO_COST_CODE'].includes(reason) && !f.wbsId) out.wbsId = 'wbs';
+  if (['NO_COST_CODE', 'NO_WBS_NO_COST_CODE'].includes(reason) && !f.costCodeId) out.costCodeId = 'costCode';
+  if (len(f.note) > 500) out.note = 'text500';
+  return out;
+}
+/** A control period: a month as YYYY-MM, or none for the whole project to date. */
+export const checkMonth = (m) => (blank(m) || /^\d{4}-(0[1-9]|1[0-2])$/.test(String(m)) ? {} : { period: 'month' });
