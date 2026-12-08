@@ -122,3 +122,182 @@ export function checkFulfil(rows, lines) {
   if (!any) out.fulfil = 'fulfilNone';
   return out;
 }
+
+// P421-P430: what the comparative statement, purchase order, amendment, rate contract, service order, service entry sheet and expediting APIs refuse (proc/validators.js parts 15.04 to 15.07,
+// cs.js, po.js, rc.js, so.js, xpd.js), said before anything is sent. Ceilings, budgets, the balance left on a statement or a contract, approvals and who may do what stay the server's.
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const money2 = (x, { above = false } = {}) => num(x, { max: 1e12, k: 2, above });
+const pct2 = (x) => num(x, { max: 100, k: 2 });
+
+/** A comparative statement chosen by hand: each quantity zero or more with 3 decimals, at least one above zero. */
+export function checkCsPicks(sel) {
+  const out = {}; let any = false;
+  for (const [k, v] of Object.entries(sel)) { if (!num(v)) out[`picks.${k}`] = 'qtyZero'; else if (Number(v) > 0) any = true; }
+  if (!any && Object.keys(out).length === 0) out.picks = 'chooseAward';
+  return out;
+}
+/** The justification of the statement: with a vendor who is not the L1 the reason and 20 or more characters; never more than 2000. */
+export function checkCsJustification(f, { nonL1 = false } = {}) {
+  const out = {};
+  if (nonL1 && !f.reasonCode) out.reasonCode = 'reasonCode';
+  if (len(f.justification) > 2000) out.justification = 'text2000'; else if (nonL1 && len(f.justification) < 20) out.justification = 'justify20';
+  return out;
+}
+/** A negotiation round: the vendor and what was asked and agreed (5 to 1000). */
+export function checkNegotiation(f) {
+  const out = {};
+  if (!f.vendorId) out.vendorId = 'vendor';
+  if (len(f.note) < 5) out.note = 'note5'; else if (len(f.note) > 1000) out.note = 'text1000';
+  return out;
+}
+
+/** The terms of an order: the two-digit GST state code of the place of supply (always asked by the server), an advance of 0 to 100 %, credit of 0 to 365 days, the texts within their lengths. */
+function checkTerms(out, f) {
+  if (!/^\d{2}$/.test(String(f.stateCode ?? '').trim())) out['terms.deliveryStateCode'] = 'stateCode';
+  if (!blank(f.advancePct) && !pct2(f.advancePct)) out['terms.advancePct'] = 'pct';
+  if (!blank(f.creditDays) && !whole(f.creditDays, 0, 365)) out['terms.creditDays'] = 'days365';
+  for (const [k, max] of [['deliveryAddress', 500], ['paymentTerms', 500], ['warrantyTerms', 500], ['ldTerms', 1000], ['documentsRequired', 1000]]) if (len(f[k]) > max) out[`terms.${k}`] = `text${max}`;
+}
+/** A purchase order: from a statement (the statement and a vendor chosen in it, the delivery date), from a rate contract (the contract, at least one line above zero and not above what is left on it),
+ *  or direct (the vendor, a reason of 10 or more, 1 to 300 lines each with a quantity, a rate, a discount of 0 to 100 and a due date not before today); the terms. When editing only the terms and
+ *  the direct lines are checked. */
+export function checkPo(f, lines, { editing = false, today = null, remaining = {} } = {}) {
+  const out = {};
+  if (!editing) {
+    if (!f.projectId) out.projectId = 'project';
+    if (f.source === 'CS') { if (!f.csId) out.csId = 'chooseCs'; if (!f.vendorId) out.vendorId = 'vendor'; date(out, 'deliveryDate', f.deliveryDate, today); }
+    if (f.source === 'RATE_CONTRACT') {
+      if (!f.rcId) out.rcId = 'chooseRc';
+      else {
+        const given = Object.entries(f.rcQty ?? {}).filter(([, v]) => !blank(v));
+        for (const [id, v] of given) { if (!num(v, { above: true })) out[`rc.${id}.qty`] = 'qtyAbove'; else if (remaining[id] != null && Number(v) > Number(remaining[id]) + 1e-9) out[`rc.${id}.qty`] = 'qtyBalance'; }
+        if (given.length === 0) out.lines = 'lines';
+      }
+      date(out, 'deliveryDate', f.deliveryDate, today);
+    }
+    if (f.source === 'DIRECT') { if (!f.vendorId) out.vendorId = 'vendor'; if (len(f.directReason) < 10) out.directReason = 'reason10'; else if (len(f.directReason) > 500) out.directReason = 'text500'; }
+  }
+  if (f.source === 'DIRECT') {
+    if (lines.length === 0) out.lines = 'lines'; else if (lines.length > 300) out.lines = 'lines300';
+    lines.forEach((l, i) => {
+      if (!num(l.qty, { above: true })) out[`lines.${i}.qty`] = 'qtyAbove';
+      if (!money2(l.rate)) out[`lines.${i}.rate`] = 'money';
+      if (!blank(l.discountPct) && !pct2(l.discountPct)) out[`lines.${i}.discountPct`] = 'pct';
+      date(out, `lines.${i}.schedule`, l.dueDate, today);
+    });
+  }
+  checkTerms(out, f);
+  return out;
+}
+/** An amendment: the reason (5 or more); each changed quantity above zero with 3 decimals and not below what is received, each rate and discount as on the order, each due date a date; something changed. */
+export function checkPoAmend(reason, changes, lines, { termsChanged = false } = {}) {
+  const out = {}; let any = termsChanged;
+  if (len(reason) < 5) out.reason = 'reason5'; else if (len(reason) > 1000) out.reason = 'text1000';
+  for (const l of lines) {
+    const c = changes[l.id] ?? {};
+    if (!blank(c.qty)) { any = true; if (!num(c.qty, { above: true })) out[`lines.${l.id}.qty`] = 'qtyAbove'; else if (Number(c.qty) < Number(l.receivedQty ?? 0) - 1e-9) out[`lines.${l.id}.qty`] = 'qtyReceived'; }
+    if (!blank(c.rate)) { any = true; if (!money2(c.rate)) out[`lines.${l.id}.rate`] = 'money'; }
+    if (!blank(c.discountPct)) { any = true; if (!pct2(c.discountPct)) out[`lines.${l.id}.discountPct`] = 'pct'; }
+    if (!blank(c.dueDate)) { any = true; if (!DAY.test(String(c.dueDate))) out[`lines.${l.id}.schedule`] = 'date'; }
+  }
+  if (!any && Object.keys(out).every((k) => k === 'reason')) out.lines = 'nothingChanged';
+  return out;
+}
+/** An advance asked against an order: an amount above zero with 2 decimals and why (5 to 500). */
+export function checkAdvance(f) {
+  const out = {};
+  if (!money2(f.amount, { above: true })) out.amount = 'moneyAbove';
+  if (len(f.reason) < 5) out.reason = 'reason5'; else if (len(f.reason) > 500) out.reason = 'text500';
+  return out;
+}
+
+/** A rate contract: a title of 3 to 200, the vendor, the validity (the end not before the start), a ceiling value of zero or more; price variation with its index (2 to 30), base month, base value above
+ *  zero, the share that varies (0 to 100) and at least one line marked; 1 to 300 lines each with a rate and a ceiling quantity of zero or more. */
+export function checkRc(f, lines, { editing = false } = {}) {
+  const out = {};
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title3';
+  if (!editing && !f.vendorId) out.vendorId = 'vendor';
+  date(out, 'validFrom', f.validFrom, null); date(out, 'validTo', f.validTo, null);
+  if (!out.validFrom && !out.validTo && f.validTo < f.validFrom) out.validTo = 'toBeforeFrom';
+  if (!blank(f.ceilingValue) && !money2(f.ceilingValue)) out.ceilingValue = 'money';
+  if (len(f.paymentTerms) > 500) out.paymentTerms = 'text500';
+  if (len(f.terms) > 5000) out.terms = 'text5000';
+  if (f.pvOn) {
+    if (len(f.indexCode) < 2 || len(f.indexCode) > 30) out['pv.indexCode'] = 'indexCode';
+    if (!MONTH.test(String(f.basePeriod ?? ''))) out['pv.basePeriod'] = 'month';
+    if (!num(f.baseIndex, { max: 1e7, k: 6, above: true })) out['pv.baseIndex'] = 'positive';
+    if (!pct2(f.linkedPct)) out['pv.linkedPct'] = 'pct';
+    if (lines.length > 0 && !lines.some((l) => l.pvLinked)) out.lines = 'pvLines';
+  }
+  if (lines.length === 0) out.lines = 'lines'; else if (lines.length > 300) out.lines = 'lines300';
+  lines.forEach((l, i) => {
+    if (!money2(l.rate)) out[`lines.${i}.rate`] = 'money';
+    if (!blank(l.ceilingQty) && !num(l.ceilingQty)) out[`lines.${i}.ceilingQty`] = 'qtyZero';
+  });
+  return out;
+}
+/** An index value: the month and a value above zero. */
+export function checkIndex(f) {
+  const out = {};
+  if (!MONTH.test(String(f.period ?? ''))) out.period = 'month';
+  if (!num(f.value, { max: 1e7, k: 6, above: true })) out.value = 'positive';
+  return out;
+}
+/** The month a price variation is worked out for. */
+export const checkPvPeriod = (p) => (MONTH.test(String(p ?? '')) ? {} : { period: 'month' });
+
+/** A service order: the project, vendor, a title of 3 to 200, the scope of 10 to 3000, the dates (the end not before the start), 1 to 300 lines each described (2 to 300), a quantity of zero or more
+ *  with 3 decimals and a rate. */
+export function checkSo(f, lines, { editing = false } = {}) {
+  const out = {};
+  if (!editing && !f.projectId) out.projectId = 'project';
+  if (!editing && !f.vendorId) out.vendorId = 'vendor';
+  if (len(f.title) < 3 || len(f.title) > 200) out.title = 'title3';
+  if (len(f.scope) < 10) out.scope = 'scope10'; else if (len(f.scope) > 3000) out.scope = 'text3000';
+  if (len(f.deliverables) > 2000) out.deliverables = 'text2000';
+  if (len(f.paymentTerms) > 500) out.paymentTerms = 'text500';
+  date(out, 'startDate', f.startDate, null); date(out, 'endDate', f.endDate, null);
+  if (!out.startDate && !out.endDate && f.endDate < f.startDate) out.endDate = 'endBeforeStart';
+  if (lines.length === 0) out.lines = 'lines'; else if (lines.length > 300) out.lines = 'lines300';
+  lines.forEach((l, i) => {
+    if (len(l.description) < 2 || len(l.description) > 300) out[`lines.${i}.description`] = 'describe2';
+    if (!num(l.qty)) out[`lines.${i}.qty`] = 'qtyZero';
+    if (!money2(l.rate)) out[`lines.${i}.rate`] = 'money';
+  });
+  return out;
+}
+/** A service entry sheet: the order, the period inside the order (the end not before the start), at least one line certified above zero, notes up to 300. */
+export function checkSe(f, rows, { soId = null, start = null, end = null } = {}) {
+  const out = {};
+  if (!soId) out.soId = 'chooseOrder';
+  date(out, 'periodFrom', f.periodFrom, null); date(out, 'periodTo', f.periodTo, null);
+  if (!out.periodFrom && !out.periodTo) {
+    if (f.periodTo < f.periodFrom) out.periodTo = 'toBeforeFrom';
+    else if ((start && f.periodFrom < start) || (end && f.periodTo > end)) out.periodFrom = 'periodInside';
+  }
+  let any = false;
+  for (const [id, r] of Object.entries(rows)) {
+    if (!blank(r.qty)) { if (!num(r.qty, { above: true })) out[`lines.${id}.qty`] = 'qtyAbove'; else any = true; }
+    if (len(r.note) > 300) out[`lines.${id}.note`] = 'text300';
+  }
+  if (soId && !any && !Object.keys(out).some((k) => k.startsWith('lines.'))) out.lines = 'certifyOne';
+  return out;
+}
+
+/** An expediting plan: the order (new only), the date required on site, transit of 0 to 365 whole days, the expediter up to 60. */
+export function checkPlan(f, { editing = false, orderId = '' } = {}) {
+  const out = {};
+  if (!editing && !orderId) out.poId = 'chooseOrder';
+  date(out, 'requiredOnSite', f.requiredOnSite, null);
+  if (!whole(f.transitDays, 0, 365)) out.transitDays = 'days365';
+  if (len(f.expediter) > 60) out.expediter = 'text60';
+  return out;
+}
+/** A milestone's progress: the forecast a date when given, the actual date not after today, remarks up to 500. */
+export function checkMilestone(e, { today = null } = {}) {
+  const out = {};
+  if (!blank(e.forecastDate) && !DAY.test(String(e.forecastDate))) out.forecastDate = 'date';
+  if (!blank(e.actualDate)) { if (!DAY.test(String(e.actualDate))) out.actualDate = 'date'; else if (today && e.actualDate > today) out.actualDate = 'notFuture'; }
+  if (len(e.remarks) > 500) out.remarks = 'text500';
+  return out;
+}

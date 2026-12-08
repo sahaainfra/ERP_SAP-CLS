@@ -384,3 +384,80 @@ export async function procPagesSeed(request, code) {
   const param = await PLAN('post', '/proc/item-params', { itemId: steel, effectiveFrom: day(0), leadTimeDays: 45, moq: 1000, packSize: 0, safetyStock: 500, longLead: true, capacityNote: 'The mill rolls 50 t a week' });
   return { c, U, code, T, pid, s1, s2, cement, steel, mr: mr.id, mrNo: mr.docNo, mr2: mr2.id, pr, prLine, rfq: rfq.id, rfqNo: rfq.docNo, q1: q1.id, q2: q2.id, run: run.id, runNo: run.docNo, param: param.id, v1, v2, v3 };
 }
+
+/** Comparative statements, purchase orders, rate contracts, service orders, service entry sheets and expediting (P421-P430), company `code`: project Tower O with one site; cement (bag) and steel (kg);
+ * vendors Ambuja Traders (V1, GSTIN state 27), Birla Dealers (V2, 27), Core Suppliers (V3, 29) and one on hold; an approved requisition of 600 bags of cement and 5,000 kg of steel.
+ * The cement RFQ quoted by Ambuja at 380 and Birla at 395 (600 bags each), its statement (overall L1, Ambuja) approved, the order made from it approved and sent, 200 bags of it received;
+ * the steel RFQ quoted by both, its statement in draft; a direct order to Core Suppliers in draft (100 kg at 65); a steel rate contract with Birla approved (60 a kg, ceiling 10,000 kg and 6,00,000) and a
+ * second in draft; a security service order approved (12 months at 40,000) with a sheet of one month sent for certification; an expediting plan of the cement order in draft. */
+export async function procOrdersSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase();
+  const db = open();
+  for (const [k, roles, name] of [['ic', ['PROCIC'], 'Iqbal Buyer'], ['mgr', ['PROCMGR'], 'Meena Procurement'], ['com', ['COMMGR'], 'Kavita Commercial'], ['pm', ['PM'], 'Manoj Manager'], ['se1', ['SE'], 'Suresh Engineer'], ['se2', ['SE'], 'Sunil Engineer'], ['sk', ['SK'], 'Sanjay Stores'], ['bd', ['BD'], 'Bharat Business'], ['qs', ['QS'], 'Qadir Surveyor']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower O', 'BUILDING', 'ACTIVE')").run(c, `${T}-O`).lastInsertRowid);
+  db.prepare("INSERT INTO proj_projects (company_id, project_id, pm_user, created_by) VALUES (?, ?, ?, 'e2e')").run(c, pid, U('pm'));
+  const s1 = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower site', 'ACTIVE')").run(c, pid, `${T}-S1`).lastInsertRowid);
+  const cat = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'CEMENT', 'Cement', 'CMT', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const mk = (ic, name, uom, last) => Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, last_purchase_amount) VALUES (?, ?, ?, 'MATERIAL', ?, ?, '2026-01-01', 'ACTIVE', ?)").run(c, ic, name, cat, uom, last).lastInsertRowid);
+  const cement = mk('OPCO', 'Cement OPC e2e', 'bag', 38000); const steel = mk('STLO', 'TMT bars e2e', 'kg', 6500);
+  const partner = (pc, name, state, status = 'ACTIVE') => {
+    const id = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, ?, 'PRIVATE_LIMITED', ?, 'PROCMGR', 'e2e')").run(c, `${T}-${pc}`, name, name, status).lastInsertRowid);
+    db.prepare("INSERT INTO mdm_partner_roles (company_id, partner_id, partner_role, categories_json, created_by) VALUES (?, ?, 'VENDOR', '[\"CEMENT\"]', 'e2e')").run(c, id);
+    db.prepare("INSERT INTO mdm_partner_gstins (company_id, partner_id, state_code, gstin, created_by) VALUES (?, ?, ?, ?, 'e2e')").run(c, id, state, `${state}AAAAA${String(id % 10000).padStart(4, '0')}A1Z5`);
+    db.prepare('INSERT INTO mdm_partner_contacts (company_id, partner_id, name, email, mobile, is_primary, created_by) VALUES (?, ?, ?, ?, ?, 1, ?)').run(c, id, name, `sales${id}@vendor.example`, '9812345678', 'e2e');
+    return id;
+  };
+  const v1 = partner('V1', 'Ambuja Traders', '27'); const v2 = partner('V2', 'Birla Dealers', '27'); const v3 = partner('V3', 'Core Suppliers', '29'); partner('VH', 'On Hold Ltd', '27', 'ON_HOLD');
+  const pr = Number(db.prepare("INSERT INTO proc_requisitions (company_id, doc_no, doc_date, org_project_id, pr_site_id, pr_source, requested_by, required_by, status, total_amount, created_by) VALUES (?, ?, ?, ?, ?, 'DIRECT', ?, ?, 'APPROVED', 55300000, 'e2e')").run(c, `PR/${T}/1`, day(0), pid, s1, U('se1'), day(30)).lastInsertRowid);
+  const prLine = (n, item, qty, uom, rate) => Number(db.prepare("INSERT INTO proc_pr_lines (company_id, pr_id, line_no, item_id, qty, uom, est_rate, est_amount, valued_from, required_by, delivery_site_id, balance_qty, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'MANUAL', ?, ?, ?, 'e2e')").run(c, pr, n, item, qty * 1000, uom, rate, qty * rate, day(30), s1, qty * 1000).lastInsertRowid);
+  const plCement = prLine(1, cement, 600, 'bag', 38000); const plSteel = prLine(2, steel, 5000, 'kg', 6500);
+  db.close();
+  const as = (role, user) => (m, p, d) => api(request, c, role, U(user), m, p, d);
+  const IC = as('PROCIC', 'ic');
+  const approvers = [['PROCMGR', 'mgr'], ['PM', 'pm'], ['COMMGR', 'com']];
+  /** Every approver with a task on the instance decides, until nobody has one left. */
+  const approveAll = async (instanceId) => {
+    for (let pass = 0; pass < 4; pass += 1) {
+      let any = false;
+      for (const [role, user] of approvers) {
+        const task = (await api(request, c, role, U(user), 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+        if (task) { await api(request, c, role, U(user), 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'checked' }); any = true; }
+      }
+      if (!any) return;
+    }
+  };
+  const quoteRfq = async (title, line, qty, rates) => {
+    const rfq = await IC('post', '/proc/rfqs', { projectId: pid, title, dueDate: day(7), lines: [{ prLineId: line, qty }], vendors: [v1, v2, v3].map((vendorId) => ({ vendorId, channel: 'LINK' })) });
+    await IC('post', `/proc/rfqs/${rfq.id}/issue`, {});
+    const rl = (await IC('get', `/proc/rfqs/${rfq.id}`)).lines[0].id;
+    for (const [vendorId, rate] of [[v1, rates[0]], [v2, rates[1]]]) { const q = await IC('post', '/proc/quotations', { rfqId: rfq.id, vendorId, validUntil: day(30), deliveryDays: 7, lines: [{ rfqLineId: rl, offeredQty: qty, rate, gstRate: 18 }] }); await IC('post', `/proc/quotations/${q.id}/submit`, {}); }
+    return rfq;
+  };
+  // the cement: quoted, compared, approved, ordered, approved, 200 bags received
+  const rfq = await quoteRfq('Cement for the raft', plCement, 600, [380, 395]);
+  const cs = await IC('post', '/proc/comparative-statements', { rfqId: rfq.id, recommendationType: 'OVERALL_L1' });
+  const csSent = await IC('post', `/proc/comparative-statements/${cs.id}/submit`, {}); await approveAll(csSent.workflowInstanceId);
+  const po = await IC('post', '/proc/purchase-orders', { projectId: pid, source: 'CS', csId: cs.id, vendorId: v1, deliveryDate: day(14), terms: { deliveryStateCode: '27', deliveryAddress: 'Tower site, Pune', paymentTerms: '30 days from receipt', advancePct: 10, creditDays: 30 } });
+  const poSent = await IC('post', `/proc/purchase-orders/${po.id}/submit`, {}); await approveAll(poSent.workflowInstanceId);
+  const poLine = (await IC('get', `/proc/purchase-orders/${po.id}`)).lines[0].id;
+  await api(request, c, 'SYSADM', 'e2e-setup', 'post', '/proc/purchase-orders/receipts/ingest', { receipts: [{ poLineId: poLine, grnRef: `GRN/${T}/1`, receivedOn: day(0), qty: 200, acceptedQty: 200 }] });
+  // the steel: quoted, its statement in draft
+  const rfq2 = await quoteRfq('Steel for the raft', plSteel, 5000, [64, 62]);
+  const cs2 = await IC('post', '/proc/comparative-statements', { rfqId: rfq2.id, recommendationType: 'OVERALL_L1' });
+  // a direct order in draft
+  const direct = await IC('post', '/proc/purchase-orders', { projectId: pid, source: 'DIRECT', vendorId: v3, directReason: 'Urgent binding wire for the raft cage', terms: { deliveryStateCode: '27' }, lines: [{ itemId: steel, qty: 100, uom: 'kg', rate: 65, schedule: [{ dueDate: day(20), qty: 100 }] }] });
+  // the rate contracts: one approved, one in draft
+  const rc = await IC('post', '/proc/rate-contracts', { title: 'Annual steel 2026-27', vendorId: v2, validFrom: day(0), validTo: day(300), ceilingValue: 600000, projectIds: [pid], lines: [{ itemId: steel, uom: 'kg', rate: 60, ceilingQty: 10000 }] });
+  const rcSent = await IC('post', `/proc/rate-contracts/${rc.id}/submit`, {}); await approveAll(rcSent.workflowInstanceId);
+  const rc2 = await IC('post', '/proc/rate-contracts', { title: 'Cement call-off 2027', vendorId: v1, validFrom: day(0), validTo: day(200), projectIds: [pid], lines: [{ itemId: cement, uom: 'bag', rate: 370, ceilingQty: 2000 }] });
+  // the service order approved and a month's sheet sent for certification
+  const so = await IC('post', '/proc/service-orders', { projectId: pid, vendorId: v3, title: 'Site security', scope: 'Round-the-clock security of the site for twelve months', startDate: day(-60), endDate: day(300), lines: [{ description: 'Security guards', pricingKind: 'PER_MONTH', uom: 'month', qty: 12, rate: 40000 }] });
+  const soSent = await IC('post', `/proc/service-orders/${so.id}/submit`, {}); await approveAll(soSent.workflowInstanceId);
+  const soLine = (await IC('get', `/proc/service-orders/${so.id}`)).lines[0].id;
+  const se = await api(request, c, 'SE', U('se1'), 'post', '/proc/service-entries', { soId: so.id, periodFrom: day(-30), periodTo: day(-1), lines: [{ soLineId: soLine, qty: 1 }] });
+  await api(request, c, 'SE', U('se1'), 'post', `/proc/service-entries/${se.id}/submit`, {});
+  // the expediting plan of the cement order
+  const plan = await IC('post', '/proc/expediting-plans', { poId: po.id, requiredOnSite: day(10), transitDays: 3, longLead: false, inspectionRequired: false, expediter: 'Iqbal' });
+  return { c, U, code, T, pid, s1, cement, steel, v1, v2, v3, pr, plCement, plSteel, rfq: rfq.id, rfqNo: rfq.docNo, cs: cs.id, csNo: cs.docNo, cs2: cs2.id, cs2No: cs2.docNo, po: po.id, poNo: po.docNo, poLine, direct: direct.id, directNo: direct.docNo, rc: rc.id, rcNo: rc.docNo, rc2: rc2.id, so: so.id, soNo: so.docNo, soLine, se: se.id, seNo: se.docNo, plan: plan.id, planNo: plan.docNo };
+}

@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 342 |
+| Form | 343 |
 | Overview page | 49 |
-| Report | 126 |
+| Report | 125 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -641,7 +641,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/proc/purchase-orders` | Purchase Orders | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/proc/po-new` | Create Purchase Order | proc | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/proc/po-amend` | Purchase Order Amendment | proc | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/proc/po-tracker` | Open PO and Delivery Tracker | proc | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/proc/po-tracker` | Open PO and Delivery Tracker | proc | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/proc/rate-contracts` | Rate Contracts | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/proc/service-orders` | Service Orders | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/proc/service-entries` | Service Entry Sheets | proc | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |

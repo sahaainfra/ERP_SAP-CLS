@@ -19,3 +19,9 @@
 .pr-row-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
 .pr-row-actions .btn { min-block-size: var(--erp-target-min); }
 .pr-links input { inline-size: 100%; min-block-size: var(--erp-target-min); }
+.pr-wide-input { inline-size: 100%; min-block-size: var(--erp-target-min); }
+.pr-selected { background: var(--erp-color-status-info-bg); }
+.pr-grow { flex: 1 1 12rem; min-block-size: var(--erp-target-min); }
+.pr-multi { min-block-size: 5.5rem; }
+.pr-bar { inline-size: 100%; }
+.pr-text { overflow-wrap: anywhere; }
