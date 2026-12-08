@@ -274,3 +274,129 @@ export function checkGrnAmend({ invoiceNo, reason }) {
   Object.assign(out, checkReason(reason));
   return out;
 }
+
+// ---- P461-P470: site returns, free issue, transfers, counts and scrap (parts 16.04-16.06) ----
+const qtyZero = (x) => { const n = Number(x); return Number.isFinite(n) && n >= 0 && n <= 1e9 && dp(n, 3); };
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** A return from site: a reason of 5 to 1000 and at least one line with a quantity above zero, no more than was issued and not yet returned. `rows` = [{ id, qty, returnedQty }], `qtys` = { id: text }. */
+export function checkSiteReturn(rows, qtys, reason) {
+  return checkRtv(rows.map((l) => ({ id: l.id, returnableQty: Number(l.qty) - Number(l.returnedQty || 0) })), qtys, reason);
+}
+
+/** The reconciliation of the free issue: a project and a month such as 2026-12. */
+export function checkReconcile({ projectId, period } = {}) {
+  const out = {};
+  if (!projectId) out.projectId = 'project';
+  if (!MONTH.test(String(period ?? ''))) out.period = 'month';
+  return out;
+}
+
+/** A transfer request: the two stores (not the same), a wanted-by day not before today, a reason up to 500, and lines with an item and a quantity above zero (at least one, at most 200). */
+export function checkTransfer(f, { today = null } = {}) {
+  const out = {};
+  if (!f.fromStoreId) out.fromStoreId = 'store';
+  if (!f.toStoreId) out.toStoreId = 'toStore'; else if (f.fromStoreId && String(f.toStoreId) === String(f.fromStoreId)) out.toStoreId = 'otherStore';
+  if (!blank(f.requiredBy)) { if (!realDay(f.requiredBy)) out.requiredBy = 'date'; else if (today && f.requiredBy < today) out.requiredBy = 'requiredPast'; }
+  if (len(f.reason) > 500) out.reason = 'text500';
+  const lines = f.lines ?? [];
+  let some = 0;
+  lines.forEach((l, i) => {
+    const has = Boolean(l.itemId); const typed = !blank(l.qty);
+    if (!has && !typed) return;
+    if (!has) out[`lines.${i}.itemId`] = 'item';
+    if (!typed || !qty(l.qty)) out[`lines.${i}.qty`] = 'qtyAbove';
+    if (has && typed && qty(l.qty)) some += 1;
+  });
+  if (some === 0 && !Object.keys(out).some((k) => k.startsWith('lines.'))) out.lines = 'transferSome';
+  if (lines.length > 200) out.lines = 'lines200';
+  return out;
+}
+
+/** The dispatch of a transfer: a vehicle number of 4 to 20 (letters, digits, spaces or -) if given, the driver up to 80, the e-way bill up to 20. */
+export function checkDispatch(d) {
+  const out = {};
+  if (!blank(d.vehicleNo) && !vehicleOk(d.vehicleNo)) out.vehicleNo = 'vehicle';
+  if (len(d.driverName) > 80) out.driverName = 'text80';
+  if (len(d.ewayBillNo) > 20) out.ewayBillNo = 'text20';
+  return out;
+}
+
+/** A receipt of a transfer: received and damaged of zero or more with 3 decimals, together no more than is on the road, a note up to 300; something received or damaged, or the receipt marked final.
+ *  `rows` = [{ id, inTransitQty }], `v` = { id: { rec, dam, note } }. */
+export function checkReceive(rows, v, final) {
+  const out = {};
+  let some = false;
+  for (const l of rows) {
+    const x = v[l.id] ?? {};
+    const rec = blank(x.rec) ? 0 : Number(x.rec); const dam = blank(x.dam) ? 0 : Number(x.dam);
+    if (!blank(x.rec) && !qtyZero(x.rec)) out[`l.${l.id}.rec`] = 'qtyZero';
+    if (!blank(x.dam) && !qtyZero(x.dam)) out[`l.${l.id}.dam`] = 'qtyZero';
+    if (!out[`l.${l.id}.rec`] && !out[`l.${l.id}.dam`] && rec + dam > Number(l.inTransitQty) + 1e-9) out[`l.${l.id}.rec`] = 'receiveOver';
+    if (len(x.note) > 300) out[`l.${l.id}.note`] = 'text300';
+    if (rec > 0 || dam > 0) some = true;
+  }
+  if (!some && !final && Object.keys(out).length === 0) out.lines = 'receiveSome';
+  return out;
+}
+
+/** A count plan: the store and a scheduled day. */
+export function checkCountPlan(f) {
+  const out = {};
+  if (!f.storeId) out.storeId = 'store';
+  if (blank(f.scheduledDate)) out.scheduledDate = 'date'; else if (!realDay(f.scheduledDate)) out.scheduledDate = 'date';
+  return out;
+}
+
+/** Counted quantities: zero or more with 3 decimals, at least one line counted. `vals` = { lineId: text }. */
+export function checkCounts(lines, vals) {
+  const out = {};
+  let some = 0;
+  for (const l of lines) {
+    const v = vals[l.id];
+    if (blank(v)) continue;
+    if (!qtyZero(v)) out[`l.${l.id}`] = 'qtyZero'; else some += 1;
+  }
+  if (some === 0 && Object.keys(out).length === 0) out.lines = 'countSome';
+  return out;
+}
+
+/** The reasons of a count variance: each given reason of 3 to 300, at least one. `lines` = [{ id }], `reasons` = { id: text }. */
+export function checkVarianceReasons(lines, reasons) {
+  const out = {};
+  let some = 0;
+  for (const l of lines) {
+    const r = reasons[l.id];
+    if (blank(r)) continue;
+    if (len(r) < 3) out[`r.${l.id}`] = 'reason3'; else if (len(r) > 300) out[`r.${l.id}`] = 'text300'; else some += 1;
+  }
+  if (some === 0 && Object.keys(out).length === 0) out.reasons = 'reasonSome';
+  return out;
+}
+
+/** Scrap put in the register: the store, what it is in 2 to 200, a quantity above zero, a unit up to 20 when it is not an item, a weight of zero or more. */
+export function checkScrapEntry(f) {
+  const out = {};
+  if (!f.storeId) out.storeId = 'store';
+  if (len(f.description) < 2) out.description = 'scrapWhat'; else if (len(f.description) > 200) out.description = 'text200';
+  if (!qty(f.qty)) out.qty = 'qtyAbove';
+  if (!f.itemId && len(f.uom) > 20) out.uom = 'uom';
+  if (!blank(f.weightKg) && !qtyZero(f.weightKg)) out.weightKg = 'qtyZero';
+  return out;
+}
+
+/** A disposal: the store, the scrap chosen (1 to 200), for a sale or an auction the dealer and an amount above zero with 2 decimals; a reason up to 500. */
+export function checkDisposal(f) {
+  const out = {};
+  if (!f.storeId) out.storeId = 'store';
+  if (!(f.ids ?? []).length) out.entryIds = 'pickScrap'; else if (f.ids.length > 200) out.entryIds = 'lines200';
+  if (f.method !== 'WRITE_OFF') {
+    if (!f.buyerPartnerId) out.buyerPartnerId = 'dealer';
+    if (!money(f.amount) || Number(f.amount) <= 0) out.amount = 'saleAmount';
+  }
+  if (len(f.reason) > 500) out.reason = 'text500';
+  return out;
+}
+
+/** The sale invoice of a disposal: 1 to 40. */
+export const checkInvoice = (v) => (blank(v) ? { invoiceNo: 'invoiceNo' } : len(v) > 40 ? { invoiceNo: 'text40' } : {});
