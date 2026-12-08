@@ -14,8 +14,8 @@ Baseline at `9162c897` as PROCMGR (synthetic `procVendorsSeed` data: projects To
 
 ## Hooks and services traced
 
-- `GET /proc/vendor-scorecards` (ListReport `proc.vendor_scorecards`, now `address`), `GET /proc/vendor-scorecards/:partnerId`.
-- `POST /proc/vendor-scorecards/compute`, `POST /proc/vendor-score-inputs`, `POST /proc/vendor-actions`, `POST /proc/vendor-actions/:id/{respond,close}`.
+- `GET /proc/vendor-scorecards` (ListReport `proc.vendor_scorecards`, now `address`), `GET /proc/vendor-scorecards/partner/:id`.
+- `POST /proc/vendor-scorecards/compute`, `POST /proc/vendor-scorecards/inputs`, `POST /proc/vendor-actions`, `POST /proc/vendor-actions/:id/{respond,close}`.
 - `POST /proc/avl-suspensions` (the proposal).
 
 ## Changes (no role or business effect)
@@ -43,9 +43,9 @@ Module invariant M-PROC (all through the server's own routes, rules unchanged): 
 
 Other checks run for this change:
 - gates: `design_literals` (baseline lowered to 929), `ui_v3_audit`, `i18n_coverage --check`, `i18n_hardcoded`, `nav_check`, `flag_catalogue`, `secret_scan`, `route_check`, `e2e_isolation_audit` (the new seed registered), typecheck, eslint: all pass;
-- unit tests `tests/w08-proc-vendors-checks.test.js` (inspection, result, shipment, dispatch, tracking, prequalification, scorecard period, input and action, response, survey, correction, index and pasted lines, every key worded in English and Hindi): 8 passed; the full unit suite: running;
+- unit tests `tests/w08-proc-vendors-checks.test.js` (inspection, result, shipment, dispatch, tracking, prequalification, scorecard period, input and action, response, survey, correction, index and pasted lines, every key worded in English and Hindi): 8 passed; the full unit suite: 2,201 tests, 2,184 passed, 17 skipped, 0 failed;
 - E2E `w08-proc-vendors` (FR-271 to FR-280): 10 passed on desktop, skipped on mobile by design (each scenario checks the three sizes itself);
 - regressions `proc-xpd`, `proc-vnd`, `proc-rti`, `proc-ana` on desktop and mobile: all passed (they now accept the confirmations asked first; the suspension reason is given on the page);
 - visual baselines of the ten routes refreshed (360 px: light, dark and high contrast).
 
-Commit: `PENDING` (pages). Visual approval: pending (no approved page-and-device pair recorded; CLS floorplan defaults). Next dependency: P436.
+Commit: `63381efe` (pages). Visual approval: pending (no approved page-and-device pair recorded; CLS floorplan defaults). Next dependency: P436.
