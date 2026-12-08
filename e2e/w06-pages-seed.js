@@ -331,3 +331,56 @@ export async function siteControlSeed(request, code) {
   await api(request, c, 'SYSADM', 'e2e-setup', 'post', '/proc/stock/ingest', { levels: [{ itemId: item, storeCode: `${T}-S1ST`, storeName: 'Tower store', kind: 'SITE', siteId: site, freeQty: 10 }, { itemId: item, storeCode: `${T}-S2ST`, storeName: 'Yard store', kind: 'SITE', siteId: site2, freeQty: 100 }] });
   return { c, U, code, T, pid, site, site2, crew, w1, w2, today, schedule: sch.id, period: per.id, periodNo: per.docNo, period2: per2.id, period2No: per2.docNo, norm: norm.id, norm2: norm2.id, loss: loss.id, alloc, item };
 }
+
+/** The procurement pages of P411-P420 (parts 15.01 to 15.03), from the recipes of e2e/proc-requests.spec.js, proc-mrp.spec.js and proc-rfq.spec.js. Tower P with its site and yard; cement and steel
+ * with a contract BOQ, an approved schedule (slab concrete five days from today) and free stock of 10 bags at the site and 100 at the yard. A material request for 40 bags approved by the construction
+ * manager (still to be met) and one in draft; an approved requisition of 1,000 bags; an RFQ asking 600 of them (a partial quantity) issued to three vendors (a fourth on hold), Ambuja's
+ * quotation recorded at ₹ 380 and Birla's keyed in as a draft at ₹ 360; an MRP run of 8 weeks with its open proposals; the cement's planning parameters in draft. */
+export async function procPagesSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase();
+  const db = open();
+  for (const [k, roles, name] of [['se', ['SE'], 'Suresh Engineer'], ['cm', ['CM'], 'Chandra Construction'], ['ic', ['PROCIC'], 'Iqbal Buyer'], ['mgr', ['PROCMGR'], 'Meena Procurement'], ['pm', ['PM'], 'Manoj Manager'], ['plan', ['PLAN'], 'Prakash Planner'], ['pcm', ['PCMGR'], 'Priya Controls'], ['qs', ['QS'], 'Qadir Surveyor']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower P', 'BUILDING', 'ACTIVE')").run(c, `${T}-P`).lastInsertRowid);
+  db.prepare("INSERT INTO proj_projects (company_id, project_id, pm_user, created_by) VALUES (?, ?, ?, 'e2e')").run(c, pid, U('pcm'));
+  const s1 = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower site', 'ACTIVE')").run(c, pid, `${T}-S1`).lastInsertRowid);
+  const s2 = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Yard site', 'ACTIVE')").run(c, pid, `${T}-S2`).lastInsertRowid);
+  const cat = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'CEMENT', 'Cement', 'CMT', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const mk = (ic, name, uom, last) => Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, last_purchase_amount) VALUES (?, ?, ?, 'MATERIAL', ?, ?, '2026-01-01', 'ACTIVE', ?)").run(c, ic, name, cat, uom, last).lastInsertRowid);
+  const cement = mk('OPCX', 'Cement OPC e2e', 'bag', 38000); const steel = mk('STLX', 'TMT bars e2e', 'kg', 6500);
+  const ver = Number(db.prepare("INSERT INTO proj_boq_versions (company_id, doc_no, org_project_id, vtype, version_no, name, status, created_by) VALUES (?, ?, ?, 'CONTRACT', 1, 'Contract BOQ', 'APPROVED', 'e2e')").run(c, `BQ/${T}`, pid).lastInsertRowid);
+  const bl = Number(db.prepare("INSERT INTO proj_boq_lines (company_id, version_id, line_kind, item_code, description, uom, qty, rate, amount, created_by) VALUES (?, ?, 'ITEM', '1.1', 'Concrete', 'cum', 100000, 0, 0, 'e2e')").run(c, ver).lastInsertRowid);
+  db.prepare("INSERT INTO proj_boq_line_norms (company_id, line_id, resource_item_id, norm_type, description, uom, qty_per_unit, wastage_pct, created_by) VALUES (?, ?, ?, 'MATERIAL', 'Cement', 'bag', 8000, 50000, 'e2e')").run(c, bl, cement);
+  db.prepare("INSERT INTO proj_boq_line_norms (company_id, line_id, resource_item_id, norm_type, description, uom, qty_per_unit, wastage_pct, created_by) VALUES (?, ?, ?, 'MATERIAL', 'Steel', 'kg', 40000, 0, 'e2e')").run(c, bl, steel);
+  const partner = (pc, name, status = 'ACTIVE') => { const id = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, ?, 'PRIVATE_LIMITED', ?, 'PROCMGR', 'e2e')").run(c, `${T}-${pc}`, name, name, status).lastInsertRowid);
+    db.prepare("INSERT INTO mdm_partner_roles (company_id, partner_id, partner_role, categories_json, created_by) VALUES (?, ?, 'VENDOR', '[\"CEMENT\"]', 'e2e')").run(c, id); db.prepare('INSERT INTO mdm_partner_contacts (company_id, partner_id, name, email, mobile, is_primary, created_by) VALUES (?, ?, ?, ?, ?, 1, ?)').run(c, id, name, `${pc.toLowerCase()}@vendor.example`, '9812345678', 'e2e'); return id; };
+  const v1 = partner('V1', 'Ambuja Traders'); const v2 = partner('V2', 'Birla Dealers'); const v3 = partner('V3', 'Core Suppliers'); partner('VH', 'On Hold Ltd', 'ON_HOLD');
+  const pr = Number(db.prepare("INSERT INTO proc_requisitions (company_id, doc_no, doc_date, org_project_id, pr_site_id, pr_source, requested_by, required_by, status, total_amount, created_by) VALUES (?, ?, ?, ?, ?, 'DIRECT', ?, ?, 'APPROVED', 38000000, 'e2e')").run(c, `PR/${T}/1`, day(0), pid, s1, U('se'), day(30)).lastInsertRowid);
+  const prLine = Number(db.prepare("INSERT INTO proc_pr_lines (company_id, pr_id, line_no, item_id, qty, uom, est_rate, est_amount, valued_from, required_by, delivery_site_id, balance_qty, created_by) VALUES (?, ?, 1, ?, 1000000, 'bag', 38000, 38000000, 'MANUAL', ?, ?, 1000000, 'e2e')").run(c, pr, cement, day(30), s1).lastInsertRowid);
+  db.close();
+  const as = (role, user) => (m, p, d) => api(request, c, role, U(user), m, p, d);
+  const SE = as('SE', 'se'); const IC = as('PROCIC', 'ic'); const PLAN = as('PLAN', 'plan');
+  await api(request, c, 'SYSADM', 'e2e-setup', 'post', '/proc/stock/ingest', { levels: [{ itemId: cement, storeCode: `${T}-S1ST`, storeName: 'Tower store', kind: 'SITE', siteId: s1, freeQty: 10 }, { itemId: cement, storeCode: `${T}-S2ST`, storeName: 'Yard store', kind: 'SITE', siteId: s2, freeQty: 100 }] });
+  // the schedule the run plans from: slab concrete five days from today, its BOQ line
+  const cal = await PLAN('post', '/plan/calendars', { code: 'SIX', name: 'Six-day week', workWeek: '1111110', reason: 'The site works Monday to Saturday' }); await api(request, c, 'PCMGR', U('pcm'), 'post', `/plan/calendars/${cal.id}/activate`, {});
+  const sch = await PLAN('post', '/plan/schedules', { projectId: pid, name: 'Schedule', calendarId: cal.id, startDate: '2026-04-06' }); await PLAN('post', `/plan/schedules/${sch.id}/import`, { rows: [{ code: 'A10', name: 'Slab concrete', duration: 14 }] });
+  const d = open(); const act = d.prepare('SELECT id FROM plan_activities WHERE schedule_id = ?').get(sch.id).id;
+  d.prepare("UPDATE plan_activities SET es = ?, ef = ?, qty = 100000, uom = 'cum' WHERE id = ?").run(day(5), day(18), act); d.prepare("UPDATE plan_schedules SET status = 'APPROVED' WHERE id = ?").run(sch.id); d.prepare("INSERT INTO plan_activity_boq (company_id, activity_id, boq_line_id, qty, created_by) VALUES (?, ?, ?, 100000, 'e2e')").run(c, act, bl); d.close();
+  await api(request, c, 'SYSADM', 'e2e-setup', 'post', '/proc/supply/ingest', { supplies: [{ projectId: pid, itemId: cement, kind: 'PO', docRef: 'PO/E2E/1', balanceQty: 100, expectedOn: day(12) }] });
+  // the material requests: one approved by the construction manager, one in draft
+  const mr = await SE('post', '/proc/material-requests', { projectId: pid, siteId: s1, requiredBy: day(3), purpose: 'Slab pour on level 3', lines: [{ itemId: cement, qty: 40, uom: 'bag' }] });
+  const mrSent = await SE('post', `/proc/material-requests/${mr.id}/submit`, {});
+  await decide(request, c, 'CM', U('cm'), mrSent.workflowInstanceId ?? (await SE('get', `/proc/material-requests/${mr.id}`)).workflowInstanceId);
+  const mr2 = await SE('post', '/proc/material-requests', { projectId: pid, siteId: s1, requiredBy: day(4), purpose: 'Plaster on level 2', lines: [{ itemId: cement, qty: 15, uom: 'bag' }] });
+  // the RFQ: 600 of the 1,000 bags, three vendors, issued; Ambuja's quotation recorded, Birla's in draft
+  const rfq = await IC('post', '/proc/rfqs', { projectId: pid, title: 'Cement for the slab', dueDate: day(10), terms: { delivery: 'Within 10 days at site', validityDays: 30 }, lines: [{ prLineId: prLine, qty: 600 }], vendors: [v1, v2, v3].map((vendorId) => ({ vendorId, channel: 'LINK' })) });
+  await IC('post', `/proc/rfqs/${rfq.id}/issue`, {});
+  const rl = (await IC('get', `/proc/rfqs/${rfq.id}`)).lines[0].id;
+  const q1 = await IC('post', '/proc/quotations', { rfqId: rfq.id, vendorId: v1, validUntil: day(30), deliveryDays: 7, lines: [{ rfqLineId: rl, offeredQty: 600, rate: 380, gstRate: 18 }] });
+  await IC('post', `/proc/quotations/${q1.id}/submit`, {});
+  const q2 = await IC('post', '/proc/quotations', { rfqId: rfq.id, vendorId: v2, validUntil: day(30), deliveryDays: 5, lines: [{ rfqLineId: rl, offeredQty: 500, rate: 360, gstRate: 18 }] });
+  // the MRP run and the cement's planning parameters in draft
+  const run = await PLAN('post', '/proc/runs', { projectId: pid, horizonWeeks: 8, bufferDays: 3, includeMto: true }); await PLAN('post', `/proc/runs/${run.id}/submit`, {});
+  const param = await PLAN('post', '/proc/item-params', { itemId: steel, effectiveFrom: day(0), leadTimeDays: 45, moq: 1000, packSize: 0, safetyStock: 500, longLead: true, capacityNote: 'The mill rolls 50 t a week' });
+  return { c, U, code, T, pid, s1, s2, cement, steel, mr: mr.id, mrNo: mr.docNo, mr2: mr2.id, pr, prLine, rfq: rfq.id, rfqNo: rfq.docNo, q1: q1.id, q2: q2.id, run: run.id, runNo: run.docNo, param: param.id, v1, v2, v3 };
+}

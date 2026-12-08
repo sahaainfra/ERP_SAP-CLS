@@ -5,3 +5,17 @@
 .pr-form .pr-big .btn { min-height: var(--erp-target-large); min-inline-size: 7.5rem; }
 .pr-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
 .pr-line h3 { margin-block: 0 var(--erp-space-2); font-size: var(--erp-font-size-body); overflow-wrap: anywhere; }
+/* P411-P420: the procurement lists, objects and forms. The links in lists and tables, a list's filter chips and sort buttons, the table's checkboxes and every form control reach 44 px; the request
+   and requisition tables keep their row headers; the quotation grid's inputs keep a readable width and scroll with the table on a phone. */
+.hr-cls .lr-active button.link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
+.hr-cls :is(.lr-sort, .lr-chip) { min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.hr-cls :is(.lr-table, .data-table) tbody a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.hr-cls .data-table tbody .btn-link { min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.hr-cls :is(.data-table, .pr-form) input:is([type=checkbox], [type=radio]) { inline-size: 1.5rem; block-size: 1.5rem; }
+.pr-pick { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.pr-check { display: flex; align-items: center; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
+.pr-cell { min-block-size: var(--erp-target-min); inline-size: 6.5rem; max-inline-size: 100%; }
+.pr-cell.is-wide { inline-size: 9rem; }
+.pr-row-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
+.pr-row-actions .btn { min-block-size: var(--erp-target-min); }
+.pr-links input { inline-size: 100%; min-block-size: var(--erp-target-min); }
