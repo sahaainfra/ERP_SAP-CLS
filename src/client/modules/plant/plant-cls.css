@@ -1,0 +1,11 @@
+/* P486-P490: the plant pages. Tokens only: a wide text box, the panels of the dashboard and its queues in a grid that becomes one column on a phone, the tag of a machine and a photo button that
+   wraps, and the tabs that keep their 44 px. */
+.pl-wide { inline-size: 100%; }
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: var(--erp-space-5); }
+.pl-tabs { flex-wrap: wrap; }
+.pl-qr { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); align-items: center; }
+.pl-qr-code { flex: none; inline-size: 7.5rem; }
+.pl-file { display: inline-flex; flex-wrap: wrap; gap: var(--erp-space-2); align-items: center; min-block-size: var(--erp-target-large); }
+.pl-list { margin: 0; padding-inline-start: var(--erp-space-5); }
+.pl-list > li { overflow-wrap: anywhere; }
+.pl-tile { display: grid; gap: var(--erp-space-2); align-content: start; }

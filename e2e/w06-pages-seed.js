@@ -756,3 +756,68 @@ export async function assetSeed(request, code) {
   return { c, U, T, code, pid, site, a, b, aCode: `${T.slice(-4)}-A`, bCode: `${T.slice(-4)}-B`, cement, plate, pipe, drill, level, grinder, subco, vendor, emp, change: ch.id, changeNo: ch.docNo, draftChange: draftChange.id, draftChangeNo: draftChange.docNo,
     out: out.id, hireIn: hireIn.id, holding: holding.id, ret: ret.id, retNo: ret.docNo, retFlow: retSent.workflowInstanceId, hammer: hammer.id, hammerTag: hammer.tag, auto: auto.id, autoTag: auto.tag, draftTool: draftTool.id };
 }
+
+/** Insert a row giving only the columns that matter; every other NOT NULL column gets the first value its CHECK allows, 1 or a short text (the recipe of inv-mrc and inv-mmd). */
+function fillRow(db, table, vals) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all(); const ddl = db.prepare('SELECT sql FROM sqlite_master WHERE name = ?').get(table).sql; const names = []; const params = [];
+  const first = (name) => { const m = new RegExp(`CHECK \\(${name} IN \\(([^)]*)\\)\\)`).exec(ddl); return m ? m[1].split(',')[0].trim().replace(/^'|'$/g, '') : null; };
+  for (const x of cols) { if (x.name === 'id') continue; if (x.name in vals) { names.push(x.name); params.push(vals[x.name]); } else if (x.notnull && x.dflt_value == null) { names.push(x.name); params.push(first(x.name) ?? (/INT|REAL|NUM/i.test(x.type) ? 1 : `x${Math.random().toString(36).slice(2, 8)}`)); } }
+  return Number(db.prepare(`INSERT INTO ${table} (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`).run(...params).lastInsertRowid);
+}
+
+/** P481-P490: custody and calibration, the monthly reconciliation and its trend, the materials dashboard and funnel, and the plant register and requisitions (recipes of inv-asset, inv-mrc, inv-mmd,
+ * plant-equip and plant-alloc). Tower K (one site) and Tower L (one site, nothing reconciled); cement received 1,000 bags at ₹40 and 300 issued (₹28,000 left), an approved material request of 800
+ * bags and a receipt of 500 waiting for inspection; the cement is a key material (5% allowed) and the month's reconciliation of the Tower K site is a draft with 48 bags over the norm (252 in theory,
+ * 300 used); the rotary hammer RH-100 (₹9,500) is with Ravi Kumar, signed for; the auto level's calibration was due 4 days ago. Plant: an excavator EX-1 approved and available, a tipper in draft,
+ * a requisition of 2 excavators sent for approval and one in draft. */
+export async function controlsSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase(); const month = day(0).slice(0, 7);
+  const db = open(); db.exec('PRAGMA foreign_keys = OFF;');
+  for (const [k, roles, name] of [['sk', ['SK'], 'Sanjay Keeper'], ['sm1', ['STOREMGR'], 'Sunil Stores'], ['sm2', ['STOREMGR'], 'Sarita Stores'], ['qs', ['QS'], 'Quresh Surveyor'], ['pm', ['PM'], 'Pooja Project'], ['pd', ['PD'], 'Pradeep Director'], ['bd', ['BD'], 'Bharat Business'], ['emp1', ['EMP'], 'Ravi Kumar'],
+    ['plm', ['PLANTMGR'], 'Prakash Plant'], ['sup', ['PMSUP'], 'Suresh Supervisor'], ['acc', ['ACCMGR'], 'Anita Accounts'], ['se', ['SE'], 'Seema Engineer'], ['cm', ['CM'], 'Chetan Construction']]) person(db, c, U(k), roles, name);
+  const project = (k, name) => Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-${k}`, name).lastInsertRowid);
+  const siteOf = (p, k, name) => Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, ?, 'ACTIVE')").run(c, p, `${T}-${k}`, name).lastInsertRowid);
+  const pid = project('K', 'Tower K'); const site = siteOf(pid, 'KS', 'Tower K site'); const pid2 = project('L', 'Tower L'); const site2 = siteOf(pid2, 'LS', 'Tower L site');
+  const cat = (k, name, prefix) => Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, ?, ?, ?, '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c, k, name, prefix).lastInsertRowid);
+  const cem = cat('CEMENT', 'Cement', 'CEM'); const tls = cat('TOOLS', 'Tools', 'TLS'); const eqc = cat('EQUIP', 'Equipment', 'EQ');
+  const item = (k, name, type, cid, uom, tracked = 1) => Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked) VALUES (?, ?, ?, ?, ?, ?, '2026-01-01', 'ACTIVE', ?)").run(c, `${T}-${k}`, name, type, cid, uom, tracked).lastInsertRowid);
+  const cement = item('CEM', 'Cement OPC 53', 'MATERIAL', cem, 'bag'); const drill = item('DRL', 'Rotary hammer', 'TOOL', tls, 'nos'); const level = item('LVL', 'Auto level', 'TOOL', tls, 'nos');
+  const excavator = item('EXC', 'Excavator 20 t', 'EQUIPMENT', eqc, 'nos', 0); const tipper = item('TIP', 'Tipper truck 20 t', 'EQUIPMENT', eqc, 'nos', 0);
+  const a = Number(db.prepare("INSERT INTO inv_stores (company_id, code, name, store_type, org_project_id, org_site_id, keeper_ids_json, store_status, requested_by, created_by) VALUES (?, ?, 'Tower K store', 'SITE_STORE', ?, ?, ?, 'ACTIVE', 'e2e', 'e2e')").run(c, `${T.slice(-4)}-KA`, pid, site, JSON.stringify([U('sk')])).lastInsertRowid);
+  db.prepare("INSERT INTO inv_bins (company_id, store_id, code, is_default, created_by) VALUES (?, ?, 'MAIN', 1, 'e2e')").run(c, a);
+  const vendor = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, 'Vendor Co', 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'e2e')").run(c, `${T}-V`, `${T} Vendor Ltd`).lastInsertRowid);
+  const uid = db.prepare('SELECT id FROM iam_users WHERE company_id = ? AND username = ?').get(c, U('emp1')).id;
+  const emp = Number(db.prepare("INSERT INTO hr_employees (company_id, emp_code, first_name, full_name, name_key, gender, dob, mobile, employment_type, doj, location_type, employment_status, user_id) VALUES (?, ?, 'Ravi', 'Ravi Kumar', 'ravi kumar', 'MALE', '1990-01-01', '9000000000', 'PERMANENT', '2024-01-01', 'SITE', 'ACTIVE', ?)").run(c, `${T}-E1`, uid).lastInsertRowid);
+  // the funnel: an approved material request of 800 bags and a receipt of 500 waiting for inspection
+  const mr = fillRow(db, 'proc_material_requests', { company_id: c, org_project_id: pid, mr_site_id: site, status: 'APPROVED', doc_date: day(0), doc_no: `MR/${T}/1` }); fillRow(db, 'proc_mr_lines', { mr_id: mr, item_id: cement, qty: 800_000 });
+  const g = fillRow(db, 'inv_grns', { company_id: c, org_project_id: pid, store_id: a, vendor_id: vendor, status: 'APPROVED', received_date: day(0), po_id: 1, doc_no: `GRN/${T}/1` }); fillRow(db, 'inv_grn_lines', { company_id: c, grn_id: g, item_id: cement, received_qty: 500_000, accepted_qty: 500_000, rejected_qty: 0, inspection_required: 1, inspection_status: 'PENDING', line_value: 2_000_000 });
+  // the reconciliation: a BOQ line with a cement norm of 8 bags a unit and 5% wastage, 30 units done this month
+  const ver = fillRow(db, 'proj_boq_versions', { company_id: c, project_id: pid, org_project_id: pid }); const line = fillRow(db, 'proj_boq_lines', { company_id: c, version_id: ver, line_kind: 'ITEM', item_code: `${T}-C1`, description: 'Concrete', uom: 'm3', qty: 100_000 });
+  fillRow(db, 'proj_boq_line_norms', { company_id: c, line_id: line, resource_item_id: cement, norm_type: 'MATERIAL', description: 'Cement', uom: 'bag', qty_per_unit: 8000, wastage_pct: 500 });
+  const act = fillRow(db, 'plan_activities', { company_id: c, code: `${T}-A1`, name: 'Slab concrete', project_id: pid, org_project_id: pid }); fillRow(db, 'plan_activity_boq', { company_id: c, activity_id: act, boq_line_id: line, qty: 100_000 });
+  const dpr = fillRow(db, 'site_dprs', { company_id: c, org_project_id: pid, dpr_site_id: site, dpr_date: day(0), status: 'APPROVED', scope: 'SITE', supervisor: 'sup', doc_no: `DPR/${T}/1` }); fillRow(db, 'site_dpr_work', { company_id: c, dpr_id: dpr, activity_id: act, qty: 30_000 });
+  db.close();
+  const as = (role, k) => (m, p, d) => api(request, c, role, U(k), m, p, d);
+  const SK = as('SK', 'sk'); const SM = as('STOREMGR', 'sm1'); const QS = as('QS', 'qs'); const SUP = as('PMSUP', 'sup'); const SE = as('SE', 'se');
+  await SM('post', '/inv/movements', { storeId: a, itemId: cement, type: 'RECEIPT', qty: 1000, rate: 40, date: day(0), reason: 'Opening for the month' });
+  await SM('post', '/inv/movements', { storeId: a, itemId: cement, type: 'ISSUE', qty: 300, date: day(0), reason: 'Issued for the slab' });
+  await QS('post', '/inv/reconciliation-materials', { itemId: cement, defaultWastagePct: 5 });
+  const recon = await QS('post', '/inv/reconciliations', { projectId: pid, siteId: site, period: month });
+  // custody: the hammer with Ravi Kumar, signed for; the auto level's calibration overdue
+  const tool = async (body) => { const x = await SK('post', '/inv/small-assets', body); const s = await SK('post', `/inv/small-assets/${x.id}/submit`, {}); await decide(request, c, 'STOREMGR', U('sm1'), s.workflowInstanceId); return SK('get', `/inv/small-assets/${x.id}`); };
+  const hammer = await tool({ itemId: drill, storeId: a, serialNo: 'RH-100', make: 'Bosch', value: 9500 });
+  const auto = await tool({ itemId: level, storeId: a, serialNo: 'LV-1', value: 30000, calibrationRequired: true, calibrationDue: day(-4) });
+  await SK('post', `/inv/small-assets/${hammer.id}/issue`, { custodianType: 'EMPLOYEE', custodianId: emp });
+  await SK('post', `/inv/small-assets/${hammer.id}/acknowledge`, { method: 'SIGNATURE', signedBy: 'Ravi Kumar' });
+  // plant: an approved excavator, a tipper in draft; a requisition sent and one in draft
+  const ex = await SUP('post', '/plant/equipment', { assetCode: `${T.slice(-4)}-EX1`, classItemId: excavator, make: 'Tata Hitachi', model: 'EX 200', ownership: 'OWNED', purchaseValue: 4500000, meterType: 'HOURS', fuelType: 'DIESEL', tankCapacity: 400, fuelNorm: 14, fuelNormUnit: 'L_PER_HOUR', roadVehicle: false, lifting: false, operatorRequired: false, state: 'AVAILABLE' });
+  await SUP('post', `/plant/equipment/${ex.id}/submit`, {}); const flowOf = (table, rowId) => { const x = open(); const v = x.prepare(`SELECT workflow_instance_id AS w FROM ${table} WHERE id = ?`).get(rowId).w; x.close(); return v; };
+  const exFlow = flowOf('plt_equipment', ex.id); await decide(request, c, 'PLANTMGR', U('plm'), exFlow); await decide(request, c, 'ACCMGR', U('acc'), exFlow);
+  const tp = await SUP('post', '/plant/equipment', { assetCode: `${T.slice(-4)}-TP1`, classItemId: tipper, make: 'Tata', model: 'Prima 2830', ownership: 'OWNED', purchaseValue: 2500000, meterType: 'KM', fuelType: 'DIESEL', tankCapacity: 300, fuelNorm: 3.5, fuelNormUnit: 'KM_PER_L', roadVehicle: true, lifting: false, operatorRequired: false, state: 'AVAILABLE' });
+  const rq = await SE('post', '/plant/requisitions', { projectId: pid, siteId: site, classItemId: excavator, qty: 2, fromDate: day(3), toDate: day(30), purpose: 'Excavation of the basement', priority: 'HIGH' });
+  await SE('post', `/plant/requisitions/${rq.id}/submit`, {});
+  const rq2 = await SE('post', '/plant/requisitions', { projectId: pid, classItemId: tipper, qty: 1, fromDate: day(5), toDate: day(12), purpose: 'Carting the spoil', priority: 'NORMAL' });
+  return { c, U, T, code, month, pid, site, pid2, site2, cement, drill, level, excavator, tipper, a, aCode: `${T.slice(-4)}-KA`, emp, vendor, recon: recon.id, reconNo: recon.docNo, hammer: hammer.id, hammerTag: hammer.tag, auto: auto.id, autoTag: auto.tag,
+    ex: ex.id, exCode: `${T.slice(-4)}-EX1`, tp: tp.id, tpCode: `${T.slice(-4)}-TP1`, rq: rq.id, rqNo: rq.docNo, rq2: rq2.id, rq2No: rq2.docNo };
+}

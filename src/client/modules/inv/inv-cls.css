@@ -29,3 +29,9 @@
 .iv-qr { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); align-items: center; }
 .iv-qr-code { flex: none; inline-size: 7.5rem; }
 .iv-wide { inline-size: 100%; }
+/* P483: the wastage trend draws the allowed per cent as a mark on the bar. */
+.iv-bar-track.iv-bar-marked { position: relative; overflow: visible; }
+.iv-bar-mark { position: absolute; inset-block: calc(-1 * var(--erp-space-1)); inline-size: var(--erp-space-1); background: currentColor; }
+/* P484-P485: the dashboard's queues and charts in a grid that becomes one column on a phone; a tile with its records button. */
+.iv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: var(--erp-space-5); }
+.iv-tile { display: grid; gap: var(--erp-space-2); align-content: start; }
