@@ -461,3 +461,65 @@ export async function procOrdersSeed(request, code) {
   const plan = await IC('post', '/proc/expediting-plans', { poId: po.id, requiredOnSite: day(10), transitDays: 3, longLead: false, inspectionRequired: false, expediter: 'Iqbal' });
   return { c, U, code, T, pid, s1, cement, steel, v1, v2, v3, pr, plCement, plSteel, rfq: rfq.id, rfqNo: rfq.docNo, cs: cs.id, csNo: cs.docNo, cs2: cs2.id, cs2No: cs2.docNo, po: po.id, poNo: po.docNo, poLine, direct: direct.id, directNo: direct.docNo, rc: rc.id, rcNo: rc.docNo, rc2: rc2.id, so: so.id, soNo: so.docNo, soLine, se: se.id, seNo: se.docNo, plan: plan.id, planNo: plan.docNo };
 }
+
+/** Inspections, shipments, prequalifications, the approved vendor list, scorecards, ranking, rate intelligence and the procurement dashboard (P431-P440), company `code`: project Tower V with one site
+ * and project Tower W with nothing bought; categories Cement and Steel; cement (bag) with five market rates over 40 days (390 to 410) and the latest MRP run of Tower V needing 100 bags; vendors Ambuja
+ * Traders (V1) and Birla Dealers (V2). An approved order to Ambuja of 2,000 bags (4,00,000), due in 60 days, with no plan; a final inspection of it in draft and a stage inspection that passed and waits
+ * for the quality engineer's review; a shipment of 100 bags planned (LR given) and one of 50 bags on its way (dispatched yesterday, its clearance not required). Ambuja prequalified (80 %, Cement, WEST) and approved, so on the list; Birla's
+ * prequalification in draft. A safety input of 90 % for Ambuja and its scorecard of the last quarter worked out. */
+export async function procVendorsSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase();
+  const db = open();
+  for (const [k, roles, name] of [['ic', ['PROCIC'], 'Iqbal Buyer'], ['mgr', ['PROCMGR'], 'Meena Procurement'], ['qce', ['QCE'], 'Kiran Quality'], ['qce2', ['QCE'], 'Lata Quality'], ['qcm', ['QCMGR'], 'Mohan Quality'], ['dir', ['DIR'], 'Devika Director'], ['hse', ['HSEO'], 'Harish Safety'], ['pm', ['PM'], 'Manoj Manager'], ['sk', ['SK'], 'Sanjay Stores'], ['bd', ['BD'], 'Bharat Business']]) person(db, c, U(k), roles, name);
+  const pid = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower V', 'BUILDING', 'ACTIVE')").run(c, `${T}-V`).lastInsertRowid);
+  db.prepare("INSERT INTO proj_projects (company_id, project_id, pm_user, created_by) VALUES (?, ?, ?, 'e2e')").run(c, pid, U('pm'));
+  const pid2 = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Tower W', 'BUILDING', 'ACTIVE')").run(c, `${T}-W`).lastInsertRowid);
+  db.prepare("INSERT INTO proj_projects (company_id, project_id, pm_user, created_by) VALUES (?, ?, ?, 'e2e')").run(c, pid2, U('pm'));
+  db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Tower site', 'ACTIVE')").run(c, pid, `${T}-S1`);
+  const cat = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'CEMENT', 'Cement', 'CMT', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const cat2 = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'STEEL', 'Steel', 'STL', '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const cement = Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, standard_amount) VALUES (?, ?, 'Cement OPC 53', 'MATERIAL', ?, 'bag', '2026-01-01', 'ACTIVE', 38000)").run(c, `${T}-CEM`, cat).lastInsertRowid);
+  const vendor = (pc, name) => { const id = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, ?, 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'e2e')").run(c, `${T}-${pc}`, name, name).lastInsertRowid);
+    db.prepare("INSERT INTO mdm_partner_roles (company_id, partner_id, partner_role, categories_json, regions_json, created_by) VALUES (?, ?, 'VENDOR', '[]', '[]', 'e2e')").run(c, id); return id; };
+  const v1 = vendor('V1', 'Ambuja Traders'); const v2 = vendor('V2', 'Birla Dealers');
+  const po = Number(db.prepare("INSERT INTO proc_purchase_orders (company_id, doc_no, doc_date, org_project_id, vendor_id, po_source, status, requested_by, total_amount, approved_at, created_by) VALUES (?, ?, ?, ?, ?, 'DIRECT', 'APPROVED', ?, 40000000, ?, 'e2e')").run(c, `${T}/PO/1`, day(-10), pid, v1, U('ic'), `${day(-10)}T05:00:00.000Z`).lastInsertRowid);
+  const poLine = Number(db.prepare("INSERT INTO proc_po_lines (company_id, po_id, line_no, item_id, description, qty, uom, rate, line_amount, balance_qty, created_by) VALUES (?, ?, 1, ?, 'Cement OPC 53', 2000000, 'bag', 20000, 40000000, 2000000, 'e2e')").run(c, po, cement).lastInsertRowid);
+  db.prepare("INSERT INTO proc_po_schedules (company_id, po_id, po_line_id, due_date, qty, created_by) VALUES (?, ?, ?, ?, 2000000, 'e2e')").run(c, po, poLine, day(60));
+  [[390, 40], [395, 30], [400, 20], [405, 12], [410, 6]].forEach(([rate, n], i) => db.prepare("INSERT INTO rti_observations (company_id, item_id, region_code, obs_date, rate, uom, landed_rate, base_uom, base_landed_rate, basis, created_by, source_type, source_id) VALUES (?, ?, 'ALL', ?, ?, 'bag', ?, 'bag', ?, 'LANDED', 'e2e', 'SURVEY', ?)").run(c, cement, day(-n), rate * 100, rate * 100, rate * 100, `E2E-${i}`));
+  const run = Number(db.prepare("INSERT INTO proc_mrp_runs (company_id, doc_no, doc_date, org_project_id, status, run_at) VALUES (?, ?, ?, ?, 'COMPLETED', ?)").run(c, `${T}/MRP/1`, day(0), pid, `${day(0)}T01:00:00.000Z`).lastInsertRowid);
+  db.prepare("INSERT INTO proc_mrp_lines (company_id, run_id, item_id, week_start, net_req, created_by) VALUES (?, ?, ?, ?, 100000, 'e2e')").run(c, run, cement, day(7));
+  db.close();
+  const as = (role, user) => (m, p, d) => api(request, c, role, U(user), m, p, d);
+  const IC = as('PROCIC', 'ic'); const QCE = as('QCE', 'qce');
+  const approvers = [['PROCMGR', 'mgr'], ['QCMGR', 'qcm'], ['DIR', 'dir']];
+  const approveAll = async (instanceId) => {
+    for (let pass = 0; pass < 4; pass += 1) {
+      let any = false;
+      for (const [role, user] of approvers) {
+        const task = (await api(request, c, role, U(user), 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+        if (task) { await api(request, c, role, U(user), 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'checked' }); any = true; }
+      }
+      if (!any) return;
+    }
+  };
+  // inspections: a final one in draft; a stage one passed and sent for the release note
+  const insp = await QCE('post', '/proc/inspections', { poId: po, itype: 'FINAL', callDate: day(20), inspector: 'R. Kulkarni', location: 'Works, Pune', scope: 'Final inspection of the cement lots' });
+  const insp2 = await QCE('post', '/proc/inspections', { poId: po, itype: 'STAGE', callDate: day(-2), inspector: 'S. Patil', location: 'Works, Pune' });
+  await QCE('post', `/proc/inspections/${insp2.id}/result`, { inspectionDate: day(-1), result: 'PASSED' });
+  await QCE('post', `/proc/inspections/${insp2.id}/submit`, {});
+  // shipments: one planned, one on its way
+  const sh = await IC('post', '/proc/shipments', { poId: po, transporter: 'VRL Logistics', vehicleNo: 'MH12AB1234', lrNo: 'LR-1001', eta: day(15), lines: [{ poLineId: poLine, qty: 100 }] });
+  const sh2 = await IC('post', '/proc/shipments', { poId: po, transporter: 'TCI Freight', lrNo: 'LR-1002', eta: day(5), lines: [{ poLineId: poLine, qty: 50 }] });
+  { const d = open(); d.prepare("UPDATE xpd_shipments SET status = 'IN_TRANSIT', dispatched_on = ?, clearance = 'NOT_REQUIRED' WHERE id = ?").run(day(-1), sh2.id); d.prepare("INSERT INTO xpd_shipment_events (company_id, shipment_id, event_at, location, note, eta_after, project_id, created_by, source_type) VALUES (?, ?, ?, 'Pune', 'Dispatched', ?, ?, 'e2e', 'api')").run(c, sh2.id, `${day(-1)}T06:00:00.000Z`, day(5), pid); d.close(); }
+  // prequalifications: Ambuja approved (on the list), Birla in draft
+  const answers = ['FINANCIALS', 'EXPERIENCE', 'CAPACITY', 'CERTIFICATIONS', 'REFERENCES'].map((section) => ({ section, score: 80 }));
+  const pq = await IC('post', '/proc/prequalifications', { partnerId: v1, categoryIds: [cat], regions: ['WEST'], validUntil: day(365), answers });
+  const pqSent = await IC('post', `/proc/prequalifications/${pq.id}/submit`, {}); await approveAll(pqSent.workflowInstanceId);
+  const pq2 = await IC('post', '/proc/prequalifications', { partnerId: v2, categoryIds: [cat2], regions: ['NORTH'], answers: answers.slice(0, 3) });
+  // the safety input and the scorecard of the last quarter
+  const y = Number(day(0).slice(0, 4)); const q = Math.floor((Number(day(0).slice(5, 7)) - 1) / 3); const period = q === 0 ? `${y - 1}-Q4` : `${y}-Q${q}`;
+  await api(request, c, 'HSEO', U('hse'), 'post', '/proc/vendor-scorecards/inputs', { partnerId: v1, period, kind: 'SAFETY', value: 90 });
+  await api(request, c, 'PROCMGR', U('mgr'), 'post', '/proc/vendor-scorecards/compute', { partnerId: v1, period });
+  return { c, U, code, T, pid, pid2, cat, cat2, cement, v1, v2, po, poNo: `${T}/PO/1`, poLine, insp: insp.id, inspNo: insp.docNo, insp2: insp2.id, insp2No: insp2.docNo, sh: sh.id, shNo: sh.docNo, sh2: sh2.id, sh2No: sh2.docNo, pq: pq.id, pqNo: pq.docNo, pq2: pq2.id, pq2No: pq2.docNo, period };
+}
