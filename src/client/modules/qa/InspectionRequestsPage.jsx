@@ -65,7 +65,7 @@ export default function InspectionRequestsPage() {
 
   if (id) return <section aria-labelledby="ir-h"><Request key={id} id={id} canCreate={canCreate} /></section>;
   return (
-    <section aria-labelledby="irl-h" data-testid="qa-irs">
+    <section className="qa-inspection-requests" aria-labelledby="irl-h" data-testid="qa-irs">
       <PageHeader id="irl-h" title={t('ir.title')} subtitle={t('ir.intro')} />
       <div className="actions-row no-print">
         {canCreate && <Link className="btn" style={touch} to="/qa/inspection-requests/new">{t('ir.raise')}</Link>}

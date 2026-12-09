@@ -52,6 +52,7 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   const se = await open(browser, info, c, 'SE', s.u('se'), '/qa/inspection-requests/new'); const p = se.page; const errors = watch(p);
   await expect(p.getByTestId('qa-ir-raise')).toBeVisible();
   await expect((await menu(p)).locator('a[href="/qa/inspection-requests/new"]')).toHaveCount(1);
+  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
   await p.getByTestId('irr-send').click();
   await expect(p.getByTestId('error-summary')).toBeFocused();
   await p.getByTestId('error-summary').getByRole('link', { name: /^Project:/ }).click();
@@ -121,7 +122,18 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   await register.page.goBack();
   await expect(search).toHaveValue(found.docNo);
   await list.getByTestId('export-menu').locator('summary').click();
-  const [filtered] = await Promise.all([register.page.waitForEvent('download'), list.getByRole('button', { name: 'CSV' }).click()]);
+  const csvAction = list.getByRole('button', { name: 'CSV' });
+  if (info.project.name === 'mobile') {
+    const action = await csvAction.boundingBox();
+    const dock = await register.page.getByTestId('bottom-nav').boundingBox();
+    expect(action.height).toBeGreaterThanOrEqual(44);
+    expect(action.y + action.height).toBeLessThanOrEqual(dock.y);
+    await noOverflow(register.page);
+  }
+  const [filtered] = await Promise.all([
+    register.page.waitForEvent('download', { timeout: 20_000 }),
+    csvAction.click({ timeout: 15_000 }),
+  ]);
   expect(await readFile(await filtered.path(), 'utf8')).toContain(found.docNo);
   await expect(list.getByTestId('list-notice')).toContainText('Exported 1 rows');
   const report = register.page.getByTestId('ir-export');
@@ -129,7 +141,7 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   await report.click();
   await expect(register.page.getByText('The file could not be downloaded.')).toBeVisible();
   await register.page.unroute('**/qa/inspection-requests/export');
-  const [csv] = await Promise.all([register.page.waitForEvent('download'), report.click()]);
+  const [csv] = await Promise.all([register.page.waitForEvent('download', { timeout: 20_000 }), report.click({ timeout: 15_000 })]);
   expect(await readFile(await csv.path(), 'utf8')).toContain(found.docNo);
   await noOverflow(register.page);
 

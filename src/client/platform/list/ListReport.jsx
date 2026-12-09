@@ -412,7 +412,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, exportP
         <ColumnChooser all={columns} order={state.columns} hidden={state.hidden} onChange={({ order, hidden }) => saveColumns({ columns: order, hidden })} onReset={() => saveColumns({ columns: [], hidden: [], widths: {} })} />
         {canExport && <details className="lr-menu" data-testid="export-menu">
           <summary className="btn"><Icon name="erp.action.export" size={16} />{exporting ? `Exporting ${exporting.toUpperCase()}...` : t('listReport.export')}</summary>
-          <div className="lr-pop" role="group" aria-label={t('listReport.exportTheCurrentView')}>
+          <div className="lr-pop lr-pop-export" role="group" aria-label={t('listReport.exportTheCurrentView')}>
             <p className="muted small">{t('listReport.theRowsOfThe')}{' '}{meta ? `${meta.total} rows.` : ''}</p>
             {['xlsx', 'csv', 'pdf'].map((f) => <button key={f} type="button" className="btn btn-small" disabled={Boolean(exporting) || !meta?.total} onClick={() => exportAs(f)}>{f.toUpperCase()}</button>)}
           </div>
