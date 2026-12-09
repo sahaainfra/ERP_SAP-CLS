@@ -1,5 +1,18 @@
 // English text of the area `qa` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "form.required": "This field is required.",
+  "form.noProjects": "No active projects are available.",
+  "perf.details": "Inspection details",
+  "perf.noChecklists": "No approved checklists are available.",
+  "perf.signatureLength": "Enter at least two characters.",
+  "perf.consultantDraft": "Save a draft to record the consultant’s signature before sending.",
+  "perf.photoNeeded": "Add a photograph for this question.",
+  "perf.connectionRequired": "Reconnect to save this inspection. Your entries are still here.",
+  "perf.openDraft": "Open the saved inspection draft",
+  "ir.details": "Request details",
+  "ir.activity": "Activity",
+  "ir.dateRequired": "Choose today or a future date. The inspection date cannot be in the past.",
+  "ir.reinspectionUnavailable": "Choose an eligible rejected request in this project.",
   "st.DRAFT": "Draft",
   "st.SUBMITTED": "Waiting for approval",
   "st.RETURNED": "Returned for correction",

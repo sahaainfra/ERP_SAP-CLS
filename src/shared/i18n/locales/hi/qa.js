@@ -1,5 +1,18 @@
 // हिन्दी पाठ of the area "qa" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "form.required": "यह फ़ील्ड आवश्यक है।",
+  "form.noProjects": "कोई सक्रिय परियोजना उपलब्ध नहीं है।",
+  "perf.details": "निरीक्षण का विवरण",
+  "perf.noChecklists": "कोई स्वीकृत चेकलिस्ट उपलब्ध नहीं है।",
+  "perf.signatureLength": "कम से कम दो अक्षर दर्ज करें।",
+  "perf.consultantDraft": "भेजने से पहले सलाहकार के हस्ताक्षर दर्ज करने के लिए ड्राफ़्ट सहेजें।",
+  "perf.photoNeeded": "इस प्रश्न के लिए एक फ़ोटो जोड़ें।",
+  "perf.connectionRequired": "निरीक्षण सहेजने के लिए दोबारा कनेक्ट करें। आपकी प्रविष्टियाँ यहाँ हैं।",
+  "perf.openDraft": "सहेजा गया निरीक्षण ड्राफ़्ट खोलें",
+  "ir.details": "अनुरोध का विवरण",
+  "ir.activity": "गतिविधि",
+  "ir.dateRequired": "आज या आगे की तारीख चुनें। निरीक्षण की तारीख बीती हुई नहीं हो सकती।",
+  "ir.reinspectionUnavailable": "इस परियोजना में कोई पात्र अस्वीकृत अनुरोध चुनें।",
   "st.DRAFT": "मसौदा",
   "st.SUBMITTED": "अनुमोदन की प्रतीक्षा",
   "st.RETURNED": "सुधार हेतु लौटाया",

@@ -1,5 +1,18 @@
 // తెలుగు పాఠం of the area "qa" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "form.required": "ఈ ఫీల్డ్ అవసరం.",
+  "form.noProjects": "సక్రియ ప్రాజెక్టులు అందుబాటులో లేవు.",
+  "perf.details": "తనిఖీ వివరాలు",
+  "perf.noChecklists": "ఆమోదించిన చెక్‌లిస్ట్‌లు అందుబాటులో లేవు.",
+  "perf.signatureLength": "కనీసం రెండు అక్షరాలు నమోదు చేయండి.",
+  "perf.consultantDraft": "పంపే ముందు కన్సల్టెంట్ సంతకాన్ని నమోదు చేయడానికి డ్రాఫ్ట్‌ను సేవ్ చేయండి.",
+  "perf.photoNeeded": "ఈ ప్రశ్నకు ఫోటో జోడించండి.",
+  "perf.connectionRequired": "తనిఖీని సేవ్ చేయడానికి మళ్లీ కనెక్ట్ చేయండి. మీ నమోదు వివరాలు ఇక్కడే ఉన్నాయి.",
+  "perf.openDraft": "సేవ్ చేసిన తనిఖీ డ్రాఫ్ట్‌ను తెరవండి",
+  "ir.details": "అభ్యర్థన వివరాలు",
+  "ir.activity": "కార్యాచరణ",
+  "ir.dateRequired": "ఈ రోజు లేదా భవిష్యత్తు తేదీని ఎంచుకోండి. తనిఖీ తేదీ గతంలో ఉండకూడదు.",
+  "ir.reinspectionUnavailable": "ఈ ప్రాజెక్టులో అర్హత ఉన్న తిరస్కరించిన అభ్యర్థనను ఎంచుకోండి.",
     "nca.cq.title": "నాణ్యత ఖర్చు",
     "nca.cq.rect": "సరిదిద్దే ఖర్చు",
     "nca.cq.back": "బ్యాక్-ఛార్జ్",
