@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -55,11 +57,58 @@ test('Plant capacity: the heat-map, the shortage and surplus report, a move plan
   const t = `n${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(c, t);
   const pl = await open(browser, info, c, 'PLANTMGR', s.u('pl'), '/plant/capacity'); const p = pl.page; const errors = watch(p);
   await expect(p.getByTestId('plant-capacity')).toBeVisible(); const rowA = p.locator(`[data-testid="cp-row"][data-project="${s.T}-A"]`); await expect(rowA).toHaveCount(1); await expect(rowA.getByTestId('cp-cell').first()).toHaveAttribute('data-gap', '-6'); const rowB = p.locator(`[data-testid="cp-row"][data-project="${s.T}-B"]`); await expect(rowB.getByTestId('cp-cell').first()).toHaveAttribute('data-gap', '12'); await expect(p.getByTestId('cp-tile-shortage')).toContainText('48'); await noOverflow(p); await shot(p, '1-heatmap', info);
-  await p.goto('/plant/shortage-surplus'); await expect(p.getByTestId('sh-row').first()).toContainText(`${s.T}-B`); await noOverflow(p); await shot(p, '2-shortage', info); const dl = p.waitForEvent('download'); await p.getByTestId('sh-export').click(); expect((await dl).suggestedFilename()).toMatch(/shortages/);
+  await expect(p.getByTestId('cp-tile-surplus')).toContainText('96');
+  await expect(rowA.getByTestId('cp-cell').first()).toContainText('Demand 10, supply 4');
+  await expect(p.getByTestId('cp-tile-shortage')).toContainText('person-weeks');
+  await expect(p.getByTestId('cp-tile-rows')).toContainText('1');
+  const targets = p.getByTestId('plant-capacity').locator('button, a, select');
+  expect(await targets.evaluateAll(nodes => nodes.filter(n => {
+    const { width, height } = n.getBoundingClientRect();
+    return width < 44 || height < 44;
+  }).map(n => n.textContent))).toEqual([]);
+  await p.getByTestId('cp-refresh').focus();
+  await p.keyboard.press('Tab');
+  await expect(p.getByTestId('cp-region')).toBeFocused();
+  const dates = p.getByTestId('cp-grid').locator('time');
+  await expect(dates.first()).toHaveAttribute('datetime', W0);
+  await expect(dates.last()).toHaveAttribute('datetime', wk(7));
+  await p.getByTestId('cp-weeks').selectOption('26');
+  await expect(dates).toHaveCount(26);
+  await expect(dates.last()).toHaveAttribute('datetime', wk(25));
+  await noOverflow(p);
+  await p.route('**/capacity/heatmap?*', route => route.abort('internetdisconnected'));
+  await p.getByTestId('cp-weeks').selectOption('4');
+  await expect(p.getByTestId('error-state')).toBeVisible();
+  await expect(p.getByTestId('cp-weeks')).toHaveValue('4');
+  await p.unroute('**/capacity/heatmap?*');
+  await p.getByTestId('error-state').getByRole('button').click();
+  await expect(p.getByTestId('cp-tile-shortage')).toContainText('24');
+  await p.getByTestId('cp-type').selectOption('PLANT');
+  await expect(p.getByTestId('cp-empty')).toBeVisible();
+  await expect(p.getByTestId('cp-tile-surplus')).toContainText('machine-weeks');
+  await p.getByTestId('cp-refresh').click();
+  await expect(p.getByTestId('cp-note')).toBeVisible();
+  await p.goto('/plant/shortage-surplus'); await expect(p.getByTestId('sh-row').first()).toContainText(`${s.T}-B`); await noOverflow(p); await shot(p, '2-shortage', info); const dl = p.waitForEvent('download'); await p.getByTestId('sh-export').click(); const download = await dl;
+  expect(download.suggestedFilename()).toMatch(/shortages/);
+  const lines = (await readFile(await download.path(), 'utf8')).trim().split(/\r?\n/);
+  expect(lines.slice(1)).toHaveLength(8);
+  for (const [index, line] of lines.slice(1).entries()) {
+    const cells = line.split(',').map(value => value.replace(/^"|"$/g, ''));
+    expect(cells[0]).toBe(s.T + '-A');
+    expect(cells.slice(2)).toEqual([wk(index), '10', '4', '6', '12']);
+  }
   await p.goto('/plant/resource-plans?new=1'); await p.getByTestId('rn-name').fill('Masons to tower A'); await p.getByTestId('rn-key').selectOption('MASON'); await p.getByTestId('rn-qty').fill('6'); await p.getByTestId('rn-from').selectOption(String(s.B)); await p.getByTestId('rn-to').selectOption(String(s.A)); await p.getByTestId('rn-add').click(); await expect(p.getByTestId('rn-actions')).toBeVisible(); await p.getByTestId('rn-evaluate').click(); await expect(p.getByTestId('rp-after')).toHaveText('0'); await expect(p.getByTestId('rp-before')).not.toHaveText('0'); await noOverflow(p); await shot(p, '3-plan-effect', info);
   await p.getByTestId('rn-save').click(); await expect(p.getByTestId('rpl-object')).toHaveAttribute('data-status', 'DRAFT'); const url = p.url().replace(/^https?:\/\/[^/]+/, ''); await p.getByTestId('rpl-submit').click(); await expect(p.getByTestId('rpl-object')).toHaveAttribute('data-status', 'SUBMITTED');
   for (const [role, user] of [['PCMGR', s.u('pc')], ['PD', s.u('d1')], ['PD', s.u('d2')], ['DIR', s.u('di')]]) { const a = await open(browser, info, c, role, user, url); await expect(a.page.getByTestId('rpl-decide')).toBeVisible(); await a.page.getByTestId('rpl-approve').click(); await expect(a.page.getByTestId('rpl-note')).toBeVisible(); await a.context.close(); }
   await p.goto(url); await expect(p.getByTestId('rpl-object')).toHaveAttribute('data-status', 'APPROVED'); await expect(p.getByTestId('rpl-requests')).toContainText('07.03'); await noOverflow(p); await shot(p, '4-approved', info); await p.goto('/plant/resource-plans'); await expect(p.getByTestId('plant-resource-plans')).toBeVisible(); await noOverflow(p); await shot(p, '5-list', info); await pl.context.close();
-  const none = await open(browser, info, c, 'SK', 'nobody', '/plant/capacity'); await expect(none.page.getByText('plant.capacity.view')).toBeVisible(); await none.context.close();
+  const none = await open(browser, info, c, 'SK', 'nobody', '/plant/capacity'); await expect(none.page.getByText('plant.capacity.view')).toBeVisible(); await expect((await menu(none.page)).locator('a[href="/plant/capacity"]')).toHaveCount(0); await none.context.close();
+  const auditor = await open(browser, info, c, 'AUD', 'capacity-auditor', '/plant/capacity');
+  await expect(auditor.page.getByTestId('cp-grid')).toBeVisible();
+  await expect(auditor.page.getByTestId('cp-refresh')).toHaveCount(0);
+  await expect((await menu(auditor.page)).locator('a[href="/plant/capacity"]')).toHaveCount(1);
+  const otherCompany = await company(request, s.T + 'X');
+  const other = await open(browser, info, otherCompany, 'PLANTMGR', 'other-manager', '/plant/capacity');
+  await expect(other.page.getByTestId('cp-empty')).toBeVisible();
+  await expect(other.page.getByTestId('cp-row')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
