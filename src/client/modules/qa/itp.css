@@ -1,0 +1,23 @@
+.itp-route .actions-row > a { display: inline-flex; align-items: center; }
+.itp-route .actions-row > :is(a, button), .itp-route td > button {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+}
+.itp-activity {
+  display: flex;
+  align-items: center;
+  gap: var(--erp-space-2);
+  min-block-size: var(--erp-target-min);
+}
+
+.itp-route .lr-menu[open] { flex-basis: 100%; }
+.itp-route .lr-pop {
+  position: static;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block-start: var(--erp-space-2);
+}
+.itp-route .lr-menu > summary, .itp-route .lr-pop .btn {
+  min-block-size: var(--erp-target-min);
+}

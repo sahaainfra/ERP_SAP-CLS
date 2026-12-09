@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -44,6 +46,9 @@ const decide = async (browser, info, c, user, url) => { const a = await open(bro
 test('Quality: template designer with preview, ITP applied to an activity, an inspection performed with a failing reading and approved', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
   const t = `q${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(c, t);
+  const empty = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/itps');
+  await expect(empty.page.getByRole('heading', { name: 'No ITP yet' })).toBeVisible();
+  await empty.context.close();
   const qe = await open(browser, info, c, 'QCE', s.u('qe'), '/qa/templates?new=1'); const p = qe.page; const errors = watch(p);
   await expect(p.getByTestId('qa-template-designer')).toBeVisible(); await p.getByTestId('tpl-code').fill('PRE-POUR'); await p.getByTestId('tpl-name').fill('Pre-pour check');
   await p.getByTestId('tpl-section-title').fill('Formwork and steel'); const q = p.getByTestId('tpl-question'); await p.getByTestId('tpl-add-question').click(); await p.getByTestId('tpl-add-question').click(); await expect(q).toHaveCount(3);
@@ -63,5 +68,56 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 15_000 }); await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-result', 'FAIL'); await expect(p.getByTestId('ins-defects')).toContainText('Q2'); await noOverflow(p); await shot(p, '4-inspection', info);
   await decide(browser, info, c, s.u('qm'), inUrl); await p.reload(); await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-status', 'APPROVED');
   await p.goto('/qa/inspections'); await expect(p.getByTestId('qa-inspections')).toBeVisible(); await noOverflow(p); await shot(p, '5-register', info); await p.goto('/qa/itps'); await expect(p.getByTestId('qa-itps')).toBeVisible(); await p.goto('/qa/templates'); await expect(p.getByTestId('qa-templates')).toBeVisible();
+  const qm = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/itps');
+  const library = qm.page.getByTestId('list-qa.itps');
+  const search = library.getByRole('searchbox');
+  await search.fill('no matching inspection plan');
+  await expect(library.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill('RCC footing');
+  await expect(library.getByTestId('list-count')).toHaveText('(1)');
+  await expect(library.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  if (info.project.name === 'mobile') {
+    await expect(library.getByTestId('list-cards')).toBeVisible();
+    await library.getByTestId('filter-sheet-open').click();
+    await expect(library.getByTestId('filter-sheet-close')).toBeFocused();
+    await qm.page.keyboard.press('Escape');
+    await expect(library.getByTestId('filter-sheet-open')).toBeFocused();
+  }
+  await library.locator(`a[href="${iUrl}"]`).click();
+  await expect(qm.page.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'APPROVED');
+  await expect(qm.page.getByRole('region', { name: 'Steps' })).toContainText('Witness slump');
+  await qm.page.goBack();
+  await expect(search).toHaveValue('RCC footing');
+  await library.getByTestId('export-menu').locator('summary').click();
+  const exportCsv = library.getByRole('button', { name: 'CSV' });
+  await noOverflow(qm.page);
+  expect((await exportCsv.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const [filtered] = await Promise.all([qm.page.waitForEvent('download', { timeout: 15_000 }), exportCsv.click()]);
+  expect(await readFile(await filtered.path(), 'utf8')).toContain('RCC footing');
+  await expect(library.getByTestId('list-notice')).toContainText('Exported 1 rows');
+  await library.getByTestId('export-menu').locator('summary').click();
+  const exportButton = qm.page.getByTestId('itp-export');
+  await qm.page.route('**/qa/export?kind=itps', route => route.abort('internetdisconnected'));
+  await exportButton.click();
+  await expect(qm.page.getByText('The file could not be downloaded.')).toBeVisible();
+  await qm.page.unroute('**/qa/export?kind=itps');
+  const [report] = await Promise.all([qm.page.waitForEvent('download', { timeout: 15_000 }), exportButton.click()]);
+  expect(await readFile(await report.path(), 'utf8')).toContain('ITP-RCC');
+  expect((await exportButton.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await noOverflow(qm.page);
+  await shot(qm.page, '6-library', info);
+  await expect((await menu(qm.page)).locator('a[href="/qa/itps"]')).toHaveCount(1);
+
+  const reader = await open(browser, info, c, 'SK', 'qa-reader', '/qa/itps');
+  await expect(reader.page.getByTestId('list-qa.itps')).toBeVisible();
+  await expect(reader.page.locator('a[href="/qa/itps?new=1"]')).toHaveCount(0);
+  await expect(reader.page.getByTestId('itp-export')).toHaveCount(0);
+  await reader.page.goto('/qa/itps?new=1');
+  await expect(reader.page.getByTestId('no-permission')).toContainText('qa.itp.create');
+  await reader.page.goto(iUrl.replace('?id=', '?edit='));
+  await expect(reader.page.getByTestId('no-permission')).toContainText('qa.itp.edit');
+  const denied = await open(browser, info, c, 'CFO', 'qa-denied', '/qa/itps');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.itp.view');
+  await expect((await menu(denied.page)).locator('a[href="/qa/itps"]')).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]);
 });

@@ -618,7 +618,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/plant/owning-cost` | Owning and Operating Cost | plant | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/replacement` | Replacement Candidates | plant | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/plant/capacity` | Resource Capacity Heat-map | plant | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plant/shortage-surplus` | Shortage and Surplus | plant | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/plant/shortage-surplus` | Shortage and Surplus | plant | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/resource-plans` | Resource Plan Scenario | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/collab/policies` | Policy Register | pol | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/collab/policies/edit` | Policy Editor | pol | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |

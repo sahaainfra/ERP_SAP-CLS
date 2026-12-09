@@ -2,23 +2,93 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import PageHeader from '../../platform/design/PageHeader.jsx';
+import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
+import { useSession } from '../core/api/index.js';
 import { Link, usePageTitle } from '../core/pages/ui.jsx';
+import { Region } from '../site/records-parts.jsx';
 import { fmtDate, fmtQty, cp } from './api.js';
 import { ExportButton } from './PlantParts.jsx';
-import PageHeader from '../../platform/design/PageHeader.jsx';
 
-// Shortage and surplus (part 17.08, FR-03): each shortage with where the same resource is in surplus in that week (other projects, then the free pool), so a move can be planned.
+const surplusLimit = 100;
+
+function GapTable({ rows, shortage, t, unit }) {
+  const title = t(shortage ? 'r.shortage' : 'r.surplus');
+  return <section>
+    <h2>{title}</h2>
+    {rows.length === 0 ? <p className="muted" data-testid={shortage ? 'sh-empty' : 'sh-surplus-empty'}>{t(shortage ? 'r.noShortage' : 'r.noSurplus')}</p> : <>
+      {!shortage && rows.length > surplusLimit && <p>{t('r.surplusShown', { shown: surplusLimit, total: rows.length })}</p>}
+      <Region label={title}>
+        <table className="data-table" data-testid={shortage ? 'sh-table' : 'sh-surplus'}>
+          <caption>{unit}</caption>
+          <thead><tr>
+            <th scope="col">{t('project')}</th><th scope="col">{t('r.resource')}</th><th scope="col">{t('r.week')}</th>
+            {shortage && <><th scope="col" className="num">{t('r.demand')}</th><th scope="col" className="num">{t('r.supply')}</th></>}
+            <th scope="col" className="num">{title}</th>{shortage && <th scope="col">{t('r.surplusAt')}</th>}
+          </tr></thead>
+          <tbody>{(shortage ? rows : rows.slice(0, surplusLimit)).map(row =>
+            <tr key={`${row.projectId}-${row.key}-${row.week}`} data-testid={shortage ? 'sh-row' : undefined}>
+              <th scope="row">{row.project}</th><td>{row.label}</td><td><time dateTime={row.week}>{fmtDate(row.week)}</time></td>
+              {shortage && <><td className="num">{fmtQty(row.demand)}</td><td className="num">{fmtQty(row.supply)}</td></>}
+              <td className={shortage ? 'num field-error' : 'num'}>{fmtQty(shortage ? row.shortage : row.surplus)}</td>
+              {shortage && <td>{row.sources.length ? <ul className="pl-list">{row.sources.map(source =>
+                <li key={source.projectId ?? 'pool'}>{source.project} {fmtQty(source.qty)}</li>)}</ul> : t('r.nowhere')}</td>}
+            </tr>)}</tbody>
+        </table>
+      </Region>
+    </>}
+  </section>;
+}
+
+function GapResults({ data, t }) {
+  const { type, weeks, totals, shortages, surplus } = data;
+  const unit = t(type === 'PLANT' ? 'r.machineWeeks' : 'r.personWeeks');
+  const weeklyUnit = t(type === 'PLANT' ? 'r.weeklyMachines' : 'r.weeklyPeople');
+  return <>
+    <p data-testid="sh-scope">{t('r.scope', {
+      type: t(`r.rt.${type}`), count: weeks.length, first: fmtDate(weeks[0]), last: fmtDate(weeks.at(-1)),
+    })}</p>
+    <KpiRow>
+      <KpiTile label={t('r.shortage')} value={fmtQty(totals.shortage)} unit={unit} kind="quantity" data-testid="sh-total-shortage" />
+      <KpiTile label={t('r.surplus')} value={fmtQty(totals.surplus)} unit={unit} kind="quantity" data-testid="sh-total-surplus" />
+    </KpiRow>
+    <GapTable rows={shortages} shortage t={t} unit={weeklyUnit} />
+    <GapTable rows={surplus} t={t} unit={weeklyUnit} />
+  </>;
+}
+
 export default function ShortagePage() {
-  const t = useT('plant'); usePageTitle(t('r.shortageTitle')); const [f, setF] = useState({ type: 'LABOUR', weeks: 8 }); const q = useQuery({ queryKey: ['plant', 'gaps', f.type, f.weeks], queryFn: () => cp.gaps(f), retry: false });
-  if (q.error?.status === 403) return <NoPermission what={t('r.shortageTitle')} permission="plant.capacity.view" />; if (q.isPending) return <Skeleton label={t('r.shortageTitle')} rows={5} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  const d = q.data;
-  return (
-    <section aria-labelledby="sh-h" data-testid="plant-shortage"><PageHeader id="sh-h" title={t('r.shortageTitle')} subtitle={<>{t('r.shortageIntro')} <Link to="/plant/capacity">{t('r.capacityTitle')}</Link></>} />
-      <div className="mdm-panel no-print"><div className="form-grid"><label>{t('r.type')}<select value={f.type} onChange={(ev) => setF({ ...f, type: ev.target.value })} style={{ minHeight: 'var(--erp-target-min)' }} data-testid="sh-type"><option value="LABOUR">{t('r.rt.LABOUR')}</option><option value="PLANT">{t('r.rt.PLANT')}</option></select></label><label>{t('r.weeks')}<select value={f.weeks} onChange={(ev) => setF({ ...f, weeks: Number(ev.target.value) })} style={{ minHeight: 'var(--erp-target-min)' }}>{[4, 8, 12, 26].map((n) => <option key={n} value={n}>{n}</option>)}</select></label></div><ExportButton query={{ type: f.type, weeks: f.weeks }} name="shortages.csv" path="/capacity/export" testId="sh-export" /></div>
-      <h2>{t('r.shortage')}</h2>{d.shortages.length === 0 ? <p className="muted" data-testid="sh-empty">{t('r.noShortage')}</p> : <div className="table-scroll"><table className="data-table" data-testid="sh-table"><thead><tr><th>{t('project')}</th><th>{t('r.resource')}</th><th>{t('r.week')}</th><th className="num">{t('r.demand')}</th><th className="num">{t('r.supply')}</th><th className="num">{t('r.shortage')}</th><th>{t('r.surplusAt')}</th></tr></thead>
-        <tbody>{d.shortages.map((s, i) => <tr key={i} data-testid="sh-row"><td>{s.project}</td><td>{s.label}</td><td>{fmtDate(s.week)}</td><td className="num">{fmtQty(s.demand)}</td><td className="num">{fmtQty(s.supply)}</td><td className="num field-error">{fmtQty(s.shortage)}</td><td>{s.sources.length ? s.sources.map((x) => `${x.project} ${fmtQty(x.qty)}`).join(', ') : t('r.nowhere')}</td></tr>)}</tbody></table></div>}
-      <h2>{t('r.surplus')}</h2>{d.surplus.length === 0 ? <p className="muted">{t('r.noSurplus')}</p> : <div className="table-scroll"><table className="data-table" data-testid="sh-surplus"><thead><tr><th>{t('project')}</th><th>{t('r.resource')}</th><th>{t('r.week')}</th><th className="num">{t('r.surplus')}</th></tr></thead><tbody>{d.surplus.slice(0, 100).map((s, i) => <tr key={i}><td>{s.project}</td><td>{s.label}</td><td>{fmtDate(s.week)}</td><td className="num">{fmtQty(s.surplus)}</td></tr>)}</tbody></table></div>}
-      <div className="actions-row no-print"><Link to="/plant/resource-plans?new=1">{t('r.newPlan')}</Link></div>
-    </section>
-  );
+  const t = useT('plant');
+  const title = t('r.shortageTitle');
+  usePageTitle(title);
+  const { data: session } = useSession();
+  const permissions = session?.permissions ?? [];
+  const [type, setType] = useState('LABOUR');
+  const [weeks, setWeeks] = useState(8);
+  const query = useQuery({
+    queryKey: ['plant', 'gaps', type, weeks], queryFn: () => cp.gaps({ type, weeks }), retry: false,
+  });
+  if (query.error?.status === 403) return <NoPermission what={title} permission="plant.capacity.view" />;
+
+  return <section className="cp-report" aria-labelledby="sh-h" data-testid="plant-shortage">
+    <PageHeader id="sh-h" title={title} subtitle={t('r.shortageIntro')} />
+    <div className="mdm-panel no-print pr-form">
+      <div className="form-grid">
+        <label className="field">{t('r.type')}<select value={type} onChange={ev => setType(ev.target.value)} data-testid="sh-type">
+          {['LABOUR', 'PLANT'].map(key => <option key={key} value={key}>{t(`r.rt.${key}`)}</option>)}
+        </select></label>
+        <label className="field">{t('r.weeks')}<select value={weeks} onChange={ev => setWeeks(Number(ev.target.value))} data-testid="sh-weeks">
+          {[4, 8, 12, 26].map(n => <option key={n} value={n}>{n}</option>)}
+        </select></label>
+      </div>
+      <div className="actions-row">
+        <Link to="/plant/capacity">{t('r.capacityTitle')}</Link>
+        {permissions.includes('plant.resource_plan.view') && permissions.includes('plant.resource_plan.create') && <Link to="/plant/resource-plans?new=1">{t('r.newPlan')}</Link>}
+        {query.isSuccess && permissions.includes('plant.capacity.export') && <ExportButton query={{ type, weeks }} name="shortages.csv" path="/capacity/export" testId="sh-export" />}
+      </div>
+    </div>
+    {query.isPending ? <Skeleton label={title} rows={5} /> : query.isError
+      ? <ErrorState error={query.error} onRetry={query.refetch} />
+      : <GapResults data={query.data} t={t} />}
+  </section>;
 }
