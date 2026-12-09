@@ -28,6 +28,6 @@ Week headings use the server's Monday dates with the year. Each cell shows deman
 
 Visual approval is pending. No approved device reference was supplied. The named prompt contract, module contract, report floorplan and execution guide were unavailable in this checkout. The attachment, existing report components and adjacent W08 checkpoints supplied the implementation guidance.
 
-A development React build reported duplicate MASON option keys on the linked Resource Plans page. Its resource options can include two labels for one trade key across demand and supply. The module owner can reproduce this with the two-project fixture, then verify that one selectable option per trade preserves the original resource key through evaluation and submission.
+A development React build reported duplicate MASON option keys on the linked Resource Plans page. Its resource options can include two labels for one trade key across demand and supply. The resource options query now returns one option per key, preferring the approved schedule label when present. The service regression checks both the labour and equipment options.
 
 **Verified result.** The production bundle passed the capacity and allocation workflows at all three listed sizes (6 of 6). The capacity and allocation service suites passed 10 of 10. TypeScript and scoped ESLint passed. The preview served the production entry point on port 3000.

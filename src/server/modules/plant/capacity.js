@@ -108,7 +108,26 @@ export function createCapacityService({ db, base, flags }) {
   const plans = {
     list(actor, query) { gate(actor, 'plant.resource_plan.view', 'see resource plans'); return runList(db, rpPlanList, parseListRequest(rpPlanList, query), { select: 'x.*', scopeSql: 'x.company_id = :c', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => pview(actor, r) }); },
     get: (actor, id) => pview(actor, prow(actor, id), { detail: true }),
-    options(actor) { gate(actor, 'plant.resource_plan.create', 'plan resources'); ensureFresh(actor.companyId); return { projects: visibleProjects(actor), labour: db.prepare("SELECT DISTINCT res_key AS key, label FROM rp_demand WHERE company_id = ? AND resource_type = 'LABOUR' UNION SELECT DISTINCT res_key, label FROM rp_supply WHERE company_id = ? AND resource_type = 'LABOUR' ORDER BY 1").all(actor.companyId, actor.companyId), plant: db.prepare("SELECT DISTINCT res_key AS key, label FROM rp_demand WHERE company_id = ? AND resource_type = 'PLANT' UNION SELECT DISTINCT res_key, label FROM rp_supply WHERE company_id = ? AND resource_type = 'PLANT' ORDER BY 1").all(actor.companyId, actor.companyId), kinds: Object.entries(KINDS).map(([id, label]) => ({ id, label })), leadDays: { labour: pn(actor.companyId, 'plant.rp.lead_days_labour'), plant: pn(actor.companyId, 'plant.rp.lead_days_plant') } }; },
+    options(actor) {
+      gate(actor, 'plant.resource_plan.create', 'plan resources');
+      ensureFresh(actor.companyId);
+      const options = db.prepare(`
+        SELECT res_key AS key, COALESCE(MIN(demand_label), MIN(supply_label)) AS label
+        FROM (
+          SELECT res_key, label AS demand_label, NULL AS supply_label FROM rp_demand
+          WHERE company_id = ? AND resource_type = ?
+          UNION ALL
+          SELECT res_key, NULL, label FROM rp_supply WHERE company_id = ? AND resource_type = ?
+        )
+        GROUP BY res_key ORDER BY res_key
+      `);
+      const resources = (type) => options.all(actor.companyId, type, actor.companyId, type);
+      return {
+        projects: visibleProjects(actor), labour: resources('LABOUR'), plant: resources('PLANT'),
+        kinds: Object.entries(KINDS).map(([id, label]) => ({ id, label })),
+        leadDays: { labour: pn(actor.companyId, 'plant.rp.lead_days_labour'), plant: pn(actor.companyId, 'plant.rp.lead_days_plant') },
+      };
+    },
     evaluate(actor, b) { gate(actor, 'plant.resource_plan.create', 'evaluate a resource plan'); const actions = check(actor, b); return evaluate(actor, { actions, planDate: b.planDate ?? today() }); },
     create(actor, b) { gate(actor, 'plant.resource_plan.create', 'plan resources'); const actions = check(actor, b); const planDate = b.planDate ?? today(); const ev = evaluate(actor, { actions, planDate });
       return transaction(db, () => { const no = number(actor.companyId, actor.user, PLANT_RP_DOC, 'rp_plans', 'RP'); const id = Number(db.prepare('INSERT INTO rp_plans (company_id, doc_no, name, plan_date, scenario_json, projects_json, requested_by, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, no, b.name, planDate, JSON.stringify({ actions, evaluated: ev }), JSON.stringify([...new Set(actions.flatMap((a) => [a.toProjectId, a.fromProjectId].filter(Boolean)))]), actor.user, actor.user, 'api').lastInsertRowid); audit(actor, 'rp_plans', id, 'create', actor.companyId); return plans.get(actor, id); }); },

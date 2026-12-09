@@ -48,6 +48,10 @@ const action = (r, o = {}) => ({ kind: 'MOVE', resourceType: 'LABOUR', key: 'MAS
 
 test('T-01 FR-01 FR-02 FR-03 demand from the resource-loaded schedule, supply from deployments and allocations, the gaps and the heat-map; the free pool is kept apart', async () => {
   const r = await ready(); const hm = await r.call(pcm, 'GET', '/capacity/heatmap?type=LABOUR&weeks=6'); assert.equal(hm.status, 200, JSON.stringify(hm.json)); const g = hm.json.data; assert.equal(g.weeks.length, 6); const a = g.rows.find((x) => x.project === 'RA1' && x.key === 'MASON'); assert.deepEqual([a.cells[0].demand, a.cells[0].supply, a.cells[0].gap], [10, 4, -6], '10 masons needed, 4 deployed'); assert.equal(a.shortageWeeks, 6);
+  const options = await r.call(plm, 'GET', '/resource-plans/options');
+  assert.equal(options.status, 200);
+  assert.deepEqual(options.json.data.labour.filter(x => x.key === 'MASON'), [{ key: 'MASON', label: 'Mason' }]);
+  assert.deepEqual(options.json.data.plant.filter(x => x.key === 'EXC'), [{ key: 'EXC', label: 'Excavator' }]);
   const b = g.rows.find((x) => x.project === 'RB1' && x.key === 'MASON'); assert.deepEqual([b.cells[0].demand, b.cells[0].supply, b.cells[0].gap], [0, 12, 12], 'project B has masons nobody asks for'); const pool = g.rows.find((x) => x.project === 'Pool'); assert.equal(pool.cells[0].supply, 2, 'two masons are not deployed anywhere');
   const pl = (await r.call(pcm, 'GET', '/capacity/heatmap?type=PLANT&weeks=4')).json.data; const ex = pl.rows.find((x) => x.project === 'RA1'); assert.deepEqual([ex.cells[0].demand, ex.cells[0].supply, ex.cells[0].gap], [2, 1, -1]); assert.equal(pl.rows.find((x) => x.project === 'Pool').cells[0].supply, 1, 'one machine is free');
   const gp = (await r.call(pcm, 'GET', '/capacity/gaps?type=LABOUR&weeks=4')).json.data; const sh = gp.shortages[0]; assert.deepEqual([sh.project, sh.key, sh.shortage, sh.surplusElsewhere], ['RA1', 'MASON', 6, 14], 'the shortage and where the same trade is in surplus (project B and the free pool)'); assert.equal(sh.sources[0].project, 'RB1'); assert.equal(gp.surplus.some((x) => x.project === 'RB1'), true);
