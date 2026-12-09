@@ -18,7 +18,7 @@ async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
 const open = async (browser, info, c, roles, user, path) => {
-  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
+  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage(); page.on('dialog', (d) => d.accept());
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -42,7 +42,7 @@ test('Plant: register a vehicle with certificates, approve it, deploy it; an exp
   test.setTimeout(240_000);
   const t = `p${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(c, t);
   const sup = await open(browser, info, c, 'PMSUP', s.u('sup'), '/plant/equipment/new'); const p = sup.page; const errors = watch(p);
-  await expect(p.getByTestId('plant-new')).toBeVisible(); await expect(p.getByTestId('en-save')).toBeDisabled();
+  await expect(p.getByTestId('plant-new')).toBeVisible(); await p.getByTestId('en-save').click(); await expect(p.getByTestId('en-error')).toContainText('class');
   await p.getByTestId('en-classItemId').selectOption(String(s.cls)); await p.getByTestId('en-make').fill('Tata'); await p.getByTestId('en-model').fill('Prima 2830'); await p.getByTestId('en-regNo').fill(`MH12${t.toUpperCase()}1`); await p.getByTestId('en-roadVehicle').check(); await p.getByTestId('en-purchaseValue').fill('2500000'); await p.getByTestId('en-meterType').selectOption('KM'); await p.getByTestId('en-fuelNorm').fill('3.5'); await p.getByTestId('en-tankCapacity').fill('300');
   await p.getByTestId('en-projectId').selectOption(String(s.pid)); await p.getByTestId('en-siteId').selectOption(String(s.site)); await noOverflow(p); await shot(p, '1-form', info);
   await p.getByTestId('en-save').click(); await expect(p.getByTestId('eq-object')).toHaveAttribute('data-status', 'DRAFT'); const url = p.url().replace(/^https?:\/\/[^/]+/, '');

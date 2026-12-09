@@ -521,3 +521,59 @@ export function checkLossReport(e, assetValue = null) {
   }
   return out;
 }
+
+// ---- P481-P485: custody and calibration, the monthly reconciliation and its trend, the materials dashboard and funnel ------------------------------------------------------------------------------------
+
+/** The calibration window: blank (the company's default) or a whole number of days from 0 to 365 (the server's parseAstCalDueQ). */
+export const checkDueDays = (v) => { if (blank(v)) return {}; const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 365 ? {} : { days: 'days365' }; };
+
+/** A month of the reconciliation: a real month, not after this one. */
+export function checkMonth(period, { thisMonth = null } = {}) {
+  if (!MONTH.test(String(period ?? ''))) return { period: 'month' };
+  if (thisMonth && period > thisMonth) return { period: 'monthNotBegun' };
+  return {};
+}
+
+/** The months of the wastage trend: real months, the end not before the start. */
+export function checkMonths({ from, to } = {}) {
+  const out = {};
+  if (!blank(from) && !MONTH.test(from)) out.from = 'month';
+  if (!blank(to) && !MONTH.test(to)) out.to = 'month';
+  if (!out.from && !out.to && !blank(from) && !blank(to) && to < from) out.to = 'toBeforeFrom';
+  return out;
+}
+
+/** A key material: the item and an allowed wastage from 0 to 100 per cent. */
+export function checkKeyMaterial({ itemId, pct } = {}) {
+  const out = {};
+  if (!itemId) out.itemId = 'item';
+  const n = Number(pct); if (blank(pct) || !Number.isFinite(n) || n < 0 || n > 100) out.defaultWastagePct = 'pct100';
+  return out;
+}
+
+/** The explanations of a reconciliation before it goes up (BR-02): every line beyond the allowed wastage has its reason and an explanation; a subcontractor's wastage names who pays and how much
+ *  (more than zero, rupees with 2 decimals). The server counts the length the company asks for and the value of the excess. `lines` are the server's lines, `ed(line, key)` what is on the page. */
+export function checkReconLines(lines, ed) {
+  const out = {};
+  lines.forEach((l, i) => {
+    const code = ed(l, 'reasonCode'); const text = ed(l, 'explanation');
+    if (len(text) > 1000) out[`lines.${i}.explanation`] = 'text1000';
+    const amt = ed(l, 'recoveryAmount');
+    if (!blank(amt)) { const n = Number(amt); if (!Number.isFinite(n) || n < 0 || !dp(n, 2)) out[`lines.${i}.recoveryAmount`] = 'money'; }
+    if (!l.overAllowed) return;
+    if (!code) out[`lines.${i}.reasonCode`] = 'reasonCode';
+    if (blank(text)) out[`lines.${i}.explanation`] = 'explain';
+    if (code === 'SUB_WASTAGE') { if (!ed(l, 'recoveryPartyId')) out[`lines.${i}.recoveryPartyId`] = 'party'; if (!(Number(amt) > 0)) out[`lines.${i}.recoveryAmount`] = 'recovery'; }
+  });
+  return out;
+}
+
+/** A note on a reconciliation: 3 to 1000 characters. */
+export const checkNote = (text) => (len(text) < 3 ? { note: 'note3' } : len(text) > 1000 ? { note: 'text1000' } : {});
+
+/** The period of the materials dashboard and the funnel (mmd.js ctx): real days, the end not before the start, and with no end given (the server's today) a start that is not after today. */
+export function checkMmdPeriod({ from, to } = {}, { today } = {}) {
+  const out = checkPeriod({ from, to });
+  if (!out.from && blank(to) && !blank(from) && today && from > today) out.from = 'fromAfterToday';
+  return out;
+}

@@ -18,7 +18,7 @@ async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
 const open = async (browser, info, c, roles, user, path) => {
-  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
+  const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage(); page.on('dialog', (d) => d.accept());
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -69,7 +69,7 @@ test('Plant allocation: requisition, approvals, allocation, arrival with checkli
   // the Gantt
   await m.goto('/plant/gantt'); await expect(m.getByTestId('plant-gantt')).toBeVisible(); await expect(m.getByTestId('gt-bar')).toHaveCount(1); await expect(m.getByTestId('gt-bar')).toHaveAttribute('data-editable', 'false'); await expect(m.getByTestId('gt-legend')).toBeVisible(); await m.getByTestId('gt-zoom').selectOption('week'); await noOverflow(m); await shot(m, '5-gantt', info);
   // demobilise
-  await m.goto(aurl); await m.getByTestId('al-tab-mobilisation').click(); await m.getByTestId('al-departure-meter').fill('1400'); await m.getByTestId('al-demob-go').click(); await expect(m.getByTestId('al-error')).toContainText('cannot be below'); await m.getByTestId('al-departure-meter').fill('1560'); await m.getByTestId('al-demob-go').click(); await expect(m.getByTestId('al-object')).toHaveAttribute('data-phase', 'RELEASED'); await expect(m.getByTestId('al-usage')).toContainText('59');
+  await m.goto(aurl); await m.getByTestId('al-tab-mobilisation').click(); await m.getByTestId('al-departure-meter').fill('1400'); await m.getByTestId('al-demob-go').click(); await expect(m.getByTestId('al-error')).toContainText('only goes forward'); await m.getByTestId('al-departure-meter').fill('1560'); await m.getByTestId('al-demob-go').click(); await expect(m.getByTestId('al-object')).toHaveAttribute('data-phase', 'RELEASED'); await expect(m.getByTestId('al-usage')).toContainText('59');
   await m.goto('/plant/allocations'); await expect(m.getByTestId('plant-al-list')).toBeVisible(); await noOverflow(m);
   const sk = await open(browser, info, c, 'SK', 'nobody', '/plant/allocations'); await expect(sk.page.getByText('plant.allocation.view')).toBeVisible(); await sk.context.close();
   expect(errors).toEqual([]);

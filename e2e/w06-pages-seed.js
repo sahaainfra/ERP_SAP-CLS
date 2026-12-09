@@ -756,3 +756,116 @@ export async function assetSeed(request, code) {
   return { c, U, T, code, pid, site, a, b, aCode: `${T.slice(-4)}-A`, bCode: `${T.slice(-4)}-B`, cement, plate, pipe, drill, level, grinder, subco, vendor, emp, change: ch.id, changeNo: ch.docNo, draftChange: draftChange.id, draftChangeNo: draftChange.docNo,
     out: out.id, hireIn: hireIn.id, holding: holding.id, ret: ret.id, retNo: ret.docNo, retFlow: retSent.workflowInstanceId, hammer: hammer.id, hammerTag: hammer.tag, auto: auto.id, autoTag: auto.tag, draftTool: draftTool.id };
 }
+
+/** Insert a row giving only the columns that matter; every other NOT NULL column gets the first value its CHECK allows, 1 or a short text (the recipe of inv-mrc and inv-mmd). */
+function fillRow(db, table, vals) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all(); const ddl = db.prepare('SELECT sql FROM sqlite_master WHERE name = ?').get(table).sql; const names = []; const params = [];
+  const first = (name) => { const m = new RegExp(`CHECK \\(${name} IN \\(([^)]*)\\)\\)`).exec(ddl); return m ? m[1].split(',')[0].trim().replace(/^'|'$/g, '') : null; };
+  for (const x of cols) { if (x.name === 'id') continue; if (x.name in vals) { names.push(x.name); params.push(vals[x.name]); } else if (x.notnull && x.dflt_value == null) { names.push(x.name); params.push(first(x.name) ?? (/INT|REAL|NUM/i.test(x.type) ? 1 : `x${Math.random().toString(36).slice(2, 8)}`)); } }
+  return Number(db.prepare(`INSERT INTO ${table} (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`).run(...params).lastInsertRowid);
+}
+
+/** P481-P490: custody and calibration, the monthly reconciliation and its trend, the materials dashboard and funnel, and the plant register and requisitions (recipes of inv-asset, inv-mrc, inv-mmd,
+ * plant-equip and plant-alloc). Tower K (one site) and Tower L (one site, nothing reconciled); cement received 1,000 bags at ₹40 and 300 issued (₹28,000 left), an approved material request of 800
+ * bags and a receipt of 500 waiting for inspection; the cement is a key material (5% allowed) and the month's reconciliation of the Tower K site is a draft with 48 bags over the norm (252 in theory,
+ * 300 used); the rotary hammer RH-100 (₹9,500) is with Ravi Kumar, signed for; the auto level's calibration was due 4 days ago. Plant: an excavator EX-1 approved and available, a tipper in draft,
+ * a requisition of 2 excavators sent for approval and one in draft. */
+export async function controlsSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase(); const month = day(0).slice(0, 7);
+  const db = open(); db.exec('PRAGMA foreign_keys = OFF;');
+  for (const [k, roles, name] of [['sk', ['SK'], 'Sanjay Keeper'], ['sm1', ['STOREMGR'], 'Sunil Stores'], ['sm2', ['STOREMGR'], 'Sarita Stores'], ['qs', ['QS'], 'Quresh Surveyor'], ['pm', ['PM'], 'Pooja Project'], ['pd', ['PD'], 'Pradeep Director'], ['bd', ['BD'], 'Bharat Business'], ['emp1', ['EMP'], 'Ravi Kumar'],
+    ['plm', ['PLANTMGR'], 'Prakash Plant'], ['sup', ['PMSUP'], 'Suresh Supervisor'], ['acc', ['ACCMGR'], 'Anita Accounts'], ['se', ['SE'], 'Seema Engineer'], ['cm', ['CM'], 'Chetan Construction']]) person(db, c, U(k), roles, name);
+  const project = (k, name) => Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-${k}`, name).lastInsertRowid);
+  const siteOf = (p, k, name) => Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, ?, 'ACTIVE')").run(c, p, `${T}-${k}`, name).lastInsertRowid);
+  const pid = project('K', 'Tower K'); const site = siteOf(pid, 'KS', 'Tower K site'); const pid2 = project('L', 'Tower L'); const site2 = siteOf(pid2, 'LS', 'Tower L site');
+  const cat = (k, name, prefix) => Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, ?, ?, ?, '[]', '[]', 'PROCMGR', 'ACTIVE')").run(c, k, name, prefix).lastInsertRowid);
+  const cem = cat('CEMENT', 'Cement', 'CEM'); const tls = cat('TOOLS', 'Tools', 'TLS'); const eqc = cat('EQUIP', 'Equipment', 'EQ');
+  const item = (k, name, type, cid, uom, tracked = 1) => Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked) VALUES (?, ?, ?, ?, ?, ?, '2026-01-01', 'ACTIVE', ?)").run(c, `${T}-${k}`, name, type, cid, uom, tracked).lastInsertRowid);
+  const cement = item('CEM', 'Cement OPC 53', 'MATERIAL', cem, 'bag'); const drill = item('DRL', 'Rotary hammer', 'TOOL', tls, 'nos'); const level = item('LVL', 'Auto level', 'TOOL', tls, 'nos');
+  const excavator = item('EXC', 'Excavator 20 t', 'EQUIPMENT', eqc, 'nos', 0); const tipper = item('TIP', 'Tipper truck 20 t', 'EQUIPMENT', eqc, 'nos', 0);
+  const a = Number(db.prepare("INSERT INTO inv_stores (company_id, code, name, store_type, org_project_id, org_site_id, keeper_ids_json, store_status, requested_by, created_by) VALUES (?, ?, 'Tower K store', 'SITE_STORE', ?, ?, ?, 'ACTIVE', 'e2e', 'e2e')").run(c, `${T.slice(-4)}-KA`, pid, site, JSON.stringify([U('sk')])).lastInsertRowid);
+  db.prepare("INSERT INTO inv_stores (company_id, code, name, store_type, org_project_id, org_site_id, keeper_ids_json, store_status, requested_by, created_by) VALUES (?, ?, 'Tower L store', 'SITE_STORE', ?, ?, ?, 'ACTIVE', 'e2e', 'e2e')").run(c, `${T.slice(-4)}-LA`, pid2, site2, JSON.stringify([U('sk')]));
+  db.prepare("INSERT INTO inv_bins (company_id, store_id, code, is_default, created_by) VALUES (?, ?, 'MAIN', 1, 'e2e')").run(c, a);
+  const vendor = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, ?, 'Vendor Co', 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'e2e')").run(c, `${T}-V`, `${T} Vendor Ltd`).lastInsertRowid);
+  const uid = db.prepare('SELECT id FROM iam_users WHERE company_id = ? AND username = ?').get(c, U('emp1')).id;
+  const emp = Number(db.prepare("INSERT INTO hr_employees (company_id, emp_code, first_name, full_name, name_key, gender, dob, mobile, employment_type, doj, location_type, employment_status, user_id) VALUES (?, ?, 'Ravi', 'Ravi Kumar', 'ravi kumar', 'MALE', '1990-01-01', '9000000000', 'PERMANENT', '2024-01-01', 'SITE', 'ACTIVE', ?)").run(c, `${T}-E1`, uid).lastInsertRowid);
+  // the funnel: an approved material request of 800 bags and a receipt of 500 waiting for inspection
+  const mr = fillRow(db, 'proc_material_requests', { company_id: c, org_project_id: pid, mr_site_id: site, status: 'APPROVED', doc_date: day(0), doc_no: `MR/${T}/1` }); fillRow(db, 'proc_mr_lines', { mr_id: mr, item_id: cement, qty: 800_000 });
+  const g = fillRow(db, 'inv_grns', { company_id: c, org_project_id: pid, store_id: a, vendor_id: vendor, status: 'APPROVED', received_date: day(0), po_id: 1, doc_no: `GRN/${T}/1` }); fillRow(db, 'inv_grn_lines', { company_id: c, grn_id: g, item_id: cement, received_qty: 500_000, accepted_qty: 500_000, rejected_qty: 0, inspection_required: 1, inspection_status: 'PENDING', line_value: 2_000_000 });
+  // the reconciliation: a BOQ line with a cement norm of 8 bags a unit and 5% wastage, 30 units done this month
+  const ver = fillRow(db, 'proj_boq_versions', { company_id: c, project_id: pid, org_project_id: pid }); const line = fillRow(db, 'proj_boq_lines', { company_id: c, version_id: ver, line_kind: 'ITEM', item_code: `${T}-C1`, description: 'Concrete', uom: 'm3', qty: 100_000 });
+  fillRow(db, 'proj_boq_line_norms', { company_id: c, line_id: line, resource_item_id: cement, norm_type: 'MATERIAL', description: 'Cement', uom: 'bag', qty_per_unit: 8000, wastage_pct: 500 });
+  const act = fillRow(db, 'plan_activities', { company_id: c, code: `${T}-A1`, name: 'Slab concrete', project_id: pid, org_project_id: pid }); fillRow(db, 'plan_activity_boq', { company_id: c, activity_id: act, boq_line_id: line, qty: 100_000 });
+  const dpr = fillRow(db, 'site_dprs', { company_id: c, org_project_id: pid, dpr_site_id: site, dpr_date: day(0), status: 'APPROVED', scope: 'SITE', supervisor: 'sup', doc_no: `DPR/${T}/1` }); fillRow(db, 'site_dpr_work', { company_id: c, dpr_id: dpr, activity_id: act, qty: 30_000 });
+  db.close();
+  const as = (role, k) => (m, p, d) => api(request, c, role, U(k), m, p, d);
+  const SK = as('SK', 'sk'); const SM = as('STOREMGR', 'sm1'); const QS = as('QS', 'qs'); const SUP = as('PMSUP', 'sup'); const SE = as('SE', 'se');
+  await SM('post', '/inv/movements', { storeId: a, itemId: cement, type: 'RECEIPT', qty: 1000, rate: 40, date: day(0), reason: 'Opening for the month' });
+  await SM('post', '/inv/movements', { storeId: a, itemId: cement, type: 'ISSUE', qty: 300, date: day(0), reason: 'Issued for the slab' });
+  await QS('post', '/inv/reconciliation-materials', { itemId: cement, defaultWastagePct: 5 });
+  const recon = await QS('post', '/inv/reconciliations', { projectId: pid, siteId: site, period: month });
+  // custody: the hammer with Ravi Kumar, signed for; the auto level's calibration overdue
+  const tool = async (body) => { const x = await SK('post', '/inv/small-assets', body); const s = await SK('post', `/inv/small-assets/${x.id}/submit`, {}); await decide(request, c, 'STOREMGR', U('sm1'), s.workflowInstanceId); return SK('get', `/inv/small-assets/${x.id}`); };
+  const hammer = await tool({ itemId: drill, storeId: a, serialNo: 'RH-100', make: 'Bosch', value: 9500 });
+  const auto = await tool({ itemId: level, storeId: a, serialNo: 'LV-1', value: 30000, calibrationRequired: true, calibrationDue: day(-4) });
+  await SK('post', `/inv/small-assets/${hammer.id}/issue`, { custodianType: 'EMPLOYEE', custodianId: emp });
+  await SK('post', `/inv/small-assets/${hammer.id}/acknowledge`, { method: 'SIGNATURE', signedBy: 'Ravi Kumar' });
+  // plant: an approved excavator, a tipper in draft; a requisition sent and one in draft
+  const ex = await SUP('post', '/plant/equipment', { assetCode: `${T.slice(-4)}-EX1`, classItemId: excavator, make: 'Tata Hitachi', model: 'EX 200', ownership: 'OWNED', purchaseValue: 4500000, meterType: 'HOURS', fuelType: 'DIESEL', tankCapacity: 400, fuelNorm: 14, fuelNormUnit: 'L_PER_HOUR', roadVehicle: false, lifting: false, operatorRequired: false, state: 'AVAILABLE' });
+  await SUP('post', `/plant/equipment/${ex.id}/submit`, {}); const flowOf = (table, rowId) => { const x = open(); const v = x.prepare(`SELECT workflow_instance_id AS w FROM ${table} WHERE id = ?`).get(rowId).w; x.close(); return v; };
+  const exFlow = flowOf('plt_equipment', ex.id); await decide(request, c, 'PLANTMGR', U('plm'), exFlow); await decide(request, c, 'ACCMGR', U('acc'), exFlow);
+  const tp = await SUP('post', '/plant/equipment', { assetCode: `${T.slice(-4)}-TP1`, classItemId: tipper, make: 'Tata', model: 'Prima 2830', ownership: 'OWNED', purchaseValue: 2500000, meterType: 'KM', fuelType: 'DIESEL', tankCapacity: 300, fuelNorm: 3.5, fuelNormUnit: 'KM_PER_L', roadVehicle: true, lifting: false, operatorRequired: false, state: 'AVAILABLE' });
+  const rq = await SE('post', '/plant/requisitions', { projectId: pid, siteId: site, classItemId: excavator, qty: 2, fromDate: day(3), toDate: day(30), purpose: 'Excavation of the basement', priority: 'HIGH' });
+  await SE('post', `/plant/requisitions/${rq.id}/submit`, {});
+  const rq2 = await SE('post', '/plant/requisitions', { projectId: pid, classItemId: tipper, qty: 1, fromDate: day(5), toDate: day(12), purpose: 'Carting the spoil', priority: 'NORMAL' });
+  return { c, U, T, code, month, pid, site, pid2, site2, cement, drill, level, excavator, tipper, a, aCode: `${T.slice(-4)}-KA`, emp, vendor, recon: recon.id, reconNo: recon.docNo, hammer: hammer.id, hammerTag: hammer.tag, auto: auto.id, autoTag: auto.tag,
+    ex: ex.id, exCode: `${T.slice(-4)}-EX1`, tp: tp.id, tpCode: `${T.slice(-4)}-TP1`, rq: rq.id, rqNo: rq.docNo, rq2: rq2.id, rq2No: rq2.docNo };
+}
+
+/** P491-P500: allocations, the availability calendar, daily logs and their verification, utilisation and fuel (recipes of plant-alloc, plant-log and plant-fuel). Tower M (one site) and Tower N
+ * (one site). The excavator EX1 is on the Tower M site since 5 days ago (arrived at 1,200 h, allocation approved); its logs: 3 days ago 1,200 to 1,208 h, 8 h working, verified; 2 days ago 1,208 to
+ * 1,216 h, 8 h against the day's work authorisation, waiting for verification (clean); yesterday 1,216 to 1,225 h, 8 h with no work authorisation (flagged, explained), waiting. The second excavator EX2
+ * is available: a draft allocation to Tower N in 5 to 20 days (movable on the calendar) and an approved, planned one in 25 to 40 days (to be mobilised). The diesel tank of Tower M (5,000 l, 2,000 l
+ * opening 10 days ago at ₹90): an issue of 100 l to EX1 at 1,210 h two days ago, verified; 150 l at 1,222 h yesterday, waiting for verification. */
+export async function fleetSeed(request, code) {
+  const c = await company(request, code);
+  const t = code.toLowerCase(); const U = (k) => `${t}-${k}`; const T = code.toUpperCase(); const S = T.slice(-4);
+  const db = open(); db.exec('PRAGMA foreign_keys = OFF;');
+  for (const [k, roles, name] of [['plm', ['PLANTMGR'], 'Prakash Plant'], ['pm', ['PM'], 'Pooja Project'], ['sup', ['PMSUP'], 'Suresh Supervisor'], ['sup2', ['PMSUP'], 'Sudha Supervisor'], ['se', ['SE'], 'Seema Engineer'],
+    ['cm', ['CM'], 'Chetan Construction'], ['sk', ['SK'], 'Sanjay Keeper'], ['acc', ['ACCMGR'], 'Anita Accounts'], ['cfo', ['CFO'], 'Chitra Finance']]) person(db, c, U(k), roles, name);
+  const project = (k, name) => Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-${k}`, name).lastInsertRowid);
+  const siteOf = (p, k, name) => Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, ?, 'ACTIVE')").run(c, p, `${T}-${k}`, name).lastInsertRowid);
+  const pid = project('M', 'Tower M'); const site = siteOf(pid, 'MS', 'Tower M site'); const pid2 = project('N', 'Tower N'); const site2 = siteOf(pid2, 'NS', 'Tower N site');
+  const eqc = Number(db.prepare("INSERT INTO mdm_item_categories (company_id, code, name, code_prefix, item_types_json, attribute_template_json, steward_role, category_status) VALUES (?, 'EQUIP', 'Equipment', 'EQ', '[]', '[]', 'PLANTMGR', 'ACTIVE')").run(c).lastInsertRowid);
+  const cls = Number(db.prepare("INSERT INTO mdm_items (company_id, code, name, item_type, category_id, base_uom, effective_from, item_status, stock_tracked) VALUES (?, ?, 'Excavator 20 t', 'EQUIPMENT', ?, 'nos', '2026-01-01', 'ACTIVE', 0)").run(c, `${T}-EXC`, eqc).lastInsertRowid);
+  const machine = (k, vals) => fillRow(db, 'plt_equipment', { company_id: c, asset_code: `${S}-${k}`, class_item_id: cls, make: 'Tata Hitachi', model: 'EX 200', ownership: 'OWNED', purchase_value: 450000000, meter_type: 'HOURS', fuel_type: 'DIESEL', tank_capacity: 400000, fuel_norm: 14000, fuel_norm_unit: 'L_PER_HOUR', road_vehicle: 0, lifting: 0, operator_required: 0, status: 'APPROVED', approved_at: '2026-01-01T00:00:00Z', approved_by: 'x', requested_by: 'x', ...vals });
+  const ex1 = machine('EX1', { equip_state: 'DEPLOYED', org_project_id: pid, org_site_id: site }); const ex2 = machine('EX2', { equip_state: 'AVAILABLE' });
+  const a1 = fillRow(db, 'plt_allocations', { company_id: c, doc_no: `EA/${T}/1`, equipment_id: ex1, org_project_id: pid, org_site_id: site, from_date: day(-5), to_date: day(60), internal_rate: 1500000, charge_basis: 'DAY', status: 'APPROVED', phase: 'ON_SITE', alloc_kind: 'ALLOCATION', source: 'OWN', arrived_on: day(-5), arrival_meter: 1200000, requested_by: 'x', approved_by: 'x', approved_at: '2026-01-01T00:00:00Z' });
+  const wa = (n, k) => { const act = fillRow(db, 'plan_activities', { company_id: c, code: `${T}-A${k}`, name: 'Bulk excavation', schedule_id: 1 }); const w = fillRow(db, 'site_work_authorisations', { company_id: c, org_project_id: pid, wa_site_id: site, plan_date: day(n), activity_id: act, planned_qty: 100000, uom: 'm3', status: 'APPROVED', start_time: '08:00', end_time: '17:00', supervisor: 'sup', wa_no: `WA/${T}/${k}` });
+    fillRow(db, 'site_wa_resources', { company_id: c, wa_id: w, resource_type: 'PLANT', trade: `${S}-EX1`, res_key: `plant:${S.toLowerCase()}-ex1`, label: `${S}-EX1`, uom: 'h', planned_qty: 100000 }); return w; };
+  const wa3 = wa(-3, 3); const wa2 = wa(-2, 2);
+  db.close();
+  const as = (role, k) => (m, p, d) => api(request, c, role, U(k), m, p, d);
+  const PLM = as('PLANTMGR', 'plm'); const SUP = as('PMSUP', 'sup'); const SK = as('SK', 'sk');
+  const flowOf = (table, rowId) => { const x = open(); const v = x.prepare(`SELECT workflow_instance_id AS w, status FROM ${table} WHERE id = ?`).get(rowId); x.close(); return v; };
+  const file = (entity, id) => { const x = open(); const f = fillRow(x, 'core_files', { company_id: c, linked_entity: entity, linked_id: id, file_name: 'photo.png', mime_type: 'image/png', size_bytes: 68, sha256: `${entity}-${id}-${Date.now()}`, storage_key: `e2e/${entity}/${id}.png`, uploaded_by: U('sup'), scan_status: 'CLEAN' }); x.close(); return f; };
+  /** Approves a record through its steps: each of `steps` acts while the record still waits. */
+  const through = async (table, id, steps) => { for (const [role, k] of steps) { const f = flowOf(table, id); if (f.status !== 'SUBMITTED') break; await decide(request, c, role, U(k), f.w); } return flowOf(table, id).status; };
+  // the logs of EX1: verified, waiting (clean), waiting (flagged and explained)
+  const log = async (n, start, end, waId, note) => { const l = await SUP('post', '/plant/logs', { equipmentId: ex1, logDate: day(n), shift: 'GENERAL', startMeter: start, endMeter: end, workingHrs: 8, ...(waId ? { waId, workQty: 100, workUom: 'm3' } : {}) });
+    await SUP('post', `/plant/logs/${l.id}/files`, { kind: 'METER', fileId: file('plt_logs', l.id) }); if (note) await SUP('patch', `/plant/logs/${l.id}`, { anomalyNote: note }); await SUP('post', `/plant/logs/${l.id}/submit`, {}); return l; };
+  const l1 = await log(-3, 1200, 1208, wa3); const l1s = await through('plt_logs', l1.id, [['PMSUP', 'sup2'], ['SE', 'se']]);
+  const l2 = await log(-2, 1208, 1216, wa2); const l3 = await log(-1, 1216, 1225, null, 'Excavation for the drain, no permit issued in time');
+  // the allocations of EX2: a draft to Tower N, and an approved, planned one
+  const a2 = await PLM('post', '/plant/allocations', { equipmentId: ex2, projectId: pid2, siteId: site2, fromDate: day(5), toDate: day(20), internalRate: 12000, rateBasis: 'DAY' });
+  const a3 = await PLM('post', '/plant/allocations', { equipmentId: ex2, projectId: pid, siteId: site, fromDate: day(25), toDate: day(40), internalRate: 15000, rateBasis: 'DAY' });
+  await PLM('post', `/plant/allocations/${a3.id}/submit`, {}); const a3s = await through('plt_allocations', a3.id, [['PM', 'pm'], ['PLANTMGR', 'plm']]);
+  // fuel: the diesel tank of Tower M, an issue verified and one waiting
+  const tank = await PLM('post', '/plant/fuel/tanks', { code: `${S}-DT1`, name: 'Tower M diesel tank', type: 'TANK', fuelType: 'DIESEL', projectId: pid, siteId: site, capacity: 5000, openingLitres: 2000, openingDate: day(-10), openingRate: 90 });
+  const issue = async (n, meter, litres) => { const x = await SK('post', '/plant/issues', { tankId: tank.id, equipmentId: ex1, issueAt: `${day(n)}T09:30`, meterReading: meter, litres, fullTank: true, receivedBy: 'Ramesh Operator' });
+    await SK('post', `/plant/issues/${x.id}/files`, { fileId: file('plt_fuel_issues', x.id) }); await SK('post', `/plant/issues/${x.id}/submit`, {}); return x; };
+  const i1 = await issue(-2, 1210, 100); const i1s = await through('plt_fuel_issues', i1.id, [['PMSUP', 'sup'], ['PM', 'pm']]); const i2 = await issue(-1, 1222, 150);
+  return { c, U, T, S, pid, site, pid2, site2, cls, ex1, ex2, ex1Code: `${S}-EX1`, ex2Code: `${S}-EX2`, a1, a2: a2.id, a2No: a2.docNo, a3: a3.id, a3No: a3.docNo, a3Status: a3s, wa2, wa3,
+    l1: l1.id, l1Status: l1s, l2: l2.id, l2No: l2.docNo, l3: l3.id, l3No: l3.docNo, tank: tank.id, tankCode: `${S}-DT1`, i1: i1.id, i1Status: i1s, i2: i2.id, i2No: i2.docNo };
+}

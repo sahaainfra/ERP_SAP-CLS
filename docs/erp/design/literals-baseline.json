@@ -111,97 +111,25 @@
   "colours": 0,
   "lengths": 1
  },
- "src/client/modules/inv/AgeingPage.jsx": {
-  "colours": 0,
-  "lengths": 6
- },
- "src/client/modules/inv/AssetScanPage.jsx": {
-  "colours": 0,
-  "lengths": 14
- },
- "src/client/modules/inv/BlindCountPage.jsx": {
-  "colours": 0,
-  "lengths": 4
- },
- "src/client/modules/inv/CountPlansPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/inv/GateEntryPage.jsx": {
   "colours": 0,
-  "lengths": 6
- },
- "src/client/modules/inv/GateExitPage.jsx": {
-  "colours": 0,
-  "lengths": 7
- },
- "src/client/modules/inv/GatePassPage.jsx": {
-  "colours": 0,
   "lengths": 1
  },
- "src/client/modules/inv/GateRegisterPage.jsx": {
+ "src/client/modules/inv/GateExitPage.jsx": {
   "colours": 0,
   "lengths": 1
  },
  "src/client/modules/inv/GrnNewPage.jsx": {
   "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/inv/GrnsPage.jsx": {
-  "colours": 0,
   "lengths": 2
  },
  "src/client/modules/inv/IssueNewPage.jsx": {
   "colours": 0,
-  "lengths": 3
+  "lengths": 1
  },
  "src/client/modules/inv/IssuesPage.jsx": {
   "colours": 0,
   "lengths": 1
- },
- "src/client/modules/inv/LabelsPage.jsx": {
-  "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/inv/MaterialsDashboardPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/inv/ReorderParamsPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/inv/RtaHirePage.jsx": {
-  "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/inv/RtaIssuePage.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
- "src/client/modules/inv/RtvsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/inv/SiteReturnsPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/inv/SmallAssetsPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/inv/TransferNewPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/inv/TransferReceivePage.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
- "src/client/modules/inv/WastageTrendPage.jsx": {
-  "colours": 0,
-  "lengths": 7
  },
  "src/client/modules/pay/RunPages.jsx": {
   "colours": 0,
@@ -227,25 +155,9 @@
   "colours": 0,
   "lengths": 4
  },
- "src/client/modules/plant/EquipmentPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
  "src/client/modules/plant/FleetTowerPage.jsx": {
   "colours": 0,
   "lengths": 1
- },
- "src/client/modules/plant/FuelDipPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/plant/FuelIssuePage.jsx": {
-  "colours": 0,
-  "lengths": 5
- },
- "src/client/modules/plant/GanttPage.jsx": {
-  "colours": 0,
-  "lengths": 18
  },
  "src/client/modules/plant/HireAgreementsPage.jsx": {
   "colours": 0,
@@ -258,14 +170,6 @@
  "src/client/modules/plant/JobCardsPage.jsx": {
   "colours": 0,
   "lengths": 7
- },
- "src/client/modules/plant/LogEntryPage.jsx": {
-  "colours": 0,
-  "lengths": 2
- },
- "src/client/modules/plant/LogVerificationPage.jsx": {
-  "colours": 0,
-  "lengths": 2
  },
  "src/client/modules/plant/PmSchedulePage.jsx": {
   "colours": 0,
