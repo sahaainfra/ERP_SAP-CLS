@@ -1,3 +1,4 @@
+// Part 17.04-17.07: fuel stores, reports and anomalies, maintenance, job cards, hire and the fleet tower (P501-P510) — the page checks said before anything is sent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkAgreement, checkBill, checkExplain, checkJob, checkJobDone, checkPeriod, checkPlan, checkReceipt, checkSpare, checkSpareReturn, checkTank, checkWarranty } from '../src/client/modules/plant/plant-checks.js';
