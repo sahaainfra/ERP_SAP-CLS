@@ -1,6 +1,6 @@
 # P514–P516 route acceptance
 
-Baseline `169dabbb46b29ff95379e0d9e58c261ae08ff527`. Implementation `02a63180ba8b547151c24385e17261176a034b72` and phone export fix `47df154bdf07a9e62645421b69390bb080b266d2`. The attachments, checked-in CLS components, List Report architecture, and module documentation guided the work. The named prompt contract, wave contracts, floorplans, and execution guide were unavailable in the checkout. Visual approval is pending for all three routes. [Plant capacity and planning](../../docs/erp/COMPLETION/17.08.md) · [ITPs and inspections](../../docs/erp/COMPLETION/18.01.md)
+Baseline `169dabbb46b29ff95379e0d9e58c261ae08ff527`. Implementation `02a63180ba8b547151c24385e17261176a034b72` and export layout fixes `47df154bdf07a9e62645421b69390bb080b266d2` and `c1841da22644bec107749bfab4c08dcc9d538c26`. The attachments, checked-in CLS components, List Report architecture, and module documentation guided the work. The named prompt contract, wave contracts, floorplans, and execution guide were unavailable in the checkout. Visual approval is pending for all three routes. [Plant capacity and planning](../../docs/erp/COMPLETION/17.08.md) · [ITPs and inspections](../../docs/erp/COMPLETION/18.01.md)
 
 | Route | Acceptance role | Route permission | Enabled flag |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Resource Plans has a per-plan PDF and a List Report export reference. Its list h
 
 ## Verification
 
-The 19 plant and QA service tests passed. The allocation, capacity, and QA dashboard browser workflows passed in all three viewports. The ITP workflow passed in all three viewports on the final build. Its initial phone run exposed a filtered export menu that opened outside the viewport. The updated menu scrolls with the page and the phone test checks the CSV button's 44 px target, viewport overflow, and download contents. The production build, type check, installable app check, and bundle budget passed.
+The 19 plant and QA service tests passed. The allocation, capacity, and QA dashboard browser workflows passed in all three viewports. The ITP workflow passed in all three viewports on the final build. Its initial phone run exposed a filtered export menu that opened outside the viewport. An open-menu check also exposed horizontal overflow at tablet width. The ITP menus now expand in the list at every size. The workflow verifies a 44 px CSV button, viewport fit, and download contents in each viewport. The capacity report uses the shared phone breakpoint and the design-token checks passed. The production build, type check, installable app check, and bundle budget passed.
 
 | Chromium viewport | P514 Shortage and Surplus | P515 Resource Plans | P516 ITP Library |
 | --- | --- | --- | --- |
