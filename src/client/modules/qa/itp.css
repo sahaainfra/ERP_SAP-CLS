@@ -10,14 +10,14 @@
   min-block-size: var(--erp-target-min);
 }
 
-@media (max-width: 767px) {
-  .itp-route .lr-menu[open] { flex-basis: 100%; }
-  .itp-route .lr-pop {
-    position: static;
-    min-inline-size: 0;
-    margin-block-start: var(--erp-space-2);
-  }
-  .itp-route .lr-menu > summary, .itp-route .lr-pop .btn {
-    min-block-size: var(--erp-target-min);
-  }
+.itp-route .lr-menu[open] { flex-basis: 100%; }
+.itp-route .lr-pop {
+  position: static;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block-start: var(--erp-space-2);
+}
+.itp-route .lr-menu > summary, .itp-route .lr-pop .btn {
+  min-block-size: var(--erp-target-min);
 }

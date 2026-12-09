@@ -53,7 +53,3 @@
 .cp-report [data-balance="shortage"] { background: var(--erp-color-status-error-bg); }
 .cp-report [data-balance="surplus"] { background: var(--erp-color-status-success-bg); }
 .cp-cell-detail { display: block; white-space: nowrap; }
-@media (max-width: 640px) {
-  .cp-report caption { display: block; text-align: start; }
-  .cp-report th[scope="row"] { display: block; }
-}
