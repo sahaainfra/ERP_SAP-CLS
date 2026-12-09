@@ -56,6 +56,8 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await q.nth(2).getByTestId('q-text').fill('Rebar condition'); await q.nth(2).getByTestId('q-photo').check();
   await p.getByTestId('pv-Q2').fill('48'); await p.getByTestId('pv-Q1').selectOption('YES'); await p.getByTestId('pv-Q3').selectOption('YES'); await p.getByTestId('pv-go').click(); await expect(p.getByTestId('pv-result')).toHaveAttribute('data-result', 'FAIL'); await expect(p.getByTestId('pv-failed')).toContainText('Q2'); await noOverflow(p); await shot(p, '1-designer', info);
   await p.getByTestId('tpl-save').click(); await expect(p.getByTestId('qa-template-object')).toHaveAttribute('data-status', 'DRAFT'); const tUrl = p.url().replace(/^https?:\/\/[^/]+/, ''); await p.getByTestId('qa-submit').click(); await expect(p.getByTestId('qa-template-object')).toHaveAttribute('data-status', 'SUBMITTED'); await decide(browser, info, c, s.u('qm'), tUrl);
+  await p.goto(tUrl.replace('?id=', '?edit='));
+  await expect(p.getByTestId('no-permission')).toContainText('qa.template.edit');
   await p.goto('/qa/itps?new=1'); await p.getByTestId('itp-code').fill('ITP-RCC'); await p.getByTestId('itp-title').fill('RCC footing'); await p.getByTestId('itp-type').selectOption('RCC'); await p.getByTestId('step-desc').first().fill('Check formwork and cover'); await p.getByTestId('itp-add-step').click(); await p.getByTestId('step-desc').nth(1).fill('Witness slump'); await p.getByTestId('step-type').nth(1).selectOption('WITNESS'); await p.getByTestId('step-code').nth(1).fill('S2');
   await p.getByTestId('itp-save').click(); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'DRAFT'); const iUrl = p.url().replace(/^https?:\/\/[^/]+/, ''); await p.getByTestId('qa-submit').click(); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'SUBMITTED'); await decide(browser, info, c, s.u('qm'), iUrl);
   await p.goto(iUrl); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'APPROVED'); await p.getByTestId('apply-project').selectOption(String(s.A)); await p.getByTestId('apply-activity').first().check(); await p.getByTestId('apply-go').click(); await expect(p.getByTestId('apply-note')).toBeVisible(); await noOverflow(p); await shot(p, '2-itp', info);
@@ -120,4 +122,109 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await expect(denied.page.getByTestId('no-permission')).toContainText('qa.itp.view');
   await expect((await menu(denied.page)).locator('a[href="/qa/itps"]')).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('P517 Checklist Templates list and record access', async ({ browser, request }, info) => {
+  test.setTimeout(90_000);
+  const c = await company(request, 'P517' + info.project.name.toUpperCase());
+  const name = 'Pre-pour verification';
+  const record = await api(request, c, 'QCE', 'designer', 'post', '/qa/templates', {
+    code: 'P517-FORM', name, module: 'QUALITY',
+    sections: [{ code: 'S1', title: 'Formwork', questions: [{ code: 'Q1', text: 'Damage visible?', textHi: 'क्षति दिखाई दे रही है?', type: 'YESNO', failOn: 'YES', required: true, weight: 1 }] }],
+    scoring: { passPct: 80 },
+  });
+  await api(request, c, 'QCE', 'designer', 'patch', `/qa/templates/${record.id}`, { name, rowVersion: record.version });
+  const { page } = await open(browser, info, c, 'QCMGR', 'reviewer', '/qa/templates');
+  const list = page.getByTestId('list-qa.templates');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  await expect(list).toContainText(name);
+  if (info.project.name !== 'mobile') {
+    const table = list.getByRole('table');
+    const columns = await table.getByRole('columnheader').allTextContents();
+    const versionIndex = columns.findIndex(label => label.includes('Version'));
+    expect(versionIndex).toBeGreaterThanOrEqual(0);
+    await expect(table.getByRole('row').filter({ hasText: name }).getByRole('cell').nth(versionIndex)).toHaveText('1');
+  }
+  await shot(page, 'p517-list', info);
+  await expect(list.getByTestId('export-menu')).toHaveCount(0);
+  for (let i = 1; i <= 25; i += 1) {
+    await api(request, c, 'QCE', 'designer', 'post', '/qa/templates', {
+      code: `Z-${String(i).padStart(2, '0')}`, name: `Receiving form ${i}`,
+      module: 'STORES', sections: record.sections, scoring: record.scoring,
+    });
+  }
+  await page.goto('/qa/templates?sort=-code&filter[status]=DRAFT&page=2');
+  await expect(list.getByTestId('list-count')).toHaveText('(26)');
+  const lastPage = list.locator('a[href^="/qa/templates?id="]');
+  await expect(lastPage).toHaveCount(1);
+  await expect(lastPage).toContainText(record.code);
+  await lastPage.press('Enter');
+  await expect(page.getByTestId('qa-template-object')).toBeVisible();
+  await page.goBack();
+  await expect(lastPage).toHaveCount(1);
+  await expect(lastPage).toContainText(record.code);
+  expect(new URL(page.url()).searchParams.get('sort')).toBe('-code');
+  expect(new URL(page.url()).searchParams.get('filter[status]')).toBe('DRAFT');
+  expect(new URL(page.url()).searchParams.get('page')).toBe('2');
+  const search = list.getByRole('searchbox');
+  await search.fill('Unmatched form');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill('Pre-pour');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  await expect(list.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  if (info.project.name === 'mobile') {
+    await expect(list.getByTestId('list-cards')).toBeVisible();
+    await list.getByTestId('filter-sheet-open').click();
+    await expect(list.getByTestId('filter-sheet-close')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(list.getByTestId('filter-sheet-open')).toBeFocused();
+  }
+  const views = list.getByTestId('views-menu').locator('summary');
+  await views.click();
+  await noOverflow(page);
+  expect((await views.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await views.click();
+  const url = `/qa/templates?id=${record.id}`;
+  await list.locator(`a[href="${url}"]`).press('Enter');
+  await expect(page.getByTestId('qa-template-object')).toHaveAttribute('data-status', 'DRAFT');
+  await expect(page.getByRole('region', { name: 'Formwork' })).toContainText('Damage visible?');
+  const print = page.getByTestId('qa-print');
+  const endpoint = `**/qa/templates/${record.id}/print`;
+  await page.route(endpoint, route => route.abort('internetdisconnected'));
+  await print.click();
+  await expect(page.getByTestId('qa-error')).toContainText('The file could not be downloaded.');
+  await page.unroute(endpoint);
+  const [pdf] = await Promise.all([page.waitForEvent('download'), print.click()]);
+  expect(pdf.suggestedFilename()).toBe('P517-FORM-v1.pdf');
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+  const history = await api(request, c, 'QCMGR', 'reviewer', 'get', `/qa/templates/${record.id}/history`);
+  expect(history.audit.filter(event => event.action === 'print')).toHaveLength(1);
+  await page.goBack();
+  await expect(search).toHaveValue('Pre-pour');
+  await expect((await menu(page)).locator('a[href="/qa/templates"]')).toHaveCount(1);
+  const designer = await open(browser, info, c, 'QCE', 'designer', '/qa/templates');
+  const detailEndpoint = `**/api/v1/qa/templates/${record.id}`;
+  await designer.page.route(detailEndpoint, route => route.abort('internetdisconnected'));
+  await designer.page.goto(`/qa/templates?edit=${record.id}`);
+  const error = designer.page.getByTestId('error-state');
+  await expect(error).toBeVisible();
+  await designer.page.unroute(detailEndpoint);
+  await error.getByRole('button').click();
+  await expect(designer.page.getByTestId('tpl-name')).toHaveValue(name);
+  await designer.page.getByTestId('tpl-pass').fill('0');
+  await designer.page.getByTestId('tpl-save').click();
+  await expect(designer.page.getByTestId('qa-template-object')).toHaveAttribute('data-status', 'DRAFT');
+  const saved = await api(request, c, 'QCE', 'designer', 'get', `/qa/templates/${record.id}`);
+  expect(saved.scoring.passPct).toBe(0);
+  expect(saved.sections[0].questions[0]).toMatchObject(record.sections[0].questions[0]);
+  const reader = await open(browser, info, c, 'SK', 'reader', '/qa/templates');
+  await expect(reader.page.getByTestId('list-qa.templates')).toBeVisible();
+  await expect(reader.page.locator('a[href="/qa/templates?new=1"]')).toHaveCount(0);
+  await reader.page.goto('/qa/templates?new=1');
+  await expect(reader.page.getByTestId('no-permission')).toContainText('qa.template.create');
+  await reader.page.goto(`/qa/templates?edit=${record.id}`);
+  await expect(reader.page.getByTestId('no-permission')).toContainText('qa.template.edit');
+  const denied = await open(browser, info, c, 'CFO', 'denied', '/qa/templates');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.template.view');
+  await expect((await menu(denied.page)).locator('a[href="/qa/templates"]')).toHaveCount(0);
 });

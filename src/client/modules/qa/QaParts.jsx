@@ -22,6 +22,15 @@ export function Status({ x }) { const t = useT('qa'); return <StatusBadge status
 /** The actions of a document: what the server says the person can do, the decision panel for an approver, and the history. */
 export function DocBar({ kind, x, printName, extra = null, beforeDecide = null }) {
   const t = useT('qa'); const { error, setError, note, busy, run } = useRunner(); const [comment, setComment] = useState(''); const can = x.can ?? {};
+  const common = useT('common');
+  const [printing, setPrinting] = useState(false);
+  const print = async () => {
+    setPrinting(true);
+    setError(null);
+    try { await qa.exportFile(`${kind}/${x.id}/print`, printName); }
+    catch { setError({ form: t('exportFailed') }); }
+    finally { setPrinting(false); }
+  };
   const hq = useQuery({ queryKey: ['qa', kind, 'history', x.id, x.status], queryFn: () => qa.history(kind, x.id), retry: false });
   const why = (action, msg) => { const r = globalThis.prompt(t('why')); if (r) run(() => qa.act(kind, x.id, action, { reason: r }), msg); };
   const decide = (action) => { if (action !== 'approve' && comment.trim().length < 5) { setError({ form: t('sayWhy') }); return; } run(async () => { await beforeDecide?.(action); return qa.decide(x.taskId, action, comment.trim() || null); }, t(`done.${action}`)); };
@@ -33,7 +42,7 @@ export function DocBar({ kind, x, printName, extra = null, beforeDecide = null }
         {can.withdraw && <button type="button" className="btn" disabled={busy} onClick={() => why('withdraw', t('withdrawn'))} data-testid="qa-withdraw">{t('withdraw')}</button>}
         {can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => why('cancel', t('cancelled'))} data-testid="qa-cancel">{t('cancel')}</button>}
         {can.amend && <button type="button" className="btn" disabled={busy} onClick={() => why('amend', t('amended'))} data-testid="qa-amend">{t('amend')}</button>}
-        {can.print && printName && <button type="button" className="btn" onClick={() => qa.exportFile(`${kind}/${x.id}/print`, printName).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="qa-print">{t('print')}</button>}
+        {can.print && printName && <button type="button" className="btn" disabled={printing} aria-busy={printing} onClick={print} data-testid="qa-print">{printing ? common('working') : t('print')}</button>}
         {extra}
       </div>
       {x.approve && x.taskId && (

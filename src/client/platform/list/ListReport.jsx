@@ -173,7 +173,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
   );
 }
 
-export default function ListReport({ listCode, endpoint, exportEndpoint, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false }) {
+export default function ListReport({ listCode, endpoint, exportEndpoint, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
   const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
@@ -233,7 +233,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
   const ctxFilters = contextFilters.filter((c) => !addressKeys.has(c.key));
   const withContext = (st) => ({ ...st, filters: [...st.filters.filter((f) => !ctxFilters.some((c) => c.key === f.key && c.op === f.op)), ...ctxFilters] });
   const query = state ? toQuery(withContext(state)) : '';
-  const list = useQuery({ queryKey: ['list', endpoint, query], queryFn: () => api.get(`${endpoint}?${query}`), enabled: Boolean(state), retry: false, placeholderData: (prev) => prev });
+  const list = useQuery({ queryKey: ['list', endpoint, query], queryFn: () => api.get(`${endpoint}?${query}`), enabled: Boolean(state), retry: false, select: selectList, placeholderData: (prev) => prev });
   const rows = list.data?.data ?? [];
   const pull = usePullToRefresh(() => list.refetch(), { enabled: Boolean(state) });
   const meta = list.data?.meta;
