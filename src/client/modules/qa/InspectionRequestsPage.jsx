@@ -122,6 +122,7 @@ function RaiseForm({ re }) {
   const points = (o?.points ?? []).filter((p) => String(p.projectId) === projectId);
   const sites = (o?.sites ?? []).filter((p) => String(p.projectId) === projectId);
   const activities = (o?.activities ?? []).filter((a) => String(a.projectId) === projectId);
+  const needsDescription = !re && !f.plannedPointId;
   const labels = {
     projectId: t('project'), siteId: t('site'), plannedPointId: t('ir.point'), activityId: t('ir.activity'),
     requestedFor: t('ir.wantedFor'), reinspectionOfId: t('ir.reinspectionOf'), description: t('ir.what'),
@@ -133,7 +134,7 @@ function RaiseForm({ re }) {
     if (!projectId) fields.projectId = t('form.required');
     if (re && (!source || String(source.projectId) !== projectId)) fields.reinspectionOfId = t('ir.reinspectionUnavailable');
     if (!re && !f.plannedPointId && !f.activityId) fields.activityId = t('form.required');
-    if (!f.plannedPointId && !f.description.trim()) fields.description = t('form.required');
+    if (needsDescription && !f.description.trim()) fields.description = t('form.required');
     if (!f.requestedFor || f.requestedFor < todayIst()) fields.requestedFor = t('ir.dateRequired');
     if (Object.keys(fields).length) { setError({ fields }); return; }
 
@@ -205,7 +206,7 @@ function RaiseForm({ re }) {
                 </select>
               </Field>}
               <Field label={labels.description} name="description" error={error}>
-                <input id={fieldId('description')} required={!f.plannedPointId} value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={500} style={touch} data-testid="irr-description" />
+                <input id={fieldId('description')} required={needsDescription} value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={500} style={touch} data-testid="irr-description" />
               </Field>
               <Field label={labels.requestedFor} name="requestedFor" error={error}>
                 <input id={fieldId('requestedFor')} type="date" required value={f.requestedFor} min={todayIst()} onChange={(e) => set('requestedFor', e.target.value)} style={touch} data-testid="irr-date" />

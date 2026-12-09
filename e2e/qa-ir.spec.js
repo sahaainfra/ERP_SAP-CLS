@@ -90,6 +90,15 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   expect((await q(`/qa/hold-points/check?activityId=${s.a2}`)).eligible).toBe(true);
   await p.goto('/qa/inspection-requests/new'); await p.getByTestId('irr-project').selectOption(String(s.A)); await p.getByTestId('irr-point').selectOption({ index: 1 }); await p.getByTestId('irr-send').click(); await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 }); const url2 = p.url().replace(/^https?:\/\/[^/]+/, '');
   await decide(browser, info, c, 'QCE', s.u('q2'), url2, 'qa-reject', 'WORKMANSHIP'); await p.reload(); await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-result', 'REJECTED'); await expect(p.getByTestId('ir-needs-reinspection')).toBeVisible(); await noOverflow(p); await shot(p, '3-rejected', info);
+  const rejectedId = new URL(url2, 'http://localhost').searchParams.get('id');
+  await p.getByTestId('ir-needs-reinspection').getByRole('link').click();
+  await expect(p.getByTestId('irr-project')).toHaveValue(String(s.A));
+  await expect(p.getByTestId('irr-rejected')).toHaveValue(rejectedId);
+  await expect(p.getByTestId('irr-description')).toHaveValue('');
+  await p.getByTestId('irr-send').click();
+  await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 });
+  await expect(p.getByTestId('ir-reinspection-of').getByRole('link')).toHaveAttribute('href', url2);
+  expect((await q(`/qa/inspection-requests/${rejectedId}`)).status).toBe('REJECTED');
   await p.goto('/qa/inspection-requests'); await expect(p.getByTestId('qa-irs')).toBeVisible(); await noOverflow(p); await shot(p, '4-register', info);
   const register = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/inspection-requests');
   const list = register.page.getByTestId('list-qa.inspection_requests');
