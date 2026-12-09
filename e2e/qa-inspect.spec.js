@@ -89,7 +89,12 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await qm.page.goBack();
   await expect(search).toHaveValue('RCC footing');
   await library.getByTestId('export-menu').locator('summary').click();
-  const [filtered] = await Promise.all([qm.page.waitForEvent('download', { timeout: 15_000 }), library.getByRole('button', { name: 'CSV' }).click()]);
+  const exportCsv = library.getByRole('button', { name: 'CSV' });
+  if (info.project.name === 'mobile') {
+    await noOverflow(qm.page);
+    expect((await exportCsv.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+  const [filtered] = await Promise.all([qm.page.waitForEvent('download', { timeout: 15_000 }), exportCsv.click()]);
   expect(await readFile(await filtered.path(), 'utf8')).toContain('RCC footing');
   await expect(library.getByTestId('list-notice')).toContainText('Exported 1 rows');
   await library.getByTestId('export-menu').locator('summary').click();
