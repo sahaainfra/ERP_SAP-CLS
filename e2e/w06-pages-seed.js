@@ -869,3 +869,38 @@ export async function fleetSeed(request, code) {
   return { c, U, T, S, pid, site, pid2, site2, cls, ex1, ex2, ex1Code: `${S}-EX1`, ex2Code: `${S}-EX2`, a1, a2: a2.id, a2No: a2.docNo, a3: a3.id, a3No: a3.docNo, a3Status: a3s, wa2, wa3,
     l1: l1.id, l1Status: l1s, l2: l2.id, l2No: l2.docNo, l3: l3.id, l3No: l3.docNo, tank: tank.id, tankCode: `${S}-DT1`, i1: i1.id, i1Status: i1s, i2: i2.id, i2No: i2.docNo };
 }
+
+/** P501-P510: on top of fleetSeed, the fuel stores, reports and anomalies, maintenance, hire and the control tower (recipes of plant-fuel, plant-maint, plant-hire and plant-fleet). A pump receipt of
+ * 500 l at ₹92 into DT1 4 days ago (bill HP/2211), so the book is 2,000 + 500 - 100 - 150 = 2,250 l; two open anomalies: FA/{T}/1 above the norm on the waiting issue (high, 30 l) and FA/{T}/2 a tank
+ * variance (medium, 45 l). A critical plan of EX1 every 250 h (last done at 1,000 h, warned 30 h before: due at 1,250 with the meter at 1,225) and a 30-day plan of the excavator class done 40 days ago
+ * (overdue on both machines); a breakdown of EX1 3 days ago closed by an approved job card (4 h down, ₹25,000) and a draft breakdown job card of EX2. A hire-out agreement of EX1 to the partner
+ * SubCo for Tower M (₹1,000 an hour, 100 h a month guaranteed, 18% GST) approved, with a draft bill from 10 to 5 days ago; a draft agreement of EX2. Telematics of EX1 3 days ago (500 to 506 engine
+ * hours against 8 logged). */
+export async function plantOpsSeed(request, code) {
+  const g = await fleetSeed(request, code);
+  const { c, U, T, S, pid, ex1, ex2, cls } = g;
+  let db = open(); db.exec('PRAGMA foreign_keys = OFF;');
+  person(db, c, U('pr'), ['PROCMGR'], 'Priya Procurement');
+  const partner = Number(db.prepare("INSERT INTO mdm_partners (company_id, code, legal_name, trade_name, constitution, partner_status, steward_role, created_by) VALUES (?, ?, 'Sub Contractor Ltd', 'SubCo', 'PRIVATE_LIMITED', 'ACTIVE', 'PROCMGR', 'test')").run(c, `${T}-SC`).lastInsertRowid);
+  const anomaly = (k, vals) => fillRow(db, 'plt_fuel_anomalies', { company_id: c, doc_no: `FA/${T}/${k}`, dedupe_key: `${T}-${k}`, detected_on: day(-1), org_project_id: pid, org_site_id: g.site, anomaly_status: 'OPEN', ...vals });
+  const fa1 = anomaly(1, { rule_code: 'OVER_NORM', severity: 'HIGH', equipment_id: ex1, tank_id: g.tank, issue_id: g.i2, litres_at_risk: 30000, details_json: JSON.stringify({ consumption: 16.667, norm: 14, deviationPct: 19 }) });
+  const fa2 = anomaly(2, { rule_code: 'TANK_VARIANCE', severity: 'MEDIUM', tank_id: g.tank, litres_at_risk: 45000, details_json: JSON.stringify({ book: 2250, dip: 2205 }) });
+  const bd = fillRow(db, 'plt_breakdowns', { company_id: c, doc_no: `BD/${T}/1`, equipment_id: ex1, org_project_id: pid, org_site_id: g.site, reported_on: day(-3), description: 'Hydraulic pump failed', breakdown_status: 'RESOLVED', category: 'HYDRAULIC' });
+  const jobDone = fillRow(db, 'plt_job_cards', { company_id: c, doc_no: `JC/${T}/1`, equipment_id: ex1, org_project_id: pid, org_site_id: g.site, job_type: 'BREAKDOWN', breakdown_id: bd, complaint: 'Hydraulic pump failed', opened_at: `${day(-3)}T10:00`, closed_at: `${day(-3)}T14:00`, downtime_hrs: 4000, total_cost: 2500000, job_status: 'CLOSED', status: 'APPROVED', requested_by: 'x' });
+  db.close();
+  const as = (role, k) => (m, p, d) => api(request, c, role, U(k), m, p, d);
+  const PLM = as('PLANTMGR', 'plm'); const SUP = as('PMSUP', 'sup');
+  const flowOf = (rowId) => { const x = open(); const v = x.prepare('SELECT workflow_instance_id AS w, status FROM plt_hire_agreements WHERE id = ?').get(rowId); x.close(); return v; };
+  const receipt = await PLM('post', `/plant/fuel/tanks/${g.tank}/receipts`, { source: 'PUMP', litres: 500, rate: 92, billNo: 'HP/2211', receiptDate: day(-4) });
+  const plan = await PLM('post', '/plant/pm/plans', { code: `${T}-OIL`, task: 'Engine oil and filter', equipmentId: ex1, intervalType: 'HOURS', interval: 250, warnBefore: 30, critical: true, lastDoneMeter: 1000, lastDoneDate: day(-30) });
+  const classPlan = await PLM('post', '/plant/pm/plans', { code: `${T}-GRS`, task: 'Greasing of the boom and bucket pins', classItemId: cls, intervalType: 'DAYS', interval: 30, lastDoneDate: day(-40) });
+  const job = await SUP('post', '/plant/job-cards', { equipmentId: ex2, type: 'BREAKDOWN', complaint: 'Hydraulic hose leaking at the boom' });
+  const agr = await PLM('post', '/plant/hire-agreements', { equipmentId: ex1, direction: 'OUT', partnerId: partner, projectId: pid, rateBasis: 'HOUR', rate: 1000, minGuarantee: 100, gstPct: 18, from: day(-10), to: day(30) });
+  await PLM('post', `/plant/hire-agreements/${agr.id}/submit`, {});
+  for (const [role, k] of [['PMSUP', 'sup'], ['PM', 'pm']]) { const f = flowOf(agr.id); if (f.status !== 'SUBMITTED') break; await decide(request, c, role, U(k), f.w); }
+  const bill = await PLM('post', '/plant/hire-bills', { agreementId: agr.id, periodFrom: day(-10), periodTo: day(-5) });
+  const agr2 = await PLM('post', '/plant/hire-agreements', { equipmentId: ex2, direction: 'OUT', partnerId: partner, projectId: pid, rateBasis: 'DAY', rate: 9000, from: day(5), to: day(40), gstPct: 18 });
+  await PLM('post', '/plant/telematics/ingest', { source: 'GPSCO', readings: [{ assetCode: `${S}-EX1`, timestamp: `${day(-3)}T08:00:00`, lat: 19.076, lng: 72.8777, engineHours: 500, ignition: true, fuelLevel: 150 }, { assetCode: `${S}-EX1`, timestamp: `${day(-3)}T17:00:00`, lat: 19.08, lng: 72.88, engineHours: 506, ignition: true, fuelLevel: 90 }] });
+  return { ...g, partner, fa1, fa1No: `FA/${T}/1`, fa2, fa2No: `FA/${T}/2`, receipt: receipt.id, receiptNo: receipt.docNo, plan: plan.id, classPlan: classPlan.id, jobDone, jobDoneNo: `JC/${T}/1`, job: job.id, jobNo: job.docNo,
+    agr: agr.id, agrNo: agr.docNo, agrStatus: flowOf(agr.id).status, bill: bill.id, billNo: bill.docNo, agr2: agr2.id, agr2No: agr2.docNo };
+}

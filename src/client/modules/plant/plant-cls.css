@@ -35,3 +35,8 @@
 .pl-gantt-bar[data-editable='true'] { cursor: grab; touch-action: none; }
 .pl-gantt-bar.is-picked { outline: 0.125rem solid var(--erp-color-text-primary); outline-offset: 1px; }
 .pl-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--erp-space-3); }
+
+/* P501-P510: a checkbox with its label at 44 px (the input itself 24 px), and the position map of the fleet tower within its panel. */
+.pl-check { display: flex; gap: var(--erp-space-2); align-items: center; min-block-size: var(--erp-target-min); }
+.pl-check > input { min-inline-size: 1.5rem; min-block-size: 1.5rem; }
+.pl-map { inline-size: 100%; max-inline-size: 32.5rem; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); }

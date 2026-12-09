@@ -155,26 +155,6 @@
   "colours": 0,
   "lengths": 4
  },
- "src/client/modules/plant/FleetTowerPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/plant/HireAgreementsPage.jsx": {
-  "colours": 0,
-  "lengths": 7
- },
- "src/client/modules/plant/HireBillPage.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
- "src/client/modules/plant/JobCardsPage.jsx": {
-  "colours": 0,
-  "lengths": 7
- },
- "src/client/modules/plant/PmSchedulePage.jsx": {
-  "colours": 0,
-  "lengths": 3
- },
  "src/client/modules/plant/ResourcePlansPage.jsx": {
   "colours": 0,
   "lengths": 3

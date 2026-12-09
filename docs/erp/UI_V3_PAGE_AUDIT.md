@@ -607,7 +607,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/plant/fuel-issues` | Fuel Issues | plant | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-tanks` | Fuel Stores | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/fuel-reports` | Fuel Reports | plant | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/plant/fuel-anomalies` | Fuel Anomalies | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/plant/fuel-anomalies` | Fuel Anomalies | plant | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/plant/maintenance` | Maintenance Dashboard | plant | Overview page | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/pm-schedule` | PM Schedule | plant | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plant/job-cards` | Job Cards | plant | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |

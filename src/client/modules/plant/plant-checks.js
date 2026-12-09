@@ -229,3 +229,129 @@ export function checkBreakdown(f) {
   if (len(f.description) < 5) out.description = 'happened5'; else if (len(f.description) > 500) out.description = 'text500';
   return out;
 }
+
+// P501-P510: fuel stores and receipts (fuel.js tcheck and receive, parseTankCreate, parseFuelReceive), anomalies (parseAnomExplain, parseAnomConfirm, the 15 characters of OTHER), plans and job cards
+// (maint.js, parsePlanCreate, parseJobCreate, parseJobComplete, parseWarranty, parseSpareAdd, parseSpareReturn), hire agreements and bills (hire.js bchecks, parseAgrCreate, parseBillCreate). Only what
+// the page can know is checked; a code already used, the room left in a tank on a past day, a goods receipt and an overlapping bill are the server's to say.
+const money2 = (x) => !blank(x) && amount(x, 2, 1e11);
+
+/** A tank, bowser or fuel card: a code (30) and a name (120); a tank or bowser holds more than nothing and opens with no more than it holds; litres in 3 decimals, the rate in rupees; a site only with its project. */
+export function checkTank(f) {
+  const out = {};
+  if (blank(f.code)) out.code = 'codeNeeded'; else if (len(f.code) > 30) out.code = 'text30';
+  if (blank(f.name)) out.name = 'nameNeeded'; else if (len(f.name) > 120) out.name = 'text120';
+  if (!amount(f.capacity, 3, 1e7)) out.capacity = 'qty3'; else if (f.type !== 'CARD' && !(Number(f.capacity) > 0)) out.capacity = 'capacityNeeded';
+  if (!amount(f.openingLitres, 3, 1e7)) out.openingLitres = 'qty3'; else if (!out.capacity && Number(f.capacity) > 0 && Number(f.openingLitres || 0) > Number(f.capacity)) out.openingLitres = 'openingOver';
+  if (!amount(f.openingRate, 2, 1e11)) out.openingRate = 'money';
+  if (f.siteId && !f.projectId) out.siteId = 'siteNeedsProject';
+  return out;
+}
+
+/** Fuel received into a tank: litres more than zero (3 decimals) and no more than the room left today; a day that has come and not before the tank opened; from a goods receipt its number, from a pump
+ *  its bill and the rate a litre; the text lengths. */
+export function checkReceipt(r, { today, openingDate = null, room = null } = {}) {
+  const out = {};
+  if (blank(r.litres) || !(Number(r.litres) > 0)) out.litres = 'litres'; else if (!need3(r.litres, 1e7)) out.litres = 'qty3'; else if (room != null && r.receiptDate === today && Number(r.litres) > room) out.litres = 'noRoom';
+  if (!realDay(r.receiptDate)) out.receiptDate = 'date'; else if (lateDay(r.receiptDate, today)) out.receiptDate = 'notFuture'; else if (openingDate && r.receiptDate < openingDate) out.receiptDate = 'beforeOpening';
+  if (r.source === 'GRN') { if (blank(r.grnNo)) out.grnNo = 'grnNeeded'; else if (len(r.grnNo) > 40) out.grnNo = 'text40'; }
+  else {
+    if (blank(r.billNo)) out.billNo = 'billNeeded'; else if (len(r.billNo) > 60) out.billNo = 'text60';
+    if (blank(r.rate)) out.rate = 'rateNeeded'; else if (!money2(r.rate)) out.rate = 'money';
+    if (len(r.pettyRef) > 60) out.pettyRef = 'text60';
+  }
+  return out;
+}
+
+/** Explaining an anomaly: a reason, and what happened in 5 to 500 characters (15 when the reason is "other"). */
+export function checkExplain(f) {
+  const out = {};
+  if (!f.reasonCode) out.reasonCode = 'reasonCode';
+  const n = len(f.explanation);
+  if (n < 5) out.explanation = 'explain5'; else if (f.reasonCode === 'OTHER' && n < 15) out.explanation = 'explain15'; else if (n > 500) out.explanation = 'text500';
+  return out;
+}
+
+/** A plan: a code (30) and a task (3 to 200); the class or the machine it is for; an interval more than zero and a warning of zero or more (3 decimals). */
+export function checkPlan(f) {
+  const out = {};
+  if (blank(f.code)) out.code = 'codeNeeded'; else if (len(f.code) > 30) out.code = 'text30';
+  if (len(f.task) < 3) out.task = 'task3'; else if (len(f.task) > 200) out.task = 'text200';
+  if (f.target === 'class' && !f.classItemId) out.classItemId = 'classItem';
+  if (f.target === 'machine' && !f.equipmentId) out.equipmentId = 'machine';
+  if (blank(f.interval) || !(Number(f.interval) > 0)) out.interval = 'intervalNeeded'; else if (!need3(f.interval, 1e7)) out.interval = 'qty3';
+  if (!amount(f.warnBefore, 3, 1e7)) out.warnBefore = 'qty3';
+  return out;
+}
+
+/** A job card: the machine; a breakdown says what the complaint is (3 to 500); a preventive one names a service due; the lengths; labour hours and the external cost as numbers. */
+export function checkJob(f, { dueCount = 0 } = {}) {
+  const out = {};
+  if (!f.equipmentId) out.equipmentId = 'machine';
+  if (f.type === 'BREAKDOWN' && len(f.complaint) < 3) out.complaint = 'complaint3'; else if (len(f.complaint) > 500) out.complaint = 'text500';
+  if (f.type === 'PREVENTIVE' && f.equipmentId && dueCount > 0 && !(f.pm ?? []).length) out.pmStatusIds = 'pickService';
+  if (len(f.diagnosis) > 500) out.diagnosis = 'text500';
+  longer(f, out, { mechanic: 80, externalRef: 60 });
+  if (!amount(f.labourHrs, 3, 100000)) out.labourHrs = 'qty3';
+  if (!amount(f.externalCost, 2, 1e11)) out.externalCost = 'money';
+  return out;
+}
+
+/** Closing the work: what was done (5 to 1000); the meter at service and labour hours (3 decimals); the downtime in order and not to come. */
+export function checkJobDone(f, { now } = {}) {
+  const out = {};
+  if (len(f.workDone) < 5) out.workDone = 'workDone5'; else if (len(f.workDone) > 1000) out.workDone = 'text1000';
+  if (!amount(f.meterAtService, 3, 100000)) out.meterAtService = 'qty3';
+  if (!amount(f.labourHrs, 3, 100000)) out.labourHrs = 'qty3';
+  for (const k of ['downtimeStart', 'downtimeEnd']) if (!blank(f[k])) { if (!STAMP.test(f[k])) out[k] = 'stamp'; else if (now && f[k] > now) out[k] = 'notFuture'; }
+  if (!out.downtimeStart && !out.downtimeEnd && !blank(f.downtimeStart) && !blank(f.downtimeEnd) && f.downtimeEnd < f.downtimeStart) out.downtimeEnd = 'downtimeOrder';
+  return out;
+}
+
+/** A spare asked from stores: the item, the store and a quantity more than zero. A spare returned: a quantity more than zero and up to what is left, and why (3 to 200). */
+export function checkSpare(s) {
+  const out = {};
+  if (!s.itemId) out.itemId = 'item'; if (!s.storeId) out.storeId = 'store';
+  if (blank(s.qty) || !(Number(s.qty) > 0)) out.qty = 'qtyNeeded'; else if (!need3(s.qty, 1e7)) out.qty = 'qty3';
+  return out;
+}
+export function checkSpareReturn(r, { max = Infinity } = {}) {
+  const out = {};
+  if (blank(r.qty) || !(Number(r.qty) > 0)) out.qty = 'qtyNeeded'; else if (!need3(r.qty, 1e7)) out.qty = 'qty3'; else if (Number(r.qty) > max + 1e-9) out.qty = 'overIssued';
+  if (len(r.reason) < 3) out.reason = 'reason3'; else if (len(r.reason) > 200) out.reason = 'text200';
+  return out;
+}
+
+/** A warranty claim: the reference (2 to 60) and the amount in rupees. */
+export function checkWarranty(w) {
+  const out = {};
+  if (len(w.claimRef) < 2) out.claimRef = 'claimRef'; else if (len(w.claimRef) > 60) out.claimRef = 'text60';
+  if (!money2(w.claimAmount)) out.claimAmount = blank(w.claimAmount) ? 'amountNeeded' : 'money';
+  return out;
+}
+
+/** A hire agreement: the machine; the partner unless it is internal; a rate more than zero in rupees; the guaranteed hours (3 decimals), the charges in rupees, GST from 0 to 100; real dates in order. */
+export function checkAgreement(f) {
+  const out = {};
+  if (!f.equipmentId) out.equipmentId = 'machine';
+  if (f.direction !== 'INTERNAL' && !f.partnerId) out.partnerId = 'partner';
+  if (blank(f.rate) || !(Number(f.rate) > 0)) out.rate = 'rateNeeded'; else if (!money2(f.rate)) out.rate = 'money';
+  if (!amount(f.minGuarantee, 3, 100000)) out.minGuarantee = 'qty3';
+  for (const k of ['mobCharge', 'demobCharge']) if (!amount(f[k], 2, 1e11)) out[k] = 'money';
+  if (f.direction !== 'INTERNAL' && !blank(f.gstPct)) { const g = Number(f.gstPct); if (!Number.isFinite(g) || g < 0 || g > 100) out.gstPct = 'pct100'; }
+  if (!realDay(f.from)) out.from = 'date';
+  if (!realDay(f.to)) out.to = 'date';
+  if (!out.from && !out.to && f.to < f.from) out.to = 'toBeforeFrom';
+  return out;
+}
+
+/** A hire bill: the agreement; real days in order and a period that has ended; disputed hours (3 decimals, -100000 to 100000) say why. */
+export function checkBill(f, { today } = {}) {
+  const out = {};
+  if (!f.agreementId) out.agreementId = 'agreement';
+  if (!realDay(f.periodFrom)) out.periodFrom = 'date';
+  if (!realDay(f.periodTo)) out.periodTo = 'date'; else if (lateDay(f.periodTo, today)) out.periodTo = 'periodNotEnded';
+  if (!out.periodFrom && !out.periodTo && f.periodTo < f.periodFrom) out.periodTo = 'toBeforeFrom';
+  if (!blank(f.disputeHrs)) { const n = Number(f.disputeHrs); if (!Number.isFinite(n) || Math.abs(n) > 100000 || !dp(n, 3)) out.disputeHrs = 'disputeHrs'; else if (n !== 0 && blank(f.disputeReason)) out.disputeReason = 'disputeReason'; }
+  if (len(f.disputeReason) > 300) out.disputeReason = 'text300';
+  return out;
+}

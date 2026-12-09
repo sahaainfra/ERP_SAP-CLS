@@ -19,8 +19,8 @@ export function usePlantAct() {
   return { ...act, run };
 }
 
-/** The approver's decision: approve, return or reject; a return or a rejection says why first. */
-export function Decide({ t, act, taskId, testid }) {
+/** The approver's decision: approve (or `approveLabel`, e.g. accept), return or reject; a return or a rejection says why first. */
+export function Decide({ t, act, taskId, testid, approveLabel = null }) {
   const [comment, setComment] = useState('');
   const go = (action) => {
     const found = checkDecision(action, comment);
@@ -32,7 +32,7 @@ export function Decide({ t, act, taskId, testid }) {
       <h2 id={`${testid}-dh`}>{t('decision')}</h2>
       <Field label={t('comment')} name="comment" error={act.error}><textarea id={`${testid}-comment-i`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} className="pl-wide" data-testid={`${testid}-comment`} /></Field>
       <div className="pr-actions pr-big">
-        {['approve', 'return', 'reject'].map((a) => <button key={a} type="button" className={a === 'approve' ? 'btn btn-primary' : 'btn'} disabled={Boolean(act.busy)} aria-busy={act.busy === a} onClick={() => go(a)} data-testid={`${testid}-${a}`}>{act.busy === a ? t('cls.working') : t(a)}</button>)}
+        {['approve', 'return', 'reject'].map((a) => <button key={a} type="button" className={a === 'approve' ? 'btn btn-primary' : 'btn'} disabled={Boolean(act.busy)} aria-busy={act.busy === a} onClick={() => go(a)} data-testid={`${testid}-${a}`}>{act.busy === a ? t('cls.working') : a === 'approve' && approveLabel ? approveLabel : t(a)}</button>)}
       </div>
     </section>
   );
