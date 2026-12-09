@@ -355,3 +355,17 @@ export function checkBill(f, { today } = {}) {
   if (len(f.disputeReason) > 300) out.disputeReason = 'text300';
   return out;
 }
+
+export function checkCostItem(f) {
+  const errors = checkPeriod({ from: f.from, to: f.to || f.from });
+  if (!f.to) delete errors.to;
+  if (!money2(f.monthlyAmount)) errors.monthlyAmount = blank(f.monthlyAmount) ? 'amountNeeded' : 'money';
+  return errors;
+}
+
+export function checkRecommendation(f) {
+  const errors = {};
+  if (len(f.reason) < 10) errors.reason = 'reason10';
+  if (!amount(f.estValue, 2, 1e11)) errors.estValue = 'money';
+  return errors;
+}

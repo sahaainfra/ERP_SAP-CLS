@@ -1010,6 +1010,8 @@ export default {
   "check.project": "Choose the project.",
   "check.toBeforeFrom": "The end must not be before the start.",
   "check.text300": "Keep it to 300 characters.",
+  "check.closedMonth": "Choose a month that has ended.",
+  "check.reason10": "Give a reason of at least 10 characters.",
   "check.reason5": "Say why in at least 5 characters.",
   "check.text1000": "Keep it to 1,000 characters.",
   "check.classItem": "Choose the class of machine.",

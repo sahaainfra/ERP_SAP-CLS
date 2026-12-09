@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -10,6 +11,14 @@ function watch(page) {
   return errors;
 }
 const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+async function checkTargets(page, testId) {
+  const undersized = await page.getByTestId(testId).locator('a,button,input,textarea,select').evaluateAll(nodes =>
+    nodes.filter(node => node.getClientRects().length).filter(node => {
+      const { width, height } = node.getBoundingClientRect();
+      return width < 44 || height < 44;
+    }).map(node => node.getAttribute('data-testid') || node.textContent));
+  expect(undersized).toEqual([]);
+}
 const api = async (request, c, roles, user, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data }); expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300); return (await res.json()).data; };
 async function company(request, code) {
   const id = (await api(request, 1, 'SYSADM', 'e2e-setup', 'post', '/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
@@ -56,15 +65,73 @@ test('Plant fleet: the control tower, the owning and operating cost, telematics,
   const t = `l${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(c, t);
   await api(request, c, 'PLANTMGR', s.u('pl'), 'post', '/plant/telematics/ingest', { source: 'GPSCO', readings: [{ assetCode: `${s.T}-EX1`, timestamp: `${plus(-2)}T08:00:00`, lat: 28.6139, lng: 77.209, engineHours: 500, ignition: true, fuelLevel: 150 }, { assetCode: `${s.T}-EX1`, timestamp: `${plus(-2)}T14:00:00`, lat: 28.6139, lng: 77.209, engineHours: 504, ignition: true, fuelLevel: 120 }] });
   const pl = await open(browser, info, c, 'PLANTMGR', s.u('pl'), '/plant/owning-cost'); const q = pl.page; const errors = watch(q);
-  await expect(q.getByTestId('plant-owning-cost')).toBeVisible(); await expect(q.getByTestId('oc-row')).toHaveCount(1); await q.getByTestId('oc-pick').click(); await q.getByTestId('oc-type').selectOption('INSURANCE'); await q.getByTestId('oc-amount').fill('3000'); await q.getByTestId('oc-add').click(); await expect(q.getByTestId('oc-note')).toContainText('added'); await expect(q.getByTestId('oc-total')).toContainText('₹'); await noOverflow(q); await shot(q, '1-owning-cost', info);
+  await expect(q.getByTestId('plant-owning-cost')).toBeVisible(); await expect(q.getByTestId('oc-row')).toHaveCount(1); await q.getByTestId('oc-pick').click(); await q.getByTestId('oc-type').selectOption('INSURANCE'); await expect(q.getByTestId('oc-add')).toBeDisabled();
+  await q.getByTestId('oc-amount').fill('-1');
+  await q.getByTestId('oc-add').click();
+  await expect(q.getByTestId('oc-error')).toContainText('rupees');
+  await expect(q.getByTestId('oc-error')).toBeFocused();
+  await q.getByTestId('oc-error').getByRole('link').press('Enter');
+  await expect(q.getByTestId('oc-amount')).toBeFocused();
+  await expect(q.getByTestId('oc-amount')).toHaveValue('-1');
+  await q.getByTestId('oc-amount').fill('3000');
+  const costItemPosts = [];
+  q.on('request', req => {
+    if (req.method() === 'POST' && req.url().endsWith('/cost-items')) costItemPosts.push(req);
+  });
+  await q.route('**/cost-items', route => route.abort('internetdisconnected'), { times: 1 });
+  await q.getByTestId('oc-add').click();
+  await expect(q.getByTestId('oc-error')).toBeVisible();
+  await expect(q.getByTestId('oc-amount')).toHaveValue('3000');
+  await q.getByTestId('oc-add').evaluate(button => {
+    button.form.requestSubmit();
+    button.form.requestSubmit();
+  });
+   await expect(q.getByTestId('oc-note')).toContainText('added'); expect(costItemPosts).toHaveLength(2); await expect(q.getByTestId('oc-total')).toContainText('₹'); await noOverflow(q); await checkTargets(q, 'plant-owning-cost'); await shot(q, '1-owning-cost', info);
   await q.getByTestId('oc-snapshot').click(); await expect(q.getByTestId('oc-snap-note')).toBeVisible();
   await q.goto('/plant/fleet-tower'); await expect(q.getByTestId('plant-fleet-tower')).toBeVisible(); await expect(q.getByTestId('ft-tile-fleet')).toContainText('1'); await expect(q.getByTestId('ft-map-point')).toHaveCount(1); await expect(q.getByTestId('ft-alert-row')).toHaveCount(1); await expect(q.getByTestId('ft-alert-row').first()).toHaveAttribute('data-kind', 'HOURS_MISMATCH'); await expect(q.getByTestId('ft-tile-costPerHour')).toContainText('₹'); await noOverflow(q); await shot(q, '2-tower', info);
   // the project manager recommends the disposal of the old machine
-  const pm = await open(browser, info, c, 'PM', s.u('pm'), '/plant/replacement'); await expect(pm.page.getByTestId('rp-row')).toHaveCount(1); await pm.page.getByTestId('rp-recommend').click(); await pm.page.getByTestId('rp-reason').fill('Repairs exceed 70 percent of the value'); await pm.page.getByTestId('rp-value').fill('200000'); await noOverflow(pm.page); await shot(pm.page, '3-recommend', info); await pm.page.getByTestId('rp-save').click(); await expect(pm.page.getByTestId('rp-note')).toBeVisible();
+  const pm = await open(browser, info, c, 'PM', s.u('pm'), '/plant/replacement'); await expect(pm.page.getByTestId('rp-row')).toHaveCount(1); await pm.page.getByTestId('rp-recommend').click(); await expect(pm.page.getByTestId('rp-save')).toBeDisabled();
+  await pm.page.getByTestId('rp-reason').fill('Short');
+  await pm.page.getByTestId('rp-save').click();
+  await expect(pm.page.getByTestId('rp-error')).toContainText('10 characters');
+  await pm.page.getByTestId('rp-reason').fill('Repairs exceed 70 percent of the value'); await pm.page.getByTestId('rp-value').fill('200000'); await noOverflow(pm.page); await checkTargets(pm.page, 'plant-replacement'); await shot(pm.page, '3-recommend', info); await pm.page.route('**/api/v1/plant/disposal-recs', route => route.abort('internetdisconnected'), { times: 1 });
+  await pm.page.getByTestId('rp-save').click();
+  await expect(pm.page.getByTestId('rp-error')).toBeVisible();
+  await expect(pm.page.getByTestId('rp-value')).toHaveValue('200000');
+  await expect(pm.page.getByTestId('rp-reason')).toHaveValue('Repairs exceed 70 percent of the value');
+  await pm.page.getByTestId('rp-save').click(); await expect(pm.page.getByTestId('rp-note')).toBeVisible();
   await pm.page.getByTestId('rp-recs').getByRole('link').first().click(); await expect(pm.page.getByTestId('dr-object')).toHaveAttribute('data-status', 'DRAFT'); const url = pm.page.url().replace(/^https?:\/\/[^/]+/, ''); await pm.page.getByTestId('dr-submit').click(); await expect(pm.page.getByTestId('dr-object')).toHaveAttribute('data-status', 'SUBMITTED');
   for (const [role, user] of [['PLANTMGR', s.u('pl')], ['CFO', s.u('cf')], ['DIR', s.u('di')]]) { const a = await open(browser, info, c, role, user, url); await expect(a.page.getByTestId('dr-decide')).toBeVisible(); await a.page.getByTestId('dr-approve').click(); await expect(a.page.getByTestId('dr-note')).toBeVisible(); await a.context.close(); }
-  await pm.page.goto(url); await expect(pm.page.getByTestId('dr-object')).toHaveAttribute('data-status', 'APPROVED'); await noOverflow(pm.page); await shot(pm.page, '4-approved', info); await pm.context.close();
+  await pm.page.goto(url); await expect(pm.page.getByTestId('dr-object')).toHaveAttribute('data-status', 'APPROVED'); await noOverflow(pm.page); await shot(pm.page, '4-approved', info); const pdf = pm.page.waitForEvent('download');
+  await pm.page.getByRole('button', { name: 'Print', exact: true }).click();
+  expect((await pdf).suggestedFilename()).toMatch(/\.pdf$/);
+  await pm.context.close();
   const dl = q.waitForEvent('download'); await q.goto('/plant/owning-cost'); await q.getByTestId('oc-export').click(); expect((await dl).suggestedFilename()).toMatch(/owning-operating-cost/); await pl.context.close();
   const none = await open(browser, info, c, 'SK', 'nobody', '/plant/fleet-tower'); await expect(none.page.getByText('plant.fleet.view')).toBeVisible(); await none.context.close();
   expect(errors).toEqual([]);
+});
+
+test('Fleet forms show permitted menu entries, recover from invalid dates and handle an empty fleet', async ({ browser, request }, info) => {
+  const companyId = await company(request, 'E' + Date.now().toString(36).slice(-6).toUpperCase());
+  const { page } = await open(browser, info, companyId, 'PLANTMGR', 'fleet-manager', '/plant/owning-cost');
+  await expect(page.getByTestId('oc-empty')).toBeVisible();
+  const from = page.getByTestId('oc-from');
+  const original = await from.inputValue();
+  await from.fill('2000-01-01');
+  await expect(page.getByRole('alert').filter({ hasText: '800 days' })).toBeVisible();
+  await from.fill(original);
+  await expect(page.getByTestId('oc-empty')).toBeVisible();
+  const nav = await menu(page);
+  await expect(nav.locator('a[href="/plant/owning-cost"]')).toHaveCount(1);
+  await nav.locator('a[href="/plant/replacement"]').click();
+  await expect(page.getByTestId('rp-empty')).toBeVisible();
+  const csv = page.waitForEvent('download');
+  await page.getByTestId('rp-export').click();
+  expect((await csv).suggestedFilename()).toBe('replacement-candidates.csv');
+  const denied = await open(browser, info, companyId, 'SK', 'restricted', '/plant/owning-cost');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('plant.fleet.costs');
+  await denied.page.goto('/plant/replacement');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('plant.fleet.view');
+  const restrictedMenu = await menu(denied.page);
+  await expect(restrictedMenu.locator('a[href="/plant/owning-cost"], a[href="/plant/replacement"]')).toHaveCount(0);
 });

@@ -40,3 +40,10 @@
 .pl-check { display: flex; gap: var(--erp-space-2); align-items: center; min-block-size: var(--erp-target-min); }
 .pl-check > input { min-inline-size: 1.5rem; min-block-size: 1.5rem; }
 .pl-map { inline-size: 100%; max-inline-size: 32.5rem; border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); }
+
+.pl-fleet-form :is(button, input, select, textarea, a) {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+  max-inline-size: 100%;
+}
+.pl-fleet-form a { display: inline-flex; align-items: center; }

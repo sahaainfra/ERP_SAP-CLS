@@ -29,12 +29,12 @@ export function Said({ t, act, fieldOf = {}, fallback, testid }) {
 }
 
 /** The reason panel for the action being asked (`act.asking`), with its title from `titles[action]`; `send(action, reason)` resolves what the server returned or null. */
-export function Why({ t, act, titles, send, testid }) {
+export function Why({ t, act, titles, send, testid, maxLength, done }) {
   if (!act.asking) return null;
   return (
-    <ReasonPanel key={act.asking} title={titles[act.asking] ?? t('cls.why')} label={t('cls.reason')} min={5} short={t('check.reason5')} go={t('cls.send')} working={t('cls.working')} close={t('cls.close')}
+    <ReasonPanel maxLength={maxLength} key={act.asking} title={titles[act.asking] ?? t('cls.why')} label={t('cls.reason')} min={5} short={t('check.reason5')} go={t('cls.send')} working={t('cls.working')} close={t('cls.close')}
       busy={Boolean(act.busy)} error={act.askError?.form ?? null} testid={testid} onClose={act.stop}
-      onSend={async (text) => Boolean(await act.run(act.asking, () => send(act.asking, text), null, act.setAskError))} />
+      onSend={async (text) => Boolean(await act.run(act.asking, () => send(act.asking, text), done?.[act.asking], act.setAskError))} />
   );
 }
 

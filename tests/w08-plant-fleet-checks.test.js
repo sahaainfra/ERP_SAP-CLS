@@ -1,7 +1,7 @@
 // Part 17.02: allocations, the Gantt, daily logs, verification, utilisation and fuel (P491-P500) — the page checks said before anything is sent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkAllocation, checkArrive, checkBreakdown, checkDemobilise, checkDip, checkFuelIssue, checkFuelSend, checkLog, checkLogSend, checkMobilise, checkOperator, checkPeriod, checkTransfer } from '../src/client/modules/plant/plant-checks.js';
+import { checkCostItem, checkRecommendation, checkAllocation, checkArrive, checkBreakdown, checkDemobilise, checkDip, checkFuelIssue, checkFuelSend, checkLog, checkLogSend, checkMobilise, checkOperator, checkPeriod, checkTransfer } from '../src/client/modules/plant/plant-checks.js';
 
 // P491-P500: the checks the allocation, calendar, log, utilisation and fuel pages make before anything is sent follow what the server refuses (plant/alloc.js acheck, mobilise, arrive, demobilise,
 // transfer; logs.js derive and submit; fuel.js issue derive and submit, dip; validators.js; parts 17.02-17.04). Meters only go forward; zero denominators are the server's to leave as a dash.
@@ -110,4 +110,16 @@ test('a dip: the tank, a day that has come and not before the tank opened, litre
 test('a breakdown: the machine and what happened in 5 to 500', () => {
   assert.deepEqual(checkBreakdown({ equipmentId: '1', description: 'Boom cylinder leaking' }), {});
   assert.deepEqual(checkBreakdown({ equipmentId: '', description: 'oil' }), { equipmentId: 'machine', description: 'happened5' });
+});
+
+test('monthly cost accepts zero and an open end, and rejects invalid currency and dates', () => {
+  const item = { monthlyAmount: '0', from: TODAY, to: '' };
+  assert.deepEqual(checkCostItem(item), {});
+  assert.deepEqual(checkCostItem({ ...item, monthlyAmount: '' }), { monthlyAmount: 'amountNeeded' });
+  assert.deepEqual(checkCostItem({ ...item, monthlyAmount: '-1', to: '2026-01-01' }), { monthlyAmount: 'money', to: 'toBeforeFrom' });
+});
+
+test('a replacement recommendation trims the reason and accepts an omitted estimate', () => {
+  assert.deepEqual(checkRecommendation({ reason: 'Replace this machine', estValue: '' }), {});
+  assert.deepEqual(checkRecommendation({ reason: '  too short  ', estValue: '2.123' }), { reason: 'reason10', estValue: 'money' });
 });
