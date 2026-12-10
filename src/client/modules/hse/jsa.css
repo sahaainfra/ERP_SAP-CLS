@@ -1,0 +1,14 @@
+:is([data-testid="hse-jsa"], [data-testid="hse-jsa-object"], [data-testid="hse-jsa-form"]) :is(button, summary, select, input:not([type=checkbox]), a) {
+  min-block-size: var(--erp-target-min);
+}
+[data-testid="hse-jsa"] :is(.actions-row, .lr-first, td) a {
+  display: inline-flex;
+  align-items: center;
+}
+[data-testid="hse-jsa"] .lr-menu[open] { flex-basis: 100%; }
+[data-testid="hse-jsa"] .lr-pop {
+  position: static;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

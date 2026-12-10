@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import './jsa.css';
+import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
@@ -16,6 +17,7 @@ const TONE = { DRAFT: 'DRAFT', ISSUED: 'APPROVED', COMPLETED: 'APPROVED', CANCEL
 function JsaForm({ initial, onSave, busy, error }) {
   const t = useT('hse'); const [v, setV] = useState(initial); const o = useQuery({ queryKey: ['hse', 'jsa-options', v.projectId], queryFn: () => hse.get(`/jsa/options${v.projectId ? `?projectId=${v.projectId}` : ''}`), placeholderData: (p) => p, retry: false });
   if (o.error?.status === 403) return <NoPermission what={t('jsa.title')} permission="hse.jsa.create" />; if (o.isPending) return <Skeleton label={t('jsa.title')} rows={3} />;
+  if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />;
   const setS = (i, k, val) => setV({ ...v, steps: v.steps.map((s, j) => (j === i ? { ...s, [k]: val } : s)) });
   return (
     <div className="mdm-panel" data-testid="hse-jsa-form"><div className="form-grid">
@@ -37,7 +39,21 @@ function JsaForm({ initial, onSave, busy, error }) {
 }
 const idOrNull = (s) => (s ? Number(s) : null); const body = (v) => ({ task: v.task, hiraId: idOrNull(v.hiraId), activityId: idOrNull(v.activityId), waId: idOrNull(v.waId), methodStatementRef: v.methodStatementRef || null, validOn: v.validOn || undefined, steps: v.steps });
 function Jsa({ id }) {
-  const t = useT('hse'); const { q, guard } = useRecord('/jsa', id, t('jsa.title'), 'hse.jsa.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); const [badge, setBadge] = useState(''); const [name, setName] = useState(''); usePageTitle(t('jsa.title')); if (guard) return guard; const x = q.data;
+  const t = useT('hse'); const { q, guard } = useRecord('/jsa', id, t('jsa.title'), 'hse.jsa.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); const [badge, setBadge] = useState(''); const [name, setName] = useState(''); const [printing, setPrinting] = useState(false);
+  const [printFailed, setPrintFailed] = useState(false);
+  const common = useT('common');
+  usePageTitle(t('jsa.title')); if (guard) return guard; const x = q.data;
+  async function printRecord() {
+    setPrinting(true);
+    setPrintFailed(false);
+    try {
+      await hse.exportFile(`/jsa/${x.id}/print`, `${x.docNo}.pdf`);
+    } catch {
+      setPrintFailed(true);
+    } finally {
+      setPrinting(false);
+    }
+  }
   const act = (a, b, msg) => run(() => hse.act('/jsa', x.id, a, b), msg);
   return (
     <div data-testid="hse-jsa-object" data-status={x.status}><PageHeader id="js-h" title={<>{x.docNo} <StatusBadge status={TONE[x.status]} label={t(`jsa.st.${x.status}`)} /></>} meta={<><Link to="/hse/jsa">{t('jsa.title')}</Link> · {x.project} · {x.task} · {t('jsa.validOn')} {fmtDate(x.validOn)}{x.hira ? ` · ${x.hira.docNo} (${t(`risk.${x.hira.riskLevel}`)})` : ''}</>} />
@@ -47,9 +63,10 @@ function Jsa({ id }) {
         {x.can.release && <button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => act('release', {}, t('jsa.released'))} data-testid="hse-jsa-release">{t('jsa.release')}</button>}
         {x.can.complete && <button type="button" className="btn" disabled={busy} onClick={() => act('complete', {}, t('jsa.completed'))} data-testid="hse-jsa-complete">{t('jsa.complete')}</button>}
         {x.can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) act('cancel', { reason: r }, t('cancelled')); }} data-testid="hse-jsa-cancel">{t('cancel')}</button>}
-        {x.can.print && <button type="button" className="btn" onClick={() => hse.exportFile(`/jsa/${x.id}/print`, `${x.docNo}.pdf`).catch(() => globalThis.alert?.(t('exportFailed')))}>{t('print')}</button>}</div>
+        {x.can.print && <button type="button" className="btn" disabled={printing} aria-busy={printing} onClick={printRecord}>{printing ? common('working') : t('print')}</button>}
+        {printFailed && <span role="alert" className="field-error">{t('exportFailed')}</span>}</div>
       {editing && x.can.edit ? <JsaForm initial={{ id: x.id, projectId: x.projectId, task: x.task, hiraId: x.hiraId ?? '', activityId: x.activityId ?? '', waId: x.waId ?? '', methodStatementRef: x.methodStatementRef ?? '', validOn: x.validOn ?? '', steps: x.steps }} busy={busy} error={error} onSave={async (v) => { const r = await run(() => hse.edit('/jsa', x.id, { ...body(v), rowVersion: x.version }), t('saved')); if (r) setEditing(false); }} /> : (
-        <div className="table-scroll" data-testid="hse-jsa-steps"><table className="data-table"><thead><tr><th>#</th><th>{t('jsa.step')}</th><th>{t('jsa.hazard')}</th><th>{t('jsa.control')}</th><th>{t('jsa.responsible')}</th></tr></thead><tbody>{x.steps.map((s, i) => <tr key={i}><td>{i + 1}</td><td>{s.step}</td><td>{s.hazard}</td><td>{s.control}</td><td>{s.responsible}</td></tr>)}</tbody></table></div>)}
+        <div className="table-scroll" role="region" aria-label={t('jsa.steps')} tabIndex={0} data-testid="hse-jsa-steps"><table className="data-table"><thead><tr><th>#</th><th>{t('jsa.step')}</th><th>{t('jsa.hazard')}</th><th>{t('jsa.control')}</th><th>{t('jsa.responsible')}</th></tr></thead><tbody>{x.steps.map((s, i) => <tr key={i}><td>{i + 1}</td><td>{s.step}</td><td>{s.hazard}</td><td>{s.control}</td><td>{s.responsible}</td></tr>)}</tbody></table></div>)}
       <div className="mdm-panel" data-testid="hse-jsa-crew"><h2>{t('jsa.crew', { n: x.participantCount })}</h2>
         <ul>{x.participants.map((p, i) => <li key={i}>{p.name}</li>)}</ul>
         {x.can.sign && <div className="form-grid no-print"><Field label={t('jsa.scan')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('jsa.lab')} style={big} data-testid="hse-jsa-badge" /></Field><button type="button" className="btn" disabled={busy || !badge} onClick={async () => { if (await act('sign', { badge }, t('jsa.signed'))) setBadge(''); }} data-testid="hse-jsa-sign-badge">{t('jsa.sign')}</button>
@@ -63,11 +80,14 @@ function JsaNew() {
 }
 export default function JsaPage() {
   const t = useT('hse'); usePageTitle(t('jsa.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="js-h"><Jsa id={id} /></section>; if (sp.get('new')) return <JsaNew />;
+  if (id) return <section aria-labelledby="js-h"><Jsa id={id} /></section>; if (sp.get('new')) {
+    if (!session.data) return session.isError ? <ErrorState error={session.error} onRetry={session.refetch} /> : <Skeleton label={t('jsa.new')} rows={3} />;
+    return session.data.permissions.includes('hse.jsa.create') ? <JsaNew /> : <NoPermission what={t('jsa.new')} permission="hse.jsa.create" />;
+  }
   return (
     <section aria-labelledby="jsl-h" data-testid="hse-jsa"><PageHeader id="jsl-h" title={t('jsa.title')} subtitle={t('jsa.intro')} />
-      <div className="actions-row no-print"><Link to="/hse/jsa?new=1" data-testid="hse-jsa-new">{t('jsa.new')}</Link></div>
-      <ListReport listCode="hse.jsa" endpoint="/hse/jsa" exportEndpoint="/ui/lists/hse.jsa/export" title={t('jsa.title')} session={session.data} rowHref={(r) => `/hse/jsa?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/jsa?id=${r.id}`)} cardFields={['docNo', 'task', 'validOn', 'status']} statusKey="status" dateKey="validOn" empty={{ title: t('jsa.emptyTitle'), text: t('jsa.emptyBody') }} />
+      {session.data?.permissions.includes('hse.jsa.create') && <div className="actions-row no-print"><Link to="/hse/jsa?new=1" data-testid="hse-jsa-new">{t('jsa.new')}</Link></div>}
+      <ListReport address exportPermission="hse.jsa.export" listCode="hse.jsa" endpoint="/hse/jsa" exportEndpoint="/ui/lists/hse.jsa/export" title={t('jsa.title')} session={session.data} rowHref={(r) => `/hse/jsa?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/jsa?id=${r.id}`)} cardFields={['docNo', 'task', 'validOn', 'status']} statusKey="status" dateKey="validOn" empty={{ title: t('jsa.emptyTitle'), text: t('jsa.emptyBody') }} />
     </section>
   );
 }
