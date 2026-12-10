@@ -37,7 +37,7 @@ export function createKpiService({ db, base, flags, parts }) {
   const targets = (companyId) => ({ ltifr: Number(param(companyId, 'hse.kpi.target_ltifr') ?? 1), trir: Number(param(companyId, 'hse.kpi.target_trir') ?? 3), obs: Number(param(companyId, 'hse.kpi.target_observation_closure_pct') ?? 80), talks: Number(param(companyId, 'hse.kpi.target_talks_pct') ?? 90), insp: Number(param(companyId, 'hse.kpi.target_inspection_pct') ?? 90), ppe: Number(param(companyId, 'hse.kpi.target_ppe_pct') ?? 95), ind: Number(param(companyId, 'hse.kpi.target_induction_pct') ?? 95) });
   /** green at or inside the target, amber within a margin, red beyond; lower is better for a rate, higher for a share. */
   const tone = (value, target, lowerBetter) => { if (value == null || target == null) return 'neutral'; if (lowerBetter) return value <= target ? 'green' : value <= target * 1.5 ? 'amber' : 'red'; return value >= target ? 'green' : value >= target - 10 ? 'amber' : 'red'; };
-  const sitesOf = (actor, q) => db.prepare('SELECT s.id, s.code, s.name, s.org_project_id AS pid FROM org_sites s WHERE s.company_id = ? AND s.deleted_at IS NULL ORDER BY s.code').all(actor.companyId).filter((s) => (!q.projectId || s.pid === rid(q.projectId)) && (!q.siteId || s.id === rid(q.siteId)) && may(actor, key, s.pid, s.id));
+  const sitesOf = (actor) => db.prepare('SELECT s.id, s.code, s.name, s.org_project_id AS pid FROM org_sites s WHERE s.company_id = ? AND s.deleted_at IS NULL ORDER BY s.code').all(actor.companyId).filter((s) => may(actor, key, s.pid, s.id));
   const where = (actor, q, alias = 'x') => { let sql = `${scopeOf(actor, key, alias)} AND ${alias}.deleted_at IS NULL`; const P = { c: actor.companyId }; if (q.projectId) { sql += ` AND ${alias}.org_project_id = :pj`; P.pj = rid(q.projectId); } if (q.siteId) { sql += ` AND ${alias}.org_site_id = :s`; P.s = rid(q.siteId); } return { sql, P }; };
   const one = (sql, P) => db.prepare(sql).get(P);
   const hoursFor = (companyId, siteIds, from, to) => (siteIds.length ? Math.round(db.prepare(`SELECT COALESCE(SUM(worked_minutes), 0) AS m FROM att_daily WHERE company_id = ? AND daily_site_id IN (${siteIds.map(() => '?').join(', ')}) AND work_date >= ? AND work_date <= ? AND deleted_at IS NULL`).get(companyId, ...siteIds, from, to).m / 60) : 0);
@@ -74,22 +74,29 @@ export function createKpiService({ db, base, flags, parts }) {
     const n = Number(param(actor.companyId, 'hse.kpi.trend_months') ?? 12); const end = w.to.slice(0, 7); const months = []; let [y, m] = end.split('-').map(Number); for (let i = 0; i < n; i += 1) { months.unshift(`${y}-${String(m).padStart(2, '0')}`); m -= 1; if (m === 0) { m = 12; y -= 1; } }
     return months.map((ym) => { const s = parts().inc.stats(actor, { projectId: q.projectId, siteId: q.siteId, from: `${ym}-01`, to: lastDay(ym) < w.to ? lastDay(ym) : w.to }, key); return { month: ym, manHours: s.manHours, lti: s.lti, recordable: s.recordable, nearMiss: s.counts.NEAR_MISS, ltifr: s.ltifr, trir: s.trir, lostDays: s.lostDays }; });
   }
+  function incidentDrill(scope, period, extra = {}) {
+    const params = new URLSearchParams({ 'filter[state][ne]': 'CANCELLED', ...extra });
+    if (scope.projectId) params.set('filter[projectId]', scope.projectId);
+    if (scope.siteId) params.set('filter[siteId]', scope.siteId);
+    if (period) params.set('filter[occurredOn][between]', [period.from, period.to].join(','));
+    return `/hse/incidents?${params}`;
+  }
   function siteTable(actor, q, w, sites) {
     return sites.map((s) => { const st = parts().inc.stats(actor, { siteId: s.id, from: w.from, to: w.to }, key); const x = { c: actor.companyId, s: s.id, from: w.from, to: w.to, t: today() }; const obsOpen = db.prepare("SELECT COUNT(*) AS n FROM hse_observations WHERE company_id = :c AND org_site_id = :s AND obs_status IN ('OPEN', 'ACTION_DONE') AND deleted_at IS NULL").get({ c: x.c, s: x.s }).n;
       const talks = db.prepare("SELECT COUNT(*) AS n FROM hse_toolbox_talks WHERE company_id = :c AND org_site_id = :s AND status = 'APPROVED' AND talk_date >= :from AND talk_date <= :to AND deleted_at IS NULL").get({ c: x.c, s: x.s, from: x.from, to: x.to }).n; const permits = db.prepare("SELECT COUNT(*) AS n FROM hse_permits WHERE company_id = :c AND org_site_id = :s AND permit_status = 'ACTIVE' AND status = 'APPROVED' AND deleted_at IS NULL").get({ c: x.c, s: x.s }).n;
-      return { siteId: s.id, site: s.code, siteName: s.name, projectId: s.pid, project: pcode(s.pid), manHours: st.manHours, lti: st.lti, recordable: st.recordable, nearMiss: st.counts.NEAR_MISS, ltifr: st.ltifr, trir: st.trir, severityRate: st.severityRate, openObservations: obsOpen, talks, activePermits: permits, drill: `/hse/incidents?filter[site]=${encodeURIComponent(s.code)}` }; }).sort((a, b) => (b.ltifr ?? -1) - (a.ltifr ?? -1) || a.site.localeCompare(b.site));
+      return { siteId: s.id, site: s.code, siteName: s.name, projectId: s.pid, project: pcode(s.pid), manHours: st.manHours, lti: st.lti, recordable: st.recordable, nearMiss: st.counts.NEAR_MISS, ltifr: st.ltifr, trir: st.trir, severityRate: st.severityRate, openObservations: obsOpen, talks, activePermits: permits, drill: incidentDrill({ siteId: s.id }, w) }; }).sort((a, b) => (b.ltifr ?? -1) - (a.ltifr ?? -1) || a.site.localeCompare(b.site));
   }
   /** FR-01 to FR-03, BR-01: the tiles with value, target and colour, the leading indicators, the trend, the comparison of sites, the exceptions and the person's pending HSE approvals. */
   function dashboard(actor, q = {}) {
-    gate(actor, key, 'see the HSE dashboard'); const w = win(actor.companyId, q); const sites = sitesOf(actor, q); const T = targets(actor.companyId);
+    gate(actor, key, 'see the HSE dashboard'); const w = win(actor.companyId, q); const available = sitesOf(actor); const sites = available.filter(s => (!q.projectId || s.pid === rid(q.projectId)) && (!q.siteId || s.id === rid(q.siteId))); const T = targets(actor.companyId);
     const lag = parts().inc.stats(actor, { projectId: q.projectId, siteId: q.siteId, from: w.from, to: w.to }, key); const lead = leading(actor, q, w, sites); const safe = safeHours(actor, q, sites); const nearMiss = lag.counts.NEAR_MISS;
     const nmRatio = lag.recordable > 0 ? r1(nearMiss / lag.recordable) : null;
     const tiles = [
-      { key: 'ltifr', group: 'lagging', value: lag.ltifr, unit: '', target: T.ltifr, status: tone(lag.ltifr, T.ltifr, true), note: { k: 'lti', n: lag.lti }, drill: '/hse/incidents?filter[classification]=LTI' },
-      { key: 'trir', group: 'lagging', value: lag.trir, unit: '', target: T.trir, status: tone(lag.trir, T.trir, true), note: { k: 'recordable', n: lag.recordable }, drill: '/hse/incidents' },
-      { key: 'severityRate', group: 'lagging', value: lag.severityRate, unit: '', target: null, status: 'neutral', note: { k: 'lostDays', n: lag.lostDays }, drill: '/hse/incidents' },
-      { key: 'nearMissRatio', group: 'lagging', value: nmRatio, unit: ' : 1', target: null, status: 'neutral', note: { k: 'nearMiss', n: nearMiss }, drill: '/hse/incidents?filter[type]=NEAR_MISS' },
-      { key: 'safeManHours', group: 'lagging', value: safe.manHours, unit: ' h', target: null, status: safe.lastLtiDate ? 'neutral' : 'green', note: safe.lastLtiDate ? { k: 'sinceLti', n: safe.days } : { k: 'noLti' }, drill: '/hse/incidents?filter[classification]=LTI' },
+      { key: 'ltifr', group: 'lagging', value: lag.ltifr, unit: '', target: T.ltifr, status: tone(lag.ltifr, T.ltifr, true), note: { k: 'lti', n: lag.lti }, drill: incidentDrill(q, w, { 'filter[classification][in]': 'LTI,FATALITY' }) },
+      { key: 'trir', group: 'lagging', value: lag.trir, unit: '', target: T.trir, status: tone(lag.trir, T.trir, true), note: { k: 'recordable', n: lag.recordable }, drill: incidentDrill(q, w, { 'filter[classification][in]': 'LTI,FATALITY,MEDICAL_TREATMENT' }) },
+      { key: 'severityRate', group: 'lagging', value: lag.severityRate, unit: '', target: null, status: 'neutral', note: { k: 'lostDays', n: lag.lostDays }, drill: incidentDrill(q, w) },
+      { key: 'nearMissRatio', group: 'lagging', value: nmRatio, unit: ' : 1', target: null, status: 'neutral', note: { k: 'nearMiss', n: nearMiss }, drill: incidentDrill(q, w, { 'filter[classification]': 'NEAR_MISS' }) },
+      { key: 'safeManHours', group: 'lagging', value: safe.manHours, unit: ' h', target: null, status: safe.lastLtiDate ? 'neutral' : 'green', note: safe.lastLtiDate ? { k: 'sinceLti', n: safe.days } : { k: 'noLti' }, drill: incidentDrill(q, null, { 'filter[classification][in]': 'LTI,FATALITY' }) },
       { key: 'manHours', group: 'lagging', value: lag.manHours, unit: ' h', target: null, status: 'neutral', note: { k: 'sites', n: sites.length }, drill: null },
       { key: 'talks', group: 'leading', value: lead.talks.pct, unit: '%', target: T.talks, status: tone(lead.talks.pct, T.talks, false), note: { k: 'talks', n: lead.talks.held, m: lead.talks.expected }, drill: '/hse/toolbox' },
       { key: 'observationClosure', group: 'leading', value: lead.observations.closurePct, unit: '%', target: T.obs, status: tone(lead.observations.closurePct, T.obs, false), note: { k: 'obs', n: lead.observations.raised, m: lead.observations.open }, drill: '/hse/observations' },
@@ -99,15 +106,15 @@ export function createKpiService({ db, base, flags, parts }) {
       { key: 'contractors', group: 'leading', value: lead.contractors?.average ?? null, unit: '', target: null, status: 'neutral', note: lead.contractors ? { k: 'contr', n: lead.contractors.low } : { k: 'na' }, drill: '/hse/contractor-scores' },
     ];
     const exceptions = [];
-    if (lag.ltifr != null && lag.ltifr > T.ltifr) exceptions.push({ key: 'ltifrOverTarget', count: 1, tone: tone(lag.ltifr, T.ltifr, true), drill: '/hse/incidents?filter[classification]=LTI' });
-    if (lag.openInvestigations) exceptions.push({ key: 'openInvestigations', count: lag.openInvestigations, tone: 'amber', drill: '/hse/incidents' });
+    if (lag.ltifr != null && lag.ltifr > T.ltifr) exceptions.push({ key: 'ltifrOverTarget', count: 1, tone: tone(lag.ltifr, T.ltifr, true), drill: incidentDrill(q, w, { 'filter[classification][in]': 'LTI,FATALITY' }) });
+    if (lag.openInvestigations) exceptions.push({ key: 'openInvestigations', count: lag.openInvestigations, tone: 'amber', drill: incidentDrill(q, w, { 'filter[state][in]': 'REPORTED,INVESTIGATING' }) });
     if (lead.observations.overdue) exceptions.push({ key: 'overdueObservations', count: lead.observations.overdue, tone: 'amber', drill: '/hse/observations' });
     if (lead.inspections.overdue) exceptions.push({ key: 'overdueInspections', count: lead.inspections.overdue, tone: 'amber', drill: '/hse/inspection-schedules' });
     if (lead.permits.expired) exceptions.push({ key: 'expiredPermits', count: lead.permits.expired, tone: 'red', drill: '/hse/permit-board' });
     if (lead.ppe.overdue) exceptions.push({ key: 'ppeDue', count: lead.ppe.overdue, tone: 'amber', drill: '/hse/ppe-register' });
     if (lead.induction?.notInducted) exceptions.push({ key: 'notInducted', count: lead.induction.notInducted, tone: 'red', drill: '/hse/compliance' });
     const pending = soft(() => workflowOf(db).listTasks(actor, { mine: 'assigned', limit: 200 }).rows.filter((t) => /^(HSE_|SCY_|CAMP_)/.test(String(t.instance?.docType ?? t.instance?.doc_type ?? ''))).length, 0);
-    return { can: { export: base.authz.hasAnywhere(actor, 'hse.dashboard.export'), report: base.authz.hasAnywhere(actor, 'hse.dashboard.report') }, filters: { projects: [...new Map(sites.map((x) => [x.pid, { id: x.pid, code: pcode(x.pid) }])).values()], sites: sites.map((x) => ({ id: x.id, code: x.code, name: x.name, projectId: x.pid })) }, period: { from: w.from, to: w.to, days: w.days }, projectId: q.projectId ? rid(q.projectId) : null, siteId: q.siteId ? rid(q.siteId) : null, rateBase: lag.rateBase, tiles, lagging: { ...lag, nearMissRatio: nmRatio, safe }, leading: lead, exceptions, pending, trend: trend(actor, q, w), sites: siteTable(actor, q, w, sites) };
+    return { can: { export: base.authz.hasAnywhere(actor, 'hse.dashboard.export'), report: base.authz.hasAnywhere(actor, 'hse.dashboard.report') }, filters: { projects: [...new Map(available.map((x) => [x.pid, { id: x.pid, code: pcode(x.pid) }])).values()], sites: available.map((x) => ({ id: x.id, code: x.code, name: x.name, projectId: x.pid })) }, period: { from: w.from, to: w.to, days: w.days }, projectId: q.projectId ? rid(q.projectId) : null, siteId: q.siteId ? rid(q.siteId) : null, rateBase: lag.rateBase, tiles, lagging: { ...lag, nearMissRatio: nmRatio, safe }, leading: lead, exceptions, pending, trend: trend(actor, q, w), sites: siteTable(actor, q, w, sites) };
   }
   /** The monthly report (FR-03): the figures of one month, the comparison of sites and the highlights, as a PDF. */
   function monthlyReport(actor, q = {}) {
