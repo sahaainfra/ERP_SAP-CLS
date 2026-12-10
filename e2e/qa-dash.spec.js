@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
 
@@ -46,7 +48,8 @@ async function seed(c, t) {
   const card = fill(db, 'qa_pour_cards', { company_id: c, org_project_id: A, org_site_id: site, element: 'Footing', grade: 'M25', fck_mpa: 25, status: 'APPROVED' }); const tk = (v, n) => fill(db, 'qa_pour_tickets', { company_id: c, pour_card_id: card, ticket_no: `T-${T}-${n}`, vendor_id: v, qty: 5000, delivered_at: new Date().toISOString() });
   const tx = tk(supX, 1); const ty = tk(supY, 2); const data = [[28, 29, 30, tx], [29, 30, 31, tx], [30, 31, 32, tx], [27, 28, 29, ty], [28, 29, 30, ty], [19, 20, 21, ty]];
   data.forEach(([a, b, d, tt], i) => { const sample = fill(db, 'qa_cube_samples', { company_id: c, doc_no: `CUBE/${T}/${i}`, pour_card_id: card, ticket_id: tt, cubes_count: 3, cast_date: iso(-40 + i), due_7: iso(-33 + i), due_28: iso(-12 + i), qr_code: `ERP:CUBE:${T}${i}` }); const m = (a + b + d) / 3; fill(db, 'qa_cube_results', { company_id: c, sample_id: sample, age_days: 28, strengths_json: JSON.stringify([a, b, d]), mean_e3: Math.round(m * 1000), min_e3: Math.min(a, b, d) * 1000, tested_on: iso(-10 + i), acceptance: m >= 22 ? 'PASS' : 'FAIL' }); });
-  db.close(); return { u: (k) => `${t}-${k}`, T, A };
+  const empty = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Empty', 'BUILDING', 'ACTIVE')").run(c, T + '-B').lastInsertRowid);
+  db.close(); return { u: (k) => `${t}-${k}`, T, A, empty };
 }
 test('Quality: dashboard KPIs and exceptions, control charts with limits and a flagged sample, ratings', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
@@ -58,5 +61,67 @@ test('Quality: dashboard KPIs and exceptions, control charts with limits and a f
   const qm = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/control-charts'); const q = qm.page; await expect(q.getByTestId('qa-control-charts')).toBeVisible(); await expect(q.getByTestId('cc-xbar')).toBeVisible(); await expect(q.getByTestId('cc-range')).toBeVisible(); await expect(q.getByTestId('cc-row')).toHaveCount(6); await expect(q.getByTestId('cc-summary')).toContainText('M25');
   await expect(q.locator('[data-testid="cc-row"][data-out="true"]')).toHaveCount(3); await expect(q.getByTestId('cc-row').last()).toHaveAttribute('data-out', 'true'); await noOverflow(q); await shot(q, '2-charts', info); await q.getByTestId('cc-supplier').selectOption({ index: 2 }); await expect(q.getByTestId('cc-row')).toHaveCount(3); await shot(q, '3-charts-supplier', info);
   await q.goto('/qa/ratings'); await expect(q.getByTestId('qa-ratings')).toBeVisible(); await expect(q.getByTestId('rt-row')).toHaveCount(1); await expect(q.getByTestId('rt-row')).toHaveAttribute('data-score', '90'); await q.getByTestId('rt-by-supplier').click(); await expect(q.getByTestId('rt-row')).toHaveCount(2); await expect(q.getByTestId('rt-row').first()).toContainText('Yash'); await noOverflow(q); await shot(q, '4-ratings', info);
+  async function download(page, id) {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId(id).click()]);
+    return readFile(await file.path(), 'utf8');
+  }
+  expect(await download(q, 'rt-export')).toContain('Yash Concrete');
+  await q.getByTestId('rt-project').selectOption(String(s.empty));
+  await expect(q.getByTestId('rt-row')).toHaveCount(0);
+  await q.goto('/qa/control-charts');
+  await q.getByTestId('cc-supplier').selectOption({ index: 2 });
+  await expect(q.getByTestId('cc-row')).toHaveCount(3);
+  const plotted = await q.getByTestId('cc-xbar').locator('circle title').allTextContents();
+  expect(plotted).toEqual(await q.getByTestId('cc-row').locator('td:nth-child(4)').allTextContents());
+  const chartExport = q.getByTestId('cc-export');
+  await chartExport.focus();
+  await expect(chartExport).toBeFocused();
+  expect((await chartExport.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await q.route('**/qa/dashboard/export?*', route => route.abort('internetdisconnected'));
+  await chartExport.click();
+  await expect(q.getByText('The file could not be downloaded.')).toBeVisible();
+  await q.unroute('**/qa/dashboard/export?*');
+  const chartCsv = await download(q, 'cc-export');
+  expect(chartCsv.trim().split(/\r?\n/)).toHaveLength(4);
+  for (const sample of await q.getByTestId('cc-row').locator('td:first-child').allTextContents()) expect(chartCsv).toContain(sample);
+  await q.getByTestId('cc-project').selectOption(String(s.empty));
+  await expect(q.getByTestId('cc-summary')).toHaveCount(0);
+  expect(await download(p, 'dash-export')).toContain('First-time IR approval,66.7');
+  expect((await download(p, 'dash-pdf')).slice(0, 5)).toBe('%PDF-');
+  await p.getByTestId('kpi-openNcr').getByRole('link').click();
+  await expect(p.getByTestId('list-count')).toHaveText('(1)');
+  await p.goto('/qa/dashboard?view=detail');
+  await p.route('**/qa/dashboard?*', route => route.abort('internetdisconnected'));
+  await p.getByTestId('dash-project').selectOption(String(s.empty));
+  await expect(p.getByTestId('error-state')).toBeVisible();
+  await expect(p.getByTestId('dash-project')).toHaveValue(String(s.empty));
+  await p.unroute('**/qa/dashboard?*');
+  await p.getByTestId('error-state').getByRole('button').click();
+  await expect(p.getByTestId('kpi-openNcr-value')).toHaveText('0');
+  await expect(p.getByTestId('kpi-firstTimeIr-value')).toHaveText('—');
+  const paths = ['/qa/dashboard', '/qa/control-charts', '/qa/ratings'];
+  const nav = await menu(q);
+  for (const path of paths) await expect(nav.locator('a[href="' + path + '"]')).toHaveCount(1);
+  const viewer = await open(browser, info, c, 'PD', 'viewer', '/qa/ratings');
+  await expect(viewer.page.getByTestId('rt-row')).toHaveCount(1);
+  await expect(viewer.page.getByTestId('rt-export')).toHaveCount(0);
+  const denied = await open(browser, info, c, 'QCE', 'inspector', '/qa/dashboard');
+  for (const path of paths) {
+    await denied.page.goto(path);
+    await expect(denied.page.getByTestId('no-permission')).toContainText('qa.dashboard.view');
+  }
+  const deniedMenu = await menu(denied.page);
+  for (const path of paths) await expect(deniedMenu.locator('a[href="' + path + '"]')).toHaveCount(0);
+  await q.goto('/qa/dashboard');
+  await expect(q.locator('[data-testid="overview-ov-qa"], [data-testid="qa-dashboard"]')).toBeVisible();
+  await noOverflow(q);
+  await shot(q, '5-dashboard-entry', info);
+  await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/ff.qa.p1807', {
+    scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify QA report rollout',
+  });
+  for (const path of paths) {
+    await q.goto(path);
+    await expect(q.getByTestId('flag-off')).toBeVisible();
+  }
   expect(errors, errors.join('\n')).toEqual([]);
 });

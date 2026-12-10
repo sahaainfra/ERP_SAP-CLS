@@ -645,6 +645,7 @@ export default {
   "cc.emptyTitle": "Not enough results to chart",
   "cc.emptyBody": "The chart needs at least two samples of the same number of cubes with 28-day results.",
   "rt.title": "Quality Ratings",
+  "rt.rowCount": "Rated entities: {n}",
   "rt.intro": "Each score is 100 less the points shown for what went wrong in the period; worst first.",
   "rt.by": "Rate by",
   "rt.subcontractor": "Subcontractors",

@@ -2,7 +2,7 @@ import { transaction } from '../../platform/db/index.js';
 import { publishEvent } from '../../platform/events/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -145,9 +145,22 @@ export function createInspectService({ db, base, flags }) {
   }
   const iview = (actor, r, detail = false) => { const t = db.prepare('SELECT code, name, version_no FROM qa_checklist_templates WHERE id = ?').get(r.template_id); const can = inFlow.can(actor, r); const o = { id: r.id, docNo: r.doc_no, template: t.name, templateCode: t.code, templateVersion: t.version_no, templateId: r.template_id, module: r.module, moduleLabel: MODULES_QA[r.module], projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, locationId: r.location_id, activityId: r.activity_id, waId: r.wa_id, itpStepCode: r.itp_step_code, plannedPointId: r.planned_point_id, entityType: r.entity_type, entityId: r.entity_id, subject: r.subject, inspectedBy: r.inspected_by, inspectedAt: r.inspected_at, lat: r.lat_e6 == null ? null : r.lat_e6 / 1e6, lng: r.lng_e6 == null ? null : r.lng_e6 / 1e6, result: r.result, resultLabel: r.result ? RESULTS[r.result] : null, scorePct: r.score_bp == null ? null : r.score_bp / 100, signatures: json(r.signatures_json, []), defects: json(r.defects_json, []), status: r.status, statusLabel: STATUS[r.status], workflowInstanceId: r.workflow_instance_id ?? null, version: r.version, requestedBy: r.requested_by, approvedBy: r.approved_by, can };
     if (detail) { const tt = db.prepare('SELECT * FROM qa_checklist_templates WHERE id = ?').get(r.template_id); Object.assign(o, inFlow.approveInfo(actor, r), { sections: json(tt.sections_json, []), answers: answersOf(r.id), cancelReason: r.cancel_reason }); } return o; };
+  const inspectionOptions = actor => ({ select: 'x.*', scopeSql: scopeOf(actor, 'qa.inspection.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ({ ...iview(actor, r), inspected: r.inspected_at }) });
   const inspections = {
     ...inFlow,
-    list(actor, query) { return runList(db, inspectionList, parseListRequest(inspectionList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'qa.inspection.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => iview(actor, r) }); },
+    list(actor, query) { return runList(db, inspectionList, parseListRequest(inspectionList, query), inspectionOptions(actor)); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.qa.p1801')) throw notFound('Quality management is not enabled for your company yet.');
+      gate(actor, 'qa.inspection.export', 'export inspections');
+      const options = inspectionOptions(actor);
+      return {
+        title: inspectionList.label, permission: 'qa.inspection.export',
+        columns: Object.entries(inspectionList.columns).map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, inspectionList, req, options),
+        rows: () => runList(db, inspectionList, req, { ...options, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
     get: (actor, id) => iview(actor, inFlow.row(actor, id), true),
     options(actor, q = {}) { gate(actor, 'qa.inspection.create', 'perform inspections'); const pr = db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'qa.inspection.create', p.id)); return { templates: templates.active(actor, q.module).map((t) => ({ id: t.id, code: t.code, name: t.name, module: t.module, versionNo: t.versionNo, sections: t.sections, scoring: t.scoring })), projects: pr, sites: db.prepare("SELECT s.id, s.code, s.name, s.org_project_id AS projectId FROM org_sites s WHERE s.company_id = ? AND s.deleted_at IS NULL ORDER BY s.code").all(actor.companyId), points: planned.list(actor, {}).filter((x) => x.status === 'PLANNED' || x.status === 'REQUESTED') }; },
     /** Creates the inspection with its answers in one call (the offline phone sends it so); photos are attached to it afterwards and linked to the answers. */
@@ -175,7 +188,10 @@ export function createInspectService({ db, base, flags }) {
       load: (actor, id) => { try { const d = inspections.get(actor, id); return { version: d.version, projectId: d.projectId, status: d.status, values: { subject: d.subject } }; } catch { return null; } },
       update: (actor, id, changes) => { const d = inspections.update(actor, id, changes); return { entityId: d.id, version: d.version }; } },
   };
-  function exportCsv(actor, /** @type {any} */ q = {}) { gate(actor, 'qa.inspection.export', 'export inspections'); const kind = q.kind ?? 'inspections'; let headers; let rows; let name; if (kind === 'itps') { gate(actor, 'qa.itp.export', 'export ITPs'); const l = itps.list(actor, { page: 1, pageSize: 100 }); headers = ['Code', 'Version', 'Title', 'Activity', 'Standard', 'Steps', 'Hold points', 'Status']; name = 'itps'; rows = l.data.map((r) => [r.code, r.versionNo, r.title, r.activityLabel, r.standardRef ?? '', r.stepCount, r.holdPoints, r.statusLabel]); } else { const l = inspections.list(actor, { page: 1, pageSize: 100 }); headers = ['Inspection', 'Checklist', 'Module', 'Project', 'Inspected', 'Result', 'Score %', 'Status']; name = 'inspections'; rows = l.data.map((r) => [r.docNo, `${r.template} v${r.templateVersion}`, r.moduleLabel, r.project, r.inspectedAt.slice(0, 16).replace('T', ' '), r.resultLabel ?? '', r.scorePct ?? '', r.statusLabel]); }
+  function exportCsv(actor, /** @type {any} */ q = {}) { gate(actor, 'qa.inspection.export', 'export inspections'); const kind = q.kind ?? 'inspections'; let headers; let rows; let name; if (kind === 'itps') { gate(actor, 'qa.itp.export', 'export ITPs'); const l = itps.list(actor, { page: 1, pageSize: 100 }); headers = ['Code', 'Version', 'Title', 'Activity', 'Standard', 'Steps', 'Hold points', 'Status']; name = 'itps'; rows = l.data.map((r) => [r.code, r.versionNo, r.title, r.activityLabel, r.standardRef ?? '', r.stepCount, r.holdPoints, r.statusLabel]); } else {
+      const req = parseListRequest(inspectionList, q, { extra: ['kind'] });
+      const records = inspections.exportSource(actor, req).rows();
+      headers = ['Inspection', 'Checklist', 'Module', 'Project', 'Inspected', 'Result', 'Score %', 'Status']; name = 'inspections'; rows = records.map((r) => [r.docNo, `${r.template} v${r.templateVersion}`, r.moduleLabel, r.project, r.inspectedAt.slice(0, 16).replace('T', ' '), r.resultLabel ?? '', r.scorePct ?? '', r.statusLabel]); }
     audit(actor, 'qa_inspections', 0, 'export', actor.companyId, { reason: `${kind} ${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `${name}-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
   return { plans, itps, templates, inspections, planned, lookupProjects, exportCsv, evaluate, flows: { plan: planFlow, itp: itpFlow, template: tplFlow, inspection: inFlow }, OWNER, APPROVER };
 }

@@ -104,7 +104,7 @@ export const qa = {
     const dsh = createDashService({ db, base, flags, tests: tsv, pour: pov });
     const ctx = { svc, base, flags, deciders, irs, tsv, ncv, pov, sgv, dsh, parts: { dash: (r, h) => dashRoutes(r, dsh, h), snag: (r, h) => snagRoutes(r, sgv, h), pour: (r, h) => pourRoutes(r, pov, h), ncr: (r, h) => ncrRoutes(r, ncv, h), ir: (r, h) => irRoutes(r, irs, h), tests: (r, h) => testRoutes(r, tsv, h) } }; for (const [, make] of qa.parts) make(db, ctx);
     services.set(db, ctx);
-    listExports.register('qa.inspections', { source: (actor, req) => { base.need(actor, 'qa.inspection.export', 'export inspections'); return svc.inspections.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('qa.inspections', { source: (actor, req) => svc.inspections.exportSource(actor, req), hidden: () => [] });
     listExports.register('qa.inspection_requests', { source: (actor, req) => { base.need(actor, 'qa.inspection_request.export', 'export inspection requests'); return irs.requests.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('qa.test_requests', { source: (actor, req) => { base.need(actor, 'qa.test_request.export', 'export test requests'); return tsv.requests.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('qa.ncrs', { source: (actor, req) => { base.need(actor, 'qa.ncr.export', 'export NCRs'); return ncv.ncrs.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
