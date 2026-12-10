@@ -41,7 +41,8 @@ async function seed(c, t) {
   const T = t.toUpperCase(); const A = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-A`, 'Tower A').lastInsertRowid);
   const site = Number(db.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name, status) VALUES (?, ?, ?, 'Site 1', 'ACTIVE')").run(c, A, `${T}-S1`).lastInsertRowid);
   const sch = fill(db, 'plan_schedules', { company_id: c, org_project_id: A, status: 'APPROVED', doc_no: `SCH/${T}` }); const act = fill(db, 'plan_activities', { company_id: c, schedule_id: sch, code: `${T}-1`, name: 'Footing concrete', duration_days: 5 });
-  db.close(); return { u: (k) => `${t}-${k}`, T, A, site, act };
+  const B = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-B`, 'Empty project').lastInsertRowid);
+  db.close(); return { u: (k) => `${t}-${k}`, T, A, B, site, act };
 }
 const wfAct = async (request, c, role, user, instanceId, action = 'approve') => { const tasks = (await (await request.get('/api/v1/workflow/tasks?mine=assigned', { headers: H(role, c, user) })).json()).data.rows; const task = tasks.find((x) => x.instance.id === instanceId); expect(task, `${user} has the task`).toBeTruthy(); await api(request, c, role, user, 'post', `/workflow/tasks/${task.id}/act`, { action }); };
 const decide = async (browser, info, c, role, user, url) => { const a = await open(browser, info, c, role, user, url); await expect(a.page.getByTestId('qa-decide')).toBeVisible(); await a.page.getByTestId('qa-approve').click(); await expect(a.page.getByTestId('qa-note')).toBeVisible(); await a.context.close(); };
@@ -61,7 +62,35 @@ test('Quality: pour card with approved inspections, pour and cubes, a failing re
   await qe.page.getByTestId('cube-age').selectOption('28'); await qe.page.getByTestId('cube-strengths').fill('19 20 21'); await qe.page.getByTestId('cube-save').click(); await expect(qe.page.locator('[data-testid="cube-result"][data-acceptance="FAIL"]')).toHaveCount(1); await noOverflow(qe.page); await shot(qe.page, '4-cube', info);
   await qe.page.getByTestId('cube-raise-ncr').click(); await expect(qe.page.getByTestId('qa-ncr-object')).toBeVisible();
   await qe.page.goto('/qa/concrete-acceptance'); await expect(qe.page.getByTestId('qa-acceptance')).toBeVisible(); await expect(qe.page.getByTestId('ca-group')).toHaveCount(1); await noOverflow(qe.page); await shot(qe.page, '5-acceptance', info);
-  await qe.page.goto('/qa/concrete-traceability'); await qe.page.getByTestId('ct-q').fill('B-501'); await qe.page.getByTestId('ct-go').click(); await expect(qe.page.getByTestId('ct-pour')).toHaveCount(1); await expect(qe.page.getByTestId('ct-ticket').first()).toContainText('RJ14-3333'); await noOverflow(qe.page); await shot(qe.page, '6-trace', info);
+  const acceptance = qe.page;
+  await acceptance.getByTestId('ca-project').selectOption(String(s.B));
+  await expect(acceptance.getByTestId('ca-group')).toHaveCount(0);
+  await expect(acceptance.getByTestId('ca-export')).toBeVisible();
+  const [emptyCsv] = await Promise.all([acceptance.waitForEvent('download'), acceptance.getByTestId('ca-export').click()]);
+  expect((await readFile(await emptyCsv.path(), 'utf8')).trim().split(/\r?\n/)).toHaveLength(1);
+  await acceptance.getByTestId('ca-project').selectOption(String(s.A));
+  await expect(acceptance.getByTestId('ca-group')).toHaveCount(1);
+  const [csv] = await Promise.all([acceptance.waitForEvent('download'), acceptance.getByTestId('ca-export').click()]);
+  expect(await readFile(await csv.path(), 'utf8')).toContain(s.T + '-A');
+  const nav = await menu(acceptance);
+  await expect(nav.locator('a[href="/qa/concrete-acceptance"], a[href="/qa/concrete-traceability"]')).toHaveCount(2);
+  await qe.page.goto('/qa/concrete-traceability');
+  await qe.page.getByTestId('ct-go').click();
+  await expect(qe.page.getByTestId('error-summary')).toBeFocused();
+  await qe.page.getByTestId('ct-q').fill('unknown-batch-fixture');
+  await qe.page.getByTestId('ct-go').click();
+  await expect(qe.page.getByTestId('empty-state')).toBeVisible();
+ await qe.page.getByTestId('ct-q').fill('B-501'); await qe.page.getByTestId('ct-go').click(); await expect(qe.page.getByTestId('ct-pour')).toHaveCount(1); await expect(qe.page.getByTestId('ct-ticket').first()).toContainText('RJ14-3333'); await noOverflow(qe.page); await shot(qe.page, '6-trace', info);
+  await qe.page.getByTestId('ct-sample').first().getByRole('link').click();
+  await qe.page.goBack();
+  await expect(qe.page.getByTestId('ct-q')).toHaveValue('B-501');
+  await expect(qe.page.getByTestId('ct-pour')).toHaveCount(1);
+  for (const path of ['/qa/concrete-acceptance', '/qa/concrete-traceability']) {
+    const blocked = await open(browser, info, c, 'CFO', 'denied', path);
+    await expect(blocked.page.getByTestId('no-permission')).toContainText('qa.pour_card.view');
+    await expect((await menu(blocked.page)).locator(`a[href="${path}"]`)).toHaveCount(0);
+    await blocked.context.close();
+  }
   await p.goto('/qa/pour-cards'); await expect(p.getByTestId('qa-pours')).toBeVisible(); expect(errors, errors.join('\n')).toEqual([]);
   const pourNumber = (await api(request, c, 'QCMGR', s.u('qm'), 'get', '/qa/pour-cards/' + new URL(url, 'http://localhost').searchParams.get('id'))).docNo;
   const reviewer = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/pour-cards');

@@ -10,7 +10,11 @@ export function snagRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequir
   r.get('/snag-report/pdf', (req, res) => file(res, svc.unitPdf(req.actor, parseUnitReportQ(req.query))));
   r.get(`${p}/options`, (req, res) => ok(res, snags.options(req.actor, req.query.projectId ? { projectId: Number(req.query.projectId) } : {})));
   r.get(`${p}/plans`, (req, res) => ok(res, snags.plans(req.actor, parsePlansQ(req.query).projectId)));
-  r.get(`${p}/export`, (req, res) => file(res, svc.exportCsv(req.actor)));
+  r.get(`${p}/export`, (req, res) => {
+    const csv = svc.exportCsv(req.actor, req.query);
+    res.set('x-export-rows', String(csv.rows));
+    file(res, csv);
+  });
   r.get(p, (req, res) => res.json(snags.list(req.actor, req.query)));
   r.post(p, idempotentRequired, (req, res) => ok(res, snags.create(req.actor, parseSnagCreate(req.body)), 201));
   r.post(`${p}/bulk`, idempotentRequired, (req, res) => ok(res, snags.bulk(req.actor, parseSnagBulk(req.body)), 201));

@@ -1,5 +1,9 @@
 // English text of the area `qa` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "walk.reattach": "Choose {name} again to attach it to this snag.",
+  "ca.scope": "{scope} · Results as of {date} (IST)",
+  "walk.descriptionNeeded": "Describe the defect in at least three characters.",
+  "walk.dueInvalid": "Choose today or a future due date.",
   "report.reconnect": "Reconnect to refresh this report.",
   "nca.scope": "{project} · All raised dates · Ageing as of {date} (IST)",
   "ira.scope": "{project} · All requests through {date} (IST)",
