@@ -1,0 +1,7 @@
+:is([data-testid="hse-library"], [data-testid="hse-toolbox"], [data-testid="hse-talk-object"]) :is(button, summary, select, input:not([type=checkbox]), a) {
+  min-block-size: 44px;
+}
+:is([data-testid="hse-library"], [data-testid="hse-toolbox"], [data-testid="hse-talk-object"]) a {
+  display: inline-flex;
+  align-items: center;
+}
