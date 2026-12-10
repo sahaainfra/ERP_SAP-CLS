@@ -8,6 +8,10 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, qa } from './api.js';
+import TestExport from './TestExport.jsx';
+import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
+import './qa-test-pages.css';
+import './itp.css';
 import { useRecord, useRunner } from './QaParts.jsx';
 import { PlanPins } from './SnagParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -38,11 +42,14 @@ function Snag({ id }) {
 }
 export default function SnagsPage() {
   const t = useT('qa'); usePageTitle(t('snag.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="sn-h"><Snag id={id} /></section>;
+  if (id) return <section aria-labelledby="sn-h"><Snag key={id} id={id} /></section>;
   return (
-    <section aria-labelledby="snl-h" data-testid="qa-snags"><PageHeader id="snl-h" title={t('snag.title')} subtitle={t('snag.intro')} />
-      <div className="actions-row no-print"><Link to="/qa/snag-walk">{t('walk.title')}</Link><Link to="/qa/snag-status">{t('ss.title')}</Link><Link to="/qa/snag-report">{t('sr.title')}</Link><button type="button" className="btn" onClick={() => qa.exportFile('/snags/export', 'snags.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="snag-export">{t('export')}</button></div>
-      <ListReport listCode="qa.snags" endpoint="/qa/snags" title={t('snag.title')} session={session.data} rowHref={(r) => `/qa/snags?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/snags?id=${r.id}`)} cardFields={['docNo', 'area', 'punch', 'status']} statusKey="status" dateKey="due" empty={{ title: t('snag.emptyTitle'), text: t('snag.emptyBody') }} />
+    <section className="qa-test-page snag-register" aria-labelledby="snl-h" data-testid="qa-snags"><PageHeader id="snl-h" title={t('snag.title')} subtitle={t('snag.intro')} />
+      <div className="actions-row no-print">{session.data?.permissions.includes('qa.snag.create') && <Link to="/qa/snag-walk">{t('walk.title')}</Link>}<Link to="/qa/snag-status">{t('ss.title')}</Link><Link to="/qa/snag-report">{t('sr.title')}</Link>{session.data?.permissions.includes('qa.snag.export') && <TestExport path={() => {
+        const search = window.location.search;
+        return '/snags/export?' + toQuery({ ...listFromSearch(search), filters: filtersFromSearch(search) });
+      }} filename="snags.csv" testId="snag-export" />}</div>
+      <ListReport address exportFormats={['csv']} exportPermission="qa.snag.export" listCode="qa.snags" endpoint="/qa/snags" title={t('snag.title')} session={session.data} rowHref={(r) => `/qa/snags?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/snags?id=${r.id}`)} cardFields={['docNo', 'area', 'punch', 'status']} statusKey="status" dateKey="due" empty={{ title: t('snag.emptyTitle'), text: t('snag.emptyBody') }} />
     </section>
   );
 }

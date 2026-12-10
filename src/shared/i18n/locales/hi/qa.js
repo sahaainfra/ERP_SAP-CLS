@@ -1,5 +1,9 @@
 // हिन्दी पाठ of the area "qa" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "walk.reattach": "इस दोष के साथ संलग्न करने के लिए {name} फिर से चुनें।",
+  "ca.scope": "{scope} · {date} (IST) तक के परिणाम",
+  "walk.descriptionNeeded": "दोष का वर्णन कम से कम तीन अक्षरों में करें।",
+  "walk.dueInvalid": "आज या बाद की नियत तारीख चुनें।",
   "report.reconnect": "रिपोर्ट को ताज़ा करने के लिए दोबारा कनेक्ट करें।",
   "nca.scope": "{project} · दर्ज करने की सभी तिथियाँ · {date} (IST) तक की आयु",
   "ira.scope": "{project} · {date} (IST) तक के सभी अनुरोध",

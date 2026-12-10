@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -40,13 +42,105 @@ test('Quality: snag walk with plan pins, rectification with an after-photograph,
   test.setTimeout(240_000);
   const t = `s${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(c, t);
   const qe = await open(browser, info, c, 'QCE', s.u('qe'), '/qa/snag-walk'); const p = qe.page; const errors = watch(p);
-  await expect(p.getByTestId('qa-snag-walk')).toBeVisible(); await p.getByTestId('walk-project').selectOption(String(s.A)); await p.getByTestId('walk-location').selectOption(String(s.room)); await p.getByTestId('walk-unit').fill('Flat 402 / Bedroom 1'); await p.getByTestId('walk-due').fill(iso(7));
-  await p.getByTestId('snag-plan').click({ position: { x: 120, y: 90 } }); await expect(p.getByTestId('plan-draft')).toHaveCount(1); await p.getByTestId('walk-class').selectOption('A'); await p.getByTestId('walk-description').fill('Socket cover missing on the east wall'); await p.getByTestId('walk-photo').setInputFiles({ name: 'before.jpg', mimeType: 'image/jpeg', buffer: JPEG }); await noOverflow(p); await shot(p, '1-walk', info); await p.getByTestId('walk-save').click(); await expect(p.getByTestId('walk-done-row')).toHaveCount(1);
+  await expect(p.getByTestId('qa-snag-walk')).toBeVisible(); await expect(p.getByTestId('draft-banner')).toHaveCount(0);
+  await p.getByTestId('walk-save').click();
+  await expect(p.getByTestId('error-summary')).toBeFocused();
+  await p.getByTestId('error-summary').getByRole('link').first().click();
+  await expect(p.getByTestId('walk-project')).toBeFocused();
+  await p.getByTestId('walk-project').selectOption(String(s.A)); await p.getByTestId('walk-location').selectOption(String(s.room)); await p.getByTestId('walk-unit').fill('Flat 402 / Bedroom 1'); await p.getByTestId('walk-due').fill(iso(7));
+  await p.getByTestId('snag-plan').click({ position: { x: 120, y: 90 } }); await expect(p.getByTestId('plan-draft')).toHaveCount(1); await p.getByTestId('walk-class').selectOption('A'); await p.getByTestId('walk-description').fill('Socket cover missing on the east wall'); await p.getByTestId('walk-photo').setInputFiles({ name: 'before.jpg', mimeType: 'image/jpeg', buffer: JPEG }); await noOverflow(p); await shot(p, '1-walk', info);
+  const photoKeys = [];
+  await p.route('**/api/v1/qa/snags/*/photos', async route => {
+    photoKeys.push(route.request().headers()['idempotency-key']);
+    if (photoKeys.length > 1) return route.continue();
+    const response = await route.fetch();
+    expect(response.ok()).toBeTruthy();
+    await route.abort('internetdisconnected');
+  });
+  await p.getByTestId('walk-save').click();
+  await expect(p.getByTestId('error-summary')).toBeFocused();
+  await expect(p.getByTestId('walk-description')).toHaveValue('Socket cover missing on the east wall');
+  await p.getByTestId('walk-save').click(); await expect(p.getByTestId('walk-done-row')).toHaveCount(1);
+  expect(photoKeys).toHaveLength(2);
+  expect(photoKeys[1]).toBe(photoKeys[0]);
   await p.getByTestId('snag-plan').click({ position: { x: 200, y: 140 } }); await p.getByTestId('walk-description').fill('Paint touch-up behind the door'); await p.getByTestId('walk-class').selectOption('C'); await p.getByTestId('walk-save').click(); await expect(p.getByTestId('walk-done-row')).toHaveCount(2); await expect(p.getByTestId('plan-pin')).toHaveCount(2); await noOverflow(p); await shot(p, '2-walk-done', info);
   await p.getByTestId('walk-done-row').first().getByRole('link').click(); await expect(p.getByTestId('qa-snag-object')).toHaveAttribute('data-status', 'OPEN'); await expect(p.getByTestId('plan-pin')).toHaveCount(1); const url = p.url().replace(/^https?:\/\/[^/]+/, '');
   const se = await open(browser, info, c, 'SE', s.u('se'), url); await expect(se.page.getByTestId('qa-snag-object')).toBeVisible(); await expect(se.page.getByTestId('sn-rectify-go')).toBeDisabled(); await se.page.getByTestId('sn-after').setInputFiles({ name: 'after.jpg', mimeType: 'image/jpeg', buffer: Buffer.concat([JPEG, Buffer.from('after')]) }); await expect(se.page.getByTestId('sn-rectify-go')).toBeEnabled(); await se.page.getByTestId('sn-rectify-go').click(); await expect(se.page.getByTestId('qa-snag-object')).toHaveAttribute('data-status', 'RECTIFIED'); await noOverflow(se.page); await shot(se.page, '3-rectified', info);
   await p.reload(); await expect(p.getByTestId('sn-close')).toBeVisible(); await p.getByTestId('sn-close').click(); await expect(p.getByTestId('qa-snag-object')).toHaveAttribute('data-status', 'CLOSED'); await expect(p.getByTestId('sn-closed-view')).toBeVisible(); await noOverflow(p); await shot(p, '4-closed', info);
   const pm = await open(browser, info, c, 'PM', s.u('pm'), '/qa/snag-status'); await expect(pm.page.getByTestId('qa-snag-status')).toBeVisible(); await expect(pm.page.getByTestId('ss-area-row')).toHaveCount(1); await expect(pm.page.getByTestId('ss-total')).toContainText('2'); await noOverflow(pm.page); await shot(pm.page, '5-status', info);
   await pm.page.goto('/qa/snag-report'); await pm.page.getByTestId('sr-project').selectOption(String(s.A)); await pm.page.getByTestId('sr-location').selectOption(String(s.flat)); await expect(pm.page.getByTestId('sr-row')).toHaveCount(2); await noOverflow(pm.page); await shot(pm.page, '6-report', info); const dl = pm.page.waitForEvent('download'); await pm.page.getByTestId('sr-pdf').click(); expect((await dl).suggestedFilename()).toMatch(/\.pdf$/);
-  await p.goto('/qa/snags'); await expect(p.getByTestId('qa-snags')).toBeVisible(); expect(errors, errors.join('\n')).toEqual([]);
+  await p.goto('/qa/snags'); await expect(p.getByTestId('qa-snags')).toBeVisible(); await expect(p.locator('a[href*="/qa/snags?id="]').first()).toBeVisible(); await shot(p, '7-register', info);
+  const list = p.getByTestId('list-qa.snags');
+  await expect(list.getByTestId('list-count')).toHaveText('(2)');
+  const search = list.getByRole('searchbox');
+  await search.fill('missing-snag-fixture');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill('Socket cover');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  const link = list.locator(`a[href="${url}"]`);
+  const snagId = new URL(url, p.url()).searchParams.get('id');
+  const record = await api(request, c, 'QCE', s.u('qe'), 'get', '/qa/snags/' + snagId);
+  expect(record.beforePhotos).toHaveLength(1);
+  await link.click();
+  await expect(p.getByTestId('qa-snag-object')).toHaveAttribute('data-status', 'CLOSED');
+  await p.goBack();
+  await expect(search).toHaveValue('Socket cover');
+  const [csv] = await Promise.all([p.waitForEvent('download'), p.getByTestId('snag-export').click()]);
+  const rows = (await readFile(await csv.path(), 'utf8')).trim().split(/\r?\n/);
+  expect(rows).toHaveLength(2);
+  expect(rows[1].split(',')[0]).toBe(record.docNo);
+  await list.getByTestId('export-menu').locator('summary').click();
+  await Promise.all([p.waitForEvent('download'), list.getByRole('button', { name: 'CSV', exact: true }).click()]);
+  await expect(list.getByTestId('list-notice')).toContainText('Exported 1 rows');
+  const nav = await menu(p);
+  await expect(nav.locator('a[href="/qa/snags"], a[href="/qa/snag-walk"]')).toHaveCount(2);
+  await pm.page.goto('/qa/snag-walk');
+  await expect(pm.page.getByTestId('no-permission')).toContainText('qa.snag.create');
+  const denied = await open(browser, info, c, 'CFO', 'denied', '/qa/snags');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.snag.view');
+  await expect((await menu(denied.page)).locator('a[href="/qa/snags"], a[href="/qa/snag-walk"]')).toHaveCount(0);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('A snag walk offers the inspector their saved draft before creating a record', async ({ browser, request }, info) => {
+  const tag = 'dr' + Date.now().toString(36).slice(-5);
+  const c = await company(request, tag.toUpperCase());
+  const s = await seed(c, tag);
+  const user = s.u('qe');
+  const route = '/qa/snag-walk';
+  const draftPath = '/ui/drafts/qa.snag_walk';
+  const first = await open(browser, info, c, 'QCE', user, route);
+  const description = 'Inspect the west wall finish';
+  await first.page.getByTestId('walk-project').selectOption(String(s.A));
+  await first.page.getByTestId('walk-location').selectOption(String(s.room));
+  await first.page.getByTestId('walk-description').fill(description);
+  await first.page.getByTestId('walk-photo').setInputFiles({ name: 'draft-before.jpg', mimeType: 'image/jpeg', buffer: JPEG });
+  await first.page.getByTestId('walk-description').focus();
+  await first.page.getByTestId('walk-description').blur();
+  await expect.poll(async () => (await api(request, c, 'QCE', user, 'get', draftPath))?.payload?.f?.description).toBe(description);
+  await first.context.close();
+  const second = await open(browser, info, c, 'QCE', user, route);
+  const page = second.page;
+  await expect(page.getByTestId('draft-banner')).toBeVisible();
+  await expect(page.getByTestId('walk-description')).toHaveValue('');
+  await page.getByTestId('draft-banner').getByRole('button').first().click();
+  await expect(page.getByTestId('walk-location')).toHaveValue(String(s.room));
+  await expect(page.getByTestId('walk-description')).toHaveValue(description);
+  await expect(page.getByText(/draft-before\.jpg/)).toBeVisible();
+  await page.getByTestId('walk-photo').setInputFiles({ name: 'draft-before.jpg', mimeType: 'image/jpeg', buffer: JPEG });
+  await page.getByTestId('walk-save').click();
+  await expect(page.getByTestId('walk-done-row')).toHaveCount(1);
+  await expect.poll(() => api(request, c, 'QCE', user, 'get', draftPath)).toBeNull();
+  for (const flag of ['ff.qa.p1805', 'ff.qa.p1806']) {
+    await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/' + flag, {
+      scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify QA route availability',
+    });
+  }
+  const paths = ['/qa/concrete-acceptance', '/qa/concrete-traceability', '/qa/snag-walk', '/qa/snags'];
+  for (const path of paths) {
+    await page.goto(path);
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+  }
+  const nav = await menu(page);
+  for (const path of paths) await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0);
 });

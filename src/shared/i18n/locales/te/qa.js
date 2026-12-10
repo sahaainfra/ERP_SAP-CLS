@@ -1,5 +1,9 @@
 // తెలుగు పాఠం of the area "qa" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "walk.reattach": "ఈ లోపానికి జోడించడానికి {name} మళ్లీ ఎంచుకోండి.",
+  "ca.scope": "{scope} · {date} (IST) నాటి ఫలితాలు",
+  "walk.descriptionNeeded": "లోపాన్ని కనీసం మూడు అక్షరాలతో వివరించండి.",
+  "walk.dueInvalid": "గడువు తేదీ ఈ రోజు లేదా తర్వాత ఉండాలి.",
   "report.reconnect": "నివేదికను తాజాపరచడానికి మళ్లీ కనెక్ట్ చేయండి.",
   "nca.scope": "{project} · నమోదు చేసిన అన్ని తేదీలు · {date} (IST) నాటికి వయస్సు",
   "ira.scope": "{project} · {date} (IST) వరకు అన్ని అభ్యర్థనలు",

@@ -119,13 +119,14 @@ test('project-limited QA costs and concrete exports stay inside the extra grant'
   for (const [project, code, cost] of [[r.A, 'SCOPE-A', 12000], [r.B, 'SCOPE-B', 45000]]) {
     db.prepare("INSERT INTO qa_ncrs (company_id, doc_no, org_project_id, severity, description, rectification_cost) VALUES (1, ?, ?, 'MAJOR', 'Synthetic defect', ?)").run(code, project, cost);
     const pour = db.prepare("INSERT INTO qa_pour_cards (company_id, doc_no, org_project_id, element, grade, fck_mpa) VALUES (1, ?, ?, 'Column', 'M25', 25)").run(code, project);
-    db.prepare("INSERT INTO qa_cube_samples (company_id, doc_no, pour_card_id, cubes_count, cast_date, due_7, due_28, qr_code) VALUES (1, ?, ?, 6, '2026-04-01', '2026-04-08', '2026-04-29', ?)").run(code, pour.lastInsertRowid, code);
+    const sample = db.prepare("INSERT INTO qa_cube_samples (company_id, doc_no, pour_card_id, cubes_count, cast_date, due_7, due_28, qr_code) VALUES (1, ?, ?, 6, '2026-04-01', '2026-04-08', '2026-04-29', ?)").run(code, pour.lastInsertRowid, code);
+    db.prepare("INSERT INTO qa_cube_results (company_id, sample_id, age_days, strengths_json, mean_e3, min_e3, tested_on, acceptance) VALUES (1, ?, 28, '[30,30,30]', 30000, 30000, '2026-04-29', 'PASS')").run(sample.lastInsertRowid);
   }
   const { ncv, pov } = qaOf(db);
   const report = ncv.analysis(actor);
   assert.equal(report.total, 2);
   assert.equal(report.rectificationCost, 120);
-  for (const kind of ['cards', 'cubes']) {
+  for (const kind of ['cards', 'cubes', 'acceptance']) {
     const csv = pov.exportCsv(actor, { kind }).buffer.toString('utf8');
     assert.match(csv, /SCOPE-A/);
     assert.doesNotMatch(csv, /SCOPE-B/);

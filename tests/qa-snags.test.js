@@ -44,4 +44,10 @@ test('FR-02 FR-04 FR-05 a walk records many snags at once; status by area and pa
   r.d.prepare("UPDATE qa_snags SET due_date = ? WHERE id = ?").run(plus(-2), ids[2]); assert.equal((await r.call(U.pm, 'GET', `/snag-status?projectId=${r.A}`)).json.data.overdue, 1); const { qaOf } = await import('../src/server/modules/qa/index.js'); assert.equal(qaOf(r.d).sgv.sweep(1).told, 1);
   const rep = (await r.call(U.pm, 'GET', `/snag-report?locationId=${w.flat}`)).json.data; assert.deepEqual([rep.total, rep.open, rep.closed], [3, 2, 1], 'the unit holds the snags of its rooms'); const pdf = await r.api.raw('GET', `/api/v1/qa/snag-report/pdf?locationId=${w.flat}`, { ...U.pm }); assert.equal(pdf.status, 200); assert.match(String(pdf.headers.get?.('content-type') ?? pdf.headers['content-type']), /pdf/);
   const csv = await r.api.raw('GET', '/api/v1/qa/snags/export', { ...U.qcm }); assert.equal(csv.status, 200); assert.match(csv.buffer.toString('utf8'), /SNG/); assert.equal((await r.call(U.qce, 'GET', '/snags?filter[punch]=A')).json.data.length, 1);
+  const selected = await r.api.raw('GET', `/api/v1/qa/snags/export?ids=${ids[1]},${ids[2]}&filter[punch]=A`, { ...U.qcm });
+  assert.equal(selected.status, 200);
+  const exported = selected.buffer.toString('utf8').trim().split(/\r?\n/);
+  assert.equal(exported.length, 2);
+  assert.ok(exported[1].includes(walk.json.data.created[1].docNo));
+  assert.equal((await r.api.raw('GET', '/api/v1/qa/snags/export', { ...U.se })).status, 403);
 });
