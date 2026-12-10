@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
+import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
+import { ErrorState } from '../../platform/feedback/states.jsx';
+import TestExport from './TestExport.jsx';
+import './qa-test-pages.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { authHeaders } from '../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
@@ -32,7 +36,7 @@ function Ncr({ id }) {
         {x.can.raise && <button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => act('raise', {}, t('ncr.raised'))} data-testid="ncr-raise">{t('ncr.raise')}</button>}
         {x.can.requestClosure && <button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => act('request-closure', {}, t('ncr.closureSent'))} data-testid="ncr-closure">{t('ncr.requestClosure')}</button>}
         {x.can.requestConcession && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('ncr.concessionWhy')); if (r) act('request-concession', { reason: r }, t('ncr.concessionSent')); }} data-testid="ncr-concession">{t('ncr.requestConcession')}</button>}
-        {x.can.edit && <label className="btn" style={{ minHeight: 'var(--erp-target-min)' }}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" hidden onChange={photo} disabled={busy} data-testid="ncr-photo" /></label>}</>} />
+        {x.can.edit && <label className="btn" style={{ minHeight: 'var(--erp-target-min)' }}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" onChange={photo} disabled={busy} data-testid="ncr-photo" /></label>}</>} />
       {x.concessionStatus !== 'NONE' && <p data-testid="ncr-concession-status">{t('ncr.concession')}: {t(`conc.${x.concessionStatus}`)}{x.concessionReason ? ` · ${x.concessionReason}` : ''}</p>}
       {x.can.edit && f && (
         <div className="mdm-panel no-print" data-testid="ncr-edit"><h2>{t('ncr.details')}</h2><div className="form-grid">
@@ -45,13 +49,14 @@ function Ncr({ id }) {
       {!x.can.edit && x.rootCause.text && <p data-testid="ncr-rootcause-view">{t('ncr.rootCause')}: {x.rootCause.text}{(x.rootCause.whys ?? []).length ? ` (${x.rootCause.whys.join(' > ')})` : ''}</p>}
       <div className="table-scroll"><table className="data-table" data-testid="ncr-capa"><caption>{t('ncr.capa')}</caption><thead><tr><th>{t('tpl.type')}</th><th>{t('ncr.action')}</th><th>{t('ncr.owner')}</th><th>{t('ncr.due')}</th><th>{t('tc.status')}</th><th /></tr></thead>
         <tbody>{x.capa.length === 0 ? <tr><td colSpan={6}>{t('ncr.noCapa')}</td></tr> : x.capa.map((c) => <tr key={c.id} data-testid="ncr-capa-row" data-status={c.status} data-overdue={String(c.overdue)}><td>{t(`capa.${c.type}`)}</td><td>{c.description}</td><td>{c.owner}</td><td>{fmtDate(c.dueDate)}{c.overdue ? ` · ${t('ir.overdue')}` : ''}</td><td>{t(`capas.${c.status}`)}</td>
-          <td>{c.status === 'OPEN' && ['OPEN', 'RECTIFIED'].includes(x.status) && <label className="btn">{t('ncr.complete')}<input type="file" hidden onChange={upload(c.id)} disabled={busy} data-testid="ncr-capa-complete" /></label>}{c.status === 'OPEN' && ['OPEN', 'RECTIFIED'].includes(x.status) && <button type="button" className="btn" disabled={busy} onClick={() => act(`capa/${c.id}/complete`, { note: t('ncr.doneNote') }, t('ncr.capaDone'))} data-testid="ncr-capa-done">{t('ncr.markDone')}</button>}</td></tr>)}</tbody></table></div>
+          <td>{c.canComplete && ['OPEN', 'RECTIFIED'].includes(x.status) && <label className="btn">{t('ncr.complete')}<input type="file" onChange={upload(c.id)} disabled={busy} data-testid="ncr-capa-complete" /></label>}{c.canComplete && ['OPEN', 'RECTIFIED'].includes(x.status) && <button type="button" className="btn" disabled={busy} onClick={() => act(`capa/${c.id}/complete`, { note: t('ncr.doneNote') }, t('ncr.capaDone'))} data-testid="ncr-capa-done">{t('ncr.markDone')}</button>}</td></tr>)}</tbody></table></div>
       {x.can.edit && <div className="mdm-panel no-print" data-testid="ncr-capa-add"><h2>{t('ncr.addAction')}</h2><div className="form-grid"><Field label={t('tpl.type')} name="type" error={error}><select value={capa.type} onChange={(e) => setCapa({ ...capa, type: e.target.value })} style={sel}><option value="CORRECTIVE">{t('capa.CORRECTIVE')}</option><option value="PREVENTIVE">{t('capa.PREVENTIVE')}</option></select></Field>
         <Field label={t('ncr.action')} name="description" error={error}><input value={capa.description} onChange={(e) => setCapa({ ...capa, description: e.target.value })} maxLength={1000} style={sel} data-testid="capa-description" /></Field><Field label={t('ncr.owner')} name="ownerUser" error={error}><input value={capa.ownerUser} onChange={(e) => setCapa({ ...capa, ownerUser: e.target.value })} maxLength={80} style={sel} data-testid="capa-owner" /></Field><Field label={t('ncr.due')} name="dueDate" error={error}><input type="date" min={today()} value={capa.dueDate} onChange={(e) => setCapa({ ...capa, dueDate: e.target.value })} style={sel} data-testid="capa-due" /></Field></div>
         <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy || !capa.description || !capa.ownerUser} onClick={addCapa} data-testid="capa-add">{t('ncr.addAction')}</button></div>}
       {x.can.rectify && <div className="mdm-panel no-print" data-testid="ncr-rectify"><h2>{t('ncr.rectification')}</h2><Field label={t('ncr.rectNote')} name="note" error={error}><textarea rows={2} value={rect} onChange={(e) => setRect(e.target.value)} maxLength={1000} style={{ width: '100%' }} data-testid="ncr-rect-note" /></Field><button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || rect.length < 5} onClick={() => act('rectify', { note: rect }, t('ncr.rectified'))} data-testid="ncr-rectify-go">{t('ncr.reportRectified')}</button></div>}
       {x.rectifiedOn && <p data-testid="ncr-rectified-view">{t('ncr.rectification')}: {fmtDate(x.rectifiedOn)} · {x.rectifiedBy} · {x.rectificationNote}</p>}
       {x.can.reinspect && <div className="mdm-panel no-print" data-testid="ncr-reinspect"><h2>{t('ncr.reinspection')}</h2>{x.reinspection?.verified ? <p>{t('ncr.verified')}</p> : <p className="muted">{t('ncr.reinspectHint')}</p>}
+        {iq.isError && <ErrorState error={iq.error} onRetry={iq.refetch} />}
         <Field label={t('ir.inspection')} name="inspectionId" error={error}><select value={ins} onChange={(e) => setIns(e.target.value)} style={sel} data-testid="ncr-ins"><option value="">—</option>{(iq.data ?? []).filter((i) => i.status === 'APPROVED' && i.result === 'PASS').map((i) => <option key={i.id} value={i.id}>{i.docNo} {i.template}</option>)}</select></Field>
         <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy || !ins} onClick={() => act('reinspection', { inspectionId: Number(ins) }, t('ncr.linked'))} data-testid="ncr-link">{t('ncr.linkInspection')}</button></div>}
     </div>
@@ -59,11 +64,14 @@ function Ncr({ id }) {
 }
 export default function NcrsPage() {
   const t = useT('qa'); usePageTitle(t('ncr.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="ncr-h"><Ncr id={id} /></section>;
+  if (id) return <section className="qa-test-page" aria-labelledby="ncr-h"><Ncr key={id} id={id} /></section>;
   return (
-    <section aria-labelledby="ncrl-h" data-testid="qa-ncrs"><PageHeader id="ncrl-h" title={t('ncr.title')} subtitle={t('ncr.intro')} />
-      <div className="actions-row no-print"><Link to="/qa/ncrs/new">{t('ncr.new')}</Link><Link to="/qa/ncr-analysis">{t('nca.title')}</Link><button type="button" className="btn" onClick={() => qa.exportFile('/ncrs/export', 'ncrs.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="ncr-export">{t('export')}</button></div>
-      <ListReport listCode="qa.ncrs" endpoint="/qa/ncrs" title={t('ncr.title')} session={session.data} rowHref={(r) => `/qa/ncrs?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/ncrs?id=${r.id}`)} cardFields={['docNo', 'severity', 'responsible', 'status']} statusKey="status" dateKey="raised" empty={{ title: t('ncr.emptyTitle'), text: t('ncr.emptyBody') }} />
+    <section className="qa-test-page" aria-labelledby="ncrl-h" data-testid="qa-ncrs"><PageHeader id="ncrl-h" title={t('ncr.title')} subtitle={t('ncr.intro')} />
+      <div className="actions-row no-print">{session.data?.permissions.includes('qa.ncr.create') && <Link to="/qa/ncrs/new">{t('ncr.new')}</Link>}<Link to="/qa/ncr-analysis">{t('nca.title')}</Link>{session.data?.permissions.includes('qa.ncr.export') && <TestExport path={() => {
+        const search = window.location.search;
+        return '/ncrs/export?' + toQuery({ ...listFromSearch(search), filters: filtersFromSearch(search) });
+      }} filename="ncrs.csv" testId="ncr-export" />}</div>
+      <ListReport address exportFormats={['csv']} exportPermission="qa.ncr.export" listCode="qa.ncrs" endpoint="/qa/ncrs" title={t('ncr.title')} session={session.data} rowHref={(r) => `/qa/ncrs?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/ncrs?id=${r.id}`)} cardFields={['docNo', 'severity', 'responsible', 'status']} statusKey="status" dateKey="raised" empty={{ title: t('ncr.emptyTitle'), text: t('ncr.emptyBody') }} />
     </section>
   );
 }

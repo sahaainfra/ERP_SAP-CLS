@@ -49,3 +49,30 @@ test('FR-05 FR-01 repeats of a type against a party are flagged; analysis by typ
   const pdf = await r.api.raw('GET', `/api/v1/qa/ncrs/${id}/print`, { ...U.qcm }); assert.equal(pdf.status, 200); const csv = await r.api.raw('GET', '/api/v1/qa/ncrs/export', { ...U.qcm }); assert.equal(csv.status, 200); assert.match(csv.buffer.toString('utf8'), /NCR/); assert.equal((await r.call(U.other, 'GET', `/ncrs/${id}`)).status, 404, 'another company sees nothing');
   const { qaOf } = await import('../src/server/modules/qa/index.js'); r.d.prepare("INSERT INTO qa_capa_actions (company_id, ncr_id, capa_type, description, owner_user, due_date, created_by) VALUES (1, ?, 'PREVENTIVE', 'Train the crew', 'se1', ?, 'test')").run(b.id, plus(-2)); assert.equal(qaOf(r.d).ncv.sweep(1).told, 1, 'an overdue action is told'); const dto = (await r.call(U.qcm, 'GET', `/ncrs/${b.id}`)).json.data; assert.equal(dto.capa[0].overdue, true);
 });
+
+test('NCR register pages, selected records and CSV share the scoped list', async () => {
+  const r = await ready(opened);
+  const insert = r.d.prepare("INSERT INTO qa_ncrs (company_id, doc_no, org_project_id, severity, description) VALUES (1, ?, ?, 'MINOR', ?)");
+  let selected;
+  for (let i = 1; i <= 103; i++) selected = insert.run('NCR-CHECK-' + i, r.A, 'Surface test').lastInsertRowid;
+  insert.run('NCR-OTHER', r.A, 'Other issue');
+  const page = await r.call(U.qce, 'GET', '/ncrs?q=Surface&sort=docNo&page=5&pageSize=25');
+  assert.equal(page.json.meta.total, 103);
+  assert.equal(page.json.meta.totalPages, 5);
+  assert.equal(page.json.data.length, 3);
+  async function download(query) {
+    const res = await r.api.raw('GET', '/api/v1/qa/ncrs/export?' + query, U.qce);
+    assert.equal(res.status, 200);
+    const rows = res.buffer.toString('utf8').trim().split(/\r?\n/).slice(1);
+    assert.equal(Number(res.headers.get('x-export-rows')), rows.length);
+    return rows;
+  }
+  const rows = await download('format=csv&q=Surface&sort=docNo&page=5&pageSize=25');
+  assert.equal(new Set(rows).size, 103);
+  assert.deepEqual(rows.slice(100).map(line => line.split(',')[0]), page.json.data.map(record => record.docNo));
+  assert.ok(rows.every(line => line.startsWith('NCR-CHECK-')));
+  const chosen = await download('q=Surface&ids=' + selected);
+  assert.equal(chosen.length, 1);
+  assert.match(chosen[0], /^NCR-CHECK-103,/);
+  assert.deepEqual(await download('q=Other&ids=' + selected), []);
+});

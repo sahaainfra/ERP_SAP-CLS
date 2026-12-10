@@ -37,13 +37,16 @@ export function createNcrService({ db, base, flags }) {
   }
   const capaRows = (id) => db.prepare('SELECT * FROM qa_capa_actions WHERE ncr_id = ? AND deleted_at IS NULL ORDER BY id').all(id).map((c) => ({ id: c.id, type: c.capa_type, description: c.description, owner: c.owner_user, dueDate: c.due_date, status: c.status, overdue: c.status === 'OPEN' && c.due_date < today(), completedOn: c.completed_on, completionNote: c.completion_note, evidenceFileIds: json(c.evidence_file_ids, []), taskId: c.task_id }));
   const approveInfo = (actor, r) => { const review = ['CLOSURE_REVIEW', 'CONCESSION_REVIEW'].includes(r.status); const approve = review && !same(r.review_requested_by, actor.user) && may(actor, 'qa.ncr.approve', r.org_project_id, r.org_site_id); let taskId = null; if (approve && r.workflow_instance_id) taskId = workflowOf(db).listTasks(actor, { mine: 'assigned', limit: 200 }).rows.find((t) => t.instance?.id === r.workflow_instance_id)?.id ?? null; return { approve: Boolean(approve && taskId), taskId }; };
+  const mayComplete = (actor, report, owner) => same(owner, actor.user)
+    || may(actor, 'qa.ncr.rectify', report.org_project_id, report.org_site_id)
+    || may(actor, 'qa.ncr.edit', report.org_project_id, report.org_site_id);
   const view = (actor, r, detail = false) => {
     const c = (k) => may(actor, `qa.ncr.${k}`, r.org_project_id, r.org_site_id); const st = r.status; const own = same(r.review_requested_by, actor.user); const rep = repeatOf(r); const costs = costsOk(actor, r);
     const capas = capaRows(r.id); const openCapa = capas.filter((x) => x.status === 'OPEN').length;
     const o = { id: r.id, docNo: r.doc_no, projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, originKind: r.origin_kind, originLabel: ORIGINS[r.origin_kind], originId: r.origin_id, locationId: r.location_id, activityId: r.activity_id, type: r.ncr_type, typeLabel: NCR_TYPES[r.ncr_type], severity: r.severity, severityLabel: SEVERITY[r.severity], responsibleType: r.responsible_type, responsibleLabel: RESPONSIBLE[r.responsible_type], responsibleId: r.responsible_id, responsible: partner(r.responsible_id), specRef: r.spec_ref, description: r.description, disposition: r.disposition, dispositionLabel: r.disposition ? DISPOSITIONS[r.disposition] : null, rootCause: json(r.root_cause_json, {}),
       rectificationCost: costs ? rupees(r.rectification_cost) : null, backcharge: costs ? rupees(r.backcharge) : null, backchargeStatus: r.backcharge_status, rectifiedOn: r.rectified_on, rectifiedBy: r.rectified_by, rectificationNote: r.rectification_note, reinspection: r.reinspection_kind ? { kind: r.reinspection_kind, refId: r.reinspection_ref_id, verified: Boolean(r.reinspection_verified) } : null, concessionStatus: r.concession_status, concessionReason: r.concession_reason, closedAt: r.closed_at, closedBy: r.closed_by, closureNote: r.closure_note, status: st, statusLabel: NCR_STATUS[st], workflowInstanceId: r.workflow_instance_id ?? null, version: r.version, requestedBy: r.requested_by, raisedAt: r.created_at, ageDays: dayDiff(r.closed_at ?? nowIso(), r.created_at), repeat: rep.repeat, repeatCount: rep.count, openCapa, capaCount: capas.filter((x) => x.status !== 'CANCELLED').length,
       can: { raise: st === 'DRAFT' && c('create'), edit: ['DRAFT', 'OPEN', 'RECTIFIED'].includes(st) && c('edit'), delete: st === 'DRAFT' && c('delete'), rectify: st === 'OPEN' && c('rectify') && r.disposition !== 'USE_AS_IS', reinspect: ['OPEN', 'RECTIFIED'].includes(st) && c('edit'), requestClosure: ['OPEN', 'RECTIFIED'].includes(st) && c('submit'), requestConcession: st === 'OPEN' && c('submit') && r.concession_status !== 'APPROVED', withdraw: ['CLOSURE_REVIEW', 'CONCESSION_REVIEW'].includes(st) && own, cancel: ['DRAFT', 'OPEN'].includes(st) && c('cancel'), print: c('print'), costs: c('costs') } };
-    if (detail) Object.assign(o, approveInfo(actor, r), { capa: capas, repeatInfo: rep, cancelReason: r.cancel_reason, origin: originOf(r) });
+    if (detail) Object.assign(o, approveInfo(actor, r), { capa: capas.map(action => ({ ...action, canComplete: action.status === 'OPEN' && mayComplete(actor, r, action.owner) })), repeatInfo: rep, cancelReason: r.cancel_reason, origin: originOf(r) });
     return o;
   };
   const originOf = (r) => { if (r.origin_kind === 'INSPECTION' && r.origin_id) return db.prepare('SELECT id, doc_no AS docNo, result FROM qa_inspections WHERE id = ?').get(Number(r.origin_id)) ?? null; if (r.origin_kind === 'TEST' && r.origin_id) return db.prepare('SELECT id, doc_no AS docNo, result FROM qa_test_requests WHERE id = ?').get(Number(r.origin_id)) ?? null; return null; };
@@ -97,7 +100,7 @@ export function createNcrService({ db, base, flags }) {
     },
     completeCapa(actor, ncrId, capaId, b) {
       const r = row(actor, ncrId); const c = db.prepare('SELECT * FROM qa_capa_actions WHERE id = ? AND ncr_id = ? AND deleted_at IS NULL').get(rid(capaId), r.id); if (!c) throw notFound('That action does not exist.'); if (c.status !== 'OPEN') throw unprocessable('This action is not open.');
-      if (!same(c.owner_user, actor.user) && !may(actor, 'qa.ncr.rectify', r.org_project_id, r.org_site_id) && !may(actor, 'qa.ncr.edit', r.org_project_id, r.org_site_id)) throw forbidden('Only the owner of the action completes it.');
+      if (!mayComplete(actor, r, c.owner_user)) throw forbidden('Only the owner of the action completes it.');
       for (const f of b.evidenceFileIds ?? []) fileOk(actor, f, 'qa_capa_actions', c.id);
       db.prepare("UPDATE qa_capa_actions SET status = 'DONE', completed_on = ?, completion_note = ?, evidence_file_ids = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(b.completedOn ?? today(), b.note ?? null, JSON.stringify(b.evidenceFileIds ?? []), actor.user, nowIso(), c.id); audit(actor, 'qa_capa_actions', c.id, 'complete', r.company_id);
       if (c.task_id) { try { tasksOf(db).act({ ...actor }, c.task_id, 'complete', {}); } catch { /* the task is the owner's own to close */ } } return ncrs.get(actor, r.id);
@@ -189,6 +192,16 @@ export function createNcrService({ db, base, flags }) {
       notify(companyId, 'qa.ncr.assigned', [`user:${c.owner_user}`, 'role:QCMGR'], c.doc_no, 'action overdue', `${c.doc_no}: the ${c.capa_type === 'CORRECTIVE' ? 'corrective' : 'preventive'} action due ${c.due_date} is overdue.`, `/qa/ncrs?id=${c.ncr_id}`, `${c.id}.overdue.${today()}`, { projectId: c.org_project_id }); evt('qa.capa.overdue', { user: 'system' }, companyId, 'qa_capa_actions', c.id, { capaId: c.id, ncrId: c.ncr_id, docNo: c.doc_no, owner: c.owner_user, dueDate: c.due_date, type: c.capa_type }, c.org_project_id); told += 1; }
     return { told };
   }
-  function exportCsv(actor, q = {}) { gate(actor, 'qa.ncr.export', 'export NCRs'); const l = ncrs.list(actor, { page: 1, pageSize: 100, ...q }); const headers = ['NCR', 'Project', 'Severity', 'Type', 'Responsible', 'Raised', 'Age (days)', 'Repeat', 'Open actions', 'Status']; const rows = l.data.map((r) => [r.docNo, r.project, r.severityLabel, r.typeLabel, r.responsible ?? r.responsibleLabel, String(r.raisedAt).slice(0, 10), r.ageDays, r.repeat ? 'yes' : '', r.openCapa, r.statusLabel]); audit(actor, 'qa_ncrs', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `ncrs-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+  /** @param {Record<string, unknown>} q */
+  function exportCsv(actor, q = {}) {
+    gate(actor, 'qa.ncr.export', 'export NCRs');
+    const filters = { ...q };
+    delete filters.format;
+    const first = ncrs.list(actor, { ...filters, page: 1, pageSize: 100 });
+    const records = first.data;
+    for (let page = 2; page <= first.meta.totalPages; page++) {
+      records.push(...ncrs.list(actor, { ...filters, page, pageSize: 100 }).data);
+    }
+    const headers = ['NCR', 'Project', 'Severity', 'Type', 'Responsible', 'Raised', 'Age (days)', 'Repeat', 'Open actions', 'Status']; const rows = records.map((r) => [r.docNo, r.project, r.severityLabel, r.typeLabel, r.responsible ?? r.responsibleLabel, String(r.raisedAt).slice(0, 10), r.ageDays, r.repeat ? 'yes' : '', r.openCapa, r.statusLabel]); audit(actor, 'qa_ncrs', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `ncrs-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
   return { ncrs, analysis, backcharges, markBackchargePosted, postBackchargeFromBill, sweep, exportCsv, decides, flow };
 }

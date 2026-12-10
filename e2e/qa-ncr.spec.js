@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -46,12 +48,72 @@ test('Quality: raise an NCR, action, rectification, re-inspection and closure by
   await expect(p.getByTestId('qa-ncr-object')).toHaveAttribute('data-status', 'OPEN'); const url = p.url().replace(/^https?:\/\/[^/]+/, '');
   await p.getByTestId('ncr-disposition').selectOption('REWORK'); await p.getByTestId('ncr-rootcause').fill('Pour without supervision'); await p.getByTestId('ncr-whys').fill('Vibrator not used\nNo supervisor at the pour'); await p.getByTestId('ncr-cost').fill('12000'); await p.getByTestId('ncr-backcharge').fill('8000'); await p.getByTestId('ncr-save').click(); await expect(p.getByTestId('ncr-note')).toBeVisible();
   await p.getByTestId('capa-description').fill('Chip out and repair the honeycomb with polymer mortar'); await p.getByTestId('capa-owner').fill(s.u('se')); await p.getByTestId('capa-add').click(); await expect(p.getByTestId('ncr-capa-row')).toHaveCount(1); await shot(p, '2-ncr', info);
+  const reader = await open(browser, info, c, 'STOREMGR', 'ncr-reader', url);
+  await expect(reader.page.getByTestId('ncr-capa-row')).toHaveCount(1);
+  await expect(reader.page.getByTestId('ncr-capa-done')).toHaveCount(0);
+  await expect(reader.page.getByTestId('ncr-capa-complete')).toHaveCount(0);
+  await reader.context.close();
   const se = await open(browser, info, c, 'SE', s.u('se'), url); await expect(se.page.getByTestId('ncr-rectify')).toBeVisible(); await se.page.getByTestId('ncr-rect-note').fill('Repaired with polymer mortar and cured'); await se.page.getByTestId('ncr-rectify-go').click(); await expect(se.page.getByTestId('qa-ncr-object')).toHaveAttribute('data-status', 'RECTIFIED'); await se.page.getByTestId('ncr-capa-done').click(); await expect(se.page.locator('[data-testid="ncr-capa-row"][data-status="DONE"]')).toHaveCount(1); await noOverflow(se.page); await shot(se.page, '3-rectified', info);
   const tpl = await api(request, c, 'QCE', s.u('qe'), 'post', '/qa/templates', { code: 'CHK-1', name: 'Surface check', module: 'QUALITY', sections: [{ code: 'S', title: 'Check', questions: [{ code: 'A', text: 'Surface is sound', type: 'YESNO', critical: true }] }] }); const ts = await api(request, c, 'QCE', s.u('qe'), 'post', `/qa/templates/${tpl.id}/submit`); await wfAct(request, c, 'QCMGR', s.u('qm'), ts.workflowInstanceId);
   const ins = await api(request, c, 'QCE', s.u('q2'), 'post', '/qa/inspections', { templateId: tpl.id, projectId: s.A, siteId: s.site, answers: [{ questionCode: 'A', answer: 'YES' }], signatures: [{ role: 'INSPECTOR', name: 'QC Engineer' }] }); const is = await api(request, c, 'QCE', s.u('q2'), 'post', `/qa/inspections/${ins.id}/submit`); await wfAct(request, c, 'QCMGR', s.u('qm'), is.workflowInstanceId);
   await p.reload(); await expect(p.getByTestId('ncr-reinspect')).toBeVisible(); await p.getByTestId('ncr-ins').selectOption(String(ins.id)); await p.getByTestId('ncr-link').click(); await expect(p.getByTestId('ncr-note')).toBeVisible(); await p.getByTestId('ncr-closure').click(); await expect(p.getByTestId('qa-ncr-object')).toHaveAttribute('data-status', 'CLOSURE_REVIEW');
   await decide(browser, info, c, 'QCE', s.u('q2'), url); await decide(browser, info, c, 'QCMGR', s.u('qm'), url); await p.reload(); await expect(p.getByTestId('qa-ncr-object')).toHaveAttribute('data-status', 'CLOSED'); await noOverflow(p); await shot(p, '4-closed', info);
-  await p.goto('/qa/ncrs'); await expect(p.getByTestId('qa-ncrs')).toBeVisible(); await noOverflow(p); await shot(p, '5-register', info);
+  await p.goto('/qa/ncrs'); await expect(p.getByTestId('qa-ncrs')).toBeVisible(); await noOverflow(p); await expect(p.getByTestId('list-count')).toHaveText('(1)'); await shot(p, '5-register', info);
   const qm = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/ncr-analysis'); await expect(qm.page.getByTestId('qa-ncr-analysis')).toBeVisible(); await expect(qm.page.getByTestId('nca-type-row').first()).toContainText('Workmanship'); await noOverflow(qm.page); await shot(qm.page, '6-analysis', info);
+  const list = p.getByTestId('list-qa.ncrs');
+  const search = list.getByRole('searchbox');
+  const link = list.locator('a[href="' + url + '"]').first();
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  const docNo = (await api(request, c, 'QCE', s.u('qe'), 'get', '/qa/ncrs/' + new URLSearchParams(url.split('?')[1]).get('id'))).docNo;
+  const second = await api(request, c, 'QCE', s.u('qe'), 'post', '/qa/ncrs', {
+    projectId: s.A, ncrType: 'WORKMANSHIP', severity: 'MINOR', description: 'Misaligned window frame', raise: true,
+  });
+  await p.route('**/api/v1/qa/ncrs?*', route => route.abort('internetdisconnected'));
+  await p.reload();
+  const failure = p.getByTestId('error-state');
+  await expect(failure).toBeVisible();
+  await p.unroute('**/api/v1/qa/ncrs?*');
+  await failure.getByRole('button').click();
+  await expect(list.getByTestId('list-count')).toHaveText('(2)');
+  await search.fill('no-such-ncr');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill('Honeycombing');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  await link.focus();
+  await expect(link).toBeFocused();
+  await link.press('Enter');
+  await expect(p.getByTestId('qa-ncr-object')).toHaveAttribute('data-status', 'CLOSED');
+  const [pdf] = await Promise.all([p.waitForEvent('download'), p.getByTestId('qa-print').click()]);
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+  await p.goBack();
+  await expect(search).toHaveValue('Honeycombing');
+  await expect(link).toBeVisible();
+  const csvButton = p.getByTestId('ncr-export');
+  expect((await csvButton.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await p.route('**/api/v1/qa/ncrs/export?*', route => route.abort('internetdisconnected'));
+  await csvButton.click();
+  await expect(p.getByText('The file could not be downloaded.')).toBeVisible();
+  await p.unroute('**/api/v1/qa/ncrs/export?*');
+  const [csv] = await Promise.all([p.waitForEvent('download'), csvButton.click()]);
+  const contents = await readFile(await csv.path(), 'utf8');
+  expect(contents.trim().split(/\r?\n/)).toHaveLength(2);
+  expect(contents).toContain(docNo);
+  expect(contents).not.toContain(second.docNo);
+
+  await se.page.goto('/qa/ncrs');
+  await expect(se.page.getByTestId('list-count')).toHaveText('(2)');
+  await expect(se.page.getByTestId('ncr-export')).toHaveCount(0);
+  await expect(se.page.getByTestId('qa-ncrs').locator('a[href="/qa/ncrs/new"]')).toHaveCount(0);
+  const menuEntry = 'a[href="/qa/ncrs"]';
+  await expect((await menu(p)).locator(menuEntry)).toHaveCount(1);
+  const denied = await open(browser, info, c, 'CFO', 'denied', '/qa/ncrs');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.ncr.view');
+  await expect((await menu(denied.page)).locator(menuEntry)).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/ff.qa.p1804', {
+    scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify NCR register rollout',
+  });
+  await p.goto('/qa/ncrs');
+  await expect(p.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(p)).locator(menuEntry)).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]); void iso;
 });
