@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
 
@@ -48,14 +50,128 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   await q(`/qa/itps/${itp.id}/submit`, 'post'); const inst = (await request.get('/api/v1/workflow/tasks?mine=assigned', { headers: H('QCMGR', c, s.u('qm')) })).ok(); expect(inst).toBeTruthy();
   const tasks = (await (await request.get('/api/v1/workflow/tasks?mine=assigned', { headers: H('QCMGR', c, s.u('qm')) })).json()).data.rows; await api(request, c, 'QCMGR', s.u('qm'), 'post', `/workflow/tasks/${tasks[0].id}/act`, { action: 'approve' }); await q(`/qa/itps/${itp.id}/apply`, 'post', { projectId: s.A, activityIds: [s.a1] });
   const se = await open(browser, info, c, 'SE', s.u('se'), '/qa/inspection-requests/new'); const p = se.page; const errors = watch(p);
-  await expect(p.getByTestId('qa-ir-raise')).toBeVisible(); await p.getByTestId('irr-project').selectOption(String(s.A)); await p.getByTestId('irr-point').selectOption({ index: 1 }); await noOverflow(p); await shot(p, '1-raise', info); await p.getByTestId('irr-send').click();
-  await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED'); const url1 = p.url().replace(/^https?:\/\/[^/]+/, '');
+  await expect(p.getByTestId('qa-ir-raise')).toBeVisible();
+  await expect((await menu(p)).locator('a[href="/qa/inspection-requests/new"]')).toHaveCount(1);
+  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
+  await p.getByTestId('irr-send').click();
+  await expect(p.getByTestId('error-summary')).toBeFocused();
+  await p.getByTestId('error-summary').getByRole('link', { name: /^Project:/ }).click();
+  await expect(p.getByTestId('irr-project')).toBeFocused();
+  await p.getByTestId('irr-project').selectOption(String(s.A));
+  await p.getByTestId('irr-point').selectOption({ index: 1 });
+  await p.getByTestId('irr-date').fill('2020-01-01');
+  await p.getByTestId('irr-send').click();
+  await expect(p.getByTestId('error-summary')).toContainText('in the past');
+  const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  await p.getByTestId('irr-date').fill(today);
+  await noOverflow(p);
+  expect((await p.getByTestId('irr-send').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(p.getByTestId('error-summary')).toHaveCount(0);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await shot(p, '1-raise', info);
+  const keys = [];
+  await p.route('**/api/v1/qa/inspection-requests', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    keys.push(route.request().headers()['idempotency-key']);
+    if (keys.length > 1) return route.continue();
+    const res = await route.fetch();
+    expect(res.status()).toBe(201);
+    await route.abort();
+  });
+  await p.getByTestId('irr-send').click();
+  await expect(p.getByTestId('error-summary')).toBeVisible();
+  await expect(p.getByTestId('irr-date')).toHaveValue(today);
+  await p.getByTestId('irr-send').click();
+  await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 }); const url1 = p.url().replace(/^https?:\/\/[^/]+/, '');
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBe(keys[1]);
+  await p.unroute('**/api/v1/qa/inspection-requests');
   const gate0 = await q(`/qa/hold-points/check?activityId=${s.a2}`); expect(gate0.eligible).toBe(false);
   await decide(browser, info, c, 'QCE', s.u('q2'), url1, 'qa-approve', null); await p.reload(); await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-result', 'APPROVED'); await noOverflow(p); await shot(p, '2-approved', info);
   expect((await q(`/qa/hold-points/check?activityId=${s.a2}`)).eligible).toBe(true);
-  await p.goto('/qa/inspection-requests/new'); await p.getByTestId('irr-project').selectOption(String(s.A)); await p.getByTestId('irr-point').selectOption({ index: 1 }); await p.getByTestId('irr-send').click(); await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED'); const url2 = p.url().replace(/^https?:\/\/[^/]+/, '');
+  await p.goto('/qa/inspection-requests/new'); await p.getByTestId('irr-project').selectOption(String(s.A)); await p.getByTestId('irr-point').selectOption({ index: 1 }); await p.getByTestId('irr-send').click(); await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 }); const url2 = p.url().replace(/^https?:\/\/[^/]+/, '');
   await decide(browser, info, c, 'QCE', s.u('q2'), url2, 'qa-reject', 'WORKMANSHIP'); await p.reload(); await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-result', 'REJECTED'); await expect(p.getByTestId('ir-needs-reinspection')).toBeVisible(); await noOverflow(p); await shot(p, '3-rejected', info);
+  const rejectedId = new URL(url2, 'http://localhost').searchParams.get('id');
+  await p.getByTestId('ir-needs-reinspection').getByRole('link').click();
+  await expect(p.getByTestId('irr-project')).toHaveValue(String(s.A));
+  await expect(p.getByTestId('irr-rejected')).toHaveValue(rejectedId);
+  await expect(p.getByTestId('irr-description')).toHaveValue('');
+  await p.getByTestId('irr-send').click();
+  await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 });
+  await expect(p.getByTestId('ir-reinspection-of').getByRole('link')).toHaveAttribute('href', url2);
+  expect((await q(`/qa/inspection-requests/${rejectedId}`)).status).toBe('REJECTED');
   await p.goto('/qa/inspection-requests'); await expect(p.getByTestId('qa-irs')).toBeVisible(); await noOverflow(p); await shot(p, '4-register', info);
+  const register = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/inspection-requests');
+  const list = register.page.getByTestId('list-qa.inspection_requests');
+  const search = list.getByRole('searchbox');
+  const found = await q(`/qa/inspection-requests/${new URL(url1, 'http://localhost').searchParams.get('id')}`);
+  await search.fill('no matching inspection request');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill(found.docNo);
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  await expect(list.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  if (info.project.name === 'mobile') {
+    await expect(list.getByTestId('list-cards')).toBeVisible();
+    await list.getByTestId('filter-sheet-open').click();
+    await expect(list.getByTestId('filter-sheet-close')).toBeFocused();
+    await register.page.keyboard.press('Escape');
+    await expect(list.getByTestId('filter-sheet-open')).toBeFocused();
+  }
+  await list.locator(`a[href="${url1}"]`).click();
+  await expect(register.page.getByTestId('qa-ir-object')).toHaveAttribute('data-result', 'APPROVED');
+  await register.page.goBack();
+  await expect(search).toHaveValue(found.docNo);
+  await list.getByTestId('export-menu').locator('summary').click();
+  const csvAction = list.getByRole('button', { name: 'CSV' });
+  if (info.project.name === 'mobile') {
+    const action = await csvAction.boundingBox();
+    const dock = await register.page.getByTestId('bottom-nav').boundingBox();
+    expect(action.height).toBeGreaterThanOrEqual(44);
+    expect(action.y + action.height).toBeLessThanOrEqual(dock.y);
+    await noOverflow(register.page);
+  }
+  const [filtered] = await Promise.all([
+    register.page.waitForEvent('download', { timeout: 20_000 }),
+    csvAction.click({ timeout: 15_000 }),
+  ]);
+  expect(await readFile(await filtered.path(), 'utf8')).toContain(found.docNo);
+  await expect(list.getByTestId('list-notice')).toContainText('Exported 1 rows');
+  const report = register.page.getByTestId('ir-export');
+  await register.page.route('**/qa/inspection-requests/export', route => route.abort('internetdisconnected'));
+  await report.click();
+  await expect(register.page.getByText('The file could not be downloaded.')).toBeVisible();
+  await register.page.unroute('**/qa/inspection-requests/export');
+  const [csv] = await Promise.all([register.page.waitForEvent('download', { timeout: 20_000 }), report.click({ timeout: 15_000 })]);
+  expect(await readFile(await csv.path(), 'utf8')).toContain(found.docNo);
+  await noOverflow(register.page);
+
+  const denied = await open(browser, info, c, 'CFO', 'qa-denied', '/qa/inspection-requests');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection_request.view');
+  await denied.page.goto('/qa/inspection-requests/new');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection_request.create');
+  const deniedMenu = await menu(denied.page);
+  await expect(deniedMenu.locator('a[href="/qa/inspection-requests"], a[href="/qa/inspection-requests/new"]')).toHaveCount(0);
+  await denied.context.close();
+
+  await p.goto('/qa/inspection-requests/new');
+  await p.getByTestId('irr-project').selectOption(String(s.A));
+  await p.getByTestId('irr-activity').selectOption(String(s.a2));
+  await p.getByTestId('irr-description').fill('Verify the column installation');
+  const [adhoc] = await Promise.all([
+    p.waitForResponse((response) => response.url().endsWith('/api/v1/qa/inspection-requests') && response.request().method() === 'POST'),
+    p.getByTestId('irr-send').click(),
+  ]);
+  expect(adhoc.status()).toBe(201);
+  await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 });
+
   const qmPage = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/ir-analysis'); await expect(qmPage.page.getByTestId('qa-ir-analysis')).toBeVisible(); await expect(qmPage.page.getByTestId('ira-reason-row').first()).toContainText('Workmanship'); await noOverflow(qmPage.page); await shot(qmPage.page, '5-analysis', info);
+  await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/ff.qa.p1802', {
+    scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify the inspection request rollout',
+  });
+  for (const path of ['/qa/inspection-requests', '/qa/inspection-requests/new']) {
+    await p.goto(path);
+    await expect(p.getByTestId('flag-off')).toBeVisible();
+  }
+  await expect((await menu(p)).locator('a[href="/qa/inspection-requests"], a[href="/qa/inspection-requests/new"]')).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]); void qm;
 });

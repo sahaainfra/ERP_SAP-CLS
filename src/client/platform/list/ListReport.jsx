@@ -173,7 +173,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
   );
 }
 
-export default function ListReport({ listCode, endpoint, exportEndpoint, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
+export default function ListReport({ listCode, endpoint, exportEndpoint, exportPermission, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
   const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
@@ -300,7 +300,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
   const [exporting, setExporting] = useState('');
   // a list whose module has no `<endpoint>/export` route exports through the List Report's route by list code; it offers Export only when its list has an export
   const exportUrl = exportEndpoint ?? `${endpoint}/export`;
-  const canExport = !(exportEndpoint?.startsWith('/ui/lists/') && desc.data && desc.data.exportable === false);
+  const canExport = can(exportPermission) && !(exportEndpoint?.startsWith('/ui/lists/') && desc.data && desc.data.exportable === false);
   // rows can be ticked for a bulk action, or to export only them (Part 10)
   const selectable = actions.length > 0 || canExport;
   const MAX_EXPORT_SELECTED = 1000;
@@ -412,7 +412,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, title, 
         <ColumnChooser all={columns} order={state.columns} hidden={state.hidden} onChange={({ order, hidden }) => saveColumns({ columns: order, hidden })} onReset={() => saveColumns({ columns: [], hidden: [], widths: {} })} />
         {canExport && <details className="lr-menu" data-testid="export-menu">
           <summary className="btn"><Icon name="erp.action.export" size={16} />{exporting ? `Exporting ${exporting.toUpperCase()}...` : t('listReport.export')}</summary>
-          <div className="lr-pop" role="group" aria-label={t('listReport.exportTheCurrentView')}>
+          <div className="lr-pop lr-pop-export" role="group" aria-label={t('listReport.exportTheCurrentView')}>
             <p className="muted small">{t('listReport.theRowsOfThe')}{' '}{meta ? `${meta.total} rows.` : ''}</p>
             {['xlsx', 'csv', 'pdf'].map((f) => <button key={f} type="button" className="btn btn-small" disabled={Boolean(exporting) || !meta?.total} onClick={() => exportAs(f)}>{f.toUpperCase()}</button>)}
           </div>

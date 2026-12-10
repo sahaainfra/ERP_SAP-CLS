@@ -62,7 +62,18 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await p.getByTestId('itp-save').click(); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'DRAFT'); const iUrl = p.url().replace(/^https?:\/\/[^/]+/, ''); await p.getByTestId('qa-submit').click(); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'SUBMITTED'); await decide(browser, info, c, s.u('qm'), iUrl);
   await p.goto(iUrl); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'APPROVED'); await p.getByTestId('apply-project').selectOption(String(s.A)); await p.getByTestId('apply-activity').first().check(); await p.getByTestId('apply-go').click(); await expect(p.getByTestId('apply-note')).toBeVisible(); await noOverflow(p); await shot(p, '2-itp', info);
   await p.goto('/qa/perform'); await expect(p.getByTestId('qa-perform')).toBeVisible(); await p.getByTestId('perf-template').selectOption({ index: 1 }); await p.getByTestId('perf-project').selectOption(String(s.A)); await p.getByTestId('perf-site').selectOption(String(s.site)); await p.getByTestId('perf-subject').fill('Footing F1');
-  await p.getByTestId('perf-Q1-YES').click(); await p.getByTestId('perf-Q2').fill('48'); await expect(p.getByTestId('perf-Q2-out')).toBeVisible(); await p.getByTestId('perf-Q3-YES').click(); await p.getByTestId('perf-Q3-photo').setInputFiles({ name: 'rebar.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64') }); await expect(p.getByTestId('perf-Q3-photos')).toHaveText('1'); await p.getByTestId('perf-signer').fill('QC Engineer'); await noOverflow(p); await shot(p, '3-perform', info);
+  await expect((await menu(p)).locator('a[href="/qa/perform"]')).toHaveCount(1);
+  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
+  await p.getByTestId('perf-send').click();
+  await expect(p.getByTestId('error-summary')).toBeFocused();
+  await expect(p.getByTestId('perf-subject')).toHaveValue('Footing F1');
+  await p.getByTestId('error-summary').getByRole('link', { name: 'Q1: This field is required.' }).click();
+  await expect(p.getByTestId('perf-Q1-YES')).toBeFocused();
+  expect((await p.getByTestId('perf-send').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await p.getByTestId('perf-Q1-YES').click(); await p.getByTestId('perf-Q2').fill('48'); await expect(p.getByTestId('perf-Q2-out')).toBeVisible(); await p.getByTestId('perf-Q3-YES').click(); await p.getByTestId('perf-Q3-photo').setInputFiles({ name: 'rebar.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64') }); await expect(p.getByTestId('perf-Q3-photos')).toHaveText('1'); await p.getByTestId('perf-signer').fill('QC Engineer'); await noOverflow(p);
+  await expect(p.getByTestId('error-summary')).toHaveCount(0);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await shot(p, '3-perform', info);
   await p.getByTestId('perf-send').click(); await expect(p.getByTestId('qa-inspection-object').or(p.getByTestId('qa-perform-sent'))).toBeVisible({ timeout: 30_000 });
   let iid = null; for (let i = 0; i < 40 && !iid; i += 1) { const res = await request.get('/api/v1/qa/inspections', { headers: H('QCE', c, s.u('qe')) }); iid = (await res.json()).data?.[0]?.id ?? null; if (!iid) await p.waitForTimeout(1000); }
   expect(iid).toBeTruthy(); const inUrl = `/qa/inspections?id=${iid}`; await p.goto(inUrl); await expect(p.getByTestId('qa-inspection-object')).toBeVisible();
@@ -121,6 +132,30 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   const denied = await open(browser, info, c, 'CFO', 'qa-denied', '/qa/itps');
   await expect(denied.page.getByTestId('no-permission')).toContainText('qa.itp.view');
   await expect((await menu(denied.page)).locator('a[href="/qa/itps"]')).toHaveCount(0);
+  await p.goto('/qa/perform');
+  await p.getByTestId('perf-template').selectOption({ index: 1 });
+  await p.getByTestId('perf-project').selectOption(String(s.A));
+  await p.getByTestId('perf-subject').fill('Unanswered offline draft');
+  await qe.context.setOffline(true);
+  await expect(p.getByText(/Offline: the inspection waits/)).toBeVisible();
+  await p.getByTestId('perf-save').click();
+  await expect(p.getByTestId('perf-queued')).toContainText('Saved on this phone');
+  await qe.context.setOffline(false);
+  await expect.poll(async () => {
+    const res = await request.get('/api/v1/qa/inspections?q=Unanswered%20offline%20draft', { headers: H('QCE', c, s.u('qe')) });
+    const entries = (await res.json()).data ?? [];
+    return entries.map(row => row.status);
+  }, { timeout: 30_000 }).toEqual(['DRAFT']);
+
+  await denied.page.goto('/qa/perform');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection.create');
+  await expect((await menu(denied.page)).locator('a[href="/qa/perform"]')).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/ff.qa.p1801', {
+    scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify the inspection rollout',
+  });
+  await p.goto('/qa/perform');
+  await expect(p.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(p)).locator('a[href="/qa/perform"]')).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
