@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "hse" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "cmp.dateOrder": "ముగింపు తేదీ ప్రారంభ తేదీన లేదా ఆ తర్వాత ఉండాలి.",
+  "pm.dateOrder": "పర్మిట్ ముగింపు సమయం ప్రారంభ సమయం తర్వాత ఉండాలి.",
     "inc.classification": "వర్గీకరణ",
     "inc.firstAidDefault": "ప్రథమ చికిత్స (డిఫాల్ట్)",
     "inc.immediate": "వెంటనే తీసుకున్న చర్య",

@@ -117,3 +117,34 @@ test('AC-03 FR-02 amendment replaces the permit when approved; the board shows t
   for (const [who, path, want] of [[U.hsee, '/permits', 200], [U.cm, '/permits', 200], [U.pm, '/permits', 200], [U.dir, '/permits', 200], [U.aud, '/permits', 200], [U.secsup, '/permits', 200], [U.csup, '/permits', 200], [U.prm, '/permits', 403], [U.xcli, '/permits', 403], [U.hrm, '/permit-types', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   assert.equal((await r.call(U.secsup, 'POST', '/permits', permitBody(r, w, t))).status, 403); r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1902'").run(); assert.equal((await r.call(U.hsee, 'GET', '/permits')).status, 404); assert.equal((await r.call(U.hsee, 'GET', '/plans')).status, 200, 'the other HSE parts are not affected');
 });
+
+test('P549 and P550 use the assigned project for report choices and permit lookups', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const r = await ready(opened);
+  const authz = authzOf(r.d);
+  authz.seed();
+  const id = fill(r.d, 'iam_users', { company_id: 1, username: 'forms-supervisor', display_name: 'Supervisor', roles_json: '[]' });
+  r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,'PROJECT',?,'ACTIVE','fixture' FROM iam_roles WHERE code='CSUP'").run(id, JSON.stringify([r.B]));
+  authz.invalidate();
+  const actor = { companyId: 1, userId: id, user: 'forms-supervisor', roles: [] };
+  const svc = hseOf(r.d).svc;
+  const report = svc.compliance(actor, {});
+  assert.deepEqual(report.projects.map(p => p.id), [r.B]);
+  assert.ok(report.sites.every(s => s.projectId === r.B));
+  assert.deepEqual(svc.compliance(actor, { projectId: r.A }).sites, []);
+  const options = svc.permits.options(actor, { projectId: r.B });
+  assert.deepEqual(options.projects.map(p => p.id), [r.B]);
+  assert.ok(options.sites.every(s => s.projectId === r.B));
+  assert.throws(() => svc.permits.options(actor, { projectId: r.A }), /project does not exist/);
+  assert.throws(() => svc.exportCompliance(actor), /hse.induction.export/);
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','fixture' FROM iam_roles WHERE code=?");
+  grant.run(id, 'COMPANY', '[]', 'HSEE');
+  grant.run(id, 'PROJECT', JSON.stringify([r.B]), 'HSEO');
+  authz.invalidate();
+  const secondSite = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'EX549', name: 'Exportable site' });
+  assert.ok(svc.compliance(actor).sites.some(row => row.siteId === r.site));
+  const csv = svc.exportCompliance(actor).buffer.toString();
+  assert.match(csv, /EX549/);
+  assert.ok(!csv.includes(svc.compliance(actor).sites.find(row => row.siteId === r.site).site + ','));
+  assert.ok(svc.compliance(actor).sites.some(row => row.siteId === secondSite));
+});
