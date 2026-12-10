@@ -173,7 +173,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
   );
 }
 
-export default function ListReport({ listCode, endpoint, exportEndpoint, exportPermission, title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
+export default function ListReport({ listCode, endpoint, exportEndpoint, exportPermission, exportFormats = ['xlsx', 'csv', 'pdf'], title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
   const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
@@ -300,7 +300,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, exportP
   const [exporting, setExporting] = useState('');
   // a list whose module has no `<endpoint>/export` route exports through the List Report's route by list code; it offers Export only when its list has an export
   const exportUrl = exportEndpoint ?? `${endpoint}/export`;
-  const canExport = can(exportPermission) && !(exportEndpoint?.startsWith('/ui/lists/') && desc.data && desc.data.exportable === false);
+  const canExport = (Array.isArray(exportPermission) ? exportPermission.every(can) : can(exportPermission)) && !(exportEndpoint?.startsWith('/ui/lists/') && desc.data && desc.data.exportable === false);
   // rows can be ticked for a bulk action, or to export only them (Part 10)
   const selectable = actions.length > 0 || canExport;
   const MAX_EXPORT_SELECTED = 1000;
@@ -414,7 +414,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, exportP
           <summary className="btn"><Icon name="erp.action.export" size={16} />{exporting ? `Exporting ${exporting.toUpperCase()}...` : t('listReport.export')}</summary>
           <div className="lr-pop lr-pop-export" role="group" aria-label={t('listReport.exportTheCurrentView')}>
             <p className="muted small">{t('listReport.theRowsOfThe')}{' '}{meta ? `${meta.total} rows.` : ''}</p>
-            {['xlsx', 'csv', 'pdf'].map((f) => <button key={f} type="button" className="btn btn-small" disabled={Boolean(exporting) || !meta?.total} onClick={() => exportAs(f)}>{f.toUpperCase()}</button>)}
+            {exportFormats.map((f) => <button key={f} type="button" className="btn btn-small" disabled={Boolean(exporting) || !meta?.total} onClick={() => exportAs(f)}>{f.toUpperCase()}</button>)}
           </div>
         </details>}
         {v7 && groupable.length > 0 && (
@@ -462,7 +462,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, exportP
           {actions.map((a) => <button key={a.id} type="button" className="btn" disabled={selected.size > MAX_BULK || Boolean(bulkPreview?.loading)} onClick={() => (pack10 && a.preview ? startPreview(a) : a.confirm || a.reasonFor ? setBulkAsk(a) : runBulk(a))}>{a.label}</button>)}
           {actions.length > 0 && selected.size > MAX_BULK && <span className="muted small" data-testid="bulk-limit">{t('listReport.anActionTakesAt', { MAX_BULK: MAX_BULK ?? '', size: selected.size ?? '' })}</span>}
           {canExport && (selected.size <= MAX_EXPORT_SELECTED
-            ? ['xlsx', 'csv'].map((f) => <button key={f} type="button" className="btn" disabled={Boolean(exporting)} onClick={() => exportAs(f, [...selected])} data-testid={`export-selected-${f}`}>{t('listReport.exportSelected')}{f.toUpperCase()})</button>)
+            ? exportFormats.filter(f => f !== 'pdf').map((f) => <button key={f} type="button" className="btn" disabled={Boolean(exporting)} onClick={() => exportAs(f, [...selected])} data-testid={`export-selected-${f}`}>{t('listReport.exportSelected')}{f.toUpperCase()})</button>)
             : <span className="muted small">{t('listReport.moreThanRowsAre', { MAX_EXPORT_SELECTED: MAX_EXPORT_SELECTED ?? '' })}</span>)}
           <button type="button" className="btn" onClick={() => setSelected(new Set())}>{t('listReport.clearSelection')}</button>
         </div>

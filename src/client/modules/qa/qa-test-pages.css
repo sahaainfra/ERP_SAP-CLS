@@ -1,0 +1,4 @@
+.qa-test-page .qa-editor-fields { border: 0; min-inline-size: 0; padding: 0; margin: 0; }
+.qa-test-page :is(.actions-row a, .ph a, .data-table a) { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.qa-test-page :is(button, summary, input:not([type=checkbox]), select) { min-block-size: var(--erp-target-min); max-inline-size: 100%; }
+.qa-test-page [data-testid=le-calibrate] input[type=file] { display: block; }
