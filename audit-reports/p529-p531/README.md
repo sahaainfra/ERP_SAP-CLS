@@ -34,6 +34,6 @@ Visual approval is pending a QA-owner reference for each page and device. The na
 
 All 33 QA module service tests passed, including the mixed-project permission fixture. The six baseline browser runs and all 15 QA browser regression runs passed. Production build, TypeScript, changed-file lint, route registration and bundle budget passed. The bundle's first download was 222.4 KB gzip.
 
-The repository design-token check found two literal CSS lengths in the existing P528 Raise NCR stylesheet introduced in `0d975c6d`. Its owner can resolve that check separately. The repository-wide unit suite was outside this route-scoped run.
+The P528 Raise NCR photo picker now uses the existing 2 px spacing token for its keyboard focus outline and offset. All four repository design-token tests passed after this fix. The repository-wide unit suite was outside this route-scoped run.
 
 Final result for P529, P530 and P531 was **pass on desktop, tablet and phone**. All six final route workflow runs passed with the final build. The browser verified the corrected NCR count heading, the displayed pour state and the cube's parent card number, and downloaded the approved pour card PDF. Additional browser assertions are in `650d665d`.
