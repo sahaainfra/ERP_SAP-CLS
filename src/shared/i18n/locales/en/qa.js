@@ -1,6 +1,7 @@
 // English text of the area `qa` (part 03.09; one file per area since part 166.4, D-682).
 export default {
   "report.reconnect": "Reconnect to refresh this report.",
+  "nca.scope": "{project} · All raised dates · Ageing as of {date} (IST)",
   "ira.scope": "{project} · All requests through {date} (IST)",
   "ira.noDecisions": "No requests decided yet.",
   "rcv.scope": "Receipt lines shown: {count} · As of {date} (IST)",

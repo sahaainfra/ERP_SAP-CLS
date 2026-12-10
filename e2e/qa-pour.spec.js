@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -61,4 +63,52 @@ test('Quality: pour card with approved inspections, pour and cubes, a failing re
   await qe.page.goto('/qa/concrete-acceptance'); await expect(qe.page.getByTestId('qa-acceptance')).toBeVisible(); await expect(qe.page.getByTestId('ca-group')).toHaveCount(1); await noOverflow(qe.page); await shot(qe.page, '5-acceptance', info);
   await qe.page.goto('/qa/concrete-traceability'); await qe.page.getByTestId('ct-q').fill('B-501'); await qe.page.getByTestId('ct-go').click(); await expect(qe.page.getByTestId('ct-pour')).toHaveCount(1); await expect(qe.page.getByTestId('ct-ticket').first()).toContainText('RJ14-3333'); await noOverflow(qe.page); await shot(qe.page, '6-trace', info);
   await p.goto('/qa/pour-cards'); await expect(p.getByTestId('qa-pours')).toBeVisible(); expect(errors, errors.join('\n')).toEqual([]);
+  const reviewer = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/pour-cards');
+  for (const [route, code, capture] of [['pour-cards', 'pour_cards', 'p530'], ['cubes', 'cube_samples', 'p531']]) {
+    await reviewer.page.goto('/qa/' + route);
+    const list = reviewer.page.getByTestId('list-qa.' + code);
+    await expect(list.getByTestId('list-count')).toHaveText('(1)');
+    await shot(reviewer.page, capture, info);
+    const page = reviewer.page;
+    const search = list.getByRole('searchbox');
+    await search.fill('No matching concrete');
+    await expect(list.getByTestId('list-count')).toHaveText('(0)');
+    await search.fill('Footing F1');
+    await expect(list.getByTestId('list-count')).toHaveText('(1)');
+    await expect(list.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+    if (info.project.name === 'mobile') {
+      await expect(list.getByTestId('list-cards')).toBeVisible();
+      await list.getByTestId('filter-sheet-open').click();
+      await page.keyboard.press('Escape');
+      await expect(list.getByTestId('filter-sheet-open')).toBeFocused();
+    }
+    await list.locator('a[href*="?id="]').first().press('Enter');
+    await expect(page.getByTestId(route === 'cubes' ? 'qa-cube-object' : 'qa-pour-object')).toBeVisible();
+    await page.goBack();
+    await expect(search).toHaveValue('Footing F1');
+    const action = page.getByTestId(route === 'cubes' ? 'cube-export' : 'pc-export');
+    const downloadUrl = '**/qa/' + (route === 'cubes' ? 'cube-samples' : route) + '/export?*';
+    await page.route(downloadUrl, intercepted => intercepted.abort('internetdisconnected'));
+    await action.click();
+    await expect(page.getByText('The file could not be downloaded.')).toBeVisible();
+    await page.unroute(downloadUrl);
+    const [download] = await Promise.all([page.waitForEvent('download'), action.click()]);
+    expect(await readFile(await download.path(), 'utf8')).toContain('Footing F1');
+    await list.getByTestId('export-menu').locator('summary').click();
+    await noOverflow(page);
+    const csv = list.getByRole('button', { name: 'CSV', exact: true });
+    expect((await csv.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await Promise.all([page.waitForEvent('download'), csv.click()]);
+    await expect(list.getByTestId('list-notice')).toContainText('Exported 1 rows');
+    await expect((await menu(page)).locator('a[href="/qa/' + route + '"]')).toHaveCount(1);
+    const denied = await open(browser, info, c, 'CFO', 'denied', '/qa/' + route);
+    await expect(denied.page.getByTestId('no-permission')).toContainText('qa.pour_card.view');
+    await expect((await menu(denied.page)).locator('a[href="/qa/' + route + '"]')).toHaveCount(0);
+    await denied.context.close();
+  }
+
+  await reviewer.page.goto('/qa/pour-cards?new=1');
+  await expect(reviewer.page.getByTestId('no-permission')).toContainText('qa.pour_card.create');
+  await expect(p.getByTestId('pc-export')).toHaveCount(0);
+
 });
