@@ -9,7 +9,11 @@ export function ncrRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequire
   r.get(`${p}/options`, (req, res) => ok(res, ncrs.options(req.actor)));
   r.get(`${p}/prefill`, (req, res) => ok(res, ncrs.prefill(req.actor, parseNcrPrefillQ(req.query))));
   r.get(`${p}/backcharges`, (req, res) => ok(res, svc.backcharges(req.actor, parseBackchargeQ(req.query))));
-  r.get(`${p}/export`, (req, res) => file(res, svc.exportCsv(req.actor, {})));
+  r.get(`${p}/export`, (req, res) => {
+    const csv = svc.exportCsv(req.actor, req.query);
+    res.set('x-export-rows', String(csv.rows));
+    file(res, csv);
+  });
   r.get(p, (req, res) => res.json(ncrs.list(req.actor, req.query)));
   r.post(p, idempotentRequired, (req, res) => ok(res, ncrs.create(req.actor, parseNcrCreate(req.body)), 201));
   r.get(`${p}/:id`, (req, res) => ok(res, ncrs.get(req.actor, pid(req))));
