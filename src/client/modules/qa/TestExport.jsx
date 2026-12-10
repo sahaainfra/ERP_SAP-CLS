@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 import { qa } from './api.js';
 
-export default function TestExport({ path, filename, testId }) {
+export default function TestExport({ path, filename, testId, label, disabled = false, className = "btn" }) {
   const t = useT('qa');
   const common = useT('common');
   const [state, setState] = useState('idle');
@@ -16,8 +16,8 @@ export default function TestExport({ path, filename, testId }) {
     }
   }
   return <span>
-    <button className="btn" type="button" disabled={state === 'working'} aria-busy={state === 'working'} onClick={download} data-testid={testId}>
-      {state === 'working' ? common('working') : t('export')}
+    <button className={className} type="button" disabled={disabled || state === 'working'} aria-busy={state === 'working'} onClick={download} data-testid={testId}>
+      {state === 'working' ? common('working') : (label ?? t('export'))}
     </button>
     {state === 'error' && <span className="field-error" role="alert">{t('exportFailed')}</span>}
     {state === 'ready' && <span role="status">{t('tc.fileReady')}</span>}
