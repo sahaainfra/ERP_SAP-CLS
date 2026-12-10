@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -12,34 +12,105 @@ import { useSearch } from '../site/parts.jsx';
 import { fmtDate, hse, qs } from './api.js';
 import { useFlagOn } from '../../platform/shell/api.js';
 import { DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
+import './forms.css';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Incidents (part 19.03): the two-minute report for the phone, the register with the rates, the incident with its investigation, actions, statutory and insurance records and lessons, and the Lessons Learned bulletin.
 const SEV_TONE = { LOW: 'APPROVED', MEDIUM: 'IN_REVIEW', HIGH: 'RETURNED', CRITICAL: 'REJECTED' }; const stamp = (s) => (s ? s.replace('T', ' ') : '—'); const nowIn = (h = 0) => new Date(Date.now() + 5.5 * 3600_000 + h * 3_600_000).toISOString().slice(0, 16); const transport = browserTransport(authHeaders);
 export function ReportIncidentPage() {
-  const t = useT('hse'); usePageTitle(t('inc.report')); const { error, run, busy } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ incidentType: 'INJURY', classification: '', occurredAt: nowIn(0), locationId: '', locationText: '', description: '', immediateAction: '', lostDays: 0, name: '', injury: '' }); const [photo, setPhoto] = useState(null);
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('inc.report'));
+  const { error, run, busy } = useRunner();
+  const [v, setV] = useState({ projectId: '', siteId: '' });
+  const [f, setF] = useState(() => ({
+    incidentType: 'INJURY', classification: '', occurredAt: nowIn(0), locationId: '', locationText: '',
+    description: '', immediateAction: '', lostDays: 0, name: '', injury: '',
+  }));
+  const [photo, setPhoto] = useState(null);
   // PACK-32 (ff.hse.pack32): the location of the phone is taken as the form opens; a voice note can go with the report
   const quick = useFlagOn('ff.hse.pack32'); const [geo, setGeo] = useState({ state: 'idle', fix: null }); const [voice, setVoice] = useState(null);
   useEffect(() => { if (!quick || geo.state !== 'idle') return; if (!globalThis.navigator?.geolocation) { setGeo({ state: 'none', fix: null }); return; } setGeo({ state: 'locating', fix: null });
     globalThis.navigator.geolocation.getCurrentPosition((p) => setGeo({ state: 'ok', fix: { lat: Math.round(p.coords.latitude * 1e6) / 1e6, lng: Math.round(p.coords.longitude * 1e6) / 1e6, accuracyM: Math.round(p.coords.accuracy ?? 0) } }), () => setGeo({ state: 'none', fix: null }), { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 }); }, [quick, geo.state]);
   const oq = useQuery({ queryKey: ['hse', 'incident-options', v.projectId], queryFn: () => hse.get(`/incidents/options${qs({ projectId: v.projectId })}`), placeholderData: (p) => p, retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('inc.report')} permission="hse.incident.create" />; if (oq.isPending) return <Skeleton label={t('inc.report')} rows={4} />; const o = oq.data;
-  const send = async () => { const persons = f.name.trim().length >= 2 ? [{ kind: 'OTHER', name: f.name.trim(), role: 'INJURED', injury: f.injury || null }] : []; const r = await run(async () => { const c = await hse.make('/incidents', { projectId: Number(v.projectId), siteId: Number(v.siteId), incidentType: f.incidentType, classification: f.classification || undefined, occurredAt: f.occurredAt, locationId: f.locationId ? Number(f.locationId) : null, locationText: f.locationText || null, description: f.description, immediateAction: f.immediateAction || null, lostDays: Number(f.lostDays) || 0, persons, ...(quick && geo.fix ? { geo: geo.fix } : {}) }); if (photo) { const up = await uploadFile(photo, { transport, entity: 'hse_incidents', entityId: c.id }); await hse.post(`/incidents/${c.id}/photos`, { fileId: up.id }); } if (quick && voice) { const vu = await uploadFile(voice, { transport, entity: 'hse_incidents', entityId: c.id }); await hse.post(`/incidents/${c.id}/voice`, { fileId: vu.id }); } return c; }); if (r) navigateTo(`/hse/incidents?id=${r.id}`); };
+  const attempt = useRef(null);
+  const summary = useRef(null);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [locked, setLocked] = useState(false);
+  useEffect(() => { if (error) summary.current?.focus(); }, [error]);
+  if (oq.error?.status === 403) return <NoPermission what={t('inc.report')} permission="hse.incident.create" />;
+  if (oq.isPending) return <Skeleton label={t('inc.report')} rows={4} />;
+  if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />;
+  const o = oq.data;
+  async function send(event) {
+    event.preventDefault();
+    if (busy || oq.isPlaceholderData) return;
+    if (!attempt.current) {
+      const persons = f.name.trim() ? [{ kind: 'OTHER', name: f.name.trim(), role: 'INJURED', injury: f.injury || null }] : [];
+      const payload = {
+        projectId: Number(v.projectId), siteId: Number(v.siteId), incidentType: f.incidentType,
+        classification: f.classification || undefined, occurredAt: f.occurredAt,
+        locationId: f.locationId ? Number(f.locationId) : null, locationText: f.locationText || null,
+        description: f.description, immediateAction: f.immediateAction || null,
+        lostDays: f.classification === 'LTI' ? Number(f.lostDays) : 0, persons,
+        ...(quick && geo.fix ? { geo: geo.fix } : {}),
+      };
+      attempt.current = { payload, key: globalThis.crypto.randomUUID(), record: null, attachments: {} };
+    }
+    const draft = attempt.current;
+    setLocked(true);
+    const record = await run(async () => {
+      if (!draft.record) {
+        try {
+          draft.record = await hse.make('/incidents', draft.payload, draft.key);
+        } catch (cause) {
+          if ([400, 403, 404, 422].includes(cause.status)) {
+            attempt.current = null;
+            setLocked(false);
+          }
+          throw cause;
+        }
+      }
+      for (const [kind, file] of [['photos', photo], ['voice', quick && voice]]) {
+        if (!file) continue;
+        let item = draft.attachments[kind];
+        if (!item || item.file !== file) {
+          item = { file, key: globalThis.crypto.randomUUID(), uploaded: null, linked: false };
+          draft.attachments[kind] = item;
+        }
+        if (item.linked) continue;
+        if (!item.uploaded) {
+          setUploadProgress(0);
+          item.uploaded = await uploadFile(file, {
+            transport, entity: 'hse_incidents', entityId: draft.record.id, onProgress: setUploadProgress,
+          });
+        }
+        await hse.post(`/incidents/${draft.record.id}/${kind}`, { fileId: item.uploaded.id }, item.key);
+        item.linked = true;
+      }
+      return draft.record;
+    });
+    setUploadProgress(null);
+    if (record) navigateTo(`/hse/incidents?id=${record.id}`);
+  }
   return (
-    <section aria-labelledby="inr-h" data-testid="hse-incident-report"><PageHeader id="inr-h" title={t('inc.report')} subtitle={<><Link to="/hse/incidents">{t('inc.register')}</Link> · {t('inc.reportHint')}</>} /><ErrorLine error={error} id="hse-inc-error" />
-      <div className="mdm-panel"><div className="form-grid"><ProjectSite o={o} v={v} set={setV} error={error} />
+    <section aria-labelledby="inr-h" data-testid="hse-incident-report"><PageHeader id="inr-h" title={t('inc.report')} subtitle={<><Link to="/hse/incidents">{t('inc.register')}</Link> · {t('inc.reportHint')}</>} />{error && <div ref={summary} tabIndex={-1}><ErrorLine error={error} id="hse-inc-error" />{attempt.current?.record && <p>{t('inc.resumeEvidence', { docNo: attempt.current.record.docNo })}</p>}</div>}
+      <form onSubmit={send}>
+      {o.projects.length === 0 && <p role="status">{t('inc.noProjects')}</p>}
+      <div className="mdm-panel"><fieldset disabled={locked || busy}><div className="form-grid"><ProjectSite o={o} v={v} set={next => { if (next.projectId !== v.projectId) setF({ ...f, locationId: '' }); setV(next); }} error={error} />
         <Field label={t('inc.type')} name="incidentType" error={error}><select value={f.incidentType} onChange={(e) => setF({ ...f, incidentType: e.target.value, classification: '' })} style={big} data-testid="hse-inc-type">{o.types.map((x) => <option key={x.id} value={x.id}>{t(`inct.${x.id}`)}</option>)}</select></Field>
         {f.incidentType === 'INJURY' && <Field label={t('inc.classification')} name="classification" error={error}><select value={f.classification} onChange={(e) => setF({ ...f, classification: e.target.value })} style={big} data-testid="hse-inc-class"><option value="">{t('inc.firstAidDefault')}</option>{['FATALITY', 'LTI', 'MEDICAL_TREATMENT', 'FIRST_AID'].map((c) => <option key={c} value={c}>{t(`incc.${c}`)}</option>)}</select></Field>}
-        {(f.classification === 'LTI') && <Field label={t('inc.lostDays')} name="lostDays" error={error}><input type="number" min="1" inputMode="numeric" value={f.lostDays} onChange={(e) => setF({ ...f, lostDays: e.target.value })} style={big} data-testid="hse-inc-lost" /></Field>}
-        <Field label={t('inc.when')} name="occurredAt" error={error}><input type="datetime-local" max={nowIn(0)} value={f.occurredAt} onChange={(e) => setF({ ...f, occurredAt: e.target.value })} style={big} data-testid="hse-inc-when" /></Field>
-        <Field label={t('pm.location')} name="locationId" error={error}><select value={f.locationId} onChange={(e) => setF({ ...f, locationId: e.target.value })} style={big} data-testid="hse-inc-location"><option value="">—</option>{o.locations.map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field></div>
-        <Field label={t('inc.what')} name="description" error={error}><textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={3000} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-inc-what" /></Field>
-        <div className="form-grid"><Field label={t('inc.person')} name="persons" error={error}><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={big} data-testid="hse-inc-person" /></Field><Field label={t('inc.injury')} name="injury" error={error}><input value={f.injury} onChange={(e) => setF({ ...f, injury: e.target.value })} style={big} /></Field></div>
-        <Field label={t('inc.immediate')} name="immediateAction" error={error}><textarea rows={2} value={f.immediateAction} onChange={(e) => setF({ ...f, immediateAction: e.target.value })} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-inc-immediate" /></Field>
-        <div className="actions-row"><label className="btn" style={big}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ''; }} data-testid="hse-inc-photo" /></label><span className="muted">{photo?.name ?? ''}</span></div>
-        {quick && <div className="actions-row"><label className="btn" style={big}>{t('inc.voice')}<input type="file" accept="audio/*" capture="user" hidden onChange={(e) => { setVoice(e.target.files?.[0] ?? null); e.target.value = ''; }} data-testid="hse-inc-voice" /></label><span className="muted" data-testid="hse-inc-voice-name">{voice ? t('inc.voiceAdded') : ''}</span></div>}
+        {(f.classification === 'LTI') && <Field label={t('inc.lostDays')} name="lostDays" error={error}><input type="number" required min="1" max="3650" inputMode="numeric" value={f.lostDays} onChange={(e) => setF({ ...f, lostDays: e.target.value })} style={big} data-testid="hse-inc-lost" /></Field>}
+        <Field label={t('inc.when')} name="occurredAt" error={error}><input required type="datetime-local" max={nowIn(0)} value={f.occurredAt} onChange={(e) => setF({ ...f, occurredAt: e.target.value })} style={big} data-testid="hse-inc-when" /></Field>
+        <Field label={t('pm.location')} name="locationId" error={error}><select disabled={oq.isPlaceholderData || !v.projectId} value={f.locationId} onChange={(e) => setF({ ...f, locationId: e.target.value })} style={big} data-testid="hse-inc-location"><option value="">—</option>{o.locations.map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field></div>
+        <Field label={t('inc.what')} name="description" error={error}><textarea required minLength={5} rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={3000} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-inc-what" /></Field>
+        <div className="form-grid"><Field label={t('inc.person')} name="persons" error={error}><input minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={big} data-testid="hse-inc-person" /></Field><Field label={t('inc.injury')} name="injury" error={error}><input maxLength={200} value={f.injury} onChange={(e) => setF({ ...f, injury: e.target.value })} style={big} /></Field></div>
+        <Field label={t('inc.immediate')} name="immediateAction" error={error}><textarea maxLength={2000} rows={2} value={f.immediateAction} onChange={(e) => setF({ ...f, immediateAction: e.target.value })} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-inc-immediate" /></Field></fieldset>
+        <div className="actions-row"><label className="btn" style={big}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" disabled={busy || attempt.current?.attachments.photos?.linked} onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ''; }} data-testid="hse-inc-photo" /></label><span className="muted">{photo?.name ?? ''}</span></div>
+        {quick && <div className="actions-row"><label className="btn" style={big}>{t('inc.voice')}<input type="file" accept="audio/*" capture="user" disabled={busy || attempt.current?.attachments.voice?.linked} onChange={(e) => { setVoice(e.target.files?.[0] ?? null); e.target.value = ''; }} data-testid="hse-inc-voice" /></label><span className="muted" data-testid="hse-inc-voice-name">{voice ? t('inc.voiceAdded') : ''}</span></div>}
         {quick && <p className="muted" role="status" data-testid="hse-inc-geo" data-state={geo.state}>{geo.state === 'ok' ? t('inc.geo.ok', { m: geo.fix.accuracyM }) : geo.state === 'locating' ? t('inc.geo.locating') : geo.state === 'none' ? t('inc.geo.none') : ''}</p>}</div>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.description.trim().length < 5} onClick={send} data-testid="hse-inc-send">{t('inc.send')}</button></div>
+      {busy && uploadProgress !== null && <progress value={uploadProgress} max={1} aria-label={common('working')} />}
+      <div className="actions-row"><button type="submit" aria-busy={busy} className="btn btn-primary" style={big} disabled={busy || oq.isPlaceholderData || !v.siteId || f.description.trim().length < 5} data-testid="hse-inc-send">{busy ? common('working') : locked ? common('tryAgain') : t('inc.send')}</button></div></form>
     </section>
   );
 }

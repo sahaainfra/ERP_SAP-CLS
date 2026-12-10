@@ -1,5 +1,7 @@
 // हिन्दी पाठ of the area "hse" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "inc.resumeEvidence": "रिपोर्ट {docNo} सहेजी गई है। साक्ष्य संलग्न करने के लिए पुनः प्रयास करें।",
+  "inc.noProjects": "घटना की रिपोर्ट करने के लिए कोई परियोजना उपलब्ध नहीं है।",
   "cmp.dateOrder": "अंतिम तारीख आरंभ की तारीख या उसके बाद चुनें।",
   "pm.dateOrder": "परमिट का समाप्ति समय उसके आरंभ के बाद होना चाहिए।",
   "st.DRAFT": "मसौदा",

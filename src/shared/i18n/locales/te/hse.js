@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "hse" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "inc.resumeEvidence": "నివేదిక {docNo} సేవ్ అయింది. ఆధారాలను జోడించడానికి మళ్లీ ప్రయత్నించండి.",
+  "inc.noProjects": "సంఘటనను నివేదించడానికి ప్రాజెక్టులు అందుబాటులో లేవు.",
   "cmp.dateOrder": "ముగింపు తేదీ ప్రారంభ తేదీన లేదా ఆ తర్వాత ఉండాలి.",
   "pm.dateOrder": "పర్మిట్ ముగింపు సమయం ప్రారంభ సమయం తర్వాత ఉండాలి.",
     "inc.classification": "వర్గీకరణ",
