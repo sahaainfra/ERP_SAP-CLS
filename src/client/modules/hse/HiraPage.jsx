@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
+import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
+import './hira.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
@@ -15,9 +17,33 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 const level = (s) => (s <= 4 ? 'LOW' : s <= 9 ? 'MEDIUM' : s <= 16 ? 'HIGH' : 'EXTREME');
 const NUMS = [1, 2, 3, 4, 5]; const blankH = { activity: '', hazard: '', consequence: '', c: 3, l: 3, controls: '', rc: 2, rl: 2, owner: '' };
 function Score({ n }) { const t = useT('hse'); return <StatusBadge status={RISK_TONE[level(n)]} label={`${n} ${t(`risk.${level(n)}`)}`} />; }
+function HiraDownload({ getPath, filename, label, testId }) {
+  const t = useT('hse');
+  const common = useT('common');
+  const [state, setState] = useState('idle');
+  async function download() {
+    setState('working');
+    try {
+      await hse.exportFile(getPath(), filename);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  }
+  return <span><button type="button" className="btn" data-testid={testId} aria-busy={state === 'working'} disabled={state === 'working'} onClick={download}>
+    {state === 'working' ? common('working') : label}
+  </button>{state === 'error' && <span className="field-error" role="alert">{t('exportFailed')}</span>}</span>;
+}
+
+const listRows = result => ({ ...result, data: result.data.map(row => ({ ...row, risk: row.riskLevel, version: row.versionNo })) });
+function csvPath() {
+  const search = window.location.search;
+  return '/hira/export?' + toQuery({ ...listFromSearch(search), filters: filtersFromSearch(search) });
+}
+
 function HiraForm({ initial, onSave, busy, error }) {
   const t = useT('hse'); const o = useQuery({ queryKey: ['hse', 'hira-options', initial.projectId], queryFn: () => hse.get(`/hira/options${initial.projectId ? `?projectId=${initial.projectId}` : ''}`), retry: false }); const [v, setV] = useState(initial);
-  if (o.error?.status === 403) return <NoPermission what={t('hira.title')} permission="hse.hira.create" />; if (o.isPending) return <Skeleton label={t('hira.title')} rows={3} />;
+  if (o.error?.status === 403) return <NoPermission what={t('hira.title')} permission="hse.hira.create" />; if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />; if (o.isPending) return <Skeleton label={t('hira.title')} rows={3} />;
   const setH = (i, k, val) => setV({ ...v, hazards: v.hazards.map((h, j) => (j === i ? { ...h, [k]: val } : h)) }); const num = (e) => Number(e.target.value);
   const bad = v.hazards.some((h) => h.rc * h.rl > h.c * h.l);
   return (
@@ -57,7 +83,7 @@ function Hira({ id }) {
         <div className="table-scroll" data-testid="hse-hira-table"><table className="data-table"><thead><tr><th>{t('hira.activity')}</th><th>{t('hira.hazard')}</th><th>{t('hira.risk')}</th><th>{t('hira.controls')}</th><th>{t('hira.residual')}</th><th>{t('hira.owner')}</th></tr></thead>
           <tbody>{x.hazards.map((h, i) => <tr key={i}><td>{h.activity}</td><td>{h.hazard}</td><td><Score n={h.score} /></td><td>{h.controls}</td><td><Score n={h.residual} /></td><td>{h.owner}</td></tr>)}</tbody></table></div>)}
       <p className="muted">{t('hira.jsaCount', { n: x.jsaCount ?? 0 })}</p>
-      <DocBar kind="/hira" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/hira" x={x} printAction={<HiraDownload label={t('print')} getPath={() => `/hira/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }
@@ -66,13 +92,20 @@ function HiraNew() {
   return <section aria-labelledby="hrn-h"><PageHeader id="hrn-h" title={t('hira.new')} meta={<Link to="/hse/hira">{t('hira.title')}</Link>} /><ErrorLine error={error} id="hse-hira-error" /><HiraForm initial={{ projectId: '', siteId: '', title: '', activityType: '', hazards: [{ ...blankH }] }} busy={busy} error={error} onSave={async (v) => { const r = await run(() => hse.make('/hira', { projectId: Number(v.projectId), siteId: v.siteId ? Number(v.siteId) : null, ...body(v) })); if (r) navigateTo(`/hse/hira?id=${r.id}`); }} /></section>;
 }
 export default function HiraPage() {
-  const t = useT('hse'); usePageTitle(t('hira.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession(); const sum = useQuery({ queryKey: ['hse', 'hira-summary'], queryFn: () => hse.get('/hira/summary'), retry: false });
-  if (id) return <section aria-labelledby="hr-h"><Hira id={id} /></section>; if (sp.get('new')) return <HiraNew />;
+  const t = useT('hse'); usePageTitle(t('hira.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession(); const sum = useQuery({ queryKey: ['hse', 'hira-summary'], queryFn: () => hse.get('/hira/summary'), enabled: !id && !sp.get('new'), retry: false });
+  if (id) return <section aria-labelledby="hr-h"><Hira id={id} /></section>; if (sp.get('new')) {
+    if (!session.data) return session.isError ? <ErrorState error={session.error} onRetry={session.refetch} /> : <Skeleton label={t('hira.new')} rows={3} />;
+    return session.data.permissions.includes('hse.hira.create') ? <HiraNew /> : <NoPermission what={t('hira.new')} permission="hse.hira.create" />;
+  }
   return (
-    <section aria-labelledby="hrl-h" data-testid="hse-hira"><PageHeader id="hrl-h" title={t('hira.title')} subtitle={t('hira.intro')} />
+    <section className="hira-register" aria-labelledby="hrl-h" data-testid="hse-hira"><PageHeader id="hrl-h" title={t('hira.title')} subtitle={t('hira.intro')} />
+      {sum.isError && <ErrorState error={sum.error} onRetry={sum.refetch} />}
       {sum.data && <p data-testid="hse-hira-summary">{t('hira.summary', { approved: sum.data.approved, pending: sum.data.pending })} {sum.data.byLevel.map((l) => `${t(`risk.${l.level}`)}: ${l.approved}`).join(' · ')}</p>}
-      <div className="actions-row no-print"><Link to="/hse/hira?new=1" data-testid="hse-hira-new">{t('hira.new')}</Link><button type="button" className="btn" onClick={() => hse.exportFile('/hira/export', 'hira.csv').catch(() => globalThis.alert?.(t('exportFailed')))}>{t('export')}</button></div>
-      <ListReport listCode="hse.hira" endpoint="/hse/hira" title={t('hira.title')} session={session.data} rowHref={(r) => `/hse/hira?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/hira?id=${r.id}`)} cardFields={['docNo', 'title', 'risk', 'status']} statusKey="status" empty={{ title: t('hira.emptyTitle'), text: t('hira.emptyBody') }} />
+      <div className="actions-row no-print">
+        {session.data?.permissions.includes('hse.hira.create') && <Link to="/hse/hira?new=1" data-testid="hse-hira-new">{t('hira.new')}</Link>}
+        {session.data?.permissions.includes('hse.hira.export') && <HiraDownload label={t('export')} getPath={csvPath} filename="hira.csv" testId="hira-export" />}
+      </div>
+      <ListReport address selectList={listRows} csvExportEndpoint="/hse/hira/export" exportEndpoint="/ui/lists/hse.hira/export" exportPermission="hse.hira.export" listCode="hse.hira" endpoint="/hse/hira" title={t('hira.title')} session={session.data} rowHref={(r) => `/hse/hira?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/hira?id=${r.id}`)} cardFields={['docNo', 'title', 'risk', 'status']} statusKey="status" empty={{ title: t('hira.emptyTitle'), text: t('hira.emptyBody') }} />
     </section>
   );
 }

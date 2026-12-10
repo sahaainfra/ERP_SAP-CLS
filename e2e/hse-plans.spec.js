@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 import { api, company, jpeg, noOverflow, open, watch, world, worker } from './hse-helpers.js';
 import { evidence } from './output.js';
@@ -39,4 +41,91 @@ test('HSE: plan and HIRA with their approvals, JSA, induction by badge with the 
   await ho.page.goto('/hse/library'); await expect(ho.page.getByTestId('hse-library')).toBeVisible(); await ho.page.getByText('New talk topic').click(); await ho.page.getByTestId('hse-tp-code').fill('TB-HEIGHT'); await ho.page.getByTestId('hse-tp-title').fill('Working at height'); await ho.page.getByTestId('hse-tp-save').click(); await expect(ho.page.getByTestId('hse-topic-note')).toBeVisible(); await noOverflow(ho.page); await shot(ho.page, '8-library', info);
   await pm.page.goto('/hse/compliance'); await expect(pm.page.getByTestId('hse-compliance')).toBeVisible(); await expect(pm.page.getByTestId('hse-cmp-totals')).toContainText('1 talk'); await noOverflow(pm.page); await shot(pm.page, '9-compliance', info); const dl = pm.page.waitForEvent('download'); await pm.page.getByTestId('hse-cmp-export').click(); expect((await dl).suggestedFilename()).toContain('compliance');
   await ho.page.goto('/hse/plans'); await expect(ho.page.getByTestId('hse-plans')).toBeVisible(); await ho.page.goto('/hse/hira'); await expect(ho.page.getByTestId('hse-hira-summary')).toContainText('1 approved'); expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('P544 HIRA register preserves the scoped assessment list', async ({ browser, request }, info) => {
+  test.setTimeout(120_000);
+  const tag = 'hr' + Date.now().toString(36).slice(-6);
+  const c = await company(request, tag.toUpperCase());
+  const s = world(c, tag, [['he', 'HSEE'], ['cs', 'CSUP'], ['ho', 'HSEO']]);
+  const user = s.u('he');
+  const path = '/hse/hira';
+  const record = await api(request, c, 'HSEE', user, 'post', path, {
+    projectId: s.A, siteId: s.site, title: 'Fixture floor inspection', activityType: 'Inspection',
+    hazards: [{ activity: 'Inspection', hazard: 'Uneven surface', c: 3, l: 2, controls: 'Marked walkway', rc: 2, rl: 1 }],
+  });
+  const { page, context } = await open(browser, info, c, 'HSEE', user, path);
+  const list = page.getByTestId('list-hse.hira');
+  const row = list.locator('a[href="/hse/hira?id=' + record.id + '"]').first();
+  await expect(row).toBeVisible();
+  await noOverflow(page);
+  await shot(page, 'p544-register', info);
+  await expect(page.getByTestId('hira-export')).toHaveCount(0);
+  await expect(list.getByTestId('export-menu')).toHaveCount(0);
+  await expect(page.getByTestId('hse-hira-new')).toBeVisible();
+  expect((await page.getByTestId('hse-hira-new').boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const search = list.getByRole('searchbox');
+  await search.fill('unmatched assessment');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill('floor inspection');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  if (info.project.name === 'mobile') {
+    await list.getByTestId('filter-sheet-open').click();
+    await expect(list.getByTestId('filter-sheet-close')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(list.getByTestId('filter-sheet-open')).toBeFocused();
+  }
+  await row.click();
+  await expect(page.getByTestId('hse-hira-object')).toHaveAttribute('data-status', 'DRAFT');
+  const printPath = '**/api/v1/hse/hira/*/print';
+  await page.route(printPath, route => route.abort('internetdisconnected'));
+  await page.getByTestId('hse-print').click();
+  await expect(page.getByRole('alert').filter({ hasText: /download|export/i })).toBeVisible();
+  await page.unroute(printPath);
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByTestId('hse-print').click()]);
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+  await page.goBack();
+  await expect(search).toHaveValue('floor inspection');
+  await expect(row).toBeVisible();
+  if (info.project.name === 'desktop') {
+    await list.getByTestId('views-menu').locator('summary').click();
+    await list.getByLabel('View name').fill('Floor inspection');
+    await list.getByRole('button', { name: 'Save view' }).click();
+    await expect(list.getByTestId('list-notice')).toContainText('Floor inspection');
+  }
+  await expect((await menu(page)).locator('a[href="/hse/hira"]')).toHaveCount(1);
+  const supervisor = await open(browser, info, c, 'CSUP', s.u('cs'), path);
+  await expect(supervisor.page.getByTestId('list-count')).toHaveText('(1)');
+  await expect(supervisor.page.getByTestId('hse-hira-new')).toHaveCount(0);
+  await supervisor.page.goto(path + '?new=1');
+  await expect(supervisor.page.getByTestId('no-permission')).toContainText('hse.hira.create');
+  await supervisor.context.close();
+  const officer = await open(browser, info, c, 'HSEO', s.u('ho'), path);
+  const reg = officer.page.getByTestId('list-hse.hira');
+  await reg.getByRole('searchbox').fill('floor inspection');
+  await expect(reg.getByTestId('list-count')).toHaveText('(1)');
+  const [csv] = await Promise.all([officer.page.waitForEvent('download'), officer.page.getByTestId('hira-export').click()]);
+  expect(await readFile(await csv.path(), 'utf8')).toContain(record.docNo);
+  await reg.getByTestId('export-menu').locator('summary').click();
+  const [xlsx] = await Promise.all([officer.page.waitForEvent('download'), reg.getByRole('button', { name: 'XLSX', exact: true }).click()]);
+  expect((await readFile(await xlsx.path())).subarray(0, 2).toString()).toBe('PK');
+  await noOverflow(officer.page);
+  const [listPdf] = await Promise.all([officer.page.waitForEvent('download'), reg.getByRole('button', { name: 'PDF', exact: true }).click()]);
+  expect((await readFile(await listPdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+  await reg.getByTestId('export-menu').locator('summary').click();
+  await reg.getByRole('checkbox', { name: 'Select ' + record.docNo, exact: true }).check();
+  const [selected] = await Promise.all([officer.page.waitForEvent('download'), reg.getByTestId('export-selected-csv').click()]);
+  expect(await readFile(await selected.path(), 'utf8')).toBe(await readFile(await csv.path(), 'utf8'));
+  await officer.context.close();
+  const denied = await open(browser, info, c, 'GUARD', tag + '-guard', path);
+  await expect(denied.page.getByTestId('no-permission')).toContainText('hse.hira.view');
+  await expect((await menu(denied.page)).locator('a[href="/hse/hira"]')).toHaveCount(0);
+  await denied.context.close();
+  await api(request, c, 'SYSADM', tag + '-admin', 'patch', '/core/feature-flags/ff.hse.p1901', {
+    scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify HIRA availability',
+  });
+  await page.goto(path);
+  await expect(page.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(page)).locator('a[href="/hse/hira"]')).toHaveCount(0);
+  await context.close();
 });

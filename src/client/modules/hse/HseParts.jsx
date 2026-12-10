@@ -23,7 +23,7 @@ export const sel = { minHeight: 'var(--erp-target-min)' }; export const big = { 
 export const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 export function ErrorLine({ error, id }) { return error?.form ? <p className="field-error" role="alert" data-testid={id}>{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p> : null; }
 /** The actions of an approval document: what the server says the person can do, the decision panel for an approver, and the history. */
-export function DocBar({ kind, x, printName, extra = null }) {
+export function DocBar({ kind, x, printName, printAction, extra = null }) {
   const t = useT('hse'); const { error, setError, note, busy, run } = useRunner(); const [comment, setComment] = useState(''); const can = x.can ?? {};
   const hq = useQuery({ queryKey: ['hse', kind, 'history', x.id, x.status], queryFn: () => hse.history(kind, x.id), retry: false });
   const why = (action, msg) => { const r = globalThis.prompt(t('why')); if (r) run(() => hse.act(kind, x.id, action, { reason: r }), msg); };
@@ -36,7 +36,8 @@ export function DocBar({ kind, x, printName, extra = null }) {
         {can.withdraw && <button type="button" className="btn" disabled={busy} onClick={() => why('withdraw', t('withdrawn'))} data-testid="hse-withdraw">{t('withdraw')}</button>}
         {can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => why('cancel', t('cancelled'))} data-testid="hse-cancel">{t('cancel')}</button>}
         {can.amend && <button type="button" className="btn" disabled={busy} onClick={() => why('amend', t('amended'))} data-testid="hse-amend">{t('amend')}</button>}
-        {can.print && printName && <button type="button" className="btn" onClick={() => hse.exportFile(`${kind}/${x.id}/print`, printName).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="hse-print">{t('print')}</button>}
+        {can.print && printAction}
+        {can.print && !printAction && printName && <button type="button" className="btn" onClick={() => hse.exportFile(`${kind}/${x.id}/print`, printName).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="hse-print">{t('print')}</button>}
         {extra}
       </div>
       {x.approve && x.taskId && (

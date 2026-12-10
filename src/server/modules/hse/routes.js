@@ -26,7 +26,11 @@ export function hseRoutes(svc, { idempotent, idempotentRequired, flags, parts = 
     r.get(`${path}/:id/print`, (req, res) => file(res, s.print(req.actor, pid(req))));
   };
   r.get('/hira/summary', (req, res) => ok(res, hira.summary(req.actor, v.parseProjectQ(q(req)))));
-  r.get('/hira/export', (req, res) => file(res, svc.exportHira(req.actor)));
+  r.get('/hira/export', (req, res) => {
+    const out = svc.exportHira(req.actor, req.query);
+    res.set('x-export-rows', String(out.rows));
+    file(res, out);
+  });
   doc('/plans', plans, v.parsePlanCreate, v.parsePlanUpdate); approved('/plans', plans); r.post('/plans/:id/file', idempotent, (req, res) => ok(res, plans.attach(req.actor, pid(req), v.parseFileAttach(req.body))));
   doc('/hira', hira, v.parseHiraCreate, v.parseHiraUpdate); approved('/hira', hira);
   doc('/jsa', jsa, v.parseJsaCreate, v.parseJsaUpdate);

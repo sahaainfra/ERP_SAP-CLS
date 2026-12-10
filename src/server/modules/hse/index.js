@@ -128,7 +128,7 @@ export const hse = {
     const ctx = { svc, base, flags, deciders, parts: { permits: (r, h) => permitRoutes(r, svc, h), incidents: (r, h) => incidentRoutes(r, svc, h), safety: (r, h) => safetyRoutes(r, svc, h), esg: (r, h) => esgRoutes(r, svc, h), security: (r, h) => securityRoutes(r, svc, h), camp: (r, h) => campRoutes(r, svc, h), kpi: (r, h) => kpiRoutes(r, svc, h) } }; for (const [, make] of hse.parts) make(db, ctx);
     services.set(db, ctx);
     listExports.register('hse.plans', { source: (actor, req) => { base.need(actor, 'hse.plan.export', 'export HSE plans'); return pl.plans.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('hse.hira', { source: (actor, req) => { base.need(actor, 'hse.hira.export', 'export the HIRA register'); return pl.hira.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('hse.hira', { source: (actor, req) => pl.hira.exportSource(actor, req), hidden: () => [] });
     listExports.register('hse.inductions', { source: (actor, req) => { base.need(actor, 'hse.induction.export', 'export inductions'); return ind.inductions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('hse.toolbox_talks', { source: (actor, req) => { base.need(actor, 'hse.toolbox_talk.export', 'export toolbox talks'); return ind.talks.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);

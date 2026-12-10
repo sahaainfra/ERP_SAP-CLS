@@ -1,7 +1,7 @@
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -82,6 +82,21 @@ export function createPlanService({ db, base, flags }) {
   const hira = {
     ...hiraFlow,
     list(actor, query) { return runList(db, hiraList, parseListRequest(hiraList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.hira.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => hiraView(actor, r) }); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.hse.p1901')) throw notFound('HSE is not enabled for your company yet.');
+      const opts = {
+        select: 'x.*', params: { c: actor.companyId }, tieBreaker: 'x.id',
+        scopeSql: `(${scopeOf(actor, 'hse.hira.view')}) AND (${scopeOf(actor, 'hse.hira.export')})`,
+        map: r => ({ ...hiraView(actor, r), risk: r.risk_level, version: r.version_no }),
+      };
+      return {
+        title: hiraList.label, permission: 'hse.hira.export',
+        columns: Object.entries(hiraList.columns).map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, hiraList, req, opts),
+        rows: () => runList(db, hiraList, req, { ...opts, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
     get: (actor, id) => hiraView(actor, hiraFlow.row(actor, id), true),
     options(actor, q = {}) { gate(actor, 'hse.hira.create', 'make risk assessments'); const o = optionsOf(actor, 'hse.hira.create'); const pj = q.projectId ? rid(q.projectId) : null; return { ...o, activities: pj ? db.prepare('SELECT a.id, a.code, a.name FROM plan_activities a JOIN plan_schedules s ON s.id = a.schedule_id WHERE s.org_project_id = ? AND a.deleted_at IS NULL ORDER BY a.code LIMIT 500').all(pj) : [], matrix: { levels: RISK, bands: [[1, 4, 'LOW'], [5, 9, 'MEDIUM'], [10, 16, 'HIGH'], [17, 25, 'EXTREME']] } }; },
     create(actor, b) { const pj = projectOk(actor, b.projectId, 'hse.hira.create'); checkSite(pj, b.siteId); activityOk(pj, b.activityId); const s = scoreHazards(b.hazards);
@@ -139,6 +154,6 @@ export function createPlanService({ db, base, flags }) {
     const hit = db.prepare("SELECT id, doc_no FROM hse_jsa WHERE org_project_id = ? AND jsa_status IN ('ISSUED', 'COMPLETED') AND deleted_at IS NULL AND (wa_id = ? OR (activity_id IS NOT NULL AND activity_id = ? AND valid_on = ?)) ORDER BY id DESC LIMIT 1").get(r.org_project_id, r.id, r.activity_id ?? -1, today());
     return hit ? { code: 'JSA', result: 'PASS', message: `Job safety analysis ${hit.doc_no} is released.` } : { code: 'JSA', result: 'FAIL', message: 'A released job safety analysis is needed for this work: prepare and release one (19.01).' };
   }
-  function exportCsv(actor) { gate(actor, 'hse.hira.export', 'export the HIRA register'); const l = hira.list(actor, { page: 1, pageSize: 100 }); const headers = ['HIRA', 'Project', 'Title', 'Activity type', 'Residual risk', 'Residual score', 'Version', 'Status']; const rows = l.data.map((x) => [x.docNo, x.project, x.title, x.activityType ?? '', x.riskLabel, x.maxResidual, x.versionNo, x.statusLabel]); audit(actor, 'hse_hira', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `hira-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+  function exportCsv(actor, query = {}) { const records = hira.exportSource(actor, parseListRequest(hiraList, query, { extra: ['format'] })).rows(); const headers = ['HIRA', 'Project', 'Title', 'Activity type', 'Residual risk', 'Residual score', 'Version', 'Status']; const rows = records.map((x) => [x.docNo, x.project, x.title, x.activityType ?? '', x.riskLabel, x.maxResidual, x.versionNo, x.statusLabel]); audit(actor, 'hse_hira', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `hira-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
   return { plans, hira, jsa, waCheck, setLabour, exportCsv };
 }
