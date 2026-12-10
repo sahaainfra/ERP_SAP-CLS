@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "qa" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "sr.selectProject": "అందుబాటులో ఉన్న ప్రాజెక్టును ఎంచుకోండి.",
+  "sr.selectUnit": "ఈ ప్రాజెక్టులోని యూనిట్‌ను ఎంచుకోండి.",
   "walk.reattach": "ఈ లోపానికి జోడించడానికి {name} మళ్లీ ఎంచుకోండి.",
   "ca.scope": "{scope} · {date} (IST) నాటి ఫలితాలు",
   "walk.descriptionNeeded": "లోపాన్ని కనీసం మూడు అక్షరాలతో వివరించండి.",

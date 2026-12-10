@@ -145,3 +145,102 @@ test('A snag walk offers the inspector their saved draft before creating a recor
   const nav = await menu(page);
   for (const path of paths) await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0);
 });
+
+test('Quality engineers reconcile snag status and download the scoped unit report', async ({ browser, request }, info) => {
+  test.setTimeout(180_000);
+  const tag = 'rp' + Date.now().toString(36).slice(-5);
+  const companyId = await company(request, tag.toUpperCase());
+  const site = await seed(companyId, tag);
+  const empty = await seed(companyId, tag + 'b');
+  const user = site.u('qe');
+  const projectId = String(site.A);
+  const locationId = String(site.flat);
+  const routes = ['/qa/snag-status', '/qa/snag-report'];
+  const record = await api(request, companyId, 'QCE', user, 'post', '/qa/snags', {
+    projectId: site.A, locationId: site.room, description: 'Report fixture at the west wall',
+    category: 'FINISHING', punchClass: 'A', responsibleType: 'OWN_CREW', dueDate: iso(0),
+  });
+  const { page } = await open(browser, info, companyId, 'QCE', user, routes[0]);
+  const nav = await menu(page);
+  for (const path of routes) await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(1);
+  await page.goto(routes[0]);
+  const filter = page.getByTestId('ss-project');
+  await filter.selectOption(String(empty.A));
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+  const fetchStatus = '**/api/v1/qa/snag-status?projectId=' + projectId;
+  await page.route(fetchStatus, route => route.abort('internetdisconnected'));
+  await filter.selectOption(projectId);
+  await expect(page.getByTestId('error-state')).toBeVisible();
+  await expect(filter).toHaveValue(projectId);
+  await page.unroute(fetchStatus);
+  await page.getByTestId('error-state').getByRole('button').click();
+  await expect(page.getByTestId('ss-area-row')).toHaveCount(1);
+  for (const [key, value] of [['total','1'], ['open','1'], ['overdue','0'], ['closed','0']]) {
+    await expect(page.getByTestId('ss-' + key)).toContainText(value);
+  }
+  await expect(page.getByText(/Handover blocked/)).toBeVisible();
+  await expect(page.getByTestId('ss-party-row')).toContainText('Own crew');
+  await expect(page.getByTestId('qa-snag-status').getByRole('status').filter({ hasText: 'IST' })).toContainText(site.T + '-A');
+  await page.reload();
+  await expect(filter).toHaveValue(projectId);
+  await noOverflow(page);
+  expect((await filter.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await shot(page, 'p536-status', info);
+
+  await page.goto(routes[1]);
+  const project = page.getByTestId('sr-project');
+  const unit = page.getByTestId('sr-location');
+  const pdf = page.getByTestId('sr-pdf');
+  await expect(unit).toBeDisabled();
+  await expect(pdf).toBeDisabled();
+  await expect(page.getByTestId('error-summary')).toHaveCount(0);
+  await project.selectOption(projectId);
+  await unit.selectOption(locationId);
+  await expect(page.getByTestId('sr-row')).toHaveCount(1);
+  await page.getByTestId('sr-row').getByRole('link').click();
+  await expect(page.getByTestId('qa-snag-object')).toBeVisible();
+  await page.goBack();
+  await expect(unit).toHaveValue(locationId);
+  await expect(page.getByTestId('sr-table').locator('caption')).toContainText('1 open, 0 closed');
+  const exportPath = '**/api/v1/qa/snag-report/pdf?locationId=' + locationId;
+  await page.route(exportPath, route => route.abort('internetdisconnected'));
+  await pdf.click();
+  await expect(page.getByRole('alert').filter({ hasText: 'downloaded' })).toBeVisible();
+  await page.unroute(exportPath);
+  const [file] = await Promise.all([page.waitForEvent('download'), pdf.click()]);
+  expect(file.suggestedFilename()).toBe('unit-snag-report.pdf');
+  expect(await readFile(await file.path(), 'latin1')).toContain(record.docNo);
+  expect((await pdf.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await noOverflow(page);
+  await page.getByTestId('qa-snag-report').getByRole('heading', { level: 1 }).scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot(page, 'p537-report', info);
+
+  await project.selectOption(String(empty.A));
+  await expect(unit).toHaveValue('');
+  await expect(pdf).toBeDisabled();
+  await unit.selectOption(String(empty.flat));
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+  await page.goto(routes[1] + '?projectId=' + empty.A + '&locationId=' + locationId);
+  const summary = page.getByTestId('error-summary');
+  await expect(summary).toBeFocused();
+  await summary.getByRole('link').click();
+  await expect(unit).toBeFocused();
+  await expect(pdf).toBeDisabled();
+  await expect(page.getByTestId('sr-row')).toHaveCount(0);
+
+  const denied = await open(browser, info, companyId, 'CFO', tag + '-denied', routes[0]);
+  for (const path of routes) {
+    await denied.page.goto(path);
+    await expect(denied.page.getByTestId('no-permission')).toContainText('qa.snag.view');
+    await expect((await menu(denied.page)).locator(`a[href="${path}"]`)).toHaveCount(0);
+  }
+  await api(request, companyId, 'SYSADM', tag + '-admin', 'patch', '/core/feature-flags/ff.qa.p1806', {
+    scope: { level: 'company', companyId }, enabled: false, reason: 'Verify snag reporting access',
+  });
+  for (const path of routes) {
+    await page.goto(path);
+    await expect(page.getByTestId('flag-off')).toBeVisible();
+    await expect((await menu(page)).locator(`a[href="${path}"]`)).toHaveCount(0);
+  }
+});

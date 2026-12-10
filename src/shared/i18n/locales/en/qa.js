@@ -586,6 +586,8 @@ export default {
   "ss.byArea": "By area",
   "ss.byParty": "By responsible party",
   "ss.byCategory": "By category",
+  "sr.selectProject": "Select an available project.",
+  "sr.selectUnit": "Select a unit in this project.",
   "sr.title": "Unit Snag Report",
   "sr.intro": "Every snag of a unit and its rooms, with a PDF to hand over.",
   "sr.unit": "Unit or location",
