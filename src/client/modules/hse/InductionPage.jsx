@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import './induction.css';
+import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
@@ -18,6 +19,7 @@ function Induct() {
   const oq = useQuery({ queryKey: ['hse', 'induction-options', siteId], queryFn: () => hse.get(`/inductions/options${qs({ siteId })}`), retry: false });
   const pq = useQuery({ queryKey: ['hse', 'people', text], queryFn: () => hse.get(`/inductions/people${qs({ q: text })}`), enabled: mode === 'search' && text.trim().length >= 2, retry: false });
   if (oq.error?.status === 403) return <NoPermission what={t('ind.title')} permission="hse.induction.create" />; if (oq.isPending) return <Skeleton label={t('ind.title')} rows={4} />;
+  if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />;
   const o = oq.data; const content = (o.contents ?? []).find((c) => String(c.id) === String(contentId)); const complete = content && answers.length === content.questions.length && answers.every((a) => a >= 0) && (mode === 'scan' ? badge.length >= 3 : person);
   const submit = async () => { const r = await run(() => (mode === 'scan' ? hse.post('/inductions/scan', { badge, contentId: Number(contentId), siteId: Number(siteId), answers }) : hse.post('/inductions', { contentId: Number(contentId), siteId: Number(siteId), personType: person.type, personId: person.id, answers }))); if (r) { setResult(r); setAnswers([]); setBadge(''); setPerson(null); setText(''); } };
   return (
@@ -32,11 +34,12 @@ function Induct() {
             <fieldset key={i} className="mdm-panel" data-testid="hse-ind-question"><legend>{i + 1}. {qn.q}</legend>
               {qn.options.map((opt, j) => <label key={j} style={{ display: 'block', minHeight: 'var(--erp-target-min)' }}><input type="radio" name={`q${i}`} checked={answers[i] === j} onChange={() => setAnswers((a) => { const n = [...a]; n[i] = j; for (let k = 0; k < content.questions.length; k += 1) if (n[k] === undefined) n[k] = -1; return n; })} data-testid={`hse-ind-q${i}-o${j}`} /> {opt}</label>)}</fieldset>
           ))}
-          <div className="actions-row"><button type="button" className={`btn ${mode === 'scan' ? 'btn-primary' : ''}`} onClick={() => setMode('scan')} data-testid="hse-ind-mode-scan">{t('ind.scan')}</button><button type="button" className={`btn ${mode === 'search' ? 'btn-primary' : ''}`} onClick={() => setMode('search')} data-testid="hse-ind-mode-search">{t('ind.search')}</button></div>
+          <div className="actions-row"><button type="button" className={`btn ${mode === 'scan' ? 'btn-primary' : ''}`} aria-pressed={mode === 'scan'} onClick={() => setMode('scan')} data-testid="hse-ind-mode-scan">{t('ind.scan')}</button><button type="button" className={`btn ${mode === 'search' ? 'btn-primary' : ''}`} aria-pressed={mode === 'search'} onClick={() => setMode('search')} data-testid="hse-ind-mode-search">{t('ind.search')}</button></div>
           {mode === 'scan' ? <Field label={t('ind.badge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('induction.lab')} autoComplete="off" style={big} data-testid="hse-ind-badge" /></Field> : (
             <>
-              <Field label={t('ind.person')} name="personId" error={error}><input value={text} onChange={(e) => setText(e.target.value)} style={big} data-testid="hse-ind-search" /></Field>
-              <ul data-testid="hse-ind-people">{(pq.data ?? []).map((p) => <li key={`${p.type}${p.id}`}><button type="button" className={`btn ${person?.id === p.id && person?.type === p.type ? 'btn-primary' : ''}`} style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => setPerson(p)}>{p.name} · {p.code} · {t(`ind.${p.type}`)}</button></li>)}</ul>
+              <Field label={t('ind.person')} name="personId" error={error}><input value={text} onChange={(e) => { setText(e.target.value); setPerson(null); }} style={big} data-testid="hse-ind-search" /></Field>
+              {pq.isError && <ErrorState error={pq.error} onRetry={pq.refetch} />}
+              <ul data-testid="hse-ind-people">{(pq.data ?? []).map((p) => <li key={`${p.type}${p.id}`}><button type="button" className={`btn ${person?.id === p.id && person?.type === p.type ? 'btn-primary' : ''}`} style={{ minHeight: 'var(--erp-target-min)' }} aria-pressed={person?.id === p.id && person?.type === p.type} onClick={() => setPerson(p)}>{p.name} · {p.code} · {t(`ind.${p.type}`)}</button></li>)}</ul>
             </>)}
           <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !complete} onClick={submit} data-testid="hse-ind-submit">{t('ind.record')}</button></div>
         </>)}
@@ -46,9 +49,22 @@ function Induct() {
 }
 function Check() {
   const t = useT('hse'); const [badge, setBadge] = useState(''); const [out, setOut] = useState(null); const [err, setErr] = useState(null);
-  const go = async () => { setErr(null); setOut(null); try { setOut(await hse.get(`/inductions/check${qs({ badge })}`)); } catch (e) { setErr(e.message); } };
+  const common = useT('common');
+  const [checking, setChecking] = useState(false);
+  async function go() {
+    setChecking(true);
+    setErr(null);
+    setOut(null);
+    try {
+      setOut(await hse.get(`/inductions/check${qs({ badge })}`));
+    } catch (error) {
+      setErr(error.message);
+    } finally {
+      setChecking(false);
+    }
+  }
   return (
-    <div className="mdm-panel no-print" data-testid="hse-ind-check"><h2>{t('ind.check')}</h2><div className="form-grid"><Field label={t('ind.badge')} name="checkBadge" error={null}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('induction.lab')} style={big} data-testid="hse-ind-check-badge" /></Field><button type="button" className="btn" style={big} disabled={badge.length < 3} onClick={go} data-testid="hse-ind-check-go">{t('ind.checkGo')}</button></div>
+    <div className="mdm-panel no-print" data-testid="hse-ind-check"><h2>{t('ind.check')}</h2><div className="form-grid"><Field label={t('ind.badge')} name="checkBadge" error={null}><input readOnly={checking} value={badge} onChange={(e) => { setBadge(e.target.value); setOut(null); setErr(null); }} placeholder={t('induction.lab')} style={big} data-testid="hse-ind-check-badge" /></Field><button type="button" className="btn" style={big} aria-busy={checking} disabled={checking || badge.length < 3} onClick={go} data-testid="hse-ind-check-go">{checking ? common('working') : t('ind.checkGo')}</button></div>
       {err && <p className="field-error" role="alert">{err}</p>}{out && <p role="status" data-testid="hse-ind-check-result" data-valid={String(out.valid)}><StatusBadge status={out.valid ? 'APPROVED' : 'REJECTED'} label={out.valid ? t('ind.valid') : t('ind.notValid')} /> {out.worker.name} ({out.worker.code}) · {out.message}</p>}</div>
   );
 }
@@ -67,8 +83,8 @@ export default function InductionPage() {
   if (id) return <section aria-labelledby="in-h"><Induction id={id} /></section>;
   return (
     <section aria-labelledby="inl-h" data-testid="hse-induction"><PageHeader id="inl-h" title={t('ind.title')} subtitle={t('ind.intro')} />
-      <Induct /><Check />
-      <ListReport listCode="hse.inductions" endpoint="/hse/inductions" exportEndpoint="/ui/lists/hse.inductions/export" title={t('ind.recent')} session={session.data} rowHref={(r) => `/hse/induction?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/induction?id=${r.id}`)} cardFields={['docNo', 'person', 'validUntil', 'status']} statusKey="status" dateKey="date" empty={{ title: t('ind.emptyTitle'), text: t('ind.emptyBody') }} />
+      {session.data?.permissions.includes('hse.induction.create') && <Induct />}<Check />
+      <ListReport address exportPermission="hse.induction.export" listCode="hse.inductions" endpoint="/hse/inductions" exportEndpoint="/ui/lists/hse.inductions/export" title={t('ind.recent')} session={session.data} rowHref={(r) => `/hse/induction?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/induction?id=${r.id}`)} cardFields={['docNo', 'person', 'validUntil', 'status']} statusKey="status" dateKey="date" empty={{ title: t('ind.emptyTitle'), text: t('ind.emptyBody') }} />
     </section>
   );
 }

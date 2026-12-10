@@ -1,6 +1,6 @@
 import { transaction } from '../../platform/db/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso, rid } from '../proc/base.js';
@@ -26,7 +26,7 @@ export const talkList = defineList({ code: 'hse.toolbox_talks', label: 'Toolbox 
   columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Talk' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, site: { sql: 's.code', type: 'text', label: 'Site' }, date: { sql: 'x.talk_date', type: 'date', label: 'Date' }, topic: { sql: 'x.topic_text', type: 'text', label: 'Topic' }, conductedBy: { sql: 'x.conducted_by', type: 'text', label: 'Conducted by' }, attendees: { sql: 'x.attendee_count', type: 'number', label: 'Attendees' }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(TALK_STATUS) } } });
 
 export function createInductionService({ db, base, flags }) {
-  const { audit, notify, fail, may, param } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, notify, fail, may, param } = base; const { evt, gate, scopeOf, pcode, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const siteOf = (actor, siteId, key) => { const s = db.prepare('SELECT s.id, s.code, s.name, s.org_project_id AS pid FROM org_sites s WHERE s.id = ? AND s.company_id = ? AND s.deleted_at IS NULL').get(rid(siteId), actor.companyId); if (!s || !may(actor, key, s.pid, s.id)) throw notFound('That site does not exist.'); return s; };
   const mode = (companyId) => String(param(companyId, 'hse.induction.attendance_mode') ?? 'WARN').toUpperCase();
   const systemActor = (companyId) => ({ user: 'system', companyId, roles: [] });
@@ -86,8 +86,27 @@ export function createInductionService({ db, base, flags }) {
       return indView(actor, f, true);
     });
   }
+  function inductionListOptions(actor, scopeSql) {
+    return {
+      select: 'x.*', scopeSql, params: { c: actor.companyId }, tieBreaker: 'x.id',
+      map: r => ({ ...indView(actor, r), person: r.person_name, code: r.person_code, date: r.induction_date, score: r.quiz_score_pct }),
+    };
+  }
   const inductions = {
-    list(actor, query) { return runList(db, inductionList, parseListRequest(inductionList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.induction.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => indView(actor, r) }); },
+    list(actor, query) {
+      return runList(db, inductionList, parseListRequest(inductionList, query), inductionListOptions(actor, scopeOf(actor, 'hse.induction.view')));
+    },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.hse.p1901')) throw notFound('HSE is not enabled for your company yet.');
+      const options = inductionListOptions(actor, `(${scopeOf(actor, 'hse.induction.view')}) AND (${scopeOf(actor, 'hse.induction.export')})`);
+      return {
+        title: inductionList.label, permission: 'hse.induction.export', personal: true,
+        columns: Object.entries(inductionList.columns).map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, inductionList, req, options),
+        rows: () => runList(db, inductionList, req, { ...options, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
     get: (actor, id) => indView(actor, indRow(actor, id), true),
     options(actor, q = {}) { gate(actor, 'hse.induction.create', 'record inductions'); const o = optionsBase(actor, 'hse.induction.create'); return { ...o, contents: q.siteId ? content.forSite(actor, q.siteId) : [] }; },
     create: (actor, b) => record(actor, b, 'MANUAL'),

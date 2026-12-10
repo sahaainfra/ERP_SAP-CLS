@@ -1,0 +1,14 @@
+:is([data-testid="hse-induction"], [data-testid="hse-induction-object"]) :is(button, summary, select, input:not([type=checkbox], [type=radio]), a) {
+  min-block-size: var(--erp-target-min);
+}
+[data-testid="hse-induction"] :is(.actions-row, .lr-first, td) a {
+  display: inline-flex;
+  align-items: center;
+}
+[data-testid="hse-induction"] .lr-menu[open] { flex-basis: 100%; }
+[data-testid="hse-induction"] .lr-pop {
+  position: static;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

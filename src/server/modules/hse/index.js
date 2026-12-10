@@ -129,7 +129,7 @@ export const hse = {
     services.set(db, ctx);
     listExports.register('hse.plans', { source: (actor, req) => { base.need(actor, 'hse.plan.export', 'export HSE plans'); return pl.plans.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('hse.hira', { source: (actor, req) => pl.hira.exportSource(actor, req), hidden: () => [] });
-    listExports.register('hse.inductions', { source: (actor, req) => { base.need(actor, 'hse.induction.export', 'export inductions'); return ind.inductions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('hse.inductions', { source: (actor, req) => ind.inductions.exportSource(actor, req), hidden: () => [] });
     listExports.register('hse.toolbox_talks', { source: (actor, req) => { base.need(actor, 'hse.toolbox_talk.export', 'export toolbox talks'); return ind.talks.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime?.jobs?.register('hse.induction_sweep', (jctx) => { let expired = 0; let told = 0; for (const c of mountSql.all(db, 'org_companies.select')) { const r = ind.sweep(c.id); expired += r.expired; told += r.told; } jctx.log(`${expired} induction(s) expired, ${told} person(s) told`); return { expired, told }; }, { maxAttempts: 2, description: 'Inductions past their date clear the worker no more; the HSE officers are told of those about to expire' });

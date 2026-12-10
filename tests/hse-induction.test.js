@@ -86,3 +86,68 @@ test('AC-03 the roles: the supervisors and the gate team work with inductions an
   const r = await ready(opened); for (const [who, path, want] of [[U.hsee, '/plans', 200], [U.pm, '/hira', 200], [U.dir, '/inductions', 200], [U.aud, '/toolbox-talks', 200], [U.secsup, '/inductions', 200], [U.secsup, '/plans', 403], [U.prm, '/plans', 403], [U.xcli, '/inductions', 403], [U.xsub, '/toolbox-talks', 403], [U.hrm, '/medical', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1901'").run(); assert.equal((await r.call(U.hsee, 'GET', '/plans')).status, 404);
 });
+
+test('induction export uses the entire permitted filter and selection across register pages', async () => {
+  const r = await ready(opened);
+  const course = await content(r);
+  const ids = [];
+  for (let i = 0; i < 103; i++) {
+    const code = 'I546-' + String(i).padStart(3, '0');
+    ids.push(fill(r.d, 'hse_inductions', {
+      company_id: 1, org_project_id: r.A, org_site_id: r.site, content_id: course.id,
+      doc_no: code, person_type: 'WORKER', person_id: i + 1, person_code: code, person_name: 'Fixture learner',
+      induction_date: TODAY, conducted_by: 'fixture', status: i === 102 ? 'REJECTED' : 'APPROVED',
+    }));
+  }
+  const query = 'q=Fixture&filter[status]=APPROVED&sort=docNo';
+  const list = await r.call(U.hseo, 'GET', '/inductions?' + query + '&pageSize=25&page=5');
+  assert.equal(list.json.meta.total, 102);
+  assert.deepEqual(list.json.data.map(row => row.docNo), ['I546-100', 'I546-101']);
+  const url = '/api/v1/ui/lists/hse.inductions/export?format=csv&' + query;
+  const all = await r.api.raw('GET', url, U.hseo);
+  assert.equal(all.status, 200);
+  assert.equal(Number(all.headers.get('x-export-rows')), 102);
+  assert.match(all.buffer.toString(), /I546-101/);
+  assert.doesNotMatch(all.buffer.toString(), /I546-102/);
+  const selected = await r.api.raw('GET', url + '&ids=' + ids.slice(-2).join(','), U.hseo);
+  assert.equal(selected.status, 200);
+  assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+  assert.match(selected.buffer.toString(), /I546-101/);
+  const audit = r.d.prepare("SELECT new_values FROM core_audit_log WHERE entity = 'report' AND entity_id = 'hse.inductions' AND action = 'export' ORDER BY id").all();
+  assert.deepEqual(audit.map(entry => {
+    const data = JSON.parse(entry.new_values);
+    return [data.rows, data.personal, data.format];
+  }), [[102, true, 'csv'], [1, true, 'csv']]);
+  assert.equal((await r.api.raw('GET', url, U.hsee)).status, 403);
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1901'").run();
+  assert.equal((await r.api.raw('GET', url, U.hseo)).status, 404);
+});
+
+test('company-wide induction visibility and project-limited export intersect', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const { parseListRequest } = await import('../src/server/platform/list/index.js');
+  const { inductionList } = await import('../src/server/modules/hse/induction.js');
+  const r = await ready(opened);
+  const course = await content(r);
+  const secondSite = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'S546', name: 'Other site' });
+  for (const [project, site] of [[r.A, r.site], [r.B, secondSite]]) {
+    fill(r.d, 'hse_inductions', {
+      company_id: 1, org_project_id: project, org_site_id: site, content_id: course.id,
+      doc_no: 'IND-' + project, person_type: 'WORKER', person_id: project, person_code: 'W' + project,
+      person_name: 'Fixture learner', induction_date: TODAY, conducted_by: 'fixture',
+    });
+  }
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'scoped-induction', display_name: 'Fixture Supervisor', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code = ?");
+  grant.run(user, 'COMPANY', '[]', 'CSUP');
+  grant.run(user, 'PROJECT', JSON.stringify([r.A]), 'HSEO');
+  authz.invalidate();
+  const actor = { companyId: 1, user: 'scoped-induction', userId: user, roles: [] };
+  const { inductions } = hseOf(r.d).svc;
+  assert.equal(inductions.list(actor, {}).meta.total, 2);
+  const source = inductions.exportSource(actor, parseListRequest(inductionList, {}));
+  assert.equal(source.count(), 1);
+  assert.deepEqual(source.rows().map(row => row.projectId), [r.A]);
+});
