@@ -5,11 +5,16 @@ import { parseId, parseReason, parsePourCreate, parsePourUpdate, parsePourRecord
 export function pourRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequired, flags }) {
   const { cards, samples } = svc; const p = '/pour-cards'; const c = '/cube-samples';
   r.use([p, c, '/concrete-acceptance', '/concrete-traceability', '/cube-results'], (req, _res, next) => (flags.isOn(req.actor, 'ff.qa.p1805') ? next() : next(notFound('Concrete control is not enabled for your company yet.'))));
+  const exportRegister = (kind) => (req, res) => {
+    const csv = svc.exportCsv(req.actor, { kind, listQuery: req.query });
+    res.set('x-export-rows', String(csv.rows));
+    file(res, csv);
+  };
   r.get('/concrete-acceptance', (req, res) => ok(res, svc.acceptance(req.actor, parseAcceptanceQ(req.query))));
   r.get('/concrete-acceptance/export', (req, res) => file(res, svc.exportCsv(req.actor, { ...parseAcceptanceQ(req.query), kind: 'acceptance' })));
   r.get('/concrete-traceability', (req, res) => ok(res, svc.traceability(req.actor, parseTraceQ(req.query))));
   r.get(`${p}/options`, (req, res) => ok(res, cards.options(req.actor, req.query.projectId ? { projectId: Number(req.query.projectId) } : {})));
-  r.get(`${p}/export`, (req, res) => file(res, svc.exportCsv(req.actor, { kind: 'cards' })));
+  r.get(`${p}/export`, exportRegister('cards'));
   r.get(p, (req, res) => res.json(cards.list(req.actor, req.query)));
   r.post(p, idempotentRequired, (req, res) => ok(res, cards.create(req.actor, parsePourCreate(req.body)), 201));
   r.get(`${p}/:id`, (req, res) => ok(res, cards.get(req.actor, pid(req))));
@@ -24,7 +29,7 @@ export function pourRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequir
   r.post(`${p}/:id/samples`, idempotentRequired, (req, res) => ok(res, samples.create(req.actor, pid(req), parseSampleCreate(req.body)), 201));
   r.get(`${p}/:id/history`, (req, res) => ok(res, cards.history(req.actor, pid(req))));
   r.get(`${p}/:id/print`, (req, res) => file(res, cards.print(req.actor, pid(req))));
-  r.get(`${c}/export`, (req, res) => file(res, svc.exportCsv(req.actor, { kind: 'cubes' })));
+  r.get(`${c}/export`, exportRegister('cubes'));
   r.get(`${c}/scan`, (req, res) => ok(res, samples.scan(req.actor, parseScanQ(req.query).code)));
   r.get(c, (req, res) => res.json(samples.list(req.actor, req.query)));
   r.get(`${c}/:id`, (req, res) => ok(res, samples.get(req.actor, pid(req))));

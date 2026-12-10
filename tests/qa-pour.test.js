@@ -42,6 +42,11 @@ test('BR-01 FR-01 the pour card cannot be sent without the approved inspection r
   await r.drain(); assert.equal(r.events('qa.pour.approved').length, 1); const t1 = await r.call(U.se, 'POST', `/pour-cards/${id}/tickets`, { ticketNo: 'RMC-1001', batchRef: 'B-77', truckNo: 'RJ14-1234', qty: 6, slumpMm: 110 }); assert.equal(t1.status, 201, JSON.stringify(t1.json)); assert.equal((await r.call(U.se, 'POST', `/pour-cards/${id}/tickets`, { ticketNo: 'RMC-1001', qty: 6 })).status, 409, 'a ticket once');
   const t2 = await r.call(U.se, 'POST', `/pour-cards/${id}/tickets`, { ticketNo: 'RMC-1002', batchRef: 'B-78', truckNo: 'RJ14-5678', qty: 6.5, slumpMm: 100 }); assert.deepEqual([t2.json.data.actualVolume, t2.json.data.pourStatus], [12.5, 'IN_PROGRESS'], 'the volume is the sum of the tickets');
   const done = await r.call(U.se, 'POST', `/pour-cards/${id}/record`, { pourEnd: new Date(Date.now() + 3600_000).toISOString(), weather: 'Clear, 31 C' }); assert.equal(done.json.data.pourStatus, 'COMPLETED'); await r.drain(); assert.equal(r.events('qa.pour.completed').length, 1);
+  const pdf = await r.api.raw('GET', `/api/v1/qa/pour-cards/${id}/print`, U.qcm);
+  assert.equal(pdf.status, 200);
+  assert.equal(pdf.buffer.subarray(0, 5).toString(), '%PDF-');
+  const history = (await r.call(U.qcm, 'GET', `/pour-cards/${id}/history`)).json.data;
+  assert.equal(history.audit.filter(event => event.action === 'print').length, 1);
   assert.equal((await r.call(U.se, 'POST', `/pour-cards/${id}/amend`, { reason: 'Change after the pour' })).status, 403, 'the site engineer does not amend'); assert.equal((await r.call(U.other, 'GET', `/pour-cards/${id}`)).status, 404);
 });
 
@@ -64,4 +69,65 @@ test('FR-02 FR-03 FR-04 FR-05 cubes: QR label and due dates, 7 and 28-day result
   const tr = (await r.call(U.pm, 'GET', '/concrete-traceability?q=B-900')).json.data.pours; assert.equal(tr.length, 1); assert.deepEqual([tr[0].tickets[0].truckNo, tr[0].tickets[0].batchRef, tr[0].tickets[0].samples.length], ['RJ14-9000', 'B-900', 1]); assert.equal(tr[0].samples.find((s) => s.ticketId === ticketId).results.length, 2, 'the 7 and 28-day results of the cubes cast from that truck');
   assert.equal((await r.call(U.pm, 'GET', `/concrete-traceability?q=${s1.sampleNo}`)).json.data.pours.length, 1); assert.equal((await r.call(U.pm, 'GET', '/concrete-traceability?q=NOPE-0')).json.data.pours.length, 0);
   const { qaOf } = await import('../src/server/modules/qa/index.js'); const due = await cubesOf(r, id, plus(-9)); assert.ok(due.id && qaOf(r.d).pov.sweep(1).told >= 1, 'a test overdue is told'); const csv = await r.api.raw('GET', '/api/v1/qa/cube-samples/export', { ...U.qcm }); assert.equal(csv.status, 200); assert.match(csv.buffer.toString('utf8'), /CUBE/); const csv2 = await r.api.raw('GET', '/api/v1/qa/concrete-acceptance/export', { ...U.qcm }); assert.equal(csv2.status, 200);
+});
+
+test('pour and cube CSVs honor filters and selection across all register pages', async () => {
+  const r = await ready(opened);
+  const pour = r.d.prepare("INSERT INTO qa_pour_cards (company_id, doc_no, org_project_id, element, grade, fck_mpa) VALUES (1, ?, ?, ?, 'M25', 25)");
+  const cube = r.d.prepare("INSERT INTO qa_cube_samples (company_id, doc_no, pour_card_id, cubes_count, cast_date, due_7, due_28, qr_code) VALUES (1, ?, ?, 6, '2026-04-01', '2026-04-08', '2026-04-29', ?)");
+  const selected = {};
+  for (let i = 0; i <= 102; i++) {
+    const tag = String(i).padStart(3, '0');
+    const card = pour.run('PC-' + tag, r.A, i ? 'Footing' : 'Column').lastInsertRowid;
+    const sample = cube.run('CU-' + tag, card, 'QR-' + tag).lastInsertRowid;
+    selected['pour-cards'] = card;
+    selected['cube-samples'] = sample;
+  }
+  for (const [route, key] of [['pour-cards', 'docNo'], ['cube-samples', 'sampleNo']]) {
+    const query = '?q=Footing&sort=' + key + '&page=5&pageSize=25';
+    const page = (await r.call(U.qcm, 'GET', '/' + route + query)).json;
+    assert.equal(page.meta.total, 102);
+    assert.equal(page.data.length, 2);
+    const download = async (query) => {
+      const res = await r.api.raw('GET', '/api/v1/qa/' + route + '/export' + query, U.qcm);
+      assert.equal(res.status, 200);
+      const lines = res.buffer.toString('utf8').trim().split(/\r?\n/).slice(1);
+      assert.equal(Number(res.headers.get('x-export-rows')), lines.length);
+      return lines.map(line => line.split(',')[0]);
+    };
+    const rows = await download(query);
+    assert.equal(new Set(rows).size, 102);
+    assert.deepEqual(rows.slice(100), page.data.map(row => row[key]));
+    assert.deepEqual(await download(query + '&ids=' + selected[route]), rows.slice(-1));
+    assert.deepEqual(await download('?q=Column&ids=' + selected[route]), []);
+  }
+});
+
+test('project-limited QA costs and concrete exports stay inside the extra grant', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const { qaOf } = await import('../src/server/modules/qa/index.js');
+  const r = await ready(opened);
+  const db = r.d;
+  const authz = authzOf(db);
+  authz.seed();
+  const user = Number(db.prepare("INSERT INTO iam_users (company_id, username, display_name, roles_json) VALUES (1, 'scope-review', 'Scoped engineer', '[]')").run().lastInsertRowid);
+  const assign = db.prepare("INSERT INTO iam_assignments (company_id, user_id, role_id, scope_type, scope_ids_json, status, created_by) SELECT 1, ?, id, ?, ?, 'ACTIVE', 'test' FROM iam_roles WHERE code = ?");
+  assign.run(user, 'COMPANY', '[]', 'SE');
+  assign.run(user, 'PROJECT', JSON.stringify([r.A]), 'QCE');
+  authz.invalidate();
+  const actor = { user: 'scope-review', userId: user, companyId: 1, roles: [] };
+  for (const [project, code, cost] of [[r.A, 'SCOPE-A', 12000], [r.B, 'SCOPE-B', 45000]]) {
+    db.prepare("INSERT INTO qa_ncrs (company_id, doc_no, org_project_id, severity, description, rectification_cost) VALUES (1, ?, ?, 'MAJOR', 'Synthetic defect', ?)").run(code, project, cost);
+    const pour = db.prepare("INSERT INTO qa_pour_cards (company_id, doc_no, org_project_id, element, grade, fck_mpa) VALUES (1, ?, ?, 'Column', 'M25', 25)").run(code, project);
+    db.prepare("INSERT INTO qa_cube_samples (company_id, doc_no, pour_card_id, cubes_count, cast_date, due_7, due_28, qr_code) VALUES (1, ?, ?, 6, '2026-04-01', '2026-04-08', '2026-04-29', ?)").run(code, pour.lastInsertRowid, code);
+  }
+  const { ncv, pov } = qaOf(db);
+  const report = ncv.analysis(actor);
+  assert.equal(report.total, 2);
+  assert.equal(report.rectificationCost, 120);
+  for (const kind of ['cards', 'cubes']) {
+    const csv = pov.exportCsv(actor, { kind }).buffer.toString('utf8');
+    assert.match(csv, /SCOPE-A/);
+    assert.doesNotMatch(csv, /SCOPE-B/);
+  }
 });

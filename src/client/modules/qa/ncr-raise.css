@@ -4,8 +4,8 @@
   position: relative;
 }
 .ncr-photo-picker:focus-within {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  outline: var(--erp-space-1) solid currentColor;
+  outline-offset: var(--erp-space-1);
 }
 .ncr-photo-picker input[type=file] {
   position: absolute;

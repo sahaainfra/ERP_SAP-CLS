@@ -48,6 +48,10 @@ export function createPourService({ db, base, flags, ncv = () => null }) {
     onApproved: (actor, r) => evt('qa.pour.approved', actor, r.company_id, 'qa_pour_cards', r.id, dataOf(r), r.org_project_id) });
   function dataOf(r) { return { pourCardId: r.id, docNo: r.doc_no, projectId: r.org_project_id, siteId: r.org_site_id, locationId: r.location_id, activityId: r.activity_id, element: r.element, grade: r.grade, fck: r.fck_mpa, plannedVolume: d3(r.planned_volume), actualVolume: d3(r.actual_volume), pourStatus: r.pour_status }; }
   const ticketRows = (id) => db.prepare('SELECT t.*, p.legal_name AS vendor FROM qa_pour_tickets t LEFT JOIN mdm_partners p ON p.id = t.vendor_id WHERE t.pour_card_id = ? AND t.deleted_at IS NULL ORDER BY t.delivered_at, t.id').all(id).map((t) => ({ id: t.id, ticketNo: t.ticket_no, batchRef: t.batch_ref, truckNo: t.truck_no, vendorId: t.vendor_id, vendor: t.vendor, qty: d3(t.qty), deliveredAt: t.delivered_at, slumpMm: t.slump_mm, temperatureC: t.temperature_c }));
+  function registerScope(actor, alias, exporting) {
+    const view = scopeOf(actor, 'qa.pour_card.view', alias);
+    return exporting ? `(${view}) AND (${scopeOf(actor, 'qa.pour_card.export', alias)})` : view;
+  }
   const pview = (actor, r, detail = false) => {
     const links = json(r.ir_links_json, []).map((l) => { const q = db.prepare('SELECT doc_no, status, result FROM qa_inspection_requests WHERE id = ?').get(l.irId); return { kind: l.kind, kindLabel: IR_KINDS[l.kind], irId: l.irId, irNo: q?.doc_no ?? null, approved: irOk(l.irId, r.org_project_id) }; }); const can = flow.can(actor, r); const rec = may(actor, 'qa.pour_card.record', r.org_project_id, r.org_site_id);
     const o = { id: r.id, docNo: r.doc_no, projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, locationId: r.location_id, activityId: r.activity_id, element: r.element, grade: r.grade, fck: r.fck_mpa, plannedVolume: d3(r.planned_volume), actualVolume: d3(r.actual_volume), plannedOn: r.planned_on, irLinks: links, checks: json(r.checks_json, []).map((c) => ({ ...c, label: CHECKS[c.code] ?? c.code })), weather: r.weather, pourStatus: r.pour_status, pourLabel: POUR_STATUS[r.pour_status], pourStart: r.pour_start, pourEnd: r.pour_end, status: r.status, statusLabel: STATUS[r.status], workflowInstanceId: r.workflow_instance_id ?? null, version: r.version, requestedBy: r.requested_by, approvedBy: r.approved_by, requiredKinds: cfg(r.company_id).required,
@@ -56,7 +60,7 @@ export function createPourService({ db, base, flags, ncv = () => null }) {
   };
   const cards = {
     ...flow,
-    list(actor, query) { return runList(db, pourList, parseListRequest(pourList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'qa.pour_card.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => pview(actor, r) }); },
+    list(actor, query, exportScope = false) { return runList(db, pourList, parseListRequest(pourList, query), { select: 'x.*', scopeSql: registerScope(actor, 'x', exportScope), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => pview(actor, r) }); },
     get: (actor, id) => pview(actor, flow.row(actor, id), true),
     options(actor, q = {}) { gate(actor, 'qa.pour_card.create', 'make pour cards'); const pj = q.projectId ? rid(q.projectId) : null; const projects = db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'qa.pour_card.create', p.id));
       const irs = db.prepare(`SELECT x.id, x.doc_no AS docNo, x.org_project_id AS projectId, x.description, x.point_type AS pointType FROM qa_inspection_requests x WHERE x.company_id = ? AND x.status = 'APPROVED' AND x.deleted_at IS NULL ${pj ? 'AND x.org_project_id = ?' : ''} ORDER BY x.id DESC LIMIT 200`).all(...(pj ? [actor.companyId, pj] : [actor.companyId]));
@@ -99,7 +103,7 @@ export function createPourService({ db, base, flags, ncv = () => null }) {
   };
   const samples = {
     byCard: (actor, cardId) => db.prepare("SELECT s.*, c.org_project_id AS pid, c.org_site_id AS sid, c.doc_no AS card_no, c.element, c.grade, c.fck_mpa, c.location_id FROM qa_cube_samples s JOIN qa_pour_cards c ON c.id = s.pour_card_id WHERE s.pour_card_id = ? AND s.status = 'ACTIVE' AND s.deleted_at IS NULL ORDER BY s.id").all(cardId).map((s) => sview(actor, s)),
-    list(actor, query) { return runList(db, cubeList, parseListRequest(cubeList, query), { select: 'x.*, c.org_project_id AS pid, c.org_site_id AS sid, c.doc_no AS card_no, c.element, c.grade, c.fck_mpa, c.location_id', scopeSql: scopeOf(actor, 'qa.pour_card.view', 'c'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (s) => sview(actor, s) }); },
+    list(actor, query, exportScope = false) { return runList(db, cubeList, parseListRequest(cubeList, query), { select: 'x.*, c.org_project_id AS pid, c.org_site_id AS sid, c.doc_no AS card_no, c.element, c.grade, c.fck_mpa, c.location_id', scopeSql: registerScope(actor, 'c', exportScope), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (s) => sview(actor, s) }); },
     get: (actor, id) => sview(actor, sampleOf(actor, id), true),
     scan(actor, code) { gate(actor, 'qa.pour_card.view', 'scan cube labels'); const m = /^ERP:CUBE:(.+)$/.exec(String(code ?? '').trim()); const s = db.prepare('SELECT id FROM qa_cube_samples WHERE company_id = ? AND doc_no = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, m ? m[1] : String(code ?? '').trim()); if (!s) throw notFound('No cube sample has that code.'); return samples.get(actor, s.id); },
     /** Cubes cast from the pour: the register entry with its due dates and the QR label. */
@@ -162,10 +166,20 @@ export function createPourService({ db, base, flags, ncv = () => null }) {
         notify(companyId, 'qa.cube.due', ['role:QCE'], s.doc_no, `${age}-day cube test ${due < today() ? 'overdue' : 'due'}`, `${s.doc_no} (${s.grade}): the ${age}-day cube test ${due < today() ? `was due on ${due}` : 'is due today'}.`, '/qa/cubes', `${s.id}.${age}.${today()}`, { projectId: s.pid }); told += 1; } }
     return { told };
   }
+  function registerExportRows(register, actor, query) {
+    const filters = { ...query };
+    delete filters.format;
+    const first = register.list(actor, { ...filters, page: 1, pageSize: 100 }, true);
+    const rows = first.data;
+    for (let page = 2; page <= first.meta.totalPages; page++) {
+      rows.push(...register.list(actor, { ...filters, page, pageSize: 100 }, true).data);
+    }
+    return rows;
+  }
   function exportCsv(actor, q = {}) { gate(actor, 'qa.pour_card.export', 'export pour cards'); const kind = q.kind ?? 'cards'; let headers; let rows; let name;
-    if (kind === 'cubes') { const l = samples.list(actor, { page: 1, pageSize: 100 }); headers = ['Sample', 'Pour card', 'Project', 'Element', 'Grade', 'Cast', '7-day due', '28-day due', '7-day', '28-day']; name = 'cube-register'; rows = l.data.map((s) => [s.sampleNo, s.pourNo, s.project, s.element, s.grade, s.castDate, s.due7, s.due28, s.results.find((x) => x.ageDays === 7)?.mean ?? '', s.results.find((x) => x.ageDays === 28)?.mean ?? '']); }
+    if (kind === 'cubes') { const records = registerExportRows(samples, actor, q.listQuery); headers = ['Sample', 'Pour card', 'Project', 'Element', 'Grade', 'Cast', '7-day due', '28-day due', '7-day', '28-day']; name = 'cube-register'; rows = records.map((s) => [s.sampleNo, s.pourNo, s.project, s.element, s.grade, s.castDate, s.due7, s.due28, s.results.find((x) => x.ageDays === 7)?.mean ?? '', s.results.find((x) => x.ageDays === 28)?.mean ?? '']); }
     else if (kind === 'acceptance') { const a = acceptance(actor, q); headers = ['Project', 'Grade', 'Group', 'Samples', 'Mean', 'Required', 'Lowest', 'Result']; name = 'concrete-acceptance'; rows = a.rows.flatMap((g) => g.groups.map((x) => [g.project, g.grade, x.groupNo, x.samples.map((s) => s.sampleNo).join(' '), x.mean, x.required, x.lowest ?? '', x.accepted == null ? 'open' : x.accepted ? 'accepted' : 'failed'])); }
-    else { const l = cards.list(actor, { page: 1, pageSize: 100 }); headers = ['Pour card', 'Project', 'Element', 'Grade', 'Planned', 'Planned m3', 'Poured m3', 'Pour', 'Status']; name = 'pour-cards'; rows = l.data.map((r) => [r.docNo, r.project, r.element, r.grade, r.plannedOn ?? '', r.plannedVolume, r.actualVolume, r.pourLabel, r.statusLabel]); }
-    audit(actor, 'qa_pour_cards', 0, 'export', actor.companyId, { reason: `${kind} ${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `${name}-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+    else { const records = registerExportRows(cards, actor, q.listQuery); headers = ['Pour card', 'Project', 'Element', 'Grade', 'Planned', 'Planned m3', 'Poured m3', 'Pour', 'Status']; name = 'pour-cards'; rows = records.map((r) => [r.docNo, r.project, r.element, r.grade, r.plannedOn ?? '', r.plannedVolume, r.actualVolume, r.pourLabel, r.statusLabel]); }
+    audit(actor, 'qa_pour_cards', 0, 'export', actor.companyId, { reason: `${kind} ${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `${name}-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
   return { cards, samples, acceptance, traceability, groupsOf, sweep, exportCsv, flow };
 }

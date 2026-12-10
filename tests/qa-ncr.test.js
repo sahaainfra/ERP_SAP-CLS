@@ -76,3 +76,19 @@ test('NCR register pages, selected records and CSV share the scoped list', async
   assert.match(chosen[0], /^NCR-CHECK-103,/);
   assert.deepEqual(await download('q=Other&ids=' + selected), []);
 });
+
+test('NCR analysis includes the entire raised date and only records in the requested scope', async () => {
+  const r = await ready(opened);
+  const insert = r.d.prepare("INSERT INTO qa_ncrs (company_id, doc_no, org_project_id, severity, description, status, created_at) VALUES (1, ?, ?, 'CRITICAL', 'Synthetic defect', ?, ?)");
+  insert.run('EARLY', r.A, 'OPEN', '2026-04-01T00:00:00.000Z');
+  insert.run('LATE', r.A, 'RECTIFIED', '2026-04-01T23:59:59.999Z');
+  insert.run('NEXT', r.A, 'OPEN', '2026-04-02T00:00:00.000Z');
+  insert.run('VOID', r.A, 'CANCELLED', '2026-04-01T12:00:00.000Z');
+  insert.run('SECOND', r.B, 'OPEN', '2026-04-01T12:00:00.000Z');
+  const path = '/ncr-analysis?from=2026-04-01&to=2026-04-01&projectId=' + r.A;
+  const report = (await r.call(U.qcm, 'GET', path)).json.data;
+  assert.deepEqual([report.total, report.open, report.closed, report.criticalOpen], [2, 2, 0, 2]);
+  assert.equal(report.bySeverity[0].count, 2);
+  assert.equal((await r.call(U.se, 'GET', path)).json.data.rectificationCost, null);
+  assert.equal((await r.call(U.other, 'GET', path)).json.data.total, 0);
+});

@@ -1,6 +1,7 @@
 // తెలుగు పాఠం of the area "qa" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
   "report.reconnect": "నివేదికను తాజాపరచడానికి మళ్లీ కనెక్ట్ చేయండి.",
+  "nca.scope": "{project} · నమోదు చేసిన అన్ని తేదీలు · {date} (IST) నాటికి వయస్సు",
   "ira.scope": "{project} · {date} (IST) వరకు అన్ని అభ్యర్థనలు",
   "ira.noDecisions": "ఇంకా ఏ అభ్యర్థనపైనా నిర్ణయం తీసుకోలేదు.",
   "rcv.scope": "{date} (IST) నాటికి తనిఖీలో ఉన్న రసీదు వరుసలు: {count}",

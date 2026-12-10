@@ -1,6 +1,7 @@
 // हिन्दी पाठ of the area "qa" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
   "report.reconnect": "रिपोर्ट को ताज़ा करने के लिए दोबारा कनेक्ट करें।",
+  "nca.scope": "{project} · दर्ज करने की सभी तिथियाँ · {date} (IST) तक की आयु",
   "ira.scope": "{project} · {date} (IST) तक के सभी अनुरोध",
   "ira.noDecisions": "अभी किसी अनुरोध पर निर्णय नहीं हुआ।",
   "rcv.scope": "{date} (IST) को निरीक्षण के अधीन प्राप्ति पंक्तियाँ: {count}",
