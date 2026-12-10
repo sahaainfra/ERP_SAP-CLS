@@ -88,11 +88,37 @@ export function IncidentsPage() {
   );
 }
 export function LessonsPage() {
-  const t = useT('hse'); usePageTitle(t('les.title')); const q = useQuery({ queryKey: ['hse', 'lessons'], queryFn: () => hse.get('/lessons'), retry: false });
-  if (q.error?.status === 403) return <NoPermission what={t('les.title')} permission="hse.lesson.view" />; if (q.isPending) return <Skeleton label={t('les.title')} rows={3} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('les.title'));
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const q = useQuery({ queryKey: ['hse', 'lessons'], queryFn: () => hse.get('/lessons'), retry: false });
+  if (q.error?.status === 403) return <NoPermission what={t('les.title')} permission="hse.lesson.view" />;
+  if (q.isPending) return <Skeleton label={t('les.title')} rows={3} />;
+  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  const invalid = from && to && from > to;
+  const lessons = invalid ? [] : q.data.filter((lesson) => {
+    const date = lesson.sharedAt.slice(0, 10);
+    return (!from || date >= from) && (!to || date <= to);
+  });
   return (
-    <section aria-labelledby="les-h" data-testid="hse-lessons"><PageHeader id="les-h" title={t('les.title')} subtitle={t('les.intro')} />
-      {q.data.length === 0 ? <div className="empty-state" data-testid="hse-les-empty"><h2>{t('les.emptyTitle')}</h2><p>{t('les.emptyBody')}</p></div> : <ul style={{ listStyle: 'none', padding: 0 }}>{q.data.map((l) => <li key={l.id} className="mdm-panel" data-testid="hse-les-card"><h2>{l.title}</h2><p>{l.summary}</p><small>{l.typeLabel} · {l.classLabel} · {l.project} · {fmtDate(l.sharedAt)}</small></li>)}</ul>}
+    <section aria-labelledby="les-h" data-testid="hse-lessons" style={{ overflowWrap: 'anywhere' }}>
+      <PageHeader id="les-h" title={t('les.title')} subtitle={t('les.intro')} />
+      {q.data.length > 0 && <>
+        <p>{t('les.scope')}</p>
+        <div className="form-grid">
+          <Field label={t('les.from')} name="lessonFrom"><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={big} /></Field>
+          <Field label={t('les.to')} name="lessonTo"><input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={big} /></Field>
+          <div className="actions-row"><button type="button" className="btn" style={big} disabled={!from && !to} onClick={() => { setFrom(''); setTo(''); }}>{common('clear')}</button></div>
+        </div>
+        {invalid ? <p role="alert" className="field-error">{t('les.dateOrder')}</p> : <p role="status" data-testid="hse-les-count">{t('les.count', { shown: lessons.length, total: q.data.length })}</p>}
+      </>}
+      {q.data.length === 0 && <div className="empty-state" data-testid="hse-les-empty"><h2>{t('les.emptyTitle')}</h2><p>{t('les.emptyBody')}</p></div>}
+      {!invalid && q.data.length > 0 && lessons.length === 0 && <p>{t('les.noMatches')}</p>}
+      {lessons.length > 0 && <ul style={{ listStyle: 'none', padding: 0 }}>{lessons.map((l) => <li key={l.id} className="mdm-panel" data-testid="hse-les-card">
+        <h2>{l.title}</h2><p>{l.summary}</p><small>{l.typeLabel} · {l.classLabel} · {l.project} · {t('les.sharedOn')} <time dateTime={l.sharedAt}>{fmtDate(l.sharedAt.slice(0, 10))}</time></small>
+      </li>)}</ul>}
     </section>
   );
 }

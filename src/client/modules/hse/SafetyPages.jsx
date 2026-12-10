@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
-import { authHeaders } from '../../platform/api/index.js';
+import { api, authHeaders } from '../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
@@ -16,22 +16,85 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 // Part 19.04: the safety observation card (phone), the observations register and object (action, verification, penalty), PPE issue by QR (phone) and the register by person, the safety equipment register, inspection schedules and the contractor scorecard.
 const SEV_TONE = { LOW: 'APPROVED', MEDIUM: 'IN_REVIEW', HIGH: 'RETURNED', CRITICAL: 'REJECTED' }; const transport = browserTransport(authHeaders); const stamp = (s) => (s ? s.replace('T', ' ') : '—'); const nowIn = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 export function ObservationCardPage() {
-  const t = useT('hse'); usePageTitle(t('ob.card')); const { error, run, busy } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ obsType: 'UNSAFE_CONDITION', severity: 'MEDIUM', locationId: '', description: '', responsibleType: 'OWN_CREW', responsibleId: '', immediateAction: '' }); const [photo, setPhoto] = useState(null);
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('ob.card'));
+  const { error, run, busy } = useRunner();
+  const [v, setV] = useState({ projectId: '', siteId: '' });
+  const [f, setF] = useState({ obsType: 'UNSAFE_CONDITION', severity: 'MEDIUM', locationId: '', description: '', responsibleType: 'OWN_CREW', responsibleId: '', immediateAction: '' });
+  const [photo, setPhoto] = useState(null);
+  const [created, setCreated] = useState(null);
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const attempt = useRef(null);
+  const errorSummary = useRef(null);
+  useEffect(() => { if (error) errorSummary.current?.focus(); }, [error]);
   const oq = useQuery({ queryKey: ['hse', 'obs-options', v.projectId], queryFn: () => hse.get(`/observations/options${qs({ projectId: v.projectId })}`), placeholderData: (p) => p, retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('ob.card')} permission="hse.observation.create" />; if (oq.isPending) return <Skeleton label={t('ob.card')} rows={4} />; const o = oq.data;
-  const send = async () => { const r = await run(async () => { const c = await hse.make('/observations', { projectId: Number(v.projectId), siteId: Number(v.siteId), obsType: f.obsType, severity: f.severity, locationId: f.locationId ? Number(f.locationId) : null, description: f.description, responsibleType: f.responsibleType, responsibleId: f.responsibleId ? Number(f.responsibleId) : null, immediateAction: f.immediateAction || null }); if (photo) { const up = await uploadFile(photo, { transport, entity: 'hse_observations', entityId: c.id }); await hse.post(`/observations/${c.id}/photos`, { fileId: up.id }); } return c; }); if (r) navigateTo(`/hse/observations?id=${r.id}`); };
+  if (oq.error?.status === 403) return <NoPermission what={t('ob.card')} permission="hse.observation.create" />;
+  if (oq.isPending) return <Skeleton label={t('ob.card')} rows={4} />;
+  if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />;
+  const o = oq.data;
+  const ready = v.siteId && f.description.trim().length >= 5 && (f.responsibleType === 'OWN_CREW' || f.responsibleId);
+  const objectPath = (id) => `/hse/observations?id=${id}`;
+
+  async function send() {
+    const record = await run(async () => {
+      attempt.current ??= { key: globalThis.crypto.randomUUID() };
+      const submission = attempt.current;
+      if (!submission.record) {
+        setAwaitingConfirmation(true);
+        try {
+          const { data } = await api.post('/hse/observations', {
+            projectId: Number(v.projectId), siteId: Number(v.siteId), obsType: f.obsType, severity: f.severity,
+            locationId: f.locationId ? Number(f.locationId) : null, description: f.description,
+            responsibleType: f.responsibleType, responsibleId: f.responsibleId ? Number(f.responsibleId) : null,
+            immediateAction: f.immediateAction || null,
+          }, { headers: { 'idempotency-key': submission.key } });
+          submission.record = data;
+          setCreated(data);
+          setAwaitingConfirmation(false);
+        } catch (failure) {
+          const validationFailed = [400, 422].includes(failure.status) && failure.code !== 'IDEMPOTENCY_KEY_REUSED';
+          const rejected = failure.status >= 400 && failure.status < 500 && failure.code !== 'REQUEST_IN_PROGRESS';
+          if (validationFailed || (rejected && !submission.uncertain)) {
+            attempt.current = null;
+            setAwaitingConfirmation(false);
+          } else {
+            submission.uncertain = true;
+          }
+          throw failure;
+        }
+      }
+      if (photo) {
+        submission.file ??= await uploadFile(photo, { transport, entity: 'hse_observations', entityId: submission.record.id });
+        await api.post(`/hse/observations/${submission.record.id}/photos`, { fileId: submission.file.id }, { headers: { 'idempotency-key': submission.key } });
+      }
+      return submission.record;
+    });
+    if (record) navigateTo(objectPath(record.id));
+  }
   return (
-    <section aria-labelledby="obc-h" data-testid="hse-obs-card"><PageHeader id="obc-h" title={t('ob.card')} subtitle={<><Link to="/hse/observations">{t('ob.title')}</Link> · {t('ob.cardHint')}</>} /><ErrorLine error={error} id="hse-ob-error" />
-      <div className="mdm-panel"><div className="form-grid"><ProjectSite o={o} v={v} set={setV} error={error} />
+    <section aria-labelledby="obc-h" data-testid="hse-obs-card"><PageHeader id="obc-h" title={t('ob.card')} subtitle={<><Link to="/hse/observations">{t('ob.title')}</Link> · {t('ob.cardHint')}</>} />{error && <div ref={errorSummary} tabIndex={-1} data-testid="hse-ob-error-summary"><ErrorLine error={error} id="hse-ob-error" /></div>}
+      <fieldset className="mdm-panel" style={{ minInlineSize: 0 }} disabled={busy || awaitingConfirmation || Boolean(created)}>
+        <div className="form-grid"><ProjectSite o={o} v={v} set={(next) => {
+          if (v.projectId !== next.projectId) setF({ ...f, locationId: '' });
+          setV(next);
+        }} error={error} />
         <Field label={t('ob.type')} name="obsType" error={error}><select value={f.obsType} onChange={(e) => setF({ ...f, obsType: e.target.value })} style={big} data-testid="hse-ob-type">{['UNSAFE_ACT', 'UNSAFE_CONDITION', 'POSITIVE'].map((x) => <option key={x} value={x}>{t(`obt.${x}`)}</option>)}</select></Field>
         {f.obsType !== 'POSITIVE' && <Field label={t('ob.severity')} name="severity" error={error}><select value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value })} style={big} data-testid="hse-ob-severity">{['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((x) => <option key={x} value={x}>{t(`obs.${x}`)}{o.sla?.[x] ? ` (${o.sla[x]} h)` : ''}</option>)}</select></Field>}
-        <Field label={t('pm.location')} name="locationId" error={error}><select value={f.locationId} onChange={(e) => setF({ ...f, locationId: e.target.value })} style={big}><option value="">—</option>{o.locations.map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field>
-        <Field label={t('ob.responsible')} name="responsibleType" error={error}><select value={f.responsibleType} onChange={(e) => setF({ ...f, responsibleType: e.target.value })} style={big} data-testid="hse-ob-resp"><option value="OWN_CREW">{t('ob.OWN_CREW')}</option><option value="SUBCONTRACTOR">{t('ob.SUBCONTRACTOR')}</option><option value="SUPPLIER">{t('ob.SUPPLIER')}</option></select></Field>
+        <Field label={t('pm.location')} name="locationId" error={error}><select disabled={oq.isPlaceholderData || !v.projectId} value={f.locationId} onChange={(e) => setF({ ...f, locationId: e.target.value })} style={big}><option value="">—</option>{o.locations.map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field>
+        <Field label={t('ob.responsible')} name="responsibleType" error={error}><select value={f.responsibleType} onChange={(e) => setF({ ...f, responsibleType: e.target.value, responsibleId: '' })} style={big} data-testid="hse-ob-resp"><option value="OWN_CREW">{t('ob.OWN_CREW')}</option><option value="SUBCONTRACTOR">{t('ob.SUBCONTRACTOR')}</option><option value="SUPPLIER">{t('ob.SUPPLIER')}</option></select></Field>
         {f.responsibleType !== 'OWN_CREW' && <Field label={t('ob.party')} name="responsibleId" error={error}><select value={f.responsibleId} onChange={(e) => setF({ ...f, responsibleId: e.target.value })} style={big} data-testid="hse-ob-party"><option value="">—</option>{o.partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}</div>
         <Field label={t('ob.what')} name="description" error={error}><textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={2000} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-ob-what" /></Field>
-        <Field label={t('inc.immediate')} name="immediateAction" error={error}><input value={f.immediateAction} onChange={(e) => setF({ ...f, immediateAction: e.target.value })} style={big} /></Field>
-        <div className="actions-row"><label className="btn" style={big}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ''; }} data-testid="hse-ob-photo" /></label><span className="muted">{photo?.name ?? ''}</span></div></div>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.description.trim().length < 5 || (f.responsibleType !== 'OWN_CREW' && !f.responsibleId)} onClick={send} data-testid="hse-ob-send">{t('ob.send')}</button></div>
+        <Field label={t('inc.immediate')} name="immediateAction" error={error}><input maxLength={1000} value={f.immediateAction} onChange={(e) => setF({ ...f, immediateAction: e.target.value })} style={big} /></Field>
+        <Field label={t('perf.photo')} name="observationPhoto">
+          <input type="file" accept="image/*" capture="environment" style={{ ...big, maxInlineSize: '100%' }} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} data-testid="hse-ob-photo" />
+        </Field>
+      </fieldset>
+      {error && !busy && awaitingConfirmation && <p role="status">{t('ob.retrySend')}</p>}
+      {error && !busy && created && <p role="status">{t('ob.photoPending')} <Link to={objectPath(created.id)}>{created.docNo}</Link></p>}
+      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} aria-busy={busy} disabled={busy || !ready || oq.isPlaceholderData} onClick={send} data-testid="hse-ob-send">
+        {busy ? common('working') : error && (created || awaitingConfirmation) ? common('tryAgain') : t('ob.send')}
+      </button></div>
     </section>
   );
 }
