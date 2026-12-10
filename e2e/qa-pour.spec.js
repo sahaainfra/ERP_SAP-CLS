@@ -63,11 +63,16 @@ test('Quality: pour card with approved inspections, pour and cubes, a failing re
   await qe.page.goto('/qa/concrete-acceptance'); await expect(qe.page.getByTestId('qa-acceptance')).toBeVisible(); await expect(qe.page.getByTestId('ca-group')).toHaveCount(1); await noOverflow(qe.page); await shot(qe.page, '5-acceptance', info);
   await qe.page.goto('/qa/concrete-traceability'); await qe.page.getByTestId('ct-q').fill('B-501'); await qe.page.getByTestId('ct-go').click(); await expect(qe.page.getByTestId('ct-pour')).toHaveCount(1); await expect(qe.page.getByTestId('ct-ticket').first()).toContainText('RJ14-3333'); await noOverflow(qe.page); await shot(qe.page, '6-trace', info);
   await p.goto('/qa/pour-cards'); await expect(p.getByTestId('qa-pours')).toBeVisible(); expect(errors, errors.join('\n')).toEqual([]);
+  const pourNumber = (await api(request, c, 'QCMGR', s.u('qm'), 'get', '/qa/pour-cards/' + new URL(url, 'http://localhost').searchParams.get('id'))).docNo;
   const reviewer = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/pour-cards');
   for (const [route, code, capture] of [['pour-cards', 'pour_cards', 'p530'], ['cubes', 'cube_samples', 'p531']]) {
     await reviewer.page.goto('/qa/' + route);
     const list = reviewer.page.getByTestId('list-qa.' + code);
     await expect(list.getByTestId('list-count')).toHaveText('(1)');
+    if (info.project.name !== 'mobile') {
+      const displayed = route === 'cubes' ? pourNumber : 'Poured';
+      await expect(list.getByRole('cell', { name: displayed, exact: true })).toBeVisible();
+    }
     await shot(reviewer.page, capture, info);
     const page = reviewer.page;
     const search = list.getByRole('searchbox');
@@ -84,6 +89,10 @@ test('Quality: pour card with approved inspections, pour and cubes, a failing re
     }
     await list.locator('a[href*="?id="]').first().press('Enter');
     await expect(page.getByTestId(route === 'cubes' ? 'qa-cube-object' : 'qa-pour-object')).toBeVisible();
+    if (route === 'pour-cards') {
+      const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByTestId('qa-print').click()]);
+      expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+    }
     await page.goBack();
     await expect(search).toHaveValue('Footing F1');
     const action = page.getByTestId(route === 'cubes' ? 'cube-export' : 'pc-export');
