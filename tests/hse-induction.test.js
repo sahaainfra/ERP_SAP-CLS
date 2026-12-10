@@ -151,3 +151,49 @@ test('company-wide induction visibility and project-limited export intersect', a
   assert.equal(source.count(), 1);
   assert.deepEqual(source.rows().map(row => row.projectId), [r.A]);
 });
+
+test('P547 filtered and selected exports include every authorized talk and its register fields', async () => {
+  const r = await ready(opened);
+  const ids = [];
+  for (let i = 0; i < 103; i++) {
+    ids.push(fill(r.d, 'hse_toolbox_talks', {
+      company_id: 1, org_project_id: r.A, org_site_id: r.site, doc_no: 'T547-' + i,
+      topic_text: i === 102 ? 'Other' : 'Walkway inspection', talk_date: TODAY,
+      attendee_count: 2, conducted_by: 'Fixture supervisor', status: 'APPROVED',
+    }));
+  }
+  const query = 'q=Walkway&filter[status]=APPROVED';
+  const list = await r.call(U.hsee, 'GET', '/toolbox-talks?' + query);
+  assert.equal(list.json.meta.total, 102);
+  assert.equal(list.json.data[0].date, TODAY);
+  assert.equal(list.json.data[0].attendees, 2);
+  const url = '/api/v1/ui/lists/hse.toolbox_talks/export?format=csv&' + query;
+  const all = await r.api.raw('GET', url, U.hseo);
+  assert.equal(all.status, 200);
+  assert.equal(Number(all.headers.get('x-export-rows')), 102);
+  const selected = await r.api.raw('GET', url + '&ids=' + ids.slice(-2).join(','), U.hseo);
+  assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+  assert.match(selected.buffer.toString(), /T547-101/);
+  assert.equal((await r.api.raw('GET', url, U.hsee)).status, 403);
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1901'").run();
+  assert.equal((await r.api.raw('GET', url, U.hseo)).status, 404);
+});
+
+test('P548 induction library count and rows follow the same project scope as the content record', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const r = await ready(opened);
+  for (const project of [r.A, r.B]) {
+    fill(r.d, 'hse_induction_content', {
+      company_id: 1, org_project_id: project, code: 'P548-' + project, title: 'Walkway induction',
+      body: 'Use marked walkways.', content_status: 'ACTIVE',
+    });
+  }
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'project-reader', display_name: 'Project reader', roles_json: '[]' });
+  r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,'PROJECT',?,'ACTIVE','test' FROM iam_roles WHERE code='HSEE'").run(user, JSON.stringify([r.A]));
+  authz.invalidate();
+  const result = hseOf(r.d).svc.content.list({ companyId: 1, user: 'project-reader', userId: user, roles: [] }, { q: 'Walkway' });
+  assert.equal(result.meta.total, 1);
+  assert.deepEqual(result.data.map(row => row.projectId), [r.A]);
+});

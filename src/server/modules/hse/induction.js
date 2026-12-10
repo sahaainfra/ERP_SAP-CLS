@@ -49,7 +49,7 @@ export function createInductionService({ db, base, flags }) {
   const contentRow = (actor, id, key = 'hse.induction_content.view') => { const r = db.prepare('SELECT * FROM hse_induction_content WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!r) throw notFound('That induction content does not exist.'); if (!may(actor, key, r.org_project_id, r.org_site_id)) throw forbidden(`You may not do this (permission ${key}).`); return r; };
   const quizOk = (quiz) => { const p = []; (quiz ?? []).forEach((q, i) => { if (q.correct >= q.options.length) p.push({ field: `quiz.${i}.correct`, message: 'The right answer must be one of the options' }); }); fail(p); };
   const content = {
-    list(actor, query) { return runList(db, contentList, parseListRequest(contentList, query), { select: 'x.*', scopeSql: (gate(actor, 'hse.induction_content.view', 'see induction content'), 'x.company_id = :c'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => contentView(actor, r) }); },
+    list(actor, query) { return runList(db, contentList, parseListRequest(contentList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.induction_content.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => contentView(actor, r) }); },
     get: (actor, id) => contentView(actor, contentRow(actor, id), true),
     /** Active content that can be used at a site, with the questions but not the answers. */
     forSite(actor, siteId) { const s = siteOf(actor, siteId, 'hse.induction.create'); return db.prepare("SELECT * FROM hse_induction_content WHERE company_id = ? AND content_status = 'ACTIVE' AND deleted_at IS NULL AND (org_project_id IS NULL OR org_project_id = ?) AND (org_site_id IS NULL OR org_site_id = ?) ORDER BY title").all(actor.companyId, s.pid, s.id).map(learnerView); },
@@ -158,8 +158,30 @@ export function createInductionService({ db, base, flags }) {
     if (detail) Object.assign(o, { attendees: att, photos: json(r.photo_file_ids, []), notes: r.notes, cancelReason: r.cancel_reason, mode: mode(r.company_id) });
     return o;
   };
+  function talkListOptions(actor, scopeSql) {
+    return {
+      select: 'x.*', scopeSql, params: { c: actor.companyId }, tieBreaker: 'x.id',
+      map: r => {
+        const talk = talkView(actor, r);
+        return { ...talk, date: talk.talkDate, attendees: talk.attendeeCount };
+      },
+    };
+  }
   const talks = {
-    list(actor, query) { return runList(db, talkList, parseListRequest(talkList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.toolbox_talk.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => talkView(actor, r) }); },
+    list(actor, query) {
+      return runList(db, talkList, parseListRequest(talkList, query), talkListOptions(actor, scopeOf(actor, 'hse.toolbox_talk.view')));
+    },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.hse.p1901')) throw notFound('HSE is not enabled for your company yet.');
+      const options = talkListOptions(actor, `(${scopeOf(actor, 'hse.toolbox_talk.view')}) AND (${scopeOf(actor, 'hse.toolbox_talk.export')})`);
+      return {
+        title: talkList.label, permission: 'hse.toolbox_talk.export', personal: true,
+        columns: Object.entries(talkList.columns).map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, talkList, req, options),
+        rows: () => runList(db, talkList, req, { ...options, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
     get: (actor, id) => talkView(actor, talkRow(actor, id), true),
     options(actor) { gate(actor, 'hse.toolbox_talk.create', 'record toolbox talks'); return { ...optionsBase(actor, 'hse.toolbox_talk.create'), topics: db.prepare("SELECT id, code, title, body, category FROM hse_toolbox_topics WHERE company_id = ? AND topic_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY title").all(actor.companyId) }; },
     create(actor, b) { const site = siteOf(actor, b.siteId, 'hse.toolbox_talk.create'); if (site.pid !== b.projectId) fail([{ field: 'siteId', message: 'Not a site of this project' }]); const date = b.talkDate ?? today(); if (date > today()) fail([{ field: 'talkDate', message: 'The talk cannot be in the future' }]);
