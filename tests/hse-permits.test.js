@@ -141,10 +141,11 @@ test('P549 and P550 use the assigned project for report choices and permit looku
   grant.run(id, 'COMPANY', '[]', 'HSEE');
   grant.run(id, 'PROJECT', JSON.stringify([r.B]), 'HSEO');
   authz.invalidate();
+  const exporter = { companyId: 1, userId: id, user: 'forms-supervisor', roles: [] };
   const secondSite = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'EX549', name: 'Exportable site' });
-  assert.ok(svc.compliance(actor).sites.some(row => row.siteId === r.site));
-  const csv = svc.exportCompliance(actor).buffer.toString();
+  assert.ok(svc.compliance(exporter).sites.some(row => row.siteId === r.site));
+  const csv = svc.exportCompliance(exporter).buffer.toString();
   assert.match(csv, /EX549/);
-  assert.ok(!csv.includes(svc.compliance(actor).sites.find(row => row.siteId === r.site).site + ','));
-  assert.ok(svc.compliance(actor).sites.some(row => row.siteId === secondSite));
+  assert.ok(!csv.includes(svc.compliance(exporter).sites.find(row => row.siteId === r.site).site + ','));
+  assert.ok(svc.compliance(exporter).sites.some(row => row.siteId === secondSite));
 });
