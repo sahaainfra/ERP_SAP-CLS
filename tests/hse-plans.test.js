@@ -118,3 +118,21 @@ test('HIRA exports apply project-limited export permission to company-wide regis
   assert.match(csv, /PROJECT-A/);
   assert.doesNotMatch(csv, /PROJECT-B/);
 });
+
+test('JSA cancellation records the reason once and closes the draft to further actions', async () => {
+  const r = await ready(opened);
+  const created = await r.call(U.hsee, 'POST', '/jsa', {
+    projectId: r.A, task: 'Walkway inspection',
+    steps: [{ step: 'Inspect path', hazard: 'Uneven surface', control: 'Mark the path' }],
+  });
+  assert.equal(created.status, 201);
+  const id = created.json.data.id;
+  const reason = 'Inspection rescheduled';
+  const cancel = () => r.call(U.hsee, 'POST', `/jsa/${id}/cancel`, { reason });
+  const result = await cancel();
+  assert.equal(result.status, 200);
+  assert.deepEqual([result.json.data.status, result.json.data.can.cancel], ['CANCELLED', false]);
+  assert.equal((await cancel()).status, 422);
+  const audit = r.d.prepare("SELECT reason FROM core_audit_log WHERE entity = 'hse_jsa' AND entity_id = ? AND action = 'cancel'").all(String(id));
+  assert.deepEqual(audit.map(entry => entry.reason), [reason]);
+});

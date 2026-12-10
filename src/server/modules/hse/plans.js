@@ -145,7 +145,15 @@ export function createPlanService({ db, base, flags }) {
       const list = json(r.participants_json, []); if (w && list.some((x) => x.workerId === w.id)) return jsa.get(actor, r.id); list.push({ workerId: w?.id ?? null, name: w?.name ?? b.name, signedAt: nowIso(), by: actor.user });
       db.prepare('UPDATE hse_jsa SET participants_json = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(JSON.stringify(list), actor.user, nowIso(), r.id); audit(actor, 'hse_jsa', r.id, 'sign', r.company_id); return jsa.get(actor, r.id); },
     complete(actor, id) { const r = jsaRow(actor, id, 'hse.jsa.release'); if (r.jsa_status !== 'ISSUED') throw unprocessable('Only a released job safety analysis is completed.'); db.prepare("UPDATE hse_jsa SET jsa_status = 'COMPLETED', updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(actor.user, nowIso(), r.id); audit(actor, 'hse_jsa', r.id, 'complete', r.company_id); evt('hse.jsa.completed', actor, r.company_id, 'hse_jsa', r.id, { jsaId: r.id, docNo: r.doc_no, projectId: r.org_project_id }, r.org_project_id); return jsa.get(actor, r.id); },
-    cancel(actor, id, { reason }) { const r = jsaRow(actor, id, 'hse.jsa.cancel'); if (!['DRAFT', 'ISSUED'].includes(r.jsa_status)) throw unprocessable('Only a draft or a released job safety analysis is cancelled.'); db.prepare("UPDATE hse_jsa SET jsa_status = 'CANCELLED', cancel_reason = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(reason, actor.user, nowIso(), r.id); audit(actor, 'hse_jsa', r.id, 'cancel', r.company_id, { reason }); return jsa.get(actor, r.id); },
+    cancel(actor, id, { reason }) {
+      return transaction(db, () => {
+        const r = jsaRow(actor, id, 'hse.jsa.cancel');
+        if (!['DRAFT', 'ISSUED'].includes(r.jsa_status)) throw unprocessable('Only a draft or a released job safety analysis is cancelled.');
+        db.prepare("UPDATE hse_jsa SET jsa_status = 'CANCELLED', updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?").run(actor.user, nowIso(), r.id);
+        audit(actor, 'hse_jsa', r.id, 'cancel', r.company_id, { reason });
+        return jsa.get(actor, r.id);
+      });
+    },
     print(actor, id) { const r = jsaRow(actor, id, 'hse.jsa.print'); const v = jsaView(actor, r, true); audit(actor, 'hse_jsa', r.id, 'print', r.company_id); const rows = v.steps.map((s, i) => ({ n: String(i + 1), s: s.step, h: s.hazard, c: s.control, w: s.responsible })); return { buffer: toPdf({ columns: [{ key: 'n', label: '#', type: 'text' }, { key: 's', label: 'Step', type: 'text' }, { key: 'h', label: 'Hazard', type: 'text' }, { key: 'c', label: 'Control', type: 'text' }, { key: 'w', label: 'Responsible', type: 'text' }], rows, footer: [`${v.docNo} for ${v.validOn}: ${v.participants.map((p) => p.name).join(', ') || 'no acknowledgements yet'}`], title: `JSA ${v.docNo}: ${v.task}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf`, rows: rows.length }; },
   };
   /** BR-01: a work authorisation needs a released job safety analysis for its activity (or itself) on the day, when the company asks for it. */
