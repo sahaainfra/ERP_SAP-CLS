@@ -4,12 +4,10 @@
 [data-testid="hse-permits"] :is(.actions-row a, .lr-table td a) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
 [data-testid="hse-permits"] :is(button, summary, select, input[type="search"], .lr-card-link) { min-height: var(--erp-target-min); }
 [data-testid="hse-permits"] .lr-card > input[type="checkbox"] { width: var(--erp-target-min); height: var(--erp-target-min); }
-@media (max-width: 767px) {
-  [data-testid="hse-permits"] .lr-menu[open] { flex-basis: 100%; }
-  [data-testid="hse-permits"] .lr-pop {
-    position: static;
-    inline-size: fit-content;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
+[data-testid="hse-permits"] .lr-menu[open] { flex-basis: 100%; }
+[data-testid="hse-permits"] .lr-pop {
+  position: static;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }

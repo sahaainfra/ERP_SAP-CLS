@@ -8,7 +8,7 @@ const path = '/hse/permits';
 test('HSEE permit register shows the site records', async ({ browser, request }, info) => {
   test.setTimeout(100_000);
   const c = await company(request, 'R553' + info.project.name[0].toUpperCase());
-  const s = world(c, 'register', [['he', 'HSEE'], ['ho', 'HSEO'], ['cs', 'CSUP']]);
+  const s = world(c, 'register-' + info.project.name, [['he', 'HSEE'], ['ho', 'HSEO'], ['cs', 'CSUP']]);
   const place = location(c, s.A, 'DECK', 'West deck');
   const type = await api(request, c, 'HSEO', s.u('ho'), 'post', '/hse/permit-types', {
     code: 'REP', name: 'Deck repair', riskClass: 'NORMAL', maxHours: 12,
@@ -90,7 +90,7 @@ test('HSEE permit register shows the site records', async ({ browser, request },
 
 test('A selected permit on the last page stays inside the filtered export', async ({ browser, request }, info) => {
   const c = await company(request, 'S553' + info.project.name[0].toUpperCase());
-  const s = world(c, 'paged', [['he', 'HSEE'], ['ho', 'HSEO']]);
+  const s = world(c, 'paged-' + info.project.name, [['he', 'HSEE'], ['ho', 'HSEO']]);
   const type = await api(request, c, 'HSEO', s.u('ho'), 'post', '/hse/permit-types', {
     code: 'REP', name: 'Walkway repair', riskClass: 'NORMAL', maxHours: 12,
   });
