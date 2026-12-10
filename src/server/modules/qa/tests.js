@@ -152,7 +152,13 @@ export function createTestService({ db, base, flags, ncv = () => null }) {
     return { told };
   }
   function exportCsv(actor, q = {}) { gate(actor, 'qa.test_request.export', 'export test requests'); const kind = q.kind ?? 'requests'; let headers; let rows; let name;
-    if (kind === 'equipment') { const l = equipment.list(actor, { page: 1, pageSize: 100 }); headers = ['Code', 'Equipment', 'Project', 'Serial no.', 'Last calibrated', 'Due', 'Calibration', 'Status']; name = 'lab-equipment'; rows = l.data.map((e) => [e.code, e.name, e.project ?? '', e.serialNo ?? '', e.lastCalibrated ?? '', e.calibrationDue ?? '', e.calibration, e.status]); }
+    if (kind === 'equipment') {
+      const filters = { ...q.listQuery };
+      delete filters.format;
+      const first = equipment.list(actor, { ...filters, page: 1, pageSize: 100 });
+      const records = first.data;
+      for (let page = 2; page <= first.meta.totalPages; page += 1) records.push(...equipment.list(actor, { ...filters, page, pageSize: 100 }).data);
+      headers = ['Code', 'Equipment', 'Project', 'Serial no.', 'Last calibrated', 'Due', 'Calibration', 'Status']; name = 'lab-equipment'; rows = records.map((e) => [e.code, e.name, e.project ?? '', e.serialNo ?? '', e.lastCalibrated ?? '', e.calibrationDue ?? '', e.calibration, e.status]); }
     else if (kind === 'compliance') { const c = compliance(actor, q); headers = ['Project', 'Test', 'Rule', 'Received', 'Tests needed', 'Tests done', 'Shortfall', 'Status']; name = 'test-compliance'; rows = c.rows.map((r) => [r.project, r.test, r.rule, r.received, r.required, r.done, r.shortfall, r.status]); }
     else { const l = requests.list(actor, { page: 1, pageSize: 100 }); headers = ['Request', 'Project', 'Test', 'Material', 'Sample', 'Requested', 'Result', 'Outcome', 'Status']; name = 'test-requests'; rows = l.data.map((r) => [r.docNo, r.project, r.test ?? '', r.material ?? '', r.sampleRef ?? '', r.requestedOn, r.result ?? '', r.outcomeLabel ?? '', r.statusLabel]); }
     audit(actor, 'qa_test_requests', 0, 'export', actor.companyId, { reason: `${kind} ${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `${name}-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }

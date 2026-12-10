@@ -61,3 +61,24 @@ test('FR-05 test frequency compliance: one cement test per 50 bags; the shortfal
   assert.equal((await r.call(U.other, 'GET', '/test-requests')).json.data.length, 0, 'another company sees nothing'); assert.equal((await r.call(U.qce, 'POST', '/test-catalogue', strength({ code: 'X' }))).status, 403, 'only the manager keeps the catalogue');
   const dup = await r.call(U.qcm, 'POST', '/test-catalogue', strength({ code: 'CEM-STR' })); assert.equal(dup.status, 400, 'the code is used'); assert.equal((await r.call(U.qcm, 'POST', '/test-catalogue', strength({ code: 'BAD', parameters: [{ code: 'P', name: 'p', min: null, max: null }] }))).status, 400, 'a limit is needed');
 });
+
+test('Equipment CSV includes every matching page and respects selected IDs', async () => {
+  const r = await ready(opened);
+  const insert = r.d.prepare('INSERT INTO qa_lab_equipment (company_id, org_project_id, code, name) VALUES (1, ?, ?, ?)');
+  let selected;
+  for (let n = 1; n <= 101; n++) {
+    selected = insert.run(r.A, 'CAL-' + n, 'Calibration fixture').lastInsertRowid;
+  }
+  insert.run(r.A, 'OTHER', 'Unrelated instrument');
+  const download = async query => {
+    const res = await r.api.raw('GET', '/api/v1/qa/lab-equipment/export?' + query, { ...U.qcm });
+    assert.equal(res.status, 200, res.buffer.toString());
+    return res.buffer.toString('utf8').trim().split(/\r?\n/).slice(1);
+  };
+  const all = await download('q=Calibration&format=csv&page=2&pageSize=25');
+  assert.equal(new Set(all).size, 101);
+  assert.ok(all.every(row => row.startsWith('CAL-')));
+  const chosen = await download('ids=' + selected);
+  assert.equal(chosen.length, 1);
+  assert.match(chosen[0], /^CAL-101,/);
+});

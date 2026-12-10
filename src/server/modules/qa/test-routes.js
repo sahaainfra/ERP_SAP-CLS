@@ -14,7 +14,7 @@ export function testRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequir
   r.get('/test-catalogue/:id', (req, res) => ok(res, catalogue.get(req.actor, pid(req))));
   r.patch('/test-catalogue/:id', idempotent, (req, res) => ok(res, catalogue.update(req.actor, pid(req), parseCatalogueUpdate(req.body))));
   r.delete('/test-catalogue/:id', (req, res) => ok(res, catalogue.remove(req.actor, pid(req))));
-  r.get('/lab-equipment/export', (req, res) => file(res, svc.exportCsv(req.actor, { kind: 'equipment' })));
+  r.get('/lab-equipment/export', (req, res) => file(res, svc.exportCsv(req.actor, { kind: 'equipment', listQuery: req.query })));
   r.get('/lab-equipment', (req, res) => res.json(equipment.list(req.actor, req.query)));
   r.post('/lab-equipment', idempotentRequired, (req, res) => ok(res, equipment.create(req.actor, parseEquipCreate(req.body)), 201));
   r.get('/lab-equipment/:id', (req, res) => ok(res, equipment.get(req.actor, pid(req))));
