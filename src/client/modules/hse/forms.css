@@ -1,11 +1,11 @@
 :is([data-testid="hse-compliance"], [data-testid="hse-permit-request"]) :is(input, select, button, a) { min-block-size: 44px; }
 :is([data-testid="hse-compliance"], [data-testid="hse-permit-request"]) a { display: inline-flex; align-items: center; }
 
-[data-testid="hse-permits"] :is(.actions-row a, .lr-table td a) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
-[data-testid="hse-permits"] :is(button, summary, select, input[type="search"], .lr-card-link) { min-height: var(--erp-target-min); }
-[data-testid="hse-permits"] .lr-card > input[type="checkbox"] { width: var(--erp-target-min); height: var(--erp-target-min); }
-[data-testid="hse-permits"] .lr-menu[open] { flex-basis: 100%; }
-[data-testid="hse-permits"] .lr-pop {
+:is([data-testid="hse-permits"], [data-testid="hse-incidents"]) :is(.actions-row a, .lr-table td a) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
+:is([data-testid="hse-permits"], [data-testid="hse-incidents"]) :is(button, summary, select, input[type="search"], .lr-card-link) { min-height: var(--erp-target-min); }
+:is([data-testid="hse-permits"], [data-testid="hse-incidents"]) .lr-card > input[type="checkbox"] { width: var(--erp-target-min); height: var(--erp-target-min); }
+:is([data-testid="hse-permits"], [data-testid="hse-incidents"]) .lr-menu[open] { flex-basis: 100%; }
+:is([data-testid="hse-permits"], [data-testid="hse-incidents"]) .lr-pop {
   position: static;
   inline-size: fit-content;
   min-inline-size: 0;

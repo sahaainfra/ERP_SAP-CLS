@@ -7,7 +7,11 @@ export function incidentRoutes(r, svc, { ok, pid, file, idempotent, idempotentRe
   r.use(['/incidents', '/lessons'], (req, _res, next) => (flags.isOn(req.actor, 'ff.hse.p1903') ? next() : next(notFound('Incident management is not enabled for your company yet.'))));
   r.get('/incidents/options', (req, res) => ok(res, incidents.options(req.actor, q(req).projectId ? { projectId: Number(q(req).projectId) } : {})));
   r.get('/incidents/stats', (req, res) => ok(res, svc.stats(req.actor, v.parseStatsQ(q(req)))));
-  r.get('/incidents/export', (req, res) => file(res, svc.exportIncidents(req.actor)));
+  r.get('/incidents/export', (req, res) => {
+    const out = svc.exportIncidents(req.actor, q(req));
+    res.set('x-export-rows', String(out.rows));
+    file(res, out);
+  });
   r.get('/lessons', (req, res) => ok(res, svc.lessons(req.actor, q(req))));
   r.get('/incidents', (req, res) => res.json(incidents.list(req.actor, q(req))));
   r.post('/incidents', idempotentRequired, (req, res) => ok(res, incidents.create(req.actor, v.parseIncidentCreate(req.body)), 201));

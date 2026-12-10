@@ -1,5 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { hseOf } from '../src/server/modules/hse/index.js';
 import { U, ready, fill, attachFile } from './hse-helpers.js';
 
 // Part 19.03: the quick report, classification and severity, alerts and the suspension of permits for a serious incident (BR-01), the investigation with its actions, statutory and insurance records,
@@ -38,6 +39,9 @@ test('FR-03 FR-05 the investigation, the actions, the statutory and insurance re
   assert.equal((await r.call(U.se, 'POST', `/incidents/${inc.id}/investigation`, { rootCause: 'No edge protection on the slab' })).status, 403); const inv = await r.call(U.hsee, 'POST', `/incidents/${inc.id}/investigation`, { team: ['HSE engineer', 'Site engineer'], timeline: [{ at: '10:05', event: 'Slipped on the shuttering' }], rootCause: 'No edge protection on the slab', contributing: ['Wet surface'], statements: [{ by: 'Foreman Raju', text: 'I saw the worker slip.' }] }); assert.equal(inv.status, 200, JSON.stringify(inv.json)); assert.equal(inv.json.data.state, 'INVESTIGATING');
   assert.equal((await r.call(U.hsee, 'POST', `/incidents/${inc.id}/actions`, { actionType: 'CORRECTIVE', action: 'Fit edge protection on all slabs', owner: 'nobody', dueDate: plusDay(5) })).status, 400, 'a real owner'); assert.equal((await r.call(U.hsee, 'POST', `/incidents/${inc.id}/actions`, { actionType: 'CORRECTIVE', action: 'Fit edge protection on all slabs', owner: 'se1', dueDate: plusDay(-1) })).status, 400);
   const ac = await r.call(U.hsee, 'POST', `/incidents/${inc.id}/actions`, { actionType: 'CORRECTIVE', action: 'Fit edge protection on all slabs', owner: 'se1', dueDate: plusDay(5) }); assert.equal(ac.status, 201, JSON.stringify(ac.json)); const aid = ac.json.data.actions[0].id;
+  assert.equal(ac.json.data.actions[0].canComplete, true);
+  assert.equal((await r.call(U.pm, 'GET', `/incidents/${inc.id}`)).json.data.actions[0].canComplete, false);
+  assert.equal((await r.call(U.se, 'GET', `/incidents/${inc.id}`)).json.data.actions[0].canComplete, true);
   const s1 = await r.call(U.hsee, 'POST', `/incidents/${inc.id}/submit`); assert.equal(s1.status, 400); assert.match(JSON.stringify(s1.json), /Every corrective and preventive action must be done/); assert.match(JSON.stringify(s1.json), /statutory notification/);
   assert.equal((await r.call(U.pm, 'POST', `/incidents/${inc.id}/actions/${aid}/done`, {})).status, 403, 'only the owner or the investigator'); const done = await r.call(U.se, 'POST', `/incidents/${inc.id}/actions/${aid}/done`, { note: 'Edge protection fitted on levels 1 to 4' }); assert.equal(done.json.data.actions[0].status, 'DONE'); assert.equal((await r.call(U.se, 'POST', `/incidents/${inc.id}/actions/${aid}/done`, {})).status, 409);
   const st = await r.call(U.hsee, 'POST', `/incidents/${inc.id}/statutory`, { authority: 'Inspector of Factories', form: 'Form 18', referenceNo: 'FAC/2026/118', reportedOn: plusDay(0) }); assert.equal(st.status, 201); assert.equal(st.json.data.statutoryReported, true); assert.equal((await r.call(U.hsee, 'POST', `/incidents/${inc.id}/insurance`, { claimRef: 'CL-77', insurer: 'New India Assurance' })).json.data.insurance.length, 1);
@@ -64,4 +68,55 @@ test('FR-06 the lesson of a closed incident is shared with every site; the bulle
   const bulletin = await r.call(U.xsub === undefined ? U.se : U.sk, 'GET', '/lessons'); assert.equal(bulletin.status, 200); assert.equal(bulletin.json.data.length, 1); assert.equal(JSON.stringify(bulletin.json).includes('Ramesh'), false, 'no names'); assert.equal((await r.call(U.xsub, 'GET', '/lessons')).status, 403); await r.drain(); assert.equal(r.events('hse.lesson.shared').length, 1);
   for (const [who, path, want] of [[U.hsee, '/incidents', 200], [U.pm, '/incidents', 200], [U.dir, '/incidents', 200], [U.aud, '/incidents', 200], [U.cm, '/incidents', 200], [U.prm, '/incidents', 403], [U.hrm, '/lessons', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1903'").run(); assert.equal((await r.call(U.hsee, 'GET', '/incidents')).status, 404);
+});
+
+test('P556 register pages and exports agree on filters, selection and incident scope', async () => {
+  const r = await ready(opened);
+  const insert = r.d.prepare(`INSERT INTO hse_incidents
+    (company_id, org_project_id, org_site_id, doc_no, description, incident_type, classification, severity, occurred_at, reported_by)
+    VALUES (1, ?, ?, ?, 'Platform inspection', 'INJURY', ?, ?, '2026-05-20T09:00', 'reporter')`);
+  const ids = [];
+  for (let i = 0; i < 105; i++) {
+    ids.push(Number(insert.run(r.A, r.site, 'INC-' + String(i).padStart(3, '0'), i === 104 ? 'MEDICAL_TREATMENT' : 'FIRST_AID', i === 104 ? 'MEDIUM' : 'LOW').lastInsertRowid));
+  }
+  const query = 'q=Platform&filter[classification]=FIRST_AID&sort=docNo';
+  const page = await r.call(U.hsee, 'GET', '/incidents?' + query + '&pageSize=25&page=5');
+  assert.equal(page.json.meta.total, 104);
+  assert.equal(page.json.meta.totalPages, 5);
+  assert.deepEqual(page.json.data.map(row => row.docNo), ['INC-100', 'INC-101', 'INC-102', 'INC-103']);
+  assert.equal(page.json.data[0].type, 'INJURY');
+  assert.equal(page.json.data[0].site, 'QS1');
+  for (const endpoint of ['/api/v1/hse/incidents/export?', '/api/v1/ui/lists/hse.incidents/export?format=csv&']) {
+    const full = await r.api.raw('GET', endpoint + query, U.hsee);
+    assert.equal(full.status, 200, full.buffer.toString());
+    assert.equal(Number(full.headers.get('x-export-rows')), 104);
+    const lines = full.buffer.toString().split(/\r?\n/).filter(line => line.includes('INC-'));
+    assert.equal(lines.length, 104);
+    assert.match(lines.at(-1), /INC-103/);
+    const selected = await r.api.raw('GET', endpoint + query + '&ids=' + ids.slice(-2).join(','), U.hsee);
+    assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+    assert.match(selected.buffer.toString(), /INC-103/);
+    assert.doesNotMatch(selected.buffer.toString(), /INC-104/);
+    assert.equal((await r.api.raw('GET', endpoint + query, U.csup)).status, 403);
+  }
+
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'incident-review', display_name: 'Reviewer', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(user, 'COMPANY', '[]', 'CSUP');
+  grant.run(user, 'PROJECT', JSON.stringify([r.B]), 'HSEE');
+  authz.invalidate();
+  const actor = { companyId: 1, userId: user, user: 'incident-review', roles: [] };
+  const siteB = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'B556', name: 'Accessible site' });
+  insert.run(r.B, siteB, 'INC-EXPORT', 'FIRST_AID', 'LOW');
+  const svc = hseOf(r.d).svc;
+  assert.equal(svc.incidents.list(actor, {}).meta.total, 106);
+  const scopedProject = r.d.prepare('SELECT code FROM org_projects WHERE id = ?').get(r.B).code;
+  const scoped = svc.exportIncidents(actor);
+  assert.equal(scoped.rows, 1);
+  const [header, record] = scoped.buffer.toString('utf8').split('\r\n');
+  assert.equal(header, '\uFEFFIncident,Project,Type,Classification,Severity,Occurred,Lost days,State');
+  assert.deepEqual(record.split(','), ['INC-EXPORT', scopedProject, 'Injury', 'First aid', 'Low', '2026-05-20T09:00', '0', 'Reported']);
 });
