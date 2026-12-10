@@ -173,7 +173,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
   );
 }
 
-export default function ListReport({ listCode, endpoint, exportEndpoint, exportPermission, exportFormats = ['xlsx', 'csv', 'pdf'], title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
+export default function ListReport({ listCode, endpoint, exportEndpoint, csvExportEndpoint, exportPermission, exportFormats = ['xlsx', 'csv', 'pdf'], title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
   const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
@@ -299,13 +299,13 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, exportP
 
   const [exporting, setExporting] = useState('');
   // a list whose module has no `<endpoint>/export` route exports through the List Report's route by list code; it offers Export only when its list has an export
-  const exportUrl = exportEndpoint ?? `${endpoint}/export`;
   const canExport = (Array.isArray(exportPermission) ? exportPermission.every(can) : can(exportPermission)) && !(exportEndpoint?.startsWith('/ui/lists/') && desc.data && desc.data.exportable === false);
   // rows can be ticked for a bulk action, or to export only them (Part 10)
   const selectable = actions.length > 0 || canExport;
   const MAX_EXPORT_SELECTED = 1000;
   const MAX_BULK = 200; // the bulk endpoints take at most 200 records (e.g. ui.sample-requests/bulk)
   const exportAs = async (format, ids = null) => {
+    const exportUrl = (format === 'csv' && csvExportEndpoint) || exportEndpoint || `${endpoint}/export`;
     setExporting(format);
     setNotice('');
     try {

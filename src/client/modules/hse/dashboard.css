@@ -1,6 +1,6 @@
-.hse-dashboard-page :is(button, input, select, a) { min-block-size: 44px; }
+.hse-dashboard-page :is(button, input, select, a) { min-block-size: var(--erp-target-min); }
 .hse-dashboard-page :is(td, li, p) a { display: inline-flex; align-items: center; }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .hse-dashboard-page { display: flex; flex-direction: column; }
   .hse-dashboard-page > :first-child,
   .hse-dashboard-page > [data-testid="hse-dash-period"],

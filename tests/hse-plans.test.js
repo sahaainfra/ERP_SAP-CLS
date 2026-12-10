@@ -66,3 +66,55 @@ test('BR-01 a work authorisation needs a released JSA when the company asks for 
   const j = (await r.call(U.se, 'POST', '/jsa', jsaBody(r))).json.data; await r.call(U.hsee, 'POST', `/jsa/${j.id}/release`); const [ok] = run(); assert.equal(ok.result, 'PASS'); assert.ok(hseOf(r.d));
   r.d.prepare('UPDATE hse_jsa SET valid_on = ? WHERE id = ?').run('2020-01-01', j.id); assert.equal(run()[0].result, 'FAIL', 'a JSA of another day does not count'); r.d.prepare('UPDATE hse_jsa SET wa_id = 9001 WHERE id = ?').run(j.id); assert.equal(run()[0].result, 'PASS', 'one named on the authorisation does');
 });
+
+test('P544 HIRA pages and both exports use the same matching assessment set', async () => {
+  const r = await ready(opened);
+  const put = r.d.prepare("INSERT INTO hse_hira (company_id,org_project_id,doc_no,title,risk_level,version_no,version) VALUES (1,?,?,?, ?,2,7)");
+  const ids = [];
+  for (let i = 0; i < 105; i++) {
+    const code = 'HR-' + String(i).padStart(3, '0');
+    ids.push(Number(put.run(r.A, code, 'Fixture assessment', i === 104 ? 'HIGH' : 'LOW').lastInsertRowid));
+  }
+  const filter = 'q=Fixture&filter[risk]=LOW&sort=docNo';
+  const list = await r.call(U.hseo, 'GET', '/hira?' + filter + '&pageSize=25&page=5');
+  assert.equal(list.json.meta.total, 104);
+  assert.deepEqual(list.json.data.map(r => r.docNo), ['HR-100','HR-101','HR-102','HR-103']);
+  for (const path of ['/api/v1/hse/hira/export?', '/api/v1/ui/lists/hse.hira/export?format=csv&']) {
+    const all = await r.api.raw('GET', path + filter, U.hseo);
+    assert.equal(all.status, 200);
+    assert.equal(Number(all.headers.get('x-export-rows')), 104);
+    const rows = all.buffer.toString('utf8').trim().split(/\r?\n/);
+    const documents = rows.filter(line => line.includes('HR-'));
+    assert.equal(documents.length, 104);
+    assert.ok(documents.at(-1).includes('HR-103'));
+    if (path.includes('/hse/hira/export')) assert.equal(rows.length, 105);
+    const selected = await r.api.raw('GET', path + filter + '&ids=' + ids.slice(-2).join(','), U.hseo);
+    assert.equal(selected.status, 200);
+    assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+    assert.match(selected.buffer.toString(), /HR-103/);
+    assert.doesNotMatch(selected.buffer.toString(), /HR-104/);
+    assert.equal((await r.api.raw('GET', path + filter, U.hsee)).status, 403);
+  }
+});
+
+test('HIRA exports apply project-limited export permission to company-wide register access', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const { hseOf } = await import('../src/server/modules/hse/index.js');
+  const r = await ready(opened);
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = Number(r.d.prepare("INSERT INTO iam_users (company_id, username, display_name, roles_json) VALUES (1, 'hira-scope', 'Scoped supervisor', '[]')").run().lastInsertRowid);
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code = ?");
+  grant.run(user, 'COMPANY', '[]', 'CSUP');
+  grant.run(user, 'PROJECT', JSON.stringify([r.A]), 'HSEO');
+  authz.invalidate();
+  const actor = { companyId: 1, user: 'hira-scope', userId: user, roles: [] };
+  const put = r.d.prepare("INSERT INTO hse_hira (company_id,org_project_id,doc_no,title) VALUES (1,?,?,'Risk assessment')");
+  put.run(r.A, 'PROJECT-A');
+  put.run(r.B, 'PROJECT-B');
+  const { svc } = hseOf(r.d);
+  assert.equal(svc.hira.list(actor, {}).meta.total, 2);
+  const csv = svc.exportHira(actor).buffer.toString('utf8');
+  assert.match(csv, /PROJECT-A/);
+  assert.doesNotMatch(csv, /PROJECT-B/);
+});
