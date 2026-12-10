@@ -1,0 +1,9 @@
+.hse-dashboard-page :is(button, input, select, a) { min-block-size: 44px; }
+.hse-dashboard-page :is(td, li, p) a { display: inline-flex; align-items: center; }
+@media (max-width: 600px) {
+  .hse-dashboard-page { display: flex; flex-direction: column; }
+  .hse-dashboard-page > :first-child,
+  .hse-dashboard-page > [data-testid="hse-dash-period"],
+  .hse-dashboard-page > [data-testid="hse-safe-hours"] { order: -1; }
+  .hse-dashboard-page > * { min-inline-size: 0; }
+}
