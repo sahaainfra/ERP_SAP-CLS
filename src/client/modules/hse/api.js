@@ -9,7 +9,7 @@ const get = async (p) => (await api.get(`/hse${p}`)).data; const post = async (p
 export const qs = (o) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(o ?? {})) if (v !== '' && v != null) p.set(k, String(v)); const s = p.toString(); return s ? `?${s}` : ''; };
 export const hse = {
   one: (kind, id) => get(`${kind}/${id}`), make: (kind, b, key) => post(kind, b, key), edit: (kind, id, b) => patch(`${kind}/${id}`, b), act: (kind, id, action, b) => post(`${kind}/${id}/${action}`, b), history: (kind, id) => get(`${kind}/${id}/history`),
-  decide: async (taskId, action, comment) => (await api.post(`/workflow/tasks/${taskId}/act`, comment ? { action, comment } : { action }, idem())).data,
+  decide: async (taskId, action, comment, key) => (await api.post(`/workflow/tasks/${taskId}/act`, comment ? { action, comment } : { action }, idem(key))).data,
   get, post, patch,
   exportFile: async (path, name) => { const res = await fetch(`/api/v1/hse${path}`, { headers: authHeaders() }); if (!res.ok) throw new Error(String(res.status)); const url = URL.createObjectURL(await res.blob()); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url); },
 };

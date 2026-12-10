@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -29,19 +29,90 @@ export function PermitBoardPage() {
     </section>
   );
 }
-export function PermitApprovalsPage() {
-  const t = useT('hse'); usePageTitle(t('pa.title')); const { error, run, busy, note } = useRunner(); const [comment, setComment] = useState({});
-  const q = useQuery({ queryKey: ['hse', 'permit-pending'], queryFn: () => hse.get('/permits/pending'), retry: false });
-  if (q.error?.status === 403) return <NoPermission what={t('pa.title')} permission="hse.permit.approve" />; if (q.isPending) return <Skeleton label={t('pa.title')} rows={3} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  const decide = (x, action) => { const c = (comment[x.id] ?? '').trim(); if (action !== 'approve' && c.length < 5) { globalThis.alert?.(t('sayWhy')); return; } run(() => hse.decide(x.taskId, action, c || null), t(`done.${action}`)); };
+function PermitDecision({ permit, busy, run, refresh }) {
+  const t = useT('hse');
+  const common = useT('common');
+  const [comment, setComment] = useState('');
+  const [invalid, setInvalid] = useState(false);
+  const [working, setWorking] = useState(false);
+  const input = useRef(null);
+  const attempt = useRef(null);
+  const complete = useRef(false);
+  const problems = permit.workers.flatMap(worker => worker.problems);
+
+  async function decide(action) {
+    if (busy || working || complete.current) return;
+    const reason = comment.trim();
+    if (action !== 'approve' && reason.length < 5) {
+      setInvalid(true);
+      input.current.focus();
+      return;
+    }
+    setInvalid(false);
+    setWorking(true);
+    if (attempt.current?.action !== action || attempt.current.reason !== reason) {
+      attempt.current = { action, reason, key: globalThis.crypto.randomUUID() };
+    }
+    try {
+      await run(async () => {
+        try {
+          const result = await hse.decide(permit.taskId, action, reason || null, attempt.current.key);
+          complete.current = true;
+          return result;
+        } catch (error) {
+          if (error.status === 409) await refresh();
+          throw error;
+        }
+      }, t(`done.${action}`));
+    } finally {
+      setWorking(false);
+    }
+  }
+
   return (
-    <section aria-labelledby="pa-h" data-testid="hse-permit-approvals"><PageHeader id="pa-h" title={t('pa.title')} subtitle={<>{t('pa.intro')} <Link to="/hse/permits">{t('pm.register')}</Link></>} /><ErrorLine error={error} id="hse-pa-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-pa-note">{note}</p>}
+    <li className="mdm-panel form-grid" style={{ overflowWrap: 'anywhere' }} data-testid="hse-pa-card">
+      <div><h2><Link style={{ display: 'inline-flex', alignItems: 'center', ...big }} to={`/hse/permits?id=${permit.id}`}>{permit.docNo}</Link></h2>
+        <p>{permit.title}</p><p>{permit.type} · {permit.location ?? '—'} {permit.riskClass === 'HIGH' && <StatusBadge status="REJECTED" label={t('pm.high')} />}</p>
+        <p>{t('pm.from')}: {stamp(permit.validFrom)} · {t('pm.to')}: {stamp(permit.validTo)}</p>
+        <p>{t('pm.workers')}: {permit.workerCount} · {permit.requestedBy}</p>
+        {problems.length > 0 && <p className="field-error">{problems.join('; ')}</p>}
+      </div>
+      <fieldset aria-busy={working} disabled={busy || working || complete.current}>
+        <legend>{t('decision')}</legend>
+        {invalid && <p role="alert" id={`reason-${permit.taskId}`} className="field-error">{t('sayWhy')}</p>}
+        <Field label={t('comment')} name="comment" error={null}>
+          <input ref={input} value={comment} aria-invalid={invalid} aria-describedby={invalid ? `reason-${permit.taskId}` : undefined}
+            onChange={e => { setComment(e.target.value); if (e.target.value.trim().length >= 5) setInvalid(false); }}
+            style={{ ...big, maxWidth: '100%' }} data-testid="hse-pa-comment" />
+        </Field>
+        <div className="actions-row">{[['approve', 'approve'], ['return', 'returnIt'], ['reject', 'reject']].map(([action, label]) => (
+          <button key={action} type="button" className={action === 'approve' ? 'btn btn-primary' : 'btn'} style={big}
+            onClick={() => decide(action)} data-testid={`hse-pa-${action}`}>{t(label)}</button>
+        ))}</div>
+      </fieldset>
+      {working && <p role="status">{common('working')}</p>}
+    </li>
+  );
+}
+
+export function PermitApprovalsPage() {
+  const t = useT('hse');
+  usePageTitle(t('pa.title'));
+  const { error, run, busy, note } = useRunner();
+  const q = useQuery({ queryKey: ['hse', 'permit-pending'], queryFn: () => hse.get('/permits/pending'), retry: false });
+  if (q.error?.status === 403) return <NoPermission what={t('pa.title')} permission="hse.permit.approve" />;
+  if (q.isPending) return <Skeleton label={t('pa.title')} rows={3} />;
+  if (q.isError && !q.data) return <ErrorState error={q.error} onRetry={q.refetch} />;
+  return (
+    <section aria-labelledby="pa-h" data-testid="hse-permit-approvals">
+      <PageHeader id="pa-h" title={t('pa.title')} subtitle={<>{t('pa.intro')} <Link style={{ display: 'inline-flex', alignItems: 'center', ...big }} to="/hse/permits">{t('pm.register')}</Link></>} />
+      <ErrorLine error={error} id="hse-pa-error" />
+      {q.isError && <ErrorState error={q.error} onRetry={q.refetch} />}
+      {note && <p className="mdm-banner" role="status" data-testid="hse-pa-note">{note}</p>}
       {q.data.length === 0 ? <div className="empty-state" data-testid="hse-pa-empty"><h2>{t('pa.emptyTitle')}</h2><p>{t('pa.emptyBody')}</p></div> : (
-        <ul style={{ listStyle: 'none', padding: 0 }}>{q.data.map((x) => (
-          <li key={x.id} className="mdm-panel" data-testid="hse-pa-card"><Link to={`/hse/permits?id=${x.id}`}>{x.docNo}</Link> · {x.type} {x.riskClass === 'HIGH' && <StatusBadge status="REJECTED" label={t('pm.high')} />}<br />{x.location ?? '—'} · {x.title}<br /><small>{stamp(x.validFrom)} → {stamp(x.validTo)} · {x.workerCount} {t('pm.workers')} · {x.requestedBy}</small>
-            {x.workers.some((w) => w.problems.length) && <p className="field-error">{x.workers.flatMap((w) => w.problems).join('; ')}</p>}
-            <Field label={t('comment')} name={`c${x.id}`} error={null}><input value={comment[x.id] ?? ''} onChange={(e) => setComment({ ...comment, [x.id]: e.target.value })} style={big} data-testid="hse-pa-comment" /></Field>
-            <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => decide(x, 'approve')} data-testid="hse-pa-approve">{t('approve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide(x, 'return')} data-testid="hse-pa-return">{t('returnIt')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide(x, 'reject')} data-testid="hse-pa-reject">{t('reject')}</button></div></li>))}</ul>)}
+        <ul style={{ listStyle: 'none', padding: 0 }}>{q.data.map(permit => (
+          <PermitDecision key={permit.taskId} permit={permit} busy={busy || q.isError} run={run} refresh={q.refetch} />
+        ))}</ul>)}
     </section>
   );
 }
