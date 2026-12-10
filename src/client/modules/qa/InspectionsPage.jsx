@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
+import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
+import TestExport from './TestExport.jsx';
+import './qa-test-pages.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { authHeaders } from '../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
@@ -24,7 +27,7 @@ function Inspection({ id }) {
       {x.defects.length > 0 && <div className="mdm-panel" data-testid="ins-defects"><h2>{t('ins.defects')}</h2><ul>{x.defects.map((d) => <li key={d.questionCode}>{d.questionCode} {d.text}{d.value != null ? ` (${d.value}${d.unit ? ` ${d.unit}` : ''})` : ''}{d.critical ? ` · ${t('tpl.critical')}` : ''}</li>)}</ul></div>}
       <div className="table-scroll"><table className="data-table" data-testid="ins-answers"><thead><tr><th>{t('code')}</th><th>{t('tpl.question')}</th><th>{t('ins.answer')}</th><th>{t('ins.verdict')}</th><th>{t('ins.photos')}</th><th /></tr></thead>
         <tbody>{x.answers.map((a) => <tr key={a.questionCode} data-testid="ins-answer" data-passed={a.passed == null ? '' : String(a.passed)}><td>{a.questionCode}</td><td>{qtext[a.questionCode]?.text}</td><td>{a.answer ?? (a.numValue != null ? a.numValue / 1000 : a.textValue ?? '')}</td><td>{a.passed == null ? '' : a.passed ? t('ins.ok') : t('ins.failed')}</td><td>{a.photoFileIds.length}</td>
-          <td>{x.can.edit && <label className="btn">{t('perf.photo')}<input type="file" accept="image/*" capture="environment" hidden onChange={addPhoto(a.questionCode)} disabled={busy} data-testid={`ins-photo-${a.questionCode}`} /></label>}</td></tr>)}</tbody></table></div>
+          <td>{x.can.edit && <label className="btn">{t('perf.photo')}<input type="file" accept="image/*" capture="environment" onChange={addPhoto(a.questionCode)} disabled={busy} data-testid={`ins-photo-${a.questionCode}`} /></label>}</td></tr>)}</tbody></table></div>
       <div className="mdm-panel" data-testid="ins-signatures"><h2>{t('ins.signatures')}</h2><ul>{x.signatures.map((s) => <li key={s.role}>{t(`sig.${s.role}`)}: {s.name}</li>)}</ul>
         {x.can.edit && <div className="form-grid"><Field label={t('ins.signerRole')} name="role" error={error}><select value={role} onChange={(e) => setRole(e.target.value)} style={sel} data-testid="sign-role">{['INSPECTOR', 'CONTRACTOR', 'CONSULTANT', 'CLIENT'].map((r) => <option key={r} value={r}>{t(`sig.${r}`)}</option>)}</select></Field><Field label={t('name')} name="name" error={error}><input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} style={sel} data-testid="sign-name" /></Field><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy || name.length < 2} onClick={() => run(() => qa.sign(x.id, { role, name }), t('ins.signed'))} data-testid="sign-add">{t('ins.sign')}</button></div>}</div>
     </div>
@@ -32,11 +35,15 @@ function Inspection({ id }) {
 }
 export default function InspectionsPage() {
   const t = useT('qa'); usePageTitle(t('ins.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="ins-h"><Inspection id={id} /></section>;
+  if (id) return <section className="qa-test-page" aria-labelledby="ins-h"><Inspection key={id} id={id} /></section>;
   return (
-    <section aria-labelledby="in-h" data-testid="qa-inspections"><PageHeader id="in-h" title={t('ins.title')} subtitle={t('ins.intro')} />
-      <div className="actions-row no-print"><Link to="/qa/perform">{t('perf.title')}</Link><button type="button" className="btn" onClick={() => qa.exportFile('/export?kind=inspections', 'inspections.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="ins-export">{t('export')}</button></div>
-      <ListReport listCode="qa.inspections" endpoint="/qa/inspections" exportEndpoint="/ui/lists/qa.inspections/export" title={t('ins.title')} session={session.data} rowHref={(r) => `/qa/inspections?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/inspections?id=${r.id}`)} cardFields={['docNo', 'template', 'result', 'status']} statusKey="status" dateKey="inspected" empty={{ title: t('ins.emptyTitle'), text: t('ins.emptyBody') }} />
+    <section className="qa-test-page" aria-labelledby="in-h" data-testid="qa-inspections"><PageHeader id="in-h" title={t('ins.title')} subtitle={t('ins.intro')} />
+      <div className="actions-row no-print">{session.data?.permissions.includes('qa.inspection.create') && <Link to="/qa/perform">{t('perf.title')}</Link>}
+        {session.data?.permissions.includes('qa.inspection.export') && <TestExport testId="ins-export" filename="inspections.csv" path={() => {
+          const search = window.location.search;
+          return '/export?kind=inspections&' + toQuery({ ...listFromSearch(search), filters: filtersFromSearch(search) });
+        }} />}</div>
+      <ListReport address exportPermission="qa.inspection.export" listCode="qa.inspections" endpoint="/qa/inspections" exportEndpoint="/ui/lists/qa.inspections/export" title={t('ins.title')} session={session.data} rowHref={(r) => `/qa/inspections?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/inspections?id=${r.id}`)} cardFields={['docNo', 'template', 'result', 'status']} statusKey="status" dateKey="inspected" empty={{ title: t('ins.emptyTitle'), text: t('ins.emptyBody') }} />
     </section>
   );
 }

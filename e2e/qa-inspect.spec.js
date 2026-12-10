@@ -80,7 +80,7 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   if ((await p.getByTestId('qa-inspection-object').getAttribute('data-status')) === 'DRAFT') { await p.getByTestId('qa-submit').click(); }
   await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 15_000 }); await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-result', 'FAIL'); await expect(p.getByTestId('ins-defects')).toContainText('Q2'); await noOverflow(p); await shot(p, '4-inspection', info);
   await decide(browser, info, c, s.u('qm'), inUrl); await p.reload(); await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-status', 'APPROVED');
-  await p.goto('/qa/inspections'); await expect(p.getByTestId('qa-inspections')).toBeVisible(); await noOverflow(p); await shot(p, '5-register', info); await p.goto('/qa/itps'); await expect(p.getByTestId('qa-itps')).toBeVisible(); await p.goto('/qa/templates'); await expect(p.getByTestId('qa-templates')).toBeVisible();
+  await p.goto('/qa/inspections'); await expect(p.getByTestId('qa-inspections')).toBeVisible(); await noOverflow(p); await expect(p.getByTestId('list-count')).toHaveText('(1)'); await shot(p, '5-register', info); await p.goto('/qa/itps'); await expect(p.getByTestId('qa-itps')).toBeVisible(); await p.goto('/qa/templates'); await expect(p.getByTestId('qa-templates')).toBeVisible();
   const qm = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/itps');
   const library = qm.page.getByTestId('list-qa.itps');
   const search = library.getByRole('searchbox');
@@ -147,6 +147,47 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
     return entries.map(row => row.status);
   }, { timeout: 30_000 }).toEqual(['DRAFT']);
 
+  await p.route('**/api/v1/qa/inspections?*', route => route.abort('internetdisconnected'));
+  await p.goto('/qa/inspections');
+  await expect(p.getByTestId('error-state')).toBeVisible();
+  await p.unroute('**/api/v1/qa/inspections?*');
+  await p.getByTestId('error-state').getByRole('button').click();
+  const register = p.getByTestId('list-qa.inspections');
+  const inspectionSearch = register.getByRole('searchbox');
+  await expect(register.getByTestId('list-count')).toHaveText('(2)');
+  await inspectionSearch.fill('unknown subject');
+  await expect(register.getByTestId('list-count')).toHaveText('(0)');
+  await inspectionSearch.fill('Unanswered offline draft');
+  await expect(register.getByTestId('list-count')).toHaveText('(1)');
+  const inspectionLink = register.locator('a[href*="/qa/inspections?id="]').first();
+  await inspectionLink.focus();
+  await expect(inspectionLink).toBeFocused();
+  await inspectionLink.press('Enter');
+  await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-status', 'DRAFT');
+  const [pdf] = await Promise.all([p.waitForEvent('download'), p.getByTestId('qa-print').click()]);
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+  await p.goBack();
+  await expect(inspectionSearch).toHaveValue('Unanswered offline draft');
+  const csvButton = p.getByTestId('ins-export');
+  expect((await csvButton.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await p.route('**/qa/export?*', route => route.abort('internetdisconnected'));
+  await csvButton.click();
+  await expect(p.getByText('The file could not be downloaded.')).toBeVisible();
+  await p.unroute('**/qa/export?*');
+  const [file] = await Promise.all([p.waitForEvent('download'), csvButton.click()]);
+  const rows = (await readFile(await file.path(), 'utf8')).trim().split(/\r?\n/);
+  expect(rows).toHaveLength(2);
+  expect(rows[1]).toMatch(/draft/i);
+  const viewer = await open(browser, info, c, 'PD', 'register-reader', '/qa/inspections');
+  await expect(viewer.page.getByTestId('list-count')).toHaveText('(2)');
+  await expect(viewer.page.getByTestId('ins-export')).toHaveCount(0);
+  await expect(viewer.page.getByTestId('export-menu')).toHaveCount(0);
+  await expect(viewer.page.getByTestId('qa-inspections').locator('a[href="/qa/perform"]')).toHaveCount(0);
+  const menuLink = 'a[href="/qa/inspections"]';
+  await expect((await menu(p)).locator(menuLink)).toHaveCount(1);
+  await denied.page.goto('/qa/inspections');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection.view');
+  await expect((await menu(denied.page)).locator(menuLink)).toHaveCount(0);
   await denied.page.goto('/qa/perform');
   await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection.create');
   await expect((await menu(denied.page)).locator('a[href="/qa/perform"]')).toHaveCount(0);
@@ -156,6 +197,9 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await p.goto('/qa/perform');
   await expect(p.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(p)).locator('a[href="/qa/perform"]')).toHaveCount(0);
+  await p.goto('/qa/inspections');
+  await expect(p.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(p)).locator(menuLink)).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

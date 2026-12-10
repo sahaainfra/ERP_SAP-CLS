@@ -80,3 +80,35 @@ test('04.15 offline: the phone sends the inspection as one command, a repeat is 
   await r.call(U.qce, 'POST', `/inspections/${a.entityId}/signatures`, { role: 'INSPECTOR', name: 'QC Engineer' }); assert.equal((await r.call(U.qce, 'POST', `/inspections/${a.entityId}/submit`)).status, 202, 'it is sent once the photograph has arrived');
   const k = key(); const p = { templateId: t.id, projectId: r.A, clientRef: 'dev-77', answers: answers() }; const one = await r.call(U.qce, 'POST', '/inspections', p, k); const two = await r.call(U.qce, 'POST', '/inspections', p, k); assert.equal(one.json.data.id, two.json.data.id, 'idempotent replay');
 });
+
+test('Inspection exports preserve search, sort and selection across all pages', async () => {
+  const r = await ready(opened);
+  const template = await activeTemplate(r);
+  const insert = r.d.prepare("INSERT INTO qa_inspections (company_id, doc_no, template_id, module, org_project_id, subject, inspected_by, inspected_at) VALUES (1, ?, ?, 'QUALITY', ?, ?, 'inspector', '2026-03-12T09:00:00Z')");
+  let selected;
+  for (let i = 0; i < 103; i++) selected = insert.run('INSP-' + i, template.id, r.A, 'Surface check').lastInsertRowid;
+  insert.run('OTHER-1', template.id, r.A, 'Other check');
+  const query = 'q=Surface&sort=docNo&pageSize=25&page=5';
+  const list = await r.call(U.qce, 'GET', '/inspections?' + query);
+  assert.equal(list.json.meta.total, 103);
+  assert.equal(list.json.meta.totalPages, 5);
+  const csv = await r.api.raw('GET', '/api/v1/qa/export?kind=inspections&' + query, U.qce);
+  assert.equal(csv.status, 200);
+  const rows = csv.buffer.toString('utf8').trim().split(/\r?\n/).slice(1);
+  assert.equal(new Set(rows).size, 103);
+  assert.deepEqual(rows.slice(100).map(line => line.split(',')[0]), list.json.data.map(row => row.docNo));
+  assert.ok(rows.every(line => line.startsWith('INSP-')));
+  const endpoint = '/api/v1/ui/lists/qa.inspections/export?format=csv&';
+  const all = await r.api.raw('GET', endpoint + query, U.qce);
+  assert.equal(all.status, 200, all.buffer.toString().slice(0, 250));
+  assert.equal(all.headers.get('x-export-rows'), '103');
+  const chosen = await r.api.raw('GET', endpoint + 'q=Surface&ids=' + selected, U.qce);
+  assert.equal(chosen.headers.get('x-export-rows'), '1');
+  assert.match(chosen.buffer.toString(), /INSP-102/);
+  for (const [format, signature] of [['xlsx', 'PK'], ['pdf', '%PDF-']]) {
+    const res = await r.api.raw('GET', '/api/v1/ui/lists/qa.inspections/export?format=' + format + '&ids=' + selected, U.qce);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('x-export-rows'), '1');
+    assert.equal(res.buffer.subarray(0, signature.length).toString(), signature);
+  }
+});
