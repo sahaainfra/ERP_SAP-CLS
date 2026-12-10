@@ -88,7 +88,8 @@ test('Quality: raise an NCR, action, rectification, re-inspection and closure by
   expect((await send.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await p.getByTestId('ncrn-photo').focus();
   await expect(p.getByTestId('ncrn-photo')).toBeFocused();
-  await p.getByTestId('ncrn-photo').setInputFiles({ ...evidencePhoto, name: 'detail.jpg' });
+  await p.getByTestId('ncrn-photo').setInputFiles({ ...evidencePhoto, name: 'detail.jpg',
+    buffer: Buffer.concat([evidencePhoto.buffer.subarray(0, 2), Buffer.from([0xff, 0xfe, 0, 4, 65, 66]), evidencePhoto.buffer.subarray(2)]) });
   await expect(p.getByTestId('ncrn-photos')).toHaveText('2');
   const createEndpoint = '**/api/v1/qa/ncrs';
   await p.route(createEndpoint, route => route.fulfill({ status: 422, json: {
@@ -107,9 +108,12 @@ test('Quality: raise an NCR, action, rectification, re-inspection and closure by
   await expect(p.getByTestId('ncrn-error')).toBeVisible();
   await expect(p.getByTestId('ncrn-description')).toHaveValue('Honeycombing on the footing F1 after de-shuttering');
   let uploads = 0;
-  await p.route('**/api/v1/core/files', route => {
+  await p.route('**/api/v1/core/files', async route => {
     uploads++;
-    return uploads === 2 ? route.abort('internetdisconnected') : route.continue();
+    if (uploads !== 2) return route.continue();
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    await route.abort('internetdisconnected');
   });
   await send.click();
   await expect(p.getByText('The NCR was raised. Retry the remaining photos.')).toBeVisible();

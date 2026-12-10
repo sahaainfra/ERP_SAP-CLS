@@ -148,8 +148,13 @@ export function NcrRaisePage() {
         }
         while (pending.nextPhoto < photos.length) {
           setPhotoNumber(pending.nextPhoto + 1);
-          await uploadFile(photos[pending.nextPhoto], { transport, entity: 'qa_ncrs', entityId: pending.id,
-            resumeFrom: pending.uploadId, onSession: id => { pending.uploadId = id; } });
+          try {
+            await uploadFile(photos[pending.nextPhoto], { transport, entity: 'qa_ncrs', entityId: pending.id,
+              resumeFrom: pending.uploadId, onSession: id => { pending.uploadId = id; } });
+          } catch (e) {
+            // The file service confirms identical content is already attached to this NCR.
+            if (e.code !== 'DUPLICATE_FILE') throw e;
+          }
           pending.nextPhoto++;
           pending.uploadId = null;
         }
