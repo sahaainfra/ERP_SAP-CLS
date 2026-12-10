@@ -9,6 +9,7 @@ test('A site supervisor filters the board and recovers both reads', async ({ bro
   const { page } = await open(browser, info, c, 'CSUP', s.u('cs'), path);
   const site = page.getByRole('combobox', { name: 'Site', exact: true });
   await expect(site).toHaveValue('');
+  await expect(site.locator('option:checked')).toHaveText('All sites');
   const options = '**/api/v1/hse/permits/board/sites';
   await page.route(options, route => route.abort());
   await page.reload();

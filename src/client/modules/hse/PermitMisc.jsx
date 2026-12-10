@@ -51,7 +51,7 @@ export function PermitBoardPage() {
       <div className="form-grid no-print">
         <Field label={t('site')} name="siteId" error={null}>
           <select value={siteId} onChange={e => setSiteId(e.target.value)} disabled={!sites.data} style={big} data-testid="hse-board-site">
-            <option value="">{t('cmp.all')}</option>
+            <option value="">{t('kpi.allSites')}</option>
             {(sites.data ?? []).map(site => <option key={site.id} value={site.id}>{site.code} {site.name}</option>)}
           </select>
         </Field>
