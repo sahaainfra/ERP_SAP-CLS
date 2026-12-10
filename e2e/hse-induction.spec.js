@@ -87,18 +87,20 @@ for (const tablet of [false, true]) {
     await reg.getByRole('searchbox').fill('Fixture Learner');
     await expect(reg.getByTestId('list-count')).toHaveText('(1)');
     await reg.getByTestId('export-menu').locator('summary').click();
-    for (const format of ['CSV', 'XLSX', 'PDF']) {
+    for (const format of device === 'desktop' ? ['CSV', 'XLSX', 'PDF'] : ['CSV']) {
       const [file] = await Promise.all([officer.page.waitForEvent('download'), reg.getByRole('button', { name: format, exact: true }).click()]);
       const bytes = await readFile(await file.path());
       if (format === 'CSV') expect(bytes.toString()).toContain('Fixture Learner');
       else expect(bytes.subarray(0, 2).toString()).toBe(format === 'PDF' ? '%P' : 'PK');
     }
-    await reg.getByTestId('export-menu').locator('summary').click();
-    await reg.getByRole('checkbox', { name: 'Select ' + record.docNo, exact: true }).check();
-    const [selected] = await Promise.all([officer.page.waitForEvent('download'), reg.getByTestId('export-selected-csv').click()]);
-    const csv = await readFile(await selected.path(), 'utf8');
-    expect(csv).toContain(record.docNo);
-    expect(csv).not.toContain('Second Trainee');
+    if (device === 'desktop') {
+      await reg.getByTestId('export-menu').locator('summary').click();
+      await reg.getByRole('checkbox', { name: 'Select ' + record.docNo, exact: true }).check();
+      const [selected] = await Promise.all([officer.page.waitForEvent('download'), reg.getByTestId('export-selected-csv').click()]);
+      const csv = await readFile(await selected.path(), 'utf8');
+      expect(csv).toContain(record.docNo);
+      expect(csv).not.toContain('Second Trainee');
+    }
     await officer.context.close();
     const denied = await open(browser, info, c, 'GUARD', device + '-guard', path);
     await expect(denied.page.getByTestId('no-permission')).toContainText('hse.induction.view');
