@@ -41,6 +41,17 @@ test('FR-01 BR-01 AC-01 the dashboard reads live QA data: first-time approval, o
   assert.deepEqual([k.firstTimeIr.value, k.firstTimeIr.n, k.firstTimeIr.target, k.firstTimeIr.status], [66.7, 3, 85, 'red'], '2 of 3 first inspections approved against the target of 85');
   assert.deepEqual([k.openIr.value, k.openNcr.value, k.openNcr.status], [1, 4, 'red'], 'a critical NCR is open'); assert.deepEqual([k.ncrClosure.value, k.ncrClosure.n], [10, 1], 'the closed NCR took ten days'); assert.deepEqual([k.cubeFail.value, k.cubeFail.n, k.cubeFail.status], [16.7, 6, 'red']); assert.deepEqual([k.snagClosure.value, k.snagClosure.n], [33.3, 3]); assert.equal(k.rectCost.value, 25000, '5 x Rs 5,000');
   const ex = res.json.data.exceptions.map((e) => e.key); assert.ok(['criticalNcr', 'overdueIr', 'classA'].every((x) => ex.includes(x))); assert.match(res.json.data.exceptions.find((e) => e.key === 'criticalNcr').drill, /severity\]=CRITICAL/); assert.deepEqual(res.json.data.ageing.ncr.map((b) => b.count).reduce((a, b) => a + b, 0), 4);
+  const scoped = await r.call(U.pm, 'GET', '/dashboard?projectId=' + r.A);
+  const openKpi = scoped.json.data.kpis.find(kpi => kpi.key === 'openNcr');
+  const drill = await r.call(U.pm, 'GET', openKpi.drill.slice('/qa'.length));
+  assert.deepEqual([drill.status, drill.json.meta.total], [200, openKpi.value]);
+  assert.match(openKpi.drill, /filter\[project\]=/);
+  const sampleDay = plus(-10);
+  const oneDay = await r.call(U.pm, 'GET', '/dashboard?from=' + sampleDay + '&to=' + sampleDay);
+  assert.equal(oneDay.status, 200);
+  const expected = r.d.prepare('SELECT count(*) AS n FROM qa_cube_results WHERE company_id = 1 AND age_days = 28 AND tested_on = ?').get(sampleDay).n;
+  assert.ok(expected > 0);
+  assert.equal(oneDay.json.data.kpis.find(kpi => kpi.key === 'cubeFail').n, expected);
   const pj = await r.call(U.pm, 'GET', `/dashboard?projectId=${r.B}`); assert.deepEqual([pj.json.data.kpis.find((x) => x.key === 'openNcr').value, pj.json.data.kpis.find((x) => x.key === 'firstTimeIr').value], [0, null], 'another project has none'); assert.equal((await r.call(U.other, 'GET', '/dashboard')).json.data.kpis.find((x) => x.key === 'openNcr').value, 0, 'another company sees nothing');
   const csv = await r.api.raw('GET', '/api/v1/qa/dashboard/export', { ...U.qcm }); assert.equal(csv.status, 200); assert.match(csv.buffer.toString('utf8'), /First-time IR approval/); const pdf = await r.api.raw('GET', '/api/v1/qa/dashboard/pdf', { ...U.dir }); assert.equal(pdf.status, 200); assert.equal((await r.api.raw('GET', '/api/v1/qa/dashboard/export', { ...U.pd })).status, 403, 'the project director views and does not export');
   const w = qaOf(r.d).dsh.widget({ user: 'pm1', userId: 1, companyId: 1, roles: ['PM'] }, 'qa.first_time_ir'); assert.ok(w.value >= 0);
