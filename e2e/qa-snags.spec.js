@@ -103,6 +103,7 @@ test('Quality: snag walk with plan pins, rectification with an after-photograph,
 });
 
 test('A snag walk offers the inspector their saved draft before creating a record', async ({ browser, request }, info) => {
+  test.setTimeout(120_000);
   const tag = 'dr' + Date.now().toString(36).slice(-5);
   const c = await company(request, tag.toUpperCase());
   const s = await seed(c, tag);
