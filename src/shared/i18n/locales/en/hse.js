@@ -1,5 +1,7 @@
 // English text of the area `hse` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "cmp.dateOrder": "Choose an end date on or after the start date.",
+  "pm.dateOrder": "The permit must end after its start time.",
   "st.DRAFT": "Draft",
   "st.SUBMITTED": "Waiting for approval",
   "st.RETURNED": "Returned for correction",
