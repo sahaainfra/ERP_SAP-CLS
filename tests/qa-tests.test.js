@@ -17,7 +17,11 @@ const enter = (r, id, value, s, o = {}) => r.call(U.qce, 'PATCH', `/test-request
 
 test('T-01 BR-01 FR-03 FR-04 a failed result keeps the stock in inspection and goes to rejection; the verifier is another engineer; a passed result releases the stock', async () => {
   const r = await ready(opened); const s = await setup(r); assert.deepEqual(stockOf(r, s.itemId), { onHand: 100_000, inspection: 100_000 });
-  const w = await r.call(U.sk, 'GET', '/receiving'); assert.equal(w.status, 200); assert.deepEqual([w.json.data.length, w.json.data[0].openQty, w.json.data[0].openRequests], [1, 100, 0]);
+  const stamp = r.d.prepare('UPDATE inv_grns SET created_at = ? WHERE id = (SELECT grn_id FROM inv_grn_lines WHERE id = ?)');
+  stamp.run(`${plus(-1)}T18:29:59Z`, s.lineId);
+  assert.equal((await r.call(U.sk, 'GET', '/receiving')).json.data[0].ageDays, 1);
+  stamp.run(`${plus(-1)}T18:30:00Z`, s.lineId);
+  const w = await r.call(U.sk, 'GET', '/receiving'); assert.equal(w.status, 200); assert.deepEqual([w.json.data.length, w.json.data[0].openQty, w.json.data[0].openRequests, w.json.data[0].ageDays], [1, 100, 0, 0]);
   const c = await request(r, s); assert.equal(c.status, 201, JSON.stringify(c.json)); const id = c.json.data.id; assert.equal(c.json.data.lotQty, 100);
   const up = await enter(r, id, 45, s); assert.equal(up.status, 200, JSON.stringify(up.json)); assert.deepEqual([up.json.data.result, up.json.data.results[0].passed, up.json.data.results[0].min], ['FAIL', false, 53], 'outside the limit: it fails by itself');
   assert.equal((await r.call(U.qce, 'POST', `/test-requests/${id}/submit`)).status, 202); const w1 = r.wf('qa_test_requests', id); assert.equal((await r.tasksOf(U.qce)).some((t) => t.instance.id === w1), false, 'the maker does not verify');

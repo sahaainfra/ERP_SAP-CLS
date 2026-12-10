@@ -89,7 +89,7 @@ export function createTestService({ db, base, flags, ncv = () => null }) {
   };
   const requests = {
     ...flow,
-    list(actor, query) { return runList(db, testList, parseListRequest(testList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'qa.test_request.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => rview(actor, r) }); },
+    list(actor, query) { return runList(db, testList, parseListRequest(testList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'qa.test_request.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ({ ...rview(actor, r), requested: r.requested_on }) }); },
     get: (actor, id) => rview(actor, flow.row(actor, id), true),
     /** FR-01: the lines of posted receipts that wait in the inspection stock, with what has been requested for each. */
     receiving(actor) {
@@ -97,7 +97,7 @@ export function createTestService({ db, base, flags, ncv = () => null }) {
       return db.prepare(`SELECT l.id, l.grn_id AS grnId, g.doc_no AS grnNo, g.org_project_id AS projectId, g.org_site_id AS siteId, g.created_at AS receivedAt, l.item_id AS itemId, i.code AS icode, i.name AS iname, l.uom, l.accepted_qty, l.released_qty, l.qc_rejected_qty, l.batch_no AS batchNo, l.cert_file_id AS certFileId, p.legal_name AS vendor,
         (SELECT COUNT(*) FROM qa_test_requests t WHERE t.grn_line_id = l.id AND t.status IN ('DRAFT', 'SUBMITTED', 'RETURNED') AND t.deleted_at IS NULL) AS openRequests, (SELECT COUNT(*) FROM qa_test_requests t WHERE t.grn_line_id = l.id AND t.status = 'APPROVED' AND t.deleted_at IS NULL) AS decidedRequests
         FROM inv_grn_lines l JOIN inv_grns g ON g.id = l.grn_id JOIN mdm_items i ON i.id = l.item_id JOIN mdm_partners p ON p.id = g.vendor_id WHERE ${sc} AND g.status = 'APPROVED' AND l.inspection_required = 1 AND l.inspection_status IN ('PENDING', 'PARTIAL') AND l.deleted_at IS NULL ORDER BY g.created_at LIMIT 300`).all({ c: actor.companyId })
-        .map((x) => ({ id: x.id, grnId: x.grnId, grnNo: x.grnNo, projectId: x.projectId, project: pcode(x.projectId), receivedAt: x.receivedAt, ageDays: Math.max(0, dayDiff(today(), String(x.receivedAt).slice(0, 10))), item: `${x.icode} ${x.iname}`, itemId: x.itemId, vendor: x.vendor, uom: x.uom, batchNo: x.batchNo, hasCertificate: Boolean(x.certFileId), acceptedQty: d3(x.accepted_qty), openQty: d3(x.accepted_qty - x.released_qty - x.qc_rejected_qty), openRequests: x.openRequests, decidedRequests: x.decidedRequests }));
+        .map((x) => ({ id: x.id, grnId: x.grnId, grnNo: x.grnNo, projectId: x.projectId, project: pcode(x.projectId), receivedAt: x.receivedAt, ageDays: Math.max(0, dayDiff(today(), todayIST(new Date(x.receivedAt)))), item: `${x.icode} ${x.iname}`, itemId: x.itemId, vendor: x.vendor, uom: x.uom, batchNo: x.batchNo, hasCertificate: Boolean(x.certFileId), acceptedQty: d3(x.accepted_qty), openQty: d3(x.accepted_qty - x.released_qty - x.qc_rejected_qty), openRequests: x.openRequests, decidedRequests: x.decidedRequests }));
     },
     create(actor, b) {
       let line = null; let projectId = b.projectId; let item = b.materialItemId ?? null; let lot = b.lotQty == null ? null : L3(b.lotQty);

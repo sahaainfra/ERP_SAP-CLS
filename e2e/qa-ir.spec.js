@@ -38,8 +38,9 @@ async function seed(c, t) {
   const db = new DatabaseSync('data/e2e.sqlite'); db.exec('PRAGMA busy_timeout = 8000;'); db.exec('PRAGMA foreign_keys = OFF;');
   for (const [n, roles] of [['se', ['SE']], ['qe', ['QCE']], ['qm', ['QCMGR']], ['q2', ['QCE']]]) db.prepare('INSERT OR IGNORE INTO iam_users (company_id, username, display_name, roles_json, email) VALUES (?, ?, ?, ?, ?)').run(c, `${t}-${n}`, `${t}-${n}`, JSON.stringify(roles), `${t}-${n}@example.com`);
   const T = t.toUpperCase(); const A = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-A`, 'Tower A').lastInsertRowid);
+  const B = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${T}-B`, 'Empty project').lastInsertRowid);
   const sch = fill(db, 'plan_schedules', { company_id: c, org_project_id: A, status: 'APPROVED', doc_no: `SCH/${T}` }); const a1 = fill(db, 'plan_activities', { company_id: c, schedule_id: sch, code: `${T}-1`, name: 'Footing concrete', duration_days: 5 }); const a2 = fill(db, 'plan_activities', { company_id: c, schedule_id: sch, code: `${T}-2`, name: 'Column concrete', duration_days: 5 });
-  fill(db, 'plan_dependencies', { company_id: c, schedule_id: sch, pred_id: a1, succ_id: a2 }); db.close(); return { u: (k) => `${t}-${k}`, T, A, a1, a2 };
+  fill(db, 'plan_dependencies', { company_id: c, schedule_id: sch, pred_id: a1, succ_id: a2 }); db.close(); return { u: (k) => `${t}-${k}`, T, A, B, a1, a2 };
 }
 const decide = async (browser, info, c, role, user, url, act, pick) => { const a = await open(browser, info, c, role, user, url); await expect(a.page.getByTestId('qa-ir-object')).toBeVisible(); if (pick) await a.page.getByTestId('ir-reason').selectOption(pick); await expect(a.page.getByTestId('qa-decide')).toBeVisible(); if (act !== 'qa-approve') await a.page.getByTestId('qa-comment').fill('Honeycombing at the corner'); await a.page.getByTestId(act).click(); await expect(a.page.getByTestId('qa-note')).toBeVisible(); await a.context.close(); };
 test('Quality: an inspection request releases a hold point; a rejection keeps its reason and asks for a re-inspection', async ({ browser, request }, info) => {
@@ -151,6 +152,8 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection_request.create');
   const deniedMenu = await menu(denied.page);
   await expect(deniedMenu.locator('a[href="/qa/inspection-requests"], a[href="/qa/inspection-requests/new"]')).toHaveCount(0);
+  await denied.page.goto('/qa/ir-analysis');
+  await expect(denied.page.getByTestId('no-permission')).toContainText('qa.inspection_request.view');
   await denied.context.close();
 
   await p.goto('/qa/inspection-requests/new');
@@ -165,10 +168,30 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   await expect(p.getByTestId('qa-ir-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 20_000 });
 
   const qmPage = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/ir-analysis'); await expect(qmPage.page.getByTestId('qa-ir-analysis')).toBeVisible(); await expect(qmPage.page.getByTestId('ira-reason-row').first()).toContainText('Workmanship'); await noOverflow(qmPage.page); await shot(qmPage.page, '5-analysis', info);
+  const analysisReport = qmPage.page.getByTestId('qa-ir-analysis');
+  await expect((await menu(qmPage.page)).locator('a[href="/qa/ir-analysis"]')).toHaveCount(1);
+  if (info.project.name === 'mobile') await qmPage.page.getByTestId('bottom-more').click();
+  const emptyProjectPath = `**/api/v1/qa/ir-analysis?projectId=${s.B}`;
+  await qmPage.page.route(emptyProjectPath, route => route.abort('internetdisconnected'));
+  await analysisReport.getByTestId('ira-project').selectOption(String(s.B));
+  await expect(analysisReport.getByTestId('error-state')).toBeVisible();
+  await qmPage.page.unroute(emptyProjectPath);
+  await analysisReport.getByTestId('error-state').getByRole('button').click();
+  await expect(analysisReport.getByTestId('ira-total').locator('.tile-value')).toHaveText('0');
+  await expect(analysisReport.getByText('No requests decided yet.')).toBeVisible();
+  await analysisReport.getByTestId('ira-project').selectOption(String(s.A));
+  const data = await qm(`/qa/ir-analysis?projectId=${s.A}`);
+  await expect(analysisReport.getByTestId('ira-total').locator('.tile-value')).toHaveText(String(data.total));
+  await expect(analysisReport.getByTestId('ira-rejected').locator('.tile-value')).toHaveText(String(data.rejected));
+  await analysisReport.getByTestId('ira-rejected').getByRole('link').click();
+  await expect(qmPage.page.getByTestId('list-count')).toHaveText(`(${data.rejected})`);
+  expect(new URL(qmPage.page.url()).searchParams.get('filter[project]')).toBeTruthy();
+  await qmPage.page.goBack();
+  await expect(analysisReport.getByTestId('ira-project')).toHaveValue(String(s.A));
   await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/ff.qa.p1802', {
     scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify the inspection request rollout',
   });
-  for (const path of ['/qa/inspection-requests', '/qa/inspection-requests/new']) {
+  for (const path of ['/qa/inspection-requests', '/qa/inspection-requests/new', '/qa/ir-analysis']) {
     await p.goto(path);
     await expect(p.getByTestId('flag-off')).toBeVisible();
   }

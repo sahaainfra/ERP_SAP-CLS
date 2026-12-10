@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
+import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -45,11 +47,35 @@ test('Quality: receiving inspection, a failed and a passed test, calibration, co
   test.setTimeout(240_000);
   const t = `t${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = await seed(c, t);
   const sm = (m, path, d) => api(request, c, 'STOREMGR', s.u('sm'), m, path, d); const store = await sm('post', '/inv/stores', { code: `${s.T}-ST`, name: 'Site store', type: 'SITE_STORE', projectId: s.A, siteId: s.site, keepers: [s.u('sk')] }); const ss = await sm('post', `/inv/stores/${store.id}/submit`); await wfAct(request, c, 'STOREMGR', s.u('s2'), ss.workflowInstanceId);
+  const empty = await open(browser, info, c, 'QCE', s.u('qe'), '/qa/receiving');
+  await expect(empty.page.getByText('Nothing is waiting for inspection')).toBeVisible();
+  await empty.page.route('**/api/v1/qa/receiving', route => route.abort('internetdisconnected'));
+  await empty.page.reload();
+  await expect(empty.page.getByTestId('error-state')).toBeVisible();
+  await empty.page.unroute('**/api/v1/qa/receiving');
+  await empty.page.getByTestId('error-state').getByRole('button').click();
+  await expect(empty.page.getByText('Nothing is waiting for inspection')).toBeVisible();
+  await empty.context.close();
   const g = await api(request, c, 'SK', s.u('sk'), 'post', '/inv/grns', { storeId: store.id, poId: s.po, lines: [{ poLineId: s.pol, receivedQty: 100, inspectionRequired: true }] }); const gs = await api(request, c, 'SK', s.u('sk'), 'post', `/inv/grns/${g.id}/submit`); await wfAct(request, c, 'STOREMGR', s.u('sm'), gs.workflowInstanceId);
   await api(request, c, 'QCMGR', s.u('qm'), 'post', '/qa/test-catalogue', { code: 'CEM-STR', name: 'Cement compressive strength', standard: 'IS 269', materialItemId: s.item, parameters: [{ code: 'STR28', name: 'Compressive strength', unit: 'MPa', min: 53, max: null }], freqBasis: 'QTY', freqQty: 50, freqUom: 'bag', labType: 'SITE' });
   await api(request, c, 'QCE', s.u('qe'), 'post', '/qa/lab-equipment', { code: `UTM-${s.T}`, name: 'Compression machine', projectId: s.A, lastCalibrated: iso(-20), intervalDays: 365 });
   const qe = await open(browser, info, c, 'QCE', s.u('qe'), '/qa/receiving'); const p = qe.page; const errors = watch(p);
   await expect(p.getByTestId('qa-receiving')).toBeVisible(); await expect(p.getByTestId('rcv-row')).toHaveCount(1); await noOverflow(p); await shot(p, '1-receiving', info);
+  await expect(p.getByTestId('qa-receiving').getByRole('status')).toContainText('Receipt lines shown: 1');
+  await expect(p.getByTestId('rcv-row')).toContainText('100 bag');
+  expect((await p.getByRole('link', { name: 'Request test' }).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const nav = await menu(p);
+  await expect(nav.locator('a[href="/qa/receiving"], a[href="/qa/test-requests"]')).toHaveCount(2);
+  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
+  const viewer = await open(browser, info, c, 'SK', s.u('sk'), '/qa/receiving');
+  await expect(viewer.page.getByTestId('rcv-row')).toHaveCount(1);
+  await expect(viewer.page.getByRole('link', { name: 'Request test' })).toHaveCount(0);
+  await viewer.page.goto('/qa/test-requests');
+  await expect(viewer.page.getByTestId('list-count')).toHaveText('(0)');
+  await expect(viewer.page.getByTestId('tr-export')).toHaveCount(0);
+  await viewer.page.goto('/qa/test-requests?new=1');
+  await expect(viewer.page.getByTestId('no-permission')).toContainText('qa.test_request.create');
+  await viewer.context.close();
   const runTest = async (lot, value, ref, expected, extra) => {
     await p.goto('/qa/receiving'); await p.getByTestId('rcv-row').first().getByRole('link', { name: /.+/ }).last().click(); await expect(p.getByTestId('qa-test-new')).toBeVisible(); await p.getByTestId('trn-test').selectOption({ index: 1 }); await p.getByTestId('trn-lot').fill(String(lot)); await p.getByTestId('trn-sample').fill(ref); await p.getByTestId('trn-create').click();
     await expect(p.getByTestId('qa-test-object')).toBeVisible(); const url = p.url().replace(/^https?:\/\/[^/]+/, ''); await p.getByTestId('tr-visual').check(); await p.getByTestId('tr-docs').check(); await p.getByTestId('tr-value-STR28').fill(String(value)); await p.getByTestId('tr-equipment-STR28').selectOption({ index: 1 }); await p.getByTestId('tr-save').click();
@@ -60,5 +86,51 @@ test('Quality: receiving inspection, a failed and a passed test, calibration, co
   await p.goto('/qa/test-compliance'); await expect(p.getByTestId('tc-row')).toHaveCount(1); await expect(p.getByTestId('tc-row')).toHaveAttribute('data-status', 'OK'); await noOverflow(p); await shot(p, '4-compliance', info);
   await p.goto('/qa/lab-equipment'); await expect(p.getByTestId('qa-equipment')).toBeVisible(); await p.getByRole('link', { name: new RegExp(`UTM-${s.T}`) }).first().click(); await expect(p.getByTestId('qa-equipment-object')).toHaveAttribute('data-calibration', 'OK'); await p.getByTestId('le-go').click(); await expect(p.getByTestId('le-note')).toBeVisible(); await noOverflow(p); await shot(p, '5-equipment', info);
   const qm = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/test-catalogue'); await expect(qm.page.getByTestId('qa-catalogue')).toBeVisible(); await qm.page.goto('/qa/test-catalogue?new=1'); await expect(qm.page.getByTestId('qa-catalogue-editor')).toBeVisible(); await noOverflow(qm.page); await shot(qm.page, '6-catalogue', info);
-  await p.goto('/qa/test-requests'); await expect(p.getByTestId('qa-tests')).toBeVisible(); expect(errors, errors.join('\n')).toEqual([]);
+  await p.goto('/qa/test-requests'); await expect(p.getByTestId('qa-tests')).toBeVisible(); await expect(p.locator('a[href*="/qa/test-requests?id="]').first()).toBeVisible(); await shot(p, '7-register', info);
+  const list = p.getByTestId('list-qa.test_requests');
+  const search = list.getByRole('searchbox');
+  await expect(list.getByTestId('list-count')).toHaveText('(2)');
+  await search.fill('absent-sample');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await search.fill('S-1');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  await list.locator(`a[href="${u1}"]`).click();
+  await expect(p.getByTestId('qa-test-object')).toHaveAttribute('data-outcome', 'REJECTED');
+  await p.goBack();
+  await expect(search).toHaveValue('S-1');
+  await list.getByTestId('export-menu').locator('summary').click();
+  const [filtered] = await Promise.all([p.waitForEvent('download'), list.getByRole('button', { name: 'CSV' }).click()]);
+  const filteredCsv = await readFile(await filtered.path(), 'utf8');
+  await expect(list.getByTestId('list-notice')).toContainText('Exported 1 rows');
+  expect(filteredCsv).toContain('S-1');
+  expect(filteredCsv).not.toContain('S-2');
+  const csv = p.getByTestId('tr-export');
+  await p.route('**/qa/test-requests/export', route => route.abort('internetdisconnected'));
+  await csv.click();
+  await expect(p.getByText('The file could not be downloaded.')).toBeVisible();
+  await p.unroute('**/qa/test-requests/export');
+  const [download] = await Promise.all([p.waitForEvent('download'), csv.click()]);
+  const register = await readFile(await download.path(), 'utf8');
+  expect(register).toContain('S-1');
+  expect(register).toContain('S-2');
+  await p.goto('/qa/receiving');
+  const closedLine = p.getByTestId('rcv-row');
+  await expect(closedLine).toContainText('0 bag');
+  await expect(closedLine).toContainText('0 / 2');
+  await expect(closedLine.getByRole('link', { name: 'Request test' })).toHaveCount(0);
+  const denied = await open(browser, info, c, 'CFO', 'denied', '/qa/receiving');
+  for (const path of ['/qa/receiving', '/qa/test-requests']) {
+    await denied.page.goto(path);
+    await expect(denied.page.getByTestId('no-permission')).toContainText('qa.test_request.view');
+  }
+  await expect((await menu(denied.page)).locator('a[href="/qa/receiving"], a[href="/qa/test-requests"]')).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'flag-admin', 'patch', '/core/feature-flags/ff.qa.p1803', {
+    scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify the receiving and test register rollout',
+  });
+  for (const path of ['/qa/receiving', '/qa/test-requests']) {
+    await p.goto(path);
+    await expect(p.getByTestId('flag-off')).toBeVisible();
+  }
+  await expect((await menu(p)).locator('a[href="/qa/receiving"], a[href="/qa/test-requests"]')).toHaveCount(0);
+  expect(errors, errors.join('\n')).toEqual([]);
 });
