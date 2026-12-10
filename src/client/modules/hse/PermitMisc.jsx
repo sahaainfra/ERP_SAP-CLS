@@ -5,9 +5,11 @@ import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { useSearch } from '../site/parts.jsx';
+import './forms.css';
 import { useSession } from '../core/api/index.js';
 import { hse, qs } from './api.js';
-import { ErrorLine, big, useRunner } from './HseParts.jsx';
+import { ErrorLine, big, useRecord, useRunner } from './HseParts.jsx';
 import { PermitState, stamp } from './PermitsPage.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
@@ -157,23 +159,93 @@ export function PermitApprovalsPage() {
     </section>
   );
 }
-export function PermitTypesPage() {
-  const t = useT('hse'); usePageTitle(t('pt.title')); const session = useSession(); const { error, run, busy, note } = useRunner(); const blank = { code: '', name: '', riskClass: 'NORMAL', maxHours: 12, requiredCerts: [], requiresGasTest: false, gases: [], requiresIsolation: false, conflicts: '' }; const [v, setV] = useState(blank);
-  const oq = useQuery({ queryKey: ['hse', 'permit-type-options'], queryFn: () => hse.get('/permit-types/options'), retry: false }); const o = oq.data;
-  const toggle = (k, val) => setV({ ...v, [k]: v[k].includes(val) ? v[k].filter((x) => x !== val) : [...v[k], val] });
+const blankPermitType = {
+  code: '', name: '', riskClass: 'NORMAL', maxHours: 12, requiredCerts: [], requiresGasTest: false,
+  gases: [], requiresIsolation: false, conflicts: '',
+};
+
+function NewPermitType() {
+  const t = useT('hse');
+  const common = useT('common');
+  const { error, run, busy, note } = useRunner();
+  const [v, setV] = useState(blankPermitType);
+  const attempt = useRef(null);
+  const oq = useQuery({ queryKey: ['hse', 'permit-type-options'], queryFn: () => hse.get('/permit-types/options'), retry: false });
+  const o = oq.data;
+  const toggle = (k, val) => setV({ ...v, [k]: v[k].includes(val) ? v[k].filter(x => x !== val) : [...v[k], val] });
+  async function save(event) {
+    event.preventDefault();
+    if (busy || !oq.isSuccess) return;
+    const payload = {
+      ...v, maxHours: Number(v.maxHours), gases: v.requiresGasTest ? v.gases : [],
+      conflicts: v.conflicts.split(',').map(code => code.trim()).filter(Boolean),
+    };
+    const signature = JSON.stringify(payload);
+    if (attempt.current?.signature !== signature) attempt.current = { signature, key: globalThis.crypto.randomUUID() };
+    const saved = await run(() => hse.make('/permit-types', payload, attempt.current.key), t('pt.saved'));
+    if (saved) {
+      attempt.current = null;
+      setV(blankPermitType);
+    }
+  }
   return (
-    <section aria-labelledby="pt-h" data-testid="hse-permit-types"><PageHeader id="pt-h" title={t('pt.title')} subtitle={t('pt.intro')} />
-      <details className="mdm-panel no-print" data-testid="hse-pt-form"><summary>{t('pt.new')}</summary><ErrorLine error={error} id="hse-pt-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-pt-note">{note}</p>}
-        <div className="form-grid"><Field label={t('lib.code')} name="code" error={error}><input value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })} maxLength={40} style={big} data-testid="hse-pt-code" /></Field><Field label={t('pt.name')} name="name" error={error}><input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} maxLength={120} style={big} data-testid="hse-pt-name" /></Field>
+    <details className="mdm-panel no-print" data-testid="hse-pt-form"><summary>{t('pt.new')}</summary>
+        {oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+        {oq.isPending && <Skeleton label={t('pt.new')} rows={1} />}
+        <form onSubmit={save}><fieldset disabled={busy}><ErrorLine error={error} id="hse-pt-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-pt-note">{note}</p>}
+        <div className="form-grid"><Field label={t('lib.code')} name="code" error={error}><input required minLength={2} value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })} maxLength={40} style={big} data-testid="hse-pt-code" /></Field><Field label={t('pt.name')} name="name" error={error}><input required minLength={3} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} maxLength={120} style={big} data-testid="hse-pt-name" /></Field>
           <Field label={t('pt.risk')} name="riskClass" error={error}><select value={v.riskClass} onChange={(e) => setV({ ...v, riskClass: e.target.value })} style={big} data-testid="hse-pt-risk"><option value="NORMAL">{t('pt.NORMAL')}</option><option value="HIGH">{t('pt.HIGH')}</option></select></Field>
-          <Field label={t('pt.maxHours')} name="maxHours" error={error}><input type="number" min="1" max="24" value={v.maxHours} onChange={(e) => setV({ ...v, maxHours: e.target.value })} style={big} /></Field>
+          <Field label={t('pt.maxHours')} name="maxHours" error={error}><input required type="number" min="1" max="24" value={v.maxHours} onChange={(e) => setV({ ...v, maxHours: e.target.value })} style={big} /></Field>
           <Field label={t('pt.conflicts')} name="conflicts" error={error}><input value={v.conflicts} onChange={(e) => setV({ ...v, conflicts: e.target.value })} placeholder={t('permitMisc.hotConf')} style={big} /></Field></div>
         <fieldset><legend>{t('pt.certs')}</legend>{(o?.certTypes ?? []).map((c) => <label key={c.code} style={{ display: 'inline-block', minHeight: 'var(--erp-target-min)', marginRight: 12 }}><input type="checkbox" checked={v.requiredCerts.includes(c.code)} onChange={() => toggle('requiredCerts', c.code)} /> {c.name}</label>)}</fieldset>
         <label style={{ display: 'block', minHeight: 'var(--erp-target-min)' }}><input type="checkbox" checked={v.requiresGasTest} onChange={(e) => setV({ ...v, requiresGasTest: e.target.checked })} data-testid="hse-pt-gas" /> {t('pt.gasTest')}</label>
-        {v.requiresGasTest && <fieldset>{(o?.gases ?? []).map((g) => <label key={g.code} style={{ display: 'inline-block', minHeight: 'var(--erp-target-min)', marginRight: 12 }}><input type="checkbox" checked={v.gases.includes(g.code)} onChange={() => toggle('gases', g.code)} /> {g.code}</label>)}</fieldset>}
+        {v.requiresGasTest && <fieldset><legend>{t('pm.gas')}</legend>{(o?.gases ?? []).map((g) => <label key={g.code} style={{ display: 'inline-block', minHeight: 'var(--erp-target-min)', marginRight: 12 }}><input type="checkbox" checked={v.gases.includes(g.code)} onChange={() => toggle('gases', g.code)} /> {g.code}</label>)}</fieldset>}
         <label style={{ display: 'block', minHeight: 'var(--erp-target-min)' }}><input type="checkbox" checked={v.requiresIsolation} onChange={(e) => setV({ ...v, requiresIsolation: e.target.checked })} /> {t('pt.isolation')}</label>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || v.code.length < 2 || v.name.length < 3} onClick={async () => { const r = await run(() => hse.make('/permit-types', { code: v.code, name: v.name, riskClass: v.riskClass, maxHours: Number(v.maxHours), requiredCerts: v.requiredCerts, requiresGasTest: v.requiresGasTest, gases: v.gases, requiresIsolation: v.requiresIsolation, conflicts: v.conflicts.split(',').map((s) => s.trim()).filter(Boolean) }), t('pt.saved')); if (r) setV(blank); }} data-testid="hse-pt-save">{t('save')}</button></div></details>
-      <ListReport listCode="hse.permit_types" endpoint="/hse/permit-types" exportEndpoint="/ui/lists/hse.permit_types/export" title={t('pt.title')} session={session.data} onOpen={(r) => navigateTo(`/hse/permit-types?id=${r.id}`)} cardFields={['code', 'name', 'risk', 'status']} statusKey="status" empty={{ title: t('pt.emptyTitle'), text: t('pt.emptyBody') }} />
+        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} aria-busy={busy}
+          disabled={busy || !oq.isSuccess || v.code.trim().length < 2 || v.name.trim().length < 3} data-testid="hse-pt-save">{busy ? common('working') : t('save')}</button></div></fieldset></form></details>
+  );
+}
+
+function PermitTypeDetail({ id }) {
+  const t = useT('hse');
+  const { q, guard } = useRecord('/permit-types', id, t('pt.title'), 'hse.permit_type.view');
+  if (guard) return guard;
+  const item = q.data;
+  const fields = [
+    ['lib.code', item.code], ['pt.risk', t(`pt.${item.riskClass}`)], ['pt.maxHours', item.maxHours],
+    ['pt.certs', item.requiredCerts.join(', ')], ['pt.gasTest', t(item.requiresGasTest ? 'yes' : 'no')],
+    ...(item.requiresGasTest ? [['pm.gas', item.gases.join(', ')]] : []),
+    ['pt.isolation', t(item.requiresIsolation ? 'yes' : 'no')], ['pt.conflicts', item.conflicts.join(', ')],
+    ['pm.ppe', item.ppe.join(', ')],
+  ];
+  return <section data-testid="hse-permit-type-detail" aria-labelledby="pt-detail">
+    <PageHeader id="pt-detail" title={item.name} meta={<><Link className="btn" to="/hse/permit-types">{t('pt.title')}</Link> <StatusBadge status={item.status} /></>} />
+    <dl className="mdm-panel">{fields.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value || '—'}</dd></div>)}</dl>
+  </section>;
+}
+
+const permitTypeRows = result => ({
+  ...result, data: result.data.map(row => ({ ...row, risk: row.riskClass, gas: Number(row.requiresGasTest) })),
+});
+
+export function PermitTypesPage() {
+  const t = useT('hse');
+  usePageTitle(t('pt.title'));
+  const session = useSession();
+  const id = useSearch().get('id');
+  if (id !== null) {
+    if (!/^[1-9][0-9]*$/.test(id)) return <NoPermission what={t('pt.title')} permission="hse.permit_type.view" />;
+    return <PermitTypeDetail id={id} />;
+  }
+  return (
+    <section aria-labelledby="pt-h" data-testid="hse-permit-types">
+      <PageHeader id="pt-h" title={t('pt.title')} subtitle={t('pt.intro')} />
+      {session.data?.permissions.includes('hse.permit_type.create') && <NewPermitType />}
+      <ListReport address selectList={permitTypeRows} listCode="hse.permit_types" endpoint="/hse/permit-types"
+        exportEndpoint="/ui/lists/hse.permit_types/export" title={t('pt.title')} session={session.data}
+        rowHref={r => `/hse/permit-types?id=${r.id}`} onOpen={r => navigateTo(`/hse/permit-types?id=${r.id}`)}
+        cardFields={['code', 'name', 'risk', 'maxHours', 'status']} statusKey="status"
+        empty={{ title: t('pt.emptyTitle'), text: t('pt.emptyBody') }} />
     </section>
   );
 }
