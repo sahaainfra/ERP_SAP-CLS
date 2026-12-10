@@ -1,0 +1,20 @@
+.ncr-photo-picker {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+.ncr-photo-picker:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.ncr-photo-picker input[type=file] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ncr-photo-names {
+  overflow-wrap: anywhere;
+}

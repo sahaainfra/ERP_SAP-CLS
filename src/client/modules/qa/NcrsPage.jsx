@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -6,10 +6,11 @@ import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/
 import { ErrorState } from '../../platform/feedback/states.jsx';
 import TestExport from './TestExport.jsx';
 import './qa-test-pages.css';
+import './ncr-raise.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { authHeaders } from '../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
-import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, qa } from './api.js';
@@ -76,27 +77,115 @@ export default function NcrsPage() {
   );
 }
 export function NcrRaisePage() {
-  const t = useT('qa'); usePageTitle(t('ncr.new')); const sp = useSearch(); const { error, setError, run, busy } = useRunner(); const oq = useQuery({ queryKey: ['qa', 'ncr-options'], queryFn: () => qa.get('/ncrs/options'), retry: false }); const o = oq.data; const [photos, setPhotos] = useState([]);
-  const [f, setF] = useState({ projectId: '', siteId: '', originKind: sp.get('originKind') ?? 'OTHER', originId: sp.get('originId') ?? '', ncrType: 'WORKMANSHIP', severity: 'MINOR', responsibleType: 'OWN_CREW', responsibleId: '', specRef: '', description: '', locationId: null, activityId: null }); const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
-  const fromSource = async (kind, sid) => { set('originKind', kind); set('originId', sid); if (!sid) return; try { const p = await qa.get(`/ncrs/prefill?originKind=${kind}&originId=${sid}`); setF((s) => ({ ...s, originKind: kind, originId: sid, projectId: String(p.projectId), siteId: p.siteId ? String(p.siteId) : '', ncrType: p.ncrType, severity: p.severity, description: p.description, locationId: p.locationId ?? null, activityId: p.activityId ?? null })); } catch (e) { setError(errorInfo(e)); } };
-  const send = async () => { const body = { projectId: Number(f.projectId), siteId: f.siteId ? Number(f.siteId) : null, originKind: f.originKind, originId: f.originId || null, locationId: f.locationId, activityId: f.activityId, ncrType: f.ncrType, severity: f.severity, responsibleType: f.responsibleType, responsibleId: f.responsibleId ? Number(f.responsibleId) : null, specRef: f.specRef || null, description: f.description, raise: true };
-    const d = await run(async () => { const n = await qa.make('/ncrs', body); for (const file of photos) await uploadFile(file, { transport, entity: 'qa_ncrs', entityId: n.id }); return n; }, t('ncr.raised')); if (d) navigateTo(`/qa/ncrs?id=${d.id}`); };
+  const t = useT('qa');
+  const common = useT('common');
+  usePageTitle(t('ncr.new'));
+  const sp = useSearch();
+  const { error, setError, run, busy } = useRunner();
+  const options = useQuery({ queryKey: ['qa', 'ncr-options'], queryFn: () => qa.get('/ncrs/options'), retry: false });
+  const o = options.data;
+  const [photos, setPhotos] = useState([]);
+  const [f, setF] = useState({
+    projectId: '', siteId: '', originKind: sp.get('originKind') ?? 'OTHER', originId: sp.get('originId') ?? '',
+    ncrType: 'WORKMANSHIP', severity: 'MINOR', responsibleType: 'OWN_CREW', responsibleId: '',
+    specRef: '', description: '', locationId: null, activityId: null,
+  });
+  const set = (key, value) => setF(current => ({ ...current, [key]: value }));
+  const sourceKind = f.originKind;
+  const sourceId = f.originId;
+  const needsSource = Boolean(sourceId && ['INSPECTION', 'TEST'].includes(sourceKind));
+  const source = useQuery({
+    queryKey: ['qa', 'ncr-prefill', sourceKind, sourceId],
+    queryFn: () => qa.get('/ncrs/prefill?' + new URLSearchParams({ originKind: sourceKind, originId: sourceId })),
+    enabled: needsSource, retry: false, staleTime: Infinity,
+  });
+  const applied = useRef(null);
+  useEffect(() => {
+    if (!needsSource) { applied.current = null; return; }
+    const p = source.data;
+    const key = sourceKind + '/' + sourceId;
+    if (!p || applied.current === key) return;
+    applied.current = key;
+    setF(current => ({ ...current, projectId: String(p.projectId), siteId: p.siteId ? String(p.siteId) : '',
+      ncrType: p.ncrType, severity: p.severity, description: p.description,
+      locationId: p.locationId ?? null, activityId: p.activityId ?? null }));
+  }, [needsSource, sourceKind, sourceId, source.data]);
+  const attempt = useRef(null);
+  const sending = useRef(false);
+  const [locked, setLocked] = useState(false);
+  const [photoNumber, setPhotoNumber] = useState(0);
+  const summary = useRef(null);
+  useEffect(() => { if (error) summary.current?.focus(); }, [error]);
+  const send = async (event) => {
+    event.preventDefault();
+    if (sending.current) return;
+    if (!attempt.current) {
+      const fields = {};
+      if (!f.projectId) fields.projectId = t('ncr.needProject');
+      if (f.description.trim().length < 5) fields.description = t('ncr.needDescription');
+      if (f.responsibleType !== 'OWN_CREW' && !f.responsibleId) fields.responsibleId = t('ncr.needParty');
+      if (Object.keys(fields).length) { setError({ form: t('ncr.checkFields'), fields }); return; }
+      attempt.current = {
+        key: crypto.randomUUID(), id: null, nextPhoto: 0, uploadId: null,
+        body: { ...f, projectId: Number(f.projectId), siteId: Number(f.siteId) || null,
+          originId: f.originId || null, responsibleId: Number(f.responsibleId) || null, specRef: f.specRef || null, raise: true },
+      };
+    }
+    const pending = attempt.current;
+    sending.current = true;
+    setLocked(true);
+    try {
+      const done = await run(async () => {
+        if (!pending.id) {
+          try { pending.id = (await qa.make('/ncrs', pending.body, pending.key)).id; }
+          catch (e) {
+            if (e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 408) {
+              attempt.current = null;
+              setLocked(false);
+            }
+            throw e;
+          }
+        }
+        while (pending.nextPhoto < photos.length) {
+          setPhotoNumber(pending.nextPhoto + 1);
+          await uploadFile(photos[pending.nextPhoto], { transport, entity: 'qa_ncrs', entityId: pending.id,
+            resumeFrom: pending.uploadId, onSession: id => { pending.uploadId = id; } });
+          pending.nextPhoto++;
+          pending.uploadId = null;
+        }
+        return pending.id;
+      }, t('ncr.raised'));
+      if (done) navigateTo('/qa/ncrs?id=' + done);
+    } finally { sending.current = false; }
+  };
   const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
   return (
-    <section aria-labelledby="ncrn-h" data-testid="qa-ncr-raise"><PageHeader id="ncrn-h" title={t('ncr.new')} subtitle={<Link to="/qa/ncrs">{t('ncr.title')}</Link>} />
-      {error?.form && <p className="field-error" role="alert" data-testid="ncrn-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
-      <div className="mdm-panel"><div className="form-grid">
-        <Field label={t('ncr.fromInspection')} name="originId" error={error}><select value={f.originKind === 'INSPECTION' ? f.originId : ''} onChange={(e) => fromSource('INSPECTION', e.target.value)} style={big} data-testid="ncrn-from"><option value="">—</option>{(o?.failedInspections ?? []).map((i) => <option key={i.id} value={i.id}>{i.docNo} ({i.defects})</option>)}</select></Field>
-        <Field label={t('project')} name="projectId" error={error}><select value={f.projectId} onChange={(e) => set('projectId', e.target.value)} style={big} data-testid="ncrn-project"><option value="">—</option>{(o?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code}</option>)}</select></Field>
-        <Field label={t('site')} name="siteId" error={error}><select value={f.siteId} onChange={(e) => set('siteId', e.target.value)} style={big}><option value="">—</option>{(o?.sites ?? []).filter((s) => String(s.projectId) === String(f.projectId)).map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}</select></Field>
-        <Field label={t('ncr.type')} name="ncrType" error={error}><select value={f.ncrType} onChange={(e) => set('ncrType', e.target.value)} style={big}>{TYPES.map((x) => <option key={x} value={x}>{t(`nt.${x}`)}</option>)}</select></Field>
-        <Field label={t('ncr.severity')} name="severity" error={error}><select value={f.severity} onChange={(e) => set('severity', e.target.value)} style={big} data-testid="ncrn-severity">{SEVS.map((x) => <option key={x} value={x}>{t(`sev.${x}`)}</option>)}</select></Field>
-        <Field label={t('ncr.responsible')} name="responsibleType" error={error}><select value={f.responsibleType} onChange={(e) => set('responsibleType', e.target.value)} style={big} data-testid="ncrn-resp">{RESP.map((x) => <option key={x} value={x}>{t(`resp.${x}`)}</option>)}</select></Field>
-        {f.responsibleType !== 'OWN_CREW' && <Field label={t('ncr.party')} name="responsibleId" error={error}><select value={f.responsibleId} onChange={(e) => set('responsibleId', e.target.value)} style={big} data-testid="ncrn-party"><option value="">—</option>{(o?.partners ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}
+    <section className="qa-test-page" aria-labelledby="ncrn-h" data-testid="qa-ncr-raise"><PageHeader id="ncrn-h" title={t('ncr.new')} subtitle={<Link to="/qa/ncrs">{t('ncr.title')}</Link>} />
+      {error?.form && <p ref={summary} tabIndex={-1} className="field-error" role="alert" data-testid="ncrn-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
+      {options.isPending && <p role="status">{common('loading')}</p>}
+      {needsSource && source.isPending && <p role="status">{common('loading')}</p>}
+      {needsSource && source.isError && <button className="btn" type="button" onClick={() => setF({ ...f, originKind: 'OTHER', originId: '', locationId: null, activityId: null })}>{t('ncr.clearSource')}</button>}
+      {options.isError && <ErrorState error={options.error} onRetry={options.refetch} />}
+      {o && !o.projects.length && <p role="status">{t('ncr.noProjects')}</p>}
+      {needsSource && source.isError && <ErrorState error={source.error} onRetry={source.refetch} />}
+      {needsSource && source.data && <p>{t('ncr.sourceRef', { ref: source.data.originRef })}</p>}
+      <form className="mdm-panel" noValidate onSubmit={send}>
+        <fieldset className="qa-editor-fields" disabled={locked || !o}><div className="form-grid">
+        <Field label={t('ncr.fromInspection')} name="originId" error={error}><select value={f.originKind === 'INSPECTION' ? f.originId : ''} onChange={(e) => setF({ ...f, originKind: e.target.value ? 'INSPECTION' : 'OTHER', originId: e.target.value, locationId: null, activityId: null })} style={big} data-testid="ncrn-from"><option value="">—</option>{sourceKind === 'INSPECTION' && sourceId && !o?.failedInspections.some(i => String(i.id) === sourceId) && <option value={sourceId}>{source.data?.originRef ?? sourceId}</option>}{(o?.failedInspections ?? []).map((i) => <option key={i.id} value={i.id}>{i.docNo} ({i.defects})</option>)}</select></Field>
+        <Field label={t('project')} name="projectId" error={error}><select disabled={needsSource && !source.data} required value={f.projectId} onChange={(e) => setF({ ...f, projectId: e.target.value, siteId: '', ...(needsSource ? { originKind: 'OTHER', originId: '' } : {}), locationId: null, activityId: null })} style={big} data-testid="ncrn-project"><option value="">—</option>{(o?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code}</option>)}</select></Field>
+        <Field label={t('site')} name="siteId" error={error}><select disabled={!f.projectId || (needsSource && !source.data)} value={f.siteId} onChange={(e) => set('siteId', e.target.value)} style={big}><option value="">—</option>{(o?.sites ?? []).filter((s) => String(s.projectId) === String(f.projectId)).map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}</select></Field>
+        <Field label={t('ncr.type')} name="ncrType" error={error}><select disabled={needsSource && !source.data} value={f.ncrType} onChange={(e) => set('ncrType', e.target.value)} style={big}>{TYPES.map((x) => <option key={x} value={x}>{t(`nt.${x}`)}</option>)}</select></Field>
+        <Field label={t('ncr.severity')} name="severity" error={error}><select disabled={needsSource && !source.data} value={f.severity} onChange={(e) => set('severity', e.target.value)} style={big} data-testid="ncrn-severity">{SEVS.map((x) => <option key={x} value={x}>{t(`sev.${x}`)}</option>)}</select></Field>
+        <Field label={t('ncr.responsible')} name="responsibleType" error={error}><select value={f.responsibleType} onChange={(e) => setF({ ...f, responsibleType: e.target.value, responsibleId: '' })} style={big} data-testid="ncrn-resp">{RESP.map((x) => <option key={x} value={x}>{t(`resp.${x}`)}</option>)}</select></Field>
+        {f.responsibleType !== 'OWN_CREW' && <Field label={t('ncr.party')} name="responsibleId" error={error}><select required value={f.responsibleId} onChange={(e) => set('responsibleId', e.target.value)} style={big} data-testid="ncrn-party"><option value="">—</option>{(o?.partners ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}
         <Field label={t('ncr.spec')} name="specRef" error={error}><input value={f.specRef} onChange={(e) => set('specRef', e.target.value)} maxLength={200} style={big} /></Field></div>
-        <Field label={t('ncr.description')} name="description" error={error}><textarea rows={3} value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={2000} style={{ width: '100%', fontSize: '1rem' }} data-testid="ncrn-description" /></Field>
-        <div className="actions-row"><label className="btn" style={big}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) setPhotos((p) => [...p, file]); e.target.value = ''; }} data-testid="ncrn-photo" /></label><span className="muted" data-testid="ncrn-photos">{photos.length}</span></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !f.projectId || f.description.length < 5} onClick={send} data-testid="ncrn-send">{t('ncr.raise')}</button></div></div>
+        <Field label={t('ncr.description')} name="description" error={error}><textarea disabled={needsSource && !source.data} required minLength={5} rows={3} value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={2000} style={{ width: '100%', fontSize: '1rem' }} data-testid="ncrn-description" /></Field>
+        <div className="actions-row"><label className="btn ncr-photo-picker" style={big}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" onChange={(e) => { const file = e.target.files?.[0]; if (file) setPhotos((p) => [...p, file]); e.target.value = ''; }} data-testid="ncrn-photo" /></label><span className="muted" role="status">{t('ncr.photoCount')} <span data-testid="ncrn-photos">{photos.length}</span></span></div>
+        {photos.length > 0 && <ul className="ncr-photo-names">{photos.map((file, i) => <li key={i}>{file.name}</li>)}</ul>}
+        </fieldset>
+        {locked && !busy && photoNumber > 0 && <Link to={'/qa/ncrs?id=' + attempt.current.id}>{t('ncr.openRaised')}</Link>}
+        <p role="status">{busy ? (photoNumber ? t('ncr.uploadingPhoto', { n: photoNumber, total: photos.length }) : common('working')) : locked && photoNumber ? t('ncr.retryPhoto') : ''}</p>
+        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || !o?.projects.length || (needsSource && !source.data)} data-testid="ncrn-send">{locked && !busy ? common('tryAgain') : t('ncr.raise')}</button></div></form>
     </section>
   );
 }
