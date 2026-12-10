@@ -154,3 +154,52 @@ test('P549, P550 and P552 use the assigned project for report choices, permit lo
   assert.ok(!csv.includes(svc.compliance(exporter).sites.find(row => row.siteId === r.site).site + ','));
   assert.ok(svc.compliance(exporter).sites.some(row => row.siteId === secondSite));
 });
+
+test('P553 register pages and exports agree on filters, selection and permit scope', async () => {
+  const r = await ready(opened);
+  const type = await mkType(r, { code: 'REG', requiredCerts: [] });
+  const insert = r.d.prepare(`INSERT INTO hse_permits
+    (company_id, org_project_id, org_site_id, doc_no, type_id, risk_class, title, supervisor, valid_from, valid_to)
+    VALUES (1, ?, ?, ?, ?, ?, 'Platform inspection', 'Shift supervisor', '2026-12-10T09:00', '2026-12-10T15:00')`);
+  const ids = [];
+  for (let i = 0; i < 105; i++) {
+    ids.push(Number(insert.run(r.A, r.site, 'PT-' + String(i).padStart(3, '0'), type.id, i === 104 ? 'HIGH' : 'NORMAL').lastInsertRowid));
+  }
+  const query = 'q=Platform&filter[risk]=NORMAL&sort=docNo';
+  const page = await r.call(U.hsee, 'GET', '/permits?' + query + '&pageSize=25&page=5');
+  assert.equal(page.json.meta.total, 104);
+  assert.equal(page.json.meta.totalPages, 5);
+  assert.deepEqual(page.json.data.map(row => row.docNo), ['PT-100', 'PT-101', 'PT-102', 'PT-103']);
+  assert.equal(page.json.data[0].risk, 'NORMAL');
+  assert.equal(page.json.data[0].site, 'QS1');
+  for (const endpoint of ['/api/v1/hse/permits/export?', '/api/v1/ui/lists/hse.permits/export?format=csv&']) {
+    const full = await r.api.raw('GET', endpoint + query, U.hsee);
+    assert.equal(full.status, 200, full.buffer.toString());
+    assert.equal(Number(full.headers.get('x-export-rows')), 104);
+    const lines = full.buffer.toString().split(/\r?\n/).filter(line => line.includes('PT-'));
+    assert.equal(lines.length, 104);
+    assert.match(lines.at(-1), /PT-103/);
+    const selected = await r.api.raw('GET', endpoint + query + '&ids=' + ids.slice(-2).join(','), U.hsee);
+    assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+    assert.match(selected.buffer.toString(), /PT-103/);
+    assert.doesNotMatch(selected.buffer.toString(), /PT-104/);
+    assert.equal((await r.api.raw('GET', endpoint + query, U.csup)).status, 403);
+  }
+
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'permit-review', display_name: 'Reviewer', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(user, 'COMPANY', '[]', 'CSUP');
+  grant.run(user, 'PROJECT', JSON.stringify([r.B]), 'HSEE');
+  authz.invalidate();
+  const actor = { companyId: 1, userId: user, user: 'permit-review', roles: [] };
+  const siteB = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'B553', name: 'Accessible site' });
+  insert.run(r.B, siteB, 'PT-EXPORT', type.id, 'NORMAL');
+  const svc = hseOf(r.d).svc;
+  assert.equal(svc.permits.list(actor, {}).meta.total, 106);
+  const scoped = svc.exportPermits(actor);
+  assert.equal(scoped.rows, 1);
+  assert.match(scoped.buffer.toString(), /PT-EXPORT/);
+});

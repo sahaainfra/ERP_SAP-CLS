@@ -16,7 +16,11 @@ export function permitRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequ
   r.get('/permits/board', (req, res) => ok(res, permits.board(req.actor, v.parseBoardQ(q(req)))));
   r.get('/permits/pending', (req, res) => ok(res, permits.pending(req.actor)));
   r.get('/permits/conflicts', (req, res) => ok(res, permits.conflicts(req.actor, v.parseConflictQ(q(req)))));
-  r.get('/permits/export', (req, res) => file(res, svc.exportPermits(req.actor)));
+  r.get('/permits/export', (req, res) => {
+    const out = svc.exportPermits(req.actor, req.query);
+    res.set('x-export-rows', String(out.rows));
+    file(res, out);
+  });
   r.get('/permits', (req, res) => res.json(permits.list(req.actor, q(req))));
   r.post('/permits', idempotentRequired, (req, res) => ok(res, permits.create(req.actor, v.parsePermitCreate(req.body)), 201));
   r.get('/permits/:id', (req, res) => ok(res, permits.get(req.actor, pid(req))));

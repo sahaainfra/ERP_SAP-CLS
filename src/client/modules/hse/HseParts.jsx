@@ -1,3 +1,4 @@
+import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -62,4 +63,27 @@ export function ProjectSite({ o, v, set, error, siteOptional = false }) {
       <Field label={t('site')} name="siteId" error={error}><select value={v.siteId} onChange={(e) => set({ ...v, siteId: e.target.value })} style={big} data-testid="hse-site">{siteOptional && <option value="">—</option>}{!siteOptional && <option value="">—</option>}{sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
     </>
   );
+}
+
+export function HseDownload({ getPath, filename, label, testId }) {
+  const t = useT('hse');
+  const common = useT('common');
+  const [state, setState] = useState('idle');
+  async function download() {
+    setState('working');
+    try {
+      await hse.exportFile(getPath(), filename);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  }
+  return <span><button type="button" className="btn" data-testid={testId} aria-busy={state === 'working'} disabled={state === 'working'} onClick={download}>
+    {state === 'working' ? common('working') : label}
+  </button>{state === 'error' && <span className="field-error" role="alert">{t('exportFailed')}</span>}</span>;
+}
+
+export function registerCsvPath(endpoint) {
+  const search = window.location.search;
+  return endpoint + '?' + toQuery({ ...listFromSearch(search), filters: filtersFromSearch(search) });
 }

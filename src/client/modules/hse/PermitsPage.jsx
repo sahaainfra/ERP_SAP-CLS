@@ -8,7 +8,7 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, hse, HSE_TONE, qs } from './api.js';
-import { DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
+import { DocBar, HseDownload, registerCsvPath, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
 import './forms.css';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
@@ -58,7 +58,7 @@ function Permit({ id }) {
       <p>{t('pm.ppe')}: {x.ppe.join(', ') || '—'} · {t('pm.certsNeeded')}: {x.requiredCerts.join(', ') || '—'}</p>
       {x.handback && <p data-testid="hse-permit-handback">{t('pm.handback')}: {x.handback.by} · {fmtDate(x.handback.at)}{x.handback.note ? ` · ${x.handback.note}` : ''}</p>}
       <Actions x={x} />
-      <DocBar kind="/permits" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/permits" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/permits/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }
@@ -112,8 +112,16 @@ export default function PermitsPage() {
   if (id) return <section aria-labelledby="pmo-h"><Permit id={id} /></section>;
   return (
     <section aria-labelledby="pml-h" data-testid="hse-permits"><PageHeader id="pml-h" title={t('pm.register')} subtitle={t('pm.intro')} />
-      <div className="actions-row no-print"><Link to="/hse/permit-request" data-testid="hse-permit-new">{t('pm.request')}</Link><Link to="/hse/permit-board">{t('pb.title')}</Link><button type="button" className="btn" onClick={() => hse.exportFile('/permits/export', 'permits.csv').catch(() => globalThis.alert?.(t('exportFailed')))}>{t('export')}</button></div>
-      <ListReport listCode="hse.permits" endpoint="/hse/permits" title={t('pm.register')} session={session.data} rowHref={(r) => `/hse/permits?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/permits?id=${r.id}`)} cardFields={['docNo', 'type', 'location', 'permitStatus']} statusKey="status" empty={{ title: t('pm.emptyTitle'), text: t('pm.emptyBody') }} />
+      <div className="actions-row no-print">
+        {session.data?.permissions.includes('hse.permit.create') && <Link className="btn" to="/hse/permit-request" data-testid="hse-permit-new">{t('pm.request')}</Link>}
+        <Link className="btn" to="/hse/permit-board">{t('pb.title')}</Link>
+        {session.data?.permissions.includes('hse.permit.export') && <HseDownload label={t('export')} getPath={() => registerCsvPath('/permits/export')} filename="permits.csv" testId="hse-permit-export" />}
+      </div>
+      <ListReport address listCode="hse.permits" endpoint="/hse/permits" title={t('pm.register')} session={session.data}
+        csvExportEndpoint="/hse/permits/export" exportEndpoint="/ui/lists/hse.permits/export" exportPermission="hse.permit.export"
+        rowHref={r => `/hse/permits?id=${r.id}`} onOpen={r => navigateTo(`/hse/permits?id=${r.id}`)}
+        cardFields={['docNo', 'title', 'type', 'location', 'permitStatus', 'status']} statusKey="status"
+        empty={{ title: t('pm.emptyTitle'), text: t('pm.emptyBody') }} />
     </section>
   );
 }

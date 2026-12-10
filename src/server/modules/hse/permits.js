@@ -2,7 +2,7 @@ import { transaction } from '../../platform/db/index.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -36,7 +36,7 @@ export const permitList = defineList({ code: 'hse.permits', label: 'Permits to w
   columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Permit' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, site: { sql: 's.code', type: 'text', label: 'Site' }, type: { sql: 't.name', type: 'text', label: 'Type' }, title: { sql: 'x.title', type: 'text', label: 'Work' }, location: { sql: "COALESCE(l.name, '')", type: 'text', label: 'Location' }, risk: { sql: 'x.risk_class', type: 'enum', label: 'Risk class', options: Object.entries(RISK_CLASS) }, validFrom: { sql: 'x.valid_from', type: 'text', label: 'Valid from' }, validTo: { sql: 'x.valid_to', type: 'text', label: 'Valid to' }, permitStatus: { sql: 'x.permit_status', type: 'enum', label: 'Permit state', options: Object.entries(PERMIT_STATUS) }, status: { sql: 'x.status', type: 'enum', label: 'Approval', options: Object.entries(STATUS) } } });
 
 export function createPermitService({ db, base, flags }) {
-  const { audit, notify, fail, may, param } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base });
+  const { audit, notify, fail, may, param } = base; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base });
   const system = (companyId) => ({ user: 'system', companyId, roles: [] });
   const typeRow = (companyId, id) => db.prepare('SELECT * FROM hse_permit_types WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id ?? 0), companyId) ?? null;
   const optionsOf = (actor, key) => ({ projects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, key, p.id)), sites: db.prepare('SELECT id, code, name, org_project_id AS projectId FROM org_sites WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId) });
@@ -125,9 +125,28 @@ export function createPermitService({ db, base, flags }) {
   };
   const get = (actor, id) => view(actor, flow.row(actor, id), true);
   const editable = (r) => { if (!flow.EDITABLE.includes(r.status)) throw conflict('Only a draft or a returned permit is changed.'); };
+  function registerOptions(actor, exporting = false) {
+    const viewScope = scopeOf(actor, 'hse.permit.view');
+    return {
+      select: 'x.*, s.code AS site_code', params: { c: actor.companyId }, tieBreaker: 'x.id',
+      scopeSql: exporting ? `(${viewScope}) AND (${scopeOf(actor, 'hse.permit.export')})` : viewScope,
+      map: row => ({ ...view(actor, row), site: row.site_code, risk: row.risk_class }),
+    };
+  }
   const permits = {
     ...flow,
-    list(actor, query) { return runList(db, permitList, parseListRequest(permitList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.permit.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.hse.p1901') || !flags.isOn(actor, 'ff.hse.p1902')) throw notFound('Permits to work are not enabled for your company yet.');
+      const opts = registerOptions(actor, true);
+      return {
+        title: permitList.label, permission: 'hse.permit.export',
+        columns: Object.entries(permitList.columns).map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, permitList, req, opts),
+        rows: () => runList(db, permitList, req, { ...opts, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
+    list(actor, query) { return runList(db, permitList, parseListRequest(permitList, query), registerOptions(actor)); },
     get,
     options(actor, q = {}) { gate(actor, 'hse.permit.create', 'request permits'); const pj = q.projectId ? projectOk(actor, q.projectId, 'hse.permit.create').id : null; const options = optionsOf(actor, 'hse.permit.create'); return { ...options, sites: options.sites.filter(s => may(actor, 'hse.permit.create', s.projectId, s.id)), types: db.prepare("SELECT id, code, name, risk_class AS riskClass, max_hours AS maxHours, required_certs_json AS certs, requires_gas_test AS gas, gases_json AS gases, requires_isolation AS isolation, checklist_template_id AS templateId, ppe_json AS ppe FROM hse_permit_types WHERE company_id = ? AND type_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY name").all(actor.companyId).map((t) => ({ ...t, certs: json(t.certs, []), gases: json(t.gases, []), ppe: json(t.ppe, []), gas: Boolean(t.gas), isolation: Boolean(t.isolation) })), locations: pj ? db.prepare("SELECT id, code, name FROM proj_locations WHERE project_id = ? AND loc_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY code LIMIT 500").all(pj) : [], was: pj ? db.prepare("SELECT id, wa_no AS waNo FROM site_work_authorisations WHERE org_project_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 100").all(pj) : [], jsas: pj ? db.prepare("SELECT id, doc_no AS docNo, task FROM hse_jsa WHERE org_project_id = ? AND jsa_status = 'ISSUED' AND deleted_at IS NULL ORDER BY id DESC LIMIT 100").all(pj) : [], inspections: pj ? db.prepare("SELECT i.id, i.doc_no AS docNo, i.template_id AS templateId, i.result FROM qa_inspections i WHERE i.org_project_id = ? AND i.company_id = ? AND i.deleted_at IS NULL AND i.result = 'PASS' ORDER BY i.id DESC LIMIT 100").all(pj, actor.companyId) : [] }; },
     create(actor, b) {
@@ -204,7 +223,17 @@ export function createPermitService({ db, base, flags }) {
     const why = p.status !== 'APPROVED' ? `is ${STATUS[p.status].toLowerCase()}` : p.permit_status === 'ACTIVE' && p.valid_from > now ? `starts at ${fmt(p.valid_from)}` : p.permit_status === 'ACTIVE' ? `ended at ${fmt(p.valid_to)}` : `is ${PERMIT_STATUS[p.permit_status].toLowerCase()}`;
     return { code: 'PERMIT_TO_WORK', result: 'FAIL', message: `Permit ${p.doc_no} ${why}: the work needs an active permit.` };
   }
-  function exportCsv(actor) { gate(actor, 'hse.permit.export', 'export permits'); const l = permits.list(actor, { page: 1, pageSize: 100 }); const headers = ['Permit', 'Project', 'Type', 'Work', 'Location', 'Valid from', 'Valid to', 'Permit state', 'Approval']; const rows = l.data.map((x) => [x.docNo, x.project, x.type, x.title, x.location ?? '', x.validFrom, x.validTo, x.permitLabel, x.statusLabel]); audit(actor, 'hse_permits', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `permits-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+  function exportCsv(actor, query = {}) {
+    const request = parseListRequest(permitList, query, { extra: ['format'] });
+    const records = permits.exportSource(actor, request).rows();
+    const headers = ['Permit', 'Project', 'Type', 'Work', 'Location', 'Valid from', 'Valid to', 'Permit state', 'Approval'];
+    const rows = records.map(x => [x.docNo, x.project, x.type, x.title, x.location ?? '', x.validFrom, x.validTo, x.permitLabel, x.statusLabel]);
+    audit(actor, 'hse_permits', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+    return {
+      contentType: 'text/csv; charset=utf-8', fileName: `permits-${todayIST()}.csv`, rows: rows.length,
+      buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8'),
+    };
+  }
   void same; void labourOf;
   return { permits, types, waCheck, exportPermits: exportCsv, permitFlow: flow, problemsOf };
 }
