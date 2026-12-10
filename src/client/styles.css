@@ -487,8 +487,8 @@ html:has(.ff-actionbar) { scroll-padding-bottom: 7rem; }
 .doc-code code { white-space: pre; }
 @media (max-width: 767px) {
   .lr-pop { position: fixed; left: 16px; right: 16px; top: auto; max-width: none; width: auto; }
-  .qa-inspection-requests .lr-pop-export { bottom: var(--erp-space-4); max-height: 70dvh; }
-  .app-shell[data-device='on'] .qa-inspection-requests .lr-pop-export { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--erp-space-2)); }
+  :is(.qa-inspection-requests, .qa-test-requests) .lr-pop-export { bottom: var(--erp-space-4); max-height: 70dvh; }
+  .app-shell[data-device='on'] :is(.qa-inspection-requests, .qa-test-requests) .lr-pop-export { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--erp-space-2)); }
 }
 
 /* ---- part 03.04: the Object Page and the feedback components ---- */

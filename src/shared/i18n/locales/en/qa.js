@@ -1,5 +1,9 @@
 // English text of the area `qa` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "report.reconnect": "Reconnect to refresh this report.",
+  "ira.scope": "{project} · All requests through {date} (IST)",
+  "ira.noDecisions": "No requests decided yet.",
+  "rcv.scope": "Receipt lines shown: {count} · As of {date} (IST)",
   "form.required": "This field is required.",
   "form.noProjects": "No active projects are available.",
   "perf.details": "Inspection details",

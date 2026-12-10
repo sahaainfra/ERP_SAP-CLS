@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
+import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { authHeaders } from '../../platform/api/index.js';
@@ -48,28 +49,56 @@ function Test({ id }) {
 function NewTest() {
   const t = useT('qa'); usePageTitle(t('tr.new')); const sp = useSearch(); const { error, run, busy } = useRunner(); const rq = useQuery({ queryKey: ['qa', 'receiving'], queryFn: () => qa.get('/receiving'), retry: false }); const cq = useQuery({ queryKey: ['qa', 'catalogue-pick'], queryFn: () => qa.get('/test-catalogue/options'), retry: false });
   const [f, setF] = useState({ grnLineId: sp.get('grnLineId') ?? '', catalogueId: '', samplingDecision: 'TEST', lotQty: '', sampleRef: '' }); const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  const lines = (rq.data ?? []).filter((line) => line.openQty > 0);
+  const hasLine = lines.some((line) => String(line.id) === f.grnLineId);
   const create = async () => { const d = await run(() => qa.make('/test-requests', { grnLineId: Number(f.grnLineId), catalogueId: f.catalogueId ? Number(f.catalogueId) : null, samplingDecision: f.samplingDecision, lotQty: f.lotQty ? Number(f.lotQty) : null, sampleRef: f.sampleRef || null }), t('saved')); if (d) navigateTo(`/qa/test-requests?id=${d.id}`); };
   const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
   return (
-    <section aria-labelledby="trn-h" data-testid="qa-test-new"><PageHeader id="trn-h" title={t('tr.new')} subtitle={<Link to="/qa/receiving">{t('rcv.title')}</Link>} />
+    <section aria-labelledby="trn-h" data-testid="qa-test-new"><PageHeader id="trn-h" title={t('tr.new')} subtitle={<Link className="btn" style={sel} to="/qa/receiving">{t('rcv.title')}</Link>} />
+      {rq.isError && <ErrorState error={rq.error} onRetry={rq.refetch} />}
+      {cq.isError && <ErrorState error={cq.error} onRetry={cq.refetch} />}
       {error?.form && <p className="field-error" role="alert" data-testid="trn-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
       <div className="mdm-panel"><div className="form-grid">
-        <Field label={t('rcv.item')} name="grnLineId" error={error}><select value={f.grnLineId} onChange={(e) => set('grnLineId', e.target.value)} style={big} data-testid="trn-line"><option value="">—</option>{(rq.data ?? []).map((x) => <option key={x.id} value={x.id}>{x.grnNo} · {x.item} · {x.openQty} {x.uom}</option>)}</select></Field>
+        <Field label={t('rcv.item')} name="grnLineId" error={error}><select value={f.grnLineId} onChange={(e) => set('grnLineId', e.target.value)} style={big} data-testid="trn-line"><option value="">—</option>{lines.map((x) => <option key={x.id} value={x.id}>{x.grnNo} · {x.item} · {x.openQty} {x.uom}</option>)}</select></Field>
         <Field label={t('tr.test')} name="catalogueId" error={error}><select value={f.catalogueId} onChange={(e) => set('catalogueId', e.target.value)} style={big} data-testid="trn-test"><option value="">—</option>{(cq.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}</select></Field>
         <Field label={t('tr.sampling')} name="samplingDecision" error={error}><select value={f.samplingDecision} onChange={(e) => set('samplingDecision', e.target.value)} style={big} data-testid="trn-sampling"><option value="TEST">{t('tr.samplingTest')}</option><option value="CERTIFICATE_ONLY">{t('tr.samplingCert')}</option></select></Field>
         <Field label={t('tr.lotQty')} name="lotQty" error={error}><input type="number" step="any" min="0" value={f.lotQty} onChange={(e) => set('lotQty', e.target.value)} style={big} data-testid="trn-lot" /></Field>
         <Field label={t('tr.sampleRef')} name="sampleRef" error={error}><input value={f.sampleRef} onChange={(e) => set('sampleRef', e.target.value)} maxLength={80} style={big} data-testid="trn-sample" /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !f.grnLineId} onClick={create} data-testid="trn-create">{t('tr.create')}</button></div></div>
+        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !hasLine} onClick={create} data-testid="trn-create">{t('tr.create')}</button></div></div>
     </section>
   );
 }
 export default function TestRequestsPage() {
   const t = useT('qa'); usePageTitle(t('tr.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (sp.get('new')) return <NewTest />; if (id) return <section aria-labelledby="tr-h"><Test id={id} /></section>;
+  const common = useT('common');
+  const permissions = session.data?.permissions ?? [];
+  const canExport = permissions.includes('qa.test_request.export');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
+  const exportRegister = async () => {
+    setExporting(true);
+    setExportError(false);
+    try {
+      await qa.exportFile('/test-requests/export', 'test-requests.csv');
+    } catch {
+      setExportError(true);
+    } finally {
+      setExporting(false);
+    }
+  };
+  if (sp.get('new')) {
+    if (session.isPending) return <Skeleton label={t('tr.new')} />;
+    if (session.isError) return <ErrorState error={session.error} onRetry={session.refetch} />;
+    if (!permissions.includes('qa.test_request.create')) return <NoPermission what={t('tr.new')} permission="qa.test_request.create" />;
+    return <NewTest />;
+  }
+  if (id) return <section aria-labelledby="tr-h"><Test key={id} id={id} /></section>;
   return (
-    <section aria-labelledby="trl-h" data-testid="qa-tests"><PageHeader id="trl-h" title={t('tr.title')} subtitle={t('tr.intro')} />
-      <div className="actions-row no-print"><Link to="/qa/receiving">{t('rcv.title')}</Link><Link to="/qa/test-compliance">{t('tc.title')}</Link><button type="button" className="btn" onClick={() => qa.exportFile('/test-requests/export', 'test-requests.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="tr-export">{t('export')}</button></div>
-      <ListReport listCode="qa.test_requests" endpoint="/qa/test-requests" title={t('tr.title')} session={session.data} rowHref={(r) => `/qa/test-requests?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/test-requests?id=${r.id}`)} cardFields={['docNo', 'test', 'result', 'status']} statusKey="status" dateKey="requested" empty={{ title: t('tr.emptyTitle'), text: t('tr.emptyBody') }} />
+    <section className="qa-test-requests" aria-labelledby="trl-h" data-testid="qa-tests"><PageHeader id="trl-h" title={t('tr.title')} subtitle={t('tr.intro')} />
+      <div className="actions-row no-print"><Link className="btn" style={sel} to="/qa/receiving">{t('rcv.title')}</Link><Link className="btn" style={sel} to="/qa/test-compliance">{t('tc.title')}</Link>{canExport && <button type="button" className="btn" style={sel} disabled={exporting} aria-busy={exporting} onClick={exportRegister} data-testid="tr-export">{exporting ? common('working') : t('export')}</button>}</div>
+      {exportError && <p role="alert" className="field-error">{t('exportFailed')}</p>}
+      <ListReport address listCode="qa.test_requests" endpoint="/qa/test-requests" permission="qa.test_request.view"
+        exportEndpoint="/ui/lists/qa.test_requests/export" exportPermission="qa.test_request.export" title={t('tr.title')} session={session.data} rowHref={(r) => `/qa/test-requests?id=${r.id}`} onOpen={(r) => navigateTo(`/qa/test-requests?id=${r.id}`)} cardFields={['docNo', 'test', 'result', 'status']} statusKey="status" dateKey="requested" empty={{ title: t('tr.emptyTitle'), text: t('tr.emptyBody') }} />
     </section>
   );
 }
