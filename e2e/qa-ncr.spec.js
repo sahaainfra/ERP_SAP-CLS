@@ -74,9 +74,9 @@ test('Quality: raise an NCR, action, rectification, re-inspection and closure by
   await expect(p.getByTestId('ncrn-description')).toHaveAttribute('aria-invalid', 'true');
   expect(createKeys).toHaveLength(0);
   await p.getByTestId('ncrn-project').selectOption(String(s.A));
-  await p.getByLabel('Site', { exact: true }).selectOption(String(s.site));
+  await p.getByRole('combobox', { name: 'Site', exact: true }).selectOption(String(s.site));
   await p.getByTestId('ncrn-project').selectOption('');
-  await expect(p.getByLabel('Site', { exact: true })).toHaveValue('');
+  await expect(p.getByRole('combobox', { name: 'Site', exact: true })).toHaveValue('');
   await p.getByTestId('ncrn-resp').selectOption('SUBCONTRACTOR');
   await p.getByTestId('ncrn-party').selectOption(String(s.partner));
   await p.getByTestId('ncrn-resp').selectOption('SUPPLIER');
