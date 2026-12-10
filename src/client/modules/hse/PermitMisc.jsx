@@ -12,20 +12,61 @@ import { PermitState, stamp } from './PermitsPage.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Active Permits board per site, Permit Approvals worklist and Permit Types (part 19.02).
+const boardLink = { display: 'inline-flex', alignItems: 'center', minHeight: 'var(--erp-target-min)' };
+
 function Card({ x }) {
   const t = useT('hse');
-  return <li className="mdm-panel" data-testid="hse-board-card" data-risk={x.riskClass}><Link to={`/hse/permits?id=${x.id}`}>{x.docNo}</Link> <PermitState x={x} /> {x.riskClass === 'HIGH' && <StatusBadge status="REJECTED" label={t('pm.high')} />}<br />{x.type} · {x.location ?? '—'} · {x.title}<br /><small>{stamp(x.validFrom)} → {stamp(x.validTo)} · {x.workerCount} {t('pm.workers')} · {x.supervisor}{x.minutesLeft != null ? ` · ${t('pm.left', { n: x.minutesLeft })}` : ''}</small>{x.suspendedReason && x.permitStatus === 'SUSPENDED' && <p className="field-error">{x.suspendedReason}</p>}</li>;
-}
-export function PermitBoardPage() {
-  const t = useT('hse'); usePageTitle(t('pb.title')); const [siteId, setSiteId] = useState('');
-  const oq = useQuery({ queryKey: ['hse', 'plan-options'], queryFn: () => hse.get('/plans/options'), retry: false }); const q = useQuery({ queryKey: ['hse', 'permit-board', siteId], queryFn: () => hse.get(`/permits/board${qs({ siteId })}`), refetchInterval: 30_000, retry: false });
-  if (q.error?.status === 403) return <NoPermission what={t('pb.title')} permission="hse.permit.view" />; if (q.isPending) return <Skeleton label={t('pb.title')} rows={4} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />; const d = q.data; const tot = d.totals;
-  const groups = [['active', d.active], ['onHold', d.onHold], ['suspended', d.suspended], ['expired', d.expired], ['waiting', d.waiting]];
   return (
-    <section aria-labelledby="pb-h" data-testid="hse-permit-board"><PageHeader id="pb-h" title={t('pb.title')} subtitle={<>{t('pb.intro')} <Link to="/hse/permits">{t('pm.register')}</Link></>} />
-      <div className="form-grid no-print"><Field label={t('site')} name="siteId" error={null}><select value={siteId} onChange={(e) => setSiteId(e.target.value)} style={big} data-testid="hse-board-site"><option value="">{t('cmp.all')}</option>{(oq.data?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field></div>
-      <p data-testid="hse-board-totals">{t('pb.totals', { active: tot.active, soon: tot.expiringSoon, suspended: tot.suspended, hold: tot.onHold, waiting: tot.waiting })}</p>
-      {groups.every(([, l]) => l.length === 0) ? <div className="empty-state" data-testid="hse-board-empty"><h2>{t('pb.emptyTitle')}</h2><p>{t('pb.emptyBody')}</p></div> : groups.map(([k, list]) => list.length > 0 && <div key={k}><h2>{t(`pb.${k}`)} ({list.length})</h2><ul style={{ listStyle: 'none', padding: 0 }}>{list.map((x) => <Card key={x.id} x={x} />)}</ul></div>)}
+    <li className="mdm-panel" style={{ overflowWrap: 'anywhere' }} data-testid="hse-board-card" data-risk={x.riskClass}>
+      <h3><Link style={boardLink} to={`/hse/permits?id=${x.id}`}>{x.docNo}</Link></h3>
+      <PermitState x={x} /> {x.riskClass === 'HIGH' && <StatusBadge status="REJECTED" label={t('pm.high')} />}
+      <p>{x.title}</p><p>{x.type} · {x.location ?? '—'}</p>
+      <p>{t('pm.from')}: {stamp(x.validFrom)} · {t('pm.to')}: {stamp(x.validTo)}
+        {x.minutesLeft != null && <> · {t('pm.left', { n: x.minutesLeft })}</>}</p>
+      <p>{t('pm.workers')}: {x.workerCount} · {t('pm.supervisor')}: {x.supervisor}</p>
+      {x.suspendedReason && x.permitStatus === 'SUSPENDED' && <p className="field-error">{x.suspendedReason}</p>}
+    </li>
+  );
+}
+
+export function PermitBoardPage() {
+  const t = useT('hse');
+  usePageTitle(t('pb.title'));
+  const [siteId, setSiteId] = useState('');
+  const sites = useQuery({ queryKey: ['hse', 'permit-board-sites'], queryFn: () => hse.get('/permits/board/sites'), retry: false });
+  const board = useQuery({
+    queryKey: ['hse', 'permit-board', siteId],
+    queryFn: () => hse.get(`/permits/board${qs({ siteId })}`),
+    refetchInterval: 30_000,
+    retry: false,
+  });
+  if (board.error?.status === 403 || sites.error?.status === 403) {
+    return <NoPermission what={t('pb.title')} permission="hse.permit.view" />;
+  }
+  const totals = board.data?.totals;
+  const groups = ['active', 'onHold', 'suspended', 'expired', 'waiting'];
+  return (
+    <section aria-labelledby="pb-h" data-testid="hse-permit-board">
+      <PageHeader id="pb-h" title={t('pb.title')} subtitle={<>{t('pb.intro')} <Link style={boardLink} to="/hse/permits">{t('pm.register')}</Link></>} />
+      <div className="form-grid no-print">
+        <Field label={t('site')} name="siteId" error={null}>
+          <select value={siteId} onChange={e => setSiteId(e.target.value)} disabled={!sites.data} style={big} data-testid="hse-board-site">
+            <option value="">{t('cmp.all')}</option>
+            {(sites.data ?? []).map(site => <option key={site.id} value={site.id}>{site.code} {site.name}</option>)}
+          </select>
+        </Field>
+        {sites.isError && <ErrorState error={sites.error} onRetry={sites.refetch} />}
+      </div>
+      {board.isPending && <Skeleton label={t('pb.title')} rows={4} />}
+      {board.isError && <ErrorState error={board.error} onRetry={board.refetch} />}
+      {board.isSuccess && <>
+        <p role="status" data-testid="hse-board-totals">{t('pb.totals', { active: totals.active, soon: totals.expiringSoon, suspended: totals.suspended, hold: totals.onHold, waiting: totals.waiting })}</p>
+        {groups.every(group => board.data[group].length === 0) && <div className="empty-state" data-testid="hse-board-empty"><h2>{t('pb.emptyTitle')}</h2><p>{t('pb.emptyBody')}</p></div>}
+        {groups.map(group => board.data[group].length > 0 && <div key={group}>
+          <h2>{t(`pb.${group}`)} ({board.data[group].length})</h2>
+          <ul style={{ listStyle: 'none', padding: 0 }}>{board.data[group].map(permit => <Card key={permit.id} x={permit} />)}</ul>
+        </div>)}
+      </>}
     </section>
   );
 }

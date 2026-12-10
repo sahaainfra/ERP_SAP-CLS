@@ -4586,6 +4586,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/hse/permit-types/:id', g: 'permission', k: 'hse.permit_type.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'PATCH', p: '/api/v1/hse/permit-types/:id', g: 'permission', k: 'hse.permit_type.edit', s: 'parsePermitTypeUpdate', scope: 'company', rate: 'write', audit: true },
   { m: 'DELETE', p: '/api/v1/hse/permit-types/:id', g: 'permission', k: 'hse.permit_type.delete', s: 'parseId', scope: 'company', rate: 'write', audit: true },
+  { m: 'GET', p: '/api/v1/hse/permits/board/sites', g: 'permission', k: 'hse.permit.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/permits/board', g: 'permission', k: 'hse.permit.view', s: 'parseBoardQ', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/permits/pending', g: 'permission', k: 'hse.permit.approve', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/permits/conflicts', g: 'permission', k: 'hse.permit.view', s: 'parseConflictQ', scope: 'company', rate: 'read', audit: false },

@@ -12,6 +12,7 @@ export function permitRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequ
   r.patch('/permit-types/:id', idempotent, (req, res) => ok(res, types.update(req.actor, pid(req), v.parsePermitTypeUpdate(req.body))));
   r.delete('/permit-types/:id', (req, res) => ok(res, types.remove(req.actor, pid(req))));
   r.get('/permits/options', (req, res) => ok(res, permits.options(req.actor, q(req).projectId ? { projectId: Number(q(req).projectId) } : {})));
+  r.get('/permits/board/sites', (req, res) => ok(res, permits.boardSites(req.actor)));
   r.get('/permits/board', (req, res) => ok(res, permits.board(req.actor, v.parseBoardQ(q(req)))));
   r.get('/permits/pending', (req, res) => ok(res, permits.pending(req.actor)));
   r.get('/permits/conflicts', (req, res) => ok(res, permits.conflicts(req.actor, v.parseConflictQ(q(req)))));

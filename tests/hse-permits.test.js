@@ -118,7 +118,7 @@ test('AC-03 FR-02 amendment replaces the permit when approved; the board shows t
   assert.equal((await r.call(U.secsup, 'POST', '/permits', permitBody(r, w, t))).status, 403); r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1902'").run(); assert.equal((await r.call(U.hsee, 'GET', '/permits')).status, 404); assert.equal((await r.call(U.hsee, 'GET', '/plans')).status, 200, 'the other HSE parts are not affected');
 });
 
-test('P549 and P550 use the assigned project for report choices and permit lookups', async () => {
+test('P549, P550 and P552 use the assigned project for report choices, permit lookups and board sites', async () => {
   const { authzOf } = await import('../src/server/platform/authz/index.js');
   const r = await ready(opened);
   const authz = authzOf(r.d);
@@ -128,6 +128,11 @@ test('P549 and P550 use the assigned project for report choices and permit looku
   authz.invalidate();
   const actor = { companyId: 1, userId: id, user: 'forms-supervisor', roles: [] };
   const svc = hseOf(r.d).svc;
+  const visibleSite = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'B552', name: 'Assigned site' });
+  const boardSiteIds = svc.permits.boardSites(actor).map(site => site.id);
+  assert.ok(boardSiteIds.includes(visibleSite));
+  assert.ok(!boardSiteIds.includes(r.site), 'board options exclude the other project');
+  assert.equal((await r.call(U.prm, 'GET', '/permits/board/sites')).status, 403);
   const report = svc.compliance(actor, {});
   assert.deepEqual(report.projects.map(p => p.id), [r.B]);
   assert.ok(report.sites.every(s => s.projectId === r.B));
