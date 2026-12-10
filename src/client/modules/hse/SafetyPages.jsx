@@ -1,3 +1,6 @@
+import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
+import HseDownload from './HseDownload.jsx';
+import './register.css';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -112,17 +115,24 @@ function Observation({ id }) {
       {x.can.act && <div className="mdm-panel no-print" data-testid="hse-ob-act"><h2>{t('ob.reportAction')}</h2><Field label={t('ob.actionTaken')} name="note" error={error}><textarea rows={2} value={act} onChange={(e) => setAct(e.target.value)} style={{ width: '100%' }} data-testid="hse-ob-act-note" /></Field><button type="button" className="btn btn-primary" style={big} disabled={busy || act.trim().length < 3} onClick={() => run(() => hse.act('/observations', x.id, 'act', { note: act }), t('ob.actionSaved'))} data-testid="hse-ob-act-go">{t('ob.actionDone')}</button></div>}
       {x.can.penalty && (
         <div className="mdm-panel no-print" data-testid="hse-ob-penalty-form"><h2>{t('ob.penalty')}</h2><div className="form-grid"><Field label={t('ob.amount')} name="amount" error={error}><input type="number" min="1" inputMode="decimal" value={pen.amount} onChange={(e) => setPen({ ...pen, amount: e.target.value })} style={big} data-testid="hse-pen-amount" /></Field><Field label={t('pm.reason')} name="reason" error={error}><input value={pen.reason} onChange={(e) => setPen({ ...pen, reason: e.target.value })} style={big} data-testid="hse-pen-reason" /></Field><button type="button" className="btn" style={big} disabled={busy || !pen.amount || pen.reason.length < 5} onClick={() => run(() => hse.post(`/observations/${x.id}/penalty`, { amount: Number(pen.amount), reason: pen.reason }), t('ob.penaltySaved'))} data-testid="hse-pen-save">{t('ob.proposePenalty')}</button></div></div>)}
-      <DocBar kind="/observations" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/observations" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/observations/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
+}
+function observationCsvPath() {
+  const search = window.location.search;
+  return '/observations/export?' + toQuery({ ...listFromSearch(search), filters: filtersFromSearch(search) });
 }
 export function ObservationsPage() {
   const t = useT('hse'); usePageTitle(t('ob.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
   if (id) return <section aria-labelledby="obo-h"><Observation id={id} /></section>;
   return (
-    <section aria-labelledby="obl-h" data-testid="hse-observations"><PageHeader id="obl-h" title={t('ob.title')} subtitle={t('ob.intro')} />
-      <div className="actions-row no-print"><Link to="/hse/observation" data-testid="hse-ob-new">{t('ob.card')}</Link><button type="button" className="btn" onClick={() => hse.exportFile('/observations/export', 'observations.csv').catch(() => globalThis.alert?.(t('exportFailed')))}>{t('export')}</button></div>
-      <ListReport listCode="hse.observations" endpoint="/hse/observations" title={t('ob.title')} session={session.data} rowHref={(r) => `/hse/observations?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/observations?id=${r.id}`)} cardFields={['docNo', 'type', 'severity', 'state']} statusKey="status" empty={{ title: t('ob.emptyTitle'), text: t('ob.emptyBody') }} />
+    <section className="observation-register" aria-labelledby="obl-h" data-testid="hse-observations"><PageHeader id="obl-h" title={t('ob.title')} subtitle={t('ob.intro')} />
+      <div className="actions-row no-print">
+        {session.data?.permissions.includes('hse.observation.create') && <Link to="/hse/observation" data-testid="hse-ob-new">{t('ob.card')}</Link>}
+        {session.data?.permissions.includes('hse.observation.export') && <HseDownload label={t('export')} getPath={observationCsvPath} filename="observations.csv" testId="ob-export" />}
+      </div>
+      <ListReport address exportPermission="hse.observation.export" csvExportEndpoint="/hse/observations/export" exportEndpoint="/ui/lists/hse.observations/export" listCode="hse.observations" endpoint="/hse/observations" title={t('ob.title')} session={session.data} rowHref={(r) => `/hse/observations?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/observations?id=${r.id}`)} cardFields={['docNo', 'type', 'severity', 'state']} statusKey="status" empty={{ title: t('ob.emptyTitle'), text: t('ob.emptyBody') }} />
     </section>
   );
 }

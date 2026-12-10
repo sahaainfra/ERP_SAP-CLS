@@ -1,7 +1,7 @@
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -43,7 +43,7 @@ export const scheduleList = defineList({ code: 'hse.schedules', label: 'Inspecti
   columns: { code: { sql: 'x.code', type: 'text', label: 'Code' }, title: { sql: 'x.title', type: 'text', label: 'Inspection' }, type: { sql: 'x.register_type', type: 'enum', label: 'Register', options: Object.entries(REGISTER_TYPES) }, site: { sql: 's.code', type: 'text', label: 'Site' }, checklist: { sql: 't.name', type: 'text', label: 'Checklist' }, every: { sql: 'x.frequency_days', type: 'number', label: 'Every (days)' }, nextDue: { sql: 'x.next_due', type: 'date', label: 'Next due' }, lastDone: { sql: "COALESCE(x.last_done_on, '')", type: 'date', label: 'Last done' }, status: { sql: 'x.schedule_status', type: 'enum', label: 'Status', options: [['ACTIVE', 'Active'], ['INACTIVE', 'Inactive']] } } });
 
 export function createSafetyService({ db, base, flags }) {
-  const { audit, notify, fail, may, param } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, notify, fail, may, param } = base; const { evt, gate, scopeOf, pcode, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const optionsBase = (actor, key) => ({ projects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, key, p.id)), sites: db.prepare('SELECT id, code, name, org_project_id AS projectId FROM org_sites WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId) });
   const siteOf = (actor, siteId, projectId, key) => { const s = db.prepare('SELECT id, org_project_id AS pid FROM org_sites WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(siteId), actor.companyId); if (!s || (projectId && s.pid !== rid(projectId))) fail([{ field: 'siteId', message: 'Not a site of this project' }]); if (!may(actor, key, s.pid, s.id)) throw forbidden(`You may not do this (permission ${key}).`); return s; };
   const locOk = (pid, locationId) => { if (locationId && !db.prepare('SELECT 1 FROM proj_locations WHERE id = ? AND project_id = ?').get(rid(locationId), pid)) fail([{ field: 'locationId', message: 'Not a location of this project' }]); };
@@ -73,9 +73,34 @@ export function createSafetyService({ db, base, flags }) {
     audit(actor, 'hse_observations', id, 'create', actor.companyId); const f = db.prepare('SELECT * FROM hse_observations WHERE id = ?').get(id); evt('hse.observation.raised', actor, f.company_id, 'hse_observations', id, dataOf(f), pj);
     if (f.obs_type !== 'POSITIVE') notify(f.company_id, 'hse.observation.alert', ['role:HSEE', 'role:HSEO', ...(f.severity === 'CRITICAL' || f.severity === 'HIGH' ? ['role:PM'] : [])], f.doc_no, 'raised', `${f.doc_no} (${SEVERITIES[f.severity]}): ${f.description.slice(0, 120)}`, `/hse/observations?id=${id}`, `${id}.raised`, { projectId: pj }); return id;
   }
+  function observationListOptions(actor) {
+    return {
+      select: 'x.*, s.code AS site_code', params: { c: actor.companyId }, tieBreaker: 'x.id',
+      scopeSql: scopeOf(actor, 'hse.observation.view'),
+      map: row => {
+        const item = obsView(actor, row);
+        return { ...item, site: row.site_code, type: item.obsType, party: item.responsible ?? item.responsibleType, level: item.escalationLevel };
+      },
+    };
+  }
   const observations = {
     ...flow,
-    list(actor, query) { return runList(db, obsList, parseListRequest(obsList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.observation.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => obsView(actor, r) }); },
+    list(actor, query) {
+      return runList(db, obsList, parseListRequest(obsList, query), observationListOptions(actor));
+    },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.hse.p1904')) throw notFound('Observations are not enabled for your company yet.');
+      gate(actor, 'hse.observation.export', 'export observations');
+      const opts = observationListOptions(actor);
+      opts.scopeSql = `(${opts.scopeSql}) AND (${scopeOf(actor, 'hse.observation.export')})`;
+      return {
+        title: obsList.label, permission: 'hse.observation.export',
+        columns: Object.entries(obsList.columns).map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, obsList, req, opts),
+        rows: () => runList(db, obsList, req, { ...opts, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
     get,
     options(actor, q = {}) { gate(actor, 'hse.observation.create', 'raise observations'); const pj = q.projectId ? rid(q.projectId) : null; return { ...optionsBase(actor, 'hse.observation.create'), locations: pj ? db.prepare("SELECT id, code, name FROM proj_locations WHERE project_id = ? AND loc_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY code LIMIT 500").all(pj) : [], partners: db.prepare("SELECT id, legal_name AS name FROM mdm_partners WHERE company_id = ? AND partner_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY legal_name LIMIT 500").all(actor.companyId), sla: Object.fromEntries(Object.keys(SEVERITIES).map((s) => [s, slaHours(actor.companyId, s)])) }; },
     create(actor, b) { const pj = projectOk(actor, b.projectId, 'hse.observation.create'); const s = siteOf(actor, b.siteId, b.projectId, 'hse.observation.create'); return transaction(db, () => get(actor, insertObs(actor, pj.id, s.id, b))); },
@@ -200,7 +225,17 @@ export function createSafetyService({ db, base, flags }) {
       for (const id of ids) { const s = computeScore(companyId, id, period); const ex = db.prepare('SELECT id FROM hse_contractor_scores WHERE company_id = ? AND partner_id = ? AND period = ?').get(companyId, id, period); if (ex) db.prepare('UPDATE hse_contractor_scores SET workers = ?, induction_bp = ?, ppe_bp = ?, violations = ?, incidents = ?, score = ?, band = ?, computed_at = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(s.workers, s.inductionBp, s.ppeBp, s.violations, s.incidents, s.score, s.band, nowIso(), nowIso(), ex.id); else db.prepare('INSERT INTO hse_contractor_scores (company_id, partner_id, period, workers, induction_bp, ppe_bp, violations, incidents, score, band, computed_at, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(companyId, id, period, s.workers, s.inductionBp, s.ppeBp, s.violations, s.incidents, s.score, s.band, nowIso(), 'system', 'job');
         evt('hse.contractor_score.published', sys, companyId, 'mdm_partners', id, { partnerId: id, name: partnerName(id), period, score: s.score, band: s.band, workers: s.workers, inductionPct: s.inductionBp / 100, ppePct: s.ppeBp / 100, violations: s.violations, incidents: s.incidents }, null); n += 1; } return { published: n }; },
   };
-  function exportCsv(actor) { gate(actor, 'hse.observation.export', 'export observations'); const l = observations.list(actor, { page: 1, pageSize: 100 }); const headers = ['Observation', 'Project', 'Type', 'Severity', 'Responsible', 'Due', 'Escalation', 'State']; const rows = l.data.map((x) => [x.docNo, x.project, x.typeLabel, x.severityLabel, x.responsible ?? x.responsibleType, x.dueAt ?? '', x.escalationLevel, x.stateLabel]); audit(actor, 'hse_observations', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `observations-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+  function exportCsv(actor, query = {}) {
+    const req = parseListRequest(obsList, query, { extra: ['format'] });
+    const records = observations.exportSource(actor, req).rows();
+    const headers = ['Observation', 'Project', 'Type', 'Severity', 'Responsible', 'Due', 'Escalation', 'State'];
+    const rows = records.map(x => [x.docNo, x.project, x.typeLabel, x.severityLabel, x.party, x.dueAt ?? '', x.escalationLevel, x.stateLabel]);
+    audit(actor, 'hse_observations', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+    return {
+      contentType: 'text/csv; charset=utf-8', fileName: `observations-${today()}.csv`, rows: rows.length,
+      buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8'),
+    };
+  }
   function exportScores(actor, q) { gate(actor, 'hse.contractor_score.export', 'export contractor scores'); const r = scores.list(actor, q); const headers = ['Contractor', 'Workers', 'Induction %', 'PPE %', 'Violations', 'Incidents', 'Penalties', 'Score', 'Band']; const rows = r.rows.map((x) => [x.name, x.workers, x.inductionPct, x.ppePct, x.violations, x.incidents, x.penalties, x.score, x.band]); audit(actor, 'hse_contractor_scores', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `contractor-safety-${r.period}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
   return { observations, obsSweep, schedules, ppeItems: items, ppe, equipment, scores, exportObservations: exportCsv, exportScores, penaltyFlow: flow };
 }

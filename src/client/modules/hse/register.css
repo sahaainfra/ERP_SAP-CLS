@@ -1,0 +1,15 @@
+:is(.hira-register, .observation-register) :is(button, summary, select, input:not([type=checkbox]), a) { min-block-size: var(--erp-target-min); }
+:is(.hira-register, .observation-register) :is(.actions-row, .lr-first, td) a { display: inline-flex; align-items: center; }
+:is(.hira-register, .observation-register) .lr-menu[open] { flex-basis: 100%; }
+:is(.hira-register, .observation-register) .lr-pop {
+  position: static;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block-start: var(--erp-space-2);
+}
+
+.observation-register :is(.lr-card, .lr-sel) > input[type='checkbox'] {
+  min-inline-size: var(--erp-target-min);
+  min-block-size: var(--erp-target-min);
+}

@@ -1,9 +1,10 @@
+import HseDownload from './HseDownload.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { filtersFromSearch, listFromSearch, toQuery } from '../../platform/list/state.js';
-import './hira.css';
+import './register.css';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -17,24 +18,6 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 const level = (s) => (s <= 4 ? 'LOW' : s <= 9 ? 'MEDIUM' : s <= 16 ? 'HIGH' : 'EXTREME');
 const NUMS = [1, 2, 3, 4, 5]; const blankH = { activity: '', hazard: '', consequence: '', c: 3, l: 3, controls: '', rc: 2, rl: 2, owner: '' };
 function Score({ n }) { const t = useT('hse'); return <StatusBadge status={RISK_TONE[level(n)]} label={`${n} ${t(`risk.${level(n)}`)}`} />; }
-function HiraDownload({ getPath, filename, label, testId }) {
-  const t = useT('hse');
-  const common = useT('common');
-  const [state, setState] = useState('idle');
-  async function download() {
-    setState('working');
-    try {
-      await hse.exportFile(getPath(), filename);
-      setState('idle');
-    } catch {
-      setState('error');
-    }
-  }
-  return <span><button type="button" className="btn" data-testid={testId} aria-busy={state === 'working'} disabled={state === 'working'} onClick={download}>
-    {state === 'working' ? common('working') : label}
-  </button>{state === 'error' && <span className="field-error" role="alert">{t('exportFailed')}</span>}</span>;
-}
-
 const listRows = result => ({ ...result, data: result.data.map(row => ({ ...row, risk: row.riskLevel, version: row.versionNo })) });
 function csvPath() {
   const search = window.location.search;
@@ -83,7 +66,7 @@ function Hira({ id }) {
         <div className="table-scroll" data-testid="hse-hira-table"><table className="data-table"><thead><tr><th>{t('hira.activity')}</th><th>{t('hira.hazard')}</th><th>{t('hira.risk')}</th><th>{t('hira.controls')}</th><th>{t('hira.residual')}</th><th>{t('hira.owner')}</th></tr></thead>
           <tbody>{x.hazards.map((h, i) => <tr key={i}><td>{h.activity}</td><td>{h.hazard}</td><td><Score n={h.score} /></td><td>{h.controls}</td><td><Score n={h.residual} /></td><td>{h.owner}</td></tr>)}</tbody></table></div>)}
       <p className="muted">{t('hira.jsaCount', { n: x.jsaCount ?? 0 })}</p>
-      <DocBar kind="/hira" x={x} printAction={<HiraDownload label={t('print')} getPath={() => `/hira/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
+      <DocBar kind="/hira" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/hira/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }
@@ -103,7 +86,7 @@ export default function HiraPage() {
       {sum.data && <p data-testid="hse-hira-summary">{t('hira.summary', { approved: sum.data.approved, pending: sum.data.pending })} {sum.data.byLevel.map((l) => `${t(`risk.${l.level}`)}: ${l.approved}`).join(' · ')}</p>}
       <div className="actions-row no-print">
         {session.data?.permissions.includes('hse.hira.create') && <Link to="/hse/hira?new=1" data-testid="hse-hira-new">{t('hira.new')}</Link>}
-        {session.data?.permissions.includes('hse.hira.export') && <HiraDownload label={t('export')} getPath={csvPath} filename="hira.csv" testId="hira-export" />}
+        {session.data?.permissions.includes('hse.hira.export') && <HseDownload label={t('export')} getPath={csvPath} filename="hira.csv" testId="hira-export" />}
       </div>
       <ListReport address selectList={listRows} csvExportEndpoint="/hse/hira/export" exportEndpoint="/ui/lists/hse.hira/export" exportPermission="hse.hira.export" listCode="hse.hira" endpoint="/hse/hira" title={t('hira.title')} session={session.data} rowHref={(r) => `/hse/hira?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/hira?id=${r.id}`)} cardFields={['docNo', 'title', 'risk', 'status']} statusKey="status" empty={{ title: t('hira.emptyTitle'), text: t('hira.emptyBody') }} />
     </section>

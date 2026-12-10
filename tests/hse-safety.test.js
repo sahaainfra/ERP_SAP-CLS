@@ -88,3 +88,36 @@ test('AC-03 the roles and the flag', async () => {
   const r = await ready(opened); for (const [who, path, want] of [[U.se, '/observations', 200], [U.sk, '/ppe', 200], [U.sk, '/observations', 200], [U.pm, '/equipment', 200], [U.dir, '/contractor-scores', 200], [U.aud, '/inspection-schedules', 200], [U.hsee, '/ppe-items', 200], [U.prm, '/observations', 403], [U.xcli, '/ppe', 403], [U.hrm, '/equipment', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1904'").run(); assert.equal((await r.call(U.hsee, 'GET', '/observations')).status, 404);
 });
+
+test('observation exports honor selection, severity and sort across page boundaries', async () => {
+  const r = await ready(opened);
+  const insert = r.d.prepare(`INSERT INTO hse_observations
+    (company_id, doc_no, org_project_id, org_site_id, obs_type, description, severity, responsible_type, observed_by, created_by)
+    VALUES (1, ?, ?, ?, 'UNSAFE_CONDITION', 'Walkway inspection', ?, 'OWN_CREW', 'fixture', 'fixture')`);
+  const ids = [];
+  for (let i = 0; i < 105; i++) {
+    ids.push(Number(insert.run('OBS-' + String(i).padStart(3, '0'), r.A, r.site, i === 104 ? 'LOW' : 'HIGH').lastInsertRowid));
+  }
+  const query = 'filter[severity]=HIGH&sort=docNo&q=Walkway';
+  const list = await r.call(U.hsee, 'GET', '/observations?' + query + '&page=2&pageSize=100');
+  assert.deepEqual(list.json.data.map(row => row.docNo), ['OBS-100', 'OBS-101', 'OBS-102', 'OBS-103']);
+  for (const path of ['/api/v1/hse/observations/export?', '/api/v1/ui/lists/hse.observations/export?format=csv&']) {
+    const all = await r.api.raw('GET', path + query, U.hsee);
+    assert.equal(all.status, 200);
+    assert.equal(Number(all.headers.get('x-export-rows')), 104);
+    const rows = all.buffer.toString().split(/\r?\n/).filter(line => line.includes('OBS-'));
+    assert.equal(rows.length, 104);
+    assert.match(rows.at(-1), /OBS-103/);
+    const selected = await r.api.raw('GET', path + query + '&ids=' + ids.slice(-2).join(','), U.hsee);
+    assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+    assert.match(selected.buffer.toString(), /OBS-103/);
+    assert.doesNotMatch(selected.buffer.toString(), /OBS-104/);
+    assert.equal((await r.api.raw('GET', path + query, U.csup)).status, 403);
+  }
+  const audit = r.d.prepare("SELECT new_values FROM core_audit_log WHERE entity = 'report' AND entity_id = 'hse.observations' AND action = 'export' ORDER BY id").all();
+  assert.deepEqual(audit.map(entry => JSON.parse(entry.new_values).rows), [104, 1]);
+  const legacyAudit = r.d.prepare("SELECT reason FROM core_audit_log WHERE entity = 'hse_observations' AND action = 'export' ORDER BY id").all();
+  assert.deepEqual(legacyAudit.map(entry => entry.reason), ['104 row(s)', '1 row(s)']);
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1904'").run();
+  assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/hse.observations/export?format=xlsx', U.hsee)).status, 404);
+});
