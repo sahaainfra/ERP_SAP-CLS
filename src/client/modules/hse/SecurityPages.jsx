@@ -239,23 +239,42 @@ function SecIncident({ id }) {
   return (
     <div data-testid="hse-secinc-object" data-status={x.status}><PageHeader id="sio-h" title={<>{x.docNo} <Status x={x} /> <StatusBadge status="IN_REVIEW" label={t(`sit.${x.type}`)} /></>} meta={<><Link to="/hse/security-incidents">{t('si.title')}</Link> · {stamp(x.occurredAt)} · {x.reportedBy} · {t('si.loss')} ₹ {x.loss}</>} /><p>{x.description}</p>{x.actionTaken && <p>{t('inc.immediate')}: {x.actionTaken}</p>}
       <ErrorLine error={error} id="hse-si-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-si-note">{note}</p>}
-      {x.can.edit && <div className="mdm-panel no-print"><h2>{t('inc.investigation')}</h2><textarea rows={4} value={text} onChange={(e) => setInv(e.target.value)} style={{ width: '100%' }} data-testid="hse-si-inv" /><button type="button" className="btn btn-primary" style={big} disabled={busy || text.trim().length < 5} onClick={() => run(() => hse.edit('/security-incidents', x.id, { investigation: text, rowVersion: x.version }), t('saved'))} data-testid="hse-si-save">{t('save')}</button></div>}
+      {x.can.edit && <div className="mdm-panel no-print"><h2>{t('inc.investigation')}</h2><textarea aria-label={t('inc.investigation')} rows={4} value={text} onChange={(e) => setInv(e.target.value)} style={{ width: '100%' }} data-testid="hse-si-inv" /><button type="button" className="btn btn-primary" style={big} disabled={busy || text.trim().length < 5} onClick={() => run(() => hse.edit('/security-incidents', x.id, { investigation: text, rowVersion: x.version }), t('saved'))} data-testid="hse-si-save">{t('save')}</button></div>}
       {!x.can.edit && x.investigation && <p>{t('inc.investigation')}: {x.investigation}</p>}
-      <DocBar kind="/security-incidents" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/security-incidents" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/security-incidents/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }
 export function SecurityIncidentsPage() {
   const t = useT('hse'); usePageTitle(t('si.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession(); const { error, run, busy } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ incidentType: 'THEFT', description: '', actionTaken: '', lossEstimate: '' });
-  const oq = useQuery({ queryKey: ['hse', 'si-options'], queryFn: () => hse.get('/security-incidents/options'), retry: false, enabled: !id });
-  if (id) return <section aria-labelledby="sio-h"><SecIncident id={id} /></section>;
+  const canCreate = session.data?.permissions.includes('hse.security_incident.create');
+  const create = useRetryablePost();
+  const draftTime = useRef(null);
+  async function report() {
+    const fields = { projectId: Number(v.projectId), siteId: Number(v.siteId), incidentType: f.incidentType,
+      description: f.description, actionTaken: f.actionTaken || null, lossEstimate: Number(f.lossEstimate) || 0 };
+    const signature = JSON.stringify(fields);
+    if (draftTime.current?.signature !== signature) {
+      draftTime.current = { signature, occurredAt: new Date(Date.now() + 5.5 * 3600_000 - 60_000).toISOString().slice(0, 16) };
+    }
+    const result = await run(() => create('/security-incidents', { ...fields, occurredAt: draftTime.current.occurredAt }));
+    if (result) {
+      draftTime.current = null;
+      setF({ incidentType: 'THEFT', description: '', actionTaken: '', lossEstimate: '' });
+      navigateTo(`/hse/security-incidents?id=${result.id}`);
+    }
+  }
+  const oq = useQuery({ queryKey: ['hse', 'si-options'], queryFn: () => hse.get('/security-incidents/options'), retry: false, enabled: !id && Boolean(canCreate) });
+  if (id) return <section aria-labelledby="sio-h"><SecIncident key={id} id={id} /></section>;
   return (
     <section aria-labelledby="sil-h" data-testid="hse-security-incidents"><PageHeader id="sil-h" title={t('si.title')} subtitle={t('si.intro')} />
-      {oq.data && <details className="mdm-panel no-print" data-testid="hse-si-form"><summary>{t('si.new')}</summary><ErrorLine error={error} id="hse-si-error" /><div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} />
+      {canCreate && oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+      {canCreate && oq.isPending && <Skeleton label={t('si.new')} rows={1} />}
+      {canCreate && oq.data && <details className="mdm-panel no-print" data-testid="hse-si-form"><summary>{t('si.new')}</summary><ErrorLine error={error} id="hse-si-error" /><div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} />
         <Field label={t('inc.type')} name="incidentType" error={error}><select value={f.incidentType} onChange={(e) => setF({ ...f, incidentType: e.target.value })} style={big} data-testid="hse-si-type">{oq.data.types.map((x) => <option key={x.id} value={x.id}>{t(`sit.${x.id}`)}</option>)}</select></Field><Field label={t('si.loss')} name="lossEstimate" error={error}><input type="number" min="0" inputMode="decimal" value={f.lossEstimate} onChange={(e) => setF({ ...f, lossEstimate: e.target.value })} style={big} /></Field></div>
         <Field label={t('inc.what')} name="description" error={error}><textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-si-what" /></Field><Field label={t('inc.immediate')} name="actionTaken" error={error}><input value={f.actionTaken} onChange={(e) => setF({ ...f, actionTaken: e.target.value })} style={big} /></Field>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.description.length < 5} onClick={async () => { const r = await run(() => hse.make('/security-incidents', { projectId: Number(v.projectId), siteId: Number(v.siteId), incidentType: f.incidentType, occurredAt: new Date(Date.now() + 5.5 * 3600_000 - 60_000).toISOString().slice(0, 16), description: f.description, actionTaken: f.actionTaken || null, lossEstimate: Number(f.lossEstimate) || 0 })); if (r) navigateTo(`/hse/security-incidents?id=${r.id}`); }} data-testid="hse-si-send">{t('inc.send')}</button></div></details>}
-      <ListReport listCode="hse.security_incidents" endpoint="/hse/security-incidents" exportEndpoint="/ui/lists/hse.security_incidents/export" title={t('si.title')} session={session.data} rowHref={(r) => `/hse/security-incidents?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/security-incidents?id=${r.id}`)} cardFields={['docNo', 'type', 'occurredAt', 'status']} statusKey="status" empty={{ title: t('si.emptyTitle'), text: t('si.emptyBody') }} />
+        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.description.length < 5} onClick={report} data-testid="hse-si-send">{t('inc.send')}</button></div></details>}
+      <ListReport address clampPage exportPermission="hse.security_incident.export" listCode="hse.security_incidents" endpoint="/hse/security-incidents" exportEndpoint="/ui/lists/hse.security_incidents/export" title={t('si.title')} session={session.data} rowHref={(r) => `/hse/security-incidents?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/security-incidents?id=${r.id}`)} cardFields={['docNo', 'site', 'type', 'occurredAt', 'status']} statusKey="status" empty={{ title: t('si.emptyTitle'), text: t('si.emptyBody') }} />
     </section>
   );
 }

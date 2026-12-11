@@ -4763,7 +4763,7 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/hse/camp-assets', g: 'permission', k: 'hse.camp_asset.edit', s: 'parseAssetCreate', scope: 'company', rate: 'write', audit: true },
   { m: 'PATCH', p: '/api/v1/hse/camp-assets/:id', g: 'permission', k: 'hse.camp_asset.edit', s: 'parseAssetUpdate', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/hse/camp-occupancy', g: 'permission', k: 'hse.camp.view', s: 'parseCampQ', scope: 'company', rate: 'read', audit: false },
-  { m: 'GET', p: '/api/v1/hse/camp-occupancy/export', g: 'permission', k: 'hse.allocation.export', s: null, scope: 'company', rate: 'export', audit: true },
+  { m: 'GET', p: '/api/v1/hse/camp-occupancy/export', g: 'permission', k: 'hse.allocation.export', s: 'parseCampQ', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/hse/allocations/board', g: 'permission', k: 'hse.allocation.view', s: 'parseCampQ', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/hse/allocations', g: 'permission', k: 'hse.allocation.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/hse/allocations', g: 'permission', k: 'hse.allocation.create', s: 'parseAllocate', scope: 'company', rate: 'write', audit: true },

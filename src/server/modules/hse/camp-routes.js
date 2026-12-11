@@ -18,7 +18,7 @@ export function campRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequir
   r.post('/camp-assets', idempotentRequired, (req, res) => ok(res, camps.addAsset(req.actor, v.parseAssetCreate(req.body)), 201));
   r.patch('/camp-assets/:id', idempotent, (req, res) => ok(res, camps.updateAsset(req.actor, pid(req), v.parseAssetUpdate(req.body))));
   r.get('/camp-occupancy', (req, res) => ok(res, svc.occupancy(req.actor, v.parseCampQ(q(req)))));
-  r.get('/camp-occupancy/export', (req, res) => file(res, svc.exportOccupancy(req.actor)));
+  r.get('/camp-occupancy/export', (req, res) => file(res, svc.exportOccupancy(req.actor, v.parseCampQ(q(req)))));
   r.get('/allocations/board', (req, res) => ok(res, allocations.board(req.actor, { campId: v.parseCampQ(q(req)).campId })));
   r.get('/allocations', (req, res) => res.json(allocations.list(req.actor, q(req))));
   r.post('/allocations', idempotentRequired, (req, res) => ok(res, allocations.allocate(req.actor, v.parseAllocate(req.body)), 201));

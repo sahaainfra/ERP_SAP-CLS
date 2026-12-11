@@ -1,3 +1,4 @@
+import './forms.css';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -8,7 +9,7 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { hse, qs } from './api.js';
-import { DocBar, ErrorLine, ProjectSite, Status, big, today, useRecord, useRunner } from './HseParts.jsx';
+import { DocBar, HseDownload, ErrorLine, ProjectSite, Status, big, today, useRecord, useRunner } from './HseParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Part 19.07: camp occupancy and muster, camp set-up (rooms, assets), the room and bed board, welfare inspections, the mess register and the monthly recovery.
@@ -22,16 +23,52 @@ function CampPick({ camps, value, onChange, testid }) {
 }
 
 export function CampOccupancyPage() {
-  const t = useT('hse'); usePageTitle(t('camp.title')); const sp = useSearch(); const muster = Number(sp.get('muster')) || null; const oq = useOccupancy();
-  if (muster) return <Muster id={muster} />;
-  if (oq.error?.status === 403) return <NoPermission what={t('camp.title')} permission="hse.camp.view" />; if (oq.isPending) return <Skeleton label={t('camp.title')} rows={3} />; if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />; const o = oq.data;
+  const t = useT('hse'); usePageTitle(t('camp.title')); const sp = useSearch(); const muster = Number(sp.get('muster')) || null;
+  return muster ? <Muster id={muster} /> : <OccupancyReport />;
+}
+
+function reportTime(value) {
+  return new Intl.DateTimeFormat(document.documentElement.lang || 'en-IN', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata',
+  }).format(new Date(value));
+}
+
+function OccupancyReport() {
+  const t = useT('hse');
+  const session = useSession();
+  const can = permission => session.data?.permissions.includes(permission);
+  const sp = useSearch();
+  const campId = sp.get('campId') || '';
+  const all = useOccupancy();
+  const selected = useQuery({ queryKey: ['hse', 'camp-occupancy', campId],
+    queryFn: () => hse.get('/camp-occupancy' + qs({ campId })), enabled: Boolean(campId), retry: false });
+  const q = campId ? selected : all;
+  const o = q.data;
   return (
     <section aria-labelledby="co-h" data-testid="hse-camp-occupancy"><PageHeader id="co-h" title={t('camp.title')} subtitle={t('camp.intro')} />
-      <p data-testid="hse-occ-total">{t('camp.total', { beds: o.totals.beds, occ: o.totals.occupied, free: o.totals.free })}</p>
+      <Field label={t('camp.camp')} name="campId" error={null}>
+        <select value={campId} onChange={e => navigateTo('/hse/camp' + qs({ campId: e.target.value }))} style={big} data-testid="hse-occ-filter">
+          <option value="">{t('camp.all')}</option>
+          {campId && !all.data?.camps.some(c => String(c.campId) === campId) && <option value={campId}>—</option>}
+          {(all.data?.camps ?? []).map(c => <option key={c.campId} value={c.campId}>{c.code} {c.name}</option>)}
+        </select>
+      </Field>
+      {all.isError && campId && <ErrorState error={all.error} onRetry={all.refetch} />}
+      {q.isPending ? <Skeleton label={t('camp.title')} rows={3} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
+      {o.asOf && <p><time dateTime={o.asOf}>{t('camp.asOf', { time: reportTime(o.asOf) })}</time></p>}
+      <p role="status" data-testid="hse-occ-total">{t('camp.total', { beds: o.totals.beds, occ: o.totals.occupied, free: o.totals.free })}</p>
+      {can('hse.allocation.export') && (!campId || o.camps.some(c => c.canExport)) && <HseDownload key={campId} label={t('export')} getPath={() => '/camp-occupancy/export' + qs({ campId })}
+        filename={`camp-occupancy-${today()}.csv`} testId="hse-occ-export" />}
       {o.camps.length === 0 ? <div className="empty-state"><h2>{t('camp.emptyTitle')}</h2><p>{t('camp.emptyBody')}</p></div> : (
-        <div className="table-scroll"><table className="data-table" data-testid="hse-occ-table"><thead><tr><th>{t('camp.camp')}</th><th>{t('camp.beds')}</th><th>{t('camp.occupied')}</th><th>{t('camp.free')}</th><th>{t('camp.pct')}</th><th>{t('camp.inCamp')}</th><th>{t('camp.byContractor')}</th><th /></tr></thead>
-          <tbody>{o.camps.map((c) => <tr key={c.campId} data-testid="hse-occ-row"><td>{c.code} {c.name}</td><td>{c.beds}</td><td>{c.occupied}</td><td>{c.free}</td><td>{c.occupancyPct ?? '—'}</td><td>{c.inCamp}</td><td>{c.byContractor.map((b) => `${b.name} ${b.beds}`).join(', ') || '—'}</td><td><Link to={`/hse/camp?muster=${c.campId}`}>{t('camp.muster')}</Link> · <Link to={`/hse/camp-setup?camp=${c.campId}`}>{t('camp.setup')}</Link></td></tr>)}</tbody></table></div>)}
-      <div className="actions-row no-print"><Link to="/hse/camp-setup">{t('camp.camps')}</Link> · <Link to="/hse/camp-allocation">{t('camp.board')}</Link> · <Link to="/hse/camp-mess">{t('camp.mess')}</Link> · <Link to="/hse/camp-inspections">{t('camp.inspections')}</Link></div>
+        <div className="table-scroll" role="region" aria-label={t('camp.title')} tabIndex={0}><table className="data-table" data-testid="hse-occ-table"><thead><tr><th>{t('camp.camp')}</th><th>{t('camp.beds')}</th><th>{t('camp.occupied')}</th><th>{t('camp.free')}</th><th>{t('camp.pct')}</th><th>{t('camp.inCamp')}</th><th>{t('camp.byContractor')}</th><th /></tr></thead>
+          <tbody>{o.camps.map((c) => <tr key={c.campId} data-testid="hse-occ-row"><td>{c.code} {c.name}</td><td>{c.beds}</td><td>{c.occupied}</td><td>{c.free}</td><td>{c.occupancyPct ?? '—'}</td><td>{c.inCamp}</td><td>{c.byContractor.map((b) => `${b.name} ${b.beds}`).join(', ') || '—'}</td><td>{c.canMuster && <><Link to={`/hse/camp?muster=${c.campId}`}>{t('camp.muster')}</Link> · </>}<Link to={`/hse/camp-setup?camp=${c.campId}`}>{t('camp.setup')}</Link></td></tr>)}</tbody></table></div>)}
+      </>}
+      <div className="actions-row no-print">
+        <Link to="/hse/camp-setup">{t('camp.camps')}</Link>
+        {can('hse.allocation.view') && <Link to="/hse/camp-allocation">{t('camp.board')}</Link>}
+        {can('hse.camp_meal.view') && <Link to="/hse/camp-mess">{t('camp.mess')}</Link>}
+        {can('hse.camp_inspection.view') && <Link to="/hse/camp-inspections">{t('camp.inspections')}</Link>}
+      </div>
     </section>
   );
 }
@@ -90,8 +127,8 @@ function Muster({ id }) {
   const t = useT('hse'); usePageTitle(t('camp.muster')); const mq = useQuery({ queryKey: ['hse', 'muster', id], queryFn: () => hse.get(`/camps/${id}/muster`), retry: false });
   if (mq.error?.status === 403) return <NoPermission what={t('camp.muster')} permission="hse.camp.muster" />; if (mq.isPending) return <Skeleton label={t('camp.muster')} rows={4} />; if (mq.isError) return <ErrorState error={mq.error} onRetry={mq.refetch} />; const m = mq.data;
   return (
-    <section aria-labelledby="mu-h" data-testid="hse-muster"><PageHeader id="mu-h" title={t('camp.muster')} meta={<><Link to="/hse/camp">{t('camp.title')}</Link> · <span data-testid="hse-muster-count">{t('camp.musterCount', { n: m.residents.length })}</span></>} />
-      <div className="actions-row no-print"><button type="button" className="btn" onClick={() => hse.exportFile(`/camps/${id}/muster/pdf`, 'muster.pdf').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="hse-muster-pdf">{t('print')}</button></div>
+    <section aria-labelledby="mu-h" data-testid="hse-muster"><PageHeader id="mu-h" title={t('camp.muster')} meta={<><Link to="/hse/camp">{t('camp.title')}</Link> · <span data-testid="hse-muster-count">{t('camp.musterCount', { n: m.count })}</span> · {m.camp} · {t('camp.asOf', { time: reportTime(m.at) })}</>} />
+      <div className="actions-row no-print"><HseDownload label={t('print')} getPath={() => `/camps/${id}/muster/pdf`} filename="muster.pdf" testId="hse-muster-pdf" /></div>
       <div className="table-scroll"><table className="data-table"><thead><tr><th>{t('camp.person')}</th><th>{t('camp.code')}</th><th>{t('camp.room')}</th><th>{t('camp.bed')}</th><th>{t('camp.contractor')}</th></tr></thead><tbody>{m.residents.map((r, i) => <tr key={i}><td>{r.name}</td><td>{r.code}</td><td>{r.room}</td><td>{r.bed}</td><td>{r.contractor ?? '—'}</td></tr>)}</tbody></table></div>
     </section>
   );

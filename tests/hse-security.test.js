@@ -131,3 +131,19 @@ test('P572 visitor exports match paginated, filtered and selected register rows'
   assert.equal(svc.exportVisitors(actor).rows, 1);
   assert.match(svc.exportVisitors(actor).buffer.toString(), /VIS-P572-000/);
 });
+
+test('Security register returns the filtered site code on later pages and hides other projects', async () => {
+  const r = await ready(opened);
+  const site = r.d.prepare('SELECT code FROM org_sites WHERE id = ?').get(r.site).code;
+  for (let i = 0; i < 13; i++) {
+    fill(r.d, 'scy_incidents', { company_id: 1, org_project_id: r.A, org_site_id: r.site,
+      doc_no: 'INC-P576-' + String(i).padStart(2, '0'), incident_type: i === 12 ? 'OTHER' : 'THEFT',
+      description: 'Missing gate supplies', occurred_at: '2026-10-01T09:30', status: 'DRAFT' });
+  }
+  const filter = new URLSearchParams({ q: 'gate supplies', sort: 'docNo', 'filter[type]': 'THEFT', 'filter[site]': site, pageSize: '10', page: '2' });
+  const page = await r.call(U.hsee, 'GET', '/security-incidents?' + filter);
+  assert.equal(page.json.meta.total, 12);
+  assert.deepEqual(page.json.data.map(row => [row.docNo, row.site]), [['INC-P576-10', site], ['INC-P576-11', site]]);
+  assert.equal((await r.call(U.hseoX, 'GET', '/security-incidents?' + filter)).json.meta.total, 0);
+  assert.equal((await r.call(U.hsee, 'GET', '/security-incidents/options')).status, 403);
+});

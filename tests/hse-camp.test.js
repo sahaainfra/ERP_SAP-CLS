@@ -1,7 +1,9 @@
 import './helpers/mid_month.mjs'; // D-900: never at a month boundary
+import { authzOf } from '../src/server/platform/authz/index.js';
+import { hseOf } from '../src/server/modules/hse/index.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { U, ready, workerOf } from './hse-helpers.js';
+import { U, ready, workerOf, fill } from './hse-helpers.js';
 import { simpleInspection } from './qa-helpers.js';
 
 // Part 19.07: camps with rooms and beds, allocation without over-allocation (T-01), occupancy by contractor, meals, the recovery of mess and bed charges through approval, welfare inspections raising observations, assets, the muster list.
@@ -54,4 +56,29 @@ test('FR-04 FR-05 welfare inspections: a failed one raises an observation to cor
   const as = await r.call(U.hrm, 'POST', '/camp-assets', { campId: c.id, assetName: 'Steel cots', category: 'FURNITURE', qty: 40 }); assert.equal(as.status, 201); assert.equal((await r.call(U.hrm, 'PATCH', `/camp-assets/${as.json.data[0].id}`, { qty: 38, condition: 'FAIR' })).json.data[0].qty, 38); assert.equal((await r.call(U.hsee, 'POST', '/camp-assets', { campId: c.id, assetName: 'Fans', qty: 5 })).status, 403);
   for (const [who, path, want] of [[U.hrm, '/camps', 200], [U.wsup, '/allocations', 200], [U.subco, '/camp-occupancy', 200], [U.pm, '/camp-recoveries', 200], [U.aud, '/camp-mess', 200], [U.hsee, '/camp-inspections', 200], [U.prm, '/camps', 403], [U.xcli, '/camp-occupancy', 403], [U.sk, '/allocations', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1907'").run(); assert.equal((await r.call(U.hrm, 'GET', '/camps')).status, 404);
+});
+
+test('Occupancy export and muster intersect view access with the action grant at each camp', async () => {
+  const r = await ready(opened);
+  const a = await camp(r, { code: 'A577', name: 'First camp' });
+  const siteB = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'B577', name: 'Second site' });
+  const b = await camp(r, { code: 'B577', name: 'Second camp', projectId: r.B, siteId: siteB });
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'camp-review', display_name: 'Camp reviewer', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(user, 'COMPANY', '[]', 'PD');
+  grant.run(user, 'PROJECT', JSON.stringify([r.B]), 'WSUP');
+  authz.invalidate();
+  const actor = { companyId: 1, userId: user, user: 'camp-review', roles: [] };
+  const svc = hseOf(r.d).svc;
+  const live = svc.occupancy(actor);
+  assert.ok(Number.isFinite(Date.parse(live.asOf)));
+  assert.deepEqual(live.camps.map(c => [c.name, c.canMuster]), [['First camp', false], ['Second camp', true]]);
+  assert.throws(() => svc.muster(actor, a.id), /permission/);
+  assert.equal(svc.muster(actor, b.id).count, 0);
+  const csv = svc.exportOccupancy(actor).buffer.toString();
+  assert.match(csv, /Second camp/);
+  assert.doesNotMatch(csv, /First camp/);
+  assert.equal(svc.exportOccupancy(actor, { campId: a.id }).buffer.toString().trim().split(/\r?\n/).length, 1);
 });

@@ -1,5 +1,7 @@
 // English text of the area `hse` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "camp.all": "All permitted camps",
+  "camp.asOf": "As of {time} (IST)",
   "pat.dateRange": "Choose a start and end date covering 1 to 62 days.",
   "pat.noCheckpoints": "No active checkpoints at this site.",
   "esg.nonNegative": "Enter zero or a positive value for each reading.",
