@@ -172,16 +172,31 @@ export function ConsentsPage() {
     </section>
   );
 }
+// The list's version column refers to the factor revision, while the API's version tracks row edits.
+const factorRows = result => ({
+  ...result, data: result.data.map(row => ({ ...row, version: row.versionNo, effective: row.effectiveFrom })),
+});
+
 export function FactorsPage() {
   const t = useT('hse'); usePageTitle(t('esg.factors')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [f, setF] = useState({ metric: 'ELECTRICITY', scope: 2, factor: '', unit: '', source: '', effectiveFrom: today() });
-  const act = (kind) => (r) => (kind === 'activate' ? r.can?.activate : r.can?.retire) ? [{ key: kind, label: t(`esg.${kind}`), onSelect: () => run(() => hse.post(`/esg/factors/${r.id}/${kind}`, {}), t(`esg.${kind}d`)) }] : [];
+  const submit = useRegisterCreate();
+  const common = useT('common');
+  const canCreate = session.data?.permissions.includes('hse.esg.configure_factors');
+  const canApprove = session.data?.permissions.includes('hse.esg.approve');
+  const valid = f.factor !== '' && Number(f.factor) >= 0 && Number(f.factor) <= 1e6 &&
+    f.unit.trim() && f.source.trim().length >= 3 && f.effectiveFrom;
+  const rowActions = row => ['activate', 'retire'].filter(action => row.can?.[action]).map(action => ({
+    label: t(`esg.${action}`), disabled: busy,
+    onSelect: () => run(() => submit(`/esg/factors/${row.id}/${action}`, {}), t(`esg.${action}d`)),
+  }));
   return (
     <section aria-labelledby="fc-h" data-testid="hse-factors"><PageHeader id="fc-h" title={t('esg.factors')} subtitle={t('esg.factorIntro')} /><ErrorLine error={error} id="hse-factor-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-factor-note">{note}</p>}
-      <details className="mdm-panel no-print" data-testid="hse-factor-form"><summary>{t('esg.newFactor')}</summary><div className="form-grid"><Field label={t('esg.metric')} name="metric" error={error}><select value={f.metric} onChange={(e) => setF({ ...f, metric: e.target.value })} style={big} data-testid="hse-factor-metric">{['ELECTRICITY', 'FUEL_DIESEL', 'WATER', 'CEMENT', 'STEEL'].map((m) => <option key={m} value={m}>{t(`esgm.${m}`)}</option>)}</select></Field>
-        <Field label={t('esg.scope')} name="scope" error={error}><select value={f.scope} onChange={(e) => setF({ ...f, scope: Number(e.target.value) })} style={big}>{[1, 2, 3].map((s) => <option key={s} value={s}>{s}</option>)}</select></Field><Field label={t('esg.factor')} name="factor" error={error}><input type="number" min="0" step="any" value={f.factor} onChange={(e) => setF({ ...f, factor: e.target.value })} style={big} data-testid="hse-factor-value" /></Field>
-        <Field label={t('esg.unit')} name="unit" error={error}><input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder={t('esgPages.kgco2eKwh')} style={big} data-testid="hse-factor-unit" /></Field><Field label={t('esg.source')} name="source" error={error}><input value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} style={big} data-testid="hse-factor-source" /></Field><Field label={t('esg.effectiveFrom')} name="effectiveFrom" error={error}><input type="date" value={f.effectiveFrom} onChange={(e) => setF({ ...f, effectiveFrom: e.target.value })} style={big} /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || f.factor === '' || !f.unit || f.source.length < 3} onClick={() => run(() => hse.make('/esg/factors', { ...f, factor: Number(f.factor) }), t('esg.factorSaved'))} data-testid="hse-factor-save">{t('save')}</button></div></details>
-      <ListReport listCode="hse.esg_factors" endpoint="/hse/esg/factors" exportEndpoint="/ui/lists/hse.esg_factors/export" title={t('esg.factors')} session={session.data} cardFields={['metric', 'factor', 'version', 'status']} statusKey="status" rowActions={(r) => [...act('activate')(r), ...act('retire')(r)]} empty={{ title: t('esg.factorEmptyTitle'), text: t('esg.factorEmptyBody') }} />
+      {busy && <p role="status">{common('working')}</p>}
+      {canCreate && <details className="mdm-panel no-print" data-testid="hse-factor-form"><summary>{t('esg.newFactor')}</summary><div className="form-grid"><Field label={t('esg.metric')} name="metric" error={error}><select value={f.metric} onChange={(e) => setF({ ...f, metric: e.target.value })} style={big} data-testid="hse-factor-metric">{['ELECTRICITY', 'FUEL_DIESEL', 'WATER', 'CEMENT', 'STEEL'].map((m) => <option key={m} value={m}>{t(`esgm.${m}`)}</option>)}</select></Field>
+        <Field label={t('esg.scope')} name="scope" error={error}><select value={f.scope} onChange={(e) => setF({ ...f, scope: Number(e.target.value) })} style={big}>{[1, 2, 3].map((s) => <option key={s} value={s}>{s}</option>)}</select></Field><Field label={t('esg.factor')} name="factor" error={error}><input type="number" min="0" max="1000000" step="any" value={f.factor} onChange={(e) => setF({ ...f, factor: e.target.value })} style={big} data-testid="hse-factor-value" /></Field>
+        <Field label={t('esg.unit')} name="unit" error={error}><input maxLength={30} value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder={t('esgPages.kgco2eKwh')} style={big} data-testid="hse-factor-unit" /></Field><Field label={t('esg.source')} name="source" error={error}><input maxLength={200} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} style={big} data-testid="hse-factor-source" /></Field><Field label={t('esg.effectiveFrom')} name="effectiveFrom" error={error}><input type="date" value={f.effectiveFrom} onChange={(e) => setF({ ...f, effectiveFrom: e.target.value })} style={big} /></Field></div>
+        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !valid} onClick={() => run(() => submit('/esg/factors', { ...f, factor: Number(f.factor) }), t('esg.factorSaved'))} data-testid="hse-factor-save">{t('save')}</button></div></details>}
+      <ListReport address clampPage selectList={factorRows} listCode="hse.esg_factors" endpoint="/hse/esg/factors" exportEndpoint="/ui/lists/hse.esg_factors/export" title={t('esg.factors')} session={session.data} cardFields={['metric', 'factor', 'version', 'status']} statusKey="status" rowActions={canApprove ? rowActions : undefined} empty={{ title: t('esg.factorEmptyTitle'), text: t('esg.factorEmptyBody') }} />
     </section>
   );
 }
