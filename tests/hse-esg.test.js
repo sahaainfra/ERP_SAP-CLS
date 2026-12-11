@@ -69,3 +69,21 @@ test('FR-03 FR-05 consents have an expiry that is watched; the dashboard and the
   for (const [who, path, want] of [[U.hsee, '/esg/dashboard', 200], [U.pm, '/esg/consents', 200], [U.dir, '/esg/factors', 200], [U.aud, '/esg/carbon', 200], [U.se, '/esg/waste', 200], [U.prm, '/esg/dashboard', 403], [U.xcli, '/esg/waste', 403], [U.sk, '/esg/readings', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1905'").run(); assert.equal((await r.call(U.hsee, 'GET', '/esg/dashboard')).status, 404);
 });
+
+test('P565–P567 reconcile displayed units, matching rows and atomic monthly entry', async () => {
+  const r = await ready(opened);
+  const base = { projectId: r.A, siteId: r.site };
+  const readings = { ...base, readingDate: today, readings: [{ metric: 'WATER', value: 12.345 }, { metric: 'NOPE', value: 7 }] };
+  assert.equal((await r.call(U.hsee, 'POST', '/esg/readings/bulk', readings)).status, 400);
+  assert.equal((await r.call(U.hsee, 'GET', '/esg/readings')).json.meta.total, 0);
+  await r.call(U.hsee, 'POST', '/esg/readings/bulk', { ...readings, readings: readings.readings.slice(0, 1) });
+  await r.call(U.hsee, 'POST', '/esg/waste', { ...base, wasteDate: today, category: 'CONCRETE', disposalMethod: 'REUSED', qtyKg: 4.567 });
+  const reading = await r.call(U.hsee, 'GET', '/esg/readings?filter[value]=12.345');
+  assert.equal(reading.json.meta.total, 1);
+  const waste = await r.call(U.hsee, 'GET', '/esg/waste?filter[qty]=4.567');
+  assert.equal(waste.json.meta.total, 1);
+  assert.equal(waste.json.data[0].site, reading.json.data[0].site);
+  const dashboard = (await r.call(U.hsee, 'GET', '/esg/dashboard?projectId=' + r.A)).json.data;
+  assert.equal(dashboard.waterKl, Number(reading.json.data[0].value));
+  assert.equal(dashboard.waste.totalKg, Number(waste.json.data[0].qty));
+});

@@ -1,0 +1,8 @@
+:is([data-testid="hse-esg-dashboard"], [data-testid="hse-esg-entry"], [data-testid="hse-waste"]) :is(a, button, summary, select, input:not([type="checkbox"])) { min-block-size: 44px; }
+:is([data-testid="hse-esg-dashboard"], [data-testid="hse-esg-entry"], [data-testid="hse-waste"]) a { display: inline-flex; align-items: center; }
+@media (max-width: 600px) {
+  [data-testid="hse-esg-dashboard"] { display: flex; flex-direction: column; }
+  [data-testid="hse-esg-dashboard"] > :first-child,
+  [data-testid="hse-esg-dashboard"] > div:has(> [data-testid="hse-esg-t-elec"]) { order: -1; }
+  [data-testid="hse-esg-dashboard"] > * { min-inline-size: 0; }
+}
