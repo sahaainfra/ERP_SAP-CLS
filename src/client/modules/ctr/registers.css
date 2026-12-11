@@ -7,14 +7,13 @@
 .ctr-register > .actions-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--erp-space-1, 0.25rem); }
 .ctr-workspace label:has(> input[type='checkbox']) { display: inline-flex; align-items: center; gap: var(--erp-space-2, 0.5rem); }
 /* a tick box is a full touch target where people touch the screen; a mouse keeps the compact table */
-@media (pointer: coarse), (max-width: 767px) {
+@media (pointer: coarse), (max-width: 47.9375rem) {
   .ctr-register :is(.lr-card, .lr-sel) > input[type='checkbox'],
   .ctr-workspace input[type='checkbox'] { min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
 }
-@media (max-width: 767px) {
+@media (max-width: 47.9375rem) {
   .ctr-register .lr-menu[open] { flex-basis: 100%; }
   .ctr-register .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
 }
 /* P600–P609: the daily strength table is a labelled scroll region of its own on a phone, so the committed manpower stays within reach */
-@media (max-width: 767px) { .ctr-workspace .ctr-days { max-block-size: 60vh; overflow-y: auto; } }
-.ctr-workspace .ctr-days:focus-visible { outline: 2px solid var(--erp-color-focus, currentColor); outline-offset: 2px; }
+@media (max-width: 47.9375rem) { .ctr-workspace .ctr-days { max-block-size: 60vh; overflow-y: auto; } }
