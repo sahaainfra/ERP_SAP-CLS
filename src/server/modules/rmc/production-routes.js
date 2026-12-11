@@ -32,7 +32,7 @@ export function productionRoutes(r, svc, { ok, pid, file, idempotent, idempotent
   r.get('/batches/:id', (req, res) => ok(res, batches.get(req.actor, pid(req))));
   r.post('/batches/:id/cancel', idempotent, (req, res) => ok(res, batches.cancel(req.actor, pid(req), v.parseReason(req.body))));
   r.get('/delivery-tickets/options', (req, res) => ok(res, tickets.options(req.actor)));
-  r.get('/delivery-tickets/export', (req, res) => file(res, tickets.exportCsv(req.actor)));
+  r.get('/delivery-tickets/export', (req, res) => file(res, tickets.exportCsv(req.actor, req.query)));
   r.get('/delivery-tickets/by-code', (req, res) => ok(res, tickets.byCode(req.actor, v.parseCodeQ(q(req)).code)));
   r.post('/delivery-tickets/import', idempotentRequired, (req, res) => ok(res, tickets.importRows(req.actor, { rows: Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 500) : [] }), 201));
   r.get('/delivery-tickets', (req, res) => res.json(tickets.list(req.actor, q(req))));
