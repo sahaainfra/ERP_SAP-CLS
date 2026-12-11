@@ -103,3 +103,40 @@ test('P578 camp setup scopes site choices, list values and asset editing', async
   const filtered = await r.call(U.hrm, 'GET', '/camps?filter[site]=SOUTH-SITE');
   assert.deepEqual(filtered.json.data.map(row => [row.code, row.site]), [['SOUTH', 'SOUTH-SITE']]);
 });
+
+test('P579 scopes allocation rows and actions to the camp project', async () => {
+  const r = await ready(opened);
+  const a = await camp(r, { code: 'NORTH' });
+  const outside = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'SOUTH', name: 'South site' });
+  const b = await camp(r, { code: 'SOUTH', projectId: r.B, siteId: outside });
+  const allocations = hseOf(r.d).svc.allocations;
+  const ids = [];
+  for (const c of [a, b]) {
+    const space = await room(r, c);
+    const w = workerOf(r, 'Resident ' + c.code);
+    const result = await r.call(U.hrm, 'POST', '/allocations', { campId: c.id, roomId: space.id, bedNo: 1, badge: w.badge });
+    assert.equal(result.status, 201);
+    ids.push(result.json.data.id);
+  }
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'bed-lead', display_name: 'Supervisor', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(user, 'PROJECT', JSON.stringify([r.A]), 'WSUP');
+  grant.run(user, 'COMPANY', '[]', 'SECSUP');
+  authz.invalidate();
+  const actor = { companyId: 1, userId: user, user: 'bed-lead', roles: [] };
+  const list = allocations.list(actor, {});
+  assert.equal(list.meta.total, 1);
+  assert.deepEqual(list.data.map(row => [row.id, row.camp, row.person, row.bed, row.from]), [[ids[0], a.name, 'Resident NORTH', 1, today]]);
+  assert.throws(() => allocations.board(actor, { campId: b.id }), /permission/);
+  assert.throws(() => allocations.checkIn(actor, ids[1]), /permission/);
+  assert.throws(() => allocations.cancel(actor, ids[1], { reason: 'Cancelled' }), /permission/);
+  grant.run(user, 'COMPANY', '[]', 'PD');
+  authz.invalidate();
+  assert.equal(allocations.list(actor, {}).meta.total, 2);
+  assert.deepEqual(allocations.board(actor, { campId: b.id }).can, { create: false, edit: false, cancel: false });
+  assert.throws(() => allocations.checkIn(actor, ids[1]), /permission/);
+  assert.throws(() => allocations.cancel(actor, ids[1], { reason: 'Cancelled' }), /permission/);
+  assert.equal(allocations.checkIn(actor, ids[0]).state, 'CHECKED_IN');
+});

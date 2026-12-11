@@ -53,3 +53,5 @@
 
 :is([data-testid="hse-camp-list"], [data-testid="hse-camp-form"], [data-testid="hse-camp-setup"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: 44px; }
 :is([data-testid="hse-camp-list"], [data-testid="hse-camp-setup"]) :is(.actions-row a, td a, header a) { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+[data-testid="hse-allocations"] :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: 44px; }

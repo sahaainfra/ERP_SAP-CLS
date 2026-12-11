@@ -18,9 +18,9 @@ const AL = { ALLOCATED: 'IN_REVIEW', CHECKED_IN: 'APPROVED', CHECKED_OUT: 'DRAFT
 const AREAS = ['WATER', 'TOILETS', 'DRAINAGE', 'ELECTRICITY', 'FIRE_SAFETY', 'FIRST_AID', 'CRECHE', 'MESS', 'GENERAL'];
 
 function useOccupancy() { return useQuery({ queryKey: ['hse', 'camp-occupancy'], queryFn: () => hse.get('/camp-occupancy'), retry: false }); }
-function CampPick({ camps, value, onChange, testid }) {
+function CampPick({ camps, value, onChange, testid, disabled = false }) {
   const t = useT('hse');
-  return <Field label={t('camp.camp')} name="campId" error={null}><select value={value} onChange={(e) => onChange(e.target.value)} style={big} data-testid={testid}><option value="">—</option>{camps.map((c) => <option key={c.campId} value={c.campId}>{c.code} {c.name}</option>)}</select></Field>;
+  return <Field label={t('camp.camp')} name="campId" error={null}><select disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} style={big} data-testid={testid}><option value="">—</option>{camps.map((c) => <option key={c.campId} value={c.campId}>{c.code} {c.name}</option>)}</select></Field>;
 }
 
 export function CampOccupancyPage() {
@@ -142,27 +142,37 @@ function Muster({ id }) {
 }
 
 export function AllocationsPage() {
-  const t = useT('hse'); usePageTitle(t('al.title')); const session = useSession(); const { error, run, busy, note } = useRunner(); const oq = useOccupancy(); const [campId, setCampId] = useState(''); const [pick, setPick] = useState(null); const [badge, setBadge] = useState('');
+  const t = useT('hse'); usePageTitle(t('al.title')); const session = useSession(); const { error, run, busy, note } = useRunner(); const oq = useOccupancy(); const [campId, setCampId] = useState(() => new URLSearchParams(window.location.search).get('campId') ?? ''); const [pick, setPick] = useState(null); const [badge, setBadge] = useState('');
+  const submit = useRetryablePost();
+  const common = useT('common');
+  function chooseCamp(value) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('campId', value); else url.searchParams.delete('campId');
+    window.history.replaceState(window.history.state, '', url);
+    setCampId(value);
+    setPick(null);
+    setBadge('');
+  }
   const bq = useQuery({ queryKey: ['hse', 'alloc-board', campId], queryFn: () => hse.get(`/allocations/board${qs({ campId })}`), enabled: Boolean(campId), retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('al.title')} permission="hse.camp.view" />; if (oq.isPending) return <Skeleton label={t('al.title')} rows={3} />;
-  const give = async (e) => { e.preventDefault(); const r = await run(() => hse.post('/allocations', { campId: Number(campId), roomId: pick.roomId, bedNo: pick.bedNo, badge }), t('al.given')); if (r) { setPick(null); setBadge(''); } };
-  const act = (b, what, done) => run(() => hse.post(`/allocations/${b.allocationId}/${what}`), done);
+  if (oq.error?.status === 403) return <NoPermission what={t('al.title')} permission="hse.camp.view" />; if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />; if (oq.isPending) return <Skeleton label={t('al.title')} rows={3} />;
+  const give = async (e) => { e.preventDefault(); const r = await run(() => submit('/allocations', { campId: Number(campId), roomId: pick.roomId, bedNo: pick.bedNo, badge: badge.trim() }), t('al.given')); if (r) { setPick(null); setBadge(''); } };
+  const act = (b, what, done) => run(() => submit(`/allocations/${b.allocationId}/${what}`, {}), done);
   return (
-    <section aria-labelledby="al-h" data-testid="hse-allocations"><PageHeader id="al-h" title={t('al.title')} subtitle={t('al.intro')} /><ErrorLine error={error} id="hse-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-note">{note}</p>}
-      <div className="form-grid no-print"><CampPick camps={oq.data?.camps ?? []} value={campId} onChange={(v) => { setCampId(v); setPick(null); }} testid="hse-al-camp" /></div>
+    <section aria-labelledby="al-h" data-testid="hse-allocations"><PageHeader id="al-h" title={t('al.title')} subtitle={t('al.intro')} />{busy && <p role="status">{common('working')}</p>}<ErrorLine error={error} id="hse-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-note">{note}</p>}
+      <div className="form-grid no-print"><CampPick camps={oq.data.camps.filter(c => c.canViewAllocations)} value={campId} onChange={chooseCamp} disabled={busy} testid="hse-al-camp" /></div>
       {!campId ? <div className="empty-state"><h2>{t('al.chooseCamp')}</h2></div> : bq.isPending ? <Skeleton label={t('al.title')} rows={3} /> : bq.isError ? <ErrorState error={bq.error} onRetry={bq.refetch} /> : (
-        <div data-testid="hse-al-board">{bq.data.rooms.map((m) => (
+        <div data-testid="hse-al-board">{bq.data.rooms.length === 0 && <p>{t('al.noRooms')}</p>}{bq.data.rooms.map((m) => (
           <div key={m.id} className="mdm-panel" data-testid="hse-al-room"><h2>{m.block}-{m.roomNo} <small>{t(`camp.rt.${m.type}`)}</small></h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{m.beds.map((b) => (
               <div key={b.bedNo} className="mdm-panel" data-testid="hse-al-bed" data-state={b.state} style={{ minWidth: 150 }}>
                 <strong>{t('camp.bed')} {b.bedNo}</strong>
-                {b.state === 'FREE' ? (m.status === 'ACTIVE' ? <div><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => setPick({ roomId: m.id, bedNo: b.bedNo, label: `${m.block}-${m.roomNo} / ${b.bedNo}` })} data-testid="hse-al-free">{t('al.free')}</button></div> : <div className="muted">{t('camp.closed')}</div>) : (
+                {b.state === 'FREE' ? (m.status === 'ACTIVE' && bq.data.can.create ? <div><button disabled={busy} type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} onClick={() => setPick({ roomId: m.id, bedNo: b.bedNo, label: `${m.block}-${m.roomNo} / ${b.bedNo}` })} data-testid="hse-al-free">{t('al.free')}</button></div> : <div className="muted">{t(m.status === 'ACTIVE' ? 'camp.free' : 'camp.closed')}</div>) : (
                   <div><div>{b.person} <span className="muted">{b.code}</span></div><StatusBadge status={AL[b.state]} label={t(`al.st.${b.state}`)} />
-                    <div className="actions-row">{b.state === 'ALLOCATED' && <><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => act(b, 'check-in', t('al.checkedIn'))} data-testid="hse-al-checkin">{t('al.checkIn')}</button><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) run(() => hse.post(`/allocations/${b.allocationId}/cancel`, { reason: r }), t('al.cancelled')); }}>{t('cancel')}</button></>}{b.state === 'CHECKED_IN' && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => act(b, 'check-out', t('al.checkedOut'))} data-testid="hse-al-checkout">{t('al.checkOut')}</button>}</div></div>)}
+                    <div className="actions-row">{b.state === 'ALLOCATED' && bq.data.can.edit && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => act(b, 'check-in', t('al.checkedIn'))} data-testid="hse-al-checkin">{t('al.checkIn')}</button>}{b.state === 'ALLOCATED' && bq.data.can.cancel && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) run(() => submit(`/allocations/${b.allocationId}/cancel`, { reason: r }), t('al.cancelled')); }}>{t('cancel')}</button>}{b.state === 'CHECKED_IN' && bq.data.can.edit && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => act(b, 'check-out', t('al.checkedOut'))} data-testid="hse-al-checkout">{t('al.checkOut')}</button>}</div></div>)}
               </div>))}</div>
           </div>))}</div>)}
-      {pick && <form onSubmit={give} className="mdm-panel no-print" data-testid="hse-al-form"><h2>{t('al.giveBed', { bed: pick.label })}</h2><Field label={t('al.badge')} name="badge" error={error?.fields?.badge}><input value={badge} onChange={(e) => setBadge(e.target.value)} style={big} autoFocus data-testid="hse-al-badge" /></Field><div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !badge.trim()} data-testid="hse-al-give">{t('al.give')}</button><button type="button" className="btn" onClick={() => setPick(null)}>{t('cancel')}</button></div></form>}
-      <ListReport listCode="hse.allocations" endpoint="/hse/allocations" exportEndpoint="/ui/lists/hse.allocations/export" title={t('al.title')} session={session.data} cardFields={['docNo', 'person', 'room', 'state']} statusKey="state" empty={{ title: t('al.emptyTitle'), text: t('al.emptyBody') }} />
+      {pick && <form onSubmit={give} className="mdm-panel no-print" data-testid="hse-al-form"><h2>{t('al.giveBed', { bed: pick.label })}</h2><Field label={t('al.badge')} name="badge" error={error}><input disabled={busy} required value={badge} onChange={(e) => setBadge(e.target.value)} style={big} autoFocus data-testid="hse-al-badge" /></Field><div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !badge.trim()} data-testid="hse-al-give">{t('al.give')}</button><button type="button" className="btn" disabled={busy} onClick={() => { setPick(null); setBadge(''); }}>{t('cancel')}</button></div></form>}
+      <ListReport address clampPage listCode="hse.allocations" endpoint="/hse/allocations" exportEndpoint="/ui/lists/hse.allocations/export" title={t('al.title')} session={session.data} cardFields={['docNo', 'person', 'room', 'state']} statusKey="state" empty={{ title: t('al.emptyTitle'), text: t('al.emptyBody') }} />
     </section>
   );
 }

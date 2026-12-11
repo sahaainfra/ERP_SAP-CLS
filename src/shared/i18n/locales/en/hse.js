@@ -782,6 +782,7 @@ export default {
   "camp.cond.DISPOSED": "Disposed",
   "al.title": "Room and bed allocation",
   "al.intro": "Choose a camp, then a free bed, and scan the worker badge.",
+  "al.noRooms": "This camp has no rooms.",
   "al.chooseCamp": "Choose a camp to see its rooms.",
   "al.free": "Free - give",
   "al.giveBed": "Give bed {bed}",
