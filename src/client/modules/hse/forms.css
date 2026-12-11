@@ -26,3 +26,7 @@
 [data-testid="hse-incident-report"] input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 [data-testid="hse-incident-report"] label:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
 [data-testid="hse-incident-report"] .actions-row span { overflow-wrap: anywhere; }
+
+[data-testid="hse-ppe-issue"] fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+[data-testid="hse-ppe-issue"] :is(a, button, select, input) { min-block-size: var(--erp-target-min); max-inline-size: 100%; }
+[data-testid="hse-ppe-issue"] a { display: inline-flex; align-items: center; }

@@ -169,7 +169,16 @@ export function createSafetyService({ db, base, flags }) {
   const pView = (actor, r) => ({ id: r.id, docNo: r.doc_no, siteId: r.org_site_id, projectId: r.org_project_id, itemId: r.ppe_item_id, item: db.prepare('SELECT name FROM hse_ppe_items WHERE id = ?').get(r.ppe_item_id)?.name, personType: r.person_type, personId: r.person_id, personCode: r.person_code, personName: r.person_name, issueDate: r.issue_date, qty: r.qty, replaceDue: r.replace_due, overdue: r.issue_status === 'ISSUED' && r.replace_due != null && r.replace_due < today(), acknowledged: Boolean(r.acknowledged_at), via: r.via, issueRef: r.issue_ref, replacesId: r.replaces_id, returnedOn: r.returned_on, returnCondition: r.return_condition, state: r.issue_status, stateLabel: PPE_STATE[r.issue_status], can: { return: r.issue_status === 'ISSUED' && may(actor, 'hse.ppe.return', r.org_project_id, r.org_site_id) } });
   const ppe = {
     list(actor, query) { return runList(db, ppeList, parseListRequest(ppeList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.ppe.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => pView(actor, r) }); },
-    options(actor) { gate(actor, 'hse.ppe.give', 'issue PPE'); return { ...optionsBase(actor, 'hse.ppe.give'), items: db.prepare("SELECT id, code, name, replace_days AS replaceDays FROM hse_ppe_items WHERE company_id = ? AND ppe_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY name").all(actor.companyId) }; },
+    options(actor) {
+      const key = 'hse.ppe.give';
+      gate(actor, key, 'issue PPE');
+      const options = optionsBase(actor, key);
+      return {
+        ...options,
+        sites: options.sites.filter(site => may(actor, key, site.projectId, site.id)),
+        items: db.prepare("SELECT id, code, name, replace_days AS replaceDays FROM hse_ppe_items WHERE company_id = ? AND ppe_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY name").all(actor.companyId),
+      };
+    },
     /** FR-03: PPE is issued to a person scanned by badge; the same item issued again replaces the earlier one (a replacement); the replacement date follows the catalogue. */
     issue(actor, b) {
       const s = siteOf(actor, b.siteId, null, 'hse.ppe.give'); const it = db.prepare("SELECT * FROM hse_ppe_items WHERE id = ? AND company_id = ? AND ppe_status = 'ACTIVE' AND deleted_at IS NULL").get(rid(b.ppeItemId), actor.companyId); if (!it) fail([{ field: 'ppeItemId', message: 'Not an active PPE item' }]);

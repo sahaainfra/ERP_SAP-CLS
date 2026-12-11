@@ -1,3 +1,4 @@
+import './forms.css';
 import './register.css';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -131,18 +132,74 @@ export function ObservationsPage() {
   );
 }
 export function PpeIssuePage() {
-  const t = useT('hse'); usePageTitle(t('ppe.title')); const { error, run, busy } = useRunner(); const [siteId, setSiteId] = useState(''); const [itemId, setItemId] = useState(''); const [badge, setBadge] = useState(''); const [done, setDone] = useState([]); const [holds, setHolds] = useState(null);
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('ppe.title'));
+  const { error, run, busy } = useRunner();
+  const [siteId, setSiteId] = useState('');
+  const [itemId, setItemId] = useState('');
+  const [badge, setBadge] = useState('');
+  const [done, setDone] = useState([]);
+  const [lastIssue, setLastIssue] = useState(null);
+  const [retryKey, setRetryKey] = useState(null);
+  const submitting = useRef(false);
+  const summary = useRef(null);
+  useEffect(() => { if (error) summary.current?.focus(); }, [error]);
   const oq = useQuery({ queryKey: ['hse', 'ppe-options'], queryFn: () => hse.get('/ppe/options'), retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('ppe.title')} permission="hse.ppe.give" />; if (oq.isPending) return <Skeleton label={t('ppe.title')} rows={3} />; const o = oq.data;
-  const go = async () => { const r = await run(() => hse.post('/ppe', { siteId: Number(siteId), ppeItemId: Number(itemId), badge })); if (r) { setDone((d) => [r, ...d]); setHolds(await hse.get(`/ppe/person${qs({ badge })}`).catch(() => null)); setBadge(''); } };
+  const holdings = useQuery({
+    queryKey: ['hse', 'ppe-issue-holdings', lastIssue?.id],
+    queryFn: () => hse.get('/ppe/person' + qs({ badge: lastIssue.badge })),
+    enabled: Boolean(lastIssue), retry: false,
+  });
+  if (oq.error?.status === 403) return <NoPermission what={t('ppe.title')} permission="hse.ppe.give" />;
+  if (oq.isPending) return <Skeleton label={t('ppe.title')} rows={3} />;
+  if (!oq.data) return <ErrorState error={oq.error} onRetry={oq.refetch} />;
+  const o = oq.data;
+  const ready = siteId && itemId && badge.trim().length >= 3;
+  async function issue(event) {
+    event.preventDefault();
+    if (!ready || submitting.current) return;
+    submitting.current = true;
+    const key = retryKey ?? globalThis.crypto.randomUUID();
+    try {
+      const record = await run(async () => {
+        try {
+          return await hse.post('/ppe', { siteId: Number(siteId), ppeItemId: Number(itemId), badge: badge.trim() }, key);
+        } catch (failure) {
+          const validationFailed = failure.status === 400 || failure.status === 422;
+          const uncertain = !failure.status || failure.status >= 500 || failure.status === 408 || failure.code === 'REQUEST_IN_PROGRESS';
+          setRetryKey(uncertain || (retryKey && !validationFailed) ? key : null);
+          throw failure;
+        }
+      });
+      if (record) {
+        setDone(previous => [record, ...previous]);
+        setLastIssue({ id: record.id, badge: badge.trim() });
+        setRetryKey(null);
+        setBadge('');
+      }
+    } finally {
+      submitting.current = false;
+    }
+  }
+  const holds = holdings.data;
   return (
-    <section aria-labelledby="ppe-h" data-testid="hse-ppe-issue"><PageHeader id="ppe-h" title={t('ppe.title')} subtitle={<><Link to="/hse/ppe-register">{t('ppe.register')}</Link> · {t('ppe.hint')}</>} /><ErrorLine error={error} id="hse-ppe-error" />
-      <div className="mdm-panel"><div className="form-grid"><Field label={t('site')} name="siteId" error={error}><select value={siteId} onChange={(e) => setSiteId(e.target.value)} style={big} data-testid="hse-ppe-site"><option value="">—</option>{o.sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
-        <Field label={t('ppe.item')} name="ppeItemId" error={error}><select value={itemId} onChange={(e) => setItemId(e.target.value)} style={big} data-testid="hse-ppe-item"><option value="">—</option>{o.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
-        <Field label={t('ind.badge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('safetyPages.lab')} autoComplete="off" style={big} data-testid="hse-ppe-badge" /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !siteId || !itemId || badge.length < 3} onClick={go} data-testid="hse-ppe-go">{t('ppe.issue')}</button></div></div>
+    <section aria-labelledby="ppe-h" data-testid="hse-ppe-issue"><PageHeader id="ppe-h" title={t('ppe.title')} subtitle={<><Link to="/hse/ppe-register">{t('ppe.register')}</Link> · {t('ppe.hint')}</>} />
+      {error && <div ref={summary} tabIndex={-1}><ErrorLine error={error} id="hse-ppe-error" />{retryKey && <p>{t('ppe.retryIssue')}</p>}</div>}
+      <form className="mdm-panel" onSubmit={issue}>
+        <fieldset className="form-grid" aria-label={t('ppe.title')} disabled={busy || Boolean(retryKey)}>
+          <Field label={t('site')} name="siteId" error={error}><select required value={siteId} onChange={e => setSiteId(e.target.value)} style={big} data-testid="hse-ppe-site"><option value="">—</option>{o.sites.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
+          <Field label={t('ppe.item')} name="ppeItemId" error={error}><select required value={itemId} onChange={e => setItemId(e.target.value)} style={big} data-testid="hse-ppe-item"><option value="">—</option>{o.items.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
+          <Field label={t('ind.badge')} name="badge" error={error}><input required maxLength={80} value={badge} onChange={e => setBadge(e.target.value)} placeholder={t('safetyPages.lab')} autoComplete="off" style={big} data-testid="hse-ppe-badge" /></Field>
+        </fieldset>
+        {!o.sites.length && <p role="status">{t('ppe.noSites')}</p>}
+        {!o.items.length && <p role="status">{t('ppe.noItems')}</p>}
+        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} aria-busy={busy} disabled={busy || !ready} data-testid="hse-ppe-go">{busy ? common('working') : retryKey ? common('tryAgain') : t('ppe.issue')}</button></div>
+      </form>
       {done.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="hse-ppe-done"><caption>{t('ppe.issuedNow')}</caption><tbody>{done.map((d) => <tr key={d.id} data-testid="hse-ppe-done-row"><td>{d.docNo}</td><td>{d.personName} ({d.personCode})</td><td>{d.item}</td><td>{d.replacesId ? t('ppe.replacement') : ''}</td><td>{d.replaceDue ? `${t('ppe.replaceBy')} ${fmtDate(d.replaceDue)}` : ''}</td></tr>)}</tbody></table></div>}
-      {holds && <p data-testid="hse-ppe-holds">{t('ppe.holds', { name: holds.person.name, n: holds.issued.length, od: holds.overdue })}</p>}
+      {lastIssue && holdings.isFetching && <p role="status">{common('working')}</p>}
+      {holdings.isError && <ErrorState title={t('ppe.holdingsFailed')} error={holdings.error} onRetry={holdings.refetch} />}
+      {holds && <p role="status" data-testid="hse-ppe-holds">{t('ppe.holds', { name: holds.person.name, n: holds.issued.length, od: holds.overdue })}</p>}
     </section>
   );
 }

@@ -121,3 +121,18 @@ test('observation exports honor selection, severity and sort across page boundar
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1904'").run();
   assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/hse.observations/export?format=xlsx', U.hsee)).status, 404);
 });
+
+test('PPE issue offers only sites where the engineer can issue equipment', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const r = await ready(opened);
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = Number(r.d.prepare("INSERT INTO iam_users (company_id, username, display_name, roles_json) VALUES (1, 'ppe-scope', 'Scoped engineer', '[]')").run().lastInsertRowid);
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,'PROJECT',?,'ACTIVE','test' FROM iam_roles WHERE code = 'HSEE'");
+  grant.run(user, JSON.stringify([r.A]));
+  authz.invalidate();
+  r.d.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name) VALUES (1, ?, 'OUTSIDE', 'Other project site')").run(r.B);
+  const actor = { companyId: 1, user: 'ppe-scope', userId: user, roles: [] };
+  const options = hseOf(r.d).svc.ppe.options(actor);
+  assert.deepEqual(options.sites.map(site => site.id), [r.site]);
+});
