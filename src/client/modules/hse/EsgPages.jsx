@@ -13,6 +13,14 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Part 19.05: the ESG dashboard, the monthly data entry (phone friendly), the waste register, the carbon emissions report, environmental consents and the emission factors (activated by a second person).
 const thisMonth = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 7); const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10); const num = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN'));
+const month = /^\d{4}-(0[1-9]|1[0-2])$/;
+const validPeriod = (from, to) => month.test(from) && month.test(to) && from <= to;
+function changePeriod(key, set, value) {
+  const url = new URL(window.location.href);
+  if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+  window.history.replaceState(window.history.state, '', url);
+  set(value);
+}
 function Period({ from, to, setFrom, setTo }) { const t = useT('hse'); return <div className="form-grid no-print"><Field label={t('cmp.from')} name="from" error={null}><input type="month" value={from} onChange={(e) => setFrom(e.target.value)} style={big} data-testid="hse-esg-from" /></Field><Field label={t('cmp.to')} name="to" error={null}><input type="month" value={to} onChange={(e) => setTo(e.target.value)} style={big} data-testid="hse-esg-to" /></Field></div>; }
 function Tile({ label, value, unit, id, to }) { return <div className="mdm-panel" data-testid={id}><p className="muted" style={{ margin: 0 }}>{label}</p><p style={{ fontSize: '1.6rem', margin: '4px 0' }}><b>{to ? <Link to={to}>{value} {unit}</Link> : <>{value} <small>{unit}</small></>}</b></p></div>; }
 export function EsgDashboardPage() {
@@ -22,15 +30,8 @@ export function EsgDashboardPage() {
   const [to, setTo] = useState(() => params.get('to') ?? thisMonth());
   const [projectId, setProjectId] = useState(() => params.get('projectId') ?? '');
   const session = useSession();
-  const change = (key, set, value) => {
-    const url = new URL(window.location.href);
-    if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
-    window.history.replaceState(window.history.state, '', url);
-    set(value);
-  };
   const canRecord = session.data?.permissions.includes('hse.esg.record');
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/;
-  const valid = month.test(from) && month.test(to) && from <= to;
+  const valid = validPeriod(from, to);
   const q = useQuery({ queryKey: ['hse', 'esg-dashboard', from, to, projectId], queryFn: () => hse.get(`/esg/dashboard${qs({ from, to, projectId })}`), enabled: valid, placeholderData: previous => previous, retry: false });
   if (q.error?.status === 403) return <NoPermission what={t('esg.dashboard')} permission="hse.esg.view" />;
   const d = q.data;
@@ -43,8 +44,8 @@ export function EsgDashboardPage() {
     return path + qs({ 'filter[date][between]': from + '-01,' + last, 'filter[project]': project?.code, 'filter[metric]': metric });
   };
   return (
-    <section aria-labelledby="esg-h" data-testid="hse-esg-dashboard"><PageHeader id="esg-h" title={t('esg.dashboard')} subtitle={<>{t('esg.intro')} {canRecord && <><Link to={registerAvailable ? register('/hse/esg-entry') : '/hse/esg-entry'}>{t('esg.entry')}</Link> · </>} <Link to={ready ? carbonPath : '/hse/carbon'}>{t('esg.carbon')}</Link> · <Link to={registerAvailable ? register('/hse/waste') : '/hse/waste'}>{t('esg.waste')}</Link></>} /><Period from={from} to={to} setFrom={value => change('from', setFrom, value)} setTo={value => change('to', setTo, value)} />
-      <Field label={t('project')} name="projectId"><select value={projectId} onChange={e => change('projectId', setProjectId, e.target.value)} data-testid="hse-esg-project"><option value="">{t('cmp.all')}</option>{d?.projects.map(p => <option key={p.id} value={p.id}>{p.code}</option>)}{projectId && !project && <option value={projectId}>{projectId}</option>}</select></Field>
+    <section aria-labelledby="esg-h" data-testid="hse-esg-dashboard"><PageHeader id="esg-h" title={t('esg.dashboard')} subtitle={<>{t('esg.intro')} {canRecord && <><Link to={registerAvailable ? register('/hse/esg-entry') : '/hse/esg-entry'}>{t('esg.entry')}</Link> · </>} <Link to={ready ? carbonPath : '/hse/carbon'}>{t('esg.carbon')}</Link> · <Link to={registerAvailable ? register('/hse/waste') : '/hse/waste'}>{t('esg.waste')}</Link></>} /><Period from={from} to={to} setFrom={value => changePeriod('from', setFrom, value)} setTo={value => changePeriod('to', setTo, value)} />
+      <Field label={t('project')} name="projectId"><select value={projectId} onChange={e => changePeriod('projectId', setProjectId, e.target.value)} data-testid="hse-esg-project"><option value="">{t('cmp.all')}</option>{d?.projects.map(p => <option key={p.id} value={p.id}>{p.code}</option>)}{projectId && !project && <option value={projectId}>{projectId}</option>}</select></Field>
       {!valid ? <p role="alert">{t('cmp.dateOrder')}</p> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : !ready ? <Skeleton label={t('esg.dashboard')} rows={4} /> : <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
         <Tile id="hse-esg-t-elec" to={canRecord && registerAvailable ? register('/hse/esg-entry', 'ELECTRICITY') : undefined} label={t('esg.electricity')} value={num(d.electricityKwh)} unit="kWh" /><Tile id="hse-esg-t-diesel" to={canRecord && registerAvailable ? register('/hse/esg-entry', 'FUEL_DIESEL') : undefined} label={t('esg.diesel')} value={num(d.dieselLitres)} unit="L" /><Tile id="hse-esg-t-water" to={canRecord && registerAvailable ? register('/hse/esg-entry', 'WATER') : undefined} label={t('esg.water')} value={num(d.waterKl)} unit="kL" />
@@ -105,31 +106,69 @@ export function WastePage() {
     </section>
   );
 }
+function CarbonDownloads({ query }) {
+  const t = useT('hse');
+  const common = useT('common');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function download(format) {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const endpoint = format === 'csv' ? 'export' : 'pdf';
+      await hse.exportFile(`/esg/carbon/${endpoint}${query}`, `carbon.${format}`);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <div className="actions-row no-print">
+    <button type="button" className="btn" disabled={busy} onClick={() => download('csv')} data-testid="hse-carbon-csv">{t('export')}</button>
+    <button type="button" className="btn" disabled={busy} onClick={() => download('pdf')} data-testid="hse-carbon-pdf">{t('print')}</button>
+    {busy && <span role="status">{common('working')}</span>}
+    {failed && <span role="alert">{t('exportFailed')}</span>}
+  </div>;
+}
 export function CarbonPage() {
   const search = new URLSearchParams(window.location.search);
-  const projectId = search.get('projectId') ?? '';
-  const t = useT('hse'); usePageTitle(t('esg.carbon')); const [from, setFrom] = useState(() => search.get('from') ?? `${thisMonth().slice(0, 4)}-01`); const [to, setTo] = useState(() => search.get('to') ?? thisMonth());
-  const q = useQuery({ queryKey: ['hse', 'esg-carbon', from, to, projectId], queryFn: () => hse.get(`/esg/carbon${qs({ from, to, projectId })}`), retry: false });
-  if (q.error?.status === 403) return <NoPermission what={t('esg.carbon')} permission="hse.esg.view" />; if (q.isPending) return <Skeleton label={t('esg.carbon')} rows={4} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />; const d = q.data;
+  const t = useT('hse');
+  usePageTitle(t('esg.carbon'));
+  const session = useSession();
+  const [from, setFrom] = useState(() => search.get('from') ?? `${thisMonth().slice(0, 4)}-01`);
+  const [to, setTo] = useState(() => search.get('to') ?? thisMonth());
+  const valid = validPeriod(from, to);
+  const query = qs({ from, to, projectId: search.get('projectId'), siteId: search.get('siteId') });
+  const q = useQuery({ queryKey: ['hse', 'esg-carbon', query], queryFn: () => hse.get('/esg/carbon' + query), enabled: valid, retry: false });
+  if (q.error?.status === 403) return <NoPermission what={t('esg.carbon')} permission="hse.esg.view" />;
+  const d = q.data;
   return (
-    <section aria-labelledby="cb-h" data-testid="hse-carbon"><PageHeader id="cb-h" title={t('esg.carbon')} subtitle={t('esg.carbonIntro')} /><Period from={from} to={to} setFrom={setFrom} setTo={setTo} />
-      <div className="actions-row no-print"><button type="button" className="btn" onClick={() => hse.exportFile(`/esg/carbon/export${qs({ from, to, projectId })}`, 'carbon.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="hse-carbon-csv">{t('export')}</button><button type="button" className="btn" onClick={() => hse.exportFile(`/esg/carbon/pdf${qs({ from, to, projectId })}`, 'carbon.pdf').catch(() => globalThis.alert?.(t('exportFailed')))}>{t('print')}</button></div>
+    <section aria-labelledby="cb-h" data-testid="hse-carbon"><PageHeader id="cb-h" title={t('esg.carbon')} subtitle={t('esg.carbonIntro')} />
+      <Period from={from} to={to} setFrom={value => changePeriod('from', setFrom, value)} setTo={value => changePeriod('to', setTo, value)} />
+      {!valid ? <p role="alert">{t('cmp.dateOrder')}</p> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('esg.carbon')} rows={4} /> : <>
+      {session.data?.permissions.includes('hse.esg.export') && <CarbonDownloads key={query} query={query} />}
       <p data-testid="hse-carbon-total">{t('esg.totalLine', { t: d.totalTonnes, s1: d.byScope[0].tonnes, s2: d.byScope[1].tonnes, s3: d.byScope[2].tonnes })}</p>{d.missingFactors.length > 0 && <p className="field-error" role="alert">{t('esg.missingFactors', { m: d.missingFactors.join(', ') })}</p>}
-      {d.lines.length === 0 ? <div className="empty-state" data-testid="hse-carbon-empty"><h2>{t('esg.emptyTitle')}</h2><p>{t('esg.emptyBody')}</p></div> : <div className="table-scroll"><table className="data-table" data-testid="hse-carbon-table"><thead><tr><th>{t('esg.metric')}</th><th>{t('esg.month')}</th><th>{t('esg.activity')}</th><th>{t('esg.scope')}</th><th>{t('esg.factor')}</th><th>{t('esgPages.kgCo2e')}</th></tr></thead><tbody>{d.lines.map((l, i) => <tr key={i} data-testid="hse-carbon-row"><td>{l.label}</td><td>{l.period}</td><td>{num(l.activity)} {l.uom}</td><td>{l.scope}</td><td>{l.factor == null ? <StatusBadge status="REJECTED" label={t('esg.noFactor')} /> : `${l.factor} (v${l.factorVersion})`}</td><td>{num(l.kgCo2e)}</td></tr>)}</tbody></table></div>}
+      {d.lines.length === 0 ? <div className="empty-state" data-testid="hse-carbon-empty"><h2>{t('esg.emptyTitle')}</h2><p>{t('esg.emptyBody')}</p></div> : <div className="table-scroll" role="region" aria-label={t('esg.carbon')} tabIndex={0}><table className="data-table" data-testid="hse-carbon-table"><thead><tr><th>{t('esg.metric')}</th><th>{t('esg.month')}</th><th>{t('esg.activity')}</th><th>{t('esg.scope')}</th><th>{t('esg.factor')}</th><th>{t('esgPages.kgCo2e')}</th></tr></thead><tbody>{d.lines.map((l, i) => <tr key={i} data-testid="hse-carbon-row"><td>{l.label}</td><td>{l.period}</td><td>{num(l.activity)} {l.uom}</td><td>{l.scope}</td><td>{l.factor == null ? <StatusBadge status="REJECTED" label={t('esg.noFactor')} /> : `${l.factor} (v${l.factorVersion})`}</td><td>{num(l.kgCo2e)}</td></tr>)}</tbody></table></div>}
+      </>}
     </section>
   );
 }
 export function ConsentsPage() {
   const t = useT('hse'); usePageTitle(t('esg.consents')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ permitType: 'CTE', permitNo: '', authority: '', validFrom: today(), validUntil: '' });
-  const oq = useQuery({ queryKey: ['hse', 'esg-options'], queryFn: () => hse.get('/esg/readings/options'), retry: false });
+  const create = useRegisterCreate();
+  const canRecord = session.data?.permissions.includes('hse.esg.record');
+  const datesReversed = f.validFrom && f.validUntil && f.validUntil < f.validFrom;
+  const oq = useQuery({ enabled: Boolean(canRecord), queryKey: ['hse', 'esg-options'], queryFn: () => hse.get('/esg/readings/options'), retry: false });
   return (
     <section aria-labelledby="cn-h" data-testid="hse-consents"><PageHeader id="cn-h" title={t('esg.consents')} subtitle={t('esg.consentIntro')} />
-      {oq.data && <details className="mdm-panel no-print" data-testid="hse-consent-form"><summary>{t('esg.newConsent')}</summary><ErrorLine error={error} id="hse-consent-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-consent-note">{note}</p>}
+      {canRecord && oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+      {canRecord && oq.data && <details className="mdm-panel no-print" data-testid="hse-consent-form"><summary>{t('esg.newConsent')}</summary><ErrorLine error={error} id="hse-consent-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-consent-note">{note}</p>}
         <div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} siteOptional /><Field label={t('esg.consentType')} name="permitType" error={error}><select value={f.permitType} onChange={(e) => setF({ ...f, permitType: e.target.value })} style={big}>{['CTE', 'CTO', 'HAZARDOUS_WASTE', 'GROUNDWATER', 'OTHER'].map((x) => <option key={x} value={x}>{t(`cons.${x}`)}</option>)}</select></Field>
           <Field label={t('esg.number')} name="permitNo" error={error}><input value={f.permitNo} onChange={(e) => setF({ ...f, permitNo: e.target.value })} style={big} data-testid="hse-consent-no" /></Field><Field label={t('esg.authority')} name="authority" error={error}><input value={f.authority} onChange={(e) => setF({ ...f, authority: e.target.value })} style={big} data-testid="hse-consent-authority" /></Field>
-          <Field label={t('esg.validFrom')} name="validFrom" error={error}><input type="date" value={f.validFrom} onChange={(e) => setF({ ...f, validFrom: e.target.value })} style={big} /></Field><Field label={t('esg.validUntil')} name="validUntil" error={error}><input type="date" value={f.validUntil} onChange={(e) => setF({ ...f, validUntil: e.target.value })} style={big} data-testid="hse-consent-until" /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.projectId || !f.permitNo || !f.authority || !f.validUntil} onClick={() => run(() => hse.make('/esg/consents', { projectId: Number(v.projectId), siteId: v.siteId ? Number(v.siteId) : null, permitType: f.permitType, permitNo: f.permitNo, authority: f.authority, validFrom: f.validFrom, validUntil: f.validUntil }), t('esg.consentSaved'))} data-testid="hse-consent-save">{t('save')}</button></div></details>}
-      <ListReport listCode="hse.esg_consents" endpoint="/hse/esg/consents" exportEndpoint="/ui/lists/hse.esg_consents/export" title={t('esg.consents')} session={session.data} cardFields={['type', 'number', 'validUntil', 'status']} dateKey="validUntil" empty={{ title: t('esg.consentEmptyTitle'), text: t('esg.consentEmptyBody') }} />
+          <Field label={t('esg.validFrom')} name="validFrom" error={error}><input type="date" value={f.validFrom} onChange={(e) => setF({ ...f, validFrom: e.target.value })} style={big} /></Field><Field label={t('esg.validUntil')} name="validUntil" error={error}><input type="date" min={f.validFrom} value={f.validUntil} onChange={(e) => setF({ ...f, validUntil: e.target.value })} style={big} data-testid="hse-consent-until" /></Field></div>
+        {datesReversed && <p className="field-error" role="alert">{t('cmp.dateOrder')}</p>}
+        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.projectId || !f.permitNo.trim() || !f.authority.trim() || !f.validFrom || !f.validUntil || datesReversed} onClick={() => run(() => create('/esg/consents', { projectId: Number(v.projectId), siteId: v.siteId ? Number(v.siteId) : null, permitType: f.permitType, permitNo: f.permitNo, authority: f.authority, validFrom: f.validFrom, validUntil: f.validUntil }), t('esg.consentSaved'))} data-testid="hse-consent-save">{t('save')}</button></div></details>}
+      <ListReport address listCode="hse.esg_consents" endpoint="/hse/esg/consents" exportEndpoint="/ui/lists/hse.esg_consents/export" title={t('esg.consents')} session={session.data} cardFields={['type', 'number', 'validUntil', 'status']} dateKey="validUntil" empty={{ title: t('esg.consentEmptyTitle'), text: t('esg.consentEmptyBody') }} />
     </section>
   );
 }
