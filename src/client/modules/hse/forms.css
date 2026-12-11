@@ -12,12 +12,12 @@
   max-inline-size: 100%;
 }
 
-[data-testid="hse-permit-types"] :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link),
-[data-testid="hse-permit-type-detail"] a { min-block-size: var(--erp-target-min); }
-[data-testid="hse-permit-types"] td a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
-[data-testid="hse-permit-types"] .lr-menu[open] { flex-basis: 100%; }
-[data-testid="hse-permit-types"] .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
-[data-testid="hse-pt-form"] form > fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+:is([data-testid="hse-permit-types"], [data-testid="hse-equipment"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link),
+:is([data-testid="hse-permit-type-detail"], [data-testid="hse-equipment-detail"]) a { min-block-size: var(--erp-target-min); }
+:is([data-testid="hse-permit-types"], [data-testid="hse-equipment"]) td a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
+:is([data-testid="hse-permit-types"], [data-testid="hse-equipment"]) .lr-menu[open] { flex-basis: 100%; }
+:is([data-testid="hse-permit-types"], [data-testid="hse-equipment"]) .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
+:is([data-testid="hse-pt-form"], [data-testid="hse-eq-form"]) form > fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 
 [data-testid="hse-incident-report"] fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 [data-testid="hse-incident-report"] :is(button, select, input, textarea, .btn, a) { min-block-size: 44px; max-inline-size: 100%; }

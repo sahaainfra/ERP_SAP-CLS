@@ -162,10 +162,22 @@ export function createSafetyService({ db, base, flags }) {
   };
 
   // ---- safety equipment -----------------------------------------------------------------------------------------------------------------------------------------------------
-  const eRow = (actor, id, key = 'hse.equipment.view') => { const r = db.prepare('SELECT * FROM hse_equipment_register WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!r || !may(actor, 'hse.equipment.view', r.org_project_id, r.org_site_id)) throw notFound('That equipment does not exist.'); if (key !== 'hse.equipment.view' && !may(actor, key, r.org_project_id, r.org_site_id)) throw forbidden(`You may not do this (permission ${key}).`); return r; };
-  const eView = (actor, r) => { const warn = Number(param(r.company_id, 'hse.equipment.expiry_warn_days') ?? 30); const left = r.expiry_date ? dayDiff(r.expiry_date, today()) : null; return { id: r.id, projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, equipType: r.equip_type, typeLabel: EQUIP_TYPES[r.equip_type], tag: r.tag, locationId: r.location_id, locationText: r.location_text, capacity: r.capacity, expiryDate: r.expiry_date, daysLeft: left, expiryState: left == null ? 'NONE' : left < 0 ? 'EXPIRED' : left <= warn ? 'DUE' : 'OK', lastInspectedOn: r.last_inspected_on, lastInspectionId: r.last_inspection_id, status: r.eq_status, version: r.version, can: { edit: may(actor, 'hse.equipment.edit', r.org_project_id, r.org_site_id), inspect: r.eq_status === 'ACTIVE' && may(actor, 'hse.equipment.edit', r.org_project_id, r.org_site_id) } }; };
+  const eRow = (actor, id, key = 'hse.equipment.view') => {
+    const r = db.prepare(`SELECT x.*, s.code AS site_code FROM hse_equipment_register x
+      JOIN org_sites s ON s.id = x.org_site_id WHERE x.id = ? AND x.company_id = ? AND x.deleted_at IS NULL`).get(rid(id), actor.companyId);
+    if (!r || !may(actor, 'hse.equipment.view', r.org_project_id, r.org_site_id)) throw notFound('That equipment does not exist.');
+    if (key !== 'hse.equipment.view' && !may(actor, key, r.org_project_id, r.org_site_id)) throw forbidden(`You may not do this (permission ${key}).`);
+    return r;
+  };
+  const eView = (actor, r) => { const warn = Number(param(r.company_id, 'hse.equipment.expiry_warn_days') ?? 30); const left = r.expiry_date ? dayDiff(r.expiry_date, today()) : null; return { id: r.id, projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, site: r.site_code, equipType: r.equip_type, typeLabel: EQUIP_TYPES[r.equip_type], tag: r.tag, locationId: r.location_id, locationText: r.location_text, capacity: r.capacity, expiryDate: r.expiry_date, daysLeft: left, expiryState: left == null ? 'NONE' : left < 0 ? 'EXPIRED' : left <= warn ? 'DUE' : 'OK', lastInspectedOn: r.last_inspected_on, lastInspectionId: r.last_inspection_id, status: r.eq_status, version: r.version, can: { edit: may(actor, 'hse.equipment.edit', r.org_project_id, r.org_site_id), inspect: r.eq_status === 'ACTIVE' && may(actor, 'hse.equipment.edit', r.org_project_id, r.org_site_id) } }; };
   const equipment = {
-    list(actor, query) { return runList(db, equipList, parseListRequest(equipList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.equipment.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => eView(actor, r) }); },
+    list(actor, query) {
+      return runList(db, equipList, parseListRequest(equipList, query), {
+        select: 'x.*, s.code AS site_code', scopeSql: scopeOf(actor, 'hse.equipment.view'),
+        params: { c: actor.companyId }, tieBreaker: 'x.id',
+        map: r => ({ ...eView(actor, r), type: r.equip_type, location: r.location_text, expiry: r.expiry_date, lastInspected: r.last_inspected_on }),
+      });
+    },
     get: (actor, id) => eView(actor, eRow(actor, id)),
     options(actor, q = {}) { gate(actor, 'hse.equipment.create', 'register equipment'); const pj = q.projectId ? rid(q.projectId) : null; return { ...optionsBase(actor, 'hse.equipment.create'), locations: pj ? db.prepare("SELECT id, code, name FROM proj_locations WHERE project_id = ? AND loc_status = 'ACTIVE' AND deleted_at IS NULL ORDER BY code LIMIT 500").all(pj) : [], types: Object.entries(EQUIP_TYPES).map(([id, label]) => ({ id, label })) }; },
     create(actor, b) { const pj = projectOk(actor, b.projectId, 'hse.equipment.create'); const s = siteOf(actor, b.siteId, b.projectId, 'hse.equipment.create'); locOk(pj.id, b.locationId); if (db.prepare('SELECT 1 FROM hse_equipment_register WHERE company_id = ? AND tag = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, b.tag)) throw conflict('That tag is used already.');

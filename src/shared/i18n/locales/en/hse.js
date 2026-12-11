@@ -1,5 +1,6 @@
 // English text of the area `hse` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "eq.lastInspected": "Last inspected",
   "inc.resumeEvidence": "Report {docNo} was saved. Retry to finish attaching the evidence.",
   "inc.noProjects": "No projects are available for reporting an incident.",
   "cmp.dateOrder": "Choose an end date on or after the start date.",

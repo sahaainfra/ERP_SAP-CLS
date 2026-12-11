@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -11,6 +11,7 @@ import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, hse, qs } from './api.js';
 import { DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
+import './forms.css';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Part 19.04: the safety observation card (phone), the observations register and object (action, verification, penalty), PPE issue by QR (phone) and the register by person, the safety equipment register, inspection schedules and the contractor scorecard.
@@ -88,18 +89,79 @@ export function PpeRegisterPage() {
     </section>
   );
 }
+const emptyEquipment = { equipType: 'FIRE_EXTINGUISHER', tag: '', locationText: '', capacity: '', expiryDate: '' };
+
+function RegisterEquipment() {
+  const t = useT('hse');
+  const common = useT('common');
+  const { error, run, busy, note } = useRunner();
+  const [v, setV] = useState({ projectId: '', siteId: '' });
+  const [f, setF] = useState(emptyEquipment);
+  const attempt = useRef(null);
+  const oq = useQuery({ queryKey: ['hse', 'eq-options', v.projectId], queryFn: () => hse.get(`/equipment/options${qs({ projectId: v.projectId })}`), placeholderData: p => p, retry: false });
+  async function save(event) {
+    event.preventDefault();
+    if (busy || !oq.isSuccess || oq.isPlaceholderData || !v.siteId || !f.tag.trim()) return;
+    const payload = {
+      projectId: Number(v.projectId), siteId: Number(v.siteId), equipType: f.equipType, tag: f.tag.trim(),
+      locationText: f.locationText || null, capacity: f.capacity || null, expiryDate: f.expiryDate || null,
+    };
+    const signature = JSON.stringify(payload);
+    if (attempt.current?.signature !== signature) attempt.current = { signature, key: globalThis.crypto.randomUUID() };
+    if (await run(() => hse.make('/equipment', payload, attempt.current.key), t('eq.saved'))) {
+      setF(emptyEquipment);
+      attempt.current = null;
+    }
+  }
+  return <details className="mdm-panel no-print" data-testid="hse-eq-form"><summary>{t('eq.new')}</summary>
+    {oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+    {oq.isPending && <Skeleton label={t('eq.new')} rows={1} />}
+    <ErrorLine error={error} id="hse-eq-error" />
+    {note && <p className="mdm-banner" role="status" data-testid="hse-eq-note">{note}</p>}
+    <form onSubmit={save}><fieldset disabled={busy}>
+        <div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} />
+          <Field label={t('eq.type')} name="equipType" error={error}><select value={f.equipType} onChange={(e) => setF({ ...f, equipType: e.target.value })} style={big}>{(oq.data?.types ?? []).map((x) => <option key={x.id} value={x.id}>{t(`eqt.${x.id}`)}</option>)}</select></Field>
+          <Field label={t('eq.tag')} name="tag" error={error}><input required maxLength={60} value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value })} style={big} data-testid="hse-eq-tag" /></Field><Field label={t('eq.where')} name="locationText" error={error}><input maxLength={200} value={f.locationText} onChange={(e) => setF({ ...f, locationText: e.target.value })} style={big} /></Field>
+          <Field label={t('eq.capacity')} name="capacity" error={error}><input maxLength={60} value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} style={big} /></Field><Field label={t('eq.expiry')} name="expiryDate" error={error}><input type="date" value={f.expiryDate} onChange={(e) => setF({ ...f, expiryDate: e.target.value })} style={big} data-testid="hse-eq-expiry" /></Field></div>
+      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big}
+        disabled={busy || !oq.isSuccess || oq.isPlaceholderData || !v.siteId || !f.tag.trim()} aria-busy={busy}
+        data-testid="hse-eq-save">{busy ? common('working') : t('save')}</button></div>
+    </fieldset></form></details>;
+}
+
+function EquipmentDetail({ id }) {
+  const t = useT('hse');
+  const { q, guard } = useRecord('/equipment', id, t('eq.title'), 'hse.equipment.view');
+  if (guard) return guard;
+  const item = q.data;
+  const fields = [
+    ['eq.type', t(`eqt.${item.equipType}`)], ['project', item.project], ['site', item.site],
+    ['eq.where', item.locationText], ['eq.capacity', item.capacity], ['eq.expiry', fmtDate(item.expiryDate)],
+    ['eq.lastInspected', fmtDate(item.lastInspectedOn)],
+  ];
+  return <section aria-labelledby="eq-detail" data-testid="hse-equipment-detail">
+    <PageHeader id="eq-detail" title={item.tag} meta={<><Link className="btn" to="/hse/equipment">{t('eq.title')}</Link> <StatusBadge status={item.status} /></>} />
+    <dl className="mdm-panel">{fields.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value || '—'}</dd></div>)}</dl>
+  </section>;
+}
+
 export function EquipmentPage() {
-  const t = useT('hse'); usePageTitle(t('eq.title')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ equipType: 'FIRE_EXTINGUISHER', tag: '', locationText: '', capacity: '', expiryDate: '' });
-  const oq = useQuery({ queryKey: ['hse', 'eq-options', v.projectId], queryFn: () => hse.get(`/equipment/options${qs({ projectId: v.projectId })}`), placeholderData: (p) => p, retry: false });
+  const t = useT('hse');
+  usePageTitle(t('eq.title'));
+  const session = useSession();
+  const canRegister = session.data?.permissions.includes('hse.equipment.create');
+  const id = useSearch().get('id');
+  if (id !== null) {
+    if (!/^[1-9][0-9]*$/.test(id)) return <NoPermission what={t('eq.title')} permission="hse.equipment.view" />;
+    return <EquipmentDetail id={id} />;
+  }
   return (
     <section aria-labelledby="eq-h" data-testid="hse-equipment"><PageHeader id="eq-h" title={t('eq.title')} subtitle={t('eq.intro')} />
-      {oq.data && <details className="mdm-panel no-print" data-testid="hse-eq-form"><summary>{t('eq.new')}</summary><ErrorLine error={error} id="hse-eq-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-eq-note">{note}</p>}
-        <div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} />
-          <Field label={t('eq.type')} name="equipType" error={error}><select value={f.equipType} onChange={(e) => setF({ ...f, equipType: e.target.value })} style={big}>{oq.data.types.map((x) => <option key={x.id} value={x.id}>{t(`eqt.${x.id}`)}</option>)}</select></Field>
-          <Field label={t('eq.tag')} name="tag" error={error}><input value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value })} style={big} data-testid="hse-eq-tag" /></Field><Field label={t('eq.where')} name="locationText" error={error}><input value={f.locationText} onChange={(e) => setF({ ...f, locationText: e.target.value })} style={big} /></Field>
-          <Field label={t('eq.capacity')} name="capacity" error={error}><input value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} style={big} /></Field><Field label={t('eq.expiry')} name="expiryDate" error={error}><input type="date" value={f.expiryDate} onChange={(e) => setF({ ...f, expiryDate: e.target.value })} style={big} data-testid="hse-eq-expiry" /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || !f.tag} onClick={() => run(() => hse.make('/equipment', { projectId: Number(v.projectId), siteId: Number(v.siteId), equipType: f.equipType, tag: f.tag, locationText: f.locationText || null, capacity: f.capacity || null, expiryDate: f.expiryDate || null }), t('eq.saved'))} data-testid="hse-eq-save">{t('save')}</button></div></details>}
-      <ListReport listCode="hse.equipment" endpoint="/hse/equipment" exportEndpoint="/ui/lists/hse.equipment/export" title={t('eq.title')} session={session.data} cardFields={['tag', 'type', 'expiry', 'status']} statusKey="status" dateKey="expiry" empty={{ title: t('eq.emptyTitle'), text: t('eq.emptyBody') }} />
+      {canRegister && <RegisterEquipment />}
+      <ListReport address listCode="hse.equipment" endpoint="/hse/equipment" exportEndpoint="/ui/lists/hse.equipment/export" title={t('eq.title')} session={session.data}
+        rowHref={row => `/hse/equipment?id=${row.id}`} onOpen={row => navigateTo(`/hse/equipment?id=${row.id}`)}
+        cardFields={['tag', 'type', 'site', 'location', 'expiry', 'lastInspected', 'status']} statusKey="status" dateKey="expiry"
+        empty={{ title: t('eq.emptyTitle'), text: canRegister ? t('eq.emptyBody') : undefined }} />
     </section>
   );
 }

@@ -63,7 +63,13 @@ test('FR-05 the safety equipment register: tags are unique, expiry is watched an
   assert.equal((await r.call(U.se, 'POST', '/equipment', body)).status, 403); const e = await r.call(U.hsee, 'POST', '/equipment', body); assert.equal(e.status, 201, JSON.stringify(e.json)); assert.deepEqual([e.json.data.expiryState, e.json.data.daysLeft], ['DUE', 20]); assert.equal((await r.call(U.hsee, 'POST', '/equipment', { ...body, tag: 'fe-101' })).status, 409);
   const svc = hseOf(r.d).svc; assert.equal(svc.equipment.sweep(1).told, 1); assert.equal(svc.equipment.sweep(1).told, 0, 'told once'); r.d.prepare('UPDATE hse_equipment_register SET expiry_date = ? WHERE id = ?').run(plusDay(-1), e.json.data.id); assert.equal(svc.equipment.sweep(1).told, 1, 'expired is a new state'); assert.equal((await r.call(U.se, 'GET', `/equipment/${e.json.data.id}`)).json.data.expiryState, 'EXPIRED');
   const good = await simpleInspection(qr, { pass: true, approve: false }); const ins = await r.call(U.hsee, 'POST', `/equipment/${e.json.data.id}/inspect`, { inspectionId: good, newExpiry: plusDay(365) }); assert.equal(ins.status, 200, JSON.stringify(ins.json)); assert.deepEqual([ins.json.data.expiryState, ins.json.data.lastInspectionId], ['OK', good]); assert.equal((await r.call(U.hsee, 'POST', `/equipment/${e.json.data.id}/inspect`, { inspectedOn: plusDay(0), newExpiry: plusDay(-3) })).status, 400);
-  const bad = await simpleInspection(qr, { pass: false, approve: false }); assert.equal((await r.call(U.hsee, 'POST', `/equipment/${e.json.data.id}/inspect`, { inspectionId: bad })).json.data.status, 'OUT_OF_SERVICE'); assert.equal((await r.call(U.hsee, 'DELETE', `/equipment/${e.json.data.id}`)).status, 409); assert.equal((await r.call(U.hsee, 'GET', '/equipment?filter[type]=FIRE_EXTINGUISHER')).json.data.length, 1);
+  const bad = await simpleInspection(qr, { pass: false, approve: false }); assert.equal((await r.call(U.hsee, 'POST', `/equipment/${e.json.data.id}/inspect`, { inspectionId: bad })).json.data.status, 'OUT_OF_SERVICE'); assert.equal((await r.call(U.hsee, 'DELETE', `/equipment/${e.json.data.id}`)).status, 409);
+  const list = await r.call(U.csup, 'GET', '/equipment?filter[type]=FIRE_EXTINGUISHER');
+  assert.equal(list.json.meta.total, 1);
+  const [row] = list.json.data;
+  assert.deepEqual([row.type, row.site, row.location, row.expiry, row.lastInspected, row.status],
+    [body.equipType, 'QS1', body.locationText, ins.json.data.expiryDate, plusDay(0), 'OUT_OF_SERVICE']);
+  assert.equal((await r.call(U.csup, 'GET', '/equipment/options')).status, 403);
 });
 
 test('FR-04 T-01 the contractor safety score from live data: inductions, PPE past its date, violations and incidents; the weights are parameters; the score is published for the scorecard', async () => {
