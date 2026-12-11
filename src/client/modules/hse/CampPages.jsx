@@ -17,7 +17,7 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 const AL = { ALLOCATED: 'IN_REVIEW', CHECKED_IN: 'APPROVED', CHECKED_OUT: 'DRAFT', CANCELLED: 'CANCELLED' };
 const AREAS = ['WATER', 'TOILETS', 'DRAINAGE', 'ELECTRICITY', 'FIRE_SAFETY', 'FIRST_AID', 'CRECHE', 'MESS', 'GENERAL'];
 
-function useOccupancy() { return useQuery({ queryKey: ['hse', 'camp-occupancy'], queryFn: () => hse.get('/camp-occupancy'), retry: false }); }
+function useOccupancy(enabled = true) { return useQuery({ enabled, queryKey: ['hse', 'camp-occupancy'], queryFn: () => hse.get('/camp-occupancy'), retry: false }); }
 function CampPick({ camps, value, onChange, testid, disabled = false }) {
   const t = useT('hse');
   return <Field label={t('camp.camp')} name="campId" error={null}><select disabled={disabled} value={value} onChange={(e) => onChange(e.target.value)} style={big} data-testid={testid}><option value="">—</option>{camps.map((c) => <option key={c.campId} value={c.campId}>{c.code} {c.name}</option>)}</select></Field>;
@@ -210,30 +210,44 @@ export function CampInspectionsPage() {
 }
 
 export function CampMessPage() {
-  const t = useT('hse'); usePageTitle(t('mess.title')); const session = useSession(); const sp = useSearch(); const id = Number(sp.get('id')) || null; const { error, run, busy, note } = useRunner(); const oq = useOccupancy(); const [period, setPeriod] = useState(today().slice(0, 7));
+  const t = useT('hse'); usePageTitle(t('mess.title')); const session = useSession(); const sp = useSearch(); const id = Number(sp.get('id')) || null; const { error, run, busy, note } = useRunner(); const can = key => session.data?.permissions.includes(key);
+  const canMeal = can('hse.camp_meal.record');
+  const canRecover = can('hse.recovery.create');
+  const oq = useOccupancy(!id && Boolean(canMeal || canRecover));
+  const postMeal = useRetryablePost();
+  const postRecovery = useRetryablePost();
+  const [period, setPeriod] = useState(() => /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.get('period')) ? sp.get('period') : today().slice(0, 7));
+  const changePeriod = value => {
+    const month = value || today().slice(0, 7);
+    const url = new URL(window.location.href);
+    url.searchParams.set('period', month);
+    window.history.replaceState(window.history.state, '', url);
+    setPeriod(month);
+  };
   const [m, setM] = useState({ campId: '', contractorId: '', mealDate: today(), meal: 'LUNCH', plannedCount: '', servedCount: '' }); const [rc, setRc] = useState({ campId: '', contractorId: '' });
   const rq = useQuery({ queryKey: ['hse', 'camp-mess', period], queryFn: () => hse.get(`/camp-mess${qs({ period })}`), retry: false, enabled: !id });
-  if (id) return <section aria-labelledby="rc-h"><Recovery id={id} /></section>;
-  if (rq.error?.status === 403) return <NoPermission what={t('mess.title')} permission="hse.camp_meal.view" />; if (rq.isPending) return <Skeleton label={t('mess.title')} rows={3} />; if (rq.isError) return <ErrorState error={rq.error} onRetry={rq.refetch} />; const rep = rq.data; const fe = error?.fields ?? {};
+  if (id) return <section aria-labelledby="rc-h"><Recovery key={id} id={id} /></section>;
+  if (rq.error?.status === 403) return <NoPermission what={t('mess.title')} permission="hse.camp_meal.view" />; if (rq.isPending) return <Skeleton label={t('mess.title')} rows={3} />; if (rq.isError) return <ErrorState error={rq.error} onRetry={rq.refetch} />; const rep = rq.data;
   const contractors = (campId) => (oq.data?.camps ?? []).find((c) => String(c.campId) === String(campId))?.byContractor.filter((b) => b.contractorId) ?? [];
-  const saveMeal = async (e) => { e.preventDefault(); await run(() => hse.post('/camp-meals', { campId: Number(m.campId), contractorId: m.contractorId ? Number(m.contractorId) : undefined, mealDate: m.mealDate, meal: m.meal, plannedCount: Number(m.plannedCount), servedCount: Number(m.servedCount) }), t('mess.saved')); };
-  const makeRecovery = async (e) => { e.preventDefault(); const r = await run(() => hse.post('/camp-recoveries', { campId: Number(rc.campId), contractorId: Number(rc.contractorId), period }), t('mess.recoveryMade')); if (r) navigateTo(`/hse/camp-mess?id=${r.id}`); };
+  const saveMeal = async (e) => { e.preventDefault(); await run(() => postMeal('/camp-meals', { campId: Number(m.campId), contractorId: m.contractorId ? Number(m.contractorId) : undefined, mealDate: m.mealDate, meal: m.meal, plannedCount: Number(m.plannedCount), servedCount: Number(m.servedCount) }), t('mess.saved')); };
+  const makeRecovery = async (e) => { e.preventDefault(); const r = await run(() => postRecovery('/camp-recoveries', { campId: Number(rc.campId), contractorId: Number(rc.contractorId), period }), t('mess.recoveryMade')); if (r) navigateTo(`/hse/camp-mess?id=${r.id}`); };
   return (
     <section aria-labelledby="ms-h" data-testid="hse-camp-mess"><PageHeader id="ms-h" title={t('mess.title')} subtitle={t('mess.intro')} /><ErrorLine error={error} id="hse-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-note">{note}</p>}
-      <div className="form-grid no-print"><Field label={t('mess.period')} name="period" error={null}><input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={big} data-testid="hse-mess-period" /></Field></div>
+      <div className="form-grid no-print"><Field label={t('mess.period')} name="period" error={null}><input type="month" value={period} onChange={(e) => changePeriod(e.target.value)} style={big} data-testid="hse-mess-period" /></Field></div>
       {rep.rows.length === 0 ? <div className="empty-state"><h2>{t('mess.emptyTitle')}</h2><p>{t('mess.emptyBody')}</p></div> : (
-        <div className="table-scroll"><table className="data-table" data-testid="hse-mess-table"><thead><tr><th>{t('camp.camp')}</th><th>{t('camp.contractor')}</th><th>{t('mess.planned')}</th><th>{t('mess.served')}</th><th>{t('mess.amount')}</th><th>{t('mess.pending')}</th></tr></thead><tbody>{rep.rows.map((r, i) => <tr key={i} data-testid="hse-mess-row"><td>{r.camp}</td><td>{r.contractor}</td><td>{r.planned}</td><td>{r.served}</td><td>{r.amount}</td><td>{r.pending}</td></tr>)}</tbody><tfoot><tr><th colSpan={2}>{t('mess.totals')}</th><th>{rep.totals.planned}</th><th>{rep.totals.served}</th><th>{rep.totals.amount}</th><th>{rep.totals.pending}</th></tr></tfoot></table></div>)}
-      <form onSubmit={saveMeal} className="form-grid no-print" data-testid="hse-meal-form"><h2>{t('mess.record')}</h2><CampPick camps={oq.data?.camps ?? []} value={m.campId} onChange={(v) => setM({ ...m, campId: v, contractorId: '' })} testid="hse-meal-camp" />
-        <Field label={t('camp.contractor')} name="contractorId" error={fe.contractorId}><select value={m.contractorId} onChange={(e) => setM({ ...m, contractorId: e.target.value })} style={big} data-testid="hse-meal-contractor"><option value="">{t('mess.ownStaff')}</option>{contractors(m.campId).map((b) => <option key={b.contractorId} value={b.contractorId}>{b.name}</option>)}</select></Field>
-        <Field label={t('esg.date')} name="mealDate" error={fe.mealDate}><input type="date" value={m.mealDate} max={today()} onChange={(e) => setM({ ...m, mealDate: e.target.value })} style={big} /></Field>
-        <Field label={t('mess.meal')} name="meal" error={fe.meal}><select value={m.meal} onChange={(e) => setM({ ...m, meal: e.target.value })} style={big} data-testid="hse-meal-kind">{['BREAKFAST', 'LUNCH', 'DINNER'].map((k) => <option key={k} value={k}>{t(`mess.m.${k}`)}</option>)}</select></Field>
-        <Field label={t('mess.planned')} name="plannedCount" error={fe.plannedCount}><input type="number" min="0" inputMode="numeric" value={m.plannedCount} onChange={(e) => setM({ ...m, plannedCount: e.target.value })} style={big} data-testid="hse-meal-planned" /></Field>
-        <Field label={t('mess.served')} name="servedCount" error={fe.servedCount}><input type="number" min="0" inputMode="numeric" value={m.servedCount} onChange={(e) => setM({ ...m, servedCount: e.target.value })} style={big} data-testid="hse-meal-served" /></Field>
-        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !m.campId || m.plannedCount === '' || m.servedCount === ''} data-testid="hse-meal-save">{t('save')}</button></div></form>
-      <form onSubmit={makeRecovery} className="form-grid no-print" data-testid="hse-recovery-form"><h2>{t('mess.makeRecovery')}</h2><CampPick camps={oq.data?.camps ?? []} value={rc.campId} onChange={(v) => setRc({ campId: v, contractorId: '' })} testid="hse-rc-camp" />
-        <Field label={t('camp.contractor')} name="contractorId" error={fe.contractorId}><select value={rc.contractorId} onChange={(e) => setRc({ ...rc, contractorId: e.target.value })} style={big} data-testid="hse-rc-contractor"><option value="">—</option>{contractors(rc.campId).map((b) => <option key={b.contractorId} value={b.contractorId}>{b.name}</option>)}</select></Field>
-        <div className="actions-row"><button className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !rc.campId || !rc.contractorId} data-testid="hse-rc-make">{t('mess.makeRecovery')}</button></div></form>
-      <ListReport listCode="hse.recoveries" endpoint="/hse/camp-recoveries" exportEndpoint="/ui/lists/hse.recoveries/export" title={t('mess.recoveries')} session={session.data} rowHref={(r) => `/hse/camp-mess?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/camp-mess?id=${r.id}`)} cardFields={['docNo', 'contractor', 'period', 'total', 'status']} statusKey="status" empty={{ title: t('mess.noRecoveries'), text: t('mess.noRecoveriesBody') }} />
+        <div className="table-scroll" role="region" tabIndex={0} aria-label={t('mess.title')}><table className="data-table" data-testid="hse-mess-table"><thead><tr><th>{t('camp.camp')}</th><th>{t('camp.contractor')}</th><th>{t('mess.planned')}</th><th>{t('mess.served')}</th><th>{t('mess.amount')}</th><th>{t('mess.pending')}</th></tr></thead><tbody>{rep.rows.map((r, i) => <tr key={i} data-testid="hse-mess-row"><td>{r.camp}</td><td>{r.contractor}</td><td>{r.planned}</td><td>{r.served}</td><td>{r.amount}</td><td>{r.pending}</td></tr>)}</tbody><tfoot><tr><th colSpan={2}>{t('mess.totals')}</th><th>{rep.totals.planned}</th><th>{rep.totals.served}</th><th>{rep.totals.amount}</th><th>{rep.totals.pending}</th></tr></tfoot></table></div>)}
+      {oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+      {canMeal && <form onSubmit={saveMeal} className="form-grid no-print" data-testid="hse-meal-form"><h2>{t('mess.record')}</h2><CampPick camps={oq.data?.camps.filter(c => c.canRecordMeal) ?? []} value={m.campId} onChange={(v) => setM({ ...m, campId: v, contractorId: '' })} testid="hse-meal-camp" />
+        <Field label={t('camp.contractor')} name="contractorId" error={error}><select value={m.contractorId} onChange={(e) => setM({ ...m, contractorId: e.target.value })} style={big} data-testid="hse-meal-contractor"><option value="">{t('mess.ownStaff')}</option>{contractors(m.campId).map((b) => <option key={b.contractorId} value={b.contractorId}>{b.name}</option>)}</select></Field>
+        <Field label={t('esg.date')} name="mealDate" error={error}><input type="date" value={m.mealDate} max={today()} onChange={(e) => setM({ ...m, mealDate: e.target.value })} style={big} /></Field>
+        <Field label={t('mess.meal')} name="meal" error={error}><select value={m.meal} onChange={(e) => setM({ ...m, meal: e.target.value })} style={big} data-testid="hse-meal-kind">{['BREAKFAST', 'LUNCH', 'DINNER'].map((k) => <option key={k} value={k}>{t(`mess.m.${k}`)}</option>)}</select></Field>
+        <Field label={t('mess.planned')} name="plannedCount" error={error}><input type="number" min="0" inputMode="numeric" value={m.plannedCount} onChange={(e) => setM({ ...m, plannedCount: e.target.value })} style={big} data-testid="hse-meal-planned" /></Field>
+        <Field label={t('mess.served')} name="servedCount" error={error}><input type="number" min="0" inputMode="numeric" value={m.servedCount} onChange={(e) => setM({ ...m, servedCount: e.target.value })} style={big} data-testid="hse-meal-served" /></Field>
+        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !m.campId || m.plannedCount === '' || m.servedCount === ''} data-testid="hse-meal-save">{t('save')}</button></div></form>}
+      {canRecover && <form onSubmit={makeRecovery} className="form-grid no-print" data-testid="hse-recovery-form"><h2>{t('mess.makeRecovery')}</h2><CampPick camps={oq.data?.camps.filter(c => c.canCreateRecovery) ?? []} value={rc.campId} onChange={(v) => setRc({ campId: v, contractorId: '' })} testid="hse-rc-camp" />
+        <Field label={t('camp.contractor')} name="contractorId" error={error}><select value={rc.contractorId} onChange={(e) => setRc({ ...rc, contractorId: e.target.value })} style={big} data-testid="hse-rc-contractor"><option value="">—</option>{contractors(rc.campId).map((b) => <option key={b.contractorId} value={b.contractorId}>{b.name}</option>)}</select></Field>
+        <div className="actions-row"><button className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || period > today().slice(0, 7) || !rc.campId || !rc.contractorId} data-testid="hse-rc-make">{t('mess.makeRecovery')}</button></div></form>}
+      {can('hse.recovery.view') && <ListReport address clampPage exportPermission="hse.recovery.export" listCode="hse.recoveries" endpoint="/hse/camp-recoveries" exportEndpoint="/ui/lists/hse.recoveries/export" title={t('mess.recoveries')} session={session.data} rowHref={(r) => `/hse/camp-mess?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/camp-mess?id=${r.id}`)} cardFields={['docNo', 'contractor', 'period', 'total', 'status']} statusKey="status" empty={{ title: t('mess.noRecoveries'), text: t('mess.noRecoveriesBody') }} />}
     </section>
   );
 }
@@ -249,7 +263,7 @@ function Recovery({ id }) {
         <tr><th>{t('mess.rent')}</th><td>{p ? p.rentPaise / 100 : x.rent}</td></tr>
         <tr><th>{t('mess.total')}</th><td data-testid="hse-rc-total">{p ? p.totalPaise / 100 : x.total}</td></tr></tbody></table></div>
       <p className="muted">{t('mess.lockNote')}</p>
-      <DocBar kind="/camp-recoveries" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/camp-recoveries" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/camp-recoveries/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { transaction } from '../../platform/db/index.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -22,10 +22,10 @@ export const SCALE_TYPES = { CEMENT: 'Cement scale', AGGREGATE: 'Aggregate scale
 const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } }; const e3 = (n) => Math.round(Number(n) * 1000); const f3 = (n) => (n ?? 0) / 1000;
 
 export const plantList = defineList({ code: 'rmc.plants', label: 'Batching plants', permission: 'rmc.plant.view', from: 'bp_plants x JOIN org_projects p ON p.id = x.org_project_id JOIN org_sites s ON s.id = x.org_site_id', where: "x.deleted_at IS NULL AND x.status <> 'SUPERSEDED'", searchable: ['x.doc_no', 'x.code', 'x.name', 'p.code'], defaultSort: 'code',
-  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Plant record' }, code: { sql: 'x.code', type: 'text', label: 'Plant' }, name: { sql: 'x.name', type: 'text', label: 'Name' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, site: { sql: 's.code', type: 'text', label: 'Site' }, capacity: { sql: 'CAST(x.capacity_m3h_milli / 1000 AS INTEGER)', type: 'number', label: 'Capacity m3/hr' }, state: { sql: 'x.plant_status', type: 'enum', label: 'State', options: Object.entries(PLANT_STATE) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
+  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Plant record' }, code: { sql: 'x.code', type: 'text', label: 'Plant' }, name: { sql: 'x.name', type: 'text', label: 'Name' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, site: { sql: 's.code', type: 'text', label: 'Site' }, capacity: { sql: '(x.capacity_m3h_milli / 1000.0)', type: 'number', plain: true, label: 'Capacity m3/hr' }, state: { sql: 'x.plant_status', type: 'enum', label: 'State', options: Object.entries(PLANT_STATE) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 
 export function createPlantService({ db, base, flags }) {
-  const { audit, fail, may, param, notify } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, fail, may, param, notify } = base; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const flow = createFlow({ db, base, docType: 'RMC_PLANT', table: 'bp_plants', perm: 'rmc.plant', label: 'batching plant', route: '/rmc/plants?id=', ctx: () => ({}), title: (r) => `${r.code} ${r.name}`, notifyCode: 'rmc.plant.decided', numberKey: 'RMC_PLANT', prefix: 'BPL',
     onApproved: (actor, r) => {
       let moved = false;
@@ -41,9 +41,11 @@ export function createPlantService({ db, base, flags }) {
   const scaleState = (companyId, s) => { if (!s.calibration_due) return 'NO_DATE'; const t = today(); if (s.calibration_due < t) return 'OVERDUE'; const warn = Number(param(companyId, 'rmc.scale.warn_days') ?? 15); const limit = new Date(Date.parse(`${t}T00:00:00Z`) + warn * 86_400_000).toISOString().slice(0, 10); return s.calibration_due <= limit ? 'DUE_SOON' : 'OK'; };
   const siloView = (s) => ({ id: s.id, code: s.code, itemId: s.item_id, item: db.prepare('SELECT code, name FROM mdm_items WHERE id = ?').get(s.item_id), kind: s.kind, capacity: f3(s.capacity_milli), level: f3(s.current_level_milli), levelPct: s.capacity_milli ? Math.round((s.current_level_milli * 1000) / s.capacity_milli) / 10 : null, uom: s.uom, status: s.silo_status });
   const scaleView = (companyId, s) => ({ id: s.id, code: s.code, type: s.scale_type, typeLabel: SCALE_TYPES[s.scale_type], capacity: f3(s.capacity_milli), calibratedOn: s.calibrated_on, calibrationDue: s.calibration_due, certificateRef: s.certificate_ref, state: scaleState(companyId, s), status: s.scale_status });
+  const siloItems = (actor) => db.prepare("SELECT id, code, name, base_uom AS uom FROM mdm_items WHERE company_id = ? AND deleted_at IS NULL AND item_status = 'ACTIVE' ORDER BY code LIMIT 1500").all(actor.companyId);
   const view = (actor, r, detail = false) => {
     const can = flow.can(actor, r); const root = rootOf(r); const o = { id: r.id, rootId: root, docNo: r.doc_no, code: r.code, name: r.name, projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, site: db.prepare('SELECT code FROM org_sites WHERE id = ?').get(r.org_site_id)?.code, locationId: r.location_id, equipmentId: r.equipment_id, makeModel: r.make_model, capacityM3h: f3(r.capacity_m3h_milli), ownership: r.ownership, ownershipLabel: OWNERSHIP[r.ownership], costCentre: r.cc_code, budgetHead: r.head_code, projectIds: json(r.project_ids_json, []), crew: json(r.crew_json, []), plantStatus: r.plant_status, plantStatusLabel: PLANT_STATE[r.plant_status], versionNo: r.version_no, status: r.status, statusLabel: STATUS[r.status], version: r.version, requestedBy: r.requested_by, approvedBy: r.approved_by, approvedAt: r.approved_at, usable: r.status === 'APPROVED' && r.plant_status === 'ACTIVE',
-      can: { ...can, maintain: may(actor, 'rmc.silo.edit', r.org_project_id, r.org_site_id) } };
+      can: { ...can, maintainScale: may(actor, 'rmc.scale.edit', r.org_project_id, r.org_site_id), maintain: may(actor, 'rmc.silo.edit', r.org_project_id, r.org_site_id) } };
+    if (detail && o.can.maintain) o.siloItems = siloItems(actor);
     if (detail) Object.assign(o, flow.approveInfo(actor, r), { cancelReason: r.cancel_reason, amendedFrom: r.source_type === 'amend' ? Number(r.source_id) : null, silos: db.prepare("SELECT * FROM bp_silos WHERE plant_id = ? AND deleted_at IS NULL ORDER BY code").all(root).map(siloView), scales: db.prepare('SELECT * FROM bp_scales WHERE plant_id = ? AND deleted_at IS NULL ORDER BY code').all(root).map((s) => scaleView(r.company_id, s)),
       equipment: r.equipment_id ? db.prepare('SELECT asset_code AS assetCode, make, model FROM plt_equipment WHERE id = ?').get(r.equipment_id) : null, servedProjects: json(r.project_ids_json, []).map((id) => ({ id, code: pcode(id) })) });
     // PACK-26 (ff.rmc.pack26): the downtime log of the plant: the breakdowns of its machine (17.03), when, what, how long it was down and how it was put right
@@ -63,10 +65,10 @@ export function createPlantService({ db, base, flags }) {
     return { pj, siteId: rid(siteId) };
   };
   const optionsOf = (actor) => ({ projects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'rmc.plant.create', p.id)), allProjects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL ORDER BY code").all(actor.companyId), sites: db.prepare('SELECT id, code, name, org_project_id AS projectId FROM org_sites WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId), locations: db.prepare('SELECT id, code, name, project_id AS projectId FROM proj_locations WHERE company_id = ? AND deleted_at IS NULL ORDER BY code LIMIT 800').all(actor.companyId), equipment: db.prepare("SELECT id, asset_code AS assetCode, make, model FROM plt_equipment WHERE company_id = ? AND deleted_at IS NULL AND status = 'APPROVED' ORDER BY asset_code LIMIT 400").all(actor.companyId),
-    items: db.prepare("SELECT id, code, name, base_uom AS uom FROM mdm_items WHERE company_id = ? AND deleted_at IS NULL AND item_status = 'ACTIVE' ORDER BY code LIMIT 1500").all(actor.companyId) });
+    items: siloItems(actor) });
   const plants = {
     ...flow, rootOf, currentRow, plantAt, scaleState,
-    list(actor, query) { return runList(db, plantList, parseListRequest(plantList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'rmc.plant.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    list(actor, query) { return runList(db, plantList, parseListRequest(plantList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'rmc.plant.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ({ ...view(actor, r), capacity: f3(r.capacity_m3h_milli), state: r.plant_status }) }); },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options: (actor) => { gate(actor, 'rmc.plant.create', 'make batching plants'); return optionsOf(actor); },
     create(actor, b) {
@@ -130,7 +132,30 @@ export function createPlantService({ db, base, flags }) {
       const rows = [['Plant', `${v.code} ${v.name}`], ['Project / site', `${v.project} / ${v.site}`], ['Capacity', `${v.capacityM3h} m3/hr`], ['Make / model', v.makeModel ?? '-'], ['Ownership', v.ownershipLabel], ['Cost centre / budget head', `${v.costCentre ?? '-'} / ${v.budgetHead ?? '-'}`], ['Serves projects', v.servedProjects.map((x) => x.code).join(', ') || '-'], ['Crew', v.crew.map((c) => `${c.name} (${c.role})`).join('; ') || '-'], ...v.silos.map((s) => [`Silo ${s.code}`, `${s.item?.code ?? ''} ${s.item?.name ?? ''}, ${s.level} of ${s.capacity} ${s.uom}`]), ...v.scales.map((s) => [`Scale ${s.code}`, `${s.typeLabel}, calibration due ${s.calibrationDue ?? '-'} (${s.state})`]), ['Status', `${v.statusLabel}, version ${v.versionNo}`]].map(([k, val]) => ({ k, v: String(val) }));
       return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [v.docNo], title: `Batching plant ${v.code}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
-    exportCsv(actor) { gate(actor, 'rmc.plant.export', 'export plants'); const l = plants.list(actor, { page: 1, pageSize: 100 }); const headers = ['Plant', 'Name', 'Project', 'Site', 'Capacity m3/hr', 'Cost centre', 'State', 'Status']; const rows = l.data.map((x) => [x.code, x.name, x.project, x.site, x.capacityM3h, x.costCentre ?? '', x.plantStatusLabel, x.statusLabel]); audit(actor, 'bp_plants', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `plants-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.rmc.p2001')) throw notFound('Batching plants are not enabled for your company.');
+      gate(actor, 'rmc.plant.export', 'export plants');
+      const fields = Object.entries(plantList.columns);
+      const opts = {
+        select: [...fields.map(([key, col]) => `${col.sql} AS "${key}"`), 'x.cc_code AS costCentre'].join(', '),
+        scopeSql: `(${scopeOf(actor, 'rmc.plant.view')}) AND (${scopeOf(actor, 'rmc.plant.export')})`,
+        params: { c: actor.companyId }, tieBreaker: 'x.id',
+      };
+      return {
+        title: plantList.label, permission: 'rmc.plant.export',
+        columns: fields.map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, plantList, req, opts),
+        rows: () => runList(db, plantList, req, { ...opts, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
+    exportCsv(actor, query = {}) {
+      const records = plants.exportSource(actor, parseListRequest(plantList, query, { extra: ['format'] })).rows();
+      const headers = ['Plant', 'Name', 'Project', 'Site', 'Capacity m3/hr', 'Cost centre', 'State', 'Status'];
+      const rows = records.map(x => [x.code, x.name, x.project, x.site, x.capacity, x.costCentre ?? '', PLANT_STATE[x.state], STATUS[x.status]]);
+      audit(actor, 'bp_plants', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `plants-${today()}.csv`, rows: rows.length, buffer: Buffer.from('﻿' + toCsv(headers, rows), 'utf8') };
+    },
     /** Import: each row becomes a draft plant; a row with a problem is reported and the others are made. */
     importRows(actor, { rows }) {
       gate(actor, 'rmc.plant.create', 'import plants'); const out = []; for (const [i, x] of rows.entries()) { try { const pj = db.prepare('SELECT id FROM org_projects WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, x.projectCode ?? ''); const st = pj ? db.prepare('SELECT id FROM org_sites WHERE org_project_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(pj.id, x.siteCode ?? '') : null; if (!pj || !st) throw new Error('Project or site code not found'); const r = plants.create(actor, { code: String(x.code ?? ''), name: String(x.name ?? ''), projectId: pj.id, siteId: st.id, locationId: null, equipmentId: null, makeModel: x.makeModel ?? null, capacityM3h: Number(x.capacityM3h ?? 0), ownership: x.ownership === 'HIRED' ? 'HIRED' : 'OWN', costCentre: x.costCentre ?? null, budgetHead: x.budgetHead ?? null, projectIds: [], crew: [], plantStatus: 'ACTIVE' }); out.push({ row: i + 1, ok: true, id: r.id, docNo: r.docNo }); } catch (e) { out.push({ row: i + 1, ok: false, error: e.message }); } }

@@ -72,7 +72,7 @@ export const rmc = {
     const svc = { plants: pl, mixes: mx, plantSweep: pl.sweep, ...pr, ...co };
     const ctx = { svc, base, flags, deciders, parts: { production: (r, h) => productionRoutes(r, svc, h), costing: (r, h) => costingRoutes(r, svc, h) } };
     services.set(db, ctx);
-    listExports.register('rmc.plants', { source: (actor, req) => { base.need(actor, 'rmc.plant.export', 'export plants'); return pl.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('rmc.plants', { source: pl.exportSource, hidden: () => [] });
     listExports.register('rmc.mix_designs', { source: (actor, req) => { base.need(actor, 'rmc.mix_design.export', 'export mix designs'); return mx.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime?.bus?.subscribe('fin.ewaybill.generated', (e) => { pr.onEwayBill(e); }, { consumer: 'rmc.ewaybill' }); runtime?.bus?.subscribe('fin.ewaybill.cancelled', (e) => { pr.onEwayBill(e, true); }, { consumer: 'rmc.ewaybill_cancelled' }); // D-734

@@ -10,7 +10,7 @@ export function rmcRoutes(svc, { idempotent, idempotentRequired, flags, parts = 
   const { plants, mixes } = svc;
   r.use((req, _res, next) => (flags.isOn(req.actor, 'ff.rmc.p2001') ? next() : next(notFound('Batching plant management is not enabled for your company yet.'))));
   const doc = documentRoutes(r, { ok, file, pid, idempotent, idempotentRequired, parseReason: v.parseReason });
-  doc('/plants', plants, v.parsePlantCreate, v.parsePlantUpdate);
+  doc('/plants', plants, v.parsePlantCreate, v.parsePlantUpdate, { filteredExport: true });
   r.post('/plants/:id/silos', idempotentRequired, (req, res) => ok(res, plants.addSilo(req.actor, pid(req), v.parseSiloCreate(req.body)), 201));
   r.patch('/silos/:id', idempotent, (req, res) => ok(res, plants.updateSilo(req.actor, pid(req), v.parseSiloUpdate(req.body))));
   r.post('/silos/:id/level', idempotent, (req, res) => ok(res, plants.setLevel(req.actor, pid(req), v.parseSiloLevel(req.body))));

@@ -1517,3 +1517,12 @@ label.btn { position: relative; overflow: hidden; }
   }
   [data-testid="mdm-duplicates"] .check { display: inline-flex; align-items: center; }
 }
+
+:is([data-testid="hse-camp-mess"], [data-testid="hse-recovery-object"], [data-testid="hse-security-posts"], [data-testid="rmc-plants"], [data-testid="rmc-plant-form"], [data-testid="rmc-plant-object"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) {
+  min-block-size: 44px;
+}
+:is([data-testid="hse-camp-mess"], [data-testid="hse-security-posts"], [data-testid="rmc-plants"]) :is(td a, header a) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

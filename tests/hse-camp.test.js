@@ -169,3 +169,22 @@ test('P580 scopes welfare history, compliance and recording by camp project', as
   assert.deepEqual(choices.map(c => c.campId), [north.id]);
   assert.throws(() => inspections.record(identity(), { campId: south.id, area: 'WATER', result: 'PASS' }), /permission/);
 });
+
+test('monthly mess report includes every meal and reconciles recovered paise', async () => {
+  const r = await ready(opened);
+  const c = await camp(r);
+  const insert = r.d.prepare(`INSERT INTO camp_meals (company_id, camp_id, contractor_id, meal_date,
+    meal, planned_count, served_count, rate_paise, entered_by, created_by, recovered)
+    VALUES (1, ?, ?, ?, ?, 2, 1, 125, 'test', 'test', ?)`);
+  for (let crew = 0; crew < 6; crew++) {
+    const contractor = partner(r, 'Crew ' + crew);
+    for (let day = 1; day <= 28; day++) {
+      for (const meal of ['BREAKFAST', 'LUNCH', 'DINNER']) {
+        insert.run(c.id, contractor, period + '-' + String(day).padStart(2, '0'), meal, Number(crew === 0));
+      }
+    }
+  }
+  const { rows, totals } = (await r.call(U.hrm, 'GET', '/camp-mess?period=' + period)).json.data;
+  assert.equal(rows.length, 6);
+  assert.deepEqual(totals, { planned: 1008, served: 504, amount: 630, pending: 525 });
+});

@@ -9,9 +9,13 @@
  */
 export function documentRoutes(r, { ok, file, pid, idempotent, idempotentRequired, parseReason }) {
   const q = (req) => req.query;
-  return (path, s, parseCreate, parseUpdate) => {
+  return (path, s, parseCreate, parseUpdate, { filteredExport = false } = {}) => {
     r.get(`${path}/options`, (req, res) => ok(res, s.options(req.actor)));
-    r.get(`${path}/export`, (req, res) => file(res, s.exportCsv(req.actor)));
+    r.get(`${path}/export`, (req, res) => {
+      const out = filteredExport ? s.exportCsv(req.actor, req.query) : s.exportCsv(req.actor);
+      if (filteredExport && typeof out.rows === 'number') res.set('X-Export-Rows', String(out.rows));
+      return file(res, out);
+    });
     r.post(`${path}/import`, idempotentRequired, (req, res) => ok(res, s.importRows(req.actor, { rows: Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 500) : [] }), 201));
     r.get(path, (req, res) => res.json(s.list(req.actor, q(req))));
     r.post(path, idempotentRequired, (req, res) => ok(res, s.create(req.actor, parseCreate(req.body)), 201));

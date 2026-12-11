@@ -31,7 +31,7 @@ export const allocationList = defineList({ code: 'hse.allocations', label: 'Bed 
 export const campInspectionList = defineList({ code: 'hse.camp_inspections', label: 'Camp inspections', permission: 'hse.camp_inspection.view', from: 'camp_inspections x JOIN camp_camps c ON c.id = x.camp_id', where: 'x.deleted_at IS NULL', searchable: ['c.name', 'x.findings'], defaultSort: '-date',
   columns: { camp: { sql: 'c.name', type: 'text', label: 'Camp' }, area: { sql: 'x.area', type: 'enum', label: 'Area', options: Object.entries(AREAS) }, date: { sql: 'x.inspected_on', type: 'date', label: 'Inspected' }, result: { sql: 'x.result', type: 'enum', label: 'Result', options: [['PASS', 'Pass'], ['FAIL', 'Fail'], ['CONDITIONAL', 'Conditional']] }, by: { sql: 'x.inspected_by', type: 'text', label: 'By' } } });
 export const recoveryList = defineList({ code: 'hse.recoveries', label: 'Recoveries', permission: 'hse.recovery.view', from: 'camp_recoveries x JOIN camp_camps c ON c.id = x.camp_id JOIN mdm_partners p ON p.id = x.contractor_id', where: 'x.deleted_at IS NULL', searchable: ['x.doc_no', 'p.legal_name', 'c.name'], defaultSort: '-period',
-  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Recovery' }, camp: { sql: 'c.name', type: 'text', label: 'Camp' }, contractor: { sql: 'p.legal_name', type: 'text', label: 'Contractor' }, period: { sql: 'x.period', type: 'text', label: 'Month' }, total: { sql: 'x.total_paise', type: 'money', label: 'Total' }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
+  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Recovery' }, camp: { sql: 'c.name', type: 'text', label: 'Camp' }, contractor: { sql: 'p.legal_name', type: 'text', label: 'Contractor' }, period: { sql: 'x.period', type: 'text', label: 'Month' }, total: { sql: '(x.total_paise / 100.0)', type: 'money', label: 'Total' }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 
 export function createCampService({ db, base, flags, observations }) {
   const { audit, fail, may, param } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
@@ -91,7 +91,7 @@ export function createCampService({ db, base, flags, observations }) {
   function occupancy(actor, q = {}) {
     gate(actor, 'hse.camp.view', 'see camp occupancy'); const list = db.prepare("SELECT * FROM camp_camps WHERE company_id = ? AND deleted_at IS NULL AND camp_status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((c) => (!q.campId || c.id === rid(q.campId)) && (!q.siteId || c.org_site_id === rid(q.siteId)) && may(actor, 'hse.camp.view', c.org_project_id, c.org_site_id));
     const rows = list.map((c) => { const v = cView(actor, c); const al = db.prepare("SELECT a.*, r.block FROM camp_allocations a JOIN camp_rooms r ON r.id = a.room_id WHERE a.camp_id = ? AND a.alloc_status IN ('ALLOCATED', 'CHECKED_IN') AND a.deleted_at IS NULL").all(c.id); const byC = Object.values(al.reduce((m, a) => { const k = a.contractor_id ?? 0; (m[k] ??= { contractorId: a.contractor_id, name: a.contractor_id ? db.prepare('SELECT legal_name FROM mdm_partners WHERE id = ?').get(a.contractor_id)?.legal_name : 'Own staff', beds: 0 }); m[k].beds += 1; return m; }, {})).sort((x, y) => y.beds - x.beds);
-      return { campId: c.id, code: c.code, name: c.name, siteId: c.org_site_id, canViewAllocations: may(actor, 'hse.allocation.view', c.org_project_id, c.org_site_id), canMuster: may(actor, 'hse.camp.muster', c.org_project_id, c.org_site_id), canExport: may(actor, 'hse.allocation.export', c.org_project_id, c.org_site_id), beds: v.beds, occupied: v.occupied, free: v.free, occupancyPct: v.occupancyPct, inCamp: al.filter((a) => a.alloc_status === 'CHECKED_IN').length, byContractor: byC, byBlock: Object.entries(al.reduce((m, a) => ({ ...m, [a.block]: (m[a.block] ?? 0) + 1 }), {})).map(([block, n]) => ({ block, occupied: n })) }; });
+      return { campId: c.id, code: c.code, name: c.name, siteId: c.org_site_id, canRecordMeal: may(actor, 'hse.camp_meal.record', c.org_project_id, c.org_site_id), canCreateRecovery: may(actor, 'hse.recovery.create', c.org_project_id, c.org_site_id), canViewAllocations: may(actor, 'hse.allocation.view', c.org_project_id, c.org_site_id), canMuster: may(actor, 'hse.camp.muster', c.org_project_id, c.org_site_id), canExport: may(actor, 'hse.allocation.export', c.org_project_id, c.org_site_id), beds: v.beds, occupied: v.occupied, free: v.free, occupancyPct: v.occupancyPct, inCamp: al.filter((a) => a.alloc_status === 'CHECKED_IN').length, byContractor: byC, byBlock: Object.entries(al.reduce((m, a) => ({ ...m, [a.block]: (m[a.block] ?? 0) + 1 }), {})).map(([block, n]) => ({ block, occupied: n })) }; });
     return { asOf: nowIso(), camps: rows, totals: { beds: rows.reduce((t, r) => t + r.beds, 0), occupied: rows.reduce((t, r) => t + r.occupied, 0), free: rows.reduce((t, r) => t + r.free, 0) } };
   }
   /** FR-06: who is in the camp now (an emergency roll call), by room. */
@@ -130,7 +130,30 @@ export function createCampService({ db, base, flags, observations }) {
     print(actor, id) { const r = rFlow.row(actor, id, 'hse.recovery.print'); const v = rView(actor, r, true); audit(actor, 'camp_recoveries', r.id, 'print', r.company_id); const rows = [['Recovery', v.docNo], ['Camp', v.camp], ['Contractor', v.contractor], ['Month', v.period], ['Meals served', String(v.mealsServed)], ['Mess charge (Rs)', String(v.mess)], ['Bed-days', String(v.bedDays)], ['Bed rent (Rs)', String(v.rent)], ['Total (Rs)', String(v.total)], ['Status', v.statusLabel]].map(([k, val]) => ({ k, v: val })); return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [v.docNo], title: `Camp recovery ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf`, rows: rows.length }; },
   };
   /** FR-03: the mess by contractor for a month: meals planned and served, the charge, and what is recovered or pending. */
-  function messReport(actor, q = {}) { gate(actor, 'hse.camp_meal.view', 'see the mess report'); const period = q.period ?? today().slice(0, 7); const rows = meals.list(actor, { period, campId: q.campId }); const by = Object.values(rows.reduce((m, r) => { const k = `${r.campId}:${r.contractorId ?? 0}`; (m[k] ??= { campId: r.campId, camp: r.camp, contractorId: r.contractorId, contractor: r.contractor ?? 'Own staff', planned: 0, served: 0, amount: 0, recovered: 0 }); m[k].planned += r.planned; m[k].served += r.served; m[k].amount = Math.round((m[k].amount + r.amount) * 100) / 100; if (r.recovered) m[k].recovered = Math.round((m[k].recovered + r.amount) * 100) / 100; return m; }, {})).map((x) => ({ ...x, pending: Math.round((x.amount - x.recovered) * 100) / 100 })); return { period, rows: by, totals: { planned: by.reduce((t, r) => t + r.planned, 0), served: by.reduce((t, r) => t + r.served, 0), amount: Math.round(by.reduce((t, r) => t + r.amount, 0) * 100) / 100, pending: Math.round(by.reduce((t, r) => t + r.pending, 0) * 100) / 100 } }; }
+  function messReport(actor, q = {}) {
+    const period = q.period ?? today().slice(0, 7);
+    const scope = scopeOf(actor, 'hse.camp_meal.view', 'c');
+    const groups = db.prepare(`SELECT c.id AS campId, c.name AS camp, m.contractor_id AS contractorId,
+      COALESCE(p.legal_name, 'Own staff') AS contractor, SUM(m.planned_count) AS planned, SUM(m.served_count) AS served,
+      SUM(m.served_count * m.rate_paise) AS amountPaise, SUM(CASE WHEN m.recovered THEN m.served_count * m.rate_paise ELSE 0 END) AS recoveredPaise
+      FROM camp_meals m JOIN camp_camps c ON c.id = m.camp_id LEFT JOIN mdm_partners p ON p.id = m.contractor_id
+      WHERE m.company_id = :c AND m.deleted_at IS NULL AND substr(m.meal_date, 1, 7) = :period
+      AND (:camp IS NULL OR m.camp_id = :camp) AND (${scope})
+      GROUP BY c.id, m.contractor_id ORDER BY MAX(m.meal_date) DESC, c.id, m.contractor_id`)
+      .all({ c: actor.companyId, period, camp: q.campId ?? null });
+    const totals = { planned: 0, served: 0, amountPaise: 0, recoveredPaise: 0 };
+    const rows = groups.map(({ amountPaise, recoveredPaise, ...row }) => {
+      totals.planned += row.planned;
+      totals.served += row.served;
+      totals.amountPaise += amountPaise;
+      totals.recoveredPaise += recoveredPaise;
+      return { ...row, amount: rs(amountPaise), recovered: rs(recoveredPaise), pending: rs(amountPaise - recoveredPaise) };
+    });
+    return { period, rows, totals: {
+      planned: totals.planned, served: totals.served,
+      amount: rs(totals.amountPaise), pending: rs(totals.amountPaise - totals.recoveredPaise),
+    } };
+  }
 
   // ---- welfare inspections (FR-04) ---------------------------------------------------------------------------------------------------------------------------------------------
   const iView = (actor, r) => ({ id: r.id, campId: r.camp_id, camp: db.prepare('SELECT name FROM camp_camps WHERE id = ?').get(r.camp_id)?.name, area: r.area, areaLabel: AREAS[r.area], inspectionId: r.inspection_id, date: r.inspected_on, result: r.result, observationId: r.observation_id, by: r.inspected_by, findings: r.findings });

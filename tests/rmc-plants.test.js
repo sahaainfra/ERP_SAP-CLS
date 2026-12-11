@@ -1,6 +1,9 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { U, ready, readyPlant, items, plantBody, approvedPlant, mixBody, M25 } from './rmc-helpers.js';
+import { fill } from './qa-helpers.js';
+import { authzOf } from '../src/server/platform/authz/index.js';
+import { rmcOf } from '../src/server/modules/rmc/index.js';
 import { computeMix, targetMean, fckOf } from '../src/server/modules/rmc/mix.js';
 
 // Part 20.01: the plant master with silos, scales and calibration; reassignment only by approval; mix designs with proportions that must add up to 1 m3 (T-01), trials, approval by quality and versions with effective dates (BR-01).
@@ -86,4 +89,48 @@ test('PACK-26 the downtime log of a batching plant: the breakdowns of its machin
   const closed = v.downtime.find((x) => x.docNo === 'BD/P26/1'); const open = v.downtime.find((x) => x.docNo === 'BD/P26/2');
   assert.deepEqual([closed.status, closed.hoursDown, closed.jobCard ?? null, closed.resolution], ['RESOLVED', 6, null, 'Motor rewound'], 'the hours from its job card');
   assert.equal(open.status, 'OPEN'); assert.ok(open.hoursDown >= 1.9 && open.hoursDown <= 2.2, `open for about 2 h: ${open.hoursDown}`); assert.ok(v.downtimeHours >= 7.9);
+});
+
+test('plant CSV includes the full filtered register with fractional capacities', async () => {
+  const r = await ready(opened);
+  const body = plantBody(r);
+  for (let i = 0; i < 102; i++) {
+    const code = 'REG' + String(i).padStart(3, '0');
+    const result = await r.call(U.plm, 'POST', '/plants', { ...body, code, name: 'Plant ' + i, capacityM3h: 60.125 });
+    assert.equal(result.status, 201);
+  }
+  const csv = async query => (await r.api.raw('GET', '/api/v1/rmc/plants/export?' + query, { ...U.plm })).buffer.toString('utf8').trim();
+  const all = (await csv('q=REG')).split(/\r?\n/);
+  assert.equal(all.length, 103);
+  assert.match(all[1], /60\.125/);
+  const one = (await csv('q=REG101')).split(/\r?\n/);
+  assert.equal(one.length, 2);
+  assert.match(one[1], /REG101/);
+  const page = await r.call(U.plm, 'GET', '/plants?q=REG&filter[capacity]=60.125&sort=code&pageSize=100&page=2');
+  assert.equal(page.json.meta.total, 102);
+  const ids = page.json.data.map(row => row.id);
+  assert.deepEqual(page.json.data.map(row => row.capacity), [60.125, 60.125]);
+  for (const path of ['/api/v1/rmc/plants/export?', '/api/v1/ui/lists/rmc.plants/export?format=csv&']) {
+    const out = await r.api.raw('GET', path + 'q=REG101&ids=' + ids.join(','), U.plm);
+    assert.equal(out.headers.get('x-export-rows'), '1');
+    assert.match(out.buffer.toString(), /REG101/);
+    assert.doesNotMatch(out.buffer.toString(), /REG100/);
+    assert.equal((await r.api.raw('GET', path + 'q=REG', U.se)).status, 403);
+  }
+
+  const authz = authzOf(r.d);
+  authz.seed();
+  const userId = fill(r.d, 'iam_users', { company_id: 1, username: 'plant-review', display_name: 'Reviewer', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(userId, 'COMPANY', '[]', 'QCE');
+  grant.run(userId, 'PROJECT', JSON.stringify([r.B]), 'PLANTMGR');
+  authz.invalidate();
+  const actor = { companyId: 1, userId, user: 'plant-review', roles: [] };
+  const plants = rmcOf(r.d).svc.plants;
+  assert.equal(plants.list(actor, { q: 'REG' }).meta.total, 102);
+  assert.equal(plants.exportCsv(actor).rows, 0);
+  const siteB = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'SITE-B', name: 'Site B' });
+  r.d.prepare('UPDATE bp_plants SET org_project_id=?, org_site_id=? WHERE id=?').run(r.B, siteB, ids[1]);
+  assert.equal(plants.exportCsv(actor).rows, 1);
+  assert.match(plants.exportCsv(actor).buffer.toString(), /REG101/);
 });
