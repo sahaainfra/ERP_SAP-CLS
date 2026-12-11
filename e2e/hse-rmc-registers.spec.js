@@ -4,6 +4,8 @@ import { api, company, iso, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
+test.describe.configure({ timeout: 90_000 });
+
 const mess = '/hse/camp-mess';
 const posts = '/hse/security-posts';
 const plants = '/rmc/plants';
@@ -67,7 +69,6 @@ test('read and edit roles see the available register actions', async ({ browser,
 
 test('register access follows company rollout and the active role', async ({ browser, request }, info) => {
   const { c, s } = await fixture(request);
-  test.setTimeout(90_000);
   for (const [path, flag, role, user] of [
     [mess, 'ff.hse.p1907', 'HSEE', 'he'],
     [posts, 'ff.hse.p1906', 'SECSUP', 'ss'],
@@ -113,6 +114,18 @@ test('plant outputs follow the filter and Back restores the list', async ({ brow
   await page.goBack();
   await expect(page).toHaveURL(/q=River/);
   await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  if (info.project.name === 'mobile') {
+    await list.getByTestId('filter-sheet-open').click();
+    await expect(list.getByTestId('filter-sheet-close')).toBeFocused();
+    await page.keyboard.press('Escape');
+  }
+  if (info.project.name === 'desktop') {
+    await list.getByTestId('views-menu').locator('summary').click();
+    await list.getByLabel('View name').fill('River plants');
+    await list.getByRole('button', { name: 'Save view' }).click();
+    await expect(list.getByTestId('list-notice')).toContainText('River plants');
+  }
+  await noOverflow(page);
   await context.close();
 });
 
