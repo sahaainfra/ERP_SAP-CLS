@@ -5,7 +5,7 @@ import { api, company, db, fill, world } from './hse-helpers.js';
 // (overdue, due soon, later), a draft amendment, three bank guarantees (one approved against a set bank limit) and two insurance policies.
 // Everything is made through the API as the people who may make it; only the project, client and commercial baseline are written directly.
 export const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
-const ROLES = [['c1', 'COMMGR'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR'], ['pm', 'PM'], ['acc', 'ACCMGR'], ['cfo', 'CFO'], ['qce', 'QCE']];
+const ROLES = [['c1', 'COMMGR'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR'], ['pm', 'PM'], ['acc', 'ACCMGR'], ['cfo', 'CFO'], ['qce', 'QCE'], ['sb', 'SUBCO']];
 
 /** Approves every task assigned to the people given, in order, until none is left. */
 async function approveAll(request, c, s, people) {
@@ -51,4 +51,33 @@ export async function ctrWorld(request, tag) {
   await approveAll(request, c, s, [['acc', 'ACCMGR'], ['cfo', 'CFO'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR']]);
   const k1v = await as('c1', 'COMMGR', 'get', `/ctr/contracts/${k1.id}`); expect(k1v.status).toBe('APPROVED');
   return { c, s, B, client, k1, k2, am, pbg, car };
+}
+
+/** The month before this one (YYYY-MM), the month a compliance record is opened for. */
+export const lastMonth = () => { const d = new Date(Date.now() + 5.5 * 3600_000); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
+
+/**
+ * The P600–P609 additions on top of ctrWorld: a subcontractor with two issued work orders on project A against the client BOQ (one with a
+ * positive margin, one priced above the client rate), last month's compliance opened, committed manpower, a client change request, a claim
+ * whose event was 20 days ago, a site event and a dispute referral. Everything except the subcontractor and the client BOQ goes through the API.
+ */
+export async function ctrSubWorld(request, tag) {
+  const w = await ctrWorld(request, tag); const { c, s, k1 } = w; const d = db();
+  const sub = fill(d, 'mdm_partners', { company_id: c, code: `SB-${tag}`, legal_name: 'Shree Earthworks', partner_status: 'ACTIVE' }); fill(d, 'mdm_partner_roles', { company_id: c, partner_id: sub, partner_role: 'SUBCONTRACTOR' });
+  const ver = fill(d, 'proj_boq_versions', { company_id: c, org_project_id: s.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED' });
+  const line = fill(d, 'proj_boq_lines', { company_id: c, version_id: ver, line_kind: 'ITEM', item_code: '1.1', description: 'Earthwork in embankment', uom: 'cum', qty: 1_000_000, rate: 10_000_000, amount: 0 });
+  d.close();
+  const as = (k, role, method, path, b) => api(request, c, role, s.u(k), method, path, b);
+  const wo = async (woNo, rate) => {
+    const x = await as('c1', 'COMMGR', 'post', '/ctr/work-orders', { projectId: s.A, woNo, woType: 'ITEM_RATE', contractId: k1.id, subcontractorId: sub, selectionKind: 'NEGOTIATED', justification: 'Only local party with the plant on site', title: 'Earthwork in embankment', startDate: day(-40), endDate: day(180), retentionPct: 5, sdPct: 0, advancePct: 0, advanceRecoveryPct: 0, tdsSection: null, gstMode: 'FORWARD', gstPct: 18, paymentDays: 30, ldPct: 0, ldCapPct: 0, safetyPenalty: 0, items: [{ itemKind: 'BOQ', boqLineId: line, clientBoqLineId: line, description: 'Earthwork in embankment', uom: 'cum', qty: 100, rate }], freeIssue: [] });
+    await as('c1', 'COMMGR', 'post', `/ctr/work-orders/${x.id}/submit`); await approveAll(request, c, s, [['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR']]); return x;
+  };
+  const wo1 = await wo(`WO-${tag}-1`, 800); const wo2 = await wo(`WO-${tag}-2`, 1200);
+  const opened = await as('sb', 'SUBCO', 'post', '/ctr/sub-compliance/open', { period: lastMonth() });
+  await as('sb', 'SUBCO', 'put', '/ctr/sub-manpower', { subcontractorId: sub, projectId: s.A, tradeCode: 'MASON', committed: 20, fromDate: day(-30) });
+  const cr = await as('pm', 'PM', 'post', '/ctr/change-requests', { projectId: s.A, kind: 'CLIENT', contractId: k1.id, originType: 'CLIENT_INSTRUCTION', originRef: `EI/${tag}`, title: 'Additional embankment on the service road', description: 'The engineer instructs additional embankment and a drain on the service road.' });
+  const claim = await as('c1', 'COMMGR', 'post', '/ctr/claims', { projectId: s.A, contractId: k1.id, claimType: 'BOTH', title: 'Delay in handing over the site', eventDate: day(-20), clauseRefs: '8.4, 20.1', entitlement: 'The client handed over the site late; clause 8.4 gives the extension and 20.1 the cost.', delayId: null, eventIds: [] });
+  await as('c1', 'COMMGR', 'post', '/ctr/claim-events', { projectId: s.A, eventKind: 'SUSPENSION', eventDate: day(-1), description: 'The engineer suspended the work on the bridge for 12 days' });
+  const dispute = await as('c1', 'COMMGR', 'post', '/ctr/disputes', { projectId: s.A, contractId: k1.id, claimId: claim.id, title: 'Balance of the site handover claim', forum: 'DAB', stage: 'Referral to the board', amountInDispute: 14_000_000, counsel: 'Adv. Rao', nextHearing: day(30) });
+  return { ...w, sub, line, wo1, wo2, compliance: opened.ids?.[0], cr, claim, dispute };
 }

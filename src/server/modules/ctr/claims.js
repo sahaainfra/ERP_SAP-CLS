@@ -227,13 +227,20 @@ export function createClaimService({ db, base, flags, contracts }) {
   const dflow = createFlow({ db, base, docType: 'CTR_DISPUTE', table: 'ctr_disputes', perm: 'ctr.dispute', label: 'dispute', route: '/ctr/disputes?id=', ctx: (r) => ({ amount: rs(r.amount_in_dispute_paise), forum: r.forum }), title: (r) => `${r.dispute_no} ${r.title}`, notifyCode: 'ctr.dispute.decided', numberKey: 'CTR_DISPUTE', prefix: 'DSP',
     beforeSubmit: (_a, r) => { if (!r.stage?.trim()) fail([{ field: 'stage', message: 'Give the stage' }]); },
     onApproved: (actor, r) => evt('ctr.dispute.opened', actor, r.company_id, 'ctr_disputes', r.id, { disputeId: r.id, disputeNo: r.dispute_no, projectId: r.org_project_id, claimId: r.claim_id, forum: r.forum, stage: r.stage, amountInDispute: rs(r.amount_in_dispute_paise) }, r.org_project_id) });
+  const disputeListOptions = (actor) => ({ select: 'x.*', scopeSql: scopeOf(actor, 'ctr.dispute.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => dView(actor, r) });
   const dView = (actor, r, detail = false) => {
     const w = { pid: r.org_project_id, sid: r.org_site_id }; const o = { id: r.id, docNo: r.doc_no, disputeNo: r.dispute_no, projectId: r.org_project_id, project: pcode(r.org_project_id), claimId: r.claim_id, claimNo: r.claim_id ? db.prepare('SELECT claim_no FROM ctr_claims WHERE id = ?').get(r.claim_id)?.claim_no : null, contractId: r.contract_id, title: r.title, forum: r.forum, forumLabel: FORUM[r.forum], stage: r.stage, inDispute: rs(r.amount_in_dispute_paise), nextHearing: r.next_hearing, counsel: r.counsel, cost: rs(r.cost_to_date_paise), state: r.dispute_state, outcome: r.outcome, status: r.status, statusLabel: STATUS[r.status], version: r.version, requestedBy: r.requested_by, can: { ...dflow.can(actor, r), log: r.status === 'APPROVED' && r.dispute_state === 'OPEN' && may(actor, 'ctr.dispute.log', w.pid, w.sid) } };
     if (detail) Object.assign(o, dflow.approveInfo(actor, r), { cancelReason: r.cancel_reason, log: db.prepare('SELECT * FROM ctr_dispute_log WHERE dispute_id = ? AND deleted_at IS NULL ORDER BY on_date, id').all(r.id).map((l) => ({ id: l.id, kind: l.log_kind, date: l.on_date, amount: rs(l.amount_paise), note: l.note, by: l.created_by })) }); return o;
   };
   const disputes = {
     ...dflow,
-    list(actor, query) { return runList(db, disputeList, parseListRequest(disputeList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.dispute.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => dView(actor, r) }); },
+    list(actor, query) { return runList(db, disputeList, parseListRequest(disputeList, query), disputeListOptions(actor)); },
+    /** The export of the register is the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.ctr.p2101') || !flags.isOn(actor, 'ff.ctr.p2106')) throw notFound('Claims management is not enabled for your company yet.');
+      const options = disputeListOptions(actor); options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, 'ctr.dispute.export')})`;
+      return registerExport(db, disputeList, req, 'ctr.dispute.export', options);
+    },
     get: (actor, id) => dView(actor, dflow.row(actor, id), true),
     create(actor, b) {
       const pj = projectOk(actor, b.projectId, 'ctr.dispute.create'); const k = contractRow(actor, pj.id, b.contractId); if (b.claimId && !db.prepare('SELECT 1 FROM ctr_claims WHERE id = ? AND company_id = ? AND org_project_id = ? AND deleted_at IS NULL').get(rid(b.claimId), actor.companyId, pj.id)) fail([{ field: 'claimId', message: 'Not a claim of this project' }]);

@@ -109,6 +109,7 @@ export const ctr = {
     listExports.register('ctr.work_orders', { source: wk.workOrders.exportSource, hidden: () => [] });
     listExports.register('ctr.variations', { source: vr.changeRequests.exportSource, hidden: () => [] });
     listExports.register('ctr.claims', { source: cm.claims.exportSource, hidden: () => [] });
+    listExports.register('ctr.disputes', { source: cm.disputes.exportSource, hidden: () => [] });
     listExports.register('ctr.escalations', { source: pv.escalations.exportSource, hidden: () => [] });
     listExports.register('ctr.sub_compliance', { source: sw.subcontractors.compliance.exportSource, hidden: () => [] });
     listExports.register('ctr.insurances', { source: sc.insurances.exportSource, hidden: () => [] });

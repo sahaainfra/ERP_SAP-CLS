@@ -66,3 +66,18 @@ export function ProjectSite({ o, v, set, error, siteOptional = false }) {
     </>
   );
 }
+/** A one-field question asked in the page instead of the browser's prompt: labelled, keyboard reachable and usable on a phone. */
+export function Ask({ label, ok, testid, busy, onDone, onClose }) {
+  const t = useT('ctr'); const [v, setV] = useState('');
+  return (
+    <form className="mdm-panel no-print" data-testid={testid} onSubmit={(e) => { e.preventDefault(); if (v.trim()) onDone(v.trim()); }}>
+      <Field label={label} name={`${testid}-value`} error={null}><input value={v} onChange={(e) => setV(e.target.value)} style={big} required autoFocus data-testid={`${testid}-value`} /></Field>
+      <div className="actions-row"><button className="btn btn-primary" style={big} disabled={busy || !v.trim()} data-testid={`${testid}-ok`}>{ok}</button><button type="button" className="btn" style={big} onClick={onClose}>{t('p.notNow')}</button></div>
+    </form>
+  );
+}
+/** Puts the checks of a form in the page's error line and on each field, and moves the focus to the first field to fix; true when all pass. */
+export function checked(setError, form, summary, problems) {
+  const fields = Object.fromEntries(Object.entries(problems).filter(([, m]) => m)); const n = Object.keys(fields).length; if (!n) return true;
+  setError({ form: summary(n), fields }); const first = form?.querySelector(`[name="${Object.keys(fields)[0]}"]`); first?.focus(); return false;
+}

@@ -4,7 +4,7 @@ import { U, ready, approvedContract, fill } from './ctr-helpers.js';
 import { ctrOf } from '../src/server/modules/ctr/index.js';
 import { woList } from '../src/server/modules/ctr/workorders.js';
 import { crList } from '../src/server/modules/ctr/variations.js';
-import { claimList } from '../src/server/modules/ctr/claims.js';
+import { claimList, disputeList } from '../src/server/modules/ctr/claims.js';
 import { escList } from '../src/server/modules/ctr/pvc.js';
 import { compList } from '../src/server/modules/ctr/subcontractors.js';
 
@@ -88,3 +88,14 @@ const registerCheck = (picked) => async () => {
 };
 test('P2103 P2106 work orders and claims fill every column and export every row the filters show, past the first 100', registerCheck(['ctr.work_orders', 'ctr.claims']));
 test('P2104 P2105 P2107 variations, escalations and subcontractor compliance fill every column and export what the filters show', registerCheck(['ctr.variations', 'ctr.escalations', 'ctr.sub_compliance']));
+
+test('P609 the dispute register exports every row the filters show, within the export grant, and follows its flag', async () => {
+  const r = await ready(opened); const k = fill(r.d, 'ctr_contracts', { company_id: 1, org_project_id: r.A, client_partner_id: r.client, status: 'DRAFT' });
+  for (let i = 0; i < 102; i += 1) fill(r.d, 'ctr_disputes', { company_id: 1, org_project_id: r.A, contract_id: k, status: 'DRAFT', dispute_no: `DP-${String(i).padStart(3, '0')}`, title: i === 7 ? 'Balance of the site handover claim' : `Dispute ${i}`, forum: 'DAB', stage: 'Referral', dispute_state: 'OPEN' });
+  const page = (await r.call(U.com, 'GET', '/disputes?pageSize=25')).json; assert.equal(page.meta.total, 102);
+  assert.deepEqual(Object.keys(disputeList.columns).filter((c) => page.data[0][c] === undefined), [], 'every column has a key');
+  const xl = await r.api.raw('GET', '/api/v1/ui/lists/ctr.disputes/export?format=xlsx', { ...U.com }); assert.equal(xl.status, 200); assert.equal(xl.headers.get('x-export-rows'), '102', 'past the first 100');
+  const one = await r.api.raw('GET', '/api/v1/ui/lists/ctr.disputes/export?format=csv&q=handover', { ...U.com2 }); assert.equal(one.status, 200); assert.equal(one.headers.get('x-export-rows'), '1', 'the search applies');
+  assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/ctr.disputes/export?format=csv', { ...U.pm })).status, 403, 'the project manager reads disputes but holds no export grant');
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.ctr.p2106'").run(); assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/ctr.disputes/export?format=csv', { ...U.cfo })).status, 404, 'flag off');
+});
