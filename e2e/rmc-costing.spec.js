@@ -28,6 +28,26 @@ test('Plant costing: collect, enter, transfer rate by approval, close, cost per 
   const pl = await open(browser, info, c, 'PLANTMGR', s.u('pl'), rurl); await pl.page.getByTestId('rmc-approve').click(); const cf = await open(browser, info, c, 'CFO', s.u('cf'), rurl); await cf.page.getByTestId('rmc-approve').click(); await expect(cf.page.getByTestId('rmc-rate-object')).toHaveAttribute('data-status', 'APPROVED'); await shot(cf.page, '3-rate-approved', info);
   await p.goto(purl); await p.getByTestId('rmc-period-close').click(); await expect(p.getByTestId('rmc-period-object')).toHaveAttribute('data-state', 'CLOSED'); await expect(p.getByTestId('rmc-period-perm3')).toContainText('8,080'); await expect(p.getByTestId('rmc-period-profit')).toContainText('4,200'); await expect(p.getByTestId('rmc-period-charges')).toBeVisible(); await noOverflow(p); await shot(p, '4-period-closed', info);
   await p.goto('/rmc/costing'); await expect(p.getByTestId('rmc-cost-perM3-value')).toContainText('8,080'); await expect(p.getByTestId('rmc-cost-profit-value')).toContainText('4,200'); await expect(p.getByTestId('rmc-cost-trend')).toBeVisible(); await expect(p.getByTestId('rmc-cost-projects')).toBeVisible(); await noOverflow(p); await shot(p, '5-dashboard', info);
+  const list = p.getByTestId('list-rmc.cost_periods');
+  await p.goto('/rmc/costing?page=99');
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  await expect(p).not.toHaveURL(/page=99/);
+  await expect(list.getByTestId('export-menu')).toHaveCount(0);
+  await list.locator('.lr-search').fill('absent-period');
+  await expect(list.getByTestId('list-count')).toHaveText('(0)');
+  await list.locator('.lr-search').fill(lastMonth);
+  await expect(list.getByTestId('list-count')).toHaveText('(1)');
+  if (info.project.name === 'mobile') {
+    await list.getByTestId('filter-sheet-open').click();
+    await expect(list.getByTestId('filter-sheet-close')).toBeFocused();
+    await p.keyboard.press('Escape');
+    await expect(list.getByTestId('filter-sheet-open')).toBeFocused();
+  }
+  await expect.poll(() => new URL(p.url()).searchParams.get('q')).toBe(lastMonth);
+  await list.locator('a[href*="period="]').filter({ visible: true }).first().click();
+  await expect(p.getByTestId('rmc-period-object')).toBeVisible();
+  await p.goBack();
+  await expect(list.locator('.lr-search')).toHaveValue(lastMonth);
   await p.goto('/rmc/cost-report'); await expect(p.getByTestId('rmc-cr-grade')).toHaveCount(1); await expect(p.getByTestId('rmc-cr-grades')).toContainText('8,500'); await noOverflow(p); await shot(p, '6-cost-report', info); const dl = p.waitForEvent('download'); await p.getByTestId('rmc-cr-export').click(); expect((await dl).suggestedFilename()).toContain('cost-per-m3');
   expect(errors, errors.join('\n')).toEqual([]);
 });

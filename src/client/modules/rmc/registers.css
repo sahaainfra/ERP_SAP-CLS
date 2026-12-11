@@ -6,3 +6,13 @@
 }
 .rmc-register .lr-menu[open] { flex-basis: 100%; }
 .rmc-register .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
+
+/* Keep links and form actions usable in the three RMC field workflows. */
+:is([data-testid="rmc-receipt"], [data-testid="rmc-consumption"], [data-testid="rmc-costing"]) :is(button, input:not([type="checkbox"]), select) {
+  min-height: 44px;
+}
+:is([data-testid="rmc-receipt"], [data-testid="rmc-consumption"], [data-testid="rmc-costing"]) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

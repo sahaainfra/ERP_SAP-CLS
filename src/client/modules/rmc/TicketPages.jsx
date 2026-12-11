@@ -1,4 +1,6 @@
 import './registers.css';
+import { DraftBanner, ErrorSummary, fieldId, useDraft } from '../../platform/forms/index.js';
+import { keyMaker } from '../mdm/api.js';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -64,21 +66,50 @@ function Done({ done }) {
   const t = useT('rmc');
   return <div className="mdm-panel" data-testid="rmc-receipt-done"><h2>{t('rc.done')}</h2><p>{t('rc.net', { n: done.net })} {done.slumpFlag ? `⚠ ${t('tk.slumpOut')}` : ''}</p><p>{done.pour?.linked ? t('rc.pourLinked') : (done.pour?.message ?? t('rc.noPour'))}</p><Link to={`/rmc/delivery-tickets?id=${done.id}`}>{t('rc.open')}</Link></div>;
 }
+const receiptFieldLabels = {
+  arrivedAt: 'tk.arrivedAt',
+  unloadStart: 'tk.unloadStart',
+  unloadEnd: 'tk.unloadEnd',
+  slumpMm: 'tk.slump',
+  temperatureC: 'tk.temp',
+  returnedM3: 'tk.returned',
+  wastedM3: 'tk.wasted',
+  returnReason: 'tk.returnReason',
+};
 function ReceiveForm({ x, setDone }) {
-  const t = useT('rmc'); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ arrivedAt: x.arrivedAt ?? nowLocal(), unloadStart: nowLocal(), unloadEnd: nowLocal(), slumpMm: '', temperatureC: '', returnedM3: '0', wastedM3: '0', returnReason: '' }); const fe = error?.fields ?? {};
-  const save = async () => { const r = await run(() => rmc.post(`/delivery-tickets/${x.id}/receive`, { arrivedAt: v.arrivedAt, unloadStart: v.unloadStart, unloadEnd: v.unloadEnd, slumpMm: Number(v.slumpMm), temperatureC: v.temperatureC === '' ? null : Number(v.temperatureC), returnedM3: Number(v.returnedM3 || 0), wastedM3: Number(v.wastedM3 || 0), returnReason: v.returnReason || null }), t('rc.done')); if (r) setDone(r); };
+  const t = useT('rmc'); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ arrivedAt: x.arrivedAt ?? nowLocal(), unloadStart: nowLocal(), unloadEnd: nowLocal(), slumpMm: '', temperatureC: '', returnedM3: '0', wastedM3: '0', returnReason: '' });
+  const [requestKey] = useState(keyMaker);
+  const [initialValues] = useState(v);
+  const draft = useDraft({ formCode: 'rmc.receipt', entityKey: String(x.id), values: v,
+    dirty: JSON.stringify(v) !== JSON.stringify(initialValues), enabled: true, title: x.ticketNo });
+  const finish = async (receipt) => {
+    if (receipt) {
+      await draft.discard();
+      setDone(receipt);
+    }
+  };
+  const save = async () => {
+    const body = {
+      arrivedAt: v.arrivedAt, unloadStart: v.unloadStart, unloadEnd: v.unloadEnd,
+      slumpMm: Number(v.slumpMm), temperatureC: v.temperatureC === '' ? null : Number(v.temperatureC),
+      returnedM3: Number(v.returnedM3 || 0), wastedM3: Number(v.wastedM3 || 0), returnReason: v.returnReason || null,
+    };
+    await finish(await run(() => rmc.post(`/delivery-tickets/${x.id}/receive`, body, requestKey(JSON.stringify(body))), t('rc.done')));
+  };
   return (
-    <div className="mdm-panel" data-testid="rmc-receipt-form"><ErrorLine error={error} id="rmc-error" />{note && <p className="mdm-banner" role="status">{note}</p>}<div className="form-grid">
-      <Field label={t('tk.arrivedAt')} name="arrivedAt" error={fe.arrivedAt}><input type="datetime-local" value={v.arrivedAt} onChange={(e) => setV({ ...v, arrivedAt: e.target.value })} style={big} data-testid="rmc-rc-arrived" /></Field>
-      <Field label={t('tk.unloadStart')} name="unloadStart" error={fe.unloadStart}><input type="datetime-local" value={v.unloadStart} onChange={(e) => setV({ ...v, unloadStart: e.target.value })} style={big} data-testid="rmc-rc-start" /></Field>
-      <Field label={t('tk.unloadEnd')} name="unloadEnd" error={fe.unloadEnd}><input type="datetime-local" value={v.unloadEnd} onChange={(e) => setV({ ...v, unloadEnd: e.target.value })} style={big} data-testid="rmc-rc-end" /></Field>
-      <Field label={t('tk.slump')} name="slumpMm" error={fe.slumpMm}><input type="number" inputMode="numeric" min="0" max="300" value={v.slumpMm} onChange={(e) => setV({ ...v, slumpMm: e.target.value })} style={big} data-testid="rmc-rc-slump" /></Field>
-      <Field label={t('tk.temp')} name="temperatureC" error={fe.temperatureC}><input type="number" inputMode="numeric" value={v.temperatureC} onChange={(e) => setV({ ...v, temperatureC: e.target.value })} style={big} data-testid="rmc-rc-temp" /></Field>
-      <Field label={t('tk.returned')} name="returnedM3" error={fe.returnedM3}><input type="number" min="0" step="any" inputMode="decimal" value={v.returnedM3} onChange={(e) => setV({ ...v, returnedM3: e.target.value })} style={big} data-testid="rmc-rc-returned" /></Field>
-      <Field label={t('tk.wasted')} name="wastedM3" error={fe.wastedM3}><input type="number" min="0" step="any" inputMode="decimal" value={v.wastedM3} onChange={(e) => setV({ ...v, wastedM3: e.target.value })} style={big} data-testid="rmc-rc-wasted" /></Field>
-      <Field label={t('tk.returnReason')} name="returnReason" error={fe.returnReason}><input value={v.returnReason} onChange={(e) => setV({ ...v, returnReason: e.target.value })} maxLength={300} style={big} data-testid="rmc-rc-reason" /></Field></div>
+    <div className="mdm-panel" onBlur={draft.onBlur} data-testid="rmc-receipt-form"><DraftBanner draft={draft} onResume={() => setV(draft.resume())} onDiscard={draft.discard} />
+      {draft.error && <p role="alert" className="field-error">{draft.error.message}</p>}
+      <ErrorSummary formError={error} errors={error?.fields} labelOf={(name) => t(receiptFieldLabels[name] ?? name)} />{note && <p className="mdm-banner" role="status">{note}</p>}<div className="form-grid">
+      <Field label={t('tk.arrivedAt')} name="arrivedAt" error={error}><input id={fieldId('arrivedAt')} type="datetime-local" value={v.arrivedAt} onChange={(e) => setV({ ...v, arrivedAt: e.target.value })} style={big} data-testid="rmc-rc-arrived" /></Field>
+      <Field label={t('tk.unloadStart')} name="unloadStart" error={error}><input id={fieldId('unloadStart')} type="datetime-local" value={v.unloadStart} onChange={(e) => setV({ ...v, unloadStart: e.target.value })} style={big} data-testid="rmc-rc-start" /></Field>
+      <Field label={t('tk.unloadEnd')} name="unloadEnd" error={error}><input id={fieldId('unloadEnd')} type="datetime-local" value={v.unloadEnd} onChange={(e) => setV({ ...v, unloadEnd: e.target.value })} style={big} data-testid="rmc-rc-end" /></Field>
+      <Field label={t('tk.slump')} name="slumpMm" error={error}><input id={fieldId('slumpMm')} type="number" required inputMode="numeric" min="0" max="300" value={v.slumpMm} onChange={(e) => setV({ ...v, slumpMm: e.target.value })} style={big} data-testid="rmc-rc-slump" /></Field>
+      <Field label={t('tk.temp')} name="temperatureC" error={error}><input id={fieldId('temperatureC')} type="number" inputMode="numeric" value={v.temperatureC} onChange={(e) => setV({ ...v, temperatureC: e.target.value })} style={big} data-testid="rmc-rc-temp" /></Field>
+      <Field label={t('tk.returned')} name="returnedM3" error={error}><input id={fieldId('returnedM3')} type="number" min="0" step="any" inputMode="decimal" value={v.returnedM3} onChange={(e) => setV({ ...v, returnedM3: e.target.value })} style={big} data-testid="rmc-rc-returned" /></Field>
+      <Field label={t('tk.wasted')} name="wastedM3" error={error}><input id={fieldId('wastedM3')} type="number" min="0" step="any" inputMode="decimal" value={v.wastedM3} onChange={(e) => setV({ ...v, wastedM3: e.target.value })} style={big} data-testid="rmc-rc-wasted" /></Field>
+      <Field label={t('tk.returnReason')} name="returnReason" error={error}><input id={fieldId('returnReason')} value={v.returnReason} onChange={(e) => setV({ ...v, returnReason: e.target.value })} maxLength={300} style={big} data-testid="rmc-rc-reason" /></Field></div>
       <div className="actions-row"><button type="button" className="btn btn-primary" style={{ minHeight: 56, fontSize: '1.1rem' }} disabled={busy || v.slumpMm === ''} onClick={save} data-testid="rmc-rc-save">{t('rc.receive')}</button>
-        <button type="button" className="btn" style={{ minHeight: 56 }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('rc.rejectWhy')); if (r) run(() => rmc.post(`/delivery-tickets/${x.id}/reject`, { reason: r }), t('rc.rejected')).then((z) => z && setDone({ ...z, net: 0, pour: null })); }} data-testid="rmc-rc-reject">{t('rc.reject')}</button></div>
+        <button type="button" className="btn" style={{ minHeight: 56 }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('rc.rejectWhy')); if (r) run(() => rmc.post(`/delivery-tickets/${x.id}/reject`, { reason: r }), t('rc.rejected')).then((z) => z && finish({ ...z, net: 0, pour: null })); }} data-testid="rmc-rc-reject">{t('rc.reject')}</button></div>
     </div>
   );
 }
@@ -92,26 +123,39 @@ export function ReceiptPage() {
       <form className="mdm-panel no-print" onSubmit={(e) => { e.preventDefault(); navigateTo(`/rmc/receipt?code=${encodeURIComponent(typed.trim())}`); }}><Field label={t('rc.code')} name="code" error={f.error ? { form: f.error.message } : null}><input value={typed} onChange={(e) => setTyped(e.target.value)} style={big} autoFocus data-testid="rmc-rc-code" /></Field><div className="actions-row"><button className="btn btn-primary" style={big} disabled={!typed.trim()} data-testid="rmc-rc-find">{t('rc.find')}</button></div></form>
       {code && f.isPending && <Skeleton label={t('rc.title')} rows={2} />}{f.isError && <ErrorState error={f.error} onRetry={f.refetch} />}
       {f.data && (<div data-testid="rmc-rc-ticket"><div className="mdm-panel"><h2>{f.data.ticketNo} <StatusBadge status={LOAD[f.data.state]} label={f.data.stateLabel} /></h2><p>{f.data.grade} · {f.data.qty} m3 · {f.data.truckNo} · {f.data.plant ?? f.data.supplier} · {f.data.requisition}</p></div>
-        {done && done.id === f.data.id ? <Done done={done} /> : ['DISPATCHED', 'ARRIVED'].includes(f.data.state) && f.data.can.receive ? <ReceiveForm x={f.data} setDone={setDone} /> : <p className="mdm-banner" data-testid="rmc-rc-closed">{t('rc.closed')} <Link to={`/rmc/delivery-tickets?id=${f.data.id}`}>{t('rc.open')}</Link></p>}</div>)}
-      {!code && (<div className="mdm-panel" data-testid="rmc-rc-waiting"><h2>{t('rc.onTheWay')}</h2>{(wait.data ?? []).length === 0 ? <p className="muted">{t('rc.noneWaiting')}</p> : (wait.data ?? []).map((k) => <p key={k.id} data-testid="rmc-rc-wait-row"><Link to={`/rmc/receipt?code=${encodeURIComponent(k.qrCode)}`}>{k.ticketNo}</Link> · {k.grade} · {k.qty} m3 · {k.truckNo} · {k.stateLabel}</p>)}</div>)}
+        {done && done.id === f.data.id ? <Done done={done} /> : ['DISPATCHED', 'ARRIVED'].includes(f.data.state) && f.data.can.receive ? <ReceiveForm key={f.data.id} x={f.data} setDone={setDone} /> : <p className="mdm-banner" data-testid="rmc-rc-closed">{t('rc.closed')} <Link to={`/rmc/delivery-tickets?id=${f.data.id}`}>{t('rc.open')}</Link></p>}</div>)}
+      {!code && (<div className="mdm-panel" data-testid="rmc-rc-waiting"><h2>{t('rc.onTheWay')}</h2>{wait.isPending ? <Skeleton label={t('rc.onTheWay')} rows={2} /> : wait.isError ? <ErrorState error={wait.error} onRetry={wait.refetch} /> : (wait.data ?? []).length === 0 ? <p className="muted">{t('rc.noneWaiting')}</p> : (wait.data ?? []).map((k) => <p key={k.id} data-testid="rmc-rc-wait-row"><Link to={`/rmc/receipt?code=${encodeURIComponent(k.qrCode)}`}>{k.ticketNo}</Link> · {k.grade} · {k.qty} m3 · {k.truckNo} · {k.stateLabel}</p>)}</div>)}
     </section>
   );
 }
 export function ConsumptionPage() {
-  const t = useT('rmc'); usePageTitle(t('co.title')); const [f, setF] = useState({ from: '', to: '', grade: '' }); const query = qs(f); const q = useQuery({ queryKey: ['rmc', 'consumption', query], queryFn: () => rmc.get(`/consumption${query}`), retry: false, placeholderData: (p) => p });
-  if (q.error?.status === 403) return <NoPermission what={t('co.title')} permission="rmc.consumption.view" />; if (q.isPending) return <Skeleton label={t('co.title')} rows={4} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />; const d = q.data;
+  const t = useT('rmc'); usePageTitle(t('co.title')); const [f, setF] = useState({ from: '', to: '', grade: '' }); const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
+  const th = useT('hse');
+  const invalidRange = Boolean(f.from && f.to && f.to < f.from);
+  const query = qs(f); const q = useQuery({ queryKey: ['rmc', 'consumption', query], queryFn: () => rmc.get(`/consumption${query}`), retry: false, enabled: !invalidRange, placeholderData: (p) => p });
+  if (q.error?.status === 403) return <NoPermission what={t('co.title')} permission="rmc.consumption.view" />; const d = q.data;
   return (
-    <section aria-labelledby="co-h" data-testid="rmc-consumption"><PageHeader id="co-h" title={t('co.title')} /><p className="muted" data-testid="rmc-co-total">{t('co.total', { n: d.totals.batches, q: d.totals.qty, f: d.totals.flagged, tol: d.tolerancePct })}</p>
+    <section aria-labelledby="co-h" data-testid="rmc-consumption"><PageHeader id="co-h" title={t('co.title')} />
       <div className="mdm-panel no-print"><div className="form-grid">
         <Field label={t('cmp.from')} name="from" error={null}><input type="date" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} style={big} data-testid="rmc-co-from" /></Field>
-        <Field label={t('cmp.to')} name="to" error={null}><input type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} style={big} /></Field>
+        <Field label={t('cmp.to')} name="to" error={invalidRange ? { fields: { to: th('cmp.dateOrder') } } : null}><input type="date" min={f.from || undefined} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} style={big} /></Field>
         <Field label={t('mx.grade')} name="grade" error={null}><select value={f.grade} onChange={(e) => setF({ ...f, grade: e.target.value })} style={big} data-testid="rmc-co-grade"><option value="">—</option>{GRADES.map((g) => <option key={g} value={g}>{g}</option>)}</select></Field></div>
-        <div className="actions-row"><button type="button" className="btn" onClick={() => rmc.exportFile(`/consumption/export${query}`, 'consumption.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="rmc-co-export">{t('co.export')}</button></div></div>
+        <div className="actions-row"><button type="button" className="btn" style={big} disabled={invalidRange || !d || q.isFetching || q.isError || exporting} aria-busy={exporting} onClick={async () => {
+          setExporting(true);
+          setExportError(false);
+          try { await rmc.exportFile(`/consumption/export${query}`, 'consumption.csv'); }
+          catch { setExportError(true); }
+          finally { setExporting(false); }
+        }} data-testid="rmc-co-export">{t('co.export')}</button></div></div>
+      {exportError && <p role="alert" className="field-error">{t('exportFailed')}</p>}
+      {invalidRange ? null : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('co.title')} rows={4} /> : <div aria-busy={q.isFetching}><p className="muted" data-testid="rmc-co-total">{t('co.total', { n: d.totals.batches, q: d.totals.qty, f: d.totals.flagged, tol: d.tolerancePct })}</p>
       {d.materials.length === 0 ? <div className="empty-state"><h2>{t('co.emptyTitle')}</h2><p>{t('co.emptyBody')}</p></div> : (
-        <div className="table-scroll"><table className="data-table" data-testid="rmc-co-table"><thead><tr><th>{t('mx.material')}</th><th className="num">{t('bt.theoretical')}</th><th className="num">{t('bt.actual')}</th><th className="num">{t('co.variance')}</th><th className="num">%</th></tr></thead>
+        <div className="table-scroll" role="region" tabIndex={0} aria-label={t('co.title')}><table className="data-table" data-testid="rmc-co-table"><thead><tr><th>{t('mx.material')}</th><th className="num">{t('bt.theoretical')}</th><th className="num">{t('bt.actual')}</th><th className="num">{t('co.variance')}</th><th className="num">%</th></tr></thead>
           <tbody>{d.materials.map((m) => <tr key={m.component} data-flagged={m.flagged} data-testid="rmc-co-row"><td>{t(`mx.c.${m.component}`)}</td><td className="num">{m.theoretical}</td><td className="num">{m.actual}</td><td className="num">{m.variance}</td><td className="num">{m.variancePct} {m.flagged ? '⚠' : ''}</td></tr>)}</tbody></table></div>)}
       <p data-testid="rmc-co-returns">{t('co.returns', { r: d.concrete.returned, w: d.concrete.wasted, n: d.concrete.tickets })}</p>
       {d.flaggedBatches.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="rmc-co-flagged"><caption>{t('co.flagged')}</caption><thead><tr><th>{t('bt.title')}</th><th>{t('mx.plant')}</th><th className="num">{t('co.max')}</th></tr></thead><tbody>{d.flaggedBatches.map((b) => <tr key={b.id}><td><Link to={`/rmc/batches?id=${b.id}`}>{b.docNo}</Link></td><td>{b.plant}</td><td className="num">{b.maxVariancePct}</td></tr>)}</tbody></table></div>}
+      </div>}
     </section>
   );
 }
