@@ -23,7 +23,7 @@ The synthetic plant-manager fixture contains two dispatched loads, each with its
 | Tablet 768 × 1024 | [Before](baseline/tablet.png) | [After](result/tablet.png) |
 | Phone 360 × 740 | [Before](baseline/mobile.png) | [After](result/mobile.png) |
 
-The shared prompt contract, M-RMC contract and execution guide were unavailable in the checkout. The repository’s UI V3 list-report floorplan and RMC 20.02 specification guided the work. The brief identifies no approved page-and-device reference. CLS owner visual approval is pending for these three captures.
+The shared prompt contract, M-RMC contract and execution guide were unavailable in the checkout. The repository’s UI V3 list-report floorplan and RMC 20.02 specification guided the work. The brief identifies no approved page-and-device reference. On 11 December 2026, the requester approved the P588 desktop, tablet and phone layouts on behalf of CLS.
 
 ## Verification
 

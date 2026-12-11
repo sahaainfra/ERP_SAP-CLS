@@ -24,7 +24,7 @@ Captures use synthetic records in the plant operator shell. The route checks cov
 | Tablet 768 × 1024 | [Before](baseline/tablet.png) | [After](result/tablet.png) |
 | Phone 360 × 740 | [Before](baseline/mobile.png) | [After](result/mobile.png) |
 
-The shared prompt contract, M-RMC contract and execution guide were unavailable in this checkout. The list-report floorplan in the UI V3 design and mobile standard and the repository’s part 20.02 specifications supplied the reference. CLS owner visual approval is pending for the three viewport captures.
+The shared prompt contract, M-RMC contract and execution guide were unavailable in this checkout. The list-report floorplan in the UI V3 design and mobile standard and the repository’s part 20.02 specifications supplied the reference. On 11 December 2026, the requester approved the P587 desktop, tablet and phone layouts on behalf of CLS.
 
 ## Verification
 

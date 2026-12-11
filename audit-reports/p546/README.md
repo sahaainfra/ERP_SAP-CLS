@@ -14,7 +14,7 @@ The Site Induction flow exercises site content, quiz scoring, manual attendance,
 
 The existing export entry now supplies the shared export service with the row count, columns and filtered records. The officer downloads CSV, XLSX, PDF and a selected-row CSV. HSEE cannot export. The API fixture verifies filtered exports beyond 100 rows, selected IDs, audit entries and flag-off denial. Named learner records use the platform's personal-data export control.
 
-Visual approval is pending from the CLS page owner. The separate prompt contract, module contract and execution guide were unavailable in this checkout. The attached brief, part 19.01 discovery and completion records, W03 list pilot and W09 handover supplied the local reference.
+On 11 December 2026, the requester approved the P546 desktop, tablet and phone layouts on behalf of CLS. The separate prompt contract, module contract and execution guide were unavailable in this checkout. The attached brief, part 19.01 discovery and completion records, W03 list pilot and W09 handover supplied the local reference.
 
 The tested code and tests are at `e28049ff` on `p546-hse-induction`. The two-project fixture grants a supervisor company-wide read access and export access on one project. Its file contains only the permitted project. The desktop and phone pagination fixture checks 26 rejected attempts over two pages against the server's sorted results. Back returns to page two after opening the record.
 

@@ -32,4 +32,4 @@ Full-page captures use synthetic plant-manager records. The dimensions below are
 
 ## Owner checkpoint
 
-CLS visual approval is pending for all three routes. The briefs identify no approved page-and-device reference. The shared prompt contract, M-RMC contract and execution guide were unavailable in the checkout. The implementation used the repository’s W03 floorplans and RMC 20.01 and 20.02 specifications. The next dependency is the CLS owner’s review of the nine screenshot pairs.
+On 11 December 2026, the requester approved the desktop, tablet and phone layouts for P584, P585 and P586 on behalf of CLS. The briefs identify no approved page-and-device reference. The shared prompt contract, M-RMC contract and execution guide were unavailable in the checkout. The implementation used the repository’s W03 floorplans and RMC 20.01 and 20.02 specifications.
