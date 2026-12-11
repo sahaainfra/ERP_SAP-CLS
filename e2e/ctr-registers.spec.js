@@ -6,7 +6,7 @@ import { ctrWorld } from './ctr-fixture.js';
 
 // P594–P599 in the browser at desktop, tablet and phone: what each register shows, that its export is the rows the filters show, that Back
 // from a record keeps the list, that actions follow the person's grants, and the recoverable errors of the calendar and the bank-limit form.
-const shot = async (page, p, info) => { const dir = `audit-reports/${p}/result`; mkdirSync(dir, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${info.project.name}.png`, fullPage: true }); };
+const shot = async (page, name, info) => { const dir = 'audit-reports/p594-p599/result'; mkdirSync(dir, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const csvLines = async (download) => (await readFile(await download.path(), 'utf8')).replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 async function exportCsv(page, root) {
   const menu = root.getByTestId('export-menu'); await menu.locator('summary').click();
@@ -22,13 +22,13 @@ test('P594 P596 contract register and amendments: columns, filtered exports, Bac
   const tag = `r${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/contracts'); const errors = watch(page);
   const root = page.getByTestId('ctr-contracts'); await expect(rowsOf(root)).toHaveCount(2);
-  await expect(root.getByTestId('ctr-k-new')).toBeVisible(); await noOverflow(page); await shot(page, 'p594', info);
+  await expect(root.getByTestId('ctr-k-new')).toBeVisible(); await noOverflow(page); await shot(page, 'contracts', info);
   const k1 = rowsOf(root).filter({ hasText: `SHA/${tag}/14` }); if (info.project.name !== 'mobile') { await expect(k1).toContainText('Item rate'); await expect(k1).toContainText('2028'); }
   await search(root, 'Contract register', `${tag}/22`); await expect(rowsOf(root)).toHaveCount(1); await expect(page).toHaveURL(/[?&]q=/);
   const csv = await exportCsv(page, root); expect(csv.name).toMatch(/^contracts-\d{4}-\d{2}-\d{2}\.csv$/); expect(csv.lines).toHaveLength(2); expect(csv.lines[1]).toContain(`SHA/${tag}/22`);
   await root.locator(`a[href="/ctr/contracts?id=${w.k2.id}"]`).first().click(); await expect(page.getByTestId('ctr-contract-object')).toBeVisible();
   await page.goBack(); await expect(root.getByRole('searchbox', { name: 'Search Contract register' })).toHaveValue(`${tag}/22`); await expect(rowsOf(root)).toHaveCount(1);
-  await page.goto('/ctr/amendments'); const am = page.getByTestId('ctr-amendments'); await expect(rowsOf(am)).toHaveCount(1); await noOverflow(page); await shot(page, 'p596', info);
+  await page.goto('/ctr/amendments'); const am = page.getByTestId('ctr-amendments'); await expect(rowsOf(am)).toHaveCount(1); await noOverflow(page); await shot(page, 'amendments', info);
   const amCsv = await exportCsv(page, am); expect(amCsv.lines).toHaveLength(2); expect(amCsv.lines[0]).toBe('Amendment,Contract,Project,No.,Kind,Value change,New completion,Status'); expect(amCsv.lines[1]).toContain(w.am.docNo);
   await search(am, 'Contract amendments', 'no such amendment'); await expect(am.getByRole('heading', { name: 'No contract amendments match' })).toBeVisible();
   await am.getByRole('searchbox', { name: 'Search Contract amendments' }).fill(''); await am.locator(`a[href="/ctr/amendments?id=${w.am.id}"]`).first().click(); await expect(page.getByTestId('ctr-am-object')).toBeVisible(); await page.goBack(); await expect(rowsOf(am)).toHaveCount(1);
@@ -43,7 +43,7 @@ test('P595 obligations calendar: the filter follows the address and Back, a fail
   test.setTimeout(180_000);
   const tag = `o${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/obligations'); const errors = watch(page);
-  const root = page.getByTestId('ctr-obligations'); await expect(root.getByTestId('ctr-ob-row')).toHaveCount(3); await expect(root.getByTestId('ctr-ob-count-overdue')).toContainText('1'); await noOverflow(page); await shot(page, 'p595', info);
+  const root = page.getByTestId('ctr-obligations'); await expect(root.getByTestId('ctr-ob-row')).toHaveCount(3); await expect(root.getByTestId('ctr-ob-count-overdue')).toContainText('1'); await noOverflow(page); await shot(page, 'obligations', info);
   await root.getByTestId('ctr-ob-count-overdue').click(); await expect(root.getByTestId('ctr-ob-row')).toHaveCount(1); await expect(page).toHaveURL(/state=OVERDUE/); await expect(root.getByTestId('ctr-ob-state')).toHaveValue('OVERDUE');
   await page.route('**/api/v1/ctr/obligations/export**', (r) => r.abort());
   await root.getByTestId('ctr-ob-export').click(); await expect(root.getByTestId('ctr-ob-export-error')).toBeVisible(); await expect(root.getByTestId('ctr-ob-state')).toHaveValue('OVERDUE');
@@ -64,7 +64,7 @@ test('P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, fil
   test.setTimeout(180_000);
   const tag = `g${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/bank-guarantees'); const errors = watch(page);
-  const root = page.getByTestId('ctr-bank-guarantees'); await expect(rowsOf(root)).toHaveCount(3); await noOverflow(page); await shot(page, 'p597', info);
+  const root = page.getByTestId('ctr-bank-guarantees'); await expect(rowsOf(root)).toHaveCount(3); await noOverflow(page); await shot(page, 'bank-guarantees', info);
   await expect(rowsOf(root).filter({ hasText: `RBG-${tag}` })).toContainText('Axis Bank'); await expect(rowsOf(root).first()).toContainText(`ABG-${tag}`);
   if (info.project.name !== 'mobile') await expect(rowsOf(root).first()).toContainText('Advance');
   if (info.project.name === 'mobile') { // the filters sit in a sheet on a phone: the approved filter leaves the one approved guarantee, and closing the sheet gives focus back to its button
@@ -75,7 +75,7 @@ test('P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, fil
   await search(root, 'Bank guarantee register', 'Axis'); await expect(rowsOf(root)).toHaveCount(1);
   const csv = await exportCsv(page, root); expect(csv.name).toMatch(/^bank-guarantees-/); expect(csv.lines).toHaveLength(2); expect(csv.lines[1]).toContain(`RBG-${tag}`); expect(csv.lines[1]).toContain('Axis Bank');
   await root.locator('a[href^="/ctr/bank-guarantees?id="]').first().click(); await expect(page.getByTestId('ctr-bg-object')).toBeVisible(); await page.goBack(); await expect(rowsOf(root)).toHaveCount(1); await expect(root.getByRole('searchbox', { name: 'Search Bank guarantee register' })).toHaveValue('Axis');
-  await page.goto('/ctr/insurances'); const ins = page.getByTestId('ctr-insurances'); await expect(rowsOf(ins)).toHaveCount(2); await noOverflow(page); await shot(page, 'p598', info);
+  await page.goto('/ctr/insurances'); const ins = page.getByTestId('ctr-insurances'); await expect(rowsOf(ins)).toHaveCount(2); await noOverflow(page); await shot(page, 'insurances', info);
   if (info.project.name !== 'mobile') await expect(rowsOf(ins).filter({ hasText: `WC-${tag}` })).toContainText('Workmen');
   await search(ins, 'Insurance policies', `WC-${tag}`); await expect(rowsOf(ins)).toHaveCount(1); const ic = await exportCsv(page, ins); expect(ic.lines).toHaveLength(2); expect(ic.lines[1]).toContain(`WC-${tag}`);
   // the project manager reads the registers but neither records nor exports guarantees and policies
@@ -91,7 +91,7 @@ test('P599 securities exposure: money figures, the period in the address, bank l
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/securities'); const errors = watch(page);
   const root = page.getByTestId('ctr-securities'); await expect(root.getByTestId('ctr-sx-given')).toContainText('₹ 2.50 Cr'); await expect(root.getByTestId('ctr-sx-sumInsured')).toContainText('₹ 50.00 Cr');
   await expect(root.getByTestId('ctr-sx-banks')).toContainText('Margin held'); await expect(root.getByTestId('ctr-sx-bank')).toContainText('₹ 25,00,000'); await expect(root.getByTestId('ctr-sx-policies')).toContainText(`CAR-${tag}`);
-  await expect(root.getByTestId('ctr-limit-row')).toHaveCount(1); await expect(root.getByTestId('ctr-limit-form')).toHaveCount(0); await expect(root.getByTestId('ctr-limit-remove')).toHaveCount(0); await noOverflow(page); await shot(page, 'p599', info);
+  await expect(root.getByTestId('ctr-limit-row')).toHaveCount(1); await expect(root.getByTestId('ctr-limit-form')).toHaveCount(0); await expect(root.getByTestId('ctr-limit-remove')).toHaveCount(0); await noOverflow(page); await shot(page, 'securities', info);
   await root.getByTestId('ctr-sx-within').selectOption('30'); await expect(page).toHaveURL(/within=30/); await expect(root.getByTestId('ctr-sx-policies')).toHaveCount(0);
   await page.reload(); await expect(root.getByTestId('ctr-sx-within')).toHaveValue('30'); await expect(root.getByTestId('ctr-sx-policies')).toHaveCount(0);
   // accounts manage the limits: an untouched or wrong entry is refused before it is sent and keeps what was typed
