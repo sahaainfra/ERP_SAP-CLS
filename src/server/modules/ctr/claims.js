@@ -8,6 +8,7 @@ import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
+import { registerExport } from '../rmc/register-export.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 import { alertOffset } from './securities.js';
 
@@ -96,9 +97,17 @@ export function createClaimService({ db, base, flags, contracts }) {
     if (db.prepare('SELECT 1 FROM ctr_claim_evidence WHERE claim_id = ? AND entity = ? AND entity_id = ?').get(r.id, entity, id)) return false; const s = snapshotOf(entity, id, r); if (!s) return null; const json = JSON.stringify(s.data);
     db.prepare('INSERT INTO ctr_claim_evidence (company_id, claim_id, entity, entity_id, label, snapshot_json, snapshot_hash, project_id, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(r.company_id, r.id, entity, id, s.label.slice(0, 300), json, createHash('sha256').update(`${entity}:${id}:${json}`).digest('hex'), r.org_project_id, actor.user, 'snapshot'); return true;
   }
+  // the list's own column keys, so those cells, phone cards and exports are not blank
+  const claimsListOptions = (actor) => ({ select: 'x.*', scopeSql: scopeOf(actor, 'ctr.claim.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ({ ...view(actor, r), type: r.claim_type, timeBar: r.time_bar_date ?? '' }) });
   const claims = {
     ...flow,
-    list(actor, query) { return runList(db, claimList, parseListRequest(claimList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.claim.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    list(actor, query) { return runList(db, claimList, parseListRequest(claimList, query), claimsListOptions(actor)); },
+    /** The export of the register is the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.ctr.p2101') || !flags.isOn(actor, 'ff.ctr.p2106')) throw notFound('Claims management is not enabled for your company yet.');
+      const options = claimsListOptions(actor); options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, 'ctr.claim.export')})`;
+      return registerExport(db, claimList, req, 'ctr.claim.export', options);
+    },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) {
       gate(actor, 'ctr.claim.create', 'raise claims'); const pjs = db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'ctr.claim.create', p.id));
@@ -176,7 +185,7 @@ export function createClaimService({ db, base, flags, contracts }) {
       const rows = [['Claim', `${v.claimNo} (${v.docNo}) ${v.title}`], ['Contract / project', `${v.contractNo} / ${v.project}`], ['Type', v.typeLabel], ['Event / time-bar / notice', `${v.eventDate} / ${v.timeBarDate} / ${v.noticeDate ?? 'not served'}`], ['Clauses', v.clauseRefs ?? '-'], ['Entitlement', v.entitlement ?? '-'], ...v.quantum.map((q) => [q.headLabel, `${q.basis}: ${q.amount}`]), ['Extension of time claimed', `${v.eotClaimed} day(s)`], ['Amount claimed', `${v.claimed}`], ...v.evidence.map((e) => [`Evidence ${e.hash}`, e.label]), ['Status', `${v.statusLabel}, ${v.stateLabel}`]].map(([k, x]) => ({ k, v: String(x) }));
       return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [r.doc_no], title: `Claim ${r.claim_no}` }), contentType: 'application/pdf', fileName: `${r.doc_no.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
-    exportCsv(actor) { gate(actor, 'ctr.claim.export', 'export claims'); const l = claims.list(actor, { page: 1, pageSize: 100 }); const headers = ['Claim', 'Project', 'Title', 'Type', 'Time-bar', 'EOT claimed', 'Claimed', 'EOT granted', 'Awarded', 'State']; const rows = l.data.map((x) => [x.claimNo, x.project, x.title, x.typeLabel, x.timeBarDate, x.eotClaimed, x.claimed, x.eotGranted ?? '', x.awarded ?? '', x.stateLabel]); audit(actor, 'ctr_claims', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `claims-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) { const l = { data: claims.exportSource(actor, parseListRequest(claimList, query, { extra: ['format'] })).rows() }; const headers = ['Claim', 'Project', 'Title', 'Type', 'Time-bar', 'EOT claimed', 'Claimed', 'EOT granted', 'Awarded', 'State']; const rows = l.data.map((x) => [x.claimNo, x.project, x.title, x.typeLabel, x.timeBarDate, x.eotClaimed, x.claimed, x.eotGranted ?? '', x.awarded ?? '', x.stateLabel]); audit(actor, 'ctr_claims', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `claims-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
   };
   function logAdd(actor, r, kind, onDate, eot, amountPaise, ref, note) { const seq = db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM ctr_claim_log WHERE claim_id = ?').get(r.id).n; db.prepare('INSERT INTO ctr_claim_log (company_id, claim_id, seq, log_kind, on_date, eot_days, amount_paise, reference_no, note, project_id, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(r.company_id, r.id, seq, kind, onDate, eot, amountPaise, ref ?? null, note ?? null, r.org_project_id, actor.user, 'manual'); }
   // ---- events (FR-01) ----------------------------------------------------------------------------------------------------------------------------------------------------

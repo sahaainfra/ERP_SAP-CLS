@@ -38,6 +38,56 @@ To repeat, run `npm run build` and then `npx playwright test -c playwright.ctr.c
 ## Notes for the module owner
 
 - **Pending item.** The standalone prompt contract, M-CTR module contract, execution guide and an approved CLS visual reference were not in the checkout or attachments. Scope follows the six route briefs, the list report and form floorplans in the repository, and the RMC register handovers P584–P592.
-- **Capability not built.** `/securities/exposure` already accepts `projectId`, but the page does not offer it. A project filter on P599 would be new capability and needs its own acceptance plan.
+- **Capability not built.** `/securities/exposure` already accepts `projectId`, but the page does not offer it. A project filter on P599 would be new capability. Its acceptance plan is below; it is not built.
 - **Workflow and billing unchanged.** No approval, workflow, rate, schedule, notice history or change-to-BOQ data was changed. The approval chains in the fixture ran unmodified.
-- **Next dependency.** P600 onward (`/ctr/work-orders`, `/ctr/wo-margin`) still use the 100-row list-route export source. They need the same export-source change.
+- **Next dependency (closed).** The five other CTR registers now export through the same filtered source. See the follow-up section. The next pages are P600–P609, each with its own brief.
+
+## Follow-up · the five other CTR register exports
+
+Work orders (`ff.ctr.p2103`), subcontractor compliance (`ff.ctr.p2104`), variations (`ff.ctr.p2105`), claims (`ff.ctr.p2106`) and escalations (`ff.ctr.p2107`) changed in four ways.
+
+1. **Export source.** These registers exported the first 100 rows of the list route. The platform refuses that path past 100 rows. Each register now has an `exportSource`, so the list-route CSV, XLSX and PDF, and the `/<register>/export` CSV, carry every row of the current filters, search and sort.
+2. **Scope.** The rows exported are the view scope ANDed with the export grant.
+3. **Flags.** The router's flag messages are reused, so a register whose flag is off answers 404 on every export path.
+4. **New registration.** Subcontractor compliance had no list-route export. It is now registered.
+
+Three registers had columns that rendered blank because the row map left out their keys:
+
+| Register | Missing keys |
+|---|---|
+| Work orders | `type` |
+| Variations | `source` |
+| Claims | `type`, `timeBar` |
+
+All five pages now keep their list state in the address, so Back preserves it, and they show Export only to holders of the export grant. Disputes is unchanged: its list route has no export source, so Export stays hidden. That is the existing behaviour.
+
+| Check | Result |
+|---|---|
+| API · `tests/ctr-registers.test.js` (now 4 tests) | 4 of 4 pass. 101 work orders export 101 rows on both paths. A search that matches nothing exports 0 rows. Every list column has a key. An unknown filter returns 400, the project manager (view only) gets 403, and each flag off returns 404. |
+| API · all `tests/ctr-*.test.js` | 36 of 36 pass |
+| Browser · `e2e/ctr-registers.spec.js` (new P2103–P2107 test) | 3 of 3 pass at desktop, tablet and phone. For COMMGR, Export is shown, the search follows the address, the export menu reports the filtered count (0 rows, CSV disabled) and there is no sideways scroll. For the project manager, Export is absent. |
+| Browser · full `playwright.ctr.config.js` | 39 of 39 pass, before the new test was added |
+| Build, typecheck, scoped ESLint, route declaration (5,330 routes) | Pass |
+
+## Acceptance plan · project filter on P599 (not built)
+
+**Why it is not built.** The page has no project filter today. Adding one is new capability under the brief, so this section is the plan only.
+
+**Open decision for the module owner: what the bank table means under a project filter.** `exposure()` applies `projectId` to the guarantees, so each bank's *used* amount becomes that project's share. The *limit*, however, is company-wide. Headroom and utilisation would then look larger than they are, and the over-limit alert could fail to fire. Choose one:
+
+- **(a) Recommended.** Filter the KPIs and the expiring lists by project, but keep the bank table at company level, labelled as such.
+- **(b)** Under a project filter, show project used against the company limit, with headroom hidden.
+
+**The same effect already happens today.** A person who can see only some projects gets *used* figures limited to their projects, because the query applies `scopeOf`. The owner may want to decide this case at the same time.
+
+**Acceptance criteria**
+
+1. **Choices.** The project picker lists only projects where the person holds `ctr.bank_guarantee.view`. The default is All.
+2. **Address.** The choice is written to the address as `projectId`. Back and reload keep it, and so does a shared link, within the receiver's scope.
+3. **Unauthorised project.** A `projectId` outside the person's scope gives the empty or no-permission state, not other projects' figures. The API test asserts 403 or empty, as the owner decides.
+4. **What changes.** The KPIs (given, received, margin, expiring, policies) and both expiring lists match the chosen project. The bank table follows decision (a) or (b).
+5. **Layout.** On phones the picker sits in the filter sheet. Targets are at least 44 px, there is no sideways scroll, and axe reports no issues.
+6. **Unchanged.** Flag `ff.ctr.p2102` and the roles (COMMGR plus an authorised approver for acceptance) stay as they are. Bank-limit management stays with CFO and ACCMGR.
+7. **Tests.**
+   - API: a two-project fixture, checking totals per project and the out-of-scope project.
+   - Browser: desktop, tablet and phone, covering the filter, Back, the address, and phone sheet screenshots for visual approval.

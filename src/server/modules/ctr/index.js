@@ -106,10 +106,11 @@ export const ctr = {
     runtime?.jobs?.register('ctr.obligation_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += cs.obligationSweep(c.id).told; jctx.log(`${n} obligation reminder(s)`); return { n }; }, { maxAttempts: 2, description: 'Contract obligations falling due or overdue, told to their owners (and the commercial manager when overdue)' });
     runtime?.scheduler?.define({ code: 'ctr.obligation_sweep_morning', cron: '5 2 * * *', jobType: 'ctr.obligation_sweep', description: 'Every morning 07:35 India time: contract obligation reminders' });
     listExports.register('ctr.bank_guarantees', { source: sc.guarantees.exportSource, hidden: () => [] });
-    listExports.register('ctr.work_orders', { source: (actor, req) => { base.need(actor, 'ctr.work_order.export', 'export work orders'); return wk.workOrders.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('ctr.variations', { source: (actor, req) => { base.need(actor, 'ctr.change.export', 'export the variation register'); return vr.changeRequests.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('ctr.claims', { source: (actor, req) => { base.need(actor, 'ctr.claim.export', 'export claims'); return cm.claims.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('ctr.escalations', { source: (actor, req) => { base.need(actor, 'ctr.escalation.export', 'export escalation computations'); return pv.escalations.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('ctr.work_orders', { source: wk.workOrders.exportSource, hidden: () => [] });
+    listExports.register('ctr.variations', { source: vr.changeRequests.exportSource, hidden: () => [] });
+    listExports.register('ctr.claims', { source: cm.claims.exportSource, hidden: () => [] });
+    listExports.register('ctr.escalations', { source: pv.escalations.exportSource, hidden: () => [] });
+    listExports.register('ctr.sub_compliance', { source: sw.subcontractors.compliance.exportSource, hidden: () => [] });
     listExports.register('ctr.insurances', { source: sc.insurances.exportSource, hidden: () => [] });
     runtime?.jobs?.register('ctr.security_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += sc.securitySweep(c.id).told; jctx.log(`${n} expiry alert(s)`); return { n }; }, { maxAttempts: 2, description: 'Bank guarantees and insurance policies within an alert offset of their expiry, told to the commercial and accounts managers; what has run out is closed' });
     runtime?.jobs?.register('ctr.sub_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) { const r = sw.subcontractors.sweep(c.id); n += r.opened + r.holdChanges + r.shortfalls + r.rated; } jctx.log(`${n} subcontractor change(s)`); return { n }; }, { maxAttempts: 2, description: 'Opens last month\'s compliance of the live subcontractors, sets payment holds past the due dates, tells yesterday\'s labour shortfall and rates the month' });

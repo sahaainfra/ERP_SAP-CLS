@@ -127,7 +127,7 @@ export function WorkOrdersPage() {
   return (
     <section aria-labelledby="wos-h" data-testid="ctr-work-orders"><PageHeader id="wos-h" title={t('wo.title')} subtitle={t('wo.intro')} />
       <div className="actions-row no-print"><Link to="/ctr/work-orders?new=1" data-testid="ctr-wo-new">{t('wo.new')}</Link> · <Link to="/ctr/wo-margin">{t('wm.title')}</Link></div>
-      <ListReport listCode="ctr.work_orders" endpoint="/ctr/work-orders" title={t('wo.title')} session={session.data} rowHref={(r) => `/ctr/work-orders?id=${r.id}`} onOpen={(r) => navigateTo(`/ctr/work-orders?id=${r.id}`)} cardFields={['woNo', 'subcontractor', 'value', 'endDate', 'state']} statusKey="status" empty={{ title: t('wo.emptyTitle'), text: t('wo.emptyBody') }} />
+      <ListReport address clampPage exportPermission="ctr.work_order.export" csvExportEndpoint="/ctr/work-orders/export" exportEndpoint="/ui/lists/ctr.work_orders/export" listCode="ctr.work_orders" endpoint="/ctr/work-orders" title={t('wo.title')} session={session.data} rowHref={(r) => `/ctr/work-orders?id=${r.id}`} onOpen={(r) => navigateTo(`/ctr/work-orders?id=${r.id}`)} cardFields={['woNo', 'subcontractor', 'value', 'endDate', 'state']} statusKey="status" empty={{ title: t('wo.emptyTitle'), text: t('wo.emptyBody') }} />
     </section>
   );
 }

@@ -6,7 +6,7 @@ export function variationRoutes(r, svc, { ok, pid, file, idempotent, idempotentR
   const { changeRequests: cr, variationOrders: vo, variations } = svc; const q = (req) => req.query;
   r.use(['/change-requests', '/variation-orders', '/variation-summary', '/variation-gate'], (req, _res, next) => (flags.isOn(req.actor, 'ff.ctr.p2105') ? next() : next(notFound('Variation management is not enabled for your company yet.'))));
   r.get('/change-requests/options', (req, res) => ok(res, cr.options(req.actor)));
-  r.get('/change-requests/export', (req, res) => file(res, cr.exportCsv(req.actor)));
+  r.get('/change-requests/export', (req, res) => { const out = cr.exportCsv(req.actor, req.query); res.set('X-Export-Rows', String(out.rows)); return file(res, out); });
   r.get('/change-requests', (req, res) => res.json(cr.list(req.actor, q(req))));
   r.post('/change-requests', idempotentRequired, (req, res) => ok(res, cr.create(req.actor, v.parseCrCreate(req.body)), 201));
   r.get('/change-requests/:id', (req, res) => ok(res, cr.get(req.actor, pid(req))));

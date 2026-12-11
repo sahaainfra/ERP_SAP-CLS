@@ -105,3 +105,18 @@ test('P599 securities exposure: money figures, the period in the address, bank l
   const dir = await open(browser, info, w.c, 'DIR', w.s.u('dr'), '/ctr/securities'); await expect(dir.page.getByTestId('ctr-limit-row')).toHaveCount(2); await expect(dir.page.getByTestId('ctr-limit-form')).toHaveCount(0); await dir.context.close();
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('P2103 to P2107 registers: Export follows the export grant and the filtered list, and the search follows the address', async ({ browser, request }, info) => {
+  test.setTimeout(180_000);
+  const tag = `x${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
+  const routes = [['/ctr/work-orders', 'workorders'], ['/ctr/variations', 'variations'], ['/ctr/claims', 'claims'], ['/ctr/escalations', 'escalations'], ['/ctr/sub-compliance', 'subcompliance']];
+  const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), routes[0][0]); const errors = watch(page);
+  const pm = await open(browser, info, w.c, 'PM', w.s.u('pm'), routes[0][0]);
+  for (const [path] of routes) {
+    await page.goto(path); const menu = page.getByTestId('export-menu'); await expect(menu, path).toBeVisible(); await noOverflow(page);
+    await page.getByRole('searchbox').first().fill(`${tag}-none`); await expect(page).toHaveURL(/[?&]q=/);
+    await menu.locator('summary').click(); await expect(menu, `${path}: the export scope is the filtered list`).toContainText('0 rows'); await expect(menu.getByRole('button', { name: 'CSV' })).toBeDisabled(); await page.keyboard.press('Escape');
+    await pm.page.goto(path); await expect(pm.page.getByRole('searchbox').first(), path).toBeVisible(); await expect(pm.page.getByTestId('export-menu'), `${path}: no export grant`).toHaveCount(0);
+  }
+  await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
+});

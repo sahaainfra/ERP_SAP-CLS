@@ -1,7 +1,12 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { U, ready, approvedContract } from './ctr-helpers.js';
+import { U, ready, approvedContract, fill } from './ctr-helpers.js';
 import { ctrOf } from '../src/server/modules/ctr/index.js';
+import { woList } from '../src/server/modules/ctr/workorders.js';
+import { crList } from '../src/server/modules/ctr/variations.js';
+import { claimList } from '../src/server/modules/ctr/claims.js';
+import { escList } from '../src/server/modules/ctr/pvc.js';
+import { compList } from '../src/server/modules/ctr/subcontractors.js';
 
 // P594 P596 P597 P598: every column of the contract, amendment, bank guarantee and insurance registers has its value, and their exports are
 // the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant, behind the flag.
@@ -60,3 +65,26 @@ test('P597 P598 the guarantee and policy registers fill Type, Bank and Expiry, a
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.ctr.p2102'").run();
   assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/ctr.insurances/export?format=csv', { ...U.com })).status, 404); assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/ctr.bank_guarantees/export?format=csv', { ...U.com })).status, 404);
 });
+
+const registerCheck = (picked) => async () => {
+  const r = await ready(opened); const k = fill(r.d, 'ctr_contracts', { company_id: 1, org_project_id: r.A, client_partner_id: r.client, status: 'DRAFT' }); const base = { company_id: 1, org_project_id: r.A, status: 'DRAFT' };
+  for (let i = 0; i < 101; i += 1) fill(r.d, 'ctr_work_orders', { ...base, subcontractor_id: r.client, wo_no: `WO-${String(i).padStart(3, '0')}` });
+  fill(r.d, 'ctr_change_requests', base); fill(r.d, 'ctr_claims', { ...base, contract_id: k, time_bar_date: '2027-01-15' }); fill(r.d, 'ctr_escalation_calcs', { ...base, contract_id: k, period: '2026-10' }); fill(r.d, 'ctr_sub_compliance', { ...base, subcontractor_id: r.client, period: '2026-10' });
+  const registers = [[woList, '/work-orders', 101, 'ff.ctr.p2103'], [crList, '/change-requests', 1, 'ff.ctr.p2105'], [claimList, '/claims', 1, 'ff.ctr.p2106'], [escList, '/escalations', 1, 'ff.ctr.p2107'], [compList, '/sub-compliance', 1, 'ff.ctr.p2104']].filter(([def]) => picked.includes(def.code)); assert.equal(registers.length, picked.length, 'every register named is checked');
+  for (const [def, path, n] of registers) {
+    const page = (await r.call(U.com, 'GET', `${path}?pageSize=25`)).json; assert.equal(page.meta.total, n, def.code);
+    const blank = Object.keys(def.columns).filter((c) => page.data[0][c] === undefined); assert.deepEqual(blank, [], `${def.code}: every column has a key`);
+    const all = await csvOf(r, U.com, `${path}/export`); assert.equal(all.status, 200, def.code); assert.equal(all.rows, String(n), `${def.code}: every row, past the first 100`); assert.equal(all.lines.length, n + 1);
+    assert.equal((await csvOf(r, U.com, `${path}/export?q=no-such-record`)).rows, '0', `${def.code}: the search applies`);
+    assert.equal((await csvOf(r, U.pm, `${path}/export`)).status, 403, `${def.code}: the project manager sees the register but holds no export grant`);
+    const xl = await r.api.raw('GET', `/api/v1/ui/lists/${def.code}/export?format=xlsx`, { ...U.com2 }); assert.equal(xl.status, 200, def.code); assert.equal(xl.headers.get('x-export-rows'), String(n));
+  }
+  if (picked.includes('ctr.claims')) assert.equal((await r.call(U.com, 'GET', '/claims')).json.data[0].timeBar, '2027-01-15');
+  if (picked.includes('ctr.work_orders')) {
+  assert.equal((await csvOf(r, U.pd2, '/work-orders/export?filter[wo_no]=x')).status, 400, 'a filter the list does not know is refused');
+  const sc = ctrOf(r.d).svc; assert.equal(sc.workOrders.exportCsv({ companyId: 1, user: 'com1', roles: ['COMMGR'] }, { q: 'WO-00' }).rows, 10, 'WO-000 to WO-009');
+  }
+  for (const [def, , , flag] of registers) { r.d.prepare('UPDATE core_feature_flags SET enabled = 0 WHERE key = ?').run(flag); assert.equal((await r.api.raw('GET', `/api/v1/ui/lists/${def.code}/export?format=csv`, { ...U.acc })).status, 404, `${def.code}: flag off`); }
+};
+test('P2103 P2106 work orders and claims fill every column and export every row the filters show, past the first 100', registerCheck(['ctr.work_orders', 'ctr.claims']));
+test('P2104 P2105 P2107 variations, escalations and subcontractor compliance fill every column and export what the filters show', registerCheck(['ctr.variations', 'ctr.escalations', 'ctr.sub_compliance']));

@@ -6,6 +6,7 @@ import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
+import { registerExport } from '../rmc/register-export.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 import { SUB_ITEMS } from './validators.js';
 
@@ -82,8 +83,15 @@ export function createSubcontractorService({ db, base, flags, workOrders }) {
     const merged = SUB_ITEMS.map((code) => b.items.find((x) => x.code === code) ?? itemsOf(r).find((x) => x.code === code) ?? { code, status: 'MISSING', ref: null, validUntil: null, note: null }); const c = calc(r.company_id, merged);
     return { merged, c };
   };
+  const complianceListOptions = (actor) => ({ select: 'x.*', scopeSql: scopeOf(actor, 'ctr.sub_compliance.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => cView(actor, r) });
   const compliance = {
-    list(actor, query) { return runList(db, compList, parseListRequest(compList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.sub_compliance.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => cView(actor, r) }); },
+    list(actor, query) { return runList(db, compList, parseListRequest(compList, query), complianceListOptions(actor)); },
+    /** The export of the register is the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.ctr.p2101') || !flags.isOn(actor, 'ff.ctr.p2104')) throw notFound('The subcontractor workspace is not enabled for your company yet.');
+      const options = complianceListOptions(actor); options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, 'ctr.sub_compliance.export')})`;
+      return registerExport(db, compList, req, 'ctr.sub_compliance.export', options);
+    },
     get: (actor, id) => cView(actor, compRow(actor, id), true),
     /** Opens the month for every subcontractor with a live work order on every project (or the one named). */
     open(actor, { period, subcontractorId, projectId }) {
@@ -113,7 +121,7 @@ export function createSubcontractorService({ db, base, flags, workOrders }) {
       return transaction(db, () => { const now = nowIso(); db.prepare('UPDATE ctr_sub_compliance SET comp_state = ?, verified_by = ?, verified_at = ?, verify_note = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(approve ? 'VERIFIED' : 'RETURNED', actor.user, now, note ?? null, actor.user, now, r.id); audit(actor, 'ctr_sub_compliance', r.id, approve ? 'verify' : 'return', r.company_id, { reason: note ?? undefined });
         const h = recomputeHold(r.company_id, r.subcontractor_id, r.org_project_id, actor); if (approve) evt('ctr.sub.compliance_verified', actor, r.company_id, 'ctr_sub_compliance', r.id, { complianceId: r.id, docNo: r.doc_no, subcontractorId: r.subcontractor_id, projectId: r.org_project_id, period: r.period, missing: r.missing_mandatory, scorePct: r.score_bp / 100, hold: h.hold }, r.org_project_id); return compliance.get(actor, r.id); });
     },
-    exportCsv(actor) { gate(actor, 'ctr.sub_compliance.export', 'export compliance'); const l = compliance.list(actor, { page: 1, pageSize: 100 }); const headers = ['Record', 'Month', 'Project', 'Subcontractor', 'Due', 'Mandatory missing', 'State']; const rows = l.data.map((x) => [x.docNo, x.period, x.project, x.subcontractor, x.dueDate, x.missing, x.stateLabel]); audit(actor, 'ctr_sub_compliance', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `sub-compliance-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) { const l = { data: compliance.exportSource(actor, parseListRequest(compList, query, { extra: ['format'] })).rows() }; const headers = ['Record', 'Month', 'Project', 'Subcontractor', 'Due', 'Mandatory missing', 'State']; const rows = l.data.map((x) => [x.docNo, x.period, x.project, x.subcontractor, x.dueDate, x.missing, x.stateLabel]); audit(actor, 'ctr_sub_compliance', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `sub-compliance-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
   };
   // ---- waivers (the approval chain COMMGR then PD) ----------------------------------------------------------------------------------------------------------------
   const wflow = createFlow({ db, base, docType: 'CTR_SUB_WAIVER', table: 'ctr_sub_waivers', perm: 'ctr.sub_waiver', label: 'compliance waiver', route: '/ctr/sub-compliance?waiver=', ctx: (r) => ({ items: JSON.parse(r.items_json).length }), title: (r) => `waiver for ${partner(r.subcontractor_id)}`, notifyCode: 'ctr.sub_waiver.decided', numberKey: 'CTR_SUB_WAIVER', prefix: 'CSW',

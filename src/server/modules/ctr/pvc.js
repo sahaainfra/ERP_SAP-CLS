@@ -9,6 +9,7 @@ import { procOf } from '../proc/index.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
+import { registerExport } from '../rmc/register-export.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 
 // Price variation and liquidated damages (part 21.07). The price variation clause per contract (or per subcontract work order where its terms allow): V = R x (k1 x (Mi - Mo) / Mo + k2 x (Li - Lo) / Lo + k3 x (Fi - Fo) / Fo + ...), the indices of the month of execution,
@@ -101,9 +102,16 @@ export function createPvcService({ db, base, flags, contracts }) {
     const rP = paise(b.rValue ?? (existing ? rs(existing.r_value_paise) : 0)); const ex = b.exclusions ?? (existing ? JSON.parse(existing.exclusions_json) : []); const exP = ex.reduce((n, x) => n + paise(x.amount), 0); if (exP > rP) fail([{ field: 'exclusions', message: 'The exclusions are more than the value of the work' }]);
     const c = compute(f, rP, exP, b.period ?? existing?.period ?? r0.period); if (b.value != null && paise(b.value) !== c.amountPaise) fail([{ field: 'value', message: `The escalation is worked out by the server: ${rs(c.amountPaise)}` }]); return { f, rP, exP, ex, c };
   };
+  const escalationsListOptions = (actor) => ({ select: 'x.*', scopeSql: scopeOf(actor, 'ctr.escalation.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => eView(actor, r) });
   const escalations = {
     ...eflow,
-    list(actor, query) { return runList(db, escList, parseListRequest(escList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.escalation.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => eView(actor, r) }); },
+    list(actor, query) { return runList(db, escList, parseListRequest(escList, query), escalationsListOptions(actor)); },
+    /** The export of the register is the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.ctr.p2101') || !flags.isOn(actor, 'ff.ctr.p2107')) throw notFound('Price variation and liquidated damages are not enabled for your company yet.');
+      const options = escalationsListOptions(actor); options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, 'ctr.escalation.export')})`;
+      return registerExport(db, escList, req, 'ctr.escalation.export', options);
+    },
     get: (actor, id) => eView(actor, eflow.row(actor, id), true),
     create(actor, b) {
       const f = db.prepare("SELECT * FROM ctr_pvc_formulas WHERE id = ? AND company_id = ? AND formula_status = 'ACTIVE' AND deleted_at IS NULL").get(rid(b.formulaId), actor.companyId); if (!f) fail([{ field: 'formulaId', message: 'Not an active formula of this company' }]); const pj = projectOk(actor, f.org_project_id, 'ctr.escalation.create'); void pj;
@@ -123,7 +131,7 @@ export function createPvcService({ db, base, flags, contracts }) {
       const rows = [['Computation', `${v.docNo} for bill ${v.billRef}, month ${v.period}`], ['Contract / project', `${v.contractNo} / ${v.project}`], ['Value of work done (R)', `${v.rValue}`], ['Excluded', `${v.excluded}`], ['Eligible R', `${v.eligible}`], ...v.components.map((c) => [`${c.label} (${c.indexCode})`, `k ${c.kPct}%, base ${c.base}, current ${c.current}: ${c.amount}`]), ...v.trace.map((t, i) => [`Step ${i + 1}`, t]), ['Escalation payable', `${v.amount}`], ['Status', v.statusLabel]].map(([k, x]) => ({ k, v: String(x) }));
       return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [r.doc_no], title: `Escalation ${r.doc_no}` }), contentType: 'application/pdf', fileName: `${r.doc_no.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
-    exportCsv(actor) { gate(actor, 'ctr.escalation.export', 'export escalation computations'); const l = escalations.list(actor, { page: 1, pageSize: 100 }); const headers = ['Record', 'Project', 'Contract', 'Bill', 'Month', 'Value of work', 'Escalation', 'Approval']; const rows = l.data.map((x) => [x.docNo, x.project, x.contractNo, x.billRef, x.period, x.rValue, x.amount, x.statusLabel]); audit(actor, 'ctr_escalation_calcs', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `escalations-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) { const l = { data: escalations.exportSource(actor, parseListRequest(escList, query, { extra: ['format'] })).rows() }; const headers = ['Record', 'Project', 'Contract', 'Bill', 'Month', 'Value of work', 'Escalation', 'Approval']; const rows = l.data.map((x) => [x.docNo, x.project, x.contractNo, x.billRef, x.period, x.rValue, x.amount, x.statusLabel]); audit(actor, 'ctr_escalation_calcs', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `escalations-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
     /** For billing (22.03): the approved escalation of a bill, with its workings. */
     forBill(companyId, { contractId, billRef, workOrderId = null }) { const r = db.prepare("SELECT * FROM ctr_escalation_calcs WHERE company_id = ? AND contract_id = ? AND COALESCE(work_order_id, 0) = COALESCE(?, 0) AND bill_ref = ? AND status = 'APPROVED' AND deleted_at IS NULL").get(companyId, rid(contractId), workOrderId, billRef); return r ? escData(r) : null; },
   };

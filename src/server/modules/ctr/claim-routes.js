@@ -6,7 +6,7 @@ export function claimRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequi
   const { claims: cl, claimEvents: ev, disputes: dp } = svc; const q = (req) => req.query;
   r.use(['/claims', '/claim-events', '/claim-watchlist', '/disputes'], (req, _res, next) => (flags.isOn(req.actor, 'ff.ctr.p2106') ? next() : next(notFound('Claims management is not enabled for your company yet.'))));
   r.get('/claims/options', (req, res) => ok(res, cl.options(req.actor)));
-  r.get('/claims/export', (req, res) => file(res, cl.exportCsv(req.actor)));
+  r.get('/claims/export', (req, res) => { const out = cl.exportCsv(req.actor, req.query); res.set('X-Export-Rows', String(out.rows)); return file(res, out); });
   r.get('/claims', (req, res) => res.json(cl.list(req.actor, q(req))));
   r.post('/claims', idempotentRequired, (req, res) => ok(res, cl.create(req.actor, v.parseClaimCreate(req.body)), 201));
   r.get('/claims/:id', (req, res) => ok(res, cl.get(req.actor, pid(req))));
