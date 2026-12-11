@@ -173,7 +173,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
   );
 }
 
-export default function ListReport({ listCode, endpoint, exportEndpoint, csvExportEndpoint, exportPermission, exportFormats = ['xlsx', 'csv', 'pdf'], title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, selectList }) {
+export default function ListReport({ listCode, endpoint, exportEndpoint, csvExportEndpoint, exportPermission, exportFormats = ['xlsx', 'csv', 'pdf'], title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, clampPage = false, selectList }) {
   const t = useT('plat');
   const qc = useQueryClient();
   const narrow = useMedia('(max-width: 767px)');
@@ -237,6 +237,11 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   const rows = list.data?.data ?? [];
   const pull = usePullToRefresh(() => list.refetch(), { enabled: Boolean(state) });
   const meta = list.data?.meta;
+  // A return can remove the last matching issue on a filtered page.
+  useEffect(() => {
+    if (!clampPage || list.isPlaceholderData || !meta?.totalPages || meta.page <= meta.totalPages) return;
+    setState(current => current?.page === meta.page ? { ...current, page: meta.totalPages } : current);
+  }, [clampPage, list.isPlaceholderData, meta?.page, meta?.totalPages]);
   const shown = state ? visibleColumns(columns, state) : [];
 
   // column choices follow the person (ui_user_preferences.table_settings_json, FR-04)

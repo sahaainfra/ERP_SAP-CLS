@@ -1,38 +1,102 @@
-import { useRef, useState } from 'react';
+import './forms.css';
+import './register.css';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
-import { authHeaders } from '../../platform/api/index.js';
+import { api, authHeaders } from '../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, hse, qs } from './api.js';
-import { DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
-import './forms.css';
+import { HseDownload, registerCsvPath, DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Part 19.04: the safety observation card (phone), the observations register and object (action, verification, penalty), PPE issue by QR (phone) and the register by person, the safety equipment register, inspection schedules and the contractor scorecard.
 const SEV_TONE = { LOW: 'APPROVED', MEDIUM: 'IN_REVIEW', HIGH: 'RETURNED', CRITICAL: 'REJECTED' }; const transport = browserTransport(authHeaders); const stamp = (s) => (s ? s.replace('T', ' ') : '—'); const nowIn = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 export function ObservationCardPage() {
-  const t = useT('hse'); usePageTitle(t('ob.card')); const { error, run, busy } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ obsType: 'UNSAFE_CONDITION', severity: 'MEDIUM', locationId: '', description: '', responsibleType: 'OWN_CREW', responsibleId: '', immediateAction: '' }); const [photo, setPhoto] = useState(null);
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('ob.card'));
+  const { error, run, busy } = useRunner();
+  const [v, setV] = useState({ projectId: '', siteId: '' });
+  const [f, setF] = useState({ obsType: 'UNSAFE_CONDITION', severity: 'MEDIUM', locationId: '', description: '', responsibleType: 'OWN_CREW', responsibleId: '', immediateAction: '' });
+  const [photo, setPhoto] = useState(null);
+  const [created, setCreated] = useState(null);
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const attempt = useRef(null);
+  const errorSummary = useRef(null);
+  useEffect(() => { if (error) errorSummary.current?.focus(); }, [error]);
   const oq = useQuery({ queryKey: ['hse', 'obs-options', v.projectId], queryFn: () => hse.get(`/observations/options${qs({ projectId: v.projectId })}`), placeholderData: (p) => p, retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('ob.card')} permission="hse.observation.create" />; if (oq.isPending) return <Skeleton label={t('ob.card')} rows={4} />; const o = oq.data;
-  const send = async () => { const r = await run(async () => { const c = await hse.make('/observations', { projectId: Number(v.projectId), siteId: Number(v.siteId), obsType: f.obsType, severity: f.severity, locationId: f.locationId ? Number(f.locationId) : null, description: f.description, responsibleType: f.responsibleType, responsibleId: f.responsibleId ? Number(f.responsibleId) : null, immediateAction: f.immediateAction || null }); if (photo) { const up = await uploadFile(photo, { transport, entity: 'hse_observations', entityId: c.id }); await hse.post(`/observations/${c.id}/photos`, { fileId: up.id }); } return c; }); if (r) navigateTo(`/hse/observations?id=${r.id}`); };
+  if (oq.error?.status === 403) return <NoPermission what={t('ob.card')} permission="hse.observation.create" />;
+  if (oq.isPending) return <Skeleton label={t('ob.card')} rows={4} />;
+  if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />;
+  const o = oq.data;
+  const ready = v.siteId && f.description.trim().length >= 5 && (f.responsibleType === 'OWN_CREW' || f.responsibleId);
+  const objectPath = (id) => `/hse/observations?id=${id}`;
+
+  async function send() {
+    const record = await run(async () => {
+      attempt.current ??= { key: globalThis.crypto.randomUUID() };
+      const submission = attempt.current;
+      if (!submission.record) {
+        setAwaitingConfirmation(true);
+        try {
+          const { data } = await api.post('/hse/observations', {
+            projectId: Number(v.projectId), siteId: Number(v.siteId), obsType: f.obsType, severity: f.severity,
+            locationId: f.locationId ? Number(f.locationId) : null, description: f.description,
+            responsibleType: f.responsibleType, responsibleId: f.responsibleId ? Number(f.responsibleId) : null,
+            immediateAction: f.immediateAction || null,
+          }, { headers: { 'idempotency-key': submission.key } });
+          submission.record = data;
+          setCreated(data);
+          setAwaitingConfirmation(false);
+        } catch (failure) {
+          const validationFailed = [400, 422].includes(failure.status) && failure.code !== 'IDEMPOTENCY_KEY_REUSED';
+          const rejected = failure.status >= 400 && failure.status < 500 && failure.code !== 'REQUEST_IN_PROGRESS';
+          if (validationFailed || (rejected && !submission.uncertain)) {
+            attempt.current = null;
+            setAwaitingConfirmation(false);
+          } else {
+            submission.uncertain = true;
+          }
+          throw failure;
+        }
+      }
+      if (photo) {
+        submission.file ??= await uploadFile(photo, { transport, entity: 'hse_observations', entityId: submission.record.id });
+        await api.post(`/hse/observations/${submission.record.id}/photos`, { fileId: submission.file.id }, { headers: { 'idempotency-key': submission.key } });
+      }
+      return submission.record;
+    });
+    if (record) navigateTo(objectPath(record.id));
+  }
   return (
-    <section aria-labelledby="obc-h" data-testid="hse-obs-card"><PageHeader id="obc-h" title={t('ob.card')} subtitle={<><Link to="/hse/observations">{t('ob.title')}</Link> · {t('ob.cardHint')}</>} /><ErrorLine error={error} id="hse-ob-error" />
-      <div className="mdm-panel"><div className="form-grid"><ProjectSite o={o} v={v} set={setV} error={error} />
+    <section aria-labelledby="obc-h" data-testid="hse-obs-card"><PageHeader id="obc-h" title={t('ob.card')} subtitle={<><Link to="/hse/observations">{t('ob.title')}</Link> · {t('ob.cardHint')}</>} />{error && <div ref={errorSummary} tabIndex={-1} data-testid="hse-ob-error-summary"><ErrorLine error={error} id="hse-ob-error" /></div>}
+      <fieldset className="mdm-panel" style={{ minInlineSize: 0 }} disabled={busy || awaitingConfirmation || Boolean(created)}>
+        <div className="form-grid"><ProjectSite o={o} v={v} set={(next) => {
+          if (v.projectId !== next.projectId) setF({ ...f, locationId: '' });
+          setV(next);
+        }} error={error} />
         <Field label={t('ob.type')} name="obsType" error={error}><select value={f.obsType} onChange={(e) => setF({ ...f, obsType: e.target.value })} style={big} data-testid="hse-ob-type">{['UNSAFE_ACT', 'UNSAFE_CONDITION', 'POSITIVE'].map((x) => <option key={x} value={x}>{t(`obt.${x}`)}</option>)}</select></Field>
         {f.obsType !== 'POSITIVE' && <Field label={t('ob.severity')} name="severity" error={error}><select value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value })} style={big} data-testid="hse-ob-severity">{['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((x) => <option key={x} value={x}>{t(`obs.${x}`)}{o.sla?.[x] ? ` (${o.sla[x]} h)` : ''}</option>)}</select></Field>}
-        <Field label={t('pm.location')} name="locationId" error={error}><select value={f.locationId} onChange={(e) => setF({ ...f, locationId: e.target.value })} style={big}><option value="">—</option>{o.locations.map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field>
-        <Field label={t('ob.responsible')} name="responsibleType" error={error}><select value={f.responsibleType} onChange={(e) => setF({ ...f, responsibleType: e.target.value })} style={big} data-testid="hse-ob-resp"><option value="OWN_CREW">{t('ob.OWN_CREW')}</option><option value="SUBCONTRACTOR">{t('ob.SUBCONTRACTOR')}</option><option value="SUPPLIER">{t('ob.SUPPLIER')}</option></select></Field>
+        <Field label={t('pm.location')} name="locationId" error={error}><select disabled={oq.isPlaceholderData || !v.projectId} value={f.locationId} onChange={(e) => setF({ ...f, locationId: e.target.value })} style={big}><option value="">—</option>{o.locations.map((l) => <option key={l.id} value={l.id}>{l.code} {l.name}</option>)}</select></Field>
+        <Field label={t('ob.responsible')} name="responsibleType" error={error}><select value={f.responsibleType} onChange={(e) => setF({ ...f, responsibleType: e.target.value, responsibleId: '' })} style={big} data-testid="hse-ob-resp"><option value="OWN_CREW">{t('ob.OWN_CREW')}</option><option value="SUBCONTRACTOR">{t('ob.SUBCONTRACTOR')}</option><option value="SUPPLIER">{t('ob.SUPPLIER')}</option></select></Field>
         {f.responsibleType !== 'OWN_CREW' && <Field label={t('ob.party')} name="responsibleId" error={error}><select value={f.responsibleId} onChange={(e) => setF({ ...f, responsibleId: e.target.value })} style={big} data-testid="hse-ob-party"><option value="">—</option>{o.partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}</div>
         <Field label={t('ob.what')} name="description" error={error}><textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={2000} style={{ width: '100%', fontSize: '1rem' }} data-testid="hse-ob-what" /></Field>
-        <Field label={t('inc.immediate')} name="immediateAction" error={error}><input value={f.immediateAction} onChange={(e) => setF({ ...f, immediateAction: e.target.value })} style={big} /></Field>
-        <div className="actions-row"><label className="btn" style={big}>{t('perf.photo')}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); e.target.value = ''; }} data-testid="hse-ob-photo" /></label><span className="muted">{photo?.name ?? ''}</span></div></div>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.description.trim().length < 5 || (f.responsibleType !== 'OWN_CREW' && !f.responsibleId)} onClick={send} data-testid="hse-ob-send">{t('ob.send')}</button></div>
+        <Field label={t('inc.immediate')} name="immediateAction" error={error}><input maxLength={1000} value={f.immediateAction} onChange={(e) => setF({ ...f, immediateAction: e.target.value })} style={big} /></Field>
+        <Field label={t('perf.photo')} name="observationPhoto">
+          <input type="file" accept="image/*" capture="environment" style={{ ...big, maxInlineSize: '100%' }} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} data-testid="hse-ob-photo" />
+        </Field>
+      </fieldset>
+      {error && !busy && awaitingConfirmation && <p role="status">{t('ob.retrySend')}</p>}
+      {error && !busy && created && <p role="status">{t('ob.photoPending')} <Link to={objectPath(created.id)}>{created.docNo}</Link></p>}
+      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} aria-busy={busy} disabled={busy || !ready || oq.isPlaceholderData} onClick={send} data-testid="hse-ob-send">
+        {busy ? common('working') : error && (created || awaitingConfirmation) ? common('tryAgain') : t('ob.send')}
+      </button></div>
     </section>
   );
 }
@@ -50,7 +114,7 @@ function Observation({ id }) {
       {x.can.act && <div className="mdm-panel no-print" data-testid="hse-ob-act"><h2>{t('ob.reportAction')}</h2><Field label={t('ob.actionTaken')} name="note" error={error}><textarea rows={2} value={act} onChange={(e) => setAct(e.target.value)} style={{ width: '100%' }} data-testid="hse-ob-act-note" /></Field><button type="button" className="btn btn-primary" style={big} disabled={busy || act.trim().length < 3} onClick={() => run(() => hse.act('/observations', x.id, 'act', { note: act }), t('ob.actionSaved'))} data-testid="hse-ob-act-go">{t('ob.actionDone')}</button></div>}
       {x.can.penalty && (
         <div className="mdm-panel no-print" data-testid="hse-ob-penalty-form"><h2>{t('ob.penalty')}</h2><div className="form-grid"><Field label={t('ob.amount')} name="amount" error={error}><input type="number" min="1" inputMode="decimal" value={pen.amount} onChange={(e) => setPen({ ...pen, amount: e.target.value })} style={big} data-testid="hse-pen-amount" /></Field><Field label={t('pm.reason')} name="reason" error={error}><input value={pen.reason} onChange={(e) => setPen({ ...pen, reason: e.target.value })} style={big} data-testid="hse-pen-reason" /></Field><button type="button" className="btn" style={big} disabled={busy || !pen.amount || pen.reason.length < 5} onClick={() => run(() => hse.post(`/observations/${x.id}/penalty`, { amount: Number(pen.amount), reason: pen.reason }), t('ob.penaltySaved'))} data-testid="hse-pen-save">{t('ob.proposePenalty')}</button></div></div>)}
-      <DocBar kind="/observations" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/observations" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/observations/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }
@@ -58,34 +122,127 @@ export function ObservationsPage() {
   const t = useT('hse'); usePageTitle(t('ob.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
   if (id) return <section aria-labelledby="obo-h"><Observation id={id} /></section>;
   return (
-    <section aria-labelledby="obl-h" data-testid="hse-observations"><PageHeader id="obl-h" title={t('ob.title')} subtitle={t('ob.intro')} />
-      <div className="actions-row no-print"><Link to="/hse/observation" data-testid="hse-ob-new">{t('ob.card')}</Link><button type="button" className="btn" onClick={() => hse.exportFile('/observations/export', 'observations.csv').catch(() => globalThis.alert?.(t('exportFailed')))}>{t('export')}</button></div>
-      <ListReport listCode="hse.observations" endpoint="/hse/observations" title={t('ob.title')} session={session.data} rowHref={(r) => `/hse/observations?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/observations?id=${r.id}`)} cardFields={['docNo', 'type', 'severity', 'state']} statusKey="status" empty={{ title: t('ob.emptyTitle'), text: t('ob.emptyBody') }} />
+    <section className="observation-register" aria-labelledby="obl-h" data-testid="hse-observations"><PageHeader id="obl-h" title={t('ob.title')} subtitle={t('ob.intro')} />
+      <div className="actions-row no-print">
+        {session.data?.permissions.includes('hse.observation.create') && <Link to="/hse/observation" data-testid="hse-ob-new">{t('ob.card')}</Link>}
+        {session.data?.permissions.includes('hse.observation.export') && <HseDownload label={t('export')} getPath={() => registerCsvPath('/observations/export')} filename="observations.csv" testId="ob-export" />}
+      </div>
+      <ListReport address exportPermission="hse.observation.export" csvExportEndpoint="/hse/observations/export" exportEndpoint="/ui/lists/hse.observations/export" listCode="hse.observations" endpoint="/hse/observations" title={t('ob.title')} session={session.data} rowHref={(r) => `/hse/observations?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/observations?id=${r.id}`)} cardFields={['docNo', 'type', 'severity', 'state']} statusKey="status" empty={{ title: t('ob.emptyTitle'), text: t('ob.emptyBody') }} />
     </section>
   );
 }
 export function PpeIssuePage() {
-  const t = useT('hse'); usePageTitle(t('ppe.title')); const { error, run, busy } = useRunner(); const [siteId, setSiteId] = useState(''); const [itemId, setItemId] = useState(''); const [badge, setBadge] = useState(''); const [done, setDone] = useState([]); const [holds, setHolds] = useState(null);
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('ppe.title'));
+  const { error, run, busy } = useRunner();
+  const [siteId, setSiteId] = useState('');
+  const [itemId, setItemId] = useState('');
+  const [badge, setBadge] = useState('');
+  const [done, setDone] = useState([]);
+  const [lastIssue, setLastIssue] = useState(null);
+  const [retryKey, setRetryKey] = useState(null);
+  const submitting = useRef(false);
+  const summary = useRef(null);
+  useEffect(() => { if (error) summary.current?.focus(); }, [error]);
   const oq = useQuery({ queryKey: ['hse', 'ppe-options'], queryFn: () => hse.get('/ppe/options'), retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('ppe.title')} permission="hse.ppe.give" />; if (oq.isPending) return <Skeleton label={t('ppe.title')} rows={3} />; const o = oq.data;
-  const go = async () => { const r = await run(() => hse.post('/ppe', { siteId: Number(siteId), ppeItemId: Number(itemId), badge })); if (r) { setDone((d) => [r, ...d]); setHolds(await hse.get(`/ppe/person${qs({ badge })}`).catch(() => null)); setBadge(''); } };
+  const holdings = useQuery({
+    queryKey: ['hse', 'ppe-issue-holdings', lastIssue?.id],
+    queryFn: () => hse.get('/ppe/person' + qs({ badge: lastIssue.badge })),
+    enabled: Boolean(lastIssue), retry: false,
+  });
+  if (oq.error?.status === 403) return <NoPermission what={t('ppe.title')} permission="hse.ppe.give" />;
+  if (oq.isPending) return <Skeleton label={t('ppe.title')} rows={3} />;
+  if (!oq.data) return <ErrorState error={oq.error} onRetry={oq.refetch} />;
+  const o = oq.data;
+  const ready = siteId && itemId && badge.trim().length >= 3;
+  async function issue(event) {
+    event.preventDefault();
+    if (!ready || submitting.current) return;
+    submitting.current = true;
+    const key = retryKey ?? globalThis.crypto.randomUUID();
+    try {
+      const record = await run(async () => {
+        try {
+          return await hse.post('/ppe', { siteId: Number(siteId), ppeItemId: Number(itemId), badge: badge.trim() }, key);
+        } catch (failure) {
+          const validationFailed = failure.status === 400 || failure.status === 422;
+          const uncertain = !failure.status || failure.status >= 500 || failure.status === 408 || failure.code === 'REQUEST_IN_PROGRESS';
+          setRetryKey(uncertain || (retryKey && !validationFailed) ? key : null);
+          throw failure;
+        }
+      });
+      if (record) {
+        setDone(previous => [record, ...previous]);
+        setLastIssue({ id: record.id, badge: badge.trim() });
+        setRetryKey(null);
+        setBadge('');
+      }
+    } finally {
+      submitting.current = false;
+    }
+  }
+  const holds = holdings.data;
   return (
-    <section aria-labelledby="ppe-h" data-testid="hse-ppe-issue"><PageHeader id="ppe-h" title={t('ppe.title')} subtitle={<><Link to="/hse/ppe-register">{t('ppe.register')}</Link> · {t('ppe.hint')}</>} /><ErrorLine error={error} id="hse-ppe-error" />
-      <div className="mdm-panel"><div className="form-grid"><Field label={t('site')} name="siteId" error={error}><select value={siteId} onChange={(e) => setSiteId(e.target.value)} style={big} data-testid="hse-ppe-site"><option value="">—</option>{o.sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
-        <Field label={t('ppe.item')} name="ppeItemId" error={error}><select value={itemId} onChange={(e) => setItemId(e.target.value)} style={big} data-testid="hse-ppe-item"><option value="">—</option>{o.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
-        <Field label={t('ind.badge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('safetyPages.lab')} autoComplete="off" style={big} data-testid="hse-ppe-badge" /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !siteId || !itemId || badge.length < 3} onClick={go} data-testid="hse-ppe-go">{t('ppe.issue')}</button></div></div>
+    <section aria-labelledby="ppe-h" data-testid="hse-ppe-issue"><PageHeader id="ppe-h" title={t('ppe.title')} subtitle={<><Link to="/hse/ppe-register">{t('ppe.register')}</Link> · {t('ppe.hint')}</>} />
+      {error && <div ref={summary} tabIndex={-1}><ErrorLine error={error} id="hse-ppe-error" />{retryKey && <p>{t('ppe.retryIssue')}</p>}</div>}
+      <form className="mdm-panel" onSubmit={issue}>
+        <fieldset className="form-grid" aria-label={t('ppe.title')} disabled={busy || Boolean(retryKey)}>
+          <Field label={t('site')} name="siteId" error={error}><select required value={siteId} onChange={e => setSiteId(e.target.value)} style={big} data-testid="hse-ppe-site"><option value="">—</option>{o.sites.map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
+          <Field label={t('ppe.item')} name="ppeItemId" error={error}><select required value={itemId} onChange={e => setItemId(e.target.value)} style={big} data-testid="hse-ppe-item"><option value="">—</option>{o.items.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
+          <Field label={t('ind.badge')} name="badge" error={error}><input required maxLength={80} value={badge} onChange={e => setBadge(e.target.value)} placeholder={t('safetyPages.lab')} autoComplete="off" style={big} data-testid="hse-ppe-badge" /></Field>
+        </fieldset>
+        {!o.sites.length && <p role="status">{t('ppe.noSites')}</p>}
+        {!o.items.length && <p role="status">{t('ppe.noItems')}</p>}
+        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} aria-busy={busy} disabled={busy || !ready} data-testid="hse-ppe-go">{busy ? common('working') : retryKey ? common('tryAgain') : t('ppe.issue')}</button></div>
+      </form>
       {done.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="hse-ppe-done"><caption>{t('ppe.issuedNow')}</caption><tbody>{done.map((d) => <tr key={d.id} data-testid="hse-ppe-done-row"><td>{d.docNo}</td><td>{d.personName} ({d.personCode})</td><td>{d.item}</td><td>{d.replacesId ? t('ppe.replacement') : ''}</td><td>{d.replaceDue ? `${t('ppe.replaceBy')} ${fmtDate(d.replaceDue)}` : ''}</td></tr>)}</tbody></table></div>}
-      {holds && <p data-testid="hse-ppe-holds">{t('ppe.holds', { name: holds.person.name, n: holds.issued.length, od: holds.overdue })}</p>}
+      {lastIssue && holdings.isFetching && <p role="status">{common('working')}</p>}
+      {holdings.isError && <ErrorState title={t('ppe.holdingsFailed')} error={holdings.error} onRetry={holdings.refetch} />}
+      {holds && <p role="status" data-testid="hse-ppe-holds">{t('ppe.holds', { name: holds.person.name, n: holds.issued.length, od: holds.overdue })}</p>}
     </section>
   );
 }
 export function PpeRegisterPage() {
-  const t = useT('hse'); usePageTitle(t('ppe.register')); const session = useSession(); const { run, busy, error, note } = useRunner();
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('ppe.register'));
+  const session = useSession();
+  const { run, busy, error, note } = useRunner();
+  const feedback = useRef(null);
+  useEffect(() => { if (error || note) feedback.current?.focus(); }, [error, note]);
+  const attempts = useRef(new Map());
+  const submitting = useRef(false);
+  const can = permission => session.data?.permissions.includes(permission);
+
+  async function returnIssue(row) {
+    if (submitting.current) return;
+    submitting.current = true;
+    const key = attempts.current.get(row.id) ?? globalThis.crypto.randomUUID();
+    attempts.current.set(row.id, key);
+    try {
+      const result = await run(() => hse.post(`/ppe/${row.id}/return`, { condition: 'GOOD' }, key), t('ppe.returned'));
+      if (result) attempts.current.delete(row.id);
+    } finally {
+      submitting.current = false;
+    }
+  }
+  const actions = row => row.can?.return ? [{
+    label: t('ppe.return'), disabled: busy, onSelect: () => returnIssue(row),
+  }] : [];
   return (
-    <section aria-labelledby="ppr-h" data-testid="hse-ppe-register"><PageHeader id="ppr-h" title={t('ppe.register')} subtitle={<>{t('ppe.registerIntro')} <Link to="/hse/ppe-issue">{t('ppe.title')}</Link></>} /><ErrorLine error={error} id="hse-ppr-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-ppr-note">{note}</p>}
-      <ListReport listCode="hse.ppe_issues" endpoint="/hse/ppe" exportEndpoint="/ui/lists/hse.ppe_issues/export" title={t('ppe.register')} session={session.data} cardFields={['person', 'item', 'replaceDue', 'state']} statusKey="state" dateKey="replaceDue" rowActions={(r) => (r.state === 'ISSUED' && r.can?.return ? [{ key: 'ret', label: t('ppe.return'), onSelect: () => run(() => hse.post(`/ppe/${r.id}/return`, { condition: 'GOOD' }), t('ppe.returned')) }] : [])} empty={{ title: t('ppe.emptyTitle'), text: t('ppe.emptyBody') }} />
-      <span hidden>{String(busy)}</span>
+    <section className="ppe-register" aria-labelledby="ppr-h" data-testid="hse-ppe-register">
+      <PageHeader id="ppr-h" title={t('ppe.register')} subtitle={<>{t('ppe.registerIntro')} {can('hse.ppe.give') && <Link to="/hse/ppe-issue">{t('ppe.title')}</Link>}</>} />
+      {(error || note) && <div tabIndex={-1} ref={feedback}>
+        <ErrorLine error={error} id="hse-ppr-error" />
+        {note && <p className="mdm-banner" role="status" data-testid="hse-ppr-note">{note}</p>}
+      </div>}
+      {busy && <p role="status">{common('working')}</p>}
+      <ListReport address clampPage listCode="hse.ppe_issues" endpoint="/hse/ppe"
+        exportEndpoint="/ui/lists/hse.ppe_issues/export" exportPermission="hse.ppe.export"
+        title={t('ppe.register')} session={session.data} cardFields={['person', 'docNo', 'item', 'replaceDue', 'state']}
+        statusKey="state" dateKey="replaceDue" rowActions={can('hse.ppe.return') ? actions : undefined}
+        empty={{ title: t('ppe.emptyTitle'), text: can('hse.ppe.give') ? t('ppe.emptyBody') : t('ppe.registerIntro') }} />
     </section>
   );
 }

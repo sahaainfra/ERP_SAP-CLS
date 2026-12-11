@@ -94,3 +94,81 @@ test('AC-03 the roles and the flag', async () => {
   const r = await ready(opened); for (const [who, path, want] of [[U.se, '/observations', 200], [U.sk, '/ppe', 200], [U.sk, '/observations', 200], [U.pm, '/equipment', 200], [U.dir, '/contractor-scores', 200], [U.aud, '/inspection-schedules', 200], [U.hsee, '/ppe-items', 200], [U.prm, '/observations', 403], [U.xcli, '/ppe', 403], [U.hrm, '/equipment', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1904'").run(); assert.equal((await r.call(U.hsee, 'GET', '/observations')).status, 404);
 });
+
+test('observation exports honor selection, severity and sort across page boundaries', async () => {
+  const r = await ready(opened);
+  const insert = r.d.prepare(`INSERT INTO hse_observations
+    (company_id, doc_no, org_project_id, org_site_id, obs_type, description, severity, responsible_type, observed_by, created_by)
+    VALUES (1, ?, ?, ?, 'UNSAFE_CONDITION', 'Walkway inspection', ?, 'OWN_CREW', 'fixture', 'fixture')`);
+  const ids = [];
+  for (let i = 0; i < 105; i++) {
+    ids.push(Number(insert.run('OBS-' + String(i).padStart(3, '0'), r.A, r.site, i === 104 ? 'LOW' : 'HIGH').lastInsertRowid));
+  }
+  const query = 'filter[severity]=HIGH&sort=docNo&q=Walkway';
+  const list = await r.call(U.hsee, 'GET', '/observations?' + query + '&page=2&pageSize=100');
+  assert.deepEqual(list.json.data.map(row => row.docNo), ['OBS-100', 'OBS-101', 'OBS-102', 'OBS-103']);
+  for (const path of ['/api/v1/hse/observations/export?', '/api/v1/ui/lists/hse.observations/export?format=csv&']) {
+    const all = await r.api.raw('GET', path + query, U.hsee);
+    assert.equal(all.status, 200);
+    assert.equal(Number(all.headers.get('x-export-rows')), 104);
+    const rows = all.buffer.toString().split(/\r?\n/).filter(line => line.includes('OBS-'));
+    assert.equal(rows.length, 104);
+    assert.match(rows.at(-1), /OBS-103/);
+    const selected = await r.api.raw('GET', path + query + '&ids=' + ids.slice(-2).join(','), U.hsee);
+    assert.equal(Number(selected.headers.get('x-export-rows')), 1);
+    assert.match(selected.buffer.toString(), /OBS-103/);
+    assert.doesNotMatch(selected.buffer.toString(), /OBS-104/);
+    assert.equal((await r.api.raw('GET', path + query, U.csup)).status, 403);
+  }
+  const audit = r.d.prepare("SELECT new_values FROM core_audit_log WHERE entity = 'report' AND entity_id = 'hse.observations' AND action = 'export' ORDER BY id").all();
+  assert.deepEqual(audit.map(entry => JSON.parse(entry.new_values).rows), [104, 1]);
+  const legacyAudit = r.d.prepare("SELECT reason FROM core_audit_log WHERE entity = 'hse_observations' AND action = 'export' ORDER BY id").all();
+  assert.deepEqual(legacyAudit.map(entry => entry.reason), ['104 row(s)', '1 row(s)']);
+  r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1904'").run();
+  assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/hse.observations/export?format=xlsx', U.hsee)).status, 404);
+});
+
+test('PPE issue offers only sites where the engineer can issue equipment', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const r = await ready(opened);
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = Number(r.d.prepare("INSERT INTO iam_users (company_id, username, display_name, roles_json) VALUES (1, 'ppe-scope', 'Scoped engineer', '[]')").run().lastInsertRowid);
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,'PROJECT',?,'ACTIVE','test' FROM iam_roles WHERE code = 'HSEE'");
+  grant.run(user, JSON.stringify([r.A]));
+  authz.invalidate();
+  r.d.prepare("INSERT INTO org_sites (company_id, org_project_id, code, name) VALUES (1, ?, 'OUTSIDE', 'Other project site')").run(r.B);
+  const actor = { companyId: 1, user: 'ppe-scope', userId: user, roles: [] };
+  const options = hseOf(r.d).svc.ppe.options(actor);
+  assert.deepEqual(options.sites.map(site => site.id), [r.site]);
+});
+
+test('PPE register preserves worker identity, site and return state across sorted pages', async () => {
+  const r = await ready(opened);
+  const worker = workerOf(r, 'Fixture Worker', 'P561');
+  const item = await r.call(U.hseo, 'POST', '/ppe-items', { code: 'P561', name: 'Helmet', replaceDays: 365 });
+  const insert = r.d.prepare(`INSERT INTO hse_ppe_issues
+    (company_id, doc_no, org_project_id, org_site_id, ppe_item_id, person_type, person_id, person_code, person_name, issue_date, issued_by)
+    VALUES (1, ?, ?, ?, ?, 'WORKER', ?, 'P561', 'Fixture Worker', '2026-01-01', 'fixture')`);
+  for (let i = 1; i <= 26; i++) {
+    insert.run('P561-' + String(i).padStart(2, '0'), r.A, r.site, item.json.data.id, worker.id);
+  }
+  const query = '/ppe?q=P561&filter[state]=ISSUED&sort=docNo&pageSize=25&page=2';
+  const page = await r.call(U.hsee, 'GET', query);
+  assert.equal(page.json.meta.total, 26);
+  assert.equal(page.json.meta.totalPages, 2);
+  assert.equal(page.json.data.length, 1);
+  const row = page.json.data[0];
+  assert.deepEqual([row.docNo, row.person, row.code, row.site, row.item], ['P561-26', row.personName, row.personCode, 'QS1', 'Helmet']);
+  const key = { 'idempotency-key': 'p561-confirm-return' };
+  for (let i = 0; i < 2; i++) {
+    const result = await r.call(U.hsee, 'POST', '/ppe/' + row.id + '/return', { condition: 'GOOD' }, key);
+    assert.equal(result.status, 200);
+    assert.equal(result.json.data.state, 'RETURNED');
+  }
+  assert.equal(r.d.prepare("SELECT COUNT(*) AS n FROM core_audit_log WHERE entity='hse_ppe_issues' AND entity_id=? AND action='return'").get(String(row.id)).n, 1);
+  const remaining = await r.call(U.hsee, 'GET', query);
+  assert.equal(remaining.json.meta.total, 25);
+  assert.equal(remaining.json.meta.totalPages, 1);
+  assert.equal((await r.call(U.hseoX, 'GET', '/ppe?q=P561')).json.data.length, 0);
+});

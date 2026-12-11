@@ -6,7 +6,11 @@ export function safetyRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequ
   const { observations, schedules, ppe, ppeItems, equipment } = svc; const q = (req) => req.query;
   r.use(['/observations', '/inspection-schedules', '/ppe', '/ppe-items', '/equipment', '/contractor-scores'], (req, _res, next) => (flags.isOn(req.actor, 'ff.hse.p1904') ? next() : next(notFound('Observations, PPE and contractor safety are not enabled for your company yet.'))));
   r.get('/observations/options', (req, res) => ok(res, observations.options(req.actor, q(req).projectId ? { projectId: Number(q(req).projectId) } : {})));
-  r.get('/observations/export', (req, res) => file(res, svc.exportObservations(req.actor)));
+  r.get('/observations/export', (req, res) => {
+    const out = svc.exportObservations(req.actor, req.query);
+    res.set('x-export-rows', String(out.rows));
+    return file(res, out);
+  });
   r.get('/observations', (req, res) => res.json(observations.list(req.actor, q(req))));
   r.post('/observations', idempotentRequired, (req, res) => ok(res, observations.create(req.actor, v.parseObsCreate(req.body)), 201));
   r.get('/observations/:id', (req, res) => ok(res, observations.get(req.actor, pid(req))));
