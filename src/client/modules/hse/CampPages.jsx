@@ -1,4 +1,5 @@
 import './forms.css';
+import { useRetryablePatch, useRetryablePost } from './useRetryablePost.js';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -75,50 +76,56 @@ function OccupancyReport() {
 
 export function CampSetupPage() {
   const t = useT('hse'); usePageTitle(t('camp.camps')); const session = useSession(); const sp = useSearch(); const campId = Number(sp.get('camp')) || null;
-  if (campId) return <CampSetup id={campId} />; if (sp.get('new')) return <CampNew />;
+  if (campId) return <CampSetup key={campId} id={campId} />; if (sp.get('new')) return <CampNew />;
   return (
     <section aria-labelledby="cl-h" data-testid="hse-camp-list"><PageHeader id="cl-h" title={t('camp.camps')} />
-      <div className="actions-row no-print"><Link to="/hse/camp-setup?new=1" data-testid="hse-camp-new">{t('camp.new')}</Link> · <Link to="/hse/camp">{t('camp.title')}</Link></div>
-      <ListReport listCode="hse.camps" endpoint="/hse/camps" exportEndpoint="/ui/lists/hse.camps/export" title={t('camp.camps')} session={session.data} rowHref={(r) => `/hse/camp-setup?camp=${r.id}`} onOpen={(r) => navigateTo(`/hse/camp-setup?camp=${r.id}`)} cardFields={['code', 'name', 'site', 'status']} statusKey="status" empty={{ title: t('camp.emptyTitle'), text: t('camp.emptyBody') }} />
+      <div className="actions-row no-print">{session.data?.permissions.includes('hse.camp.create') && <><Link to="/hse/camp-setup?new=1" data-testid="hse-camp-new">{t('camp.new')}</Link> · </>}<Link to="/hse/camp">{t('camp.title')}</Link></div>
+      <ListReport address clampPage listCode="hse.camps" endpoint="/hse/camps" exportEndpoint="/ui/lists/hse.camps/export" title={t('camp.camps')} session={session.data} rowHref={(r) => `/hse/camp-setup?camp=${r.id}`} onOpen={(r) => navigateTo(`/hse/camp-setup?camp=${r.id}`)} cardFields={['code', 'name', 'site', 'status']} statusKey="status" empty={{ title: t('camp.emptyTitle'), text: t('camp.emptyBody') }} />
     </section>
   );
 }
 
 function CampNew() {
+  const common = useT('common');
+  const create = useRetryablePost();
   const t = useT('hse'); usePageTitle(t('camp.new')); const { error, run, busy } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ code: '', name: '', inCharge: '' }); const oq = useQuery({ queryKey: ['hse', 'camp-options'], queryFn: () => hse.get('/camps/options'), retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('camp.new')} permission="hse.camp.create" />; if (oq.isPending) return <Skeleton label={t('camp.new')} rows={3} />; const o = oq.data; const fe = error?.fields ?? {};
-  const save = async (e) => { e.preventDefault(); const r = await run(() => hse.post('/camps', { projectId: Number(v.projectId), siteId: Number(v.siteId), code: f.code, name: f.name, inCharge: f.inCharge || undefined })); if (r) navigateTo(`/hse/camp-setup?camp=${r.id}`); };
+  if (oq.error?.status === 403) return <NoPermission what={t('camp.new')} permission="hse.camp.create" />; if (oq.isPending) return <Skeleton label={t('camp.new')} rows={3} />; if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />; const o = oq.data;
+  const save = async (e) => { e.preventDefault(); const r = await run(() => create('/camps', { projectId: Number(v.projectId), siteId: Number(v.siteId), code: f.code, name: f.name, inCharge: f.inCharge || undefined })); if (r) navigateTo(`/hse/camp-setup?camp=${r.id}`); };
   return (
-    <section aria-labelledby="cn-h" data-testid="hse-camp-form"><PageHeader id="cn-h" title={t('camp.new')} /><ErrorLine error={error} id="hse-error" />
-      <form onSubmit={save} className="form-grid"><ProjectSite o={o} v={v} set={setV} error={fe.siteId} />
-        <Field label={t('camp.code')} name="code" error={fe.code}><input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} style={big} data-testid="hse-camp-code" /></Field>
-        <Field label={t('camp.name')} name="name" error={fe.name}><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={big} data-testid="hse-camp-name" /></Field>
-        <Field label={t('camp.inCharge')} name="inCharge" error={fe.inCharge}><select value={f.inCharge} onChange={(e) => setF({ ...f, inCharge: e.target.value })} style={big}><option value="">—</option>{o.users.map((u) => <option key={u.username} value={u.username}>{u.name}</option>)}</select></Field>
-        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} data-testid="hse-camp-save">{t('save')}</button></div></form>
+    <section aria-labelledby="cn-h" data-testid="hse-camp-form"><PageHeader id="cn-h" title={t('camp.new')} /><ErrorLine error={error} id="hse-error" />{busy && <p role="status">{common('working')}</p>}
+      <form onSubmit={save} className="form-grid"><ProjectSite o={o} v={v} set={setV} error={error} />
+        <Field label={t('camp.code')} name="code" error={error}><input required maxLength={40} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} style={big} data-testid="hse-camp-code" /></Field>
+        <Field label={t('camp.name')} name="name" error={error}><input required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={big} data-testid="hse-camp-name" /></Field>
+        <Field label={t('camp.inCharge')} name="inCharge" error={error}><select value={f.inCharge} onChange={(e) => setF({ ...f, inCharge: e.target.value })} style={big}><option value="">—</option>{o.users.map((u) => <option key={u.username} value={u.username}>{u.name}</option>)}</select></Field>
+        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !v.siteId || f.code.trim().length < 2 || f.name.trim().length < 2} data-testid="hse-camp-save">{t('save')}</button></div></form>
     </section>
   );
 }
 
 function CampSetup({ id }) {
+  const common = useT('common');
+  const addRoom = useRetryablePost();
+  const addAsset = useRetryablePost();
+  const changeRoom = useRetryablePatch();
   const t = useT('hse'); const { error, run, busy, note } = useRunner(); const { q, guard } = useRecord('/camps', id, t('camp.setup'), 'hse.camp.view'); const aq = useQuery({ queryKey: ['hse', 'camp-assets', id], queryFn: () => hse.get(`/camps/${id}/assets`), retry: false });
-  const [r, setR] = useState({ block: 'A', roomNo: '', beds: '4', roomType: 'DORMITORY' }); const [a, setA] = useState({ assetName: '', category: 'FURNITURE', qty: '1' }); usePageTitle(t('camp.setup')); if (guard) return guard; const x = q.data; const fe = error?.fields ?? {};
+  const [r, setR] = useState({ block: 'A', roomNo: '', beds: '4', roomType: 'DORMITORY' }); const [a, setA] = useState({ assetName: '', category: 'FURNITURE', qty: '1' }); usePageTitle(t('camp.setup')); if (guard) return guard; const x = q.data;
   return (
-    <section aria-labelledby="cs-h" data-testid="hse-camp-setup"><PageHeader id="cs-h" title={<>{x.code} {x.name}</>} meta={<><Link to="/hse/camp">{t('camp.title')}</Link> · {t('camp.total', { beds: x.beds, occ: x.occupied, free: x.free })}</>} /><ErrorLine error={error} id="hse-error" />{note && <p className="mdm-banner" role="status">{note}</p>}
-      <div className="table-scroll"><table className="data-table" data-testid="hse-room-table"><thead><tr><th>{t('camp.block')}</th><th>{t('camp.room')}</th><th>{t('camp.beds')}</th><th>{t('camp.occupied')}</th><th>{t('camp.roomType')}</th><th>{t('camp.state')}</th><th /></tr></thead>
-        <tbody>{x.rooms.map((m) => <tr key={m.id} data-testid="hse-room-row"><td>{m.block}</td><td>{m.roomNo}</td><td>{m.beds}</td><td>{m.occupied}</td><td>{t(`camp.rt.${m.type}`)}</td><td>{m.status}</td><td>{x.can.edit && <button type="button" className="btn" disabled={busy} onClick={() => run(() => hse.patch(`/camp-rooms/${m.id}`, { status: m.status === 'ACTIVE' ? 'MAINTENANCE' : 'ACTIVE' }), t('camp.saved'))}>{m.status === 'ACTIVE' ? t('camp.close') : t('camp.open')}</button>}</td></tr>)}</tbody></table></div>
-      {x.can.edit && <form className="form-grid" data-testid="hse-room-form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => hse.post('/camp-rooms', { campId: id, block: r.block, roomNo: r.roomNo, beds: Number(r.beds), roomType: r.roomType }), t('camp.saved'))) setR({ ...r, roomNo: '' }); }}><h2>{t('camp.addRoom')}</h2>
-        <Field label={t('camp.block')} name="block" error={fe.block}><input value={r.block} onChange={(e) => setR({ ...r, block: e.target.value })} style={big} data-testid="hse-room-block" /></Field>
-        <Field label={t('camp.room')} name="roomNo" error={fe.roomNo}><input value={r.roomNo} onChange={(e) => setR({ ...r, roomNo: e.target.value })} style={big} data-testid="hse-room-no" /></Field>
-        <Field label={t('camp.beds')} name="beds" error={fe.beds}><input type="number" min="1" max="20" value={r.beds} onChange={(e) => setR({ ...r, beds: e.target.value })} style={big} data-testid="hse-room-beds" /></Field>
-        <Field label={t('camp.roomType')} name="roomType" error={fe.roomType}><select value={r.roomType} onChange={(e) => setR({ ...r, roomType: e.target.value })} style={big}>{['DORMITORY', 'FAMILY', 'STAFF', 'ISOLATION'].map((k) => <option key={k} value={k}>{t(`camp.rt.${k}`)}</option>)}</select></Field>
-        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} data-testid="hse-room-save">{t('camp.addRoom')}</button></div></form>}
+    <section aria-labelledby="cs-h" data-testid="hse-camp-setup"><PageHeader id="cs-h" title={<>{x.code} {x.name}</>} meta={<><Link to="/hse/camp">{t('camp.title')}</Link> · {t('camp.total', { beds: x.beds, occ: x.occupied, free: x.free })}</>} /><ErrorLine error={error} id="hse-error" />{busy && <p role="status">{common('working')}</p>}{note && <p className="mdm-banner" role="status">{note}</p>}
+      <div className="table-scroll" role="region" aria-label={t('camp.setup')} tabIndex={0}><table className="data-table" data-testid="hse-room-table"><thead><tr><th>{t('camp.block')}</th><th>{t('camp.room')}</th><th>{t('camp.beds')}</th><th>{t('camp.occupied')}</th><th>{t('camp.roomType')}</th><th>{t('camp.state')}</th><th /></tr></thead>
+        <tbody>{x.rooms.map((m) => <tr key={m.id} data-testid="hse-room-row"><td>{m.block}</td><td>{m.roomNo}</td><td>{m.beds}</td><td>{m.occupied}</td><td>{t(`camp.rt.${m.type}`)}</td><td>{m.status}</td><td>{x.can.edit && <button type="button" className="btn" disabled={busy} onClick={() => run(() => changeRoom(`/camp-rooms/${m.id}`, { status: m.status === 'ACTIVE' ? 'MAINTENANCE' : 'ACTIVE' }), t('camp.saved'))}>{m.status === 'ACTIVE' ? t('camp.close') : t('camp.open')}</button>}</td></tr>)}</tbody></table></div>
+      {x.can.edit && <form className="form-grid" data-testid="hse-room-form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addRoom('/camp-rooms', { campId: id, block: r.block, roomNo: r.roomNo, beds: Number(r.beds), roomType: r.roomType }), t('camp.saved'))) setR({ ...r, roomNo: '' }); }}><h2>{t('camp.addRoom')}</h2>
+        <Field label={t('camp.block')} name="block" error={error}><input required maxLength={20} value={r.block} onChange={(e) => setR({ ...r, block: e.target.value })} style={big} data-testid="hse-room-block" /></Field>
+        <Field label={t('camp.room')} name="roomNo" error={error}><input required maxLength={20} value={r.roomNo} onChange={(e) => setR({ ...r, roomNo: e.target.value })} style={big} data-testid="hse-room-no" /></Field>
+        <Field label={t('camp.beds')} name="beds" error={error}><input type="number" required min="1" max="20" value={r.beds} onChange={(e) => setR({ ...r, beds: e.target.value })} style={big} data-testid="hse-room-beds" /></Field>
+        <Field label={t('camp.roomType')} name="roomType" error={error}><select value={r.roomType} onChange={(e) => setR({ ...r, roomType: e.target.value })} style={big}>{['DORMITORY', 'FAMILY', 'STAFF', 'ISOLATION'].map((k) => <option key={k} value={k}>{t(`camp.rt.${k}`)}</option>)}</select></Field>
+        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !r.block.trim() || !r.roomNo.trim()} data-testid="hse-room-save">{t('camp.addRoom')}</button></div></form>}
       <h2>{t('camp.assets')}</h2>
-      {aq.data?.length ? <div className="table-scroll"><table className="data-table" data-testid="hse-asset-table"><thead><tr><th>{t('camp.assetName')}</th><th>{t('camp.category')}</th><th>{t('camp.qty')}</th><th>{t('camp.condition')}</th></tr></thead><tbody>{aq.data.map((s) => <tr key={s.id}><td>{s.name}</td><td>{t(`camp.cat.${s.category}`)}</td><td>{s.qty}</td><td>{t(`camp.cond.${s.condition}`)}</td></tr>)}</tbody></table></div> : <p className="muted">{t('camp.noAssets')}</p>}
-      <form className="form-grid" data-testid="hse-asset-form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => hse.post('/camp-assets', { campId: id, assetName: a.assetName, category: a.category, qty: Number(a.qty) }), t('camp.saved'))) setA({ ...a, assetName: '' }); }}>
-        <Field label={t('camp.assetName')} name="assetName" error={fe.assetName}><input value={a.assetName} onChange={(e) => setA({ ...a, assetName: e.target.value })} style={big} data-testid="hse-asset-name" /></Field>
-        <Field label={t('camp.category')} name="category" error={fe.category}><select value={a.category} onChange={(e) => setA({ ...a, category: e.target.value })} style={big}>{['FURNITURE', 'BEDDING', 'KITCHEN', 'ELECTRICAL', 'SANITATION', 'OTHER'].map((k) => <option key={k} value={k}>{t(`camp.cat.${k}`)}</option>)}</select></Field>
-        <Field label={t('camp.qty')} name="qty" error={fe.qty}><input type="number" min="0" value={a.qty} onChange={(e) => setA({ ...a, qty: e.target.value })} style={big} /></Field>
-        <div className="actions-row"><button className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} data-testid="hse-asset-save">{t('camp.addAsset')}</button></div></form>
+      {aq.isError ? <ErrorState error={aq.error} onRetry={aq.refetch} /> : aq.isPending ? <Skeleton label={t('camp.assets')} rows={2} /> : aq.data?.length ? <div className="table-scroll" role="region" aria-label={t('camp.assets')} tabIndex={0}><table className="data-table" data-testid="hse-asset-table"><thead><tr><th>{t('camp.assetName')}</th><th>{t('camp.category')}</th><th>{t('camp.qty')}</th><th>{t('camp.condition')}</th></tr></thead><tbody>{aq.data.map((s) => <tr key={s.id}><td>{s.name}</td><td>{t(`camp.cat.${s.category}`)}</td><td>{s.qty}</td><td>{t(`camp.cond.${s.condition}`)}</td></tr>)}</tbody></table></div> : <p className="muted">{t('camp.noAssets')}</p>}
+      {x.can.editAssets && <form className="form-grid" data-testid="hse-asset-form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addAsset('/camp-assets', { campId: id, assetName: a.assetName, category: a.category, qty: Number(a.qty) }), t('camp.saved'))) setA({ ...a, assetName: '' }); }}>
+        <Field label={t('camp.assetName')} name="assetName" error={error}><input required maxLength={120} value={a.assetName} onChange={(e) => setA({ ...a, assetName: e.target.value })} style={big} data-testid="hse-asset-name" /></Field>
+        <Field label={t('camp.category')} name="category" error={error}><select value={a.category} onChange={(e) => setA({ ...a, category: e.target.value })} style={big}>{['FURNITURE', 'BEDDING', 'KITCHEN', 'ELECTRICAL', 'SANITATION', 'OTHER'].map((k) => <option key={k} value={k}>{t(`camp.cat.${k}`)}</option>)}</select></Field>
+        <Field label={t('camp.qty')} name="qty" error={error}><input type="number" required max="100000" min="0" value={a.qty} onChange={(e) => setA({ ...a, qty: e.target.value })} style={big} /></Field>
+        <div className="actions-row"><button className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || a.assetName.trim().length < 2} data-testid="hse-asset-save">{t('camp.addAsset')}</button></div></form>}
     </section>
   );
 }

@@ -82,3 +82,24 @@ test('Occupancy export and muster intersect view access with the action grant at
   assert.doesNotMatch(csv, /First camp/);
   assert.equal(svc.exportOccupancy(actor, { campId: a.id }).buffer.toString().trim().split(/\r?\n/).length, 1);
 });
+
+test('P578 camp setup scopes site choices, list values and asset editing', async () => {
+  const r = await ready(opened);
+  const first = await camp(r, { code: 'NORTH' });
+  const siteB = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'SOUTH-SITE', name: 'South site' });
+  const second = await camp(r, { code: 'SOUTH', projectId: r.B, siteId: siteB });
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'setup-scope', display_name: 'Camp lead', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(user, 'COMPANY', '[]', 'PD');
+  grant.run(user, 'PROJECT', JSON.stringify([r.A]), 'HRMGR');
+  authz.invalidate();
+  const actor = { companyId: 1, userId: user, user: 'setup-scope', roles: [] };
+  const svc = hseOf(r.d).svc.camps;
+  assert.deepEqual(svc.options(actor).sites.map(site => site.id), [r.site]);
+  assert.equal(svc.get(actor, first.id).can.editAssets, true);
+  assert.equal(svc.get(actor, second.id).can.editAssets, false);
+  const filtered = await r.call(U.hrm, 'GET', '/camps?filter[site]=SOUTH-SITE');
+  assert.deepEqual(filtered.json.data.map(row => [row.code, row.site]), [['SOUTH', 'SOUTH-SITE']]);
+});

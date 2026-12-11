@@ -50,3 +50,6 @@
 
 :is([data-testid="hse-security-incidents"], [data-testid="hse-secinc-object"], [data-testid="hse-camp-occupancy"], [data-testid="hse-muster"]) :is(a, button, summary, select, input:not([type="checkbox"])) { min-block-size: var(--erp-target-min); }
 :is([data-testid="hse-security-incidents"], [data-testid="hse-secinc-object"], [data-testid="hse-camp-occupancy"], [data-testid="hse-muster"]) a:not(.lr-card-link) { display: inline-flex; align-items: center; }
+
+:is([data-testid="hse-camp-list"], [data-testid="hse-camp-form"], [data-testid="hse-camp-setup"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: 44px; }
+:is([data-testid="hse-camp-list"], [data-testid="hse-camp-setup"]) :is(.actions-row a, td a, header a) { display: inline-flex; align-items: center; min-block-size: 44px; }
