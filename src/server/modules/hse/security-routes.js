@@ -27,7 +27,11 @@ export function securityRoutes(r, svc, { ok, pid, file, idempotent, idempotentRe
   r.get('/rosters/:id/history', (req, res) => ok(res, rosters.history(req.actor, pid(req))));
   r.get('/rosters/:id/print', (req, res) => file(res, rosters.print(req.actor, pid(req))));
   r.get('/visitors/options', (req, res) => ok(res, visitors.options(req.actor)));
-  r.get('/visitors/export', (req, res) => file(res, svc.exportVisitors(req.actor)));
+  r.get('/visitors/export', (req, res) => {
+    const out = svc.exportVisitors(req.actor, req.query);
+    res.set('x-export-rows', String(out.rows));
+    return file(res, out);
+  });
   r.post('/visitors/check-in', idempotentRequired, (req, res) => ok(res, visitors.checkIn(req.actor, v.parseVisitorGate(req.body))));
   r.post('/visitors/check-out', idempotentRequired, (req, res) => ok(res, visitors.checkOut(req.actor, v.parseVisitorGate(req.body))));
   r.get('/visitors', (req, res) => res.json(visitors.list(req.actor, q(req))));

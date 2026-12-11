@@ -14,6 +14,12 @@ const post = async (r, o = {}) => { const c = await r.call(U.secmgr, 'POST', '/s
 test('FR-01 FR-04 posts and checkpoints; a patrol scan by badge and QR tag; the distance from the checkpoint; the compliance by checkpoint and day (T-01)', async () => {
   const r = await ready(opened); const ag = partner(r); const g = guard(r, 'Guard Ganesh', ag); const p = await post(r, { agencyId: ag }); assert.equal((await r.call(U.se, 'POST', '/security-posts', { projectId: r.A, siteId: r.site, code: 'X', name: 'No' })).status, 403); assert.equal((await r.call(U.secmgr, 'POST', '/security-posts', { projectId: r.A, siteId: r.site, code: p.code, name: 'Dup' })).status, 409);
   const cp = await r.call(U.secsup, 'POST', '/checkpoints', { siteId: r.site, postId: p.id, code: 'CP-1', name: 'North fence', lat: 19.076, lng: 72.8777, intervalMin: 60, activeFrom: '00:00', activeTo: '23:59' }); assert.equal(cp.status, 201, JSON.stringify(cp.json)); assert.match(cp.json.data.token, /^CP:/); assert.match(cp.json.data.qrSvg, /<svg/);
+  r.d.exec("CREATE TEMP TRIGGER fail_scan_event BEFORE INSERT ON core_outbox WHEN NEW.event_type = 'hse.patrol.scanned' BEGIN SELECT RAISE(ABORT, 'Test interruption'); END");
+  try {
+    const interrupted = await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge });
+    assert.equal(interrupted.status, 500);
+    assert.equal(r.d.prepare('SELECT COUNT(*) AS n FROM scy_patrol_scans WHERE checkpoint_id=?').get(cp.json.data.id).n, 0);
+  } finally { r.d.exec('DROP TRIGGER fail_scan_event'); }
   const near = await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge, lat: 19.07601, lng: 72.87771 }); assert.equal(near.status, 201, JSON.stringify(near.json)); assert.deepEqual([near.json.data.offSite, near.json.data.guardCode, near.json.data.distanceM < 50], [false, g.code, true]);
   const far = await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge, lat: 19.08, lng: 72.88 }); assert.equal(far.json.data.offSite, true); assert.equal((await r.call(U.guard, 'POST', '/patrol/scan', { token: 'CP:nothing', badge: g.badge })).status, 400); assert.equal((await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: 'LAB:nobody' })).status, 400); assert.equal((await r.call(U.xsub, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge })).status, 403);
   const rep = (await r.call(U.secsup, 'GET', `/patrol/compliance?siteId=${r.site}&from=${plusDay(-1)}&to=${plusDay(-1)}`)).json.data.rows[0]; assert.deepEqual([rep.expected, rep.scanned, rep.missed, rep.compliancePct], [24, 0, 24, 0], 'yesterday: 24 hourly slots, none scanned');
@@ -49,6 +55,11 @@ test('FR-03 BR-01 visitors: a host pre-registers (approved at once) or the guard
   const inn = await r.call(U.guard, 'POST', '/visitors/check-in', { badge: ok.json.data.badge, safetyBriefed: true }); assert.equal(inn.status, 200, JSON.stringify(inn.json)); assert.deepEqual([inn.json.data.state, inn.json.data.safetyBriefed], ['CHECKED_IN', true]); assert.equal((await r.call(U.guard, 'POST', '/visitors/check-in', { badge: ok.json.data.badge })).status, 422, 'already inside');
   const svc = hseOf(r.d).svc; assert.equal(svc.visitors.sweep(1).told, 0); r.d.prepare('UPDATE scy_visitors SET check_in = ? WHERE id = ?').run(new Date(Date.now() - 9 * 3_600_000).toISOString(), g.json.data.id); assert.equal(svc.visitors.sweep(1).told, 1); assert.equal(svc.visitors.sweep(1).told, 0, 'once'); assert.equal((await r.call(U.guard, 'GET', `/visitors/${g.json.data.id}`)).json.data.overstay, true);
   const out = await r.call(U.guard, 'POST', '/visitors/check-out', { badge: ok.json.data.badge }); assert.equal(out.json.data.state, 'CHECKED_OUT'); await r.drain(); assert.deepEqual([r.events('hse.visitor.checked_in').length, r.events('hse.visitor.checked_out').length, r.events('hse.visitor.overstay').length], [1, 1, 1]);
+  const maker = await r.call(U.secmgr, 'POST', '/visitors', body({ name: 'Separate approver' }));
+  assert.equal(maker.status, 201);
+  assert.equal(maker.json.data.can.approve, false);
+  assert.equal(maker.json.data.can.decline, false);
+  assert.equal((await r.call(U.secmgr, 'POST', '/visitors/' + maker.json.data.id + '/approve')).status, 403);
   const pre = await r.call(U.se, 'POST', '/visitors', body({ name: 'Priya Rao', hostUser: 'se1' })); assert.deepEqual([pre.json.data.state, pre.json.data.preRegistered], ['APPROVED', true], 'the host pre-registers'); const dec = await r.call(U.guard, 'POST', '/visitors', body({ name: 'Unknown Caller' })); assert.equal((await r.call(U.se, 'POST', `/visitors/${dec.json.data.id}/decline`, { reason: 'Not expected today' })).json.data.state, 'DECLINED'); assert.equal((await r.call(U.guard, 'POST', '/visitors/check-in', { visitorId: dec.json.data.id })).status, 422);
   const fut = await r.call(U.se, 'POST', '/visitors', body({ name: 'Later Visitor', expectedOn: plusDay(3) })); assert.equal((await r.call(U.guard, 'POST', '/visitors/check-in', { visitorId: fut.json.data.id })).status, 422); assert.equal((await r.call(U.guard, 'POST', '/visitors', body({ hostUser: 'ghost' }))).status, 400);
   r.setParam('hse.visitor.require_briefing', 'true', 'boolean'); assert.equal((await r.call(U.guard, 'POST', '/visitors/check-in', { visitorId: pre.json.data.id })).status, 400, 'briefing first'); assert.equal((await r.call(U.guard, 'POST', '/visitors/check-in', { visitorId: pre.json.data.id, safetyBriefed: true })).status, 200);
@@ -66,4 +77,50 @@ test('FR-05 security incidents are investigated and closed by the security manag
   const ack = await r.call(U.secsup, 'POST', `/handovers/${h.json.data.id}/acknowledge`); assert.equal(ack.status, 200); assert.equal((await r.call(U.secsup, 'POST', `/handovers/${h.json.data.id}/acknowledge`)).status, 409); assert.equal((await r.call(U.secsup, 'GET', `/handovers?siteId=${r.site}`)).json.data.length, 1);
   for (const [who, path, want] of [[U.guard, '/visitors', 200], [U.se, '/visitors', 200], [U.pm, '/security-incidents', 200], [U.dir, '/security-incidents', 200], [U.secsup, '/rosters', 200], [U.prm, '/visitors', 403], [U.xcli, '/security-posts', 403], [U.hrm, '/handovers', 403]]) assert.equal((await r.call(who, 'GET', path)).status, want, `${who.roles} ${path}`);
   r.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.hse.p1906'").run(); assert.equal((await r.call(U.guard, 'GET', '/visitors')).status, 404); void attachFile;
+});
+
+test('P572 visitor exports match paginated, filtered and selected register rows', async () => {
+  const r = await ready(opened);
+  const ids = [];
+  for (let i = 0; i < 105; i++) {
+    ids.push(fill(r.d, 'scy_visitors', {
+      company_id: 1, doc_no: 'VIS-P572-' + String(i).padStart(3, '0'), org_project_id: r.A,
+      org_site_id: r.site, visitor_name: 'Fixture visitor', host_user: 'se1', purpose: 'Site review',
+      expected_on: plusDay(0), visit_status: i === 104 ? 'APPROVED' : 'AWAITING_HOST',
+      badge_token: 'VIS:p572-' + i, created_by: 'guard1',
+    }));
+  }
+  const filters = 'filter[state]=AWAITING_HOST&q=Fixture&sort=docNo';
+  const page = await r.call(U.hsee, 'GET', '/visitors?' + filters + '&page=2&pageSize=100');
+  assert.equal(page.json.meta.total, 104);
+  assert.deepEqual(page.json.data.map(x => x.id), ids.slice(100, 104));
+  assert.equal(page.json.data[0].expected, plusDay(0));
+  assert.ok(page.json.data[0].site);
+  for (const path of ['/api/v1/hse/visitors/export?', '/api/v1/ui/lists/hse.visitors/export?format=csv&']) {
+    const all = await r.api.raw('GET', path + filters, U.secsup);
+    assert.equal(all.status, 200, all.buffer.toString().slice(0, 200));
+    assert.equal(all.headers.get('x-export-rows'), '104');
+    assert.match(all.buffer.toString(), /VIS-P572-103/);
+    const selected = await r.api.raw('GET', path + filters + '&ids=' + ids.slice(-2).join(','), U.secsup);
+    assert.equal(selected.headers.get('x-export-rows'), '1');
+    assert.match(selected.buffer.toString(), /VIS-P572-103/);
+    assert.doesNotMatch(selected.buffer.toString(), /VIS-P572-104|VIS:p572/);
+    assert.equal((await r.api.raw('GET', path + filters, U.csup)).status, 403);
+  }
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const authz = authzOf(r.d);
+  authz.seed();
+  const user = fill(r.d, 'iam_users', { company_id: 1, username: 'visitor-review', display_name: 'Reviewer', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(user, 'COMPANY', '[]', 'CSUP');
+  grant.run(user, 'PROJECT', JSON.stringify([r.B]), 'SECSUP');
+  authz.invalidate();
+  const actor = { companyId: 1, userId: user, user: 'visitor-review', roles: [] };
+  const svc = hseOf(r.d).svc;
+  assert.equal(svc.visitors.list(actor, {}).meta.total, 105);
+  assert.equal(svc.exportVisitors(actor).rows, 0);
+  const siteB = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'B572', name: 'Second site' });
+  r.d.prepare('UPDATE scy_visitors SET org_project_id=?, org_site_id=? WHERE id=?').run(r.B, siteB, ids[0]);
+  assert.equal(svc.exportVisitors(actor).rows, 1);
+  assert.match(svc.exportVisitors(actor).buffer.toString(), /VIS-P572-000/);
 });

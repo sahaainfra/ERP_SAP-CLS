@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
-import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { countList, defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -39,7 +39,7 @@ export const rosterList = defineList({ code: 'hse.rosters', label: 'Guard roster
   columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Roster' }, site: { sql: 's.code', type: 'text', label: 'Site' }, period: { sql: 'x.period', type: 'text', label: 'Month' }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 
 export function createSecurityService({ db, base, flags }) {
-  const { audit, notify, fail, may, param } = base; void flags; const { evt, gate, scopeOf, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, notify, fail, may, param } = base; const { evt, gate, scopeOf, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const siteRow = (actor, siteId, projectId, key) => { const s = db.prepare('SELECT id, org_project_id AS pid FROM org_sites WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(siteId), actor.companyId); if (!s || (projectId && s.pid !== rid(projectId))) fail([{ field: 'siteId', message: 'Not a site of this project' }]); if (!may(actor, key, s.pid, s.id)) throw forbidden(`You may not do this (permission ${key}).`); return s; };
   const optionsBase = (actor, key) => ({ projects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, key, p.id)), sites: db.prepare('SELECT id, code, name, org_project_id AS projectId FROM org_sites WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId) });
   const guardOf = (actor, id) => db.prepare("SELECT id, worker_code AS code, name, contractor_id AS agencyId FROM lab_workers WHERE id = ? AND company_id = ? AND root_id = id AND deleted_at IS NULL AND status = 'APPROVED' AND worker_status = 'ACTIVE'").get(rid(id), actor.companyId) ?? null;
@@ -67,9 +67,13 @@ export function createSecurityService({ db, base, flags }) {
       gate(actor, 'hse.patrol.scan', 'scan patrol checkpoints'); const cp = db.prepare("SELECT * FROM scy_checkpoints WHERE qr_token = ? AND company_id = ? AND cp_status = 'ACTIVE' AND deleted_at IS NULL").get(b.token, actor.companyId); if (!cp) fail([{ field: 'token', message: 'Not a checkpoint of this company' }]); if (!may(actor, 'hse.patrol.scan', null, cp.org_site_id)) throw forbidden('You may not scan checkpoints of this site (permission hse.patrol.scan).');
       const g = b.badge ? guardByBadge(actor, b.badge) : guardOf(actor, b.guardId); if (!g) fail([{ field: b.badge ? 'badge' : 'guardId', message: 'Not an approved, working guard of this company' }]);
       const dist = cp.lat != null && b.lat != null ? hav(cp.lat, cp.lng, b.lat, b.lng) : null; const off = dist != null && dist > Number(param(actor.companyId, 'hse.patrol.max_distance_m') ?? 50) ? 1 : 0;
-      const id = Number(db.prepare('INSERT INTO scy_patrol_scans (company_id, checkpoint_id, org_site_id, guard_id, scanned_at, lat, lng, distance_m, off_site, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, cp.id, cp.org_site_id, g.id, nowIso(), b.lat, b.lng, dist, off, actor.user, 'scan').lastInsertRowid);
-      evt('hse.patrol.scanned', actor, actor.companyId, 'scy_patrol_scans', id, { scanId: id, checkpointId: cp.id, checkpointCode: cp.code, siteId: cp.org_site_id, guardId: g.id, guardCode: g.code, distanceM: dist, offSite: Boolean(off) }, null); if (off) notify(actor.companyId, 'hse.security.alert', ['role:SECSUP'], cp.code, 'off-site scan', `${g.name} scanned ${cp.name} from ${dist} m away.`, '/hse/patrol-compliance', `${id}.off`, {});
-      return { id, checkpoint: cp.name, guard: g.name, guardCode: g.code, scannedAt: nowIso(), distanceM: dist, offSite: Boolean(off) };
+      return transaction(db, () => {
+        const scannedAt = nowIso();
+        const id = Number(db.prepare('INSERT INTO scy_patrol_scans (company_id, checkpoint_id, org_site_id, guard_id, scanned_at, lat, lng, distance_m, off_site, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, cp.id, cp.org_site_id, g.id, scannedAt, b.lat, b.lng, dist, off, actor.user, 'scan').lastInsertRowid);
+        evt('hse.patrol.scanned', actor, actor.companyId, 'scy_patrol_scans', id, { scanId: id, checkpointId: cp.id, checkpointCode: cp.code, siteId: cp.org_site_id, guardId: g.id, guardCode: g.code, distanceM: dist, offSite: Boolean(off) }, null);
+        if (off) notify(actor.companyId, 'hse.security.alert', ['role:SECSUP'], cp.code, 'off-site scan', `${g.name} scanned ${cp.name} from ${dist} m away.`, '/hse/patrol-compliance', `${id}.off`, {});
+        return { id, checkpoint: cp.name, guard: g.name, guardCode: g.code, scannedAt, distanceM: dist, offSite: Boolean(off) };
+      });
     },
     /** Compliance by checkpoint and day: the scans expected from its interval and active window, those made, those missed. */
     compliance(actor, q) {
@@ -126,10 +130,34 @@ export function createSecurityService({ db, base, flags }) {
   const mask = (v) => (v ? `${'X'.repeat(Math.max(0, String(v).length - 4))}${String(v).slice(-4)}` : null);
   const vRow = (actor, id, key = 'hse.visitor.view') => { const r = db.prepare('SELECT * FROM scy_visitors WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!r) throw notFound('That visit does not exist.'); const mine = r.host_user === actor.user; if (!mine && !may(actor, 'hse.visitor.view', r.org_project_id, r.org_site_id)) throw notFound('That visit does not exist.'); if (key !== 'hse.visitor.view' && !mine && !may(actor, key, r.org_project_id, r.org_site_id)) throw forbidden(`You may not do this (permission ${key}).`); return r; };
   const vView = (actor, r) => { const st = r.visit_status; const c = (k) => may(actor, `hse.visitor.${k}`, r.org_project_id, r.org_site_id); const host = r.host_user === actor.user; const max = Number(param(r.company_id, 'hse.visitor.max_hours') ?? 8); const stay = r.check_in && !r.check_out ? Math.round((Date.now() - Date.parse(r.check_in)) / 60_000) : null;
+    const canDecide = st === 'AWAITING_HOST' && (host || (c('approve') && !same(r.created_by, actor.user)));
     return { id: r.id, docNo: r.doc_no, projectId: r.org_project_id, siteId: r.org_site_id, name: r.visitor_name, phone: c('view') || host ? r.phone : null, organisation: r.organisation, idType: r.id_type, idRef: r.id_ref_masked, host: r.host_user, purpose: r.purpose, expectedOn: r.expected_on, vehicleNo: r.vehicle_no, preRegistered: Boolean(r.pre_registered), safetyBriefed: Boolean(r.safety_briefed), checkIn: r.check_in, checkOut: r.check_out, stayMinutes: stay, overstay: stay != null && stay > max * 60, decidedBy: r.decided_by, declineReason: r.decline_reason, state: st, stateLabel: VISIT_STATE[st], photoFileId: r.photo_file_id, badge: ['APPROVED', 'CHECKED_IN'].includes(st) ? r.badge_token : null, version: r.version,
-      can: { approve: st === 'AWAITING_HOST' && (host || c('approve')), decline: st === 'AWAITING_HOST' && (host || c('approve')), checkIn: st === 'APPROVED' && c('checkin'), checkOut: st === 'CHECKED_IN' && c('checkin'), cancel: ['AWAITING_HOST', 'APPROVED'].includes(st) && (host || c('cancel')), badge: ['APPROVED', 'CHECKED_IN'].includes(st) && c('view') } }; };
+      can: { approve: canDecide, decline: canDecide, checkIn: st === 'APPROVED' && c('checkin'), checkOut: st === 'CHECKED_IN' && c('checkin'), cancel: ['AWAITING_HOST', 'APPROVED'].includes(st) && (host || c('cancel')), badge: ['APPROVED', 'CHECKED_IN'].includes(st) && c('view') } }; };
+  function visitorOptions(actor) {
+    return {
+      select: 'x.*, s.code AS site_code', scopeSql: scopeOf(actor, 'hse.visitor.view'),
+      params: { c: actor.companyId }, tieBreaker: 'x.id',
+      map: row => ({ ...vView(actor, row), site: row.site_code, expected: row.expected_on }),
+    };
+  }
   const visitors = {
-    list(actor, query) { return runList(db, visitorList, parseListRequest(visitorList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.visitor.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => vView(actor, r) }); },
+    list(actor, query) { return runList(db, visitorList, parseListRequest(visitorList, query), visitorOptions(actor)); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.hse.p1906')) throw notFound('Security management is not enabled for your company yet.');
+      const fields = Object.entries(visitorList.columns);
+      const opts = {
+        select: fields.map(([key, col]) => `${col.sql} AS "${key}"`).join(', '),
+        scopeSql: `(${scopeOf(actor, 'hse.visitor.view')}) AND (${scopeOf(actor, 'hse.visitor.export')})`,
+        params: { c: actor.companyId }, tieBreaker: 'x.id',
+      };
+      return {
+        title: visitorList.label, permission: 'hse.visitor.export',
+        columns: fields.map(([key, col]) => ({ key, label: col.label, type: col.type })),
+        count: () => countList(db, visitorList, req, opts),
+        rows: () => runList(db, visitorList, req, { ...opts, limit: null }).data,
+        describe: () => [req.q, ...req.filters.map(f => [f.key, f.op, f.raw].join(' '))].filter(Boolean).join(', '),
+      };
+    },
     get: (actor, id) => vView(actor, vRow(actor, id)),
     options(actor) { gate(actor, 'hse.visitor.create', 'register visitors'); return { ...optionsBase(actor, 'hse.visitor.create'), hosts: db.prepare('SELECT username, display_name AS name FROM iam_users WHERE company_id = ? ORDER BY display_name LIMIT 500').all(actor.companyId), maxHours: Number(param(actor.companyId, 'hse.visitor.max_hours') ?? 8) }; },
     /** Pre-registration by the host (approved at once) or registration at the gate by the guard (waits for the host). */
@@ -192,7 +220,16 @@ export function createSecurityService({ db, base, flags }) {
       if (issues) notify(actor.companyId, 'hse.security.alert', ['role:SECSUP'], post.code, 'handover issue', `Handover at ${post.name}: ${issues} item(s) need attention.`, '/hse/security-posts', `${id}.issue`, { projectId: s.pid }); return hView(f); },
     acknowledge(actor, id) { gate(actor, 'hse.handover.create', 'acknowledge handovers'); const r = db.prepare('SELECT * FROM scy_handovers WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!r || !may(actor, 'hse.handover.view', null, r.org_site_id)) throw notFound('That handover does not exist.'); if (r.acknowledged_at) throw conflict('That handover is acknowledged already.'); if (same(r.logged_by, actor.user)) throw forbidden('The incoming guard acknowledges the handover, not the person who logged it.'); db.prepare('UPDATE scy_handovers SET acknowledged_by = ?, acknowledged_at = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(actor.user, nowIso(), actor.user, nowIso(), r.id); audit(actor, 'scy_handovers', r.id, 'acknowledge', r.company_id); return hView(db.prepare('SELECT * FROM scy_handovers WHERE id = ?').get(r.id)); },
   };
-  function exportVisitors(actor) { gate(actor, 'hse.visitor.export', 'export visitors'); const l = visitors.list(actor, { page: 1, pageSize: 100 }); const headers = ['Visit', 'Visitor', 'Organisation', 'Host', 'Expected', 'In', 'Out', 'State']; const rows = l.data.map((x) => [x.docNo, x.name, x.organisation ?? '', x.host, x.expectedOn, x.checkIn ?? '', x.checkOut ?? '', x.stateLabel]); audit(actor, 'scy_visitors', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `visitors-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; }
+  function exportVisitors(actor, query = {}) {
+    const records = visitors.exportSource(actor, parseListRequest(visitorList, query, { extra: ['format'] })).rows();
+    const headers = ['Visit', 'Visitor', 'Organisation', 'Host', 'Expected', 'In', 'Out', 'State'];
+    const rows = records.map(x => [x.docNo, x.name, x.organisation, x.host, x.expected, x.checkIn, x.checkOut, VISIT_STATE[x.state]]);
+    audit(actor, 'scy_visitors', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+    return {
+      contentType: 'text/csv; charset=utf-8', fileName: `visitors-${today()}.csv`, rows: rows.length,
+      buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8'),
+    };
+  }
   function securitySweep(companyId) { const v = visitors.sweep(companyId); const p = patrol.sweep(companyId); return { overstay: v.told, noShow: v.noShow, missed: p.missed }; }
   return { posts, patrol, rosters, visitors, secIncidents: incidents, handovers, exportVisitors, securitySweep, rosterFlow: rFlow, secIncidentFlow: iFlow };
 }

@@ -39,3 +39,8 @@
 [data-testid="hse-visitor-gate"] fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 [data-testid="hse-visitor-gate"] :is(a, .visitor-briefing) { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
 [data-testid="hse-visitor-gate"] .visitor-briefing { gap: .5rem; }
+
+:is([data-testid="hse-visitors"], [data-testid="hse-visitor-object"], [data-testid="hse-patrol-scan"]) :is(a, button, summary, select, input:not([type="checkbox"])) { min-block-size: var(--erp-target-min); }
+:is([data-testid="hse-visitors"], [data-testid="hse-visitor-object"], [data-testid="hse-patrol-scan"]) a:not(.lr-card-link) { display: inline-flex; align-items: center; }
+[data-testid="hse-visitors"] .lr-menu[open] { flex-basis: 100%; }
+[data-testid="hse-visitors"] .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }

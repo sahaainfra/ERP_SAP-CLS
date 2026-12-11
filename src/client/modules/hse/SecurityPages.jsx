@@ -1,6 +1,7 @@
 import './forms.css';
 import { useRetryablePost } from './useRetryablePost.js';
-import { useState } from 'react';
+import { authHeaders } from '../../platform/api/index.js';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -58,37 +59,81 @@ export function VisitorGatePage() {
     </section>
   );
 }
+function VisitorBadge({ visit }) {
+  const t = useT('hse');
+  const qr = useQuery({
+    queryKey: ['hse', 'visitor-badge', visit.id, visit.badge], retry: false,
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`/api/v1/hse/visitors/${visit.id}/badge`, { headers: authHeaders(), signal });
+      if (!res.ok) throw new Error(t('vis.badge') + ' (HTTP ' + res.status + ')');
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(await res.text());
+    },
+  });
+  return <div className="mdm-panel" data-testid="hse-vis-badge-card"><h2>{t('vis.badge')}</h2><p><code>{visit.badge}</code></p>
+    {qr.isPending ? <Skeleton label={t('vis.badge')} rows={1} /> : qr.isError ? <ErrorState error={qr.error} onRetry={qr.refetch} /> :
+      <img alt={t('vis.badge')} src={qr.data} width={160} height={160} />}
+  </div>;
+}
 function Visitor({ id }) {
-  const t = useT('hse'); const { q, guard } = useRecord('/visitors', id, t('vis.title'), 'hse.visitor.view'); const { error, run, busy, note } = useRunner(); usePageTitle(t('vis.title')); if (guard) return guard; const x = q.data;
+  const t = useT('hse'); const submit = useRetryablePost(); const { q, guard } = useRecord('/visitors', id, t('vis.title'), 'hse.visitor.view'); const { error, run, busy, note } = useRunner(); usePageTitle(t('vis.title')); if (guard) return guard; const x = q.data;
   return (
     <div data-testid="hse-visitor-object" data-state={x.state}><PageHeader id="vo-h" title={<>{x.docNo} <StatusBadge status={VT[x.state]} label={t(`vst.${x.state}`)} /></>} meta={<><Link to="/hse/visitors">{t('vis.title')}</Link> · {x.name}{x.organisation ? ` (${x.organisation})` : ''} · {t('vis.host')}: {x.host} · {x.purpose} · {t('vis.expected')} {fmtDate(x.expectedOn)} · {t('vis.idRef')}: {x.idRef ?? '—'}</>} />
       <p>{t('vis.in')}: {stamp(x.checkIn)} · {t('vis.out')}: {stamp(x.checkOut)}{x.overstay ? ` · ${t('vis.overstay')}` : ''}{x.declineReason ? ` · ${x.declineReason}` : ''}</p>
       <ErrorLine error={error} id="hse-vis-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-vis-note">{note}</p>}
-      <div className="actions-row no-print">{x.can.approve && <button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => run(() => hse.act('/visitors', x.id, 'approve', {}), t('vis.approved'))} data-testid="hse-vis-approve">{t('approve')}</button>}
-        {x.can.decline && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) run(() => hse.act('/visitors', x.id, 'decline', { reason: r }), t('vis.declined')); }} data-testid="hse-vis-decline">{t('vis.decline')}</button>}
-        {x.can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) run(() => hse.act('/visitors', x.id, 'cancel', { reason: r }), t('cancelled')); }}>{t('cancel')}</button>}</div>
-      {x.badge && <div className="mdm-panel" data-testid="hse-vis-badge-card"><h2>{t('vis.badge')}</h2><p><code>{x.badge}</code></p><img alt={t('vis.badge')} src={`/api/v1/hse/visitors/${x.id}/badge`} width={160} height={160} /></div>}
+      <div className="actions-row no-print">{x.can.approve && <button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => run(() => submit(`/visitors/${x.id}/approve`, {}), t('vis.approved'))} data-testid="hse-vis-approve">{t('approve')}</button>}
+        {x.can.decline && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) run(() => submit(`/visitors/${x.id}/decline`, { reason: r }), t('vis.declined')); }} data-testid="hse-vis-decline">{t('vis.decline')}</button>}
+        {x.can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => { const r = globalThis.prompt(t('why')); if (r) run(() => submit(`/visitors/${x.id}/cancel`, { reason: r }), t('cancelled')); }}>{t('cancel')}</button>}</div>
+      {x.badge && <VisitorBadge visit={x} />}
     </div>
   );
 }
 export function VisitorsPage() {
   const t = useT('hse'); usePageTitle(t('vis.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="vo-h"><Visitor id={id} /></section>;
+  if (id) return <section aria-labelledby="vo-h"><Visitor key={id} id={id} /></section>;
   return (
     <section aria-labelledby="vl-h" data-testid="hse-visitors"><PageHeader id="vl-h" title={t('vis.title')} subtitle={t('vis.intro')} />
-      <div className="actions-row no-print"><Link to="/hse/visitor-gate" data-testid="hse-vis-new">{t('vis.gate')}</Link><button type="button" className="btn" onClick={() => hse.exportFile('/visitors/export', 'visitors.csv').catch(() => globalThis.alert?.(t('exportFailed')))}>{t('export')}</button></div>
-      <ListReport listCode="hse.visitors" endpoint="/hse/visitors" title={t('vis.title')} session={session.data} rowHref={(r) => `/hse/visitors?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/visitors?id=${r.id}`)} cardFields={['docNo', 'name', 'host', 'expected', 'state']} statusKey="state" dateKey="expected" empty={{ title: t('vis.emptyTitle'), text: t('vis.emptyBody') }} />
+      {session.data?.permissions.includes('hse.visitor.checkin') && <div className="actions-row no-print"><Link to="/hse/visitor-gate" data-testid="hse-vis-new">{t('vis.gate')}</Link></div>}
+      <ListReport address clampPage csvExportEndpoint="/hse/visitors/export" exportEndpoint="/ui/lists/hse.visitors/export" exportPermission="hse.visitor.export" listCode="hse.visitors" endpoint="/hse/visitors" title={t('vis.title')} session={session.data} rowHref={(r) => `/hse/visitors?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/visitors?id=${r.id}`)} cardFields={['docNo', 'name', 'host', 'expected', 'state']} statusKey="state" dateKey="expected" empty={{ title: t('vis.emptyTitle'), text: t('vis.emptyBody') }} />
     </section>
   );
 }
 export function PatrolScanPage() {
   const t = useT('hse'); usePageTitle(t('pat.scan')); const { error, run, busy } = useRunner(); const [token, setToken] = useState(''); const [badge, setBadge] = useState(''); const [done, setDone] = useState([]);
-  const go = async () => { let pos = {}; try { pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), no, { timeout: 4000 })); } catch { /* no position: the scan is still recorded */ } const r = await run(() => hse.post('/patrol/scan', { token, badge, ...pos })); if (r) { setDone((d) => [r, ...d]); setToken(''); } };
+  const common = useT('common');
+  const pending = useRef(null);
+  const busyRef = useRef(false);
+  const session = useSession();
+  const input = useRef(null);
+  const go = async event => {
+    event.preventDefault();
+    if (busyRef.current || token.trim().length < 4 || badge.trim().length < 3) return;
+    busyRef.current = true;
+    try {
+      const r = await run(async () => {
+        if (pending.current?.body.token !== token.trim() || pending.current.body.badge !== badge.trim()) {
+          let position = {};
+          try {
+            position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
+              p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), reject, { timeout: 4000 },
+            ));
+          } catch { /* Location is optional. */ }
+          pending.current = { key: crypto.randomUUID(), body: { token: token.trim(), badge: badge.trim(), ...position } };
+        }
+        return hse.post('/patrol/scan', pending.current.body, pending.current.key);
+      });
+      if (r) {
+        pending.current = null;
+        setDone(d => [r, ...d]);
+        setToken('');
+        input.current?.focus();
+      }
+    } finally { busyRef.current = false; }
+  };
   return (
-    <section aria-labelledby="ps-h" data-testid="hse-patrol-scan"><PageHeader id="ps-h" title={t('pat.scan')} subtitle={<><Link to="/hse/patrol-compliance">{t('pat.compliance')}</Link> · {t('pat.hint')}</>} /><ErrorLine error={error} id="hse-pat-error" />
-      <div className="mdm-panel"><Field label={t('pat.guardBadge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('securityPages.lab')} autoComplete="off" style={big} data-testid="hse-pat-badge" /></Field><Field label={t('pat.checkpoint')} name="token" error={error}><input value={token} onChange={(e) => setToken(e.target.value)} placeholder={t('securityPages.cp')} autoComplete="off" style={big} data-testid="hse-pat-token" /></Field>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || token.length < 4 || badge.length < 3} onClick={go} data-testid="hse-pat-go">{t('pat.scanBtn')}</button></div></div>
-      {done.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="hse-pat-done"><tbody>{done.map((d) => <tr key={d.id} data-testid="hse-pat-done-row"><td>{d.checkpoint}</td><td>{d.guard}</td><td>{stamp(d.scannedAt)}</td><td>{d.offSite ? <StatusBadge status="REJECTED" label={t('pat.offSite', { n: d.distanceM })} /> : t('pat.ok')}</td></tr>)}</tbody></table></div>}
+    <section aria-labelledby="ps-h" data-testid="hse-patrol-scan"><PageHeader id="ps-h" title={t('pat.scan')} subtitle={<>{session.data?.permissions.includes('hse.patrol.view') && <><Link to="/hse/patrol-compliance">{t('pat.compliance')}</Link> · </>}{t('pat.hint')}</>} /><ErrorLine error={error} id="hse-pat-error" />
+      <form className="mdm-panel" onSubmit={go} aria-busy={busy}><Field label={t('pat.guardBadge')} name="badge" error={error}><input required maxLength={80} readOnly={busy} value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('securityPages.lab')} autoComplete="off" style={big} data-testid="hse-pat-badge" /></Field><Field label={t('pat.checkpoint')} name="token" error={error}><input ref={input} required maxLength={80} readOnly={busy} value={token} onChange={(e) => setToken(e.target.value)} placeholder={t('securityPages.cp')} autoComplete="off" style={big} data-testid="hse-pat-token" /></Field>
+        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || token.trim().length < 4 || badge.trim().length < 3} data-testid="hse-pat-go">{busy ? common('working') : t('pat.scanBtn')}</button></div></form>
+      {done.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="hse-pat-done"><thead><tr>{['pat.checkpoint', 'ros.guard', 'when', 'inc.status'].map(key => <th scope="col" key={key}>{t(key)}</th>)}</tr></thead><tbody>{done.map((d) => <tr key={d.id} data-testid="hse-pat-done-row"><td>{d.checkpoint}</td><td>{d.guard}</td><td>{stamp(d.scannedAt)}</td><td>{d.offSite ? <StatusBadge status="REJECTED" label={t('pat.offSite', { n: d.distanceM })} /> : t('pat.ok')}</td></tr>)}</tbody></table></div>}
     </section>
   );
 }
