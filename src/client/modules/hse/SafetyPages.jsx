@@ -204,11 +204,45 @@ export function PpeIssuePage() {
   );
 }
 export function PpeRegisterPage() {
-  const t = useT('hse'); usePageTitle(t('ppe.register')); const session = useSession(); const { run, busy, error, note } = useRunner();
+  const t = useT('hse');
+  const common = useT('common');
+  usePageTitle(t('ppe.register'));
+  const session = useSession();
+  const { run, busy, error, note } = useRunner();
+  const feedback = useRef(null);
+  useEffect(() => { if (error || note) feedback.current?.focus(); }, [error, note]);
+  const attempts = useRef(new Map());
+  const submitting = useRef(false);
+  const can = permission => session.data?.permissions.includes(permission);
+
+  async function returnIssue(row) {
+    if (submitting.current) return;
+    submitting.current = true;
+    const key = attempts.current.get(row.id) ?? globalThis.crypto.randomUUID();
+    attempts.current.set(row.id, key);
+    try {
+      const result = await run(() => hse.post(`/ppe/${row.id}/return`, { condition: 'GOOD' }, key), t('ppe.returned'));
+      if (result) attempts.current.delete(row.id);
+    } finally {
+      submitting.current = false;
+    }
+  }
+  const actions = row => row.can?.return ? [{
+    label: t('ppe.return'), disabled: busy, onSelect: () => returnIssue(row),
+  }] : [];
   return (
-    <section aria-labelledby="ppr-h" data-testid="hse-ppe-register"><PageHeader id="ppr-h" title={t('ppe.register')} subtitle={<>{t('ppe.registerIntro')} <Link to="/hse/ppe-issue">{t('ppe.title')}</Link></>} /><ErrorLine error={error} id="hse-ppr-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-ppr-note">{note}</p>}
-      <ListReport listCode="hse.ppe_issues" endpoint="/hse/ppe" exportEndpoint="/ui/lists/hse.ppe_issues/export" title={t('ppe.register')} session={session.data} cardFields={['person', 'item', 'replaceDue', 'state']} statusKey="state" dateKey="replaceDue" rowActions={(r) => (r.state === 'ISSUED' && r.can?.return ? [{ key: 'ret', label: t('ppe.return'), onSelect: () => run(() => hse.post(`/ppe/${r.id}/return`, { condition: 'GOOD' }), t('ppe.returned')) }] : [])} empty={{ title: t('ppe.emptyTitle'), text: t('ppe.emptyBody') }} />
-      <span hidden>{String(busy)}</span>
+    <section className="ppe-register" aria-labelledby="ppr-h" data-testid="hse-ppe-register">
+      <PageHeader id="ppr-h" title={t('ppe.register')} subtitle={<>{t('ppe.registerIntro')} {can('hse.ppe.give') && <Link to="/hse/ppe-issue">{t('ppe.title')}</Link>}</>} />
+      {(error || note) && <div tabIndex={-1} ref={feedback}>
+        <ErrorLine error={error} id="hse-ppr-error" />
+        {note && <p className="mdm-banner" role="status" data-testid="hse-ppr-note">{note}</p>}
+      </div>}
+      {busy && <p role="status">{common('working')}</p>}
+      <ListReport address clampPage listCode="hse.ppe_issues" endpoint="/hse/ppe"
+        exportEndpoint="/ui/lists/hse.ppe_issues/export" exportPermission="hse.ppe.export"
+        title={t('ppe.register')} session={session.data} cardFields={['person', 'docNo', 'item', 'replaceDue', 'state']}
+        statusKey="state" dateKey="replaceDue" rowActions={can('hse.ppe.return') ? actions : undefined}
+        empty={{ title: t('ppe.emptyTitle'), text: can('hse.ppe.give') ? t('ppe.emptyBody') : t('ppe.registerIntro') }} />
     </section>
   );
 }

@@ -168,7 +168,13 @@ export function createSafetyService({ db, base, flags }) {
   const person = (actor, type, id) => { const p = type === 'WORKER' ? db.prepare("SELECT id, worker_code AS code, name, contractor_id FROM lab_workers WHERE id = ? AND company_id = ? AND root_id = id AND deleted_at IS NULL AND status = 'APPROVED'").get(rid(id), actor.companyId) : db.prepare('SELECT id, emp_code AS code, full_name AS name FROM hr_employees WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!p) fail([{ field: 'personId', message: type === 'WORKER' ? 'Not an approved worker of this company' : 'Not an employee of this company' }]); return p; };
   const pView = (actor, r) => ({ id: r.id, docNo: r.doc_no, siteId: r.org_site_id, projectId: r.org_project_id, itemId: r.ppe_item_id, item: db.prepare('SELECT name FROM hse_ppe_items WHERE id = ?').get(r.ppe_item_id)?.name, personType: r.person_type, personId: r.person_id, personCode: r.person_code, personName: r.person_name, issueDate: r.issue_date, qty: r.qty, replaceDue: r.replace_due, overdue: r.issue_status === 'ISSUED' && r.replace_due != null && r.replace_due < today(), acknowledged: Boolean(r.acknowledged_at), via: r.via, issueRef: r.issue_ref, replacesId: r.replaces_id, returnedOn: r.returned_on, returnCondition: r.return_condition, state: r.issue_status, stateLabel: PPE_STATE[r.issue_status], can: { return: r.issue_status === 'ISSUED' && may(actor, 'hse.ppe.return', r.org_project_id, r.org_site_id) } });
   const ppe = {
-    list(actor, query) { return runList(db, ppeList, parseListRequest(ppeList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.ppe.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => pView(actor, r) }); },
+    list(actor, query) {
+      return runList(db, ppeList, parseListRequest(ppeList, query), {
+        select: 'x.*, s.code AS site_code', scopeSql: scopeOf(actor, 'hse.ppe.view'),
+        params: { c: actor.companyId }, tieBreaker: 'x.id',
+        map: row => ({ ...pView(actor, row), person: row.person_name, code: row.person_code, site: row.site_code }),
+      });
+    },
     options(actor) {
       const key = 'hse.ppe.give';
       gate(actor, key, 'issue PPE');

@@ -136,3 +136,33 @@ test('PPE issue offers only sites where the engineer can issue equipment', async
   const options = hseOf(r.d).svc.ppe.options(actor);
   assert.deepEqual(options.sites.map(site => site.id), [r.site]);
 });
+
+test('PPE register preserves worker identity, site and return state across sorted pages', async () => {
+  const r = await ready(opened);
+  const worker = workerOf(r, 'Fixture Worker', 'P561');
+  const item = await r.call(U.hseo, 'POST', '/ppe-items', { code: 'P561', name: 'Helmet', replaceDays: 365 });
+  const insert = r.d.prepare(`INSERT INTO hse_ppe_issues
+    (company_id, doc_no, org_project_id, org_site_id, ppe_item_id, person_type, person_id, person_code, person_name, issue_date, issued_by)
+    VALUES (1, ?, ?, ?, ?, 'WORKER', ?, 'P561', 'Fixture Worker', '2026-01-01', 'fixture')`);
+  for (let i = 1; i <= 26; i++) {
+    insert.run('P561-' + String(i).padStart(2, '0'), r.A, r.site, item.json.data.id, worker.id);
+  }
+  const query = '/ppe?q=P561&filter[state]=ISSUED&sort=docNo&pageSize=25&page=2';
+  const page = await r.call(U.hsee, 'GET', query);
+  assert.equal(page.json.meta.total, 26);
+  assert.equal(page.json.meta.totalPages, 2);
+  assert.equal(page.json.data.length, 1);
+  const row = page.json.data[0];
+  assert.deepEqual([row.docNo, row.person, row.code, row.site, row.item], ['P561-26', row.personName, row.personCode, 'QS1', 'Helmet']);
+  const key = { 'idempotency-key': 'p561-confirm-return' };
+  for (let i = 0; i < 2; i++) {
+    const result = await r.call(U.hsee, 'POST', '/ppe/' + row.id + '/return', { condition: 'GOOD' }, key);
+    assert.equal(result.status, 200);
+    assert.equal(result.json.data.state, 'RETURNED');
+  }
+  assert.equal(r.d.prepare("SELECT COUNT(*) AS n FROM core_audit_log WHERE entity='hse_ppe_issues' AND entity_id=? AND action='return'").get(String(row.id)).n, 1);
+  const remaining = await r.call(U.hsee, 'GET', query);
+  assert.equal(remaining.json.meta.total, 25);
+  assert.equal(remaining.json.meta.totalPages, 1);
+  assert.equal((await r.call(U.hseoX, 'GET', '/ppe?q=P561')).json.data.length, 0);
+});
