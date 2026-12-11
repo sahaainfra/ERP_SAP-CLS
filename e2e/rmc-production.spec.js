@@ -19,7 +19,21 @@ test('Production and dispatch: requisition, schedule board, batch, ticket, recei
   await expect(p.getByTestId('rmc-req-object')).toBeVisible(); const rurl = p.url().replace(/^https?:\/\/[^/]+/, ''); await p.getByTestId('rmc-submit').click(); await expect(p.getByTestId('rmc-req-object')).toHaveAttribute('data-status', 'SUBMITTED');
   const cm = await open(browser, info, c, 'CM', s.u('cm'), rurl); await cm.page.getByTestId('rmc-approve').click(); await expect(cm.page.getByTestId('rmc-req-object')).toHaveAttribute('data-status', 'APPROVED');
   const pl = await open(browser, info, c, 'PLANTMGR', s.u('pl'), '/rmc/production'); await expect(pl.page.getByTestId('rmc-board')).toBeVisible(); await pl.page.getByTestId('rmc-board-date').fill(local(6).slice(0, 10)); await expect(pl.page.getByTestId('rmc-board-pending').getByTestId('rmc-board-card')).toHaveCount(1); await noOverflow(pl.page); await shot(pl.page, '2-board', info);
-  await pl.page.goto(rurl); await expect(pl.page.getByTestId('rmc-schedule')).toBeVisible(); await pl.page.getByTestId('rmc-sch-plant').selectOption({ index: 1 }); await pl.page.getByTestId('rmc-sch-from').fill(local(5)); await pl.page.getByTestId('rmc-sch-to').fill(local(8)); await pl.page.getByTestId('rmc-sch-go').click(); await expect(pl.page.getByTestId('rmc-req-prod')).toHaveText('Scheduled');
+  await pl.page.goto(rurl); await expect(pl.page.getByTestId('rmc-schedule')).toBeVisible(); await pl.page.getByTestId('rmc-sch-plant').selectOption({ index: 1 }); await pl.page.getByTestId('rmc-sch-from').fill(local(5)); await pl.page.getByTestId('rmc-sch-to').fill(local(8)); const scheduleUrl = '**/api/v1/rmc/requisitions/*/schedule';
+  const scheduleKeys = [];
+  pl.page.on('request', req => { if (req.url().endsWith('/schedule')) scheduleKeys.push(req.headers()['idempotency-key']); });
+  await pl.page.route(scheduleUrl, async route => {
+    expect((await route.fetch()).ok()).toBe(true);
+    await route.abort('internetdisconnected');
+  });
+  await pl.page.getByTestId('rmc-sch-go').click();
+  await expect(pl.page.getByTestId('rmc-sch-go')).toHaveText(/try again/i);
+  await expect(pl.page.getByTestId('rmc-sch-from')).toBeDisabled();
+  await pl.page.unroute(scheduleUrl);
+  await pl.page.getByTestId('rmc-sch-go').click(); await expect(pl.page.getByTestId('rmc-req-prod')).toHaveText('Scheduled');
+  expect(scheduleKeys).toHaveLength(2);
+  expect(scheduleKeys[0]).toBeTruthy();
+  expect(scheduleKeys[1]).toBe(scheduleKeys[0]);
   const op = await open(browser, info, c, 'PMSUP', s.u('op'), '/rmc/batches?new=1'); const o = op.page; await expect(o.getByTestId('rmc-batch-form')).toBeVisible(); await o.getByTestId('rmc-batch-plant').selectOption({ index: 1 }); await o.getByTestId('rmc-batch-mix').selectOption({ index: 1 }); await o.getByTestId('rmc-batch-req').selectOption({ index: 1 }); await o.getByTestId('rmc-batch-time').fill(local(-1)); await o.getByTestId('rmc-batch-qty').fill('8'); await expect(o.getByTestId('rmc-batch-weights')).toBeVisible(); await o.getByTestId('rmc-batch-fill').click(); await o.getByTestId('rmc-batch-w-CEMENT').fill('2790'); await noOverflow(o); await shot(o, '3-new-batch', info); await o.getByTestId('rmc-batch-save').click();
   await expect(o.getByTestId('rmc-batch-object')).toBeVisible(); await expect(o.getByTestId('rmc-batch-object')).toHaveAttribute('data-flagged', 'true'); await shot(o, '4-batch-flagged', info);
   await o.goto('/rmc/delivery-tickets?new=1'); await o.getByTestId('rmc-tk-req').selectOption({ index: 1 }); await o.getByTestId('rmc-tk-batch').selectOption({ index: 1 }); await o.getByTestId('rmc-tk-truck').fill('MH12AB1234'); await o.getByTestId('rmc-tk-driver').fill('Ravi'); await o.getByTestId('rmc-tk-qty').fill('6'); await o.getByTestId('rmc-tk-save').click(); await expect(o.getByTestId('rmc-ticket-object')).toHaveAttribute('data-state', 'DISPATCHED'); const code = (await o.getByTestId('rmc-tk-qr').textContent()).trim(); const turl = o.url().replace(/^https?:\/\/[^/]+/, '');
@@ -28,7 +42,7 @@ test('Production and dispatch: requisition, schedule board, batch, ticket, recei
   await o.goto(turl); await expect(o.getByTestId('rmc-tk-net')).toHaveText('5.5'); await o.getByTestId('rmc-submit').click(); await expect(o.getByTestId('rmc-ticket-object')).toHaveAttribute('data-status', 'SUBMITTED');
   const pa = await open(browser, info, c, 'PLANTMGR', s.u('pl'), turl); await pa.page.getByTestId('rmc-approve').click(); await expect(pa.page.getByTestId('rmc-ticket-object')).toHaveAttribute('data-status', 'APPROVED'); await shot(pa.page, '7-ticket-approved', info);
   await pa.page.goto('/rmc/consumption'); await expect(pa.page.getByTestId('rmc-consumption')).toBeVisible();
-  const cement = pa.page.getByTestId('rmc-co-row').filter({ has: pa.page.getByRole('cell', { name: 'Cement', exact: true }) });
+  const cement = pa.page.getByTestId('rmc-co-row').filter({ has: pa.page.getByRole('cell', { name: /^(Material )?Cement$/ }) });
   await expect(cement).toHaveAttribute('data-flagged', 'true');
   // The approved mix calls for 340 kg/m³ across 8 m³. The operator recorded 2790 kg.
   await expect(cement.getByRole('cell').nth(1)).toHaveText('2720');

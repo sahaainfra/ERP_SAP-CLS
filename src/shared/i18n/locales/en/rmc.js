@@ -146,6 +146,7 @@ export default {
   "rq.giveSupplier": "Give to supplier",
   "rq.close": "Close the requisition",
   "rq.closed": "Requisition closed.",
+  "pb.chooseDate": "Choose a date to see the plant load.",
   "pb.title": "Production schedule",
   "pb.intro": "What waits to be scheduled, what is scheduled and in production, and the load of each plant for the day.",
   "pb.pending": "Waiting to be scheduled",

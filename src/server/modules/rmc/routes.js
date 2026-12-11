@@ -6,7 +6,7 @@ import { documentRoutes } from '../../platform/http/doc-routes.js';
 /** /api/v1/rmc: batching plants and mix designs (part 20.01), later production and dispatch (20.02) and costing (20.03). Each part behind its own flag. */
 export function rmcRoutes(svc, { idempotent, idempotentRequired, flags, parts = {} }) {
   const r = Router(); const ok = (res, data, status = 200) => res.status(status).json({ data }); const pid = (req) => v.parseId(req.params.id);
-  const file = (res, out) => res.status(200).set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' }).send(out.buffer);
+  const file = (res, out) => res.status(200).set({ 'content-type': out.contentType, 'content-disposition': `attachment; filename="${out.fileName}"`, ...(out.rows !== undefined && out.contentType.startsWith('text/csv') ? { 'x-export-rows': String(out.rows) } : {}), 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' }).send(out.buffer);
   const { plants, mixes } = svc;
   r.use((req, _res, next) => (flags.isOn(req.actor, 'ff.rmc.p2001') ? next() : next(notFound('Batching plant management is not enabled for your company yet.'))));
   const doc = documentRoutes(r, { ok, file, pid, idempotent, idempotentRequired, parseReason: v.parseReason });

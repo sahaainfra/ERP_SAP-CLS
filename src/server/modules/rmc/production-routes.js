@@ -14,7 +14,7 @@ export function productionRoutes(r, svc, { ok, pid, file, idempotent, idempotent
     r.get(`${path}/:id/print`, (req, res) => file(res, s.print(req.actor, pid(req))));
   };
   r.get('/requisitions/options', (req, res) => ok(res, requisitions.options(req.actor, q(req).projectId ? { projectId: Number(q(req).projectId) } : {})));
-  r.get('/requisitions/export', (req, res) => file(res, requisitions.exportCsv(req.actor)));
+  r.get('/requisitions/export', (req, res) => file(res, requisitions.exportCsv(req.actor, req.query)));
   r.post('/requisitions/import', idempotentRequired, (req, res) => ok(res, requisitions.importRows(req.actor, { rows: Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 500) : [] }), 201));
   r.get('/requisitions', (req, res) => res.json(requisitions.list(req.actor, q(req))));
   r.post('/requisitions', idempotentRequired, (req, res) => ok(res, requisitions.create(req.actor, v.parseReqCreate(req.body)), 201));

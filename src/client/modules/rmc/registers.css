@@ -1,0 +1,8 @@
+.rmc-register :is(a, button, summary, select, input:not([type=checkbox])),
+.rmc-production :is(a, input, button) { min-block-size: var(--erp-target-min); }
+.rmc-register a, .rmc-production a { display: inline-flex; align-items: center; }
+.rmc-register :is(.lr-card, .lr-sel) > input[type='checkbox'] {
+  min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min);
+}
+.rmc-register .lr-menu[open] { flex-basis: 100%; }
+.rmc-register .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
