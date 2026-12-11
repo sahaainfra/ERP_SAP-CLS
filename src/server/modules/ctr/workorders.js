@@ -8,6 +8,7 @@ import { todayIST } from '../../../shared/dates.js';
 import { budOf } from '../bud/budgets.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
+import { registerExport } from '../rmc/register-export.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 
 // Subcontract work orders (part 21.03): item-rate, labour-rate and lump-sum work orders against the BOQ and work packages, with terms (retention, security deposit, advance and its recovery, free-issue materials with wastage, TDS, GST, payment, LD), the back-to-back
@@ -131,9 +132,17 @@ export function createWorkOrderService({ db, base, flags }) {
     }
     return o;
   };
+  // the list's own column keys, so those cells, phone cards and exports are not blank
+  const wosListOptions = (actor) => ({ select: 'x.*', scopeSql: scopeOf(actor, 'ctr.work_order.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ({ ...view(actor, r), type: r.wo_type }) });
   const wos = {
     ...flow,
-    list(actor, query) { return runList(db, woList, parseListRequest(woList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.work_order.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    list(actor, query) { return runList(db, woList, parseListRequest(woList, query), wosListOptions(actor)); },
+    /** The export of the register is the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.ctr.p2101') || !flags.isOn(actor, 'ff.ctr.p2103')) throw notFound('Work order management is not enabled for your company yet.');
+      const options = wosListOptions(actor); options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, 'ctr.work_order.export')})`;
+      return registerExport(db, woList, req, 'ctr.work_order.export', options);
+    },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) {
       gate(actor, 'ctr.work_order.create', 'create work orders'); const pjs = db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'ctr.work_order.create', p.id));
@@ -187,7 +196,7 @@ export function createWorkOrderService({ db, base, flags }) {
       const rows = [['Work order', `${v.woNo} (${v.docNo}), ${v.typeLabel}`], ['Project / contract', `${v.project} / ${v.contractNo ?? '-'}`], ['Subcontractor', v.subcontractor], ['Period', `${v.startDate} to ${v.endDate}`], ['Value', `${v.value}`], ['Retention / security deposit', `${v.retentionPct}% / ${v.sdPct}%`], ['Advance / recovery', `${v.advancePct}% / ${v.advanceRecoveryPct}% of each bill`], ['TDS / GST', `${v.tdsSection ?? '-'} / ${v.gstMode} ${v.gstPct}%`], ['Payment', `${v.paymentDays} days`], ['Liquidated damages', `${v.ldPct}% (cap ${v.ldCapPct}%)`], ...v.items.map((x) => [`Item ${x.lineNo}`, `${x.description}: ${x.qty} ${x.uom ?? ''} x ${x.rate} = ${x.amount}`]), ...v.freeIssue.map((f) => [`Free issue`, `${f.item}: ${f.norm} per unit, wastage ${f.wastagePct}%, charged at ${f.chargeableRate}`]), ['Status', `${v.statusLabel}${v.state ? `, ${v.stateLabel}` : ''}`]].map(([k, x]) => ({ k, v: String(x) }));
       return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [r.doc_no], title: `Work order ${r.wo_no}` }), contentType: 'application/pdf', fileName: `${r.doc_no.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
-    exportCsv(actor) { gate(actor, 'ctr.work_order.export', 'export work orders'); const l = wos.list(actor, { page: 1, pageSize: 100 }); const headers = ['Record', 'Work order', 'Project', 'Subcontractor', 'Type', 'Value', 'Starts', 'Ends', 'State', 'Approval']; const rows = l.data.map((x) => [x.docNo, x.woNo, x.project, x.subcontractor, x.typeLabel, x.value, x.startDate, x.endDate, x.stateLabel, x.statusLabel]); audit(actor, 'ctr_work_orders', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `work-orders-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) { const l = { data: wos.exportSource(actor, parseListRequest(woList, query, { extra: ['format'] })).rows() }; const headers = ['Record', 'Work order', 'Project', 'Subcontractor', 'Type', 'Value', 'Starts', 'Ends', 'State', 'Approval']; const rows = l.data.map((x) => [x.docNo, x.woNo, x.project, x.subcontractor, x.typeLabel, x.value, x.startDate, x.endDate, x.stateLabel, x.statusLabel]); audit(actor, 'ctr_work_orders', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `work-orders-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
     importRows(actor, { rows }) {
       gate(actor, 'ctr.work_order.create', 'import work orders'); const out = []; for (const [i, x] of rows.entries()) { try { const pj = db.prepare('SELECT id FROM org_projects WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, x.projectCode ?? ''); if (!pj) throw new Error('Project code not found'); const sub = db.prepare('SELECT id FROM mdm_partners WHERE company_id = ? AND (code = ? COLLATE NOCASE OR legal_name = ? COLLATE NOCASE) AND deleted_at IS NULL').get(actor.companyId, x.subcontractor ?? '', x.subcontractor ?? ''); if (!sub) throw new Error('Subcontractor not found');
         const d = wos.create(actor, { projectId: pj.id, woNo: x.woNo, woType: x.woType ?? 'ITEM_RATE', subcontractorId: sub.id, selectionKind: 'NEGOTIATED', justification: x.justification ?? 'Imported', title: x.title ?? x.woNo, startDate: x.startDate, endDate: x.endDate, retentionPct: Number(x.retentionPct ?? 0), sdPct: 0, advancePct: 0, advanceRecoveryPct: 0, gstMode: 'FORWARD', gstPct: 18, paymentDays: 30, ldPct: 0, ldCapPct: 0, safetyPenalty: 0, terms: {}, items: [], freeIssue: [] }); out.push({ row: i + 1, docNo: d.docNo }); } catch (e) { out.push({ row: i + 1, error: e.message }); } }

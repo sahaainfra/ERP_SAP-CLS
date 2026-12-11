@@ -1,6 +1,6 @@
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
-import { conflict, unprocessable } from '../../platform/http/errors.js';
+import { conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
@@ -8,6 +8,7 @@ import { todayIST } from '../../../shared/dates.js';
 import { boqOf, variationProviders } from '../proj/boq.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
+import { registerExport } from '../rmc/register-export.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 import { amountOf } from './workorders.js';
 
@@ -73,9 +74,17 @@ export function createVariationService({ db, base, flags, contracts, workOrders 
     if (detail) { const e = evalOf(r); Object.assign(o, flow.approveInfo(actor, r), { description: r.description, originId: r.origin_id, technicalReview: r.technical_review, technicalBy: r.technical_by, technicalAt: r.technical_at, notes: e.notes ?? null, items: (e.items ?? []).map(itemView), cancelReason: r.cancel_reason, toClientOn: r.to_client_on, responseOn: r.response_on, responseNote: r.response_note, problems: ['DRAFT', 'RETURNED'].includes(r.status) ? problemsOf(r) : [] }); }
     return o;
   };
+  // the list's own column keys, so those cells, phone cards and exports are not blank
+  const crsListOptions = (actor) => ({ select: 'x.*', scopeSql: scopeOf(actor, 'ctr.change.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ({ ...view(actor, r), source: r.origin_type }) });
   const crs = {
     ...flow,
-    list(actor, query) { return runList(db, crList, parseListRequest(crList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'ctr.change.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    list(actor, query) { return runList(db, crList, parseListRequest(crList, query), crsListOptions(actor)); },
+    /** The export of the register is the register as shown (search, filters, sort), every row of it, within the export grant as well as the view grant. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.ctr.p2101') || !flags.isOn(actor, 'ff.ctr.p2105')) throw notFound('Variation management is not enabled for your company yet.');
+      const options = crsListOptions(actor); options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, 'ctr.change.export')})`;
+      return registerExport(db, crList, req, 'ctr.change.export', options);
+    },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) {
       gate(actor, 'ctr.change.create', 'raise change requests'); const pjs = db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'ctr.change.create', p.id));
@@ -128,7 +137,7 @@ export function createVariationService({ db, base, flags, contracts, workOrders 
       const rows = [['Change request', `${v.crNo} (${v.docNo}) ${v.title}`], ['Project / contract', `${v.project} / ${v.contractNo ?? v.woNo ?? '-'}`], ['Source', `${v.sourceLabel}${v.originRef ? `: ${v.originRef}` : ''}`], ['Description', v.description], ['Technical review', v.technicalReview ?? '-'], ...v.items.map((x) => [`Item ${x.lineNo}`, `${x.description}: ${x.qtyChange} ${x.uom ?? ''} x ${x.rate} = ${x.amount} (${x.basisLabel}: ${x.basisRef ?? '-'})`]), ['Value claimed', `${v.claimed}`], ['Time claimed', `${v.timeClaimedDays} day(s)`], ['Status', `${v.statusLabel}, ${v.stateLabel}`]].map(([k, x]) => ({ k, v: String(x) }));
       return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [r.doc_no], title: `Variation proposal ${r.cr_no}` }), contentType: 'application/pdf', fileName: `${r.doc_no.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
-    exportCsv(actor) { gate(actor, 'ctr.change.export', 'export the variation register'); const l = crs.list(actor, { page: 1, pageSize: 100 }); const headers = ['Change request', 'Project', 'Title', 'Source', 'Claimed', 'Approved', 'Variation order', 'State', 'Approval']; const rows = l.data.map((x) => [x.crNo, x.project, x.title, x.sourceLabel, x.claimed, x.approved ?? '', x.voNo ?? '', x.stateLabel, x.statusLabel]); audit(actor, 'ctr_change_requests', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `variations-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) { const l = { data: crs.exportSource(actor, parseListRequest(crList, query, { extra: ['format'] })).rows() }; const headers = ['Change request', 'Project', 'Title', 'Source', 'Claimed', 'Approved', 'Variation order', 'State', 'Approval']; const rows = l.data.map((x) => [x.crNo, x.project, x.title, x.sourceLabel, x.claimed, x.approved ?? '', x.voNo ?? '', x.stateLabel, x.statusLabel]); audit(actor, 'ctr_change_requests', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `variations-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
     /** FR-05: the register by project and state. */
     summary(actor, q = {}) {
       gate(actor, 'ctr.change.view', 'see the variation summary'); const sc = scopeOf(actor, 'ctr.change.view'); const rows = db.prepare(`SELECT x.* FROM ctr_change_requests x WHERE ${sc} AND x.deleted_at IS NULL AND x.status <> 'CANCELLED' ${q.projectId ? 'AND x.org_project_id = :pj' : ''} ${q.kind ? 'AND x.kind = :kind' : ''}`).all({ c: actor.companyId, ...(q.projectId ? { pj: rid(q.projectId) } : {}), ...(q.kind ? { kind: q.kind } : {}) });

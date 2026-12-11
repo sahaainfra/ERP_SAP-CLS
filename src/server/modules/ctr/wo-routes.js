@@ -6,7 +6,7 @@ export function workOrderRoutes(r, svc, { ok, pid, file, idempotent, idempotentR
   const { workOrders: wo, woAmendments: am } = svc; const q = (req) => req.query;
   r.use(['/work-orders', '/wo-amendments', '/wo-margin'], (req, _res, next) => (flags.isOn(req.actor, 'ff.ctr.p2103') ? next() : next(notFound('Work order management is not enabled for your company yet.'))));
   r.get('/work-orders/options', (req, res) => ok(res, wo.options(req.actor)));
-  r.get('/work-orders/export', (req, res) => file(res, wo.exportCsv(req.actor)));
+  r.get('/work-orders/export', (req, res) => { const out = wo.exportCsv(req.actor, req.query); res.set('X-Export-Rows', String(out.rows)); return file(res, out); });
   r.post('/work-orders/import', idempotentRequired, (req, res) => ok(res, wo.importRows(req.actor, { rows: Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 500) : [] }), 201));
   r.get('/work-orders', (req, res) => res.json(wo.list(req.actor, q(req))));
   r.post('/work-orders', idempotentRequired, (req, res) => ok(res, wo.create(req.actor, v.parseWoCreate(req.body)), 201));

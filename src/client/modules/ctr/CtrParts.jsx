@@ -19,6 +19,10 @@ export function useRecord(kind, id, what, permission) {
   return { q, guard };
 }
 export function Status({ x, ns = 'st' }) { const t = useT('ctr'); return <StatusBadge status={CTR_TONE[x.status]} label={t(`${ns}.${x.status}`)} />; }
+/** Whether the signed-in person holds a permission (the session lists them as an array or a map). Hides actions the server would refuse. */
+export const holds = (session, permission) => { const ps = session?.data?.permissions ?? []; return Array.isArray(ps) ? ps.includes(permission) : Boolean(ps[permission]); };
+/** Writes the page's own filters into the address without a new history entry, so a reload, a shared link or Back from a record keeps them. */
+export function keepInAddress(values) { const p = new URLSearchParams(window.location.search); for (const [k, v] of Object.entries(values)) { if (v === '' || v == null || v === false) p.delete(k); else p.set(k, v === true ? '1' : String(v)); } const s = p.toString(); const url = `${window.location.pathname}${s ? `?${s}` : ''}`; if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url); }
 export const sel = { minHeight: 'var(--erp-target-min)' }; export const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 export const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 export function ErrorLine({ error, id }) { return error?.form ? <p className="field-error" role="alert" data-testid={id}>{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p> : null; }
@@ -61,4 +65,19 @@ export function ProjectSite({ o, v, set, error, siteOptional = false }) {
       <Field label={t('site')} name="siteId" error={error}><select value={v.siteId} onChange={(e) => set({ ...v, siteId: e.target.value })} style={big} data-testid="ctr-site">{siteOptional && <option value="">—</option>}{!siteOptional && <option value="">—</option>}{sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
     </>
   );
+}
+/** A one-field question asked in the page instead of the browser's prompt: labelled, keyboard reachable and usable on a phone. */
+export function Ask({ label, ok, testid, busy, onDone, onClose }) {
+  const t = useT('ctr'); const [v, setV] = useState('');
+  return (
+    <form className="mdm-panel no-print" data-testid={testid} onSubmit={(e) => { e.preventDefault(); if (v.trim()) onDone(v.trim()); }}>
+      <Field label={label} name={`${testid}-value`} error={null}><input value={v} onChange={(e) => setV(e.target.value)} style={big} required autoFocus data-testid={`${testid}-value`} /></Field>
+      <div className="actions-row"><button className="btn btn-primary" style={big} disabled={busy || !v.trim()} data-testid={`${testid}-ok`}>{ok}</button><button type="button" className="btn" style={big} onClick={onClose}>{t('p.notNow')}</button></div>
+    </form>
+  );
+}
+/** Puts the checks of a form in the page's error line and on each field, and moves the focus to the first field to fix; true when all pass. */
+export function checked(setError, form, summary, problems) {
+  const fields = Object.fromEntries(Object.entries(problems).filter(([, m]) => m)); const n = Object.keys(fields).length; if (!n) return true;
+  setError({ form: summary(n), fields }); const first = form?.querySelector(`[name="${Object.keys(fields)[0]}"]`); first?.focus(); return false;
 }

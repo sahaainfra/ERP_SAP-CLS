@@ -8,7 +8,7 @@ export function subcontractorRoutes(r, svc, { ok, pid, file, idempotent, idempot
   r.get('/subcontractors', (req, res) => res.json(sb.list(req.actor, v.parseSubListQ(q(req)))));
   r.get('/subcontractors/workspace', (req, res) => ok(res, sb.workspace(req.actor, v.parseWorkspaceQ(q(req)))));
   r.get('/sub-payment-check', (req, res) => ok(res, sb.paymentGate(req.actor.companyId, v.parseGateQ(q(req)))));
-  r.get('/sub-compliance/export', (req, res) => file(res, cp.exportCsv(req.actor)));
+  r.get('/sub-compliance/export', (req, res) => { const out = cp.exportCsv(req.actor, req.query); res.set('X-Export-Rows', String(out.rows)); return file(res, out); });
   r.post('/sub-compliance/open', idempotentRequired, (req, res) => ok(res, cp.open(req.actor, v.parseSubOpen(req.body)), 201));
   r.get('/sub-compliance', (req, res) => res.json(cp.list(req.actor, q(req))));
   r.get('/sub-compliance/:id', (req, res) => ok(res, cp.get(req.actor, pid(req))));

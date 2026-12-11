@@ -1,3 +1,4 @@
+import './registers.css';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -9,7 +10,7 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { ctr, fmtDate, qs } from './api.js';
-import { DocBar, ErrorLine, Status, big, useRecord, useRunner } from './CtrParts.jsx';
+import { DocBar, ErrorLine, Status, big, holds, useRecord, useRunner } from './CtrParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 
@@ -24,22 +25,22 @@ function ContractForm({ initial, isNew, onSave, busy, error }) {
   const pre = useQuery({ queryKey: ['ctr', 'prefill', v.projectId], queryFn: () => ctr.get(`/contracts/prefill${qs({ projectId: v.projectId })}`), enabled: isNew && Boolean(v.projectId), retry: false });
   if (o.error?.status === 403) return <NoPermission what={t('k.title')} permission="ctr.contract.create" />; if (o.isPending) return <Skeleton label={t('k.title')} rows={4} />; const d = o.data;
   const take = () => { const p = pre.data.proposal; setV({ ...v, title: p.title, contractNo: p.contractNo ?? '', contractType: p.contractType, original: String(p.original), clientPartnerId: p.clientPartnerId ? String(p.clientPartnerId) : '', loaNo: p.loaNo ?? '', loaDate: p.loaDate ?? '', startDate: p.startDate ?? '', completionDate: p.completionDate ?? '', dlpMonths: String(p.dlpMonths), retentionPct: String(p.retentionPct), retentionCapPct: String(p.retentionPct), mobilisationPct: String(p.advanceTerms.mobilisationPct), scopeSummary: p.scopeSummary ?? '' }); };
-  const f = (k, label, props = {}) => <Field label={t(label)} name={k} error={fe[k]}><input value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} style={big} data-testid={`ctr-k-${k}`} {...props} /></Field>;
+  const f = (k, label, props = {}) => <Field label={t(label)} name={k} error={error}><input value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} style={big} data-testid={`ctr-k-${k}`} {...props} /></Field>;
   return (
     <div className="mdm-panel" data-testid="ctr-contract-form">
-      {isNew && <div className="form-grid"><Field label={t('project')} name="projectId" error={fe.projectId}><select value={v.projectId} onChange={(e) => setV({ ...v, projectId: e.target.value })} style={big} data-testid="ctr-k-project"><option value="">—</option>{d.projects.filter((p) => !p.hasContract).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}{p.baseline ? '' : ` (${t('k.noBaseline')})`}</option>)}</select></Field>
+      {isNew && <div className="form-grid"><Field label={t('project')} name="projectId" error={error}><select value={v.projectId} onChange={(e) => setV({ ...v, projectId: e.target.value })} style={big} data-testid="ctr-k-project"><option value="">—</option>{d.projects.filter((p) => !p.hasContract).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}{p.baseline ? '' : ` (${t('k.noBaseline')})`}</option>)}</select></Field>
         {pre.data && <div className="mdm-panel" data-testid="ctr-prefill"><p>{pre.data.baseline ? t('k.fromBaseline', { doc: pre.data.baseline.docNo }) : t('k.noBaselineLong')}</p>{pre.data.baseline && <button type="button" className="btn" onClick={take} data-testid="ctr-k-take">{t('k.take')}</button>}</div>}</div>}
       <div className="form-grid">{f('title', 'k.titleF', { maxLength: 200 })}{f('contractNo', 'k.contractNo', { maxLength: 60 })}
-        <Field label={t('k.type')} name="contractType" error={fe.contractType}><select value={v.contractType} onChange={(e) => setV({ ...v, contractType: e.target.value })} style={big} data-testid="ctr-k-contractType">{TYPES.map((k) => <option key={k} value={k}>{t(`k.t.${k}`)}</option>)}</select></Field>
+        <Field label={t('k.type')} name="contractType" error={error}><select value={v.contractType} onChange={(e) => setV({ ...v, contractType: e.target.value })} style={big} data-testid="ctr-k-contractType">{TYPES.map((k) => <option key={k} value={k}>{t(`k.t.${k}`)}</option>)}</select></Field>
         {f('original', 'k.original', { type: 'number', min: 0, step: 'any', inputMode: 'decimal' })}
-        <Field label={t('k.client')} name="clientPartnerId" error={fe.clientPartnerId}><select value={v.clientPartnerId} onChange={(e) => setV({ ...v, clientPartnerId: e.target.value })} style={big} data-testid="ctr-k-client"><option value="">—</option>{d.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+        <Field label={t('k.client')} name="clientPartnerId" error={error}><select value={v.clientPartnerId} onChange={(e) => setV({ ...v, clientPartnerId: e.target.value })} style={big} data-testid="ctr-k-client"><option value="">—</option>{d.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         {f('loaNo', 'k.loaNo')}{f('loaDate', 'k.loaDate', { type: 'date' })}{f('agreementNo', 'k.agreementNo')}{f('agreementDate', 'k.agreementDate', { type: 'date' })}{f('startDate', 'k.start', { type: 'date' })}{f('completionDate', 'k.completion', { type: 'date' })}{f('dlpMonths', 'k.dlp', { type: 'number', min: 0 })}
         <Field label={t('k.billFrequency')} name="billFrequency" error={fe.paymentTerms}><select value={v.billFrequency} onChange={(e) => setV({ ...v, billFrequency: e.target.value })} style={big}>{['MONTHLY', 'FORTNIGHTLY', 'MILESTONE', 'QUARTERLY'].map((k) => <option key={k} value={k}>{t(`k.bf.${k}`)}</option>)}</select></Field>
         {f('certificationDays', 'k.certDays', { type: 'number', min: 0 })}{f('paymentDays', 'k.payDays', { type: 'number', min: 0 })}{f('retentionPct', 'k.retention', { type: 'number', min: 0, step: 'any' })}{f('retentionCapPct', 'k.retentionCap', { type: 'number', min: 0, step: 'any' })}{f('mobilisationPct', 'k.mobAdvance', { type: 'number', min: 0, step: 'any' })}{f('machineryPct', 'k.machAdvance', { type: 'number', min: 0, step: 'any' })}
         <label style={{ minHeight: 'var(--erp-target-large)' }}><input type="checkbox" checked={v.pvcApplicable} onChange={(e) => setV({ ...v, pvcApplicable: e.target.checked })} data-testid="ctr-k-pvc" /> {t('k.pvc')}</label>{v.pvcApplicable && f('pvcRef', 'k.pvcRef')}
         {f('ldRatePct', 'k.ldRate', { type: 'number', min: 0, step: 'any' })}<Field label={t('k.ldBasis')} name="ldBasis" error={null}><select value={v.ldBasis} onChange={(e) => setV({ ...v, ldBasis: e.target.value })} style={big}>{['PER_DAY', 'PER_WEEK', 'PER_MONTH'].map((k) => <option key={k} value={k}>{t(`k.lb.${k}`)}</option>)}</select></Field>{f('ldCapPct', 'k.ldCap', { type: 'number', min: 0, step: 'any' })}
         {f('performancePct', 'k.perfSecurity', { type: 'number', min: 0, step: 'any' })}{f('validityMonths', 'k.securityValidity', { type: 'number', min: 0 })}{f('disputeResolution', 'k.dispute', { maxLength: 1000 })}{f('bonusClause', 'k.bonus', { maxLength: 1000 })}</div>
-      <Field label={t('k.scope')} name="scopeSummary" error={fe.scopeSummary}><textarea rows={3} value={v.scopeSummary} onChange={(e) => setV({ ...v, scopeSummary: e.target.value })} style={{ width: '100%' }} /></Field>
+      <Field label={t('k.scope')} name="scopeSummary" error={error}><textarea rows={3} value={v.scopeSummary} onChange={(e) => setV({ ...v, scopeSummary: e.target.value })} style={{ width: '100%' }} /></Field>
       <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.title || !v.contractNo || (isNew && !v.projectId)} onClick={() => onSave(v)} data-testid="ctr-k-save">{t('save')}</button></div>
     </div>
   );
@@ -100,9 +101,9 @@ export default function ContractsPage() {
   if (id) return <section aria-labelledby="k-h"><Contract id={id} /></section>;
   if (sp.get('new')) return <section aria-labelledby="kn-h"><PageHeader id="kn-h" title={t('k.new')} meta={<Link to="/ctr/contracts">{t('k.register')}</Link>} /><ErrorLine error={error} id="ctr-error" /><ContractForm initial={blank} isNew busy={busy} error={error} onSave={async (v) => { const r = await run(() => ctr.make('/contracts', { projectId: Number(v.projectId), importClauses: true, ...payload(v) })); if (r) navigateTo(`/ctr/contracts?id=${r.id}`); }} /></section>;
   return (
-    <section aria-labelledby="ks-h" data-testid="ctr-contracts"><PageHeader id="ks-h" title={t('k.register')} subtitle={t('k.intro')} />
-      <div className="actions-row no-print"><Link to="/ctr/contracts?new=1" data-testid="ctr-k-new">{t('k.new')}</Link> · <Link to="/ctr/obligations">{t('ob.title')}</Link> · <Link to="/ctr/amendments">{t('am.title')}</Link></div>
-      <ListReport listCode="ctr.contracts" endpoint="/ctr/contracts" title={t('k.register')} session={session.data} rowHref={(r) => `/ctr/contracts?id=${r.id}`} onOpen={(r) => navigateTo(`/ctr/contracts?id=${r.id}`)} cardFields={['contractNo', 'project', 'client', 'status']} statusKey="status" empty={{ title: t('k.emptyTitle'), text: t('k.emptyBody') }} />
+    <section className="ctr-register" aria-labelledby="ks-h" data-testid="ctr-contracts"><PageHeader id="ks-h" title={t('k.register')} subtitle={t('k.intro')} />
+      <div className="actions-row no-print">{holds(session, 'ctr.contract.create') && <><Link to="/ctr/contracts?new=1" data-testid="ctr-k-new">{t('k.new')}</Link> · </>}<Link to="/ctr/obligations">{t('ob.title')}</Link> · <Link to="/ctr/amendments">{t('am.title')}</Link></div>
+      <ListReport address clampPage exportPermission="ctr.contract.export" csvExportEndpoint="/ctr/contracts/export" exportEndpoint="/ui/lists/ctr.contracts/export" listCode="ctr.contracts" endpoint="/ctr/contracts" title={t('k.register')} session={session.data} rowHref={(r) => `/ctr/contracts?id=${r.id}`} onOpen={(r) => navigateTo(`/ctr/contracts?id=${r.id}`)} cardFields={['contractNo', 'project', 'client', 'status']} statusKey="status" empty={{ title: t('k.emptyTitle'), text: t('k.emptyBody') }} />
     </section>
   );
 }

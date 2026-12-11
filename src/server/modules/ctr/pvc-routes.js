@@ -10,7 +10,7 @@ export function pvcRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequire
   r.get('/pvc-formulas', (req, res) => ok(res, fm.list(req.actor, { projectId: q(req).projectId ? v.parseId(q(req).projectId) : undefined })));
   r.put('/pvc-formulas', idempotent, (req, res) => ok(res, fm.set(req.actor, v.parsePvcFormula(req.body)), 201));
   r.get('/pvc-formulas/:id', (req, res) => ok(res, fm.get(req.actor, pid(req))));
-  r.get('/escalations/export', (req, res) => file(res, es.exportCsv(req.actor)));
+  r.get('/escalations/export', (req, res) => { const out = es.exportCsv(req.actor, req.query); res.set('X-Export-Rows', String(out.rows)); return file(res, out); });
   r.get('/escalations', (req, res) => res.json(es.list(req.actor, q(req))));
   r.post('/escalations', idempotentRequired, (req, res) => ok(res, es.create(req.actor, v.parseEscCreate(req.body)), 201));
   r.get('/escalations/:id', (req, res) => ok(res, es.get(req.actor, pid(req))));

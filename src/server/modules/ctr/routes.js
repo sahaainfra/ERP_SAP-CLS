@@ -11,7 +11,7 @@ export function ctrRoutes(svc, { idempotent, idempotentRequired, flags, parts = 
   r.use((req, _res, next) => (flags.isOn(req.actor, 'ff.ctr.p2101') ? next() : next(notFound('Contract management is not enabled for your company yet.'))));
   const doc = documentRoutes(r, { ok, file, pid, idempotent, idempotentRequired, parseReason: v.parseReason });
   r.get('/contracts/prefill', (req, res) => ok(res, contracts.prefill(req.actor, v.parsePrefillQ(q(req)).projectId)));
-  doc('/contracts', contracts, v.parseContractCreate, v.parseContractUpdate);
+  doc('/contracts', contracts, v.parseContractCreate, v.parseContractUpdate, { filteredExport: true });
   r.post('/contracts/:id/clauses', idempotentRequired, (req, res) => ok(res, clauses.add(req.actor, pid(req), v.parseClause(req.body)), 201));
   r.get('/clauses', (req, res) => ok(res, clauses.library(req.actor, { category: v.CATS.includes(q(req).category) ? q(req).category : null })));
   r.patch('/clauses/:id', idempotent, (req, res) => ok(res, clauses.update(req.actor, pid(req), v.parseClauseUpdate(req.body))));
@@ -27,7 +27,7 @@ export function ctrRoutes(svc, { idempotent, idempotentRequired, flags, parts = 
   r.patch('/milestones/:id', idempotent, (req, res) => ok(res, milestones.update(req.actor, pid(req), v.parseMilestoneUpdate(req.body))));
   r.delete('/milestones/:id', (req, res) => ok(res, milestones.remove(req.actor, pid(req))));
   r.post('/milestones/:id/achieve', idempotentRequired, (req, res) => ok(res, milestones.achieve(req.actor, pid(req), v.parseAchieve(req.body))));
-  doc('/amendments', amendments, v.parseAmendCreate, v.parseAmendUpdate);
+  doc('/amendments', amendments, v.parseAmendCreate, v.parseAmendUpdate, { filteredExport: true });
   for (const mount of Object.values(parts)) mount(r, { ok, pid, file, idempotent, idempotentRequired, flags });
   return r;
 }
