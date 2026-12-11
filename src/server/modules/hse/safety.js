@@ -135,13 +135,39 @@ export function createSafetyService({ db, base, flags }) {
   }
 
   // ---- inspection schedules -----------------------------------------------------------------------------------------------------------------------------------------------
-  const sRow = (actor, id, key = 'hse.schedule.view') => { const r = db.prepare('SELECT * FROM hse_inspection_schedules WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(id), actor.companyId); if (!r || !may(actor, 'hse.schedule.view', r.org_project_id, r.org_site_id)) throw notFound('That inspection schedule does not exist.'); if (key !== 'hse.schedule.view' && !may(actor, key, r.org_project_id, r.org_site_id)) throw forbidden(`You may not do this (permission ${key}).`); return r; };
-  const sView = (actor, r) => { const t = db.prepare('SELECT name, module FROM qa_checklist_templates WHERE id = ?').get(r.template_id); return { id: r.id, code: r.code, title: r.title, registerType: r.register_type, typeLabel: REGISTER_TYPES[r.register_type], projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, templateId: r.template_id, checklist: t?.name, frequencyDays: r.frequency_days, nextDue: r.next_due, overdue: r.schedule_status === 'ACTIVE' && r.next_due < today(), lastDoneOn: r.last_done_on, lastInspectionId: r.last_inspection_id, lastResult: r.last_result, status: r.schedule_status, version: r.version, can: { edit: may(actor, 'hse.schedule.edit', r.org_project_id, r.org_site_id), record: r.schedule_status === 'ACTIVE' && may(actor, 'hse.schedule.record', r.org_project_id, r.org_site_id) } }; };
+  const sRow = (actor, id, key = 'hse.schedule.view') => {
+    const row = db.prepare(`SELECT x.*, s.code AS site_code, t.name AS checklist_name FROM ${scheduleList.from}
+      WHERE x.id = ? AND x.company_id = ? AND x.deleted_at IS NULL`).get(rid(id), actor.companyId);
+    if (!row || !may(actor, 'hse.schedule.view', row.org_project_id, row.org_site_id)) throw notFound('That inspection schedule does not exist.');
+    if (key !== 'hse.schedule.view' && !may(actor, key, row.org_project_id, row.org_site_id)) throw forbidden(`You may not do this (permission ${key}).`);
+    return row;
+  };
+  const sView = (actor, r) => ({
+    id: r.id, code: r.code, title: r.title, registerType: r.register_type, typeLabel: REGISTER_TYPES[r.register_type],
+    projectId: r.org_project_id, project: pcode(r.org_project_id), siteId: r.org_site_id, site: r.site_code,
+    templateId: r.template_id, checklist: r.checklist_name, frequencyDays: r.frequency_days, nextDue: r.next_due,
+    overdue: r.schedule_status === 'ACTIVE' && r.next_due < today(), lastDoneOn: r.last_done_on,
+    lastInspectionId: r.last_inspection_id, lastResult: r.last_result, status: r.schedule_status, version: r.version,
+    can: {
+      edit: may(actor, 'hse.schedule.edit', r.org_project_id, r.org_site_id),
+      record: r.schedule_status === 'ACTIVE' && may(actor, 'hse.schedule.record', r.org_project_id, r.org_site_id),
+    },
+  });
   const tplOk = (actor, id) => { const t = db.prepare("SELECT id FROM qa_checklist_templates WHERE id = ? AND company_id = ? AND status = 'APPROVED' AND deleted_at IS NULL").get(rid(id), actor.companyId); if (!t) fail([{ field: 'templateId', message: 'Not an approved checklist of this company (18.01)' }]); };
   const schedules = {
-    list(actor, query) { return runList(db, scheduleList, parseListRequest(scheduleList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.schedule.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => sView(actor, r) }); },
+    list(actor, query) {
+      return runList(db, scheduleList, parseListRequest(scheduleList, query), {
+        select: 'x.*, s.code AS site_code, t.name AS checklist_name', scopeSql: scopeOf(actor, 'hse.schedule.view'),
+        params: { c: actor.companyId }, tieBreaker: 'x.id',
+        map: r => ({ ...sView(actor, r), type: r.register_type, every: r.frequency_days, lastDone: r.last_done_on }),
+      });
+    },
     get: (actor, id) => sView(actor, sRow(actor, id)),
-    options(actor) { gate(actor, 'hse.schedule.create', 'make inspection schedules'); return { ...optionsBase(actor, 'hse.schedule.create'), templates: db.prepare("SELECT id, code, name, module FROM qa_checklist_templates WHERE company_id = ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY name LIMIT 300").all(actor.companyId), registerTypes: Object.entries(REGISTER_TYPES).map(([id, label]) => ({ id, label })) }; },
+    options(actor) {
+      const key = 'hse.schedule.create';
+      gate(actor, key, 'make inspection schedules');
+      const options = optionsBase(actor, key);
+      return { ...options, sites: options.sites.filter(site => may(actor, key, site.projectId, site.id)), templates: db.prepare("SELECT id, code, name, module FROM qa_checklist_templates WHERE company_id = ? AND status = 'APPROVED' AND deleted_at IS NULL ORDER BY name LIMIT 300").all(actor.companyId), registerTypes: Object.entries(REGISTER_TYPES).map(([id, label]) => ({ id, label })) }; },
     create(actor, b) { const pj = projectOk(actor, b.projectId, 'hse.schedule.create'); const s = siteOf(actor, b.siteId, b.projectId, 'hse.schedule.create'); tplOk(actor, b.templateId); if (db.prepare('SELECT 1 FROM hse_inspection_schedules WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, b.code)) throw conflict('That code is used already.');
       const id = Number(db.prepare('INSERT INTO hse_inspection_schedules (company_id, code, title, register_type, org_project_id, org_site_id, template_id, frequency_days, next_due, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, b.code, b.title, b.registerType, pj.id, s.id, b.templateId, b.frequencyDays, b.nextDue, actor.user, 'api').lastInsertRowid); audit(actor, 'hse_inspection_schedules', id, 'create', actor.companyId); return schedules.get(actor, id); },
     update(actor, id, b) { const r = sRow(actor, id, 'hse.schedule.edit'); if (b.rowVersion && b.rowVersion !== r.version) throw conflict('Someone changed this; reload it.'); if (b.templateId) tplOk(actor, b.templateId); db.prepare('UPDATE hse_inspection_schedules SET title = ?, template_id = ?, frequency_days = ?, next_due = ?, schedule_status = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(b.title ?? r.title, b.templateId ?? r.template_id, b.frequencyDays ?? r.frequency_days, b.nextDue ?? r.next_due, b.status ?? r.schedule_status, actor.user, nowIso(), r.id); audit(actor, 'hse_inspection_schedules', r.id, 'update', r.company_id); return schedules.get(actor, r.id); },

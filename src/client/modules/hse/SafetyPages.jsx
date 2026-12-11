@@ -322,18 +322,79 @@ export function EquipmentPage() {
     </section>
   );
 }
-export function SchedulesPage() {
-  const t = useT('hse'); usePageTitle(t('sch.title')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ code: '', title: '', registerType: 'SCAFFOLD', templateId: '', frequencyDays: 7, nextDue: nowIn() });
+const initialSchedule = () => ({ code: '', title: '', registerType: 'SCAFFOLD', templateId: '', frequencyDays: 7, nextDue: nowIn() });
+
+function NewSchedule() {
+  const t = useT('hse');
+  const common = useT('common');
+  const { error, run, busy, note } = useRunner();
+  const [v, setV] = useState({ projectId: '', siteId: '' });
+  const [f, setF] = useState(initialSchedule);
+  const attempt = useRef(null);
   const oq = useQuery({ queryKey: ['hse', 'sch-options'], queryFn: () => hse.get('/inspection-schedules/options'), retry: false });
+  const ready = oq.isSuccess && v.siteId && f.templateId && f.code.trim().length >= 2 && f.title.trim().length >= 3;
+  async function save(event) {
+    event.preventDefault();
+    if (busy || !ready) return;
+    const payload = { ...f, code: f.code.trim(), title: f.title.trim(), frequencyDays: Number(f.frequencyDays),
+      projectId: Number(v.projectId), siteId: Number(v.siteId), templateId: Number(f.templateId) };
+    const signature = JSON.stringify(payload);
+    if (attempt.current?.signature !== signature) attempt.current = { signature, key: globalThis.crypto.randomUUID() };
+    if (await run(() => hse.make('/inspection-schedules', payload, attempt.current.key), t('sch.saved'))) {
+      attempt.current = null;
+      setF(initialSchedule());
+    }
+  }
+  return <details className="mdm-panel no-print" data-testid="hse-sch-form"><summary>{t('sch.new')}</summary>
+    {oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+    {oq.isPending && <Skeleton label={t('sch.new')} rows={1} />}
+    {oq.isSuccess && !oq.data.templates.length && <p role="status">{t('sch.noChecklist')}</p>}
+    <ErrorLine error={error} id="hse-sch-error" />
+    {note && <p className="mdm-banner" role="status" data-testid="hse-sch-note">{note}</p>}
+    <form onSubmit={save}><fieldset disabled={busy}>
+        <div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} /><Field label={t('lib.code')} name="code" error={error}><input required minLength={2} maxLength={40} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} style={big} data-testid="hse-sch-code" /></Field><Field label={t('sch.what')} name="title" error={error}><input required minLength={3} maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} style={big} data-testid="hse-sch-title" /></Field>
+          <Field label={t('sch.register')} name="registerType" error={error}><select value={f.registerType} onChange={(e) => setF({ ...f, registerType: e.target.value })} style={big}>{(oq.data?.registerTypes ?? []).map((x) => <option key={x.id} value={x.id}>{t(`reg.${x.id}`)}</option>)}</select></Field>
+          <Field label={t('sch.checklist')} name="templateId" error={error}><select value={f.templateId} onChange={(e) => setF({ ...f, templateId: e.target.value })} style={big} data-testid="hse-sch-template"><option value="">—</option>{(oq.data?.templates ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+          <Field label={t('sch.every')} name="frequencyDays" error={error}><input required type="number" min="1" max="366" value={f.frequencyDays} onChange={(e) => setF({ ...f, frequencyDays: e.target.value })} style={big} /></Field><Field label={t('sch.nextDue')} name="nextDue" error={error}><input required type="date" value={f.nextDue} onChange={(e) => setF({ ...f, nextDue: e.target.value })} style={big} /></Field></div>
+      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || !ready}
+        aria-busy={busy} data-testid="hse-sch-save">{busy ? common('working') : t('save')}</button></div>
+    </fieldset></form></details>;
+}
+
+function ScheduleDetail({ id }) {
+  const t = useT('hse');
+  const { q, guard } = useRecord('/inspection-schedules', id, t('sch.title'), 'hse.schedule.view');
+  if (guard) return guard;
+  const x = q.data;
+  const fields = [
+    ['lib.code', x.code], ['project', x.project], ['site', x.site], ['sch.register', t(`reg.${x.registerType}`)],
+    ['sch.checklist', x.checklist], ['sch.every', x.frequencyDays], ['sch.nextDue', fmtDate(x.nextDue)],
+    ['eq.lastInspected', fmtDate(x.lastDoneOn)], ['pm.result', x.lastResult],
+  ];
+  return <section aria-labelledby="schedule-detail-h" data-testid="hse-schedule-detail">
+    <PageHeader id="schedule-detail-h" title={x.title} meta={<><Link className="btn" to="/hse/inspection-schedules">{t('sch.title')}</Link>
+      {' '}<StatusBadge status={x.status} /> {x.overdue && <StatusBadge status="RETURNED" label={t('inc.overdue')} />}</>} />
+    <dl className="mdm-panel">{fields.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value || '—'}</dd></div>)}</dl>
+  </section>;
+}
+
+export function SchedulesPage() {
+  const t = useT('hse');
+  usePageTitle(t('sch.title'));
+  const session = useSession();
+  const canCreate = session.data?.permissions.includes('hse.schedule.create');
+  const id = useSearch().get('id');
+  if (id !== null) {
+    if (!/^[1-9][0-9]*$/.test(id)) return <NoPermission what={t('sch.title')} permission="hse.schedule.view" />;
+    return <ScheduleDetail id={id} />;
+  }
   return (
     <section aria-labelledby="sch-h" data-testid="hse-schedules"><PageHeader id="sch-h" title={t('sch.title')} subtitle={t('sch.intro')} />
-      {oq.data && <details className="mdm-panel no-print" data-testid="hse-sch-form"><summary>{t('sch.new')}</summary><ErrorLine error={error} id="hse-sch-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-sch-note">{note}</p>}
-        <div className="form-grid"><ProjectSite o={oq.data} v={v} set={setV} error={error} /><Field label={t('lib.code')} name="code" error={error}><input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} style={big} data-testid="hse-sch-code" /></Field><Field label={t('sch.what')} name="title" error={error}><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} style={big} data-testid="hse-sch-title" /></Field>
-          <Field label={t('sch.register')} name="registerType" error={error}><select value={f.registerType} onChange={(e) => setF({ ...f, registerType: e.target.value })} style={big}>{oq.data.registerTypes.map((x) => <option key={x.id} value={x.id}>{t(`reg.${x.id}`)}</option>)}</select></Field>
-          <Field label={t('sch.checklist')} name="templateId" error={error}><select value={f.templateId} onChange={(e) => setF({ ...f, templateId: e.target.value })} style={big} data-testid="hse-sch-template"><option value="">—</option>{oq.data.templates.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
-          <Field label={t('sch.every')} name="frequencyDays" error={error}><input type="number" min="1" max="366" value={f.frequencyDays} onChange={(e) => setF({ ...f, frequencyDays: e.target.value })} style={big} /></Field><Field label={t('sch.nextDue')} name="nextDue" error={error}><input type="date" value={f.nextDue} onChange={(e) => setF({ ...f, nextDue: e.target.value })} style={big} /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || !f.templateId || f.code.length < 2 || f.title.length < 3} onClick={() => run(() => hse.make('/inspection-schedules', { code: f.code, title: f.title, registerType: f.registerType, projectId: Number(v.projectId), siteId: Number(v.siteId), templateId: Number(f.templateId), frequencyDays: Number(f.frequencyDays), nextDue: f.nextDue }), t('sch.saved'))} data-testid="hse-sch-save">{t('save')}</button></div></details>}
-      <ListReport listCode="hse.schedules" endpoint="/hse/inspection-schedules" exportEndpoint="/ui/lists/hse.schedules/export" title={t('sch.title')} session={session.data} cardFields={['title', 'site', 'nextDue', 'status']} statusKey="status" dateKey="nextDue" empty={{ title: t('sch.emptyTitle'), text: t('sch.emptyBody') }} />
+      {canCreate && <NewSchedule />}
+      <ListReport address listCode="hse.schedules" endpoint="/hse/inspection-schedules" exportEndpoint="/ui/lists/hse.schedules/export" title={t('sch.title')} session={session.data}
+        rowHref={row => `/hse/inspection-schedules?id=${row.id}`} onOpen={row => navigateTo(`/hse/inspection-schedules?id=${row.id}`)}
+        cardFields={['title', 'code', 'site', 'type', 'every', 'nextDue', 'lastDone', 'status']} statusKey="status" dateKey="nextDue"
+        empty={{ title: t('sch.emptyTitle'), text: canCreate ? t('sch.emptyBody') : undefined }} />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 // తెలుగు పాఠం of the area "hse" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "sch.noChecklist": "షెడ్యూల్ సృష్టించడానికి ఆమోదించిన చెక్‌లిస్ట్ అవసరం.",
   "eq.lastInspected": "చివరి తనిఖీ తేదీ",
   "inc.resumeEvidence": "నివేదిక {docNo} సేవ్ అయింది. ఆధారాలను జోడించడానికి మళ్లీ ప్రయత్నించండి.",
   "inc.noProjects": "సంఘటనను నివేదించడానికి ప్రాజెక్టులు అందుబాటులో లేవు.",

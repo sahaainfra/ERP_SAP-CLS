@@ -41,6 +41,12 @@ test('FR-01 inspection schedules use the checklists of 18.01: recording a done i
   const s = await r.call(U.hsee, 'POST', '/inspection-schedules', body); assert.equal(s.status, 201, JSON.stringify(s.json)); assert.equal((await r.call(U.hsee, 'POST', '/inspection-schedules', body)).status, 409); assert.equal(hseOf(r.d).svc.schedules.sweep(1).told, 1, 'due today');
   const rec = await r.call(U.hsee, 'POST', `/inspection-schedules/${s.json.data.id}/record`, { inspectionId: pass }); assert.equal(rec.status, 200, JSON.stringify(rec.json)); assert.deepEqual([rec.json.data.lastResult, rec.json.data.nextDue, rec.json.data.observationId], ['PASS', plusDay(7), null]); assert.equal((await r.call(U.hsee, 'POST', `/inspection-schedules/${s.json.data.id}/record`, { inspectionId: 99999 })).status, 400);
   const bad = await r.call(U.hsee, 'POST', `/inspection-schedules/${s.json.data.id}/record`, { inspectionId: fail1 }); assert.equal(bad.status, 200, JSON.stringify(bad.json)); const ob = (await r.call(U.hsee, 'GET', `/observations/${bad.json.data.observationId}`)).json.data; assert.deepEqual([ob.source, ob.severity, ob.obsType], ['INSPECTION', 'HIGH', 'UNSAFE_CONDITION']); await r.drain(); assert.equal(r.events('hse.inspection.recorded').length, 2);
+  const register = await r.call(U.se, 'GET', '/inspection-schedules?filter[type]=SCAFFOLD&sort=nextDue');
+  assert.equal(register.json.meta.total, 1);
+  const [row] = register.json.data;
+  assert.deepEqual([row.site, row.type, row.every, row.lastDone, row.nextDue, row.lastResult],
+    ['QS1', body.registerType, 7, bad.json.data.lastDoneOn, bad.json.data.nextDue, 'FAIL']);
+  assert.equal((await r.call(U.se, 'GET', '/inspection-schedules/options')).status, 403);
   assert.equal((await r.call(U.hseo, 'DELETE', `/inspection-schedules/${s.json.data.id}`)).status, 409, 'used schedules are made inactive');
 });
 
@@ -128,7 +134,7 @@ test('observation exports honor selection, severity and sort across page boundar
   assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/hse.observations/export?format=xlsx', U.hsee)).status, 404);
 });
 
-test('PPE issue offers only sites where the engineer can issue equipment', async () => {
+test('PPE issue and inspection schedule creation offer only sites in the engineer’s scope', async () => {
   const { authzOf } = await import('../src/server/platform/authz/index.js');
   const r = await ready(opened);
   const authz = authzOf(r.d);
@@ -141,6 +147,7 @@ test('PPE issue offers only sites where the engineer can issue equipment', async
   const actor = { companyId: 1, user: 'ppe-scope', userId: user, roles: [] };
   const options = hseOf(r.d).svc.ppe.options(actor);
   assert.deepEqual(options.sites.map(site => site.id), [r.site]);
+  assert.deepEqual(hseOf(r.d).svc.schedules.options(actor).sites.map(site => site.id), [r.site]);
 });
 
 test('PPE register preserves worker identity, site and return state across sorted pages', async () => {
