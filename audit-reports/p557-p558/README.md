@@ -12,6 +12,6 @@ Baseline `3327d104`. Implementation `2b252baf` on `p557-p558-hse`. Playwright ra
 - **P558 `/hse/observation`.** SE can open and send the card with `hse.observation.create` and `ff.hse.p1904`. The untouched form and incomplete descriptions or party selections cannot submit. A validation response focuses the error summary and keeps the entered data. After an acknowledged create response is lost, retry uses the same idempotency key. An interrupted attachment can then be retried against that record. The server holds one open observation and one attached photo. The existing field-to-office scenario verifies that SE can record corrective action and HSEE can verify closure.
 - **Both routes.** The allowed SE menu and direct links are covered, GUARD sees permission denial and no menu entries, and disabling each flag shows the flag-off state. No horizontal page overflow was observed in the three viewports. The observation submit target is at least 44 px. The route test uses a browser file fixture for camera evidence.
 
-Visual approval is pending from the CLS page owner. Review the before and after screenshots on the three viewports for signoff.
+On 11 December 2026, the requester approved the P557 and P558 desktop, tablet and phone layouts on behalf of the CLS owner.
 
 Final results passed the production build, TypeScript check, scoped ESLint, 21 API tests and 11 browser tests. Playwright skipped the duplicate tablet case under the phone project.
