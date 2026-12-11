@@ -73,13 +73,13 @@ export const rmc = {
     const ctx = { svc, base, flags, deciders, parts: { production: (r, h) => productionRoutes(r, svc, h), costing: (r, h) => costingRoutes(r, svc, h) } };
     services.set(db, ctx);
     listExports.register('rmc.plants', { source: pl.exportSource, hidden: () => [] });
-    listExports.register('rmc.mix_designs', { source: (actor, req) => { base.need(actor, 'rmc.mix_design.export', 'export mix designs'); return mx.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('rmc.mix_designs', { source: mx.exportSource, hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime?.bus?.subscribe('fin.ewaybill.generated', (e) => { pr.onEwayBill(e); }, { consumer: 'rmc.ewaybill' }); runtime?.bus?.subscribe('fin.ewaybill.cancelled', (e) => { pr.onEwayBill(e, true); }, { consumer: 'rmc.ewaybill_cancelled' }); // D-734
     runtime?.jobs?.register('rmc.scale_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += pl.sweep(c.id).told; jctx.log(`${n} calibration reminder(s)`); return { n }; }, { maxAttempts: 2, description: 'Weighing scales whose calibration is due or overdue, told to the plant team' });
     runtime?.scheduler?.define({ code: 'rmc.scale_sweep_morning', cron: '15 1 * * *', jobType: 'rmc.scale_sweep', description: 'Every morning 06:45 India time: scale calibration reminders' });
-    listExports.register('rmc.requisitions', { source: (actor, req) => { base.need(actor, 'rmc.requisition.export', 'export requisitions'); return pr.requisitions.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('rmc.delivery_tickets', { source: (actor, req) => { base.need(actor, 'rmc.delivery_ticket.export', 'export delivery tickets'); return pr.tickets.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    listExports.register('rmc.requisitions', { source: pr.requisitions.exportSource, hidden: () => [] });
+    listExports.register('rmc.delivery_tickets', { source: pr.tickets.exportSource, hidden: () => [] });
     runtime?.jobs?.register('rmc.production_sweep', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) n += pr.productionSweep(c.id).told; jctx.log(`${n} unscheduled requisition(s) reported`); return { n }; }, { maxAttempts: 1, description: 'Approved requisitions wanted within four hours and not yet scheduled, told to the plant in-charge' });
     runtime?.scheduler?.define({ code: 'rmc.production_sweep_quarter', cron: '*/15 * * * *', jobType: 'rmc.production_sweep', description: 'Every 15 minutes: requisitions that are close and not scheduled' });
     listExports.register('rmc.transfer_rates', { source: (actor, req) => { base.need(actor, 'rmc.transfer_rate.export', 'export transfer rates'); return co.rates.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });

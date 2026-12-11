@@ -1,6 +1,7 @@
+import { registerExport } from './register-export.js';
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
-import { conflict, unprocessable } from '../../platform/http/errors.js';
+import { conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
@@ -38,7 +39,7 @@ export const mixList = defineList({ code: 'rmc.mix_designs', label: 'Mix designs
   columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Mix design' }, code: { sql: 'x.code', type: 'text', label: 'Code' }, plant: { sql: 'p.code', type: 'text', label: 'Plant' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, version: { sql: 'x.version_no', type: 'number', label: 'Version' }, wc: { sql: 'x.wc_ratio_milli', type: 'number', label: 'w/c x 1000' }, slump: { sql: 'x.slump_mm', type: 'number', label: 'Slump mm' }, effectiveFrom: { sql: "COALESCE(x.effective_from, '')", type: 'date', label: 'Effective from' }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 
 export function createMixService({ db, base, flags, plants }) {
-  const { audit, fail, may, param } = base; void flags; const { evt, gate, scopeOf } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, fail, may, param } = base; const { evt, gate, scopeOf } = qaHelpers({ db, base }); const today = () => todayIST();
   const cfg = (companyId) => ({ airPct: Number(param(companyId, 'rmc.mix.entrapped_air_pct') ?? 1), tolerancePct: Number(param(companyId, 'rmc.mix.volume_tolerance_pct') ?? 2) });
   const flow = createFlow({ db, base, docType: 'RMC_MIX', table: 'bp_mix_designs', perm: 'rmc.mix_design', label: 'mix design', route: '/rmc/mix-designs?id=', title: (r) => `${r.code} v${r.version_no} ${r.grade}`, notifyCode: 'rmc.mix_design.decided', numberKey: 'RMC_MIX', prefix: 'MXD',
     ctx: (r) => ({ consultant: param(r.company_id, 'rmc.mix.consultant_approval') ? 'yes' : 'no', grade: r.grade }),
@@ -73,9 +74,22 @@ export function createMixService({ db, base, flags, plants }) {
     return o;
   };
   const saveCols = (b, grade, companyId) => { const m = computeMix(b.proportions.map((l) => ({ component: l.component, itemId: l.itemId, qty: l.qty, sg: l.sg })), cfg(companyId)); void grade; return { lines: JSON.stringify(m.lines), binder: m.binderMilli, wc: m.wcMilli }; };
+  const listOptions = actor => ({
+    select: 'x.*', scopeSql: scopeOf(actor, 'rmc.mix_design.view'), params: { c: actor.companyId },
+    tieBreaker: 'x.id', map: r => ({ ...view(actor, r), wc: r.wc_ratio_milli, slump: r.slump_mm }),
+  });
   const mixes = {
     ...flow,
-    list(actor, query) { return runList(db, mixList, parseListRequest(mixList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'rmc.mix_design.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    list(actor, query) { return runList(db, mixList, parseListRequest(mixList, query), listOptions(actor)); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.rmc.p2001')) throw notFound('RMC register is disabled.');
+      const opts = listOptions(actor);
+      const permission = 'rmc.mix_design.export';
+      opts.scopeSql = `(${opts.scopeSql}) AND (${scopeOf(actor, permission)})`;
+      const map = opts.map;
+      opts.map = row => ({ ...map(row), version: row.version_no });
+      return registerExport(db, mixList, req, permission, opts);
+    },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) { gate(actor, 'rmc.mix_design.create', 'make mix designs'); return { plants: db.prepare("SELECT COALESCE(root_id, id) AS id, code, name, id AS rowId, org_project_id AS projectId, org_site_id AS siteId FROM bp_plants WHERE company_id = ? AND deleted_at IS NULL AND status = 'APPROVED' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'rmc.mix_design.create', p.projectId, p.siteId)), grades: GRADES.map((g) => ({ id: g, fck: fckOf(g), targetMean: targetMean(g) })), components: Object.entries(COMPONENT_LABEL).map(([id, label]) => ({ id, label, sg: SG[id] })), items: db.prepare("SELECT id, code, name, base_uom AS uom FROM mdm_items WHERE company_id = ? AND deleted_at IS NULL AND item_status = 'ACTIVE' ORDER BY code LIMIT 1500").all(actor.companyId), ...cfg(actor.companyId), maxWc: Number(param(actor.companyId, 'rmc.mix.max_wc') ?? 0.6) }; },
     /** The live check of the form: the same arithmetic the server applies on save and submit. */
@@ -111,7 +125,16 @@ export function createMixService({ db, base, flags, plants }) {
       const rows = [['Mix design', `${v.code} version ${v.versionNo}, grade ${v.grade} (fck ${v.fck} N/mm2)`], ['Plant', v.plant], ...v.components.map((c) => [c.label, `${c.qty} per m3 (SG ${c.sg}) ${c.item ? `- ${c.item.code}` : ''}`]), ['Water-binder ratio', String(v.wcRatio)], ['Slump', `${v.slumpMm} mm`], ['Total volume with air', `${v.totalVolume} m3`], ['Target mean strength', `${v.targetMean} N/mm2`], ...v.trials.map((t) => [`Trial ${t.date}`, `slump ${t.slumpMm ?? '-'}, 7-day ${t.cube7 ?? '-'}, 28-day ${t.cube28 ?? '-'} N/mm2`]), ['Effective', `${v.effectiveFrom ?? '-'} to ${v.effectiveTo ?? 'open'}`], ['Status', v.statusLabel]].map(([k, val]) => ({ k, v: String(val) }));
       return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [v.docNo], title: `Mix design ${v.code}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf`, rows: rows.length };
     },
-    exportCsv(actor) { gate(actor, 'rmc.mix_design.export', 'export mix designs'); const l = mixes.list(actor, { page: 1, pageSize: 100 }); const headers = ['Mix design', 'Plant', 'Grade', 'Version', 'w/c', 'Slump mm', 'Effective from', 'Effective to', 'Status']; const rows = l.data.map((x) => [x.code, x.plant, x.grade, x.versionNo, x.wcRatio, x.slumpMm, x.effectiveFrom ?? '', x.effectiveTo ?? '', x.statusLabel]); audit(actor, 'bp_mix_designs', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `mix-designs-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) {
+      const records = mixes.exportSource(actor, parseListRequest(mixList, query, { extra: ['format'] })).rows();
+      const headers = ['Mix design', 'Plant', 'Grade', 'Version', 'w/c', 'Slump mm', 'Effective from', 'Effective to', 'Status'];
+      const rows = records.map((x) => [x.code, x.plant, x.grade, x.versionNo, x.wcRatio, x.slumpMm, x.effectiveFrom ?? '', x.effectiveTo ?? '', x.statusLabel]);
+      audit(actor, 'bp_mix_designs', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+      return {
+        contentType: 'text/csv; charset=utf-8', fileName: `mix-designs-${today()}.csv`, rows: rows.length,
+        buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8'),
+      };
+    },
     /** Import: one row per mix with the kg per m3 of each material (the item links are taken from the item codes); each good row becomes a draft. */
     importRows(actor, { rows }) {
       gate(actor, 'rmc.mix_design.create', 'import mix designs'); const out = []; const col = { cement: 'CEMENT', flyAsh: 'FLY_ASH', ggbs: 'GGBS', sand: 'SAND', agg10: 'AGG_10', agg20: 'AGG_20', water: 'WATER', admixture: 'ADMIXTURE' };

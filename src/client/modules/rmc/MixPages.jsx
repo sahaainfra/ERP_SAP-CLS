@@ -1,8 +1,9 @@
+import './registers.css';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
-import { NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
@@ -20,26 +21,27 @@ const trials = (v) => v.trials.filter((r) => r.date).map((r) => ({ date: r.date,
 function MixForm({ initial, onSave, busy, error }) {
   const t = useT('rmc'); const o = useQuery({ queryKey: ['rmc', 'mix-options'], queryFn: () => rmc.get('/mix-designs/options'), retry: false }); const [v, setV] = useState(initial); const list = props(v);
   const ck = useQuery({ queryKey: ['rmc', 'mix-check', JSON.stringify(list), v.grade], queryFn: () => rmc.post('/mix-designs/check', { grade: v.grade, proportions: list }), enabled: list.length > 0, retry: false, placeholderData: (p) => p });
-  if (o.error?.status === 403) return <NoPermission what={t('mx.title')} permission="rmc.mix_design.create" />; if (o.isPending) return <Skeleton label={t('mx.title')} rows={3} />; const d = o.data; const fe = error?.fields ?? {}; const c = ck.data;
+  if (o.error?.status === 403) return <NoPermission what={t('mx.title')} permission="rmc.mix_design.create" />; if (o.isPending) return <Skeleton label={t('mx.title')} rows={3} />; if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />; const d = o.data; const c = ck.isPlaceholderData ? undefined : ck.data;
   const setL = (k, f, val) => setV({ ...v, lines: { ...v.lines, [k]: { ...v.lines[k], [f]: val } } }); const setT = (i, k, val) => setV({ ...v, trials: v.trials.map((r, j) => (j === i ? { ...r, [k]: val } : r)) });
   return (
     <div className="mdm-panel" data-testid="rmc-mix-form"><div className="form-grid">
-      {!initial.id && <Field label={t('mx.plant')} name="plantId" error={fe.plantId}><select value={v.plantId} onChange={(e) => setV({ ...v, plantId: e.target.value })} style={big} data-testid="rmc-mix-plant"><option value="">—</option>{d.plants.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>}
-      <Field label={t('mx.grade')} name="grade" error={fe.grade}><select value={v.grade} onChange={(e) => setV({ ...v, grade: e.target.value })} style={big} data-testid="rmc-mix-grade">{d.grades.map((g) => <option key={g.id} value={g.id}>{t('mixPages.fck', { id: g.id ?? '', fck: g.fck ?? '' })})</option>)}</select></Field>
-      <Field label={t('mx.slump')} name="slumpMm" error={fe.slumpMm}><input type="number" min="0" max="250" value={v.slumpMm} onChange={(e) => setV({ ...v, slumpMm: e.target.value })} style={big} data-testid="rmc-mix-slump" /></Field>
-      <Field label={t('mx.effectiveFrom')} name="effectiveFrom" error={fe.effectiveFrom}><input type="date" value={v.effectiveFrom} onChange={(e) => setV({ ...v, effectiveFrom: e.target.value })} style={big} data-testid="rmc-mix-from" /></Field>
-      <Field label={t('mx.effectiveTo')} name="effectiveTo" error={fe.effectiveTo}><input type="date" value={v.effectiveTo} onChange={(e) => setV({ ...v, effectiveTo: e.target.value })} style={big} /></Field></div>
+      {!initial.id && <Field label={t('mx.plant')} name="plantId" error={error}><select value={v.plantId} onChange={(e) => setV({ ...v, plantId: e.target.value })} style={big} data-testid="rmc-mix-plant"><option value="">—</option>{d.plants.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>}
+      <Field label={t('mx.grade')} name="grade" error={error}><select value={v.grade} onChange={(e) => setV({ ...v, grade: e.target.value })} style={big} data-testid="rmc-mix-grade">{d.grades.map((g) => <option key={g.id} value={g.id}>{t('mixPages.fck', { id: g.id ?? '', fck: g.fck ?? '' })})</option>)}</select></Field>
+      <Field label={t('mx.slump')} name="slumpMm" error={error}><input type="number" min="0" max="250" value={v.slumpMm} onChange={(e) => setV({ ...v, slumpMm: e.target.value })} style={big} data-testid="rmc-mix-slump" /></Field>
+      <Field label={t('mx.effectiveFrom')} name="effectiveFrom" error={error}><input type="date" value={v.effectiveFrom} onChange={(e) => setV({ ...v, effectiveFrom: e.target.value })} style={big} data-testid="rmc-mix-from" /></Field>
+      <Field label={t('mx.effectiveTo')} name="effectiveTo" error={error}><input type="date" value={v.effectiveTo} onChange={(e) => setV({ ...v, effectiveTo: e.target.value })} style={big} /></Field></div>
       <div className="table-scroll"><table className="data-table" data-testid="rmc-mix-lines"><caption>{t('mx.proportions')}</caption><thead><tr><th>{t('mx.material')}</th><th>{t('mx.item')}</th><th className="num">{t('mx.qty')}</th><th className="num">{t('mx.sg')}</th><th className="num">{t('mx.volume')}</th></tr></thead>
         <tbody>{COMPS.map((k) => <tr key={k}><td>{t(`mx.c.${k}`)}</td>
           <td><select aria-label={`${t(`mx.c.${k}`)} ${t('mx.item')}`} value={v.lines[k].itemId} onChange={(e) => setL(k, 'itemId', e.target.value)} style={{ minHeight: 'var(--erp-target-min)' }} data-testid={`rmc-mix-item-${k}`}><option value="">—</option>{d.items.map((q) => <option key={q.id} value={q.id}>{q.code} {q.name}</option>)}</select></td>
           <td><input aria-label={`${t(`mx.c.${k}`)} ${t('mx.qty')}`} type="number" min="0" step="any" inputMode="decimal" value={v.lines[k].qty} onChange={(e) => setL(k, 'qty', e.target.value)} style={{ minHeight: 'var(--erp-target-min)', width: 110 }} data-testid={`rmc-mix-qty-${k}`} /></td>
           <td><input aria-label={`${t(`mx.c.${k}`)} ${t('mx.sg')}`} type="number" min="0.5" max="8" step="0.01" value={v.lines[k].sg} onChange={(e) => setL(k, 'sg', e.target.value)} style={{ minHeight: 'var(--erp-target-min)', width: 80 }} /></td>
           <td className="num">{c?.lines.find((l) => l.component === k)?.volume?.toFixed(4) ?? '—'}</td></tr>)}</tbody></table></div>
+      {ck.isError && <ErrorState error={ck.error} onRetry={ck.refetch} />}
       {c && <div className="mdm-panel" data-testid="rmc-mix-check" data-ok={c.withinTolerance}><p>{t('mx.total', { n: c.totalVolume.toFixed(3), air: c.airVolume.toFixed(3) })}</p><p>{t('mx.wc')}: <strong data-testid="rmc-mix-wc">{c.wcRatio}</strong> · {t('mx.binder')}: {c.binder} · {t('mx.target', { n: c.targetMean ?? '—' })}</p>
         <p role="status" data-testid="rmc-mix-verdict">{c.withinTolerance ? t('mx.volumeOk', { n: c.deviationPct }) : t('mx.volumeBad', { n: c.deviationPct, t: c.tolerancePct })}</p></div>}
       <h2>{t('mx.trials')}</h2>
       {v.trials.map((r, i) => (
-        <div className="form-grid" key={i} data-testid="rmc-mix-trial"><Field label={t('mx.trialDate')} name={`t${i}d`} error={null}><input type="date" value={r.date} onChange={(e) => setT(i, 'date', e.target.value)} style={big} /></Field><Field label={t('mx.slump')} name={`t${i}s`} error={null}><input type="number" value={r.slumpMm} onChange={(e) => setT(i, 'slumpMm', e.target.value)} style={big} /></Field><Field label={t('mx.cube7')} name={`t${i}7`} error={null}><input type="number" step="any" value={r.cube7} onChange={(e) => setT(i, 'cube7', e.target.value)} style={big} /></Field><Field label={t('mx.cube28')} name={`t${i}28`} error={fe.trials}><input type="number" step="any" value={r.cube28} onChange={(e) => setT(i, 'cube28', e.target.value)} style={big} data-testid={`rmc-mix-cube28-${i}`} /></Field>
+        <div className="form-grid" key={i} data-testid="rmc-mix-trial"><Field label={t('mx.trialDate')} name={`t${i}d`} error={null}><input type="date" value={r.date} onChange={(e) => setT(i, 'date', e.target.value)} style={big} /></Field><Field label={t('mx.slump')} name={`t${i}s`} error={null}><input type="number" value={r.slumpMm} onChange={(e) => setT(i, 'slumpMm', e.target.value)} style={big} /></Field><Field label={t('mx.cube7')} name={`t${i}7`} error={null}><input type="number" step="any" value={r.cube7} onChange={(e) => setT(i, 'cube7', e.target.value)} style={big} /></Field><Field label={t('mx.cube28')} name={`t${i}28`} error={error}><input type="number" step="any" value={r.cube28} onChange={(e) => setT(i, 'cube28', e.target.value)} style={big} data-testid={`rmc-mix-cube28-${i}`} /></Field>
           <button type="button" className="btn" onClick={() => setV({ ...v, trials: v.trials.filter((_, j) => j !== i) })}>{t('pl.remove')}</button></div>))}
       <div className="actions-row"><button type="button" className="btn" onClick={() => setV({ ...v, trials: [...v.trials, { date: '', slumpMm: '', cube7: '', cube28: '' }] })} data-testid="rmc-mix-add-trial">{t('mx.addTrial')}</button>
         <button type="button" className="btn btn-primary" style={big} disabled={busy || (!initial.id && !v.plantId) || list.length === 0} onClick={() => onSave({ plantId: Number(v.plantId), grade: v.grade, slumpMm: Number(v.slumpMm || 0), proportions: list, trials: trials(v), effectiveFrom: v.effectiveFrom || null, effectiveTo: v.effectiveTo || null })} data-testid="rmc-mix-save">{t('save')}</button></div>
@@ -48,7 +50,7 @@ function MixForm({ initial, onSave, busy, error }) {
 }
 function Mix({ id }) {
   const t = useT('rmc'); const { q, guard } = useRecord('/mix-designs', id, t('mx.title'), 'rmc.mix_design.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); const o = useQuery({ queryKey: ['rmc', 'mix-options'], queryFn: () => rmc.get('/mix-designs/options'), retry: false, enabled: Boolean(q.data?.can?.edit) }); usePageTitle(t('mx.title')); if (guard) return guard; const x = q.data;
-  const sg = Object.fromEntries((o.data?.components ?? []).map((c) => [c.id, c.sg]));
+  if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />; const sg = Object.fromEntries((o.data?.components ?? []).map((c) => [c.id, c.sg]));
   return (
     <div data-testid="rmc-mix-object" data-status={x.status}><PageHeader id="mx-h" title={<>{x.code} <Status x={x} /></>} meta={<><Link to="/rmc/mix-designs">{t('mx.title')}</Link> · {x.docNo} · {t('pl.version', { n: x.versionNo })} · {x.plant} · {x.grade} · {x.usable ? t('mx.usable') : t('mx.notUsable')}</>} />
       <ErrorLine error={error} id="rmc-error" />{note && <p className="mdm-banner" role="status" data-testid="rmc-note">{note}</p>}
@@ -66,16 +68,19 @@ function Mix({ id }) {
 }
 function MixNew() {
   const t = useT('rmc'); const { error, run, busy } = useRunner(); usePageTitle(t('mx.new')); const o = useQuery({ queryKey: ['rmc', 'mix-options'], queryFn: () => rmc.get('/mix-designs/options'), retry: false });
-  if (o.isPending) return <Skeleton label={t('mx.new')} rows={3} />; const sg = Object.fromEntries((o.data?.components ?? []).map((c) => [c.id, c.sg]));
+  if (o.isPending) return <Skeleton label={t('mx.new')} rows={3} />; if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />; const sg = Object.fromEntries((o.data?.components ?? []).map((c) => [c.id, c.sg]));
   return <section aria-labelledby="mxn-h"><PageHeader id="mxn-h" title={t('mx.new')} meta={<Link to="/rmc/mix-designs">{t('mx.title')}</Link>} /><ErrorLine error={error} id="rmc-error" /><MixForm initial={blank(sg)} busy={busy} error={error} onSave={async (v) => { const r = await run(() => rmc.make('/mix-designs', v)); if (r) navigateTo(`/rmc/mix-designs?id=${r.id}`); }} /></section>;
 }
+const mixListRows = result => ({ ...result, data: result.data.map(row => ({ ...row, version: row.versionNo })) });
 export default function MixDesignsPage() {
   const t = useT('rmc'); usePageTitle(t('mx.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="mx-h"><Mix id={id} /></section>; if (sp.get('new')) return <MixNew />;
+  if (id) return <section aria-labelledby="mx-h"><Mix id={id} /></section>; if (sp.get('new') && !session.data) return session.isError ? <ErrorState error={session.error} onRetry={session.refetch} /> : <Skeleton rows={3} />;
+  if (sp.get('new') && !session.data.permissions.includes('rmc.mix_design.create')) return <NoPermission what={t('mx.new')} permission="rmc.mix_design.create" />;
+  if (sp.get('new')) return <MixNew />;
   return (
-    <section aria-labelledby="mxs-h" data-testid="rmc-mixes"><PageHeader id="mxs-h" title={t('mx.title')} subtitle={t('mx.intro')} />
-      <div className="actions-row no-print"><Link to="/rmc/mix-designs?new=1" data-testid="rmc-mix-new">{t('mx.new')}</Link></div>
-      <ListReport listCode="rmc.mix_designs" endpoint="/rmc/mix-designs" title={t('mx.title')} session={session.data} rowHref={(r) => `/rmc/mix-designs?id=${r.id}`} onOpen={(r) => navigateTo(`/rmc/mix-designs?id=${r.id}`)} cardFields={['code', 'plant', 'grade', 'status']} statusKey="status" empty={{ title: t('mx.emptyTitle'), text: t('mx.emptyBody') }} />
+    <section className="rmc-register" aria-labelledby="mxs-h" data-testid="rmc-mixes"><PageHeader id="mxs-h" title={t('mx.title')} subtitle={t('mx.intro')} />
+      <div className="actions-row no-print">{session.data?.permissions.includes('rmc.mix_design.create') && <Link to="/rmc/mix-designs?new=1" data-testid="rmc-mix-new">{t('mx.new')}</Link>}</div>
+      <ListReport address clampPage exportPermission="rmc.mix_design.export" csvExportEndpoint="/rmc/mix-designs/export" exportEndpoint="/ui/lists/rmc.mix_designs/export" selectList={mixListRows} listCode="rmc.mix_designs" endpoint="/rmc/mix-designs" title={t('mx.title')} session={session.data} rowHref={(r) => `/rmc/mix-designs?id=${r.id}`} onOpen={(r) => navigateTo(`/rmc/mix-designs?id=${r.id}`)} cardFields={['code', 'plant', 'grade', 'status']} statusKey="status" empty={{ title: t('mx.emptyTitle'), text: t('mx.emptyBody') }} />
     </section>
   );
 }

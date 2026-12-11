@@ -1,3 +1,4 @@
+import './registers.css';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -16,20 +17,20 @@ const nowLocal = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice
 const GRADES = ['M10', 'M15', 'M20', 'M25', 'M30', 'M35', 'M40', 'M45', 'M50', 'M55', 'M60'];
 function TicketNew() {
   const t = useT('rmc'); const { error, run, busy } = useRunner(); usePageTitle(t('tk.new')); const o = useQuery({ queryKey: ['rmc', 'ticket-options'], queryFn: () => rmc.get('/delivery-tickets/options'), retry: false }); const [v, setV] = useState({ requisitionId: '', batchId: '', truckNo: '', driver: '', driverPhone: '', qty: '', outsidePremises: false, ewayNo: '' });
-  if (o.error?.status === 403) return <NoPermission what={t('tk.title')} permission="rmc.delivery_ticket.create" />; if (o.isPending) return <Skeleton label={t('tk.title')} rows={3} />; const d = o.data; const fe = error?.fields ?? {}; const rq = d.requisitions.find((x) => String(x.id) === String(v.requisitionId));
+  if (o.error?.status === 403) return <NoPermission what={t('tk.title')} permission="rmc.delivery_ticket.create" />; if (o.isPending) return <Skeleton label={t('tk.title')} rows={3} />; if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />; const d = o.data; const rq = d.requisitions.find((x) => String(x.id) === String(v.requisitionId));
   const save = async () => { const r = await run(() => rmc.make('/delivery-tickets', { requisitionId: Number(v.requisitionId), plantId: rq?.plantId ?? null, supplierId: rq?.plantId ? null : rq?.supplierId ?? null, batchId: v.batchId ? Number(v.batchId) : null, truckNo: v.truckNo, driver: v.driver || null, driverPhone: v.driverPhone || null, qty: Number(v.qty), outsidePremises: v.outsidePremises, ewayNo: v.ewayNo || null }), t('tk.made')); if (r) navigateTo(`/rmc/delivery-tickets?id=${r.id}`); };
   return (
     <section aria-labelledby="tkn-h" data-testid="rmc-ticket-form"><PageHeader id="tkn-h" title={t('tk.new')} meta={<Link to="/rmc/delivery-tickets">{t('tk.title')}</Link>} /><ErrorLine error={error} id="rmc-error" />
       <div className="mdm-panel"><div className="form-grid">
-        <Field label={t('rq.title')} name="requisitionId" error={fe.requisitionId}><select value={v.requisitionId} onChange={(e) => setV({ ...v, requisitionId: e.target.value, batchId: '' })} style={big} data-testid="rmc-tk-req"><option value="">—</option>{d.requisitions.map((r) => <option key={r.id} value={r.id}>{r.docNo} {r.grade} {r.qty} m3 · {r.plant ?? r.supplier}</option>)}</select></Field>
-        <Field label={t('bt.title')} name="batchId" error={fe.batchId}><select value={v.batchId} onChange={(e) => setV({ ...v, batchId: e.target.value })} style={big} data-testid="rmc-tk-batch"><option value="">—</option>{d.batches.filter((b) => rq && String(b.plantId) === String(rq.plantId) && (!b.requisitionId || b.requisitionId === rq.id)).map((b) => <option key={b.id} value={b.id}>{b.docNo} {b.qty} m3</option>)}</select></Field>
-        <Field label={t('tk.truck')} name="truckNo" error={fe.truckNo}><input value={v.truckNo} onChange={(e) => setV({ ...v, truckNo: e.target.value })} maxLength={30} style={big} data-testid="rmc-tk-truck" /></Field>
-        <Field label={t('tk.driver')} name="driver" error={fe.driver}><input value={v.driver} onChange={(e) => setV({ ...v, driver: e.target.value })} style={big} data-testid="rmc-tk-driver" /></Field>
-        <Field label={t('tk.phone')} name="driverPhone" error={fe.driverPhone}><input value={v.driverPhone} inputMode="tel" onChange={(e) => setV({ ...v, driverPhone: e.target.value })} style={big} /></Field>
-        <Field label={t('rq.qty')} name="qty" error={fe.qty}><input type="number" min="0" step="any" value={v.qty} onChange={(e) => setV({ ...v, qty: e.target.value })} style={big} data-testid="rmc-tk-qty" /></Field>
+        <Field label={t('rq.title')} name="requisitionId" error={error}><select value={v.requisitionId} onChange={(e) => setV({ ...v, requisitionId: e.target.value, batchId: '' })} style={big} data-testid="rmc-tk-req"><option value="">—</option>{d.requisitions.map((r) => <option key={r.id} value={r.id}>{r.docNo} {r.grade} {r.qty} m3 · {r.plant ?? r.supplier}</option>)}</select></Field>
+        <Field label={t('bt.title')} name="batchId" error={error}><select value={v.batchId} onChange={(e) => setV({ ...v, batchId: e.target.value })} style={big} data-testid="rmc-tk-batch"><option value="">—</option>{d.batches.filter((b) => rq && String(b.plantId) === String(rq.plantId) && (!b.requisitionId || b.requisitionId === rq.id)).map((b) => <option key={b.id} value={b.id}>{b.docNo} {b.qty} m3</option>)}</select></Field>
+        <Field label={t('tk.truck')} name="truckNo" error={error}><input value={v.truckNo} onChange={(e) => setV({ ...v, truckNo: e.target.value })} maxLength={30} style={big} data-testid="rmc-tk-truck" /></Field>
+        <Field label={t('tk.driver')} name="driver" error={error}><input value={v.driver} onChange={(e) => setV({ ...v, driver: e.target.value })} style={big} data-testid="rmc-tk-driver" /></Field>
+        <Field label={t('tk.phone')} name="driverPhone" error={error}><input value={v.driverPhone} inputMode="tel" onChange={(e) => setV({ ...v, driverPhone: e.target.value })} style={big} /></Field>
+        <Field label={t('rq.qty')} name="qty" error={error}><input type="number" min="0" step="any" value={v.qty} onChange={(e) => setV({ ...v, qty: e.target.value })} style={big} data-testid="rmc-tk-qty" /></Field>
         <label style={{ minHeight: 'var(--erp-target-large)' }}><input type="checkbox" checked={v.outsidePremises} onChange={(e) => setV({ ...v, outsidePremises: e.target.checked })} data-testid="rmc-tk-outside" /> {t('tk.outside')}</label>
-        {v.outsidePremises && <Field label={t('tk.eway')} name="ewayNo" error={fe.ewayNo}><input value={v.ewayNo} onChange={(e) => setV({ ...v, ewayNo: e.target.value })} maxLength={20} style={big} data-testid="rmc-tk-eway" /></Field>}</div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.requisitionId || !v.truckNo || !v.qty} onClick={save} data-testid="rmc-tk-save">{t('tk.dispatch')}</button></div></div>
+        {v.outsidePremises && <Field label={t('tk.eway')} name="ewayNo" error={error}><input value={v.ewayNo} onChange={(e) => setV({ ...v, ewayNo: e.target.value })} maxLength={20} style={big} data-testid="rmc-tk-eway" /></Field>}</div>
+        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.requisitionId || v.truckNo.trim().length < 3 || !(Number(v.qty) > 0 && Number(v.qty) <= 15)} onClick={save} data-testid="rmc-tk-save">{t('tk.dispatch')}</button></div></div>
     </section>
   );
 }
@@ -48,11 +49,14 @@ function Ticket({ id }) {
 }
 export function TicketsPage() {
   const t = useT('rmc'); usePageTitle(t('tk.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="tk-h"><Ticket id={id} /></section>; if (sp.get('new')) return <TicketNew />;
+  if (id) return <section aria-labelledby="tk-h"><Ticket id={id} /></section>;
+  if (sp.get('new') && !session.data) return session.isError ? <ErrorState error={session.error} onRetry={session.refetch} /> : <Skeleton rows={3} />;
+  const can = permission => session.data?.permissions.includes(permission);
+  if (sp.get('new')) return can('rmc.delivery_ticket.create') ? <TicketNew /> : <NoPermission what={t('tk.new')} permission="rmc.delivery_ticket.create" />;
   return (
-    <section aria-labelledby="tks-h" data-testid="rmc-tickets"><PageHeader id="tks-h" title={t('tk.title')} subtitle={t('tk.intro')} />
-      <div className="actions-row no-print"><Link to="/rmc/delivery-tickets?new=1" data-testid="rmc-ticket-new">{t('tk.new')}</Link> · <Link to="/rmc/receipt">{t('rc.title')}</Link></div>
-      <ListReport listCode="rmc.delivery_tickets" endpoint="/rmc/delivery-tickets" title={t('tk.title')} session={session.data} rowHref={(r) => `/rmc/delivery-tickets?id=${r.id}`} onOpen={(r) => navigateTo(`/rmc/delivery-tickets?id=${r.id}`)} cardFields={['ticketNo', 'grade', 'qty', 'state']} statusKey="status" empty={{ title: t('tk.emptyTitle'), text: t('tk.emptyBody') }} />
+    <section className="rmc-register" aria-labelledby="tks-h" data-testid="rmc-tickets"><PageHeader id="tks-h" title={t('tk.title')} subtitle={t('tk.intro')} />
+      <div className="actions-row no-print">{can('rmc.delivery_ticket.create') && <Link to="/rmc/delivery-tickets?new=1" data-testid="rmc-ticket-new">{t('tk.new')}</Link>} {can('rmc.delivery_ticket.receive') && <Link to="/rmc/receipt">{t('rc.title')}</Link>}</div>
+      <ListReport address clampPage exportPermission="rmc.delivery_ticket.export" csvExportEndpoint="/rmc/delivery-tickets/export" exportEndpoint="/ui/lists/rmc.delivery_tickets/export" listCode="rmc.delivery_tickets" endpoint="/rmc/delivery-tickets" title={t('tk.title')} session={session.data} rowHref={(r) => `/rmc/delivery-tickets?id=${r.id}`} onOpen={(r) => navigateTo(`/rmc/delivery-tickets?id=${r.id}`)} cardFields={['ticketNo', 'truck', 'grade', 'qty', 'state', 'status']} statusKey="status" empty={{ title: t('tk.emptyTitle'), text: t('tk.emptyBody') }} />
     </section>
   );
 }

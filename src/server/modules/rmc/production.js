@@ -1,3 +1,4 @@
+import { registerExport } from './register-export.js';
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, notFound, unprocessable } from '../../platform/http/errors.js';
@@ -34,14 +35,14 @@ const json = (s, d) => { try { return JSON.parse(s); } catch { return d; } }; co
 const nowLocal = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 16); const norm = (s) => (s ? String(s).replace(' ', 'T').slice(0, 16) : null);
 
 export const reqList = defineList({ code: 'rmc.requisitions', label: 'Concrete requisitions', permission: 'rmc.requisition.view', from: 'bp_requisitions x JOIN org_projects p ON p.id = x.org_project_id', where: 'x.deleted_at IS NULL', searchable: ['x.doc_no', 'x.grade', 'p.code'], defaultSort: '-requiredAt',
-  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Requisition' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, qty: { sql: "printf('%.3f', x.qty_milli / 1000.0)", type: 'number', label: 'Quantity m3' }, requiredAt: { sql: 'x.required_at', type: 'text', label: 'Required at' }, prod: { sql: 'x.prod_status', type: 'enum', label: 'Production', options: Object.entries(PROD_STATUS) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
+  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Requisition' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, qty: { sql: 'x.qty_milli / 1000.0', type: 'number', label: 'Quantity m3' }, requiredAt: { sql: 'x.required_at', type: 'text', label: 'Required at' }, prod: { sql: 'x.prod_status', type: 'enum', label: 'Production', options: Object.entries(PROD_STATUS) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 export const batchList = defineList({ code: 'rmc.batches', label: 'Batch records', permission: 'rmc.batch.view', from: 'bp_batches x JOIN bp_plants pl ON pl.id = x.plant_id JOIN bp_mix_designs m ON m.id = x.mix_design_id', where: 'x.deleted_at IS NULL', searchable: ['x.doc_no', 'x.batch_ref', 'pl.code', 'm.code'], defaultSort: '-batchTime',
-  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Batch' }, plant: { sql: 'pl.code', type: 'text', label: 'Plant' }, mix: { sql: 'm.code', type: 'text', label: 'Mix design' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, batchTime: { sql: 'x.batch_time', type: 'text', label: 'Batched at' }, qty: { sql: "printf('%.3f', x.qty_milli / 1000.0)", type: 'number', label: 'Quantity m3' }, variance: { sql: 'x.max_variance_bp', type: 'number', label: 'Largest variance (basis points)' }, flagged: { sql: 'x.variance_flag', type: 'number', label: 'Flagged' } } });
-export const ticketList = defineList({ code: 'rmc.delivery_tickets', label: 'Delivery tickets', permission: 'rmc.delivery_ticket.view', from: 'bp_delivery_tickets x JOIN org_projects p ON p.id = x.org_project_id', where: 'x.deleted_at IS NULL', searchable: ['x.doc_no', 'x.truck_no', 'x.grade', 'p.code'], defaultSort: '-ticketNo',
-  columns: { ticketNo: { sql: 'x.ticket_no', type: 'text', label: 'Ticket' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, qty: { sql: "printf('%.3f', x.qty_milli / 1000.0)", type: 'number', label: 'Quantity m3' }, truck: { sql: 'x.truck_no', type: 'text', label: 'Truck' }, state: { sql: 'x.ticket_state', type: 'enum', label: 'Load', options: Object.entries(TICKET_STATE) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
+  columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Batch' }, plant: { sql: 'pl.code', type: 'text', label: 'Plant' }, mix: { sql: 'm.code', type: 'text', label: 'Mix design' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, batchTime: { sql: 'x.batch_time', type: 'text', label: 'Batched at' }, qty: { sql: 'x.qty_milli / 1000.0', plain: true, type: 'number', label: 'Quantity m3' }, variance: { sql: 'x.max_variance_bp', type: 'number', label: 'Largest variance (basis points)' }, flagged: { sql: 'x.variance_flag', type: 'number', label: 'Flagged' } } });
+export const ticketList = defineList({ code: 'rmc.delivery_tickets', label: 'Delivery tickets', permission: 'rmc.delivery_ticket.view', from: 'bp_delivery_tickets x JOIN org_projects p ON p.id = x.org_project_id', where: 'x.deleted_at IS NULL', searchable: ['x.ticket_no', 'x.doc_no', 'x.truck_no', 'x.grade', 'p.code'], defaultSort: '-ticketNo',
+  columns: { ticketNo: { sql: 'x.ticket_no', type: 'text', label: 'Ticket' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, grade: { sql: 'x.grade', type: 'enum', label: 'Grade', options: GRADES.map((g) => [g, g]) }, qty: { sql: 'x.qty_milli / 1000.0', plain: true, type: 'number', label: 'Quantity m3' }, truck: { sql: 'x.truck_no', type: 'text', label: 'Truck' }, state: { sql: 'x.ticket_state', type: 'enum', label: 'Load', options: Object.entries(TICKET_STATE) }, status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) } } });
 
 export function createProductionService({ db, base, flags, plants, mixes }) {
-  const { audit, fail, may, param, notify } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, fail, may, param, notify } = base; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const pct = (companyId, key, d) => Number(param(companyId, key) ?? d);
   const partnerName = (id) => (id ? db.prepare('SELECT legal_name FROM mdm_partners WHERE id = ?').get(id)?.legal_name ?? null : null);
   const sumTickets = (reqId, excludeId = 0) => db.prepare("SELECT COALESCE(SUM(qty_milli), 0) AS q, COALESCE(SUM(CASE WHEN ticket_state = 'REJECTED' THEN 0 ELSE qty_milli - returned_milli - wasted_milli END), 0) AS net FROM bp_delivery_tickets WHERE requisition_id = ? AND id <> ? AND deleted_at IS NULL AND status <> 'CANCELLED'").get(rid(reqId), excludeId);
@@ -66,9 +67,20 @@ export function createProductionService({ db, base, flags, plants, mixes }) {
     if (!c || c.org_project_id !== pj.id) fail([{ field: 'pourCardId', message: 'Not a pour card of this project' }]); if (c.status !== 'APPROVED' || c.pour_status === 'COMPLETED') fail([{ field: 'pourCardId', message: 'The pour card is not approved or the pour is complete' }]);
     const grade = b.grade ?? current.grade; if (grade && c.grade !== grade) fail([{ field: 'grade', message: `The pour card is for grade ${c.grade}` }]); return c;
   };
+  const listOptions = actor => ({
+    select: 'x.*', scopeSql: scopeOf(actor, 'rmc.requisition.view'), params: { c: actor.companyId },
+    tieBreaker: 'x.id', map: r => ({ ...rView(actor, r), prod: r.prod_status }),
+  });
   const requisitions = {
     ...rflow,
-    list(actor, query) { return runList(db, reqList, parseListRequest(reqList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'rmc.requisition.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => rView(actor, r) }); },
+    list(actor, query) { return runList(db, reqList, parseListRequest(reqList, query), listOptions(actor)); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.rmc.p2001') || !flags.isOn(actor, 'ff.rmc.p2002')) throw notFound('RMC register is disabled.');
+      const opts = listOptions(actor);
+      const permission = 'rmc.requisition.export';
+      opts.scopeSql = `(${opts.scopeSql}) AND (${scopeOf(actor, permission)})`;
+      return registerExport(db, reqList, req, permission, opts);
+    },
     get: (actor, id) => rView(actor, rflow.row(actor, id), true),
     options(actor, q = {}) { gate(actor, 'rmc.requisition.create', 'raise concrete requisitions'); const pj = q.projectId ? rid(q.projectId) : null; return { projects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'rmc.requisition.create', p.id)), sites: db.prepare('SELECT id, code, name, org_project_id AS projectId FROM org_sites WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId), grades: GRADES, pourCards: db.prepare("SELECT id, doc_no AS docNo, org_project_id AS projectId, element, grade, planned_volume AS plannedVolume, location_id AS locationId FROM qa_pour_cards WHERE company_id = ? AND deleted_at IS NULL AND status = 'APPROVED' AND pour_status <> 'COMPLETED' AND (? IS NULL OR org_project_id = ?) ORDER BY id DESC LIMIT 200").all(actor.companyId, pj, pj), locations: db.prepare('SELECT id, code, name, project_id AS projectId FROM proj_locations WHERE company_id = ? AND deleted_at IS NULL ORDER BY code LIMIT 800').all(actor.companyId), tolerancePct: pct(actor.companyId, 'rmc.requisition.tolerance_pct', 5) }; },
     create(actor, b) {
@@ -111,7 +123,16 @@ export function createProductionService({ db, base, flags, plants, mixes }) {
     },
     sweep(companyId) { let told = 0; const soon = new Date(Date.now() + 5.5 * 3600_000 + 4 * 3_600_000).toISOString().slice(0, 16); for (const r of db.prepare("SELECT * FROM bp_requisitions WHERE company_id = ? AND deleted_at IS NULL AND status = 'APPROVED' AND prod_status = 'PENDING' AND required_at <= ?").all(companyId, soon)) { notify(companyId, 'rmc.production.alert', ['role:PLANTMGR'], r.doc_no, 'not scheduled', `${r.doc_no}: ${r.grade} ${f3(r.qty_milli)} m3 is wanted at ${r.required_at.replace('T', ' ')} and is not yet scheduled.`, '/rmc/production', `${r.id}.late.${r.required_at.slice(0, 13)}`, { projectId: r.org_project_id }); told += 1; } return { told }; },
     print(actor, id) { const r = rflow.row(actor, id, 'rmc.requisition.print'); const v = rView(actor, r, true); audit(actor, 'bp_requisitions', r.id, 'print', r.company_id); const rows = [['Requisition', v.docNo], ['Project', v.project], ['Grade / quantity', `${v.grade} / ${v.qty} m3`], ['Wanted at', v.requiredAt.replace('T', ' ')], ['Pump', v.pumpRequired ? 'Yes' : 'No'], ['Pour card', v.pourCard ?? '-'], ['Plant / supplier', v.plant ?? v.supplier ?? '-'], ['Mix design', v.mix ? `${v.mix.code} v${v.mix.version_no}` : '-'], ['Production', v.prodLabel], ['Dispatched / delivered', `${v.dispatched} / ${v.delivered} m3`], ['Status', v.statusLabel]].map(([k, val]) => ({ k, v: String(val) })); return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [v.docNo], title: `Concrete requisition ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf`, rows: rows.length }; },
-    exportCsv(actor) { gate(actor, 'rmc.requisition.export', 'export requisitions'); const l = requisitions.list(actor, { page: 1, pageSize: 100 }); const headers = ['Requisition', 'Project', 'Grade', 'Quantity m3', 'Wanted at', 'Plant', 'Production', 'Status']; const rows = l.data.map((x) => [x.docNo, x.project, x.grade, x.qty, x.requiredAt, x.plant ?? x.supplier ?? '', x.prodLabel, x.statusLabel]); audit(actor, 'bp_requisitions', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `requisitions-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) {
+      const records = requisitions.exportSource(actor, parseListRequest(reqList, query, { extra: ['format'] })).rows();
+      const headers = ['Requisition', 'Project', 'Grade', 'Quantity m3', 'Wanted at', 'Plant', 'Production', 'Status'];
+      const rows = records.map((x) => [x.docNo, x.project, x.grade, x.qty, x.requiredAt, x.plant ?? x.supplier ?? '', x.prodLabel, x.statusLabel]);
+      audit(actor, 'bp_requisitions', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+      return {
+        contentType: 'text/csv; charset=utf-8', fileName: `requisitions-${today()}.csv`, rows: rows.length,
+        buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8'),
+      };
+    },
     importRows(actor, { rows }) {
       gate(actor, 'rmc.requisition.create', 'import requisitions'); const out = []; for (const [i, x] of rows.entries()) { try { const pj = db.prepare('SELECT id FROM org_projects WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, x.projectCode ?? ''); const st = pj ? db.prepare('SELECT id FROM org_sites WHERE org_project_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(pj.id, x.siteCode ?? '') : null; if (!pj || !st) throw new Error('Project or site code not found'); const r = requisitions.create(actor, { projectId: pj.id, siteId: st.id, pourCardId: null, locationId: null, locationText: x.location ?? null, grade: x.grade, qty: Number(x.qty), requiredAt: String(x.requiredAt), pumpRequired: x.pump === 'yes', slumpMm: null }); out.push({ row: i + 1, ok: true, id: r.id, docNo: r.docNo }); } catch (e) { out.push({ row: i + 1, ok: false, error: e.message }); } }
       audit(actor, 'bp_requisitions', 0, 'import', actor.companyId, { reason: `${out.filter((x) => x.ok).length} of ${rows.length} row(s)` }); return { created: out.filter((x) => x.ok).length, failed: out.filter((x) => !x.ok).length, rows: out };
@@ -123,7 +144,17 @@ export function createProductionService({ db, base, flags, plants, mixes }) {
     const th = json(r.theoretical_json, []); const ac = json(r.actual_weights_json, []);
     const o = { id: r.id, docNo: r.doc_no, batchRef: r.batch_ref, plantId: r.plant_id, plant: plants.currentRow(r.plant_id)?.code, requisitionId: r.requisition_id, requisition: r.requisition_id ? db.prepare('SELECT doc_no FROM bp_requisitions WHERE id = ?').get(r.requisition_id)?.doc_no : null, mixDesignId: r.mix_design_id, mix: db.prepare('SELECT code, version_no FROM bp_mix_designs WHERE id = ?').get(r.mix_design_id), grade: r.grade, batchTime: r.batch_time, qty: f3(r.qty_milli), maxVariancePct: r.max_variance_bp / 100, flagged: Boolean(r.variance_flag), origin: r.origin, status: r.batch_status, cancelReason: r.cancel_reason,
       can: { cancel: r.batch_status === 'ACTIVE' && may(actor, 'rmc.batch.cancel', r.org_project_id, r.org_site_id) } };
-    if (detail) o.lines = th.map((t) => { const a = ac.find((x) => x.component === t.component); return { component: t.component, label: COMPONENT_LABEL[t.component], itemId: t.itemId, theoretical: f3(t.kgMilli), actual: f3(a?.kgMilli ?? 0), variance: f3((a?.kgMilli ?? 0) - t.kgMilli), variancePct: t.kgMilli ? Math.round((((a?.kgMilli ?? 0) - t.kgMilli) * 10000) / t.kgMilli) / 100 : 0, flagged: Math.abs(t.kgMilli ? ((a?.kgMilli ?? 0) - t.kgMilli) / t.kgMilli : 0) * 100 > pct(r.company_id, 'rmc.consumption.tolerance_pct', 2) }; });
+    if (detail) o.lines = th.map(t => {
+      const actualMilli = ac.find(x => x.component === t.component)?.kgMilli ?? 0;
+      const delta = actualMilli - t.kgMilli;
+      const varianceBp = t.kgMilli ? Math.round(delta * 10000 / t.kgMilli) : 0;
+      // Older theoretical weights predate the recording-time tolerance snapshot.
+      const flagged = t.toleranceBp == null
+        ? Math.abs(t.kgMilli ? delta / t.kgMilli : 0) * 100 > pct(r.company_id, 'rmc.consumption.tolerance_pct', 2)
+        : Math.abs(varianceBp) > t.toleranceBp;
+      return { component: t.component, label: COMPONENT_LABEL[t.component], itemId: t.itemId, theoretical: f3(t.kgMilli),
+        actual: f3(actualMilli), variance: f3(delta), variancePct: varianceBp / 100, flagged };
+    });
     return o;
   };
   const batches = {
@@ -141,7 +172,7 @@ export function createProductionService({ db, base, flags, plants, mixes }) {
       for (const l of lines) if (l.qtyMilli > 0 && !seen.has(l.component)) fail([{ field: 'weights', message: `Enter the weight of ${COMPONENT_LABEL[l.component]}` }]);
       if (param(actor.companyId, 'rmc.scale.block_overdue') !== false) { const over = plants.scaleCheck(actor.companyId, root, [...new Set(lines.map((l) => SCALE_OF[l.component]))]).filter((x) => x.overdue); if (over.length) throw unprocessable(`The calibration of the ${over.map((x) => x.type.toLowerCase()).join(' and ')} scale is overdue; calibrate it before batching.`); }
       const tol = pct(actor.companyId, 'rmc.consumption.tolerance_pct', 2) * 100; const qty = e3(b.qty);
-      const theo = lines.map((l) => ({ component: l.component, itemId: l.itemId, kgMilli: Math.round((l.qtyMilli * qty) / 1000) })); const act = b.weights.map((w) => ({ component: w.component, itemId: lines.find((l) => l.component === w.component)?.itemId ?? null, kgMilli: e3(w.kg) }));
+      const theo = lines.map((l) => ({ component: l.component, toleranceBp: tol, itemId: l.itemId, kgMilli: Math.round((l.qtyMilli * qty) / 1000) })); const act = b.weights.map((w) => ({ component: w.component, itemId: lines.find((l) => l.component === w.component)?.itemId ?? null, kgMilli: e3(w.kg) }));
       let maxBp = 0; for (const t of theo) { if (!t.kgMilli) continue; const a = act.find((x) => x.component === t.component)?.kgMilli ?? 0; maxBp = Math.max(maxBp, Math.abs(Math.round(((a - t.kgMilli) * 10000) / t.kgMilli))); }
       return transaction(db, () => {
         const no = base.number(actor.companyId, actor.user, 'RMC_BATCH', 'bp_batches', 'BAT'); const id = Number(db.prepare('INSERT INTO bp_batches (company_id, doc_no, batch_ref, plant_id, org_project_id, org_site_id, requisition_id, mix_design_id, grade, batch_time, qty_milli, actual_weights_json, theoretical_json, max_variance_bp, variance_flag, origin, created_by, source_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(actor.companyId, no, b.batchRef, root, p.org_project_id, p.org_site_id, rq?.id ?? null, mix.id, mix.grade, at, qty, JSON.stringify(act), JSON.stringify(theo), maxBp, maxBp > tol ? 1 : 0, origin, actor.user, origin === 'SCADA' ? 'import' : 'manual').lastInsertRowid);
@@ -189,9 +220,20 @@ export function createProductionService({ db, base, flags, plants, mixes }) {
     return o;
   };
   const checkQty = (rq, qtyMilli, excludeId = 0) => { const tol = pct(rq.company_id, 'rmc.requisition.tolerance_pct', 5); const sum = db.prepare("SELECT COALESCE(SUM(qty_milli - returned_milli - wasted_milli), 0) AS n FROM bp_delivery_tickets WHERE requisition_id = ? AND id <> ? AND deleted_at IS NULL AND status <> 'CANCELLED' AND ticket_state <> 'REJECTED'").get(rq.id, excludeId).n; const limit = Math.round(rq.qty_milli * (1 + tol / 100)); if (sum + qtyMilli > limit) throw unprocessable(`The tickets of ${rq.doc_no} would add up to ${m3s(sum + qtyMilli)} m3; ${m3s(rq.qty_milli)} m3 were asked and the limit with the ${tol}% tolerance is ${m3s(limit)} m3.`); };
+  const ticketOptions = actor => ({
+    select: 'x.*', scopeSql: scopeOf(actor, 'rmc.delivery_ticket.view'), params: { c: actor.companyId },
+    tieBreaker: 'x.id', map: r => ({ ...tView(actor, r), truck: r.truck_no }),
+  });
   const tickets = {
     ...tflow,
-    list(actor, query) { return runList(db, ticketList, parseListRequest(ticketList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'rmc.delivery_ticket.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => tView(actor, r) }); },
+    list(actor, query) { return runList(db, ticketList, parseListRequest(ticketList, query), ticketOptions(actor)); },
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.rmc.p2001') || !flags.isOn(actor, 'ff.rmc.p2002')) throw notFound('RMC register is disabled.');
+      const permission = 'rmc.delivery_ticket.export';
+      const options = ticketOptions(actor);
+      options.scopeSql = `(${options.scopeSql}) AND (${scopeOf(actor, permission)})`;
+      return registerExport(db, ticketList, req, permission, options);
+    },
     get: (actor, id) => tView(actor, tflow.row(actor, id), true),
     byCode(actor, code) { const c = String(code).trim(); const no = c.replace(/^ERP:RMC:/i, ''); const r = db.prepare('SELECT * FROM bp_delivery_tickets WHERE company_id = ? AND ticket_no = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, no); if (!r || !may(actor, 'rmc.delivery_ticket.view', r.org_project_id, r.org_site_id)) throw notFound('No ticket has this code.'); return tView(actor, r, true); },
     options(actor, q = {}) { gate(actor, 'rmc.delivery_ticket.create', 'make delivery tickets'); void q; return { requisitions: db.prepare("SELECT id, doc_no AS docNo, grade, qty_milli AS qtyMilli, plant_id AS plantId, supplier_id AS supplierId, org_project_id AS projectId, required_at AS requiredAt FROM bp_requisitions WHERE company_id = ? AND deleted_at IS NULL AND status = 'APPROVED' AND prod_status IN ('SCHEDULED', 'IN_PROGRESS') ORDER BY required_at").all(actor.companyId).filter((r) => may(actor, 'rmc.delivery_ticket.view', r.projectId)).map((r) => ({ id: r.id, docNo: r.docNo, grade: r.grade, qty: f3(r.qtyMilli), plantId: r.plantId, supplierId: r.supplierId, requiredAt: r.requiredAt, supplier: partnerName(r.supplierId), plant: r.plantId ? plants.currentRow(r.plantId)?.code : null })), batches: db.prepare("SELECT id, doc_no AS docNo, plant_id AS plantId, requisition_id AS requisitionId, qty_milli AS qtyMilli, batch_time AS batchTime FROM bp_batches WHERE company_id = ? AND deleted_at IS NULL AND batch_status = 'ACTIVE' ORDER BY id DESC LIMIT 200").all(actor.companyId).map((x) => ({ id: x.id, docNo: x.docNo, plantId: x.plantId, requisitionId: x.requisitionId, qty: f3(x.qtyMilli), batchTime: x.batchTime })), eway: param(actor.companyId, 'rmc.eway.required') !== false }; },
@@ -247,7 +289,14 @@ export function createProductionService({ db, base, flags, plants, mixes }) {
     },
     history: (actor, id) => tflow.history(actor, id),
     print(actor, id) { const r = tflow.row(actor, id, 'rmc.delivery_ticket.print'); const v = tView(actor, r, true); audit(actor, 'bp_delivery_tickets', r.id, 'print', r.company_id); const rows = [['Ticket', `${v.ticketNo} (${v.qrCode})`], ['Requisition', v.requisition], ['Project', v.project], ['Plant / supplier', v.plant ?? v.supplier ?? '-'], ['Grade / mix design', `${v.grade} / ${v.mix ?? '-'}`], ['Quantity', `${v.qty} m3`], ['Truck / driver', `${v.truckNo} / ${v.driver ?? '-'} ${v.driverPhone ?? ''}`], ['Batched / departed', `${v.batchedAt ?? '-'} / ${v.departedAt ?? '-'}`], ['Arrived / unloaded', `${v.arrivedAt ?? '-'} / ${v.unloadStart ?? '-'} to ${v.unloadEnd ?? '-'}`], ['Slump at site', v.slumpMm == null ? '-' : `${v.slumpMm} mm${v.slumpFlag ? ' (out of range)' : ''}`], ['Returned / wasted / net', `${v.returned} / ${v.wasted} / ${v.net} m3`], ['E-way bill', v.outsidePremises ? (v.ewayNo ?? 'missing') : 'not needed'], ['Received by', v.receivedBy ?? '-'], ['State', `${v.stateLabel}, ${v.statusLabel}`]].map(([k, val]) => ({ k, v: String(val) })); return { buffer: toPdf({ columns: [{ key: 'k', label: 'Particular', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [v.ticketNo], title: `Delivery ticket ${v.ticketNo}` }), contentType: 'application/pdf', fileName: `${v.ticketNo.replaceAll('/', '-')}.pdf`, rows: rows.length }; },
-    exportCsv(actor) { gate(actor, 'rmc.delivery_ticket.export', 'export delivery tickets'); const l = tickets.list(actor, { page: 1, pageSize: 100 }); const headers = ['Ticket', 'Project', 'Grade', 'Quantity m3', 'Net m3', 'Truck', 'Load', 'Status']; const rows = l.data.map((x) => [x.ticketNo, x.project, x.grade, x.qty, x.net, x.truckNo, x.stateLabel, x.statusLabel]); audit(actor, 'bp_delivery_tickets', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `delivery-tickets-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportCsv(actor, query = {}) {
+      const records = tickets.exportSource(actor, parseListRequest(ticketList, query, { extra: ['format'] })).rows();
+      const headers = ['Ticket', 'Project', 'Grade', 'Quantity m3', 'Net m3', 'Truck', 'Load', 'Status'];
+      const rows = records.map(x => [x.ticketNo, x.project, x.grade, x.qty, x.net, x.truckNo, x.stateLabel, x.statusLabel]);
+      audit(actor, 'bp_delivery_tickets', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `delivery-tickets-${today()}.csv`, rows: rows.length,
+        buffer: Buffer.from(`\uFEFF${toCsv(headers, rows)}`, 'utf8') };
+    },
     importRows(actor, { rows }) {
       gate(actor, 'rmc.delivery_ticket.create', 'import delivery tickets'); const out = []; for (const [i, x] of rows.entries()) { try { const rq = db.prepare('SELECT id, plant_id, supplier_id FROM bp_requisitions WHERE company_id = ? AND doc_no = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, x.requisition ?? ''); if (!rq) throw new Error('Requisition not found'); const r = tickets.create(actor, { requisitionId: rq.id, plantId: rq.plant_id, supplierId: rq.plant_id ? null : rq.supplier_id, batchId: null, truckNo: String(x.truck ?? ''), driver: x.driver ?? null, driverPhone: null, qty: Number(x.qty), batchedAt: null, departedAt: null, outsidePremises: x.outside === 'yes', ewayNo: x.eway ?? null }); out.push({ row: i + 1, ok: true, id: r.id, docNo: r.docNo }); } catch (e) { out.push({ row: i + 1, ok: false, error: e.message }); } }
       audit(actor, 'bp_delivery_tickets', 0, 'import', actor.companyId, { reason: `${out.filter((x) => x.ok).length} of ${rows.length} row(s)` }); return { created: out.filter((x) => x.ok).length, failed: out.filter((x) => !x.ok).length, rows: out };

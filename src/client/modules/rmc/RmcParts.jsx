@@ -25,6 +25,8 @@ export function ErrorLine({ error, id }) { return error?.form ? <p className="fi
 /** The actions of an approval document: what the server says the person can do, the decision panel for an approver, and the history. */
 export function DocBar({ kind, x, printName, extra = null }) {
   const t = useT('rmc'); const { error, setError, note, busy, run } = useRunner(); const [comment, setComment] = useState(''); const can = x.can ?? {};
+  const [printing, setPrinting] = useState(false);
+  const common = useT('common');
   const hq = useQuery({ queryKey: ['rmc', kind, 'history', x.id, x.status], queryFn: () => rmc.history(kind, x.id), retry: false });
   const why = (action, msg) => { const r = globalThis.prompt(t('why')); if (r) run(() => rmc.act(kind, x.id, action, { reason: r }), msg); };
   const decide = (action) => { if (action !== 'approve' && comment.trim().length < 5) { setError({ form: t('sayWhy') }); return; } run(() => rmc.decide(x.taskId, action, comment.trim() || null), t(`done.${action}`)); };
@@ -36,7 +38,13 @@ export function DocBar({ kind, x, printName, extra = null }) {
         {can.withdraw && <button type="button" className="btn" disabled={busy} onClick={() => why('withdraw', t('withdrawn'))} data-testid="rmc-withdraw">{t('withdraw')}</button>}
         {can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => why('cancel', t('cancelled'))} data-testid="rmc-cancel">{t('cancel')}</button>}
         {can.amend && <button type="button" className="btn" disabled={busy} onClick={() => why('amend', t('amended'))} data-testid="rmc-amend">{t('amend')}</button>}
-        {can.print && printName && <button type="button" className="btn" onClick={() => rmc.exportFile(`${kind}/${x.id}/print`, printName).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="rmc-print">{t('print')}</button>}
+        {can.print && printName && <button type="button" className="btn" disabled={printing} aria-busy={printing} onClick={async () => {
+          setPrinting(true);
+          setError(null);
+          try { await rmc.exportFile(`${kind}/${x.id}/print`, printName); }
+          catch { setError({ form: t('exportFailed') }); }
+          finally { setPrinting(false); }
+        }} data-testid="rmc-print">{printing ? common('working') : t('print')}</button>}
         {extra}
       </div>
       {x.approve && x.taskId && (
