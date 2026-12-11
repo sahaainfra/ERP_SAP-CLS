@@ -1,0 +1,17 @@
+/* P594–P599: every link, button and field of the contract and security registers, the obligations calendar and the exposure page
+   is a 44 px touch target, and the list report's menus open in the flow of the page on a narrow screen instead of past its edge. */
+.ctr-register :is(a, button, summary, select, input:not([type=checkbox])),
+.ctr-workspace :is(a, button, select, input:not([type=checkbox])) { min-block-size: var(--erp-target-min); }
+.ctr-register :is(a, button, summary), .ctr-workspace :is(a, button) { min-inline-size: var(--erp-target-min); }
+.ctr-register a, .ctr-workspace a { display: inline-flex; align-items: center; }
+.ctr-register > .actions-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--erp-space-1, 0.25rem); }
+.ctr-workspace label:has(> input[type='checkbox']) { display: inline-flex; align-items: center; gap: var(--erp-space-2, 0.5rem); }
+/* a tick box is a full touch target where people touch the screen; a mouse keeps the compact table */
+@media (pointer: coarse), (max-width: 767px) {
+  .ctr-register :is(.lr-card, .lr-sel) > input[type='checkbox'],
+  .ctr-workspace input[type='checkbox'] { min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
+}
+@media (max-width: 767px) {
+  .ctr-register .lr-menu[open] { flex-basis: 100%; }
+  .ctr-register .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
+}

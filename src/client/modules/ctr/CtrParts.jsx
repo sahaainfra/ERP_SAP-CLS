@@ -19,6 +19,10 @@ export function useRecord(kind, id, what, permission) {
   return { q, guard };
 }
 export function Status({ x, ns = 'st' }) { const t = useT('ctr'); return <StatusBadge status={CTR_TONE[x.status]} label={t(`${ns}.${x.status}`)} />; }
+/** Whether the signed-in person holds a permission (the session lists them as an array or a map). Hides actions the server would refuse. */
+export const holds = (session, permission) => { const ps = session?.data?.permissions ?? []; return Array.isArray(ps) ? ps.includes(permission) : Boolean(ps[permission]); };
+/** Writes the page's own filters into the address without a new history entry, so a reload, a shared link or Back from a record keeps them. */
+export function keepInAddress(values) { const p = new URLSearchParams(window.location.search); for (const [k, v] of Object.entries(values)) { if (v === '' || v == null || v === false) p.delete(k); else p.set(k, v === true ? '1' : String(v)); } const s = p.toString(); const url = `${window.location.pathname}${s ? `?${s}` : ''}`; if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url); }
 export const sel = { minHeight: 'var(--erp-target-min)' }; export const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 export const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 export function ErrorLine({ error, id }) { return error?.form ? <p className="field-error" role="alert" data-testid={id}>{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p> : null; }
