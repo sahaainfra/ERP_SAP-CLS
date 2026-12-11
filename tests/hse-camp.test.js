@@ -134,9 +134,10 @@ test('P579 scopes allocation rows and actions to the camp project', async () => 
   assert.throws(() => allocations.cancel(actor, ids[1], { reason: 'Cancelled' }), /permission/);
   grant.run(user, 'COMPANY', '[]', 'PD');
   authz.invalidate();
-  assert.equal(allocations.list(actor, {}).meta.total, 2);
-  assert.deepEqual(allocations.board(actor, { campId: b.id }).can, { create: false, edit: false, cancel: false });
-  assert.throws(() => allocations.checkIn(actor, ids[1]), /permission/);
-  assert.throws(() => allocations.cancel(actor, ids[1], { reason: 'Cancelled' }), /permission/);
-  assert.equal(allocations.checkIn(actor, ids[0]).state, 'CHECKED_IN');
+  const reader = { companyId: 1, userId: user, user: 'bed-lead', roles: [] };
+  assert.equal(allocations.list(reader, {}).meta.total, 2);
+  assert.deepEqual(allocations.board(reader, { campId: b.id }).can, { create: false, edit: false, cancel: false });
+  assert.throws(() => allocations.checkIn(reader, ids[1]), /permission/);
+  assert.throws(() => allocations.cancel(reader, ids[1], { reason: 'Cancelled' }), /permission/);
+  assert.equal(allocations.checkIn(reader, ids[0]).state, 'CHECKED_IN');
 });
