@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "hse" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "pat.dateRange": "1 నుండి 62 రోజుల పరిధిలో ప్రారంభ మరియు ముగింపు తేదీలను ఎంచుకోండి.",
+  "pat.noCheckpoints": "ఈ స్థలంలో సక్రియ తనిఖీ కేంద్రాలు లేవు.",
   "esg.nonNegative": "ప్రతి రీడింగ్‌కు సున్నా లేదా ధనాత్మక విలువ నమోదు చేయండి.",
   "cs.asOf": "{date} నాటికి ఇండక్షన్ మరియు పీపీఈ చెల్లుబాటు",
   "cs.details": "నెలవారీ భద్రతా గణాంకాలు",

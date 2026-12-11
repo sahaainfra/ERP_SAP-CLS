@@ -41,6 +41,10 @@ export const rosterList = defineList({ code: 'hse.rosters', label: 'Guard roster
 export function createSecurityService({ db, base, flags }) {
   const { audit, notify, fail, may, param } = base; const { evt, gate, scopeOf, projectOk, fileOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const siteRow = (actor, siteId, projectId, key) => { const s = db.prepare('SELECT id, org_project_id AS pid FROM org_sites WHERE id = ? AND company_id = ? AND deleted_at IS NULL').get(rid(siteId), actor.companyId); if (!s || (projectId && s.pid !== rid(projectId))) fail([{ field: 'siteId', message: 'Not a site of this project' }]); if (!may(actor, key, s.pid, s.id)) throw forbidden(`You may not do this (permission ${key}).`); return s; };
+  function reportSites(actor, permission) {
+    const scope = scopeOf(actor, permission, 's', 'org_project_id', 'id');
+    return db.prepare(`SELECT s.id, s.code, s.name FROM org_sites s WHERE ${scope} AND s.deleted_at IS NULL ORDER BY s.code, s.id`).all({ c: actor.companyId });
+  }
   const optionsBase = (actor, key) => ({ projects: db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, key, p.id)), sites: db.prepare('SELECT id, code, name, org_project_id AS projectId FROM org_sites WHERE company_id = ? AND deleted_at IS NULL ORDER BY code').all(actor.companyId) });
   const guardOf = (actor, id) => db.prepare("SELECT id, worker_code AS code, name, contractor_id AS agencyId FROM lab_workers WHERE id = ? AND company_id = ? AND root_id = id AND deleted_at IS NULL AND status = 'APPROVED' AND worker_status = 'ACTIVE'").get(rid(id), actor.companyId) ?? null;
   const guardByBadge = (actor, badge) => { const wid = labourOf(db)?.byToken(actor.companyId, badge) ?? null; return wid ? guardOf(actor, wid) : null; };
@@ -62,6 +66,7 @@ export function createSecurityService({ db, base, flags }) {
 
   // ---- patrols (FR-04) -----------------------------------------------------------------------------------------------------------------------------------------------------------
   const patrol = {
+    sites: actor => reportSites(actor, 'hse.patrol.view'),
     /** A patrol scan on the phone: the checkpoint by its QR tag, the guard by badge; the distance is worked out when both have a position. */
     scan(actor, b) {
       gate(actor, 'hse.patrol.scan', 'scan patrol checkpoints'); const cp = db.prepare("SELECT * FROM scy_checkpoints WHERE qr_token = ? AND company_id = ? AND cp_status = 'ACTIVE' AND deleted_at IS NULL").get(b.token, actor.companyId); if (!cp) fail([{ field: 'token', message: 'Not a checkpoint of this company' }]); if (!may(actor, 'hse.patrol.scan', null, cp.org_site_id)) throw forbidden('You may not scan checkpoints of this site (permission hse.patrol.scan).');
@@ -109,6 +114,7 @@ export function createSecurityService({ db, base, flags }) {
   const coverage = (r) => { const list = json(r.assignments_json, []); const posts = db.prepare("SELECT id, code, name, required_guards FROM scy_posts WHERE org_site_id = ? AND post_status = 'ACTIVE' AND deleted_at IS NULL").all(r.org_site_id); const [y, m] = r.period.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).getUTCDate(); const gaps = []; for (let d = 1; d <= last; d += 1) { const date = `${r.period}-${String(d).padStart(2, '0')}`; for (const po of posts) for (const sh of ['DAY', 'NIGHT']) { const n = list.filter((a) => a.date === date && a.postId === po.id && a.shift === sh).length; if (n < po.required_guards) gaps.push({ date, postId: po.id, post: po.code, shift: sh, missing: po.required_guards - n }); } } return gaps; };
   const rosView = (actor, r, detail = false) => { const list = json(r.assignments_json, []); const o = { id: r.id, docNo: r.doc_no, projectId: r.org_project_id, siteId: r.org_site_id, period: r.period, assignmentCount: list.length, relievers: list.filter((a) => a.reliever).length, status: r.status, statusLabel: STATUS[r.status], version: r.version, requestedBy: r.requested_by, can: rFlow.can(actor, r) }; if (detail) { const gaps = coverage(r); Object.assign(o, rFlow.approveInfo(actor, r), { assignments: list.map((a) => ({ ...a, guard: db.prepare('SELECT name, worker_code AS code FROM lab_workers WHERE id = ?').get(a.guardId) })), gaps: gaps.slice(0, 200), gapCount: gaps.length, problems: ['DRAFT', 'RETURNED'].includes(r.status) ? rosterProblems(r) : [], cancelReason: r.cancel_reason }); } return o; };
   const rosters = {
+    sites: actor => reportSites(actor, 'hse.roster.view'),
     ...rFlow,
     list(actor, query) { return runList(db, rosterList, parseListRequest(rosterList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'hse.roster.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => rosView(actor, r) }); },
     get: (actor, id) => rosView(actor, rFlow.row(actor, id), true),

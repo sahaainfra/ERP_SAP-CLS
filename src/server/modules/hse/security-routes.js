@@ -13,8 +13,10 @@ export function securityRoutes(r, svc, { ok, pid, file, idempotent, idempotentRe
   r.get('/checkpoints', (req, res) => ok(res, posts.checkpoints(req.actor, v.parseSiteQ(q(req)).siteId)));
   r.post('/checkpoints', idempotentRequired, (req, res) => ok(res, posts.addCheckpoint(req.actor, v.parseCheckpointCreate(req.body)), 201));
   r.post('/patrol/scan', idempotentRequired, (req, res) => ok(res, patrol.scan(req.actor, v.parseScan(req.body)), 201));
+  r.get('/patrol/compliance/sites', (req, res) => ok(res, patrol.sites(req.actor)));
   r.get('/patrol/compliance', (req, res) => ok(res, patrol.compliance(req.actor, v.parsePatrolQ(q(req)))));
   r.get('/rosters/options', (req, res) => ok(res, rosters.options(req.actor)));
+  r.get('/rosters/board/sites', (req, res) => ok(res, rosters.sites(req.actor)));
   r.get('/rosters/board', (req, res) => ok(res, rosters.board(req.actor, v.parseRosterQ(q(req)))));
   r.get('/rosters', (req, res) => res.json(rosters.list(req.actor, q(req))));
   r.post('/rosters', idempotentRequired, (req, res) => ok(res, rosters.create(req.actor, v.parseRosterCreate(req.body)), 201));

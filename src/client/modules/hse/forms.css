@@ -44,3 +44,6 @@
 :is([data-testid="hse-visitors"], [data-testid="hse-visitor-object"], [data-testid="hse-patrol-scan"]) a:not(.lr-card-link) { display: inline-flex; align-items: center; }
 [data-testid="hse-visitors"] .lr-menu[open] { flex-basis: 100%; }
 [data-testid="hse-visitors"] .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
+
+:is([data-testid="hse-patrol-compliance"], [data-testid="hse-roster-board"], [data-testid="hse-roster-object"]) :is(a, button, summary, select, input:not([type="checkbox"])) { min-block-size: var(--erp-target-min); }
+:is([data-testid="hse-patrol-compliance"], [data-testid="hse-roster-board"], [data-testid="hse-roster-object"]) a:not(.lr-card-link) { display: inline-flex; align-items: center; }

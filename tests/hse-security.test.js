@@ -22,6 +22,13 @@ test('FR-01 FR-04 posts and checkpoints; a patrol scan by badge and QR tag; the 
   } finally { r.d.exec('DROP TRIGGER fail_scan_event'); }
   const near = await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge, lat: 19.07601, lng: 72.87771 }); assert.equal(near.status, 201, JSON.stringify(near.json)); assert.deepEqual([near.json.data.offSite, near.json.data.guardCode, near.json.data.distanceM < 50], [false, g.code, true]);
   const far = await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge, lat: 19.08, lng: 72.88 }); assert.equal(far.json.data.offSite, true); assert.equal((await r.call(U.guard, 'POST', '/patrol/scan', { token: 'CP:nothing', badge: g.badge })).status, 400); assert.equal((await r.call(U.guard, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: 'LAB:nobody' })).status, 400); assert.equal((await r.call(U.xsub, 'POST', '/patrol/scan', { token: cp.json.data.token, badge: g.badge })).status, 403);
+  for (const path of ['/patrol/compliance/sites', '/rosters/board/sites']) {
+    const sites = await r.call(U.guard, 'GET', path);
+    assert.equal(sites.status, 200);
+    assert.ok(sites.json.data.some(s => s.id === r.site));
+    assert.ok(!(await r.call(U.hseoX, 'GET', path)).json.data.some(s => s.id === r.site));
+    assert.equal((await r.call(U.xsub, 'GET', path)).status, 403);
+  }
   const rep = (await r.call(U.secsup, 'GET', `/patrol/compliance?siteId=${r.site}&from=${plusDay(-1)}&to=${plusDay(-1)}`)).json.data.rows[0]; assert.deepEqual([rep.expected, rep.scanned, rep.missed, rep.compliancePct], [24, 0, 24, 0], 'yesterday: 24 hourly slots, none scanned');
   const td = (await r.call(U.secsup, 'GET', `/patrol/compliance?siteId=${r.site}`)).json.data; assert.equal(td.rows[0].scanned, 2); assert.equal((await r.call(U.pm, 'GET', `/patrol/compliance?siteId=${r.site}`)).status, 200); assert.equal((await r.call(U.hseoX, 'GET', `/patrol/compliance?siteId=${r.site}`)).status, 404); await r.drain(); assert.equal(r.events('hse.patrol.scanned').length, 2);
 });

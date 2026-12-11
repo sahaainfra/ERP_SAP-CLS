@@ -1,0 +1,101 @@
+import { test, expect } from '@playwright/test';
+import { api, company, db, fill, noOverflow, open, world } from './hse-helpers.js';
+import { menu } from './shell-helpers.js';
+import { readFile } from 'node:fs/promises';
+import { evidence } from './output.js';
+
+test('Patrol compliance and guard board show the selected site and date', async ({ browser, request }, info) => {
+  test.setTimeout(120_000);
+  const c = await company(request, 'B574' + info.project.name[0].toUpperCase());
+  const s = world(c, 'boards', [['ss', 'SECSUP'], ['sm', 'SECMGR'], ['he', 'HSEE'], ['g', 'GUARD'], ['cs', 'CSUP']]);
+  const post = await api(request, c, 'SECMGR', s.u('sm'), 'post', '/hse/security-posts',
+    { projectId: s.A, siteId: s.site, code: 'MAIN', name: 'Main gate', requiredGuards: 1 });
+  await api(request, c, 'SECSUP', s.u('ss'), 'post', '/hse/checkpoints',
+    { siteId: s.site, postId: post.id, code: 'CP01', name: 'North fence', intervalMin: 60, activeFrom: '08:00', activeTo: '12:00' });
+  const d = db();
+  try {
+    fill(d, 'scy_rosters', { company_id: c, org_project_id: s.A, org_site_id: s.site, period: '2026-10', doc_no: 'ROS-BOARD-01', status: 'APPROVED', assignments_json: '[]' });
+  } finally { d.close(); }
+  const { page } = await open(browser, info, c, 'SECSUP', s.u('ss'), '/hse/patrol-compliance');
+  await page.getByTestId('hse-pc-site').selectOption(String(s.site));
+  const dates = page.locator('input[type=date]');
+  await dates.nth(0).fill('2026-10-01');
+  await dates.nth(1).fill('2026-10-01');
+  await expect(page.getByTestId('hse-pc-row')).toHaveCount(1);
+  await expect(page.getByTestId('hse-pc-row').getByRole('cell')).toHaveText(['North fence', '01 Oct 2026', '4', '0', '4', '0']);
+  await dates.nth(1).focus();
+  await expect(dates.nth(1)).toBeFocused();
+  expect((await dates.nth(1).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await noOverflow(page);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p574/' + info.project.name + '.png'), fullPage: true });
+  await dates.nth(1).fill('2026-09-30');
+  await expect(page.getByRole('alert')).toContainText('62 days');
+  await expect(page.getByTestId('hse-pc-row')).toHaveCount(0);
+  await dates.nth(1).fill('2026-12-02');
+  await expect(page.getByRole('alert')).toContainText('62 days');
+  const report = '**/patrol/compliance?*';
+  await page.route(report, route => route.fulfill({ status: 503, body: '{}' }));
+  await dates.nth(1).fill('2026-10-02');
+  const error = page.getByTestId('error-state');
+  await expect(error).toBeVisible();
+  await expect(dates.nth(0)).toHaveValue('2026-10-01');
+  await page.unroute(report);
+  await error.getByRole('button').click();
+  await expect(page.getByTestId('hse-pc-row')).toHaveCount(2);
+  await page.goto('/hse/rosters');
+  await page.getByTestId('hse-rb-site').selectOption(String(s.site));
+  await dates.fill('2026-10-01');
+  await expect(page.getByTestId('hse-rb-table').locator('caption')).toContainText(/approved/i);
+  await expect(page.getByTestId('hse-rb-row')).toContainText('Main gate');
+  await expect(page.getByRole('link', { name: 'ROS-BOARD-01' }).first()).toBeVisible();
+  await noOverflow(page);
+  await page.screenshot({ path: evidence('docs/erp/screenshots/p575/' + info.project.name + '.png'), fullPage: true });
+  const newRoster = page.getByTestId('hse-roster-new');
+  await newRoster.focus();
+  await expect(newRoster).toBeFocused();
+  expect((await newRoster.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const search = page.getByRole('searchbox', { name: /Search Guard Roster/i });
+  await search.fill('BOARD-01');
+  await expect(page).toHaveURL(/BOARD-01/);
+  await page.getByRole('link', { name: 'ROS-BOARD-01' }).first().click();
+  const print = page.getByTestId('hse-print');
+  const [pdf] = await Promise.all([page.waitForEvent('download'), print.click()]);
+  expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
+  await page.goBack();
+  await expect(search).toHaveValue('BOARD-01');
+  await expect(page.getByTestId('hse-rb-site')).toHaveValue(String(s.site));
+  await expect(dates).toHaveValue('2026-10-01');
+  const empty = world(c, 'vacant', []);
+  const guard = (await open(browser, info, c, 'GUARD', s.u('g'), '/hse/rosters')).page;
+  await expect(guard.getByTestId('hse-roster-new')).toHaveCount(0);
+  await guard.getByTestId('hse-rb-site').selectOption(String(s.site));
+  await expect(guard.getByTestId('hse-rb-row')).toHaveCount(1);
+  const board = '**/rosters/board?*';
+  await guard.route(board, route => route.fulfill({ status: 503, body: '{}' }));
+  await guard.getByTestId('hse-rb-site').selectOption(String(empty.site));
+  const boardError = guard.getByTestId('error-state');
+  await expect(boardError).toBeVisible();
+  await guard.unroute(board);
+  await boardError.getByRole('button').click();
+  await expect(guard.getByRole('heading', { name: /no.*post/i })).toBeVisible();
+  await expect((await menu(guard)).locator('a[href="/hse/rosters"]')).toHaveCount(1);
+  const he = (await open(browser, info, c, 'HSEE', s.u('he'), '/hse/patrol-compliance')).page;
+  await he.getByTestId('hse-pc-site').selectOption(String(s.site));
+  await expect(he.getByTestId('hse-pc-table')).toBeVisible();
+  await he.getByTestId('hse-pc-site').selectOption(String(empty.site));
+  await expect(he.getByText('No active checkpoints at this site.')).toBeVisible();
+  await expect((await menu(he)).locator('a[href="/hse/patrol-compliance"]')).toHaveCount(1);
+  await he.goto('/hse/rosters');
+  await expect(he.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(he)).locator('a[href="/hse/rosters"]')).toHaveCount(0);
+  const denied = (await open(browser, info, c, 'CSUP', s.u('cs'), '/hse/patrol-compliance')).page;
+  await expect(denied.getByTestId('no-permission')).toBeVisible();
+  await expect((await menu(denied)).locator('a[href="/hse/patrol-compliance"]')).toHaveCount(0);
+  await api(request, c, 'SYSADM', 'admin', 'patch', '/core/feature-flags/ff.hse.p1906',
+    { scope: { level: 'company', companyId: c }, enabled: false, reason: 'Check security rollout' });
+  for (const path of ['/hse/rosters', '/hse/patrol-compliance']) {
+    await guard.goto(path);
+    await expect(guard.getByTestId('flag-off')).toBeVisible();
+    await expect((await menu(guard)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  }
+});

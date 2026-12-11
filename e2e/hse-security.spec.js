@@ -18,7 +18,27 @@ test('Security: visitor gate with host approval, patrol scan, roster board, secu
   await p.goto('/hse/visitor-gate'); await p.getByTestId('hse-vis-badge').fill(badge); await p.getByTestId('hse-vis-in').click(); await expect(p.getByTestId('hse-vis-last')).toContainText('Inside'); await p.getByTestId('hse-vis-badge').fill(badge); await p.getByTestId('hse-vis-out').click(); await expect(p.getByTestId('hse-vis-last')).toContainText('Left');
   await p.goto('/hse/patrol-scan'); await p.getByTestId('hse-pat-badge').fill(g.badge); await p.getByTestId('hse-pat-token').fill(cp.token); await noOverflow(p); await p.getByTestId('hse-pat-go').click(); await expect(p.getByTestId('hse-pat-done-row')).toHaveCount(1); await shot(p, '3-patrol', info);
   const ss = await open(browser, info, c, 'SECSUP', s.u('ss'), '/hse/patrol-compliance'); await ss.page.getByTestId('hse-pc-site').selectOption(String(s.site)); await expect(ss.page.getByTestId('hse-pc-table')).toBeVisible(); await noOverflow(ss.page); await shot(ss.page, '4-compliance', info);
-  await ss.page.goto('/hse/rosters?new=1'); await ss.page.getByTestId('hse-project').selectOption(String(s.A)); await ss.page.getByTestId('hse-site').selectOption(String(s.site)); await ss.page.getByTestId('hse-ros-post').selectOption(String(post.id)); await ss.page.getByTestId('hse-ros-guard').selectOption({ index: 1 }); await ss.page.getByTestId('hse-ros-add').click(); await expect(ss.page.getByTestId('hse-ros-count')).toContainText('1 assignment'); await ss.page.getByTestId('hse-ros-save').click(); await expect(ss.page.getByTestId('hse-roster-object')).toHaveAttribute('data-status', 'DRAFT'); await ss.page.getByTestId('hse-submit').click(); await expect(ss.page.getByTestId('hse-roster-object')).toHaveAttribute('data-status', 'SUBMITTED'); const rurl = ss.page.url().replace(/^https?:\/\/[^/]+/, '');
+  await ss.page.goto('/hse/rosters?new=1'); await ss.page.getByTestId('hse-project').selectOption(String(s.A)); await ss.page.getByTestId('hse-site').selectOption(String(s.site)); await ss.page.getByTestId('hse-ros-post').selectOption(String(post.id)); await ss.page.getByTestId('hse-ros-guard').selectOption({ index: 1 }); await ss.page.getByTestId('hse-ros-add').click(); await expect(ss.page.getByTestId('hse-ros-count')).toContainText('1 assignment');
+  const keys = [];
+  await ss.page.route('**/api/v1/hse/rosters', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    keys.push(route.request().headers()['idempotency-key']);
+    const response = await route.fetch();
+    if (keys.length === 1) {
+      expect(response.status()).toBe(201);
+      return route.abort();
+    }
+    return route.fulfill({ response });
+  });
+  await ss.page.getByTestId('hse-ros-save').click();
+  await expect(ss.page.getByTestId('hse-ros-error')).toBeVisible();
+  await expect(ss.page.getByTestId('hse-ros-count')).toContainText('1 assignment');
+  await ss.page.getByTestId('hse-ros-save').click();
+  await expect(ss.page.getByTestId('hse-roster-object')).toHaveAttribute('data-status', 'DRAFT');
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+ await ss.page.getByTestId('hse-submit').click(); await expect(ss.page.getByTestId('hse-roster-object')).toHaveAttribute('data-status', 'SUBMITTED'); const rurl = ss.page.url().replace(/^https?:\/\/[^/]+/, '');
   const sm = await open(browser, info, c, 'SECMGR', s.u('sm'), rurl); await sm.page.getByTestId('hse-approve').click(); await expect(sm.page.getByTestId('hse-roster-object')).toHaveAttribute('data-status', 'APPROVED'); await sm.page.goto('/hse/rosters'); await sm.page.getByTestId('hse-rb-site').selectOption(String(s.site)); await expect(sm.page.getByTestId('hse-rb-row')).toHaveCount(1); await noOverflow(sm.page); await shot(sm.page, '5-roster', info);
   await p.goto('/hse/security-incidents'); await p.getByText('Report a security incident').click(); await p.getByTestId('hse-project').selectOption(String(s.A)); await p.getByTestId('hse-site').selectOption(String(s.site)); await p.getByTestId('hse-si-what').fill('Ten bags of cement missing from the open yard'); await p.getByTestId('hse-si-send').click(); await expect(p.getByTestId('hse-secinc-object')).toHaveAttribute('data-status', 'DRAFT'); await noOverflow(p); await shot(p, '6-incident', info);
   const pm = await open(browser, info, c, 'PM', s.u('pm'), '/hse/security-incidents'); await expect(pm.page.getByTestId('hse-security-incidents')).toBeVisible(); await noOverflow(pm.page);

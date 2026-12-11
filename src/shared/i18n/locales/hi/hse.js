@@ -1,5 +1,7 @@
 // हिन्दी पाठ of the area "hse" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "pat.dateRange": "शुरुआत और समाप्ति की तारीख चुनें। अवधि 1 से 62 दिन होनी चाहिए।",
+  "pat.noCheckpoints": "इस साइट पर कोई सक्रिय चेकपॉइंट नहीं है।",
   "esg.nonNegative": "हर रीडिंग के लिए शून्य या धनात्मक मान दर्ज करें।",
   "cs.asOf": "{date} को इंडक्शन और पीपीई की वैधता",
   "cs.details": "मासिक सुरक्षा आँकड़े",

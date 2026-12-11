@@ -11,7 +11,7 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, hse, qs } from './api.js';
-import { DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
+import { DocBar, HseDownload, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Part 19.06: visitor gate and register, patrol scan and compliance, the guard roster board and roster, security incidents, posts and checkpoints with the shift handover log.
@@ -137,28 +137,71 @@ export function PatrolScanPage() {
     </section>
   );
 }
+function useReportSites(report) {
+  return useQuery({ queryKey: ['hse', report, 'sites'], queryFn: () => hse.get(`/${report}/sites`), retry: false });
+}
 export function PatrolCompliancePage() {
   const t = useT('hse'); usePageTitle(t('pat.compliance')); const [siteId, setSiteId] = useState(''); const [from, setFrom] = useState(today()); const [to, setTo] = useState(today());
-  const oq = useQuery({ queryKey: ['hse', 'site-options'], queryFn: () => hse.get('/rosters/options').catch(() => hse.get('/plans/options')), retry: false }); const q = useQuery({ queryKey: ['hse', 'patrol-compliance', siteId, from, to], queryFn: () => hse.get(`/patrol/compliance${qs({ siteId, from, to })}`), enabled: Boolean(siteId), retry: false });
+  const validRange = from && to && from <= to && Date.parse(to) - Date.parse(from) < 62 * 86_400_000;
+  const oq = useReportSites('patrol/compliance');
+  const q = useQuery({ queryKey: ['hse', 'patrol-compliance', siteId, from, to],
+    queryFn: () => hse.get(`/patrol/compliance${qs({ siteId, from, to })}`), enabled: Boolean(siteId && validRange), retry: false });
   return (
     <section aria-labelledby="pc-h" data-testid="hse-patrol-compliance"><PageHeader id="pc-h" title={t('pat.compliance')} subtitle={t('pat.compIntro')} />
-      <div className="form-grid no-print"><Field label={t('site')} name="siteId" error={null}><select value={siteId} onChange={(e) => setSiteId(e.target.value)} style={big} data-testid="hse-pc-site"><option value="">—</option>{(oq.data?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field><Field label={t('cmp.from')} name="from" error={null}><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={big} /></Field><Field label={t('cmp.to')} name="to" error={null}><input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={big} /></Field></div>
-      {!siteId ? <div className="empty-state"><h2>{t('pat.chooseSite')}</h2></div> : q.isPending ? <Skeleton label={t('pat.compliance')} rows={3} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
+      <div className="form-grid no-print">
+        <Field label={t('site')} name="siteId" error={null}>
+          <select value={siteId} onChange={e => setSiteId(e.target.value)} style={big} data-testid="hse-pc-site">
+            <option value="">—</option>
+            {(oq.data ?? []).map(s => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}
+          </select>
+        </Field>
+        <Field label={t('cmp.from')} name="from" error={null}>
+          <input id="pc-from" type="date" value={from} aria-invalid={!from} aria-describedby={!from ? 'pc-range-error' : undefined}
+            onChange={e => setFrom(e.target.value)} style={big} />
+        </Field>
+        <Field label={t('cmp.to')} name="to" error={null}>
+          <input id="pc-to" type="date" min={from || undefined} value={to} aria-invalid={Boolean(from && !validRange)}
+            aria-describedby={from && !validRange ? 'pc-range-error' : undefined} onChange={e => setTo(e.target.value)} style={big} />
+        </Field>
+      </div>
+      {oq.isError ? <ErrorState error={oq.error} onRetry={oq.refetch} />
+        : oq.isPending ? <Skeleton label={t('site')} rows={1} />
+        : !validRange ? <p role="alert" id="pc-range-error"><a href={from ? '#pc-to' : '#pc-from'}>{t('pat.dateRange')}</a></p> : !siteId ? <div className="empty-state"><h2>{t('pat.chooseSite')}</h2></div> : q.isPending ? <Skeleton label={t('pat.compliance')} rows={3} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <><p data-testid="hse-pc-total">{t('pat.total', { exp: q.data.expected, got: q.data.scanned, miss: q.data.missed, pct: q.data.compliancePct ?? '—' })}</p>
-          <div className="table-scroll"><table className="data-table" data-testid="hse-pc-table"><thead><tr><th>{t('pat.checkpoint')}</th><th>{t('esg.date')}</th><th>{t('pat.expected')}</th><th>{t('pat.scanned')}</th><th>{t('pat.missed')}</th><th>%</th></tr></thead><tbody>{q.data.rows.map((r, i) => <tr key={i} data-testid="hse-pc-row"><td>{r.name}</td><td>{fmtDate(r.date)}</td><td>{r.expected}</td><td>{r.scanned}</td><td>{r.missed > 0 ? <StatusBadge status="REJECTED" label={String(r.missed)} /> : 0}</td><td>{r.compliancePct ?? '—'}</td></tr>)}</tbody></table></div></>)}
+          {q.data.rows.length === 0 ? <p>{t('pat.noCheckpoints')}</p> : <div className="table-scroll" role="region" tabIndex={0} aria-label={t('pat.compliance')}><table className="data-table" data-testid="hse-pc-table"><thead><tr><th>{t('pat.checkpoint')}</th><th>{t('esg.date')}</th><th>{t('pat.expected')}</th><th>{t('pat.scanned')}</th><th>{t('pat.missed')}</th><th>%</th></tr></thead><tbody>{q.data.rows.map((r, i) => <tr key={i} data-testid="hse-pc-row"><td data-label={t('pat.checkpoint')}>{r.name}</td><td data-label={t('esg.date')}>{fmtDate(r.date)}</td><td data-label={t('pat.expected')}>{r.expected}</td><td data-label={t('pat.scanned')}>{r.scanned}</td><td data-label={t('pat.missed')}>{r.missed > 0 ? <StatusBadge status="REJECTED" label={String(r.missed)} /> : 0}</td><td data-label="%">{r.compliancePct ?? '—'}</td></tr>)}</tbody></table></div>}</>)}
     </section>
   );
 }
 export function RosterBoardPage() {
-  const t = useT('hse'); usePageTitle(t('ros.title')); const session = useSession(); const sp = useSearch(); const id = Number(sp.get('id')) || null; const [siteId, setSiteId] = useState(''); const [date, setDate] = useState(today());
-  const oq = useQuery({ queryKey: ['hse', 'site-options'], queryFn: () => hse.get('/rosters/options').catch(() => hse.get('/plans/options')), retry: false }); const q = useQuery({ queryKey: ['hse', 'roster-board', siteId, date], queryFn: () => hse.get(`/rosters/board${qs({ siteId, date })}`), enabled: Boolean(siteId) && !id, retry: false });
-  if (id) return <section aria-labelledby="rp-h"><Roster id={id} /></section>; if (sp.get('new')) return <RosterNew />;
+  const t = useT('hse'); usePageTitle(t('ros.title')); const session = useSession(); const sp = useSearch(); const id = Number(sp.get('id')) || null;
+  if (id) return <section aria-labelledby="rp-h"><Roster id={id} /></section>;
+  if (sp.get('new')) return <RosterNew />;
+  return <RosterBoard session={session.data} />;
+}
+function RosterBoard({ session }) {
+  const t = useT('hse');
+  const [siteId, setSiteId] = useState(() => new URLSearchParams(location.search).get('boardSite') ?? '');
+  const [date, setDate] = useState(() => new URLSearchParams(location.search).get('boardDate') ?? today());
+  function setFilter(key, value, setter) {
+    const url = new URL(location.href);
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    history.replaceState(history.state, '', url);
+    setter(value);
+  }
+  const oq = useReportSites('rosters/board');
+  const q = useQuery({ queryKey: ['hse', 'roster-board', siteId, date],
+    queryFn: () => hse.get(`/rosters/board${qs({ siteId, date })}`), enabled: Boolean(siteId && date), retry: false });
   return (
     <section aria-labelledby="rb-h" data-testid="hse-roster-board"><PageHeader id="rb-h" title={t('ros.title')} subtitle={t('ros.intro')} />
-      <div className="form-grid no-print"><Field label={t('site')} name="siteId" error={null}><select value={siteId} onChange={(e) => setSiteId(e.target.value)} style={big} data-testid="hse-rb-site"><option value="">—</option>{(oq.data?.sites ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field><Field label={t('esg.date')} name="date" error={null}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={big} /></Field></div>
-      {q.data && (q.data.posts.length === 0 ? <div className="empty-state"><h2>{t('ros.noPosts')}</h2></div> : <div className="table-scroll"><table className="data-table" data-testid="hse-rb-table"><caption>{q.data.approved ? t('ros.approved') : t('ros.noRoster')}</caption><thead><tr><th>{t('ros.post')}</th><th>{t('ros.day')}</th><th>{t('ros.night')}</th></tr></thead><tbody>{q.data.posts.map((p) => <tr key={p.postId} data-testid="hse-rb-row"><td>{p.code} {p.name} ({p.required})</td>{p.shifts.map((s) => <td key={s.shift}>{s.guards.map((g) => <div key={g.guardId}>{g.name}{g.reliever ? ` (${t('ros.reliever')})` : ''} <StatusBadge status={g.present ? 'APPROVED' : 'REJECTED'} label={g.present ? t('ros.present') : t('ros.absent')} /></div>)}{s.gap > 0 && <StatusBadge status="REJECTED" label={t('ros.gap', { n: s.gap })} />}</td>)}</tr>)}</tbody></table></div>)}
-      <div className="actions-row no-print"><Link to="/hse/rosters?new=1" data-testid="hse-roster-new">{t('ros.new')}</Link></div>
-      <ListReport listCode="hse.rosters" endpoint="/hse/rosters" exportEndpoint="/ui/lists/hse.rosters/export" title={t('ros.title')} session={session.data} rowHref={(r) => `/hse/rosters?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/rosters?id=${r.id}`)} cardFields={['docNo', 'site', 'period', 'status']} statusKey="status" empty={{ title: t('ros.emptyTitle'), text: t('ros.emptyBody') }} />
+      <div className="form-grid no-print"><Field label={t('site')} name="siteId" error={null}><select value={siteId} onChange={(e) => setFilter('boardSite', e.target.value, setSiteId)} style={big} data-testid="hse-rb-site"><option value="">—</option>{(oq.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field><Field label={t('esg.date')} name="date" error={null}><input type="date" value={date} onChange={(e) => setFilter('boardDate', e.target.value, setDate)} style={big} /></Field></div>
+      {oq.isError && <ErrorState error={oq.error} onRetry={oq.refetch} />}
+      {oq.isPending && <Skeleton label={t('site')} rows={1} />}
+      {siteId && date && q.isPending && <Skeleton label={t('ros.title')} rows={2} />}
+      {q.isError && <ErrorState error={q.error} onRetry={q.refetch} />}
+      {q.data && (q.data.posts.length === 0 ? <div className="empty-state"><h2>{t('ros.noPosts')}</h2></div> : <div className="table-scroll" role="region" tabIndex={0} aria-label={t('ros.title')}><table className="data-table" data-testid="hse-rb-table"><caption>{q.data.approved ? t('ros.approved') : t('ros.noRoster')}</caption><thead><tr><th>{t('ros.post')}</th><th>{t('ros.day')}</th><th>{t('ros.night')}</th></tr></thead><tbody>{q.data.posts.map((p) => <tr key={p.postId} data-testid="hse-rb-row"><td data-label={t('ros.post')}>{p.code} {p.name} ({p.required})</td>{p.shifts.map((s) => <td key={s.shift} data-label={t(s.shift === 'DAY' ? 'ros.day' : 'ros.night')}>{s.guards.map((g) => <div key={g.guardId}>{g.name}{g.reliever ? ` (${t('ros.reliever')})` : ''} <StatusBadge status={g.present ? 'APPROVED' : 'REJECTED'} label={g.present ? t('ros.present') : t('ros.absent')} /></div>)}{s.gap > 0 && <StatusBadge status="REJECTED" label={t('ros.gap', { n: s.gap })} />}</td>)}</tr>)}</tbody></table></div>)}
+      {session?.permissions.includes('hse.roster.create') && <div className="actions-row no-print"><Link className="btn" style={big} to="/hse/rosters?new=1" data-testid="hse-roster-new">{t('ros.new')}</Link></div>}
+      <ListReport address clampPage exportPermission="hse.roster.export" listCode="hse.rosters" endpoint="/hse/rosters" exportEndpoint="/ui/lists/hse.rosters/export" title={t('ros.title')} session={session} rowHref={(r) => `/hse/rosters?id=${r.id}`} onOpen={(r) => navigateTo(`/hse/rosters?id=${r.id}`)} cardFields={['docNo', 'site', 'period', 'status']} statusKey="status" empty={{ title: t('ros.emptyTitle'), text: t('ros.emptyBody') }} />
     </section>
   );
 }
@@ -168,14 +211,15 @@ function Roster({ id }) {
     <div data-testid="hse-roster-object" data-status={x.status}><PageHeader id="rp-h" title={<>{x.docNo} <Status x={x} /></>} meta={<><Link to="/hse/rosters">{t('ros.title')}</Link> · {x.period} · {t('ros.assignments', { n: x.assignmentCount, r: x.relievers })} · {t('ros.gaps', { n: x.gapCount })}</>} />
       {x.problems?.length > 0 && <div className="mdm-panel" data-testid="hse-roster-problems"><h2>{t('pm.before')}</h2><ul>{x.problems.map((p, i) => <li key={i}>{p.message}</li>)}</ul></div>}
       <div className="table-scroll"><table className="data-table"><thead><tr><th>{t('esg.date')}</th><th>{t('ros.post')}</th><th>{t('ros.shift')}</th><th>{t('ros.guard')}</th></tr></thead><tbody>{x.assignments.slice(0, 200).map((a, i) => <tr key={i}><td>{fmtDate(a.date)}</td><td>{a.postId}</td><td>{t(`ros.${a.shift === 'DAY' ? 'day' : 'night'}`)}</td><td>{a.guard?.name}{a.reliever ? ` (${t('ros.reliever')})` : ''}</td></tr>)}</tbody></table></div>
-      <DocBar kind="/rosters" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/rosters" x={x} printAction={<HseDownload label={t('print')} getPath={() => `/rosters/${x.id}/print`} filename={`${x.docNo}.pdf`} testId="hse-print" />} />
     </div>
   );
 }
 function RosterNew() {
   const t = useT('hse'); usePageTitle(t('ros.new')); const { error, run, busy } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [period, setPeriod] = useState(today().slice(0, 7)); const [list, setList] = useState([]); const [f, setF] = useState({ postId: '', guardId: '', shift: 'DAY', from: today(), to: today(), reliever: false });
+  const create = useRetryablePost();
   const oq = useQuery({ queryKey: ['hse', 'roster-options'], queryFn: () => hse.get('/rosters/options'), retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('ros.new')} permission="hse.roster.create" />; if (oq.isPending) return <Skeleton label={t('ros.new')} rows={3} />; const o = oq.data;
+  if (oq.error?.status === 403) return <NoPermission what={t('ros.new')} permission="hse.roster.create" />; if (oq.isPending) return <Skeleton label={t('ros.new')} rows={3} />; if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />; const o = oq.data;
   const add = () => { const out = []; for (let d = f.from; d <= f.to && out.length < 62; d = new Date(Date.parse(`${d}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)) out.push({ date: d, postId: Number(f.postId), shift: f.shift, guardId: Number(f.guardId), reliever: f.reliever }); setList((l) => [...l, ...out]); };
   return (
     <section aria-labelledby="rn-h" data-testid="hse-roster-new-form"><PageHeader id="rn-h" title={t('ros.new')} meta={<Link to="/hse/rosters">{t('ros.title')}</Link>} /><ErrorLine error={error} id="hse-ros-error" />
@@ -185,7 +229,7 @@ function RosterNew() {
         <Field label={t('ros.shift')} name="shift" error={error}><select value={f.shift} onChange={(e) => setF({ ...f, shift: e.target.value })} style={big}><option value="DAY">{t('ros.day')}</option><option value="NIGHT">{t('ros.night')}</option></select></Field>
         <Field label={t('cmp.from')} name="from" error={error}><input type="date" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} style={big} /></Field><Field label={t('cmp.to')} name="to" error={error}><input type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} style={big} /></Field></div>
         <label style={{ display: 'block', minHeight: 'var(--erp-target-min)' }}><input type="checkbox" checked={f.reliever} onChange={(e) => setF({ ...f, reliever: e.target.checked })} /> {t('ros.reliever')}</label>
-        <div className="actions-row"><button type="button" className="btn" style={big} disabled={!f.postId || !f.guardId || f.to < f.from} onClick={add} data-testid="hse-ros-add">{t('ros.addDays')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || list.length === 0} onClick={async () => { const r = await run(() => hse.make('/rosters', { projectId: Number(v.projectId), siteId: Number(v.siteId), period, assignments: list })); if (r) navigateTo(`/hse/rosters?id=${r.id}`); }} data-testid="hse-ros-save">{t('save')}</button></div>
+        <div className="actions-row"><button type="button" className="btn" style={big} disabled={!f.postId || !f.guardId || !f.from || !f.to || f.to < f.from} onClick={add} data-testid="hse-ros-add">{t('ros.addDays')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || list.length === 0} onClick={async () => { const r = await run(() => create('/rosters', { projectId: Number(v.projectId), siteId: Number(v.siteId), period, assignments: list })); if (r) navigateTo(`/hse/rosters?id=${r.id}`); }} data-testid="hse-ros-save">{t('save')}</button></div>
         <p data-testid="hse-ros-count">{t('ros.pending', { n: list.length })}</p></div>
     </section>
   );
