@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useRetryablePost } from './useRetryablePost.js';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -59,18 +60,8 @@ export function EsgDashboardPage() {
     </section>
   );
 }
-function useRegisterCreate() {
-  const pending = useRef(null);
-  return async (path, body) => {
-    const signature = JSON.stringify([path, body]);
-    if (pending.current?.signature !== signature) pending.current = { signature, key: crypto.randomUUID() };
-    const result = await hse.make(path, body, pending.current.key);
-    pending.current = null;
-    return result;
-  };
-}
 export function EsgEntryPage() {
-  const create = useRegisterCreate();
+  const create = useRetryablePost();
   const t = useT('hse'); usePageTitle(t('esg.entry')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [date, setDate] = useState(today()); const [vals, setVals] = useState({});
   const oq = useQuery({ queryKey: ['hse', 'esg-options'], queryFn: () => hse.get('/esg/readings/options'), retry: false });
   if (oq.error?.status === 403) return <NoPermission what={t('esg.entry')} permission="hse.esg.record" />; if (oq.isPending) return <Skeleton label={t('esg.entry')} rows={4} />; if (oq.isError) return <ErrorState error={oq.error} onRetry={oq.refetch} />; const o = oq.data; const filled = Object.entries(vals).filter(([, x]) => x !== '');
@@ -87,7 +78,7 @@ export function EsgEntryPage() {
   );
 }
 export function WastePage() {
-  const create = useRegisterCreate();
+  const create = useRetryablePost();
   const t = useT('hse'); usePageTitle(t('esg.waste')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ wasteDate: today(), category: 'CONCRETE', qtyKg: '', disposalMethod: 'RECYCLED', vendorId: '', manifestNo: '' });
   const canRecord = session.data?.permissions.includes('hse.esg.record');
   const oq = useQuery({ enabled: Boolean(canRecord), queryKey: ['hse', 'waste-options'], queryFn: () => hse.get('/esg/waste/options'), retry: false });
@@ -155,7 +146,7 @@ export function CarbonPage() {
 }
 export function ConsentsPage() {
   const t = useT('hse'); usePageTitle(t('esg.consents')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ permitType: 'CTE', permitNo: '', authority: '', validFrom: today(), validUntil: '' });
-  const create = useRegisterCreate();
+  const create = useRetryablePost();
   const canRecord = session.data?.permissions.includes('hse.esg.record');
   const datesReversed = f.validFrom && f.validUntil && f.validUntil < f.validFrom;
   const oq = useQuery({ enabled: Boolean(canRecord), queryKey: ['hse', 'esg-options'], queryFn: () => hse.get('/esg/readings/options'), retry: false });
@@ -179,7 +170,7 @@ const factorRows = result => ({
 
 export function FactorsPage() {
   const t = useT('hse'); usePageTitle(t('esg.factors')); const session = useSession(); const { error, run, busy, note } = useRunner(); const [f, setF] = useState({ metric: 'ELECTRICITY', scope: 2, factor: '', unit: '', source: '', effectiveFrom: today() });
-  const submit = useRegisterCreate();
+  const submit = useRetryablePost();
   const common = useT('common');
   const canCreate = session.data?.permissions.includes('hse.esg.configure_factors');
   const canApprove = session.data?.permissions.includes('hse.esg.approve');

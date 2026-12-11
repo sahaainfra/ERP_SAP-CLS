@@ -1,3 +1,5 @@
+import './forms.css';
+import { useRetryablePost } from './useRetryablePost.js';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -15,21 +17,44 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10); const stamp = (s) => (s ? s.replace('T', ' ').slice(0, 16) : '—'); const VT = { AWAITING_HOST: 'IN_REVIEW', APPROVED: 'APPROVED', DECLINED: 'REJECTED', CHECKED_IN: 'APPROVED', CHECKED_OUT: 'DRAFT', CANCELLED: 'CANCELLED', NO_SHOW: 'CANCELLED' };
 export function VisitorGatePage() {
   const t = useT('hse'); usePageTitle(t('vis.gate')); const { error, run, busy, note } = useRunner(); const [badge, setBadge] = useState(''); const [briefed, setBriefed] = useState(false); const [v, setV] = useState({ projectId: '', siteId: '' }); const [f, setF] = useState({ name: '', phone: '', organisation: '', idRef: '', hostUser: '', purpose: '', vehicleNo: '' }); const [last, setLast] = useState(null);
-  const oq = useQuery({ queryKey: ['hse', 'visitor-options'], queryFn: () => hse.get('/visitors/options'), retry: false });
-  if (oq.error?.status === 403) return <NoPermission what={t('vis.gate')} permission="hse.visitor.create" />; if (oq.isPending) return <Skeleton label={t('vis.gate')} rows={3} />; const o = oq.data;
-  const gateCall = (path, msg) => async () => { const r = await run(() => hse.post(`/visitors/${path}`, { badge, safetyBriefed: briefed }), msg); if (r) { setLast(r); setBadge(''); setBriefed(false); } };
+  const common = useT('common');
+  const session = useSession();
+  const canRegister = session.data?.permissions.includes('hse.visitor.create');
+  const canView = session.data?.permissions.includes('hse.visitor.view');
+  const register = useRetryablePost();
+  const checkIn = useRetryablePost();
+  const checkOut = useRetryablePost();
+  const oq = useQuery({ queryKey: ['hse', 'visitor-options'], queryFn: () => hse.get('/visitors/options'), enabled: Boolean(canRegister), retry: false });
+  const o = oq.data;
+  const gateCall = (path, msg) => async () => {
+    const submit = path === 'check-in' ? checkIn : checkOut;
+    const r = await run(() => submit(`/visitors/${path}`, { badge, safetyBriefed: briefed }), msg);
+    if (r) { setLast(r); setBadge(''); setBriefed(false); }
+  };
+  const save = async (event) => {
+    event.preventDefault();
+    const r = await run(() => register('/visitors', {
+      projectId: Number(v.projectId), siteId: Number(v.siteId), name: f.name,
+      phone: f.phone || null, organisation: f.organisation || null, idType: f.idRef ? 'ID' : null,
+      idRef: f.idRef || null, hostUser: f.hostUser, purpose: f.purpose, vehicleNo: f.vehicleNo || null,
+    }), t('vis.registered'));
+    if (r) { setLast(r); setF({ ...f, name: '', idRef: '', purpose: '' }); }
+  };
   return (
-    <section aria-labelledby="vg-h" data-testid="hse-visitor-gate"><PageHeader id="vg-h" title={t('vis.gate')} subtitle={<><Link to="/hse/visitors">{t('vis.title')}</Link> · {t('vis.gateHint')}</>} /><ErrorLine error={error} id="hse-vis-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-vis-note">{note}</p>}
-      <div className="mdm-panel" data-testid="hse-vis-scan"><h2>{t('vis.scanTitle')}</h2><Field label={t('vis.badge')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('securityPages.vis')} autoComplete="off" style={big} data-testid="hse-vis-badge" /></Field>
-        <label style={{ display: 'block', minHeight: 'var(--erp-target-min)' }}><input type="checkbox" checked={briefed} onChange={(e) => setBriefed(e.target.checked)} data-testid="hse-vis-briefed" /> {t('vis.briefed')}</label>
+    <section aria-labelledby="vg-h" data-testid="hse-visitor-gate"><PageHeader id="vg-h" title={t('vis.gate')} subtitle={<>{canView && <><Link to="/hse/visitors">{t('vis.title')}</Link> · </>}{t('vis.gateHint')}</>} /><ErrorLine error={error} id="hse-vis-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-vis-note">{note}</p>}
+      <div className="mdm-panel" data-testid="hse-vis-scan"><h2>{t('vis.scanTitle')}</h2><Field label={t('vis.badge')} name="badge" error={error}><input readOnly={busy} value={badge} onChange={(e) => setBadge(e.target.value)} placeholder={t('securityPages.vis')} autoComplete="off" style={big} data-testid="hse-vis-badge" /></Field>
+        <label className="visitor-briefing"><input type="checkbox" aria-invalid={Boolean(error?.fields?.safetyBriefed)} aria-describedby={error?.fields?.safetyBriefed ? "hse-vis-error" : undefined} disabled={busy} checked={briefed} onChange={(e) => setBriefed(e.target.checked)} data-testid="hse-vis-briefed" /> {t('vis.briefed')}</label>
         <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || badge.length < 4} onClick={gateCall('check-in', t('vis.in'))} data-testid="hse-vis-in">{t('vis.checkIn')}</button><button type="button" className="btn" style={big} disabled={busy || badge.length < 4} onClick={gateCall('check-out', t('vis.out'))} data-testid="hse-vis-out">{t('vis.checkOut')}</button></div>
         {last && <p data-testid="hse-vis-last">{last.name} · {t(`vst.${last.state}`)} · {last.host}</p>}</div>
-      <div className="mdm-panel" data-testid="hse-vis-register"><h2>{t('vis.register')}</h2><div className="form-grid"><ProjectSite o={o} v={v} set={setV} error={error} />
-        <Field label={t('vis.name')} name="name" error={error}><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={big} data-testid="hse-vis-name" /></Field><Field label={t('vis.phone')} name="phone" error={error}><input inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} style={big} /></Field>
-        <Field label={t('vis.organisation')} name="organisation" error={error}><input value={f.organisation} onChange={(e) => setF({ ...f, organisation: e.target.value })} style={big} /></Field><Field label={t('vis.idRef')} name="idRef" error={error}><input value={f.idRef} onChange={(e) => setF({ ...f, idRef: e.target.value })} style={big} data-testid="hse-vis-id" /></Field>
-        <Field label={t('vis.host')} name="hostUser" error={error}><select value={f.hostUser} onChange={(e) => setF({ ...f, hostUser: e.target.value })} style={big} data-testid="hse-vis-host"><option value="">—</option>{o.hosts.map((h) => <option key={h.username} value={h.username}>{h.name}</option>)}</select></Field>
-        <Field label={t('vis.purpose')} name="purpose" error={error}><input value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} style={big} data-testid="hse-vis-purpose" /></Field><Field label={t('vis.vehicle')} name="vehicleNo" error={error}><input value={f.vehicleNo} onChange={(e) => setF({ ...f, vehicleNo: e.target.value })} style={big} /></Field></div>
-        <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.name.length < 2 || !f.hostUser || f.purpose.length < 3} onClick={async () => { const r = await run(() => hse.make('/visitors', { projectId: Number(v.projectId), siteId: Number(v.siteId), name: f.name, phone: f.phone || null, organisation: f.organisation || null, idType: f.idRef ? 'ID' : null, idRef: f.idRef || null, hostUser: f.hostUser, purpose: f.purpose, vehicleNo: f.vehicleNo || null }), t('vis.registered')); if (r) { setLast(r); setF({ ...f, name: '', idRef: '', purpose: '' }); } }} data-testid="hse-vis-save">{t('vis.registerBtn')}</button></div></div>
+      {busy && <p role="status">{common('working')}</p>}
+      {canRegister && (oq.isPending ? <Skeleton label={t('vis.register')} rows={3} /> :
+        oq.isError ? <ErrorState error={oq.error} onRetry={oq.refetch} /> :
+      <form onSubmit={save} aria-labelledby="vg-register" className="mdm-panel" data-testid="hse-vis-register"><h2 id="vg-register">{t('vis.register')}</h2><fieldset disabled={busy} className="form-grid"><ProjectSite required o={o} v={v} set={setV} error={error} />
+        <Field label={t('vis.name')} name="name" error={error}><input required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} style={big} data-testid="hse-vis-name" /></Field><Field label={t('vis.phone')} name="phone" error={error}><input inputMode="tel" maxLength={20} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} style={big} /></Field>
+        <Field label={t('vis.organisation')} name="organisation" error={error}><input maxLength={120} value={f.organisation} onChange={(e) => setF({ ...f, organisation: e.target.value })} style={big} /></Field><Field label={t('vis.idRef')} name="idRef" error={error}><input maxLength={40} value={f.idRef} onChange={(e) => setF({ ...f, idRef: e.target.value })} style={big} data-testid="hse-vis-id" /></Field>
+        <Field label={t('vis.host')} name="hostUser" error={error}><select required value={f.hostUser} onChange={(e) => setF({ ...f, hostUser: e.target.value })} style={big} data-testid="hse-vis-host"><option value="">—</option>{o.hosts.map((h) => <option key={h.username} value={h.username}>{h.name}</option>)}</select></Field>
+        <Field label={t('vis.purpose')} name="purpose" error={error}><input required maxLength={300} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} style={big} data-testid="hse-vis-purpose" /></Field><Field label={t('vis.vehicle')} name="vehicleNo" error={error}><input maxLength={20} value={f.vehicleNo} onChange={(e) => setF({ ...f, vehicleNo: e.target.value })} style={big} /></Field></fieldset>
+        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy || !v.siteId || f.name.trim().length < 2 || !f.hostUser || f.purpose.trim().length < 3} data-testid="hse-vis-save">{t('vis.registerBtn')}</button></div></form>)}
     </section>
   );
 }

@@ -55,12 +55,12 @@ export function DocBar({ kind, x, printName, printAction, extra = null }) {
   );
 }
 /** The project and site choosers every HSE form starts with (the sites follow the project). */
-export function ProjectSite({ o, v, set, error, siteOptional = false }) {
+export function ProjectSite({ o, v, set, error, siteOptional = false, required = false }) {
   const t = useT('hse'); const sites = (o?.sites ?? []).filter((s) => String(s.projectId) === String(v.projectId));
   return (
     <>
-      <Field label={t('project')} name="projectId" error={error}><select value={v.projectId} onChange={(e) => set({ ...v, projectId: e.target.value, siteId: '' })} style={big} data-testid="hse-project"><option value="">—</option>{(o?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-      <Field label={t('site')} name="siteId" error={error}><select value={v.siteId} onChange={(e) => set({ ...v, siteId: e.target.value })} style={big} data-testid="hse-site">{siteOptional && <option value="">—</option>}{!siteOptional && <option value="">—</option>}{sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
+      <Field label={t('project')} name="projectId" error={error}><select required={required} value={v.projectId} onChange={(e) => set({ ...v, projectId: e.target.value, siteId: '' })} style={big} data-testid="hse-project"><option value="">—</option>{(o?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+      <Field label={t('site')} name="siteId" error={error}><select required={required && !siteOptional} value={v.siteId} onChange={(e) => set({ ...v, siteId: e.target.value })} style={big} data-testid="hse-site">{siteOptional && <option value="">—</option>}{!siteOptional && <option value="">—</option>}{sites.map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
     </>
   );
 }

@@ -35,3 +35,7 @@
 [data-testid="hse-contractor-scores"] meter { flex: 1; min-width: 0; }
 [data-testid="hse-contractor-scores"] button { min-height: 44px; }
 [data-testid="hse-contractor-scores"] .ui-card-title { overflow-wrap: anywhere; }
+
+[data-testid="hse-visitor-gate"] fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+[data-testid="hse-visitor-gate"] :is(a, .visitor-briefing) { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
+[data-testid="hse-visitor-gate"] .visitor-briefing { gap: .5rem; }
