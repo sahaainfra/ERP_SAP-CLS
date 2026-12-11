@@ -178,18 +178,33 @@ export function AllocationsPage() {
 }
 
 export function CampInspectionsPage() {
-  const t = useT('hse'); usePageTitle(t('ci.title')); const session = useSession(); const { error, run, busy, note } = useRunner(); const oq = useOccupancy(); const cq = useQuery({ queryKey: ['hse', 'camp-compliance'], queryFn: () => hse.get('/camp-inspections/compliance'), retry: false }); const [f, setF] = useState({ campId: '', area: 'WATER', result: 'PASS', findings: '' });
-  if (cq.error?.status === 403) return <NoPermission what={t('ci.title')} permission="hse.camp_inspection.view" />; if (cq.isPending) return <Skeleton label={t('ci.title')} rows={3} />; const fe = error?.fields ?? {};
-  const save = async (e) => { e.preventDefault(); const r = await run(() => hse.post('/camp-inspections', { campId: Number(f.campId), area: f.area, result: f.result, findings: f.findings || undefined }), t('ci.saved')); if (r) setF({ ...f, findings: '' }); };
+  const t = useT('hse');
+  usePageTitle(t('ci.title'));
+  const session = useSession();
+  const { error, run, busy, note } = useRunner();
+  const record = useRetryablePost();
+  const cq = useQuery({ queryKey: ['hse', 'camp-compliance'], queryFn: () => hse.get('/camp-inspections/compliance'), retry: false });
+  const [f, setF] = useState({ campId: '', area: 'WATER', result: 'PASS', findings: '' });
+  if (cq.error?.status === 403) return <NoPermission what={t('ci.title')} permission="hse.camp_inspection.view" />;
+  if (cq.isPending) return <Skeleton label={t('ci.title')} rows={3} />;
+  if (cq.isError) return <ErrorState error={cq.error} onRetry={cq.refetch} />;
+  const camps = cq.data.camps.filter(c => c.canRecord).map(c => ({ campId: c.campId, code: c.code, name: c.camp }));
+  const fe = error?.fields ?? {};
+  const save = async (e) => {
+    e.preventDefault();
+    const result = await run(() => record('/camp-inspections', { campId: Number(f.campId), area: f.area,
+      result: f.result, findings: f.findings || undefined }), t('ci.saved'));
+    if (result) setF({ ...f, findings: '' });
+  };
   return (
     <section aria-labelledby="ci-h" data-testid="hse-camp-inspections"><PageHeader id="ci-h" title={t('ci.title')} subtitle={t('ci.intro')} /><ErrorLine error={error} id="hse-error" />{note && <p className="mdm-banner" role="status" data-testid="hse-note">{note}</p>}
-      <div className="table-scroll"><table className="data-table" data-testid="hse-ci-compliance"><thead><tr><th>{t('camp.camp')}</th><th>{t('ci.areas')}</th><th>{t('ci.passing')}</th><th>{t('ci.failing')}</th><th>{t('ci.pct')}</th></tr></thead><tbody>{cq.data.camps.map((c) => <tr key={c.campId} data-testid="hse-ci-row"><td>{c.camp}</td><td>{c.areasInspected}/{c.areas}</td><td>{c.passing}</td><td>{c.failing}</td><td>{c.compliancePct ?? '—'}</td></tr>)}</tbody></table></div>
-      <form onSubmit={save} className="form-grid no-print" data-testid="hse-ci-form"><h2>{t('ci.record')}</h2><CampPick camps={oq.data?.camps ?? []} value={f.campId} onChange={(v) => setF({ ...f, campId: v })} testid="hse-ci-camp" />
-        <Field label={t('ci.area')} name="area" error={fe.area}><select value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })} style={big} data-testid="hse-ci-area">{AREAS.map((k) => <option key={k} value={k}>{t(`ci.a.${k}`)}</option>)}</select></Field>
-        <Field label={t('ci.result')} name="result" error={fe.result}><select value={f.result} onChange={(e) => setF({ ...f, result: e.target.value })} style={big} data-testid="hse-ci-result">{['PASS', 'CONDITIONAL', 'FAIL'].map((k) => <option key={k} value={k}>{t(`ci.r.${k}`)}</option>)}</select></Field>
-        <Field label={t('ci.findings')} name="findings" error={fe.findings}><textarea rows={3} value={f.findings} onChange={(e) => setF({ ...f, findings: e.target.value })} style={big} data-testid="hse-ci-findings" /></Field>
-        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !f.campId} data-testid="hse-ci-save">{t('save')}</button></div></form>
-      <ListReport listCode="hse.camp_inspections" endpoint="/hse/camp-inspections" exportEndpoint="/ui/lists/hse.camp_inspections/export" title={t('ci.title')} session={session.data} cardFields={['camp', 'area', 'date', 'result']} empty={{ title: t('ci.emptyTitle'), text: t('ci.emptyBody') }} />
+      {cq.data.camps.length === 0 ? <p>{t('ci.noCamps')}</p> : <div className="table-scroll" role="region" aria-label={t('ci.areas')} tabIndex={0}><table className="data-table" data-testid="hse-ci-compliance"><thead><tr><th>{t('camp.camp')}</th><th>{t('ci.areas')}</th><th>{t('ci.passing')}</th><th>{t('ci.failing')}</th><th>{t('ci.pct')}</th></tr></thead><tbody>{cq.data.camps.map((c) => <tr key={c.campId} data-testid="hse-ci-row"><td>{c.camp}</td><td>{c.areasInspected}/{c.areas}</td><td>{c.passing}</td><td>{c.failing}</td><td>{c.compliancePct ?? '—'}</td></tr>)}</tbody></table></div>}
+      {camps.length > 0 && <form aria-busy={busy} onSubmit={save} className="form-grid no-print" data-testid="hse-ci-form"><h2>{t('ci.record')}</h2><CampPick disabled={busy} camps={camps} value={f.campId} onChange={(v) => setF({ ...f, campId: v })} testid="hse-ci-camp" />
+        <Field label={t('ci.area')} name="area" error={fe.area}><select disabled={busy} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })} style={big} data-testid="hse-ci-area">{AREAS.map((k) => <option key={k} value={k}>{t(`ci.a.${k}`)}</option>)}</select></Field>
+        <Field label={t('ci.result')} name="result" error={fe.result}><select disabled={busy} value={f.result} onChange={(e) => setF({ ...f, result: e.target.value })} style={big} data-testid="hse-ci-result">{['PASS', 'CONDITIONAL', 'FAIL'].map((k) => <option key={k} value={k}>{t(`ci.r.${k}`)}</option>)}</select></Field>
+        <Field label={t('ci.findings')} name="findings" error={fe.findings}><textarea disabled={busy} rows={3} value={f.findings} onChange={(e) => setF({ ...f, findings: e.target.value })} style={big} data-testid="hse-ci-findings" /></Field>
+        <div className="actions-row"><button className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy || !camps.some(c => String(c.campId) === f.campId)} data-testid="hse-ci-save">{t('save')}</button></div></form>}
+      <ListReport address clampPage listCode="hse.camp_inspections" endpoint="/hse/camp-inspections" exportEndpoint="/ui/lists/hse.camp_inspections/export" title={t('ci.title')} session={session.data} cardFields={['camp', 'area', 'date', 'result']} empty={{ title: t('ci.emptyTitle'), text: t('ci.emptyBody') }} />
     </section>
   );
 }

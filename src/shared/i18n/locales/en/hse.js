@@ -800,6 +800,7 @@ export default {
   "al.st.CHECKED_IN": "In camp",
   "al.st.CHECKED_OUT": "Left",
   "al.st.CANCELLED": "Cancelled",
+  "ci.noCamps": "No active camps in your scope.",
   "ci.title": "Camp welfare inspections",
   "ci.intro": "Water, toilets, drainage, fire safety, first aid and the other welfare areas. A failed area raises an observation.",
   "ci.areas": "Areas inspected",

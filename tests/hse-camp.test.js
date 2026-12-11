@@ -141,3 +141,31 @@ test('P579 scopes allocation rows and actions to the camp project', async () => 
   assert.throws(() => allocations.cancel(reader, ids[1], { reason: 'Cancelled' }), /permission/);
   assert.equal(allocations.checkIn(reader, ids[0]).state, 'CHECKED_IN');
 });
+
+test('P580 scopes welfare history, compliance and recording by camp project', async () => {
+  const r = await ready(opened);
+  const north = await camp(r, { code: 'NORTH' });
+  const site = fill(r.d, 'org_sites', { company_id: 1, org_project_id: r.B, code: 'SOUTH', name: 'South site' });
+  const south = await camp(r, { code: 'SOUTH', projectId: r.B, siteId: site });
+  for (const c of [north, south]) {
+    assert.equal((await r.call(U.hsee, 'POST', '/camp-inspections', { campId: c.id, area: 'WATER', result: 'PASS' })).status, 201);
+  }
+  const authz = authzOf(r.d);
+  authz.seed();
+  const userId = fill(r.d, 'iam_users', { company_id: 1, username: 'welfare', display_name: 'Engineer', roles_json: '[]' });
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(userId, 'PROJECT', JSON.stringify([r.A]), 'HSEE');
+  authz.invalidate();
+  const identity = () => ({ companyId: 1, userId, user: 'welfare', roles: [] });
+  const inspections = hseOf(r.d).svc.campInspections;
+  const list = inspections.list(identity(), {});
+  assert.equal(list.meta.total, 1);
+  assert.deepEqual(list.data.map(i => i.campId), [north.id]);
+  assert.deepEqual(inspections.compliance(identity()).camps.map(c => c.campId), [north.id]);
+  grant.run(userId, 'COMPANY', '[]', 'WSUP');
+  authz.invalidate();
+  assert.equal(inspections.list(identity(), {}).meta.total, 2);
+  const choices = inspections.compliance(identity()).camps.filter(c => c.canRecord);
+  assert.deepEqual(choices.map(c => c.campId), [north.id]);
+  assert.throws(() => inspections.record(identity(), { campId: south.id, area: 'WATER', result: 'PASS' }), /permission/);
+});
