@@ -26,6 +26,7 @@ test('P571 walk-in form at the guard gate', async ({ request, browser }, info) =
   await page.getByTestId('hse-vis-host').selectOption(s.u('host'));
   await page.getByTestId('hse-vis-purpose').fill('Site orientation');
   await noOverflow(page);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.screenshot({ path: evidence('docs/erp/screenshots/visitor-gate') + '/' + info.project.name + '.png', fullPage: true });
   await expect((await menu(page)).locator('a[href="' + gate + '"]')).toHaveCount(1);
   await context.close();
