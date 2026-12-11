@@ -66,12 +66,58 @@ export function CostingDashboardPage() {
   );
 }
 export function CostReportPage() {
-  const t = useT('rmc'); usePageTitle(t('cr.title')); const [period, setPeriod] = useState(''); const query = qs({ period }); const q = useQuery({ queryKey: ['rmc', 'cost-report', query], queryFn: () => rmc.get(`/cost-report${query}`), retry: false, placeholderData: (p) => p });
-  if (q.error?.status === 403) return <NoPermission what={t('cr.title')} permission="rmc.cost.view" />; if (q.isPending) return <Skeleton label={t('cr.title')} rows={4} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />; const d = q.data;
+  const t = useT('rmc');
+  const tCore = useT('core');
+  const tSite = useT('site');
+  usePageTitle(t('cr.title'));
+  const session = useSession();
+  const [period, setPeriod] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
+  const invalid = Boolean(period && !/^\d{4}-(0[1-9]|1[0-2])$/.test(period));
+  const q = useQuery({
+    queryKey: ['rmc', 'cost-report', period],
+    queryFn: () => rmc.get(`/cost-report${qs({ period })}`),
+    enabled: !invalid,
+    retry: false,
+  });
+  const d = q.data;
+  if (q.error?.status === 403) return <NoPermission what={t('cr.title')} permission="rmc.cost.view" />;
+
+  async function download() {
+    setExportError(false);
+    setExporting(true);
+    try {
+      await rmc.exportFile(`/cost-report/export${qs({ period: d.period })}`, 'cost-per-m3.csv');
+    } catch {
+      setExportError(true);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
-    <section aria-labelledby="cr-h" data-testid="rmc-cost-report"><PageHeader id="cr-h" title={t('cr.title')} subtitle={<>{t('cr.intro')} <Link to="/rmc/transfer-rates">{t('tr.title')}</Link></>} />
-      <div className="mdm-panel no-print"><div className="form-grid"><Field label={t('cs.month')} name="period" error={null}><input type="month" value={period || d.period || ''} onChange={(e) => setPeriod(e.target.value)} style={big} data-testid="rmc-cr-month" /></Field></div><div className="actions-row"><button type="button" className="btn" onClick={() => rmc.exportFile(`/cost-report/export${query}`, 'cost-per-m3.csv').catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="rmc-cr-export">{t('co.export')}</button></div></div>
-      {!d.period || d.rows.length === 0 ? <div className="empty-state"><h2>{t('cr.emptyTitle')}</h2><p>{t('cr.emptyBody')}</p></div> : (<>
+    <section className="rmc-cost-report" aria-labelledby="cr-h" data-testid="rmc-cost-report">
+      <PageHeader id="cr-h" title={t('cr.title')} subtitle={<>{t('cr.intro')} {session.data?.permissions.includes('rmc.transfer_rate.view') && <Link to="/rmc/transfer-rates">{t('tr.title')}</Link>}</>} />
+      <div className="mdm-panel no-print">
+        <div className="form-grid">
+          <Field label={t('cs.month')} name="period" error={invalid ? { fields: { period: tSite('check.month') } } : null}>
+            <input type="month" id="cr-period" value={period || d?.period || ''} max="9999-12" onChange={(e) => {
+              setPeriod(e.target.value);
+              setExportError(false);
+            }} style={big} data-testid="rmc-cr-month" />
+          </Field>
+        </div>
+        {invalid && <p role="alert"><a href="#cr-period">{tSite('check.month')}</a></p>}
+        {session.data?.permissions.includes('rmc.cost.export') && <div className="actions-row">
+          <button type="button" className="btn" disabled={!d || invalid || q.isFetching || q.isError || exporting} aria-busy={exporting} onClick={download} data-testid="rmc-cr-export">
+            {exporting ? tCore('flags.exporting') : t('co.export')}
+          </button>
+        </div>}
+        {exportError && <p role="alert" className="field-error">{t('exportFailed')}</p>}
+      </div>
+      {invalid ? null : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('cr.title')} rows={4} /> :
+      !d.period || d.rows.length === 0 ? <div className="empty-state"><h2>{t('cr.emptyTitle')}</h2><p>{t('cr.emptyBody')}</p></div> : (<>
         <div className="table-scroll"><table className="data-table" data-testid="rmc-cr-plants"><caption>{t('cr.plants', { period: d.period })}</caption><thead><tr><th>{t('mx.plant')}</th><th className="num">m3</th><th className="num">{t('cs.total')}</th><th className="num">{t('cs.perM3')}</th><th className="num">{t('cs.revenue')}</th><th className="num">{t('cs.profit')}</th></tr></thead><tbody>{d.plants.map((p) => <tr key={p.id} data-testid="rmc-cr-plant"><td><Link to={`/rmc/costing?period=${p.id}`}>{p.plant}</Link></td><td className="num">{p.volume}</td><td className="num">{money(p.total)}</td><td className="num">{money(p.perM3)}</td><td className="num">{money(p.revenue)}</td><td className="num">{money(p.profit)}</td></tr>)}</tbody></table></div>
         <div className="table-scroll"><table className="data-table" data-testid="rmc-cr-grades"><caption>{t('cr.byGrade')}</caption><thead><tr><th>{t('mx.plant')}</th><th>{t('mx.grade')}</th><th className="num">m3</th><th className="num">{t('cr.material')}</th><th className="num">{t('cr.conversion')}</th><th className="num">{t('cs.perM3')}</th><th className="num">{t('cr.rate')}</th><th className="num">{t('cr.margin')}</th><th className="num">%</th></tr></thead><tbody>{d.rows.map((g, i) => <tr key={i} data-testid="rmc-cr-grade" data-loss={g.margin < 0}><td>{g.plant}</td><td>{g.grade}</td><td className="num">{g.volume}</td><td className="num">{money(g.material)}</td><td className="num">{money(g.conversion)}</td><td className="num">{money(g.perM3)}</td><td className="num">{money(g.rate)}</td><td className="num">{money(g.margin)}</td><td className="num">{g.marginPct ?? '—'}</td></tr>)}</tbody></table></div></>)}
     </section>

@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { U, ready, readyPlant, scheduledReq, stamp } from './rmc-helpers.js';
+import { U, fill, ready, readyPlant, scheduledReq, stamp } from './rmc-helpers.js';
 import { perM3, chargeOf } from '../src/server/modules/rmc/costing.js';
 
 // Part 20.03: the cost of a plant month is collected from the batches and entered where the system has no source, closed only when every source is settled (BR-01), and gives the cost per m3, the cost per m3 by grade, the charge to each project at the approved transfer rate and the profit of the plant (T-01).
@@ -67,4 +67,30 @@ test('PACK-26 the month of a plant: cost per m3 against the budget per m3, and t
   // the cement of the batches of the month, read independently
   let th = 0; let ac = 0; for (const b of r.d.prepare("SELECT theoretical_json AS t, actual_weights_json AS a FROM bp_batches WHERE plant_id = ? AND substr(batch_time, 1, 7) = ? AND batch_status = 'ACTIVE'").all(plant.rootId, lastMonth)) { th += JSON.parse(b.t).find((y) => y.component === 'CEMENT').kgMilli; ac += JSON.parse(b.a).find((y) => y.component === 'CEMENT')?.kgMilli ?? 0; }
   assert.ok(th > 0, 'cement was called for'); assert.deepEqual([x.cement.theoreticalKg, x.cement.actualKg, x.cement.varianceKg], [th / 1000, ac / 1000, (ac - th) / 1000]);
+});
+
+test('a cost report CSV includes closed periods within both the view and export grants', async () => {
+  const { authzOf } = await import('../src/server/platform/authz/index.js');
+  const { rmcOf } = await import('../src/server/modules/rmc/index.js');
+  const r = await ready(opened);
+  const authz = authzOf(r.d);
+  authz.seed();
+  const userId = Number(r.d.prepare("INSERT INTO iam_users (company_id, username, display_name, roles_json) VALUES (1,'report-reader','Cost report reader','[]')").run().lastInsertRowid);
+  const grant = r.d.prepare("INSERT INTO iam_assignments (company_id,user_id,role_id,scope_type,scope_ids_json,status,created_by) SELECT 1,?,id,?,?,'ACTIVE','test' FROM iam_roles WHERE code=?");
+  grant.run(userId, 'COMPANY', '[]', 'DIR');
+  grant.run(userId, 'PROJECT', JSON.stringify([r.A]), 'PLANTMGR');
+  authz.invalidate();
+  const siteB = Number(r.d.prepare("INSERT INTO org_sites (company_id,org_project_id,code,name) VALUES (1,?,'COST-B','Site B')").run(r.B).lastInsertRowid);
+  for (const [project, site, code] of [[r.A, r.site, 'PLANT-A'], [r.B, siteB, 'PLANT-B']]) {
+    const org = { company_id: 1, org_project_id: project, org_site_id: site };
+    const plant = fill(r.d, 'bp_plants', { ...org, code, doc_no: code, name: code, status: 'APPROVED' });
+    const period = fill(r.d, 'bp_cost_periods', { ...org, doc_no: code, plant_id: plant, period: '2026-10', period_status: 'CLOSED' });
+    fill(r.d, 'bp_cost_grades', { company_id: 1, period_id: period, grade: 'M25' });
+  }
+  const actor = { companyId: 1, user: 'report-reader', userId, roles: [] };
+  const { svc } = rmcOf(r.d);
+  assert.equal(svc.report(actor).rows.length, 2);
+  const csv = svc.exportCostCsv(actor, {}).buffer.toString('utf8');
+  assert.match(csv, /PLANT-A,M25/);
+  assert.doesNotMatch(csv, /PLANT-B/);
 });

@@ -16,3 +16,9 @@
   align-items: center;
   min-height: 44px;
 }
+
+.rmc-cost-report :is(a, button, input) {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: var(--erp-target-min);
+}
+.rmc-cost-report a { display: inline-flex; align-items: center; }

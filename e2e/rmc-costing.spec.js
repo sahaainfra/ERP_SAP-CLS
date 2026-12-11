@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
 import { test, expect } from '@playwright/test';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
 import { evidence } from './output.js';
@@ -49,5 +51,68 @@ test('Plant costing: collect, enter, transfer rate by approval, close, cost per 
   await p.goBack();
   await expect(list.locator('.lr-search')).toHaveValue(lastMonth);
   await p.goto('/rmc/cost-report'); await expect(p.getByTestId('rmc-cr-grade')).toHaveCount(1); await expect(p.getByTestId('rmc-cr-grades')).toContainText('8,500'); await noOverflow(p); await shot(p, '6-cost-report', info); const dl = p.waitForEvent('download'); await p.getByTestId('rmc-cr-export').click(); expect((await dl).suggestedFilename()).toContain('cost-per-m3');
+  const manager = pl.page;
+  await manager.goto('/rmc/cost-report');
+  await expect(manager.getByTestId('rmc-cr-grade')).toHaveCount(1);
+  await noOverflow(manager);
+  await shot(manager, 'p592-cost-report', info);
+  const root = manager.getByTestId('rmc-cost-report');
+  const month = manager.getByTestId('rmc-cr-month');
+  const csvButton = manager.getByTestId('rmc-cr-export');
+  await expect(month).toHaveValue(lastMonth);
+  await expect(root.getByTestId('rmc-cr-grade')).toContainText('M25');
+  await bigEnough(root);
+  await loadAxe(manager);
+  expect(await axeScan(root)).toEqual([]);
+
+  await month.fill('10000-01');
+  await expect(month).toHaveAttribute('aria-invalid', 'true');
+  await expect(csvButton).toBeDisabled();
+  await root.getByRole('alert').getByRole('link').click();
+  await expect(month).toBeFocused();
+
+  const emptyPeriod = '2001-01';
+  const read = `**/api/v1/rmc/cost-report?period=${emptyPeriod}`;
+  await manager.route(read, route => route.abort());
+  await month.fill(emptyPeriod);
+  const retry = root.getByTestId('error-state').getByRole('button');
+  await expect(retry).toBeVisible();
+  await expect(month).toHaveValue(emptyPeriod);
+  await expect(csvButton).toBeDisabled();
+  await manager.unroute(read);
+  await retry.click();
+  await expect(root.locator('.empty-state')).toBeVisible();
+  await expect(root.getByTestId('rmc-cr-grade')).toHaveCount(0);
+
+  await month.fill('');
+  await expect(month).toHaveValue(lastMonth);
+  await expect(root.getByTestId('rmc-cr-grade')).toHaveCount(1);
+  const exportUrl = `**/api/v1/rmc/cost-report/export?period=${lastMonth}`;
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await manager.route(exportUrl, async route => {
+    await hold;
+    await route.abort();
+  });
+  const started = manager.waitForRequest(exportUrl);
+  await csvButton.click();
+  await started;
+  try {
+    await expect(csvButton).toBeDisabled();
+    await expect(csvButton).toHaveAttribute('aria-busy', 'true');
+  } finally { release(); }
+  await expect(root.getByRole('alert')).toContainText('download');
+  await manager.unroute(exportUrl);
+  const [file] = await Promise.all([manager.waitForEvent('download'), csvButton.click()]);
+  expect(file.suggestedFilename()).toBe('cost-per-m3.csv');
+  const csv = await readFile(await file.path(), 'utf8');
+  expect(csv).toContain('Plant,Grade,Volume m3,Material per total,Conversion,Total,Cost per m3,Transfer rate,Margin per m3,Revenue');
+  expect(csv).toContain(`BP-${t},M25,10,48800,32000,80800,8080,8500,420,85000`);
+  await root.getByTestId('rmc-cr-plant').getByRole('link').click();
+  await expect(manager.getByTestId('rmc-period-object')).toHaveAttribute('data-state', 'CLOSED');
+
+  const reader = await open(browser, info, c, 'DIR', 'report-director', '/rmc/cost-report');
+  await expect(reader.page.getByTestId('rmc-cost-report')).toBeVisible();
+  await expect(reader.page.getByTestId('rmc-cr-export')).toHaveCount(0);
   expect(errors, errors.join('\n')).toEqual([]);
 });

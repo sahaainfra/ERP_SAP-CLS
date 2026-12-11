@@ -4,6 +4,7 @@ import { menu } from './shell-helpers.js';
 import { api, company, open, world } from './hse-helpers.js';
 
 const routes = [
+  { path: '/rmc/cost-report', role: 'PLANTMGR', denied: 'QCE', page: 'rmc-cost-report', request: '**/api/v1/rmc/cost-report', flag: 'ff.rmc.p2003' },
   { path: '/rmc/receipt', role: 'SE', denied: 'QCE', page: 'rmc-receipt', request: '**/api/v1/rmc/delivery-tickets?**' },
   { path: '/rmc/consumption', role: 'QCE', denied: 'SE', page: 'rmc-consumption', request: '**/api/v1/rmc/consumption' },
   { path: '/rmc/costing', role: 'PLANTMGR', denied: 'QCE', page: 'rmc-costing', request: '**/api/v1/rmc/cost-periods/options' },
@@ -36,7 +37,7 @@ for (const route of routes) {
     await bigEnough(root);
     await loadAxe(page);
     expect(await axeScan(root)).toEqual([]);
-    const flag = route.path === '/rmc/costing' ? 'ff.rmc.p2003' : 'ff.rmc.p2002';
+    const flag = route.flag ?? (route.path === '/rmc/costing' ? 'ff.rmc.p2003' : 'ff.rmc.p2002');
     await api(request, c, 'SYSADM', 'fixture-admin', 'patch', `/core/feature-flags/${flag}`, {
       scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify RMC route availability',
     });
