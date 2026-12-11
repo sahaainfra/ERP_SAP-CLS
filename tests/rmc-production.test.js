@@ -30,6 +30,10 @@ test('FR-02 FR-04 BR-01 T-01 a batch: weights against the mix design, variance b
   assert.deepEqual([cem.theoretical, cem.actual, cem.variance, cem.variancePct, cem.flagged, c1.flagged], [1700, 1734, 34, 2, false, false], '2% exactly is inside the tolerance'); assert.equal(c1.qty, 5);
   const silo = (await r.call(U.plm, 'GET', `/plants/${plant.id}`)).json.data.silos.find((s) => s.code === 'S-cement'); assert.equal(silo.level, 1266, '3000 - 1734'); const flagged = await batch(r, plant, mix, { weights: weights(0.2, { CEMENT: 1.05 }), qty: 0.2, batchRef: 'SC-2' }); assert.equal(flagged.json.data.flagged, true); assert.equal(flagged.json.data.maxVariancePct, 5);
   await r.drain(); assert.equal(r.events('rmc.batch.recorded').length, 2); assert.equal(r.events('rmc.consumption.variance').length, 1); assert.equal(r.events('rmc.batch.recorded')[0].materials.find((m) => m.component === 'CEMENT').kg, 1734);
+  r.setParam('rmc.consumption.tolerance_pct', '10', 'decimal');
+  const historical = (await r.call(U.plm, 'GET', '/batches/' + flagged.json.data.id)).json.data;
+  assert.equal(historical.lines.find(line => line.component === 'CEMENT').flagged, true, 'recorded flags survive a later tolerance change');
+  r.setParam('rmc.consumption.tolerance_pct', '2', 'decimal');
   const again = await batch(r, plant, mix, { weights: weights(5, { CEMENT: 1.5 }), batchRef: 'SC-1' }); assert.equal(again.json.data.replay, true); assert.equal(again.json.data.docNo, c1.docNo); assert.equal(r.d.prepare("SELECT COUNT(*) AS n FROM bp_batches WHERE batch_ref = 'SC-1'").get().n, 1);
   const short = await batch(r, plant, mix, { weights: weights(5) , qty: 5, batchRef: 'SC-3' }); assert.equal(short.status, 409, 'the cement silo holds too little'); assert.match(JSON.stringify(short.json), /hold 1194\.6 kg of Cement/);
   assert.equal((await r.call(U.plm, 'POST', `/silos/${silo.id}/level`, { level: 50_000, reason: 'Delivery of 49 tonnes' })).status, 200); const okb = await batch(r, plant, mix, { batchRef: 'SC-3' }); assert.equal(okb.status, 201, JSON.stringify(okb.json));

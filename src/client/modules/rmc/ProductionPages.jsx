@@ -133,22 +133,23 @@ export function ProductionBoardPage() {
 function BatchNew() {
   const t = useT('rmc'); const { error, run, busy } = useRunner(); usePageTitle(t('bt.new')); const o = useQuery({ queryKey: ['rmc', 'batch-options'], queryFn: () => rmc.get('/batches/options'), retry: false }); const [v, setV] = useState({ plantId: '', mixDesignId: '', requisitionId: '', batchTime: '', qty: '', batchRef: '', w: {} });
   const mx = useQuery({ queryKey: ['rmc', 'mix', v.mixDesignId], queryFn: () => rmc.one('/mix-designs', v.mixDesignId), enabled: Boolean(v.mixDesignId), retry: false });
-  if (o.error?.status === 403) return <NoPermission what={t('bt.title')} permission="rmc.batch.record" />; if (o.isPending) return <Skeleton label={t('bt.title')} rows={3} />; const d = o.data; const fe = error?.fields ?? {}; const comps = mx.data?.components ?? [];
+  if (o.error?.status === 403) return <NoPermission what={t('bt.title')} permission="rmc.batch.record" />; if (o.isPending) return <Skeleton label={t('bt.title')} rows={3} />; if (o.isError) return <ErrorState error={o.error} onRetry={o.refetch} />; const d = o.data; const comps = mx.data?.components ?? [];
   const theo = (c) => (v.qty ? Math.round(c.qty * Number(v.qty) * 1000) / 1000 : '');
   const fillTheo = () => setV({ ...v, w: Object.fromEntries(comps.map((c) => [c.component, String(theo(c))])) });
   const save = async () => { const r = await run(() => rmc.make('/batches', { plantId: Number(v.plantId), mixDesignId: Number(v.mixDesignId), requisitionId: v.requisitionId ? Number(v.requisitionId) : null, batchTime: v.batchTime, qty: Number(v.qty), batchRef: v.batchRef || null, weights: comps.map((c) => ({ component: c.component, kg: Number(v.w[c.component] ?? 0) })) }), t('bt.saved')); if (r) navigateTo(`/rmc/batches?id=${r.id}`); };
   return (
     <section aria-labelledby="btn-h" data-testid="rmc-batch-form"><PageHeader id="btn-h" title={t('bt.new')} meta={<Link to="/rmc/batches">{t('bt.title')}</Link>} /><ErrorLine error={error} id="rmc-error" />
       <div className="mdm-panel"><div className="form-grid">
-        <Field label={t('mx.plant')} name="plantId" error={fe.plantId}><select value={v.plantId} onChange={(e) => setV({ ...v, plantId: e.target.value, mixDesignId: '', requisitionId: '' })} style={big} data-testid="rmc-batch-plant"><option value="">—</option>{d.plants.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-        <Field label={t('rq.mix')} name="mixDesignId" error={fe.mixDesignId}><select value={v.mixDesignId} onChange={(e) => setV({ ...v, mixDesignId: e.target.value, w: {} })} style={big} data-testid="rmc-batch-mix"><option value="">—</option>{d.mixes.filter((m) => String(m.plantId) === String(v.plantId)).map((m) => <option key={m.id} value={m.id}>{m.code} v{m.versionNo} {m.grade}</option>)}</select></Field>
-        <Field label={t('rq.title')} name="requisitionId" error={fe.requisitionId}><select value={v.requisitionId} onChange={(e) => setV({ ...v, requisitionId: e.target.value })} style={big} data-testid="rmc-batch-req"><option value="">—</option>{d.requisitions.filter((r) => String(r.plantId) === String(v.plantId)).map((r) => <option key={r.id} value={r.id}>{r.docNo} {r.grade} {r.qty} m3</option>)}</select></Field>
-        <Field label={t('bt.batchTime')} name="batchTime" error={fe.batchTime}><input type="datetime-local" value={v.batchTime} onChange={(e) => setV({ ...v, batchTime: e.target.value })} style={big} data-testid="rmc-batch-time" /></Field>
-        <Field label={t('rq.qty')} name="qty" error={fe.qty}><input type="number" min="0" step="any" value={v.qty} onChange={(e) => setV({ ...v, qty: e.target.value })} style={big} data-testid="rmc-batch-qty" /></Field>
-        <Field label={t('bt.ref')} name="batchRef" error={fe.batchRef}><input value={v.batchRef} onChange={(e) => setV({ ...v, batchRef: e.target.value })} maxLength={60} style={big} data-testid="rmc-batch-ref" /></Field></div></div>
+        <Field label={t('mx.plant')} name="plantId" error={error}><select value={v.plantId} onChange={(e) => setV({ ...v, plantId: e.target.value, mixDesignId: '', requisitionId: '', w: {} })} style={big} data-testid="rmc-batch-plant"><option value="">—</option>{d.plants.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+        <Field label={t('rq.mix')} name="mixDesignId" error={error}><select value={v.mixDesignId} onChange={(e) => setV({ ...v, mixDesignId: e.target.value, w: {} })} style={big} data-testid="rmc-batch-mix"><option value="">—</option>{d.mixes.filter((m) => String(m.plantId) === String(v.plantId)).map((m) => <option key={m.id} value={m.id}>{m.code} v{m.versionNo} {m.grade}</option>)}</select></Field>
+        <Field label={t('rq.title')} name="requisitionId" error={error}><select value={v.requisitionId} onChange={(e) => setV({ ...v, requisitionId: e.target.value })} style={big} data-testid="rmc-batch-req"><option value="">—</option>{d.requisitions.filter((r) => String(r.plantId) === String(v.plantId)).map((r) => <option key={r.id} value={r.id}>{r.docNo} {r.grade} {r.qty} m3</option>)}</select></Field>
+        <Field label={t('bt.batchTime')} name="batchTime" error={error}><input type="datetime-local" value={v.batchTime} onChange={(e) => setV({ ...v, batchTime: e.target.value })} style={big} data-testid="rmc-batch-time" /></Field>
+        <Field label={t('rq.qty')} name="qty" error={error}><input type="number" min="0" step="any" value={v.qty} onChange={(e) => setV({ ...v, qty: e.target.value })} style={big} data-testid="rmc-batch-qty" /></Field>
+        <Field label={t('bt.ref')} name="batchRef" error={error}><input value={v.batchRef} onChange={(e) => setV({ ...v, batchRef: e.target.value })} maxLength={60} style={big} data-testid="rmc-batch-ref" /></Field></div></div>
+      {mx.isError && <ErrorState error={mx.error} onRetry={mx.refetch} />}
       {comps.length > 0 && <div className="mdm-panel"><div className="table-scroll"><table className="data-table" data-testid="rmc-batch-weights"><caption>{t('bt.weights')}</caption><thead><tr><th>{t('mx.material')}</th><th className="num">{t('bt.theoretical')}</th><th className="num">{t('bt.actual')}</th></tr></thead>
         <tbody>{comps.map((c) => <tr key={c.component}><td>{t(`mx.c.${c.component}`)}</td><td className="num">{theo(c) || '—'}</td><td className="num"><input aria-label={`${t(`mx.c.${c.component}`)} ${t('bt.actual')}`} type="number" min="0" step="any" value={v.w[c.component] ?? ''} onChange={(e) => setV({ ...v, w: { ...v.w, [c.component]: e.target.value } })} style={{ minHeight: 'var(--erp-target-min)', width: 120 }} data-testid={`rmc-batch-w-${c.component}`} /></td></tr>)}</tbody></table></div>
-        <div className="actions-row"><button type="button" className="btn" onClick={fillTheo} disabled={!v.qty} data-testid="rmc-batch-fill">{t('bt.fill')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.plantId || !v.mixDesignId || !v.qty || !v.batchTime} onClick={save} data-testid="rmc-batch-save">{t('save')}</button></div></div>}
+        <div className="actions-row"><button type="button" className="btn" onClick={fillTheo} disabled={!(Number(v.qty) > 0)} data-testid="rmc-batch-fill">{t('bt.fill')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.plantId || !v.mixDesignId || !(Number(v.qty) > 0) || !v.batchTime} onClick={save} data-testid="rmc-batch-save">{t('save')}</button></div></div>}
     </section>
   );
 }
@@ -161,13 +162,24 @@ function Batch({ id }) {
     </div>
   );
 }
+function batchRegisterRows(result) {
+  return { ...result, data: result.data.map(row => ({
+    ...row,
+    mix: `${row.mix.code} v${row.mix.version_no}`,
+    variance: Math.round(row.maxVariancePct * 100),
+  })) };
+}
+
 export function BatchesPage() {
   const t = useT('rmc'); usePageTitle(t('bt.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="bt-h"><Batch id={id} /></section>; if (sp.get('new')) return <BatchNew />;
+  if (id) return <section aria-labelledby="bt-h"><Batch id={id} /></section>;
+  if (sp.get('new') && !session.data) return session.isError ? <ErrorState error={session.error} onRetry={session.refetch} /> : <Skeleton rows={3} />;
+  const can = permission => session.data?.permissions.includes(permission);
+  if (sp.get('new')) return can('rmc.batch.record') ? <BatchNew /> : <NoPermission what={t('bt.new')} permission="rmc.batch.record" />;
   return (
-    <section aria-labelledby="bts-h" data-testid="rmc-batches"><PageHeader id="bts-h" title={t('bt.title')} subtitle={t('bt.intro')} />
-      <div className="actions-row no-print"><Link to="/rmc/batches?new=1" data-testid="rmc-batch-new">{t('bt.new')}</Link> · <Link to="/rmc/consumption">{t('co.title')}</Link></div>
-      <ListReport listCode="rmc.batches" endpoint="/rmc/batches" exportEndpoint="/ui/lists/rmc.batches/export" title={t('bt.title')} session={session.data} rowHref={(r) => `/rmc/batches?id=${r.id}`} onOpen={(r) => navigateTo(`/rmc/batches?id=${r.id}`)} cardFields={['docNo', 'plant', 'grade', 'qty']} empty={{ title: t('bt.emptyTitle'), text: t('bt.emptyBody') }} />
+    <section className="rmc-register" aria-labelledby="bts-h" data-testid="rmc-batches"><PageHeader id="bts-h" title={t('bt.title')} subtitle={t('bt.intro')} />
+      <div className="actions-row no-print">{can('rmc.batch.record') && <Link to="/rmc/batches?new=1" data-testid="rmc-batch-new">{t('bt.new')}</Link>} {can('rmc.consumption.view') && <Link to="/rmc/consumption">{t('co.title')}</Link>}</div>
+      <ListReport address clampPage selectList={batchRegisterRows} listCode="rmc.batches" endpoint="/rmc/batches" exportEndpoint="/ui/lists/rmc.batches/export" title={t('bt.title')} session={session.data} rowHref={(r) => `/rmc/batches?id=${r.id}`} onOpen={(r) => navigateTo(`/rmc/batches?id=${r.id}`)} cardFields={['docNo', 'plant', 'mix', 'grade', 'qty', 'flagged']} empty={{ title: t('bt.emptyTitle'), text: t('bt.emptyBody') }} />
     </section>
   );
 }
