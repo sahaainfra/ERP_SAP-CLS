@@ -1,5 +1,7 @@
 // हिन्दी पाठ of the area "hse" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "cs.asOf": "{date} को इंडक्शन और पीपीई की वैधता",
+  "cs.details": "मासिक सुरक्षा आँकड़े",
   "sch.noChecklist": "निरीक्षण कार्यक्रम बनाने के लिए अनुमोदित जाँच सूची आवश्यक है।",
   "eq.lastInspected": "अंतिम निरीक्षण की तारीख",
   "inc.resumeEvidence": "रिपोर्ट {docNo} सहेजी गई है। साक्ष्य संलग्न करने के लिए पुनः प्रयास करें।",

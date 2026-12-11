@@ -13,6 +13,7 @@ import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { fmtDate, hse, qs } from './api.js';
 import { HseDownload, registerCsvPath, DocBar, ErrorLine, ProjectSite, Status, big, useRecord, useRunner } from './HseParts.jsx';
+import { Card, CardGrid } from '../../platform/design/Card.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 
 // Part 19.04: the safety observation card (phone), the observations register and object (action, verification, penalty), PPE issue by QR (phone) and the register by person, the safety equipment register, inspection schedules and the contractor scorecard.
@@ -398,15 +399,51 @@ export function SchedulesPage() {
     </section>
   );
 }
+const scoreTone = { A: 'APPROVED', B: 'IN_REVIEW', C: 'RETURNED', D: 'REJECTED' };
+const scoreColumns = ['contractor', 'workers', 'induction', 'ppe', 'violations', 'incidents', 'penalties', 'score'];
+
 export function ContractorScoresPage() {
-  const t = useT('hse'); usePageTitle(t('cs.title')); const [period, setPeriod] = useState(nowIn().slice(0, 7)); const q = useQuery({ queryKey: ['hse', 'contractor-scores', period], queryFn: () => hse.get(`/contractor-scores${qs({ period })}`), retry: false });
-  if (q.error?.status === 403) return <NoPermission what={t('cs.title')} permission="hse.contractor_score.view" />; if (q.isPending) return <Skeleton label={t('cs.title')} rows={4} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />; const d = q.data; const tone = { A: 'APPROVED', B: 'IN_REVIEW', C: 'RETURNED', D: 'REJECTED' };
+  const t = useT('hse');
+  usePageTitle(t('cs.title'));
+  const session = useSession();
+  const [period, setPeriod] = useState(() => nowIn().slice(0, 7));
+  const q = useQuery({
+    queryKey: ['hse', 'contractor-scores', period],
+    queryFn: () => hse.get(`/contractor-scores${qs({ period })}`), retry: false,
+  });
+  if (q.error?.status === 403) return <NoPermission what={t('cs.title')} permission="hse.contractor_score.view" />;
+  const d = q.isSuccess ? q.data : null;
+  const canExport = session.data?.permissions.includes('hse.contractor_score.export');
   return (
-    <section aria-labelledby="cs-h" data-testid="hse-contractor-scores"><PageHeader id="cs-h" title={t('cs.title')} subtitle={t('cs.intro', { v: d.weights.violation, i: d.weights.incident })} />
-      <div className="form-grid no-print"><Field label={t('cs.period')} name="period" error={null}><input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={big} data-testid="hse-cs-period" /></Field><button type="button" className="btn" style={big} onClick={() => hse.exportFile(`/contractor-scores/export${qs({ period })}`, `contractor-safety-${period}.csv`).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="hse-cs-export">{t('export')}</button></div>
-      {d.rows.length === 0 ? <div className="empty-state" data-testid="hse-cs-empty"><h2>{t('cs.emptyTitle')}</h2><p>{t('cs.emptyBody')}</p></div> : (
-        <div className="table-scroll"><table className="data-table" data-testid="hse-cs-table"><thead><tr><th>{t('cs.contractor')}</th><th>{t('cs.workers')}</th><th>{t('cs.induction')}</th><th>{t('cs.ppe')}</th><th>{t('cs.violations')}</th><th>{t('cs.incidents')}</th><th>{t('cs.penalties')}</th><th>{t('cs.score')}</th></tr></thead>
-          <tbody>{d.rows.map((r) => <tr key={r.partnerId} data-testid="hse-cs-row"><td>{r.name}</td><td>{r.workers}</td><td>{r.inductionPct}%</td><td>{r.ppePct}%</td><td>{r.violations}</td><td>{r.incidents}</td><td>₹ {r.penalties}</td><td><StatusBadge status={tone[r.band]} label={`${r.score} (${r.band})`} /></td></tr>)}</tbody></table></div>)}
+    <section aria-labelledby="cs-h" data-testid="hse-contractor-scores">
+      <PageHeader id="cs-h" title={t('cs.title')} subtitle={d && t('cs.intro', { v: d.weights.violation, i: d.weights.incident })} />
+      <div className="actions-row no-print">
+        <Field label={t('cs.period')} name="period"><input type="month" value={period} onChange={e => setPeriod(e.target.value || nowIn().slice(0, 7))} style={big} data-testid="hse-cs-period" /></Field>
+        {canExport && d && <HseDownload key={d.period} label={t('export')} getPath={() => `/contractor-scores/export${qs({ period: d.period })}`}
+          filename={`contractor-safety-${d.period}.csv`} testId="hse-cs-export" />}
+      </div>
+      {q.isPending && <Skeleton label={t('cs.title')} rows={4} />}
+      {q.isError && <ErrorState error={q.error} onRetry={q.refetch} />}
+      {d && (d.rows.length === 0 ? <div className="empty-state" data-testid="hse-cs-empty"><h2>{t('cs.emptyTitle')}</h2><p>{t('cs.emptyBody')}</p></div> : <>
+        <p>{t('cs.asOf', { date: fmtDate(d.asOf) })}</p>
+        <CardGrid testid="hse-cs-cards">
+          {d.rows.map(r => <Card key={r.partnerId} title={r.name}>
+            <StatusBadge status={scoreTone[r.band]} label={`${r.score} (${r.band})`} />
+            <div className="cs-scale"><span aria-hidden="true">0</span>
+              <meter aria-label={`${r.name} · ${t('cs.score')}`} min="0" max="100" value={r.score}>{r.score}</meter>
+              <span aria-hidden="true">100</span></div>
+          </Card>)}
+        </CardGrid>
+        <div className="table-scroll"><table className="data-table" data-testid="hse-cs-table">
+          <caption>{t('cs.details')}</caption>
+          <thead><tr>{scoreColumns.map(k => <th key={k} scope="col">{t(`cs.${k}`)}</th>)}</tr></thead>
+          <tbody>{d.rows.map(r => <tr key={r.partnerId} data-testid="hse-cs-row">
+            <td>{r.name}</td><td>{r.workers}</td><td>{r.inductionPct}%</td><td>{r.ppePct}%</td>
+            <td>{r.violations}</td><td>{r.incidents}</td><td>₹ {r.penalties}</td>
+            <td><StatusBadge status={scoreTone[r.band]} label={`${r.score} (${r.band})`} /></td>
+          </tr>)}</tbody>
+        </table></div>
+      </>)}
     </section>
   );
 }

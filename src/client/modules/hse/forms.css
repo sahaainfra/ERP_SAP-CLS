@@ -30,3 +30,8 @@
 [data-testid="hse-ppe-issue"] fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 [data-testid="hse-ppe-issue"] :is(a, button, select, input) { min-block-size: var(--erp-target-min); max-inline-size: 100%; }
 [data-testid="hse-ppe-issue"] a { display: inline-flex; align-items: center; }
+
+[data-testid="hse-contractor-scores"] .cs-scale { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+[data-testid="hse-contractor-scores"] meter { flex: 1; min-width: 0; }
+[data-testid="hse-contractor-scores"] button { min-height: 44px; }
+[data-testid="hse-contractor-scores"] .ui-card-title { overflow-wrap: anywhere; }

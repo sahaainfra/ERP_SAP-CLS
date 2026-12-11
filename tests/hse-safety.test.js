@@ -92,6 +92,9 @@ test('FR-04 T-01 the contractor safety score from live data: inductions, PPE pas
   assert.deepEqual([await month('2026-11'), await month('2026-12')], [0, 2]);
   r.d.prepare("UPDATE hse_observations SET created_at = datetime('now') WHERE responsible_id = ?").run(sub);
   r.setParam('hse.contractor.weight_violation', '10', 'integer'); assert.equal((await r.call(U.pm, 'GET', '/contractor-scores')).json.data.rows.find((x) => x.partnerId === sub).score, row.score - 10);
+  assert.equal((await r.call(U.hsee, 'GET', '/contractor-scores?period=2024-02')).json.data.asOf, '2024-02-29');
+  assert.equal(res.asOf, plusDay(0));
+  assert.equal((await r.api.raw('GET', '/api/v1/hse/contractor-scores/export', U.cm)).status, 403);
   const pub = hseOf(r.d).svc.scores.publish(1); assert.ok(pub.published >= 2); assert.equal(hseOf(r.d).svc.scores.publish(1).published, pub.published, 'idempotent'); assert.equal(r.d.prepare('SELECT COUNT(*) AS n FROM hse_contractor_scores').get().n, pub.published); await r.drain(); assert.ok(r.events('hse.contractor_score.published').length >= 2);
   const csv = await r.api.raw('GET', '/api/v1/hse/contractor-scores/export', { ...U.pm }); assert.equal(csv.status, 200); assert.match(csv.buffer.toString('utf8'), /Steel Fixers/); assert.equal((await r.call(U.sk, 'GET', '/contractor-scores')).status, 403);
 });

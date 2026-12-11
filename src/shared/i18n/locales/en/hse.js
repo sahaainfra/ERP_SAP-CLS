@@ -1,5 +1,7 @@
 // English text of the area `hse` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "cs.asOf": "Induction and PPE validity as of {date}",
+  "cs.details": "Monthly safety figures",
   "sch.noChecklist": "An approved checklist is required to create a schedule.",
   "eq.lastInspected": "Last inspected",
   "inc.resumeEvidence": "Report {docNo} was saved. Retry to finish attaching the evidence.",
