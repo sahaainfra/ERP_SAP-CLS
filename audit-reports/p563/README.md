@@ -14,7 +14,7 @@ HSEE holds both view and create permission. Site engineers (SE) can read schedul
 
 The page has no registered export, print, bulk action or approval. Inspection recording, editing and deletion are separate service operations. A future recording control would need separate owner acceptance covering permission, project and checklist matching, due-date recalculation, and the corrective observation raised by a failed inspection.
 
-The named prompt contract, module contract, standalone floorplan and execution guide were unavailable in the checkout. The shared ListReport and repository UI v3 design and mobile standard supplied the floorplan defaults. HSE module-owner visual approval is pending for all three devices.
+The named prompt contract, module contract, standalone floorplan and execution guide were unavailable in the checkout. The shared ListReport and repository UI v3 design and mobile standard supplied the floorplan defaults. On 11 December 2026, the requester approved the P563 desktop, tablet and phone layouts on behalf of the CLS/HSE owner.
 
 Implementation and tests are in `05a9f3fbcf4ef294e96fbf1472a7fad4c7f39e0b`. The browser fixtures cover a missing search result, saved views, a 44-pixel record link, phone filter-sheet focus, horizontal overflow and a 27-record filtered result with two records on its final page. The role checks exercise allowed and denied menu and direct access, suppressed creation lookups for SE, and the disabled rollout. The creation fixture exercises a company with no approved checklist, failed lookup and recovery, invalid inspection frequency, and a lost successful response followed by retry. It verifies one saved schedule.
 

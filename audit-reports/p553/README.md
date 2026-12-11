@@ -18,7 +18,7 @@ The browser fixtures cover an empty search, successful searches, download failur
 
 The service regression uses 105 permits, of which 104 match. It checks the last four rows on page five, export order and row count, selection intersected with filters, and a user with company-wide view and project-limited export. The permit lifecycle covers worker evidence, issue, gas-test suspension, resumption and closure with handback. Incident and safety tests cover escalation, privacy and overdue action reporting.
 
-Visual sign-off is pending with the HSE module owner. The separately named prompt contract, M-HSE contract, floorplan file and execution guide were unavailable in the checkout. The implementation follows the shared ListReport and the repository UI v3 standard.
+On 11 December 2026, the requester approved the P553 desktop, tablet and phone layouts on behalf of the CLS/HSE owner. The separately named prompt contract, M-HSE contract, floorplan file and execution guide were unavailable in the checkout. The implementation follows the shared ListReport and the repository UI v3 standard.
 
 Final tested revision `794c101e26ff948ec3756a50e28d21d4048e8431`. All six P553 browser cases passed across desktop, tablet and phone. The production build, TypeScript check, changed-file ESLint and all 32 HSE service tests passed. The related permit lifecycle, permit decisions, camp, ESG and HIRA browser scenarios also passed on all three viewports.
 

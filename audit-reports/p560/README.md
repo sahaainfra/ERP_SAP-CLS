@@ -20,6 +20,6 @@ The updated form retains the site, item and badge during recovery. An uncertain 
 - The site, item, badge and issue controls measure at least 44 px high. The draft and completed state fit the page width at each tested size. Browser tests use a synthetic badge string. Physical scanner hardware and the device software keyboard were outside the browser fixture.
 - This form links to the PPE register. Export and print belong to other routes. The existing safety API tests cover replacement due dates, overdue holdings, returns, events and exit clearance.
 
-The standalone prompt contract, M-HSE contract and execution guide were unavailable in the checkout. The supplied brief, W03 form pilot and part 19.04 discovery and completion records guided the work. CLS owner approval of the three layouts is pending.
+The standalone prompt contract, M-HSE contract and execution guide were unavailable in the checkout. The supplied brief, W03 form pilot and part 19.04 discovery and completion records guided the work. On 11 December 2026, the requester approved the P560 desktop, tablet and phone layouts on behalf of the CLS/HSE owner.
 
 Implementation checkpoint `d22e9295`. The production build, TypeScript and scoped ESLint passed. The camp, ESG and safety API suites passed 18 tests. The combined browser run passed nine tests, including P560 at all three sizes. Playwright skipped one duplicate tablet case under the phone project. An intermediate retry test used an incomplete HTTP 429 fixture. The final run used the application's standard error envelope.

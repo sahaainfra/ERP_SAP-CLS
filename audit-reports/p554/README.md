@@ -14,6 +14,6 @@ The existing record URL now displays the permit type and its requirements throug
 
 The create form preserves entered requirements during lookup and save failures. The browser fixture exercises a failed options request, server-side gas validation and a lost response after a successful write. Replaying the same request must create exactly one record with its selected gas.
 
-The named prompt contract, module contract, standalone floorplan and execution guide were unavailable in the checkout. The shared ListReport and repository UI v3 standard supplied the floorplan defaults. Visual approval from the HSE module owner remains pending for all three viewports.
+The named prompt contract, module contract, standalone floorplan and execution guide were unavailable in the checkout. The shared ListReport and repository UI v3 standard supplied the floorplan defaults. On 11 December 2026, the requester approved the P554 desktop, tablet and phone layouts on behalf of the CLS/HSE owner.
 
 Implementation and regression tests are in `dae3e5f88c89e20a9347d342cbb0801a2636f387`. Both P554 browser scenarios passed on desktop, tablet and phone. All 15 related browser cases and 32 HSE service tests passed, along with the production build, TypeScript check and changed-file ESLint. An initial connectivity test ended its simulated outage before the client exhausted its automatic read retries. The corrected fixture waits for the visible failure before restoring the connection.

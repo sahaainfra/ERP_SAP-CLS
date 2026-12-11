@@ -22,6 +22,6 @@ The baseline shell reports this list as unexportable. Its frontend endpoint and 
 
 If the module owner commissions an export, agree on the person fields and formats first. Acceptance should verify filtered and selected rows across page boundaries, the intersection of view and export scopes, cross-company isolation, the feature flag, and the personal-data export audit.
 
-The supplied brief, W03 list pilot and part 19.04 records provided the local references. The separate prompt contract, M-HSE contract and execution guide were unavailable. CLS owner visual approval is pending.
+The supplied brief, W03 list pilot and part 19.04 records provided the local references. The separate prompt contract, M-HSE contract and execution guide were unavailable. On 11 December 2026, the requester approved the P561 desktop, tablet and phone layouts on behalf of the CLS/HSE owner.
 
 Implementation checkpoint `115a1769`. The production build, TypeScript and scoped ESLint passed. The camp, ESG and safety suites passed all 19 API tests. The combined browser run passed nine tests with one duplicate tablet run skipped under the mobile project.
