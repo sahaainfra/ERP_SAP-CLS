@@ -14,4 +14,4 @@ The production build, typecheck, scoped ESLint and declaration check for 5,330 r
 
 Run the browser checks from the repository root with `npm run build` followed by `npx playwright test -c playwright.rmc.config.js`. Set `PW_EXE` to use a locally installed Chromium.
 
-**Visual approval is pending.** The checkout and attachments did not include the shared prompt contract, M-RMC contract, execution guide or an approved page/device reference. The route briefs, repository UI V3 standard, RMC discovery for parts 20.02 and 20.03, and P588 handover guided this run. The next dependency is CLS owner review of the linked screenshots.
+**CLS visual approval recorded on 11 December 2026.** The requester approved all nine result screenshots for P589 receipt, P590 consumption and P591 costing across desktop, tablet and phone. The checkout and attachments did not include the shared prompt contract, M-RMC contract, execution guide or an approved page/device reference. The route briefs, repository UI V3 standard, RMC discovery for parts 20.02 and 20.03, and P588 handover guided this run.
