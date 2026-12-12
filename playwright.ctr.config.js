@@ -3,7 +3,7 @@ import base from './playwright.config.js';
 // The contract and security routes P594–P599 at desktop, tablet and phone. Set PW_EXE to use an installed Chromium.
 export default {
   ...base,
-  testMatch: ['ctr-registers.spec.js', 'ctr-route-access.spec.js', 'ctr-contracts.spec.js', 'ctr-securities.spec.js', 'ctr-claims.spec.js', 'ctr-workorders.spec.js', 'ctr-subcontractors.spec.js', 'ctr-variations.spec.js', 'ctr-registers-p600.spec.js'],
+  testMatch: ['ctr-registers.spec.js', 'ctr-route-access.spec.js', 'ctr-contracts.spec.js', 'ctr-securities.spec.js', 'ctr-claims.spec.js', 'ctr-workorders.spec.js', 'ctr-subcontractors.spec.js', 'ctr-variations.spec.js', 'ctr-registers-p600.spec.js', 'ctr-docbar.spec.js'],
   use: process.env.PW_EXE ? {
     ...base.use,
     channel: undefined,

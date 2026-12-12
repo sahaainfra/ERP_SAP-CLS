@@ -65,7 +65,7 @@ function BankGuarantee({ id }) {
         <tbody>{x.events.map((e) => <tr key={e.id} data-testid="ctr-bg-event" data-kind={e.kind} data-status={e.status}><td>{e.at ? fmtDate(String(e.at).slice(0, 10)) : '—'}</td><td>{t(`bg.k.${e.kind}`)}{e.requestedBy ? ` · ${e.requestedBy}` : ''}</td><td className="num">{money(e.amountAfter)}</td><td>{e.expiryAfter ? fmtDate(e.expiryAfter) : '—'}</td><td>{e.reason ?? ''}{e.decisionNote ? ` — ${e.decisionNote}` : ''}</td><td><StatusBadge status={EV_TONE[e.status]} label={t(`bg.es.${e.status}`)} /></td>
           <td>{e.can?.decide && <div className="actions-row"><button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide(e, true)} data-testid="ctr-bge-confirm">{t('bg.confirm')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide(e, false)} data-testid="ctr-bge-refuse">{t('bg.refuse')}</button></div>}</td></tr>)}</tbody></table></div>}
       {x.can.request && <RequestPanel x={x} run={run} busy={busy} />}
-      <DocBar kind="/bank-guarantees" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/bank-guarantees" x={{ ...x, can: { ...x.can, amend: false } }} printName={`${x.docNo}.pdf`} />
     </div>
   );
 }
@@ -118,7 +118,7 @@ function Insurance({ id }) {
       <div className="actions-row no-print">{x.can.edit && !editing && <button type="button" className="btn" onClick={() => setEditing(true)} data-testid="ctr-ins-edit">{t('edit')}</button>}
         {x.can.renew && <button type="button" className="btn btn-primary" disabled={busy} onClick={async () => { const r = globalThis.prompt(t('ins.renewWhy')); if (!r) return; const n = await run(() => ctr.post(`/insurances/${x.id}/renew`, { reason: r }), t('ins.renewed')); if (n) navigateTo(`/ctr/insurances?id=${n.id}`); }} data-testid="ctr-ins-renew">{t('ins.renew')}</button>}</div>
       {x.status === 'APPROVED' && <Claims x={x} run={run} busy={busy} />}
-      <DocBar kind="/insurances" x={x} printName={`${x.docNo}.pdf`} />
+      <DocBar kind="/insurances" x={{ ...x, can: { ...x.can, amend: false } }} printName={`${x.docNo}.pdf`} />
     </div>
   );
 }
