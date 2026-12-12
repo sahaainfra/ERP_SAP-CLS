@@ -9,7 +9,7 @@ All five reuse:
 - the on-page question and download helpers from P641 (`AskPanel`, `DownloadButton`, `useDownload`);
 - the record, export and upload patterns from P651 and P656.
 
-The baseline is `66e27b3d`, and the implementation is `__IMPL__`.
+The baseline is `66e27b3d`, and the implementation is `2ca1ad91` (with `7c24b724`, which makes the IRN-due worklist's Open link a 44 px button on a phone).
 
 All captures use the synthetic world in `e2e/gst-fixture.js` (`gstWorld`). It is a fresh company with the 2026-27 financial year, one project (Tower A) and its own GSTIN in Telangana (36), holding:
 - **The GST settings:**
@@ -55,7 +55,11 @@ Each role's results are in `probe-<device>.json`.
 
 | Chromium viewport | Controls under 44 px (before → after) | Scoped axe violations | Page overflow | Console errors |
 |---|---|---|---|---|
-__VIEWPORTS__
+| Desktop 1280 × 800 | 289 → 2 (see below) | 0 → 0 | 0 → 0 | 0 → 0 |
+| Tablet 768 × 1024 | 202 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Phone 360 × 740 | 58 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+The two desktop controls left are the shell's breadcrumb Home link and its Add to favourites button on the missing e-invoice. They are page chrome outside the route: the probe measures the whole `main` area when a record is missing, because there is no route section to scope to. Before the change that page was counted as a refusal (No permission), so it was not measured. Every role and route is otherwise the same in both runs: 42 pages; 7 refusals before, now 6 refusals and the 1 missing record.
 
 ## Defects found at baseline and fixed
 
@@ -132,12 +136,12 @@ No GST or TDS figure, tax rule, IRN or e-way bill rule, validity, paise amount, 
 | `tests/gst-p661.test.js` | 1 pass, 0 fail (0 of 1 pass on the original server code) |
 | `gst-p2307`, `gstrecon-p2308`, `gl-p641`, `ar-p656`, `pm-p651`, `list`, `list-api` unit tests | Pass |
 | `i18n-api`, `i18n-lint`, `i18n-words`, `sct-security` | Pass |
-| `e2e/gst-p661.spec.js`, desktop, tablet and phone | __SPEC__ |
+| `e2e/gst-p661.spec.js`, desktop, tablet and phone | 15 pass, 0 fail |
 | `e2e/p661-probe.spec.js` before and after, desktop, tablet and phone | Pass (table above) |
-| Existing `gst-p2307`, `gstrecon-p2308` specs, three sizes | __OLD__ |
-| `e2e/gl-p641.spec.js`, `e2e/pm-p651.spec.js`, `e2e/ar-p656.spec.js` (shared `AskPanel` and `masters.css`), three sizes | __SHARED__ |
+| Existing `gst-p2307`, `gstrecon-p2308` specs (default config, desktop and phone) | Pass (in the 88-test run below) |
+| `e2e/gl-p641.spec.js`, `e2e/pm-p651.spec.js`, `e2e/ar-p656.spec.js` (shared `AskPanel` and `masters.css`) with the other finance specs, desktop and phone | 88 pass, 0 fail (run after P666–P670 too) |
 | `npm run build`, `tsc --noEmit`, scoped ESLint | Pass |
-| `npm run erp:route-check`, `npm run erp:openapi`, `npm run erp:flag-check` | OK, 5,333 routes, none stale; 281 flags consistent |
+| `npm run erp:route-check`, `npm run erp:openapi`, `npm run erp:flag-check` | OK: 5,333 routes, none stale; 281 flags consistent |
 
 The flag catalogue was regenerated: `ff.fin.p2307` is now read in three server places (the list exports), not two. Nothing else in it changed.
 

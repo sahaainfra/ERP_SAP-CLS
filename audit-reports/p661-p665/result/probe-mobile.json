@@ -8,8 +8,8 @@
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
    "button:Filters#filter-sheet-open",
-   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
-   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "link:TI/NJFY/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMNJFY/RA-05Date: 11-Dec-2026Invoice val",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -29,8 +29,8 @@
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
    "button:Filters#filter-sheet-open",
-   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
-   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "link:TI/NJFY/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMNJFY/RA-05Date: 11-Dec-2026Invoice val",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -50,8 +50,8 @@
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
    "button:Filters#filter-sheet-open",
-   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
-   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "link:TI/NJFY/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMNJFY/RA-05Date: 11-Dec-2026Invoice val",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -71,8 +71,8 @@
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
    "button:Filters#filter-sheet-open",
-   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
-   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "link:TI/NJFY/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMNJFY/RA-05Date: 11-Dec-2026Invoice val",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -107,13 +107,11 @@
    "button:e-Invoices#gst-tab-einv",
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
-   "button:Generate IRN: TI/PEX0/02#gst-gen-7",
-   "button:Retry: 36/26-27/GSMPEX0/RA-05",
-   "link:Open: 36/26-27/GSMPEX0/RA-05"
+   "button:Generate IRN: TI/NJFY/02#gst-gen-7",
+   "button:Retry: 36/26-27/GSMNJFY/RA-05",
+   "link:Open: 36/26-27/GSMNJFY/RA-05"
   ],
-  "small": [
-   "a:Open: 36/26-27/GSMPEX0/RA-05 34x44"
-  ],
+  "small": [],
   "overflow": 0,
   "axe": [],
   "url": "/finance/e-invoices?tab=due",
@@ -127,12 +125,10 @@
    "button:e-Invoices#gst-tab-einv",
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
-   "button:Retry: 36/26-27/GSMPEX0/RA-05",
-   "link:Open: 36/26-27/GSMPEX0/RA-05"
+   "button:Retry: 36/26-27/GSMNJFY/RA-05",
+   "link:Open: 36/26-27/GSMNJFY/RA-05"
   ],
-  "small": [
-   "a:Open: 36/26-27/GSMPEX0/RA-05 34x44"
-  ],
+  "small": [],
   "overflow": 0,
   "axe": [],
   "url": "/finance/e-invoices?tab=due",
@@ -210,7 +206,7 @@
    "link:e-Invoice & e-Way Bill Register",
    "button:Filters#filter-sheet-open",
    "button:New e-way bill",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -227,7 +223,7 @@
   "controls": [
    "link:e-Invoice & e-Way Bill Register",
    "button:Filters#filter-sheet-open",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -244,7 +240,7 @@
   "controls": [
    "button:Filters#filter-sheet-open",
    "button:New e-way bill",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -261,7 +257,7 @@
   "controls": [
    "link:e-Invoice & e-Way Bill Register",
    "button:Filters#filter-sheet-open",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -315,7 +311,7 @@
    "button:Generate e-way bill#gst-ewb-go",
    "button:Not now#gst-ewb-close",
    "button:Filters#filter-sheet-open",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -333,7 +329,7 @@
    "button:Generate e-way bill#gst-ewb-go",
    "button:Not now#gst-ewb-close",
    "button:Filters#filter-sheet-open",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"
@@ -350,7 +346,7 @@
   "controls": [
    "link:e-Invoice & e-Way Bill Register",
    "button:Filters#filter-sheet-open",
-   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "link:121197000002Document: TI/NJFY/01Vehicle: TS09EA123",
    "button:First",
    "button:Previous",
    "button:Next"

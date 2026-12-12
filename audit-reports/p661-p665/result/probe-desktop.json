@@ -175,9 +175,9 @@
    "button:e-Invoices#gst-tab-einv",
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
-   "button:Generate IRN: TI/NSBR/02#gst-gen-2",
-   "button:Retry: 36/26-27/GSDNSBR/RA-05",
-   "link:Open: 36/26-27/GSDNSBR/RA-05"
+   "button:Generate IRN: TI/LXPE/02#gst-gen-2",
+   "button:Retry: 36/26-27/GSDLXPE/RA-05",
+   "link:Open: 36/26-27/GSDLXPE/RA-05"
   ],
   "small": [],
   "overflow": 0,
@@ -193,8 +193,8 @@
    "button:e-Invoices#gst-tab-einv",
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
-   "button:Retry: 36/26-27/GSDNSBR/RA-05",
-   "link:Open: 36/26-27/GSDNSBR/RA-05"
+   "button:Retry: 36/26-27/GSDLXPE/RA-05",
+   "link:Open: 36/26-27/GSDLXPE/RA-05"
   ],
   "small": [],
   "overflow": 0,

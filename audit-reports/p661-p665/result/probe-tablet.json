@@ -175,9 +175,9 @@
    "button:e-Invoices#gst-tab-einv",
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
-   "button:Generate IRN: TI/QSAL/02#gst-gen-12",
-   "button:Retry: 36/26-27/GSTQSAL/RA-05",
-   "link:Open: 36/26-27/GSTQSAL/RA-05"
+   "button:Generate IRN: TI/OWBG/02#gst-gen-12",
+   "button:Retry: 36/26-27/GSTOWBG/RA-05",
+   "link:Open: 36/26-27/GSTOWBG/RA-05"
   ],
   "small": [],
   "overflow": 0,
@@ -193,8 +193,8 @@
    "button:e-Invoices#gst-tab-einv",
    "button:IRN due#gst-tab-due",
    "button:e-Way bills#gst-tab-ewb",
-   "button:Retry: 36/26-27/GSTQSAL/RA-05",
-   "link:Open: 36/26-27/GSTQSAL/RA-05"
+   "button:Retry: 36/26-27/GSTOWBG/RA-05",
+   "link:Open: 36/26-27/GSTOWBG/RA-05"
   ],
   "small": [],
   "overflow": 0,
@@ -505,10 +505,9 @@
   "errors": []
  },
  "P662 e-way-bill-new CFO": {
-  "state": "denied",
+  "state": "page",
+  "innerDenied": 1,
   "controls": [
-   "link:Home",
-   "button:Add to favourites#favourite-toggle",
    "link:e-Invoice & e-Way Bill Register",
    "button:Waiting to be sent",
    "button:Part A only (no vehicle)",
@@ -534,6 +533,7 @@
   ],
   "small": [],
   "overflow": 0,
+  "axe": [],
   "url": "/finance/e-way-bills?new=1",
   "errors": []
  },
