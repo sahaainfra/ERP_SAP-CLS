@@ -19,7 +19,7 @@ const later = (days) => iso(days);
 const nextMonth = () => { const d = new Date(`${iso(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 7); };
 const download = async (page, testid, ext) => { const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId(testid).click()]); expect(file.suggestedFilename()).toMatch(ext); };
 
-test('P681 reconciliation: the day kept in the address and a later day said at its field; the pair, the one-sided line and the waiting charge from both sides; menu and direct link with the grant', async ({ browser, request }, info) => {
+test('P681 reconciliation: the day kept in the address and a later day said at its field; the pair, the one-sided line and the waiting charge from both sides; menu and direct link with the grant (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/ic-reconciliation');
@@ -72,7 +72,7 @@ test('P681 reconciliation: the day kept in the address and a later day said at i
   await fin.context.close();
 });
 
-test('P682 consolidation: month, period and statement kept in the address; keyboard tabs; a later month and a month outside the years; a draft run, finalising asked with the refusal and the conflict shown; read-only roles', async ({ browser, request }, info) => {
+test('P682 consolidation: month, period and statement kept in the address; keyboard tabs; a later month and a month outside the years; a draft run, finalising asked with the refusal and the conflict shown; read-only roles (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/consolidation');

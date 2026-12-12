@@ -1,3 +1,4 @@
+// Parts 23.02–23.03 (briefs P646–P650): the probe of the posting engine and AP bill routes.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';

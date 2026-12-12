@@ -1,3 +1,4 @@
+// Part 06.05 (briefs P638–P640): the chart of accounts, the account and the cost codes.
 import { test, expect } from '@playwright/test';
 import { api, company, db, open, world } from './hse-helpers.js';
 

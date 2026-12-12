@@ -1,3 +1,4 @@
+// Part 23.01 (briefs P641–P645): the probe of the general ledger routes.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';

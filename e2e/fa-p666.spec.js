@@ -24,7 +24,7 @@ const asset = (root, x) => root.getByRole('link', { name: new RegExp(`^${esc(x.d
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, userOf(w, role), path);
 const later = () => { const d = new Date(`${iso(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 2); return d.toISOString().slice(0, 7); };
 
-test('P666 assets: search, tab and verification kept in the address and on Back; export with the grant; a missing asset says so; the transfer checks and gives the focus back', async ({ browser, request }, info) => {
+test('P666 assets: search, tab and verification kept in the address and on Back; export with the grant; a missing asset says so; the transfer checks and gives the focus back (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/assets');
@@ -87,7 +87,7 @@ test('P666 assets: search, tab and verification kept in the address and on Back;
   await se.context.close();
 });
 
-test('P667 asset accounting: steps by grant and in the address; capitalising checks then sends; posting the depreciation is asked; a month after now is said', async ({ browser, request }, info) => {
+test('P667 asset accounting: steps by grant and in the address; capitalising checks then sends; posting the depreciation is asked; a month after now is said (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/asset-accounting');
@@ -138,7 +138,7 @@ test('P667 asset accounting: steps by grant and in the address; capitalising che
   await pm.context.close();
 });
 
-test('P668 revenue recognition: the run checks the month, the project and the survey; the decision and withdraw ask; tab in the address; export by grant', async ({ browser, request }, info) => {
+test('P668 revenue recognition: the run checks the month, the project and the survey; the decision and withdraw ask; tab in the address; export by grant (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'PCMGR', `/finance/revenue-recognition?period=${w.period}`);
@@ -195,7 +195,7 @@ test('P668 revenue recognition: the run checks the month, the project and the su
   await se.context.close();
 });
 
-test('P669 project accounts: the project, the dates and the tab kept in the address; a range that ends before it starts is said; export by grant', async ({ browser, request }, info) => {
+test('P669 project accounts: the project, the dates and the tab kept in the address; a range that ends before it starts is said; export by grant (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/project-accounts');
@@ -232,7 +232,7 @@ test('P669 project accounts: the project, the dates and the tab kept in the addr
   await se.context.close();
 });
 
-test('P670 cost forecasts: the month in the address; the line and the header check and keep values; a newer version offers Reload; delete asks; read-only by grant', async ({ browser, request }, info) => {
+test('P670 cost forecasts: the month in the address; the line and the header check and keep values; a newer version offers Reload; delete asks; read-only by grant (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'QS', `/finance/cost-forecasts?period=${w.period}`);

@@ -19,7 +19,7 @@ const later = () => { const d = new Date(`${iso(0).slice(0, 7)}-01T00:00:00Z`); 
 const status = (page, text) => page.getByRole('status').filter({ hasText: text });
 const download = async (page, testid, ext) => { const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId(testid).click()]); expect(file.suggestedFilename()).toMatch(ext); };
 
-test('P676 period close: the month checked and a duplicate said in the summary; the evidence its check asks for; reopening asked on the page; a missing close says so', async ({ browser, request }, info) => {
+test('P676 period close: the month checked and a duplicate said in the summary; the evidence its check asks for; reopening asked on the page; a missing close says so (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/close');
@@ -113,7 +113,7 @@ test('P676 period close: the month checked and a duplicate said in the summary; 
   await se.context.close();
 });
 
-test('P677 statements: month, period and tab kept in the address; a later month said at its field; a line opens its accounts; a month outside the years says so; export with the grant', async ({ browser, request }, info) => {
+test('P677 statements: month, period and tab kept in the address; a later month said at its field; a line opens its accounts; a month outside the years says so; export with the grant (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', `/finance/statements?period=${w.last}`);
@@ -159,7 +159,7 @@ test('P677 statements: month, period and tab kept in the address; a later month 
   await fin.context.close();
 });
 
-test('P678 dashboard: the decision figures first with their date; the tiles, the exact table, the chart table and the profit and loss agree when the month changes; nothing posted and no year say so', async ({ browser, request }, info) => {
+test('P678 dashboard: the decision figures first with their date; the tiles, the exact table, the chart table and the profit and loss agree when the month changes; nothing posted and no year say so (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'CFO', '/finance/dashboard');
@@ -202,7 +202,7 @@ test('P678 dashboard: the decision figures first with their date; the tiles, the
   await fin.context.close();
 });
 
-test('P679 year end: the closing entries made by the finance maker and approved; closing the year asked with its note; a missing year says so', async ({ browser, request }, info) => {
+test('P679 year end: the closing entries made by the finance maker and approved; closing the year asked with its note; a missing year says so (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const at = `/finance/year-end?fy=${w.fy0.id}`;
@@ -252,7 +252,7 @@ test('P679 year end: the closing entries made by the finance maker and approved;
   await se.context.close();
 });
 
-test('P680 inter-company: the new transaction checks and keeps values; deleting, disputing and dropping are asked; tab and direction kept; relationships and export with their grant; a missing one says so', async ({ browser, request }, info) => {
+test('P680 inter-company: the new transaction checks and keeps values; deleting, disputing and dropping are asked; tab and direction kept; relationships and export with their grant; a missing one says so (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/inter-company');

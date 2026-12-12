@@ -1,7 +1,7 @@
 // Parts 23.07–23.08 (briefs P661–P665): e-invoices, e-way bills, GST settings, the GSTR-2B reconciliation and the GST & TDS returns.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { open, api } from './hse-helpers.js';
+import { api, noOverflow, open } from './hse-helpers.js';
 import { gstWorld, userOf } from './gst-fixture.js';
 
 // P661–P665 at desktop, tablet and phone on the GST fixture (e2e/gst-fixture.js: five tax invoices, one IRN generated and one failed at the IRP, an e-way
@@ -24,7 +24,7 @@ const einv = (root, x) => root.getByRole('link', { name: new RegExp(`^(${esc(x.d
 const ewb = (root, x) => root.getByRole('link', { name: new RegExp(`^(${esc(x.docNo)}${x.ewbNo ? `|${esc(x.ewbNo)}` : ''})(?![0-9_/-])`) });
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, userOf(w, role), path);
 
-test('P661 e-invoices: search and tab in the address and kept on Back, export with the grant, a missing e-invoice says so, cancel asks on the page', async ({ browser, request }, info) => {
+test('P661 e-invoices: search and tab in the address and kept on Back, export with the grant, a missing e-invoice says so, cancel asks on the page (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/e-invoices');
@@ -59,6 +59,7 @@ test('P661 e-invoices: search and tab in the address and kept on Back, export wi
   await page.getByTestId('gst-ask-cancel').click();
   await expect(page.getByTestId('gst-cancel')).toBeFocused();
   await expect(page.getByTestId('gst-einvoice')).toHaveAttribute('data-status', 'GENERATED');
+  await noOverflow(page);
   await context.close();
 
   // the finance executive reads the register and retries the failed IRN, but holds no export
@@ -72,7 +73,7 @@ test('P661 e-invoices: search and tab in the address and kept on Back, export wi
   await fin.context.close();
 });
 
-test('P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refused by link to the CFO', async ({ browser, request }, info) => {
+test('P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refused by link to the CFO (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const stm = await as(browser, info, w, 'STOREMGR', '/finance/e-way-bills');
@@ -112,6 +113,7 @@ test('P662 e-way bills: the store opens them under their own route, the vehicle 
   // the back link stays under the store's own route
   await page.getByRole('link', { name: 'e-Way Bill Register', exact: true }).click();
   await expect(page).toHaveURL(/\/finance\/e-way-bills(\?|$)/);
+  await noOverflow(stm.page);
   await stm.context.close();
 
   // the accounts manager exports every e-way bill; the new form checks before it sends and Not now gives the focus back
@@ -133,7 +135,7 @@ test('P662 e-way bills: the store opens them under their own route, the vehicle 
   await cfo.context.close();
 });
 
-test('P663 GST settings: the form checks every field with units and keeps what was typed, a valid version goes to the CFO, a bad import is said, the decision needs a comment, the roles see only what they hold', async ({ browser, request }, info) => {
+test('P663 GST settings: the form checks every field with units and keeps what was typed, a valid version goes to the CFO, a bad import is said, the decision needs a comment, the roles see only what they hold (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/gst-settings');
@@ -167,6 +169,7 @@ test('P663 GST settings: the form checks every field with units and keeps what w
   await expect(page.getByTestId('gst-page-errors')).toBeFocused();
   await page.goto('/finance/gst-settings?id=999999');
   await expect(page.getByTestId('gst-missing')).toBeVisible();
+  await noOverflow(page);
   await context.close();
 
   // the CFO's decision: returning needs a comment, said at the field
@@ -189,7 +192,7 @@ test('P663 GST settings: the form checks every field with units and keeps what w
   await qs.context.close();
 });
 
-test('P664 reconciliation: period and category in the address, the file is required, follow-up asks on the page, the ITC review keeps its link and is offered only to who reads it, exports with the grant', async ({ browser, request }, info) => {
+test('P664 reconciliation: period and category in the address, the file is required, follow-up asks on the page, the ITC review keeps its link and is offered only to who reads it, exports with the grant (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/gst-reconciliation');
@@ -220,6 +223,7 @@ test('P664 reconciliation: period and category in the address, the file is requi
   await expect(page.getByTestId('itc-review')).toHaveAttribute('data-status', 'SUBMITTED');
   await page.goto('/finance/gst-reconciliation?tab=itc&review=999999');
   await expect(page.getByTestId('gst-missing')).toBeVisible();
+  await noOverflow(page);
   await context.close();
 
   // the CFO exports 2B but does not re-run the match; returning the review needs a comment
@@ -242,7 +246,7 @@ test('P664 reconciliation: period and category in the address, the file is requi
   await fin.context.close();
 });
 
-test('P665 returns: scope and totals of the period, export only with the grant, marking filed asks for the ARN on the page, the TDS quarter and challan are checked, the tab is kept', async ({ browser, request }, info) => {
+test('P665 returns: scope and totals of the period, export only with the grant, marking filed asks for the ARN on the page, the TDS quarter and challan are checked, the tab is kept (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/gst-returns');
@@ -273,6 +277,7 @@ test('P665 returns: scope and totals of the period, export only with the grant, 
   await page.getByTestId('tds-prepare').click();
   await expect(page.getByTestId('tds-errors')).toBeFocused();
   await expect(page.getByTestId('tds-bsr')).toHaveValue('12');
+  await noOverflow(page);
   await context.close();
 
   // the finance executive reads the returns but exports and files nothing

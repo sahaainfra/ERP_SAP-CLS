@@ -1,3 +1,4 @@
+// Parts 23.03–23.04 (briefs P651–P655): the debit note, payables, payment proposal, payment and bank account pages.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { api, open } from './hse-helpers.js';

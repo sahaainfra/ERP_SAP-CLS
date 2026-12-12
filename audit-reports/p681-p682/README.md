@@ -111,9 +111,9 @@ No reconciliation rule, elimination, consolidation figure, finalisation rule, po
 | `e2e/p681-probe.spec.js` before and after, desktop, tablet and phone | Pass (table above) |
 | Existing `ic-p2315` spec (desktop and phone, as it is written) | 2 pass, 0 fail |
 | `ic-p2315`, `design-literals`, `architecture`, `ui-v3`, `i18n-api`, `i18n-lint`, `i18n-words` unit tests; i18n coverage check | Pass |
-| Full unit suite (`tests/*.test.js`) | Running when this report was committed; result in the PR |
+| Full unit suite (`tests/*.test.js`) | 2,325 tests: 2,307 pass, 17 skipped, 1 fail. The failure is the test catalogue's scanner test (`tests/tst-catalogue.test.js`), which was already red on main and on #153 and #154 (unit shard 3); it is fixed with P683–P684 (see that report) |
 | `npm run build`, scoped ESLint | Pass |
-| `npm run erp:regression -- --skip-e2e --skip unit-api,coverage-gate` | Running when this report was committed; result in the PR |
+| `npm run erp:regression -- --skip-e2e --skip unit-api,coverage-gate` | All 25 stages pass |
 
 The spec covers, at each size:
 - **Valid submit:** a draft run saved by the accounts manager; last month's run finalised by the CFO.

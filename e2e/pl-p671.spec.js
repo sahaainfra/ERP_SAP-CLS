@@ -15,7 +15,7 @@ const as = (browser, info, w, role, path) => open(browser, info, w.c, role, user
 const later = () => { const d = new Date(`${iso(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 2); return d.toISOString().slice(0, 7); };
 const phoneOrTablet = (info) => info.project.name !== 'desktop';
 
-test('P671 forecast reports: the month and the project kept in the address, a month after this one said at its field, each tab says its scope', async ({ browser, request }, info) => {
+test('P671 forecast reports: the month and the project kept in the address, a month after this one said at its field, each tab says its scope (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'QS', '/finance/forecast-reports');
@@ -44,7 +44,7 @@ test('P671 forecast reports: the month and the project kept in the address, a mo
   await se.context.close();
 });
 
-test('P672 project P&L: project, month and column kept in the address; the drill-down takes the focus and gives it back; the snapshot prints; a missing snapshot says so', async ({ browser, request }, info) => {
+test('P672 project P&L: project, month and column kept in the address; the drill-down takes the focus and gives it back; the snapshot prints; a missing snapshot says so (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/project-pl');
@@ -91,7 +91,7 @@ test('P672 project P&L: project, month and column kept in the address; the drill
   await se.context.close();
 });
 
-test('P673 profitability: the decision figures first, the dates and the segment kept in the address, a range that ends before it starts said at its field, a project opens its P&L', async ({ browser, request }, info) => {
+test('P673 profitability: the decision figures first, the dates and the segment kept in the address, a range that ends before it starts said at its field, a project opens its P&L (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'CFO', '/finance/profitability');
@@ -121,7 +121,7 @@ test('P673 profitability: the decision figures first, the dates and the segment 
   await se.context.close();
 });
 
-test('P674 treasury: the tab kept in the address; the facility, the critical supplier and the adjustment check and keep values; removing is asked; export with the grant only', async ({ browser, request }, info) => {
+test('P674 treasury: the tab kept in the address; the facility, the critical supplier and the adjustment check and keep values; removing is asked; export with the grant only (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/treasury');
@@ -214,7 +214,7 @@ test('P674 treasury: the tab kept in the address; the facility, the critical sup
   await se.context.close();
 });
 
-test('P675 cash reports: the project and the tab kept in the address; the curve says its scope; the variance offered with the forecast grant only', async ({ browser, request }, info) => {
+test('P675 cash reports: the project and the tab kept in the address; the curve says its scope; the variance offered with the forecast grant only (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   // the project manager holds the curve only: no tabs; the project kept in the address survives a reload
