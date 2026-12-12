@@ -124,7 +124,7 @@ No pay rule, formula, statutory computation, approval route, lock, posting or se
 | `pay-engine-branches`, `pay-golden-ap-ts`, `tst-catalogue`, `design-literals`, `architecture`, `ui-v3`, `i18n-api`, `i18n-lint`, `i18n-words` unit tests | Pass |
 | i18n coverage and hard-coded text ratchets; E2E isolation audit | Pass |
 | `npm run build`, scoped ESLint | Pass |
-| Full unit suite (`npm test`) | Result in the PR |
+| Full unit suite (`npm test`, 2,325 tests) | 2,307 pass, 17 skipped, 1 fail: `bill-p626` (P629) compares a vendor invoice's creation date, stamped in UTC by the server, with the date in India, so it fails between 18:30 and 24:00 UTC whatever the change. The bill module is not touched here. |
 
 The spec covers, at each size:
 - **Valid submit:**
