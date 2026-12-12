@@ -136,6 +136,6 @@ node --test --test-concurrency=1 tests/pm-p651.test.js
   - AP bills (P650) shares `guardOf`, `Decide` and the payables service in `ApPages.jsx`, and its list and form were not changed.
   - The run's payments tab, the payment page and the cheque register share `PaymentPages.jsx` with the three payment routes, and are covered by the same probe.
 - **Not changed (follow-ups):**
-  - The debit note form still asks for the AP bill by its number. A picker of the vendor's bills needs a filtered bill lookup that the service does not offer yet.
+  - ~~The debit note form still asks for the AP bill by its number.~~ Done after the merge. The form now lists the vendor's approved bills, read from the vendor ledger the maker already reads (`fin.bill.view`). It needs no new route. Changing the vendor clears the bill, and if the ledger cannot be read the number can still be typed. This is covered in `e2e/pm-p651.spec.js` at three sizes.
   - Both fixture bank accounts post to the one bank ledger account, so their book balances are the same.
 - **Next dependency:** P656 onward.

@@ -155,7 +155,7 @@ test('P658 bank reconciliation: the bank, the step and the date in the address; 
   await expect(page).toHaveURL(/step=match/);
   await page.reload();
   await expect(page.getByTestId('cb-step-match')).toHaveAttribute('aria-selected', 'true');
-  const lines = page.getByTestId('cb-line'); const before = await lines.count();
+  const lines = page.getByTestId('cb-line'); await expect(lines.first()).toBeVisible(); const before = await lines.count();
   expect(before).toBeGreaterThan(0);
   await lines.first().getByRole('button', { name: /Settle this line/ }).click();
   await page.getByTestId('cb-post').click();
@@ -189,6 +189,14 @@ test('P659 imprest: the voucher checked on the phone before it is sent or kept o
   await expect(page.getByTestId('cb-v-amount')).toHaveValue('380');
   await summary.getByRole('link', { name: /Paid to/ }).click();
   await expect(page.getByTestId('cb-v-payee')).toBeFocused();
+  // above the photo threshold (₹500) the phone asks for the bill's photo before it sends, as the server would refuse it
+  await page.getByTestId('cb-v-amount').fill('650');
+  await page.getByTestId('cb-v-payee').fill('Sri Rama Hardware');
+  await page.getByTestId('cb-v-desc').fill('Binding wire for the slab');
+  await page.getByTestId('cb-v-save').click();
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText('above ₹500');
+  await expect(page.getByTestId('cb-photo-error')).toBeVisible();
   await page.getByTestId('cb-tab-vouchers').click();
   await expect(page).toHaveURL(/tab=vouchers/);
   await page.reload();

@@ -163,5 +163,9 @@ node --test --test-concurrency=1 tests/ar-p656.test.js
   - The upload rule in `masters.css` also serves the P653 bank response; `pm-p651` passes.
 - **Not changed (follow-ups):**
   - Bank reconciliation still uses the bank-account read (`fin.bank.view`) to list its banks. Every role that reads statements holds it today.
-  - A voucher above the photo threshold (₹500) is still refused only by the server when it is sent; the phone does not yet know the threshold.
+  - ~~A voucher above the photo threshold is refused only by the server.~~ Done after the merge:
+    - The imprest's view now carries the company's `fin.imprest.photo_above` (₹500 by default).
+    - The phone asks for the bill's photo before it sends a voucher above it, or keeps one offline, where it would have been refused later.
+    - The server's rule is unchanged.
+    - This is covered in `e2e/ar-p656.spec.js` at three sizes.
 - **Next dependency:** P661 onward.
