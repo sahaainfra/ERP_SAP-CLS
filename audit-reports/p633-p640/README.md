@@ -97,7 +97,7 @@ node --test --test-concurrency=1 tests/bill-p633.test.js tests/bill-ledger.test.
 
 ## Open items and next dependency
 
-- **Visual approval pending.** No approved page-and-device pair exists for these routes. The P634 brief names reference QS-C, which was not available in the repository. The result screenshots are ready for CLS review.
+- **CLS visual approval recorded on 12 December 2026.** The requester approved the desktop, tablet and phone layouts of all eight routes (P633–P640), as shown in [`result/`](result). The QS-C reference named in the P634 brief was not available in the repository; the approval covers the result screenshots.
 - **Control tower contract limit.** The tower reads at most 500 contracts before it filters by project, so a company with more contracts could understate the totals. This is not changed here because it changes a KPI definition; it needs a decision from the tower's owner.
 - **Ungated tower links.** The tower's leakage and approvals links are not gated by their target pages' grants. They were left for those pages' owners.
 - **Next:** integration review with P632, which is the parent of this branch, then P641 onward.
