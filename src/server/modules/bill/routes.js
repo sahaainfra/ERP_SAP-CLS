@@ -172,7 +172,10 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.get('/control-tower/options', (req, res) => ok(res, tower.options(req.actor)));
   r.get('/control-tower/export', (req, res) => file(res, tower.exportCsv(req.actor, v.parseTowerQ(q(req)))));
   r.get('/reports/options', (req, res) => ok(res, reports.options(req.actor)));
-  r.get('/reports/export', (req, res) => file(res, reports.exportCsv(req.actor)));
+  r.get('/reports/export', (req, res) => {
+    const out = reports.exportCsv(req.actor, q(req));
+    return file(res.set('x-export-rows', String(out.rows)), out);
+  });
   r.post('/reports/import', idempotentRequired, (req, res) => ok(res, reports.importRows(req.actor, v.parseImport(req.body)), 201));
   r.post('/reports/preview', (req, res) => ok(res, reports.preview(req.actor, v.parseCvrPreview(req.body))));
   r.get('/reports', (req, res) => res.json(reports.list(req.actor, q(req))));

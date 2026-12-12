@@ -108,7 +108,8 @@ export const bill = {
     listExports.register('bill.sub_measurements', { source: (actor, req) => { sbOn(actor); return sb.subMeasures.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.vendor_invoices', { source: (actor, req) => { viOn(actor); return vi.vendorInvoices.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.advances', { source: (actor, req) => { base.need(actor, 'bill.advance.export', 'export advances'); return lg.advances.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('bill.cvr', { source: (actor, req) => { base.need(actor, 'bill.report.export', 'export CVR reports'); return cv.reports.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    const cvrOn = live('ff.bill.p2209', 'CVR reports are');
+    listExports.register('bill.cvr', { source: (actor, req) => { cvrOn(actor); return cv.reports.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.releases', { source: (actor, req) => { base.need(actor, 'bill.release.export', 'export releases'); return lg.releases.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime?.bus?.subscribe('bill.client.certified', (event) => lg.ledger.onClientCertified(event), { consumer: 'bill.ledger_client' });

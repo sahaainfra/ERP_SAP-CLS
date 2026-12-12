@@ -1,3 +1,4 @@
+import { registerExport } from '../rmc/register-export.js';
 import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, unprocessable } from '../../platform/http/errors.js';
@@ -89,7 +90,18 @@ export function createCvrService({ db, base, qsdash }) {
     comment(actor, id, b) { const r = flow.row(actor, id, 'bill.report.approve'); if (r.status !== 'SUBMITTED') throw conflict('The commentary is added while the CVR is with the approvers.'); write(r.id, { commentary_pm: b.commentary, updated_by: actor.user, updated_at: nowIso() }); audit(actor, 'bill_cvr_reports', r.id, 'comment', r.company_id); return reports.get(actor, r.id); },
     remove: (actor, id) => flow.remove(actor, id), submit(actor, id) { flow.submit(actor, id); return reports.get(actor, id); }, withdraw: (actor, id, b) => { flow.withdraw(actor, id, b); return reports.get(actor, id); }, cancel: (actor, id, b) => { flow.cancel(actor, id, b); return reports.get(actor, id); }, history: (actor, id) => flow.history(actor, id),
     amend(actor, id) { flow.row(actor, id, 'bill.report.amend'); throw unprocessable('An approved CVR is locked. Cancel the month with a reason and prepare it again, or correct it in next month\'s CVR.'); },
-    exportCsv(actor) { gate(actor, 'bill.report.export', 'export CVR reports'); const l = reports.list(actor, { page: 1, pageSize: 100 }); const headers = ['CVR', 'Project', 'Month', 'Value', 'Cost', 'Margin', 'Margin %', 'Budget margin %', 'Previous month %', 'Forecast margin %', 'Approval']; const rows = l.data.map((x) => [x.docNo, x.project, x.period, x.value, x.cost, x.margin, x.marginPct, x.budgetMarginPct, x.prevMarginPct, x.forecastMarginPct, x.statusLabel]); audit(actor, 'bill_cvr_reports', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `cvr-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') }; },
+    exportSource: (actor, req) => registerExport(db, cvrList, req, 'bill.report.export', {
+      select: 'x.*', tieBreaker: 'x.id', params: { c: actor.companyId },
+      scopeSql: `(${scopeOf(actor, 'bill.report.view')}) AND (${scopeOf(actor, 'bill.report.export')})`,
+      map: (r) => rView(actor, r),
+    }),
+    exportCsv(actor, query = {}) {
+      const records = reports.exportSource(actor, parseListRequest(cvrList, query, { extra: ['format'] })).rows();
+      const headers = ['CVR', 'Project', 'Month', 'Value', 'Cost', 'Margin', 'Margin %', 'Budget margin %', 'Previous month %', 'Forecast margin %', 'Approval'];
+      const rows = records.map((x) => [x.docNo, x.project, x.period, x.value, x.cost, x.margin, x.marginPct, x.budgetMarginPct, x.prevMarginPct, x.forecastMarginPct, x.statusLabel]);
+      audit(actor, 'bill_cvr_reports', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `cvr-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') };
+    },
     importRows(actor, { rows }) { gate(actor, 'bill.report.create', 'import CVR reports'); const out = []; for (const [i, x] of rows.entries()) { try { const p = db.prepare('SELECT id FROM org_projects WHERE company_id = ? AND code = ? COLLATE NOCASE AND deleted_at IS NULL').get(actor.companyId, x.project ?? ''); if (!p) throw new Error('Project not found'); const d = reports.create(actor, { projectId: p.id, siteId: null, period: x.period, commentaryQs: x.commentary ?? null, assessments: {} }); out.push({ row: i + 1, ok: true, id: d.id, docNo: d.docNo }); } catch (e) { out.push({ row: i + 1, ok: false, error: e.message }); } } return { created: out.filter((x) => x.ok).length, failed: out.filter((x) => !x.ok).length, rows: out }; },
     print(actor, id) {
       const r = flow.row(actor, id, 'bill.report.print'); const v = reports.get(actor, id); audit(actor, 'bill_cvr_reports', r.id, 'print', r.company_id); const m = (x) => (x == null ? '' : x.toFixed(2));
