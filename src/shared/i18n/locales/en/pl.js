@@ -77,4 +77,13 @@ export default {
   "pl.st.REJECTED": "Rejected",
   "pl.st.CANCELLED": "Cancelled",
   "pl.st.SUPERSEDED": "Superseded",
+  "lx.missing": "This P&L snapshot does not exist",
+  "lx.missingBody": "It may have been deleted, or the link is wrong. The project P&L lists the snapshots.",
+  "lx.scope": "{project}: the month of {period} and the year to date from {from}. Amounts in rupees.",
+  "lx.drillScope": "The entries from {from} to {to}.",
+  "lx.drillHint": "Choose a line to see the entries behind it.",
+  "lx.pfScope": "Projects from {from} to {to} ({n} projects). Amounts in rupees.",
+  "lx.v.month": "Give a month, not after this month.",
+  "lx.v.date": "Give a date, not after today.",
+  "lx.v.range": "The end comes on or after the start.",
 };

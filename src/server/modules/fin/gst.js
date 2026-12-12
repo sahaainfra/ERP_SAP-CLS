@@ -12,6 +12,7 @@ import { STATUS, createFlow } from '../qa/flow.js';
 import { endOfIstDay, fyOf, readSignedQr, validityDays } from './gsp.js';
 import QRCode from 'qrcode';
 import { qrPdf } from '../../platform/export/qrpdf.js';
+import { registerExport } from '../rmc/register-export.js';
 
 // Part 23.07: the GST compliance service, used by every module.
 //  - The tax resolver (FR-01, BR-01): supplier and recipient (GSTIN or state), place of supply, HSN/SAC, the kind of supply (B2B, B2C, SEZ, export, import), reverse
@@ -67,6 +68,8 @@ export function timeOfSupply({ supplyDate, invoiceDate, paymentDate }, rateAt) {
 export const gstList = defineList({
   code: 'fin.einvoices', label: 'e-Invoices', permission: 'fin.einvoice.view',
   from: 'gst_einvoices x', where: 'x.deleted_at IS NULL',
+  // P661: the search box finds an e-invoice by its number, its document, the recipient's GSTIN or the IRN
+  searchable: ['x.doc_no', 'x.document_no', 'x.buyer_gstin', 'x.irn'],
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'e-Invoice' }, documentNo: { sql: 'x.document_no', type: 'text', label: 'Document' }, kind: { sql: 'x.irp_doc_type', type: 'enum', label: 'Type', options: [['INV', 'Tax invoice'], ['CRN', 'Credit note'], ['DBN', 'Debit note']] },
     documentDate: { sql: 'x.document_date', type: 'date', label: 'Date' }, buyerGstin: { sql: "COALESCE(x.buyer_gstin, '')", type: 'text', label: 'Recipient GSTIN' }, total: { sql: '(x.total_paise / 100.0)', type: 'money', label: 'Invoice value', total: true },
@@ -78,6 +81,8 @@ export const gstList = defineList({
 export const ewbList = defineList({
   code: 'fin.ewaybills', label: 'e-Way bills', permission: 'fin.ewaybill.view',
   from: 'gst_ewaybills x', where: 'x.deleted_at IS NULL',
+  // P662: the search box finds an e-way bill by its record, its EWB number, its document or the vehicle
+  searchable: ['x.doc_no', 'x.ewb_no', 'x.document_no', 'x.vehicle_no'],
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Record' }, ewbNo: { sql: "COALESCE(x.ewb_no, '')", type: 'text', label: 'E-way bill' }, documentNo: { sql: 'x.document_no', type: 'text', label: 'Document' },
     source: { sql: 'x.document_type', type: 'enum', label: 'From', options: [['bill_tax_invoices', 'Tax invoice'], ['inv_transfers', 'Stock transfer'], ['bp_delivery_tickets', 'Concrete delivery']] },
@@ -357,7 +362,9 @@ export function createGstService({ db, base, flags, now = () => Date.now() }) {
     }
   }
   Object.assign(einvoices, {
-    exportCsv(actor, query = {}) { need(actor, 'fin.einvoice.export', 'export e-invoices'); const l = einvoices.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'gst_einvoices', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `e-invoices-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['e-Invoice', 'Type', 'Document', 'Date', 'Supplier GSTIN', 'Recipient GSTIN', 'Invoice value', 'IRN', 'Ack no', 'Ack date', 'Status', 'Error', 'Mode'], l.data.map((x) => [x.docNo, x.kind, x.documentNo, x.documentDate, x.sellerGstin, x.buyerGstin ?? '', x.total, x.irn ?? '', x.ackNo ?? '', x.ackDate ?? '', x.statusLabel, x.error ?? '', x.mode]))}`, 'utf8') }; },
+    // P661: the export is the whole filtered list in the person's scope (it stopped at 100 rows), and says how many rows it holds
+    exportSource(actor, req) { need(actor, 'fin.einvoice.view', 'see e-invoices'); need(actor, 'fin.einvoice.export', 'export e-invoices'); const f = authz.scopeFilter(actor, 'fin.einvoice.view', { project: 'x.org_project_id', site: 'x.site_id' }); return registerExport(db, gstList, req, 'fin.einvoice.export', { select: 'x.*', scopeSql: `x.company_id = :c AND ${f.sql}`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => einvView(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: einvoices.exportSource(actor, parseListRequest(gstList, query, { extra: ['format'] })).rows() }; audit(actor, 'gst_einvoices', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `e-invoices-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['e-Invoice', 'Type', 'Document', 'Date', 'Supplier GSTIN', 'Recipient GSTIN', 'Invoice value', 'IRN', 'Ack no', 'Ack date', 'Status', 'Error', 'Mode'], l.data.map((x) => [x.docNo, x.kind, x.documentNo, x.documentDate, x.sellerGstin, x.buyerGstin ?? '', x.total, x.irn ?? '', x.ackNo ?? '', x.ackDate ?? '', x.statusLabel, x.error ?? '', x.mode]))}`, 'utf8') }; },
     /** The e-invoice as a printable page (PDF) with the signed QR the IRP returned, to go with the invoice (04.11 prints the invoice itself). */
     async print(actor, id) {
       const r = einvRow(actor, id, 'fin.einvoice.print'); if (r.einv_status !== 'GENERATED') throw unprocessable('Only a generated e-invoice is printed with its QR.'); audit(actor, 'gst_einvoices', r.id, 'print', r.company_id);
@@ -445,7 +452,9 @@ export function createGstService({ db, base, flags, now = () => Date.now() }) {
     sources(actor) { need(actor, 'fin.ewaybill.generate', 'make e-way bills'); const c = actor.companyId; const none = (t) => `NOT EXISTS (SELECT 1 FROM gst_ewaybills e WHERE e.document_type = '${t}' AND e.document_id = x.id AND e.ewb_status IN ('PENDING', 'PART_A', 'ACTIVE', 'FAILED'))`;
       const rows = [...db.prepare(`SELECT 'bill_tax_invoices' AS t, x.id, x.invoice_no AS no, x.invoice_date AS d, x.total_paise AS v, x.org_project_id AS p FROM bill_tax_invoices x WHERE x.company_id = ? AND x.status = 'APPROVED' AND x.invoice_no IS NOT NULL AND x.deleted_at IS NULL AND ${none('bill_tax_invoices')} ORDER BY x.id DESC LIMIT 50`).all(c), ...db.prepare(`SELECT 'inv_transfers' AS t, x.id, x.doc_no AS no, x.request_date AS d, x.total_value AS v, x.from_project_id AS p FROM inv_transfers x WHERE x.company_id = ? AND x.status IN ('APPROVED', 'IN_TRANSIT') AND x.deleted_at IS NULL AND ${none('inv_transfers')} ORDER BY x.id DESC LIMIT 50`).all(c), ...db.prepare(`SELECT 'bp_delivery_tickets' AS t, x.id, COALESCE(x.ticket_no, x.doc_no) AS no, substr(COALESCE(x.departed_at, x.created_at), 1, 10) AS d, 0 AS v, x.org_project_id AS p FROM bp_delivery_tickets x WHERE x.company_id = ? AND x.outside_premises = 1 AND x.eway_no IS NULL AND x.deleted_at IS NULL AND ${none('bp_delivery_tickets')} ORDER BY x.id DESC LIMIT 50`).all(c)];
       return rows.filter((r) => may(actor, 'fin.ewaybill.generate', r.p)).map((r) => ({ documentType: r.t, documentId: r.id, documentNo: r.no, date: r.d, value: rs(Number(r.v ?? 0)) })); },
-    exportCsv(actor, query = {}) { need(actor, 'fin.ewaybill.export', 'export e-way bills'); const l = ewaybills.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'gst_ewaybills', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `e-way-bills-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Record', 'E-way bill', 'Document', 'Date', 'From GSTIN', 'To GSTIN', 'States', 'km', 'Vehicle', 'Value', 'Valid until', 'Extensions', 'Status'], l.data.map((x) => [x.docNo, x.ewbNo ?? '', x.documentNo, x.documentDate, x.fromGstin, x.toGstin ?? '', `${x.fromState}-${x.toState}`, x.distance, x.vehicleNo ?? '', x.value, x.validUntil ?? '', x.extensions, x.statusLabel]))}`, 'utf8') }; },
+    // P662: every row of the filtered list in the person's scope, with the count
+    exportSource(actor, req) { need(actor, 'fin.ewaybill.view', 'see e-way bills'); need(actor, 'fin.ewaybill.export', 'export e-way bills'); const f = authz.scopeFilter(actor, 'fin.ewaybill.view', { project: 'x.org_project_id', site: 'x.site_id' }); return registerExport(db, ewbList, req, 'fin.ewaybill.export', { select: 'x.*', scopeSql: `x.company_id = :c AND ${f.sql}`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => ewbView(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: ewaybills.exportSource(actor, parseListRequest(ewbList, query, { extra: ['format'] })).rows() }; audit(actor, 'gst_ewaybills', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `e-way-bills-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Record', 'E-way bill', 'Document', 'Date', 'From GSTIN', 'To GSTIN', 'States', 'km', 'Vehicle', 'Value', 'Valid until', 'Extensions', 'Status'], l.data.map((x) => [x.docNo, x.ewbNo ?? '', x.documentNo, x.documentDate, x.fromGstin, x.toGstin ?? '', `${x.fromState}-${x.toState}`, x.distance, x.vehicleNo ?? '', x.value, x.validUntil ?? '', x.extensions, x.statusLabel]))}`, 'utf8') }; },
   };
 
   // ---- the daily work: retries, IRN alerts (day 20 and 25), e-way bills about to expire, expired ones ----

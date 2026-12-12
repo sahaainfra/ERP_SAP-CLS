@@ -6,7 +6,7 @@ import { parseEinvCancel, parseEinvDoc, parseEwbCancel, parseEwbCreate, parseEwb
 export function gstRoutes(gs, { idempotent, idempotentRequired, flags }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
-  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store' }).send(f.buffer);
+  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store', ...(f.rows != null ? { 'x-export-rows': String(f.rows) } : {}) }).send(f.buffer);
   const pid = (req) => parseId(req.params.id);
   r.use(['/gst', '/einvoices', '/ewaybills'], (req, _res, next) => (flags.isOn(req.actor, 'ff.fin.p2307') ? next() : next(notFound('GST e-invoicing and e-way bills are not enabled for your company yet (feature flag ff.fin.p2307 is OFF).'))));
   const { settings: s, einvoices: e, ewaybills: w } = gs;

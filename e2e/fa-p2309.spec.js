@@ -60,6 +60,8 @@ test('AC-01 an asset capitalised from a capex bill and approved; depreciation ru
   // last month's depreciation, run once
   await acc.page.goto('/finance/asset-accounting?step=depreciation');
   await acc.page.getByTestId('fa-dep-run').click();
+  // P667: posting the month's depreciation is asked on the page
+  await acc.page.getByTestId('fa-ask-ok').click();
   await expect(acc.page.getByTestId('fa-dep-done')).toBeVisible();
   if (phone) await noOverflow(acc.page);
   await acc.page.goto('/finance/assets');

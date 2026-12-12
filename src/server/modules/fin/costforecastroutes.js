@@ -6,7 +6,7 @@ import { parseForecastCreate, parseForecastImport, parseForecastLine, parseForec
 export function costForecastRoutes(cf, { idempotent, idempotentRequired, flags }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
-  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store' }).send(f.buffer);
+  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store', ...(f.rows != null ? { 'x-export-rows': String(f.rows) } : {}) }).send(f.buffer);
   const pid = (req) => parseId(req.params.id);
   r.use(['/cost-forecasts', '/forecast-reports'], (req, _res, next) => (flags.isOn(req.actor, 'ff.fin.p2311') ? next() : next(notFound('Cost forecasting is not enabled for your company yet (feature flag ff.fin.p2311 is OFF).'))));
   const { forecasts: f, reports: rp } = cf;
