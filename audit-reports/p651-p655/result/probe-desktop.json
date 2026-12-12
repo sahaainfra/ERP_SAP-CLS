@@ -1,0 +1,745 @@
+{
+ "P651 debit-notes ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Note",
+   "button:Vendor",
+   "button:Kind",
+   "button:Reason",
+   "button:Date",
+   "button:Amount",
+   "button:Status",
+   "link:DN/000001",
+   "link:DN/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-notes CFO": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Note",
+   "button:Vendor",
+   "button:Kind",
+   "button:Reason",
+   "button:Date",
+   "button:Amount",
+   "button:Status",
+   "link:DN/000001",
+   "link:DN/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-notes FINEX": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:New debit note",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Note",
+   "button:Vendor",
+   "button:Kind",
+   "button:Reason",
+   "button:Date",
+   "button:Amount",
+   "button:Status",
+   "link:DN/000001",
+   "link:DN/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-notes DIR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Note",
+   "button:Vendor",
+   "button:Kind",
+   "button:Reason",
+   "button:Date",
+   "button:Amount",
+   "button:Status",
+   "link:DN/000001",
+   "link:DN/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-notes QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P651 debit-note ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Debit Notes",
+   "link:Against the bill",
+   "button:Cancel#dn-cancel",
+   "button:Approve and post#ap-approve",
+   "button:Return for correction",
+   "button:Reject"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-note FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Debit Notes",
+   "link:Against the bill",
+   "button:Withdraw#dn-withdraw",
+   "button:Cancel#dn-cancel"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-note-new FINEX": {
+  "state": "page",
+  "controls": [
+   "button:Save draft#dn-save"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P651 debit-note-new CFO": {
+  "state": "denied",
+  "errors": []
+ },
+ "P652 payables-ledger ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "button:Statement (PDF)#ap-statement",
+   "button:Balance confirmation letter (PDF)#ap-confirmation",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/2",
+   "link:APB/PMD1K25/2",
+   "link:PAY/000001"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P652 payables-ledger CFO": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "button:Statement (PDF)#ap-statement",
+   "button:Balance confirmation letter (PDF)#ap-confirmation",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/2",
+   "link:APB/PMD1K25/2",
+   "link:PAY/000001"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P652 payables-ledger FINEX": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "button:Statement (PDF)#ap-statement",
+   "button:Balance confirmation letter (PDF)#ap-confirmation",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/2",
+   "link:APB/PMD1K25/2",
+   "link:PAY/000001"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P652 payables-ledger DIR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/2",
+   "link:APB/PMD1K25/2",
+   "link:PAY/000001"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P652 payables-ledger QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P652 payables-ageing ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "button:Export CSV#ap-ageing-export",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Deccan Cement Traders Pvt Ltd",
+   "link:Charminar Facility Services Pvt Ltd"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P652 payables-msme ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "button:Export CSV#ap-msme-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P652 payables-tds ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "button:Vendor ledger#ap-tab-ledger",
+   "button:Ageing#ap-tab-ageing",
+   "button:MSME due#ap-tab-msme",
+   "button:TDS deducted#ap-tab-tds",
+   "button:Show#ap-tds-show",
+   "button:Export CSV#ap-tds-export",
+   "link:APB/PMD1K25/1",
+   "link:APB/PMD1K25/2"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposals ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Payments",
+   "link:Company Bank Accounts",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Proposal",
+   "button:Pay on",
+   "button:From bank",
+   "button:Mode",
+   "button:Lines",
+   "button:Total",
+   "button:Approval",
+   "button:Run",
+   "link:PP/000001",
+   "link:PP/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposals CFO": {
+  "state": "page",
+  "controls": [
+   "link:Payments",
+   "link:Company Bank Accounts",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Proposal",
+   "button:Pay on",
+   "button:From bank",
+   "button:Mode",
+   "button:Lines",
+   "button:Total",
+   "button:Approval",
+   "button:Run",
+   "link:PP/000001",
+   "link:PP/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposals FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Payments",
+   "link:Company Bank Accounts",
+   "button:New payment proposal",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Proposal",
+   "button:Pay on",
+   "button:From bank",
+   "button:Mode",
+   "button:Lines",
+   "button:Total",
+   "button:Approval",
+   "button:Run",
+   "link:PP/000001",
+   "link:PP/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposals DIR": {
+  "state": "page",
+  "controls": [
+   "link:Payments",
+   "link:Company Bank Accounts",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Proposal",
+   "button:Pay on",
+   "button:From bank",
+   "button:Mode",
+   "button:Lines",
+   "button:Total",
+   "button:Approval",
+   "button:Run",
+   "link:PP/000001",
+   "link:PP/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposals QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P653 payment-run CFO": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "button:Download the bank file#pm-file",
+   "button:Print#pm-print",
+   "button:Lines#pm-tab-lines",
+   "button:Payments#pm-tab-payments",
+   "button:Evidence and approvals#pm-tab-approvals",
+   "link:APB/PMD1K25/1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-run ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "button:Download the bank file#pm-file",
+   "button:Print#pm-print",
+   "button:Lines#pm-tab-lines",
+   "button:Payments#pm-tab-payments",
+   "button:Evidence and approvals#pm-tab-approvals",
+   "link:APB/PMD1K25/1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-run FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "button:Print#pm-print",
+   "button:Lines#pm-tab-lines",
+   "button:Payments#pm-tab-payments",
+   "button:Evidence and approvals#pm-tab-approvals",
+   "link:APB/PMD1K25/1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposal-draft FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "button:Edit",
+   "button:Send for approval#pm-submit",
+   "button:Cancel#pm-cancel",
+   "button:Print#pm-print",
+   "button:Lines#pm-tab-lines",
+   "button:Payments#pm-tab-payments",
+   "button:Evidence and approvals#pm-tab-approvals",
+   "link:APB/PMD1K25/2"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposal-new FINEX": {
+  "state": "page",
+  "controls": [
+   "button:1 · Bank and mode#pm-step-1",
+   "button:2 · Bills and advances#pm-step-2",
+   "button:3 · Review#pm-step-3",
+   "button:Next#pm-next",
+   "button:Save draft#pm-save",
+   "button:Save and send for approval#pm-save-submit"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P653 payment-proposal-new CFO": {
+  "state": "denied",
+  "errors": []
+ },
+ "P654 payments ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "link:Company Bank Accounts",
+   "button:Payments#pm-ptab-list",
+   "button:Cheque register#pm-ptab-cheques",
+   "button:Sent to the bank",
+   "button:Paid",
+   "button:Returned by the bank",
+   "button:Cancelled",
+   "button:Payment",
+   "button:Payee",
+   "button:For",
+   "button:Mode",
+   "button:Amount",
+   "button:Released",
+   "button:Paid on",
+   "button:UTR",
+   "button:Cheque",
+   "button:From bank",
+   "button:Proposal",
+   "button:Status",
+   "link:PAY/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P654 payments CFO": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "link:Company Bank Accounts",
+   "button:Payments#pm-ptab-list",
+   "button:Cheque register#pm-ptab-cheques",
+   "button:Sent to the bank",
+   "button:Paid",
+   "button:Returned by the bank",
+   "button:Cancelled",
+   "button:Payment",
+   "button:Payee",
+   "button:For",
+   "button:Mode",
+   "button:Amount",
+   "button:Released",
+   "button:Paid on",
+   "button:UTR",
+   "button:Cheque",
+   "button:From bank",
+   "button:Proposal",
+   "button:Status",
+   "link:PAY/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P654 payments FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "link:Company Bank Accounts",
+   "button:Payments#pm-ptab-list",
+   "button:Cheque register#pm-ptab-cheques",
+   "button:New payment proposal",
+   "button:Sent to the bank",
+   "button:Paid",
+   "button:Returned by the bank",
+   "button:Cancelled",
+   "button:Payment",
+   "button:Payee",
+   "button:For",
+   "button:Mode",
+   "button:Amount",
+   "button:Released",
+   "button:Paid on",
+   "button:UTR",
+   "button:Cheque",
+   "button:From bank",
+   "button:Proposal",
+   "button:Status",
+   "link:PAY/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P654 payments DIR": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "link:Company Bank Accounts",
+   "button:Payments#pm-ptab-list",
+   "button:Cheque register#pm-ptab-cheques",
+   "button:Sent to the bank",
+   "button:Paid",
+   "button:Returned by the bank",
+   "button:Cancelled",
+   "button:Payment",
+   "button:Payee",
+   "button:For",
+   "button:Mode",
+   "button:Amount",
+   "button:Released",
+   "button:Paid on",
+   "button:UTR",
+   "button:Cheque",
+   "button:From bank",
+   "button:Proposal",
+   "button:Status",
+   "link:PAY/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P654 payments QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P654 payment FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Payments",
+   "link:PP/000001",
+   "link:Open",
+   "button:Payment advice (PDF)#pm-advice-pdf",
+   "button:Send the advice again#pm-advice-again"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P654 payment CFO": {
+  "state": "page",
+  "controls": [
+   "link:Payments",
+   "link:PP/000001",
+   "link:Open",
+   "button:Payment advice (PDF)#pm-advice-pdf"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P654 cheque-register ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "link:Company Bank Accounts",
+   "button:Payments#pm-ptab-list",
+   "button:Cheque register#pm-ptab-cheques"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P655 bank-accounts CFO": {
+  "state": "page",
+  "controls": [
+   "button:New bank account#pm-bank-new",
+   "link:Payment Proposals",
+   "button:Change HDFC current account#pm-bank-edit-HDFC-CA",
+   "button:Change SBI cash credit#pm-bank-edit-SBI-CC"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P655 bank-accounts ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P655 bank-accounts FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P655 bank-accounts QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P655 bank-account-form CFO": {
+  "state": "page",
+  "controls": [
+   "link:Payment Proposals",
+   "button:Save#pm-bank-save",
+   "button:Close#pm-bank-close",
+   "button:Change HDFC current account#pm-bank-edit-HDFC-CA",
+   "button:Change SBI cash credit#pm-bank-edit-SBI-CC"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ }
+}
