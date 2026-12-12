@@ -1,0 +1,14 @@
+/* P638–P640: every link, button and field of the chart of accounts, account and cost codes pages is a 44 px touch target (a checkbox's label
+   too); the error summary of their forms. Scoped to these three pages: the other finance pages keep their own layout. */
+.fin-masters :is(a, button, summary, select, input:not([type=checkbox]):not([type=radio]), textarea) { min-block-size: var(--erp-target-min); }
+.fin-masters :is(a, button) { min-inline-size: var(--erp-target-min); }
+.fin-masters a { display: inline-flex; align-items: center; }
+.fin-masters label.check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
+.fin-masters label.check > input { inline-size: 1.25rem; block-size: 1.25rem; }
+.fin-masters .seg { display: flex; flex-wrap: wrap; gap: var(--erp-space-1); }
+.fin-masters .actions, .fin-masters .actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); }
+.fin-masters .coa-group { min-block-size: var(--erp-target-min); display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-1); }
+.fin-masters .item-tree-node { text-align: start; white-space: normal; }
+.fin-error-summary { border: 1px solid var(--erp-color-border-focus); border-inline-start-width: var(--erp-space-1); padding: var(--erp-space-3); margin-block: var(--erp-space-3); }
+.fin-error-summary p { margin: 0 0 var(--erp-space-2); font-weight: 600; }
+.fin-error-summary ul { margin: 0; padding-inline-start: var(--erp-space-4); }

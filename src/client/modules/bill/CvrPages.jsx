@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import { useFlagOn } from '../../platform/shell/api.js';
@@ -11,7 +11,7 @@ import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { bill, qs } from './api.js';
 import './mb.css';
-import { DocBar, holds, ErrorLine, Status, big, useRecord, useRunner } from './BillParts.jsx';
+import { DocBar, holds, ErrorLine, Status, big, keepInAddress, useRecord, useRunner } from './BillParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import OverviewSwitch from '../../platform/dashboard/OverviewSwitch.jsx';
@@ -113,22 +113,27 @@ export default function CvrPage() {
 }
 
 const FLAG_TONE = { LOSS: 'REJECTED', MARGIN_FALLING: 'RETURNED', NO_CVR: 'RETURNED', HIGH_RISK: 'RETURNED' };
+// P633: the project is kept in the address; Export shows only with bill.control_tower.export, shows progress and says when it fails; the links
+// to the CVR workbench and the QS dashboard show only with their grants (and the dashboard's flag); each contract number is a link.
 function ControlTowerClassic() {
-  const t = useT('bill'); usePageTitle(t('ct.title')); const sp = useSearch(); const [projectId, setProjectId] = useState(sp.get('projectId') ?? '');
+  const t = useT('bill'); usePageTitle(t('ct.title')); const sp = useSearch(); const session = useSession(); const { run, busy, error } = useRunner(); const [projectId, setProjectId] = useState(sp.get('projectId') ?? '');
+  useEffect(() => { keepInAddress({ projectId }); }, [projectId]);
+  const dashboardOn = useFlagOn('ff.bill.p2208', holds(session, 'bill.qs_dashboard.view'));
   const o = useQuery({ queryKey: ['bill', 'tower-options'], queryFn: () => bill.get('/control-tower/options'), retry: false });
   const q = useQuery({ queryKey: ['bill', 'tower', projectId], queryFn: () => bill.get(`/control-tower${qs({ projectId })}`), retry: false, placeholderData: (p) => p });
   if (q.error?.status === 403) return <NoPermission what={t('ct.title')} permission="bill.control_tower.view" />; if (q.isPending) return <Skeleton label={t('ct.title')} rows={6} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const d = q.data; const T = d.totals;
   return (
-    <section aria-labelledby="ct-h" data-testid="bill-tower"><PageHeader id="ct-h" title={t('ct.title')} subtitle={t('ct.intro', { date: d.asOf })} />
+    <section aria-labelledby="ct-h" data-testid="bill-tower" className="bill-register bill-figures"><PageHeader id="ct-h" title={t('ct.title')} subtitle={t('ct.intro', { date: d.asOf })} />
       <div className="mdm-panel no-print"><div className="form-grid"><Field label={t('project')} name="projectId" error={null}><select value={projectId} onChange={(e) => setProjectId(e.target.value)} style={big} data-testid="bill-ct-project"><option value="">{t('qd.portfolio')}</option>{(o.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field></div>
-        <div className="actions-row"><button type="button" className="btn" onClick={() => bill.exportFile(`/control-tower/export${qs({ projectId })}`, 'control-tower.csv')} data-testid="bill-ct-export">{t('rc.export')}</button> · <Link to="/bill/cvr">{t('cvr.title')}</Link> · <Link to="/bill/qs-dashboard">{t('qd.title')}</Link></div></div>
+        <div className="actions-row">{holds(session, 'bill.control_tower.export') && <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => run(() => bill.exportFile(`/control-tower/export${qs({ projectId })}`, 'control-tower.csv'))} data-testid="bill-ct-export">{busy ? t('rc.exporting') : t('rc.export')}</button>}{holds(session, 'bill.report.view') && <Link to="/bill/cvr">{t('cvr.title')}</Link>}{dashboardOn && <Link to={`/bill/qs-dashboard${qs({ projectId })}`}>{t('qd.title')}</Link>}</div>
+        <ErrorLine error={error} id="bill-ct-error" /></div>
       {d.empty ? <div className="empty-state"><h2>{t('ct.emptyTitle')}</h2><p>{t('ct.emptyBody')}</p></div> : (<>
         <KpiRow data-testid="bill-ct-tiles">{[['contracts', T.contracts], ['value', money(T.value), T.value], ['billed', money(T.billed), T.billed], ['collected', money(T.collected), T.collected], ['outstanding', money(T.outstanding), T.outstanding], ['margin', T.marginMasked ? t('qd.masked') : money(T.margin), T.margin], ['variations', money(T.variations), T.variations], ['claims', money(T.claims), T.claims], ['guarantees', money(T.guaranteeAmount), T.guaranteeAmount], ['retention', money(T.retentionHeld), T.retentionHeld]].map(([k, v, amt, kd]) => <KpiTile label={t(`ct.t.${k}`)} value={v} amount={amt} kind={kd ?? (amt !== undefined ? 'money' : /day/i.test(k) ? 'time' : 'count')} key={k} data-testid={`bill-ct-t-${k}`} />)}</KpiRow>
         <h2>{t('dash.exceptions')}</h2>{d.exceptions.length === 0 ? <p className="muted">{t('ct.noExceptions')}</p> : <ul data-testid="bill-ct-exceptions">{d.exceptions.map((e) => <li key={e.key} data-key={e.key}><StatusBadge status={FLAG_TONE[e.key]} label={t(`ct.f.${e.key}`)} /> {e.count}: {e.contracts.map((c) => c.contractNo).join(', ')}</li>)}</ul>}
-        <div className="table-scroll"><table className="data-table" data-testid="bill-ct-table"><thead><tr><th>{t('rt.contract')}</th><th>{t('project')}</th><th className="num">{t('ct.t.value')}</th><th className="num">{t('ct.t.billed')}</th><th className="num">{t('ct.t.collected')}</th><th className="num">{t('ct.t.margin')}</th><th className="num">{t('ct.t.variations')}</th><th className="num">{t('ct.t.claims')}</th><th className="num">{t('ct.t.guarantees')}</th><th className="num">{t('ct.t.retention')}</th><th className="num">{t('ct.risks')}</th><th>{t('ct.flags')}</th></tr></thead>
+        <h2 id="ct-rows-h">{t('ct.contracts')}</h2><div className="table-scroll" role="region" aria-labelledby="ct-rows-h" tabIndex={0}><table className="data-table" data-testid="bill-ct-table"><thead><tr><th>{t('rt.contract')}</th><th>{t('project')}</th><th className="num">{t('ct.t.value')}</th><th className="num">{t('ct.t.billed')}</th><th className="num">{t('ct.t.collected')}</th><th className="num">{t('ct.t.margin')}</th><th className="num">{t('ct.t.variations')}</th><th className="num">{t('ct.t.claims')}</th><th className="num">{t('ct.t.guarantees')}</th><th className="num">{t('ct.t.retention')}</th><th className="num">{t('ct.risks')}</th><th>{t('ct.flags')}</th></tr></thead>
           <tbody>{d.rows.map((r) => (
-            <tr key={r.contractId} data-testid="bill-ct-row" data-flags={r.flags.join(',')}><td><button type="button" className="btn" onClick={() => navigateTo(r.link)}>{r.contractNo}</button></td><td>{r.project}</td><td className="num">{money(r.value)}</td><td className="num">{money(r.billed)}{r.billedPct != null ? ` (${r.billedPct}%)` : ''}</td><td className="num">{money(r.collected)}</td>
+            <tr key={r.contractId} data-testid="bill-ct-row" data-flags={r.flags.join(',')}><td><Link to={r.link}>{r.contractNo}</Link></td><td>{r.project}</td><td className="num">{money(r.value)}</td><td className="num">{money(r.billed)}{r.billedPct != null ? ` (${r.billedPct}%)` : ''}</td><td className="num">{money(r.collected)}</td>
               <td className="num" data-testid="bill-ct-margin">{r.marginMasked ? t('qd.masked') : r.cvr ? <Link to={`/bill/cvr?id=${r.cvr.id}`}>{money(r.margin)} ({pctf(r.marginPct)})</Link> : '—'}</td><td className="num">{r.variations.count} · {money(r.variations.value)}</td><td className="num">{r.claims.count} · {money(r.claims.value)}</td><td className="num">{r.securities.guarantees} · {money(r.securities.guaranteeAmount)}</td><td className="num">{money(r.securities.retentionHeld)}</td><td className="num">{r.risks.open} ({r.risks.high})</td>
               <td>{r.flags.map((f) => <StatusBadge key={f} status={FLAG_TONE[f]} label={t(`ct.f.${f}`)} />)}</td></tr>))}</tbody></table></div></>)}
     </section>

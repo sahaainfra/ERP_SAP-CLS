@@ -107,10 +107,12 @@ export const bill = {
     listExports.register('bill.sub_bills', { source: (actor, req) => { sbOn(actor); return sb.subBills.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.sub_measurements', { source: (actor, req) => { sbOn(actor); return sb.subMeasures.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.vendor_invoices', { source: (actor, req) => { viOn(actor); return vi.vendorInvoices.exportSource(actor, req); }, hidden: () => [] });
-    listExports.register('bill.advances', { source: (actor, req) => { base.need(actor, 'bill.advance.export', 'export advances'); return lg.advances.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    const cvrOn = live('ff.bill.p2209', 'CVR reports are');
+        const cvrOn = live('ff.bill.p2209', 'CVR reports are');
     listExports.register('bill.cvr', { source: (actor, req) => { cvrOn(actor); return cv.reports.exportSource(actor, req); }, hidden: () => [] });
-    listExports.register('bill.releases', { source: (actor, req) => { base.need(actor, 'bill.release.export', 'export releases'); return lg.releases.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    // P636 P637: advances and release requests likewise, behind ff.bill.p2207
+    const ledOn = live('ff.bill.p2207', 'The retention, deposit and advance ledgers are');
+    listExports.register('bill.advances', { source: (actor, req) => { ledOn(actor); return lg.advances.exportSource(actor, req); }, hidden: () => [] });
+    listExports.register('bill.releases', { source: (actor, req) => { ledOn(actor); return lg.releases.exportSource(actor, req); }, hidden: () => [] });
     const runtime = runtimeOf(db);
     runtime?.bus?.subscribe('bill.client.certified', (event) => lg.ledger.onClientCertified(event), { consumer: 'bill.ledger_client' });
     runtime?.bus?.subscribe('bill.sub.approved', (event) => lg.ledger.onSubApproved(event), { consumer: 'bill.ledger_sub' });

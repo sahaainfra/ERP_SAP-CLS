@@ -165,12 +165,12 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.get('/qs-dashboard', (req, res) => ok(res, qs.dashboard(req.actor, v.parseQsQ(q(req)))));
   r.get('/qs-dashboard/options', (req, res) => ok(res, qs.options(req.actor)));
   r.get('/qs-dashboard/drill', (req, res) => ok(res, qs.drill(req.actor, v.parseQsDrillQ(q(req)))));
-  r.get('/qs-dashboard/export', (req, res) => file(res, qs.exportCsv(req.actor, v.parseQsQ(q(req)))));
+  r.get('/qs-dashboard/export', (req, res) => { const out = qs.exportCsv(req.actor, v.parseQsQ(q(req))); return file(res.set('x-export-rows', String(out.rows)), out); });
   const gate9 = (req, _res, next) => (flags.isOn(req.actor, 'ff.bill.p2209') ? next() : next(notFound('The commercial control is not enabled for your company yet.')));
   r.use(['/reports', '/control-tower'], gate9);
   r.get('/control-tower', (req, res) => ok(res, tower.view(req.actor, v.parseTowerQ(q(req)))));
   r.get('/control-tower/options', (req, res) => ok(res, tower.options(req.actor)));
-  r.get('/control-tower/export', (req, res) => file(res, tower.exportCsv(req.actor, v.parseTowerQ(q(req)))));
+  r.get('/control-tower/export', (req, res) => { const out = tower.exportCsv(req.actor, v.parseTowerQ(q(req))); return file(res.set('x-export-rows', String(out.rows)), out); });
   r.get('/reports/options', (req, res) => ok(res, reports.options(req.actor)));
   r.get('/reports/export', (req, res) => {
     const out = reports.exportCsv(req.actor, q(req));
@@ -192,10 +192,10 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.get('/reports/:id/print', (req, res) => file(res, reports.print(req.actor, pid(req))));
   r.use(['/advances', '/releases', '/retention'], gate7);
   r.get('/retention', (req, res) => ok(res, retention.summary(req.actor, v.parseRetentionQ(q(req)))));
-  r.get('/retention/export', (req, res) => file(res, retention.exportCsv(req.actor, v.parseRetentionQ(q(req)))));
+  r.get('/retention/export', (req, res) => { const out = retention.exportCsv(req.actor, v.parseRetentionQ(q(req))); return file(res.set('x-export-rows', String(out.rows)), out); });
   r.get('/retention/entries', (req, res) => ok(res, retention.entries(req.actor, v.parseRetentionQ(q(req)))));
   r.get('/advances/options', (req, res) => ok(res, advances.options(req.actor)));
-  r.get('/advances/export', (req, res) => file(res, advances.exportCsv(req.actor)));
+  r.get('/advances/export', (req, res) => { const out = advances.exportCsv(req.actor, q(req)); return file(res.set('x-export-rows', String(out.rows)), out); });
   r.post('/advances/import', idempotentRequired, (req, res) => ok(res, advances.importRows(req.actor, v.parseImport(req.body)), 201));
   r.get('/advances', (req, res) => res.json(advances.list(req.actor, q(req))));
   r.post('/advances', idempotentRequired, (req, res) => ok(res, advances.create(req.actor, v.parseAdvCreate(req.body)), 201));
@@ -210,7 +210,7 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.get('/advances/:id/history', (req, res) => ok(res, advances.history(req.actor, pid(req))));
   r.get('/advances/:id/print', (req, res) => file(res, advances.print(req.actor, pid(req))));
   r.get('/releases/options', (req, res) => ok(res, releases.options(req.actor)));
-  r.get('/releases/export', (req, res) => file(res, releases.exportCsv(req.actor)));
+  r.get('/releases/export', (req, res) => { const out = releases.exportCsv(req.actor, q(req)); return file(res.set('x-export-rows', String(out.rows)), out); });
   r.post('/releases/import', idempotentRequired, (req, res) => ok(res, releases.importRows(req.actor, v.parseImport(req.body)), 201));
   r.post('/releases/preview', idempotent, (req, res) => ok(res, releases.preview(req.actor, v.parseRelPreview(req.body))));
   r.get('/releases', (req, res) => res.json(releases.list(req.actor, q(req))));
