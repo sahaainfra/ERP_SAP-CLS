@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/ctr-workorders');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Work order: from the client BOQ, margin, approval, acceptance, amendment, margin report, closure', async ({ browser, request }, info) => {
+test('FR-01 FR-04 FR-05 FR-06 FR-07 Work order: from the client BOQ, margin, approval, acceptance, amendment, margin report, closure', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `w${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['c1', 'COMMGR'], ['c2', 'COMMGR'], ['sb', 'SUBCO'], ['pm', 'PM']]);
   const d = db(); const sub = fill(d, 'mdm_partners', { company_id: c, code: `SB-${t}`, legal_name: 'Shree Earthworks', partner_status: 'ACTIVE' }); fill(d, 'mdm_partner_roles', { company_id: c, partner_id: sub, partner_role: 'SUBCONTRACTOR' });

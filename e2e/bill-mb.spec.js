@@ -6,7 +6,7 @@ import { evidence } from './output.js';
 const OUT = evidence('docs/erp/screenshots/bill-mb');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Measurement book: record on the phone, check measurement, certification, lock, warning beyond the BOQ, abstract and book', async ({ browser, request }, info) => {
+test('FR-01 FR-04 FR-05 BR-02 Measurement book: record on the phone, check measurement, certification, lock, warning beyond the BOQ, abstract and book', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `b${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['se', 'SE'], ['qs', 'QS'], ['pm', 'PM'], ['cm', 'COMMGR']]);
   const d = db(); const ver = fill(d, 'proj_boq_versions', { company_id: c, org_project_id: s.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED', frozen_at: '2026-03-30' });

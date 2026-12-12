@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/bill-cert');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Certification, tax invoice, IRN and the submitted against certified analysis', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-05 Certification, tax invoice, IRN and the submitted against certified analysis', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `x${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['qs', 'QS'], ['qs2', 'QS'], ['acc', 'ACCMGR'], ['pd', 'PD']]);
   const d = db(); const own = JSON.stringify([{ stateCode: '27', gstin: '27AAACC1234A1Z5', tradeName: 'CLS Mumbai' }]); if (d.prepare('SELECT 1 FROM core_company_settings WHERE company_id = ?').get(c)) d.prepare('UPDATE core_company_settings SET gstins_json = ? WHERE company_id = ?').run(own, c); else fill(d, 'core_company_settings', { company_id: c, legal_name: 'CLS', gstins_json: own });

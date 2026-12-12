@@ -1,4 +1,4 @@
-:is([data-testid="hse-compliance"], [data-testid="hse-permit-request"]) :is(input, select, button, a) { min-block-size: 44px; }
+:is([data-testid="hse-compliance"], [data-testid="hse-permit-request"]) :is(input, select, button, a) { min-block-size: var(--erp-target-min); }
 :is([data-testid="hse-compliance"], [data-testid="hse-permit-request"]) a { display: inline-flex; align-items: center; }
 
 :is([data-testid="hse-permits"], [data-testid="hse-incidents"]) :is(.actions-row a, .lr-table td a) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); }
@@ -20,11 +20,11 @@
 :is([data-testid="hse-pt-form"], [data-testid="hse-eq-form"], [data-testid="hse-sch-form"]) form > fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 
 [data-testid="hse-incident-report"] fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
-[data-testid="hse-incident-report"] :is(button, select, input, textarea, .btn, a) { min-block-size: 44px; max-inline-size: 100%; }
+[data-testid="hse-incident-report"] :is(button, select, input, textarea, .btn, a) { min-block-size: var(--erp-target-min); max-inline-size: 100%; }
 [data-testid="hse-incident-report"] a { display: inline-flex; align-items: center; }
 [data-testid="hse-incident-report"] .actions-row label { position: relative; }
 [data-testid="hse-incident-report"] input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-[data-testid="hse-incident-report"] label:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+[data-testid="hse-incident-report"] label:focus-within { outline: var(--erp-space-1) solid currentColor; outline-offset: var(--erp-space-1); }
 [data-testid="hse-incident-report"] .actions-row span { overflow-wrap: anywhere; }
 
 [data-testid="hse-ppe-issue"] fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
@@ -33,7 +33,7 @@
 
 [data-testid="hse-contractor-scores"] .cs-scale { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
 [data-testid="hse-contractor-scores"] meter { flex: 1; min-width: 0; }
-[data-testid="hse-contractor-scores"] button { min-height: 44px; }
+[data-testid="hse-contractor-scores"] button { min-height: var(--erp-target-min); }
 [data-testid="hse-contractor-scores"] .ui-card-title { overflow-wrap: anywhere; }
 
 [data-testid="hse-visitor-gate"] fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
@@ -51,7 +51,7 @@
 :is([data-testid="hse-security-incidents"], [data-testid="hse-secinc-object"], [data-testid="hse-camp-occupancy"], [data-testid="hse-muster"]) :is(a, button, summary, select, input:not([type="checkbox"])) { min-block-size: var(--erp-target-min); }
 :is([data-testid="hse-security-incidents"], [data-testid="hse-secinc-object"], [data-testid="hse-camp-occupancy"], [data-testid="hse-muster"]) a:not(.lr-card-link) { display: inline-flex; align-items: center; }
 
-:is([data-testid="hse-camp-list"], [data-testid="hse-camp-form"], [data-testid="hse-camp-setup"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: 44px; }
-:is([data-testid="hse-camp-list"], [data-testid="hse-camp-setup"]) :is(.actions-row a, td a, header a) { display: inline-flex; align-items: center; min-block-size: 44px; }
+:is([data-testid="hse-camp-list"], [data-testid="hse-camp-form"], [data-testid="hse-camp-setup"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: var(--erp-target-min); }
+:is([data-testid="hse-camp-list"], [data-testid="hse-camp-setup"]) :is(.actions-row a, td a, header a) { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
 
-:is([data-testid="hse-allocations"], [data-testid="hse-camp-inspections"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: 44px; }
+:is([data-testid="hse-allocations"], [data-testid="hse-camp-inspections"]) :is(button, summary, select, input:not([type="checkbox"]), .lr-card-link) { min-block-size: var(--erp-target-min); }

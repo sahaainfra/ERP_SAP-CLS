@@ -50,7 +50,7 @@ Rules of the proposal: a part flag is ON when its part is Ready for review, OFF 
 | `ff.bill.p2207` | 22.07 Retention, Security Deposit & Advance Recovery Ledgers | Ready for review | 20261209000323_seed_bill_p2207 | on/on/off/off | `ff.bill.p2204` `ff.bill.p2205` `ff.ctr.p2102` | ON | PROPOSED |  |
 | `ff.bill.p2208` | 22.08 QS Management Dashboard | Ready for review | 20261209000324_seed_bill_p2208 | on/on/off/off | `ff.bill.p2202` `ff.bill.p2204` | ON | PROPOSED |  |
 | `ff.bill.p2209` | 22.09 Commercial Control — CVR, Margin Tracking & Contract Control Tower | Ready for review | 20261209000326_seed_bill_p2209 | on/on/off/off | `ff.bill.p2207` `ff.ctr.p2106` `ff.site.p1407` | ON | PROPOSED |  |
-| `ff.bill.pack18` | PACK-18 | — | 20261228000443_bill_pack18_flag | off/off/off/off | — | PILOT | PROPOSED |  |
+| `ff.bill.pack18` | PACK-18 | — | 20261228000443_bill_pack18_flag | off/off/off/off | `ff.bill.p2201` | PILOT | PROPOSED |  |
 | `ff.bill.pack30` | PACK-30 | — | 20261228000458_bill_pack30 | off/off/off/off | — | PILOT | PROPOSED |  |
 | `ff.bud.p1201` | 12.01 Project Budget Preparation & Approval | Ready for review | 20261113000174_seed_bud_p1201 | on/on/off/off | `ff.mdm.p0605` `ff.proj.p1004` | ON | PROPOSED |  |
 | `ff.bud.p1202` | 12.02 Budget Revisions, Transfers & Contingency Drawdown | Ready for review | 20261114000176_seed_bud_p1202 | on/on/off/off | `ff.bud.p1201` `ff.proj.p1006` | ON | PROPOSED |  |
@@ -154,7 +154,7 @@ Rules of the proposal: a part flag is ON when its part is Ready for review, OFF 
 | `ff.hse.p1906` | 19.06 Security Guard, Gate, Visitor & Patrol Management | Ready for review | 20261209000286_seed_scy_p1906 | on/on/off/off | `ff.hr.p0705` `ff.inv.p1602` | ON | PROPOSED |  |
 | `ff.hse.p1907` | 19.07 Labour Camp & Welfare Facilities | Ready for review | 20261209000288_seed_camp_p1907 | on/on/off/off | `ff.hr.p0708` | ON | PROPOSED |  |
 | `ff.hse.p1908` | 19.08 HSE Dashboard & Safety KPIs | Ready for review | 20261209000289_seed_hse_p1908 | on/on/off/off | `ff.hse.p1903` `ff.hse.p1904` | ON | PROPOSED |  |
-| `ff.hse.pack32` | PACK-32 | — | 20261228000460_hse_pack32 | off/off/off/off | — | PILOT | PROPOSED |  |
+| `ff.hse.pack32` | PACK-32 | — | 20261228000460_hse_pack32 | off/off/off/off | `ff.hse.p1901` `ff.hse.p1902` `ff.hse.p1903` | PILOT | PROPOSED |  |
 | `ff.iam.p0201` | 02.01 Authentication, Sessions, MFA & Password Policy | Ready for review | 20261030000023_seed_flag_iam_p0201 | on/on/off/off | `ff.core.p0101` | ON | PROPOSED |  |
 | `ff.iam.p0202` | 02.02 Organisation Hierarchy — Company, Branch, Department, Project & Site Master | Ready for review | 20261030000025_seed_flag_iam_p0202 | on/on/off/off | `ff.core.p0102` | ON | PROPOSED |  |
 | `ff.iam.p0203` | 02.03 User Management, Employee Linking & Onboarding State | Ready for review | 20261030000027_seed_flag_iam_p0203 | on/on/off/off | `ff.iam.p0201` `ff.iam.p0202` | ON | PROPOSED |  |
@@ -266,7 +266,7 @@ Rules of the proposal: a part flag is ON when its part is Ready for review, OFF 
 | `ff.rmc.p2001` | 20.01 Batching Plant Master & Mix Designs | Ready for review | 20261209000291_seed_rmc_p2001 | on/on/off/off | `ff.mdm.p0603` `ff.plant.p1701` | ON | PROPOSED |  |
 | `ff.rmc.p2002` | 20.02 Production, Dispatch & Delivery Tickets | Ready for review | 20261209000293_seed_rmc_p2002 | on/on/off/off | `ff.inv.p1604` `ff.qa.p1805` `ff.rmc.p2001` | ON | PROPOSED |  |
 | `ff.rmc.p2003` | 20.03 Batching Plant Costing & Cost per m³ | Ready for review | 20261209000295_seed_rmc_p2003 | on/on/off/off | `ff.rmc.p2002` | ON | PROPOSED |  |
-| `ff.rmc.pack26` | PACK-26 | — | 20261228000452_rmc_pack26_flag | off/off/off/off | — | PILOT | PROPOSED |  |
+| `ff.rmc.pack26` | PACK-26 | — | 20261228000452_rmc_pack26_flag | off/off/off/off | `ff.rmc.p2001` | PILOT | PROPOSED |  |
 | `ff.site.p1401` | 14.01 Work Fronts, Daily Work Plans & Work Authorisation | Ready for review | 20261122000193_seed_site_p1401 | on/on/off/off | `ff.bud.p1203` `ff.hr.p0703` `ff.plan.p1304` | ON | PROPOSED |  |
 | `ff.site.p1402` | 14.02 Daily Progress Report (DPR) | Ready for review | 20261123000195_seed_site_p1402 | on/on/off/off | `ff.eng.p0415` `ff.site.p1401` | ON | PROPOSED |  |
 | `ff.site.p1403` | 14.03 Site Diary, Weather, Hindrances & Site Conditions | Ready for review | 20261124000197_seed_site_p1403 | on/on/off/off | `ff.site.p1402` | ON | PROPOSED |  |

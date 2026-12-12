@@ -6,7 +6,7 @@ import { evidence } from './output.js';
 const OUT = evidence('docs/erp/screenshots/bill-qsdash');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
-test('QS dashboard: tiles, drill-down, queues, margin right', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-03 QS dashboard: tiles, drill-down, queues, margin right', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `q${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['qs', 'QS'], ['cm', 'COMMGR']]);
   const d = db(); const ver = fill(d, 'proj_boq_versions', { company_id: c, org_project_id: s.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED', frozen_at: '2026-03-30' });

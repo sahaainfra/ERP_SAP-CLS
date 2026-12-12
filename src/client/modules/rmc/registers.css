@@ -9,12 +9,12 @@
 
 /* Keep links and form actions usable in the three RMC field workflows. */
 :is([data-testid="rmc-receipt"], [data-testid="rmc-consumption"], [data-testid="rmc-costing"]) :is(button, input:not([type="checkbox"]), select) {
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 :is([data-testid="rmc-receipt"], [data-testid="rmc-consumption"], [data-testid="rmc-costing"]) a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--erp-target-min);
 }
 
 .rmc-cost-report :is(a, button, input) {

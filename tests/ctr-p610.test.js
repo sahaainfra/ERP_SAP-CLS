@@ -9,7 +9,7 @@ const opened = []; after(async () => { for (const a of opened) await a.close(); 
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 const raw = async (r, who, path) => { const x = await r.api.raw('GET', `/api/v1${path}`, { ...who }); return { status: x.status, lines: x.buffer.toString('utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/), name: /filename="([^"]+)"/.exec(x.headers.get('content-disposition') ?? '')?.[1] }; };
 
-test('P612 the LD exposure CSV keeps the project of the page; every project without one', async () => {
+test('FR-05 P612 the LD exposure CSV keeps the project of the page; every project without one', async () => {
   const r = await ready(opened); const k = await approvedContract(r, { contractNo: 'SHA/2026/LD' });
   r.d.prepare("UPDATE ctr_contracts SET completion_date = ?, ld_rate_bp = 5, ld_basis = 'PER_DAY', ld_cap_bp = 1000 WHERE id = ?").run(day(-30), k.id);
   const all = await raw(r, U.com, '/ctr/ld-exposure/export'); assert.equal(all.status, 200); assert.equal(all.lines[0], 'Contract,Project,Completion,EOT days,Delay days,LD,Cap,Capped,Deducted,Exposure'); assert.equal(all.lines.length, 2); assert.match(all.lines[1], /^SHA\/2026\/LD,/);
@@ -20,7 +20,7 @@ test('P612 the LD exposure CSV keeps the project of the page; every project with
   assert.deepEqual((await r.call(U.com, 'GET', `/ld-exposure?projectId=${r.B}`)).json.data.rows, [], 'the page reads the same project');
 });
 
-test('P614 P615 the Measurement Book export is the list as shown within the export grant; the abstract lists projects to who may only view', async () => {
+test('FR-05 P614 P615 the Measurement Book export is the list as shown within the export grant; the abstract lists projects to who may only view', async () => {
   const r = await ready(opened, { baseline: false }); const bc = (who, method, path, body) => r.api.call(method, `/api/v1/bill${path}`, { ...who, headers: key(), body });
   const ver = fill(r.d, 'proj_boq_versions', { company_id: 1, org_project_id: r.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED', frozen_at: '2026-03-30' });
   const item = fill(r.d, 'proj_boq_lines', { company_id: 1, version_id: ver, line_kind: 'ITEM', item_code: '2.1', description: 'RCC M25 in footings', uom: 'cum', qty: 100_000, rate: 60_000_000, amount: 0 });

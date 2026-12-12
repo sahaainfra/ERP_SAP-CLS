@@ -12,17 +12,17 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 469 |
-| Migrated (partly) | 212 |
-| Exception | 75 |
+| Migrated | 465 |
+| Migrated (partly) | 217 |
+| Exception | 74 |
 
 | Pattern | Pages |
 |---|---|
 | List report | 237 |
 | Object page | 2 |
-| Form | 347 |
+| Form | 349 |
 | Overview page | 49 |
-| Report | 121 |
+| Report | 119 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -416,20 +416,20 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/hse/library` | Induction Content and Talk Topics | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/compliance` | Induction and Toolbox Compliance | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/permit-request` | Request Permit | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/permit-approvals` | Permit Approvals | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/permit-approvals` | Permit Approvals | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/permit-board` | Active Permits Board | hse | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/permits` | Permit Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/permit-types` | Permit Types | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/permit-types` | Permit Types | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/incident-report` | Report Incident | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/incidents` | Incident Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/lessons` | Lessons Learned | hse | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/lessons` | Lessons Learned | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/observation` | Safety Observation | hse | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/observations` | Observations | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/ppe-issue` | PPE Issue by QR | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/ppe-register` | PPE Register by Person | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/equipment` | Safety Equipment Register | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/inspection-schedules` | Inspection Schedules | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/hse/contractor-scores` | Contractor Safety Scorecard | hse | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |
+| `/hse/ppe-register` | PPE Register by Person | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/equipment` | Safety Equipment Register | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/inspection-schedules` | Inspection Schedules | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/hse/contractor-scores` | Contractor Safety Scorecard | hse | Overview page | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/esg` | Environment and ESG Dashboard | hse | Overview page | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/esg-entry` | Monthly Environmental Data Entry | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/waste` | Waste Register | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -442,7 +442,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/hse/patrol-compliance` | Patrol Compliance | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/rosters` | Guard Roster | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/security-incidents` | Security Incidents | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/hse/camp` | Camp Occupancy | hse | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/hse/camp` | Camp Occupancy | hse | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/camp-setup` | Camps, Rooms and Assets | hse | List report | PageHeader, ListReport | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/hse/camp-allocation` | Room and Bed Allocation | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/hse/camp-inspections` | Camp Welfare Inspections | hse | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |

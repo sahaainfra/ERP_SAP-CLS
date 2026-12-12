@@ -17,7 +17,7 @@ async function exportCsv(page, root) {
 const rowsOf = (root) => root.locator('tbody tr, .lr-card');
 const search = async (root, title, text) => { await root.getByRole('searchbox', { name: `Search ${title}` }).fill(text); };
 
-test('P594 P596 contract register and amendments: columns, filtered exports, Back keeps the list, actions by grant', async ({ browser, request }, info) => {
+test('FR-01 FR-06 P594 P596 contract register and amendments: columns, filtered exports, Back keeps the list, actions by grant', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const tag = `r${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/contracts'); const errors = watch(page);
@@ -39,7 +39,7 @@ test('P594 P596 contract register and amendments: columns, filtered exports, Bac
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P595 obligations calendar: the filter follows the address and Back, a failed export recovers, export by grant', async ({ browser, request }, info) => {
+test('FR-03 P595 obligations calendar: the filter follows the address and Back, a failed export recovers, export by grant', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const tag = `o${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/obligations'); const errors = watch(page);
@@ -60,7 +60,7 @@ test('P595 obligations calendar: the filter follows the address and Back, a fail
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, filtered exports, Back keeps the list, actions by grant', async ({ browser, request }, info) => {
+test('FR-01 FR-03 P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, filtered exports, Back keeps the list, actions by grant', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const tag = `g${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/bank-guarantees'); const errors = watch(page);
@@ -85,7 +85,7 @@ test('P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, fil
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P599 securities exposure: money figures, the period in the address, bank limits only for their managers, validation keeps the entry', async ({ browser, request }, info) => {
+test('FR-05 P599 securities exposure: money figures, the period in the address, bank limits only for their managers, validation keeps the entry', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const tag = `s${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/securities'); const errors = watch(page);

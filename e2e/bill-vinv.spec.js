@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/bill-vinv');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Vendor invoice: register, match, exception, debit note, approval, hub', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-03 FR-05 Vendor invoice: register, match, exception, debit note, approval, hub', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `v${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['fin', 'FINEX'], ['acc', 'ACCMGR'], ['pd', 'PD']]);
   const d = db(); const vendor = fill(d, 'mdm_partners', { company_id: c, code: `V-${t}`, legal_name: 'Ultra Cement Ltd', constitution: 'PUBLIC_LIMITED', partner_status: 'ACTIVE' }); const item = fill(d, 'mdm_items', { company_id: c, code: `CEM-${t}`, name: 'Cement 53 grade', category_id: d.prepare("SELECT id FROM mdm_item_categories WHERE code = 'CEMENT' AND company_id IS NULL").get().id }); const store = fill(d, 'inv_stores', { company_id: c, org_project_id: s.A, code: `ST-${t}`, name: 'Main store' });

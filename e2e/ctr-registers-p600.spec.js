@@ -21,7 +21,7 @@ const search = (root, title) => root.getByRole('searchbox', { name: `Search ${ti
 const worlds = {};
 const worldOf = (request, info) => { worlds[info.project.name] ??= ctrSubWorld(request, `p${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return worlds[info.project.name]; };
 
-test('P600 P601 work orders and the back-to-back margin: register, export, Back, acceptance in the page, the negative filter in the address', async ({ browser, request }, info) => {
+test('FR-04 FR-05 BR-01 P600 P601 work orders and the back-to-back margin: register, export, Back, acceptance in the page, the negative filter in the address', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/work-orders'); const errors = watch(page);
   const root = page.getByTestId('ctr-work-orders'); await expect(rowsOf(root)).toHaveCount(2); await expect(root.getByTestId('ctr-wo-new')).toBeVisible(); await noOverflow(page); await shot(page, 'work-orders', info);
@@ -46,7 +46,7 @@ test('P600 P601 work orders and the back-to-back margin: register, export, Back,
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P602 P603 P604 subcontractor workspace, compliance and labour strength: filters in the address, actions by grant, the manpower form explains what to fix', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-03 P602 P603 P604 subcontractor workspace, compliance and labour strength: filters in the address, actions by grant, the manpower form explains what to fix', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/subcontractors'); const errors = watch(page);
   const ws = page.getByTestId('ctr-subcontractors'); await expect(ws.getByTestId('ctr-ws-row')).toHaveCount(1); await expect(ws.getByTestId('ctr-ws-shown')).toHaveText('1 subcontractor(s) shown'); await noOverflow(page); await shot(page, 'subcontractors', info);
@@ -72,7 +72,7 @@ test('P602 P603 P604 subcontractor workspace, compliance and labour strength: fi
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P605 P606 variation register and summary: register, export, Back, the kind in the address, no data shown as nothing rather than zero', async ({ browser, request }, info) => {
+test('FR-05 P605 P606 variation register and summary: register, export, Back, the kind in the address, no data shown as nothing rather than zero', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/variations'); const errors = watch(page);
   const vr = page.getByTestId('ctr-variations'); await expect(rowsOf(vr)).toHaveCount(1); await expect(vr.getByTestId('ctr-cr-new')).toBeVisible(); await noOverflow(page); await shot(page, 'variations', info);
@@ -88,7 +88,7 @@ test('P605 P606 variation register and summary: register, export, Back, the kind
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P607 P608 P609 claims, time-bar watchlist and disputes: registers, exports, Back, the event form explains what to fix, actions by grant', async ({ browser, request }, info) => {
+test('FR-01 FR-06 P607 P608 P609 claims, time-bar watchlist and disputes: registers, exports, Back, the event form explains what to fix, actions by grant', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/claims'); const errors = watch(page);
   const cl = page.getByTestId('ctr-claims'); await expect(rowsOf(cl)).toHaveCount(1); await expect(cl.getByTestId('ctr-cl-new')).toBeVisible(); await noOverflow(page); await shot(page, 'claims', info);

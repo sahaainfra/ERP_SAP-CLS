@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/bill-cvr');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('CVR: workbench, approval and lock, control tower', async ({ browser, request }, info) => {
+test('FR-01 FR-03 FR-04 CVR: workbench, approval and lock, control tower', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `c${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['qs', 'QS'], ['pm', 'PM'], ['cm', 'COMMGR'], ['pd', 'PD'], ['dir', 'DIR']]);
   const d = db(); const period = day(0).slice(0, 7);

@@ -33,6 +33,7 @@ export async function ctrWorld(request, tag) {
   const body = (projectId, contractNo, title, original) => ({ projectId, title, contractNo, contractType: 'ITEM_RATE', original, clientPartnerId: client, loaNo: 'LOA/77', loaDate: '2026-03-15', agreementNo: 'AGR/14', agreementDate: '2026-03-28', startDate: '2026-04-01', completionDate: '2028-03-31', dlpMonths: 24, paymentTerms: { billFrequency: 'MONTHLY', certificationDays: 14, paymentDays: 28 }, retentionPct: 5, retentionCapPct: 5, advanceTerms: { mobilisationPct: 10, machineryPct: 5, interestPct: 0, recoveryStartPct: 0, recoveryEndPct: 0, note: '' }, pvcApplicable: false, pvcRef: null, ldRatePct: 0.5, ldBasis: 'PER_WEEK', ldCapPct: 10, security: { performancePct: 5, validityMonths: 48, form: '' }, disputeResolution: 'Arbitration', scopeSummary: 'Four-laning', bonusClause: null });
   const k1 = await as('c1', 'COMMGR', 'post', '/ctr/contracts', body(s.A, `SHA/${tag}/14`, 'Four-laning of SH-14', 500_000_000));
   for (const [desc, due] of [['Monthly progress report to the engineer', -2], ['Renew the contractor all-risk policy', 5], ['Submit the revised programme', 60]]) await as('c1', 'COMMGR', 'post', `/ctr/contracts/${k1.id}/obligations`, { description: desc, ownerUser: s.u('c1'), dueDate: day(due), recurrence: 'NONE', remindDays: 7 });
+  for (const [code, name, due] of [['M1', 'Embankment to subgrade, km 0 to 10', -10], ['M2', 'Bituminous surfacing, km 0 to 10', 90]]) await as('c1', 'COMMGR', 'post', `/ctr/contracts/${k1.id}/milestones`, { code, name, dueDate: day(due) });
   await as('c1', 'COMMGR', 'post', `/ctr/contracts/${k1.id}/submit`);
   await approveAll(request, c, s, [['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR']]);
   const k2 = await as('c1', 'COMMGR', 'post', '/ctr/contracts', body(B, `SHA/${tag}/22`, 'Bridge over the Krishna', 120_000_000));
@@ -50,6 +51,7 @@ export async function ctrWorld(request, tag) {
   await as('c1', 'COMMGR', 'post', `/ctr/insurances/${car.id}/submit`);
   await approveAll(request, c, s, [['acc', 'ACCMGR'], ['cfo', 'CFO'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR']]);
   const k1v = await as('c1', 'COMMGR', 'get', `/ctr/contracts/${k1.id}`); expect(k1v.status).toBe('APPROVED');
+  const carv = await as('c1', 'COMMGR', 'get', `/ctr/insurances/${car.id}`); expect(carv.status).toBe('APPROVED'); expect(carv.can.renew).toBe(true);
   return { c, s, B, client, k1, k2, am, pbg, car };
 }
 

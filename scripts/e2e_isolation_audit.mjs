@@ -2,7 +2,8 @@
 // node scripts/e2e_isolation_audit.mjs [--json] [--max <n>]   (--max: exit 1 when more than n specs write into the shared company 1)
 // PACK-48, D-908: which E2E specs own their data and which share the run's company 1 (the source of cross-spec leakage).
 //  - own company: the spec makes one (iam/org/companies, e2e/fixtures.js isolatedCompany, the company() helper of e2e/hse-helpers.js,
-//    the seed helpers partnersCompany, hrCompany, analysesCompany, attSeed, lvSeed, labSeed and trnSeed of e2e/*-seed.js, or a row inserted into org_companies of the run's database)
+//    the seed helpers partnersCompany, hrCompany, analysesCompany, attSeed, lvSeed, labSeed and trnSeed of e2e/*-seed.js, the
+//    contracts and billing worlds ctrWorld, ctrSubWorld, ctrPvcWorld and mbWorld of e2e/ctr-fixture.js, or a row inserted into org_companies of the run's database)
 //  - sign-in server: it signs in on the sign-in server (port 3101) with its own people
 //  - reserved ids: it works in fixed company ids of its own (one per viewport project, e.g. company(info, '31', '32')), never 1; the audit
 //    fails when two specs reserve the same id
@@ -31,7 +32,7 @@ export function audit() {
     const writes = WRITE_API.test(s) || WRITE_UI.test(s) || WRITE_TESTID.test(s);
     const onlyFlagWrites = !WRITE_UI.test(s) && !WRITE_TESTID.test(s) && WRITE_API.test(s) && [...s.matchAll(/request\.(post|put|patch|delete)\(\s*['"`]([^'"`]+)/g)].every((m) => /\/core\/feature-flags\/ff\./.test(m[2]));
     let kind;
-    if (/isolatedCompany\(|iam\/org\/companies['`]|\bcompany\(request\b|\b(?:partners|hr|analyses)Company\(request\b|\b(?:att|lv|lab|trn|perf|exit|dsc|bd|tdr|awd|est|estProj|projBoq|projRisk|projEngg|enggDocs|letters|budPages|planPages|planTools|delaySite|siteRecords|siteControl|procPages|procOrders|procVendors|storesReports|inward|movement|asset|controls|fleet|plantOps)Seed\(request\b|INSERT INTO org_companies/.test(s)) kind = 'own-company';
+    if (/isolatedCompany\(|iam\/org\/companies['`]|\bcompany\(request\b|\b(?:partners|hr|analyses)Company\(request\b|\b(?:att|lv|lab|trn|perf|exit|dsc|bd|tdr|awd|est|estProj|projBoq|projRisk|projEngg|enggDocs|letters|budPages|planPages|planTools|delaySite|siteRecords|siteControl|procPages|procOrders|procVendors|storesReports|inward|movement|asset|controls|fleet|plantOps)Seed\(request\b|\b(?:ctr|ctrSub|ctrPvc|mb)World\(request\b|INSERT INTO org_companies/.test(s)) kind = 'own-company';
     else if (/localhost:3101/.test(s)) kind = 'sign-in-server';
     else if (!writes) kind = 'reads-only';
     else if (ids.size) kind = 'reserved-ids';
