@@ -77,8 +77,8 @@ test('AC-01 a direct expense bill with its TDS, approved and posted, held; the A
   await acc.page.goto(`/finance/ap-bills?id=${id}`);
   await expect(acc.page.getByTestId('ap-bill')).toHaveAttribute('data-status', 'APPROVED');
   await expect(acc.page.getByTestId('ap-bill-tds')).toContainText('1,000');
-  acc.page.once('dialog', (d) => d.accept('Quality of the June service disputed'));
   await acc.page.getByTestId('ap-hold').click();
+  await acc.page.getByTestId('ap-ask-reason').fill('Quality of the June service disputed'); await acc.page.getByTestId('ap-ask-ok').click();
   await expect(acc.page.getByTestId('ap-bill')).toHaveAttribute('data-hold', 'yes');
   if (phone) await noOverflow(acc.page);
 

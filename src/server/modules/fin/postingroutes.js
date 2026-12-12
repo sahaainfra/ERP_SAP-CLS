@@ -6,7 +6,7 @@ import { parseId, parseJournalReason, parseRecon, parseReplayCreate, parseRepost
 export function postingRoutes(pe, { idempotent, idempotentRequired, flags }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
-  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store' }).send(f.buffer);
+  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store', ...(f.rows != null ? { 'x-export-rows': String(f.rows) } : {}) }).send(f.buffer);
   const pid = (req) => parseId(req.params.id);
   r.use(['/posting-rules', '/postings', '/replays', '/reconciliation'], (req, _res, next) => (flags.isOn(req.actor, 'ff.fin.p2302') ? next() : next(notFound('The posting engine is not enabled for your company yet (feature flag ff.fin.p2302 is OFF).'))));
   const { rules: ru, postings: po, replays: rp } = pe;
@@ -28,7 +28,7 @@ export function postingRoutes(pe, { idempotent, idempotentRequired, flags }) {
   r.get('/postings/:id', (req, res) => ok(res, po.get(req.actor, pid(req))));
   r.post('/postings/:id/repost', idempotentRequired, (req, res) => ok(res, po.repost(req.actor, pid(req))));
   r.post('/postings/:id/resolve', idempotentRequired, (req, res) => ok(res, po.resolve(req.actor, pid(req), parseResolve(req.body))));
-  r.get('/replays', (req, res) => ok(res, rp.list(req.actor)));
+  r.get('/replays', (req, res) => res.json(rp.list(req.actor, req.query)));
   r.post('/replays', idempotentRequired, (req, res) => ok(res, rp.create(req.actor, parseReplayCreate(req.body)), 201));
   r.get('/replays/:id', (req, res) => ok(res, rp.get(req.actor, pid(req))));
   r.post('/replays/:id/submit', idempotentRequired, (req, res) => ok(res, rp.submit(req.actor, pid(req)), 202));

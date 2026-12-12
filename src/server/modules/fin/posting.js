@@ -5,6 +5,7 @@ import { publishEvent } from '../../platform/events/index.js';
 import { HttpError, badRequest, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { toCsv } from '../../platform/security/csv.js';
+import { registerExport } from '../rmc/register-export.js';
 import { CalcError, runDefinition } from '../../../shared/calc.js';
 import { todayIST } from '../../../shared/dates.js';
 import { assertPeriodOpen } from '../core/financial-years/service.js';
@@ -60,7 +61,7 @@ export function definePostingEvent(type, def) {
 }
 
 export const ruleList = defineList({
-  code: 'fin.posting_rules', label: 'Posting rules', permission: 'fin.posting_rule.view',
+  code: 'fin.posting_rules', label: 'Posting rules', permission: 'fin.posting_rule.view', searchable: ['x.rule_code', 'x.name', 'x.event_type'],
   from: 'fin_posting_rules x', where: '(x.company_id = :c OR (x.company_id IS NULL AND NOT EXISTS (SELECT 1 FROM fin_posting_rules o WHERE o.company_id = :c AND o.rule_code = x.rule_code AND o.deleted_at IS NULL))) AND x.deleted_at IS NULL',
   columns: {
     ruleCode: { sql: 'x.rule_code', type: 'text', label: 'Rule' }, name: { sql: 'x.name', type: 'text', label: 'Name' },
@@ -71,7 +72,7 @@ export const ruleList = defineList({
   },
 });
 export const logList = defineList({
-  code: 'fin.postings', label: 'Postings', permission: 'fin.posting.view',
+  code: 'fin.postings', label: 'Postings', permission: 'fin.posting.view', searchable: ["COALESCE(x.doc_ref, x.doc_type || ' ' || x.doc_id)", 'x.error_code', 'x.error'],
   from: 'fin_posting_log x', where: 'x.company_id = :c AND x.deleted_at IS NULL',
   columns: {
     docRef: { sql: "COALESCE(x.doc_ref, x.doc_type || ' ' || x.doc_id)", type: 'text', label: 'Document' },
@@ -81,6 +82,17 @@ export const logList = defineList({
     attempts: { sql: 'x.attempts', type: 'number', label: 'Attempts' },
     age: { sql: "CAST(julianday('now') - julianday(x.created_at) AS INTEGER)", type: 'number', label: 'Days waiting' },
     status: { sql: 'x.log_status', type: 'enum', label: 'Status', options: [['POSTED', 'Posted'], ['FAILED', 'Failed'], ['SKIPPED', 'Skipped'], ['RESOLVED', 'Resolved'], ['IGNORED', 'Ignored']] },
+  },
+});
+// P648: the replay runs are a List Report (they were a table of the latest 100)
+export const replayList = defineList({
+  code: 'fin.replays', label: 'Replays', permission: 'fin.replay.view', searchable: ['x.doc_no', 'x.event_types_json', 'x.requested_by'],
+  from: 'fin_replay_runs x', where: 'x.company_id = :c AND x.deleted_at IS NULL', defaultSort: '-docNo',
+  columns: {
+    docNo: { sql: 'x.doc_no', type: 'text', label: 'Replay' }, from: { sql: 'x.from_date', type: 'date', label: 'From' }, to: { sql: 'x.to_date', type: 'date', label: 'To' },
+    events: { sql: "COALESCE(json_extract(x.dry_run_json, '$.events'), 0)", type: 'number', label: 'Events' }, wouldPost: { sql: "COALESCE(json_extract(x.dry_run_json, '$.wouldPost'), 0)", type: 'number', label: 'Would post' },
+    total: { sql: "COALESCE(json_extract(x.dry_run_json, '$.total'), 0)", type: 'money', label: 'Amount' }, requestedBy: { sql: 'x.requested_by', type: 'text', label: 'Asked by' },
+    status: { sql: 'x.status', type: 'enum', label: 'Status', options: Object.entries(STATUS) },
   },
 });
 
@@ -240,7 +252,7 @@ export function createPostingService({ db, base, gl, flags }) {
   // ---- FR-04: the failed postings ----
   const logView = (r, detail = false) => {
     const o = { id: r.id, eventId: r.event_id, eventType: r.event_type, eventLabel: EVENTS[r.event_type]?.label ?? r.event_type, eventDate: r.event_date, docType: r.doc_type, docId: r.doc_id, docRef: r.doc_ref ?? `${r.doc_type} ${r.doc_id}`, ruleId: r.rule_id, journalId: r.journal_id, status: r.log_status, errorCode: r.error_code, error: r.error, attempts: r.attempts, amount: rs(r.amount_paise), postedAt: r.posted_at, resolvedBy: r.resolved_by, resolvedAt: r.resolved_at, note: r.resolution_note, createdAt: r.created_at, replayRunId: r.replay_run_id, age: Math.max(0, Math.floor((Date.now() - Date.parse(r.created_at)) / 86_400_000)) };
-    if (detail) { const ev = json(r.payload_json, {}); Object.assign(o, { payload: ev.data ?? {}, journal: r.journal_id ? db.prepare('SELECT id, voucher_no, status FROM fin_journals WHERE id = ?').get(r.journal_id) : null, rule: r.rule_id ? ruleView(db.prepare('SELECT * FROM fin_posting_rules WHERE id = ?').get(r.rule_id)) : null, preview: r.log_status === 'FAILED' ? (() => { const p = prepare(r.company_id, ev); return p.ok ? { ok: true, lines: p.journal?.lines ?? [], date: p.date, rule: p.rule.rule_code } : { ok: false, code: p.code, message: p.message }; })() : null }); }
+    if (detail) { const ev = json(r.payload_json, {}); Object.assign(o, { payload: ev.data ?? {}, journal: r.journal_id ? db.prepare('SELECT id, voucher_no, status FROM fin_journals WHERE id = ?').get(r.journal_id) : null, rule: r.rule_id ? ruleView(db.prepare('SELECT * FROM fin_posting_rules WHERE id = ?').get(r.rule_id)) : null, preview: r.log_status === 'FAILED' ? (() => { const p = prepare(r.company_id, ev); return p.ok ? { ok: true, lines: (p.journal?.lines ?? []).map((l) => { const a = db.prepare('SELECT code, name FROM fin_accounts WHERE id = ?').get(l.accountId); return { ...l, account: a ? `${a.code} ${a.name}` : String(l.accountId) }; }), date: p.date, rule: p.rule.rule_code } : { ok: false, code: p.code, message: p.message }; })() : null }); }
     return o;
   };
   const logRowOf = (actor, id) => { const r = db.prepare('SELECT * FROM fin_posting_log WHERE id = ? AND company_id = ?').get(rid(id), actor.companyId); if (!r) throw notFound('That posting does not exist.'); return r; };
@@ -258,7 +270,12 @@ export function createPostingService({ db, base, gl, flags }) {
       db.prepare('UPDATE fin_posting_log SET log_status = ?, journal_id = COALESCE(?, journal_id), resolved_by = ?, resolved_at = ?, resolution_note = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(outcome, outcome === 'RESOLVED' ? Number(journalId) : null, actor.user, nowIso(), note, actor.user, nowIso(), r.id);
       audit(actor, 'fin_posting_log', r.id, outcome.toLowerCase(), actor.companyId, { reason: note }); return logView(db.prepare('SELECT * FROM fin_posting_log WHERE id = ?').get(r.id), true);
     },
-    exportCsv(actor, query = {}) { need(actor, 'fin.posting.view', 'export postings'); const l = postings.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'fin_posting_log', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `postings-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Document', 'Event', 'Date', 'Amount', 'Status', 'Reason', 'What is wrong', 'Attempts'], l.data.map((x) => [x.docRef, x.eventLabel, x.eventDate, x.amount, x.status, x.errorCode ?? '', x.error ?? '', x.attempts]))}`, 'utf8') }; },
+    /** P647: the export is every row the list selects (it stopped at 100), with the count it holds. */
+    exportSource(actor, req) { need(actor, 'fin.posting.view', 'export postings'); return registerExport(db, logList, req, 'fin.posting.view', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => logView(r) }); },
+    exportCsv(actor, query = {}) {
+      const l = postings.exportSource(actor, parseListRequest(logList, query, { extra: ['format'] })).rows(); audit(actor, 'fin_posting_log', 0, 'export', actor.companyId, { reason: `${l.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `postings-${todayIST()}.csv`, rows: l.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Document', 'Event', 'Date', 'Amount', 'Status', 'Reason', 'What is wrong', 'Attempts'], l.map((x) => [x.docRef, x.eventLabel, x.eventDate, x.amount, x.status, x.errorCode ?? '', x.error ?? '', x.attempts]))}`, 'utf8') };
+    },
   };
 
   // ---- FR-01: the rule matrix (a change is a new version approved by the CFO, in force from its date) ----
@@ -290,6 +307,8 @@ export function createPostingService({ db, base, gl, flags }) {
     flow: ruleFlow,
     catalogue(actor) { need(actor, 'fin.posting_rule.view', 'see posting rules'); return Object.entries(EVENTS).map(([type, d]) => ({ type, label: d.label, docType: d.docType, amounts: [...d.paise, ...d.amounts], lists: d.itemAmounts ?? {}, text: d.text, ids: d.ids, extra: d.enrich === 'store' ? ['storeProjectId', 'storeSiteId'] : d.enrich === 'client' ? ['clientId'] : d.enrich ? ['interState'] : [] })); },
     list(actor, query) { need(actor, 'fin.posting_rule.view', 'see posting rules'); return runList(db, ruleList, parseListRequest(ruleList, query), { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: ruleView }); },
+    /** P646: the rule list offered Export with no export registered; the rules are exported by whoever may read them (the matrix holds no amounts). */
+    exportSource(actor, req) { need(actor, 'fin.posting_rule.view', 'export posting rules'); return registerExport(db, ruleList, req, 'fin.posting_rule.view', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: ruleView }); },
     get(actor, id) {
       need(actor, 'fin.posting_rule.view', 'see posting rules'); const r = ruleRow(actor, id); const v = ruleView(r);
       const versions = db.prepare('SELECT * FROM fin_posting_rules WHERE rule_code = ? AND (company_id = ? OR company_id IS NULL) AND deleted_at IS NULL ORDER BY (company_id IS NULL), rule_version DESC').all(r.rule_code, actor.companyId).map(ruleView);
@@ -379,7 +398,8 @@ export function createPostingService({ db, base, gl, flags }) {
   const runView = (actor, r, detail = false) => ({ id: r.id, docNo: r.doc_no, eventTypes: json(r.event_types_json, []), from: r.from_date, to: r.to_date, dryRun: detail ? json(r.dry_run_json, {}) : (({ items: _items, ...x }) => x)(json(r.dry_run_json, {})), result: json(r.result_json, null), committedAt: r.committed_at, status: r.status, requestedBy: r.requested_by, approvedBy: r.approved_by, version: r.version, can: replayFlow.can(actor, r), ...(detail ? replayFlow.approveInfo(actor, r) : {}) });
   const replays = {
     flow: replayFlow,
-    list(actor) { need(actor, 'fin.replay.view', 'see replays'); return { rows: db.prepare('SELECT * FROM fin_replay_runs WHERE company_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 100').all(actor.companyId).map((r) => runView(actor, r)) }; },
+    list(actor, query = {}) { need(actor, 'fin.replay.view', 'see replays'); return runList(db, replayList, parseListRequest(replayList, query), { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => runView(actor, r) }); },
+    exportSource(actor, req) { need(actor, 'fin.replay.view', 'export replays'); return registerExport(db, replayList, req, 'fin.replay.view', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => runView(actor, r) }); },
     get(actor, id) { return runView(actor, replayFlow.row(actor, id), true); },
     /** The dry run: what the replay would post, saved as a draft run to send for approval. */
     create(actor, b) {

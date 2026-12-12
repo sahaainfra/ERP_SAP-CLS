@@ -6,6 +6,7 @@ import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { createParameterStore, parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
+import { registerExport } from '../rmc/register-export.js';
 import { todayIST } from '../../../shared/dates.js';
 import { findFinancialYear } from '../core/financial-years/service.js';
 import { billOf } from '../bill/index.js';
@@ -44,7 +45,7 @@ for (const [key, dataType, def, description] of [
 ]) if (!parameterRegistry.get(key)) parameterRegistry.define({ key, dataType, default: def, scopes: ['system', 'company'], description });
 
 export const apList = defineList({
-  code: 'fin.ap_bills', label: 'AP bills', permission: 'fin.bill.view',
+  code: 'fin.ap_bills', label: 'AP bills', permission: 'fin.bill.view', searchable: ['x.doc_no', 'x.payee_name', 'x.bill_no', 'x.description'],
   from: 'ap_bills x LEFT JOIN mdm_partners p ON p.id = x.partner_id', where: 'x.company_id = :c AND x.deleted_at IS NULL',
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'AP bill' }, payee: { sql: 'x.payee_name', type: 'text', label: 'Payee' }, billNo: { sql: "COALESCE(x.bill_no, '')", type: 'text', label: 'Their bill' },
@@ -323,7 +324,12 @@ export function createApService({ db, base, gl, flags }) {
     },
     /** BR-02: the bills that can be offered for payment (23.04): approved, something outstanding, nothing holding them. */
     payable(actor, /** @type {{ dueBy?: string }} */ { dueBy } = {}) { need(actor, 'fin.bill.view', 'see payable bills'); return db.prepare("SELECT * FROM ap_bills WHERE company_id = ? AND status = 'APPROVED' AND deleted_at IS NULL AND net_payable_paise - adjusted_paise - paid_paise > 0 AND due_date <= ? ORDER BY COALESCE(msme_due_date, due_date), due_date").all(actor.companyId, dueBy ?? '9999-12-31').filter((b) => holdsOf(b).length === 0).map((b) => billView(actor, b)); },
-    exportCsv(actor, query = {}) { need(actor, 'fin.bill.export', 'export AP bills'); const l = bills.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'ap_bills', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `ap-bills-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['AP bill', 'Payee', 'Their bill', 'From', 'Bill date', 'Due', 'MSME due', 'Amount', 'TDS', 'Outstanding', 'Hold', 'Status'], l.data.map((x) => [x.docNo, x.payee, x.billNo ?? '', x.sourceLabel, x.billDate, x.dueDate, x.msmeDue ?? '', x.total, x.tds, x.outstanding, x.onHold ? 'On hold' : '', x.statusLabel]))}`, 'utf8') }; },
+    /** P650: the export is every row the list selects (it stopped at 100), with the count it holds; only fin.bill.export exports. */
+    exportSource(actor, req) { need(actor, 'fin.bill.view', 'see AP bills'); need(actor, 'fin.bill.export', 'export AP bills'); return registerExport(db, apList, req, 'fin.bill.export', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => billView(actor, r) }); },
+    exportCsv(actor, query = {}) {
+      const l = bills.exportSource(actor, parseListRequest(apList, query, { extra: ['format'] })).rows(); audit(actor, 'ap_bills', 0, 'export', actor.companyId, { reason: `${l.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `ap-bills-${todayIST()}.csv`, rows: l.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['AP bill', 'Payee', 'Their bill', 'From', 'Bill date', 'Due', 'MSME due', 'Amount', 'TDS', 'Outstanding', 'Hold', 'Status'], l.map((x) => [x.docNo, x.payee, x.billNo ?? '', x.sourceLabel, x.billDate, x.dueDate, x.msmeDue ?? '', x.total, x.tds, x.outstanding, x.onHold ? 'On hold' : '', x.statusLabel]))}`, 'utf8') };
+    },
     print(actor, id) { need(actor, 'fin.bill.print', 'print AP bills'); const v = bills.get(actor, id); audit(actor, 'ap_bills', v.id, 'print', actor.companyId); const rows = [['Payee', v.payee], ['Their bill', `${v.billNo ?? ''} of ${v.billDate}`], ['From', `${v.sourceLabel} ${v.sourceRef ?? ''}`], ['Amount', v.gross], ['GST input', v.gst], ['Total', v.total], ['TDS', `${v.tds} (${v.tdsSection ?? 'none'} ${v.tdsRate ? `@ ${v.tdsRate}%` : ''} ${v.tdsBasis ?? ''})`], ['Net payable', v.netPayable], ['Set against it', v.adjusted], ['Paid', v.paid], ['Outstanding', v.outstanding], ['Due', `${v.dueDate}${v.msmeDue ? ` (MSME ${v.msmeDue})` : ''}`], ['Holds', v.holds.map((h) => h.reason).join('; ') || 'none']].map(([k, val]) => ({ k, v: String(val ?? '') })); return { buffer: toPdf({ columns: [{ key: 'k', label: 'Item', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [`${v.docNo} · ${v.statusLabel}`], title: `AP bill ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf` }; },
     decide(instance, actor, outcome, comment) { return directFlow.decide(instance, actor, outcome, comment); },
   };

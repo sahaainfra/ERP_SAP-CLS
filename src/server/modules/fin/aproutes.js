@@ -6,7 +6,7 @@ import { parseAdjust, parseAsOf, parseDirectCreate, parseDirectUpdate, parseDnCr
 export function apRoutes(ap, { idempotent, idempotentRequired, flags }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
-  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store' }).send(f.buffer);
+  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store', ...(f.rows != null ? { 'x-export-rows': String(f.rows) } : {}) }).send(f.buffer);
   const pid = (req) => parseId(req.params.id);
   r.use(['/bills', '/debit-notes', '/payables'], (req, _res, next) => (flags.isOn(req.actor, 'ff.fin.p2303') ? next() : next(notFound('Accounts payable is not enabled for your company yet (feature flag ff.fin.p2303 is OFF).'))));
   const { bills: b, notes: n } = ap;

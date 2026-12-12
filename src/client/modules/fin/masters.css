@@ -24,3 +24,8 @@
   .fin-masters .lr-menu[open] { flex-basis: 100%; }
   .fin-masters .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
 }
+/* P646–P650: the posting engine and AP bill pages use the same targets; the events of a replay are 44 px checkbox rows; the summary of a
+   failed posting's event opens like the other summaries. */
+.fin-masters .pe-check { display: flex; align-items: center; gap: var(--erp-space-3); min-block-size: var(--erp-target-min); }
+.fin-masters .pe-check > input { inline-size: 1.25rem; block-size: 1.25rem; }
+.fin-masters .pe-payload > summary { display: flex; align-items: center; cursor: pointer; }
