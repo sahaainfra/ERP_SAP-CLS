@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 238 |
 | Object page | 2 |
-| Form | 349 |
+| Form | 348 |
 | Overview page | 49 |
-| Report | 118 |
+| Report | 119 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -312,7 +312,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/finance/statements` | Financial Statements | fin | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/dashboard` | Finance Dashboard | fin | Overview page | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js | [before-after-qs-dashboard-mobile.png](screenshots/166.2/before-after-qs-dashboard-mobile.png) |
 | `/finance/year-end` | Year-End Closing | fin | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/finance/inter-company` | Inter-company Transactions | fin | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/finance/inter-company` | Inter-company Transactions | fin | Report | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/ic-reconciliation` | Inter-company Reconciliation | fin | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/consolidation` | Consolidated Statements | fin | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/jv` | JV Partner Statement | fin | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |

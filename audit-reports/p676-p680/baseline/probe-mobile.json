@@ -1,0 +1,1124 @@
+{
+ "P676 close ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Year-End Closing",
+   "button:Start#pc-create",
+   "link:CL/000002 · 2026-11",
+   "link:CL/000001 · 2026-10"
+  ],
+  "small": [
+   "a:Year-End Closing 107x18",
+   "a:CL/000002 · 2026-11 139x20",
+   "a:CL/000001 · 2026-10 139x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close",
+  "errors": []
+ },
+ "P676 close CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Year-End Closing",
+   "button:Start#pc-create",
+   "link:CL/000002 · 2026-11",
+   "link:CL/000001 · 2026-10"
+  ],
+  "small": [
+   "a:Year-End Closing 107x18",
+   "a:CL/000002 · 2026-11 139x20",
+   "a:CL/000001 · 2026-10 139x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close",
+  "errors": []
+ },
+ "P676 close FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Year-End Closing",
+   "button:Start#pc-create",
+   "link:CL/000002 · 2026-11",
+   "link:CL/000001 · 2026-10"
+  ],
+  "small": [
+   "a:Year-End Closing 107x18",
+   "a:CL/000002 · 2026-11 139x20",
+   "a:CL/000001 · 2026-10 139x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close",
+  "errors": []
+ },
+ "P676 close AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Year-End Closing",
+   "button:Start#pc-create",
+   "link:CL/000002 · 2026-11",
+   "link:CL/000001 · 2026-10"
+  ],
+  "small": [
+   "a:Year-End Closing 107x18",
+   "a:CL/000002 · 2026-11 139x20",
+   "a:CL/000001 · 2026-10 139x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close",
+  "errors": []
+ },
+ "P676 close SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/close",
+  "errors": []
+ },
+ "P676 close-in-progress ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All closes",
+   "link:Financial Statements",
+   "button:Lock the other modules#pc-lock",
+   "button:To do#pc-pill-OPEN",
+   "button:In progress#pc-pill-IN_PROGRESS",
+   "button:Done#pc-pill-DONE",
+   "button:Start",
+   "button:Mark done#pc-done-STORES",
+   "button:Start",
+   "button:Mark done#pc-done-REVREC",
+   "button:Start",
+   "button:Mark done#pc-done-GST_RECON",
+   "button:Start",
+   "button:Mark done#pc-done-SUBLEDGER",
+   "button:Add",
+   "button:Send to the CFO#pc-submit",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All closes 67x18",
+   "a:Financial Statements 133x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?id=4",
+  "errors": []
+ },
+ "P676 close-in-progress FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All closes",
+   "link:Financial Statements",
+   "button:To do#pc-pill-OPEN",
+   "button:In progress#pc-pill-IN_PROGRESS",
+   "button:Done#pc-pill-DONE",
+   "button:Start",
+   "button:Mark done#pc-done-GST_RECON",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All closes 67x18",
+   "a:Financial Statements 133x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?id=4",
+  "errors": []
+ },
+ "P676 close-in-progress CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All closes",
+   "link:Financial Statements",
+   "button:To do#pc-pill-OPEN",
+   "button:In progress#pc-pill-IN_PROGRESS",
+   "button:Done#pc-pill-DONE",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All closes 67x18",
+   "a:Financial Statements 133x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?id=4",
+  "errors": []
+ },
+ "P676 close-task-form ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All closes",
+   "link:Financial Statements",
+   "button:Lock the other modules#pc-lock",
+   "button:To do#pc-pill-OPEN",
+   "button:In progress#pc-pill-IN_PROGRESS",
+   "button:Done#pc-pill-DONE",
+   "button:Start",
+   "button:Mark done#pc-done-STORES",
+   "button:Save#pc-save-STORES",
+   "button:Start",
+   "button:Mark done#pc-done-REVREC",
+   "button:Start",
+   "button:Mark done#pc-done-GST_RECON",
+   "button:Start",
+   "button:Mark done#pc-done-SUBLEDGER",
+   "button:Add",
+   "button:Send to the CFO#pc-submit",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All closes 67x18",
+   "a:Financial Statements 133x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?id=4",
+  "errors": []
+ },
+ "P676 close-closed ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All closes",
+   "link:Financial Statements",
+   "button:To do#pc-pill-OPEN",
+   "button:In progress#pc-pill-IN_PROGRESS",
+   "button:Done#pc-pill-DONE",
+   "link:RO/000001",
+   "button:Ask to reopen#pc-reopen-btn",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All closes 67x18",
+   "a:Financial Statements 133x18",
+   "a:RO/000001 74x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?id=3",
+  "errors": []
+ },
+ "P676 close-closed CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All closes",
+   "link:Financial Statements",
+   "button:To do#pc-pill-OPEN",
+   "button:In progress#pc-pill-IN_PROGRESS",
+   "button:Done#pc-pill-DONE",
+   "link:RO/000001",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All closes 67x18",
+   "a:Financial Statements 133x18",
+   "a:RO/000001 74x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?id=3",
+  "errors": []
+ },
+ "P676 close-reopen CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ The close",
+   "button:Approve#ro-decide-approve",
+   "button:Return",
+   "button:Reject"
+  ],
+  "small": [
+   "a:‹ The close 68x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?reopen=2",
+  "errors": []
+ },
+ "P676 close-reopen ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ The close"
+  ],
+  "small": [
+   "a:‹ The close 68x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/close?reopen=2",
+  "errors": []
+ },
+ "P676 close-missing ACCMGR": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/close?id=999999",
+  "errors": []
+ },
+ "P677 statements ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "button:Share capital₹ 50,00,000.00 · ₹ 50,00,000.00 · ₹ 1",
+   "button:Other equity (reserves and surplus)₹ 48,00,000.00 ",
+   "button:Long-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade payables₹ 0.00 · ₹ 0.00 · ₹ 25,00,000.00",
+   "button:Other current liabilities₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term provisions₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Property, plant and equipment₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Capital work-in-progress₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Non-current investments₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Long-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0.",
+   "button:Inventories₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade receivables₹ 80,00,000.00 · ₹ 50,00,000.00 ·",
+   "button:Cash and cash equivalents₹ 18,00,000.00 · ₹ 30,00,",
+   "button:Short-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Other current assets₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "button:Share capital₹ 50,00,000.00 · ₹ 50,00,000.00 · ₹ 1",
+   "button:Other equity (reserves and surplus)₹ 48,00,000.00 ",
+   "button:Long-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade payables₹ 0.00 · ₹ 0.00 · ₹ 25,00,000.00",
+   "button:Other current liabilities₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term provisions₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Property, plant and equipment₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Capital work-in-progress₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Non-current investments₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Long-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0.",
+   "button:Inventories₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade receivables₹ 80,00,000.00 · ₹ 50,00,000.00 ·",
+   "button:Cash and cash equivalents₹ 18,00,000.00 · ₹ 30,00,",
+   "button:Short-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Other current assets₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "button:Share capital₹ 50,00,000.00 · ₹ 50,00,000.00 · ₹ 1",
+   "button:Other equity (reserves and surplus)₹ 48,00,000.00 ",
+   "button:Long-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade payables₹ 0.00 · ₹ 0.00 · ₹ 25,00,000.00",
+   "button:Other current liabilities₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term provisions₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Property, plant and equipment₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Capital work-in-progress₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Non-current investments₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Long-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0.",
+   "button:Inventories₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade receivables₹ 80,00,000.00 · ₹ 50,00,000.00 ·",
+   "button:Cash and cash equivalents₹ 18,00,000.00 · ₹ 30,00,",
+   "button:Short-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Other current assets₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "button:Share capital₹ 50,00,000.00 · ₹ 50,00,000.00 · ₹ 1",
+   "button:Other equity (reserves and surplus)₹ 48,00,000.00 ",
+   "button:Long-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term borrowings₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade payables₹ 0.00 · ₹ 0.00 · ₹ 25,00,000.00",
+   "button:Other current liabilities₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Short-term provisions₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Property, plant and equipment₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Capital work-in-progress₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Non-current investments₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Long-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0.",
+   "button:Inventories₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Trade receivables₹ 80,00,000.00 · ₹ 50,00,000.00 ·",
+   "button:Cash and cash equivalents₹ 18,00,000.00 · ₹ 30,00,",
+   "button:Short-term loans and advances₹ 0.00 · ₹ 0.00 · ₹ 0",
+   "button:Other current assets₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements-pl ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "button:Revenue from operations₹ 30,00,000.00 · ₹ 50,00,00",
+   "button:Other income₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Cost of materials consumed₹ 12,00,000.00 · ₹ 20,00",
+   "button:Changes in inventories of finished goods, work-in-",
+   "button:Employee benefits expense₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Finance costs₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Depreciation and amortisation expense₹ 0.00 · ₹ 0.",
+   "button:Other expenses₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Current and deferred tax₹ 0.00 · ₹ 0.00 · ₹ 0.00",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements-cf ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P677 statements-tb ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Finance Dashboard",
+   "button:Balance sheet#st-tab-BS",
+   "button:Profit and loss#st-tab-PL",
+   "button:Cash flow#st-tab-CF",
+   "button:Trial balance#st-tab-TB",
+   "link:140001 Trade receivables - clients",
+   "link:150002 Bank - current account",
+   "link:310001 Equity share capital",
+   "link:410001 Contract revenue",
+   "link:510001 Materials consumed",
+   "button:Print",
+   "button:Export"
+  ],
+  "small": [
+   "a:Finance Dashboard 121x18",
+   "a:140001 Trade receivables - clients 218x20",
+   "a:150002 Bank - current account 197x20",
+   "a:310001 Equity share capital 177x20",
+   "a:410001 Contract revenue 162x20",
+   "a:510001 Materials consumed 181x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/statements?period=2026-11",
+  "errors": []
+ },
+ "P678 dashboard CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Financial Statements",
+   "link:Revenue (year to date)₹ 80.00 L₹ 80,00,000.00›",
+   "link:Cash₹ 18.00 L₹ 18,00,000.00›",
+   "link:Receivables₹ 80.00 L₹ 80,00,000.00›",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Apr 2026 is not closed.",
+   "link:May 2026 is not closed.",
+   "link:Jun 2026 is not closed.",
+   "link:Jul 2026 is not closed.",
+   "link:Aug 2026 is not closed.",
+   "link:Sep 2026 is not closed.",
+   "link:Nov 2026 is not closed.",
+   "link:2026-11: Stores closed: the inventory period locke",
+   "link:2026-11: Payroll of the month posted was due 2026-",
+   "link:2026-11: Revenue recognised for every project was ",
+   "link:2026-11: Accruals and provisions posted was due 20",
+   "link:2026-11: Receivables and payables agree with their",
+   "link:2026-11: Periods of the other modules locked was d",
+   "link:2026-11: Trial balance balanced and the ledger who",
+   "link:2026-11: GST reconciliation: the ITC review approv",
+   "link:View all ›"
+  ],
+  "small": [
+   "a:Financial Statements 133x18",
+   "a:Apr 2026 is not closed. 145x20",
+   "a:May 2026 is not closed. 149x20",
+   "a:Jun 2026 is not closed. 146x20",
+   "a:Jul 2026 is not closed. 142x20",
+   "a:Aug 2026 is not closed. 147x20",
+   "a:Sep 2026 is not closed. 147x20",
+   "a:Nov 2026 is not closed. 147x20",
+   "a:2026-11: Stores closed: the inventory pe 310x40",
+   "a:2026-11: Payroll of the month posted was 310x40",
+   "a:2026-11: Revenue recognised for every pr 310x40",
+   "a:2026-11: Accruals and provisions posted  310x40",
+   "a:2026-11: Periods of the other modules lo 310x40",
+   "a:2026-11: Trial balance balanced and the  310x40",
+   "a:2026-11: GST reconciliation: the ITC rev 310x40",
+   "a:View all › 56x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/dashboard",
+  "errors": []
+ },
+ "P678 dashboard ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Financial Statements",
+   "link:Revenue (year to date)₹ 80.00 L₹ 80,00,000.00›",
+   "link:Cash₹ 18.00 L₹ 18,00,000.00›",
+   "link:Receivables₹ 80.00 L₹ 80,00,000.00›",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Apr 2026 is not closed.",
+   "link:May 2026 is not closed.",
+   "link:Jun 2026 is not closed.",
+   "link:Jul 2026 is not closed.",
+   "link:Aug 2026 is not closed.",
+   "link:Sep 2026 is not closed.",
+   "link:Nov 2026 is not closed.",
+   "link:2026-11: Stores closed: the inventory period locke",
+   "link:2026-11: Payroll of the month posted was due 2026-",
+   "link:2026-11: Revenue recognised for every project was ",
+   "link:2026-11: Accruals and provisions posted was due 20",
+   "link:2026-11: Receivables and payables agree with their",
+   "link:2026-11: Periods of the other modules locked was d",
+   "link:2026-11: Trial balance balanced and the ledger who",
+   "link:2026-11: GST reconciliation: the ITC review approv",
+   "link:View all ›",
+   "link:2026-11: Stores closed: the inventory period locke",
+   "link:2026-11: Payroll of the month posted",
+   "link:2026-11: Revenue recognised for every project",
+   "link:2026-11: Receivables and payables agree with their",
+   "link:2026-11: Periods of the other modules locked",
+   "link:2026-11: Trial balance balanced and the ledger who"
+  ],
+  "small": [
+   "a:Financial Statements 133x18",
+   "a:Apr 2026 is not closed. 145x20",
+   "a:May 2026 is not closed. 149x20",
+   "a:Jun 2026 is not closed. 146x20",
+   "a:Jul 2026 is not closed. 142x20",
+   "a:Aug 2026 is not closed. 147x20",
+   "a:Sep 2026 is not closed. 147x20",
+   "a:Nov 2026 is not closed. 147x20",
+   "a:2026-11: Stores closed: the inventory pe 310x40",
+   "a:2026-11: Payroll of the month posted was 310x40",
+   "a:2026-11: Revenue recognised for every pr 310x40",
+   "a:2026-11: Accruals and provisions posted  310x40",
+   "a:2026-11: Periods of the other modules lo 310x40",
+   "a:2026-11: Trial balance balanced and the  310x40",
+   "a:2026-11: GST reconciliation: the ITC rev 310x40",
+   "a:View all › 56x18",
+   "a:2026-11: Stores closed: the inventory pe 310x40",
+   "a:2026-11: Payroll of the month posted 237x20",
+   "a:2026-11: Revenue recognised for every pr 296x20",
+   "a:2026-11: Receivables and payables agree  310x40",
+   "a:2026-11: Periods of the other modules lo 290x20",
+   "a:2026-11: Trial balance balanced and the  310x40"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/dashboard",
+  "errors": []
+ },
+ "P678 dashboard DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Financial Statements",
+   "link:Revenue (year to date)₹ 80.00 L₹ 80,00,000.00›",
+   "link:Cash₹ 18.00 L₹ 18,00,000.00›",
+   "link:Receivables₹ 80.00 L₹ 80,00,000.00›",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Apr 2026 is not closed.",
+   "link:May 2026 is not closed.",
+   "link:Jun 2026 is not closed.",
+   "link:Jul 2026 is not closed.",
+   "link:Aug 2026 is not closed.",
+   "link:Sep 2026 is not closed.",
+   "link:Nov 2026 is not closed.",
+   "link:2026-11: Stores closed: the inventory period locke",
+   "link:2026-11: Payroll of the month posted was due 2026-",
+   "link:2026-11: Revenue recognised for every project was ",
+   "link:2026-11: Accruals and provisions posted was due 20",
+   "link:2026-11: Receivables and payables agree with their",
+   "link:2026-11: Periods of the other modules locked was d",
+   "link:2026-11: Trial balance balanced and the ledger who",
+   "link:2026-11: GST reconciliation: the ITC review approv",
+   "link:View all ›"
+  ],
+  "small": [
+   "a:Financial Statements 133x18",
+   "a:Apr 2026 is not closed. 145x20",
+   "a:May 2026 is not closed. 149x20",
+   "a:Jun 2026 is not closed. 146x20",
+   "a:Jul 2026 is not closed. 142x20",
+   "a:Aug 2026 is not closed. 147x20",
+   "a:Sep 2026 is not closed. 147x20",
+   "a:Nov 2026 is not closed. 147x20",
+   "a:2026-11: Stores closed: the inventory pe 310x40",
+   "a:2026-11: Payroll of the month posted was 310x40",
+   "a:2026-11: Revenue recognised for every pr 310x40",
+   "a:2026-11: Accruals and provisions posted  310x40",
+   "a:2026-11: Periods of the other modules lo 310x40",
+   "a:2026-11: Trial balance balanced and the  310x40",
+   "a:2026-11: GST reconciliation: the ITC rev 310x40",
+   "a:View all › 56x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/dashboard",
+  "errors": []
+ },
+ "P678 dashboard AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Financial Statements",
+   "link:Revenue (year to date)₹ 80.00 L₹ 80,00,000.00›",
+   "link:Cash₹ 18.00 L₹ 18,00,000.00›",
+   "link:Receivables₹ 80.00 L₹ 80,00,000.00›",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Apr 2026 is not closed.",
+   "link:May 2026 is not closed.",
+   "link:Jun 2026 is not closed.",
+   "link:Jul 2026 is not closed.",
+   "link:Aug 2026 is not closed.",
+   "link:Sep 2026 is not closed.",
+   "link:Nov 2026 is not closed.",
+   "link:2026-11: Stores closed: the inventory period locke",
+   "link:2026-11: Payroll of the month posted was due 2026-",
+   "link:2026-11: Revenue recognised for every project was ",
+   "link:2026-11: Accruals and provisions posted was due 20",
+   "link:2026-11: Receivables and payables agree with their",
+   "link:2026-11: Periods of the other modules locked was d",
+   "link:2026-11: Trial balance balanced and the ledger who",
+   "link:2026-11: GST reconciliation: the ITC review approv",
+   "link:View all ›"
+  ],
+  "small": [
+   "a:Financial Statements 133x18",
+   "a:Apr 2026 is not closed. 145x20",
+   "a:May 2026 is not closed. 149x20",
+   "a:Jun 2026 is not closed. 146x20",
+   "a:Jul 2026 is not closed. 142x20",
+   "a:Aug 2026 is not closed. 147x20",
+   "a:Sep 2026 is not closed. 147x20",
+   "a:Nov 2026 is not closed. 147x20",
+   "a:2026-11: Stores closed: the inventory pe 310x40",
+   "a:2026-11: Payroll of the month posted was 310x40",
+   "a:2026-11: Revenue recognised for every pr 310x40",
+   "a:2026-11: Accruals and provisions posted  310x40",
+   "a:2026-11: Periods of the other modules lo 310x40",
+   "a:2026-11: Trial balance balanced and the  310x40",
+   "a:2026-11: GST reconciliation: the ITC rev 310x40",
+   "a:View all › 56x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/dashboard",
+  "errors": []
+ },
+ "P678 dashboard FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/dashboard",
+  "errors": []
+ },
+ "P679 year-end CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Period Close",
+   "link:CL/000001 · Closed",
+   "link:CL/000002 · In progress"
+  ],
+  "small": [
+   "a:Period Close 79x18",
+   "a:CL/000001 · Closed 126x20",
+   "a:CL/000002 · In progress 155x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P679 year-end ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Period Close",
+   "link:CL/000001 · Closed",
+   "link:CL/000002 · In progress"
+  ],
+  "small": [
+   "a:Period Close 79x18",
+   "a:CL/000001 · Closed 126x20",
+   "a:CL/000002 · In progress 155x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P679 year-end FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Period Close",
+   "link:CL/000001 · Closed",
+   "link:CL/000002 · In progress"
+  ],
+  "small": [
+   "a:Period Close 79x18",
+   "a:CL/000001 · Closed 126x20",
+   "a:CL/000002 · In progress 155x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P679 year-end AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Period Close",
+   "link:CL/000001 · Closed",
+   "link:CL/000002 · In progress"
+  ],
+  "small": [
+   "a:Period Close 79x18",
+   "a:CL/000001 · Closed 126x20",
+   "a:CL/000002 · In progress 155x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P679 year-end SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P679 year-end-previous ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Period Close"
+  ],
+  "small": [
+   "a:Period Close 79x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P679 year-end-previous CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Period Close"
+  ],
+  "small": [
+   "a:Period Close 79x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/year-end",
+  "errors": []
+ },
+ "P680 inter-company ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:All#ic-side-all",
+   "button:Sent#ic-side-out",
+   "button:Received#ic-side-in",
+   "link:IC/000001₹ 1,25,000.00 ›→ CLMAWYZS CLMAWYZS · Char",
+   "link:IC/000002₹ 80,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "link:IC/000003₹ 45,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "button:Export"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:All#ic-side-all",
+   "button:Sent#ic-side-out",
+   "button:Received#ic-side-in",
+   "link:IC/000001₹ 1,25,000.00 ›→ CLMAWYZS CLMAWYZS · Char",
+   "link:IC/000002₹ 80,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "link:IC/000003₹ 45,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "button:Export"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:All#ic-side-all",
+   "button:Sent#ic-side-out",
+   "button:Received#ic-side-in",
+   "link:IC/000001₹ 1,25,000.00 ›→ CLMAWYZS CLMAWYZS · Char",
+   "link:IC/000002₹ 80,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "link:IC/000003₹ 45,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "button:Export"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:All#ic-side-all",
+   "button:Sent#ic-side-out",
+   "button:Received#ic-side-in",
+   "link:IC/000001₹ 1,25,000.00 ›→ CLMAWYZS CLMAWYZS · Char",
+   "link:IC/000002₹ 80,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "link:IC/000003₹ 45,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "button:Export"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company-new ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Save#ic-new-save",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:All#ic-side-all",
+   "button:Sent#ic-side-out",
+   "button:Received#ic-side-in",
+   "link:IC/000001₹ 1,25,000.00 ›→ CLMAWYZS CLMAWYZS · Char",
+   "link:IC/000002₹ 80,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "link:IC/000003₹ 45,000.00 ›→ CLMAWYZS CLMAWYZS · Charge",
+   "button:Export"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company-relationships CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:Save"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 inter-company-incoming ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "link:Consolidated Statements",
+   "button:New inter-company transaction#ic-new-btn",
+   "button:Transactions#ic-tab-list",
+   "button:Relationships#ic-tab-rels",
+   "button:All#ic-side-all",
+   "button:Sent#ic-side-out",
+   "button:Received#ic-side-in",
+   "link:IC/000001₹ 1,25,000.00 ›← CLMAWYZ CLMAWYZ · Charge",
+   "link:IC/000002₹ 80,000.00 ›← CLMAWYZ CLMAWYZ · Charge ·",
+   "button:Export"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18",
+   "a:Consolidated Statements 280x38"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company",
+  "errors": []
+ },
+ "P680 ic-draft ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Inter-company transactions",
+   "button:Send for approval#ic-submit",
+   "button:Delete draft",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Inter-company transactions 183x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company?id=6",
+  "errors": []
+ },
+ "P680 ic-draft AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Inter-company transactions",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Inter-company transactions 183x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company?id=6",
+  "errors": []
+ },
+ "P680 ic-posted ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Inter-company transactions",
+   "button:Reverse in both companies#ic-reverse",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Inter-company transactions 183x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company?id=4",
+  "errors": []
+ },
+ "P680 ic-posted CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Inter-company transactions",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Inter-company transactions 183x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company?id=4",
+  "errors": []
+ },
+ "P680 ic-to-accept ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Inter-company transactions",
+   "button:Accept and post#ic-accept-save",
+   "button:Dispute",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Inter-company transactions 183x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/inter-company?id=5",
+  "errors": []
+ },
+ "P680 ic-missing ACCMGR": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/inter-company?id=999999",
+  "errors": []
+ }
+}

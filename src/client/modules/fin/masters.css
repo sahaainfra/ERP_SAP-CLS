@@ -71,3 +71,17 @@
 .fin-masters .pf-link { min-block-size: var(--erp-target-min); padding-block: var(--erp-space-1); }
 /* a page's action bar is not pinned on a phone when the page also holds a form: pinned, it would sit over the fields above the keyboard */
 @media (max-width: 40rem) { .fin-masters .fin-unpin-phone { position: static; } }
+
+/* P676–P680: the close checklist is three columns (one on a phone, where tabs pick the column) of task cards; a statement line is one button
+   the width of the card that opens its accounts; the inter-company list rows are whole-card links. Tokens only, as above. */
+.fin-masters .pc-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--erp-space-3); }
+@media (max-width: 47.9375rem) { .fin-masters .pc-board { grid-template-columns: minmax(0, 1fr); } }
+.fin-masters .pc-task { display: grid; gap: var(--erp-space-2); padding: var(--erp-space-3); margin-block: var(--erp-space-2); }
+.fin-masters .pc-task p { margin: 0; }
+.fin-masters .pc-locks { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
+.fin-masters .pc-done { display: grid; gap: var(--erp-space-2); margin-block-start: var(--erp-space-2); }
+.fin-masters .st-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--erp-space-2); inline-size: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; }
+.fin-masters .st-notes { padding-inline-start: var(--erp-space-3); }
+.fin-masters .ic-side { padding-block: var(--erp-space-1); }
+.fin-masters .ic-row { text-decoration: none; color: inherit; }
+.fin-masters .ic-new { inline-size: 100%; min-block-size: var(--erp-target-large); }

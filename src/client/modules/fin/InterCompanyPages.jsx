@@ -6,87 +6,162 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import { EmptyState } from '../../platform/feedback/states.jsx';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { JN_TONE, gl, ic, money } from './api.js';
-import { GlError, useGlRunner } from './JournalsPage.jsx';
-import { Decide, Pills, Rows, big, guardOf, istToday, lastMonth } from './finparts.jsx';
+import { AskPanel, DownloadButton, DownloadError, GlError, useDownload, useGlRunner } from './JournalsPage.jsx';
+import { FormErrors, check, keepInAddress } from './masterParts.jsx';
+import { Pills, Rows, big, guardOf, istToday, lastMonth } from './finparts.jsx';
+import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, guardOf as guardPage, summary, useOpened } from './pageParts.jsx';
 
 // Part 23.15: inter-company transactions (a list report of what the company sent and received; one transaction with its mirror, the approval, the counterpart's
 // acceptance or dispute, the reversal; the relationships), the inter-company reconciliation, the consolidated statements and the JV partner statement.
+// P680: the transactions page and a transaction carry fin-masters (44 px targets); the tab and the direction are kept in the address and the list keeps its
+// rows while another direction loads; a missing transaction says so with the way back. A new transaction, the acceptance and a relationship check
+// themselves as the server does (the company of the group, a date, an amount above nil in rupees, the account, the description; the company's number and a
+// holding from 0 to 100 %) with a summary that takes the focus and keeps what was typed; the new transaction's form takes the focus and Not now gives it
+// back. Deleting a draft is confirmed, and dropping, reversing and disputing ask their reason on the page (they were browser prompts). New, Add a
+// relationship, Export and Print are offered only to who may use them, say they are working, and a file that cannot be made is said on the page.
 const row = { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' };
 const neg = (v) => (v ? { color: 'var(--erp-color-status-error-fg)', fontWeight: 700 } : undefined);
 const TYPES = ['CHARGE', 'TRANSFER', 'LOAN', 'SETTLEMENT'];
+const SIDES = ['all', 'out', 'in'];
+const REL_TYPES = ['SUBSIDIARY', 'ASSOCIATE', 'JOINT_VENTURE', 'FELLOW'];
+const when = (at) => String(at).slice(0, 16).replace('T', ' ');
 
-function Accept({ x, t, run, busy }) {
-  const oq = useQuery({ queryKey: ['gl', 'jn-options'], queryFn: gl.options, retry: false }); const [accountId, setAccountId] = useState(''); const [cc, setCc] = useState('');
-  return (<div className="mdm-panel" data-testid="ic-accept"><h2>{t('ic.acceptTitle')}</h2><p className="muted small">{t('ic.acceptBody')}</p><div className="form-grid">
-    <Field label={t('ic.yourAccount')} name="acc" error={null}><select value={accountId} onChange={(e) => setAccountId(e.target.value)} style={big} data-testid="ic-accept-account"><option value="">{t('ic.choose')}</option>{(oq.data?.accounts ?? []).filter((a) => !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
-    {(oq.data?.costCentres ?? []).length > 0 && <Field label={t('ic.costCentre')} name="cc" error={null}><select value={cc} onChange={(e) => setCc(e.target.value)} style={big} data-testid="ic-accept-cc"><option value="">—</option>{oq.data.costCentres.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}</select></Field>}</div>
-    <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary" style={big} disabled={busy || !accountId} onClick={() => run(() => ic.act(x.id, 'accept', { accountId: Number(accountId), ...(cc ? { dimensions: { costCentreId: Number(cc) } } : {}) }), t('ic.accepted'))} data-testid="ic-accept-save">{t('ic.accept')}</button>
-      <button type="button" className="btn" style={big} disabled={busy} onClick={() => { const r = globalThis.prompt?.(t('ic.whyDispute')); if (r && r.trim().length >= 5) run(() => ic.act(x.id, 'dispute', { reason: r.trim() }), t('ic.disputed')); }}>{t('ic.dispute')}</button></div></div>);
+/** The counterpart's acceptance: the account of its side (and a cost centre), said at the field; a dispute asks its reason on the page. */
+function Accept({ x, t, onNote }) {
+  const tf = useT('fin'); const oq = useQuery({ queryKey: ['gl', 'jn-options'], queryFn: gl.options, retry: false }); const { error, setError, busy, run } = useGlRunner();
+  const [accountId, setAccountId] = useState(''); const [cc, setCc] = useState(''); const [asking, setAsking] = useState(false);
+  const go = async (e) => {
+    e.preventDefault();
+    if (!check(setError, { accountId: !accountId && t('ix.v.account') }, summary(tf))) return;
+    const r = await run(() => ic.act(x.id, 'accept', { accountId: Number(accountId), ...(cc ? { dimensions: { costCentreId: Number(cc) } } : {}) })); if (r) onNote(t('ic.accepted'));
+  };
+  const dispute = async ({ reason }) => { const r = await run(() => ic.act(x.id, 'dispute', { reason })); if (r) { setAsking(false); onNote(t('ic.disputed')); } };
+  const centres = oq.data?.costCentres ?? [];
+  return (<>
+    <form className="mdm-panel" onSubmit={go} noValidate aria-labelledby="ic-accept-h" data-testid="ic-accept"><h2 id="ic-accept-h">{t('ic.acceptTitle')}</h2><p className="muted small">{t('ic.acceptBody')}</p>
+      <FormErrors error={asking ? null : error} labels={{ accountId: t('ic.yourAccount'), dimensions: t('ic.costCentre') }} testid="ic-accept-errors" />
+      <div className="form-grid">
+        <Field label={t('ic.yourAccount')} name="accountId" error={error}><select name="accountId" value={accountId} onChange={(e) => setAccountId(e.target.value)} disabled={oq.isPending} aria-busy={oq.isPending || undefined} data-testid="ic-accept-account"><option value="">{t('ic.choose')}</option>{(oq.data?.accounts ?? []).filter((a) => !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
+        {centres.length > 0 && <Field label={t('ic.costCentre')} name="costCentreId" error={error} hint={t('ix.u.optional')}><select name="costCentreId" value={cc} onChange={(e) => setCc(e.target.value)} data-testid="ic-accept-cc"><option value="">—</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}</select></Field>}
+      </div>
+      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ic-accept-save">{t('ic.accept')}</button>
+        <button type="button" className="btn" disabled={busy || asking} aria-expanded={asking} onClick={() => setAsking(true)} data-testid="ic-dispute">{t('ic.dispute')}</button></div>
+    </form>
+    {asking && <AskPanel title={t('ix.disputeTitle', { doc: x.docNo })} question={t('ic.whyDispute')} needReason confirm={t('ic.dispute')} busy={busy} serverError={error} onConfirm={dispute} onClose={() => setAsking(false)} testid="ic-dispute-ask" />}
+  </>);
 }
 
 function Txn({ id }) {
-  const t = useT('ic'); const q = useQuery({ queryKey: ['gl', 'ic', id], queryFn: () => ic.get(id), retry: false }); const { error, note, busy, run } = useGlRunner(); usePageTitle(t('ic.title'));
-  const g = guardOf(q, t('ic.title'), 'fin.transaction.view'); if (g) return g; const x = q.data; const c = x.can;
-  const why = () => { const r = globalThis.prompt?.(t('ic.why')); return r && r.trim().length >= 5 ? r.trim() : null; };
-  return (<section aria-labelledby="ict-h" data-testid="ic-txn" data-state={x.state} data-status={x.status}>
+  const t = useT('ic'); const session = useSession(); const q = useQuery({ queryKey: ['gl', 'ic', id], queryFn: () => ic.get(id), retry: false }); const { error, note, setNote, busy, run } = useGlRunner(); const dl = useDownload(); const [asking, setAsking] = useState(null); usePageTitle(t('ic.title'));
+  const g = guardPage(q, t('ic.title'), 'fin.transaction.view', { testid: 'ic-missing', title: t('ix.missing'), body: t('ix.missingBody'), to: '/finance/inter-company', back: t('ic.back') });
+  if (g) return <section aria-label={t('ic.title')} className="fin-masters">{g}</section>;
+  const x = q.data; const c = x.can;
+  // the questions of the actions: deleting a draft is confirmed; dropping and reversing say why
+  const ASK = {
+    delete: { title: t('ix.deleteTitle', { doc: x.docNo }), question: t('ix.deleteQ'), reason: false, confirm: t('ic.delete'), go: () => run(() => ic.remove(x.id), t('ic.deleted')).then((r) => { if (r) navigateTo('/finance/inter-company'); return r; }) },
+    drop: { title: t('ix.dropTitle', { doc: x.docNo }), question: t('ix.dropQ'), reason: true, confirm: t('ic.drop'), go: ({ reason }) => run(() => ic.act(x.id, 'drop', { reason }), t('ic.dropped')) },
+    reverse: { title: t('ix.reverseTitle', { doc: x.docNo }), question: t('ix.reverseQ'), reason: true, confirm: t('ic.reverse'), go: ({ reason }) => run(() => ic.act(x.id, 'reverse', { reason }), t('ic.reversed')) },
+  };
+  const ask = asking ? ASK[asking] : null;
+  const opener = (k, label, testid) => <button type="button" className="btn" disabled={busy || Boolean(asking)} aria-expanded={asking === k} onClick={() => setAsking(k)} data-testid={testid}>{label}</button>;
+  return (<section aria-labelledby="ict-h" data-testid="ic-txn" data-state={x.state} data-status={x.status} className="fin-masters">
     <PageHeader id="ict-h" title={`${x.docNo} · ${t(`ic.type.${x.type}`)}`} subtitle={`${x.from} → ${x.to} · ${x.date}`} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`ic.state.${x.state}`)} />} />
-    <p><Link to="/finance/inter-company">{t('ic.back')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
+    <p><Link to="/finance/inter-company">{t('ic.back')}</Link></p><GlError error={asking ? null : error} />{note && <p className="mdm-banner" role="status">{note}</p>}
     <KpiRow label={t('ic.title')}><KpiTile label={t('ic.amount')} value={money(x.amount)} amount={x.amount} kind="money" valueTestid="ic-amount" /><KpiTile label={t('ic.status')} value={t(`ic.st.${x.status}`)} /></KpiRow>
-    <div className="mdm-panel"><Rows rows={[[t('ic.description'), x.description], [t('ic.reference'), x.reference], [t('ic.disputeReason'), x.disputeReason], [t('ic.acceptedBy'), x.acceptedBy ? `${x.acceptedBy} · ${String(x.acceptedAt).slice(0, 16).replace('T', ' ')}` : null]]} /></div>
-    {x.mirror && <div className="mdm-panel" data-testid="ic-mirror"><h2>{t('ic.mirror')}</h2>{[['from', x.from], ['to', x.to]].map(([k, who]) => <div key={k} style={{ padding: '6px 0' }}><strong>{who}</strong><p className="small" style={{ margin: 0 }}>{t('ic.icAccount')} {x.mirror[k].ic} · {t('ic.otherAccount')} {x.mirror[k].account ?? t('ic.onAcceptance')}{x.mirror[k].journal ? ` · ${x.mirror[k].journal.voucher_no ?? x.mirror[k].journal.doc_no}` : ''}</p></div>)}</div>}
-    {c.accept && <Accept x={x} t={t} run={run} busy={busy} />}
-    <Decide x={x} run={run} busy={busy} t={t} p="ic" testid="ic-decide" />
-    <div className="actions-row ff-actionbar">
-      {c.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => ic.act(x.id, 'submit'), t('ic.sent'))} data-testid="ic-submit">{t('ic.submit')}</button>}
-      {c.delete && <button type="button" className="btn" style={big} disabled={busy} onClick={() => run(() => ic.remove(x.id), t('ic.deleted')).then((r) => r && navigateTo('/finance/inter-company'))}>{t('ic.delete')}</button>}
-      {c.drop && <button type="button" className="btn" style={big} disabled={busy} onClick={() => { const r = why(); if (r) run(() => ic.act(x.id, 'drop', { reason: r }), t('ic.dropped')); }}>{t('ic.drop')}</button>}
-      {c.reverse && <button type="button" className="btn" style={big} disabled={busy} onClick={() => { const r = why(); if (r) run(() => ic.act(x.id, 'reverse', { reason: r }), t('ic.reversed')); }} data-testid="ic-reverse">{t('ic.reverse')}</button>}
-      <button type="button" className="btn" style={big} onClick={() => gl.file(`/ic-transactions/${x.id}/print`, `${x.docNo.replaceAll('/', '-')}.pdf`).catch(() => globalThis.alert?.(t('ic.fileFailed')))}>{t('ic.print')}</button>
+    <div className="mdm-panel"><Figures rows={[[t('ic.description'), x.description], [t('ic.reference'), x.reference], [t('ic.disputeReason'), x.disputeReason], [t('ic.acceptedBy'), x.acceptedBy ? `${x.acceptedBy} · ${when(x.acceptedAt)}` : null]]} /></div>
+    {x.mirror && <div className="mdm-panel" data-testid="ic-mirror"><h2>{t('ic.mirror')}</h2>{[['from', x.from], ['to', x.to]].map(([k, who]) => <div key={k} className="ic-side"><strong>{who}</strong><p className="small">{t('ic.icAccount')} {x.mirror[k].ic} · {t('ic.otherAccount')} {x.mirror[k].account ?? t('ic.onAcceptance')}{x.mirror[k].journal ? ` · ${x.mirror[k].journal.voucher_no ?? x.mirror[k].journal.doc_no}` : ''}</p></div>)}</div>}
+    {c.accept && <Accept x={x} t={t} onNote={setNote} />}
+    <DecideOn x={x} run={run} busy={busy} t={t} p="ic" testid="ic-decide" />
+    {ask && <AskPanel title={ask.title} question={ask.question} needReason={ask.reason} confirm={ask.confirm} busy={busy} serverError={error} onConfirm={(v) => ask.go(v).then((r) => r && setAsking(null))} onClose={() => setAsking(null)} testid="ic-ask" />}
+    <div className="actions-row ff-actionbar fin-unpin-phone">
+      {c.submit && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => ic.act(x.id, 'submit'), t('ic.sent'))} data-testid="ic-submit">{t('ic.submit')}</button>}
+      {c.delete && opener('delete', t('ic.delete'), 'ic-delete')}
+      {c.drop && opener('drop', t('ic.drop'), 'ic-drop')}
+      {c.reverse && opener('reverse', t('ic.reverse'), 'ic-reverse')}
+      {can(session.data, 'fin.transaction.print') && <DownloadButton dl={dl} path={`/ic-transactions/${x.id}/print`} name={`${x.docNo.replaceAll('/', '-')}.pdf`} label={t('ic.print')} testid="ic-print" />}
     </div>
-    {x.history?.approvals?.length > 0 && <div className="mdm-panel"><h2>{t('ic.history')}</h2><ul className="lp-list">{x.history.approvals.map((h, i) => <li key={i} style={{ minHeight: 'var(--erp-target-min)' }}>{String(h.at).slice(0, 16).replace('T', ' ')} · {h.event}{h.step_code ? ` (${h.step_code})` : ''} · {h.actor}</li>)}</ul></div>}
+    <DownloadError dl={dl} testid="ic-file-error" />
+    {x.history?.approvals?.length > 0 && <div className="mdm-panel"><h2>{t('ic.history')}</h2><ul className="lp-list gst-log">{x.history.approvals.map((h, i) => <li key={i}>{when(h.at)} · {h.event}{h.step_code ? ` (${h.step_code})` : ''} · {h.actor}</li>)}</ul></div>}
   </section>);
 }
 
-function NewTxn({ t, rels, run, busy, onDone }) {
-  const oq = useQuery({ queryKey: ['gl', 'jn-options'], queryFn: gl.options, retry: false }); const [f, setF] = useState({ counterpartCompanyId: '', type: 'CHARGE', date: istToday(), amount: '', accountId: '', description: '' }); const set = (k) => (e) => setF({ ...f, [k]: e.target.value }); const [err, setErr] = useState(null);
-  const go = () => { if (!f.counterpartCompanyId || !f.accountId || !(Number(f.amount) > 0) || f.description.trim().length < 3) { setErr(t('ic.fillAll')); return; } setErr(null); run(() => ic.create({ counterpartCompanyId: Number(f.counterpartCompanyId), type: f.type, date: f.date, amount: Number(f.amount), accountId: Number(f.accountId), description: f.description.trim() }), t('ic.created')).then((r) => r && onDone(r.id)); };
-  return (<div className="mdm-panel" data-testid="ic-new"><h2>{t('ic.new')}</h2>{err && <p className="field-error" role="alert">{err}</p>}<div className="form-grid">
-    <Field label={t('ic.counterpart')} name="cp" error={null}><select value={f.counterpartCompanyId} onChange={set('counterpartCompanyId')} style={big} data-testid="ic-new-cp"><option value="">{t('ic.choose')}</option>{rels.filter((r) => r.status === 'ACTIVE').map((r) => <option key={r.id} value={r.otherId}>{r.other}</option>)}</select></Field>
-    <Field label={t('ic.typeLabel')} name="type" error={null}><select value={f.type} onChange={set('type')} style={big}>{TYPES.map((k) => <option key={k} value={k}>{t(`ic.type.${k}`)}</option>)}</select></Field>
-    <Field label={t('ic.date')} name="date" error={null}><input type="date" value={f.date} onChange={set('date')} style={big} /></Field>
-    <Field label={t('ic.amount')} name="amount" error={null}><input inputMode="decimal" value={f.amount} onChange={set('amount')} style={big} data-testid="ic-new-amount" /></Field>
-    <Field label={t('ic.yourAccount')} name="acc" error={null}><select value={f.accountId} onChange={set('accountId')} style={big} data-testid="ic-new-account"><option value="">{t('ic.choose')}</option>{(oq.data?.accounts ?? []).filter((a) => !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
-    <Field label={t('ic.description')} name="desc" error={null}><input value={f.description} onChange={set('description')} style={big} data-testid="ic-new-desc" /></Field></div>
-    <div className="ff-actionbar"><button type="button" className="btn btn-primary" style={{ ...big, width: '100%' }} disabled={busy} onClick={go} data-testid="ic-new-save">{t('ic.save')}</button></div></div>);
+/** A new transaction: the company of the group (the only one when there is one), the type, the date (today), the amount in rupees, the account and what it is. */
+function NewTxn({ t, rels, onClose, onSaved }) {
+  const tf = useT('fin'); const oq = useQuery({ queryKey: ['gl', 'jn-options'], queryFn: gl.options, retry: false }); const { error, setError, busy, run } = useGlRunner(); const { head, back } = useOpened();
+  const active = rels.filter((r) => r.status === 'ACTIVE');
+  const [f, setF] = useState({ counterpartCompanyId: active.length === 1 ? String(active[0].otherId) : '', type: 'CHARGE', date: istToday(), amount: '', accountId: '', description: '' }); const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const labels = { counterpartCompanyId: t('ic.counterpart'), type: t('ic.typeLabel'), date: t('ic.date'), amount: t('ic.amount'), accountId: t('ic.yourAccount'), description: t('ic.description') };
+  const go = async (e) => {
+    e.preventDefault();
+    if (!check(setError, { counterpartCompanyId: !f.counterpartCompanyId && t('ix.v.counterpart'), date: !dateOk(f.date) && t('ix.v.date'), amount: !(RUPEES.test(f.amount.trim()) && Number(f.amount) > 0) && t('ix.v.amount'), accountId: !f.accountId && t('ix.v.account'), description: f.description.trim().length < 3 && t('ix.v.description') }, summary(tf))) return;
+    const r = await run(() => ic.create({ counterpartCompanyId: Number(f.counterpartCompanyId), type: f.type, date: f.date, amount: Number(f.amount), accountId: Number(f.accountId), description: f.description.trim() }), t('ic.created'));
+    if (r) onSaved(r.id);
+  };
+  return (<form className="mdm-panel gl-ask" onSubmit={go} noValidate aria-labelledby="ic-new-h" data-testid="ic-new"><h2 id="ic-new-h" tabIndex={-1} ref={head}>{t('ic.new')}</h2>
+    {active.length === 0 ? <p className="muted" data-testid="ic-new-norel">{t('ix.noRel')}</p> : <>
+      <FormErrors error={error} labels={labels} testid="ic-new-errors" />
+      <div className="form-grid">
+        <Field label={t('ic.counterpart')} name="counterpartCompanyId" error={error}><select name="counterpartCompanyId" value={f.counterpartCompanyId} onChange={set('counterpartCompanyId')} data-testid="ic-new-cp"><option value="">{t('ic.choose')}</option>{active.map((r) => <option key={r.id} value={r.otherId}>{r.other}</option>)}</select></Field>
+        <Field label={t('ic.typeLabel')} name="type" error={error}><select name="type" value={f.type} onChange={set('type')} data-testid="ic-new-type">{TYPES.map((k) => <option key={k} value={k}>{t(`ic.type.${k}`)}</option>)}</select></Field>
+        <Field label={t('ic.date')} name="date" error={error}><input type="date" name="date" value={f.date} onChange={set('date')} data-testid="ic-new-date" /></Field>
+        <Field label={t('ic.amount')} name="amount" error={error} hint={t('ix.u.rupees')}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="ic-new-amount" /></Field>
+        <Field label={t('ic.yourAccount')} name="accountId" error={error}><select name="accountId" value={f.accountId} onChange={set('accountId')} disabled={oq.isPending} aria-busy={oq.isPending || undefined} data-testid="ic-new-account"><option value="">{t('ic.choose')}</option>{(oq.data?.accounts ?? []).filter((a) => !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
+        <Field label={t('ic.description')} name="description" error={error}><input name="description" value={f.description} maxLength={500} onChange={set('description')} data-testid="ic-new-desc" /></Field>
+      </div></>}
+    <div className="actions-row">{active.length > 0 && <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ic-new-save">{busy ? t('ix.saving') : t('ic.save')}</button>}<button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid="ic-new-close">{tf('masters.notNow')}</button></div>
+  </form>);
 }
 
-function Relationships({ t, q, run, busy }) {
-  const [f, setF] = useState({ counterpartCompanyId: '', type: 'SUBSIDIARY', holdingPct: '100' }); const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  return (<div className="mdm-panel" data-testid="ic-rels"><h2>{t('ic.relationships')}</h2>{q.data.length === 0 ? <p className="muted">{t('ic.noRelationships')}</p> : <ul className="lp-list">{q.data.map((r) => <li key={r.id} style={{ display: 'grid', gap: 2, minHeight: 'var(--erp-target-min)' }}><span style={row}><strong>{r.other}</strong><span>{t(`ic.rel.${r.type}`)} · {r.holdingPct} %</span></span><span className="muted small">{t('ic.yourAccounts')} {r.accounts.own.rec} / {r.accounts.own.pay} · {r.side === 'PARENT' ? t('ic.youKeep') : t('ic.theyKeep')}</span></li>)}</ul>}
-    <h3>{t('ic.addRelationship')}</h3><div className="form-grid"><Field label={t('ic.companyId')} name="cp" error={null}><input inputMode="numeric" value={f.counterpartCompanyId} onChange={set('counterpartCompanyId')} style={big} /></Field>
-      <Field label={t('ic.relType')} name="rt" error={null}><select value={f.type} onChange={set('type')} style={big}>{['SUBSIDIARY', 'ASSOCIATE', 'JOINT_VENTURE', 'FELLOW'].map((k) => <option key={k} value={k}>{t(`ic.rel.${k}`)}</option>)}</select></Field>
-      <Field label={t('ic.holding')} name="h" error={null}><input inputMode="decimal" value={f.holdingPct} onChange={set('holdingPct')} style={big} /></Field>
-      <button type="button" className="btn" style={big} disabled={busy || !f.counterpartCompanyId} onClick={() => run(() => ic.saveRelationship({ counterpartCompanyId: Number(f.counterpartCompanyId), type: f.type, holdingPct: Number(f.holdingPct) }), t('ic.relSaved')).then(() => q.refetch())}>{t('ic.save')}</button></div></div>);
+/** The relationships of the company; the CFO adds one: the company's number, the relationship and a holding from 0 to 100 %. */
+function Relationships({ t, q, configure, onNote }) {
+  const tf = useT('fin'); const { error, setError, busy, run } = useGlRunner(); const blank = { counterpartCompanyId: '', type: 'SUBSIDIARY', holdingPct: '100' }; const [f, setF] = useState(blank); const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const go = async (e) => {
+    e.preventDefault(); const h = f.holdingPct.trim();
+    if (!check(setError, { counterpartCompanyId: !ID.test(f.counterpartCompanyId.trim()) && t('ix.v.company'), holdingPct: !(RUPEES.test(h) && Number(h) <= 100) && t('ix.v.holding') }, summary(tf))) return;
+    const r = await run(() => ic.saveRelationship({ counterpartCompanyId: Number(f.counterpartCompanyId), type: f.type, holdingPct: Number(h) })); if (r) { setF(blank); q.refetch(); onNote(t('ic.relSaved')); }
+  };
+  return (<div className="mdm-panel" data-testid="ic-rels"><h2>{t('ic.relationships')}</h2>{q.data.length === 0 ? <p className="muted">{t('ic.noRelationships')}</p> : <ul className="lp-list">{q.data.map((r) => <li key={r.id} className="fin-row"><span className="gst-card-head"><strong>{r.other}</strong><span>{t(`ic.rel.${r.type}`)} · {r.holdingPct} %</span></span><span className="muted small">{t('ic.yourAccounts')} {r.accounts.own.rec} / {r.accounts.own.pay} · {r.side === 'PARENT' ? t('ic.youKeep') : t('ic.theyKeep')}</span></li>)}</ul>}
+    {configure && <form onSubmit={go} noValidate aria-labelledby="ic-rel-h" data-testid="ic-rel-form"><h3 id="ic-rel-h">{t('ic.addRelationship')}</h3>
+      <FormErrors error={error} labels={{ counterpartCompanyId: t('ic.companyId'), type: t('ic.relType'), holdingPct: t('ic.holding') }} testid="ic-rel-errors" />
+      <div className="form-grid"><Field label={t('ic.companyId')} name="counterpartCompanyId" error={error} hint={t('ix.u.companyId')}><input name="counterpartCompanyId" inputMode="numeric" value={f.counterpartCompanyId} onChange={set('counterpartCompanyId')} data-testid="ic-rel-company" /></Field>
+        <Field label={t('ic.relType')} name="type" error={error}><select name="type" value={f.type} onChange={set('type')} data-testid="ic-rel-type">{REL_TYPES.map((k) => <option key={k} value={k}>{t(`ic.rel.${k}`)}</option>)}</select></Field>
+        <Field label={t('ic.holding')} name="holdingPct" error={error} hint={t('ix.u.holding')}><input name="holdingPct" inputMode="decimal" value={f.holdingPct} onChange={set('holdingPct')} data-testid="ic-rel-holding" /></Field></div>
+      <div className="actions-row"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="ic-rel-save">{t('ic.save')}</button></div></form>}
+  </div>);
+}
+
+function IcList({ sp }) {
+  const t = useT('ic'); const session = useSession(); const may = (p) => can(session.data, p); const { note, setNote } = useGlRunner(); const dl = useDownload();
+  const [side, setSideRaw] = useState(SIDES.includes(sp.get('side')) ? sp.get('side') : 'all'); const setSide = (k) => { setSideRaw(k); keepInAddress({ side: k === 'all' ? '' : k }); };
+  const [tab, setTabRaw] = useState(sp.get('tab') === 'rels' ? 'rels' : 'list'); const setTab = (k) => { setTabRaw(k); keepInAddress({ tab: k === 'list' ? '' : k }); };
+  const [newOpen, setNewOpen] = useState(false);
+  // the rows of the last direction stay while the next one loads, so the tab keeps the focus
+  const q = useQuery({ queryKey: ['gl', 'ic-list', side], queryFn: () => ic.list({ side, pageSize: 25 }), retry: false, placeholderData: (prev) => prev }); const rq = useQuery({ queryKey: ['gl', 'ic-rels'], queryFn: ic.relationships, retry: false });
+  const g = q.data === undefined ? guardPage(q, t('ic.title'), 'fin.transaction.view') : null; if (g) return <section aria-label={t('ic.title')} className="fin-masters">{g}</section>;
+  return (<section aria-labelledby="ic-h" data-testid="ic-page" className="fin-masters"><PageHeader id="ic-h" title={t('ic.title')} subtitle={t('ic.intro')} meta={<span className="actions-row"><Link to="/finance/ic-reconciliation">{t('icr.title')}</Link>{may('fin.consolidation.view') && <Link to="/finance/consolidation">{t('con.title')}</Link>}</span>} />
+    {note && <p className="mdm-banner" role="status">{note}</p>}
+    {may('fin.transaction.create') && <button type="button" className="btn btn-primary ic-new" aria-expanded={newOpen} onClick={() => setNewOpen(!newOpen)} data-testid="ic-new-btn">{t('ic.new')}</button>}
+    {newOpen && rq.data && <NewTxn t={t} rels={rq.data} onClose={() => setNewOpen(false)} onSaved={(nid) => navigateTo(`/finance/inter-company?id=${nid}`)} />}
+    <Tabs tabs={[['list', t('ic.tab.list')], ['rels', t('ic.relationships')]]} tab={tab} setTab={setTab} label={t('ic.title')} prefix="ic-tab" />
+    <div role="tabpanel" id="ic-tab-panel" aria-labelledby={`ic-tab-${tab}`}>
+      {tab === 'rels' ? (rq.data ? <Relationships t={t} q={rq} configure={may('fin.ic.configure')} onNote={setNote} /> : guardPage(rq, t('ic.relationships'), 'fin.transaction.view')) : <>
+        <Tabs tabs={SIDES.map((k) => [k, t(`ic.side.${k}`)])} tab={side} setTab={setSide} label={t('ic.side.label')} prefix="ic-side" />
+        <div role="tabpanel" id="ic-side-panel" aria-labelledby={`ic-side-${side}`} aria-busy={q.isFetching || undefined}>
+          {q.data.length === 0 ? <EmptyState compact title={t('ic.none')} message={may('fin.transaction.create') ? t('ic.noneBody') : t('ix.noneBodyRead')} /> : <ul className="lp-list" data-testid="ic-list">{q.data.map((x) => <li key={x.id} className="mdm-panel gst-card"><Link to={`/finance/inter-company?id=${x.id}`} className="fin-row pf-link ic-row">
+            <span className="gst-card-head"><strong>{x.docNo}</strong><span className="num">{money(x.amount)} ›</span></span><span className="small">{x.side === 'OUT' ? `→ ${x.to}` : `← ${x.from}`} · {t(`ic.type.${x.type}`)} · {x.date}</span><span className="small"><StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`ic.state.${x.state}`)} /> {x.description}</span></Link></li>)}</ul>}
+        </div>
+        {may('fin.transaction.export') && <div className="actions-row"><DownloadButton dl={dl} path={`/ic-transactions/export?side=${side}`} name="inter-company-transactions.csv" label={t('ic.export')} testid="ic-export" /></div>}
+        <DownloadError dl={dl} testid="ic-file-error" /></>}
+    </div>
+  </section>);
 }
 
 export function InterCompanyPage() {
-  const t = useT('ic'); usePageTitle(t('ic.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const [side, setSide] = useState('all'); const [newOpen, setNewOpen] = useState(false); const [tab, setTab] = useState('list'); const { error, note, busy, run } = useGlRunner();
-  const q = useQuery({ queryKey: ['gl', 'ic-list', side], queryFn: () => ic.list({ side, pageSize: 25 }), retry: false, enabled: !id }); const rq = useQuery({ queryKey: ['gl', 'ic-rels'], queryFn: ic.relationships, retry: false, enabled: !id });
-  if (id) return <Txn id={id} />;
-  const g = guardOf(q, t('ic.title'), 'fin.transaction.view'); if (g) return g;
-  return (<section aria-labelledby="ic-h" data-testid="ic-page"><PageHeader id="ic-h" title={t('ic.title')} subtitle={t('ic.intro')} meta={<><Link to="/finance/ic-reconciliation">{t('icr.title')}</Link> · <Link to="/finance/consolidation">{t('con.title')}</Link></>} />
-    <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
-    <button type="button" className="btn btn-primary" style={{ ...big, width: '100%' }} onClick={() => setNewOpen(!newOpen)} data-testid="ic-new-btn">{t('ic.new')}</button>
-    {newOpen && rq.data && <NewTxn t={t} rels={rq.data} run={run} busy={busy} onDone={(nid) => navigateTo(`/finance/inter-company?id=${nid}`)} />}
-    <Pills tabs={[['list', t('ic.tab.list')], ['rels', t('ic.relationships')]]} tab={tab} setTab={setTab} label={t('ic.title')} prefix="ic-tab" />
-    {tab === 'rels' ? (rq.data ? <Relationships t={t} q={rq} run={run} busy={busy} /> : null) : <>
-      <Pills tabs={[['all', t('ic.side.all')], ['out', t('ic.side.out')], ['in', t('ic.side.in')]]} tab={side} setTab={setSide} label={t('ic.side.label')} prefix="ic-side" />
-      {q.data.length === 0 ? <EmptyState compact title={t('ic.none')} message={t('ic.noneBody')} /> : <ul className="lp-list" data-testid="ic-list">{q.data.map((x) => <li key={x.id} className="mdm-panel" style={{ padding: 12, margin: '6px 0' }}><Link to={`/finance/inter-company?id=${x.id}`} style={{ display: 'grid', gap: 4, minHeight: 'var(--erp-target-min)', textDecoration: 'none', color: 'inherit' }}>
-        <span style={row}><strong>{x.docNo}</strong><span className="num">{money(x.amount)} ›</span></span><span className="small">{x.side === 'OUT' ? `→ ${x.to}` : `← ${x.from}`} · {t(`ic.type.${x.type}`)} · {x.date}</span><span className="small"><StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`ic.state.${x.state}`)} /> {x.description}</span></Link></li>)}</ul>}
-      <div className="actions-row"><button type="button" className="btn" style={big} onClick={() => gl.file(`/ic-transactions/export?side=${side}`, 'inter-company-transactions.csv').catch(() => globalThis.alert?.(t('ic.fileFailed')))}>{t('ic.export')}</button></div></>}
-  </section>);
+  const t = useT('ic'); usePageTitle(t('ic.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null;
+  return id ? <Txn id={id} /> : <IcList sp={sp} />;
 }
 
 export function IcReconciliationPage() {
