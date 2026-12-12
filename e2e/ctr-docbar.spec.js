@@ -44,3 +44,24 @@ test('DocBar withdraw, cancel and amend ask in the page and keep the reason; a f
   for (const a of ['withdraw', 'cancel', 'amend']) await expect(pm.page.getByTestId(`ctr-${a}`)).toHaveCount(0);
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('obligation done and amendment value ask in the page; a short note or a value past the limit is named on its field', async ({ browser, request }, info) => {
+  test.setTimeout(120_000);
+  const tag = `o${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
+  const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), `/ctr/contracts?id=${w.k1.id}`); const errors = watch(page); noDialogs(page);
+  await page.getByTestId('ctr-tab-obligations-btn').click(); await expect(page.getByTestId('ctr-ob-done')).toHaveCount(3);
+  // the contract's own obligations tab: a note under three characters is refused on its field; "Not now" returns the focus; a note marks it done
+  await page.getByTestId('ctr-ob-done').first().click(); const ask = page.getByTestId('ctr-ob-done-ask'); await expect(ask.getByTestId('ctr-ob-done-ask-value')).toBeFocused();
+  await ask.getByTestId('ctr-ob-done-ask-value').fill('ok'); await ask.getByTestId('ctr-ob-done-ask-ok').click(); await expect(ask.locator('.field-error')).toHaveText('Say what was done (at least 3 characters).'); await expect(page.getByTestId('ctr-ob-done')).toHaveCount(3);
+  await noOverflow(page); await loadAxe(page); expect(await axeScan(ask)).toEqual([]); await shot(page, 'obligation-short', info);
+  await ask.getByRole('button', { name: 'Not now' }).click(); await expect(ask).toHaveCount(0); await expect(page.getByTestId('ctr-ob-done').first()).toBeFocused();
+  await page.getByTestId('ctr-ob-done').first().click(); await page.getByTestId('ctr-ob-done-ask-value').fill('Report sent to the engineer'); await page.getByTestId('ctr-ob-done-ask-ok').click();
+  await expect(page.getByTestId('ctr-ob-done')).toHaveCount(2); await expect(page.getByTestId('ctr-ob-done-ask')).toHaveCount(0);
+  // the draft amendment's value: the question starts from the current value; an empty value cannot be sent, one past the limit is refused; a number is saved
+  await page.goto(`/ctr/amendments?id=${w.am.id}`); await page.getByTestId('ctr-am-edit-value').click(); const v = page.getByTestId('ctr-am-value-ask-value'); await expect(v).toHaveValue('50000000'); await expect(v).toBeFocused();
+  await v.fill(''); await expect(page.getByTestId('ctr-am-value-ask-ok')).toBeDisabled(); await v.fill('1e14'); await page.getByTestId('ctr-am-value-ask-ok').click(); await expect(page.getByTestId('ctr-am-value-ask').locator('.field-error')).toHaveText('Give the change in value as a number (a decrease is negative).');
+  await noOverflow(page); await shot(page, 'amendment-value', info);
+  await v.fill('62500000'); await page.getByTestId('ctr-am-value-ask-ok').click(); await expect(page.getByTestId('ctr-am-value-ask')).toHaveCount(0); await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
+  await page.getByTestId('ctr-am-edit-value').click(); await expect(page.getByTestId('ctr-am-value-ask-value')).toHaveValue('62500000');
+  expect(errors, errors.join('\n')).toEqual([]);
+});

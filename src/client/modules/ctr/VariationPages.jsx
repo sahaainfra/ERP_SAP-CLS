@@ -58,7 +58,7 @@ function ClientPanel({ x, run, busy }) {
       <Field label={t('sc.note')} name="note" error={null}><input value={r.note} onChange={(e) => setR({ ...r, note: e.target.value })} style={big} data-testid="ctr-cr-note" /></Field><div className="actions-row"><button className="btn btn-primary" style={big} disabled={busy} data-testid="ctr-cr-record">{t('vr.record')}</button></div></form>}</div>);
 }
 function ChangeRequest({ id }) {
-  const t = useT('ctr'); const { q, guard } = useRecord('/change-requests', id, t('vr.cr'), 'ctr.change.view'); const { error, run, busy, note } = useRunner(); const [review, setReview] = useState(null); usePageTitle(t('vr.cr')); if (guard) return guard; const x = q.data;
+  const t = useT('ctr'); const { q, guard } = useRecord('/change-requests', id, t('vr.cr'), 'ctr.change.view'); const { error, setError, run, busy, note } = useRunner(); const [review, setReview] = useState(null); usePageTitle(t('vr.cr')); if (guard) return guard; const x = q.data;
   return (
     <div data-testid="ctr-cr-object" data-status={x.status} data-state={x.state}><PageHeader id="cr-h" title={<>{x.crNo} <Status x={x} /> <StatusBadge status={CR_TONE[x.state]} label={t(`vr.st.${x.state}`)} /></>} meta={<><Link to="/ctr/variations">{t('vr.title')}</Link> · {x.docNo} · {x.project} · {t(`vr.k.${x.kind}`)} · {x.sourceLabel}{x.originRef ? `: ${x.originRef}` : ''}{x.contractNo ? <> · <Link to={`/ctr/contracts?id=${x.contractId}`}>{x.contractNo}</Link></> : null}{x.woNo ? <> · <Link to={`/ctr/work-orders?id=${x.workOrderId}`}>{x.woNo}</Link></> : null}</>} /><ErrorLine error={error} id="ctr-error" />{note && <p className="mdm-banner" role="status" data-testid="ctr-note">{note}</p>}
       <h2>{x.title}</h2><p>{x.description}</p>
@@ -68,7 +68,7 @@ function ChangeRequest({ id }) {
       {x.can.review && <form className="actions-row no-print" data-testid="ctr-cr-reviewform" onSubmit={(e) => { e.preventDefault(); run(() => ctr.put(`/change-requests/${x.id}/review`, { review: review ?? x.technicalReview ?? '' }), t('vr.reviewed')); }}><Field label={t('vr.review')} name="review" error={null}><textarea rows={2} value={review ?? x.technicalReview ?? ''} onChange={(e) => setReview(e.target.value)} style={{ width: '100%' }} data-testid="ctr-cr-reviewtext" /></Field><button className="btn" style={big} disabled={busy} data-testid="ctr-cr-reviewsave">{t('vr.saveReview')}</button></form>}
       <h2>{t('vr.evaluation')}</h2><Evaluation key={`${x.version}`} x={x} run={run} busy={busy} />
       <ClientPanel x={x} run={run} busy={busy} />
-      <div className="actions-row no-print">{x.status === 'APPROVED' && <button type="button" className="btn" onClick={() => ctr.exportFile(`/change-requests/${x.id}/proposal`, `${x.docNo}-proposal.pdf`).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="ctr-cr-proposal">{t('vr.proposal')}</button>}</div>
+      <div className="actions-row no-print">{x.status === 'APPROVED' && <button type="button" className="btn" onClick={() => ctr.exportFile(`/change-requests/${x.id}/proposal`, `${x.docNo}-proposal.pdf`).catch(() => setError({ form: t('exportFailed') }))} data-testid="ctr-cr-proposal">{t('vr.proposal')}</button>}</div>
       <DocBar kind="/change-requests" x={{ ...x, can: { ...x.can, amend: false, print: false } }} />
     </div>
   );

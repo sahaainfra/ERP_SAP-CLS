@@ -69,16 +69,26 @@ export function ProjectSite({ o, v, set, error, siteOptional = false }) {
     </>
   );
 }
-/** A one-field question asked in the page instead of the browser's prompt: labelled, keyboard reachable and usable on a phone. */
-export function Ask({ label, ok, testid, busy, onDone, onClose, min = 1, tooShort = null }) {
-  const t = useT('ctr'); const [v, setV] = useState(''); const [short, setShort] = useState(false); const name = `${testid}-value`;
+/**
+ * A one-field question asked in the page instead of the browser's prompt: labelled, takes the focus, keyboard reachable and usable on a phone.
+ * The answer is checked on OK: under `min` characters it names `tooShort` on the field, or `check(answer)` returns the message to name
+ * (null when the answer is fine). The answer stays in the field when it is refused, by the check or by the server.
+ * `type`, `initial` and `inputMode` ask for a number with a starting value, such as an amount.
+ */
+export function Ask({ label, ok, testid, busy, onDone, onClose, min = 1, tooShort = null, check = null, type = 'text', initial = '', inputMode = undefined }) {
+  const t = useT('ctr'); const [v, setV] = useState(initial); const [problem, setProblem] = useState(null); const name = `${testid}-value`;
+  const test = (val) => (check ? check(val) : val.length < min ? (tooShort ?? '') : null);
   return (
-    <form className="mdm-panel no-print" data-testid={testid} noValidate onSubmit={(e) => { e.preventDefault(); const val = v.trim(); if (val.length < min) { setShort(true); e.currentTarget.querySelector('input')?.focus(); return; } onDone(val); }}>
-      <Field label={label} name={name} error={short && tooShort ? { fields: { [name]: tooShort } } : null}><input value={v} onChange={(e) => { setV(e.target.value); if (short && e.target.value.trim().length >= min) setShort(false); }} style={big} required minLength={min} autoFocus data-testid={name} /></Field>
+    <form className="mdm-panel no-print" data-testid={testid} noValidate onSubmit={(e) => { e.preventDefault(); const val = v.trim(); const p = test(val); if (p !== null) { setProblem(p); e.currentTarget.querySelector('input')?.focus(); return; } onDone(val); }}>
+      <Field label={label} name={name} error={problem ? { fields: { [name]: problem } } : null}><input type={type} inputMode={inputMode} step={type === 'number' ? 'any' : undefined} value={v} onChange={(e) => { setV(e.target.value); if (problem !== null && test(e.target.value.trim()) === null) setProblem(null); }} style={big} required minLength={type === 'text' ? min : undefined} autoFocus data-testid={name} /></Field>
       <div className="actions-row"><button className="btn btn-primary" style={big} disabled={busy || !v.trim()} data-testid={`${testid}-ok`}>{ok}</button><button type="button" className="btn" style={big} onClick={onClose}>{t('p.notNow')}</button></div>
     </form>
   );
 }
+/** Puts the focus back on the button that opened a question (marked data-ask="key") once the question has closed. */
+export const backTo = (key) => globalThis.requestAnimationFrame?.(() => document.querySelector(`[data-ask="${key}"]`)?.focus());
+/** A number the server takes, from an answer in a field: finite, or null. */
+export const numberOf = (s) => (s === '' || !Number.isFinite(Number(s)) ? null : Number(s));
 /** Puts the checks of a form in the page's error line and on each field, and moves the focus to the first field to fix; true when all pass. */
 export function checked(setError, form, summary, problems) {
   const fields = Object.fromEntries(Object.entries(problems).filter(([, m]) => m)); const n = Object.keys(fields).length; if (!n) return true;
