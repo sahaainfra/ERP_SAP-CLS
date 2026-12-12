@@ -103,10 +103,6 @@
   "colours": 0,
   "lengths": 2
  },
- "src/client/modules/hse/SecurityPages.jsx": {
-  "colours": 0,
-  "lengths": 1
- },
  "src/client/modules/iam/pages/UserPage.jsx": {
   "colours": 0,
   "lengths": 1
@@ -197,7 +193,7 @@
  },
  "src/client/modules/qa/ItpPage.jsx": {
   "colours": 0,
-  "lengths": 3
+  "lengths": 1
  },
  "src/client/modules/qa/SnagParts.jsx": {
   "colours": 0,
