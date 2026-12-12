@@ -37,3 +37,7 @@
 .fin-masters .pm-tick { inline-size: 1.5rem; block-size: 1.5rem; }
 .fin-masters .pm-confirm-row { display: grid; gap: var(--erp-space-2); padding-block: var(--erp-space-2); }
 .fin-masters .pm-upload { display: inline-flex; align-items: center; position: relative; }
+/* P658/P659: the file of a statement and the photo of a bill are chosen through a button that names them: the file input covers that button (so its
+   target is the button's, 44 px or more), it is invisible, and the button shows the focus ring when the input has it. */
+.fin-masters .pm-upload > input[type=file] { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; clip: auto; clip-path: none; overflow: hidden; }
+.fin-masters .pm-upload:focus-within { outline: 2px solid var(--erp-color-border-focus); outline-offset: 2px; }

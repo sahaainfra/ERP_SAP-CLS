@@ -172,8 +172,8 @@ export const fin = {
           runtime?.bus?.subscribe('bill.invoice.issued', (e) => { ar.consumers.onTaxInvoice(e); }, { consumer: 'fin.ar_invoice' });
           runtime?.jobs?.register('fin.ar_daily', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) if (flags.isOn({ companyId: c.id, user: 'system', roles: [] }, 'ff.fin.p2305')) n += ar.followups.escalate(c.id); jctx.log(`${n} broken promise(s) escalated`); return { escalated: n }; });
           runtime?.scheduler?.define({ code: 'fin.ar_daily_morning', cron: '50 2 * * *', jobType: 'fin.ar_daily', description: 'Every morning 08:20 India time: payment promises not kept are escalated to the accounts manager' });
-          listExports.register('fin.ar_invoices', { source: (actor, req) => { base.need(actor, 'fin.invoice.export', 'export receivables'); return ar.invoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-          listExports.register('fin.ar_receipts', { source: (actor, req) => { base.need(actor, 'fin.receipt.export', 'export receipts'); return ar.receipts.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+          listExports.register('fin.ar_invoices', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2305')) throw notFound('Receivables are not enabled for your company yet (feature flag ff.fin.p2305 is OFF).'); return ar.invoices.exportSource(actor, req); }, hidden: () => [] });
+          listExports.register('fin.ar_receipts', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2305')) throw notFound('Receivables are not enabled for your company yet (feature flag ff.fin.p2305 is OFF).'); return ar.receipts.exportSource(actor, req); }, hidden: () => [] });
           router.use(arRoutes(ar, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
         if (mountSql.get(db, 'sqlite_master.select8')) {
