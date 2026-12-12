@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/ctr-securities');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Securities: guarantee approval, extension request and confirmation, policy and claim, exposure against the bank limit', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-03 FR-05 Securities: guarantee approval, extension request and confirmation, policy and claim, exposure against the bank limit', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `s${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['c1', 'COMMGR'], ['ac', 'ACCMGR'], ['cf', 'CFO']]);
   const d = db(); const client = fill(d, 'mdm_partners', { company_id: c, code: `CL-${t}`, legal_name: 'State Highways Authority', partner_status: 'ACTIVE' }); const kno = `SHA/${t}`; fill(d, 'ctr_contracts', { company_id: c, org_project_id: s.A, doc_no: `CTR-${t}`, contract_no: kno, status: 'APPROVED', client_partner_id: client });

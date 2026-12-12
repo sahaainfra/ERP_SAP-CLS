@@ -20,7 +20,7 @@ async function world() {
 const ok = (code, ref = 'REF-1') => ({ code, status: 'OK', ref, validUntil: null, note: null });
 const allOk = () => ['CLRA', 'PF', 'ESI', 'WAGE_REG', 'WC_INSURANCE', 'BOCW'].map((c) => ok(c)).concat([{ code: 'GST_RETURN', status: 'NA', ref: null, validUntil: null, note: null }]).map((i) => (['CLRA', 'WC_INSURANCE', 'BOCW'].includes(i.code) ? { ...i, validUntil: day(400) } : i));
 
-test('the weights of the rating and the mandatory items that are not in order', () => {
+test('FR-06 FR-01 the weights of the rating and the mandatory items that are not in order', () => {
   assert.deepEqual(weightsOf('40,25,20,15'), [40, 25, 20, 15]); assert.deepEqual(weightsOf('50,50'), [40, 25, 20, 15]); assert.deepEqual(weightsOf('60,20,20,10'), [40, 25, 20, 15], 'not 100');
   assert.deepEqual(missingOf([{ code: 'PF', status: 'MISSING' }, { code: 'ESI', status: 'OK' }, { code: 'GST_RETURN', status: 'MISSING' }, { code: 'BOCW', status: 'NA' }], ['PF', 'ESI', 'BOCW']), ['PF']);
 });

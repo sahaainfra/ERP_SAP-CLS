@@ -11,7 +11,7 @@ import { ctrWorld } from './ctr-fixture.js';
 const shot = async (page, name, info) => { const dir = 'audit-reports/ctr-docbar/result'; mkdirSync(dir, { recursive: true }); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 
-test('DocBar withdraw, cancel and amend ask in the page and keep the reason; a failed print shows in the page', async ({ browser, request }, info) => {
+test('FR-06 DocBar withdraw, cancel and amend ask in the page and keep the reason; a failed print shows in the page', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const tag = `d${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), `/ctr/contracts?id=${w.k2.id}`); const errors = watch(page); noDialogs(page);
@@ -45,7 +45,7 @@ test('DocBar withdraw, cancel and amend ask in the page and keep the reason; a f
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('obligation done and amendment value ask in the page; a short note or a value past the limit is named on its field', async ({ browser, request }, info) => {
+test('FR-03 FR-06 obligation done and amendment value ask in the page; a short note or a value past the limit is named on its field', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
   const tag = `o${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), `/ctr/contracts?id=${w.k1.id}`); const errors = watch(page); noDialogs(page);
@@ -66,7 +66,7 @@ test('obligation done and amendment value ask in the page; a short note or a val
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('milestone achieved and policy renewal ask in the page; short evidence or a short reason is named on its field', async ({ browser, request }, info) => {
+test('FR-04 FR-03 milestone achieved and policy renewal ask in the page; short evidence or a short reason is named on its field', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
   const tag = `m${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), `/ctr/contracts?id=${w.k1.id}`); const errors = watch(page); noDialogs(page);

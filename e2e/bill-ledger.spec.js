@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/bill-ledger');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Ledgers: retention summary, advance recovery, release request', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-03 Ledgers: retention summary, advance recovery, release request', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `l${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['qs', 'QS'], ['pm', 'PM'], ['cm', 'COMMGR'], ['cfo', 'CFO']]);
   const d = db(); const sub = fill(d, 'mdm_partners', { company_id: c, code: `S-${t}`, legal_name: 'Shree Civil Works', constitution: 'PARTNERSHIP', partner_status: 'ACTIVE' });

@@ -6,7 +6,7 @@ import { evidence } from './output.js';
 const OUT = evidence('docs/erp/screenshots/ctr-variations');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Variation: change request, review, evaluation, approval, client answer, variation order, register', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-03 FR-04 FR-05 Variation: change request, review, evaluation, approval, client answer, variation order, register', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `v${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['pm', 'PM'], ['qs', 'QS'], ['c1', 'COMMGR'], ['c2', 'COMMGR']]);
   const d = db(); fill(d, 'proj_projects', { company_id: c, project_id: s.A, status: 'APPROVED', contract_type: 'ITEM_RATE', contract_no: `SHA/${t}`, contract_value: 50_000_000_000, start_date: '2026-04-01', scheduled_completion: '2028-03-31', dlp_months: 24, retention_pct: 50000, mob_advance_pct: 100000 });

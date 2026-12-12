@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/ctr-claims');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Claims: claim, notice, quantum, evidence, approval, submission, determination with EOT, dispute, watchlist', async ({ browser, request }, info) => {
+test('FR-01 FR-03 FR-04 FR-05 FR-06 Claims: claim, notice, quantum, evidence, approval, submission, determination with EOT, dispute, watchlist', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
   const t = `c${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['c1', 'COMMGR'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR'], ['pm', 'PM']]);
   const d = db(); fill(d, 'proj_projects', { company_id: c, project_id: s.A, status: 'APPROVED', contract_type: 'ITEM_RATE', contract_no: `SHA/${t}`, contract_value: 50_000_000_000, start_date: '2026-04-01', scheduled_completion: '2028-03-31', dlp_months: 24, retention_pct: 50000, mob_advance_pct: 100000 });

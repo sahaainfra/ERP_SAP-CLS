@@ -16,7 +16,7 @@ const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browse
 const worlds = {};
 const worldOf = (request, info) => { worlds[info.project.name] ??= mbWorld(request, `m${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return worlds[info.project.name]; };
 
-test('P613 record a measurement: field checks with a summary, kept values, the server quantity; refused to who may not record', async ({ browser, request }, info) => {
+test('FR-01 P613 record a measurement: field checks with a summary, kept values, the server quantity; refused to who may not record', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'SE', w.s.u('se'), '/bill/mb-record'); const errors = watch(page); noDialogs(page);
   const form = page.getByTestId('bill-mb-form'); await expect(form).toBeVisible(); await expect(page.getByTestId('bill-mb-save')).toBeEnabled();
@@ -34,7 +34,7 @@ test('P613 record a measurement: field checks with a summary, kept values, the s
   await cm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P614 measurement book: New and export by permission, the export keeps the search, withdraw and cancel ask in the page, the check is checked', async ({ browser, request }, info) => {
+test('FR-01 FR-04 P614 measurement book: New and export by permission, the export keeps the search, withdraw and cancel ask in the page, the check is checked', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'SE', w.s.u('se'), '/bill/mb-entries'); const errors = watch(page); noDialogs(page);
   const list = page.getByTestId('bill-mb-list'); await expect(page.getByTestId('bill-mb-new')).toBeVisible();
@@ -67,7 +67,7 @@ test('P614 measurement book: New and export by permission, the export keeps the 
   await pm.context.close(); await qs.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P615 MB abstract: read by the project manager, the project and period in the address, the book in print', async ({ browser, request }, info) => {
+test('FR-05 FR-06 P615 MB abstract: read by the project manager, the project and period in the address, the book in print', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info); const period = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 7);
   const { page } = await open(browser, info, w.c, 'PM', w.s.u('pm'), '/bill/mb-abstract'); const errors = watch(page); noDialogs(page);
   const abs = page.getByTestId('bill-abstract'); await expect(abs).toBeVisible(); await expect(page.getByTestId('no-permission')).toHaveCount(0);

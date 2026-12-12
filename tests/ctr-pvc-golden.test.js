@@ -50,7 +50,7 @@ const oracle = (c) => {
   return { eligiblePaise: Number(eligible), lines, grossPaise: gross, amountPaise: gross };
 };
 
-test('PACK-17 PVC golden: CPWD 10CC, MoRTH 0.85 and a deflation month match the frozen golden file and the exact oracle to the paisa', () => {
+test('FR-01 FR-03 BR-01 PACK-17 PVC golden: CPWD 10CC, MoRTH 0.85 and a deflation month match the frozen golden file and the exact oracle to the paisa', () => {
   const computed = Object.fromEntries(CASES.map((c) => [c.id, { clause: c.clause, ...oracle(c) }]));
   if (process.env.GOLDEN_CAPTURE === '1') writeFileSync(FILE, `${JSON.stringify({ reviewedByQs: 'PENDING', note: 'Index values illustrative; amounts in paise', cases: computed }, null, 1)}\n`);
   const golden = JSON.parse(readFileSync(FILE, 'utf8'));

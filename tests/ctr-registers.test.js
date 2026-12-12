@@ -15,7 +15,7 @@ const plus = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISO
 const csvOf = async (r, who, path) => { const x = await r.api.raw('GET', `/api/v1/ctr${path}`, { ...who }); return { status: x.status, rows: x.headers.get('x-export-rows'), lines: x.buffer.toString('utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/), name: /filename="([^"]+)"/.exec(x.headers.get('content-disposition') ?? '')?.[1] }; };
 const bgBody = (r, o = {}) => ({ projectId: r.A, bgNo: `BG-${Math.random().toString(36).slice(2, 8)}`, direction: 'GIVEN', bgType: 'PERFORMANCE', contractId: null, partnerId: r.client, bankName: 'State Bank of India', amount: 1_000_000, issueDate: plus(-10), expiryDate: plus(200), claimExpiry: plus(380), marginPct: 10, commissionPct: 1, ...o });
 
-test('P594 P596 the contract and amendment registers fill Type and Completion, and export what the filters show', async () => {
+test('FR-01 FR-06 P594 P596 the contract and amendment registers fill Type and Completion, and export what the filters show', async () => {
   const r = await ready(opened); const k = await approvedContract(r, { contractNo: 'SHA/2026/14' });
   const list = (await r.call(U.com, 'GET', '/contracts?sort=-docNo')).json; assert.equal(list.meta.total, 1);
   assert.deepEqual([list.data[0].type, list.data[0].completion], ['ITEM_RATE', '2028-03-31'], 'the list columns type and completion carry values');
@@ -36,7 +36,7 @@ test('P594 P596 the contract and amendment registers fill Type and Completion, a
   assert.equal((await csvOf(r, U.com2, '/contracts/export')).status, 404);
 });
 
-test('P597 P598 the guarantee and policy registers fill Type, Bank and Expiry, and export every row the filters show within the export grant', async () => {
+test('FR-01 FR-03 P597 P598 the guarantee and policy registers fill Type, Bank and Expiry, and export every row the filters show within the export grant', async () => {
   const r = await ready(opened); const sc = ctrOf(r.d).svc;
   for (let i = 0; i < 101; i += 1) assert.equal((await r.call(U.com, 'POST', '/bank-guarantees', bgBody(r, { bgNo: `PBG-${String(i).padStart(3, '0')}` }))).status, 201);
   assert.equal((await r.call(U.com, 'POST', '/bank-guarantees', bgBody(r, { bgNo: 'RBG-1', direction: 'RECEIVED', bgType: 'RETENTION', bankName: 'Axis Bank', expiryDate: plus(30), claimExpiry: plus(60) }))).status, 201);
@@ -87,9 +87,9 @@ const registerCheck = (picked) => async () => {
   for (const [def, , , flag] of registers) { r.d.prepare('UPDATE core_feature_flags SET enabled = 0 WHERE key = ?').run(flag); assert.equal((await r.api.raw('GET', `/api/v1/ui/lists/${def.code}/export?format=csv`, { ...U.acc })).status, 404, `${def.code}: flag off`); }
 };
 test('P2103 P2106 work orders and claims fill every column and export every row the filters show, past the first 100', registerCheck(['ctr.work_orders', 'ctr.claims']));
-test('P2104 P2105 P2107 variations, escalations and subcontractor compliance fill every column and export what the filters show', registerCheck(['ctr.variations', 'ctr.escalations', 'ctr.sub_compliance']));
+test('FR-05 FR-03 FR-01 P2104 P2105 P2107 variations, escalations and subcontractor compliance fill every column and export what the filters show', registerCheck(['ctr.variations', 'ctr.escalations', 'ctr.sub_compliance']));
 
-test('P609 the dispute register exports every row the filters show, within the export grant, and follows its flag', async () => {
+test('FR-06 P609 the dispute register exports every row the filters show, within the export grant, and follows its flag', async () => {
   const r = await ready(opened); const k = fill(r.d, 'ctr_contracts', { company_id: 1, org_project_id: r.A, client_partner_id: r.client, status: 'DRAFT' });
   for (let i = 0; i < 102; i += 1) fill(r.d, 'ctr_disputes', { company_id: 1, org_project_id: r.A, contract_id: k, status: 'DRAFT', dispute_no: `DP-${String(i).padStart(3, '0')}`, title: i === 7 ? 'Balance of the site handover claim' : `Dispute ${i}`, forum: 'DAB', stage: 'Referral', dispute_state: 'OPEN' });
   const page = (await r.call(U.com, 'GET', '/disputes?pageSize=25')).json; assert.equal(page.meta.total, 102);

@@ -6,7 +6,7 @@ import { evidence } from './output.js';
 const OUT = evidence('docs/erp/screenshots/bill-sub');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Subcontractor measurement, signature, verification, bill with recoveries, approval', async ({ browser, request }, info) => {
+test('FR-01 FR-03 FR-05 Subcontractor measurement, signature, verification, bill with recoveries, approval', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `s${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['se', 'SE'], ['sub', 'SUBCO'], ['qs', 'QS'], ['qs2', 'QS'], ['pm', 'PM'], ['pd', 'PD']]);
   const d = db(); const sub = fill(d, 'mdm_partners', { company_id: c, code: `SB-${t}`, legal_name: 'Shree Earthworks', constitution: 'PARTNERSHIP', partner_status: 'ACTIVE' }); fill(d, 'mdm_partner_roles', { company_id: c, partner_id: sub, partner_role: 'SUBCONTRACTOR' });

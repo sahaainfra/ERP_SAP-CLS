@@ -17,7 +17,7 @@ const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browse
 const worlds = {};
 const worldOf = (request, info) => { worlds[info.project.name] ??= ctrPvcWorld(request, `p${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return worlds[info.project.name]; };
 
-test('P610 PVC: the QS checks the formula and the index field by field; the filter follows the address; a reader sees no form', async ({ browser, request }, info) => {
+test('FR-01 FR-02 P610 PVC: the QS checks the formula and the index field by field; the filter follows the address; a reader sees no form', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'QS', w.s.u('qs'), '/ctr/pvc'); const errors = watch(page); noDialogs(page);
   await expect(page.getByTestId('ctr-pvf')).toHaveCount(1); const form = page.getByTestId('ctr-pvf-form');
@@ -44,7 +44,7 @@ test('P610 PVC: the QS checks the formula and the index field by field; the filt
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P611 escalations: New only for who may compute, the computation checked field by field, one print that says when it fails, Back keeps the list', async ({ browser, request }, info) => {
+test('FR-03 P611 escalations: New only for who may compute, the computation checked field by field, one print that says when it fails, Back keeps the list', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/escalations'); const errors = watch(page); noDialogs(page);
   await expect(page.getByTestId('ctr-es-new')).toBeVisible(); await page.getByTestId('ctr-es-new').click(); const form = page.getByTestId('ctr-es-form'); await expect(form).toBeVisible();
@@ -72,7 +72,7 @@ test('P611 escalations: New only for who may compute, the computation checked fi
   await pm.context.close(); expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('P612 LD exposure: the project from the address, a CSV of that project, the deduction checked field by field, none for a reader', async ({ browser, request }, info) => {
+test('FR-05 P612 LD exposure: the project from the address, a CSV of that project, the deduction checked field by field, none for a reader', async ({ browser, request }, info) => {
   test.setTimeout(240_000); const w = await worldOf(request, info);
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), `/ctr/ld-exposure?projectId=${w.s.A}`); const errors = watch(page); noDialogs(page);
   await expect(page.getByTestId('ctr-ld-project')).toHaveValue(String(w.s.A)); await expect(page.getByTestId('ctr-ld-row')).toHaveCount(1); await expect(page.getByTestId('ctr-ld-row')).toHaveAttribute('data-delay', /^(9[89]|1\d\d)$/);

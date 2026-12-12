@@ -7,7 +7,7 @@ const OUT = evidence('docs/erp/screenshots/bill-client');
 const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.project.name}-${name}.png`, fullPage: true });
 const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 async function decide(request, c, roles, user) { const tasks = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows; for (const t of tasks) await api(request, c, roles, user, 'post', `/workflow/tasks/${t.id}/act`, { action: 'approve', comment: 'ok' }); return tasks.length; }
-test('Client RA bill: prepare from the certified measurements, approve, send to the client, abstract', async ({ browser, request }, info) => {
+test('FR-01 FR-02 FR-04 FR-05 Client RA bill: prepare from the certified measurements, approve, send to the client, abstract', async ({ browser, request }, info) => {
   test.setTimeout(180_000);
   const t = `c${info.project.name === 'mobile' ? 'm' : 'd'}${Date.now().toString(36).slice(-4)}`; const c = await company(request, t.toUpperCase()); const s = world(c, t, [['qs', 'QS'], ['qs2', 'QS'], ['pm', 'PM'], ['cm', 'COMMGR'], ['pd', 'PD']]);
   const d = db(); const ver = fill(d, 'proj_boq_versions', { company_id: c, org_project_id: s.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED', frozen_at: '2026-03-30' });

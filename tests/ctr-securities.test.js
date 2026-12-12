@@ -66,7 +66,7 @@ test('FR-03 FR-04 FR-05 FR-06 insurance policies, claims and renewals; expiry al
 });
 const ib2 = (r, k) => ({ projectId: r.A, contractId: k.id, policyType: 'CAR', policyNo: 'CAR/RN', insurer: 'New India Assurance', sumInsured: 500_000_000, premium: 1_000_000, validFrom: plus(-334), validTo: plus(30), coverage: 'Works' });
 
-test('PACK-17 guarantee expiry alerts reach the notification centre once per offset (60, 30, 15) and after expiry; what leaves by e-mail or WhatsApp waits on Part 60', async () => {
+test('FR-04 PACK-17 guarantee expiry alerts reach the notification centre once per offset (60, 30, 15) and after expiry; what leaves by e-mail or WhatsApp waits on Part 60', async () => {
   const r = await ready(opened); const k = await approvedContract(r); const sc = ctrOf(r.d).svc;
   const g = await approvedBg(r, k, { bgNo: 'P17-EXP', expiryDate: plus(61), claimExpiry: plus(61) });
   const rows = () => r.d.prepare("SELECT n.id, n.user_ref, n.title, n.event_key FROM ntf_notifications n WHERE n.template_code = 'ctr.security.alert' AND n.title LIKE '%P17-EXP%' ORDER BY n.id").all();

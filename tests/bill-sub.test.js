@@ -108,7 +108,7 @@ test('FR-06 the back-to-back warning; GST under reverse charge is not paid; role
   w.d.prepare("UPDATE core_feature_flags SET enabled = 0 WHERE key = 'ff.bill.p2205'").run(); assert.equal((await w.bc(U.qs, 'GET', '/sub-bills')).status, 404); assert.equal((await w.bc(U.qs, 'GET', '/sub-measurements')).status, 404); assert.equal((await w.bc(U.qs, 'GET', '/client-bills')).status, 200, 'the client bills are a flag of their own'); void C;
 });
 
-test('back-to-back quantities use client certification through the bill period end', async () => {
+test('FR-06 back-to-back quantities use client certification through the bill period end', async () => {
   const w = await world();
   await w.measure(w.i1, 60);
   for (const [no, qty, date] of [['MB-1', 55, day(-1)], ['MB-2', 5, day(0)]]) {

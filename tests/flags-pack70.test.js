@@ -61,7 +61,7 @@ test('the go-live matrix: ENABLE, DISABLE and DEPENDENCY gaps, PILOT left to the
   set('ff.core.pack70', 1, true);
   const off = Object.keys(CAT).find((k) => CAT[k].goLive === 'OFF' && !CAT[k].removable);
   const withDeps = Object.keys(CAT).find((k) => CAT[k].goLive === 'ON' && CAT[k].dependsOn.length > 0);
-  const pilot = Object.keys(CAT).find((k) => CAT[k].goLive === 'PILOT' && k !== 'ff.core.pack70');
+  const pilot = Object.keys(CAT).find((k) => CAT[k].goLive === 'PILOT' && CAT[k].dependsOn.length === 0 && k !== 'ff.core.pack70');
   set(off, 1, true); set(withDeps, 1, true); set(pilot, 1, true);
   // ON for every company of the installation for more than 60 days: a candidate to become code; another, switched on last week, is not yet
   const ons = Object.keys(CAT).filter((k) => CAT[k].goLive === 'ON' && CAT[k].dependsOn.length === 0).slice(0, 2);
