@@ -1,0 +1,339 @@
+{
+ "P681 reconciliation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:JV/ICRMQZSW/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSWS ICRMQZSW"
+  ],
+  "small": [
+   "a:Inter-company Transactions 178x18",
+   "a:JV/ICRMQZSW/4 · 2026-12-12 · 160090 258x20",
+   "a:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSW 310x40"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:JV/ICRMQZSW/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSWS ICRMQZSW"
+  ],
+  "small": [
+   "a:Inter-company Transactions 178x18",
+   "a:JV/ICRMQZSW/4 · 2026-12-12 · 160090 258x20",
+   "a:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSW 310x40"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:JV/ICRMQZSW/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSWS ICRMQZSW"
+  ],
+  "small": [
+   "a:Inter-company Transactions 178x18",
+   "a:JV/ICRMQZSW/4 · 2026-12-12 · 160090 258x20",
+   "a:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSW 310x40"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:JV/ICRMQZSW/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSWS ICRMQZSW"
+  ],
+  "small": [
+   "a:Inter-company Transactions 178x18",
+   "a:JV/ICRMQZSW/4 · 2026-12-12 · 160090 258x20",
+   "a:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSW 310x40"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P681 reconciliation SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P681 reconciliation-subsidiary ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSWS ICRMQZSW"
+  ],
+  "small": [
+   "a:Inter-company Transactions 178x18",
+   "a:IC/000002 · ICRMQZSW ICRMQZSW → ICRMQZSW 310x40"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "errors": []
+ },
+ "P682 consolidation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P682 consolidation SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P682 consolidation-pl ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-11",
+  "errors": []
+ },
+ "P682 consolidation-el CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-11",
+  "errors": []
+ },
+ "P682 consolidation-this-month CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation",
+  "errors": []
+ },
+ "P682 consolidation-no-year ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Try again",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [
+   "a:Inter-company Reconciliation 186x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation",
+  "errors": []
+ }
+}

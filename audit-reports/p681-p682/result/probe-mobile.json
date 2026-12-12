@@ -1,0 +1,301 @@
+{
+ "P681 reconciliation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:Consolidated Statements",
+   "link:JV/ICRMXB80/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMXB80 ICRMXB80 → ICRMXB80S ICRMXB80"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:Consolidated Statements",
+   "link:JV/ICRMXB80/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMXB80 ICRMXB80 → ICRMXB80S ICRMXB80"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:Consolidated Statements",
+   "link:JV/ICRMXB80/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMXB80 ICRMXB80 → ICRMXB80S ICRMXB80"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:Consolidated Statements",
+   "link:JV/ICRMXB80/4 · 2026-12-12 · 160090",
+   "link:IC/000002 · ICRMXB80 ICRMXB80 → ICRMXB80S ICRMXB80"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P681 reconciliation FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P681 reconciliation SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/ic-reconciliation",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P681 reconciliation-subsidiary ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Transactions",
+   "link:Consolidated Statements",
+   "link:IC/000002 · ICRMXB80 ICRMXB80 → ICRMXB80S ICRMXB80"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/ic-reconciliation",
+  "errors": []
+ },
+ "P682 consolidation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export#con-export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export#con-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Export#con-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Export#con-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation",
+  "menu": {
+   "reconciliation": 1,
+   "consolidation": 1
+  },
+  "errors": []
+ },
+ "P682 consolidation FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P682 consolidation SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/consolidation?period=2026-11",
+  "menu": {
+   "reconciliation": 0,
+   "consolidation": 0
+  },
+  "errors": []
+ },
+ "P682 consolidation-pl ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export#con-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?tab=PL",
+  "errors": []
+ },
+ "P682 consolidation-el CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export#con-export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?tab=EL",
+  "errors": []
+ },
+ "P682 consolidation-this-month CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation",
+   "button:Balance sheet#con-tab-BS",
+   "button:Profit and loss#con-tab-PL",
+   "button:Eliminations#con-tab-EL",
+   "button:Save the run#con-run",
+   "button:Export#con-export",
+   "button:Finalise#con-finalise-1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2026-12",
+  "errors": []
+ },
+ "P682 consolidation-no-year ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Inter-company Reconciliation"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/consolidation?period=2019-06",
+  "errors": []
+ }
+}
