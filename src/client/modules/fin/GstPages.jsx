@@ -90,7 +90,7 @@ function Due({ base }) {
           <div className="actions-row">
             {r.can.generate && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} aria-label={`${t('due.generate')}: ${r.documentNo}`} onClick={() => run(() => gst.generate({ documentType: r.documentType, documentId: r.documentId }), t('ei.generated')).then(() => q.refetch())} data-testid={`gst-gen-${r.documentId}`}>{t('due.generate')}</button>}
             {r.can.retry && <button type="button" className="btn" disabled={busy} aria-label={`${t('ei.retry')}: ${r.documentNo}`} onClick={() => run(() => gst.einvAct(r.einvoiceId, 'retry'), t('ei.retried')).then(() => q.refetch())}>{t('ei.retry')}</button>}
-            {r.einvoiceId && <Link to={`${base}?id=${r.einvoiceId}`} aria-label={`${t('due.open1')}: ${r.documentNo}`}>{t('due.open1')}</Link>}
+            {r.einvoiceId && <Link className="btn" to={`${base}?id=${r.einvoiceId}`} aria-label={`${t('due.open1')}: ${r.documentNo}`}>{t('due.open1')}</Link>}
           </div>
         </li>))}</ul>}
       {!can(session.data, 'fin.einvoice.generate') && <p className="muted small">{t('due.readOnly')}</p>}

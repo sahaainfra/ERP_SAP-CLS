@@ -1,0 +1,804 @@
+{
+ "P661 e-invoices ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Filters#filter-sheet-open",
+   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Filters#filter-sheet-open",
+   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Filters#filter-sheet-open",
+   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Filters#filter-sheet-open",
+   "link:TI/PEX0/01Date: 09-Dec-2026Invoice value: 14,75,00",
+   "link:36/26-27/GSMPEX0/RA-05Date: 11-Dec-2026Invoice val",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices STOREMGR": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices-due ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Generate IRN: TI/PEX0/02#gst-gen-7",
+   "button:Retry: 36/26-27/GSMPEX0/RA-05",
+   "link:Open: 36/26-27/GSMPEX0/RA-05"
+  ],
+  "small": [
+   "a:Open: 36/26-27/GSMPEX0/RA-05 34x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?tab=due",
+  "errors": []
+ },
+ "P661 e-invoices-due FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Retry: 36/26-27/GSMPEX0/RA-05",
+   "link:Open: 36/26-27/GSMPEX0/RA-05"
+  ],
+  "small": [
+   "a:Open: 36/26-27/GSMPEX0/RA-05 34x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?tab=due",
+  "errors": []
+ },
+ "P661 e-invoice ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Print with QR#gst-print",
+   "button:Cancel the IRN#gst-cancel"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=3",
+  "errors": []
+ },
+ "P661 e-invoice FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Print with QR#gst-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=3",
+  "errors": []
+ },
+ "P661 e-invoice CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Print with QR#gst-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=3",
+  "errors": []
+ },
+ "P661 e-invoice-failed FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Retry#gst-retry"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=4",
+  "errors": []
+ },
+ "P661 e-invoice-missing ACCMGR": {
+  "state": "missing",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Back to the e-invoices"
+  ],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-invoices?id=999999",
+  "errors": []
+ },
+ "P662 e-way-bills ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Filters#filter-sheet-open",
+   "button:New e-way bill",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Filters#filter-sheet-open",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills STOREMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "button:Filters#filter-sheet-open",
+   "button:New e-way bill",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Filters#filter-sheet-open",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bill STOREMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Way Bill Register",
+   "button:Update the vehicle#gst-ewb-vehicle-open"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?ewb=2",
+  "errors": []
+ },
+ "P662 e-way-bill ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Way Bill Register",
+   "button:Update the vehicle#gst-ewb-vehicle-open",
+   "button:Cancel the e-way bill#gst-ewb-cancel"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?ewb=2",
+  "errors": []
+ },
+ "P662 e-way-bill-new ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Generate e-way bill#gst-ewb-go",
+   "button:Not now#gst-ewb-close",
+   "button:Filters#filter-sheet-open",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?new=1",
+  "errors": []
+ },
+ "P662 e-way-bill-new STOREMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "button:Generate e-way bill#gst-ewb-go",
+   "button:Not now#gst-ewb-close",
+   "button:Filters#filter-sheet-open",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?new=1",
+  "errors": []
+ },
+ "P662 e-way-bill-new CFO": {
+  "state": "page",
+  "innerDenied": 1,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Filters#filter-sheet-open",
+   "link:529012000002Document: TI/PEX0/01Vehicle: TS09EA123",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?new=1",
+  "errors": []
+ },
+ "P663 gst-settings ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "button:Propose a new version#gst-set-new",
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Check: 36AAACM1234F1ZZ",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings#gst-set-export",
+   "button:Work out the tax#gst-res-go"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings#gst-set-export",
+   "button:Work out the tax#gst-res-go"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Check: 36AAACM1234F1ZZ",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Work out the tax#gst-res-go"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings#gst-set-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings-new ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Send to the CFO#gst-set-go",
+   "button:Not now#gst-set-close",
+   "button:Check: 36AAACM1234F1ZZ",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings#gst-set-export",
+   "button:Work out the tax#gst-res-go"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings-version CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:Approve#gst-set-approve",
+   "button:Return for correction#gst-set-return",
+   "button:Reject#gst-set-reject"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings?id=4",
+  "errors": []
+ },
+ "P663 gst-settings-version ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:Withdraw#gst-set-withdraw"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings?id=4",
+  "errors": []
+ },
+ "P664 gst-reconciliation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Import and match#rec-import",
+   "button:Fetch from the GSP#rec-import-gsp",
+   "button:Match again#rec-rematch",
+   "button:Export#rec-export",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED",
+   "button:Take it: INV/102",
+   "button:Follow up with the vendor: INV/102#rec-follow-6",
+   "button:Accept: INV/102#rec-accept-6",
+   "button:Take it: B-77",
+   "button:Follow up with the vendor: B-77#rec-follow-7",
+   "button:Accept: B-77#rec-accept-7"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Export#rec-export",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Export#rec-export",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation-missing-2b ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Import and match#rec-import",
+   "button:Fetch from the GSP#rec-import-gsp",
+   "button:Match again#rec-rematch",
+   "button:Export#rec-export",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED",
+   "button:Follow up with the vendor: B-78#rec-follow-b9"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?cat=MISSING_IN_2B",
+  "errors": []
+ },
+ "P664 itc-reviews ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:ITC/000001 · 2026-11"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc",
+  "errors": []
+ },
+ "P664 itc-reviews FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc",
+  "errors": []
+ },
+ "P664 itc-review CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:All reviews#itc-all",
+   "button:Approve#itc-approve",
+   "button:Return for correction#itc-return",
+   "button:Print#itc-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc&review=2",
+  "errors": []
+ },
+ "P664 itc-review ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:All reviews#itc-all",
+   "button:Withdraw#itc-withdraw",
+   "button:Print#itc-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc&review=2",
+  "errors": []
+ },
+ "P665 gst-returns ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Prepare#ret-prepare-GSTR1",
+   "button:Mark as filed#ret-file-GSTR1",
+   "button:Export JSON#ret-export-GSTR1",
+   "button:Prepare#ret-prepare-GSTR3B",
+   "button:Export JSON#ret-export-GSTR3B"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export JSON#ret-export-GSTR1",
+   "button:Export JSON#ret-export-GSTR3B"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export JSON#ret-export-GSTR1",
+   "button:Export JSON#ret-export-GSTR3B"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns-tds ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:TDS (26Q / Form 140)#tds-kind-tds",
+   "button:TCS (27EQ)#tds-kind-tcs",
+   "button:Save the challan and prepare#tds-prepare"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns?tab=tds",
+  "errors": []
+ },
+ "P665 gst-returns-tds FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:TDS (26Q / Form 140)#tds-kind-tds",
+   "button:TCS (27EQ)#tds-kind-tcs"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns?tab=tds",
+  "errors": []
+ },
+ "P665 gst-returns-calendar ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns?tab=calendar",
+  "errors": []
+ }
+}

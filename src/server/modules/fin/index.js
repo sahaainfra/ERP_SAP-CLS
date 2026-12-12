@@ -192,7 +192,7 @@ export const fin = {
           runtime?.bus?.subscribe('fin.asset.disposed', (e) => { const ar = arServices.get(db); const ref = ar?.consumers.onAssetSold?.(e); if (ref) fa.disposals.linkReceivable(Number(e.companyId), { disposalId: e.data?.disposalId, arRef: ref }); }, { consumer: 'fin.ar_asset_sale' });
           runtime?.jobs?.register('fin.fa_monthly', (jctx) => { const r = fa.jobs.remind(); jctx.log(`${r.reminded} compan(y/ies) reminded`); return r; }, { maxAttempts: 3, description: 'Part 23.09: from the 5th, reminds the accounts manager when last month\'s depreciation is not run.' });
           runtime?.scheduler?.define({ code: 'fin.fa_monthly_morning', cron: '15 3 * * *', jobType: 'fin.fa_monthly', description: 'Every morning 08:45 India time: depreciation not yet run for last month' });
-          listExports.register('fin.fa_assets', { source: (actor, req) => { base.need(actor, 'fin.asset.export', 'export fixed assets'); return fa.assets.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+          listExports.register('fin.fa_assets', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2309')) throw notFound('Fixed assets are not enabled for your company yet (feature flag ff.fin.p2309 is OFF).'); return fa.assets.exportSource(actor, req); }, hidden: () => [] });
           router.use(assetRoutes(fa, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
         if (mountSql.get(db, 'sqlite_master.select10')) {
@@ -202,7 +202,7 @@ export const fin = {
           runtime?.bus?.subscribe('bud.overhead.allocation_reversed', (e) => { pa.consumers.onAllocationReversed(e); }, { consumer: 'fin.pa_overhead_reversed' });
           runtime?.jobs?.register('fin.pa_monthly', (jctx) => { const r = pa.jobs.remind(); jctx.log(`${r.reminded} compan(y/ies) reminded`); return r; }, { maxAttempts: 3, description: 'Part 23.10: from the 5th, reminds who recognises revenue when last month is not recognised for a project.' });
           runtime?.scheduler?.define({ code: 'fin.pa_monthly_morning', cron: '25 3 * * *', jobType: 'fin.pa_monthly', description: 'Every morning 08:55 India time: projects whose revenue of last month is not recognised' });
-          listExports.register('fin.revenue_recognition', { source: (actor, req) => { base.need(actor, 'fin.revenue_recognition.export', 'export revenue recognition'); return pa.recognition.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+          listExports.register('fin.revenue_recognition', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2310')) throw notFound('Project accounting is not enabled for your company yet (feature flag ff.fin.p2310 is OFF).'); return pa.recognition.exportSource(actor, req); }, hidden: () => [] });
           router.use(projectAccountingRoutes(pa, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
         if (mountSql.get(db, 'sqlite_master.select11')) {
@@ -210,7 +210,7 @@ export const fin = {
           const cf = createCostForecastService({ db, base, flags, projectAccounts: () => projectAccountServices.get(db) ?? null }); costForecastServices.set(db, cf);
           runtime?.jobs?.register('fin.fc_monthly', (jctx) => { const r = cf.jobs.remind(); jctx.log(`${r.reminded} compan(y/ies) reminded`); return r; }, { maxAttempts: 3, description: 'Part 23.11: from the 10th, projects without an approved cost forecast of last month.' });
           runtime?.scheduler?.define({ code: 'fin.fc_monthly_morning', cron: '35 3 * * *', jobType: 'fin.fc_monthly', description: 'Every morning 09:05 India time: cost forecasts due' });
-          listExports.register('fin.cost_forecasts', { source: (actor, req) => { base.need(actor, 'fin.forecast.export', 'export cost forecasts'); return cf.forecasts.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+          listExports.register('fin.cost_forecasts', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2311')) throw notFound('Cost forecasting is not enabled for your company yet (feature flag ff.fin.p2311 is OFF).'); return cf.forecasts.exportSource(actor, req); }, hidden: () => [] });
           router.use(costForecastRoutes(cf, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
         if (mountSql.get(db, 'sqlite_master.select12')) {

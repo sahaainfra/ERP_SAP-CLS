@@ -1,0 +1,1108 @@
+{
+ "P666 assets ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Capitalise an asset",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Asset",
+   "button:Description",
+   "button:Class",
+   "button:Project",
+   "button:Custodian",
+   "button:Put to use",
+   "button:Cost",
+   "button:Depreciation to date",
+   "button:Net book value",
+   "button:Method",
+   "button:From",
+   "button:In use",
+   "button:Approval",
+   "link:FA/000001",
+   "link:FA/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18",
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Approved 84x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Asset 33x18",
+   "button:Description 68x18",
+   "button:Class 32x18",
+   "button:Project 42x18",
+   "button:Custodian 60x18",
+   "button:Put to use 60x18",
+   "button:Cost 27x18",
+   "button:Depreciation to date 121x18",
+   "button:Net book value 89x18",
+   "button:Method 45x18",
+   "button:From 31x18",
+   "button:In use 37x18",
+   "button:Approval 53x18",
+   "a:FA/000001 72x18",
+   "a:FA/000002 72x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets",
+  "errors": []
+ },
+ "P666 assets CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Asset",
+   "button:Description",
+   "button:Class",
+   "button:Project",
+   "button:Custodian",
+   "button:Put to use",
+   "button:Cost",
+   "button:Depreciation to date",
+   "button:Net book value",
+   "button:Method",
+   "button:From",
+   "button:In use",
+   "button:Approval",
+   "link:FA/000001",
+   "link:FA/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18",
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Approved 84x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Asset 33x18",
+   "button:Description 68x18",
+   "button:Class 32x18",
+   "button:Project 42x18",
+   "button:Custodian 60x18",
+   "button:Put to use 60x18",
+   "button:Cost 27x18",
+   "button:Depreciation to date 121x18",
+   "button:Net book value 89x18",
+   "button:Method 45x18",
+   "button:From 31x18",
+   "button:In use 37x18",
+   "button:Approval 53x18",
+   "a:FA/000001 72x18",
+   "a:FA/000002 72x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets",
+  "errors": []
+ },
+ "P666 assets FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Capitalise an asset",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Asset",
+   "button:Description",
+   "button:Class",
+   "button:Project",
+   "button:Custodian",
+   "button:Put to use",
+   "button:Cost",
+   "button:Depreciation to date",
+   "button:Net book value",
+   "button:Method",
+   "button:From",
+   "button:In use",
+   "button:Approval",
+   "link:FA/000001",
+   "link:FA/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18",
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Approved 84x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Asset 33x18",
+   "button:Description 68x18",
+   "button:Class 32x18",
+   "button:Project 42x18",
+   "button:Custodian 60x18",
+   "button:Put to use 60x18",
+   "button:Cost 27x18",
+   "button:Depreciation to date 121x18",
+   "button:Net book value 89x18",
+   "button:Method 45x18",
+   "button:From 31x18",
+   "button:In use 37x18",
+   "button:Approval 53x18",
+   "a:FA/000001 72x18",
+   "a:FA/000002 72x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets",
+  "errors": []
+ },
+ "P666 assets AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Asset",
+   "button:Description",
+   "button:Class",
+   "button:Project",
+   "button:Custodian",
+   "button:Put to use",
+   "button:Cost",
+   "button:Depreciation to date",
+   "button:Net book value",
+   "button:Method",
+   "button:From",
+   "button:In use",
+   "button:Approval",
+   "link:FA/000001",
+   "link:FA/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18",
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Approved 84x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Asset 33x18",
+   "button:Description 68x18",
+   "button:Class 32x18",
+   "button:Project 42x18",
+   "button:Custodian 60x18",
+   "button:Put to use 60x18",
+   "button:Cost 27x18",
+   "button:Depreciation to date 121x18",
+   "button:Net book value 89x18",
+   "button:Method 45x18",
+   "button:From 31x18",
+   "button:In use 37x18",
+   "button:Approval 53x18",
+   "a:FA/000001 72x18",
+   "a:FA/000002 72x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets",
+  "errors": []
+ },
+ "P666 assets PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Asset",
+   "button:Description",
+   "button:Class",
+   "button:Project",
+   "button:Custodian",
+   "button:Put to use",
+   "button:Cost",
+   "button:Depreciation to date",
+   "button:Net book value",
+   "button:Method",
+   "button:From",
+   "button:In use",
+   "button:Approval",
+   "link:FA/000001",
+   "link:FA/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18",
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Approved 84x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Asset 33x18",
+   "button:Description 68x18",
+   "button:Class 32x18",
+   "button:Project 42x18",
+   "button:Custodian 60x18",
+   "button:Put to use 60x18",
+   "button:Cost 27x18",
+   "button:Depreciation to date 121x18",
+   "button:Net book value 89x18",
+   "button:Method 45x18",
+   "button:From 31x18",
+   "button:In use 37x18",
+   "button:Approval 53x18",
+   "a:FA/000001 72x18",
+   "a:FA/000002 72x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets",
+  "errors": []
+ },
+ "P666 assets SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/assets",
+  "errors": []
+ },
+ "P666 asset ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:Transfer",
+   "button:Add an addition#fa-add-component",
+   "button:Dispose#fa-dispose",
+   "button:Print",
+   "button:Depreciation schedule#fa-tab-schedule",
+   "button:History#fa-tab-history"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?id=1",
+  "errors": []
+ },
+ "P666 asset CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:Print",
+   "button:Depreciation schedule#fa-tab-schedule",
+   "button:History#fa-tab-history"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?id=1",
+  "errors": []
+ },
+ "P666 asset PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:Depreciation schedule#fa-tab-schedule",
+   "button:History#fa-tab-history"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?id=1",
+  "errors": []
+ },
+ "P666 asset-waiting CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:Print",
+   "button:Depreciation schedule#fa-tab-schedule",
+   "button:History#fa-tab-history"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?id=2",
+  "errors": []
+ },
+ "P666 asset-waiting FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:Print",
+   "button:Depreciation schedule#fa-tab-schedule",
+   "button:History#fa-tab-history"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?id=2",
+  "errors": []
+ },
+ "P666 asset-missing ACCMGR": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "overflow": 0,
+  "url": "/finance/assets?id=999999",
+  "errors": []
+ },
+ "P666 asset-verification ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Start verification#fa-verify-start"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?tab=verify",
+  "errors": []
+ },
+ "P666 asset-verification PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Capitalise, Depreciate & FA Reports",
+   "button:Register#fa-reg-list",
+   "button:Physical verification#fa-reg-verify",
+   "button:Start verification#fa-verify-start"
+  ],
+  "small": [
+   "a:Capitalise, Depreciate & FA Reports 222x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/assets?tab=verify",
+  "errors": []
+ },
+ "P667 asset-accounting ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:1 · Capitalise#fa-step-capitalise",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting",
+  "errors": []
+ },
+ "P667 asset-accounting CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [
+   "a:Asset Register 90x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting",
+  "errors": []
+ },
+ "P667 asset-accounting FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:1 · Capitalise#fa-step-capitalise",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting",
+  "errors": []
+ },
+ "P667 asset-accounting SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/asset-accounting",
+  "errors": []
+ },
+ "P667 asset-capitalise-bill ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:1 · Capitalise#fa-step-capitalise",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax",
+   "button:Save and send to the CFO#fa-cap-go"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting?step=capitalise",
+  "errors": []
+ },
+ "P667 asset-depreciation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:1 · Capitalise#fa-step-capitalise",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Post the depreciation of 2026-11#fa-dep-run"
+  ],
+  "small": [
+   "a:Asset Register 90x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting?step=depreciation",
+  "errors": []
+ },
+ "P667 asset-depreciation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [
+   "a:Asset Register 90x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting?step=depreciation",
+  "errors": []
+ },
+ "P667 asset-schedule-iii ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:1 · Capitalise#fa-step-capitalise",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting?step=sch3",
+  "errors": []
+ },
+ "P667 asset-tax-blocks ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Asset Register",
+   "button:1 · Capitalise#fa-step-capitalise",
+   "button:2 · Depreciation run#fa-step-depreciation",
+   "button:3 · Fixed asset schedule#fa-step-sch3",
+   "button:4 · Tax depreciation by block#fa-step-tax",
+   "button:Save the opening#fa-open-save"
+  ],
+  "small": [
+   "a:Asset Register 90x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/asset-accounting?step=tax",
+  "errors": []
+ },
+ "P668 revenue-recognition PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project Trial Balance & WIP",
+   "button:Recognise a month#rr-tab-run",
+   "button:Records#rr-tab-list",
+   "button:1 · Choose#rr-step-choose",
+   "button:2 · Preview#rr-step-preview",
+   "link:RR/000001 · Waiting for approval",
+   "button:Preview the figures#rr-preview"
+  ],
+  "small": [
+   "a:Project Trial Balance & WIP 172x18",
+   "a:RR/000001 · Waiting for approval 210x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition",
+  "errors": []
+ },
+ "P668 revenue-recognition ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project Trial Balance & WIP",
+   "button:Recognise a month#rr-tab-run",
+   "button:Records#rr-tab-list",
+   "button:1 · Choose#rr-step-choose",
+   "button:2 · Preview#rr-step-preview",
+   "link:RR/000001 · Waiting for approval",
+   "button:Preview the figures#rr-preview"
+  ],
+  "small": [
+   "a:Project Trial Balance & WIP 172x18",
+   "a:RR/000001 · Waiting for approval 210x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition",
+  "errors": []
+ },
+ "P668 revenue-recognition CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project Trial Balance & WIP",
+   "button:Records#rr-tab-list",
+   "button:Export (CSV)"
+  ],
+  "small": [
+   "a:Project Trial Balance & WIP 172x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition",
+  "errors": []
+ },
+ "P668 revenue-recognition PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project Trial Balance & WIP",
+   "button:Records#rr-tab-list",
+   "button:Export (CSV)"
+  ],
+  "small": [
+   "a:Project Trial Balance & WIP 172x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition",
+  "errors": []
+ },
+ "P668 revenue-recognition SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/revenue-recognition",
+  "errors": []
+ },
+ "P668 revenue-recognition-records PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project Trial Balance & WIP",
+   "button:Recognise a month#rr-tab-run",
+   "button:Records#rr-tab-list",
+   "button:Export (CSV)"
+  ],
+  "small": [
+   "a:Project Trial Balance & WIP 172x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition?tab=list",
+  "errors": []
+ },
+ "P668 revenue-recognition-records AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project Trial Balance & WIP",
+   "button:Records#rr-tab-list",
+   "button:Export (CSV)"
+  ],
+  "small": [
+   "a:Project Trial Balance & WIP 172x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition?tab=list",
+  "errors": []
+ },
+ "P668 revenue-recognition-record ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All revenue recognition",
+   "button:Approve#rr-approve",
+   "button:Return for correction",
+   "button:Reject",
+   "button:Cancel",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All revenue recognition 152x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition?id=1",
+  "errors": []
+ },
+ "P668 revenue-recognition-record CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All revenue recognition",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All revenue recognition 152x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition?id=1",
+  "errors": []
+ },
+ "P668 revenue-recognition-record PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All revenue recognition",
+   "button:Withdraw",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All revenue recognition 152x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/revenue-recognition?id=1",
+  "errors": []
+ },
+ "P668 revenue-recognition-missing ACCMGR": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "overflow": 0,
+  "url": "/finance/revenue-recognition?id=999999",
+  "errors": []
+ },
+ "P669 project-accounts ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts",
+  "errors": []
+ },
+ "P669 project-accounts CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts",
+  "errors": []
+ },
+ "P669 project-accounts PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts",
+  "errors": []
+ },
+ "P669 project-accounts AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts",
+  "errors": []
+ },
+ "P669 project-accounts SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/project-accounts",
+  "errors": []
+ },
+ "P669 project-trial-balance ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export (CSV)"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts",
+  "errors": []
+ },
+ "P669 project-wip ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts?tab=wip",
+  "errors": []
+ },
+ "P669 project-overheads ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Revenue Recognition",
+   "button:Project trial balance#pa-tab-tb",
+   "button:WIP & unbilled revenue#pa-tab-wip",
+   "button:Overhead allocation#pa-tab-oh"
+  ],
+  "small": [
+   "a:Revenue Recognition 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-accounts?tab=oh",
+  "errors": []
+ },
+ "P670 cost-forecasts QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:EAC Trend & Forecast Variance",
+   "link:FC/000001 v1 · Draft",
+   "button:Prepare the forecast#fc-new"
+  ],
+  "small": [
+   "a:EAC Trend & Forecast Variance 193x18",
+   "a:FC/000001 v1 · Draft 133x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts",
+  "errors": []
+ },
+ "P670 cost-forecasts PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:EAC Trend & Forecast Variance",
+   "link:FC/000001 v1 · Draft",
+   "button:Prepare the forecast#fc-new"
+  ],
+  "small": [
+   "a:EAC Trend & Forecast Variance 193x18",
+   "a:FC/000001 v1 · Draft 133x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts",
+  "errors": []
+ },
+ "P670 cost-forecasts ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:EAC Trend & Forecast Variance",
+   "link:FC/000001 v1 · Draft"
+  ],
+  "small": [
+   "a:EAC Trend & Forecast Variance 193x18",
+   "a:FC/000001 v1 · Draft 133x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts",
+  "errors": []
+ },
+ "P670 cost-forecasts CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:EAC Trend & Forecast Variance",
+   "link:FC/000001 v1 · Draft"
+  ],
+  "small": [
+   "a:EAC Trend & Forecast Variance 193x18",
+   "a:FC/000001 v1 · Draft 133x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts",
+  "errors": []
+ },
+ "P670 cost-forecasts SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/cost-forecasts",
+  "errors": []
+ },
+ "P670 cost-forecast QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All projects",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Change the method#fc-line-open",
+   "button:Save",
+   "button:Refresh from the control facts",
+   "button:Send for approval#fc-submit",
+   "button:Delete draft",
+   "button:Cancel",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All projects 78x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts?id=1",
+  "errors": []
+ },
+ "P670 cost-forecast CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All projects",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All projects 78x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts?id=1",
+  "errors": []
+ },
+ "P670 cost-forecast ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ All projects",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ All projects 78x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cost-forecasts?id=1",
+  "errors": []
+ },
+ "P670 cost-forecast-missing QS": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "overflow": 0,
+  "url": "/finance/cost-forecasts?id=999999",
+  "errors": []
+ }
+}

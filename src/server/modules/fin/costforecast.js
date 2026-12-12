@@ -3,6 +3,7 @@ import { publishEvent } from '../../platform/events/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { registerExport } from '../rmc/register-export.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso } from '../proc/base.js';
@@ -182,8 +183,10 @@ export function createCostForecastService({ db, base, flags, projectAccounts = (
       const r = flow.row(actor, id, 'fin.forecast.print'); const v = view(actor, r, true); audit(actor, 'fc_forecasts', r.id, 'print', r.company_id); const m = (x) => (x ?? 0).toFixed(2);
       return { contentType: 'application/pdf', fileName: `${r.doc_no.replaceAll('/', '-')}.pdf`, buffer: toPdf({ title: `Cost forecast ${r.doc_no} · ${v.project} · ${v.period} v${v.versionNo}`, columns: [{ key: 'l', label: 'Line', type: 'text' }, { key: 'b', label: 'Budget' }, { key: 'a', label: 'Actual' }, { key: 'm', label: 'Method', type: 'text' }, { key: 'e', label: 'ETC' }, { key: 'c', label: 'EAC' }, { key: 'v', label: 'VAC' }], rows: v.lines.map((l) => ({ l: l.label, b: m(l.budget), a: m(l.actual + l.accrued), m: l.methodLabel, e: m(l.etc), c: m(l.eac), v: m(l.vac) })), footer: [`Budget ${m(v.budget)}; lines EAC ${m(v.linesEac)} + risk allowance ${m(v.riskAllowance)} + pending variations ${m(v.pendingVarCost)} = EAC ${m(v.eac)}; VAC ${m(v.vac)}. Confidence ${v.confidenceLabel}. ${v.commentary ?? ''}`] }) };
     },
-    exportCsv(actor, query = {}) { need(actor, 'fin.forecast.export', 'export cost forecasts'); const l = forecasts.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'fc_forecasts', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` });
-      return { contentType: 'text/csv; charset=utf-8', fileName: `cost-forecasts-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Forecast', 'Project', 'Month', 'Version', 'Budget', 'Actual', 'ETC', 'Risk allowance', 'EAC', 'VAC', 'Confidence', 'Status'], l.data.map((x) => [x.docNo, x.project, x.period, x.versionNo, x.budget, x.actual, x.etc, x.riskAllowance, x.eac, x.vac, x.confidenceLabel, x.statusLabel]))}`, 'utf8') }; },
+    /** P670: every row the list's search, filters and sort select (no page), in the viewer's scope. */
+    exportSource(actor, req) { need(actor, 'fin.forecast.view', 'see cost forecasts'); need(actor, 'fin.forecast.export', 'export cost forecasts'); return registerExport(db, forecastList, req, 'fin.forecast.export', { select: 'x.*', scopeSql: scope(actor, 'fin.forecast.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: forecasts.exportSource(actor, parseListRequest(forecastList, query, { extra: ['format'] })).rows() }; audit(actor, 'fc_forecasts', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `cost-forecasts-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Forecast', 'Project', 'Month', 'Version', 'Budget', 'Actual', 'ETC', 'Risk allowance', 'EAC', 'VAC', 'Confidence', 'Status'], l.data.map((x) => [x.docNo, x.project, x.period, x.versionNo, x.budget, x.actual, x.etc, x.riskAllowance, x.eac, x.vac, x.confidenceLabel, x.statusLabel]))}`, 'utf8') }; },
     /** Line methods from rows { wbs?, costCode?, method, accrued?, remainingQty?, rate?, manual?, notes? } (matched by codes); each row stands alone. */
     importLines(actor, id, { rows }) {
       const r = editable(actor, id); const out = []; const all = linesOf(r.id);

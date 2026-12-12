@@ -6,7 +6,7 @@ import { parseAssetCreate, parseAssetTransfer, parseAssetUpdate, parseCwipCreate
 export function assetRoutes(fa, { idempotent, idempotentRequired, flags }) {
   const r = Router();
   const ok = (res, data, status = 200) => res.status(status).json({ data });
-  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store' }).send(f.buffer);
+  const file = (res, f) => res.status(200).set({ 'content-type': f.contentType, 'content-disposition': `attachment; filename="${f.fileName}"`, 'cache-control': 'no-store', ...(f.rows != null ? { 'x-export-rows': String(f.rows) } : {}) }).send(f.buffer);
   const pid = (req) => parseId(req.params.id);
   r.use(['/assets', '/asset-classes', '/cwip', '/depreciation', '/disposals', '/asset-verifications', '/asset-reports'], (req, _res, next) => (flags.isOn(req.actor, 'ff.fin.p2309') ? next() : next(notFound('Fixed assets are not enabled for your company yet (feature flag ff.fin.p2309 is OFF).'))));
   const { assets: a, disposals: d, verifications: v } = fa;
