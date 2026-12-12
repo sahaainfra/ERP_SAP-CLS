@@ -6,7 +6,7 @@ import { U as CU, ready, key } from './ctr-helpers.js';
 // 100, within the export grant as well as the view grant, behind the part's flag. The director reads these registers but holds no export grant.
 const U = { ...CU };
 const opened = []; after(async () => { for (const a of opened) await a.close(); });
-const raw = async (r, who, path) => { const x = await r.api.raw('GET', `/api/v1${path}`, { ...who }); return { status: x.status, lines: x.buffer.toString('utf8').replace(/^﻿/, '').trim().split(/\r?\n/) }; };
+const raw = async (r, who, path) => { const x = await r.api.raw('GET', `/api/v1${path}`, { ...who }); return { status: x.status, lines: x.buffer.toString('utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/) }; };
 
 test('FR-02 FR-03 BR-01 P618 the extra item export holds every row of the list as shown, past 100, within the export grant and behind the flag', async () => {
   const r = await ready(opened, { baseline: false }); const bc = (who, method, path, body) => r.api.call(method, `/api/v1/bill${path}`, { ...who, headers: key(), body });
