@@ -120,3 +120,28 @@ export async function mbWorld(request, tag) {
   const e2 = await entry('Footing F7 to F8', 2);
   return { c, s, l1, loc, e1, e2 };
 }
+
+/**
+ * P616–P620 quantity reconciliation and the client RA bill: project A with a frozen contract BOQ of three items, an approved item-rate
+ * contract and certified measurements of this month: 2.1 at 95 of 100 cum (approaching its limit), 2.2 at 65 of 50 MT (30 % beyond, past
+ * the 25 % allowance, so it can go on a deviation statement) and 2.3 at 20 of 200 sqm. The QS makes a deviation statement for 2.2, an
+ * extra item and a draft RA bill through the API. Project B has no BOQ (the no-data state). Readers: SE (reconciliation only), PM
+ * (reads, approves, forecasts and exports), DIR (reads deviation statements and client bills, no export); QCE has no access.
+ */
+export async function billQtyWorld(request, tag) {
+  const c = await company(request, tag.toUpperCase()); const s = world(c, tag, [['qs', 'QS'], ['pm', 'PM'], ['se', 'SE'], ['dr', 'DIR'], ['cm', 'COMMGR'], ['qce', 'QCE']]); const d = db();
+  const B = Number(d.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${tag.toUpperCase()}-B`, 'Bridge B').lastInsertRowid);
+  const ver = fill(d, 'proj_boq_versions', { company_id: c, org_project_id: s.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED', frozen_at: '2026-03-30' });
+  const line = (code, description, uom, qty, rate) => fill(d, 'proj_boq_lines', { company_id: c, version_id: ver, line_kind: 'ITEM', item_code: code, description, uom, qty, rate, amount: 0 });
+  const l1 = line('2.1', 'RCC M25 in footings', 'cum', 100_000, 60_000_000); const l2 = line('2.2', 'Reinforcement steel', 'MT', 50_000, 600_000_000); const l3 = line('2.3', 'Formwork to footings', 'sqm', 200_000, 5_000_000);
+  const loc = fill(d, 'proj_locations', { company_id: c, project_id: s.A, loc_type: 'BLOCK', code: 'B1', name: 'Block 1' });
+  const k = fill(d, 'ctr_contracts', { company_id: c, contract_no: `SHA/${tag}`, org_project_id: s.A, title: 'Four-laning', contract_type: 'ITEM_RATE', original_paise: 100_000_000_000, revised_paise: 100_000_000_000, retention_bp: 500, retention_cap_bp: 500, advance_terms_json: '{}', pvc_applicable: 0, status: 'APPROVED', contract_state: 'ACTIVE' });
+  const today = day(0);
+  [[l1, 95_000, 1], [l2, 65_000, 2], [l3, 20_000, 3]].forEach(([boq, q, n]) => fill(d, 'bill_mb_entries', { company_id: c, org_project_id: s.A, boq_line_id: boq, location_id: loc, description: `Certified measurement ${n}`, template: 'QTY', qty_th: q, measured_by: s.u('qs'), measured_on: today, status: 'APPROVED', check_status: 'NOT_CHECKED', certified_qty_th: q, certified_on: today, bill_period: today.slice(0, 7), mb_book: 1, mb_page: 1, mb_line: n }));
+  d.close();
+  const as = (who, role, method, path, b) => api(request, c, role, s.u(who), method, path, b);
+  const ds = await as('qs', 'QS', 'post', '/bill/deviation-statements', { projectId: s.A, period: today.slice(0, 7), notes: null, items: [{ boqLineId: l2, reason: 'Extra reinforcement for the revised footing design' }] });
+  const xi = await as('qs', 'QS', 'post', '/bill/extra-items', { projectId: s.A, kind: 'EXTRA', description: 'Anti-termite treatment below footings', uom: 'sqm', qty: 120, rate: 85, substitutesBoqLineId: null, reason: 'Instructed by the engineer after the soil report', instructionRef: 'EI/07' });
+  const cb = await as('qs', 'QS', 'post', '/bill/client-bills', { projectId: s.A, contractId: k, billType: 'RA', periodFrom: `${today.slice(0, 8)}01`, periodTo: today, supply: 'intra', gstPct: null, manual: [], ldAmount: 0, notes: null });
+  return { c, s, B, k, l1, l2, l3, loc, ds, xi, cb };
+}
