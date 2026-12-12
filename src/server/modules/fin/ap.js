@@ -57,7 +57,7 @@ export const apList = defineList({
   },
 });
 export const dnList = defineList({
-  code: 'fin.debit_notes', label: 'Debit notes', permission: 'fin.debit_note.view',
+  code: 'fin.debit_notes', label: 'Debit notes', permission: 'fin.debit_note.view', searchable: ['x.doc_no', 'p.legal_name', 'x.vendor_note_no', 'x.description'],
   from: 'ap_debit_notes x JOIN mdm_partners p ON p.id = x.partner_id', where: 'x.company_id = :c AND x.deleted_at IS NULL',
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Note' }, partner: { sql: 'p.legal_name', type: 'text', label: 'Vendor' }, kind: { sql: 'x.note_kind', type: 'enum', label: 'Kind', options: [['DEBIT', 'Debit note'], ['VENDOR_CREDIT', 'Credit note from the vendor']] },
@@ -362,6 +362,12 @@ export function createApService({ db, base, gl, flags }) {
   const notes = {
     flow: dnFlow,
     list(actor, query) { need(actor, 'fin.debit_note.view', 'see debit notes'); return runList(db, dnList, parseListRequest(dnList, query), { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (n) => dnView(actor, n) }); },
+    /** P651: the export is every row the list selects (it stopped at 100), with the count it holds; only fin.debit_note.export exports. */
+    exportSource(actor, req) { need(actor, 'fin.debit_note.view', 'see debit notes'); need(actor, 'fin.debit_note.export', 'export debit notes'); return registerExport(db, dnList, req, 'fin.debit_note.export', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (n) => dnView(actor, n) }); },
+    exportCsv(actor, query = {}) {
+      const l = notes.exportSource(actor, parseListRequest(dnList, query, { extra: ['format'] })).rows(); audit(actor, 'ap_debit_notes', 0, 'export', actor.companyId, { reason: `${l.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `debit-notes-${todayIST()}.csv`, rows: l.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Note', 'Vendor', 'Kind', 'Reason', 'Date', 'Their note', 'For', 'Amount', 'GST', 'Total', 'Status'], l.map((x) => [x.docNo, x.partner ?? '', x.kind === 'DEBIT' ? 'Debit note' : 'Credit note from the vendor', x.reasonLabel, x.noteDate, x.vendorNoteNo ?? '', x.description ?? '', x.amount, x.gst, x.total, x.statusLabel]))}`, 'utf8') };
+    },
     get(actor, id) { need(actor, 'fin.debit_note.view', 'see debit notes'); return dnView(actor, dnRow(actor, id), true); },
     create(actor, b) {
       need(actor, 'fin.debit_note.create', 'make debit notes'); const v = dnValues(actor, b);

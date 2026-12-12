@@ -6,6 +6,7 @@ import { toPdf } from '../../platform/export/index.js';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../platform/http/errors.js';
 import { createVault } from '../../platform/integrations/vault.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { registerExport } from '../rmc/register-export.js';
 import { createParameterStore, parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
@@ -52,7 +53,7 @@ for (const [key, dataType, def, description] of [
 ]) if (!parameterRegistry.get(key)) parameterRegistry.define({ key, dataType, default: def, scopes: ['system', 'company'], description });
 
 export const proposalList = defineList({
-  code: 'fin.payment_proposals', label: 'Payment proposals', permission: 'fin.proposal.view',
+  code: 'fin.payment_proposals', label: 'Payment proposals', permission: 'fin.proposal.view', searchable: ['x.doc_no', 'b.name', 'b.code'],
   from: 'pmt_proposals x JOIN fin_bank_accounts b ON b.id = x.bank_account_id', where: 'x.company_id = :c AND x.deleted_at IS NULL',
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Proposal' }, payDate: { sql: 'x.pay_date', type: 'date', label: 'Pay on' }, bank: { sql: 'b.name', type: 'text', label: 'From bank' },
@@ -61,7 +62,7 @@ export const proposalList = defineList({
   },
 });
 export const paymentList = defineList({
-  code: 'fin.payments', label: 'Payments', permission: 'fin.payment.view',
+  code: 'fin.payments', label: 'Payments', permission: 'fin.payment.view', searchable: ['x.doc_no', 'x.payee_name', 'x.utr', 'x.cheque_no', 'pr.doc_no'],
   from: 'pmt_payments x JOIN pmt_proposals pr ON pr.id = x.proposal_id JOIN fin_bank_accounts b ON b.id = x.bank_account_id JOIN pmt_proposal_lines l ON l.id = x.line_id', where: 'x.company_id = :c AND x.deleted_at IS NULL',
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Payment' }, payee: { sql: 'x.payee_name', type: 'text', label: 'Payee' }, kind: { sql: 'l.line_kind', type: 'enum', label: 'For', options: Object.entries(LINE_KINDS) },
@@ -373,7 +374,9 @@ export function createPaymentService({ db, base, gl, ap, vaultKey }) {
         return proposals.get(actor, r.id);
       });
     },
-    exportCsv(actor, query = {}) { need(actor, 'fin.proposal.export', 'export payment proposals'); const l = proposals.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'pmt_proposals', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `payment-proposals-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Proposal', 'Pay on', 'From bank', 'Mode', 'Lines', 'Total', 'Approval', 'Run'], l.data.map((x) => [x.docNo, x.payDate, x.bank?.name ?? '', x.payMode, x.linesCount, x.total, x.statusLabel, x.runLabel]))}`, 'utf8') }; },
+    /** P653: the export is every row the list selects (it stopped at 100), with the count it holds; only fin.proposal.export exports. */
+    exportSource(actor, req) { need(actor, 'fin.proposal.view', 'see payment proposals'); need(actor, 'fin.proposal.export', 'export payment proposals'); return registerExport(db, proposalList, req, 'fin.proposal.export', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => proposalView(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: proposals.exportSource(actor, parseListRequest(proposalList, query, { extra: ['format'] })).rows() }; audit(actor, 'pmt_proposals', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `payment-proposals-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Proposal', 'Pay on', 'From bank', 'Mode', 'Lines', 'Total', 'Approval', 'Run'], l.data.map((x) => [x.docNo, x.payDate, x.bank?.name ?? '', x.payMode, x.linesCount, x.total, x.statusLabel, x.runLabel]))}`, 'utf8') }; },
     print(actor, id) { need(actor, 'fin.proposal.print', 'print payment proposals'); const v = proposals.get(actor, id); audit(actor, 'pmt_proposals', v.id, 'print', actor.companyId); return { buffer: toPdf({ columns: [{ key: 'n', label: '#', type: 'number' }, { key: 'payee', label: 'Payee', type: 'text' }, { key: 'kind', label: 'For', type: 'text' }, { key: 'ref', label: 'Bill / advance', type: 'text' }, { key: 'bank', label: 'Bank', type: 'text' }, { key: 'amount', label: 'Amount', type: 'number' }, { key: 'st', label: 'Line', type: 'text' }], rows: v.lines.map((l) => ({ n: l.lineNo, payee: l.payee, kind: l.kindLabel, ref: l.billDoc ?? l.advanceDoc ?? l.purpose ?? '', bank: l.bank ?? (v.payMode === 'CHEQUE' ? 'Cheque' : ''), amount: l.amount, st: l.status })), footer: [`${v.docNo} · ${v.payMode} from ${v.bank?.name ?? ''} on ${v.payDate} · ${v.statusLabel} · ${v.runLabel} · total ${money(paise(v.total))}`], title: `Payment proposal ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf` }; },
   };
 
@@ -527,7 +530,9 @@ export function createPaymentService({ db, base, gl, ap, vaultKey }) {
       audit(actor, 'pmt_payments', p.id, 'supplier_advice', scope.companyId);
       return renderAdvice(paymentView(actor, p, true));
     },
-    exportCsv(actor, query = {}) { need(actor, 'fin.payment.export', 'export payments'); const l = payments.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'pmt_payments', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `payments-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Payment', 'Payee', 'For', 'Mode', 'Amount', 'Released', 'Paid on', 'UTR', 'Cheque', 'From bank', 'Proposal', 'Status'], l.data.map((x) => [x.docNo, x.payee, x.kindLabel, x.mode, x.amount, x.releasedOn, x.paidOn ?? '', x.utr ?? '', x.chequeNo ?? '', x.bank, x.proposalNo, x.statusLabel]))}`, 'utf8') }; },
+    /** P654: the export is every row the list selects (it stopped at 100), with the count it holds; only fin.payment.export exports. */
+    exportSource(actor, req) { need(actor, 'fin.payment.view', 'see payments'); need(actor, 'fin.payment.export', 'export payments'); return registerExport(db, paymentList, req, 'fin.payment.export', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => paymentView(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: payments.exportSource(actor, parseListRequest(paymentList, query, { extra: ['format'] })).rows() }; audit(actor, 'pmt_payments', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `payments-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Payment', 'Payee', 'For', 'Mode', 'Amount', 'Released', 'Paid on', 'UTR', 'Cheque', 'From bank', 'Proposal', 'Status'], l.data.map((x) => [x.docNo, x.payee, x.kindLabel, x.mode, x.amount, x.releasedOn, x.paidOn ?? '', x.utr ?? '', x.chequeNo ?? '', x.bank, x.proposalNo, x.statusLabel]))}`, 'utf8') }; },
     /** The cheque register of a bank account: every cheque issued from its series, with its state. */
     chequeRegister(actor, { bankAccountId }) {
       need(actor, 'fin.payment.view', 'see the cheque register'); const b = bankRow(actor.companyId, bankAccountId); if (!b) throw notFound('That bank account does not exist.');

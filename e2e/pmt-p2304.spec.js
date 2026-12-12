@@ -86,8 +86,9 @@ test('AC-01 a payment proposal in three steps, approved, released with the bank 
   const cfo = await as(browser, info, { user: w.cfo, roles: 'CFO', company: w.company });
   await cfo.page.goto(`/finance/payment-proposals?id=${id}`);
   await expect(cfo.page.getByTestId('pm-run')).toHaveAttribute('data-status', 'APPROVED');
-  cfo.page.once('dialog', (d) => d.accept());
+  // P653: the release asks on the page (it was a browser confirm)
   await cfo.page.getByTestId('pm-release').click();
+  await cfo.page.getByTestId('pm-ask-ok').click();
   await expect(cfo.page.getByTestId('pm-run')).toHaveAttribute('data-run', 'RELEASED');
   const download = cfo.page.waitForEvent('download');
   await cfo.page.getByTestId('pm-file').click();

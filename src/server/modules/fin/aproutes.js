@@ -27,6 +27,7 @@ export function apRoutes(ap, { idempotent, idempotentRequired, flags }) {
   r.get('/bills/:id/print', (req, res) => file(res, b.print(req.actor, pid(req))));
   r.get('/debit-notes', (req, res) => res.json(n.list(req.actor, req.query)));
   r.post('/debit-notes', idempotentRequired, (req, res) => ok(res, n.create(req.actor, parseDnCreate(req.body)), 201));
+  r.get('/debit-notes/export', (req, res) => file(res, n.exportCsv(req.actor, req.query)));
   r.get('/debit-notes/:id', (req, res) => ok(res, n.get(req.actor, pid(req))));
   r.patch('/debit-notes/:id', idempotent, (req, res) => ok(res, n.update(req.actor, pid(req), parseDnUpdate(req.body))));
   r.delete('/debit-notes/:id', (req, res) => ok(res, n.remove(req.actor, pid(req))));

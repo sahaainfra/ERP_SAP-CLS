@@ -3712,6 +3712,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/fin/bills/:id/print', g: 'permission', k: 'fin.bill.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/fin/debit-notes', g: 'permission', k: 'fin.debit_note.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'POST', p: '/api/v1/fin/debit-notes', g: 'permission', k: 'fin.debit_note.create', s: 'parseDnCreate', scope: 'company', rate: 'write', audit: true },
+  { m: 'GET', p: '/api/v1/fin/debit-notes/export', g: 'permission', k: 'fin.debit_note.export', s: null, scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/fin/debit-notes/:id', g: 'permission', k: 'fin.debit_note.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'PATCH', p: '/api/v1/fin/debit-notes/:id', g: 'permission', k: 'fin.debit_note.edit', s: 'parseDnUpdate', scope: 'company', rate: 'write', audit: true },
   { m: 'DELETE', p: '/api/v1/fin/debit-notes/:id', g: 'permission', k: 'fin.debit_note.delete', s: 'parseId', scope: 'company', rate: 'write', audit: true },
