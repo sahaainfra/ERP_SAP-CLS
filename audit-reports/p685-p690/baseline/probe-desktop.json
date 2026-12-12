@@ -1,0 +1,1480 @@
+{
+ "P685 components PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:New component#ps-comp-new",
+   "button:BASIC · Basic payFormula ›round(CTC_MONTHLY * 40 /",
+   "button:DA · Dearness allowanceFixed amount › · Wages · PF",
+   "button:HRA · House rent allowancePercent of ›40 % × BASIC",
+   "button:CONVEYANCE · Conveyance allowanceFixed amount › · ",
+   "button:SITE_ALLOW · Site allowanceFixed amount › · Wages ",
+   "button:SPECIAL · Special allowanceBalance of the CTC › · ",
+   "button:OVERTIME · OvertimeMonthly input › · Excluded from",
+   "button:INCENTIVE · IncentiveMonthly input › · Excluded fr",
+   "button:BONUS · BonusMonthly input › · Excluded from wages",
+   "button:LEAVE_ENC · Leave encashmentMonthly input › · Excl",
+   "button:ARREARS · Arrears of payMonthly input › · Wages · ",
+   "button:PF_EE · Provident fund (employee)Statutory ›PF_EE ",
+   "button:ESI_EE · ESI (employee)Statutory ›ESI_EE · Not rem",
+   "button:PT · Professional taxStatutory ›PT · Not remunerat",
+   "button:LWF_EE · Labour welfare fund (employee)Statutory ›",
+   "button:TDS · Income tax (TDS on salary)Statutory ›TDS · N",
+   "button:ADVANCE · Advance recoveryMonthly input › · Not re",
+   "button:LOAN · Loan instalmentMonthly input › · Not remune",
+   "button:RECOVERY · Other recoveriesMonthly input › · Not r",
+   "button:PF_ER · Employer EPFStatutory ›PF_ER · Not remuner",
+   "button:EPS_ER · Employer EPS (pension)Statutory ›EPS_ER ·",
+   "button:EDLI_ER · Employer EDLIStatutory ›EDLI_ER · Not re",
+   "button:PF_ADMIN · PF administration chargesStatutory ›PF_",
+   "button:ESI_ER · Employer ESIStatutory ›ESI_ER · Not remun",
+   "button:LWF_ER · Employer labour welfare fundStatutory ›LW",
+   "button:GRATUITY · Gratuity provisionStatutory ›GRATUITY ·",
+   "button:REIMB · Reimbursements (claims)Monthly input › · N"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 1,
+   "assignments": 1,
+   "statutory": 1,
+   "calendar": 1,
+   "runs": 1,
+   "register": 1
+  },
+  "errors": []
+ },
+ "P685 components HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:BASIC · Basic payFormula ›round(CTC_MONTHLY * 40 / (disabled)",
+   "button:DA · Dearness allowanceFixed amount › · Wages · PF (disabled)",
+   "button:HRA · House rent allowancePercent of ›40 % × BASIC (disabled)",
+   "button:CONVEYANCE · Conveyance allowanceFixed amount › ·  (disabled)",
+   "button:SITE_ALLOW · Site allowanceFixed amount › · Wages  (disabled)",
+   "button:SPECIAL · Special allowanceBalance of the CTC › ·  (disabled)",
+   "button:OVERTIME · OvertimeMonthly input › · Excluded from (disabled)",
+   "button:INCENTIVE · IncentiveMonthly input › · Excluded fr (disabled)",
+   "button:BONUS · BonusMonthly input › · Excluded from wages (disabled)",
+   "button:LEAVE_ENC · Leave encashmentMonthly input › · Excl (disabled)",
+   "button:ARREARS · Arrears of payMonthly input › · Wages ·  (disabled)",
+   "button:PF_EE · Provident fund (employee)Statutory ›PF_EE  (disabled)",
+   "button:ESI_EE · ESI (employee)Statutory ›ESI_EE · Not rem (disabled)",
+   "button:PT · Professional taxStatutory ›PT · Not remunerat (disabled)",
+   "button:LWF_EE · Labour welfare fund (employee)Statutory › (disabled)",
+   "button:TDS · Income tax (TDS on salary)Statutory ›TDS · N (disabled)",
+   "button:ADVANCE · Advance recoveryMonthly input › · Not re (disabled)",
+   "button:LOAN · Loan instalmentMonthly input › · Not remune (disabled)",
+   "button:RECOVERY · Other recoveriesMonthly input › · Not r (disabled)",
+   "button:PF_ER · Employer EPFStatutory ›PF_ER · Not remuner (disabled)",
+   "button:EPS_ER · Employer EPS (pension)Statutory ›EPS_ER · (disabled)",
+   "button:EDLI_ER · Employer EDLIStatutory ›EDLI_ER · Not re (disabled)",
+   "button:PF_ADMIN · PF administration chargesStatutory ›PF_ (disabled)",
+   "button:ESI_ER · Employer ESIStatutory ›ESI_ER · Not remun (disabled)",
+   "button:LWF_ER · Employer labour welfare fundStatutory ›LW (disabled)",
+   "button:GRATUITY · Gratuity provisionStatutory ›GRATUITY · (disabled)",
+   "button:REIMB · Reimbursements (claims)Monthly input › · N (disabled)"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 1,
+   "assignments": 1,
+   "statutory": 1,
+   "calendar": 1,
+   "runs": 1,
+   "register": 1
+  },
+  "errors": []
+ },
+ "P685 components CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:BASIC · Basic payFormula ›round(CTC_MONTHLY * 40 / (disabled)",
+   "button:DA · Dearness allowanceFixed amount › · Wages · PF (disabled)",
+   "button:HRA · House rent allowancePercent of ›40 % × BASIC (disabled)",
+   "button:CONVEYANCE · Conveyance allowanceFixed amount › ·  (disabled)",
+   "button:SITE_ALLOW · Site allowanceFixed amount › · Wages  (disabled)",
+   "button:SPECIAL · Special allowanceBalance of the CTC › ·  (disabled)",
+   "button:OVERTIME · OvertimeMonthly input › · Excluded from (disabled)",
+   "button:INCENTIVE · IncentiveMonthly input › · Excluded fr (disabled)",
+   "button:BONUS · BonusMonthly input › · Excluded from wages (disabled)",
+   "button:LEAVE_ENC · Leave encashmentMonthly input › · Excl (disabled)",
+   "button:ARREARS · Arrears of payMonthly input › · Wages ·  (disabled)",
+   "button:PF_EE · Provident fund (employee)Statutory ›PF_EE  (disabled)",
+   "button:ESI_EE · ESI (employee)Statutory ›ESI_EE · Not rem (disabled)",
+   "button:PT · Professional taxStatutory ›PT · Not remunerat (disabled)",
+   "button:LWF_EE · Labour welfare fund (employee)Statutory › (disabled)",
+   "button:TDS · Income tax (TDS on salary)Statutory ›TDS · N (disabled)",
+   "button:ADVANCE · Advance recoveryMonthly input › · Not re (disabled)",
+   "button:LOAN · Loan instalmentMonthly input › · Not remune (disabled)",
+   "button:RECOVERY · Other recoveriesMonthly input › · Not r (disabled)",
+   "button:PF_ER · Employer EPFStatutory ›PF_ER · Not remuner (disabled)",
+   "button:EPS_ER · Employer EPS (pension)Statutory ›EPS_ER · (disabled)",
+   "button:EDLI_ER · Employer EDLIStatutory ›EDLI_ER · Not re (disabled)",
+   "button:PF_ADMIN · PF administration chargesStatutory ›PF_ (disabled)",
+   "button:ESI_ER · Employer ESIStatutory ›ESI_ER · Not remun (disabled)",
+   "button:LWF_ER · Employer labour welfare fundStatutory ›LW (disabled)",
+   "button:GRATUITY · Gratuity provisionStatutory ›GRATUITY · (disabled)",
+   "button:REIMB · Reimbursements (claims)Monthly input › · N (disabled)"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 1,
+   "assignments": 1,
+   "statutory": 1,
+   "calendar": 1,
+   "runs": 1,
+   "register": 1
+  },
+  "errors": []
+ },
+ "P685 components DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:BASIC · Basic payFormula ›round(CTC_MONTHLY * 40 / (disabled)",
+   "button:DA · Dearness allowanceFixed amount › · Wages · PF (disabled)",
+   "button:HRA · House rent allowancePercent of ›40 % × BASIC (disabled)",
+   "button:CONVEYANCE · Conveyance allowanceFixed amount › ·  (disabled)",
+   "button:SITE_ALLOW · Site allowanceFixed amount › · Wages  (disabled)",
+   "button:SPECIAL · Special allowanceBalance of the CTC › ·  (disabled)",
+   "button:OVERTIME · OvertimeMonthly input › · Excluded from (disabled)",
+   "button:INCENTIVE · IncentiveMonthly input › · Excluded fr (disabled)",
+   "button:BONUS · BonusMonthly input › · Excluded from wages (disabled)",
+   "button:LEAVE_ENC · Leave encashmentMonthly input › · Excl (disabled)",
+   "button:ARREARS · Arrears of payMonthly input › · Wages ·  (disabled)",
+   "button:PF_EE · Provident fund (employee)Statutory ›PF_EE  (disabled)",
+   "button:ESI_EE · ESI (employee)Statutory ›ESI_EE · Not rem (disabled)",
+   "button:PT · Professional taxStatutory ›PT · Not remunerat (disabled)",
+   "button:LWF_EE · Labour welfare fund (employee)Statutory › (disabled)",
+   "button:TDS · Income tax (TDS on salary)Statutory ›TDS · N (disabled)",
+   "button:ADVANCE · Advance recoveryMonthly input › · Not re (disabled)",
+   "button:LOAN · Loan instalmentMonthly input › · Not remune (disabled)",
+   "button:RECOVERY · Other recoveriesMonthly input › · Not r (disabled)",
+   "button:PF_ER · Employer EPFStatutory ›PF_ER · Not remuner (disabled)",
+   "button:EPS_ER · Employer EPS (pension)Statutory ›EPS_ER · (disabled)",
+   "button:EDLI_ER · Employer EDLIStatutory ›EDLI_ER · Not re (disabled)",
+   "button:PF_ADMIN · PF administration chargesStatutory ›PF_ (disabled)",
+   "button:ESI_ER · Employer ESIStatutory ›ESI_ER · Not remun (disabled)",
+   "button:LWF_ER · Employer labour welfare fundStatutory ›LW (disabled)",
+   "button:GRATUITY · Gratuity provisionStatutory ›GRATUITY · (disabled)",
+   "button:REIMB · Reimbursements (claims)Monthly input › · N (disabled)"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 1,
+   "assignments": 1,
+   "statutory": 1,
+   "calendar": 1,
+   "runs": 1,
+   "register": 1
+  },
+  "errors": []
+ },
+ "P685 components AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:BASIC · Basic payFormula ›round(CTC_MONTHLY * 40 / (disabled)",
+   "button:DA · Dearness allowanceFixed amount › · Wages · PF (disabled)",
+   "button:HRA · House rent allowancePercent of ›40 % × BASIC (disabled)",
+   "button:CONVEYANCE · Conveyance allowanceFixed amount › ·  (disabled)",
+   "button:SITE_ALLOW · Site allowanceFixed amount › · Wages  (disabled)",
+   "button:SPECIAL · Special allowanceBalance of the CTC › ·  (disabled)",
+   "button:OVERTIME · OvertimeMonthly input › · Excluded from (disabled)",
+   "button:INCENTIVE · IncentiveMonthly input › · Excluded fr (disabled)",
+   "button:BONUS · BonusMonthly input › · Excluded from wages (disabled)",
+   "button:LEAVE_ENC · Leave encashmentMonthly input › · Excl (disabled)",
+   "button:ARREARS · Arrears of payMonthly input › · Wages ·  (disabled)",
+   "button:PF_EE · Provident fund (employee)Statutory ›PF_EE  (disabled)",
+   "button:ESI_EE · ESI (employee)Statutory ›ESI_EE · Not rem (disabled)",
+   "button:PT · Professional taxStatutory ›PT · Not remunerat (disabled)",
+   "button:LWF_EE · Labour welfare fund (employee)Statutory › (disabled)",
+   "button:TDS · Income tax (TDS on salary)Statutory ›TDS · N (disabled)",
+   "button:ADVANCE · Advance recoveryMonthly input › · Not re (disabled)",
+   "button:LOAN · Loan instalmentMonthly input › · Not remune (disabled)",
+   "button:RECOVERY · Other recoveriesMonthly input › · Not r (disabled)",
+   "button:PF_ER · Employer EPFStatutory ›PF_ER · Not remuner (disabled)",
+   "button:EPS_ER · Employer EPS (pension)Statutory ›EPS_ER · (disabled)",
+   "button:EDLI_ER · Employer EDLIStatutory ›EDLI_ER · Not re (disabled)",
+   "button:PF_ADMIN · PF administration chargesStatutory ›PF_ (disabled)",
+   "button:ESI_ER · Employer ESIStatutory ›ESI_ER · Not remun (disabled)",
+   "button:LWF_ER · Employer labour welfare fundStatutory ›LW (disabled)",
+   "button:GRATUITY · Gratuity provisionStatutory ›GRATUITY · (disabled)",
+   "button:REIMB · Reimbursements (claims)Monthly input › · N (disabled)"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 1,
+   "assignments": 1,
+   "statutory": 1,
+   "calendar": 1,
+   "runs": 1,
+   "register": 1
+  },
+  "errors": []
+ },
+ "P685 components EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Pay Components & Salary StructuresThis needs the pay.component.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 0,
+   "assignments": 0,
+   "statutory": 0,
+   "calendar": 0,
+   "runs": 0,
+   "register": 0
+  },
+  "errors": []
+ },
+ "P685 components SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Pay Components & Salary StructuresThis needs the pay.component.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "menu": {
+   "components": 0,
+   "assignments": 0,
+   "statutory": 0,
+   "calendar": 0,
+   "runs": 0,
+   "register": 0
+  },
+  "errors": []
+ },
+ "P685 components-new PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:New component#ps-comp-new",
+   "button:Save#ps-comp-save",
+   "button:BASIC · Basic payFormula ›round(CTC_MONTHLY * 40 /",
+   "button:DA · Dearness allowanceFixed amount › · Wages · PF",
+   "button:HRA · House rent allowancePercent of ›40 % × BASIC",
+   "button:CONVEYANCE · Conveyance allowanceFixed amount › · ",
+   "button:SITE_ALLOW · Site allowanceFixed amount › · Wages ",
+   "button:SPECIAL · Special allowanceBalance of the CTC › · ",
+   "button:OVERTIME · OvertimeMonthly input › · Excluded from",
+   "button:INCENTIVE · IncentiveMonthly input › · Excluded fr",
+   "button:BONUS · BonusMonthly input › · Excluded from wages",
+   "button:LEAVE_ENC · Leave encashmentMonthly input › · Excl",
+   "button:ARREARS · Arrears of payMonthly input › · Wages · ",
+   "button:PF_EE · Provident fund (employee)Statutory ›PF_EE ",
+   "button:ESI_EE · ESI (employee)Statutory ›ESI_EE · Not rem",
+   "button:PT · Professional taxStatutory ›PT · Not remunerat",
+   "button:LWF_EE · Labour welfare fund (employee)Statutory ›",
+   "button:TDS · Income tax (TDS on salary)Statutory ›TDS · N",
+   "button:ADVANCE · Advance recoveryMonthly input › · Not re",
+   "button:LOAN · Loan instalmentMonthly input › · Not remune",
+   "button:RECOVERY · Other recoveriesMonthly input › · Not r",
+   "button:PF_ER · Employer EPFStatutory ›PF_ER · Not remuner",
+   "button:EPS_ER · Employer EPS (pension)Statutory ›EPS_ER ·",
+   "button:EDLI_ER · Employer EDLIStatutory ›EDLI_ER · Not re",
+   "button:PF_ADMIN · PF administration chargesStatutory ›PF_",
+   "button:ESI_ER · Employer ESIStatutory ›ESI_ER · Not remun",
+   "button:LWF_ER · Employer labour welfare fundStatutory ›LW",
+   "button:GRATUITY · Gratuity provisionStatutory ›GRATUITY ·",
+   "button:REIMB · Reimbursements (claims)Monthly input › · N"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [
+   "Some fields are invalid. Fix them and try again. (d69f0aa5-5788-428a-abe0-b813998f90f8)A code of capital letters, digits and _ (2 to 20)Too small: expected stri"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "errors": []
+ },
+ "P685 structures PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:New structure#ps-struct-new",
+   "button:STAFF · StaffM2 · v1 ›#ps-struct-STAFF"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "errors": []
+ },
+ "P685 structures AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Components#ps-tab-components",
+   "button:Structures#ps-tab-structures",
+   "button:STAFF · StaffM2 · v1 ›#ps-struct-STAFF"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/components",
+  "errors": []
+ },
+ "P686 assignments PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Parameters",
+   "link:Payroll Calendar",
+   "button:New assignment or revision#ps-asg-new-btn",
+   "button:All#ps-asg-filter-",
+   "button:Awaiting approval#ps-asg-filter-SUBMITTED",
+   "button:Approved#ps-asg-filter-APPROVED",
+   "button:Draft#ps-asg-filter-DRAFT",
+   "link:PAS/000001₹ 6,00,000.00 ›PAYDGTD901 Ravi Kumar · N",
+   "link:PAS/000002₹ 4,80,000.00 ›PAYDGTD902 Sita Devi · Ne",
+   "button:Export"
+  ],
+  "small": [
+   "a:Statutory Parameters 134x18",
+   "a:Payroll Calendar 103x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Parameters",
+   "link:Payroll Calendar",
+   "button:New assignment or revision#ps-asg-new-btn",
+   "button:All#ps-asg-filter-",
+   "button:Awaiting approval#ps-asg-filter-SUBMITTED",
+   "button:Approved#ps-asg-filter-APPROVED",
+   "button:Draft#ps-asg-filter-DRAFT",
+   "link:PAS/000001₹ 6,00,000.00 ›PAYDGTD901 Ravi Kumar · N",
+   "link:PAS/000002₹ 4,80,000.00 ›PAYDGTD902 Sita Devi · Ne",
+   "button:Export"
+  ],
+  "small": [
+   "a:Statutory Parameters 134x18",
+   "a:Payroll Calendar 103x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Parameters",
+   "link:Payroll Calendar",
+   "button:New assignment or revision#ps-asg-new-btn",
+   "button:All#ps-asg-filter-",
+   "button:Awaiting approval#ps-asg-filter-SUBMITTED",
+   "button:Approved#ps-asg-filter-APPROVED",
+   "button:Draft#ps-asg-filter-DRAFT",
+   "link:PAS/000001₹ 6,00,000.00 ›PAYDGTD901 Ravi Kumar · N",
+   "link:PAS/000002₹ 4,80,000.00 ›PAYDGTD902 Sita Devi · Ne",
+   "button:Export"
+  ],
+  "small": [
+   "a:Statutory Parameters 134x18",
+   "a:Payroll Calendar 103x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Parameters",
+   "link:Payroll Calendar",
+   "button:New assignment or revision#ps-asg-new-btn",
+   "button:All#ps-asg-filter-",
+   "button:Awaiting approval#ps-asg-filter-SUBMITTED",
+   "button:Approved#ps-asg-filter-APPROVED",
+   "button:Draft#ps-asg-filter-DRAFT",
+   "link:PAS/000001₹ 6,00,000.00 ›PAYDGTD901 Ravi Kumar · N",
+   "link:PAS/000002₹ 4,80,000.00 ›PAYDGTD902 Sita Devi · Ne",
+   "button:Export"
+  ],
+  "small": [
+   "a:Statutory Parameters 134x18",
+   "a:Payroll Calendar 103x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Parameters",
+   "link:Payroll Calendar",
+   "button:New assignment or revision#ps-asg-new-btn",
+   "button:All#ps-asg-filter-",
+   "button:Awaiting approval#ps-asg-filter-SUBMITTED",
+   "button:Approved#ps-asg-filter-APPROVED",
+   "button:Draft#ps-asg-filter-DRAFT",
+   "link:PAS/000001hidden ›PAYDGTD901 Ravi Kumar · New · fr",
+   "link:PAS/000002hidden ›PAYDGTD902 Sita Devi · New · fro",
+   "button:Export"
+  ],
+  "small": [
+   "a:Statutory Parameters 134x18",
+   "a:Payroll Calendar 103x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Employee Pay Assignments & RevisionsThis needs the pay.assignment.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Employee Pay Assignments & RevisionsThis needs the pay.assignment.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignments-new PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Parameters",
+   "link:Payroll Calendar",
+   "button:New assignment or revision#ps-asg-new-btn",
+   "button:Preview#ps-asg-preview-btn (disabled)",
+   "button:Save the draft#ps-asg-save",
+   "button:All#ps-asg-filter-",
+   "button:Awaiting approval#ps-asg-filter-SUBMITTED",
+   "button:Approved#ps-asg-filter-APPROVED",
+   "button:Draft#ps-asg-filter-DRAFT",
+   "link:PAS/000001₹ 6,00,000.00 ›PAYDGTD901 Ravi Kumar · N",
+   "link:PAS/000002₹ 4,80,000.00 ›PAYDGTD902 Sita Devi · Ne",
+   "button:Export"
+  ],
+  "small": [
+   "a:Statutory Parameters 134x18",
+   "a:Payroll Calendar 103x18"
+  ],
+  "alerts": [
+   "Some fields are invalid. Fix them and try again. (d47089ce-0666-4a30-b2b3-e6708e559c19)Too small: expected number to be >=1Too small: expected number to be >=1G"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments",
+  "errors": []
+ },
+ "P686 assignment PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Pay assignments",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Pay assignments 113x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments?id=1",
+  "errors": []
+ },
+ "P686 assignment DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Pay assignments",
+   "button:Print"
+  ],
+  "small": [
+   "a:‹ Pay assignments 113x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments?id=1",
+  "errors": []
+ },
+ "P686 assignment-missing PAY": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [
+   "You do not have access to Employee Pay Assignments & RevisionsThis needs the pay.assignment.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/assignments?id=999999",
+  "errors": []
+ },
+ "P687 statutory PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Propose a change#ps-param-new",
+   "button:All#ps-param-filter-",
+   "button:PF#ps-param-filter-PF",
+   "button:ESI#ps-param-filter-ESI",
+   "button:PT#ps-param-filter-PT",
+   "button:LWF#ps-param-filter-LWF",
+   "button:GRATUITY#ps-param-filter-GRATUITY",
+   "button:TDS_NEW#ps-param-filter-TDS_NEW",
+   "link:BONUS · ALLfrom 2025-11-21 › System row · Code on ",
+   "link:ESI · ALLfrom 2019-07-01 › System row · ESI (Centr",
+   "link:GRATUITY · ALLfrom 2025-11-21 › System row · Code ",
+   "link:LWF · APfrom 2021-01-01 › System row · AP Labour W",
+   "link:LWF · MHfrom 2020-01-01 › System row · Maharashtra",
+   "link:LWF · TSfrom 2026-12-01 › System row · Telangana L",
+   "link:LWF · TSfrom 2020-01-01 › System row · Telangana L",
+   "link:MIN_WAGE · ALLfrom 2025-11-21 › System row · Code ",
+   "link:OT · ALLfrom 2025-11-21 › System row · Code on Wag",
+   "link:PF · ALLfrom 2026-09-17 › System row · Code on Soc",
+   "link:PF · ALLfrom 2014-09-01 › System row · EPF Scheme ",
+   "link:PT · APfrom 2013-04-01 › System row · Andhra Prade",
+   "link:PT · KAfrom 2025-04-01 › System row · Karnataka Ta",
+   "link:PT · MHfrom 2023-07-01 › System row · Maharashtra ",
+   "link:PT · TSfrom 2026-11-01 › Awaiting approval · Telan",
+   "link:PT · TSfrom 2014-06-02 › System row · Telangana Ta",
+   "link:TDS_NEW · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_NEW · ALLfrom 2025-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2025-04-01 › System row · Income"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:All#ps-param-filter-",
+   "button:PF#ps-param-filter-PF",
+   "button:ESI#ps-param-filter-ESI",
+   "button:PT#ps-param-filter-PT",
+   "button:LWF#ps-param-filter-LWF",
+   "button:GRATUITY#ps-param-filter-GRATUITY",
+   "button:TDS_NEW#ps-param-filter-TDS_NEW",
+   "link:BONUS · ALLfrom 2025-11-21 › System row · Code on ",
+   "link:ESI · ALLfrom 2019-07-01 › System row · ESI (Centr",
+   "link:GRATUITY · ALLfrom 2025-11-21 › System row · Code ",
+   "link:LWF · APfrom 2021-01-01 › System row · AP Labour W",
+   "link:LWF · MHfrom 2020-01-01 › System row · Maharashtra",
+   "link:LWF · TSfrom 2026-12-01 › System row · Telangana L",
+   "link:LWF · TSfrom 2020-01-01 › System row · Telangana L",
+   "link:MIN_WAGE · ALLfrom 2025-11-21 › System row · Code ",
+   "link:OT · ALLfrom 2025-11-21 › System row · Code on Wag",
+   "link:PF · ALLfrom 2026-09-17 › System row · Code on Soc",
+   "link:PF · ALLfrom 2014-09-01 › System row · EPF Scheme ",
+   "link:PT · APfrom 2013-04-01 › System row · Andhra Prade",
+   "link:PT · KAfrom 2025-04-01 › System row · Karnataka Ta",
+   "link:PT · MHfrom 2023-07-01 › System row · Maharashtra ",
+   "link:PT · TSfrom 2026-11-01 › Awaiting approval · Telan",
+   "link:PT · TSfrom 2014-06-02 › System row · Telangana Ta",
+   "link:TDS_NEW · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_NEW · ALLfrom 2025-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2025-04-01 › System row · Income"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:All#ps-param-filter-",
+   "button:PF#ps-param-filter-PF",
+   "button:ESI#ps-param-filter-ESI",
+   "button:PT#ps-param-filter-PT",
+   "button:LWF#ps-param-filter-LWF",
+   "button:GRATUITY#ps-param-filter-GRATUITY",
+   "button:TDS_NEW#ps-param-filter-TDS_NEW",
+   "link:BONUS · ALLfrom 2025-11-21 › System row · Code on ",
+   "link:ESI · ALLfrom 2019-07-01 › System row · ESI (Centr",
+   "link:GRATUITY · ALLfrom 2025-11-21 › System row · Code ",
+   "link:LWF · APfrom 2021-01-01 › System row · AP Labour W",
+   "link:LWF · MHfrom 2020-01-01 › System row · Maharashtra",
+   "link:LWF · TSfrom 2026-12-01 › System row · Telangana L",
+   "link:LWF · TSfrom 2020-01-01 › System row · Telangana L",
+   "link:MIN_WAGE · ALLfrom 2025-11-21 › System row · Code ",
+   "link:OT · ALLfrom 2025-11-21 › System row · Code on Wag",
+   "link:PF · ALLfrom 2026-09-17 › System row · Code on Soc",
+   "link:PF · ALLfrom 2014-09-01 › System row · EPF Scheme ",
+   "link:PT · APfrom 2013-04-01 › System row · Andhra Prade",
+   "link:PT · KAfrom 2025-04-01 › System row · Karnataka Ta",
+   "link:PT · MHfrom 2023-07-01 › System row · Maharashtra ",
+   "link:PT · TSfrom 2026-11-01 › Awaiting approval · Telan",
+   "link:PT · TSfrom 2014-06-02 › System row · Telangana Ta",
+   "link:TDS_NEW · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_NEW · ALLfrom 2025-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2025-04-01 › System row · Income"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:All#ps-param-filter-",
+   "button:PF#ps-param-filter-PF",
+   "button:ESI#ps-param-filter-ESI",
+   "button:PT#ps-param-filter-PT",
+   "button:LWF#ps-param-filter-LWF",
+   "button:GRATUITY#ps-param-filter-GRATUITY",
+   "button:TDS_NEW#ps-param-filter-TDS_NEW",
+   "link:BONUS · ALLfrom 2025-11-21 › System row · Code on ",
+   "link:ESI · ALLfrom 2019-07-01 › System row · ESI (Centr",
+   "link:GRATUITY · ALLfrom 2025-11-21 › System row · Code ",
+   "link:LWF · APfrom 2021-01-01 › System row · AP Labour W",
+   "link:LWF · MHfrom 2020-01-01 › System row · Maharashtra",
+   "link:LWF · TSfrom 2026-12-01 › System row · Telangana L",
+   "link:LWF · TSfrom 2020-01-01 › System row · Telangana L",
+   "link:MIN_WAGE · ALLfrom 2025-11-21 › System row · Code ",
+   "link:OT · ALLfrom 2025-11-21 › System row · Code on Wag",
+   "link:PF · ALLfrom 2026-09-17 › System row · Code on Soc",
+   "link:PF · ALLfrom 2014-09-01 › System row · EPF Scheme ",
+   "link:PT · APfrom 2013-04-01 › System row · Andhra Prade",
+   "link:PT · KAfrom 2025-04-01 › System row · Karnataka Ta",
+   "link:PT · MHfrom 2023-07-01 › System row · Maharashtra ",
+   "link:PT · TSfrom 2026-11-01 › Awaiting approval · Telan",
+   "link:PT · TSfrom 2014-06-02 › System row · Telangana Ta",
+   "link:TDS_NEW · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_NEW · ALLfrom 2025-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2025-04-01 › System row · Income"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:All#ps-param-filter-",
+   "button:PF#ps-param-filter-PF",
+   "button:ESI#ps-param-filter-ESI",
+   "button:PT#ps-param-filter-PT",
+   "button:LWF#ps-param-filter-LWF",
+   "button:GRATUITY#ps-param-filter-GRATUITY",
+   "button:TDS_NEW#ps-param-filter-TDS_NEW",
+   "link:BONUS · ALLfrom 2025-11-21 › System row · Code on ",
+   "link:ESI · ALLfrom 2019-07-01 › System row · ESI (Centr",
+   "link:GRATUITY · ALLfrom 2025-11-21 › System row · Code ",
+   "link:LWF · APfrom 2021-01-01 › System row · AP Labour W",
+   "link:LWF · MHfrom 2020-01-01 › System row · Maharashtra",
+   "link:LWF · TSfrom 2026-12-01 › System row · Telangana L",
+   "link:LWF · TSfrom 2020-01-01 › System row · Telangana L",
+   "link:MIN_WAGE · ALLfrom 2025-11-21 › System row · Code ",
+   "link:OT · ALLfrom 2025-11-21 › System row · Code on Wag",
+   "link:PF · ALLfrom 2026-09-17 › System row · Code on Soc",
+   "link:PF · ALLfrom 2014-09-01 › System row · EPF Scheme ",
+   "link:PT · APfrom 2013-04-01 › System row · Andhra Prade",
+   "link:PT · KAfrom 2025-04-01 › System row · Karnataka Ta",
+   "link:PT · MHfrom 2023-07-01 › System row · Maharashtra ",
+   "link:PT · TSfrom 2026-11-01 › Awaiting approval · Telan",
+   "link:PT · TSfrom 2014-06-02 › System row · Telangana Ta",
+   "link:TDS_NEW · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_NEW · ALLfrom 2025-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2025-04-01 › System row · Income"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory ParametersThis needs the pay.statutory.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory ParametersThis needs the pay.statutory.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 statutory-new PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Propose a change#ps-param-new",
+   "button:Save the draft",
+   "button:All#ps-param-filter-",
+   "button:PF#ps-param-filter-PF",
+   "button:ESI#ps-param-filter-ESI",
+   "button:PT#ps-param-filter-PT",
+   "button:LWF#ps-param-filter-LWF",
+   "button:GRATUITY#ps-param-filter-GRATUITY",
+   "button:TDS_NEW#ps-param-filter-TDS_NEW",
+   "link:BONUS · ALLfrom 2025-11-21 › System row · Code on ",
+   "link:ESI · ALLfrom 2019-07-01 › System row · ESI (Centr",
+   "link:GRATUITY · ALLfrom 2025-11-21 › System row · Code ",
+   "link:LWF · APfrom 2021-01-01 › System row · AP Labour W",
+   "link:LWF · MHfrom 2020-01-01 › System row · Maharashtra",
+   "link:LWF · TSfrom 2026-12-01 › System row · Telangana L",
+   "link:LWF · TSfrom 2020-01-01 › System row · Telangana L",
+   "link:MIN_WAGE · ALLfrom 2025-11-21 › System row · Code ",
+   "link:OT · ALLfrom 2025-11-21 › System row · Code on Wag",
+   "link:PF · ALLfrom 2026-09-17 › System row · Code on Soc",
+   "link:PF · ALLfrom 2014-09-01 › System row · EPF Scheme ",
+   "link:PT · APfrom 2013-04-01 › System row · Andhra Prade",
+   "link:PT · KAfrom 2025-04-01 › System row · Karnataka Ta",
+   "link:PT · MHfrom 2023-07-01 › System row · Maharashtra ",
+   "link:PT · TSfrom 2026-11-01 › Awaiting approval · Telan",
+   "link:PT · TSfrom 2014-06-02 › System row · Telangana Ta",
+   "link:TDS_NEW · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_NEW · ALLfrom 2025-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2026-04-01 › System row · Income",
+   "link:TDS_OLD · ALLfrom 2025-04-01 › System row · Income"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory",
+  "errors": []
+ },
+ "P687 param CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Statutory parameters",
+   "button:Approve#ps-param-decide-approve",
+   "button:Return",
+   "button:Reject"
+  ],
+  "small": [
+   "a:‹ Statutory parameters 142x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory?id=20",
+  "errors": []
+ },
+ "P687 param PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Statutory parameters"
+  ],
+  "small": [
+   "a:‹ Statutory parameters 142x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/statutory?id=20",
+  "errors": []
+ },
+ "P688 calendar PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions",
+   "button:Set up the year#ps-cal-generate",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date",
+   "button:Change the pay date"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Employee Pay Assignments & Revisions"
+  ],
+  "small": [
+   "a:Employee Pay Assignments & Revisions 249x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Payroll CalendarThis needs the pay.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Payroll CalendarThis needs the pay.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P688 calendar-bad-year PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "replaced": "gone",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Try again"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 3bc7d107-1699-452d-9e2f-e96d2c5d42f6Try again"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/calendar",
+  "errors": []
+ },
+ "P689 runs PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step0-inputs",
+   "button:2. Compute#pr-step0-compute",
+   "button:3. Review#pr-step0-review",
+   "button:4. Approve#pr-step0-approve",
+   "button:Open PRUN/000002#pr-open",
+   "link:PRUN/000002 · 2026-11₹ 76,510.04 ›Draft 2 employee",
+   "link:PRUN/000001 · 2026-10₹ 78,956.00 ›Locked 2 employe"
+  ],
+  "small": [
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 runs HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step0-inputs",
+   "button:2. Compute#pr-step0-compute",
+   "button:3. Review#pr-step0-review",
+   "button:4. Approve#pr-step0-approve",
+   "button:Open PRUN/000002#pr-open",
+   "link:PRUN/000002 · 2026-11₹ 76,510.04 ›Draft 2 employee",
+   "link:PRUN/000001 · 2026-10₹ 78,956.00 ›Locked 2 employe"
+  ],
+  "small": [
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 runs CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step0-inputs",
+   "button:2. Compute#pr-step0-compute",
+   "button:3. Review#pr-step0-review",
+   "button:4. Approve#pr-step0-approve",
+   "button:Open PRUN/000002#pr-open",
+   "link:PRUN/000002 · 2026-11₹ 76,510.04 ›Draft 2 employee",
+   "link:PRUN/000001 · 2026-10₹ 78,956.00 ›Locked 2 employe"
+  ],
+  "small": [
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 runs DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step0-inputs",
+   "button:2. Compute#pr-step0-compute",
+   "button:3. Review#pr-step0-review",
+   "button:4. Approve#pr-step0-approve",
+   "button:Open PRUN/000002#pr-open",
+   "link:PRUN/000002 · 2026-11₹ 76,510.04 ›Draft 2 employee",
+   "link:PRUN/000001 · 2026-10₹ 78,956.00 ›Locked 2 employe"
+  ],
+  "small": [
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 runs AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step0-inputs",
+   "button:2. Compute#pr-step0-compute",
+   "button:3. Review#pr-step0-review",
+   "button:4. Approve#pr-step0-approve",
+   "button:Open PRUN/000002#pr-open",
+   "link:PRUN/000002 · 2026-11hidden ›Draft 2 employee(s)",
+   "link:PRUN/000001 · 2026-10hidden ›Locked 2 employee(s)"
+  ],
+  "small": [
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 runs EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Payroll RunThis needs the pay.run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 runs SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Payroll RunThis needs the pay.run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs",
+  "errors": []
+ },
+ "P689 run PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Payroll runs",
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step-inputs",
+   "button:2. Compute#pr-step-compute",
+   "button:3. Review#pr-step-review",
+   "button:4. Approve#pr-step-approve",
+   "button:PAYDGTD901 Ravi Kumar₹ 44,285.00 ›30 of 30 days · ",
+   "button:Hold salary#pr-hold-1",
+   "button:PAYDGTD902 Sita Devi₹ 32,225.04 ›28 of 30 days · L",
+   "button:Hold salary#pr-hold-2",
+   "button:Send for approval#pr-submit",
+   "button:Print the register"
+  ],
+  "small": [
+   "a:‹ Payroll runs 82x18",
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs?id=2",
+  "errors": []
+ },
+ "P689 run DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Payroll runs",
+   "link:Payroll Register & Variance",
+   "button:1. Inputs check#pr-step-inputs",
+   "button:2. Compute#pr-step-compute",
+   "button:3. Review#pr-step-review",
+   "button:4. Approve#pr-step-approve",
+   "button:PAYDGTD901 Ravi Kumar₹ 44,285.00 ›30 of 30 days · ",
+   "button:PAYDGTD902 Sita Devi₹ 32,225.04 ›28 of 30 days · L",
+   "button:Print the register"
+  ],
+  "small": [
+   "a:‹ Payroll runs 82x18",
+   "a:Payroll Register & Variance 169x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs?id=2",
+  "errors": []
+ },
+ "P689 run-missing PAY": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [
+   "You do not have access to Payroll RunThis needs the pay.run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/runs?id=999999",
+  "errors": []
+ },
+ "P690 register PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export",
+   "button:Print the register"
+  ],
+  "small": [
+   "a:Payroll Run 71x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 register HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export",
+   "button:Print the register"
+  ],
+  "small": [
+   "a:Payroll Run 71x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 register CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export",
+   "button:Print the register"
+  ],
+  "small": [
+   "a:Payroll Run 71x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 register DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export",
+   "button:Print the register"
+  ],
+  "small": [
+   "a:Payroll Run 71x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 register AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance"
+  ],
+  "small": [
+   "a:Payroll Run 71x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 register EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Payroll Register & VarianceThis needs the pay.run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 register SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Payroll Register & VarianceThis needs the pay.run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 variance PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance"
+  ],
+  "small": [
+   "a:Payroll Run 71x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ },
+ "P690 variance AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Payroll Run",
+   "button:Register#rg-tab-register",
+   "button:Variance vs last month#rg-tab-variance"
+  ],
+  "small": [
+   "a:Payroll Run 71x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/register?run=2",
+  "errors": []
+ }
+}

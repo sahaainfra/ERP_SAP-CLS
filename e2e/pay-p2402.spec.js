@@ -49,8 +49,8 @@ test('AC-01 the payroll of a month computed from locked attendance, a salary hel
   const pay = await as(browser, info, { user: w.pay, roles: 'PAY', company: w.company });
   await pay.page.goto('/payroll/runs'); await pay.page.getByTestId('pr-period').fill('2026-10'); await expect(pay.page.getByTestId('pr-att-locked')).toContainText('2 / 2');
   await pay.page.getByTestId('pr-create').click(); await expect(pay.page.getByTestId('pr-run')).toHaveAttribute('data-status', 'DRAFT'); await expect(pay.page.getByTestId('pr-lines').locator('li')).toHaveCount(2);
-  pay.page.once('dialog', (d) => d.accept('Bank account under change'));
-  await pay.page.getByTestId(`pr-hold-${w.emps[1]}`).click(); await expect(pay.page.getByTestId(`pr-line-${w.emps[1]}`)).toHaveAttribute('data-hold', '1');
+  // P689: the reason of a hold is asked on the page (it was a browser prompt)
+  await pay.page.getByTestId(`pr-hold-${w.emps[1]}`).click(); await pay.page.getByTestId('pr-hold-ask-reason').fill('Bank account under change'); await pay.page.getByTestId('pr-hold-ask-ok').click(); await expect(pay.page.getByTestId(`pr-line-${w.emps[1]}`)).toHaveAttribute('data-hold', '1');
   if (phone) await noOverflow(pay.page);
   await shot(pay.page, info, 'payroll-run-wizard');
   await pay.page.getByTestId('pr-submit').click(); await expect(pay.page.getByTestId('pr-run')).toHaveAttribute('data-status', 'SUBMITTED');
