@@ -1,0 +1,718 @@
+{
+ "P671 forecast-reports CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Forecast Workbench",
+   "button:Forecast vs budget#fr-tab-variance",
+   "button:EAC trend#fr-tab-trend",
+   "link:PLDID8V-A Tower A2026-11 · Budget ₹ 10,00,000.00 ·"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/forecast-reports",
+  "errors": []
+ },
+ "P671 forecast-reports ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Forecast Workbench",
+   "button:Forecast vs budget#fr-tab-variance",
+   "button:EAC trend#fr-tab-trend",
+   "link:PLDID8V-A Tower A2026-11 · Budget ₹ 10,00,000.00 ·"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/forecast-reports",
+  "errors": []
+ },
+ "P671 forecast-reports QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Forecast Workbench",
+   "button:Forecast vs budget#fr-tab-variance",
+   "button:EAC trend#fr-tab-trend",
+   "link:PLDID8V-A Tower A2026-11 · Budget ₹ 10,00,000.00 ·"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/forecast-reports",
+  "errors": []
+ },
+ "P671 forecast-reports PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Forecast Workbench",
+   "button:Forecast vs budget#fr-tab-variance",
+   "button:EAC trend#fr-tab-trend",
+   "link:PLDID8V-A Tower A2026-11 · Budget ₹ 10,00,000.00 ·"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/forecast-reports",
+  "errors": []
+ },
+ "P671 forecast-reports SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/forecast-reports",
+  "errors": []
+ },
+ "P671 forecast-trend QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Forecast Workbench",
+   "button:Forecast vs budget#fr-tab-variance",
+   "button:EAC trend#fr-tab-trend",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:2026-11 v1EAC ₹ 10,00,000.00 · VAC ₹ 0.00 · Medium"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/forecast-reports?tab=trend&project=1",
+  "errors": []
+ },
+ "P672 project-pl ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl",
+  "errors": []
+ },
+ "P672 project-pl CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl",
+  "errors": []
+ },
+ "P672 project-pl PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl",
+  "errors": []
+ },
+ "P672 project-pl AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl",
+  "errors": []
+ },
+ "P672 project-pl SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/project-pl",
+  "errors": []
+ },
+ "P672 project-pl-tower ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Month#pl-col-month",
+   "button:Year to date#pl-col-ytd",
+   "button:To date#pl-col-cumulative",
+   "button:Budget#pl-col-budget",
+   "button:Forecast#pl-col-forecast",
+   "button:Journal lines: Revenue from operations",
+   "button:Journal lines: Material",
+   "button:Journal lines: Labour",
+   "button:Journal lines: Plant and equipment",
+   "button:Journal lines: Subcontract",
+   "button:Journal lines: Site overhead",
+   "button:Journal lines: Allocated corporate overhead",
+   "button:Journal lines: Provision for foreseeable losses",
+   "button:Journal lines: Other costs and income",
+   "link:PLS/000001#pl-snap-open"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl?projectId=1",
+  "errors": []
+ },
+ "P672 project-pl-tower PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Month#pl-col-month",
+   "button:Year to date#pl-col-ytd",
+   "button:To date#pl-col-cumulative",
+   "button:Budget#pl-col-budget",
+   "button:Forecast#pl-col-forecast",
+   "button:Journal lines: Revenue from operations",
+   "button:Journal lines: Material",
+   "button:Journal lines: Labour",
+   "button:Journal lines: Plant and equipment",
+   "button:Journal lines: Subcontract",
+   "button:Journal lines: Site overhead",
+   "button:Journal lines: Provision for foreseeable losses",
+   "button:Journal lines: Other costs and income",
+   "link:PLS/000001#pl-snap-open"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl?projectId=1",
+  "errors": []
+ },
+ "P672 project-pl-drill ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Month#pl-col-month",
+   "button:Year to date#pl-col-ytd",
+   "button:To date#pl-col-cumulative",
+   "button:Budget#pl-col-budget",
+   "button:Forecast#pl-col-forecast",
+   "button:Journal lines: Revenue from operations",
+   "button:Journal lines: Material",
+   "button:Journal lines: Labour",
+   "button:Journal lines: Plant and equipment",
+   "button:Journal lines: Subcontract",
+   "button:Journal lines: Site overhead",
+   "button:Journal lines: Allocated corporate overhead",
+   "button:Journal lines: Provision for foreseeable losses",
+   "button:Journal lines: Other costs and income",
+   "button:Close#pl-drill-close",
+   "link:PLS/000001#pl-snap-open"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl?projectId=1",
+  "errors": []
+ },
+ "P672 project-pl-tower-b ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Profitability Overview",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Month#pl-col-month",
+   "button:Year to date#pl-col-ytd",
+   "button:To date#pl-col-cumulative",
+   "button:Budget#pl-col-budget",
+   "button:Journal lines: Revenue from operations",
+   "button:Journal lines: Material",
+   "button:Journal lines: Labour",
+   "button:Journal lines: Plant and equipment",
+   "button:Journal lines: Subcontract",
+   "button:Journal lines: Site overhead",
+   "button:Journal lines: Allocated corporate overhead",
+   "button:Journal lines: Provision for foreseeable losses",
+   "button:Journal lines: Other costs and income",
+   "button:Make the month's snapshot#pl-snap"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl?projectId=2",
+  "errors": []
+ },
+ "P672 pl-snapshot ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ The project P&L",
+   "button:Work out again#pl-recompute",
+   "button:Send to be frozen#pl-submit",
+   "button:Print#pl-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl?snapshot=1",
+  "errors": []
+ },
+ "P672 pl-snapshot CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ The project P&L",
+   "button:Print#pl-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/project-pl?snapshot=1",
+  "errors": []
+ },
+ "P672 pl-snapshot-missing ACCMGR": {
+  "state": "missing",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:‹ The project P&L"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "overflow": 0,
+  "url": "/finance/project-pl?snapshot=999999",
+  "errors": []
+ },
+ "P673 profitability CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project P&L",
+   "link:PLDID8V-A Tower A₹ -2,00,000.00",
+   "link:PLDID8V-B Tower B₹ -10,00,000.00",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Sector#pf-seg-sector",
+   "button:Region#pf-seg-region",
+   "button:Client#pf-seg-client",
+   "link:PLDID8V-A Tower ABUILDING · No region · No client ",
+   "link:PLDID8V-B Tower BBUILDING · No region · No client "
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/profitability",
+  "errors": []
+ },
+ "P673 profitability ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project P&L",
+   "link:PLDID8V-A Tower A₹ -2,00,000.00",
+   "link:PLDID8V-B Tower B₹ -10,00,000.00",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Sector#pf-seg-sector",
+   "button:Region#pf-seg-region",
+   "button:Client#pf-seg-client",
+   "link:PLDID8V-A Tower ABUILDING · No region · No client ",
+   "link:PLDID8V-B Tower BBUILDING · No region · No client "
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/profitability",
+  "errors": []
+ },
+ "P673 profitability PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project P&L",
+   "link:PLDID8V-A Tower A₹ -2,00,000.00",
+   "link:PLDID8V-B Tower B₹ -10,00,000.00",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Sector#pf-seg-sector",
+   "button:Region#pf-seg-region",
+   "button:Client#pf-seg-client",
+   "link:PLDID8V-A Tower ABUILDING · No region · No client ",
+   "link:PLDID8V-B Tower BBUILDING · No region · No client "
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/profitability",
+  "errors": []
+ },
+ "P673 profitability AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Project P&L",
+   "link:PLDID8V-A Tower A₹ -2,00,000.00",
+   "link:PLDID8V-B Tower B₹ -10,00,000.00",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Sector#pf-seg-sector",
+   "button:Region#pf-seg-region",
+   "button:Client#pf-seg-client",
+   "link:PLDID8V-A Tower ABUILDING · No region · No client ",
+   "link:PLDID8V-B Tower BBUILDING · No region · No client "
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/profitability",
+  "errors": []
+ },
+ "P673 profitability SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/profitability",
+  "errors": []
+ },
+ "P674 treasury ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury",
+  "errors": []
+ },
+ "P674 treasury CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury",
+  "errors": []
+ },
+ "P674 treasury AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury",
+  "errors": []
+ },
+ "P674 treasury PM": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/treasury",
+  "errors": []
+ },
+ "P674 treasury SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/treasury",
+  "errors": []
+ },
+ "P674 treasury-facilities ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts",
+   "button:Add a facility#tr-facility-new"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury?tab=facilities",
+  "errors": []
+ },
+ "P674 treasury-facilities CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts",
+   "button:Add a facility#tr-facility-new"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury?tab=facilities",
+  "errors": []
+ },
+ "P674 treasury-priority ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts",
+   "button:Mark critical#cf-critical-go"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury?tab=priority",
+  "errors": []
+ },
+ "P674 treasury-forecasts CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Cash Reports",
+   "link:Open CF/000001#cf-open-draft",
+   "button:Banks#tr-tab-position",
+   "button:Facilities#tr-tab-facilities",
+   "button:Payment priority#tr-tab-priority",
+   "button:Forecasts#tr-tab-forecasts",
+   "link:CF/000001 · 2026-12-07"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury?tab=forecasts",
+  "errors": []
+ },
+ "P674 cash-forecast ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Treasury",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Weeks#cf-tab-weeks",
+   "button:Lines#cf-tab-lines",
+   "button:Sources#cf-tab-sources",
+   "button:History#cf-tab-history",
+   "button:Show the lines of the week: 2026-12-07",
+   "button:Show the lines of the week: 2026-12-14",
+   "button:Show the lines of the week: 2026-12-21",
+   "button:Show the lines of the week: 2026-12-28",
+   "button:Show the lines of the week: 2027-01-04",
+   "button:Show the lines of the week: 2027-01-11",
+   "button:Show the lines of the week: 2027-01-18",
+   "button:Show the lines of the week: 2027-01-25",
+   "button:Show the lines of the week: 2027-02-01",
+   "button:Show the lines of the week: 2027-02-08",
+   "button:Show the lines of the week: 2027-02-15",
+   "button:Show the lines of the week: 2027-02-22",
+   "button:Show the lines of the week: 2027-03-01",
+   "button:Add the adjustment#cf-adj-save",
+   "button:Refresh from the sources#cf-refresh",
+   "button:Send for publication#cf-submit",
+   "button:Print#cf-print",
+   "button:Export the lines#cf-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury?forecast=1",
+  "errors": []
+ },
+ "P674 cash-forecast CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:‹ Treasury",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Weeks#cf-tab-weeks",
+   "button:Lines#cf-tab-lines",
+   "button:Sources#cf-tab-sources",
+   "button:History#cf-tab-history",
+   "button:Show the lines of the week: 2026-12-07",
+   "button:Show the lines of the week: 2026-12-14",
+   "button:Show the lines of the week: 2026-12-21",
+   "button:Show the lines of the week: 2026-12-28",
+   "button:Show the lines of the week: 2027-01-04",
+   "button:Show the lines of the week: 2027-01-11",
+   "button:Show the lines of the week: 2027-01-18",
+   "button:Show the lines of the week: 2027-01-25",
+   "button:Show the lines of the week: 2027-02-01",
+   "button:Show the lines of the week: 2027-02-08",
+   "button:Show the lines of the week: 2027-02-15",
+   "button:Show the lines of the week: 2027-02-22",
+   "button:Show the lines of the week: 2027-03-01",
+   "button:Print#cf-print",
+   "button:Export the lines#cf-export"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/treasury?forecast=1",
+  "errors": []
+ },
+ "P674 cash-forecast-missing ACCMGR": {
+  "state": "missing",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:‹ Treasury"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "overflow": 0,
+  "url": "/finance/treasury?forecast=999999",
+  "errors": []
+ },
+ "P675 cash-reports CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Treasury & Cash Position",
+   "button:Project cash curve#cr-tab-curve",
+   "button:Forecast vs actual#cr-tab-variance"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cash-reports",
+  "errors": []
+ },
+ "P675 cash-reports ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Treasury & Cash Position",
+   "button:Project cash curve#cr-tab-curve",
+   "button:Forecast vs actual#cr-tab-variance"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cash-reports",
+  "errors": []
+ },
+ "P675 cash-reports PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cash-reports",
+  "errors": []
+ },
+ "P675 cash-reports SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/cash-reports",
+  "errors": []
+ },
+ "P675 cash-curve ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Treasury & Cash Position",
+   "button:Project cash curve#cr-tab-curve",
+   "button:Forecast vs actual#cr-tab-variance",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cash-reports?projectId=1",
+  "errors": []
+ },
+ "P675 cash-curve PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cash-reports?projectId=1",
+  "errors": []
+ },
+ "P675 cash-variance CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:Treasury & Cash Position",
+   "button:Project cash curve#cr-tab-curve",
+   "button:Forecast vs actual#cr-tab-variance"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/cash-reports?tab=variance",
+  "errors": []
+ }
+}
