@@ -22,4 +22,4 @@ Run the P631 scenarios with `npm run build` and `npx playwright test -c playwrig
 
 The shared prompt contract, M-BILL contract, execution guide and approved reference pair were unavailable in the checkout and attachments. The P631 brief, UI V3 form standard, billing discovery 22.06 and P626–P630 handover guided the review.
 
-**Visual approval is pending.** The next step is CLS review of the three result layouts.
+**CLS visual approval recorded on 12 December 2026.** The requester approved all three P631 layouts for desktop, tablet and phone.
