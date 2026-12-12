@@ -198,6 +198,8 @@ export const gst = {
   settings: () => glget('/gst/settings'),
   settingsOne: (id) => glget(`/gst/settings/${id}`),
   createSettings: async (b) => (await api.post('/fin/gst/settings', b, idem())).data,
+  // P663: a send that failed after its draft was made updates that draft when tried again, instead of making a second one
+  updateSettings: async (id, b) => (await api.patch(`/fin/gst/settings/${id}`, b, idem())).data,
   importSettings: async (b) => (await api.post('/fin/gst/settings/import', b, idem())).data,
   settingsAct: async (id, action, b) => (await api.post(`/fin/gst/settings/${id}/${action}`, b ?? {}, idem())).data,
   removeSettings: async (id) => (await api.delete(`/fin/gst/settings/${id}`, idem())).data,

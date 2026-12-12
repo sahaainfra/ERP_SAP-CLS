@@ -51,19 +51,25 @@ export function DownloadError({ dl, testid }) { return dl.failed ? <p className=
  * cannot review): its heading takes the focus, the reason (at least 5 characters) and a date when the action needs them, Confirm and Not now.
  * Not now gives the focus back to the button that opened it.
  */
-export function AskPanel({ title, question, needReason = false, dateLabel = null, dateDefault = '', confirm, busy, onConfirm, onClose, testid }) {
+// P661–P665: `reasonLabel`, `reasonError`, `reasonMin` and `reasonMax` let a page ask for another short text the same way (an ARN, a token number, a remark the portal
+// takes up to 50 characters); `serverError` shows the server's refusal inside the panel. Without them the panel is as before.
+/** Gives the focus back to the element that opened a panel, or to its re-rendered twin when the page replaced it while the panel was open. */
+export function refocus(el) { const id = el?.getAttribute?.('data-testid'); requestAnimationFrame(() => (el?.isConnected ? el : id ? document.querySelector(`[data-testid="${id}"]`) : null)?.focus?.()); }
+export function AskPanel({ title, question, needReason = false, reasonLabel = null, reasonError = null, reasonMin = 5, reasonMax = 300, dateLabel = null, dateDefault = '', confirm, busy, onConfirm, onClose, serverError = null, testid }) {
   const t = useT('fin'); const [reason, setReason] = useState(''); const [date, setDate] = useState(dateDefault); const [err, setErr] = useState(null);
   const head = useRef(null); const opener = useRef(typeof document === 'undefined' ? null : document.activeElement);
   useEffect(() => { head.current?.focus(); }, []);
-  const close = () => { onClose(); requestAnimationFrame(() => opener.current?.focus?.()); };
-  const go = (e) => { e.preventDefault(); if (!check(setErr, { reason: needReason && reason.trim().length < 5 && t('gl.v.reason'), date: Boolean(dateLabel) && !date && t('gl.v.date') }, (n) => t('masters.v.summary', { n }))) return; onConfirm({ reason: reason.trim(), date }); };
+  // the button that opened the question takes the focus back; a page that hid it while asking renders it again, found by its test id (P661)
+  const close = () => { onClose(); refocus(opener.current); };
+  const go = (e) => { e.preventDefault(); if (!check(setErr, { reason: needReason && reason.trim().length < reasonMin && (reasonError ?? t('gl.v.reason')), date: Boolean(dateLabel) && !date && t('gl.v.date') }, (n) => t('masters.v.summary', { n }))) return; setErr(null); onConfirm({ reason: reason.trim(), date }); };
+  const shown = err ?? serverError;
   return (
     <form className="mdm-panel gl-ask no-print" onSubmit={go} noValidate aria-labelledby={`${testid}-h`} data-testid={testid}>
       <h2 id={`${testid}-h`} tabIndex={-1} ref={head}>{title}</h2>
       {question && <p>{question}</p>}
-      <FormErrors error={err} labels={{ reason: t('gl.reason'), date: dateLabel }} testid={`${testid}-errors`} />
+      <FormErrors error={shown} labels={{ reason: reasonLabel ?? t('gl.reason'), date: dateLabel }} testid={`${testid}-errors`} />
       <div className="form-grid">
-        {needReason && <Field label={t('gl.reason')} name="reason" error={err}><textarea name="reason" rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} data-testid={`${testid}-reason`} /></Field>}
+        {needReason && <Field label={reasonLabel ?? t('gl.reason')} name="reason" error={shown}>{reasonLabel ? <input name="reason" maxLength={reasonMax} value={reason} onChange={(e) => setReason(e.target.value)} data-testid={`${testid}-reason`} /> : <textarea name="reason" rows={2} maxLength={reasonMax} value={reason} onChange={(e) => setReason(e.target.value)} data-testid={`${testid}-reason`} />}</Field>}
         {dateLabel && <Field label={dateLabel} name="date" error={err}><input type="date" name="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid={`${testid}-date`} /></Field>}
       </div>
       <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} data-testid={`${testid}-ok`}>{confirm}</button><button type="button" className="btn" onClick={close} data-testid={`${testid}-cancel`}>{t('masters.notNow')}</button></div>

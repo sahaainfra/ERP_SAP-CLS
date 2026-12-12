@@ -130,8 +130,9 @@ export const fin = {
         runtime?.bus?.subscribe('fin.ar_credit_note.approved', (e) => { gs.consumers.onCreditNote(e); }, { consumer: 'fin.gst_einvoice_cn' });
         runtime?.jobs?.register('fin.gst_daily', async (jctx) => { const r = await gs.jobs.retryDue(); const a = gs.jobs.alerts(); jctx.log(`${r.tried} e-invoice(s) retried, ${r.generated} generated; ${a.irnAlerts} IRN alert(s), ${a.ewbAlerts} e-way bill(s) about to expire, ${a.expired} expired`); return { ...r, ...a }; }, { maxAttempts: 3, description: 'Part 23.07: retries e-invoices waiting or failed, alerts IRNs due (day 20 and 25 of the reporting window) and e-way bills about to expire, marks expired e-way bills.' });
         runtime?.scheduler?.define({ code: 'fin.gst_hourly', cron: '20 * * * *', jobType: 'fin.gst_daily', description: 'Every hour: e-invoice retries, IRN-due and e-way bill expiry alerts' });
-        listExports.register('fin.einvoices', { source: (actor, req) => { base.need(actor, 'fin.einvoice.export', 'export e-invoices'); return gs.einvoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-        listExports.register('fin.ewaybills', { source: (actor, req) => { base.need(actor, 'fin.ewaybill.export', 'export e-way bills'); return gs.ewaybills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+        // P661/P662: every row of the filtered list (it stopped at 100), behind ff.fin.p2307 as the module's routes
+        listExports.register('fin.einvoices', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2307')) throw notFound('GST e-invoicing and e-way bills are not enabled for your company yet (feature flag ff.fin.p2307 is OFF).'); return gs.einvoices.exportSource(actor, req); }, hidden: () => [] });
+        listExports.register('fin.ewaybills', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2307')) throw notFound('GST e-invoicing and e-way bills are not enabled for your company yet (feature flag ff.fin.p2307 is OFF).'); return gs.ewaybills.exportSource(actor, req); }, hidden: () => [] });
         router.use(gstRoutes(gs, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
       }
       if (mountSql.get(db, 'sqlite_master.select4')) {

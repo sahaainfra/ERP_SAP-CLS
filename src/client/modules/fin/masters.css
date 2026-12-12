@@ -41,3 +41,23 @@
    target is the button's, 44 px or more), it is invisible, and the button shows the focus ring when the input has it. */
 .fin-masters .pm-upload > input[type=file] { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; clip: auto; clip-path: none; overflow: hidden; }
 .fin-masters .pm-upload:focus-within { outline: 2px solid var(--erp-color-border-focus); outline-offset: 2px; }
+/* P661–P665: the GST pages. A record's figures are label and value side by side, stacked on a narrow phone so an amount or a GSTIN is not broken
+   in the middle; the cards of a worklist (IRN due, 2B lines, ITC lines, deductees, the calendar) share one layout; a log line is a 44 px row; the
+   signed QR sits beside its note and above it on a phone. */
+.fin-masters .gst-kv { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: var(--erp-space-1) var(--erp-space-3); margin: 0; }
+.fin-masters .gst-kv-row { display: contents; }
+.fin-masters .gst-kv dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .fin-masters .gst-kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .fin-masters .gst-kv dd { margin-block-end: var(--erp-space-2); }
+}
+.fin-masters .gst-card { display: grid; gap: var(--erp-space-2); padding: var(--erp-space-3); margin-block: var(--erp-space-2); }
+.fin-masters .gst-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--erp-space-2); }
+.fin-masters .gst-log > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
+.fin-masters .gst-qr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--erp-space-4); }
+.fin-masters .gst-qr > img { background: var(--erp-color-bg-surface); padding: var(--erp-space-1); }
+.fin-masters .gst-qr > span { max-inline-size: 28rem; }
+.fin-masters .gst-version { padding: var(--erp-space-3); }
+.fin-masters .gst-figures { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: var(--erp-space-1) var(--erp-space-3); overflow-wrap: anywhere; margin: 0; }
+.fin-masters .gst-figures dd { margin: 0; }
+.fin-masters .gst-totals { display: flex; flex-wrap: wrap; gap: var(--erp-space-4); align-items: center; }
