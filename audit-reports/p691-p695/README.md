@@ -164,6 +164,7 @@ No wage computation, minimum-wage rule, variance rule, statutory computation, du
 | `pay-p2403`, `pay-p2404`, `pay-engine-branches`, `pay-golden-ap-ts`, `tst-catalogue`, `design-literals`, `architecture`, `ui-v3`, `i18n-api`, `i18n-lint`, `i18n-words` unit tests | 54 pass, 0 fail |
 | i18n coverage (Hindi 100 %) and hard-coded text (785, no growth) ratchets; E2E isolation audit (0 writes into company 1) | Pass |
 | `npm run build`, scoped ESLint | Pass |
+| UI page audit (`docs/erp/UI_V3_PAGE_AUDIT.md`, found by the full regression after the merge) | Regenerated: `/payroll/compliance` is now *Migrated (partly)*. The approval links have always pointed to `/payroll/compliance?id=…`; the page now opens that filing, a record view the page draws itself rather than through ObjectPage (166.6). |
 | Full unit suite (`npm test`, 2,325 tests, run on `2c719f4c`; this change touches no server or shared code but the locale files) | 2,307 pass, 17 skipped, 1 fail: `bill-p626` (P629) compares a vendor invoice's creation date, stamped in UTC by the server, with the date in India, so it fails between 18:30 and 24:00 UTC whatever the change. The bill module is not touched here. |
 
 The spec covers, at each size:
