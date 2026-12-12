@@ -86,3 +86,33 @@
 .fin-masters .ic-row { text-decoration: none; color: inherit; }
 .fin-masters .ic-new { inline-size: 100%; min-block-size: var(--erp-target-large); }
 .fin-masters .cm-child { padding-inline-start: var(--erp-space-7); }
+/* P685–P690: the payroll set-up, run and register pages. A record's card and its row of name and figure; a card that opens (a component, a structure, an
+   assignment, a run) is a 44 px button or link over the whole card; the steps of the payroll as a list; an amount beside its component; a figure beyond the
+   threshold in red and bold; the run's action bar is pinned only where it does not sit over the keyboard and the bottom bar of a phone. */
+.fin-masters .pay-card { display: grid; justify-content: normal; gap: var(--erp-space-1); padding: var(--erp-space-3); margin-block: var(--erp-space-2); }
+.fin-masters .pay-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--erp-space-2); }
+.fin-masters .pay-open { display: grid; gap: var(--erp-space-1); inline-size: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.fin-masters a.pay-open { display: grid; text-decoration: none; }
+.fin-masters .pay-line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
+.fin-masters .pay-steps { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); margin: 0 0 var(--erp-space-3); padding: 0; list-style: none; }
+.fin-masters .pay-steps > li { padding: var(--erp-space-2) var(--erp-space-3); border: 1px solid var(--erp-color-border-subtle); }
+.fin-masters .pay-steps > [aria-current] { font-weight: 700; border-color: var(--erp-color-border-focus); }
+.fin-masters .pay-full { inline-size: 100%; justify-content: center; }
+.fin-masters .pay-mono { font-family: monospace; }
+.fin-masters .pay-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fin-masters .pay-section { margin-block: var(--erp-space-4) var(--erp-space-1); }
+.fin-masters .pay-amount { inline-size: 8rem; }
+.fin-masters .pay-neg { color: var(--erp-color-status-error-fg); font-weight: 700; }
+.fin-masters .pay-total { font-weight: 700; }
+@media (max-width: 47.9375rem) { .fin-masters .pay-unpin.ff-actionbar { position: static; } }
+/* P691–P695: the wage run, the wage register, contractor wage verification, the statutory calendar and the registers */
+.fin-masters .pay-grow { flex: 1 1 auto; min-inline-size: 0; }
+.fin-masters .pay-pick { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
+.fin-masters .pay-pick > input { inline-size: var(--erp-space-6); block-size: var(--erp-space-6); }
+.fin-masters .pay-strong { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); font-weight: 700; }
+.fin-masters .pay-chip { align-self: center; padding: var(--erp-space-1) var(--erp-space-2); border-radius: var(--erp-radius-pill); background: var(--erp-color-status-info-bg); color: var(--erp-color-status-info-fg); }
+.fin-masters .pay-chip-late { background: var(--erp-color-status-error-bg); color: var(--erp-color-status-error-fg); }
+.fin-masters .pay-picked { border: 1px solid var(--erp-color-border-focus); box-shadow: inset 0 0 0 1px var(--erp-color-border-focus); }
+.fin-masters .pay-summary { display: flex; align-items: center; min-block-size: var(--erp-target-min); cursor: pointer; }
+.fin-masters .pay-file { display: grid; gap: var(--erp-space-1); }
+.fin-masters input[type="file"]:not(.sr-only) { min-block-size: var(--erp-target-min); }

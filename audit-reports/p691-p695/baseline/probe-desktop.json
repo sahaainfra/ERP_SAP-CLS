@@ -1,0 +1,1597 @@
+{
+ "P691 wage-runs PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "button:Compute the wages#wr-create (disabled)",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 1,
+   "compliance": 1,
+   "registers": 1
+  },
+  "errors": []
+ },
+ "P691 wage-runs SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "button:Compute the wages#wr-create (disabled)",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 0,
+   "compliance": 0,
+   "registers": 0
+  },
+  "errors": []
+ },
+ "P691 wage-runs SACC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "button:Compute the wages#wr-create (disabled)",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 1,
+   "compliance": 0,
+   "registers": 0
+  },
+  "errors": []
+ },
+ "P691 wage-runs PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 1,
+   "compliance": 0,
+   "registers": 0
+  },
+  "errors": []
+ },
+ "P691 wage-runs HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 1,
+   "compliance": 1,
+   "registers": 1
+  },
+  "errors": []
+ },
+ "P691 wage-runs SUBCO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage RunThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 0,
+   "wage-register": 0,
+   "contractor-wages": 1,
+   "compliance": 0,
+   "registers": 0
+  },
+  "errors": []
+ },
+ "P691 wage-runs CFO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage RunThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 0,
+   "wage-register": 0,
+   "contractor-wages": 0,
+   "compliance": 1,
+   "registers": 1
+  },
+  "errors": []
+ },
+ "P691 wage-runs ACCMGR": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage RunThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 0,
+   "wage-register": 0,
+   "contractor-wages": 0,
+   "compliance": 1,
+   "registers": 1
+  },
+  "errors": []
+ },
+ "P691 wage-runs DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 1,
+   "compliance": 1,
+   "registers": 1
+  },
+  "errors": []
+ },
+ "P691 wage-runs AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 1,
+   "wage-register": 1,
+   "contractor-wages": 1,
+   "compliance": 1,
+   "registers": 1
+  },
+  "errors": []
+ },
+ "P691 wage-runs EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage RunThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "menu": {
+   "wage-runs": 0,
+   "wage-register": 0,
+   "contractor-wages": 0,
+   "compliance": 0,
+   "registers": 0
+  },
+  "errors": []
+ },
+ "P691 wage-runs-new-empty PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step0-period",
+   "button:2. Muster & wages#wr-step0-muster",
+   "button:3. Review#wr-step0-review",
+   "button:4. Approval#wr-step0-approve",
+   "button:5. Pay & acknowledge#wr-step0-pay",
+   "button:Compute the wages#wr-create (disabled)",
+   "link:WAGE/000002 · WGDB6P3 Site₹ 3,612.00 ›Draft 2026-1",
+   "link:WAGE/000001 · WGDB6P3 Site₹ 3,612.00 ›Approved 202"
+  ],
+  "small": [
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs",
+  "errors": []
+ },
+ "P691 wage-run SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Wage runs",
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step-period",
+   "button:2. Muster & wages#wr-step-muster",
+   "button:3. Review#wr-step-review",
+   "button:4. Approval#wr-step-approve",
+   "button:5. Pay & acknowledge#wr-step-pay",
+   "button:WGDB6P3W1 · Worker WGDB6P3W1₹ 2,112.00 ›3 day(s) ·",
+   "button:WGDB6P3W2 · Worker WGDB6P3W2₹ 1,500.00 ›3 day(s) ·",
+   "button:Send for approval#wr-submit",
+   "button:Wage slips#wr-slips"
+  ],
+  "small": [
+   "a:‹ Wage runs 74x18",
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=2",
+  "errors": []
+ },
+ "P691 wage-run PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Wage runs",
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step-period",
+   "button:2. Muster & wages#wr-step-muster",
+   "button:3. Review#wr-step-review",
+   "button:4. Approval#wr-step-approve",
+   "button:5. Pay & acknowledge#wr-step-pay",
+   "button:WGDB6P3W1 · Worker WGDB6P3W1₹ 2,112.00 ›3 day(s) ·",
+   "button:WGDB6P3W2 · Worker WGDB6P3W2₹ 1,500.00 ›3 day(s) ·",
+   "button:Send for approval#wr-submit",
+   "button:Delete draft",
+   "button:Wage slips#wr-slips"
+  ],
+  "small": [
+   "a:‹ Wage runs 74x18",
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=2",
+  "errors": []
+ },
+ "P691 wage-run DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Wage runs",
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step-period",
+   "button:2. Muster & wages#wr-step-muster",
+   "button:3. Review#wr-step-review",
+   "button:4. Approval#wr-step-approve",
+   "button:5. Pay & acknowledge#wr-step-pay",
+   "button:WGDB6P3W1 · Worker WGDB6P3W1₹ 2,112.00 ›3 day(s) ·",
+   "button:WGDB6P3W2 · Worker WGDB6P3W2₹ 1,500.00 ›3 day(s) ·",
+   "button:Wage slips#wr-slips"
+  ],
+  "small": [
+   "a:‹ Wage runs 74x18",
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=2",
+  "errors": []
+ },
+ "P691 wage-run-line SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Wage runs",
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step-period",
+   "button:2. Muster & wages#wr-step-muster",
+   "button:3. Review#wr-step-review",
+   "button:4. Approval#wr-step-approve",
+   "button:5. Pay & acknowledge#wr-step-pay",
+   "button:WGDB6P3W1 · Worker WGDB6P3W1₹ 2,112.00 ›3 day(s) ·",
+   "button:Daily#wr-basis-DAILY",
+   "button:Piece work#wr-basis-PIECE",
+   "button:Save the worker's wages#wr-edit-save",
+   "button:Close",
+   "button:WGDB6P3W2 · Worker WGDB6P3W2₹ 1,500.00 ›3 day(s) ·",
+   "button:Send for approval#wr-submit",
+   "button:Wage slips#wr-slips"
+  ],
+  "small": [
+   "a:‹ Wage runs 74x18",
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=2",
+  "errors": []
+ },
+ "P691 wage-run-pay SACC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Wage runs",
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step-period",
+   "button:2. Muster & wages#wr-step-muster",
+   "button:3. Review#wr-step-review",
+   "button:4. Approval#wr-step-approve",
+   "button:5. Pay & acknowledge#wr-step-pay",
+   "button:Choose all unpaid",
+   "button:Pay 0 worker(s)#wr-pay-go (disabled)",
+   "button:WGDB6P3W1 · Worker WGDB6P3W1₹ 2,112.00 ›3 day(s) ·",
+   "button:Take acknowledgement#wr-ack-WGDB6P3W1",
+   "button:WGDB6P3W2 · Worker WGDB6P3W2₹ 1,500.00 ›3 day(s) ·",
+   "button:Wage slips#wr-slips"
+  ],
+  "small": [
+   "a:‹ Wage runs 74x18",
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=1",
+  "errors": []
+ },
+ "P691 wage-run-pay SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Wage runs",
+   "link:Wage Register & Muster Roll",
+   "button:1. Period#wr-step-period",
+   "button:2. Muster & wages#wr-step-muster",
+   "button:3. Review#wr-step-review",
+   "button:4. Approval#wr-step-approve",
+   "button:5. Pay & acknowledge#wr-step-pay",
+   "button:WGDB6P3W1 · Worker WGDB6P3W1₹ 2,112.00 ›3 day(s) ·",
+   "button:Take acknowledgement#wr-ack-WGDB6P3W1",
+   "button:WGDB6P3W2 · Worker WGDB6P3W2₹ 1,500.00 ›3 day(s) ·",
+   "button:Wage slips#wr-slips"
+  ],
+  "small": [
+   "a:‹ Wage runs 74x18",
+   "a:Wage Register & Muster Roll 177x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=1",
+  "errors": []
+ },
+ "P691 wage-run-missing PAY": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [
+   "You do not have access to Wage RunThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-runs?id=999999",
+  "errors": []
+ },
+ "P692 wage-register PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register SACC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register SUBCO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage Register & Muster RollThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register CFO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage Register & Muster RollThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register ACCMGR": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage Register & Muster RollThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Wage Run",
+   "button:Export register (CSV)#wg-export",
+   "button:Register (PDF)",
+   "button:Muster (CSV)"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Wage Register & Muster RollThis needs the pay.wage_run.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P692 wage-register-bad-range PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "controls": [
+   "link:Wage Run",
+   "button:Try again"
+  ],
+  "small": [
+   "a:Wage Run 63x18"
+  ],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 31e218e8-b9b1-4807-b407-77e523f82d17Try again"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/wage-register",
+  "errors": []
+ },
+ "P693 contractor-wages PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Contractor Wage VerificationThis needs the pay.wage_check.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages SACC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "button:Verify#wc-approve-1 (disabled)",
+   "button:Return#wc-return-1",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "button:Verify#wc-approve-2",
+   "button:Return#wc-return-2",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages SUBCO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages CFO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Contractor Wage VerificationThis needs the pay.wage_check.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages ACCMGR": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Contractor Wage VerificationThis needs the pay.wage_check.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:WGDB6P3 Shree Labour · 2026-11",
+   "link:WGDB6P3 Ganga Labour · 2026-11",
+   "link:WGDB6P3 Departmental Gang · 2026-11"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 contractor-wages EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Contractor Wage VerificationThis needs the pay.wage_check.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages",
+  "errors": []
+ },
+ "P693 wage-check HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Contractor wages",
+   "button:Verify#wc-verify (disabled)",
+   "button:Return",
+   "button:Hold payments#wc-hold"
+  ],
+  "small": [
+   "a:‹ Contractor wages 118x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages?id=1",
+  "errors": []
+ },
+ "P693 wage-check SUBCO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Contractor wages"
+  ],
+  "small": [
+   "a:‹ Contractor wages 118x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages?id=1",
+  "errors": []
+ },
+ "P693 wage-check-compiling SUBCO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:‹ Contractor wages",
+   "button:Choose files",
+   "button:Take photo",
+   "button:Choose files",
+   "button:Take photo",
+   "button:Send for verification#wc-submit"
+  ],
+  "small": [
+   "a:‹ Contractor wages 118x18",
+   "input:Choose files to attach 22x44",
+   "input:Take a photo to attach 22x44",
+   "input:Choose files to attach 22x44",
+   "input:Take a photo to attach 22x44"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages?id=3",
+  "errors": []
+ },
+ "P693 wage-check-missing PAY": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [
+   "You do not have access to Contractor Wage VerificationThis needs the pay.wage_check.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/contractor-wages?id=999999",
+  "errors": []
+ },
+ "P694 compliance PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:To file (53)#st-col-TO_FILE",
+   "button:In approval (0)#st-col-IN_APPROVAL",
+   "button:Approved (0)#st-col-TO_PAY",
+   "button:Paid (0)#st-col-PAID",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-04",
+   "button:Prepare the payment#st-prepare-PT-2026-04 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-04",
+   "button:Prepare the payment#st-prepare-ESI-2026-04",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-05",
+   "button:Prepare the payment#st-prepare-PT-2026-05 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-05",
+   "button:Prepare the payment#st-prepare-ESI-2026-05",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-06",
+   "button:Prepare the payment#st-prepare-PT-2026-06 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-06",
+   "button:Prepare the payment#st-prepare-ESI-2026-06",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-07",
+   "button:Prepare the payment#st-prepare-PT-2026-07 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-07",
+   "button:Prepare the payment#st-prepare-ESI-2026-07",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-08",
+   "button:Prepare the payment#st-prepare-PT-2026-08 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-08",
+   "button:Prepare the payment#st-prepare-ESI-2026-08",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-09",
+   "button:Prepare the payment#st-prepare-PT-2026-09 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-09",
+   "button:Prepare the payment#st-prepare-ESI-2026-09",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-10",
+   "button:Prepare the payment#st-prepare-PT-2026-10 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-10",
+   "button:Prepare the payment#st-prepare-ESI-2026-10",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-11",
+   "button:Prepare the payment#st-prepare-PT-2026-11 (disabled)",
+   "button:Send for approval#st-submit-1",
+   "button:Prepare the payment#st-prepare-ESI-2026-11",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2026-12",
+   "button:Prepare the payment#st-prepare-PT-2026-12 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2026-12",
+   "button:Prepare the payment#st-prepare-ESI-2026-12",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2027-01",
+   "button:Prepare the payment#st-prepare-PT-2027-01 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2027-01",
+   "button:Prepare the payment#st-prepare-ESI-2027-01",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2027-02",
+   "button:Prepare the payment#st-prepare-PT-2027-02 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2027-02",
+   "button:Prepare the payment#st-prepare-ESI-2027-02",
+   "button:Prepare the payment#st-prepare-PT-2027-03 (disabled)",
+   "button:Prepare the payment#st-prepare-ECR-2027-03",
+   "button:Prepare the payment#st-prepare-ESI-2027-03",
+   "button:Prepare the payment#st-prepare-TDS_MONTHLY-2027-03"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory Calendar & FilingsThis needs the pay.stat.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance SACC": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory Calendar & FilingsThis needs the pay.stat.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance PM": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory Calendar & FilingsThis needs the pay.stat.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:To file (53)#st-col-TO_FILE",
+   "button:In approval (0)#st-col-IN_APPROVAL",
+   "button:Approved (0)#st-col-TO_PAY",
+   "button:Paid (0)#st-col-PAID"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance SUBCO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory Calendar & FilingsThis needs the pay.stat.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:To file (53)#st-col-TO_FILE",
+   "button:In approval (0)#st-col-IN_APPROVAL",
+   "button:Approved (0)#st-col-TO_PAY",
+   "button:Paid (0)#st-col-PAID"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:To file (53)#st-col-TO_FILE",
+   "button:In approval (0)#st-col-IN_APPROVAL",
+   "button:Approved (0)#st-col-TO_PAY",
+   "button:Paid (0)#st-col-PAID"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:To file (53)#st-col-TO_FILE",
+   "button:In approval (0)#st-col-IN_APPROVAL",
+   "button:Approved (0)#st-col-TO_PAY",
+   "button:Paid (0)#st-col-PAID"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:To file (53)#st-col-TO_FILE",
+   "button:In approval (0)#st-col-IN_APPROVAL",
+   "button:Approved (0)#st-col-TO_PAY",
+   "button:Paid (0)#st-col-PAID"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Statutory Calendar & FilingsThis needs the pay.stat.calendar.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance-files PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:Generate#st-generate",
+   "button:Download#st-download-2",
+   "button:Download#st-download-1"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance-files AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:Generate#st-generate",
+   "button:Download#st-download-2",
+   "button:Download#st-download-1"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance-bocw PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:Save the cost#st-bocw-save (disabled)"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance-rules CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:Save the rule#st-rule-save (disabled)"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance-rules PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:Save the rule#st-rule-save (disabled)"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P694 compliance-bad-year PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Labour registers & Form 16",
+   "button:Calendar#st-tab-board",
+   "button:Files & reports#st-tab-files",
+   "button:BOCW cess#st-tab-bocw",
+   "button:Rules#st-tab-rules",
+   "button:Try again"
+  ],
+  "small": [
+   "a:Labour registers & Form 16 171x18"
+  ],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 845fdda6-9d69-42b3-8828-c1bf2c5cffbeTry again"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/compliance",
+  "errors": []
+ },
+ "P695 registers PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the register#rg-generate (disabled)"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Labour Registers, Form 16 & Bonus / GratuityThis needs the pay.stat.register.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers SACC": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Labour Registers, Form 16 & Bonus / GratuityThis needs the pay.stat.register.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers PM": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Labour Registers, Form 16 & Bonus / GratuityThis needs the pay.stat.register.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the register#rg-generate (disabled)"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers SUBCO": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Labour Registers, Form 16 & Bonus / GratuityThis needs the pay.stat.register.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the register#rg-generate (disabled)"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the register#rg-generate (disabled)"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the register#rg-generate (disabled)"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the register#rg-generate (disabled)"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers EMP": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Labour Registers, Form 16 & Bonus / GratuityThis needs the pay.stat.register.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers-form16 HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity",
+   "button:Generate the batch#rg-form16-generate",
+   "button:Batch as PDF#rg-form16-pdf"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers-bonus PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers-bonus AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [
+   "You do not have access to BonusThis needs the pay.stat.register.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ },
+ "P695 registers-gratuity PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Statutory Calendar & Filings",
+   "button:Labour registers#rg-tab2-labour",
+   "button:Form 16 / 130#rg-tab2-form16",
+   "button:Bonus#rg-tab2-bonus",
+   "button:Gratuity#rg-tab2-gratuity"
+  ],
+  "small": [
+   "a:Statutory Calendar & Filings 175x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/registers",
+  "errors": []
+ }
+}
