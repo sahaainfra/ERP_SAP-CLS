@@ -102,9 +102,11 @@ export const bill = {
     const ceOn = live('ff.bill.p2204', 'Certifications and tax invoices are');
     listExports.register('bill.certifications', { source: (actor, req) => { ceOn(actor); return ce.certifications.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.tax_invoices', { source: (actor, req) => { ceOn(actor); return iv.taxInvoices.exportSource(actor, req); }, hidden: () => [] });
-    listExports.register('bill.sub_bills', { source: (actor, req) => { base.need(actor, 'bill.sub_bill.export', 'export subcontractor bills'); return sb.subBills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('bill.sub_measurements', { source: (actor, req) => { base.need(actor, 'bill.sub_measure.export', 'export measurements'); return sb.subMeasures.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('bill.vendor_invoices', { source: (actor, req) => { base.need(actor, 'bill.vendor_invoice.export', 'export vendor invoices'); return vi.vendorInvoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    // P626 P627 P629: the subcontractor and vendor invoice exports likewise, behind ff.bill.p2205 and ff.bill.p2206
+    const sbOn = live('ff.bill.p2205', 'Subcontractor measurement and bills are'); const viOn = live('ff.bill.p2206', 'Vendor invoices are');
+    listExports.register('bill.sub_bills', { source: (actor, req) => { sbOn(actor); return sb.subBills.exportSource(actor, req); }, hidden: () => [] });
+    listExports.register('bill.sub_measurements', { source: (actor, req) => { sbOn(actor); return sb.subMeasures.exportSource(actor, req); }, hidden: () => [] });
+    listExports.register('bill.vendor_invoices', { source: (actor, req) => { viOn(actor); return vi.vendorInvoices.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.advances', { source: (actor, req) => { base.need(actor, 'bill.advance.export', 'export advances'); return lg.advances.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('bill.cvr', { source: (actor, req) => { base.need(actor, 'bill.report.export', 'export CVR reports'); return cv.reports.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('bill.releases', { source: (actor, req) => { base.need(actor, 'bill.release.export', 'export releases'); return lg.releases.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });

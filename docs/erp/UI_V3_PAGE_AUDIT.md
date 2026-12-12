@@ -13,8 +13,8 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
 | Migrated | 465 |
-| Migrated (partly) | 217 |
-| Exception | 74 |
+| Migrated (partly) | 218 |
+| Exception | 73 |
 
 | Pattern | Pages |
 |---|---|
@@ -99,7 +99,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/bill/sub-measure` | Subcontractor Measurement | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/bill/sub-bills` | Subcontractor Bills | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/bill/sub-bill-new` | Prepare Subcontractor Bill | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
-| `/bill/vendor-invoices` | Invoice Matching Queue | bill | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
+| `/bill/vendor-invoices` | Invoice Matching Queue | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/bill/vendor-invoice-new` | Register Vendor Invoice | bill | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bill/invoice-hub` | Invoice Management Hub | bill | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/bill/cvr` | CVR Workbench | bill | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |

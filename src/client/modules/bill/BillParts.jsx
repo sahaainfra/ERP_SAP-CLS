@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
-import { Field, errorInfo } from '../core/pages/ui.jsx';
+import { Field, Link, errorInfo } from '../core/pages/ui.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { bill, fmtDate, BILL_TONE } from './api.js';
@@ -72,3 +72,5 @@ export function checked(setError, form, summary, problems) {
 export const holds = (session, permission) => { const ps = session?.data?.permissions ?? []; return Array.isArray(ps) ? ps.includes(permission) : Boolean(ps[permission]); };
 /** Writes the page's own filters into the address without a new history entry, so a reload, a shared link or Back keeps them. */
 export function keepInAddress(values) { const p = new URLSearchParams(window.location.search); for (const [k, v] of Object.entries(values)) { if (v === '' || v == null || v === false) p.delete(k); else p.set(k, v === true ? '1' : String(v)); } const s = p.toString(); const url = `${window.location.pathname}${s ? `?${s}` : ''}`; if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url); }
+/** A record that is not there, or not in the person's projects: said as such with the way back to its list, not as a missing permission. */
+export function Missing({ title, body, to, back, testid }) { return <div className="empty-state" data-testid={testid}><h2>{title}</h2><p>{body}</p><Link to={to}>{back}</Link></div>; }

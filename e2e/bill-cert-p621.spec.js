@@ -4,6 +4,8 @@ import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
 import { api, noOverflow, open, watch } from './hse-helpers.js';
 import { certWorld } from './ctr-fixture.js';
 
+// Parts 22.04 and 22.03 (certification and tax invoices; the client bill abstract): the CLS page work of P621–P625.
+
 // P621–P625 in the browser, at desktop, tablet and phone (certWorld: RA-1 of Rs 4,20,000 certified at Rs 4,08,000 (2 cum short) and approved,
 // RA-2 of Rs 1,80,000 sent and waiting, a draft tax invoice on the certification; project B has no bill):
 // P621 Bill abstract: the totals reconcile with the bill; scope and period shown; the PDF downloads and a failure says so; a missing bill says so.
