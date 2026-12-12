@@ -1,0 +1,640 @@
+{
+ "P641 journals ACCMGR": {
+  "state": "page",
+  "controls": [
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Posted",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Voucher",
+   "button:Type",
+   "button:Date",
+   "button:Narration",
+   "button:Kind",
+   "button:Source",
+   "button:Period",
+   "button:Amount",
+   "button:Reversal",
+   "button:Status",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002",
+   "link:JNL/000003",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Posted 67x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Voucher 49x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Narration 56x18",
+   "button:Kind 27x18",
+   "button:Source 41x18",
+   "button:Period 39x18",
+   "button:Amount 47x18",
+   "button:Reversal 51x18",
+   "button:Status 38x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18",
+   "a:JNL/000003 80x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P641 journals FINEX": {
+  "state": "page",
+  "controls": [
+   "button:New journal",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Posted",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Voucher",
+   "button:Type",
+   "button:Date",
+   "button:Narration",
+   "button:Kind",
+   "button:Source",
+   "button:Period",
+   "button:Amount",
+   "button:Reversal",
+   "button:Status",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002",
+   "link:JNL/000003",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Posted 67x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Voucher 49x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Narration 56x18",
+   "button:Kind 27x18",
+   "button:Source 41x18",
+   "button:Period 39x18",
+   "button:Amount 47x18",
+   "button:Reversal 51x18",
+   "button:Status 38x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18",
+   "a:JNL/000003 80x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P641 journals CFO": {
+  "state": "page",
+  "controls": [
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Posted",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Voucher",
+   "button:Type",
+   "button:Date",
+   "button:Narration",
+   "button:Kind",
+   "button:Source",
+   "button:Period",
+   "button:Amount",
+   "button:Reversal",
+   "button:Status",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002",
+   "link:JNL/000003",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Posted 67x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Voucher 49x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Narration 56x18",
+   "button:Kind 27x18",
+   "button:Source 41x18",
+   "button:Period 39x18",
+   "button:Amount 47x18",
+   "button:Reversal 51x18",
+   "button:Status 38x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18",
+   "a:JNL/000003 80x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P641 journals DIR": {
+  "state": "page",
+  "controls": [
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Posted",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Voucher",
+   "button:Type",
+   "button:Date",
+   "button:Narration",
+   "button:Kind",
+   "button:Source",
+   "button:Period",
+   "button:Amount",
+   "button:Reversal",
+   "button:Status",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002",
+   "link:JNL/000003",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Draft 56x32",
+   "button:Waiting for approval 146x32",
+   "button:Returned for correction 165x32",
+   "button:Posted 67x32",
+   "button:Rejected 78x32",
+   "button:Cancelled 85x32",
+   "button:Superseded 97x32",
+   "summary:More filters 113x28",
+   "button:Voucher 49x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Narration 56x18",
+   "button:Kind 27x18",
+   "button:Source 41x18",
+   "button:Period 39x18",
+   "button:Amount 47x18",
+   "button:Reversal 51x18",
+   "button:Status 38x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18",
+   "a:JNL/000003 80x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P641 journals QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P641 journal ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Journals",
+   "link:560004 Site overheads",
+   "link:150002 Bank - current account",
+   "button:Print#gl-print"
+  ],
+  "small": [
+   "a:Journals 54x18",
+   "a:560004 Site overheads 147x18",
+   "a:150002 Bank - current account 197x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P641 journal FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Journals",
+   "link:560004 Site overheads",
+   "link:150002 Bank - current account",
+   "button:Reverse#gl-reverse",
+   "button:Print#gl-print"
+  ],
+  "small": [
+   "a:Journals 54x18",
+   "a:560004 Site overheads 147x18",
+   "a:150002 Bank - current account 197x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P641 journal DIR": {
+  "state": "page",
+  "controls": [
+   "link:Journals",
+   "link:560004 Site overheads",
+   "link:150002 Bank - current account",
+   "button:Print#gl-print"
+  ],
+  "small": [
+   "a:Journals 54x18",
+   "a:560004 Site overheads 147x18",
+   "a:150002 Bank - current account 197x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P642 journal-entry FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Journals",
+   "button:Add a line#gl-add-line",
+   "button:Save draft#gl-save",
+   "button:Save and send for approval#gl-save-submit"
+  ],
+  "small": [
+   "a:Journals 54x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P642 journal-entry ACCMGR": {
+  "state": "denied",
+  "errors": []
+ },
+ "P642 journal-entry CFO": {
+  "state": "denied",
+  "errors": []
+ },
+ "P643 ledger ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Trial Balance",
+   "link:Journals",
+   "button:Show#gl-ledger-show",
+   "button:Export CSV#gl-ledger-export",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002"
+  ],
+  "small": [
+   "a:Trial Balance 81x18",
+   "a:Journals 54x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P643 ledger FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Trial Balance",
+   "link:Journals",
+   "button:Show#gl-ledger-show",
+   "button:Export CSV#gl-ledger-export",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002"
+  ],
+  "small": [
+   "a:Trial Balance 81x18",
+   "a:Journals 54x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P643 ledger DIR": {
+  "state": "page",
+  "controls": [
+   "link:Trial Balance",
+   "link:Journals",
+   "button:Show#gl-ledger-show",
+   "button:Export CSV#gl-ledger-export",
+   "link:JV/2026-27/000001",
+   "link:JV/2026-27/000002"
+  ],
+  "small": [
+   "a:Trial Balance 81x18",
+   "a:Journals 54x18",
+   "a:JV/2026-27/000001 132x18",
+   "a:JV/2026-27/000002 132x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P643 ledger QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P644 trial-balance ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Account Ledger",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Show#gl-tb-show",
+   "button:Export CSV#gl-tb-export",
+   "link:Bank - current account",
+   "link:Site overheads"
+  ],
+  "small": [
+   "a:Account Ledger 98x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28",
+   "a:Bank - current account 143x18",
+   "a:Site overheads 93x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P644 trial-balance FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Account Ledger",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Show#gl-tb-show",
+   "button:Export CSV#gl-tb-export",
+   "button:Carry balances to the next year#gl-tb-carry",
+   "link:Bank - current account",
+   "link:Site overheads"
+  ],
+  "small": [
+   "a:Account Ledger 98x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28",
+   "a:Bank - current account 143x18",
+   "a:Site overheads 93x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P644 trial-balance CFO": {
+  "state": "page",
+  "controls": [
+   "link:Account Ledger",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Show#gl-tb-show",
+   "button:Export CSV#gl-tb-export",
+   "link:Bank - current account",
+   "link:Site overheads"
+  ],
+  "small": [
+   "a:Account Ledger 98x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28",
+   "a:Bank - current account 143x18",
+   "a:Site overheads 93x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P644 trial-balance DIR": {
+  "state": "page",
+  "controls": [
+   "link:Account Ledger",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Show#gl-tb-show",
+   "button:Export CSV#gl-tb-export",
+   "link:Bank - current account",
+   "link:Site overheads"
+  ],
+  "small": [
+   "a:Account Ledger 98x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28",
+   "a:Bank - current account 143x18",
+   "a:Site overheads 93x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P644 trial-balance QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P645 recurring-journals ACCMGR": {
+  "state": "page",
+  "controls": [
+   "button:New recurring journal",
+   "button:Active",
+   "button:Paused",
+   "button:Ended",
+   "button:Template",
+   "button:Name",
+   "button:Frequency",
+   "button:Next journal",
+   "button:Amount",
+   "button:Journals made",
+   "button:Status",
+   "link:RJN/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Active 63x32",
+   "button:Paused 70x32",
+   "button:Ended 64x32",
+   "summary:More filters 113x28",
+   "button:Template 56x18",
+   "button:Name 35x18",
+   "button:Frequency 63x18",
+   "button:Next journal 73x18",
+   "button:Amount 47x18",
+   "button:Journals made 88x18",
+   "button:Status 38x18",
+   "a:RJN/000001 81x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P645 recurring-journals FINEX": {
+  "state": "page",
+  "controls": [
+   "button:New recurring journal",
+   "button:Active",
+   "button:Paused",
+   "button:Ended",
+   "button:Template",
+   "button:Name",
+   "button:Frequency",
+   "button:Next journal",
+   "button:Amount",
+   "button:Journals made",
+   "button:Status",
+   "link:RJN/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Active 63x32",
+   "button:Paused 70x32",
+   "button:Ended 64x32",
+   "summary:More filters 113x28",
+   "button:Template 56x18",
+   "button:Name 35x18",
+   "button:Frequency 63x18",
+   "button:Next journal 73x18",
+   "button:Amount 47x18",
+   "button:Journals made 88x18",
+   "button:Status 38x18",
+   "a:RJN/000001 81x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P645 recurring-journals CFO": {
+  "state": "page",
+  "controls": [
+   "button:Active",
+   "button:Paused",
+   "button:Ended",
+   "button:Template",
+   "button:Name",
+   "button:Frequency",
+   "button:Next journal",
+   "button:Amount",
+   "button:Journals made",
+   "button:Status",
+   "link:RJN/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Active 63x32",
+   "button:Paused 70x32",
+   "button:Ended 64x32",
+   "summary:More filters 113x28",
+   "button:Template 56x18",
+   "button:Name 35x18",
+   "button:Frequency 63x18",
+   "button:Next journal 73x18",
+   "button:Amount 47x18",
+   "button:Journals made 88x18",
+   "button:Status 38x18",
+   "a:RJN/000001 81x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P645 recurring-journals DIR": {
+  "state": "page",
+  "controls": [
+   "button:Active",
+   "button:Paused",
+   "button:Ended",
+   "button:Template",
+   "button:Name",
+   "button:Frequency",
+   "button:Next journal",
+   "button:Amount",
+   "button:Journals made",
+   "button:Status",
+   "link:RJN/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "button:Active 63x32",
+   "button:Paused 70x32",
+   "button:Ended 64x32",
+   "summary:More filters 113x28",
+   "button:Template 56x18",
+   "button:Name 35x18",
+   "button:Frequency 63x18",
+   "button:Next journal 73x18",
+   "button:Amount 47x18",
+   "button:Journals made 88x18",
+   "button:Status 38x18",
+   "a:RJN/000001 81x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P645 recurring-journals QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P645 recurring-journal ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Recurring Journals",
+   "button:Change the draft#gl-rc-edit",
+   "button:Pause#gl-rc-pause",
+   "button:End#gl-rc-end"
+  ],
+  "small": [
+   "a:Recurring Journals 118x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P645 recurring-journal DIR": {
+  "state": "page",
+  "controls": [
+   "link:Recurring Journals"
+  ],
+  "small": [
+   "a:Recurring Journals 118x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ }
+}
