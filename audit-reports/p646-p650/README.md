@@ -104,7 +104,7 @@ node --test --test-concurrency=1 tests/pe-p646.test.js tests/posting-p2302.test.
 
 ## Open items and next dependency
 
-- **CLS visual approval pending** for desktop, tablet and phone (see [`result/`](result)).
+- **CLS visual approval recorded on 12 December 2026.** The requester approved the desktop, tablet and phone layouts of all five routes (P646–P650), as shown in [`result/`](result).
 - **Shared with siblings:** the approval panel in `ApPages.jsx` is also used by Debit Notes, which now gets the same comment check. The debit note list export and its prompts were not changed (outside this batch).
 - **No export grant for posting rules, postings or replays.** Part 23.02 defines none, so these lists export for whoever may read them. Postings already did that before this change.
 - **Next:** integration review with P633–P645 on this branch, then P651 onward.
