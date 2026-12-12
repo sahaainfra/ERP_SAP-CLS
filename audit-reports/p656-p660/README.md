@@ -156,7 +156,7 @@ node --test --test-concurrency=1 tests/ar-p656.test.js
 
 ## Sign-off
 
-- **CLS visual approval pending.** It covers the desktop, tablet and phone layouts of all five routes (P656–P660), as shown in [`result/`](result).
+- **CLS visual approval recorded on 12 December 2026.** The requester approved the desktop, tablet and phone layouts of all five routes (P656–P660), as shown in [`result/`](result).
 - **Shared with siblings:**
   - Credit notes and write-offs (opened from a receivable) share `ArPages.jsx` and are covered by the same changes.
   - The imprest replenishment page shares `CashPages.jsx`.
