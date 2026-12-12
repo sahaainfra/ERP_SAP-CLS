@@ -65,3 +65,26 @@ test('obligation done and amendment value ask in the page; a short note or a val
   await page.getByTestId('ctr-am-edit-value').click(); await expect(page.getByTestId('ctr-am-value-ask-value')).toHaveValue('62500000');
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('milestone achieved and policy renewal ask in the page; short evidence or a short reason is named on its field', async ({ browser, request }, info) => {
+  test.setTimeout(120_000);
+  const tag = `m${info.project.name[0]}${Date.now().toString(36).slice(-5)}`; const w = await ctrWorld(request, tag);
+  const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), `/ctr/contracts?id=${w.k1.id}`); const errors = watch(page); noDialogs(page);
+  // the approved contract's two milestones: evidence under three characters is refused on its field and kept; "Not now" returns the focus; evidence marks it achieved
+  await page.getByTestId('ctr-tab-milestones-btn').click(); await expect(page.getByTestId('ctr-ms-row')).toHaveCount(2); await expect(page.getByTestId('ctr-ms-achieve')).toHaveCount(2);
+  await page.getByTestId('ctr-ms-achieve').first().click(); const ask = page.getByTestId('ctr-ms-achieve-ask'); await expect(ask.getByTestId('ctr-ms-achieve-ask-value')).toBeFocused();
+  await ask.getByTestId('ctr-ms-achieve-ask-value').fill('ok'); await ask.getByTestId('ctr-ms-achieve-ask-ok').click();
+  await expect(ask.locator('.field-error')).toHaveText('Say what shows it is achieved (at least 3 characters).'); await expect(ask.getByTestId('ctr-ms-achieve-ask-value')).toHaveValue('ok'); await expect(page.getByTestId('ctr-ms-achieve')).toHaveCount(2);
+  await noOverflow(page); await loadAxe(page); expect(await axeScan(ask)).toEqual([]); await shot(page, 'milestone-short', info);
+  await ask.getByRole('button', { name: 'Not now' }).click(); await expect(ask).toHaveCount(0); await expect(page.getByTestId('ctr-ms-achieve').first()).toBeFocused();
+  await page.getByTestId('ctr-ms-achieve').first().click(); await page.getByTestId('ctr-ms-achieve-ask-value').fill('Engineer joint measurement JM/14/03 signed'); await page.getByTestId('ctr-ms-achieve-ask-ok').click();
+  await expect(page.getByTestId('ctr-ms-achieve')).toHaveCount(1); await expect(page.getByTestId('ctr-ms-achieve-ask')).toHaveCount(0);
+  // the approved CAR policy: a short reason is refused on its field; a reason opens the renewal as a new draft policy
+  await page.goto(`/ctr/insurances?id=${w.car.id}`); await expect(page.getByTestId('ctr-ins-object')).toBeVisible();
+  await page.getByTestId('ctr-ins-renew').click(); const r = page.getByTestId('ctr-ins-renew-ask'); await expect(r.getByTestId('ctr-ins-renew-ask-value')).toBeFocused();
+  await r.getByTestId('ctr-ins-renew-ask-value').fill('due'); await r.getByTestId('ctr-ins-renew-ask-ok').click(); await expect(r.locator('.field-error')).toHaveText('Say why (at least 5 characters).');
+  await noOverflow(page); await shot(page, 'renew-short', info);
+  await r.getByTestId('ctr-ins-renew-ask-value').fill('Policy expires before completion'); await r.getByTestId('ctr-ins-renew-ask-ok').click();
+  await expect(page).not.toHaveURL(new RegExp(`[?&]id=${w.car.id}(&|$)`)); await expect(page.getByTestId('ctr-ins-object')).toHaveAttribute('data-status', 'DRAFT');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
