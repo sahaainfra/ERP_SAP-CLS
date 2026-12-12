@@ -13,16 +13,16 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
 | Migrated | 465 |
-| Migrated (partly) | 218 |
-| Exception | 73 |
+| Migrated (partly) | 219 |
+| Exception | 72 |
 
 | Pattern | Pages |
 |---|---|
-| List report | 237 |
+| List report | 238 |
 | Object page | 2 |
 | Form | 349 |
 | Overview page | 49 |
-| Report | 119 |
+| Report | 118 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -280,8 +280,8 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/finance/recurring-journals` | Recurring Journals | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/posting-rules` | Posting Rules | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/failed-postings` | Failed Postings | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/finance/posting-replay` | Replay Events | fin | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/finance/reconciliation` | Sub-ledger vs GL | fin | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/finance/posting-replay` | Replay Events | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
+| `/finance/reconciliation` | Sub-ledger vs GL | fin | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/ap-bills` | AP Bills | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/debit-notes` | Debit Notes | fin | List report | PageHeader, ListReport, KpiRow, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/payables` | Vendor Ledger & Payables Reports | fin | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
@@ -294,7 +294,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/finance/imprest` | Site Imprest & Petty Cash | fin | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/cash-position` | Daily Cash & Bank Position | fin | Form | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/e-invoices` | e-Invoice & e-Way Bill Register | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/finance/e-way-bills` | e-Way Bills | fin | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/finance/e-way-bills` | e-Way Bills | fin | List report | PageHeader, ListReport, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/gst-settings` | GST Settings | fin | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/gst-reconciliation` | GSTR-2B Reconciliation & ITC Review | fin | Form | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/gst-returns` | GST & TDS Returns, Compliance Calendar | fin | Form | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
