@@ -12,8 +12,8 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | Registered | 756 |
 | With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
-| Migrated | 465 |
-| Migrated (partly) | 219 |
+| Migrated | 464 |
+| Migrated (partly) | 220 |
 | Exception | 72 |
 
 | Pattern | Pages |
@@ -567,7 +567,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/payroll/wage-runs` | Wage Run | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/payroll/wage-register` | Wage Register & Muster Roll | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/payroll/contractor-wages` | Contractor Wage Verification | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/compliance` | Statutory Calendar & Filings | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/compliance` | Statutory Calendar & Filings | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/payroll/registers` | Labour Registers, Form 16 & Bonus / Gratuity | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/payroll/posting` | Post Payroll & Create Payment | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/payroll/fnf` | Full & Final Settlement | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
