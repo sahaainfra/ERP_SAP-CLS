@@ -492,7 +492,7 @@ export default {
   "sd.FREE_ISSUE_EXCESS": "निःशुल्क सामग्री की अधिकता",
   "sd.CHARGEABLE_MATERIAL": "शुल्क पर दी सामग्री",
   "sd.FORMWORK_DAMAGE": "शटरिंग क्षति और हानि",
-  "sd.NCR_BACKCHARGE": "एनसीआर बैक-चार्ज",
+  "sd.NCR_BACKCHARGE": "NCR बैक-चार्ज",
   "sd.SAFETY_PENALTY": "सुरक्षा जुर्माना",
   "sd.CAMP_MESS": "कैंप और मेस",
   "sd.TDS": "टीडीएस",
