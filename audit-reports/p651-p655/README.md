@@ -131,7 +131,7 @@ node --test --test-concurrency=1 tests/pm-p651.test.js
 
 ## Sign-off
 
-- **CLS visual approval pending.** It covers the desktop, tablet and phone layouts of all five routes (P651–P655), as shown in [`result/`](result).
+- **CLS visual approval recorded on 12 December 2026.** The requester approved the desktop, tablet and phone layouts of all five routes (P651–P655), as shown in [`result/`](result).
 - **Shared with siblings:**
   - AP bills (P650) shares `guardOf`, `Decide` and the payables service in `ApPages.jsx`, and its list and form were not changed.
   - The run's payments tab, the payment page and the cheque register share `PaymentPages.jsx` with the three payment routes, and are covered by the same probe.
