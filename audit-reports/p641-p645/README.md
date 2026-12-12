@@ -98,7 +98,7 @@ node --test --test-concurrency=1 tests/gl-p641.test.js tests/gl-p2301.test.js
 
 ## Open items and next dependency
 
-- **Visual approval pending.** No approved page-and-device pair exists for these routes. The result screenshots are ready for CLS review.
+- **CLS visual approval recorded on 12 December 2026.** The requester approved the desktop, tablet and phone layouts of all five routes (P641–P645), as shown in [`result/`](result).
 - **Save bar on phones.** The manual journal's save bar stays pinned to the bottom. That is the platform's form action bar, which already sits above the phone dock and reserves scroll space so a focused field is not hidden. It was kept as it is.
 - **Table captions on phones.** The caption of a stacked table is narrow on phones. This comes from the global phone table style and was left for the platform owner.
 - **Next:** integration review with P633–P640 (the parent work on this branch), then P646 onward.
