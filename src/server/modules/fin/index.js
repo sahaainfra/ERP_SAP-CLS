@@ -153,15 +153,17 @@ export const fin = {
         runtime?.bus?.subscribe('exp.claim.passed', (e) => { ap.consumers.onClaim(e); }, { consumer: 'fin.ap_claim' });
         // P650: the AP bills export every row the list selects, behind the payables flag like the page
         listExports.register('fin.ap_bills', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2303')) throw notFound('Accounts payable is not enabled for your company yet (feature flag ff.fin.p2303 is OFF).'); return ap.bills.exportSource(actor, req); }, hidden: () => [] });
-        listExports.register('fin.debit_notes', { source: (actor, req) => { base.need(actor, 'fin.debit_note.export', 'export debit notes'); return ap.notes.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+        // P651: the debit notes export every row the list selects, behind the payables flag like the page
+        listExports.register('fin.debit_notes', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2303')) throw notFound('Accounts payable is not enabled for your company yet (feature flag ff.fin.p2303 is OFF).'); return ap.notes.exportSource(actor, req); }, hidden: () => [] });
         router.use(apRoutes(ap, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         if (mountSql.get(db, 'sqlite_master.select6')) {
           const pm = createPaymentService({ db, base, gl, ap, vaultKey: appConfig.vaultKey }); paymentServices.set(db, pm);
           // FR-03: accounts payable settles the bill from the payment's event (and opens it again when the bank returns it)
           runtime?.bus?.subscribe('fin.payment.released', (e) => { ap.consumers.onPaymentReleased(e); }, { consumer: 'fin.ap_payment' });
           runtime?.bus?.subscribe('fin.payment.failed', (e) => { ap.consumers.onPaymentFailed(e); }, { consumer: 'fin.ap_payment_failed' });
-          listExports.register('fin.payment_proposals', { source: (actor, req) => { base.need(actor, 'fin.proposal.export', 'export payment proposals'); return pm.proposals.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-          listExports.register('fin.payments', { source: (actor, req) => { base.need(actor, 'fin.payment.export', 'export payments'); return pm.payments.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+          // P653/P654: the proposals and payments export every row the list selects, behind the payments flag like the pages
+          listExports.register('fin.payment_proposals', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2304')) throw notFound('Payments are not enabled for your company yet (feature flag ff.fin.p2304 is OFF).'); return pm.proposals.exportSource(actor, req); }, hidden: () => [] });
+          listExports.register('fin.payments', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2304')) throw notFound('Payments are not enabled for your company yet (feature flag ff.fin.p2304 is OFF).'); return pm.payments.exportSource(actor, req); }, hidden: () => [] });
           router.use(paymentRoutes(pm, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
         if (mountSql.get(db, 'sqlite_master.select7')) {
@@ -170,8 +172,8 @@ export const fin = {
           runtime?.bus?.subscribe('bill.invoice.issued', (e) => { ar.consumers.onTaxInvoice(e); }, { consumer: 'fin.ar_invoice' });
           runtime?.jobs?.register('fin.ar_daily', (jctx) => { let n = 0; for (const c of mountSql.all(db, 'org_companies.select')) if (flags.isOn({ companyId: c.id, user: 'system', roles: [] }, 'ff.fin.p2305')) n += ar.followups.escalate(c.id); jctx.log(`${n} broken promise(s) escalated`); return { escalated: n }; });
           runtime?.scheduler?.define({ code: 'fin.ar_daily_morning', cron: '50 2 * * *', jobType: 'fin.ar_daily', description: 'Every morning 08:20 India time: payment promises not kept are escalated to the accounts manager' });
-          listExports.register('fin.ar_invoices', { source: (actor, req) => { base.need(actor, 'fin.invoice.export', 'export receivables'); return ar.invoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-          listExports.register('fin.ar_receipts', { source: (actor, req) => { base.need(actor, 'fin.receipt.export', 'export receipts'); return ar.receipts.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+          listExports.register('fin.ar_invoices', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2305')) throw notFound('Receivables are not enabled for your company yet (feature flag ff.fin.p2305 is OFF).'); return ar.invoices.exportSource(actor, req); }, hidden: () => [] });
+          listExports.register('fin.ar_receipts', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2305')) throw notFound('Receivables are not enabled for your company yet (feature flag ff.fin.p2305 is OFF).'); return ar.receipts.exportSource(actor, req); }, hidden: () => [] });
           router.use(arRoutes(ar, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         }
         if (mountSql.get(db, 'sqlite_master.select8')) {

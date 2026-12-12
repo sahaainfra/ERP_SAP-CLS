@@ -9,6 +9,7 @@ import { todayIST } from '../../../shared/dates.js';
 import { billOf } from '../bill/index.js';
 import { nowIso, rid } from '../proc/base.js';
 import { tasksOf } from '../../platform/tasks/index.js';
+import { registerExport } from '../rmc/register-export.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 
@@ -45,6 +46,8 @@ for (const [key, dataType, def, description] of [
 export const arList = defineList({
   code: 'fin.ar_invoices', label: 'Receivables', permission: 'fin.invoice.view',
   from: 'ar_invoices x JOIN mdm_partners p ON p.id = x.partner_id', where: 'x.deleted_at IS NULL',
+  // P656: the search box finds a receivable by its number, its client or the client's invoice number
+  searchable: ['x.doc_no', 'p.legal_name', 'x.invoice_no'],
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Receivable' }, client: { sql: 'p.legal_name', type: 'text', label: 'Client' }, invoiceNo: { sql: "COALESCE(x.invoice_no, '')", type: 'text', label: 'Invoice' },
     source: { sql: 'x.inv_source', type: 'enum', label: 'From', options: [['TAX_INVOICE', 'Tax invoice (22.04)'], ['OTHER_INCOME', 'Other income']] }, invoiceDate: { sql: 'x.invoice_date', type: 'date', label: 'Date' }, dueDate: { sql: 'x.due_date', type: 'date', label: 'Due' },
@@ -56,6 +59,8 @@ export const arList = defineList({
 export const receiptList = defineList({
   code: 'fin.ar_receipts', label: 'Receipts', permission: 'fin.receipt.view',
   from: 'ar_receipts x JOIN mdm_partners p ON p.id = x.partner_id', where: 'x.deleted_at IS NULL',
+  // P656: the search box finds a receipt by its number, its client or the UTR / cheque number
+  searchable: ['x.doc_no', 'p.legal_name', 'x.reference'],
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Receipt' }, client: { sql: 'p.legal_name', type: 'text', label: 'Client' }, date: { sql: 'x.receipt_date', type: 'date', label: 'Date' }, reference: { sql: "COALESCE(x.reference, '')", type: 'text', label: 'UTR / cheque' },
     amount: { sql: '(x.amount_paise / 100.0)', type: 'money', label: 'Received' }, deductions: { sql: '((x.tds_paise + x.gst_tds_paise + x.retention_paise + x.other_ded_paise) / 100.0)', type: 'money', label: 'Deducted by the client' },
@@ -208,7 +213,9 @@ export function createArService({ db, base, gl, flags }) {
     decide(instance, actor, outcome, comment) { return invFlow.decide(instance, actor, outcome, comment); },
     /** The open receivables of a client, oldest first (the receipt's allocation). */
     open(actor, { partnerId }) { need(actor, 'fin.receipt.create', 'enter receipts'); return db.prepare("SELECT * FROM ar_invoices WHERE company_id = ? AND partner_id = ? AND status = 'APPROVED' AND deleted_at IS NULL AND amount_paise - received_paise - credited_paise - written_off_paise > 0 ORDER BY due_date, id").all(actor.companyId, Number(partnerId)).map((r) => invView(actor, r)); },
-    exportCsv(actor, query = {}) { need(actor, 'fin.invoice.export', 'export receivables'); const l = invoices.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'ar_invoices', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `receivables-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Receivable', 'Client', 'Invoice', 'Date', 'Due', 'Amount', 'Received', 'Credited', 'Written off', 'Balance', 'Days overdue', 'Status'], l.data.map((x) => [x.docNo, x.client, x.invoiceNo ?? '', x.invoiceDate, x.dueDate, x.amount, x.received, x.credited, x.writtenOff, x.balance, x.daysOverdue, x.statusLabel]))}`, 'utf8') }; },
+    // P656: the export is the whole filtered list in the person's scope (it stopped at 100 rows), and says how many rows it holds
+    exportSource(actor, req) { need(actor, 'fin.invoice.view', 'see receivables'); need(actor, 'fin.invoice.export', 'export receivables'); return registerExport(db, arList, req, 'fin.invoice.export', { select: 'x.*', scopeSql: scope(actor, 'fin.invoice.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => invView(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: invoices.exportSource(actor, parseListRequest(arList, query, { extra: ['format'] })).rows() }; audit(actor, 'ar_invoices', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `receivables-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Receivable', 'Client', 'Invoice', 'Date', 'Due', 'Amount', 'Received', 'Credited', 'Written off', 'Balance', 'Days overdue', 'Status'], l.data.map((x) => [x.docNo, x.client, x.invoiceNo ?? '', x.invoiceDate, x.dueDate, x.amount, x.received, x.credited, x.writtenOff, x.balance, x.daysOverdue, x.statusLabel]))}`, 'utf8') }; },
     print(actor, id) { const r = invRow(actor, id, 'fin.invoice.print'); const v = invView(actor, r, true); audit(actor, 'ar_invoices', r.id, 'print', actor.companyId); const rows = [['Client', v.client], ['Invoice', `${v.invoiceNo ?? v.docNo} of ${v.invoiceDate}`], ['Due', v.dueDate], ['Amount', money(paise(v.amount))], ['Received (with deductions)', money(paise(v.received))], ['Credit notes', money(paise(v.credited))], ['Written off', money(paise(v.writtenOff))], ['Balance', money(paise(v.balance))], ...(v.interest ? [['Interest on delay', `${money(paise(v.interest))} at ${v.interestPct}% a year`]] : [])].map(([k, x]) => ({ k, v: String(x ?? '') })); return { buffer: toPdf({ columns: [{ key: 'k', label: 'Item', type: 'text' }, { key: 'v', label: 'Value', type: 'text' }], rows, footer: [`${v.docNo} · ${v.statusLabel}`], title: `Receivable ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf` }; },
     /** FR-05: the dunning letter of an overdue invoice. */
     dunning(actor, id) {
@@ -342,7 +349,8 @@ export function createArService({ db, base, gl, flags }) {
     },
     /** FR-03: the TDS of a receipt marked as found in Form 26AS (the reconciliation itself is 23.08). */
     tdsMatched(actor, id, { matched }) { const r = recRow(actor, id); need(actor, 'fin.receipt.approve', 'mark TDS as matched'); if (r.status !== 'APPROVED' || !r.tds_paise) throw unprocessable('Only a posted receipt with TDS is matched.'); db.prepare('UPDATE ar_receipts SET tds_matched_26as = ?, updated_by = ?, updated_at = ?, version = version + 1 WHERE id = ?').run(matched ? 1 : 0, actor.user, nowIso(), r.id); audit(actor, 'ar_receipts', r.id, matched ? 'tds_matched' : 'tds_unmatched', r.company_id); return receipts.get(actor, r.id); },
-    exportCsv(actor, query = {}) { need(actor, 'fin.receipt.export', 'export receipts'); const l = receipts.list(actor, { ...query, page: 1, pageSize: 100 }); audit(actor, 'ar_receipts', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `receipts-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Receipt', 'Client', 'Date', 'UTR / cheque', 'Received', 'TDS', 'GST-TDS', 'Retention', 'Other', 'On account', 'Status'], l.data.map((x) => [x.docNo, x.client, x.date, x.reference ?? '', x.amount, x.tds, x.gstTds, x.retention, x.otherDeductions, x.unallocated, x.statusLabel]))}`, 'utf8') }; },
+    exportSource(actor, req) { need(actor, 'fin.receipt.view', 'see receipts'); need(actor, 'fin.receipt.export', 'export receipts'); return registerExport(db, receiptList, req, 'fin.receipt.export', { select: 'x.*', scopeSql: scope(actor, 'fin.receipt.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => recView(actor, r) }); },
+    exportCsv(actor, query = {}) { const l = { data: receipts.exportSource(actor, parseListRequest(receiptList, query, { extra: ['format'] })).rows() }; audit(actor, 'ar_receipts', 0, 'export', actor.companyId, { reason: `${l.data.length} row(s)` }); return { contentType: 'text/csv; charset=utf-8', fileName: `receipts-${todayIST()}.csv`, rows: l.data.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Receipt', 'Client', 'Date', 'UTR / cheque', 'Received', 'TDS', 'GST-TDS', 'Retention', 'Other', 'On account', 'Status'], l.data.map((x) => [x.docNo, x.client, x.date, x.reference ?? '', x.amount, x.tds, x.gstTds, x.retention, x.otherDeductions, x.unallocated, x.statusLabel]))}`, 'utf8') }; },
   };
 
   // ---- FR-04: credit notes (accounts manager; CFO above ₹5 lakh) ----

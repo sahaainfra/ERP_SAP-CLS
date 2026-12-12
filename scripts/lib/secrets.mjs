@@ -31,7 +31,8 @@ export function scanText(text) {
 
 /** Tracked and untracked-but-not-ignored files, so a secret is caught before it is committed. */
 export function candidateFiles(root) {
-  const out = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { cwd: root, encoding: 'utf8' });
+  // the listing of the repository passed 1 MB (the default buffer of execFileSync, which then fails with ENOBUFS); 64 MB leaves room to grow
+  const out = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return out.split('\0').filter((f) => f && !SKIP_FILES.has(f) && !SKIP_EXT.test(f));
 }
 

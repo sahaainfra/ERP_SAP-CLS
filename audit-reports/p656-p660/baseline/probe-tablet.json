@@ -1,0 +1,896 @@
+{
+ "P656 receivables ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Receivable",
+   "button:Client",
+   "button:Invoice",
+   "button:From",
+   "button:Date",
+   "button:Due",
+   "button:Amount",
+   "button:Balance",
+   "button:Days overdue",
+   "button:Status",
+   "link:AR/ARTAI4L/1",
+   "link:AR/ARTAI4L/2",
+   "link:AR/ARTAI4L/3",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18",
+   "button:Receivable 65x18",
+   "button:Client 35x18",
+   "button:Invoice 44x18",
+   "button:From 31x18",
+   "button:Date 28x18",
+   "button:Due 24x18",
+   "button:Amount 47x18",
+   "button:Balance 48x18",
+   "button:Days overdue 80x18",
+   "button:Status 38x18",
+   "a:AR/ARTAI4L/1 91x18",
+   "a:AR/ARTAI4L/2 91x18",
+   "a:AR/ARTAI4L/3 91x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivables CFO": {
+  "state": "page",
+  "controls": [
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Receivable",
+   "button:Client",
+   "button:Invoice",
+   "button:From",
+   "button:Date",
+   "button:Due",
+   "button:Amount",
+   "button:Balance",
+   "button:Days overdue",
+   "button:Status",
+   "link:AR/ARTAI4L/1",
+   "link:AR/ARTAI4L/2",
+   "link:AR/ARTAI4L/3",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18",
+   "button:Receivable 65x18",
+   "button:Client 35x18",
+   "button:Invoice 44x18",
+   "button:From 31x18",
+   "button:Date 28x18",
+   "button:Due 24x18",
+   "button:Amount 47x18",
+   "button:Balance 48x18",
+   "button:Days overdue 80x18",
+   "button:Status 38x18",
+   "a:AR/ARTAI4L/1 91x18",
+   "a:AR/ARTAI4L/2 91x18",
+   "a:AR/ARTAI4L/3 91x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivables FINEX": {
+  "state": "page",
+  "controls": [
+   "button:New receipt#ar-new-receipt",
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing",
+   "button:Other income",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Receivable",
+   "button:Client",
+   "button:Invoice",
+   "button:From",
+   "button:Date",
+   "button:Due",
+   "button:Amount",
+   "button:Balance",
+   "button:Days overdue",
+   "button:Status",
+   "link:AR/ARTAI4L/1",
+   "link:AR/ARTAI4L/2",
+   "link:AR/ARTAI4L/3",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18",
+   "button:Receivable 65x18",
+   "button:Client 35x18",
+   "button:Invoice 44x18",
+   "button:From 31x18",
+   "button:Date 28x18",
+   "button:Due 24x18",
+   "button:Amount 47x18",
+   "button:Balance 48x18",
+   "button:Days overdue 80x18",
+   "button:Status 38x18",
+   "a:AR/ARTAI4L/1 91x18",
+   "a:AR/ARTAI4L/2 91x18",
+   "a:AR/ARTAI4L/3 91x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivables DIR": {
+  "state": "page",
+  "controls": [
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Receivable",
+   "button:Client",
+   "button:Invoice",
+   "button:From",
+   "button:Date",
+   "button:Due",
+   "button:Amount",
+   "button:Balance",
+   "button:Days overdue",
+   "button:Status",
+   "link:AR/ARTAI4L/1",
+   "link:AR/ARTAI4L/2",
+   "link:AR/ARTAI4L/3",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18",
+   "button:Receivable 65x18",
+   "button:Client 35x18",
+   "button:Invoice 44x18",
+   "button:From 31x18",
+   "button:Date 28x18",
+   "button:Due 24x18",
+   "button:Amount 47x18",
+   "button:Balance 48x18",
+   "button:Days overdue 80x18",
+   "button:Status 38x18",
+   "a:AR/ARTAI4L/1 91x18",
+   "a:AR/ARTAI4L/2 91x18",
+   "a:AR/ARTAI4L/3 91x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivables PM": {
+  "state": "page",
+  "controls": [
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing",
+   "button:Draft",
+   "button:Waiting for approval",
+   "button:Returned for correction",
+   "button:Approved",
+   "button:Rejected",
+   "button:Cancelled",
+   "button:Superseded",
+   "button:Receivable",
+   "button:Client",
+   "button:Invoice",
+   "button:From",
+   "button:Date",
+   "button:Due",
+   "button:Amount",
+   "button:Balance",
+   "button:Days overdue",
+   "button:Status",
+   "link:AR/ARTAI4L/1",
+   "link:AR/ARTAI4L/2",
+   "link:AR/ARTAI4L/3",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18",
+   "button:Receivable 65x18",
+   "button:Client 35x18",
+   "button:Invoice 44x18",
+   "button:From 31x18",
+   "button:Date 28x18",
+   "button:Due 24x18",
+   "button:Amount 47x18",
+   "button:Balance 48x18",
+   "button:Days overdue 80x18",
+   "button:Status 38x18",
+   "a:AR/ARTAI4L/1 91x18",
+   "a:AR/ARTAI4L/2 91x18",
+   "a:AR/ARTAI4L/3 91x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivables QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P656 receipts ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing",
+   "button:Draft",
+   "button:Posted",
+   "button:Cancelled",
+   "button:Receipt",
+   "button:Client",
+   "button:Date",
+   "button:UTR / cheque",
+   "button:Received",
+   "button:Deducted by the client",
+   "button:On account",
+   "button:Status",
+   "link:RCPT/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18",
+   "button:Receipt 45x18",
+   "button:Client 35x18",
+   "button:Date 28x18",
+   "button:UTR / cheque 80x18",
+   "button:Received 54x18",
+   "button:Deducted by the client 134x18",
+   "button:On account 67x18",
+   "button:Status 38x18",
+   "a:RCPT/000001 89x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivable FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:New receipt",
+   "button:Payment reminder letter#ar-dunning",
+   "button:Print",
+   "button:Save the follow-up#ar-fu-save",
+   "button:Save draft",
+   "button:Send for approval"
+  ],
+  "small": [
+   "a:Receivables 75x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivable ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Payment reminder letter#ar-dunning",
+   "button:Print",
+   "button:Save the follow-up#ar-fu-save"
+  ],
+  "small": [
+   "a:Receivables 75x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivable CFO": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Payment reminder letter#ar-dunning",
+   "button:Print"
+  ],
+  "small": [
+   "a:Receivables 75x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receipt FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Receipts",
+   "link:Open",
+   "link:36/ARTAI4L/00011"
+  ],
+  "small": [
+   "a:Receipts 54x18",
+   "a:Open 34x18",
+   "a:36/ARTAI4L/00011 124x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receipt ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Receipts",
+   "link:Open",
+   "button:TDS found in Form 26AS",
+   "button:Cancel",
+   "link:36/ARTAI4L/00011"
+  ],
+  "small": [
+   "a:Receipts 54x18",
+   "a:Open 34x18",
+   "a:36/ARTAI4L/00011 124x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receipt-new FINEX": {
+  "state": "page",
+  "controls": [
+   "button:Save draft#ar-save",
+   "button:Post#ar-post"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receipt-new CFO": {
+  "state": "page",
+  "controls": [
+   "button:Save draft#ar-save",
+   "button:Post#ar-post"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 income-new FINEX": {
+  "state": "page",
+  "controls": [
+   "button:Save draft",
+   "button:Save and send for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 income-new CFO": {
+  "state": "page",
+  "controls": [
+   "button:Save draft",
+   "button:Save and send for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P656 receivables-ageing ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Collections Follow-up",
+   "button:Receivables#ar-tab-invoices",
+   "button:Receipts#ar-tab-receipts",
+   "button:Credit notes#ar-tab-notes",
+   "button:Ageing & DSO#ar-tab-ageing"
+  ],
+  "small": [
+   "a:Collections Follow-up 136x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds",
+   "link:36/ARTAI4L/00011",
+   "button:Log a follow-up#ar-follow-1",
+   "link:36/ARTAI4L/00012",
+   "button:Log a follow-up#ar-follow-2"
+  ],
+  "small": [
+   "a:Receivables 75x18",
+   "a:36/ARTAI4L/00011 127x20",
+   "a:36/ARTAI4L/00012 127x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections CFO": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds",
+   "link:36/ARTAI4L/00011",
+   "button:Log a follow-up#ar-follow-1",
+   "link:36/ARTAI4L/00012",
+   "button:Log a follow-up#ar-follow-2"
+  ],
+  "small": [
+   "a:Receivables 75x18",
+   "a:36/ARTAI4L/00011 127x20",
+   "a:36/ARTAI4L/00012 127x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds",
+   "link:36/ARTAI4L/00011",
+   "button:Log a follow-up#ar-follow-1",
+   "link:36/ARTAI4L/00012",
+   "button:Log a follow-up#ar-follow-2"
+  ],
+  "small": [
+   "a:Receivables 75x18",
+   "a:36/ARTAI4L/00011 127x20",
+   "a:36/ARTAI4L/00012 127x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections PM": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds",
+   "link:36/ARTAI4L/00011",
+   "button:Log a follow-up#ar-follow-1",
+   "link:36/ARTAI4L/00012",
+   "button:Log a follow-up#ar-follow-2"
+  ],
+  "small": [
+   "a:Receivables 75x18",
+   "a:36/ARTAI4L/00011 127x20",
+   "a:36/ARTAI4L/00012 127x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P657 collections-statement ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds"
+  ],
+  "small": [
+   "a:Receivables 75x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections-tds ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds",
+   "link:RCPT/000001"
+  ],
+  "small": [
+   "a:Receivables 75x18",
+   "a:RCPT/000001 89x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P657 collections-tds PM": {
+  "state": "page",
+  "controls": [
+   "link:Receivables",
+   "button:Follow-up#arc-tab-work",
+   "button:Client statement#arc-tab-statement",
+   "button:Ageing & DSO#arc-tab-ageing",
+   "button:TDS by clients#arc-tab-tds"
+  ],
+  "small": [
+   "a:Receivables 75x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P658 bank-reconciliation FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Daily Cash & Bank Position",
+   "button:1 · Import#cb-step-import",
+   "button:2 · Match#cb-step-match",
+   "button:3 · Reconciliation statement#cb-step-brs",
+   "button:Import#cb-import-go"
+  ],
+  "small": [
+   "a:Daily Cash & Bank Position 167x18",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P658 bank-reconciliation ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Daily Cash & Bank Position",
+   "button:1 · Import#cb-step-import",
+   "button:2 · Match#cb-step-match",
+   "button:3 · Reconciliation statement#cb-step-brs",
+   "button:Import#cb-import-go"
+  ],
+  "small": [
+   "a:Daily Cash & Bank Position 167x18",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P658 bank-reconciliation CFO": {
+  "state": "page",
+  "controls": [
+   "link:Daily Cash & Bank Position",
+   "button:1 · Import#cb-step-import",
+   "button:2 · Match#cb-step-match",
+   "button:3 · Reconciliation statement#cb-step-brs",
+   "button:Import#cb-import-go"
+  ],
+  "small": [
+   "a:Daily Cash & Bank Position 167x18",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P658 bank-reconciliation QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P658 bank-match ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Daily Cash & Bank Position",
+   "button:1 · Import#cb-step-import",
+   "button:2 · Match#cb-step-match",
+   "button:3 · Reconciliation statement#cb-step-brs",
+   "button:Settle this line#cb-open-3"
+  ],
+  "small": [
+   "a:Daily Cash & Bank Position 167x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P658 bank-brs ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Daily Cash & Bank Position",
+   "button:1 · Import#cb-step-import",
+   "button:2 · Match#cb-step-match",
+   "button:3 · Reconciliation statement#cb-step-brs",
+   "button:Sign off#cb-sign"
+  ],
+  "small": [
+   "a:Daily Cash & Bank Position 167x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest SACC": {
+  "state": "page",
+  "controls": [
+   "button:New voucher#cb-tab-voucher",
+   "button:Vouchers#cb-tab-vouchers",
+   "button:Replenishments#cb-tab-repl",
+   "button:Cash count#cb-tab-count",
+   "button:Materials",
+   "button:Transport",
+   "button:Food",
+   "button:Repairs",
+   "button:Site expense",
+   "button:Travel",
+   "button:Courier",
+   "button:Other",
+   "button:Save and send#cb-v-save"
+  ],
+  "small": [
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest ACCMGR": {
+  "state": "page",
+  "controls": [
+   "button:New voucher#cb-tab-voucher",
+   "button:Vouchers#cb-tab-vouchers",
+   "button:Replenishments#cb-tab-repl",
+   "button:Cash count#cb-tab-count",
+   "button:Materials",
+   "button:Transport",
+   "button:Food",
+   "button:Repairs",
+   "button:Site expense",
+   "button:Travel",
+   "button:Courier",
+   "button:Other",
+   "button:Save and send#cb-v-save"
+  ],
+  "small": [
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest CFO": {
+  "state": "page",
+  "controls": [
+   "button:New voucher#cb-tab-voucher",
+   "button:Vouchers#cb-tab-vouchers",
+   "button:Replenishments#cb-tab-repl",
+   "button:Cash count#cb-tab-count"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest FINEX": {
+  "state": "page",
+  "controls": [
+   "button:New voucher#cb-tab-voucher",
+   "button:Vouchers#cb-tab-vouchers",
+   "button:Replenishments#cb-tab-repl",
+   "button:Cash count#cb-tab-count"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P659 imprest-vouchers SACC": {
+  "state": "page",
+  "controls": [
+   "button:New voucher#cb-tab-voucher",
+   "button:Vouchers#cb-tab-vouchers",
+   "button:Replenishments#cb-tab-repl",
+   "button:Cash count#cb-tab-count",
+   "link:IV/000001"
+  ],
+  "small": [
+   "a:IV/000001 71x24"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest-voucher SACC": {
+  "state": "page",
+  "controls": [
+   "link:Site Imprest & Petty Cash"
+  ],
+  "small": [
+   "a:Site Imprest & Petty Cash 161x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest-voucher ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Site Imprest & Petty Cash"
+  ],
+  "small": [
+   "a:Site Imprest & Petty Cash 161x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P659 imprest-count ACCMGR": {
+  "state": "page",
+  "controls": [
+   "button:New voucher#cb-tab-voucher",
+   "button:Vouchers#cb-tab-vouchers",
+   "button:Replenishments#cb-tab-repl",
+   "button:Cash count#cb-tab-count",
+   "button:Save the count"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P660 cash-position ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Bank Reconciliation",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:CT/000001"
+  ],
+  "small": [
+   "a:Bank Reconciliation 124x18",
+   "a:CT/000001 71x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P660 cash-position CFO": {
+  "state": "page",
+  "controls": [
+   "link:Bank Reconciliation",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:CT/000001"
+  ],
+  "small": [
+   "a:Bank Reconciliation 124x18",
+   "a:CT/000001 71x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P660 cash-position FINEX": {
+  "state": "page",
+  "controls": [
+   "button:New contra entry",
+   "link:Bank Reconciliation",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:CT/000001"
+  ],
+  "small": [
+   "a:Bank Reconciliation 124x18",
+   "a:CT/000001 71x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P660 cash-position QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P660 contra ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Daily Cash & Bank Position"
+  ],
+  "small": [
+   "a:Daily Cash & Bank Position 167x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P660 contra-new FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Bank Reconciliation",
+   "button:Save and send for approval",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:CT/000001"
+  ],
+  "small": [
+   "a:Bank Reconciliation 124x18",
+   "a:CT/000001 71x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ }
+}
