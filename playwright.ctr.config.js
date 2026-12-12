@@ -3,7 +3,7 @@ import base from './playwright.config.js';
 // The contract, subcontract, PVC and LD routes P594–P612 and the measurement book P613–P615 at desktop, tablet and phone. Set PW_EXE to use an installed Chromium.
 export default {
   ...base,
-  testMatch: ['ctr-registers.spec.js', 'ctr-route-access.spec.js', 'ctr-contracts.spec.js', 'ctr-securities.spec.js', 'ctr-claims.spec.js', 'ctr-workorders.spec.js', 'ctr-subcontractors.spec.js', 'ctr-variations.spec.js', 'ctr-registers-p600.spec.js', 'ctr-docbar.spec.js', 'ctr-pvc.spec.js', 'ctr-pvc-p610.spec.js', 'bill-mb.spec.js', 'bill-mb-p613.spec.js', 'bill-qty-p616.spec.js', 'bill-cert-p621.spec.js'],
+  testMatch: ['ctr-registers.spec.js', 'ctr-route-access.spec.js', 'ctr-contracts.spec.js', 'ctr-securities.spec.js', 'ctr-claims.spec.js', 'ctr-workorders.spec.js', 'ctr-subcontractors.spec.js', 'ctr-variations.spec.js', 'ctr-registers-p600.spec.js', 'ctr-docbar.spec.js', 'ctr-pvc.spec.js', 'ctr-pvc-p610.spec.js', 'bill-mb.spec.js', 'bill-mb-p613.spec.js', 'bill-qty-p616.spec.js', 'bill-cert-p621.spec.js', 'bill-sub-p626.spec.js'],
   use: process.env.PW_EXE ? {
     ...base.use,
     channel: undefined,

@@ -170,3 +170,32 @@ export async function certWorld(request, tag) {
   const ti = await as('qs', 'QS', 'post', '/bill/tax-invoices', { certificationId: ce.id, billId: null, gstinFrom: '27AAACC1234A1Z5', gstinTo: '27AAAGS9999B1ZX', sacCode: null, description: null, siteId: null });
   return { c, s, B, k, b1, b2, ce, ti };
 }
+
+// P626–P630: a subcontractor with three live work orders on project A (WO-1 has an approved bill SB-1 from a signed and verified measurement and a
+// second measurement still recorded; WO-2 has a verified measurement ready to bill; WO-3 is unmeasured), and a cement vendor with an order, the
+// goods received and accepted (100 bags), one invoice approved (50 bags) and one blocked at the rate (10 bags above the order rate). Project B has
+// nothing. Measurements, bills and invoices go through the API as the people who may make them; only the masters are written directly.
+export async function subWorld(request, tag) {
+  const c = await company(request, tag.toUpperCase()); const s = world(c, tag, [['se', 'SE'], ['sub', 'SUBCO'], ['qs', 'QS'], ['qs2', 'QS'], ['pm', 'PM'], ['dr', 'DIR'], ['pd', 'PD'], ['fin', 'FINEX'], ['acc', 'ACCMGR'], ['cfo', 'CFO'], ['qce', 'QCE'], ['cm', 'COMMGR']]); const d = db();
+  const B = Number(d.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${tag.toUpperCase()}-B`, 'Bridge B').lastInsertRowid);
+  const sub = fill(d, 'mdm_partners', { company_id: c, code: `SB-${tag}`, legal_name: 'Shree Earthworks', constitution: 'PARTNERSHIP', partner_status: 'ACTIVE' }); fill(d, 'mdm_partner_roles', { company_id: c, partner_id: sub, partner_role: 'SUBCONTRACTOR' });
+  const wo = (n, title) => { const id = fill(d, 'ctr_work_orders', { company_id: c, wo_no: `WO-${tag}-${n}`, org_project_id: s.A, subcontractor_id: sub, wo_type: 'ITEM_RATE', title, status: 'APPROVED', wo_state: 'ACCEPTED', value_paise: 8_000_000, retention_bp: 500, sd_bp: 250, advance_bp: 0, advance_recovery_bp: 0, tds_section: '194C', gst_mode: 'FORWARD', gst_bp: 1800, payment_days: 30 });
+    const item = fill(d, 'ctr_wo_items', { company_id: c, wo_id: id, line_no: 1, item_kind: 'CUSTOM', description: `${title} item`, uom: 'cum', qty_th: 100_000, rate_x4: 8_000_000, amount_paise: 8_000_000 }); return { id, item }; };
+  const w1 = wo(1, 'Earthwork'); const w2 = wo(2, 'Filling'); const w3 = wo(3, 'Trimming');
+  const vendor = fill(d, 'mdm_partners', { company_id: c, code: `V-${tag}`, legal_name: 'Ultra Cement Ltd', constitution: 'PUBLIC_LIMITED', partner_status: 'ACTIVE' }); const itemId = fill(d, 'mdm_items', { company_id: c, code: `CEM-${tag}`, name: 'Cement 53 grade', category_id: d.prepare("SELECT id FROM mdm_item_categories WHERE code = 'CEMENT' AND company_id IS NULL").get().id }); const store = fill(d, 'inv_stores', { company_id: c, org_project_id: s.A, code: `ST-${tag}`, name: 'Main store' });
+  const po = fill(d, 'proc_purchase_orders', { company_id: c, vendor_id: vendor, org_project_id: s.A, status: 'APPROVED', credit_days: 30, requested_by: 'buyer1' }); const pl = fill(d, 'proc_po_lines', { company_id: c, po_id: po, line_no: 1, item_id: itemId, qty: 200_000, uom: 'bag', rate: 40_000, gst_pct: 180_000 });
+  const grn = fill(d, 'inv_grns', { company_id: c, po_id: po, vendor_id: vendor, store_id: store, org_project_id: s.A, received_date: day(0), status: 'APPROVED', requested_by: 'storeman' }); fill(d, 'inv_grn_lines', { company_id: c, grn_id: grn, line_no: 1, po_line_id: pl, item_id: itemId, uom: 'bag', received_qty: 100_000, accepted_qty: 100_000 });
+  d.close();
+  const as = (who, role, method, path, b) => api(request, c, role, s.u(who), method, path, b); const today = day(0);
+  const measure = async (w, qty, text) => as('se', 'SE', 'post', '/bill/sub-measurements', { woId: w.id, woItemId: w.item, locationId: null, description: text, template: 'QTY', qty, deduction: 0, measuredOn: today });
+  const signVerify = async (m) => { await as('sub', 'SUBCO', 'post', `/bill/sub-measurements/${m.id}/sign`, { signer: 'R. Patel', signedOn: today, signatureRef: 'SIG-1', method: 'MANUAL' }); return as('qs', 'QS', 'post', `/bill/sub-measurements/${m.id}/verify`); };
+  const m1 = await measure(w1, 60, 'Embankment chainage 0 to 200'); await signVerify(m1);
+  const sb1 = await as('qs', 'QS', 'post', '/bill/sub-bills', { woId: w1.id, siteId: null, billType: 'RA', periodFrom: `${today.slice(0, 8)}01`, periodTo: today, manual: [], notes: null });
+  await as('qs', 'QS', 'post', `/bill/sub-bills/${sb1.id}/submit`); await approveAll(request, c, s, [['se', 'SE'], ['qs2', 'QS'], ['pm', 'PM']]);
+  const m2 = await measure(w1, 10, 'Embankment chainage 200 to 240'); const m3 = await measure(w2, 40, 'Filling behind the abutment'); await signVerify(m3);
+  const line = (qty, rate) => [{ poLineId: pl, qty, rate, gstPct: 18 }];
+  const vi1 = await as('fin', 'FINEX', 'post', '/bill/vendor-invoices', { invoiceKind: 'PO', vendorId: vendor, poId: po, invoiceNo: `INV/${tag}/1`, invoiceDate: today, source: 'MANUAL', lines: line(50, 400) });
+  await as('fin', 'FINEX', 'post', `/bill/vendor-invoices/${vi1.id}/submit`); await approveAll(request, c, s, [['acc', 'ACCMGR'], ['cfo', 'CFO']]);
+  const vi2 = await as('fin', 'FINEX', 'post', '/bill/vendor-invoices', { invoiceKind: 'PO', vendorId: vendor, poId: po, invoiceNo: `INV/${tag}/2`, invoiceDate: today, source: 'MANUAL', lines: line(10, 450) });
+  return { tag, c, s, B, sub, w1, w2, w3, m1, m2, m3, sb1, vendor, po, pl, vi1, vi2 };
+}

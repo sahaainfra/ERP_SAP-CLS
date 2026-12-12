@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe, noOverflow } from './cls-page-helpers.js';
 import { menu } from './shell-helpers.js';
 import { api, open } from './hse-helpers.js';
-import { billQtyWorld, certWorld, ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld } from './ctr-fixture.js';
+import { billQtyWorld, certWorld, ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld, subWorld } from './ctr-fixture.js';
 
-// P594–P625: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
+// P594–P630: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
 // with Retry; the page has no sideways scroll, 44 px targets and no axe violation; with the route's flag off the page and its entry go.
 const routes = [
   { p: 'P594', path: '/ctr/contracts', page: 'ctr-contracts', request: '**/api/v1/ctr/contracts?**', flag: 'ff.ctr.p2101' },
@@ -40,13 +40,19 @@ const routes = [
   { p: 'P623', path: '/bill/certifications', page: 'bill-certifications', request: '**/api/v1/bill/certifications?**', flag: 'ff.bill.p2204', world: 'cert' },
   { p: 'P624', path: '/bill/tax-invoices', page: 'bill-tax-invoices', request: '**/api/v1/bill/tax-invoices?**', flag: 'ff.bill.p2204', world: 'cert' },
   { p: 'P625', path: '/bill/cert-analysis', page: 'bill-cert-analysis', request: '**/api/v1/bill/cert-analysis/projects', flag: 'ff.bill.p2204', world: 'cert' },
+  // P626–P630: the QS on the subcontractor pages, the accounts executive (FINEX) on the vendor invoices (the QS holds no vendor invoice grant)
+  { p: 'P626', path: '/bill/sub-measure', page: 'bill-sub-measure', request: '**/api/v1/bill/sub-measurements?**', flag: 'ff.bill.p2205', world: 'works' },
+  { p: 'P627', path: '/bill/sub-bills', page: 'bill-sub-bills', request: '**/api/v1/bill/sub-bills?**', flag: 'ff.bill.p2205', world: 'works' },
+  { p: 'P628', path: '/bill/sub-bill-new', page: 'bill-sb-form', request: '**/api/v1/bill/sub-bills/options', flag: 'ff.bill.p2205', world: 'works' },
+  { p: 'P629', path: '/bill/vendor-invoices', page: 'bill-vendor-invoices', request: '**/api/v1/bill/vendor-invoices?**', flag: 'ff.bill.p2206', world: 'works', role: ['FINEX', 'fin'] },
+  { p: 'P630', path: '/bill/vendor-invoice-new', page: 'bill-vi-form', request: '**/api/v1/bill/vendor-invoices/options', flag: 'ff.bill.p2206', world: 'works', role: ['FINEX', 'fin'] },
 ];
 // P600–P609 share one world per device (it is slow to make); each test turns its flag back on when it is done.
 const shared = {};
 // a company's flag row is versioned once written: later changes carry the version the last change returned
 const versions = {};
 const setFlag = async (request, c, flag, enabled) => { const k = `${c}:${flag}`; const saved = await api(request, c, 'SYSADM', 'fixture-admin', 'patch', `/core/feature-flags/${flag}`, { scope: { level: 'company', companyId: c }, enabled, reason: enabled ? 'Restore after the check' : 'Verify contract route availability', ...(versions[k] ? { version: versions[k] } : {}) }); versions[k] = saved.version; };
-const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld, billQty: billQtyWorld, cert: certWorld };
+const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld, billQty: billQtyWorld, cert: certWorld, works: subWorld };
 const worldFor = async (route, request, info) => {
   if (route.world) { shared[`${route.world}:${info.project.name}`] ??= WORLDS[route.world](request, `${route.world[0]}${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return shared[`${route.world}:${info.project.name}`]; }
   if (!route.sub) return ctrWorld(request, `a${info.project.name[0]}${Date.now().toString(36).slice(-5)}`);
@@ -56,7 +62,7 @@ const worldFor = async (route, request, info) => {
 for (const route of routes) {
   test(`${route.p} ${route.path} respects menu access, recovers after a failed read and follows its flag`, async ({ browser, request }, info) => {
     test.setTimeout(150_000);
-    const w = await worldFor(route, request, info); const [role, user] = ['mb', 'billQty', 'cert'].includes(route.world) ? ['QS', 'qs'] : ['COMMGR', 'c1'];
+    const w = await worldFor(route, request, info); const [role, user] = route.role ?? (['mb', 'billQty', 'cert', 'works'].includes(route.world) ? ['QS', 'qs'] : ['COMMGR', 'c1']);
     const at = route.at ? route.at(w) : route.path;
     const denied = await open(browser, info, w.c, 'QCE', w.s.u('qce'), at);
     await expect(denied.page.getByTestId('no-permission')).toBeVisible();
