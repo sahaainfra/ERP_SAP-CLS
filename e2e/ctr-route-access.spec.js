@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe, noOverflow } from './cls-page-helpers.js';
 import { menu } from './shell-helpers.js';
 import { api, open } from './hse-helpers.js';
-import { ctrSubWorld, ctrWorld } from './ctr-fixture.js';
+import { ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld } from './ctr-fixture.js';
 
-// P594–P609: the commercial manager reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
+// P594–P615: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
 // with Retry; the page has no sideways scroll, 44 px targets and no axe violation; with the route's flag off the page and its entry go.
 const routes = [
   { p: 'P594', path: '/ctr/contracts', page: 'ctr-contracts', request: '**/api/v1/ctr/contracts?**', flag: 'ff.ctr.p2101' },
@@ -23,13 +23,21 @@ const routes = [
   { p: 'P607', path: '/ctr/claims', page: 'ctr-claims', request: '**/api/v1/ctr/claims?**', flag: 'ff.ctr.p2106', sub: true },
   { p: 'P608', path: '/ctr/claim-watchlist', page: 'ctr-watchlist', request: '**/api/v1/ctr/claim-watchlist**', flag: 'ff.ctr.p2106', sub: true },
   { p: 'P609', path: '/ctr/disputes', page: 'ctr-disputes', request: '**/api/v1/ctr/disputes?**', flag: 'ff.ctr.p2106', sub: true },
+  { p: 'P610', path: '/ctr/pvc', page: 'ctr-pvc', request: '**/api/v1/ctr/pvc-formulas', flag: 'ff.ctr.p2107', world: 'pvc' },
+  { p: 'P611', path: '/ctr/escalations', page: 'ctr-escalations', request: '**/api/v1/ctr/escalations?**', flag: 'ff.ctr.p2107', world: 'pvc' },
+  { p: 'P612', path: '/ctr/ld-exposure', page: 'ctr-ld', request: '**/api/v1/ctr/ld-exposure', flag: 'ff.ctr.p2107', world: 'pvc' },
+  { p: 'P613', path: '/bill/mb-record', page: 'bill-mb-form', request: '**/api/v1/bill/mb-entries/options', flag: 'ff.bill.p2201', world: 'mb' },
+  { p: 'P614', path: '/bill/mb-entries', page: 'bill-mb-list', request: '**/api/v1/bill/mb-entries?**', flag: 'ff.bill.p2201', world: 'mb' },
+  { p: 'P615', path: '/bill/mb-abstract', page: 'bill-abstract', request: '**/api/v1/bill/mb-abstract/projects', flag: 'ff.bill.p2201', world: 'mb' },
 ];
 // P600–P609 share one world per device (it is slow to make); each test turns its flag back on when it is done.
 const shared = {};
 // a company's flag row is versioned once written: later changes carry the version the last change returned
 const versions = {};
 const setFlag = async (request, c, flag, enabled) => { const k = `${c}:${flag}`; const saved = await api(request, c, 'SYSADM', 'fixture-admin', 'patch', `/core/feature-flags/${flag}`, { scope: { level: 'company', companyId: c }, enabled, reason: enabled ? 'Restore after the check' : 'Verify contract route availability', ...(versions[k] ? { version: versions[k] } : {}) }); versions[k] = saved.version; };
+const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld };
 const worldFor = async (route, request, info) => {
+  if (route.world) { shared[`${route.world}:${info.project.name}`] ??= WORLDS[route.world](request, `${route.world[0]}${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return shared[`${route.world}:${info.project.name}`]; }
   if (!route.sub) return ctrWorld(request, `a${info.project.name[0]}${Date.now().toString(36).slice(-5)}`);
   shared[info.project.name] ??= ctrSubWorld(request, `s${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return shared[info.project.name];
 };
@@ -37,13 +45,13 @@ const worldFor = async (route, request, info) => {
 for (const route of routes) {
   test(`${route.p} ${route.path} respects menu access, recovers after a failed read and follows its flag`, async ({ browser, request }, info) => {
     test.setTimeout(150_000);
-    const w = await worldFor(route, request, info);
+    const w = await worldFor(route, request, info); const [role, user] = route.world === 'mb' ? ['QS', 'qs'] : ['COMMGR', 'c1'];
     const denied = await open(browser, info, w.c, 'QCE', w.s.u('qce'), route.path);
     await expect(denied.page.getByTestId('no-permission')).toBeVisible();
     await expect(denied.page.getByTestId(route.page)).toHaveCount(0);
     await expect((await menu(denied.page)).locator(`a[href="${route.path}"]`)).toHaveCount(0);
     await denied.context.close();
-    const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), route.path);
+    const { page } = await open(browser, info, w.c, role, w.s.u(user), route.path);
     await expect(page.getByTestId(route.page)).toBeVisible();
     await expect((await menu(page)).locator(`a[href="${route.path}"]`)).toHaveCount(1);
     await page.keyboard.press('Escape');
@@ -65,6 +73,6 @@ for (const route of routes) {
     await page.reload();
     await expect(page.getByTestId('flag-off')).toBeVisible();
     await expect((await menu(page)).locator(`a[href="${route.path}"]`)).toHaveCount(0);
-    if (route.sub) await setFlag(request, w.c, route.flag, true);
+    if (route.sub || route.world) await setFlag(request, w.c, route.flag, true);
   });
 }

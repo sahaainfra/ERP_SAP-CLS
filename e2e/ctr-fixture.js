@@ -5,7 +5,7 @@ import { api, company, db, fill, world } from './hse-helpers.js';
 // (overdue, due soon, later), a draft amendment, three bank guarantees (one approved against a set bank limit) and two insurance policies.
 // Everything is made through the API as the people who may make it; only the project, client and commercial baseline are written directly.
 export const day = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
-const ROLES = [['c1', 'COMMGR'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR'], ['pm', 'PM'], ['acc', 'ACCMGR'], ['cfo', 'CFO'], ['qce', 'QCE'], ['sb', 'SUBCO']];
+const ROLES = [['c1', 'COMMGR'], ['c2', 'COMMGR'], ['pd', 'PD'], ['dr', 'DIR'], ['pm', 'PM'], ['acc', 'ACCMGR'], ['cfo', 'CFO'], ['qce', 'QCE'], ['sb', 'SUBCO'], ['qs', 'QS']];
 
 /** Approves every task assigned to the people given, in order, until none is left. */
 async function approveAll(request, c, s, people) {
@@ -80,4 +80,41 @@ export async function ctrSubWorld(request, tag) {
   await as('c1', 'COMMGR', 'post', '/ctr/claim-events', { projectId: s.A, eventKind: 'SUSPENSION', eventDate: day(-1), description: 'The engineer suspended the work on the bridge for 12 days' });
   const dispute = await as('c1', 'COMMGR', 'post', '/ctr/disputes', { projectId: s.A, contractId: k1.id, claimId: claim.id, title: 'Balance of the site handover claim', forum: 'DAB', stage: 'Referral to the board', amountInDispute: 14_000_000, counsel: 'Adv. Rao', nextHearing: day(30) });
   return { ...w, sub, line, wo1, wo2, compliance: opened.ids?.[0], cr, claim, dispute };
+}
+
+/**
+ * The P610–P612 additions on top of ctrWorld: contract k1 runs 100 days beyond its completion with liquidated damages of 0.05% a day capped
+ * at 10% and the PVC clause; the QS enters two months of a material index with their documents and sets the formula; the commercial manager
+ * computes one escalation that is approved by the QS, another commercial manager and the project director, and leaves a second as a draft.
+ */
+export async function ctrPvcWorld(request, tag) {
+  const w = await ctrWorld(request, tag); const { c, s, k1 } = w; const d = db();
+  d.prepare("UPDATE ctr_contracts SET pvc_applicable = 1, completion_date = ?, ld_rate_bp = 5, ld_basis = 'PER_DAY', ld_cap_bp = 1000 WHERE id = ?").run(day(-100), k1.id); d.close();
+  const as = (k, role, method, path, b) => api(request, c, role, s.u(k), method, path, b);
+  for (const [period, value] of [['2026-04', 100], ['2026-09', 110]]) await as('qs', 'QS', 'put', '/ctr/pvc-indices', { indexCode: 'WPI-MAT', period, value, source: 'MANUAL', documentRef: 'Office of the Economic Adviser press release', notifiedOn: null });
+  const formula = await as('qs', 'QS', 'put', '/ctr/pvc-formulas', { contractId: k1.id, baseMonth: '2026-04', components: [{ code: 'M', label: 'Materials', indexCode: 'WPI-MAT', coefficientPct: 40, baseValue: null }], exclusions: [], thresholdPct: 0, capPct: 0, clauseRef: '13.8', reason: null });
+  const formulaId = formula.id ?? (await as('qs', 'QS', 'get', '/ctr/pvc-formulas'))[0].id;
+  const esc = (billRef) => as('c1', 'COMMGR', 'post', '/ctr/escalations', { projectId: s.A, formulaId, billRef, period: '2026-09', rValue: 10_000_000, exclusions: [] });
+  const es1 = await esc('RA-07'); await as('c1', 'COMMGR', 'post', `/ctr/escalations/${es1.id}/submit`); await approveAll(request, c, s, [['qs', 'QS'], ['c2', 'COMMGR'], ['pd', 'PD']]);
+  const es2 = await esc('RA-08');
+  return { ...w, formulaId, es1, es2 };
+}
+
+/**
+ * The P613–P615 measurement book: project A with a frozen contract BOQ of two items and a location; the site engineer records two entries,
+ * the first sent, checked by the QS and certified by the project manager, the second left as a draft.
+ */
+export async function mbWorld(request, tag) {
+  const c = await company(request, tag.toUpperCase()); const s = world(c, tag, [['se', 'SE'], ['qs', 'QS'], ['pm', 'PM'], ['cm', 'COMMGR'], ['xc', 'X-CON'], ['qce', 'QCE']]); const d = db();
+  const ver = fill(d, 'proj_boq_versions', { company_id: c, org_project_id: s.A, vtype: 'CONTRACT', version_no: 1, name: 'Contract BOQ', status: 'APPROVED', frozen_at: '2026-03-30' });
+  const l1 = fill(d, 'proj_boq_lines', { company_id: c, version_id: ver, line_kind: 'ITEM', item_code: '2.1', description: 'RCC M25 in footings', uom: 'cum', qty: 100_000, rate: 60_000_000, amount: 0 });
+  fill(d, 'proj_boq_lines', { company_id: c, version_id: ver, line_kind: 'ITEM', item_code: '2.2', description: 'Reinforcement steel', uom: 'MT', qty: 20_000, rate: 7_000_000, amount: 0 });
+  const loc = fill(d, 'proj_locations', { company_id: c, project_id: s.A, loc_type: 'BLOCK', code: 'B1', name: 'Block 1' }); d.close();
+  const as = (k, role, method, path, b) => api(request, c, role, s.u(k), method, path, b);
+  const entry = (description, nos) => as('se', 'SE', 'post', '/bill/mb-entries', { projectId: s.A, boqLineId: l1, locationId: loc, waId: null, activityId: null, irId: null, dprWorkId: null, drawingRef: 'S-101 grid A1-A6', description, template: 'VOLUME', nos, length: 2.5, breadth: 2.5, depth: 0.6, deduction: 0, qty: null, measuredOn: day(-3) });
+  const e1 = await entry('Footing F1 to F6', 6); await as('se', 'SE', 'post', `/bill/mb-entries/${e1.id}/submit`);
+  await as('qs', 'QS', 'post', `/bill/mb-entries/${e1.id}/check`, { checkedQty: 22.5, checkPct: 100, checkerName: 'R. Mehta', checkerOrg: 'Consultant', checkedOn: day(-2), signatureRef: 'SIG-1', note: null });
+  await approveAll(request, c, s, [['qs', 'QS'], ['pm', 'PM']]);
+  const e2 = await entry('Footing F7 to F8', 2);
+  return { c, s, l1, loc, e1, e2 };
 }

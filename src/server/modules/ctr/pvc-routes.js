@@ -22,7 +22,7 @@ export function pvcRoutes(r, svc, { ok, pid, file, idempotent, idempotentRequire
   r.post('/escalations/:id/cancel', idempotent, (req, res) => ok(res, es.cancel(req.actor, pid(req), v.parseReason(req.body))));
   r.get('/escalations/:id/history', (req, res) => ok(res, es.history(req.actor, pid(req))));
   r.get('/escalations/:id/print', (req, res) => file(res, es.print(req.actor, pid(req))));
-  r.get('/ld-exposure/export', (req, res) => file(res, ld.exportCsv(req.actor)));
+  r.get('/ld-exposure/export', (req, res) => file(res, ld.exportCsv(req.actor, v.parseLdQ(q(req)))));
   r.get('/ld-exposure', (req, res) => ok(res, ld.exposure(req.actor, v.parseLdQ(q(req)))));
   r.post('/ld-assessments', idempotentRequired, (req, res) => ok(res, ld.assess(req.actor, v.parseLdAssess(req.body)), 201));
   r.post('/ld-assessments/:id/deductions', idempotentRequired, (req, res) => ok(res, ld.recordDeduction(req.actor, pid(req), v.parseLdDeduction(req.body)), 201));

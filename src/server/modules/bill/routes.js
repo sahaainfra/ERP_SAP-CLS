@@ -27,6 +27,7 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.post('/mb-entries/:id/check', idempotentRequired, (req, res) => ok(res, mb.check(req.actor, pid(req), v.parseMbCheck(req.body))));
   r.get('/mb-entries/:id/history', (req, res) => ok(res, mb.history(req.actor, pid(req))));
   r.get('/mb-entries/:id/print', (req, res) => file(res, mb.print(req.actor, pid(req))));
+  r.get('/mb-abstract/projects', (req, res) => ok(res, mb.abstractProjects(req.actor)));
   r.get('/mb-abstract', (req, res) => ok(res, mb.abstract(req.actor, v.parseAbstractQ(q(req)))));
   r.get('/mb-book/pdf', (req, res) => file(res, mb.bookPdf(req.actor, v.parsePdfQ(q(req)))));
   r.use(['/qty-recon', '/deviation-statements', '/extra-items'], gate2);

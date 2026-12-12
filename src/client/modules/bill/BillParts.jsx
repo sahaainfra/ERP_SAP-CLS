@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
-import { errorInfo } from '../core/pages/ui.jsx';
+import { Field, errorInfo } from '../core/pages/ui.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { bill, fmtDate, BILL_TONE } from './api.js';
@@ -23,18 +23,23 @@ export function ErrorLine({ error, id }) { return error?.form ? <p className="fi
 export function DocBar({ kind, x, printName, extra = null }) {
   const t = useT('bill'); const { error, setError, note, busy, run } = useRunner(); const [comment, setComment] = useState(''); const can = x.can ?? {};
   const hq = useQuery({ queryKey: ['bill', kind, 'history', x.id, x.status], queryFn: () => bill.history(kind, x.id), retry: false });
-  const why = (action, msg) => { const r = globalThis.prompt(t('why')); if (r) run(() => bill.act(kind, x.id, action, { reason: r }), msg); };
+  // withdraw and cancel ask for the reason in the page (not the browser's prompt): labelled, kept when the server refuses, and closed by "Not now"
+  const [asking, setAsking] = useState(null); const DONE = { withdraw: 'withdrawn', cancel: 'cancelled' };
+  const why = async (action, reason) => { if (await run(() => bill.act(kind, x.id, action, { reason }), t(DONE[action]))) setAsking(null); };
+  const ask = (action) => <button type="button" className="btn" style={big} disabled={busy} aria-expanded={asking === action} onClick={() => setAsking(asking === action ? null : action)} data-testid={`bill-${action}`}>{t(action)}</button>;
+  const close = () => { const a = asking; setAsking(null); globalThis.requestAnimationFrame?.(() => document.querySelector(`[data-testid="bill-${a}"]`)?.focus()); };
   const decide = (action) => { if (action !== 'approve' && comment.trim().length < 5) { setError({ form: t('sayWhy') }); return; } run(() => bill.decide(x.taskId, action, comment.trim() || null), t(`done.${action}`)); };
   return (
     <>
       <ErrorLine error={error} id="bill-error" />{note && <p className="mdm-banner" role="status" data-testid="bill-note">{note}</p>}
       <div className="actions-row no-print">
         {can.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => bill.act(kind, x.id, 'submit'), t('submitted'))} data-testid="bill-submit">{t('sendForApproval')}</button>}
-        {can.withdraw && <button type="button" className="btn" disabled={busy} onClick={() => why('withdraw', t('withdrawn'))} data-testid="bill-withdraw">{t('withdraw')}</button>}
-        {can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => why('cancel', t('cancelled'))} data-testid="bill-cancel">{t('cancel')}</button>}
-        {can.print && printName && <button type="button" className="btn" onClick={() => bill.exportFile(`${kind}/${x.id}/print`, printName).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="bill-print">{t('print')}</button>}
+        {can.withdraw && ask('withdraw')}
+        {can.cancel && ask('cancel')}
+        {can.print && printName && <button type="button" className="btn" style={big} onClick={() => { setError(null); bill.exportFile(`${kind}/${x.id}/print`, printName).catch(() => setError({ form: t('exportFailed') })); }} data-testid="bill-print">{t('print')}</button>}
         {extra}
       </div>
+      {asking && can[asking] && <Ask key={asking} label={t('why')} ok={t(asking)} min={5} tooShort={t('sayWhy')} testid={`bill-${asking}-ask`} busy={busy} onClose={close} onDone={(reason) => why(asking, reason)} />}
       {x.approve && x.taskId && (
         <div className="mdm-panel no-print" data-testid="bill-decide"><h2>{t('decision')}</h2>
           <label>{t('comment')}<textarea value={comment} onChange={(ev) => setComment(ev.target.value)} rows={2} style={{ width: '100%' }} data-testid="bill-comment" /></label>
@@ -48,3 +53,22 @@ export function DocBar({ kind, x, printName, extra = null }) {
     </>
   );
 }
+/** A one-field question asked in the page instead of the browser's prompt: labelled, keyboard reachable and usable on a phone. */
+export function Ask({ label, ok, testid, busy, onDone, onClose, min = 1, tooShort = null }) {
+  const t = useT('bill'); const [v, setV] = useState(''); const [short, setShort] = useState(false); const name = `${testid}-value`;
+  return (
+    <form className="mdm-panel no-print" data-testid={testid} noValidate onSubmit={(e) => { e.preventDefault(); const val = v.trim(); if (val.length < min) { setShort(true); e.currentTarget.querySelector('input')?.focus(); return; } onDone(val); }}>
+      <Field label={label} name={name} error={short && tooShort ? { fields: { [name]: tooShort } } : null}><input value={v} onChange={(e) => { setV(e.target.value); if (short && e.target.value.trim().length >= min) setShort(false); }} style={big} required minLength={min} autoFocus data-testid={name} /></Field>
+      <div className="actions-row"><button className="btn btn-primary" style={big} disabled={busy || !v.trim()} data-testid={`${testid}-ok`}>{ok}</button><button type="button" className="btn" style={big} onClick={onClose}>{t('notNow')}</button></div>
+    </form>
+  );
+}
+/** Puts the checks of a form in the page's error line and on each field, and moves the focus to the first field to fix; true when all pass. */
+export function checked(setError, form, summary, problems) {
+  const fields = Object.fromEntries(Object.entries(problems).filter(([, m]) => m)); const n = Object.keys(fields).length; if (!n) return true;
+  setError({ form: summary(n), fields }); const first = form?.querySelector(`[name="${Object.keys(fields)[0]}"]`); first?.focus(); return false;
+}
+/** Whether the signed-in person holds a permission (the session lists them as an array or a map). */
+export const holds = (session, permission) => { const ps = session?.data?.permissions ?? []; return Array.isArray(ps) ? ps.includes(permission) : Boolean(ps[permission]); };
+/** Writes the page's own filters into the address without a new history entry, so a reload, a shared link or Back keeps them. */
+export function keepInAddress(values) { const p = new URLSearchParams(window.location.search); for (const [k, v] of Object.entries(values)) { if (v === '' || v == null || v === false) p.delete(k); else p.set(k, v === true ? '1' : String(v)); } const s = p.toString(); const url = `${window.location.pathname}${s ? `?${s}` : ''}`; if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url); }
