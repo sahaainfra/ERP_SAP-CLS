@@ -18,8 +18,9 @@ const csvOf = async (page, root) => {
   const { text } = await download(page, exports.getByRole('button', { name: 'CSV' })); await page.keyboard.press('Escape'); return text;
 };
 const esc = (s) => s.replace(/[/.\-()]/g, '\\$&');
-// a row's link: the code alone in a table, the code then the card's fields on a phone
-const row = (root, code) => root.getByRole('link', { name: new RegExp(`^${esc(code)}(?![0-9_/-])`) });
+// an e-invoice or e-way bill: its number in the table; on a phone the card begins with its document or its EWB number
+const einv = (root, x) => root.getByRole('link', { name: new RegExp(`^(${esc(x.docNo)}|${esc(x.documentNo)})(?![0-9_/-])`) });
+const ewb = (root, x) => root.getByRole('link', { name: new RegExp(`^(${esc(x.docNo)}${x.ewbNo ? `|${esc(x.ewbNo)}` : ''})(?![0-9_/-])`) });
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, userOf(w, role), path);
 
 test('P661 e-invoices: search and tab in the address and kept on Back, export with the grant, a missing e-invoice says so, cancel asks on the page', async ({ browser, request }, info) => {
@@ -31,15 +32,15 @@ test('P661 e-invoices: search and tab in the address and kept on Back, export wi
   expect(csv).toContain(w.einv.docNo); expect(csv).toContain(w.failed.docNo);
   await list.getByRole('searchbox').first().fill(w.einv.documentNo);
   await expect(page).toHaveURL(/q=/);
-  await expect(row(list, w.failed.docNo)).toHaveCount(0);
-  await row(list, w.einv.docNo).first().click();
+  await expect(einv(list, w.failed)).toHaveCount(0);
+  await einv(list, w.einv).first().click();
   await expect(page.getByTestId('gst-einvoice')).toHaveAttribute('data-status', 'GENERATED');
   await page.goBack();
   await expect(page.getByTestId('gst-register').getByRole('searchbox').first()).toHaveValue(w.einv.documentNo);
   // the tab is kept in the address; the list's own search does not follow into the other tab; Left and Right move between the tabs
   await page.getByTestId('gst-tab-ewb').click();
   await expect(page).toHaveURL(/tab=ewb/); await expect(page).not.toHaveURL(/q=/);
-  await expect(row(page.getByTestId('gst-ewb-list'), w.ewb.docNo).first()).toBeVisible();
+  await expect(ewb(page.getByTestId('gst-ewb-list'), w.ewb).first()).toBeVisible();
   await page.reload();
   await expect(page.getByTestId('gst-tab-ewb')).toHaveAttribute('aria-selected', 'true');
   await page.getByTestId('gst-tab-ewb').focus(); await page.keyboard.press('ArrowLeft');
@@ -65,7 +66,7 @@ test('P661 e-invoices: search and tab in the address and kept on Back, export wi
   await expect(fin.page.getByTestId('gst-einv-error')).toBeVisible();
   await expect(fin.page.getByTestId('gst-retry')).toBeVisible();
   await fin.page.goto('/finance/e-invoices');
-  await expect(row(fin.page.getByTestId('gst-register'), w.einv.docNo).first()).toBeVisible();
+  await expect(einv(fin.page.getByTestId('gst-register'), w.einv).first()).toBeVisible();
   await expect(fin.page.getByTestId('export-menu')).toHaveCount(0);
   await fin.context.close();
 });
@@ -81,7 +82,7 @@ test('P662 e-way bills: the store opens them under their own route, the vehicle 
   await expect(page.getByRole('link', { name: 'e-Invoice & e-Way Bill Register' })).toHaveCount(0);
   await page.getByTestId('gst-ewb-list').getByRole('searchbox').first().fill('TS09EA1234');
   await expect(page).toHaveURL(/q=TS09EA1234/);
-  await row(page.getByTestId('gst-ewb-list'), w.ewb.docNo).first().click();
+  await ewb(page.getByTestId('gst-ewb-list'), w.ewb).first().click();
   await expect(page).toHaveURL(new RegExp(`/finance/e-way-bills\\?ewb=${w.ewb.id}`));
   await expect(page.getByTestId('gst-ewb')).toBeVisible();
   // Part B: checked on the page (registration number, place, reason); what was typed stays; Not now gives the focus back

@@ -1,0 +1,1323 @@
+{
+ "P661 e-invoices ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:IRN generated",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Blocked",
+   "button:e-Invoice",
+   "button:Document",
+   "button:Type",
+   "button:Date",
+   "button:Recipient GSTIN",
+   "button:Invoice value",
+   "button:IRN",
+   "button:Ack no",
+   "button:Attempts",
+   "button:Error",
+   "button:Report by",
+   "button:Mode",
+   "button:Status",
+   "link:EI/000001",
+   "link:EI/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:IRN generated 113x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Blocked 74x32",
+   "summary:More filters 113x28",
+   "button:e-Invoice 56x18",
+   "button:Document 61x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Recipient GSTIN 98x18",
+   "button:Invoice value 79x18",
+   "button:IRN 23x18",
+   "button:Ack no 40x18",
+   "button:Attempts 55x18",
+   "button:Error 30x18",
+   "button:Report by 58x18",
+   "button:Mode 33x18",
+   "button:Status 38x18",
+   "a:EI/000001 70x18",
+   "a:EI/000002 70x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:IRN generated",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Blocked",
+   "button:e-Invoice",
+   "button:Document",
+   "button:Type",
+   "button:Date",
+   "button:Recipient GSTIN",
+   "button:Invoice value",
+   "button:IRN",
+   "button:Ack no",
+   "button:Attempts",
+   "button:Error",
+   "button:Report by",
+   "button:Mode",
+   "button:Status",
+   "link:EI/000001",
+   "link:EI/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:IRN generated 113x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Blocked 74x32",
+   "summary:More filters 113x28",
+   "button:e-Invoice 56x18",
+   "button:Document 61x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Recipient GSTIN 98x18",
+   "button:Invoice value 79x18",
+   "button:IRN 23x18",
+   "button:Ack no 40x18",
+   "button:Attempts 55x18",
+   "button:Error 30x18",
+   "button:Report by 58x18",
+   "button:Mode 33x18",
+   "button:Status 38x18",
+   "a:EI/000001 70x18",
+   "a:EI/000002 70x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:IRN generated",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Blocked",
+   "button:e-Invoice",
+   "button:Document",
+   "button:Type",
+   "button:Date",
+   "button:Recipient GSTIN",
+   "button:Invoice value",
+   "button:IRN",
+   "button:Ack no",
+   "button:Attempts",
+   "button:Error",
+   "button:Report by",
+   "button:Mode",
+   "button:Status",
+   "link:EI/000001",
+   "link:EI/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:IRN generated 113x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Blocked 74x32",
+   "summary:More filters 113x28",
+   "button:e-Invoice 56x18",
+   "button:Document 61x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Recipient GSTIN 98x18",
+   "button:Invoice value 79x18",
+   "button:IRN 23x18",
+   "button:Ack no 40x18",
+   "button:Attempts 55x18",
+   "button:Error 30x18",
+   "button:Report by 58x18",
+   "button:Mode 33x18",
+   "button:Status 38x18",
+   "a:EI/000001 70x18",
+   "a:EI/000002 70x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:IRN generated",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Blocked",
+   "button:e-Invoice",
+   "button:Document",
+   "button:Type",
+   "button:Date",
+   "button:Recipient GSTIN",
+   "button:Invoice value",
+   "button:IRN",
+   "button:Ack no",
+   "button:Attempts",
+   "button:Error",
+   "button:Report by",
+   "button:Mode",
+   "button:Status",
+   "link:EI/000001",
+   "link:EI/000002",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:IRN generated 113x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Blocked 74x32",
+   "summary:More filters 113x28",
+   "button:e-Invoice 56x18",
+   "button:Document 61x18",
+   "button:Type 29x18",
+   "button:Date 28x18",
+   "button:Recipient GSTIN 98x18",
+   "button:Invoice value 79x18",
+   "button:IRN 23x18",
+   "button:Ack no 40x18",
+   "button:Attempts 55x18",
+   "button:Error 30x18",
+   "button:Report by 58x18",
+   "button:Mode 33x18",
+   "button:Status 38x18",
+   "a:EI/000001 70x18",
+   "a:EI/000002 70x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices STOREMGR": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-invoices",
+  "errors": []
+ },
+ "P661 e-invoices-due ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Generate IRN#gst-gen-2",
+   "button:Retry",
+   "link:Open"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "a:Open 34x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?tab=due",
+  "errors": []
+ },
+ "P661 e-invoices-due FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Retry",
+   "link:Open"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "a:Open 34x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?tab=due",
+  "errors": []
+ },
+ "P661 e-invoice ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Print with QR",
+   "button:Cancel the IRN#gst-cancel"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=1",
+  "errors": []
+ },
+ "P661 e-invoice FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Print with QR"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=1",
+  "errors": []
+ },
+ "P661 e-invoice CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Print with QR"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=1",
+  "errors": []
+ },
+ "P661 e-invoice-failed FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Retry#gst-retry"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-invoices?id=2",
+  "errors": []
+ },
+ "P661 e-invoice-missing ACCMGR": {
+  "state": "denied",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "overflow": 0,
+  "url": "/finance/e-invoices?id=999999",
+  "errors": []
+ },
+ "P662 e-way-bills ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:New e-way bill",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills STOREMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:New e-way bill",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bills QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/e-way-bills",
+  "errors": []
+ },
+ "P662 e-way-bill STOREMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Way Bill Register",
+   "button:Update the vehicle#gst-ewb-partb"
+  ],
+  "small": [
+   "a:e-Way Bill Register 119x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?ewb=1",
+  "errors": []
+ },
+ "P662 e-way-bill ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Way Bill Register",
+   "button:Update the vehicle#gst-ewb-partb",
+   "button:Cancel the e-way bill#gst-ewb-cancel"
+  ],
+  "small": [
+   "a:e-Way Bill Register 119x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?ewb=1",
+  "errors": []
+ },
+ "P662 e-way-bill-new ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?new=1",
+  "errors": []
+ },
+ "P662 e-way-bill-new STOREMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?new=1",
+  "errors": []
+ },
+ "P662 e-way-bill-new CFO": {
+  "state": "page",
+  "innerDenied": 1,
+  "controls": [
+   "link:GST Settings",
+   "button:e-Invoices#gst-tab-einv",
+   "button:IRN due#gst-tab-due",
+   "button:e-Way bills#gst-tab-ewb",
+   "button:Waiting to be sent",
+   "button:Part A only (no vehicle)",
+   "button:Valid",
+   "button:Failed — to retry",
+   "button:Cancelled",
+   "button:Expired",
+   "button:Record",
+   "button:E-way bill",
+   "button:Document",
+   "button:From",
+   "button:Vehicle",
+   "button:States",
+   "button:km",
+   "button:Value",
+   "button:Valid until",
+   "button:Hours left",
+   "button:Status",
+   "link:EWB/000001",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [
+   "a:GST Settings 80x18",
+   "button:Waiting to be sent 133x32",
+   "button:Part A only (no vehicle) 163x32",
+   "button:Valid 56x32",
+   "button:Failed — to retry 122x32",
+   "button:Cancelled 85x32",
+   "button:Expired 72x32",
+   "summary:More filters 113x28",
+   "button:Record 42x18",
+   "button:E-way bill 58x18",
+   "button:Document 61x18",
+   "button:From 31x18",
+   "button:Vehicle 43x18",
+   "button:States 38x18",
+   "button:km 19x18",
+   "button:Value 33x18",
+   "button:Valid until 60x18",
+   "button:Hours left 59x18",
+   "button:Status 38x18",
+   "a:EWB/000001 85x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/e-way-bills?new=1",
+  "errors": []
+ },
+ "P663 gst-settings ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "button:Propose a new version#gst-set-new",
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Check",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings",
+   "button:Work out the tax"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18",
+   "a:GSTS/000002 89x20",
+   "a:GSTS/000001 89x20",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings",
+   "button:Work out the tax"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18",
+   "a:GSTS/000002 89x20",
+   "a:GSTS/000001 89x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Check",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Work out the tax"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18",
+   "a:GSTS/000002 89x20",
+   "a:GSTS/000001 89x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18",
+   "a:GSTS/000002 89x20",
+   "a:GSTS/000001 89x20"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings-new ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:e-Invoice & e-Way Bill Register",
+   "button:Send to the CFO#gst-set-go",
+   "button:Check",
+   "link:GSTS/000002",
+   "link:GSTS/000001",
+   "button:Export the settings",
+   "button:Work out the tax"
+  ],
+  "small": [
+   "a:e-Invoice & e-Way Bill Register 194x18",
+   "a:GSTS/000002 89x20",
+   "a:GSTS/000001 89x20",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings",
+  "errors": []
+ },
+ "P663 gst-settings-version CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:Approve#gst-set-approve",
+   "button:Return for correction",
+   "button:Reject"
+  ],
+  "small": [
+   "a:GST Settings 80x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings?id=2",
+  "errors": []
+ },
+ "P663 gst-settings-version ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST Settings",
+   "button:Withdraw"
+  ],
+  "small": [
+   "a:GST Settings 80x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-settings?id=2",
+  "errors": []
+ },
+ "P664 gst-reconciliation ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Import and match#rec-import",
+   "button:Fetch from the GSP#rec-import-gsp",
+   "button:Match again",
+   "button:Export",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED",
+   "button:Take it",
+   "button:Follow up with the vendor#rec-follow-2",
+   "button:Accept",
+   "button:Take it",
+   "button:Follow up with the vendor#rec-follow-3",
+   "button:Accept"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 gst-reconciliation-missing-2b ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:Import and match#rec-import",
+   "button:Fetch from the GSP#rec-import-gsp",
+   "button:Match again",
+   "button:Export",
+   "button:Differences (2)#rec-cat-MISMATCH",
+   "button:Missing in the books (1)#rec-cat-MISSING_IN_BOOKS",
+   "button:Missing in 2B (1)#rec-cat-MISSING_IN_2B",
+   "button:Matched (1)#rec-cat-MATCHED",
+   "button:Follow up with the vendor"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18",
+   "input: 22x44"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation",
+  "errors": []
+ },
+ "P664 itc-reviews ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:ITC/000001 · 2026-11"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc",
+  "errors": []
+ },
+ "P664 itc-reviews FINEX": {
+  "state": "page",
+  "innerDenied": 1,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc",
+  "errors": []
+ },
+ "P664 itc-review CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:All reviews",
+   "button:Approve#itc-approve",
+   "button:Return for correction",
+   "button:Print"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc&review=1",
+  "errors": []
+ },
+ "P664 itc-review ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GST & TDS Returns, Compliance Calendar",
+   "button:Reconciliation#rec-tab-recon",
+   "button:ITC review#rec-tab-itc",
+   "button:All reviews",
+   "button:Withdraw",
+   "button:Print"
+  ],
+  "small": [
+   "a:GST & TDS Returns, Compliance Calendar 261x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-reconciliation?tab=itc&review=1",
+  "errors": []
+ },
+ "P665 gst-returns ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Prepare#ret-prepare-GSTR1",
+   "button:Mark as filed",
+   "button:Export JSON",
+   "button:Prepare#ret-prepare-GSTR3B",
+   "button:Export JSON"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export JSON",
+   "button:Export JSON"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export JSON",
+   "button:Export JSON"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "button:Export JSON",
+   "button:Export JSON"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18",
+   "button:Show as table 110x28",
+   "button:CSV 47x28",
+   "button:PNG 50x28"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns QS": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/gst-returns",
+  "errors": []
+ },
+ "P665 gst-returns-tds ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:TDS (26Q / Form 140)#tds-kind-tds",
+   "button:TCS (27EQ)#tds-kind-tcs",
+   "button:Save the challan and prepare"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns?tab=tds",
+  "errors": []
+ },
+ "P665 gst-returns-tds FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar",
+   "button:TDS (26Q / Form 140)#tds-kind-tds",
+   "button:TCS (27EQ)#tds-kind-tcs"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns?tab=tds",
+  "errors": []
+ },
+ "P665 gst-returns-calendar ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "controls": [
+   "link:GSTR-2B Reconciliation & ITC Review",
+   "button:GSTR-1 / 3B#ret-tab-gst",
+   "button:TDS statements#ret-tab-tds",
+   "button:Compliance calendar#ret-tab-calendar"
+  ],
+  "small": [
+   "a:GSTR-2B Reconciliation & ITC Review 236x18"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/gst-returns?tab=calendar",
+  "errors": []
+ }
+}
