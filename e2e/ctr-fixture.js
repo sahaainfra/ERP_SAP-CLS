@@ -145,3 +145,28 @@ export async function billQtyWorld(request, tag) {
   const cb = await as('qs', 'QS', 'post', '/bill/client-bills', { projectId: s.A, contractId: k, billType: 'RA', periodFrom: `${today.slice(0, 8)}01`, periodTo: today, supply: 'intra', gstPct: null, manual: [], ldAmount: 0, notes: null });
   return { c, s, B, k, l1, l2, l3, loc, ds, xi, cb };
 }
+
+// P621–P625: two client RA bills sent to the client on one contract (RA-1 certified by the client with 2 cum short and approved, RA-2 still waiting),
+// a draft tax invoice on the certification, the company's own GSTIN, and project B with nothing billed. The bills are written as approved and
+// sent (the measurement and approval path is P616–P620's); the certification and the invoice are made through the API by the QS.
+export async function certWorld(request, tag) {
+  const c = await company(request, tag.toUpperCase()); const s = world(c, tag, [['qs', 'QS'], ['qs2', 'QS'], ['acc', 'ACCMGR'], ['cfo', 'CFO'], ['pm', 'PM'], ['dr', 'DIR'], ['cm', 'COMMGR'], ['pd', 'PD'], ['qce', 'QCE']]); const d = db();
+  const B = Number(d.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, ?, 'BUILDING', 'ACTIVE')").run(c, `${tag.toUpperCase()}-B`, 'Bridge B').lastInsertRowid);
+  const own = JSON.stringify([{ stateCode: '27', gstin: '27AAACC1234A1Z5', tradeName: 'CLS Mumbai' }]); if (d.prepare('SELECT 1 FROM core_company_settings WHERE company_id = ?').get(c)) d.prepare('UPDATE core_company_settings SET gstins_json = ? WHERE company_id = ?').run(own, c); else fill(d, 'core_company_settings', { company_id: c, legal_name: 'CLS', gstins_json: own });
+  const k = fill(d, 'ctr_contracts', { company_id: c, contract_no: `SHA/${tag}`, org_project_id: s.A, title: 'Four-laning', contract_type: 'ITEM_RATE', original_paise: 100_000_000, revised_paise: 100_000_000, retention_bp: 500, payment_terms_json: JSON.stringify({ paymentDays: 28 }), status: 'APPROVED', contract_state: 'ACTIVE' });
+  const today = day(0); const ded = (g) => [{ kind: 'RETENTION', label: 'Retention', basis: g, pct: 5, amount: g * 5 / 100, note: '5%', calc: 'est.percent_amount v1' }, { kind: 'TDS', label: 'Income-tax TDS', basis: g, pct: 2, amount: g * 2 / 100, note: '2%', calc: 'est.percent_amount v1' }];
+  // amounts in paise: RCC at Rs 6,000 a cum and steel at Rs 60,000 a MT; RA-2 carries RA-1's quantities and amounts as previous
+  const prev = { rcc: 0, steel: 0, gross: 0 };
+  const raBill = (seq, from, to, rcc, steel) => { const r = rcc * 600_000; const st = steel * 6_000_000; const gp = r + st; const id = fill(d, 'bill_client_bills', { company_id: c, bill_no: `SHA/${tag}/RA-${seq}`, org_project_id: s.A, contract_id: k, seq_no: seq, period_from: from, period_to: to, status: 'APPROVED', client_state: 'SENT', sent_on: to, gross_paise: gp, prev_gross_paise: prev.gross, cum_gross_paise: prev.gross + gp, taxable_paise: gp, gst_pct_bp: 1800, supply: 'intra', gst_paise: gp * 18 / 100, gst_json: JSON.stringify({ cgst: gp * 9 / 100, sgst: gp * 9 / 100, igst: 0, total: gp * 18 / 100 }), deductions_json: JSON.stringify(ded(gp)), deductions_paise: gp * 7 / 100, net_paise: gp * 111 / 100, escalation_paise: 0 });
+    fill(d, 'bill_client_bill_items', { company_id: c, bill_id: id, line_no: 1, item_kind: 'BOQ', item_code: '2.1', description: 'RCC M25 in footings', uom: 'cum', rate_x4: 60_000_000, this_qty_th: rcc * 1000, cum_qty_th: (prev.rcc + rcc) * 1000, this_amount_paise: r, cum_amount_paise: (prev.rcc + rcc) * 600_000 });
+    fill(d, 'bill_client_bill_items', { company_id: c, bill_id: id, line_no: 2, item_kind: 'BOQ', item_code: '2.2', description: 'Reinforcement steel', uom: 'MT', rate_x4: 600_000_000, this_qty_th: steel * 1000, cum_qty_th: (prev.steel + steel) * 1000, this_amount_paise: st, cum_amount_paise: (prev.steel + steel) * 6_000_000 });
+    prev.rcc += rcc; prev.steel += steel; prev.gross += gp; return id; };
+  const b1 = raBill(1, `${today.slice(0, 8)}01`, today, 20, 5); const b2 = raBill(2, today, today, 10, 2);
+  d.close();
+  const as = (who, role, method, path, b) => api(request, c, role, s.u(who), method, path, b);
+  const ce = await as('qs', 'QS', 'post', '/bill/certifications', { billId: b1, siteId: null, certNo: `CERT/${tag}/1`, certDate: today, fileRef: 'Client letter 14', notes: null, items: [{ lineNo: 1, certifiedQty: 18, reason: 'Two cubic metres rejected for honeycombing', carryForward: true }], escalation: null, escalationReason: null, deductions: [] });
+  await as('qs', 'QS', 'post', `/bill/certifications/${ce.id}/submit`);
+  for (const task of (await as('qs2', 'QS', 'get', '/workflow/tasks?mine=assigned')).rows) await as('qs2', 'QS', 'post', `/workflow/tasks/${task.id}/act`, { action: 'approve', comment: 'ok' });
+  const ti = await as('qs', 'QS', 'post', '/bill/tax-invoices', { certificationId: ce.id, billId: null, gstinFrom: '27AAACC1234A1Z5', gstinTo: '27AAAGS9999B1ZX', sacCode: null, description: null, siteId: null });
+  return { c, s, B, k, b1, b2, ce, ti };
+}

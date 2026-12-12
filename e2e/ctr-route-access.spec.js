@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe, noOverflow } from './cls-page-helpers.js';
 import { menu } from './shell-helpers.js';
 import { api, open } from './hse-helpers.js';
-import { billQtyWorld, ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld } from './ctr-fixture.js';
+import { billQtyWorld, certWorld, ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld } from './ctr-fixture.js';
 
-// P594–P620: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
+// P594–P625: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
 // with Retry; the page has no sideways scroll, 44 px targets and no axe violation; with the route's flag off the page and its entry go.
 const routes = [
   { p: 'P594', path: '/ctr/contracts', page: 'ctr-contracts', request: '**/api/v1/ctr/contracts?**', flag: 'ff.ctr.p2101' },
@@ -34,13 +34,19 @@ const routes = [
   { p: 'P618', path: '/bill/deviations', page: 'bill-deviations', request: '**/api/v1/bill/deviation-statements?**', flag: 'ff.bill.p2202', world: 'billQty' },
   { p: 'P619', path: '/bill/client-bills', page: 'bill-client-bills', request: '**/api/v1/bill/client-bills?**', flag: 'ff.bill.p2203', world: 'billQty' },
   { p: 'P620', path: '/bill/client-bill-new', page: 'bill-cb-form', request: '**/api/v1/bill/client-bills/options', flag: 'ff.bill.p2203', world: 'billQty' },
+  // the abstract reads a bill only once one is chosen: it is opened on RA-1 (`at`), and the menu still links the bare route
+  { p: 'P621', path: '/bill/client-bill-abstract', at: (w) => `/bill/client-bill-abstract?id=${w.b1}`, page: 'bill-cb-abstract', request: '**/api/v1/bill/client-bills/*', flag: 'ff.bill.p2203', world: 'cert' },
+  { p: 'P622', path: '/bill/certification-new', page: 'bill-ce-form', request: '**/api/v1/bill/certifications/options', flag: 'ff.bill.p2204', world: 'cert' },
+  { p: 'P623', path: '/bill/certifications', page: 'bill-certifications', request: '**/api/v1/bill/certifications?**', flag: 'ff.bill.p2204', world: 'cert' },
+  { p: 'P624', path: '/bill/tax-invoices', page: 'bill-tax-invoices', request: '**/api/v1/bill/tax-invoices?**', flag: 'ff.bill.p2204', world: 'cert' },
+  { p: 'P625', path: '/bill/cert-analysis', page: 'bill-cert-analysis', request: '**/api/v1/bill/cert-analysis/projects', flag: 'ff.bill.p2204', world: 'cert' },
 ];
 // P600–P609 share one world per device (it is slow to make); each test turns its flag back on when it is done.
 const shared = {};
 // a company's flag row is versioned once written: later changes carry the version the last change returned
 const versions = {};
 const setFlag = async (request, c, flag, enabled) => { const k = `${c}:${flag}`; const saved = await api(request, c, 'SYSADM', 'fixture-admin', 'patch', `/core/feature-flags/${flag}`, { scope: { level: 'company', companyId: c }, enabled, reason: enabled ? 'Restore after the check' : 'Verify contract route availability', ...(versions[k] ? { version: versions[k] } : {}) }); versions[k] = saved.version; };
-const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld, billQty: billQtyWorld };
+const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld, billQty: billQtyWorld, cert: certWorld };
 const worldFor = async (route, request, info) => {
   if (route.world) { shared[`${route.world}:${info.project.name}`] ??= WORLDS[route.world](request, `${route.world[0]}${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return shared[`${route.world}:${info.project.name}`]; }
   if (!route.sub) return ctrWorld(request, `a${info.project.name[0]}${Date.now().toString(36).slice(-5)}`);
@@ -50,13 +56,14 @@ const worldFor = async (route, request, info) => {
 for (const route of routes) {
   test(`${route.p} ${route.path} respects menu access, recovers after a failed read and follows its flag`, async ({ browser, request }, info) => {
     test.setTimeout(150_000);
-    const w = await worldFor(route, request, info); const [role, user] = ['mb', 'billQty'].includes(route.world) ? ['QS', 'qs'] : ['COMMGR', 'c1'];
-    const denied = await open(browser, info, w.c, 'QCE', w.s.u('qce'), route.path);
+    const w = await worldFor(route, request, info); const [role, user] = ['mb', 'billQty', 'cert'].includes(route.world) ? ['QS', 'qs'] : ['COMMGR', 'c1'];
+    const at = route.at ? route.at(w) : route.path;
+    const denied = await open(browser, info, w.c, 'QCE', w.s.u('qce'), at);
     await expect(denied.page.getByTestId('no-permission')).toBeVisible();
     await expect(denied.page.getByTestId(route.page)).toHaveCount(0);
     await expect((await menu(denied.page)).locator(`a[href="${route.path}"]`)).toHaveCount(0);
     await denied.context.close();
-    const { page } = await open(browser, info, w.c, role, w.s.u(user), route.path);
+    const { page } = await open(browser, info, w.c, role, w.s.u(user), at);
     await expect(page.getByTestId(route.page)).toBeVisible();
     await expect((await menu(page)).locator(`a[href="${route.path}"]`)).toHaveCount(1);
     await page.keyboard.press('Escape');

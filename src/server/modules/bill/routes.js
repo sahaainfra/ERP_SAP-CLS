@@ -99,6 +99,7 @@ export function billRoutes(svc, { idempotent, idempotentRequired, flags }) {
   r.post('/certifications/:id/claim', idempotentRequired, (req, res) => ok(res, certifications.raiseClaim(req.actor, pid(req), v.parseCertClaim(req.body)), 201)); // PACK-30
   r.get('/certifications/:id/history', (req, res) => ok(res, certifications.history(req.actor, pid(req))));
   r.get('/certifications/:id/print', (req, res) => file(res, certifications.print(req.actor, pid(req))));
+  r.get('/cert-analysis/projects', (req, res) => ok(res, certifications.analysisProjects(req.actor)));
   r.get('/cert-analysis', (req, res) => ok(res, certifications.analysis(req.actor, v.parseCertAnalysisQ(q(req)))));
   r.get('/tax-invoices/options', (req, res) => ok(res, taxInvoices.options(req.actor)));
   r.get('/tax-invoices/export', (req, res) => file(res, taxInvoices.exportCsv(req.actor)));

@@ -99,8 +99,9 @@ export const bill = {
     listExports.register('bill.deviation_statements', { source: (actor, req) => { ds(actor); return dv.deviations.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.extra_items', { source: (actor, req) => { ds(actor); return dv.extras.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.client_bills', { source: (actor, req) => { cbOn(actor); return cb.clientBills.exportSource(actor, req); }, hidden: () => [] });
-    listExports.register('bill.certifications', { source: (actor, req) => { base.need(actor, 'bill.certification.export', 'export certifications'); return ce.certifications.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('bill.tax_invoices', { source: (actor, req) => { base.need(actor, 'bill.tax_invoice.export', 'export tax invoices'); return iv.taxInvoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    const ceOn = live('ff.bill.p2204', 'Certifications and tax invoices are');
+    listExports.register('bill.certifications', { source: (actor, req) => { ceOn(actor); return ce.certifications.exportSource(actor, req); }, hidden: () => [] });
+    listExports.register('bill.tax_invoices', { source: (actor, req) => { ceOn(actor); return iv.taxInvoices.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.sub_bills', { source: (actor, req) => { base.need(actor, 'bill.sub_bill.export', 'export subcontractor bills'); return sb.subBills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('bill.sub_measurements', { source: (actor, req) => { base.need(actor, 'bill.sub_measure.export', 'export measurements'); return sb.subMeasures.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('bill.vendor_invoices', { source: (actor, req) => { base.need(actor, 'bill.vendor_invoice.export', 'export vendor invoices'); return vi.vendorInvoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });

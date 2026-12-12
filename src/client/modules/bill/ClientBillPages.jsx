@@ -28,21 +28,21 @@ const fromBill = (x) => ({ projectId: String(x.projectId), contractId: String(x.
 export function AbstractTable({ x, testid }) {
   const t = useT('bill');
   return (
-    <div className="table-scroll" data-testid={testid}><table className="data-table"><thead><tr><th>{t('cb.sl')}</th><th>{t('rc.item')}</th><th>{t('rc.description')}</th><th>{t('rc.unit')}</th><th className="num">{t('cb.rate')}</th><th className="num">{t('cb.prevQty')}</th><th className="num">{t('cb.thisQty')}</th><th className="num">{t('cb.cumQty')}</th><th className="num">{t('cb.prevAmt')}</th><th className="num">{t('cb.thisAmt')}</th><th className="num">{t('cb.cumAmt')}</th></tr></thead>
+    <div className="table-scroll" role="region" tabIndex={0} aria-label={t('cb.tab.abstract')} data-testid={testid}><table className="data-table"><caption className="sr-only">{t('cb.tab.abstract')}</caption><thead><tr><th>{t('cb.sl')}</th><th>{t('rc.item')}</th><th>{t('rc.description')}</th><th>{t('rc.unit')}</th><th className="num">{t('cb.rate')}</th><th className="num">{t('cb.prevQty')}</th><th className="num">{t('cb.thisQty')}</th><th className="num">{t('cb.cumQty')}</th><th className="num">{t('cb.prevAmt')}</th><th className="num">{t('cb.thisAmt')}</th><th className="num">{t('cb.cumAmt')}</th></tr></thead>
       <tbody>{x.items.map((i) => <tr key={i.lineNo} data-testid="bill-cb-item" data-code={i.code} data-kind={i.kind}><td>{i.lineNo}</td><td>{i.code}{i.voNo ? ` (${i.voNo})` : ''}</td><td>{i.description}{i.kind === 'EXTRA' ? ` · ${t('cb.extra')}` : ''}</td><td>{i.uom}</td><td className="num">{money(i.rate)}</td><td className="num">{n(i.prevQty)}</td><td className="num">{n(i.thisQty)}</td><td className="num">{n(i.cumQty)}</td><td className="num">{money(i.prevAmount)}</td><td className="num">{money(i.thisAmount)}</td><td className="num">{money(i.cumAmount)}</td></tr>)}</tbody></table></div>
   );
 }
 function Summary({ x, testid }) {
   const t = useT('bill'); const row = (k, v, strong) => <tr data-testid={`bill-cb-sum-${k}`}><th scope="row">{t(`cb.s.${k}`)}</th><td className="num">{strong ? <strong>{money(v)}</strong> : money(v)}</td></tr>;
   return (
-    <div className="table-scroll" data-testid={testid}><table className="data-table"><tbody>{row('gross', x.gross)}{x.escalation ? row('escalation', x.escalation) : null}{row('taxable', x.taxable)}
+    <div className="table-scroll" data-testid={testid}><table className="data-table"><caption className="sr-only">{t('cb.tab.summary')}</caption><tbody>{row('gross', x.gross)}{x.escalation ? row('escalation', x.escalation) : null}{row('taxable', x.taxable)}
       {x.cgst || x.sgst ? <>{row('cgst', x.cgst)}{row('sgst', x.sgst)}</> : row('igst', x.igst ?? x.gst)}{row('gst', x.gst)}{x.securedAdvance ? row('secured', x.securedAdvance) : null}{row('deductions', -x.deductionsTotal)}{row('net', x.net, true)}</tbody></table></div>
   );
 }
 function Deductions({ x }) {
   const t = useT('bill');
   return (
-    <div className="table-scroll" data-testid="bill-cb-deductions"><table className="data-table"><thead><tr><th>{t('cb.deduction')}</th><th className="num">{t('cb.basis')}</th><th className="num">%</th><th className="num">{t('cb.amount')}</th><th>{t('cb.working')}</th></tr></thead>
+    <div className="table-scroll" role="region" tabIndex={0} aria-label={t('cb.tab.deductions')} data-testid="bill-cb-deductions"><table className="data-table"><caption className="sr-only">{t('cb.tab.deductions')}</caption><thead><tr><th>{t('cb.deduction')}</th><th className="num">{t('cb.basis')}</th><th className="num">%</th><th className="num">{t('cb.amount')}</th><th>{t('cb.working')}</th></tr></thead>
       <tbody>{x.deductions.map((d, i) => <tr key={i} data-testid="bill-cb-deduction" data-kind={d.kind}><td>{t(`dk.${d.kind}`)}{d.label && d.manual ? `: ${d.label}` : ''}</td><td className="num">{d.basis == null ? '—' : money(d.basis)}</td><td className="num">{d.pct ?? '—'}</td><td className="num">{money(d.amount)}</td><td>{d.note}{d.calc ? ` · ${d.calc}` : ''}</td></tr>)}</tbody>
       <tfoot><tr><th colSpan={3}>{t('cb.total')}</th><th className="num" data-testid="bill-cb-deductions-total">{money(x.deductionsTotal)}</th><th /></tr></tfoot></table></div>
   );
@@ -140,12 +140,15 @@ export function PrepareBillPage() {
   return (<section aria-labelledby="cbn-h" data-testid="bill-cb-prepare" className="bill-workspace"><PageHeader id="cbn-h" title={t('cb.prepare')} subtitle={t('cb.prepareIntro')} meta={<Link to="/bill/client-bills">{t('cb.title')}</Link>} /><BillForm initial={blank()} isNew busy={busy} error={error} setError={setError} onSave={async (v) => { const r = await run(() => bill.post('/client-bills', payload(v))); if (r) navigateTo(`/bill/client-bills?id=${r.id}`); }} /></section>);
 }
 export function BillAbstractPage() {
-  const t = useT('bill'); usePageTitle(t('cba.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const { error, run } = useRunner(); const { q, guard } = useRecord('/client-bills', id, t('cba.title'), 'bill.client_bill.view');
-  if (!id) return <section aria-labelledby="cba-h"><PageHeader id="cba-h" title={t('cba.title')} /><div className="empty-state"><h2>{t('cba.pickTitle')}</h2><p>{t('cba.pickBody')}</p><Link to="/bill/client-bills">{t('cb.title')}</Link></div></section>;
+  const t = useT('bill'); usePageTitle(t('cba.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const { error, run, busy } = useRunner(); const { q, guard } = useRecord('/client-bills', id, t('cba.title'), 'bill.client_bill.view'); const session = useSession();
+  if (!id) return <section aria-labelledby="cba-h" className="bill-workspace"><PageHeader id="cba-h" title={t('cba.title')} /><div className="empty-state"><h2>{t('cba.pickTitle')}</h2><p>{t('cba.pickBody')}</p><Link to="/bill/client-bills">{t('cb.title')}</Link></div></section>;
+  // P621: a bill that is not there (or not in the person's projects) says so, with the way back to the list
+  if (q.error?.status === 404) return <section aria-labelledby="cba-h" className="bill-workspace"><PageHeader id="cba-h" title={t('cba.title')} /><div className="empty-state" data-testid="bill-cba-missing"><h2>{t('cba.missingTitle')}</h2><p>{t('cba.missingBody')}</p><Link to="/bill/client-bills">{t('cb.title')}</Link></div></section>;
   if (guard) return guard; const x = q.data;
   return (
-    <section aria-labelledby="cba-h" data-testid="bill-cb-abstract"><PageHeader id="cba-h" title={<>{t('cba.title')} · {x.billNo}</>} meta={<>{x.project} · {x.contractNo} · {t(`bt.${x.billType}`)} · {fmtDate(x.periodFrom)} → {fmtDate(x.periodTo)}</>} /><ErrorLine error={error} id="bill-error" />
-      <div className="actions-row no-print"><button type="button" className="btn btn-primary" style={big} onClick={() => run(() => bill.exportFile(`/client-bills/${x.id}/print`, `${x.billNo.replaceAll('/', '-')}.pdf`))} data-testid="bill-cb-pdf">{t('cba.pdf')}</button><button type="button" className="btn" style={big} onClick={() => globalThis.print()} data-testid="bill-cb-print">{t('print')}</button><Link to={`/bill/client-bills?id=${x.id}`}>{x.billNo}</Link></div>
+    <section aria-labelledby="cba-h" data-testid="bill-cb-abstract" className="bill-workspace"><PageHeader id="cba-h" title={<>{t('cba.title')} · {x.billNo}</>} meta={<>{x.project} · {x.contractNo} · {t(`bt.${x.billType}`)} · {fmtDate(x.periodFrom)} → {fmtDate(x.periodTo)}</>} /><ErrorLine error={error} id="bill-error" />
+      <p className="muted" data-testid="bill-cba-scope">{t('cba.scope', { status: t(`st.${x.status}`), client: t(`ccs.${x.clientState}`), from: fmtDate(x.periodFrom), to: fmtDate(x.periodTo), items: x.items.length })}</p>
+      <div className="actions-row no-print">{holds(session, 'bill.client_bill.print') && <button type="button" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy} onClick={() => run(() => bill.exportFile(`/client-bills/${x.id}/print`, `${x.billNo.replaceAll('/', '-')}.pdf`))} data-testid="bill-cb-pdf">{busy ? t('cba.pdfBusy') : t('cba.pdf')}</button>}<button type="button" className="btn" style={big} onClick={() => globalThis.print()} data-testid="bill-cb-print">{t('print')}</button><Link to={`/bill/client-bills?id=${x.id}`}>{x.billNo}</Link></div>
       <AbstractTable x={x} testid="bill-cba-items" /><h2>{t('cb.tab.deductions')}</h2><Deductions x={x} /><h2>{t('cb.tab.summary')}</h2><Summary x={x} testid="bill-cba-summary" />
     </section>
   );

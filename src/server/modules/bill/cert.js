@@ -6,6 +6,7 @@ import { conflict, forbidden, unprocessable } from '../../platform/http/errors.j
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
+import { registerExport } from '../rmc/register-export.js';
 import { daysBetween, todayIST } from '../../../shared/dates.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
@@ -94,6 +95,8 @@ export function createCertService({ db, base }) {
   const certs = {
     ...flow,
     list(actor, query) { return runList(db, certList, parseListRequest(certList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'bill.certification.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    // P623: the list export is the list as shown, every row, within the view and the export grant
+    exportSource: (actor, req) => registerExport(db, certList, req, 'bill.certification.export', { select: 'x.*', scopeSql: `(${scopeOf(actor, 'bill.certification.view')}) AND (${scopeOf(actor, 'bill.certification.export')})`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }),
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     /** The bills sent to the client and not certified yet, for the form. */
     options(actor) { gate(actor, 'bill.certification.create', 'record certifications'); return { bills: db.prepare("SELECT b.id, b.bill_no AS billNo, b.org_project_id AS projectId, b.period_to AS periodTo, b.gross_paise, b.net_paise, b.sent_on AS sentOn FROM bill_client_bills b WHERE b.company_id = ? AND b.deleted_at IS NULL AND b.status = 'APPROVED' AND b.client_state = 'SENT' AND NOT EXISTS (SELECT 1 FROM bill_certifications c WHERE c.bill_id = b.id AND c.deleted_at IS NULL AND c.status NOT IN ('CANCELLED', 'REJECTED')) ORDER BY b.id DESC LIMIT 300").all(actor.companyId).filter((b) => may(actor, 'bill.certification.create', b.projectId)).map((b) => ({ id: b.id, billNo: b.billNo, projectId: b.projectId, periodTo: b.periodTo, gross: rs(b.gross_paise), net: rs(b.net_paise), sentOn: b.sentOn })), diffPct: num(actor.companyId, 'bill.cert.diff_pct') }; },
@@ -120,6 +123,8 @@ export function createCertService({ db, base }) {
     remove: (actor, id) => flow.remove(actor, id), submit(actor, id) { flow.submit(actor, id); return certs.get(actor, id); }, withdraw: (actor, id, b) => { flow.withdraw(actor, id, b); return certs.get(actor, id); }, cancel: (actor, id, b) => { flow.cancel(actor, id, b); return certs.get(actor, id); }, history: (actor, id) => flow.history(actor, id),
     amend(actor, id) { flow.row(actor, id, 'bill.certification.amend'); throw unprocessable('An approved certification is locked; the receivable is handed on. A later correction by the client is recorded as a deduction or an addition in the next certification.'); },
     /** FR-05: submitted against certified, bill by bill, for a project and a period. */
+    // P625: the projects of the analysis need only the view grant (the accounts manager and the CFO hold it without the quantity reconciliation)
+    analysisProjects(actor) { gate(actor, 'bill.certification.view', 'see the submitted against the certified'); return db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'bill.certification.view', p.id)); },
     analysis(actor, q) {
       gate(actor, 'bill.certification.view', 'see the submitted against the certified'); const pj = projectOk(actor, q.projectId, 'bill.certification.view');
       const rows = db.prepare("SELECT b.id, b.bill_no, b.period_to, b.sent_on, b.gross_paise, b.net_paise, c.id AS cid, c.cert_no, c.cert_date, c.certified_gross_paise, c.certified_net_paise, c.diff_gross_paise, c.diff_pct_bp, c.big_diff, c.disputed_paise, c.status AS cstatus FROM bill_client_bills b LEFT JOIN bill_certifications c ON c.bill_id = b.id AND c.deleted_at IS NULL AND c.status NOT IN ('CANCELLED', 'REJECTED') WHERE b.company_id = ? AND b.org_project_id = ? AND b.deleted_at IS NULL AND b.status = 'APPROVED' AND b.client_state = 'SENT' AND (? IS NULL OR b.period_to >= ?) AND (? IS NULL OR b.period_to <= ?) ORDER BY b.seq_no").all(actor.companyId, pj.id, q.from ?? null, q.from ?? null, q.to ?? null, q.to ?? null)
