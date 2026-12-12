@@ -48,13 +48,14 @@ function LineEditor({ x, l, t, onDone }) {
       <Field label={labels.notes} name="notes" error={error}><input name="notes" value={f.notes} onChange={set('notes')} maxLength={1000} data-testid="fc-line-notes" /></Field></div>
     <div className="ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fc-line-save">{t('fc.saveLine')}</button><button type="button" className="btn" onClick={close} data-testid="fc-line-close">{tf('masters.notNow')}</button></div></form>);
 }
+/** The header: what is typed stays in the form through a Reload (the newer version is sent with it) and after a save (it is what was saved). */
 function Header({ x, t, onSaved, onReload }) {
   const tf = useT('fin'); const { error, setError, busy, run } = useGlRunner();
   const [h, setH] = useState({ pendingVarCost: String(x.pendingVarCost ?? 0), pendingVarNote: x.pendingVarNote ?? '', confidence: x.confidence, commentary: x.commentary ?? '' }); const set = (k) => (e) => setH({ ...h, [k]: e.target.value });
   const labels = { pendingVarCost: t('fc.pendingVar'), pendingVarNote: t('fc.pendingVarNote'), confidence: t('fc.confidence'), commentary: t('fc.commentary') };
   const save = async (e) => {
     e.preventDefault();
-    if (!check(setError, { pendingVarCost: !blank(h.pendingVarCost) && !RUPEES.test(h.pendingVarCost.trim()) && t('cx.v.amount'), pendingVarNote: h.pendingVarNote.length > 500 && t('cx.v.note500'), commentary: h.commentary.length > 2000 && t('cx.v.note2000') }, summary(tf))) return;
+    if (!check(setError, { pendingVarCost: !blank(h.pendingVarCost) && !RUPEES.test(h.pendingVarCost.trim()) && t('cx.v.amount'), pendingVarNote: (h.pendingVarNote.length > 500 && t('cx.v.note500')) || (RUPEES.test(h.pendingVarCost.trim()) && Number(h.pendingVarCost) > 0 && !h.pendingVarNote.trim() && t('cx.v.varNote')), commentary: h.commentary.length > 2000 && t('cx.v.note2000') }, summary(tf))) return;
     const r = await run(() => fc.update(x.id, { pendingVarCost: Number(h.pendingVarCost || 0), pendingVarNote: h.pendingVarNote.trim() || null, confidence: h.confidence, commentary: h.commentary.trim() || null, version: x.version }), t('fc.saved')); if (r) onSaved();
   };
   // a newer version: Reload brings it, the values typed stay in the form to be sent again
@@ -63,13 +64,13 @@ function Header({ x, t, onSaved, onReload }) {
     <FormErrors error={error} labels={labels} testid="fc-header-errors" action={reload} />
     <div className="form-grid">
       <Field label={t('fc.pendingVar')} name="pendingVarCost" error={error} hint={t('cx.u.rupees')}><input name="pendingVarCost" inputMode="decimal" value={h.pendingVarCost} onChange={set('pendingVarCost')} data-testid="fc-pending" /></Field>
-      <Field label={t('fc.pendingVarNote')} name="pendingVarNote" error={error}><input name="pendingVarNote" value={h.pendingVarNote} onChange={set('pendingVarNote')} maxLength={500} /></Field>
+      <Field label={t('fc.pendingVarNote')} name="pendingVarNote" error={error}><input name="pendingVarNote" value={h.pendingVarNote} onChange={set('pendingVarNote')} maxLength={500} data-testid="fc-pending-note" /></Field>
       <Field label={t('fc.confidence')} name="confidence" error={error}><select name="confidence" value={h.confidence} onChange={set('confidence')} data-testid="fc-confidence">{['HIGH', 'MEDIUM', 'LOW'].map((k) => <option key={k} value={k}>{t(`fc.c.${k}`)}</option>)}</select></Field>
       <Field label={t('fc.commentary')} name="commentary" error={error}><textarea name="commentary" value={h.commentary} onChange={set('commentary')} rows={2} maxLength={2000} data-testid="fc-commentary" /></Field></div>
     <div className="ff-actionbar"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="fc-header-save">{t('fc.saveHeader')}</button></div></form>);
 }
 function Forecast({ id }) {
-  const t = useT('fc'); const q = useQuery({ queryKey: ['gl', 'fc', id], queryFn: () => fc.get(id), retry: false }); const { error, setError, note, busy, run } = useGlRunner(); const [edit, setEdit] = useState(null); const [mode, setMode] = useState(null); const [sent, setSent] = useState(null); const [hdrKey, setHdrKey] = useState(0); usePageTitle(t('fc.title'));
+  const t = useT('fc'); const q = useQuery({ queryKey: ['gl', 'fc', id], queryFn: () => fc.get(id), retry: false }); const { error, setError, note, busy, run } = useGlRunner(); const [edit, setEdit] = useState(null); const [mode, setMode] = useState(null); const [sent, setSent] = useState(null); usePageTitle(t('fc.title'));
   const dl = useDownload();
   const g = guardOf(q, t('fc.title'), 'fin.forecast.view', back(t)); if (g) return <section aria-labelledby="fc-h" className="fin-masters">{g}</section>; const x = q.data; const c = x.can;
   const ask = (m) => { setError(null); setSent(null); setMode(m); };
@@ -90,7 +91,7 @@ function Forecast({ id }) {
         {l.methodNote && <span className="muted small">{l.methodNote}{l.notes ? ` · ${l.notes}` : ''}</span>}
         {c.recompute && edit !== l.id && <div className="actions-row"><button type="button" className="btn" aria-label={`${t('fc.changeMethod')}: ${l.label}`} onClick={() => { setSent(null); setEdit(l.id); }} data-testid="fc-line-open">{t('fc.changeMethod')}</button></div>}
         {edit === l.id && <LineEditor x={x} l={l} t={t} onDone={(saved) => { setEdit(null); if (saved) { setSent(t('fc.lineSaved')); q.refetch(); } }} />}</li>)}</ul>
-      {c.recompute && <><Header key={`${x.version}-${hdrKey}`} x={x} t={t} onSaved={() => { setSent(t('fc.saved')); setHdrKey(hdrKey + 1); q.refetch(); }} onReload={() => q.refetch()} />
+      {c.recompute && <><Header x={x} t={t} onSaved={() => { setSent(t('fc.saved')); q.refetch(); }} onReload={() => q.refetch()} />
         <div className="actions-row"><button type="button" className="btn" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => fc.act(x.id, 'refresh'), t('fc.refreshed')).then((r) => r && q.refetch())} data-testid="fc-refresh">{t('fc.refresh')}</button></div></>}
       <Decide x={x} run={run} busy={busy} t={t} p="fc" testid="fc-decide" />
       {!mode && <div className="actions-row ff-actionbar">

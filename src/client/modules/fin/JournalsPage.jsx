@@ -22,7 +22,8 @@ export function useGlRunner() {
   const run = async (fn, done) => {
     setError(null); setNote(null); setBusy(true);
     try { const x = await fn(); if (done) setNote(done); qc.invalidateQueries({ queryKey: ['gl'] }); qc.invalidateQueries({ queryKey: ['list'] }); return x; }
-    catch (e) { setError({ form: e?.message ?? String(e), fields: e?.errors?.length ? Object.fromEntries(e.errors.map((x) => [x.field, x.message])) : null, correlationId: e?.correlationId ?? null, status: e?.status ?? null }); return null; }
+    // the API client gives the server's field messages as details (P670: they never reached their fields)
+    catch (e) { const list = e?.errors?.length ? e.errors : e?.details ?? []; setError({ form: e?.message ?? String(e), fields: list.length ? Object.fromEntries(list.filter((x) => x?.field).map((x) => [x.field, x.message])) : null, correlationId: e?.correlationId ?? null, status: e?.status ?? null }); return null; }
     finally { setBusy(false); }
   };
   return { error, setError, note, setNote, busy, run };

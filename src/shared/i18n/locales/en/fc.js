@@ -112,6 +112,7 @@ export default {
   "cx.v.note500": "Keep the note within 500 characters.",
   "cx.v.notes": "Keep the notes within 1000 characters.",
   "cx.v.qty": "Enter a quantity, not below nil.",
+  "cx.v.varNote": "Say which variations or claims are counted.",
   "cx.v.reason": "Say why in at least 5 characters.",
   "cx.q.withdraw": "Withdraw this forecast from approval? It goes back to draft.",
   "cx.q.cancel": "Cancel this forecast?",
