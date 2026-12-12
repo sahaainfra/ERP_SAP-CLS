@@ -9,14 +9,14 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { ctr, fmtDate, qs } from './api.js';
-import { DocBar, ErrorLine, Status, big, holds, keepInAddress, useRecord, useRunner } from './CtrParts.jsx';
+import { Ask, backTo, big, DocBar, ErrorLine, holds, keepInAddress, numberOf, Status, useRecord, useRunner } from './CtrParts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 
 // The Obligations Calendar (part 21.01 FR-03) and Contract Amendments (FR-06).
 const nf = new Intl.NumberFormat('en-IN'); const money = (n) => (n == null ? '—' : `₹ ${nf.format(n)}`); const OB_TONE = { OVERDUE: 'REJECTED', DUE_SOON: 'RETURNED', OPEN: 'IN_REVIEW', DONE: 'APPROVED', WAIVED: 'CANCELLED' }; const OB_STATES = ['ALL', 'OVERDUE', 'DUE_SOON', 'OPEN', 'DONE'];
 export function ObligationsPage() {
-  const t = useT('ctr'); usePageTitle(t('ob.title')); const sp = useSearch(); const session = useSession(); const { error, run, busy, note } = useRunner();
+  const t = useT('ctr'); usePageTitle(t('ob.title')); const sp = useSearch(); const session = useSession(); const { error, run, busy, note } = useRunner(); const [asking, setAsking] = useState(null);
   // P595: the state and "only mine" follow the address, so a reload, a shared link or Back from a contract opens the same calendar
   const [f, setF0] = useState(() => ({ state: OB_STATES.includes(sp.get('state')) ? sp.get('state') : 'ALL', mine: sp.get('mine') === '1', projectId: sp.get('projectId') ?? '' }));
   const setF = (next) => { setF0(next); keepInAddress({ state: next.state === 'ALL' ? '' : next.state, mine: next.mine, projectId: next.projectId }); };
@@ -36,7 +36,8 @@ export function ObligationsPage() {
       {d.rows.length === 0 ? <div className="empty-state"><h2>{t('ob.emptyTitle')}</h2><p>{t('ob.emptyBody')}</p><Link to="/ctr/contracts">{t('k.register')}</Link></div> : (
         <div className="table-scroll"><table className="data-table" data-testid="ctr-ob-table"><thead><tr><th>{t('k.due')}</th><th>{t('k.obligation')}</th><th>{t('ob.contract')}</th><th>{t('k.owner')}</th><th>{t('k.recurrence')}</th><th>{t('k.state')}</th><th /></tr></thead>
           <tbody>{d.rows.map((o) => <tr key={o.id} data-testid="ctr-ob-row" data-state={o.state}><td>{fmtDate(o.dueDate)}</td><td>{o.description}{o.clause ? ` (${t('k.clauseNo')} ${o.clause})` : ''}</td><td><Link to={`/ctr/contracts?id=${o.contractId}`}>{o.contractNo}</Link> · {o.project}</td><td>{o.owner}</td><td>{t(`k.r.${o.recurrence}`)}</td><td><StatusBadge status={OB_TONE[o.state]} label={t(`k.os.${o.state}`)} /></td>
-            <td>{o.status === 'OPEN' && canDone && <button type="button" className="btn" disabled={busy} onClick={() => { const n = globalThis.prompt(t('k.doneWhat')); if (n) run(() => ctr.post(`/obligations/${o.id}/complete`, { note: n }), t('k.done')); }} data-testid="ctr-ob-done">{t('k.markDone')}</button>}</td></tr>)}</tbody></table></div>)}
+            <td>{o.status === 'OPEN' && canDone && <><button type="button" className="btn" style={big} disabled={busy} aria-expanded={asking === o.id} data-ask={`ob${o.id}`} onClick={() => setAsking(asking === o.id ? null : o.id)} data-testid="ctr-ob-done">{t('k.markDone')}</button>
+              {asking === o.id && <Ask label={t('k.doneWhat')} ok={t('k.markDone')} min={3} tooShort={t('k.v.done')} testid="ctr-ob-done-ask" busy={busy} onClose={() => { setAsking(null); backTo(`ob${o.id}`); }} onDone={async (n) => { if (await run(() => ctr.post(`/obligations/${o.id}/complete`, { note: n }), t('k.done'))) setAsking(null); }} />}</>}</td></tr>)}</tbody></table></div>)}
     </section>
   );
 }
@@ -55,7 +56,7 @@ function AmendForm({ onSave, busy, error, contractId }) {
     <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !v.contractId || v.description.length < 5} onClick={() => onSave({ contractId: Number(v.contractId), kind: v.kind, description: v.description, referenceNo: v.referenceNo || null, signedDate: v.signedDate || null, valueChange: Number(v.valueChange || 0), newCompletion: v.newCompletion || null, terms })} data-testid="ctr-am-save">{t('save')}</button></div></div>);
 }
 function Amendment({ id }) {
-  const t = useT('ctr'); const { q, guard } = useRecord('/amendments', id, t('am.title'), 'ctr.amendment.view'); const { error, run, busy, note } = useRunner(); usePageTitle(t('am.title')); if (guard) return guard; const x = q.data; const c = x.current ?? {};
+  const t = useT('ctr'); const { q, guard } = useRecord('/amendments', id, t('am.title'), 'ctr.amendment.view'); const { error, run, busy, note } = useRunner(); const [editing, setEditing] = useState(false); usePageTitle(t('am.title')); if (guard) return guard; const x = q.data; const c = x.current ?? {};
   return (
     <div data-testid="ctr-am-object" data-status={x.status}><PageHeader id="am-h" title={<>{x.docNo} <Status x={x} /></>} meta={<><Link to="/ctr/amendments">{t('am.title')}</Link> · <Link to={`/ctr/contracts?id=${x.contractId}`}>{x.contractNo}</Link> · {t('k.amendNo', { n: x.no })} · {t(`am.k.${x.kind}`)}</>} /><ErrorLine error={error} id="ctr-error" />{note && <p className="mdm-banner" role="status">{note}</p>}
       <p>{x.description}</p>
@@ -63,7 +64,8 @@ function Amendment({ id }) {
         <tr><th scope="row">{t('k.v.revised')}</th><td>{money(c.revised)}</td><td data-testid="ctr-am-after">{c.revised == null || x.valueChange == null ? '—' : money(Math.round((c.revised + x.valueChange) * 100) / 100)}</td></tr>
         <tr><th scope="row">{t('k.completion')}</th><td>{c.completion ? fmtDate(c.completion) : '—'}</td><td>{x.newCompletion ? fmtDate(x.newCompletion) : '—'}</td></tr>
         {'ldCapPct' in x.terms && <tr><th scope="row">{t('k.ldCap')}</th><td>{c.ldCapPct}%</td><td>{x.terms.ldCapPct}%</td></tr>}{'dlpMonths' in x.terms && <tr><th scope="row">{t('k.dlp')}</th><td>{c.dlpMonths}</td><td>{x.terms.dlpMonths}</td></tr>}</tbody></table></div>
-      {x.can.edit && <div className="actions-row no-print"><button type="button" className="btn" disabled={busy} onClick={() => { const val = globalThis.prompt(t('am.valueChange'), String(x.valueChange ?? 0)); if (val != null) run(() => ctr.edit('/amendments', x.id, { valueChange: Number(val), rowVersion: x.version }), t('k.saved')); }} data-testid="ctr-am-edit-value">{t('am.editValue')}</button></div>}
+      {x.can.edit && <div className="actions-row no-print"><button type="button" className="btn" style={big} disabled={busy} aria-expanded={editing} data-ask="am-value" onClick={() => setEditing(!editing)} data-testid="ctr-am-edit-value">{t('am.editValue')}</button></div>}
+      {x.can.edit && editing && <Ask label={t('am.valueChange')} ok={t('save')} type="number" inputMode="decimal" initial={String(x.valueChange ?? 0)} check={(s) => (numberOf(s) == null || Math.abs(numberOf(s)) > 1e13 ? t('am.v.value') : null)} testid="ctr-am-value-ask" busy={busy} onClose={() => { setEditing(false); backTo('am-value'); }} onDone={async (val) => { if (await run(() => ctr.edit('/amendments', x.id, { valueChange: numberOf(val), rowVersion: x.version }), t('k.saved'))) setEditing(false); }} />}
       <DocBar kind="/amendments" x={x} printName={`${x.docNo}.pdf`} />
     </div>
   );

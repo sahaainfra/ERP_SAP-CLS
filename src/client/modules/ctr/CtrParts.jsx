@@ -30,19 +30,22 @@ export function ErrorLine({ error, id }) { return error?.form ? <p className="fi
 export function DocBar({ kind, x, printName, extra = null }) {
   const t = useT('ctr'); const { error, setError, note, busy, run } = useRunner(); const [comment, setComment] = useState(''); const can = x.can ?? {};
   const hq = useQuery({ queryKey: ['ctr', kind, 'history', x.id, x.status], queryFn: () => ctr.history(kind, x.id), retry: false });
-  const why = (action, msg) => { const r = globalThis.prompt(t('why')); if (r) run(() => ctr.act(kind, x.id, action, { reason: r }), msg); };
+  const [asking, setAsking] = useState(null); const DONE = { withdraw: 'withdrawn', cancel: 'cancelled', amend: 'amended' };
+  const why = async (action, reason) => { if (await run(() => ctr.act(kind, x.id, action, { reason }), t(DONE[action]))) setAsking(null); };
+  const ask = (action) => <button type="button" className="btn" disabled={busy} aria-expanded={asking === action} onClick={() => setAsking(asking === action ? null : action)} data-testid={`ctr-${action}`}>{t(action)}</button>;
   const decide = (action) => { if (action !== 'approve' && comment.trim().length < 5) { setError({ form: t('sayWhy') }); return; } run(() => ctr.decide(x.taskId, action, comment.trim() || null), t(`done.${action}`)); };
   return (
     <>
       <ErrorLine error={error} id="ctr-error" />{note && <p className="mdm-banner" role="status" data-testid="ctr-note">{note}</p>}
       <div className="actions-row no-print">
         {can.submit && <button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-large)' }} disabled={busy} onClick={() => run(() => ctr.act(kind, x.id, 'submit'), t('submitted'))} data-testid="ctr-submit">{t('sendForApproval')}</button>}
-        {can.withdraw && <button type="button" className="btn" disabled={busy} onClick={() => why('withdraw', t('withdrawn'))} data-testid="ctr-withdraw">{t('withdraw')}</button>}
-        {can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => why('cancel', t('cancelled'))} data-testid="ctr-cancel">{t('cancel')}</button>}
-        {can.amend && <button type="button" className="btn" disabled={busy} onClick={() => why('amend', t('amended'))} data-testid="ctr-amend">{t('amend')}</button>}
-        {can.print && printName && <button type="button" className="btn" onClick={() => ctr.exportFile(`${kind}/${x.id}/print`, printName).catch(() => globalThis.alert?.(t('exportFailed')))} data-testid="ctr-print">{t('print')}</button>}
+        {can.withdraw && ask('withdraw')}
+        {can.cancel && ask('cancel')}
+        {can.amend && ask('amend')}
+        {can.print && printName && <button type="button" className="btn" onClick={() => { setError(null); ctr.exportFile(`${kind}/${x.id}/print`, printName).catch(() => setError({ form: t('exportFailed') })); }} data-testid="ctr-print">{t('print')}</button>}
         {extra}
       </div>
+      {asking && can[asking] && <Ask key={asking} label={t('why')} ok={t(asking)} min={5} tooShort={t('sayWhy')} testid={`ctr-${asking}-ask`} busy={busy} onClose={() => { const a = asking; setAsking(null); globalThis.requestAnimationFrame?.(() => document.querySelector(`[data-testid="ctr-${a}"]`)?.focus()); }} onDone={(reason) => why(asking, reason)} />}
       {x.approve && x.taskId && (
         <div className="mdm-panel no-print" data-testid="ctr-decide"><h2>{t('decision')}</h2>
           <label>{t('comment')}<textarea value={comment} onChange={(ev) => setComment(ev.target.value)} rows={2} style={{ width: '100%' }} data-testid="ctr-comment" /></label>
@@ -66,16 +69,26 @@ export function ProjectSite({ o, v, set, error, siteOptional = false }) {
     </>
   );
 }
-/** A one-field question asked in the page instead of the browser's prompt: labelled, keyboard reachable and usable on a phone. */
-export function Ask({ label, ok, testid, busy, onDone, onClose }) {
-  const t = useT('ctr'); const [v, setV] = useState('');
+/**
+ * A one-field question asked in the page instead of the browser's prompt: labelled, takes the focus, keyboard reachable and usable on a phone.
+ * The answer is checked on OK: under `min` characters it names `tooShort` on the field, or `check(answer)` returns the message to name
+ * (null when the answer is fine). The answer stays in the field when it is refused, by the check or by the server.
+ * `type`, `initial` and `inputMode` ask for a number with a starting value, such as an amount.
+ */
+export function Ask({ label, ok, testid, busy, onDone, onClose, min = 1, tooShort = null, check = null, type = 'text', initial = '', inputMode = undefined }) {
+  const t = useT('ctr'); const [v, setV] = useState(initial); const [problem, setProblem] = useState(null); const name = `${testid}-value`;
+  const test = (val) => (check ? check(val) : val.length < min ? (tooShort ?? '') : null);
   return (
-    <form className="mdm-panel no-print" data-testid={testid} onSubmit={(e) => { e.preventDefault(); if (v.trim()) onDone(v.trim()); }}>
-      <Field label={label} name={`${testid}-value`} error={null}><input value={v} onChange={(e) => setV(e.target.value)} style={big} required autoFocus data-testid={`${testid}-value`} /></Field>
+    <form className="mdm-panel no-print" data-testid={testid} noValidate onSubmit={(e) => { e.preventDefault(); const val = v.trim(); const p = test(val); if (p !== null) { setProblem(p); e.currentTarget.querySelector('input')?.focus(); return; } onDone(val); }}>
+      <Field label={label} name={name} error={problem ? { fields: { [name]: problem } } : null}><input type={type} inputMode={inputMode} step={type === 'number' ? 'any' : undefined} value={v} onChange={(e) => { setV(e.target.value); if (problem !== null && test(e.target.value.trim()) === null) setProblem(null); }} style={big} required minLength={type === 'text' ? min : undefined} autoFocus data-testid={name} /></Field>
       <div className="actions-row"><button className="btn btn-primary" style={big} disabled={busy || !v.trim()} data-testid={`${testid}-ok`}>{ok}</button><button type="button" className="btn" style={big} onClick={onClose}>{t('p.notNow')}</button></div>
     </form>
   );
 }
+/** Puts the focus back on the button that opened a question (marked data-ask="key") once the question has closed. */
+export const backTo = (key) => globalThis.requestAnimationFrame?.(() => document.querySelector(`[data-ask="${key}"]`)?.focus());
+/** A number the server takes, from an answer in a field: finite, or null. */
+export const numberOf = (s) => (s === '' || !Number.isFinite(Number(s)) ? null : Number(s));
 /** Puts the checks of a form in the page's error line and on each field, and moves the focus to the first field to fix; true when all pass. */
 export function checked(setError, form, summary, problems) {
   const fields = Object.fromEntries(Object.entries(problems).filter(([, m]) => m)); const n = Object.keys(fields).length; if (!n) return true;

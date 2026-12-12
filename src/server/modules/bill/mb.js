@@ -9,6 +9,7 @@ import { todayIST } from '../../../shared/dates.js';
 import { assertProjectPeriodOpen } from '../../platform/locks/index.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
+import { registerExport } from '../rmc/register-export.js';
 import { STATUS, createFlow } from '../qa/flow.js';
 import { isEnabled } from '../core/feature-flags/service.js';
 
@@ -37,7 +38,7 @@ export const mbList = defineList({ code: 'bill.mb_entries', label: 'Measurement 
   columns: { docNo: { sql: 'x.doc_no', type: 'text', label: 'Entry' }, project: { sql: 'p.code', type: 'text', label: 'Project' }, item: { sql: 'b.item_code', type: 'text', label: 'BOQ item' }, location: { sql: "COALESCE(l.name, '')", type: 'text', label: 'Location' }, description: { sql: 'x.description', type: 'text', label: 'Description' }, qty: { sql: '(x.qty_th / 1000.0)', type: 'number', label: 'Quantity' }, certified: { sql: '(COALESCE(x.certified_qty_th, 0) / 1000.0)', type: 'number', label: 'Certified' }, measuredOn: { sql: 'x.measured_on', type: 'date', label: 'Measured' }, check: { sql: 'x.check_status', type: 'enum', label: 'Check', options: Object.entries(CHECK_STATUS) }, page: { sql: 'x.mb_page', type: 'number', label: 'Page' }, status: { sql: 'x.status', type: 'enum', label: 'Approval', options: Object.entries(STATUS) } } });
 
 export function createMbService({ db, base, flags }) {
-  const { audit, fail, may, notify, param } = base; void flags; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
+  const { audit, fail, may, notify, param } = base; const { evt, gate, scopeOf, pcode, projectOk } = qaHelpers({ db, base }); const today = () => todayIST();
   const boqOf = (id) => db.prepare('SELECT l.*, v.org_project_id AS pj, v.vtype, v.status AS vstatus, v.variation_ref AS vref, v.id AS vid FROM proj_boq_lines l JOIN proj_boq_versions v ON v.id = l.version_id WHERE l.id = ? AND l.deleted_at IS NULL').get(id);
   /** FR-03: why a measurement may not be certified, or deserves a look. */
   function eligibility(r, boq = boqOf(r.boq_line_id)) {
@@ -127,6 +128,13 @@ export function createMbService({ db, base, flags }) {
   const mbs = {
     ...flow,
     list(actor, query) { return runList(db, mbList, parseListRequest(mbList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'bill.mb_entry.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    /** The export of the Measurement Book list (P614): the list's own filters, search and sort, and only the entries of projects where the person may both see and export them. */
+    exportSource(actor, req) {
+      if (!flags.isOn(actor, 'ff.bill.p2201')) throw notFound('The measurement book is not enabled for your company yet.');
+      return registerExport(db, mbList, req, 'bill.mb_entry.export', { select: 'x.*', scopeSql: `(${scopeOf(actor, 'bill.mb_entry.view')}) AND (${scopeOf(actor, 'bill.mb_entry.export')})`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) });
+    },
+    /** The projects whose abstract the person may read (P615): the abstract needs only the view permission, not the right to record. */
+    abstractProjects(actor) { gate(actor, 'bill.mb_entry.view', 'see the abstract'); return db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'bill.mb_entry.view', p.id)); },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) {
       gate(actor, 'bill.mb_entry.create', 'record measurements'); const pjs = db.prepare("SELECT id, code, name FROM org_projects WHERE company_id = ? AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY code").all(actor.companyId).filter((p) => may(actor, 'bill.mb_entry.create', p.id));
