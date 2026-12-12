@@ -118,21 +118,96 @@ export function VendorInvoicesPage() {
 }
 export function RegisterVendorInvoicePage() { const t = useT('bill'); usePageTitle(t('vi.register')); return (<section aria-labelledby="vin-h" data-testid="bill-vi-register" className="bill-workspace"><PageHeader id="vin-h" title={t('vi.register')} subtitle={t('vi.registerIntro')} meta={<Link to="/bill/vendor-invoices">{t('vi.queue')}</Link>} /><RegisterForm /></section>); }
 
+const HUB_TYPES = ['CLIENT', 'SUBCONTRACTOR', 'VENDOR'];
+const HUB_STAGES = ['PREPARED', 'IN_APPROVAL', 'BLOCKED', 'APPROVED', 'WITH_CLIENT', 'CERTIFIED', 'INVOICED', 'PAYABLE'];
+
 export function InvoiceHubPage() {
-  const t = useT('bill'); usePageTitle(t('hub.title')); const [f, setF] = useState({ type: '', stage: '' });
-  const q = useQuery({ queryKey: ['bill', 'hub', f.type, f.stage], queryFn: () => bill.get(`/invoice-hub${qs({ type: f.type, stage: f.stage })}`), retry: false, placeholderData: (p) => p });
-  if (q.error?.status === 403) return <NoPermission what={t('hub.title')} permission="bill.invoice_hub.view" />; if (q.isPending) return <Skeleton label={t('hub.title')} rows={5} />; if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />; const d = q.data; const max = Math.max(1, ...d.stages.map((s) => s.count));
+  const t = useT('bill');
+  const platform = useT('plat');
+  usePageTitle(t('hub.title'));
+  const search = useSearch();
+  const type = search.get('type') || '';
+  const stage = search.get('stage') || '';
+  const invalidType = Boolean(type && !HUB_TYPES.includes(type));
+  const invalidStage = Boolean(stage && !HUB_STAGES.includes(stage));
+  const invalid = invalidType || invalidStage;
+  const q = useQuery({
+    queryKey: ['bill', 'hub', type, stage],
+    queryFn: () => bill.get(`/invoice-hub${qs({ type, stage })}`),
+    enabled: !invalid,
+    retry: false,
+  });
+  if (q.error?.status === 403) return <NoPermission what={t('hub.title')} permission="bill.invoice_hub.view" />;
+
+  function update(changes) {
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== window.location.href) navigateTo(url.pathname + url.search + url.hash);
+  }
+
   return (
-    <section aria-labelledby="hub-h" data-testid="bill-hub"><PageHeader id="hub-h" title={t('hub.title')} subtitle={t('hub.intro', { date: fmtDate(d.asOf) })} />
-      <div className="form-grid no-print"><Field label={t('hub.type')} name="type" error={null}><select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} style={big} data-testid="bill-hub-type"><option value="">{t('rc.allLevels')}</option>{['CLIENT', 'SUBCONTRACTOR', 'VENDOR'].map((k) => <option key={k} value={k}>{t(`ht.${k}`)}</option>)}</select></Field>
-        <Field label={t('hub.stage')} name="stage" error={null}><select value={f.stage} onChange={(e) => setF({ ...f, stage: e.target.value })} style={big} data-testid="bill-hub-stage"><option value="">{t('rc.allLevels')}</option>{d.stages.map((s) => <option key={s.stage} value={s.stage}>{t(`hs.${s.stage}`)}</option>)}</select></Field></div>
+    <section aria-labelledby="hub-h" className="bill-workspace bill-hub" data-testid="bill-hub">
+      <PageHeader id="hub-h" title={t('hub.title')} subtitle={q.data && t('hub.intro', { date: fmtDate(q.data.asOf) })} />
+      <div className="mdm-panel no-print">
+        {invalid && <p role="alert" className="field-error"><a href={invalidType ? '#hub-type' : '#hub-stage'}>{t('hub.invalid')}</a></p>}
+        <div className="form-grid">
+          <Field label={t('hub.type')} name="type" error={invalidType ? { fields: { type: t('hub.invalid') } } : null}>
+            <select id="hub-type" value={type} onChange={e => update({ type: e.target.value })} style={big} data-testid="bill-hub-type">
+              <option value="">{t('rc.allLevels')}</option>
+              {invalidType && <option disabled value={type}>{type}</option>}
+              {HUB_TYPES.map(k => <option key={k} value={k}>{t(`ht.${k}`)}</option>)}
+            </select>
+          </Field>
+          <Field label={t('hub.stage')} name="stage" error={invalidStage ? { fields: { stage: t('hub.invalid') } } : null}>
+            <select id="hub-stage" value={stage} onChange={e => update({ stage: e.target.value })} style={big} data-testid="bill-hub-stage">
+              <option value="">{t('rc.allLevels')}</option>
+              {invalidStage && <option disabled value={stage}>{stage}</option>}
+              {HUB_STAGES.map(k => <option key={k} value={k}>{t(`hs.${k}`)}</option>)}
+            </select>
+          </Field>
+        </div>
+        <div className="actions-row">
+          <button type="button" className="btn" disabled={!type && !stage} onClick={() => update({ type: '', stage: '' })} data-testid="bill-hub-clear">
+            {platform('listReport.clearTheFilters')}
+          </button>
+        </div>
+      </div>
+      {!invalid && q.isPending && <Skeleton label={t('hub.title')} rows={5} />}
+      {q.isError && <ErrorState error={q.error} onRetry={q.refetch} />}
+      {q.isSuccess && <HubResults d={q.data} f={{ type, stage }} update={update} />}
+    </section>
+  );
+}
+
+function HubResults({ d, f, update }) {
+  const t = useT('bill');
+  const max = Math.max(1, ...d.stages.map(s => s.count));
+  return (
+    <>
       <KpiRow data-testid="bill-hub-kpis">{[['count', d.totals.count], ['open', d.totals.open], ['inApproval', d.totals.inApproval], ['blocked', d.totals.blocked], ['amount', money(d.totals.amount), d.totals.amount]].map(([k, v, amt, kd]) => <KpiTile label={t(`hub.k.${k}`)} value={v} amount={amt} kind={kd ?? (amt !== undefined ? 'money' : /day/i.test(k) ? 'time' : 'count')} key={k} data-testid={`bill-hub-k-${k}`} />)}
-        {['CLIENT', 'SUBCONTRACTOR', 'VENDOR'].map((k) => <KpiTile key={k} label={t(`ht.${k}`)} value={d.byType[k].count} kind="count" onClick={() => setF({ ...f, type: k })} pressed={f.type === k} data-testid={`bill-hub-t-${k}`}><span className="muted">{money(d.byType[k].amount)}</span></KpiTile>)}</KpiRow>
-      <h2>{t('hub.stages')}</h2><div data-testid="bill-hub-stages">{d.stages.map((s) => <button type="button" key={s.stage} className="btn" style={{ display: 'flex', width: '100%', textAlign: 'left', gap: 'var(--erp-space-3)', alignItems: 'center', minHeight: 'var(--erp-target-min)' }} onClick={() => setF({ ...f, stage: s.stage })} data-testid={`bill-hub-s-${s.stage}`}><span style={{ minWidth: 200 }}>{t(`hs.${s.stage}`)}</span><span style={{ flex: 1 }}><span style={{ display: 'block', height: 10, width: `${Math.round((s.count / max) * 100)}%`, background: s.stage === 'BLOCKED' ? 'var(--erp-color-status-error-fg)' : 'var(--erp-color-text-primary)' }} /></span><span>{s.count} · {money(s.amount)}</span></button>)}</div>
+        {HUB_TYPES.map((k) => <KpiTile key={k} label={t(`ht.${k}`)} value={d.byType[k].count} kind="count" onClick={() => update({ type: k })} pressed={f.type === k} data-testid={`bill-hub-t-${k}`}><span className="muted">{money(d.byType[k].amount)}</span></KpiTile>)}</KpiRow>
+      <h2 id="hub-stages">{t('hub.stages')}</h2>
+      <div className="hub-stages" role="group" aria-labelledby="hub-stages" data-testid="bill-hub-stages">
+        {d.stages.map(({ stage, count, amount }) => (
+          <button key={stage} type="button" className="btn" aria-pressed={f.stage === stage}
+            onClick={() => update({ stage })} data-testid={`bill-hub-s-${stage}`}>
+            <span>{t(`hs.${stage}`)}</span>
+            <span className="hub-bar" aria-hidden="true">
+              <span style={{ width: `${Math.round(count / max * 100)}%`, background: stage === 'BLOCKED' ? 'var(--erp-color-status-error-fg)' : 'var(--erp-color-text-primary)' }} />
+            </span>
+            <span>{count} · {money(amount)}</span>
+          </button>
+        ))}
+      </div>
       <h2>{t('hub.ageing')}</h2><div className="table-scroll"><table className="data-table" data-testid="bill-hub-ageing"><thead><tr><th>{t('hub.days')}</th><th className="num">{t('hub.k.count')}</th><th className="num">{t('hub.k.amount')}</th></tr></thead><tbody>{d.ageing.map((a) => <tr key={a.bucket} data-bucket={a.bucket}><td>{a.bucket}</td><td className="num">{a.count}</td><td className="num">{money(a.amount)}</td></tr>)}</tbody></table></div>
       <h2>{t('hub.mine')}</h2>{d.mine.length === 0 ? <p className="muted">{t('hub.noneMine')}</p> : <ul data-testid="bill-hub-mine">{d.mine.map((m) => <li key={m.id}>{m.title}</li>)}</ul>}
-      <h2>{t('hub.invoices')}</h2>{d.rows.length === 0 ? <div className="empty-state"><h2>{t('hub.emptyTitle')}</h2><p>{t('hub.emptyBody')}</p></div> : <div className="table-scroll"><table className="data-table" data-testid="bill-hub-rows"><thead><tr><th>{t('hub.type')}</th><th>{t('vi.invoiceNo')}</th><th>{t('hub.party')}</th><th>{t('project')}</th><th className="num">{t('hub.k.amount')}</th><th>{t('hub.stage')}</th><th className="num">{t('hub.age')}</th></tr></thead>
+      <h2>{t('hub.invoices')}</h2>
+      {d.rows.length < d.totals.count && <p className="muted">{t('hub.limit', { count: d.rows.length, total: d.totals.count })}</p>}
+      {d.rows.length === 0 ? <div className="empty-state"><h2>{t('hub.emptyTitle')}</h2><p>{t('hub.emptyBody')}</p></div> : <div className="table-scroll"><table className="data-table" data-testid="bill-hub-rows"><thead><tr><th>{t('hub.type')}</th><th>{t('vi.invoiceNo')}</th><th>{t('hub.party')}</th><th>{t('project')}</th><th className="num">{t('hub.k.amount')}</th><th>{t('hub.stage')}</th><th className="num">{t('hub.age')}</th></tr></thead>
         <tbody>{d.rows.map((r) => <tr key={`${r.type}-${r.id}`} data-testid="bill-hub-row" data-type={r.type} data-stage={r.stage}><td>{t(`ht.${r.type}`)}</td><td><Link to={r.link}>{r.ref}</Link></td><td>{r.party}</td><td>{r.project}</td><td className="num">{money(r.amount)}</td><td>{t(`hs.${r.stage}`)}</td><td className="num">{r.ageDays}</td></tr>)}</tbody></table></div>}
-    </section>
+    </>
   );
 }

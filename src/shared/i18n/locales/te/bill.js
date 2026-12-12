@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "bill" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "hub.invalid": "జాబితాలోని విలువను ఎంచుకోండి లేదా ఫిల్టర్లను తొలగించండి.",
+  "hub.limit": "మొత్తం {total} ఇన్వాయిస్‌లలో పాత {count} చూపుతున్నాం. ఇతర ఇన్వాయిస్‌ల కోసం ఫిల్టర్లను మార్చండి.",
     "rc.money.title": "విలువ: ధృవీకరించినది మరియు బిల్ చేసినది",
     "cb.secured": "సైట్‌లోని సామగ్రిపై సురక్షిత అడ్వాన్స్",
     "cb.securedNote": "సైట్‌కు తెచ్చి ఇంకా పనిలో వాడని సామగ్రి. బిల్లు వాటి విలువలో నిర్ణీత భాగాన్ని సురక్షిత అడ్వాన్స్‌గా చెల్లిస్తుంది; తదుపరి బిల్లు దాన్ని పూర్తిగా వసూలు చేస్తుంది.",

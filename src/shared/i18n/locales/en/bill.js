@@ -1,5 +1,7 @@
 // English text of the area `bill` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "hub.invalid": "Choose a listed filter value or clear the filters.",
+  "hub.limit": "Showing the {count} oldest of {total} invoices. Narrow the filters to see other invoices.",
   "project": "Project",
   "approvals": "Approvals and history",
   "approve": "Approve",

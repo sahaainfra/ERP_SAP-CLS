@@ -1,5 +1,7 @@
 // हिन्दी पाठ of the area "bill" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "hub.invalid": "सूची से मान चुनें या फ़िल्टर हटाएँ।",
+  "hub.limit": "{total} में से सबसे पुराने {count} चालान दिख रहे हैं। अन्य चालान देखने के लिए फ़िल्टर बदलें।",
   project: "परियोजना",
   approvals: "अनुमोदन और इतिहास",
   approve: "स्वीकृत करें",
