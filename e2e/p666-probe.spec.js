@@ -1,3 +1,4 @@
+// Parts 23.09–23.11 (briefs P666–P670): the probe of their five routes.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';

@@ -1,3 +1,4 @@
+// Parts 23.07–23.08 (briefs P661–P665): e-invoices, e-way bills, GST settings, the GSTR-2B reconciliation and the GST & TDS returns.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { open, api } from './hse-helpers.js';

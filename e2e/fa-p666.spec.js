@@ -1,3 +1,4 @@
+// Parts 23.09–23.11 (briefs P666–P670): the asset register, asset accounting, revenue recognition, project accounts and cost forecasts.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { api, iso, noOverflow, open } from './hse-helpers.js';

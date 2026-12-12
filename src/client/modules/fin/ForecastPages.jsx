@@ -11,9 +11,9 @@ import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { JN_TONE, fc, money } from './api.js';
 import { AskPanel, DownloadButton, DownloadError, useDownload, useGlRunner } from './JournalsPage.jsx';
-import { FormErrors, check } from './masterParts.jsx';
-import { Pills, big, pct } from './finparts.jsx';
-import { DECIMAL, Decide, RUPEES, Rows, can, guardOf, istToday, lastMonth, monthOk, summary, useKept, useOpened } from './pageParts.jsx';
+import { FormErrors, check, keepInAddress } from './masterParts.jsx';
+import { pct } from './finparts.jsx';
+import { DECIMAL, Decide, RUPEES, Rows, Tabs, can, guardOf, istToday, lastMonth, monthOk, summary, useKept, useOpened } from './pageParts.jsx';
 
 // Part 23.11: the forecast workbench (the projects of a month and their forecast; one forecast with its lines, the method of each, the EAC bridge chart and
 // the approval) and the reports (the EAC trend of a project; forecast against budget for all projects).
@@ -124,27 +124,36 @@ export function ForecastWorkbenchPage() {
   </section>);
 }
 
+// P671: the reports carry fin-masters (44 px targets); the tab, the project of the trend and the month of the variance are kept in the address and the month is
+// checked (one after this one is said at its field, the last good one stays shown); each says its scope; the tabs follow the keyboard.
 function Trend() {
-  const t = useT('fc'); const cq = useQuery({ queryKey: ['gl', 'fc-cand-all'], queryFn: () => fc.candidates({ period: lastMonth() }), retry: false }); const [projectId, setProjectId] = useState('');
+  const t = useT('fc'); const sp = useSearch(); const cq = useQuery({ queryKey: ['gl', 'fc-cand-all'], queryFn: () => fc.candidates({ period: lastMonth() }), retry: false });
+  const [projectId, setProjectRaw] = useState(/^[1-9]\d*$/.test(sp.get('project') ?? '') ? sp.get('project') : ''); const setProjectId = (v) => { setProjectRaw(v); keepInAddress({ project: v }); };
   const q = useQuery({ queryKey: ['gl', 'fc-trend', projectId], queryFn: () => fc.trend({ projectId }), retry: false, enabled: Boolean(projectId) }); const x = q.data;
-  return (<div data-testid="fr-trend"><div className="form-grid"><Field label={t('fr.project')} name="project" error={null}><select value={projectId} onChange={(e) => setProjectId(e.target.value)} style={big} data-testid="fr-project"><option value="">{t('fr.choose')}</option>{(cq.data ?? []).map((p) => <option key={p.projectId} value={p.projectId}>{p.project}</option>)}</select></Field></div>
+  return (<div data-testid="fr-trend"><div className="form-grid"><Field label={t('fr.project')} name="project" error={null}><select name="project" value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="fr-project"><option value="">{t('fr.choose')}</option>{(cq.data ?? []).map((p) => <option key={p.projectId} value={p.projectId}>{p.project}</option>)}</select></Field></div>
     {!projectId ? <EmptyState compact title={t('fr.choose')} message={t('fr.chooseBody')} /> : guardOf(q, t('fr.trend'), 'fin.forecast.view') ?? (x.rows.length === 0 ? <EmptyState compact title={t('fr.noApproved')} message={t('fr.noApprovedBody')} /> : <>
+      <p className="muted small" data-testid="fr-trend-scope">{t('rx.trendScope', { n: x.rows.length })}</p>
       <div className="mdm-panel"><Chart type="line" data={{ categories: x.rows.map((r) => r.period), series: [{ name: t('fc.eac'), values: x.rows.map((r) => Math.round(r.eac)) }, { name: t('fc.budget'), values: x.rows.map((r) => Math.round(r.budget)) }, ...(x.contractRevenue ? [{ name: t('fc.contractRevenue'), values: x.rows.map(() => Math.round(x.contractRevenue)) }] : [])], unit: '₹' }} title={t('fr.trendTitle')} exportName="eac-trend" tableSwitch /></div>
-      <ul className="lp-list">{x.rows.map((r) => <li key={r.id} className="mdm-panel" style={{ padding: 12, margin: '6px 0' }}><Link to={`/finance/cost-forecasts?id=${r.id}`} style={{ display: 'grid', gap: 4, minHeight: 'var(--erp-target-min)' }}><strong>{r.period} v{r.versionNo}</strong><span className="muted small">{t('fc.eac')} {money(r.eac)} · {t('fc.vac')} {money(r.vac)} · {t(`fc.c.${r.confidence}`)}</span></Link></li>)}</ul></>)}
+      <ul className="lp-list" aria-label={t('fr.trend')}>{x.rows.map((r) => <li key={r.id} className="mdm-panel gst-card"><Link to={`/finance/cost-forecasts?id=${r.id}`} className="fin-row"><strong>{r.period} v{r.versionNo}</strong><span className="muted small">{t('fc.eac')} {money(r.eac)} · {t('fc.vac')} {money(r.vac)} · {t(`fc.c.${r.confidence}`)}</span></Link></li>)}</ul></>)}
   </div>);
 }
 function Variance() {
-  const t = useT('fc'); const [period, setPeriod] = useState(lastMonth()); const q = useQuery({ queryKey: ['gl', 'fc-var', period], queryFn: () => fc.variance({ period }), retry: false }); const g = guardOf(q, t('fr.variance'), 'fin.forecast.view'); const x = q.data;
-  return (<div data-testid="fr-variance"><div className="form-grid"><Field label={t('fc.month')} name="vperiod" error={null}><input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={big} /></Field></div>
+  const t = useT('fc'); const sp = useSearch(); const m = useKept(sp, 'period', lastMonth, monthOk); const period = m.value;
+  const q = useQuery({ queryKey: ['gl', 'fc-var', period], queryFn: () => fc.variance({ period }), retry: false }); const g = guardOf(q, t('fr.variance'), 'fin.forecast.view'); const x = q.data;
+  return (<div data-testid="fr-variance"><div className="form-grid"><Field label={t('fc.month')} name="period" error={m.valid ? null : { fields: { period: t('cx.v.month') } }}><input name="period" type="month" value={m.typed} max={istToday().slice(0, 7)} onChange={(e) => m.setTyped(e.target.value)} data-testid="fr-period" /></Field></div>
     {g ?? (x.rows.length === 0 ? <EmptyState compact title={t('fr.noApproved')} message={t('fr.noApprovedBody')} /> : <>
+      <p className="muted small" data-testid="fr-scope">{t('rx.varianceScope', { period, n: x.rows.length })}</p>
       <KpiRow label={t('fr.variance')}><KpiTile label={t('fc.budget')} value={money(x.totals.budget)} amount={x.totals.budget} kind="money" /><KpiTile label={t('fc.eac')} value={money(x.totals.eac)} amount={x.totals.eac} kind="money" /><KpiTile label={t('fc.vac')} value={money(x.totals.vac)} amount={x.totals.vac} kind="money" valueTestid="fr-vac" /></KpiRow>
       <div className="mdm-panel"><Chart type="bar" data={{ categories: x.rows.map((r) => r.project.split(' ')[0]), series: [{ name: t('fc.vac'), values: x.rows.map((r) => Math.round(r.vac)) }], unit: '₹' }} title={t('fr.varianceTitle')} exportName={`forecast-variance-${period}`} tableSwitch /></div>
-      <ul className="lp-list">{x.rows.map((r) => <li key={r.id} className="mdm-panel" style={{ padding: 12, margin: '6px 0' }}><Link to={`/finance/cost-forecasts?id=${r.id}`} style={{ display: 'grid', gap: 4, minHeight: 'var(--erp-target-min)' }}><strong>{r.project}{r.lossMaking ? ` · ${t('fr.loss')}` : ''}</strong><span className="muted small">{r.period} · {t('fc.budget')} {money(r.budget)} · {t('fc.eac')} {money(r.eac)} · {t('fc.vac')} {money(r.vac)} ({pct(r.vacPct)})</span></Link></li>)}</ul></>)}
+      <ul className="lp-list" aria-label={t('fr.variance')}>{x.rows.map((r) => <li key={r.id} className="mdm-panel gst-card"><Link to={`/finance/cost-forecasts?id=${r.id}`} className="fin-row"><strong>{r.project}{r.lossMaking ? ` · ${t('fr.loss')}` : ''}</strong><span className="muted small">{r.period} · {t('fc.budget')} {money(r.budget)} · {t('fc.eac')} {money(r.eac)} · {t('fc.vac')} {money(r.vac)} ({pct(r.vacPct)})</span></Link></li>)}</ul></>)}
   </div>);
 }
 export function ForecastReportsPage() {
-  const t = useT('fc'); usePageTitle(t('fr.title')); const [tab, setTab] = useState('variance');
-  return (<section aria-labelledby="fr-h" data-testid="fr-page"><PageHeader id="fr-h" title={t('fr.title')} subtitle={t('fr.intro')} meta={<Link to="/finance/cost-forecasts">{t('fc.title')}</Link>} />
-    <Pills tabs={[['variance', t('fr.variance')], ['trend', t('fr.trend')]]} tab={tab} setTab={setTab} label={t('fr.title')} prefix="fr-tab" />
-    {tab === 'variance' ? <Variance /> : <Trend />}</section>);
+  const t = useT('fc'); usePageTitle(t('fr.title')); const sp = useSearch(); const session = useSession();
+  const [tab, setTabRaw] = useState(sp.get('tab') === 'trend' ? 'trend' : 'variance');
+  // each tab keeps its own value in the address: the next one starts from its default
+  const setTab = (k) => { setTabRaw(k); keepInAddress({ tab: k === 'variance' ? '' : k, period: '', project: '' }); };
+  return (<section aria-labelledby="fr-h" data-testid="fr-page" className="fin-masters"><PageHeader id="fr-h" title={t('fr.title')} subtitle={t('fr.intro')} meta={can(session.data, 'fin.forecast.view') ? <Link to="/finance/cost-forecasts">{t('fc.title')}</Link> : null} />
+    <Tabs tabs={[['variance', t('fr.variance')], ['trend', t('fr.trend')]]} tab={tab} setTab={setTab} label={t('fr.title')} prefix="fr-tab" />
+    <div role="tabpanel" id="fr-tab-panel" aria-labelledby={`fr-tab-${tab}`}>{tab === 'variance' ? <Variance /> : <Trend />}</div></section>);
 }

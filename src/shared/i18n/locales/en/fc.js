@@ -117,4 +117,6 @@ export default {
   "cx.q.withdraw": "Withdraw this forecast from approval? It goes back to draft.",
   "cx.q.cancel": "Cancel this forecast?",
   "cx.q.amend": "Amend this forecast? A new version is made from it.",
+  "rx.trendScope": "The approved forecasts of the project, month by month ({n} forecasts). Amounts in rupees.",
+  "rx.varianceScope": "The approved forecasts of {period} against the budget ({n} projects). Amounts in rupees.",
 };
