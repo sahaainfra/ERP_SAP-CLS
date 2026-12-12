@@ -135,9 +135,10 @@ test('FR-03 FR-04 FR-05 loss reasons (recorded and read from the day), the bench
 
 test('AC-03 AC-04 roles and isolation: who sees and does what; another company gets nothing; the flag gates the routes; configuration is maker-checker and audited', async () => {
   const t = await boot(); await t.norm(t.P1, 'A10', 1.5); const w = t.wa(t.P1, 'A10', 8, { crewMd: 5 }); t.dpr(t.P1, { work: [[w, 'A10', 8]] });
-  for (const [who, view, configure, record] of [[cm, 200, 403, 201], [pm, 200, 403, 201], [pcm, 200, 201, 403], [plan1, 200, 201, 403], [se, 200, 403, 201], [qs, 200, 403, 403], [aud, 200, 403, 403], [sk, 403, 403, 403]]) {
+  // each role tries its own effective date: two roles drawing the same random date made the second a duplicate and failed now and then
+  for (const [i, [who, view, configure, record]] of [[cm, 200, 403, 201], [pm, 200, 403, 201], [pcm, 200, 201, 403], [plan1, 200, 201, 403], [se, 200, 403, 201], [qs, 200, 403, 403], [aud, 200, 403, 403], [sk, 403, 403, 403]].entries()) {
     assert.equal((await t.call(who, 'GET', '/dashboard')).status, view, `${who.roles} dashboard`); assert.equal((await t.call(who, 'GET', '/norms')).status, view, `${who.roles} norms`);
-    assert.equal((await t.call(who, 'POST', '/norms', { projectId: t.P1.pid, activityCode: 'A20', resourceType: 'LABOUR', outputPerUnit: 1, effectiveFrom: day(2 + Math.floor(Math.random() * 200)) })).status === 201, configure === 201, `${who.roles} configures`);
+    assert.equal((await t.call(who, 'POST', '/norms', { projectId: t.P1.pid, activityCode: 'A20', resourceType: 'LABOUR', outputPerUnit: 1, effectiveFrom: day(2 + i * 7) })).status === 201, configure === 201, `${who.roles} configures`);
     assert.equal((await t.call(who, 'POST', '/losses', { siteId: t.P1.site, date: day(1), reasonCode: 'IDLE', hoursLost: 1 })).status === 201, record === 201, `${who.roles} records a loss`);
   }
   assert.equal((await t.call(plan1, 'POST', '/norms', { projectId: t.P1.pid, activityCode: 'A10', resourceType: 'EQUIPMENT', outputPerUnit: 2, effectiveFrom: day(1) })).status, 201); const nid = (await t.call(plan1, 'GET', '/norms?filter[resource]=EQUIPMENT')).json.data[0].id;
