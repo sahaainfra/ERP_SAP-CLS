@@ -1,7 +1,8 @@
+// Part 23.01 (briefs P641–P645): the general ledger pages.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
-import { db, open } from './hse-helpers.js';
+import { db, noOverflow, open } from './hse-helpers.js';
 import { glWorld } from './gl-fixture.js';
 
 // P641–P645 at desktop, tablet and phone on the general ledger fixture (e2e/gl-fixture.js: two posted journals of ₹25,000.75 and ₹12,000, a
@@ -18,7 +19,7 @@ const csvOf = async (page, root) => {
 const who = { FINEX: 'fin', ACCMGR: 'acc', CFO: 'cfo', AUD: 'aud', DIR: 'dir', QS: 'qs' };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.s.u(who[role]), path);
 
-test('P641 journals: search in the address and kept on Back, export only with its grant, a missing journal says so', async ({ browser, request }, info) => {
+test('P641 journals: search in the address and kept on Back, export only with its grant, a missing journal says so (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/journals');
@@ -38,6 +39,7 @@ test('P641 journals: search in the address and kept on Back, export only with it
   await page.goto('/finance/journals?id=999999');
   await expect(page.getByTestId('gl-journal-missing')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/finance/journals"]')).toHaveCount(1);
+  await noOverflow(page);
   await context.close();
   const dir = await as(browser, info, w, 'DIR', '/finance/journals');
   await expect(dir.page.getByTestId('list-count')).toContainText('(3)');
@@ -49,7 +51,7 @@ test('P641 journals: search in the address and kept on Back, export only with it
   await qs.context.close();
 });
 
-test('P642 manual journal: an untouched draft is checked on the page, values are kept, a conflict reloads keeping the typing, a posted journal is not edited', async ({ browser, request }, info) => {
+test('P642 manual journal: an untouched draft is checked on the page, values are kept, a conflict reloads keeping the typing, a posted journal is not edited (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'FINEX', '/finance/journal-entry');
@@ -87,13 +89,14 @@ test('P642 manual journal: an untouched draft is checked on the page, values are
   await expect(page.getByTestId('gl-entry-locked')).toBeVisible();
   await page.goto('/finance/journal-entry?id=999999');
   await expect(page.getByTestId('gl-entry-missing')).toBeVisible();
+  await noOverflow(page);
   await context.close();
   const acc = await as(browser, info, w, 'ACCMGR', '/finance/journal-entry');
   await expect(acc.page.getByTestId('no-permission')).toBeVisible();
   await acc.context.close();
 });
 
-test('P643 P644 ledger and trial balance: figures reconcile, dates checked, page kept on Back, export only with its grant, a failed read recovers', async ({ browser, request }, info) => {
+test('P643 P644 ledger and trial balance: figures reconcile, dates checked, page kept on Back, export only with its grant, a failed read recovers (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', `/finance/ledger?accountId=${w.overheads}&from=2026-04-01&to=2026-07-31`);
@@ -139,6 +142,7 @@ test('P643 P644 ledger and trial balance: figures reconcile, dates checked, page
   await tb.getByTestId('gl-tb-show').click();
   await expect(page).toHaveURL(/asOf=2026-06-30/);
   await expect(tb.getByTestId('gl-tb-dr')).toContainText('25,000.75');
+  await noOverflow(page);
   await context.close();
   for (const path of [`/finance/ledger?accountId=${w.overheads}&from=2026-04-01&to=2026-07-31`, '/finance/trial-balance?asOf=2026-07-31']) {
     const dir = await as(browser, info, w, 'DIR', path);
@@ -158,7 +162,7 @@ test('P643 P644 ledger and trial balance: figures reconcile, dates checked, page
   await fin.context.close();
 });
 
-test('P645 recurring journals: search in the address, export with the grant, status asks why on the page, the form is checked, readers cannot set one up', async ({ browser, request }, info) => {
+test('P645 recurring journals: search in the address, export with the grant, status asks why on the page, the form is checked, readers cannot set one up (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'ACCMGR', '/finance/recurring-journals');
@@ -187,6 +191,7 @@ test('P645 recurring journals: search in the address, export with the grant, sta
   await expect(page.getByTestId('gl-rc-errors')).toContainText('Enter a name');
   await page.getByTestId('gl-rc-name').fill('Crane hire');
   await expect(page.getByTestId('gl-rc-name')).toHaveValue('Crane hire');
+  await noOverflow(page);
   await context.close();
   const dir = await as(browser, info, w, 'DIR', '/finance/recurring-journals');
   await expect(dir.page.getByTestId('list-count')).toContainText('(1)');
@@ -196,7 +201,7 @@ test('P645 recurring journals: search in the address, export with the grant, sta
   await dir.context.close();
 });
 
-test('P641 journal actions ask on the page: delete can be put off, a reversal needs a reason and a date and opens the mirror journal', async ({ browser, request }, info) => {
+test('P641 journal actions ask on the page: delete can be put off, a reversal needs a reason and a date and opens the mirror journal (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
   const { page, context } = await as(browser, info, w, 'FINEX', `/finance/journals?id=${w.j3.id}`);
@@ -217,5 +222,6 @@ test('P641 journal actions ask on the page: delete can be put off, a reversal ne
   await ask.getByTestId('gl-ask-ok').click();
   await expect(page.getByTestId('gl-journal')).toHaveAttribute('data-status', 'SUBMITTED');
   await expect(page.getByTestId('gl-facts')).toContainText('JV/2026-27/000002');
+  await noOverflow(page);
   await context.close();
 });

@@ -1,0 +1,256 @@
+{
+ "P683 jv ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "button:Save#jv-save"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/jv?projectId=3",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P683 jv CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "button:Save#jv-save"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/jv?projectId=3",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P683 jv DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/jv?projectId=3",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P683 jv AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/jv?projectId=3",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P683 jv FINEX": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/jv",
+  "menu": {
+   "jv": 0,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P683 jv SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/jv",
+  "menu": {
+   "jv": 0,
+   "mapping": 0
+  },
+  "errors": []
+ },
+ "P683 jv-choose ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/jv",
+  "errors": []
+ },
+ "P683 jv-nothing ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "button:Save#jv-save"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/jv?projectId=4",
+  "errors": []
+ },
+ "P684 mapping ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P684 mapping CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P684 mapping PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "menu": {
+   "jv": 0,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P684 mapping DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "menu": {
+   "jv": 1,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P684 mapping FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "menu": {
+   "jv": 0,
+   "mapping": 1
+  },
+  "errors": []
+ },
+ "P684 mapping SE": {
+  "state": "denied",
+  "controls": [],
+  "small": [],
+  "overflow": 0,
+  "url": "/finance/category-mapping",
+  "menu": {
+   "jv": 0,
+   "mapping": 0
+  },
+  "errors": []
+ },
+ "P684 mapping-change ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "button:Send 1 category(ies) for approval#cm-save",
+   "button:Discard#cm-discard",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "errors": []
+ },
+ "P684 mapping-error ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "controls": [
+   "link:Change #2 waiting",
+   "link:Reason: Say why: at least 10 characters.",
+   "button:Send 1 category(ies) for approval#cm-save",
+   "button:Discard#cm-discard",
+   "link:Item categories",
+   "link:Changes waiting for approval"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/finance/category-mapping",
+  "errors": []
+ }
+}

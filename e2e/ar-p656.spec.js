@@ -1,3 +1,4 @@
+// Parts 23.05–23.06 (briefs P656–P660): the receivables, collection, bank reconciliation, imprest and cash position pages.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { open } from './hse-helpers.js';

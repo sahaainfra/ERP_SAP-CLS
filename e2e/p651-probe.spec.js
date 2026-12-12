@@ -1,3 +1,4 @@
+// Parts 23.03–23.04 (briefs P651–P655): the probe of the debit note, payables, payment proposal, payment and bank account routes.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';

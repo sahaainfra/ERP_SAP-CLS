@@ -1,3 +1,4 @@
+// Parts 23.05–23.06 (briefs P656–P660): the probe of the receivables, collection, bank reconciliation, imprest and cash position routes.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';

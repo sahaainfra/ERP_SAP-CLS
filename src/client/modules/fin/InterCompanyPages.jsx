@@ -11,8 +11,7 @@ import { useSearch } from '../site/parts.jsx';
 import { JN_TONE, gl, ic, money } from './api.js';
 import { AskPanel, DownloadButton, DownloadError, GlError, useDownload, useGlRunner } from './JournalsPage.jsx';
 import { FormErrors, check, keepInAddress } from './masterParts.jsx';
-import { big, guardOf, istToday, lastMonth } from './finparts.jsx';
-import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, guardOf as guardPage, monthOk, summary, useKept, useOpened } from './pageParts.jsx';
+import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, guardOf as guardPage, fyStartOf, istToday, lastMonth, monthOk, summary, useKept, useOpened } from './pageParts.jsx';
 
 // Part 23.15: inter-company transactions (a list report of what the company sent and received; one transaction with its mirror, the approval, the counterpart's
 // acceptance or dispute, the reversal; the relationships), the inter-company reconciliation, the consolidated statements and the JV partner statement.
@@ -22,7 +21,6 @@ import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, gua
 // holding from 0 to 100 %) with a summary that takes the focus and keeps what was typed; the new transaction's form takes the focus and Not now gives it
 // back. Deleting a draft is confirmed, and dropping, reversing and disputing ask their reason on the page (they were browser prompts). New, Add a
 // relationship, Export and Print are offered only to who may use them, say they are working, and a file that cannot be made is said on the page.
-const row = { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' };
 const TYPES = ['CHARGE', 'TRANSFER', 'LOAN', 'SETTLEMENT'];
 const SIDES = ['all', 'out', 'in'];
 const REL_TYPES = ['SUBSIDIARY', 'ASSOCIATE', 'JOINT_VENTURE', 'FELLOW'];
@@ -225,17 +223,47 @@ export function ConsolidationPage() {
   </section>);
 }
 
+// P683: the project, the start and the end are kept in the address (two calendar dates, the end on or after the start; the start defaults to the first day
+// of this financial year) and the figures stay while others load; a project that does not exist says so; a range with nothing posted says so. The lines of
+// the statement are shown with the shares. Adding a partner is offered only to who may keep the shares: it checks the name and the share before sending,
+// the server's answer (the partners would reach 100 %, the partner already has a share) is said at its field or in the summary, and what was typed stays.
+const SHARE = /^\d{1,2}(\.\d{1,4})?$/;
+function AddPartner({ t, tf, projectId, own }) {
+  const { error, setError, note, setNote, busy, run } = useGlRunner(); const empty = { partnerName: '', sharePct: '' }; const [f, setF] = useState(empty); const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const go = async (e) => {
+    e.preventDefault(); setNote(null); const name = f.partnerName.trim(); const share = f.sharePct.trim();
+    if (!check(setError, { partnerName: name.length < 2 && t('jy.v.partner'), sharePct: !(SHARE.test(share) && Number(share) > 0) && t('jy.v.share') }, summary(tf))) return;
+    if (await run(() => ic.saveJvShare({ projectId: Number(projectId), partnerName: name, sharePct: Number(share) }), t('jy.saved', { name, share }))) setF(empty);
+  };
+  return (<form className="mdm-panel" onSubmit={go} noValidate aria-labelledby="jv-add-h" data-testid="jv-add"><h2 id="jv-add-h">{t('jv.addPartner')}</h2>
+    {note && <p className="mdm-banner" role="status" data-testid="jv-note">{note}</p>}
+    <FormErrors error={error} labels={{ partnerName: t('jv.partner'), sharePct: t('jv.share') }} testid="jv-add-errors" />
+    <div className="form-grid"><Field label={t('jv.partner')} name="partnerName" error={error} hint={t('jy.u.partner')}><input name="partnerName" maxLength={200} value={f.partnerName} onChange={set('partnerName')} data-testid="jv-partner" /></Field>
+      <Field label={t('jv.share')} name="sharePct" error={error} hint={t('jy.u.share', { own })}><input name="sharePct" inputMode="decimal" value={f.sharePct} onChange={set('sharePct')} data-testid="jv-share" /></Field></div>
+    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="jv-save">{busy ? t('ix.saving') : t('ic.save')}</button></div>
+  </form>);
+}
+
 export function JvStatementPage() {
-  const t = useT('ic'); usePageTitle(t('jv.title')); const oq = useQuery({ queryKey: ['gl', 'jn-options'], queryFn: gl.options, retry: false }); const [projectId, setProjectId] = useState(''); const [from, setFrom] = useState(`${istToday().slice(0, 4)}-04-01`); const [to, setTo] = useState(istToday()); const [f, setF] = useState({ partnerName: '', sharePct: '' }); const { error, note, busy, run } = useGlRunner();
-  const sq = useQuery({ queryKey: ['gl', 'jv', projectId], queryFn: () => ic.jvShares({ projectId }), retry: false, enabled: Boolean(projectId) }); const q = useQuery({ queryKey: ['gl', 'jvs', projectId, from, to], queryFn: () => ic.jvStatement({ projectId, from, to }), retry: false, enabled: Boolean(projectId) }); const x = q.data;
-  return (<section aria-labelledby="jv-h" data-testid="jv-page"><PageHeader id="jv-h" title={t('jv.title')} subtitle={t('jv.intro')} />
-    <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
-    <div className="form-grid"><Field label={t('jv.project')} name="p" error={null}><select value={projectId} onChange={(e) => setProjectId(e.target.value)} style={big} data-testid="jv-project"><option value="">{t('ic.choose')}</option>{(oq.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-      <Field label={t('jv.from')} name="from" error={null}><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={big} /></Field><Field label={t('jv.to')} name="to" error={null}><input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={big} /></Field></div>
-    {!projectId ? <EmptyState compact title={t('jv.choose')} message={t('jv.chooseBody')} /> : guardOf(q, t('jv.title'), 'fin.jv.view') ?? <>
+  const t = useT('ic'); const tf = useT('fin'); usePageTitle(t('jv.title')); const sp = useSearch(); const session = useSession(); const may = (p) => can(session.data, p);
+  const oq = useQuery({ queryKey: ['gl', 'jn-options'], queryFn: gl.options, retry: false });
+  const p = useKept(sp, 'projectId', () => '', (v) => v === '' || ID.test(v)); const projectId = p.value;
+  const fr = useKept(sp, 'from', () => fyStartOf(istToday()), dateOk); const to = useKept(sp, 'to', istToday, dateOk); const range = fr.value <= to.value;
+  const q = useQuery({ queryKey: ['gl', 'jvs', projectId, fr.value, to.value], queryFn: () => ic.jvStatement({ projectId, from: fr.value, to: to.value }), retry: false, enabled: Boolean(projectId) && range, placeholderData: (prev) => prev }); const x = q.data;
+  const missing = { testid: 'jv-missing', title: t('jy.missing'), body: t('jy.missingBody'), action: <button type="button" className="btn" onClick={() => p.setTyped('')}>{t('jy.pickAnother')}</button> };
+  const body = !projectId ? <EmptyState compact title={t('jv.choose')} message={t('jv.chooseBody')} /> : x === undefined ? (range ? guardPage(q, t('jv.title'), 'fin.jv.view', missing) : <span />) : null;
+  const toError = !to.valid ? t('jy.v.date') : !range ? t('jy.v.range') : null;
+  return (<section aria-labelledby="jv-h" data-testid="jv-page" className="fin-masters"><PageHeader id="jv-h" title={t('jv.title')} subtitle={t('jv.intro')} />
+    <div className="form-grid"><Field label={t('jv.project')} name="projectId" error={null}><select name="projectId" value={p.typed} onChange={(e) => p.setTyped(e.target.value)} data-testid="jv-project"><option value="">{t('ic.choose')}</option>{(oq.data?.projects ?? []).map((o) => <option key={o.id} value={o.id}>{o.code} {o.name}</option>)}</select></Field>
+      <Field label={t('jv.from')} name="from" error={fr.valid ? null : { fields: { from: t('jy.v.date') } }} hint={t('jy.u.from')}><input type="date" name="from" value={fr.typed} onChange={(e) => fr.setTyped(e.target.value)} data-testid="jv-from" /></Field>
+      <Field label={t('jv.to')} name="to" error={toError ? { fields: { to: toError } } : null}><input type="date" name="to" value={to.typed} onChange={(e) => to.setTyped(e.target.value)} data-testid="jv-to" /></Field></div>
+    {body ?? <div aria-busy={q.isFetching || undefined}>
+      <p className="muted small" role="status" data-testid="jv-scope">{t('jy.scope', { project: x.project, from: x.from, to: x.to })}</p>
+      {x.revenue === 0 && x.cost === 0 && <p className="mdm-banner" data-testid="jv-nothing">{t('jy.nothing')}</p>}
       <KpiRow label={x.project}><KpiTile label={t('jv.revenue')} value={money(x.revenue)} amount={x.revenue} kind="money" valueTestid="jv-revenue" /><KpiTile label={t('jv.cost')} value={money(x.cost)} amount={x.cost} kind="money" /><KpiTile label={t('jv.result')} value={money(x.result)} amount={x.result} kind="money" /></KpiRow>
-      <ul className="lp-list" data-testid="jv-shares">{x.shares.map((s) => <li key={s.name} className="mdm-panel" style={{ padding: 12, margin: '6px 0' }}><div style={row}><strong>{s.name}{s.own ? ` · ${t('jv.own')}` : ''}</strong><span>{s.sharePct} %</span></div><span className="small">{t('jv.revenue')} {money(s.revenue)} · {t('jv.cost')} {money(s.cost)} · {t('jv.result')} {money(s.result)}</span></li>)}</ul>
-      {sq.data && <div className="mdm-panel"><h3>{t('jv.addPartner')}</h3><div className="form-grid"><Field label={t('jv.partner')} name="pn" error={null}><input value={f.partnerName} onChange={(e) => setF({ ...f, partnerName: e.target.value })} style={big} /></Field><Field label={t('jv.share')} name="sp" error={null}><input inputMode="decimal" value={f.sharePct} onChange={(e) => setF({ ...f, sharePct: e.target.value })} style={big} /></Field>
-        <button type="button" className="btn" style={big} disabled={busy || f.partnerName.trim().length < 2 || !(Number(f.sharePct) > 0)} onClick={() => run(() => ic.saveJvShare({ projectId: Number(projectId), partnerName: f.partnerName.trim(), sharePct: Number(f.sharePct) }), t('jv.saved')).then(() => setF({ partnerName: '', sharePct: '' }))}>{t('ic.save')}</button></div></div>}
-    </>}</section>);
+      {x.lines.length > 0 && <div className="mdm-panel"><h2>{t('jy.lines')}</h2><ul className="lp-list" data-testid="jv-lines">{x.lines.map((l) => <li key={l.code} className="gst-card-head fin-row"><span>{l.label}</span><span className="num"><Neg v={l.amount} t={t}>{money(l.amount)}</Neg></span></li>)}</ul></div>}
+      <h2>{t('jy.shares')}</h2>
+      <ul className="lp-list" data-testid="jv-shares">{x.shares.map((s) => <li key={s.name} className="mdm-panel gst-card fin-row"><span className="gst-card-head"><strong>{s.name}{s.own ? ` · ${t('jv.own')}` : s.role === 'LEAD' ? ` · ${t('jy.lead')}` : ''}</strong><span>{s.sharePct} %</span></span><span className="small">{t('jv.revenue')} {money(s.revenue)} · {t('jv.cost')} {money(s.cost)} · {t('jv.result')} <Neg v={s.result} t={t}>{money(s.result)}</Neg></span></li>)}</ul>
+      {may('fin.jv.manage') && <AddPartner key={projectId} t={t} tf={tf} projectId={projectId} own={x.shares.find((s) => s.own)?.sharePct ?? 100} />}
+    </div>}</section>);
 }

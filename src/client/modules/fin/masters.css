@@ -85,3 +85,4 @@
 .fin-masters .ic-side { padding-block: var(--erp-space-1); }
 .fin-masters .ic-row { text-decoration: none; color: inherit; }
 .fin-masters .ic-new { inline-size: 100%; min-block-size: var(--erp-target-large); }
+.fin-masters .cm-child { padding-inline-start: var(--erp-space-7); }
