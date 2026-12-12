@@ -12,3 +12,15 @@
 .fin-error-summary { border: 1px solid var(--erp-color-border-focus); border-inline-start-width: var(--erp-space-1); padding: var(--erp-space-3); margin-block: var(--erp-space-3); }
 .fin-error-summary p { margin: 0 0 var(--erp-space-2); font-weight: 600; }
 .fin-error-summary ul { margin: 0; padding-inline-start: var(--erp-space-4); }
+
+/* P641–P645: the general ledger pages use the same 44 px targets (the class fin-masters on their sections); amounts stay on one line with
+   their rupee sign and line up; the question of an action asked on the page stands apart from the actions. */
+.gl-figures :is(td, th).num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fin-masters .gl-ask { border-inline-start: var(--erp-space-1) solid var(--erp-color-border-focus); }
+.fin-masters .gl-filters > summary, .fin-masters .gl-params > summary { display: flex; align-items: center; cursor: pointer; }
+/* On a phone the List Report's menus (Views, Columns, Export) were a fixed sheet with no bottom offset: on a short list its buttons sat under
+   the bottom navigation and could not be tapped. As on the billing registers, the open menu takes its own row and opens in place. */
+@media (max-width: 47.9375rem) {
+  .fin-masters .lr-menu[open] { flex-basis: 100%; }
+  .fin-masters .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
+}

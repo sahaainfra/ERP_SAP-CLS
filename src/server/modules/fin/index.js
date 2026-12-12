@@ -114,7 +114,10 @@ export const fin = {
       const base = createBase({ db }); const gl = createGlService({ db, base });
       glServices.set(db, gl);
       accountPostings.register({ code: 'fin.gl', count: (d, companyId, accountId) => (d === db ? gl.postingsOf(companyId, accountId) : 0) });
-      listExports.register('fin.journals', { source: (actor, req) => { base.need(actor, 'fin.journal.export', 'export journals'); return gl.journals.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+      // P641/P645: the journals and the recurring templates export every row the list selects, behind the general ledger's flag like the pages
+      const glOn = (actor) => { if (!flags.isOn(actor, 'ff.fin.p2301')) throw notFound('The general ledger is not enabled for your company yet (feature flag ff.fin.p2301 is OFF).'); };
+      listExports.register('fin.journals', { source: (actor, req) => { glOn(actor); return gl.journals.exportSource(actor, req); }, hidden: () => [] });
+      listExports.register('fin.recurring_journals', { source: (actor, req) => { glOn(actor); return gl.recurring.exportSource(actor, req); }, hidden: () => [] });
       const runtime = runtimeOf(db);
       runtime?.jobs?.register('fin.gl_daily', (jctx) => { const a = gl.jobs.autoReverse(); const r = gl.jobs.recurring(); jctx.log(`${a.reversed} accrual(s) reversed, ${r.made} recurring journal(s) made${[...a.errors, ...r.errors].length ? `; ${[...a.errors, ...r.errors].length} problem(s): ${[...a.errors, ...r.errors].join(' | ')}` : ''}`); return { reversed: a.reversed, made: r.made, errors: [...a.errors, ...r.errors] }; }, { maxAttempts: 3, description: 'Part 23.01 FR-03: reverses the accruals whose date has come and makes the journals of the recurring templates that are due.' });
       runtime?.scheduler?.define({ code: 'fin.gl_daily_morning', cron: '35 0 * * *', jobType: 'fin.gl_daily', description: 'Every morning 06:05 India time: accrual reversals and recurring journals' });

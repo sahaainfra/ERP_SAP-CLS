@@ -24,7 +24,7 @@ export function FormErrors({ error, labels = {}, testid, action = null }) {
   useEffect(() => { if (error) box.current?.focus(); }, [error]);
   const fields = Object.entries(error?.fields ?? {}).filter(([, m]) => m);
   if (!error?.form && fields.length === 0) return null;
-  const go = (name) => (e) => { e.preventDefault(); (box.current?.closest('form') ?? document).querySelector(`[name="${name}"]`)?.focus(); };
+  const go = (name) => (e) => { e.preventDefault(); (box.current?.closest('form') ?? document).querySelector(`[name="${name}"], [id="${name}"]`)?.focus(); };
   return (
     <div className="fin-error-summary" role="alert" tabIndex={-1} ref={box} data-testid={testid}>
       {error.form && <p>{error.form}</p>}
