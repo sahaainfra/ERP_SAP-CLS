@@ -6,6 +6,7 @@ import { taxEngineOf } from '../../platform/tax/index.js';
 import { conflict, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
 import { toCsv } from '../../platform/security/csv.js';
+import { registerExport } from '../rmc/register-export.js';
 import { todayIST } from '../../../shared/dates.js';
 import { nowIso, rid } from '../proc/base.js';
 import { qaHelpers } from '../qa/common.js';
@@ -66,6 +67,8 @@ export function createInvoiceService({ db, base }) {
   const invoices = {
     ...flow,
     list(actor, query) { return runList(db, tiList, parseListRequest(tiList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'bill.tax_invoice.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
+    // P624: the list export is the list as shown, every row, within the view and the export grant
+    exportSource: (actor, req) => registerExport(db, tiList, req, 'bill.tax_invoice.export', { select: 'x.*', scopeSql: `(${scopeOf(actor, 'bill.tax_invoice.view')}) AND (${scopeOf(actor, 'bill.tax_invoice.export')})`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }),
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) {
       gate(actor, 'bill.tax_invoice.create', 'make tax invoices'); const basis = param(actor.companyId, 'bill.invoice.basis');

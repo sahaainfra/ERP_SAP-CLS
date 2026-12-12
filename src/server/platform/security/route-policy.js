@@ -5187,6 +5187,7 @@ export const ROUTE_POLICY = [
   { m: 'GET', p: '/api/v1/bill/certifications/:id/history', g: 'permission', k: 'bill.certification.view', s: 'parseId', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bill/certifications/:id/print', g: 'permission', k: 'bill.certification.print', s: 'parseId', scope: 'company', rate: 'export', audit: true },
   { m: 'GET', p: '/api/v1/bill/certifications/submitted', g: 'permission', k: 'bill.certification.create', s: 'parseBillIdQ', scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/bill/cert-analysis/projects', g: 'permission', k: 'bill.certification.view', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bill/cert-analysis', g: 'permission', k: 'bill.certification.view', s: 'parseCertAnalysisQ', scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bill/tax-invoices/options', g: 'permission', k: 'bill.tax_invoice.create', s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'GET', p: '/api/v1/bill/tax-invoices/export', g: 'permission', k: 'bill.tax_invoice.export', s: null, scope: 'company', rate: 'export', audit: true },

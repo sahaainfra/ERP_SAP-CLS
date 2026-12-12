@@ -1,9 +1,10 @@
-/* P613–P615: every link, button and field of the measurement book pages is a 44 px touch target, and the list report's menus (Views,
+/* P613–P625: every link, button and field of the measurement book and billing pages is a 44 px touch target (a checkbox's label too), and the list report's menus (Views,
    Columns, Export) open in the flow of the page on a narrow screen instead of below the bottom bar where they cannot be reached. */
 .bill-register :is(a, button, summary, select, input:not([type=checkbox])),
 .bill-workspace :is(a, button, select, input:not([type=checkbox]), textarea) { min-block-size: var(--erp-target-min); }
 .bill-register :is(a, button, summary), .bill-workspace :is(a, button) { min-inline-size: var(--erp-target-min); }
 .bill-register a, .bill-workspace a { display: inline-flex; align-items: center; }
+.bill-workspace .bill-check { display: inline-flex; align-items: center; gap: var(--erp-space-1, 0.25rem); min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
 .bill-register > .actions-row, .bill-workspace .actions-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--erp-space-1, 0.25rem); }
 @media (pointer: coarse), (max-width: 47.9375rem) {
   .bill-register :is(.lr-card, .lr-sel) > input[type='checkbox'] { min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
