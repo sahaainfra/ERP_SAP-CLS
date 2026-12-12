@@ -58,6 +58,15 @@ test('P651 debit notes: search in the address and kept on Back, export only with
   await expect(fin.page.getByTestId('dn-partner')).toBeFocused();
   await expect(fin.page.getByTestId('dn-amount')).toHaveValue('5,900');
   await expect(fin.page.getByTestId('dn-amount')).toHaveAttribute('aria-invalid', 'true');
+  // the bill is chosen from the vendor's approved bills (it was a number typed from the bill's link); a new vendor clears it
+  await expect(fin.page.getByTestId('dn-bill')).toBeDisabled();
+  await fin.page.getByTestId('dn-partner').selectOption(String(w.deccan));
+  await expect(fin.page.getByTestId('dn-bill').locator('option')).toHaveCount(3);
+  await fin.page.getByTestId('dn-bill').selectOption(String(w.bills[1]));
+  await expect(fin.page.getByTestId('dn-bill')).toHaveValue(String(w.bills[1]));
+  await fin.page.getByTestId('dn-partner').selectOption(String(w.charminar));
+  await expect(fin.page.getByTestId('dn-bill')).toHaveValue('');
+  await expect(fin.page.getByTestId('dn-bill').locator('option')).toHaveCount(2);
   // withdraw the note waiting for approval: the reason is asked on the page, Not now gives the focus back
   await fin.page.goto(`/finance/debit-notes?id=${w.dn1.id}`);
   await expect(fin.page.getByTestId('ap-note')).toHaveAttribute('data-status', 'SUBMITTED');

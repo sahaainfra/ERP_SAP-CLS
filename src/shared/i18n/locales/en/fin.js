@@ -516,4 +516,8 @@ export default {
   "cbx.contraMissing": "This contra entry does not exist",
   "cbx.contraMissingBody": "The link may be wrong. Open the cash and bank position.",
   "cbx.voucherCancelQ": "The voucher is cancelled and its amount is free in the imprest again. Say why.",
+  "dnx.pickVendorFirst": "Choose the vendor first: its approved bills are listed here.",
+  "dnx.noBills": "The vendor has no approved bill; the note can be made without one.",
+  "dnx.noBill": "Not against a bill",
+  "cbx.v.photo": "A voucher above ₹{amount} is sent with the photo of its bill. Add the photo.",
 };
