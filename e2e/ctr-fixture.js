@@ -199,3 +199,25 @@ export async function subWorld(request, tag) {
   const vi2 = await as('fin', 'FINEX', 'post', '/bill/vendor-invoices', { invoiceKind: 'PO', vendorId: vendor, poId: po, invoiceNo: `INV/${tag}/2`, invoiceDate: today, source: 'MANUAL', lines: line(10, 450) });
   return { tag, c, s, B, sub, w1, w2, w3, m1, m2, m3, sb1, vendor, po, pl, vi1, vi2 };
 }
+
+// P633–P637: the subcontract world (SB-1 approved, with its 5% retention and 2.5% deposit in the ledger) with a client contract on project A
+// whose retention was deducted on two RA bills (Rs 50,000 and Rs 30,000) and part-released (Rs 20,000), two advances to the subcontractor
+// (one approved and active, one a draft), and a draft release request of Rs 1,000 against WO-1. The contract and the client ledger rows are
+// written directly; the advances and the release go through the API as the QS, the approvals as PM, COMMGR and CFO.
+export async function ledgerWorld(request, tag) {
+  const w = await subWorld(request, tag); const { c, s } = w; const d = db();
+  const client = fill(d, 'mdm_partners', { company_id: c, code: `CL-${tag}`, legal_name: 'State Highways Authority', partner_status: 'ACTIVE' });
+  const k = fill(d, 'ctr_contracts', { company_id: c, contract_no: `SHA/${tag}`, org_project_id: s.A, client_partner_id: client, title: 'Four-laning of SH-14', contract_type: 'ITEM_RATE', original_paise: 100_000_000, revised_paise: 100_000_000, retention_bp: 500, status: 'APPROVED', contract_state: 'ACTIVE' });
+  const led = (txn, bill, amount, balance) => fill(d, 'bill_retention_ledger', { company_id: c, org_project_id: s.A, party_type: 'CLIENT', kind: 'RETENTION', contract_id: k, party_id: client, txn_type: txn, txn_source: 'MANUAL', txn_source_id: balance, bill_ref: bill, amount_paise: amount, txn_date: day(-30), balance_paise: balance });
+  led('DEDUCTED', 'RA-1', 5_000_000, 5_000_000); led('DEDUCTED', 'RA-2', 3_000_000, 8_000_000); led('RELEASED', 'REL-0', 2_000_000, 6_000_000);
+  // SB-1's 5% retention (Rs 2,400) and 2.5% deposit (Rs 1,200) on WO-1, unless the approval already posted them
+  if (!d.prepare("SELECT 1 FROM bill_retention_ledger WHERE company_id = ? AND party_type = 'SUBCONTRACTOR'").get(c)) for (const [kind, amount] of [['RETENTION', 240_000], ['SD', 120_000]]) fill(d, 'bill_retention_ledger', { company_id: c, org_project_id: s.A, party_type: 'SUBCONTRACTOR', kind, wo_id: w.w1.id, party_id: w.sub, txn_type: 'DEDUCTED', txn_source: 'MANUAL', txn_source_id: w.sb1.id, bill_ref: 'SB-1', amount_paise: amount, txn_date: day(-3), balance_paise: amount });
+  d.close();
+  const as = (who, role, method, path, b) => api(request, c, role, s.u(who), method, path, b);
+  const adv = (refNo, amount) => as('qs', 'QS', 'post', '/bill/advances', { projectId: s.A, siteId: null, direction: 'GIVEN', partyType: 'SUBCONTRACTOR', partyId: w.sub, contractId: null, woId: w.w1.id, poId: null, refNo, type: 'MOBILISATION', amount, advanceDate: day(-5), ruleMode: 'PCT_OF_BILL', rulePct: 25, ruleFixed: 0, interestPct: 0, bgId: null, notes: null });
+  const a1 = await adv(`ADV-${tag}-1`, 100000); await as('qs', 'QS', 'post', `/bill/advances/${a1.id}/submit`);
+  await approveAll(request, c, s, [['pm', 'PM'], ['cm', 'COMMGR'], ['cfo', 'CFO']]);
+  const a2 = await adv(`ADV-${tag}-2`, 40000);
+  const r1 = await as('qs', 'QS', 'post', '/bill/releases', { projectId: s.A, siteId: null, releaseType: 'RETENTION', partyType: 'SUBCONTRACTOR', contractId: null, woId: w.w1.id, basis: 'PARTIAL', amount: 1000, bgId: null, waiverReason: 'Partial release agreed at the site meeting', notes: null });
+  return { ...w, client, k, a1, a2, r1 };
+}

@@ -114,7 +114,10 @@ export const fin = {
       const base = createBase({ db }); const gl = createGlService({ db, base });
       glServices.set(db, gl);
       accountPostings.register({ code: 'fin.gl', count: (d, companyId, accountId) => (d === db ? gl.postingsOf(companyId, accountId) : 0) });
-      listExports.register('fin.journals', { source: (actor, req) => { base.need(actor, 'fin.journal.export', 'export journals'); return gl.journals.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+      // P641/P645: the journals and the recurring templates export every row the list selects, behind the general ledger's flag like the pages
+      const glOn = (actor) => { if (!flags.isOn(actor, 'ff.fin.p2301')) throw notFound('The general ledger is not enabled for your company yet (feature flag ff.fin.p2301 is OFF).'); };
+      listExports.register('fin.journals', { source: (actor, req) => { glOn(actor); return gl.journals.exportSource(actor, req); }, hidden: () => [] });
+      listExports.register('fin.recurring_journals', { source: (actor, req) => { glOn(actor); return gl.recurring.exportSource(actor, req); }, hidden: () => [] });
       const runtime = runtimeOf(db);
       runtime?.jobs?.register('fin.gl_daily', (jctx) => { const a = gl.jobs.autoReverse(); const r = gl.jobs.recurring(); jctx.log(`${a.reversed} accrual(s) reversed, ${r.made} recurring journal(s) made${[...a.errors, ...r.errors].length ? `; ${[...a.errors, ...r.errors].length} problem(s): ${[...a.errors, ...r.errors].join(' | ')}` : ''}`); return { reversed: a.reversed, made: r.made, errors: [...a.errors, ...r.errors] }; }, { maxAttempts: 3, description: 'Part 23.01 FR-03: reverses the accruals whose date has come and makes the journals of the recurring templates that are due.' });
       runtime?.scheduler?.define({ code: 'fin.gl_daily_morning', cron: '35 0 * * *', jobType: 'fin.gl_daily', description: 'Every morning 06:05 India time: accrual reversals and recurring journals' });
@@ -135,7 +138,11 @@ export const fin = {
         const pe = createPostingService({ db, base, gl, flags }); postingServices.set(db, pe);
         // FR-02: the engine consumes the outbox (01.04): one inbox row per event, retried by the bus only when the engine itself fails; a posting problem is a failed posting in the log
         runtime?.bus?.subscribe(EVENT_TYPES, (e) => { pe.onEvent(e); }, { consumer: 'fin.posting' });
-        listExports.register('fin.postings', { source: (actor, req) => { base.need(actor, 'fin.posting.view', 'export postings'); return pe.postings.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+        // P646–P648: the rules, the postings and the replays export every row their list selects, behind the posting engine's flag like the pages
+        const peOn = (actor) => { if (!flags.isOn(actor, 'ff.fin.p2302')) throw notFound('The posting engine is not enabled for your company yet (feature flag ff.fin.p2302 is OFF).'); };
+        listExports.register('fin.postings', { source: (actor, req) => { peOn(actor); return pe.postings.exportSource(actor, req); }, hidden: () => [] });
+        listExports.register('fin.posting_rules', { source: (actor, req) => { peOn(actor); return pe.rules.exportSource(actor, req); }, hidden: () => [] });
+        listExports.register('fin.replays', { source: (actor, req) => { peOn(actor); return pe.replays.exportSource(actor, req); }, hidden: () => [] });
         router.use(postingRoutes(pe, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
       }
       if (mountSql.get(db, 'sqlite_master.select5')) {
@@ -144,7 +151,8 @@ export const fin = {
         runtime?.bus?.subscribe('ap.invoice.matched', (e) => { ap.consumers.onInvoice(e); }, { consumer: 'fin.ap_invoice' });
         runtime?.bus?.subscribe('bill.sub.approved', (e) => { ap.consumers.onSubBill(e); }, { consumer: 'fin.ap_sub_bill' });
         runtime?.bus?.subscribe('exp.claim.passed', (e) => { ap.consumers.onClaim(e); }, { consumer: 'fin.ap_claim' });
-        listExports.register('fin.ap_bills', { source: (actor, req) => { base.need(actor, 'fin.bill.export', 'export AP bills'); return ap.bills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+        // P650: the AP bills export every row the list selects, behind the payables flag like the page
+        listExports.register('fin.ap_bills', { source: (actor, req) => { if (!flags.isOn(actor, 'ff.fin.p2303')) throw notFound('Accounts payable is not enabled for your company yet (feature flag ff.fin.p2303 is OFF).'); return ap.bills.exportSource(actor, req); }, hidden: () => [] });
         listExports.register('fin.debit_notes', { source: (actor, req) => { base.need(actor, 'fin.debit_note.export', 'export debit notes'); return ap.notes.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
         router.use(apRoutes(ap, { idempotent: idempotency(db), idempotentRequired: idempotency(db, { required: true }), flags }));
         if (mountSql.get(db, 'sqlite_master.select6')) {

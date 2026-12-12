@@ -79,7 +79,7 @@ export function createQsDashService({ db, base, recon }) {
       const queues = { mbPending: { label: QUEUE.mbPending, count: mb.length, rows: mb.slice(0, 20) }, billsToPrepare: { label: QUEUE.billsToPrepare, count: toPrepare.length, rows: toPrepare.slice(0, 20) }, certAwaited: { label: QUEUE.certAwaited, count: awaited.length, late: awaited.filter((a) => a.late).length, rows: awaited.slice(0, 20) }, deviationDue: { label: QUEUE.deviationDue, count: devDue.length, rows: devDue.slice(0, 20) } };
       const leakage = [{ key: 'certShortfall', label: LEAK.certShortfall, value: rs(sum((x) => x.certCut)), drill: '/bill/cert-analysis' }, { key: 'disputed', label: LEAK.disputed, value: rs(sum((x) => x.disputed)), drill: '/bill/cert-analysis' }, { key: 'mbCut', label: LEAK.mbCut, value: rs(sum((x) => x.mbCut)), drill: '/bill/mb-entries?filter[status]=APPROVED' }, { key: 'overdueSubmission', label: LEAK.overdueSubmission, value: rs(sum((x) => x.overdue.value)), drill: '/bill/client-bills?filter[clientState]=NOT_SENT' }].map((l) => ({ ...l, status: toneOf(l.value, l.key === 'overdueSubmission') }));
       const mine = (() => { try { return workflowOf(db).listTasks(actor, { mine: 'assigned', limit: 200 }).rows.filter((t) => String(t.instance?.docType ?? t.instance?.doc_type ?? '').startsWith('BILL_')).length; } catch { return 0; } })();
-      const portfolio = fs.map((x) => ({ projectId: x.project.id, project: x.project.code, name: x.project.name, workNotMeasured: rs(x.ch.workNotMeasured), measuredNotCertified: rs(x.ch.measuredNotCertified), certifiedNotBilled: rs(x.ch.certifiedNotBilled), billedNotCollected: rs(x.billedNotCollected), unbilledWip: rs(x.ch.unbilledWip), variations: rs(x.variations.value), claims: rs(x.claims.value), overdue: x.overdue.count })).sort((a, b) => b.unbilledWip - a.unbilledWip).slice(0, 100);
+      const portfolio = fs.map((x) => ({ projectId: x.project.id, project: x.project.code, name: x.project.name, workNotMeasured: rs(x.ch.workNotMeasured), measuredNotCertified: rs(x.ch.measuredNotCertified), certifiedNotBilled: rs(x.ch.certifiedNotBilled), billedNotCollected: rs(x.billedNotCollected), unbilledWip: rs(x.ch.unbilledWip), variations: rs(x.variations.value), claims: rs(x.claims.value), overdue: x.overdue.count })).sort((a, b) => b.unbilledWip - a.unbilledWip); if (!q.all) portfolio.splice(100);
       return { asOf: today(), projectId: q.projectId ?? null, projectCount: projects.length, kpis, backToBack, queues, leakage, pending: mine, portfolio, empty: projects.length === 0 };
     },
     /** FR-03: the items or documents behind a tile or a queue. */
@@ -100,11 +100,13 @@ export function createQsDashService({ db, base, recon }) {
       return { kind, label: KPI[kind] ?? QUEUE[kind] ?? kind, rows: out.slice(0, 500), total: out.length };
     },
     exportCsv(actor, q = {}) {
-      gate(actor, 'bill.qs_dashboard.export', 'export the QS dashboard'); const d = qs.dashboard(actor, q);
+      gate(actor, 'bill.qs_dashboard.export', 'export the QS dashboard'); const d = qs.dashboard(actor, { ...q, all: true });
+      // P634: every project of the portfolio (the page shows the first 100), within the export grant's projects
+      d.portfolio = d.portfolio.filter((x) => may(actor, 'bill.qs_dashboard.export', x.projectId));
       const headers = ['Project', 'Name', 'Work done not measured', 'Measured not certified', 'Certified not billed', 'Billed not collected', 'Unbilled work', 'Variations in pipeline', 'Claims pending', 'Bills overdue for submission'];
       const rows = d.portfolio.map((x) => [x.project, x.name, x.workNotMeasured, x.measuredNotCertified, x.certifiedNotBilled, x.billedNotCollected, x.unbilledWip, x.variations, x.claims, x.overdue]);
       audit(actor, 'bill_mb_entries', 0, 'export', actor.companyId, { reason: `QS dashboard, ${rows.length} row(s)` });
-      return { contentType: 'text/csv; charset=utf-8', fileName: `qs-dashboard-${today()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') };
+      return { contentType: 'text/csv; charset=utf-8', fileName: `qs-dashboard-${today()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(headers, rows)}`, 'utf8') };
     },
     /** The Project 360 slot (10.08): a few figures of one project, only for a person who may see the dashboard. */
     projectWidget(actor, projectId) {

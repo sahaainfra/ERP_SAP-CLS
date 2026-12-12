@@ -169,7 +169,7 @@ test('PACK-47 the rule test by outbox event and by rule id; posting detail, summ
   const legacy = { ...w.grn({ grnId: 821 }) }; w.d.prepare("INSERT INTO core_outbox (event_type, aggregate_id, payload) VALUES ('inv.grn.posted', '821', ?)").run(JSON.stringify({ companyId: 1, data: legacy.data }));
   const run = await w.call(U.acc, 'POST', '/replays', { eventTypes: ['inv.grn.posted', 'nope.event'], from: '2026-06-01', to: '2026-06-30' }); assert.equal(run.status, 201, JSON.stringify(run.json));
   assert.ok(run.json.data.dryRun.events >= 1);
-  assert.equal((await w.call(U.acc, 'GET', '/replays')).json.data.rows.length >= 1, true);
+  assert.equal((await w.call(U.acc, 'GET', '/replays')).json.data.length >= 1, true);
   const shown = (await w.call(U.acc, 'GET', `/replays/${run.json.data.id}`)).json.data; assert.ok(Array.isArray(shown.dryRun.items));
   assert.equal((await w.call(U.acc, 'GET', `/replays/${run.json.data.id}/history`)).status, 200);
   // the events changed after the dry run: submitting is refused until it is run again

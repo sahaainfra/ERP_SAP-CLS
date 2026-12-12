@@ -7,6 +7,7 @@ import { objectTypes } from '../../platform/objects/index.js';
 import { createParameterStore, parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { workflowOf } from '../../platform/workflow/index.js';
+import { registerExport } from '../rmc/register-export.js';
 import { todayIST } from '../../../shared/dates.js';
 import { assertPeriodOpen, findFinancialYear } from '../core/financial-years/service.js';
 import { issueNumber } from '../core/numbering/service.js';
@@ -44,6 +45,8 @@ const addDay = (d) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.get
 export const jnList = defineList({
   code: 'fin.journals', label: 'Journals', permission: 'fin.journal.view',
   from: 'fin_journals x', where: 'x.company_id = :c AND x.deleted_at IS NULL',
+  // P641: the list's Search box filters by voucher, draft number and narration (it had no searchable column, so a search changed nothing)
+  searchable: ['x.voucher_no', 'x.doc_no', 'x.narration'],
   columns: {
     docNo: { sql: 'COALESCE(x.voucher_no, x.doc_no)', type: 'text', label: 'Voucher' },
     voucherType: { sql: 'x.voucher_type', type: 'enum', label: 'Type', options: Object.entries(VOUCHER_TYPES) },
@@ -60,6 +63,8 @@ export const jnList = defineList({
 export const rcList = defineList({
   code: 'fin.recurring_journals', label: 'Recurring journals', permission: 'fin.journal.view',
   from: 'fin_recurring_journals x', where: 'x.company_id = :c AND x.deleted_at IS NULL',
+  // P645: Search filters by template number, name and narration
+  searchable: ['x.doc_no', 'x.name', 'x.narration'],
   columns: {
     docNo: { sql: 'x.doc_no', type: 'text', label: 'Template' }, name: { sql: 'x.name', type: 'text', label: 'Name' },
     frequency: { sql: 'x.frequency', type: 'enum', label: 'Frequency', options: Object.entries(FREQUENCIES) }, nextRunOn: { sql: 'x.next_run_on', type: 'date', label: 'Next journal' },
@@ -296,10 +301,12 @@ export function createGlService({ db, base }) {
       const rows = v.lines.map((l) => ({ sl: String(l.lineNo), account: l.account, dims: Object.values(l.labels).filter(Boolean).join(' · '), narration: l.narration ?? '', debit: l.debit || null, credit: l.credit || null }));
       return { buffer: toPdf({ columns: [{ key: 'sl', label: 'Sl', type: 'text' }, { key: 'account', label: 'Account', type: 'text' }, { key: 'dims', label: 'Dimensions', type: 'text' }, { key: 'narration', label: 'Narration', type: 'text' }, { key: 'debit', label: 'Debit', type: 'number' }, { key: 'credit', label: 'Credit', type: 'number' }], rows, footer: [`${v.docNo} · ${v.voucherTypeLabel} · ${v.voucherDate} · ${v.statusLabel} · ${v.narration}`], title: `${v.voucherTypeLabel} ${v.docNo}` }), contentType: 'application/pdf', fileName: `${v.docNo.replaceAll('/', '-')}.pdf` };
     },
+    /** P641: every journal the list's search, filters and ticked rows select (not only the first page), for the CSV route and the List Report's workbook and PDF. */
+    exportSource(actor, req) { company(actor, 'fin.journal.view', 'see journals'); company(actor, 'fin.journal.export', 'export journals'); return registerExport(db, jnList, req, 'fin.journal.export', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
     exportCsv(actor, query = {}) {
-      company(actor, 'fin.journal.export', 'export journals'); const l = journals.list(actor, { ...query, page: 1, pageSize: 100 });
-      const rows = l.data.map((x) => [x.docNo, x.voucherTypeLabel, x.voucherDate, x.narration, x.kindLabel, x.total, x.statusLabel]); audit(actor, 'fin_journals', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
-      return { contentType: 'text/csv; charset=utf-8', fileName: `journals-${todayIST()}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Voucher', 'Type', 'Date', 'Narration', 'Kind', 'Amount', 'Status'], rows)}`, 'utf8') };
+      const l = journals.exportSource(actor, parseListRequest(jnList, query, { extra: ['format'] })).rows();
+      const rows = l.map((x) => [x.docNo, x.voucherTypeLabel, x.voucherDate, x.narration, x.kindLabel, x.total, x.statusLabel]); audit(actor, 'fin_journals', 0, 'export', actor.companyId, { reason: `${rows.length} row(s)` });
+      return { contentType: 'text/csv; charset=utf-8', fileName: `journals-${todayIST()}.csv`, rows: rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Voucher', 'Type', 'Date', 'Narration', 'Kind', 'Amount', 'Status'], rows)}`, 'utf8') };
     },
     /** Import drafts: rows of one journal share a `ref`; each journal is checked like a typed one and saved as a draft (nothing is posted by an import). */
     importRows(actor, { rows }) {
@@ -391,6 +398,8 @@ export function createGlService({ db, base }) {
 
   const recurring = {
     list(actor, query) { company(actor, 'fin.journal.view', 'see recurring journals'); return runList(db, rcList, parseListRequest(rcList, query), { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => recurring.view(actor, r) }); },
+    /** P645: every template the list selects, for the List Report's CSV, workbook and PDF (the list offered Export but no export was registered). */
+    exportSource(actor, req) { company(actor, 'fin.journal.view', 'see recurring journals'); company(actor, 'fin.journal.export', 'export recurring journals'); return registerExport(db, rcList, req, 'fin.journal.export', { select: 'x.*', scopeSql: '1 = 1', params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => recurring.view(actor, r) }); },
     view(actor, r, detail = false) {
       const o = { id: r.id, docNo: r.doc_no, name: r.name, voucherType: r.voucher_type, frequency: r.frequency, frequencyLabel: FREQUENCIES[r.frequency], dayOfMonth: r.day_of_month, nextRunOn: r.next_run_on, endOn: r.end_on, narration: r.narration, total: rs(r.total_paise), status: r.rec_status, runs: r.runs, lastRunOn: r.last_run_on, owner: r.owner_user, version: r.version, can: { edit: may(actor, 'fin.recurring.manage') && r.rec_status !== 'ENDED' } };
       if (detail) Object.assign(o, { lines: JSON.parse(r.lines_json).map((l) => { const a = nameOf.account(Number(l.accountId)); return { ...l, account: a ? `${a.code} ${a.name}` : null }; }), journals: db.prepare('SELECT id, voucher_no, doc_no, voucher_date, status, total_paise FROM fin_journals WHERE recurring_id = ? ORDER BY id DESC LIMIT 24').all(r.id).map((j) => ({ id: j.id, docNo: j.voucher_no ?? j.doc_no, date: j.voucher_date, status: j.status, total: rs(j.total_paise) })) });
@@ -508,13 +517,15 @@ export function createGlService({ db, base }) {
     const rows = tb.rows.map((r) => [r.code, r.name, r.group, r.openingDebit, r.openingCredit, r.debit, r.credit, r.closingDebit, r.closingCredit]);
     rows.push(['', 'Total', '', tb.totals.openingDebit, tb.totals.openingCredit, tb.totals.debit, tb.totals.credit, tb.totals.closingDebit, tb.totals.closingCredit]);
     audit(actor, 'fin_journals', 0, 'export', actor.companyId, { reason: `trial balance ${tb.asOf}` });
-    return { contentType: 'text/csv; charset=utf-8', fileName: `trial-balance-${tb.asOf}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Account', 'Name', 'Group', 'Opening Dr', 'Opening Cr', 'Debit', 'Credit', 'Closing Dr', 'Closing Cr'], rows)}`, 'utf8') };
+    return { contentType: 'text/csv; charset=utf-8', fileName: `trial-balance-${tb.asOf}.csv`, rows: tb.rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Account', 'Name', 'Group', 'Opening Dr', 'Opening Cr', 'Debit', 'Credit', 'Closing Dr', 'Closing Cr'], rows)}`, 'utf8') };
   }
   function exportLedger(actor, q) {
     company(actor, 'fin.journal.export', 'export the ledger'); const l = ledger(actor, { ...q, page: 1, pageSize: 500 });
+    // P643: every posting of the dates asked, read 500 at a time (the export stopped at the first 500)
+    for (let page = 2; (page - 1) * 500 < l.totalRows; page += 1) l.rows.push(...ledger(actor, { ...q, page, pageSize: 500 }).rows);
     const rows = [['', '', 'Opening balance', '', '', `${l.opening.amount} ${l.opening.side}`], ...l.rows.map((r) => [r.date, r.voucherNo, r.narration, r.debit || '', r.credit || '', `${r.balance.amount} ${r.balance.side}`])];
     audit(actor, 'fin_journals', 0, 'export', actor.companyId, { reason: `ledger ${l.account.code} ${l.from}..${l.to}` });
-    return { contentType: 'text/csv; charset=utf-8', fileName: `ledger-${l.account.code}-${l.to}.csv`, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Date', 'Voucher', 'Narration', 'Debit', 'Credit', 'Balance'], rows)}`, 'utf8') };
+    return { contentType: 'text/csv; charset=utf-8', fileName: `ledger-${l.account.code}-${l.to}.csv`, rows: l.rows.length, buffer: Buffer.from(`${String.fromCharCode(0xfeff)}${toCsv(['Date', 'Voucher', 'Narration', 'Debit', 'Credit', 'Balance'], rows)}`, 'utf8') };
   }
 
   /** FR-06: the balances of the year carried to the next as an opening balances journal (a draft, approved like any other): assets, liabilities and equity by account and branch; the profit or loss to retained earnings. */
