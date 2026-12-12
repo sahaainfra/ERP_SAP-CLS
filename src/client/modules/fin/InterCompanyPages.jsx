@@ -11,8 +11,8 @@ import { useSearch } from '../site/parts.jsx';
 import { JN_TONE, gl, ic, money } from './api.js';
 import { AskPanel, DownloadButton, DownloadError, GlError, useDownload, useGlRunner } from './JournalsPage.jsx';
 import { FormErrors, check, keepInAddress } from './masterParts.jsx';
-import { Pills, Rows, big, guardOf, istToday, lastMonth } from './finparts.jsx';
-import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, guardOf as guardPage, summary, useOpened } from './pageParts.jsx';
+import { big, guardOf, istToday, lastMonth } from './finparts.jsx';
+import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, guardOf as guardPage, monthOk, summary, useKept, useOpened } from './pageParts.jsx';
 
 // Part 23.15: inter-company transactions (a list report of what the company sent and received; one transaction with its mirror, the approval, the counterpart's
 // acceptance or dispute, the reversal; the relationships), the inter-company reconciliation, the consolidated statements and the JV partner statement.
@@ -23,7 +23,6 @@ import { Decide as DecideOn, ID, RUPEES, Rows as Figures, Tabs, can, dateOk, gua
 // back. Deleting a draft is confirmed, and dropping, reversing and disputing ask their reason on the page (they were browser prompts). New, Add a
 // relationship, Export and Print are offered only to who may use them, say they are working, and a file that cannot be made is said on the page.
 const row = { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' };
-const neg = (v) => (v ? { color: 'var(--erp-color-status-error-fg)', fontWeight: 700 } : undefined);
 const TYPES = ['CHARGE', 'TRANSFER', 'LOAN', 'SETTLEMENT'];
 const SIDES = ['all', 'out', 'in'];
 const REL_TYPES = ['SUBSIDIARY', 'ASSOCIATE', 'JOINT_VENTURE', 'FELLOW'];
@@ -164,34 +163,65 @@ export function InterCompanyPage() {
   return id ? <Txn id={id} /> : <IcList sp={sp} />;
 }
 
+// P681: the reconciliation keeps its day in the address (a day up to today, said at its field when it is not) and its figures while another day loads; the
+// signs of the two sides are explained; a journal of a one-sided line is a link only for who may open journals.
+const asOfOk = (v) => dateOk(v) && v <= istToday();
 export function IcReconciliationPage() {
-  const t = useT('ic'); usePageTitle(t('icr.title')); const [asOf, setAsOf] = useState(istToday()); const q = useQuery({ queryKey: ['gl', 'icr', asOf], queryFn: () => ic.reconciliation({ asOf }), retry: false }); const x = q.data;
-  return (<section aria-labelledby="icr-h" data-testid="icr-page"><PageHeader id="icr-h" title={t('icr.title')} subtitle={t('icr.intro')} meta={<Link to="/finance/inter-company">{t('ic.title')}</Link>} />
-    <Field label={t('icr.asOf')} name="asOf" error={null}><input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} style={big} /></Field>
-    {guardOf(q, t('icr.title'), 'fin.transaction.view') ?? <>
-      {x.pairs.length === 0 ? <EmptyState compact title={t('ic.noRelationships')} message={t('icr.noPairsBody')} /> : <ul className="lp-list" data-testid="icr-pairs">{x.pairs.map((p) => <li key={p.relationshipId} className="mdm-panel" style={{ padding: 12, margin: '6px 0' }}><div style={row}><strong>{p.counterpart}</strong><span>{p.matched ? t('icr.matched') : <span style={neg(1)}>{t('icr.difference')} {money(p.difference)}</span>}</span></div><span className="small">{t('icr.ours')} {money(p.own)} · {t('icr.theirs')} {money(p.theirs)}</span></li>)}</ul>}
-      <div className="mdm-panel" data-testid="icr-strays"><h2>{t('icr.strays')}</h2>{x.strays.length === 0 ? <p className="muted">{t('icr.noStrays')}</p> : <ul className="lp-list">{x.strays.map((s) => <li key={s.lineId} style={{ ...row, minHeight: 'var(--erp-target-min)' }}><Link to={`/finance/journals?id=${s.journalId}`}>{s.voucherNo ?? s.journalId} · {s.date} · {s.account}</Link><span className="num">{s.debit ? `Dr ${money(s.debit)}` : `Cr ${money(s.credit)}`}</span></li>)}</ul>}<p className="muted small">{t('icr.strayHelp')}</p></div>
-      <div className="mdm-panel"><h2>{t('icr.open')}</h2>{x.open.length === 0 ? <p className="muted">{t('icr.noOpen')}</p> : <ul className="lp-list">{x.open.map((o) => <li key={o.id} style={{ ...row, minHeight: 'var(--erp-target-min)' }}><Link to={`/finance/inter-company?id=${o.id}`}>{o.docNo} · {o.from} → {o.to}</Link><span>{t(`ic.state.${o.state}`)} · {money(o.amount)}</span></li>)}</ul>}</div>
-    </>}</section>);
+  const t = useT('ic'); usePageTitle(t('icr.title')); const sp = useSearch(); const session = useSession(); const may = (p) => can(session.data, p);
+  const { typed, setTyped, valid, value: asOf } = useKept(sp, 'asOf', istToday, asOfOk);
+  const q = useQuery({ queryKey: ['gl', 'icr', asOf], queryFn: () => ic.reconciliation({ asOf }), retry: false, placeholderData: (prev) => prev }); const x = q.data;
+  const g = x === undefined ? guardPage(q, t('icr.title'), 'fin.transaction.view') : null;
+  return (<section aria-labelledby="icr-h" data-testid="icr-page" className="fin-masters"><PageHeader id="icr-h" title={t('icr.title')} subtitle={t('icr.intro')} meta={<span className="actions-row"><Link to="/finance/inter-company">{t('ic.title')}</Link>{may('fin.consolidation.view') && <Link to="/finance/consolidation">{t('con.title')}</Link>}</span>} />
+    <div className="form-grid"><Field label={t('icr.asOf')} name="asOf" error={valid ? null : { fields: { asOf: t('iy.v.asOf') } }} hint={t('iy.u.asOf')}><input type="date" name="asOf" value={typed} max={istToday()} onChange={(e) => setTyped(e.target.value)} data-testid="icr-asof" /></Field></div>
+    {g ?? <div aria-busy={q.isFetching || undefined}>
+      <p className="muted small" role="status" data-testid="icr-scope">{t('iy.scope', { asOf: x.asOf, pairs: x.pairs.length, strays: x.strays.length, open: x.open.length })}</p>
+      {x.pairs.length === 0 ? <EmptyState compact title={t('ic.noRelationships')} message={t('icr.noPairsBody')} /> : <>
+        <ul className="lp-list" data-testid="icr-pairs">{x.pairs.map((p) => <li key={p.relationshipId} className="mdm-panel gst-card fin-row" data-testid={`icr-pair-${p.counterpartId}`}>
+          <span className="gst-card-head"><strong>{p.counterpart}</strong>{p.matched ? <span>{t('icr.matched')}</span> : <span className="num-neg">{t('icr.difference')} {money(p.difference)}</span>}</span>
+          <span className="small">{t('icr.ours')} {money(p.own)} · {t('icr.theirs')} {money(p.theirs)}</span></li>)}</ul>
+        <p className="muted small">{t('iy.signs')}</p></>}
+      <div className="mdm-panel" data-testid="icr-strays"><h2>{t('icr.strays')}</h2>{x.strays.length === 0 ? <p className="muted">{t('icr.noStrays')}</p> : <ul className="lp-list">{x.strays.map((s) => { const label = `${s.voucherNo ?? s.journalId} · ${s.date} · ${s.account}`; return <li key={s.lineId} className="gst-card-head fin-row" data-testid={`icr-stray-${s.lineId}`}>{may('fin.journal.view') ? <Link to={`/finance/journals?id=${s.journalId}`}>{label}</Link> : <span>{label}</span>}<span className="num">{s.debit ? `Dr ${money(s.debit)}` : `Cr ${money(s.credit)}`}</span></li>; })}</ul>}<p className="muted small">{t('icr.strayHelp')}</p></div>
+      <div className="mdm-panel" data-testid="icr-open"><h2>{t('icr.open')}</h2>{x.open.length === 0 ? <p className="muted">{t('icr.noOpen')}</p> : <ul className="lp-list">{x.open.map((o) => <li key={o.id} className="gst-card-head fin-row"><Link to={`/finance/inter-company?id=${o.id}`}>{o.docNo} · {o.from} → {o.to}</Link><span>{t(`ic.state.${o.state}`)} · {money(o.amount)}</span></li>)}</ul>}</div>
+    </div>}</section>);
 }
 
+// P682: the month (one that has started, said at its field), the period and the statement are kept in the address and the figures stay while another month
+// loads; a month no financial year covers says so. The statements are keyboard tabs; Save the run is offered only to who may run it and Finalise only to
+// who may finalise, after a question on the page that shows the server's answer (still unmatched, or already finalised elsewhere). Export says it is working
+// and a file that cannot be made is said on the page; on a phone the actions are not pinned over the keyboard.
+const BASES = ['MONTH', 'QUARTER', 'YTD', 'YEAR']; const CON_TABS = ['BS', 'PL', 'EL'];
+const Neg = ({ v, t, children }) => (v < 0 ? <span className="num-neg">{children}<span className="sr-only"> ({t('iy.negative')})</span></span> : children);
 export function ConsolidationPage() {
-  const t = useT('ic'); usePageTitle(t('con.title')); const [period, setPeriod] = useState(lastMonth()); const [basis, setBasis] = useState('YTD'); const [tab, setTab] = useState('BS'); const { error, note, busy, run } = useGlRunner();
-  const q = useQuery({ queryKey: ['gl', 'con', period, basis], queryFn: () => ic.preview({ period, basis }), retry: false }); const rq = useQuery({ queryKey: ['gl', 'con-runs'], queryFn: ic.runs, retry: false }); const x = q.data;
-  return (<section aria-labelledby="con-h" data-testid="con-page"><PageHeader id="con-h" title={t('con.title')} subtitle={t('con.intro')} meta={<Link to="/finance/ic-reconciliation">{t('icr.title')}</Link>} />
-    <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
-    <div className="form-grid"><Field label={t('con.month')} name="period" error={null}><input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} style={big} data-testid="con-period" /></Field><Field label={t('con.basis')} name="basis" error={null}><select value={basis} onChange={(e) => setBasis(e.target.value)} style={big}>{['MONTH', 'QUARTER', 'YTD', 'YEAR'].map((b) => <option key={b} value={b}>{t(`con.b.${b}`)}</option>)}</select></Field></div>
-    {guardOf(q, t('con.title'), 'fin.consolidation.view') ?? <>
-      <p className="muted small">{x.from} – {x.to} · {x.companies.map((c) => `${c.name} (${c.holdingPct} %)`).join(', ')}</p>
+  const t = useT('ic'); usePageTitle(t('con.title')); const sp = useSearch(); const session = useSession(); const may = (p) => can(session.data, p); const dl = useDownload();
+  const { typed, setTyped, valid, value: period } = useKept(sp, 'period', lastMonth, monthOk);
+  const [basis, setBasisRaw] = useState(BASES.includes(sp.get('basis')) ? sp.get('basis') : 'YTD'); const setBasis = (b) => { setBasisRaw(b); keepInAddress({ basis: b === 'YTD' ? '' : b }); };
+  const [tab, setTabRaw] = useState(CON_TABS.includes(sp.get('tab')) ? sp.get('tab') : 'BS'); const setTab = (k) => { setTabRaw(k); keepInAddress({ tab: k === 'BS' ? '' : k }); };
+  const { error, setError, note, setNote, busy, run } = useGlRunner(); const [asking, setAsking] = useState(null);
+  const q = useQuery({ queryKey: ['gl', 'con', period, basis], queryFn: () => ic.preview({ period, basis }), retry: false, placeholderData: (prev) => prev }); const rq = useQuery({ queryKey: ['gl', 'con-runs'], queryFn: ic.runs, retry: false }); const x = q.data;
+  const body = q.error?.status === 422 ? <div data-testid="con-no-year"><EmptyState compact title={t('iy.noYear', { period })} message={t('iy.noYearBody')} /></div> : x === undefined ? guardPage(q, t('con.title'), 'fin.consolidation.view') : null;
+  const save = () => run(() => ic.run({ period, basis })).then((r) => r && setNote(t('iy.saved', { doc: r.docNo })));
+  const finalise = (r) => run(() => ic.finalise(r.id), t('iy.finalised', { doc: r.docNo })).then((done) => { if (done) setAsking(null); else rq.refetch(); });
+  const lines = (rows) => rows.map((r) => <li key={r.code} className="fin-row"><span className="gst-card-head"><span>{r.label}</span><span className="num"><Neg v={r.amount} t={t}>{money(r.amount)}</Neg></span></span>{r.byCompany.length > 0 && <span className="muted small">{r.byCompany.map((b) => `${b.company}: ${money(b.amount)}`).join(' · ')}</span>}</li>);
+  return (<section aria-labelledby="con-h" data-testid="con-page" className="fin-masters"><PageHeader id="con-h" title={t('con.title')} subtitle={t('con.intro')} meta={may('fin.transaction.view') ? <Link to="/finance/ic-reconciliation">{t('icr.title')}</Link> : null} />
+    {!asking && <GlError error={error} />}{note && <p className="mdm-banner" role="status" data-testid="con-note">{note}</p>}
+    <div className="form-grid"><Field label={t('con.month')} name="period" error={valid ? null : { fields: { period: t('iy.v.month') } }} hint={t('iy.u.month')}><input type="month" name="period" value={typed} max={istToday().slice(0, 7)} onChange={(e) => setTyped(e.target.value)} data-testid="con-period" /></Field>
+      <Field label={t('con.basis')} name="basis" error={null} hint={t('iy.u.basis')}><select name="basis" value={basis} onChange={(e) => setBasis(e.target.value)} data-testid="con-basis">{BASES.map((b) => <option key={b} value={b}>{t(`con.b.${b}`)}</option>)}</select></Field></div>
+    {body ?? <div aria-busy={q.isFetching || undefined}>
+      <p className="muted small" role="status" data-testid="con-scope">{x.from} – {x.to} · {x.companies.map((c) => `${c.name} (${c.holdingPct} %)`).join(', ')}</p>
       <KpiRow label={t('con.title')}><KpiTile label={t('con.assets')} value={money(x.balanceSheet.totals.assets)} amount={x.balanceSheet.totals.assets} kind="money" valueTestid="con-assets" /><KpiTile label={t('con.pat')} value={money(x.profitAndLoss.totals.pat)} amount={x.profitAndLoss.totals.pat} kind="money" /><KpiTile label={t('con.eliminations')} value={money(x.eliminations.debit)} amount={x.eliminations.debit} kind="money" valueTestid="con-elim" /><KpiTile label={t('con.unmatched')} value={x.unmatched ? money(x.unmatched) : t('con.none')} valueTestid="con-unmatched" /></KpiRow>
       <p className="small" data-testid="con-check">{x.balanceSheet.totals.balanced && x.eliminations.balanced ? t('con.balanced') : t('con.notBalanced')}{x.canFinalise ? '' : ` · ${t('con.blocked')}`}</p>
-      <Pills tabs={[['BS', t('con.bs')], ['PL', t('con.pl')], ['EL', t('con.el')]]} tab={tab} setTab={setTab} label={t('con.title')} prefix="con-tab" />
-      <div className="mdm-panel">{tab === 'EL' ? <ul className="lp-list" data-testid="con-EL">{x.eliminations.entries.map((e, i) => <li key={i} style={{ display: 'grid', gap: 2, minHeight: 'var(--erp-target-min)' }}><span style={row}><span>{e.description}</span><span className="num">{e.debit ? `Dr ${money(e.debit)}` : `Cr ${money(e.credit)}`}</span></span><span className="muted small">{e.line}</span></li>)}<li style={{ ...row, fontWeight: 700 }}><span>{t('con.total')}</span><span className="num">{money(x.eliminations.debit)} / {money(x.eliminations.credit)}</span></li></ul>
-        : <ul className="lp-list" data-testid={`con-${tab}`}>{(tab === 'BS' ? x.balanceSheet.rows : x.profitAndLoss.rows).map((r) => <li key={r.code} style={{ display: 'grid', gap: 2, minHeight: 'var(--erp-target-min)' }}><span style={row}><span>{r.label}</span><span className="num">{money(r.amount)}</span></span>{r.byCompany.length > 0 && <span className="muted small">{r.byCompany.map((b) => `${b.company}: ${money(b.amount)}`).join(' · ')}</span>}</li>)}</ul>}
-        {tab === 'PL' && <Rows rows={[[t('con.pat'), money(x.profitAndLoss.totals.pat)], [t('con.owners'), money(x.profitAndLoss.totals.attributableToOwners)], [t('con.nci'), money(x.profitAndLoss.totals.attributableToNci)]]} />}</div>
-      <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => ic.run({ period, basis }), t('con.saved'))} data-testid="con-run">{t('con.run')}</button><button type="button" className="btn" style={big} onClick={() => gl.file(`/consolidations/export?period=${period}&basis=${basis}`, `consolidated-${period}.csv`).catch(() => globalThis.alert?.(t('ic.fileFailed')))}>{t('ic.export')}</button></div>
-    </>}
-    {rq.data?.length > 0 && <div className="mdm-panel" data-testid="con-runs"><h2>{t('con.runs')}</h2><ul className="lp-list">{rq.data.map((r) => <li key={r.id} style={{ ...row, minHeight: 'var(--erp-target-min)', alignItems: 'center' }}><span>{r.docNo} · {t(`con.rs.${r.status}`)}{r.unmatched ? ` · ${t('con.unmatched')} ${money(r.unmatched)}` : ''}</span>{r.status === 'DRAFT' && <button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => run(() => ic.finalise(r.id), t('con.finalised'))} data-testid={`con-finalise-${r.id}`}>{t('con.finalise')}</button>}</li>)}</ul></div>}
+      <Tabs tabs={CON_TABS.map((k) => [k, t(`con.${k.toLowerCase()}`)])} tab={tab} setTab={setTab} label={t('con.title')} prefix="con-tab" />
+      <div className="mdm-panel" role="tabpanel" id="con-tab-panel" aria-labelledby={`con-tab-${tab}`}>
+        {tab === 'EL' ? <ul className="lp-list" data-testid="con-EL">{x.eliminations.entries.map((e, i) => <li key={i} className="fin-row"><span className="gst-card-head"><span>{e.description}</span><span className="num">{e.debit ? `Dr ${money(e.debit)}` : `Cr ${money(e.credit)}`}</span></span><span className="muted small">{e.line}</span></li>)}<li className="gst-card-head pl-subtotal"><span>{t('con.total')}</span><span className="num">{money(x.eliminations.debit)} / {money(x.eliminations.credit)}</span></li></ul>
+          : <ul className="lp-list" data-testid={`con-${tab}`}>{lines(tab === 'BS' ? x.balanceSheet.rows : x.profitAndLoss.rows)}</ul>}
+        {tab === 'PL' && <Figures rows={[[t('con.pat'), money(x.profitAndLoss.totals.pat)], [t('con.owners'), money(x.profitAndLoss.totals.attributableToOwners)], [t('con.nci'), money(x.profitAndLoss.totals.attributableToNci)]]} />}</div>
+      <div className="actions-row ff-actionbar fin-unpin-phone">{may('fin.consolidation.run') && <button type="button" className="btn btn-primary" disabled={busy || !valid} aria-busy={busy || undefined} onClick={save} data-testid="con-run">{busy && !asking ? t('iy.working') : t('con.run')}</button>}
+        <DownloadButton dl={dl} path={`/consolidations/export?period=${period}&basis=${basis}`} name={`consolidated-${period}-${basis.toLowerCase()}.csv`} label={t('ic.export')} testid="con-export" /></div>
+      <DownloadError dl={dl} testid="con-file-error" />
+    </div>}
+    {rq.data?.length > 0 && <div className="mdm-panel" data-testid="con-runs"><h2>{t('con.runs')}</h2><ul className="lp-list">{rq.data.map((r) => <li key={r.id} className="gst-card-head fin-row" data-testid={`con-run-${r.id}`}><span>{r.docNo} · {t(`con.rs.${r.status}`)}{r.unmatched ? ` · ${t('con.unmatched')} ${money(r.unmatched)}` : ''}{r.finalisedBy ? ` · ${t('iy.finalisedBy', { who: r.finalisedBy })}` : ''}</span>
+      {r.status === 'DRAFT' && may('fin.consolidation.finalise') && <button type="button" className="btn" disabled={busy} aria-expanded={asking?.id === r.id} onClick={() => { setError(null); setNote(null); setAsking(r); }} data-testid={`con-finalise-${r.id}`}>{t('con.finalise')}</button>}</li>)}</ul>
+      {asking && <AskPanel title={t('iy.finaliseTitle', { doc: asking.docNo })} question={t('iy.finaliseQ', { period: asking.period })} confirm={t('con.finalise')} busy={busy} serverError={error} onConfirm={() => finalise(asking)} onClose={() => { setAsking(null); setError(null); }} testid="con-ask" />}</div>}
   </section>);
 }
 
