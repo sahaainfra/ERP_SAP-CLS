@@ -1,0 +1,513 @@
+{
+ "P646 posting-rules ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Sub-ledger vs GL",
+   "button:Filters#filter-sheet-open",
+   "link:GRNName: Goods receipt: inventory against goods re",
+   "link:RTVName: Return to vendor: out of inventory, off g",
+   "link:ISSUEName: Issue: project material cost (work-in-p",
+   "link:VINV-POName: Vendor invoice on a purchase order: g",
+   "link:VINV-SVCName: Vendor invoice for a service: site o",
+   "link:VINV-HIREName: Vendor invoice for hire: plant hire",
+   "link:SUBName: Subcontractor bill: subcontract cost and ",
+   "link:TINVName: Tax invoice to the client: receivable ag",
+   "link:TINV-XName: Tax invoice cancelled: its journal is ",
+   "link:PAY_RUNName: Payroll run: salary cost by project, ",
+   "link:WAGE_RUNName: Labour wage run: site labour wages a",
+   "link:WAGE_PAID_CASHName: Wages paid in cash at the site",
+   "link:WAGE_PAID_BANKName: Wages paid by bank transferEve",
+   "link:FNFName: Full-and-final settlement: last salary, e",
+   "link:ADJ-LOSSName: Stock adjustment: shortage written o",
+   "link:ADJ-GAINName: Stock adjustment: excess taken into ",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P646 posting-rules CFO": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Sub-ledger vs GL",
+   "button:Filters#filter-sheet-open",
+   "link:GRNName: Goods receipt: inventory against goods re",
+   "link:RTVName: Return to vendor: out of inventory, off g",
+   "link:ISSUEName: Issue: project material cost (work-in-p",
+   "link:VINV-POName: Vendor invoice on a purchase order: g",
+   "link:VINV-SVCName: Vendor invoice for a service: site o",
+   "link:VINV-HIREName: Vendor invoice for hire: plant hire",
+   "link:SUBName: Subcontractor bill: subcontract cost and ",
+   "link:TINVName: Tax invoice to the client: receivable ag",
+   "link:TINV-XName: Tax invoice cancelled: its journal is ",
+   "link:PAY_RUNName: Payroll run: salary cost by project, ",
+   "link:WAGE_RUNName: Labour wage run: site labour wages a",
+   "link:WAGE_PAID_CASHName: Wages paid in cash at the site",
+   "link:WAGE_PAID_BANKName: Wages paid by bank transferEve",
+   "link:FNFName: Full-and-final settlement: last salary, e",
+   "link:ADJ-LOSSName: Stock adjustment: shortage written o",
+   "link:ADJ-GAINName: Stock adjustment: excess taken into ",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P646 posting-rules FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Sub-ledger vs GL",
+   "button:Filters#filter-sheet-open",
+   "link:GRNName: Goods receipt: inventory against goods re",
+   "link:RTVName: Return to vendor: out of inventory, off g",
+   "link:ISSUEName: Issue: project material cost (work-in-p",
+   "link:VINV-POName: Vendor invoice on a purchase order: g",
+   "link:VINV-SVCName: Vendor invoice for a service: site o",
+   "link:VINV-HIREName: Vendor invoice for hire: plant hire",
+   "link:SUBName: Subcontractor bill: subcontract cost and ",
+   "link:TINVName: Tax invoice to the client: receivable ag",
+   "link:TINV-XName: Tax invoice cancelled: its journal is ",
+   "link:PAY_RUNName: Payroll run: salary cost by project, ",
+   "link:WAGE_RUNName: Labour wage run: site labour wages a",
+   "link:WAGE_PAID_CASHName: Wages paid in cash at the site",
+   "link:WAGE_PAID_BANKName: Wages paid by bank transferEve",
+   "link:FNFName: Full-and-final settlement: last salary, e",
+   "link:ADJ-LOSSName: Stock adjustment: shortage written o",
+   "link:ADJ-GAINName: Stock adjustment: excess taken into ",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P646 posting-rules AUD": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Sub-ledger vs GL",
+   "button:Filters#filter-sheet-open",
+   "link:GRNName: Goods receipt: inventory against goods re",
+   "link:RTVName: Return to vendor: out of inventory, off g",
+   "link:ISSUEName: Issue: project material cost (work-in-p",
+   "link:VINV-POName: Vendor invoice on a purchase order: g",
+   "link:VINV-SVCName: Vendor invoice for a service: site o",
+   "link:VINV-HIREName: Vendor invoice for hire: plant hire",
+   "link:SUBName: Subcontractor bill: subcontract cost and ",
+   "link:TINVName: Tax invoice to the client: receivable ag",
+   "link:TINV-XName: Tax invoice cancelled: its journal is ",
+   "link:PAY_RUNName: Payroll run: salary cost by project, ",
+   "link:WAGE_RUNName: Labour wage run: site labour wages a",
+   "link:WAGE_PAID_CASHName: Wages paid in cash at the site",
+   "link:WAGE_PAID_BANKName: Wages paid by bank transferEve",
+   "link:FNFName: Full-and-final settlement: last salary, e",
+   "link:ADJ-LOSSName: Stock adjustment: shortage written o",
+   "link:ADJ-GAINName: Stock adjustment: excess taken into ",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P646 posting-rules QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P646 posting-rule ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Posting Rules",
+   "button:Propose a new version#pe-change",
+   "button:Test#pe-test-run",
+   "link:Standard rule 1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P646 posting-rule CFO": {
+  "state": "page",
+  "controls": [
+   "link:Posting Rules",
+   "button:Test#pe-test-run",
+   "link:Standard rule 1"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P647 failed-postings ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Posting Rules",
+   "link:Replay Events",
+   "button:Post all again#pe-repost-all",
+   "button:Filters#filter-sheet-open",
+   "link:GRN/PEMH1EU/1Event: Goods receipt posted (16.03)Re",
+   "link:GRN/PEMH1EU/2Event: Goods receipt posted (16.03)Re",
+   "link:GS/PEMH1EU/77Event: Vendor invoice matched and app",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P647 failed-postings CFO": {
+  "state": "page",
+  "controls": [
+   "link:Posting Rules",
+   "link:Replay Events",
+   "button:Filters#filter-sheet-open",
+   "link:GRN/PEMH1EU/1Event: Goods receipt posted (16.03)Re",
+   "link:GRN/PEMH1EU/2Event: Goods receipt posted (16.03)Re",
+   "link:GS/PEMH1EU/77Event: Vendor invoice matched and app",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P647 failed-postings FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Posting Rules",
+   "link:Replay Events",
+   "button:Filters#filter-sheet-open",
+   "link:GRN/PEMH1EU/1Event: Goods receipt posted (16.03)Re",
+   "link:GRN/PEMH1EU/2Event: Goods receipt posted (16.03)Re",
+   "link:GS/PEMH1EU/77Event: Vendor invoice matched and app",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P647 failed-postings QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P647 failed-posting ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "button:Post again#pe-repost",
+   "button:Put right by a journal#pe-resolve",
+   "button:Close without posting#pe-ignore"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P647 failed-posting CFO": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P648 posting-replay ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "button:Dry run#pe-dry-run",
+   "button:Filters#filter-sheet-open",
+   "link:RPL/00002From: 01-May-2026To: 31-May-2026Events: W",
+   "link:RPL/00001From: 01-Apr-2026To: 31-May-2026Events: W",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P648 posting-replay CFO": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "button:Filters#filter-sheet-open",
+   "link:RPL/00002From: 01-May-2026To: 31-May-2026Events: W",
+   "link:RPL/00001From: 01-Apr-2026To: 31-May-2026Events: W",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P648 posting-replay ITADM": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "button:Dry run#pe-dry-run",
+   "button:Filters#filter-sheet-open",
+   "link:RPL/00002From: 01-May-2026To: 31-May-2026Events: W",
+   "link:RPL/00001From: 01-Apr-2026To: 31-May-2026Events: W",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P648 posting-replay FINEX": {
+  "state": "denied",
+  "errors": []
+ },
+ "P648 replay-run ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Replay Events",
+   "button:Send for approval#pe-run-submit",
+   "button:Cancel#pe-run-cancel"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P648 replay-run CFO": {
+  "state": "page",
+  "controls": [
+   "link:Replay Events"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P649 reconciliation ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Trial Balance",
+   "button:Show#pe-recon-show",
+   "link:Accounts payable (AP bills outstanding, less debit",
+   "link:Accounts receivable (tax invoices issued)",
+   "link:Inventory (stock ledger value)",
+   "link:Goods received not invoiced (receipts less returns",
+   "link:Retention and deposits held from subcontractors",
+   "link:Advances given, not yet recovered",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:ap.invoice.matched"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P649 reconciliation CFO": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Trial Balance",
+   "button:Show#pe-recon-show",
+   "link:Accounts payable (AP bills outstanding, less debit",
+   "link:Accounts receivable (tax invoices issued)",
+   "link:Inventory (stock ledger value)",
+   "link:Goods received not invoiced (receipts less returns",
+   "link:Retention and deposits held from subcontractors",
+   "link:Advances given, not yet recovered",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:ap.invoice.matched"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P649 reconciliation FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Failed Postings",
+   "link:Trial Balance",
+   "button:Show#pe-recon-show",
+   "link:Accounts payable (AP bills outstanding, less debit",
+   "link:Accounts receivable (tax invoices issued)",
+   "link:Inventory (stock ledger value)",
+   "link:Goods received not invoiced (receipts less returns",
+   "link:Retention and deposits held from subcontractors",
+   "link:Advances given, not yet recovered",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:ap.invoice.matched"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P649 reconciliation QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P650 ap-bills ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:Debit Notes",
+   "link:Vendor Ledger & Payables Reports",
+   "button:Filters#filter-sheet-open",
+   "link:APB/000001Payee: Charminar Facility Services Pvt L",
+   "link:APB/000002Payee: Charminar Facility Services Pvt L",
+   "link:APB/000003Payee: Charminar Facility Services Pvt L",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bills CFO": {
+  "state": "page",
+  "controls": [
+   "link:Debit Notes",
+   "link:Vendor Ledger & Payables Reports",
+   "button:Filters#filter-sheet-open",
+   "link:APB/000001Payee: Charminar Facility Services Pvt L",
+   "link:APB/000002Payee: Charminar Facility Services Pvt L",
+   "link:APB/000003Payee: Charminar Facility Services Pvt L",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bills FINEX": {
+  "state": "page",
+  "controls": [
+   "link:Debit Notes",
+   "link:Vendor Ledger & Payables Reports",
+   "button:Filters#filter-sheet-open",
+   "button:New direct expense bill",
+   "link:APB/000001Payee: Charminar Facility Services Pvt L",
+   "link:APB/000002Payee: Charminar Facility Services Pvt L",
+   "link:APB/000003Payee: Charminar Facility Services Pvt L",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bills DIR": {
+  "state": "page",
+  "controls": [
+   "link:Debit Notes",
+   "link:Vendor Ledger & Payables Reports",
+   "button:Filters#filter-sheet-open",
+   "link:APB/000001Payee: Charminar Facility Services Pvt L",
+   "link:APB/000002Payee: Charminar Facility Services Pvt L",
+   "link:APB/000003Payee: Charminar Facility Services Pvt L",
+   "button:First",
+   "button:Previous",
+   "button:Next"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bills QS": {
+  "state": "denied",
+  "errors": []
+ },
+ "P650 ap-bill ACCMGR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "link:Open",
+   "button:Hold#ap-hold",
+   "button:Print#ap-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bill FINEX": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "link:Open",
+   "button:Hold#ap-hold",
+   "button:Print#ap-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bill DIR": {
+  "state": "page",
+  "controls": [
+   "link:AP Bills",
+   "link:Open",
+   "button:Print#ap-print"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bill-new FINEX": {
+  "state": "page",
+  "controls": [
+   "button:Save draft#ap-save",
+   "button:Save and send for approval#ap-save-submit"
+  ],
+  "small": [],
+  "overflow": 0,
+  "axe": [],
+  "errors": []
+ },
+ "P650 ap-bill-new CFO": {
+  "state": "denied",
+  "errors": []
+ }
+}
