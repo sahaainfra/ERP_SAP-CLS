@@ -2,6 +2,7 @@ import { transaction } from '../../platform/db/index.js';
 import { toPdf } from '../../platform/export/index.js';
 import { conflict, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { registerExport } from '../rmc/register-export.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { todayIST } from '../../../shared/dates.js';
 import { ctrOf } from '../ctr/index.js';
@@ -55,6 +56,8 @@ export function createDeviationService({ db, base, recon }) {
     onApproved: (actor, r) => { evt('bill.deviation.approved', actor, r.company_id, 'bill_deviation_statements', r.id, { dsId: r.id, docNo: r.doc_no, dsNo: r.ds_no, projectId: r.org_project_id, period: r.period, items: r.item_count, netEffect: rupees(r.net_effect_paise) }, r.org_project_id); } });
   const dss = {
     ...flow,
+    /** The list as shown (P618): every row the filters keep, within the view and the export grants (not only the first page). */
+    exportSource: (actor, req) => registerExport(db, dsList, req, 'bill.deviation_statement.export', { select: 'x.*', scopeSql: `(${scopeOf(actor, 'bill.deviation_statement.view')}) AND (${scopeOf(actor, 'bill.deviation_statement.export')})`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }),
     list(actor, query) { return runList(db, dsList, parseListRequest(dsList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'bill.deviation_statement.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     /** FR-02: the items beyond the allowed percentage now, for the statement to start from. */
@@ -124,6 +127,7 @@ export function createDeviationService({ db, base, recon }) {
   const xlink = (actor, pj, b) => { if (b.kind === 'SUBSTITUTE') { if (!b.substitutesBoqLineId) fail([{ field: 'substitutesBoqLineId', message: 'Choose the BOQ item that is substituted' }]); if (!db.prepare('SELECT 1 FROM proj_boq_lines l JOIN proj_boq_versions v ON v.id = l.version_id WHERE l.id = ? AND v.org_project_id = ? AND l.deleted_at IS NULL').get(rid(b.substitutesBoqLineId), pj)) fail([{ field: 'substitutesBoqLineId', message: 'Not an item of the BOQ of this project' }]); } else if (b.substitutesBoqLineId) fail([{ field: 'substitutesBoqLineId', message: 'Only a substituted item names the item it replaces' }]);
     if (b.dsId && !db.prepare("SELECT 1 FROM bill_deviation_statements WHERE id = ? AND company_id = ? AND org_project_id = ? AND deleted_at IS NULL").get(rid(b.dsId), actor.companyId, pj)) fail([{ field: 'dsId', message: 'Not a deviation statement of this project' }]); };
   const extras = {
+    exportSource: (actor, req) => registerExport(db, xiList, req, 'bill.extra_item.export', { select: 'x.*', scopeSql: `(${scopeOf(actor, 'bill.extra_item.view')}) AND (${scopeOf(actor, 'bill.extra_item.export')})`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => xview(actor, r) }),
     list(actor, query) { return runList(db, xiList, parseListRequest(xiList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'bill.extra_item.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => xview(actor, r) }); },
     get: (actor, id) => xview(actor, xrow(actor, id)),
     create(actor, b) {

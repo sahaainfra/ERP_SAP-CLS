@@ -7,6 +7,7 @@ import { printLabels } from '../../platform/export/print-labels.js';
 import { formatINR } from '../../../shared/money.js';
 import { conflict, notFound, unprocessable } from '../../platform/http/errors.js';
 import { defineList, parseListRequest, runList } from '../../platform/list/index.js';
+import { registerExport } from '../rmc/register-export.js';
 import { parameterRegistry } from '../../platform/parameters/index.js';
 import { toCsv } from '../../platform/security/csv.js';
 import { formatBusinessDate, todayIST } from '../../../shared/dates.js';
@@ -153,6 +154,8 @@ export function createClientBillService({ db, base, mb }) {
   const same = (b, r = {}) => ({ billType: b.billType ?? r.bill_type ?? 'RA', periodFrom: b.periodFrom ?? r.period_from, periodTo: b.periodTo ?? r.period_to, supply: b.supply ?? r.supply ?? 'intra', gstPct: 'gstPct' in b ? b.gstPct : r.gst_pct_bp != null ? r.gst_pct_bp / 100 : null, manual: b.manual ?? (r.manual_json ? JSON.parse(r.manual_json) : []), securedAdvance: b.securedAdvance ?? (r.id ? JSON.parse(withSecured(r).secured_input_json || '[]') : []), ldAmount: 'ldAmount' in b ? b.ldAmount ?? 0 : rs(r.ld_input_paise ?? 0) });
   const bills = {
     ...flow,
+    /** The list as shown (P619): every row the filters keep, within the view and the export grants (not only the first page). */
+    exportSource: (actor, req) => registerExport(db, cbList, req, 'bill.client_bill.export', { select: 'x.*', scopeSql: `(${scopeOf(actor, 'bill.client_bill.view')}) AND (${scopeOf(actor, 'bill.client_bill.export')})`, params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }),
     list(actor, query) { return runList(db, cbList, parseListRequest(cbList, query), { select: 'x.*', scopeSql: scopeOf(actor, 'bill.client_bill.view'), params: { c: actor.companyId }, tieBreaker: 'x.id', map: (r) => view(actor, r) }); },
     get: (actor, id) => view(actor, flow.row(actor, id), true),
     options(actor) {

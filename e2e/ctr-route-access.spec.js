@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe, noOverflow } from './cls-page-helpers.js';
 import { menu } from './shell-helpers.js';
 import { api, open } from './hse-helpers.js';
-import { ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld } from './ctr-fixture.js';
+import { billQtyWorld, ctrPvcWorld, ctrSubWorld, ctrWorld, mbWorld } from './ctr-fixture.js';
 
-// P594–P615: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
+// P594–P620: the commercial manager (the QS on the measurement book) reaches each route from the menu and by its address; QA (QCE) is refused both; a failed read recovers
 // with Retry; the page has no sideways scroll, 44 px targets and no axe violation; with the route's flag off the page and its entry go.
 const routes = [
   { p: 'P594', path: '/ctr/contracts', page: 'ctr-contracts', request: '**/api/v1/ctr/contracts?**', flag: 'ff.ctr.p2101' },
@@ -29,13 +29,18 @@ const routes = [
   { p: 'P613', path: '/bill/mb-record', page: 'bill-mb-form', request: '**/api/v1/bill/mb-entries/options', flag: 'ff.bill.p2201', world: 'mb' },
   { p: 'P614', path: '/bill/mb-entries', page: 'bill-mb-list', request: '**/api/v1/bill/mb-entries?**', flag: 'ff.bill.p2201', world: 'mb' },
   { p: 'P615', path: '/bill/mb-abstract', page: 'bill-abstract', request: '**/api/v1/bill/mb-abstract/projects', flag: 'ff.bill.p2201', world: 'mb' },
+  { p: 'P616', path: '/bill/qty-recon', page: 'bill-recon', request: '**/api/v1/bill/qty-recon/options', flag: 'ff.bill.p2202', world: 'billQty' },
+  { p: 'P617', path: '/bill/qty-limits', page: 'bill-limits', request: '**/api/v1/bill/qty-recon/options', flag: 'ff.bill.p2202', world: 'billQty' },
+  { p: 'P618', path: '/bill/deviations', page: 'bill-deviations', request: '**/api/v1/bill/deviation-statements?**', flag: 'ff.bill.p2202', world: 'billQty' },
+  { p: 'P619', path: '/bill/client-bills', page: 'bill-client-bills', request: '**/api/v1/bill/client-bills?**', flag: 'ff.bill.p2203', world: 'billQty' },
+  { p: 'P620', path: '/bill/client-bill-new', page: 'bill-cb-form', request: '**/api/v1/bill/client-bills/options', flag: 'ff.bill.p2203', world: 'billQty' },
 ];
 // P600–P609 share one world per device (it is slow to make); each test turns its flag back on when it is done.
 const shared = {};
 // a company's flag row is versioned once written: later changes carry the version the last change returned
 const versions = {};
 const setFlag = async (request, c, flag, enabled) => { const k = `${c}:${flag}`; const saved = await api(request, c, 'SYSADM', 'fixture-admin', 'patch', `/core/feature-flags/${flag}`, { scope: { level: 'company', companyId: c }, enabled, reason: enabled ? 'Restore after the check' : 'Verify contract route availability', ...(versions[k] ? { version: versions[k] } : {}) }); versions[k] = saved.version; };
-const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld };
+const WORLDS = { pvc: ctrPvcWorld, mb: mbWorld, billQty: billQtyWorld };
 const worldFor = async (route, request, info) => {
   if (route.world) { shared[`${route.world}:${info.project.name}`] ??= WORLDS[route.world](request, `${route.world[0]}${info.project.name[0]}${Date.now().toString(36).slice(-5)}`); return shared[`${route.world}:${info.project.name}`]; }
   if (!route.sub) return ctrWorld(request, `a${info.project.name[0]}${Date.now().toString(36).slice(-5)}`);
@@ -45,7 +50,7 @@ const worldFor = async (route, request, info) => {
 for (const route of routes) {
   test(`${route.p} ${route.path} respects menu access, recovers after a failed read and follows its flag`, async ({ browser, request }, info) => {
     test.setTimeout(150_000);
-    const w = await worldFor(route, request, info); const [role, user] = route.world === 'mb' ? ['QS', 'qs'] : ['COMMGR', 'c1'];
+    const w = await worldFor(route, request, info); const [role, user] = ['mb', 'billQty'].includes(route.world) ? ['QS', 'qs'] : ['COMMGR', 'c1'];
     const denied = await open(browser, info, w.c, 'QCE', w.s.u('qce'), route.path);
     await expect(denied.page.getByTestId('no-permission')).toBeVisible();
     await expect(denied.page.getByTestId(route.page)).toHaveCount(0);

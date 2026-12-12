@@ -5,6 +5,7 @@ import { runtimeOf } from '../../platform/runtime/index.js';
 import { idempotency } from '../../platform/http/idempotency.js';
 import { integrityRegistry } from '../../platform/integrity/index.js';
 import { listExports } from '../../platform/list/index.js';
+import { notFound } from '../../platform/http/errors.js';
 import { objectTypes } from '../../platform/objects/index.js';
 import { workflowTypes } from '../../platform/workflow/index.js';
 import { createFlagService } from '../core/api.js';
@@ -92,9 +93,12 @@ export const bill = {
     const m = createMbService({ db, base, flags }); const rc = createReconService({ db, base }); const dv = createDeviationService({ db, base, recon: rc.recon }); const cb = createClientBillService({ db, base, mb: m.mb }); const ce = createCertService({ db, base }); const iv = createInvoiceService({ db, base }); const sb = createSubService({ db, base, mb: m.mb, flags }); const vi = createVinvService({ db, base, flags }); const hb = createHubService({ db, base }); const lg = createLedgerService({ db, base }); const qd = createQsDashService({ db, base, recon: rc.recon }); const cv = createCvrService({ db, base, qsdash: qd.qs }); const deciders = { [BILL_DOCS.mb]: m.mb.decide, [BILL_DOCS.deviation]: dv.deviations.decide, [BILL_DOCS.clientBill]: cb.clientBills.decide, [BILL_DOCS.certification]: ce.certifications.decide, [BILL_DOCS.taxInvoice]: iv.taxInvoices.decide, [BILL_DOCS.subBill]: sb.subBills.decide, [BILL_DOCS.vendorInvoice]: vi.vendorInvoices.decide, [BILL_DOCS.advance]: lg.advances.decide, [BILL_DOCS.cvr]: cv.reports.decide, [BILL_DOCS.release]: lg.releases.decide }; const svc = { ...m, ...rc, ...dv, ...cb, ...ce, ...iv, ...sb, ...vi, ...hb, ...lg, ...qd, ...cv };
     services.set(db, { svc, base, flags, deciders });
     listExports.register('bill.mb_entries', { source: m.mb.exportSource, hidden: () => [] });
-    listExports.register('bill.deviation_statements', { source: (actor, req) => { base.need(actor, 'bill.deviation_statement.export', 'export deviation statements'); return dv.deviations.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('bill.extra_items', { source: (actor, req) => { base.need(actor, 'bill.extra_item.export', 'export extra items'); return dv.extras.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
-    listExports.register('bill.client_bills', { source: (actor, req) => { base.need(actor, 'bill.client_bill.export', 'export client bills'); return cb.clientBills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
+    // P618, P619: the exports are the list as shown, every filtered row within the view and export grants, behind the part's flag
+    const live = (flag, what) => (actor) => { if (!flags.isOn(actor, flag)) throw notFound(`${what} not enabled for your company yet.`); };
+    const ds = live('ff.bill.p2202', 'Deviation statements are'); const cbOn = live('ff.bill.p2203', 'Client bills are');
+    listExports.register('bill.deviation_statements', { source: (actor, req) => { ds(actor); return dv.deviations.exportSource(actor, req); }, hidden: () => [] });
+    listExports.register('bill.extra_items', { source: (actor, req) => { ds(actor); return dv.extras.exportSource(actor, req); }, hidden: () => [] });
+    listExports.register('bill.client_bills', { source: (actor, req) => { cbOn(actor); return cb.clientBills.exportSource(actor, req); }, hidden: () => [] });
     listExports.register('bill.certifications', { source: (actor, req) => { base.need(actor, 'bill.certification.export', 'export certifications'); return ce.certifications.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('bill.tax_invoices', { source: (actor, req) => { base.need(actor, 'bill.tax_invoice.export', 'export tax invoices'); return iv.taxInvoices.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
     listExports.register('bill.sub_bills', { source: (actor, req) => { base.need(actor, 'bill.sub_bill.export', 'export subcontractor bills'); return sb.subBills.list(actor, { ...req, page: 1, pageSize: 100 }); }, hidden: () => [] });
