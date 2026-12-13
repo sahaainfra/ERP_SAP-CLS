@@ -9,7 +9,7 @@ import { downloadReport } from '../bi/api.js';
 
 export const read = async (path) => (await api.get(path)).data;
 /** A write; `key` keeps one idempotency key across the retries of one draft (a retry after a lost answer is not done twice). */
-export const post = async (path, body = {}) => (await api.post(path, body, { headers: { 'idempotency-key': globalThis.crypto.randomUUID() } })).data;
+export const post = async (path, body = {}, key = null) => (await api.post(path, body, { headers: { 'idempotency-key': key ?? globalThis.crypto.randomUUID() } })).data;
 export const qs = (o) => { const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v != null)); const s = p.toString(); return s ? `?${s}` : ''; };
 export const download = (path, params, name) => downloadReport(`/api/v1${path}${qs(params)}`, name);
 /** Change the page's parameters in the address (so a filter survives a refresh and can be shared). */

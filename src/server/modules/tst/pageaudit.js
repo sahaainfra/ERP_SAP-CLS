@@ -163,7 +163,7 @@ export function createPageAuditService(context, { root = process.cwd() } = {}) {
     return { status, crawl: crawl.map((a) => ({ viewport: a.viewport, status: a.status, at: a.tested_at })), staticStatus: stat?.status ?? null, manualStatus: manual?.status ?? null, manualRole: manual?.role_tested ?? null, openDefects: openDefects.length,
       rescheduled: audits.flatMap((a) => parseJson(a.defects_json, []).filter((d) => d.status === 'RESCHEDULED')).length, lastTestedAt: audits.reduce((m, a) => (a.tested_at > m ? a.tested_at : m), '') || null };
   }
-  function pages(actor, q = {}) {
+  function pages(actor, q = {}, { whole = false } = {}) {
     guard(actor, 'tst.page_audit.view');
     const inv = inventory();
     const last = latest(actor.companyId);
@@ -173,7 +173,7 @@ export function createPageAuditService(context, { root = process.cwd() } = {}) {
       manual: all.filter((p) => p.manualStatus).length, openDefects: all.reduce((n, p) => n + p.openDefects, 0), rescheduled: all.reduce((n, p) => n + p.rescheduled, 0),
       businessNav: businessNav.length, businessNavBlocking: businessNav.filter((p) => p.status !== 'PASS').length };
     const rows = all.filter((p) => (!q.module || p.module === q.module) && (!q.status || p.status === q.status) && (!q.q || `${p.route} ${p.label}`.toLowerCase().includes(String(q.q).toLowerCase())) && (!q.nav || p.inNav));
-    const page = Math.max(1, q.page ?? 1); const size = Math.min(200, q.pageSize ?? 25);
+    const page = Math.max(1, q.page ?? 1); const size = whole ? Math.max(1, rows.length) : Math.min(200, q.pageSize ?? 25);
     const byModule = new Map(); for (const p of all) { const m = byModule.get(p.module) ?? { module: p.module, pass: 0, fail: 0, notTested: 0 }; if (p.status === 'PASS') m.pass += 1; else if (p.status === 'FAIL') m.fail += 1; else m.notTested += 1; byModule.set(p.module, m); }
     const runs = db.prepare('SELECT * FROM tst_page_audit_runs WHERE company_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 10').all(actor.companyId).map((r) => ({ id: r.id, runNo: r.run_no, kind: r.run_kind, status: r.status, viewport: r.viewport, pages: r.pages_count, failed: r.failed_count, startedAt: r.started_at, finishedAt: r.finished_at, by: r.requested_by }));
     return { totals, goLive: { blocked: totals.businessNavBlocking > 0, blocking: businessNav.filter((p) => p.status !== 'PASS').slice(0, 50).map((p) => ({ code: p.code, route: p.route, label: p.label, status: p.status })) },
@@ -353,7 +353,7 @@ export function createPageAuditService(context, { root = process.cwd() } = {}) {
   function exportPages(actor, q, format) {
     guard(actor, 'tst.page_audit.export');
     const all = pages(actor, { ...q, page: 1, pageSize: 200 });
-    const rows = pages(actor, { ...q, page: 1, pageSize: 100000 }).rows.map((p) => ({ route: p.route, label: p.label, module: p.module, owner: p.owner, nav: p.inNav ? 'yes' : 'no', crawl: p.crawl.map((c) => `${c.viewport}:${c.status}`).join(' '), static: p.staticStatus ?? '', manual: p.manualStatus ? `${p.manualStatus} (${p.manualRole})` : '', defects: p.openDefects, status: p.status }));
+    const rows = pages(actor, { ...q, page: 1 }, { whole: true }).rows.map((p) => ({ route: p.route, label: p.label, module: p.module, owner: p.owner, nav: p.inNav ? 'yes' : 'no', crawl: p.crawl.map((c) => `${c.viewport}:${c.status}`).join(' '), static: p.staticStatus ?? '', manual: p.manualStatus ? `${p.manualStatus} (${p.manualRole})` : '', defects: p.openDefects, status: p.status }));
     const columns = [['route', 'Route'], ['label', 'Page'], ['module', 'Module'], ['owner', 'Owner'], ['nav', 'In navigation'], ['crawl', 'Crawl'], ['static', 'Static scan'], ['manual', 'Manual audit'], ['defects', 'Open defects'], ['status', 'Status']].map(([key, label]) => ({ key, label }));
     const t = all.totals;
     const buffer = writeExport(format, { columns, rows, title: 'Page completion audit', sheetName: 'Pages', footer: [`${t.pages} pages · ${t.passed} pass · ${t.failed} fail · ${t.notTested} not tested · open defects ${t.openDefects} · go-live ${all.goLive.blocked ? 'blocked' : 'clear'}`] });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Chart from '../../platform/charts/Chart.jsx';
 import { Card, CardGrid } from '../../platform/design/Card.jsx';
@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { useFormat, useT } from '../../platform/i18n/index.js';
 import { Field, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
-import { COLOUR, Pager, ParamPanel, PillTabs, TONE, download, go, post, qs, read } from './common.jsx';
+import { ExportOutcome, useExport } from '../ai/aiParts.jsx';
+import { COLOUR, Pager, ParamPanel, PillTabs, SearchField, TONE, download, go, post, qs, read } from './common.jsx';
 
 // Part 30.04: Test Coverage & Results (technical console, report pattern) and, on its second tab, the sandbox configuration: reset and
 // scenario packs. The chart comes first (tests by type and their last result), then the key figures, the coverage by part (gaps first on
@@ -31,7 +32,7 @@ export function TestCoverage() {
   if (q.error) return <section><PageHeader title={t('tc.title')} /><ErrorState error={q.error} onRetry={q.refetch} /></section>;
   const d = q.data;
   const tabs = [['coverage', t('tc.tabCoverage')], ...(d.can.sandbox ? [['sandbox', t('tc.tabSandbox')]] : [])];
-  return <section aria-labelledby="tc-h" data-testid="tst-coverage" data-tab={tab}>
+  return <section aria-labelledby="tc-h" className="tst-cls" data-testid="tst-coverage" data-tab={tab}>
     {tab === 'sandbox' && d.can.sandbox ? <Sandbox t={t} tabs={tabs} /> : <Coverage t={t} d={d} params={params} tabs={tabs} />}
   </section>;
 }
@@ -39,20 +40,30 @@ export function TestCoverage() {
 function Coverage({ t, d, params, tabs }) {
   const { number, dateTime } = useFormat();
   const cache = useQueryClient();
-  const [text, setText] = useState(params.q);
   const n = (v) => (v == null ? '—' : number(String(v), { decimals: 0 }));
   const sync = useMutation({ mutationFn: () => post('/tst/tests/sync'), onSuccess: () => cache.invalidateQueries({ queryKey: ['tst', 'tests'] }) });
-  const exp = useMutation({ mutationFn: (f) => download('/tst/tests/export', { part: params.part, type: params.type, result: params.result, q: params.q, format: f }, `test-catalogue.${f}`) });
+  const x = useExport();
   const set = (patch) => go(BASE, { ...patch, page: patch.page ?? '' });
   const T = d.totals;
   const verdict = T.tests === 0 ? 'NOT_TESTED' : T.suiteGreen ? 'PASS' : 'FAIL';
+  const ran = d.runs.length > 0;
+  const filters = [params.part && t('tc.partFilter', { part: params.part }), params.type && t(`tc.ty.${params.type}`), params.result && (params.result === 'NOT_RUN' ? t('tc.notRun') : t(`st.${params.result}`)), params.q && `"${params.q}"`].filter(Boolean);
+  const scope = filters.length ? ` · ${filters.join(' · ')}` : '';
   const actions = d.can.sync ? <button type="button" className="btn btn-primary" onClick={() => sync.mutate()} disabled={sync.isPending} data-testid="tc-sync">{sync.isPending ? t('running') : t('tc.sync')}</button> : null;
-  const menu = ['xlsx', 'csv', 'pdf'].map((f) => ({ label: t('exportAs', { f: f.toUpperCase() }), testid: `tc-export-${f}`, onClick: () => exp.mutate(f) }));
+  // the file holds the tests of the list below: the same part, type, result and search (never the part table's gaps)
+  const menu = ['xlsx', 'csv', 'pdf'].map((f) => ({ label: t('exportAs', { f: f.toUpperCase() }), testid: `tc-export-${f}`, disabled: x.busy,
+    onClick: () => x.get(() => download('/tst/tests/export', { part: params.part, type: params.type, result: params.result, q: params.q, format: f }, `test-catalogue.${f}`), t('tc.x.saved', { f: f.toUpperCase(), n: n(d.tests.total), filters: scope })) }));
   const header = <PageHeader id="tc-h" title={t('tc.title')} subtitle={t('tc.subtitle')} actions={actions} menu={T.tests ? menu : []}
     status={<StatusBadge status={TONE[verdict]} label={t(`tc.verdict.${verdict}`)} variant="solid" />} />;
-  if (!T.tests) return <>{header}<PillTabs label={t('tc.title')} tabs={tabs} value="coverage" onChange={(k) => go(BASE, { tab: k === 'sandbox' ? 'sandbox' : '' })} testid="tc-tabs" />
-    {sync.error && <ErrorState error={sync.error} />}
-    <EmptyState title={t('tc.none')} message={t('tc.noneBody')} action={actions} /></>;
+  const tabBar = <PillTabs label={t('tc.title')} tabs={tabs} value="coverage" prefix="tc" onChange={(k) => go(BASE, { tab: k === 'sandbox' ? 'sandbox' : '' })} testid="tc-tabs" />;
+  const syncNote = <>
+    {sync.error && <p className="field-error" role="alert" data-testid="tc-sync-error">{sync.error.status === 409 ? t('tc.n.syncBusy') : t('tc.n.syncFailed', { why: sync.error.message ?? String(sync.error) })}</p>}
+    {sync.isPending && <p className="muted small" role="status">{t('tc.n.syncing')}</p>}
+    {sync.data && <p className="muted small" role="status" data-testid="tc-synced">{t('tc.synced', { added: n(sync.data.added), updated: n(sync.data.updated), retired: n(sync.data.retired), tests: n(sync.data.tests) })}</p>}
+  </>;
+  if (!T.tests) return <>{header}{tabBar}<div role="tabpanel" id="tc-panel" aria-labelledby="tc-tab-coverage" data-testid="tc-panel">
+    {syncNote}
+    <div data-testid="tc-nodata"><EmptyState title={t('tc.none')} message={d.can.sync ? t('tc.noneBody') : t('tc.noneViewer')} action={actions} /></div></div></>;
   const chart = { categories: d.byType.map((x) => x.type), series: [
     { name: t('st.PASS'), colour: COLOUR.PASS, values: d.byType.map((x) => x.passed ?? 0), drill: d.byType.map((x) => `${BASE}?type=${x.type}&result=PASS`) },
     { name: t('st.FAIL'), colour: COLOUR.FAIL, values: d.byType.map((x) => x.failed ?? 0), drill: d.byType.map((x) => `${BASE}?type=${x.type}&result=FAIL`) },
@@ -60,15 +71,19 @@ function Coverage({ t, d, params, tabs }) {
   ] };
   const parts = params.gaps ? d.parts : [...d.parts].sort((a, b) => Number(b.gap) - Number(a.gap) || b.failed - a.failed || a.partId.localeCompare(b.partId, 'en', { numeric: true }));
   const P = d.permission; const W = d.workflow;
+  const latest = d.runs[0];
   return <>
     {header}
-    <PillTabs label={t('tc.title')} tabs={tabs} value="coverage" onChange={(k) => go(BASE, { tab: k === 'sandbox' ? 'sandbox' : '' })} testid="tc-tabs" />
-    {(sync.error || exp.error) && <ErrorState error={sync.error ?? exp.error} />}
-    {sync.data && <p className="muted small" role="status" data-testid="tc-synced">{t('tc.synced', { added: n(sync.data.added), updated: n(sync.data.updated), retired: n(sync.data.retired), tests: n(sync.data.tests) })}</p>}
+    {tabBar}
+    <div role="tabpanel" id="tc-panel" aria-labelledby="tc-tab-coverage" data-testid="tc-panel">
+    <p className="muted small" data-testid="tc-asof">{latest ? t('tc.provenance', { run: latest.runNo, source: latest.source, suite: latest.suite, at: dateTime(latest.startedAt), commit: latest.commitRef ? latest.commitRef.slice(0, 7) : t('tc.noCommit') }) : t('tc.noRunYet')}</p>
+    {syncNote}
+    {x.busy && <p className="muted small" role="status" data-testid="tc-exporting">{t('im.x.saving')}</p>}
+    <ExportOutcome x={x} testid="tc-export-outcome" />
     <Card title={t('tc.byType')} testid="tc-chart"><Chart type="stacked" data={chart} title={t('tc.byType')} onDrill={(to) => navigateTo(to)} exportName="tests-by-type" /></Card>
     <KpiRow testid="tc-tiles" label={t('tc.title')}>
       <KpiTile testid="tc-tests" label={t('tc.tests')} kind="count" value={n(T.tests)} to={BASE}>{t('tc.testsOf', { files: n(T.files), traced: n(T.traced) })}</KpiTile>
-      <KpiTile testid="tc-failed" label={t('st.FAIL')} kind="risk" value={n(T.failed)} tone={T.failed ? 'error' : 'success'} to={`${BASE}?result=FAIL`} />
+      <KpiTile testid="tc-failed" label={t('st.FAIL')} kind="risk" value={ran ? n(T.failed) : t('tc.noRunShort')} tone={!ran ? 'warning' : T.failed ? 'error' : 'success'} to={`${BASE}?result=FAIL`}>{ran ? null : t('tc.noRunTile')}</KpiTile>
       <KpiTile testid="tc-notrun" label={t('tc.notRun')} kind="count" value={n(T.notRun)} tone={T.notRun ? 'warning' : 'success'} to={`${BASE}?result=NOT_RUN`} />
       <KpiTile testid="tc-parts" label={t('tc.partCoverage')} kind="quality" value={`${T.partCoveragePct}`} unit="%" tone={T.partCoveragePct >= 100 ? 'success' : 'warning'} to={`${BASE}?gaps=1#parts`}>{t('tc.partsOf', { covered: n(T.partsCovered), delivered: n(T.delivered) })}</KpiTile>
       <KpiTile testid="tc-workflow" label={t('tc.workflow')} kind="quality" value={`${W.pct}`} unit="%" tone={W.pct >= 100 ? 'success' : 'warning'} to={`${BASE}#workflow`}>{t('tc.workflowOf', { types: n(W.types), named: n(W.named) })}</KpiTile>
@@ -92,7 +107,7 @@ function Coverage({ t, d, params, tabs }) {
       </Card>
     </CardGrid>
     <Card title={t('tc.parts')} subtitle={params.gaps ? t('tc.gapsOnly') : t('tc.partsNote')} testid="tc-parts-card"><span id="parts" />
-      <div className="actions-row"><button type="button" className={`btn btn-small${params.gaps ? ' btn-primary' : ''}`} onClick={() => set({ gaps: params.gaps ? '' : '1' })} data-testid="tc-gaps">{t('tc.showGaps')}</button></div>
+      <div className="actions-row"><button type="button" className={`btn btn-small${params.gaps ? ' btn-primary' : ''}`} aria-pressed={Boolean(params.gaps)} onClick={() => set({ gaps: params.gaps ? '' : '1' })} data-testid="tc-gaps">{t('tc.showGaps')}</button></div>
       {!parts.length ? <EmptyState compact title={t('tc.noGaps')} message={t('tc.noGapsBody')} /> : <div className="table-scroll"><table className="data-table" data-testid="tc-parts-table">
         <thead><tr><th>{t('tc.part')}</th><th>{t('tc.partTitle')}</th><th>{t('status')}</th><th className="num">{t('tc.tests')}</th><th className="num">{t('tc.requirements')}</th><th className="num">{t('st.PASS')}</th><th className="num">{t('st.FAIL')}</th></tr></thead>
         <tbody>{parts.slice(0, params.gaps ? 500 : 40).map((p) => <tr key={p.partId} data-testid="tc-part" data-gap={p.gap ? '1' : '0'}>
@@ -107,11 +122,14 @@ function Coverage({ t, d, params, tabs }) {
     </Card>
     <Card title={t('tc.testsTitle')} subtitle={params.part ? t('tc.ofPart', { part: params.part }) : t('tc.allTests')} testid="tc-tests-card"><span id="tests" />
       <ParamPanel label={t('params')} done={t('done')} count={[params.part, params.type, params.result, params.q].filter(Boolean).length} testid="tc-params">
-        <Field name="tc-part" label={t('tc.part')}><input value={params.part} placeholder="30.04" onChange={(e) => { const v = e.target.value.trim(); if (!v || /^(\d{2}\.\d{2}|166\.\d)$/.test(v)) set({ part: v }); }} data-testid="tc-f-part" /></Field>
+        <PartField value={params.part} onPart={(v) => set({ part: v })} t={t} />
         <Field name="tc-type" label={t('tc.type')}><select value={params.type} onChange={(e) => set({ type: e.target.value })} data-testid="tc-f-type"><option value="">{t('all')}</option>{TYPES.map((x) => <option key={x} value={x}>{t(`tc.ty.${x}`)}</option>)}</select></Field>
         <Field name="tc-result" label={t('tc.result')}><select value={params.result} onChange={(e) => set({ result: e.target.value })} data-testid="tc-f-result"><option value="">{t('all')}</option>{['PASS', 'FAIL', 'SKIP', 'NOT_RUN'].map((x) => <option key={x} value={x}>{x === 'NOT_RUN' ? t('tc.notRun') : t(`st.${x}`)}</option>)}</select></Field>
-        <Field name="tc-q" label={t('search')}><input type="search" inputMode="search" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') set({ q: text.trim().length >= 2 ? text.trim() : '' }); }} data-testid="tc-f-q" /></Field>
+        <SearchField id="tc-q" label={t('tc.searchTest')} value={params.q} onSearch={(v) => set({ q: v })} t={t} testid="tc-search" />
       </ParamPanel>
+      <div className="actions-row" data-testid="tc-filter-summary"><p className="muted small" role="status">{t('tc.showing', { n: n(d.tests.total), filters: scope })}</p>
+        {filters.length > 0 && <button type="button" className="btn" onClick={() => set({ part: '', type: '', result: '', q: '' })} data-testid="tc-clear">{t('clear')}</button>}</div>
+      <p className="muted small" data-testid="tc-export-scope">{t('tc.x.scope')}</p>
       {!d.tests.rows.length ? <EmptyState compact title={t('tc.noTests')} message={t('tc.noTestsBody')} /> : <>
         <div className="table-scroll"><table className="data-table" data-testid="tc-test-table">
           <thead><tr><th>{t('tc.test')}</th><th>{t('tc.part')}</th><th>{t('tc.refs')}</th><th>{t('tc.type')}</th><th>{t('tc.result')}</th></tr></thead>
@@ -126,7 +144,30 @@ function Coverage({ t, d, params, tabs }) {
         <Pager page={d.tests.page} pageSize={d.tests.pageSize} total={d.tests.total} onPage={(p) => set({ page: p })} t={t} testid="tc-pager" />
       </>}
     </Card>
+    </div>
   </>;
+}
+
+const PART = /^(?:\d{2}\.\d{2}|166\.\d)$/;
+
+/** The part of the tests: typed freely, applied with its button or Enter, and a part that does not look like 30.04 is said under the field. */
+function PartField({ value, onPart, t }) {
+  const [text, setText] = useState(value ?? '');
+  const [error, setError] = useState(null);
+  useEffect(() => { setText(value ?? ''); setError(null); }, [value]);
+  const submit = (e) => {
+    e.preventDefault(); const v = text.trim();
+    if (v && !PART.test(v)) { setError(t('tc.v.part')); document.getElementById('tc-part')?.focus(); return; }
+    setError(null); onPart(v);
+  };
+  return <form className="tst-search" noValidate onSubmit={submit} data-testid="tc-part-form">
+    <div className="field"><label htmlFor="tc-part">{t('tc.part')}</label>
+      <input id="tc-part" name="tc-part" value={text} placeholder="30.04" inputMode="decimal" onChange={(e) => setText(e.target.value)} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'tc-part-error' : 'tc-part-hint'} data-testid="tc-f-part" />
+      <span className="muted small" id="tc-part-hint">{t('tc.partHint')}</span>
+      {error && <span className="field-error" id="tc-part-error" role="alert">{error}</span>}</div>
+    <button type="submit" className="btn" data-testid="tc-part-apply">{t('tc.applyPart')}</button>
+    {value && <button type="button" className="btn" onClick={() => onPart('')} data-testid="tc-part-clear">{t('tc.allParts')}</button>}
+  </form>;
 }
 
 function Sandbox({ t, tabs }) {
@@ -140,17 +181,19 @@ function Sandbox({ t, tabs }) {
   const run = useMutation({ mutationFn: (pack) => post('/tst/sandbox/scenarios', { pack }), onSuccess: refresh });
   const [confirm, setConfirm] = useState(false);
   const header = <PageHeader id="tc-h" title={t('tc.title')} subtitle={t('sb.subtitle')} status={q.data ? <StatusBadge status={q.data.sandbox ? 'AT_RISK' : 'CANCELLED'} label={q.data.sandbox ? t('sb.isSandbox') : t('sb.notSandbox')} variant="solid" /> : null} />;
-  const tabBar = <PillTabs label={t('tc.title')} tabs={tabs} value="sandbox" onChange={(k) => go(BASE, { tab: k === 'sandbox' ? 'sandbox' : '' })} testid="tc-tabs" />;
-  if (q.error?.status === 403) return <>{header}{tabBar}<NoPermission what={t('sb.noPermission')} permission="tst.sandbox.view" /></>;
-  if (q.isPending) return <>{header}{tabBar}<Skeleton label={t('tc.tabSandbox')} rows={6} /></>;
-  if (q.error) return <>{header}{tabBar}<ErrorState error={q.error} onRetry={q.refetch} /></>;
+  const tabBar = <PillTabs label={t('tc.title')} tabs={tabs} value="sandbox" prefix="tc" onChange={(k) => go(BASE, { tab: k === 'sandbox' ? 'sandbox' : '' })} testid="tc-tabs" />;
+  const panel = (body) => <div role="tabpanel" id="tc-panel" aria-labelledby="tc-tab-sandbox" data-testid="tc-panel">{body}</div>;
+  if (q.error?.status === 403) return <>{header}{tabBar}{panel(<NoPermission what={t('sb.noPermission')} permission="tst.sandbox.view" />)}</>;
+  if (q.isPending) return <>{header}{tabBar}{panel(<Skeleton label={t('tc.tabSandbox')} rows={6} />)}</>;
+  if (q.error) return <>{header}{tabBar}{panel(<ErrorState error={q.error} onRetry={q.refetch} />)}</>;
   const s = q.data; const busy = gen.isPending || reset.isPending || run.isPending; const manage = s.can.manage && s.sandbox;
   const err = gen.error ?? reset.error ?? run.error;
-  if (!s.sandbox) return <>{header}{tabBar}<EmptyState title={t('sb.notSandbox')} message={t('sb.notSandboxBody')} /></>;
+  if (!s.sandbox) return <>{header}{tabBar}{panel(<EmptyState title={t('sb.notSandbox')} message={t('sb.notSandboxBody')} />)}</>;
   const last = gen.data ?? reset.data ?? run.data;
   return <div data-testid="tc-sandbox">
     {header}{tabBar}
-    {err && <ErrorState error={err} />}
+    <div role="tabpanel" id="tc-panel" aria-labelledby="tc-tab-sandbox" data-testid="tc-panel">
+    {err && <p className="field-error" role="alert" data-testid="sb-error">{err.status === 409 ? t('sb.n.busy') : t('sb.n.failed', { why: err.message ?? String(err) })}</p>}
     {last && <p role="status" className="small" data-testid="sb-last" data-status={last.status} data-result={last.result ?? ''}>{t('sb.lastRun', { run: last.runNo, kind: t(`sb.kind.${last.kind}`), status: last.status })}{last.error ? ` — ${last.error}` : ''}</p>}
     <KpiRow testid="sb-tiles" label={t('tc.tabSandbox')}>
       <KpiTile label={t('sb.companies')} kind="count" value={n(s.companies.length)} />
@@ -193,5 +236,6 @@ function Sandbox({ t, tabs }) {
         <tfoot className="sticky-total"><tr><th scope="row" colSpan={5}>{t('sb.runsTotal', { n: n(s.runs.length) })}</th></tr></tfoot>
       </table></div>}
     </Card>
+    </div>
   </div>;
 }
