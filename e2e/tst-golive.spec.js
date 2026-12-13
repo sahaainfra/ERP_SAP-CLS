@@ -75,8 +75,11 @@ test('Go-live consoles: integration matrix green with a latency probe, reconcili
   await expect(page.getByTestId('im-matrix')).toBeVisible();
   await cardsOnPhone('im-matrix');
   if (phone) { await page.getByTestId('im-params-open').click(); await expect(page.getByTestId('im-params')).toBeVisible(); await page.getByTestId('im-params-close').click(); }
+  // one row per consumer of the event, as the server's matrix lists them (a new consumer of the event adds a row)
+  const edges = (await (await request.get('/api/v1/tst/integration?q=bill.sub.approved', { headers: headers('ITADM', company, users.qa) })).json()).data.matrix;
+  expect(edges.total).toBeGreaterThanOrEqual(3);
   await page.goto('/admin/integration-matrix?tab=matrix&q=bill.sub.approved');
-  await expect(page.locator('[data-testid="im-edge"][data-event="bill.sub.approved"]')).toHaveCount(3);
+  await expect(page.locator('[data-testid="im-edge"][data-event="bill.sub.approved"]')).toHaveCount(edges.total);
   await page.getByTestId('im-tabs').getByRole('tab', { name: 'Re-keying' }).click();
   await expect(page.locator('main')).toContainText('No field is typed twice');
   await page.getByTestId('im-tabs').getByRole('tab', { name: 'Latency' }).click();
