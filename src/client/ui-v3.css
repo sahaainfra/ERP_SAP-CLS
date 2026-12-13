@@ -257,6 +257,8 @@ main :is(.theme-previews, .cc-grid, .form-grid, .ui-card-grid, .dash-grid, .fact
 .tst-cls .tst-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--erp-space-2); }
 .tst-cls .tst-search .field { flex: 1 1 auto; min-width: 0; }
 .tst-cls .tst-figures { margin-block: var(--erp-space-3); }
+/* P753–P755: the selection box of a row is a 44 px target (its label is the hit area). */
+.tst-cls .tst-pick { display: inline-flex; align-items: center; justify-content: center; min-width: var(--erp-target-min); min-height: var(--erp-target-min); cursor: pointer; }
 
 /* Part 27.08: the Variance Explainer waterfall, the drill-down breadcrumb and list (any dashboard can show the breadcrumb). */
 .wf { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--erp-space-2); }
