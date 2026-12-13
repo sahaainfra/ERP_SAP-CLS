@@ -1,0 +1,1378 @@
+{
+ "P741 bulk ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches 5 template pack(s) of this company · 1 template(s) you may import · each pack is the published version; the history lists the earlier ones. Masters Version 1 Master data · Published by system, built in First version: the templates of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Download pack (.zip)#bk-download",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P741 bulk HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches 5 template pack(s) of this company · 7 template(s) you may import · each pack is the published version; the history lists the earlier ones. Masters Version 1 Master data · Published by system, built in First version: the templates of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P741 bulk SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches 5 template pack(s) of this company · 1 template(s) you may import · each pack is the published version; the history lists the earlier ones. Masters Version 1 Master data · Published by system, built in First version: the templates of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P741 bulk AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches 5 template pack(s) of this company · 0 template(s) you may import · each pack is the published version; the history lists the earlier ones. Masters Version 1 Master data · Published by system, built in First version: the templates of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P741 bulk DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches 5 template pack(s) of this company · 4 template(s) you may import · each pack is the published version; the history lists the earlier ones. Masters Version 1 Master data · Published by system, built in First version: the templates of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P741 bulk FINEX": {
+  "state": "denied",
+  "text": " You do not have access to Template Packs & Bulk Entry This needs the adm.bulk.use permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Template Packs & Bulk EntryThis needs the adm.bulk.use permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 0,
+   "admin/data-migration": 1,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P741 bulk X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Template Packs & Bulk Entry This needs the adm.bulk.use permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Template Packs & Bulk EntryThis needs the adm.bulk.use permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "menu": {
+   "admin/bulk": 0,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P741 bulk-publish-empty ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches 5 template pack(s) of this company · 1 template(s) you may import · each pack is the published version; the history lists the earlier ones. Masters Version 1 Master data · Published by system, built in First version: the templates of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Download pack (.zip)#bk-download",
+   "link:What changed: Say what changed in at least 5 chara",
+   "button:Publish version#bk-publish",
+   "button:Enter in grid#bk-enter",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download",
+   "button:Download pack (.zip)#bk-download"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).What changed: Say what changed in at least 5 characters."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk",
+  "errors": []
+ },
+ "P741 workspace-pick HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Bulk entry is desk work: use a computer to type or paste many rows. On a phone the grid scrolls inside its frame. Template Choose… Masters · Designations Workforce · Employees (new, sent for approval) Workforce · Contract workers (sent fo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Template packs"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace",
+  "errors": []
+ },
+ "P741 workspace HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Bulk entry is desk work: use a computer to type or paste many rows. On a phone the grid scrolls inside its frame. Template Choose… Masters · Designations Workforce · Employees (new, sent for approval) Workforce · Contract workers (sent fo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Remove row 1",
+   "button:Remove row 2",
+   "button:Remove row 3",
+   "button:Remove row 4",
+   "button:Remove row 5",
+   "button:Remove row 6",
+   "button:Remove row 7",
+   "button:Remove row 8",
+   "button:Add 5 rows",
+   "button:Save draft#bk-save"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace&template=ORG_DESIGNATION&pack=masters",
+  "errors": []
+ },
+ "P741 workspace-save-empty HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Bulk entry is desk work: use a computer to type or paste many rows. On a phone the grid scrolls inside its frame. Template Choose… Masters · Designations Workforce · Employees (new, sent for approval) Workforce · Contract workers (sent fo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "link:Batch title: Give the batch a title of at least 3 ",
+   "link:Bulk entry grid: Type or paste at least one row in",
+   "button:Remove row 1",
+   "button:Remove row 2",
+   "button:Remove row 3",
+   "button:Remove row 4",
+   "button:Remove row 5",
+   "button:Remove row 6",
+   "button:Remove row 7",
+   "button:Remove row 8",
+   "button:Add 5 rows",
+   "button:Save draft#bk-save"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).Batch title: Give the batch a title of at least 3 characters.Bulk entry grid: Type or paste at least one row into the "
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace&template=ORG_DESIGNATION&pack=masters",
+  "errors": []
+ },
+ "P741 workspace-draft HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Bulk entry is desk work: use a computer to type or paste many rows. On a phone the grid scrolls inside its frame. Template Choose… Masters · Designations Workforce · Employees (new, sent for approval) Workforce · Contract workers (sent fo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Remove row 1",
+   "button:Remove row 2",
+   "button:Remove row 3",
+   "button:Remove row 4",
+   "button:Add 5 rows",
+   "button:Save draft#bk-save",
+   "button:Submit for approval#bk-submit"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "3 rows · 2 with errors · 1 new · 0 updates"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace&batch=5&template=ORG_DESIGNATION",
+  "errors": []
+ },
+ "P741 workspace-submit-empty HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Bulk entry is desk work: use a computer to type or paste many rows. On a phone the grid scrolls inside its frame. Template Choose… Masters · Designations Workforce · Employees (new, sent for approval) Workforce · Contract workers (sent fo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "link:Reason for the batch: Give the reason for the batc",
+   "link:Row 2, Code: 2 row(s) still have errors: correct t",
+   "button:Remove row 1",
+   "button:Remove row 2",
+   "button:Remove row 3",
+   "button:Remove row 4",
+   "button:Add 5 rows",
+   "button:Save draft#bk-save",
+   "button:Submit for approval#bk-submit"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).Reason for the batch: Give the reason for the batch in at least 5 characters.Row 2, Code: 2 row(s) still have errors: "
+  ],
+  "status": [
+   "3 rows · 2 with errors · 1 new · 0 updates"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace&batch=5&template=ORG_DESIGNATION",
+  "errors": []
+ },
+ "P741 workspace-refused SE": {
+  "state": "denied",
+  "text": "Home Administration Template Packs & Bulk Entry Add to favourites Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Bulk entry is desk work: use a computer to type or paste many rows. On a phone the grid scrolls inside its frame. Template Choose… Project data · Engineering MTO lines You ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches"
+  ],
+  "small": [],
+  "alerts": [
+   "You do not have access to the import of ORG_DESIGNATIONThis needs the adm.bulk.use permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace&template=ORG_DESIGNATION&pack=masters",
+  "errors": []
+ },
+ "P741 batch-missing HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 1,
+  "empty": 1,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches That batch does not exist It may have been cancelled, or it is another person's batch that you do not decide. Back to the batches",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Back to the batches"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=workspace&batch=999999",
+  "errors": []
+ },
+ "P741 batches HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Show My batches For my approval (1) Status All Draft Waiting for approval Returned Rejected Imported Not imported Cancelled Showing 2 of 2 batch(es) · My batches · status All. Batches 2 of 2 BULK-000006 · Designations of the depot Waiting",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:View",
+   "button:Open",
+   "button:Cancel batch#bk-cancel"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=batches",
+  "errors": []
+ },
+ "P741 batches-approve HRMGR#2": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Show My batches For my approval (2) Status All Draft Waiting for approval Returned Rejected Imported Not imported Cancelled Showing 1 of 1 batch(es) · For my approval (2) · status All. Batches 1 of 1 BULK-000006 · Designations of the depo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:View",
+   "button:Approve and import#bk-approve",
+   "button:Return#bk-return",
+   "button:Reject#bk-reject"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=batches&scope=approve",
+  "errors": []
+ },
+ "P741 batches-return-empty HRMGR#2": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Show My batches For my approval (2) Status All Draft Waiting for approval Returned Rejected Imported Not imported Cancelled Showing 1 of 1 batch(es) · For my approval (2) · status All. Batches 1 of 1 BULK-000006 · Designations of the depo",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:View",
+   "link:Comment: Write a comment of at least 5 characters:",
+   "button:Approve and import#bk-approve",
+   "button:Return#bk-return",
+   "button:Reject#bk-reject"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Comment: Write a comment of at least 5 characters: what the preparer should change."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=batches&scope=approve",
+  "errors": []
+ },
+ "P741 batches-all AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Show My batches For my approval (0) All batches Status All Draft Waiting for approval Returned Rejected Imported Not imported Cancelled Showing 2 of 2 batch(es) · All batches · status All. Batches 2 of 2 BULK-000006 · Designations of the ",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:View"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=batches&scope=all",
+  "errors": []
+ },
+ "P741 batches-nodata HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Template Packs & Bulk Entry Excel template packs for each module, and a grid to type or paste many records at once. Each row is checked like a single record; a batch is submitted whole and approved before it is saved. Template packs Bulk entry workspace Batches Show My batches For my approval (1) Status All Draft Waiting for approval Returned Rejected Imported Not imported Cancelled Showing 0 of 0 batch(es) · My batches · status Imported. No batch is Imported Nothing has this status now. Show al",
+  "controls": [
+   "button:Template packs#bk-tab-packs",
+   "button:Bulk entry workspace#bk-tab-workspace",
+   "button:Batches#bk-tab-batches",
+   "button:Show all batches#bk-show-all"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/bulk?tab=batches&status=IMPORTED",
+  "errors": []
+ },
+ "P742 migration ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "button:Plan the cut-over#mig-plan-cutover"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P742 migration HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 1 objects waiting for your sign-off › Objects 2 masters, open documents, ba",
+  "controls": [
+   "link:Your sign-offs1objects waiting for your sign-off›",
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P742 migration AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P742 migration DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P742 migration CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P742 migration FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 0,
+   "admin/data-migration": 1,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P742 migration SE": {
+  "state": "denied",
+  "text": " You do not have access to Migration Cockpit This needs the adm.migration.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Migration CockpitThis needs the adm.migration.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P742 migration PM": {
+  "state": "denied",
+  "text": " You do not have access to Migration Cockpit This needs the adm.migration.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Migration CockpitThis needs the adm.migration.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P742 migration X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Migration Cockpit This needs the adm.migration.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Migration CockpitThis needs the adm.migration.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "menu": {
+   "admin/bulk": 0,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P742 migration-object ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "button:Run trial load#mig-go",
+   "button:Plan the cut-over#mig-plan-cutover"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=DES-YPTQRAE",
+  "errors": []
+ },
+ "P742 migration-object AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=DES-YPTQRAE",
+  "errors": []
+ },
+ "P742 migration-signoff HRMGR#2": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 1 objects waiting for your sign-off › Objects 2 masters, open documents, ba",
+  "controls": [
+   "link:Your sign-offs1objects waiting for your sign-off›",
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "button:Sign off#mig-approve",
+   "button:Return#mig-return",
+   "button:Run trial load#mig-go"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=DES-YPTQRAE",
+  "errors": []
+ },
+ "P742 migration-return-empty HRMGR#2": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 1 objects waiting for your sign-off › Objects 2 masters, open documents, ba",
+  "controls": [
+   "link:Your sign-offs1objects waiting for your sign-off›",
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "link:Comment: Write a comment of at least 5 characters:",
+   "button:Sign off#mig-approve",
+   "button:Return#mig-return",
+   "button:Run trial load#mig-go"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Comment: Write a comment of at least 5 characters: what is wrong with the loads."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=DES-YPTQRAE",
+  "errors": []
+ },
+ "P742 migration-run FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "button:Run trial load#mig-go"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=OBTB-YPTQRAE",
+  "errors": []
+ },
+ "P742 migration-run-empty FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "link:Extract (CSV with a header row): Paste or choose t",
+   "button:Run trial load#mig-go"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Extract (CSV with a header row): Paste or choose the extract: a header row and at least one row of data."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=OBTB-YPTQRAE",
+  "errors": []
+ },
+ "P742 migration-plan-empty ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "link:Code: Give the object a code.",
+   "link:Name: Give a name of at least 3 characters.",
+   "button:Add to the plan#mig-add",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "button:Plan the cut-over#mig-plan-cutover"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).Code: Give the object a code.Name: Give a name of at least 3 characters."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "errors": []
+ },
+ "P742 migration-cutover-empty ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "link:Name: Give a name of at least 3 characters.",
+   "link:Freeze from: Give the start of the freeze.",
+   "link:Freeze to: Give the end of the freeze.",
+   "link:Rollback point: Describe the rollback point in at ",
+   "button:Plan the cut-over#mig-plan-cutover"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 4 highlighted field(s).Name: Give a name of at least 3 characters.Freeze from: Give the start of the freeze.Freeze to: Give the end of the fr"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration",
+  "errors": []
+ },
+ "P742 migration-missing ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 1,
+  "empty": 1,
+  "text": "Migration Cockpit Plan the move from the legacy system: each object with its owner and sequence, its mapping, trial loads with reconciliation, the owner's sign-off and the final load in the cut-over window. Migration is desk work: use a computer for mapping and loads. On a phone the board stacks. Whole company · as of 13-Dec-2026 18:59 (IST) · counts of the objects in the plan; a tile opens what it counts. Your sign-offs 0 objects waiting for your sign-off Objects 2 masters, open documents, bala",
+  "controls": [
+   "button:Show the figures as a table#mig-table-toggle",
+   "button:Opening trial balanceBalances · #10 · ACCMGR0 of 2#mig-tile",
+   "button:DesignationsMasters · #1 · HRMGR2 of 2 trials pass#mig-tile",
+   "button:Back to the board",
+   "button:Plan the cut-over#mig-plan-cutover"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/data-migration?object=NOPE-1",
+  "errors": []
+ },
+ "P743 backups ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Whole installation · as of 13-Dec-2026 19:00 (IST) · targets: RPO 15 min, RTO 240 min. A backup or DR check is failing: see the alerts below. Last full backup 13-Dec-2026 18:58 Last full backup 0 h ago. Newest recovery point (RPO 15 min) 1",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "link:Last DR drill (RTO 240 min)NeverNo DR drill has pa",
+   "button:Take a full backup#bkp-full",
+   "button:Take a snapshot#bkp-snapshot",
+   "button:Run a DR drill#bkp-drill",
+   "button:Check now#bkp-monitor"
+  ],
+  "small": [],
+  "alerts": [
+   "A backup or DR check is failing: see the alerts below."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P743 backups SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Whole installation · as of 13-Dec-2026 19:00 (IST) · targets: RPO 15 min, RTO 240 min. A backup or DR check is failing: see the alerts below. Last full backup 13-Dec-2026 18:58 Last full backup 0 h ago. Newest recovery point (RPO 15 min) 1",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "link:Last DR drill (RTO 240 min)NeverNo DR drill has pa",
+   "button:Take a full backup#bkp-full",
+   "button:Take a snapshot#bkp-snapshot",
+   "button:Run a DR drill#bkp-drill",
+   "button:Check now#bkp-monitor"
+  ],
+  "small": [],
+  "alerts": [
+   "A backup or DR check is failing: see the alerts below."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P743 backups DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Whole installation · as of 13-Dec-2026 19:00 (IST) · targets: RPO 15 min, RTO 240 min. A backup or DR check is failing: see the alerts below. Last full backup 13-Dec-2026 18:58 Last full backup 0 h ago. Newest recovery point (RPO 15 min) 1",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "link:Last DR drill (RTO 240 min)NeverNo DR drill has pa"
+  ],
+  "small": [],
+  "alerts": [
+   "A backup or DR check is failing: see the alerts below."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P743 backups CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Whole installation · as of 13-Dec-2026 19:00 (IST) · targets: RPO 15 min, RTO 240 min. A backup or DR check is failing: see the alerts below. Last full backup 13-Dec-2026 18:58 Last full backup 0 h ago. Newest recovery point (RPO 15 min) 1",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "link:Last DR drill (RTO 240 min)NeverNo DR drill has pa"
+  ],
+  "small": [],
+  "alerts": [
+   "A backup or DR check is failing: see the alerts below."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P743 backups AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Whole installation · as of 13-Dec-2026 19:00 (IST) · targets: RPO 15 min, RTO 240 min. A backup or DR check is failing: see the alerts below. Last full backup 13-Dec-2026 18:58 Last full backup 0 h ago. Newest recovery point (RPO 15 min) 1",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "link:Last DR drill (RTO 240 min)NeverNo DR drill has pa"
+  ],
+  "small": [],
+  "alerts": [
+   "A backup or DR check is failing: see the alerts below."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 1
+  },
+  "errors": []
+ },
+ "P743 backups HRMGR": {
+  "state": "denied",
+  "text": " You do not have access to Backup & DR This needs the adm.backup.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Backup & DRThis needs the adm.backup.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 1,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P743 backups PM": {
+  "state": "denied",
+  "text": " You do not have access to Backup & DR This needs the adm.backup.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Backup & DRThis needs the adm.backup.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 1,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P743 backups X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Backup & DR This needs the adm.backup.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Backup & DRThis needs the adm.backup.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups",
+  "menu": {
+   "admin/bulk": 0,
+   "admin/data-migration": 0,
+   "admin/backups": 0
+  },
+  "errors": []
+ },
+ "P743 backups-list ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Type All Full Snapshot Showing 4 of 4 backup(s) of the installation · type All, newest first. Backups 4 of 4 snapshot-20261213133005718 Verified Snapshot · 13-Dec-2026 19:00 · 27.5 MB · 27,605 rows in 992 tables Encrypted · off-site copy f",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=backups",
+  "errors": []
+ },
+ "P743 backups-snapshots ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Type All Full Snapshot Showing 1 of 1 backup(s) of the installation · type Snapshot, newest first. Backups 1 of 1 snapshot-20261213133005718 Verified Snapshot · 13-Dec-2026 19:00 · 27.5 MB · 27,605 rows in 992 tables Encrypted · off-site c",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=backups&type=SNAPSHOT",
+  "errors": []
+ },
+ "P743 tests AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Kind All Restore test DR drill Showing 3 of 3 restore test(s) and drill(s) · kind All, newest first. Restore tests & drills 3 of 3 Restore test #3 Passed full-20261213132853623 · 13-Dec-2026 18:58 · yptqrae-itadm Restore time 0.01 min (tar",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "button:Report (PDF)#bkp-report",
+   "button:Report (PDF)#bkp-report",
+   "button:Report (PDF)#bkp-report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=tests",
+  "errors": []
+ },
+ "P743 tests-drills AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore Kind All Restore test DR drill Showing 0 of 0 restore test(s) and drill(s) · kind DR drill, newest first. No DR drill yet None of this kind has run. Show all to see the others. Show all tests and drills",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "button:Show all tests and drills#bkp-show-all"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=tests&kind=DRILL",
+  "errors": []
+ },
+ "P743 restores ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore A production restore replaces the live database. It needs a backup whose restore test passed, the incident it answers, and the approval of IT and then a director. The operator then runs the command shown, with the application stopped. Requ",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "button:Send for approval#bkp-r-send"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=restores",
+  "errors": []
+ },
+ "P743 restores-empty ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore A production restore replaces the live database. It needs a backup whose restore test passed, the incident it answers, and the approval of IT and then a director. The operator then runs the command shown, with the application stopped. Requ",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "link:Backup: Choose the verified backup to restore.",
+   "link:Incident reference: Give the incident reference (a",
+   "link:What happened: Say what happened in at least 5 cha",
+   "button:Send for approval#bkp-r-send"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Backup: Choose the verified backup to restore.Incident reference: Give the incident reference (at least 3 characters)."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=restores",
+  "errors": []
+ },
+ "P743 restores-decide ITADM#2": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore A production restore replaces the live database. It needs a backup whose restore test passed, the incident it answers, and the approval of IT and then a director. The operator then runs the command shown, with the application stopped. Requ",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "button:Send for approval#bkp-r-send",
+   "button:Approve#bkp-approve",
+   "button:Reject#bkp-reject"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=restores",
+  "errors": []
+ },
+ "P743 restores-decide DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore A production restore replaces the live database. It needs a backup whose restore test passed, the incident it answers, and the approval of IT and then a director. The operator then runs the command shown, with the application stopped. 1 pr",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=restores",
+  "errors": []
+ },
+ "P743 restores-reject-empty ITADM#2": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Backup & DR Backups of the database with encrypted off-site copies, restore tests in isolation, quarterly DR drills against the RPO and RTO, alerts, and production restores approved by IT and a director. Status Backups Restore tests & drills Production restore A production restore replaces the live database. It needs a backup whose restore test passed, the incident it answers, and the approval of IT and then a director. The operator then runs the command shown, with the application stopped. Requ",
+  "controls": [
+   "button:Status#bkp-tab-status",
+   "button:Backups#bkp-tab-backups",
+   "button:Restore tests & drills#bkp-tab-tests",
+   "button:Production restore#bkp-tab-restores",
+   "button:Send for approval#bkp-r-send",
+   "link:Comment: Write a comment of at least 5 characters:",
+   "button:Approve#bkp-approve",
+   "button:Reject#bkp-reject"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Comment: Write a comment of at least 5 characters: why the restore is refused."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/backups?tab=restores",
+  "errors": []
+ }
+}
