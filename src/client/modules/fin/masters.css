@@ -131,3 +131,6 @@
 /* P709–P712: the defects liability and closeout tables; a complaint opened from a notification (?id=) is marked by its border, and aria-current */
 .fin-masters.close-dl .dc-current > td { box-shadow: inset 0 calc(-1 * var(--erp-space-1)) 0 var(--erp-color-border-focus); }
 .fin-masters.close-dl .data-table tfoot :is(th, td) { font-weight: 700; }
+.fin-masters.close-ll .ll-current { box-shadow: inset 4px 0 0 var(--color-primary, #1d4ed8); padding-left: 0.75rem; }
+.fin-masters.close-bm .bm-values > summary { min-height: 44px; line-height: 44px; display: list-item; cursor: pointer; }
+.fin-masters.close-bm tfoot th, .fin-masters.close-bm tfoot td { font-weight: 600; }
