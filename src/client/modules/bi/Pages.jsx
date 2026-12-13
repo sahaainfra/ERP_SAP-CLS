@@ -5,7 +5,8 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { can, Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { bi, downloadProjectStatus } from './api.js';
-import { useT } from '../../platform/i18n/index.js';
+import { useFormat, useT } from '../../platform/i18n/index.js';
+import { FormErrors, useAct } from './biParts.jsx';
 
 const statuses = [
   ['SETUP', 'Setup'], ['MOBILISATION', 'Mobilisation'], ['EXECUTION', 'Execution'],
@@ -59,8 +60,13 @@ export function LifecycleFilter({ state, onChange, options = statuses }) {
   </Field>;
 }
 
+// P728: the catalogue says how many reports the role may open and what the search found, with a way to clear it; a role with none is told so;
+// a company without the catalogue (flag or gates) is told it is not available, not "something went wrong". The Project Status report says its
+// filter, the projects it counts and when it was read; a filter with no project offers all states; the export shows that it runs and says what
+// it downloaded or queued, or what refused it (the shared runner of biParts). The lifecycle filter and the result cards are the builder's too.
 export function ReportCatalogue({ session }) {
   const t = useT('bi');
+  const { dateTime } = useFormat();
   usePageTitle(t('pages.reportCatalogue'));
   const [state, setState] = useState('');
   const [page, setPage] = useState(1);
@@ -68,37 +74,58 @@ export function ReportCatalogue({ session }) {
   const [search, setSearch] = useState('');
   const params = query(state, page);
   const catalogue = useQuery({ queryKey: ['bi', 'catalogue'], queryFn: bi.catalogue, retry: false });
-  const matches = catalogue.data?.filter(({ title }) => title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())) ?? [];
+  const needle = search.trim().toLocaleLowerCase();
+  const matches = catalogue.data?.filter(({ title }) => title.toLocaleLowerCase().includes(needle)) ?? [];
   const projectStatus = matches.find(({ code }) => code === 'project-status');
   const ownerReports = matches.filter(({ route }) => route);
   const report = useQuery({ queryKey: ['bi', 'report', params], queryFn: () => bi.report(params), enabled: Boolean(projectStatus), retry: false });
-  const exportFile = useMutation({ mutationFn: () => downloadProjectStatus({ ...(state ? { 'filter[state]': state } : {}), format }) });
-  return <section>
-    <PageHeader title={t('pages.reportCatalogue')} />
+  const exp = useAct(); const [exported, setExported] = useState(null);
+  const total = report.data?.meta?.total;
+  const stateLabel = statuses.find(([k]) => k === state)?.[1];
+  const download = async () => {
+    setExported(null);
+    const queued = await exp.go(() => downloadProjectStatus({ ...(state ? { 'filter[state]': state } : {}), format }));
+    if (queued != null) setExported({ queued, text: t('pages.exportedOf', { n: total ?? 0, format: format.toUpperCase(), filter: stateLabel ?? t('pages.allStates') }) });
+  };
+  const clearSearch = <button type="button" className="btn" onClick={() => setSearch('')} data-testid="rc-clear">{t('pages.clearSearch')}</button>;
+  const allStates = <button type="button" className="btn" onClick={() => { setState(''); setPage(1); }} data-testid="rc-all-states">{t('pages.showAllStates')}</button>;
+  const unavailable = catalogue.error?.status === 404;
+  return <section aria-labelledby="rc-h" className="fin-page fin-masters bi-rc" data-testid="bi-reports">
+    <PageHeader id="rc-h" title={t('pages.reportCatalogue')} />
     {catalogue.isPending && <Skeleton label={t('pages.reportCatalogue2')} />}
-    {catalogue.error && <ErrorState error={catalogue.error} onRetry={catalogue.refetch} />}
-    {Boolean(catalogue.data?.length) && <Field name="bi-search" label={t('pages.findAReport')}>
-      <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-    </Field>}
-    {catalogue.isSuccess && !matches.length && <EmptyState title={t('pages.noReportsFound')} />}
+    {unavailable && <div data-testid="bi-missing"><EmptyState title={t('pages.unavailable')} message={t('pages.unavailableBody')} /></div>}
+    {catalogue.error && !unavailable && <ErrorState error={catalogue.error} onRetry={catalogue.refetch} />}
+    {catalogue.isSuccess && <p className="muted" data-testid="rc-scope">{needle
+      ? t('pages.scopeSearch', { n: matches.length, total: catalogue.data.length, q: search.trim() })
+      : t('pages.scope', { n: catalogue.data.length })}</p>}
+    {Boolean(catalogue.data?.length) && <div className="actions-row" data-testid="rc-filters">
+      <Field name="bi-search" label={t('pages.findAReport')}>
+        <input type="search" maxLength={80} value={search} onChange={(event) => setSearch(event.target.value)} data-testid="rc-search" />
+      </Field>
+      {needle && clearSearch}
+    </div>}
+    {catalogue.isSuccess && !catalogue.data.length && <EmptyState title={t('pages.noReportsForRole')} message={t('pages.noReportsForRoleBody')} />}
+    {catalogue.isSuccess && catalogue.data.length > 0 && !matches.length && <EmptyState title={t('pages.noReportsFound')} message={t('pages.noReportsFoundBody', { q: search.trim() })} action={clearSearch} />}
     {projectStatus && <Section title={projectStatus.title} description={projectStatus.description}>
       <div className="actions-row">
-        <LifecycleFilter state={state} onChange={(value) => { setState(value); setPage(1); }} />
+        <LifecycleFilter state={state} onChange={(value) => { setState(value); setPage(1); setExported(null); }} />
         {projectStatus.formats.length > 0 && can(session, 'proj.project.export') && <>
           <Field name="bi-format" label={t('pages.exportFormat')}>
             <select value={format} onChange={(e) => setFormat(e.target.value)}>
               {projectStatus.formats.map((value) => <option key={value} value={value}>{value.toUpperCase()}</option>)}
             </select>
           </Field>
-          <button type="button" className="btn" disabled={exportFile.isPending || report.isPending || report.isError} onClick={() => exportFile.mutate()}>{t('pages.export')}</button>
+          <button type="button" className="btn" disabled={exp.busy || report.isPending || report.isError} aria-busy={exp.busy || undefined} onClick={download} data-testid="rc-export">{exp.busy ? t('pages.exporting') : t('pages.export')}</button>
         </>}
       </div>
-      {exportFile.error && <ErrorState error={exportFile.error} />}
-      {exportFile.data && <p role="status">{t('pages.theExportIsQueued')}{' '}<Link to="/account/exports">{t('pages.openMyExports')}</Link>.</p>}
-      <Result report={report} columns={statusColumns} onPage={setPage} />
+      {report.data && <p className="muted" data-testid="rc-report-scope">{t('pages.reportScope', { n: total, filter: stateLabel ?? t('pages.allStates'), at: dateTime(new Date(report.dataUpdatedAt).toISOString()) })}</p>}
+      <FormErrors error={exp.error} testid="rc-export-errors" />
+      {exported && <p role="status" data-testid="rc-exported">{exported.queued ? <>{t('pages.theExportIsQueued')}{' '}<Link to="/account/exports">{t('pages.openMyExports')}</Link>.</> : exported.text}</p>}
+      {report.data && total === 0 && state ? <EmptyState title={t('pages.noMatchingProjects')} message={t('pages.noMatchingProjectsIn', { filter: stateLabel })} action={allStates} />
+        : <Result report={report} columns={statusColumns} onPage={setPage} />}
     </Section>}
-    {Boolean(ownerReports.length) && <Section title={t('pages.moduleReports')}>
-      <ul>{ownerReports.map(({ code, route, title }) => <li key={code}><Link to={route}>{title}</Link></li>)}</ul>
+    {Boolean(ownerReports.length) && <Section title={t('pages.moduleReports')} description={t('pages.moduleReportsBody')}>
+      <ul data-testid="rc-module-reports">{ownerReports.map(({ code, route, title }) => <li key={code}><Link to={route}>{title}</Link></li>)}</ul>
     </Section>}
   </section>;
 }

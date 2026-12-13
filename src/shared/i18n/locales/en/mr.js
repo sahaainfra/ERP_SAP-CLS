@@ -132,7 +132,7 @@ export default {
   "a.clear": "Clear dates",
   "v.rangeSummary": "The dates do not make a range.",
   "v.range": "The end date is before the start date.",
-  "a.scope": "{n} report(s) of yours · {range}.",
+  "a.scope": "{n} report(s) of yours · {range}. Report dates in India time; both dates are included.",
   "a.range": "from {from} to {to}",
   "a.all": "all dates",
   "a.emptyFiltered": "No report of yours in these dates",
@@ -164,4 +164,7 @@ export default {
   "st.change": "Propose a change",
   "st.yours": "You raised it: another director or the CFO decides.",
   "st.notYours": "Waiting for another approver.",
+  "v.datesSummary": "A date in the address is not a date.",
+  "a.totalOf": "Total of {n} report(s)",
+  "a.totalPage": "{n} report(s) on this page of {total}",
 };

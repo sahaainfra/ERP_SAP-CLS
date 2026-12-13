@@ -21,8 +21,11 @@ import { FormErrors, check, summary, useAct } from './biParts.jsx';
 // at the date field with the way back; a report that is not the person's is said as missing; the export and the check say what they did; the
 // settings check what the server checks in a summary and keep what was typed; each waiting change has its own comment; a change decided by
 // someone else meanwhile offers Reload.
+// P726 (the archive at /bi/morning-reports): a date in the address that is not on the calendar, or a range that ends before it starts, is said at
+// its field before asking; one the server refuses is said the same way; the table's total row counts the reports and adds up their exceptions.
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/; // the shape; realDay is the calendar too
+const realDay = (v) => { const ms = DAY.test(v) ? Date.parse(`${v}T00:00:00Z`) : NaN; return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === v; };
 
 const TABS = ['report', 'archive', 'settings'];
 const SECTION_ORDER = ['tower', 'progress', 'attendance', 'stock', 'receivables', 'payables', 'approvals', 'tasks', 'risks', 'incidents'];
@@ -140,11 +143,14 @@ function Archive({ search }) {
   const t = useT('mr');
   const { date, dateTime } = useFormat();
   const filters = { from: search.get('from') ?? '', to: search.get('to') ?? '', page: search.get('page') ?? '' };
-  // a range that ends before it starts finds nothing: it is said at the end date, and nothing is asked of the server
-  const backwards = filters.from && filters.to && filters.to < filters.from;
-  const range = backwards ? { form: t('v.rangeSummary'), fields: { to: t('v.range') }, status: 400 } : null;
+  // a date that is not on the calendar, or a range that ends before it starts, finds nothing: it is said at its field, and nothing is asked
+  const notDays = Object.fromEntries(['from', 'to'].filter((k) => filters[k] && !realDay(filters[k])).map((k) => [k, t('v.date')]));
+  const backwards = !Object.keys(notDays).length && filters.from && filters.to && filters.to < filters.from;
+  const local = Object.keys(notDays).length ? { form: t('v.datesSummary'), fields: notDays, status: 400 } : backwards ? { form: t('v.rangeSummary'), fields: { to: t('v.range') }, status: 400 } : null;
   const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
-  const q = useQuery({ queryKey: ['bi', 'morning-archive', filters], queryFn: () => read(`/bi/morning-reports${qs ? `?${qs}` : ''}`), retry: false, placeholderData: (p) => p, enabled: !backwards });
+  const q = useQuery({ queryKey: ['bi', 'morning-archive', filters], queryFn: () => read(`/bi/morning-reports${qs ? `?${qs}` : ''}`), retry: false, placeholderData: (p) => p, enabled: !local });
+  // the server's refusal of a date (400) is said at the field too, with the way back
+  const range = local ?? (q.error?.status === 400 ? { form: t('v.datesSummary'), fields: Object.fromEntries((q.error.details ?? []).filter((x) => x?.field).map((x) => [x.field, t('v.date')])), status: 400 } : null);
   const base = window.location.pathname;
   const filtered = Boolean(filters.from || filters.to);
   const clear = <button type="button" className="btn" onClick={() => go({ from: '', to: '', page: '' }, base)} data-testid="mr-a-clear">{t('a.clear')}</button>;
@@ -156,7 +162,7 @@ function Archive({ search }) {
       <Field name="to" label={t('a.to')} error={range}><input id="mr-to" name="to" type="date" value={filters.to} onChange={(e) => go({ to: e.target.value, page: '' }, base)} data-testid="mr-a-to" /></Field>
       {filtered && clear}
     </div>
-    {range && <FormErrors error={range} labels={{ to: t('a.to') }} testid="mr-a-errors" action={clear} />}
+    {range && <FormErrors error={range} labels={{ from: t('a.from'), to: t('a.to') }} testid="mr-a-errors" action={clear} />}
     {!range && q.isPending && <Skeleton label={t('archiveTitle')} rows={4} />}
     {!range && q.error && <ErrorState error={q.error} onRetry={q.refetch} />}
     {!range && q.data && <p className="muted" data-testid="mr-a-scope">{t('a.scope', { n: q.data.total, range: filtered ? t('a.range', { from: filters.from ? date(filters.from) : '…', to: filters.to ? date(filters.to) : '…' }) : t('a.all') })}</p>}
@@ -170,6 +176,8 @@ function Archive({ search }) {
           <td data-label={t('a.delivered')}>{r.deliveredAt ? `${dateTime(r.deliveredAt)} · ${r.channels.map((c) => t(`ch.${c}`)).join(', ')}` : t('a.notDelivered')}</td>
           <td data-label={t('a.exceptions')} className="num">{r.exceptions}</td>
         </tr>)}</tbody>
+        <tfoot><tr data-testid="mr-archive-total"><th scope="row" colSpan={4}>{q.data.total > q.data.rows.length ? t('a.totalPage', { n: q.data.rows.length, total: q.data.total }) : t('a.totalOf', { n: q.data.rows.length })}</th>
+          <td data-label={t('a.exceptions')} className="num">{q.data.rows.reduce((a, r) => a + (r.exceptions ?? 0), 0)}</td></tr></tfoot>
       </table></div>)}
     {!range && q.data && q.data.total > q.data.pageSize && <nav aria-label={t('a.pages')}><Pager meta={{ page: q.data.page, pageSize: q.data.pageSize, total: q.data.total, totalPages: Math.ceil(q.data.total / q.data.pageSize) }} page={page} setPage={(x) => go({ page: x }, base)} noun={t('a.reports')} /></nav>}
   </>;

@@ -1,0 +1,1126 @@
+{
+ "P726 archive DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To 5 report(s) of yours · all dates. Report dates in India time; both dates are included. Report Date Generated Delivered Exceptions MR-000001 12-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 MR-000002 11-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 MR-000003 10-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 MR-000004 09-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 MR-000005 08-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 Total of 5 report(s) 15",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:MR-000001",
+   "link:MR-000002",
+   "link:MR-000003",
+   "link:MR-000004",
+   "link:MR-000005"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To 1 report(s) of yours · all dates. Report dates in India time; both dates are included. Report Date Generated Delivered Exceptions MR-000006 12-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 Total of 1 report(s) 3",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:MR-000006"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To 0 report(s) of yours · all dates. Report dates in India time; both dates are included. No reports yet Your first report is created when you open today's report or at its scheduled time. Morning Report",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:Morning Report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To 0 report(s) of yours · all dates. Report dates in India time; both dates are included. No reports yet Your first report is created when you open today's report or at its scheduled time. Morning Report",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:Morning Report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To 0 report(s) of yours · all dates. Report dates in India time; both dates are included. No reports yet Your first report is created when you open today's report or at its scheduled time. Morning Report",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:Morning Report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive AUD": {
+  "state": "denied",
+  "text": " You do not have access to Report Archive This needs the bi.morning_report.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report ArchiveThis needs the bi.morning_report.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Report Archive This needs the bi.morning_report.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report ArchiveThis needs the bi.morning_report.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Report Archive This needs the bi.morning_report.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report ArchiveThis needs the bi.morning_report.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive-day DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates 1 report(s) of yours · from 10-Dec-2026 to 10-Dec-2026. Report dates in India time; both dates are included. Report Date Generated Delivered Exceptions MR-000003 10-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 Total of 1 report(s) 3",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:MR-000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-12-10&to=2026-12-10",
+  "errors": []
+ },
+ "P726 archive-range DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates 3 report(s) of yours · from 09-Dec-2026 to 11-Dec-2026. Report dates in India time; both dates are included. Report Date Generated Delivered Exceptions MR-000002 11-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 MR-000003 10-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 MR-000004 09-Dec-2026 13-Dec-2026 15:17 Opened on demand 3 Total of 3 report(s) 9",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:MR-000002",
+   "link:MR-000003",
+   "link:MR-000004"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-12-09&to=2026-12-11",
+  "errors": []
+ },
+ "P726 archive-empty DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates 0 report(s) of yours · from 01-Jan-2020 to 31-Jan-2020. Report dates in India time; both dates are included. No report of yours in these dates Clear the dates to see every report you have received. Clear dates",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "button:Clear dates#mr-a-clear"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2020-01-01&to=2020-01-31",
+  "errors": []
+ },
+ "P726 archive-bad-date DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From Give a date as YYYY-MM-DD. To Clear dates A date in the address is not a date. From: Give a date as YYYY-MM-DD. Clear dates",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:From: Give a date as YYYY-MM-DD.",
+   "button:Clear dates#mr-a-clear"
+  ],
+  "small": [],
+  "alerts": [
+   "A date in the address is not a date.From: Give a date as YYYY-MM-DD.Clear dates"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-02-30",
+  "errors": []
+ },
+ "P726 archive-backwards DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To The end date is before the start date. Clear dates The dates do not make a range. To: The end date is before the start date. Clear dates",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:To: The end date is before the start date.",
+   "button:Clear dates#mr-a-clear"
+  ],
+  "small": [],
+  "alerts": [
+   "The dates do not make a range.To: The end date is before the start date.Clear dates"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-12-13&to=2026-12-08",
+  "errors": []
+ },
+ "P727 metrics PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Project metrics Metric Select a metric Schedu",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Certification Give the reason in 5 to 500 cha",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "button:Request certification#mt-request-project-count"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope. Your role does not see the project count; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Certification Give the reason in 5 to 500 characters; it is written to the audit trail. Reason Request certification Project metrics Metric Select a metric Schedule performance index Cost performance",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request certification#mt-request-project-count"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope. Your role does not see the project count; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Data Freshness & Quality Captured this month Queue monthly capture Refresh status 2026-12 13-Dec-2026 15:17 Capture complete Schedule performance index Captured this month Complete · 1 source rows · ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Queue monthly capture#mt-capture",
+   "button:Refresh status"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope. Your role does not see the project count; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Data Freshness & Quality Captured this month Queue monthly capture Refresh status 2026-12 13-Dec-2026 15:17 Capture complete Schedule performance index Captured this month Complete · 1 source rows · ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Queue monthly capture#mt-capture",
+   "button:Refresh status"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Project metrics Metric Select a metric Schedu",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Project metrics Metric Select a metric Schedu",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics PLAN": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope. Your role does not see the project count; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Project metrics Metric Select a metric Schedule performance index Cost performance index",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics AUD": {
+  "state": "denied",
+  "text": " You do not have access to Metric Catalogue This needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Metric CatalogueThis needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Metric Catalogue This needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Metric CatalogueThis needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics SE": {
+  "state": "denied",
+  "text": " You do not have access to Metric Catalogue This needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Metric CatalogueThis needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics-certify-empty PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Certification Give the reason in 5 to 500 cha",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "link:Reason: Give a reason of 5 to 500 characters.",
+   "button:Request certification#mt-request-project-count"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Reason: Give a reason of 5 to 500 characters."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-capture ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope. Your role does not see the project count; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Data Freshness & Quality Captured this month Queue monthly capture Refresh status 2026-12 13-Dec-2026 15:17 Capture complete Schedule performance index Captured this month Complete · 1 source rows · ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Queue monthly capture#mt-capture",
+   "button:Refresh status",
+   "link:Open jobs"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [
+   "Capture queued. Open jobs"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Project metrics Metric Select a metric Schedu",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "link:Open source record",
+   "link:Open captured source"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Certification Give the reason in 5 to 500 cha",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "button:Request certification#mt-request-project-count",
+   "link:Open source record",
+   "link:Open captured source",
+   "button:Request certification#mt-request-spi"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain-nodata PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Project metrics Metric Select a metric Schedu",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain-export PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "actError": "locator.isEnabled: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main').getByRole('button', { name: /^Export metric history/ }).first()\u001b[22m\n",
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Metrics of the projects in your scope · counted as of 13-Dec-2026 15:18. Counts are numbers of projects; amounts in rupees; times in India time. Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:17 2 projects · Capture complete Project metrics Metric Select a metric Schedu",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "link:Open source record",
+   "link:Open captured source"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P728 reports PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 10 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export 2 project(s) in your scope · All states · read 13-Dec-2026 15:18",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export#rc-export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 13 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived 2 project(s) in your scope · All states · read 13-Dec-2026 15:18. Depot building Code MPDU7L4BLD L",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Stock Balances",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Plant Utilisation and Availability",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills",
+   "link:Collections Follow-up"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 14 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export 2 project(s) in your scope · All states · read 13-Dec-2026 15:18",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export#rc-export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Plant Utilisation and Availability",
+   "link:Monthly Attendance Register",
+   "link:Payroll Register and Variance",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills",
+   "link:Collections Follow-up",
+   "link:Vendor Ledger and Payables Ageing"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 9 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Module reports These reports run on their module's page, with its filters, scope and exports. Purchase Order Register Open PO and Delivery Tracker Plant Utilisation and Availability Monthly Attendance Register Payroll Register and Variance Client Bills Collections Follow-up Vendor Ledger a",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Plant Utilisation and Availability",
+   "link:Monthly Attendance Register",
+   "link:Payroll Register and Variance",
+   "link:Client Bills",
+   "link:Collections Follow-up",
+   "link:Vendor Ledger and Payables Ageing",
+   "link:Daily Cash and Bank Position"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 13 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Module reports These reports run on their module's page, with its filters, scope and exports. Progress by WBS and Activity Purchase Order Register Open PO and Delivery Tracker Stock Balances Theoretical vs Actual Concrete Consumption Monthly Attendance Register Payroll Register and Varian",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Progress by WBS and Activity",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Stock Balances",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Payroll Register and Variance",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills",
+   "link:Collections Follow-up",
+   "link:Vendor Ledger and Payables Ageing",
+   "link:Daily Cash and Bank Position"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 3 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Module reports These reports run on their module's page, with its filters, scope and exports. Monthly Attendance Register Inspection Register Incident Register",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports X-CLI": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 0 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. No report is open to your role Each report needs the permission of its module. Ask a system administrator if you need one.",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 1 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Module reports These reports run on their module's page, with its filters, scope and exports. Budget vs Committed vs Actual",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Budget vs Committed vs Actual"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports-nomatch PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 0 of 10 report(s) match “zzz”. Find a report Clear search No reports found No report title contains “zzz”. Clear search",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Clear search#rc-clear",
+   "button:Clear search#rc-clear"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "errors": []
+ },
+ "P728 reports-state-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 10 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export 0 project(s) in your scope · Closed · read 13-Dec-2026 15:19. No",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export#rc-export",
+   "button:Show all states#rc-all-states",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "errors": []
+ },
+ "P728 reports-export PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue 10 report(s) open to your role. The Project Status report lists the projects in your scope; module reports open on their own pages. Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export 2 project(s) in your scope · All states · read 13-Dec-2026 15:19",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export#rc-export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [
+   "The Project Status export was downloaded (CSV): 2 project(s), All states."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "errors": []
+ }
+}

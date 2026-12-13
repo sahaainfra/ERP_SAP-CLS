@@ -1,0 +1,1220 @@
+{
+ "P726 archive DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To 5 report(s) of yours · all dates. Report Date Generated Delivered Exceptions MR-000001 12-Dec-2026 13-Dec-2026 15:02 Opened on demand 3 MR-000002 11-Dec-2026 13-Dec-2026 15:02 Opened on demand 3 MR-000003 10-Dec-2026 13-Dec-2026 15:02 Opened on demand 3 MR-000004 09-Dec-2026 13-Dec-2026 15:02 Opened on demand 3 MR-000005 08-Dec-2026 13-Dec-2026 15:02 Opened on demand 3",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:MR-000001",
+   "link:MR-000002",
+   "link:MR-000003",
+   "link:MR-000004",
+   "link:MR-000005"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To 1 report(s) of yours · all dates. Report Date Generated Delivered Exceptions MR-000006 12-Dec-2026 13-Dec-2026 15:02 Opened on demand 3",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:MR-000006"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To 0 report(s) of yours · all dates. No reports yet Your first report is created when you open today's report or at its scheduled time. Morning Report",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:Morning Report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To 0 report(s) of yours · all dates. No reports yet Your first report is created when you open today's report or at its scheduled time. Morning Report",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:Morning Report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To 0 report(s) of yours · all dates. No reports yet Your first report is created when you open today's report or at its scheduled time. Morning Report",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "link:Morning Report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive AUD": {
+  "state": "denied",
+  "text": " You do not have access to Report Archive This needs the bi.morning_report.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report ArchiveThis needs the bi.morning_report.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Report Archive This needs the bi.morning_report.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report ArchiveThis needs the bi.morning_report.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Report Archive This needs the bi.morning_report.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report ArchiveThis needs the bi.morning_report.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P726 archive-day DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates 1 report(s) of yours · from 10-Dec-2026 to 10-Dec-2026. Report Date Generated Delivered Exceptions MR-000003 10-Dec-2026 13-Dec-2026 15:02 Opened on demand 3",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:MR-000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-12-10&to=2026-12-10",
+  "errors": []
+ },
+ "P726 archive-range DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates 3 report(s) of yours · from 09-Dec-2026 to 11-Dec-2026. Report Date Generated Delivered Exceptions MR-000002 11-Dec-2026 13-Dec-2026 15:02 Opened on demand 3 MR-000003 10-Dec-2026 13-Dec-2026 15:02 Opened on demand 3 MR-000004 09-Dec-2026 13-Dec-2026 15:02 Opened on demand 3",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:MR-000002",
+   "link:MR-000003",
+   "link:MR-000004"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-12-09&to=2026-12-11",
+  "errors": []
+ },
+ "P726 archive-empty DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates 0 report(s) of yours · from 01-Jan-2020 to 31-Jan-2020. No report of yours in these dates Clear the dates to see every report you have received. Clear dates",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "button:Clear dates#mr-a-clear"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2020-01-01&to=2020-01-31",
+  "errors": []
+ },
+ "P726 archive-bad-date DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To Clear dates Something went wrong Some fields are invalid. Fix them and try again. Correlation ID: 2ce8c074-d5ba-4fb7-a44b-32413e0ea46c Try again",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 2ce8c074-d5ba-4fb7-a44b-32413e0ea46cTry again"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-02-30",
+  "errors": []
+ },
+ "P726 archive-backwards DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Report Archive ReportArchiveSettings From To The end date is before the start date. Clear dates The dates do not make a range. To: The end date is before the start date. Clear dates",
+  "controls": [
+   "button:Report",
+   "button:Archive",
+   "button:Settings",
+   "button:Clear dates#mr-a-clear",
+   "link:To: The end date is before the start date.",
+   "button:Clear dates#mr-a-clear"
+  ],
+  "small": [],
+  "alerts": [
+   "The dates do not make a range.To: The end date is before the start date.Clear dates"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/morning-reports?from=2026-12-13&to=2026-12-08",
+  "errors": []
+ },
+ "P727 metrics PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Lost-time injury frequency rate",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Certification Reason * Request certification Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Days",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "button:Request certification"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Certification Reason * Request certification Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Days sales outstanding Stock turns Lost-time injury frequency rate",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request certification"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Data Freshness & Quality Captured this month Queue monthly capture Refresh status 2026-12 13-Dec-2026 15:02 Capture complete Schedule performance index Captured this month Complete · 1 source rows · 0 missing values Cost performance index Captured this month Complete · 1 source rows · 0 missing values Estimate at compl",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Queue monthly capture",
+   "button:Refresh status"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Data Freshness & Quality Captured this month Queue monthly capture Refresh status 2026-12 13-Dec-2026 15:02 Capture complete Schedule performance index Captured this month Complete · 1 source rows · 0 missing values Cost performance index Captured this month Complete · 1 source rows · 0 missing values Estimate at compl",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Queue monthly capture",
+   "button:Refresh status"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Days sales outstanding Lost-time injury frequency",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Days sales outstanding Stock turns Lost-time inju",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics PLAN": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Project metrics Metric Select a metric Schedule performance index Cost performance index",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics AUD": {
+  "state": "denied",
+  "text": " You do not have access to Metric Catalogue This needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Metric CatalogueThis needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Metric Catalogue This needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Metric CatalogueThis needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics SE": {
+  "state": "denied",
+  "text": " You do not have access to Metric Catalogue This needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Metric CatalogueThis needs the bi.metric.catalogue.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P727 metrics-certify-empty PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Certification Reason * Request certification Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Days",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "button:Request certification"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-capture ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Source lineage Data Freshness & Quality Captured this month Queue monthly capture Refresh status Capture queued. Open jobs 2026-12 13-Dec-2026 15:02 Capture complete Schedule performance index Captured this month Complete · 1 source rows · 0 missing values Cost performance index Captured this month Complete · 1 source rows · 0 missin",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Queue monthly capture",
+   "button:Refresh status",
+   "link:Open jobs"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20",
+   "a:Open jobs 63x18"
+  ],
+  "alerts": [],
+  "status": [
+   "Capture queued. Open jobs"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Lost-time injury frequency rate Schedule performa",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "link:Open source record",
+   "link:Open captured source"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20",
+   "summary:Metric lineage 956x20",
+   "a:Open source record 123x18",
+   "a:Open captured source 139x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Certification Reason * Request certification Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Days",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "button:Request certification",
+   "link:Open source record",
+   "link:Open captured source",
+   "button:Request certification"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20",
+   "summary:Metric lineage 956x20",
+   "a:Open source record 123x18",
+   "a:Open captured source 139x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain-nodata PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Lost-time injury frequency rate Schedule performa",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20",
+   "summary:Metric lineage 956x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P727 metrics-domain-export PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "actError": "locator.isEnabled: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('main').getByRole('button', { name: /^Export metric history/ }).first()\u001b[22m\n",
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Metric Catalogue Add to favourites Metric Catalogue Project count Count of projects visible to the requester in the Project Status dataset. Uncertified Visible projects 2projects › Source lineage Data Freshness & Quality Captured this month 2026-12 13-Dec-2026 15:02 2 projects · Capture complete Project metrics Metric Select a metric Schedule performance index Cost performance index Estimate at completion Gross margin Revenue to date Lost-time injury frequency rate Schedule performa",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Visible projects2projects›",
+   "link:Open source record",
+   "link:Open captured source"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "summary:Source lineage 982x20",
+   "summary:Metric lineage 956x20",
+   "a:Open source record 123x18",
+   "a:Open captured source 139x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/metrics",
+  "errors": []
+ },
+ "P728 reports PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export Depot building Code MPDB80TBLD Lifecycle Setup Approval status Draft Health Not started Highway package 7 Code MPDB80THWY Lifecycle Setup Approval status Draft Health Not started Previous Page 1 o",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Progress by WBS and Activity 183x18",
+   "a:Budget vs Committed vs Actual 196x18",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Theoretical vs Actual Concrete Consumpti 279x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18",
+   "a:Client Bills 67x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Depot building Code MPDB80TBLD Lifecycle Setup Approval status Draft Health Not started Highway package 7 Code MPDB80THWY Lifecycle Setup Approval status Draft Health Not started Previous Page 1 of 1 · 2 projects Next Module repor",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Stock Balances",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Plant Utilisation and Availability",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills",
+   "link:Collections Follow-up"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Progress by WBS and Activity 183x18",
+   "a:Budget vs Committed vs Actual 196x18",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Stock Balances 96x18",
+   "a:Theoretical vs Actual Concrete Consumpti 279x18",
+   "a:Plant Utilisation and Availability 198x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18",
+   "a:Client Bills 67x18",
+   "a:Collections Follow-up 136x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export Depot building Code MPDB80TBLD Lifecycle Setup Approval status Draft Health Not started Highway package 7 Code MPDB80THWY Lifecycle Setup Approval status Draft Health Not started Previous Page 1 o",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Plant Utilisation and Availability",
+   "link:Monthly Attendance Register",
+   "link:Payroll Register and Variance",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills",
+   "link:Collections Follow-up",
+   "link:Vendor Ledger and Payables Ageing"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Progress by WBS and Activity 183x18",
+   "a:Budget vs Committed vs Actual 196x18",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Theoretical vs Actual Concrete Consumpti 279x18",
+   "a:Plant Utilisation and Availability 198x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Payroll Register and Variance 183x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18",
+   "a:Client Bills 67x18",
+   "a:Collections Follow-up 136x18",
+   "a:Vendor Ledger and Payables Ageing 224x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Module reports Purchase Order Register Open PO and Delivery Tracker Plant Utilisation and Availability Monthly Attendance Register Payroll Register and Variance Client Bills Collections Follow-up Vendor Ledger and Payables Ageing Daily Cash and Bank Position",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Plant Utilisation and Availability",
+   "link:Monthly Attendance Register",
+   "link:Payroll Register and Variance",
+   "link:Client Bills",
+   "link:Collections Follow-up",
+   "link:Vendor Ledger and Payables Ageing",
+   "link:Daily Cash and Bank Position"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Plant Utilisation and Availability 198x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Payroll Register and Variance 183x18",
+   "a:Client Bills 67x18",
+   "a:Collections Follow-up 136x18",
+   "a:Vendor Ledger and Payables Ageing 224x18",
+   "a:Daily Cash and Bank Position 181x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 1,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Module reports Progress by WBS and Activity Purchase Order Register Open PO and Delivery Tracker Stock Balances Theoretical vs Actual Concrete Consumption Monthly Attendance Register Payroll Register and Variance Inspection Register Incident Register Client Bills Collections Follow-up Vendor Ledger and Payables Ageing Daily Cash and Bank Position",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Progress by WBS and Activity",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Stock Balances",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Payroll Register and Variance",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills",
+   "link:Collections Follow-up",
+   "link:Vendor Ledger and Payables Ageing",
+   "link:Daily Cash and Bank Position"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Progress by WBS and Activity 183x18",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Stock Balances 96x18",
+   "a:Theoretical vs Actual Concrete Consumpti 279x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Payroll Register and Variance 183x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18",
+   "a:Client Bills 67x18",
+   "a:Collections Follow-up 136x18",
+   "a:Vendor Ledger and Payables Ageing 224x18",
+   "a:Daily Cash and Bank Position 181x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Module reports Monthly Attendance Register Inspection Register Incident Register",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Monthly Attendance Register 181x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports X-CLI": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue No reports found",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 0,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Module reports Budget vs Committed vs Actual",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Budget vs Committed vs Actual"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Budget vs Committed vs Actual 196x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "menu": {
+   "bi/morning-reports": 0,
+   "bi/metrics": 1,
+   "bi/reports": 1
+  },
+  "errors": []
+ },
+ "P728 reports-nomatch PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report No reports found",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "errors": []
+ },
+ "P728 reports-state-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export No matching projects Choose another lifecycle state or review your project scope. Module reports Progress by WBS and Activity Budget vs Committed vs Actual Purchase Order Register Open PO and Deli",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Progress by WBS and Activity 183x18",
+   "a:Budget vs Committed vs Actual 196x18",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Theoretical vs Actual Concrete Consumpti 279x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18",
+   "a:Client Bills 67x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "errors": []
+ },
+ "P728 reports-export PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Catalogue Add to favourites Report Catalogue Find a report Project Status Project lifecycle, approval status and health. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Export format CSV XLSX PDF Export Depot building Code MPDB80TBLD Lifecycle Setup Approval status Draft Health Not started Highway package 7 Code MPDB80THWY Lifecycle Setup Approval status Draft Health Not started Previous Page 1 o",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "link:Progress by WBS and Activity",
+   "link:Budget vs Committed vs Actual",
+   "link:Purchase Order Register",
+   "link:Open PO and Delivery Tracker",
+   "link:Theoretical vs Actual Concrete Consumption",
+   "link:Monthly Attendance Register",
+   "link:Inspection Register",
+   "link:Incident Register",
+   "link:Client Bills"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28",
+   "a:Progress by WBS and Activity 183x18",
+   "a:Budget vs Committed vs Actual 196x18",
+   "a:Purchase Order Register 153x18",
+   "a:Open PO and Delivery Tracker 187x18",
+   "a:Theoretical vs Actual Concrete Consumpti 279x18",
+   "a:Monthly Attendance Register 181x18",
+   "a:Inspection Register 122x18",
+   "a:Incident Register 108x18",
+   "a:Client Bills 67x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/reports",
+  "errors": []
+ }
+}
