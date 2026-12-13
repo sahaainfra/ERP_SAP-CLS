@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
 import Chart from '../../platform/charts/Chart.jsx';
 import { Card, CardGrid, Section } from '../../platform/design/Card.jsx';
@@ -12,22 +12,28 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
 import { downloadReport } from './api.js';
 import { WhyLinks } from './DrillBreadcrumb.jsx';
+import { FormErrors, Scroll, check, summary, useAct } from './biParts.jsx';
 
 // Part 27.04: the enterprise control tower (overview page, UI v3 §3.4). One page with four pill tabs: the executive dashboard (certified KPI tiles,
 // health by dimension, alerts, my pending actions, cash outlook), the health matrix (RAG per project with the drill to the project, its WBS and the
 // source records), the executive alerts worklist and the early-warning settings (maker-checker). Every figure comes from GET /bi/control-tower.
+// P716–P717: the page says its scope (projects, filters, the day and the evaluation), the health chart's bars add up to the projects shown, the
+// export and the checks show their progress and outcome, an unknown project says so, every action is a 44 px target, an alert is acknowledged
+// or resolved with its version (409: Reload) and a note checked before sending, and the settings change is checked as the server checks it. On
+// /bi/exec-alerts (the menu's worklist) the filters keep that address.
 
 const TABS = ['overview', 'matrix', 'alerts', 'settings'];
 const RAG_STATUS = { RED: 'CRITICAL', AMBER: 'AT_RISK', GREEN: 'APPROVED', NONE: 'CANCELLED' };
 const DIMENSIONS = ['time', 'cost', 'quality', 'safety', 'cash'];
 const RAG_COLOUR = { RED: 'var(--erp-color-status-error-solid)', AMBER: 'var(--erp-color-status-warning-solid)', GREEN: 'var(--erp-color-status-success-solid)', NONE: 'var(--erp-color-border-strong)' };
 const read = async (path) => (await api.get(path)).data;
-const write = (path, body) => api.post(path, body, { headers: { 'idempotency-key': globalThis.crypto.randomUUID() } });
+const write = async (path, body) => (await api.post(path, body, { headers: { 'idempotency-key': globalThis.crypto.randomUUID() } })).data ?? true;
 const qs = (o) => { const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v != null && v !== false)); const s = p.toString(); return s ? `?${s}` : ''; };
 const go = (patch) => {
   const p = new URLSearchParams(window.location.search);
   for (const [k, v] of Object.entries(patch)) { if (v === '' || v == null) p.delete(k); else p.set(k, String(v)); }
-  navigateTo(`/bi/control-tower${p.toString() ? `?${p}` : ''}`);
+  const path = window.location.pathname === '/bi/exec-alerts' ? '/bi/exec-alerts' : '/bi/control-tower';
+  navigateTo(`${path}${p.toString() ? `?${p}` : ''}`);
 };
 
 function Rag({ state, label }) {
@@ -51,10 +57,10 @@ function Filters({ data, search }) {
   const o = data.options;
   const set = (k) => (e) => go({ [k]: e.target.value, page: '' });
   return <div className="actions-row" data-testid="ct-filters">
-    <Field name="ct-region" label={t('f.region')}><select value={search.get('regionId') ?? ''} onChange={set('regionId')}><option value="">{t('f.all')}</option>{o.regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
-    <Field name="ct-sector" label={t('f.sector')}><select value={search.get('sector') ?? ''} onChange={set('sector')}><option value="">{t('f.all')}</option>{o.sectors.map((s) => <option key={s} value={s}>{s}</option>)}</select></Field>
-    <Field name="ct-pm" label={t('f.pm')}><select value={search.get('pm') ?? ''} onChange={set('pm')}><option value="">{t('f.all')}</option>{o.pms.map((s) => <option key={s} value={s}>{s}</option>)}</select></Field>
-    {['regionId', 'sector', 'pm', 'rag', 'dimension'].some((k) => search.get(k)) && <button type="button" className="btn" onClick={() => go({ regionId: '', sector: '', pm: '', rag: '', dimension: '', dimensionRag: '', page: '' })}>{t('f.clear')}</button>}
+    <Field name="ct-region" label={t('f.region')}><select data-testid="ct-region" value={search.get('regionId') ?? ''} onChange={set('regionId')}><option value="">{t('f.all')}</option>{o.regions.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
+    <Field name="ct-sector" label={t('f.sector')}><select data-testid="ct-sector" value={search.get('sector') ?? ''} onChange={set('sector')}><option value="">{t('f.all')}</option>{o.sectors.map((s) => <option key={s} value={s}>{s}</option>)}</select></Field>
+    <Field name="ct-pm" label={t('f.pm')}><select data-testid="ct-pm" value={search.get('pm') ?? ''} onChange={set('pm')}><option value="">{t('f.all')}</option>{o.pms.map((s) => <option key={s} value={s}>{s}</option>)}</select></Field>
+    {['regionId', 'sector', 'pm', 'rag', 'dimension'].some((k) => search.get(k)) && <button type="button" className="btn" data-testid="ct-clear" onClick={() => go({ regionId: '', sector: '', pm: '', rag: '', dimension: '', dimensionRag: '', page: '' })}>{t('f.clear')}</button>}
   </div>;
 }
 
@@ -78,43 +84,57 @@ function Tiles({ tiles, projectCount, matrixRoute }) {
   </KpiRow>;
 }
 
-function AlertRows({ rows, compact = false, onChanged }) {
-  const t = useT('ct');
+function AlertRows({ rows, compact = false }) {
+  const t = useT('ct'); const tf = useT('fin');
   const { dateTime } = useFormat();
+  const act = useAct();
   const [resolving, setResolving] = useState(null);
   const [note, setNote] = useState('');
-  const act = useMutation({ mutationFn: ({ id, action, version }) => write(`/bi/exec-alerts/${id}/act`, { action, version, ...(action === 'resolve' ? { note } : {}) }),
-    onSuccess: () => { setResolving(null); setNote(''); onChanged?.(); } });
-  if (!rows.length) return <EmptyState compact title={compact ? t('card.noAlerts') : t('a.empty')} message={compact ? undefined : t('a.emptyBody')} />;
-  return <div className="table-scroll">
-    {act.error && <ErrorState error={act.error} />}
-    <table className="data-table" data-testid="ct-alerts">
-      <thead><tr><th>{t('a.no')}</th><th>{t('m.project')}</th><th>{t('a.message')}</th><th>{t('f.severity')}</th>{!compact && <><th>{t('a.owner')}</th><th>{t('a.raised')}</th><th>{t('a.status')}</th><th>{t('a.actions')}</th></>}</tr></thead>
-      <tbody>{rows.map((a) => <tr key={a.id} data-testid="ct-alert-row" data-rule={a.ruleCode} data-status={a.status}>
-        <td data-label={t('a.no')}><strong>{a.alertNo}</strong><br /><span className="muted small">{a.rule}</span></td>
-        <td data-label={t('m.project')}>{a.projectId ? <Link to={`/bi/control-tower?tab=matrix&projectId=${a.projectId}`}>{a.project}</Link> : '—'}</td>
-        <td data-label={t('a.message')}>{a.message}</td>
-        <td data-label={t('f.severity')}><StatusBadge status={a.severity} label={t(`sev.${a.severity}`)} size="sm" /></td>
-        {!compact && <>
-          <td data-label={t('a.owner')}>{a.owner ?? '—'}</td>
-          <td data-label={t('a.raised')}>{dateTime(a.raisedAt)}</td>
-          <td data-label={t('a.status')}><StatusBadge status={a.status} label={t(`a.status.${a.status}`)} size="sm" />{a.resolution ? <><br /><span className="muted small">{a.resolution}</span></> : null}</td>
-          <td data-label={t('a.actions')}>
-            <div className="actions-row">
-              {a.route && <Link to={a.route}>{t('a.sourceLink')}</Link>}
-              {a.taskRoute && <Link to={a.taskRoute}>{t('a.task')}</Link>}
-              {a.status === 'OPEN' && <button type="button" className="btn" disabled={act.isPending} data-testid="ct-ack" onClick={() => act.mutate({ id: a.id, action: 'acknowledge', version: a.version })}>{t('a.ack')}</button>}
-              {a.status !== 'RESOLVED' && resolving !== a.id && <button type="button" className="btn" data-testid="ct-resolve" onClick={() => { setResolving(a.id); setNote(''); }}>{t('a.resolve')}</button>}
-            </div>
-            {resolving === a.id && <form onSubmit={(e) => { e.preventDefault(); act.mutate({ id: a.id, action: 'resolve', version: a.version }); }}>
-              <Field name={`ct-note-${a.id}`} label={t('a.note')} hint={t('a.noteHint')}><textarea required minLength={5} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-              <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.isPending || note.trim().length < 5}>{t('a.confirm')}</button><button type="button" className="btn" onClick={() => setResolving(null)}>{t('a.cancel')}</button></div>
-            </form>}
-          </td>
-        </>}
-      </tr>)}</tbody>
-    </table>
-  </div>;
+  const [done, setDone] = useState(null);
+  // P717: an alert is acknowledged or resolved with the version shown, so one changed by someone else meanwhile is refused (409) with Reload
+  const run = async (a, action) => {
+    setDone(null);
+    if (action === 'resolve' && !check(act.setError, { note: (note.trim().length < 5 && t('a.v.note')) || (note.length > 500 && t('a.v.noteLong')) }, summary(tf))) return;
+    const r = await act.go(() => write(`/bi/exec-alerts/${a.id}/act`, { action, version: a.version, ...(action === 'resolve' ? { note: note.trim() } : {}) }));
+    if (r) { setResolving(null); setNote(''); setDone(t(action === 'resolve' ? 'a.resolved' : 'a.acknowledged', { no: a.alertNo })); }
+  };
+  if (!rows.length) return <>{done && <p role="status" data-testid="ct-acted">{done}</p>}<EmptyState compact title={compact ? t('card.noAlerts') : t('a.empty')} message={compact ? undefined : t('a.emptyBody')} /></>;
+  const open = rows.find((a) => a.id === resolving);
+  return <>
+    {done && <p role="status" data-testid="ct-acted">{done}</p>}
+    {!open && <FormErrors error={act.error} labels={{}} testid="ct-act-errors" action={act.error?.status === 409 ? <button type="button" className="btn" onClick={act.reload} data-testid="ct-act-reload">{t('a.reload')}</button> : null} />}
+    <Scroll label={t('card.alerts')}>
+      <table className="data-table" data-testid="ct-alerts">
+        <caption className="sr-only">{t('card.alerts')}</caption>
+        <thead><tr><th scope="col">{t('a.no')}</th><th scope="col">{t('m.project')}</th><th scope="col">{t('a.message')}</th><th scope="col">{t('f.severity')}</th>{!compact && <><th scope="col">{t('a.owner')}</th><th scope="col">{t('a.raised')}</th><th scope="col">{t('a.status')}</th><th scope="col">{t('a.actions')}</th></>}</tr></thead>
+        <tbody>{rows.map((a) => <tr key={a.id} data-testid="ct-alert-row" data-rule={a.ruleCode} data-status={a.status}>
+          <td data-label={t('a.no')}><strong>{a.alertNo}</strong><br /><span className="muted small">{a.rule}</span></td>
+          <td data-label={t('m.project')}>{a.projectId ? <Link to={`/bi/control-tower?tab=matrix&projectId=${a.projectId}`}>{a.project}</Link> : t('a.company')}</td>
+          <td data-label={t('a.message')}>{a.message}</td>
+          <td data-label={t('f.severity')}><StatusBadge status={a.severity} label={t(`sev.${a.severity}`)} size="sm" /></td>
+          {!compact && <>
+            <td data-label={t('a.owner')}>{a.owner ?? '—'}</td>
+            <td data-label={t('a.raised')}>{dateTime(a.raisedAt)}</td>
+            <td data-label={t('a.status')}><StatusBadge status={a.status} label={t(`a.status.${a.status}`)} size="sm" />{a.resolution ? <><br /><span className="muted small">{a.resolution}</span></> : null}</td>
+            <td data-label={t('a.actions')}>
+              <div className="actions-row">
+                {a.route && <Link to={a.route} aria-label={t('a.sourceOf', { no: a.alertNo })}>{t('a.sourceLink')}</Link>}
+                {a.taskRoute && <Link to={a.taskRoute} aria-label={t('a.taskOf', { no: a.alertNo })}>{t('a.task')}</Link>}
+                {a.status === 'OPEN' && <button type="button" className="btn" disabled={act.busy} aria-label={t('a.ackOf', { no: a.alertNo })} data-testid="ct-ack" onClick={() => run(a, 'acknowledge')}>{t('a.ack')}</button>}
+                {a.status !== 'RESOLVED' && <button type="button" className="btn" aria-expanded={resolving === a.id} aria-controls={resolving === a.id ? 'ct-resolve-form' : undefined} aria-label={t('a.resolveOf', { no: a.alertNo })} data-testid="ct-resolve" onClick={() => { act.setError(null); setDone(null); setResolving(resolving === a.id ? null : a.id); setNote(''); }}>{t('a.resolve')}</button>}
+              </div>
+            </td>
+          </>}
+        </tr>)}</tbody>
+      </table>
+    </Scroll>
+    {open && <form id="ct-resolve-form" className="form-grid" noValidate aria-label={t('a.resolveOf', { no: open.alertNo })} data-testid="ct-resolve-form" onSubmit={(e) => { e.preventDefault(); run(open, 'resolve'); }}>
+      <h3>{t('a.resolveOf', { no: open.alertNo })}</h3>
+      <FormErrors error={act.error} labels={{ note: t('a.note') }} testid="ct-resolve-errors" action={act.error?.status === 409 ? <button type="button" className="btn" onClick={() => { act.reload(); setResolving(null); }} data-testid="ct-act-reload">{t('a.reload')}</button> : null} />
+      <Field name="note" label={t('a.note')} hint={t('a.noteHint')} error={act.error}><textarea id="ct-note" name="note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} data-testid="ct-note" /></Field>
+      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid="ct-confirm">{act.busy ? t('a.saving') : t('a.confirm')}</button><button type="button" className="btn" onClick={() => { act.setError(null); setResolving(null); }}>{t('a.cancel')}</button></div>
+    </form>}
+  </>;
 }
 
 function Overview({ data, filters }) {
@@ -129,6 +149,7 @@ function Overview({ data, filters }) {
     <CardGrid testid="ct-cards">
       <Card title={t('card.health')} subtitle={t('card.healthSub')} viewAll="/bi/control-tower?tab=matrix" viewAllLabel={t('viewAll')} testid="ct-card-health">
         <Chart type="stacked" data={health} title={t('card.health')} onDrill={(to) => navigateTo(to)} exportName="portfolio-health" />
+        <p className="muted small" data-testid="ct-health-note">{t('card.healthNote', { n: data.matrix.total })}</p>
       </Card>
       <Card title={t('card.alerts')} subtitle={t('card.alertsSub', { open: data.alerts.open, critical: data.alerts.critical })} count={{ shown: data.alerts.top.length, total: data.alerts.open }}
         viewAll="/bi/control-tower?tab=alerts" viewAllLabel={t('viewAll')} testid="ct-card-alerts">
@@ -161,6 +182,7 @@ function ProjectDrill({ projectId }) {
   const figure = useFigure();
   const q = useQuery({ queryKey: ['bi', 'tower-project', projectId], queryFn: () => read(`/bi/control-tower/projects/${projectId}`), retry: false });
   if (q.isPending) return <Skeleton label={t('d.metrics')} rows={4} />;
+  if (q.error?.status === 404) return <EmptyState title={t('d.missing')} message={t('d.missingBody')} action={<button type="button" className="btn" onClick={() => go({ projectId: '' })} data-testid="ct-drill-close">{t('d.close')}</button>} />;
   if (q.error) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const d = q.data;
   return <Section title={t('d.title', { code: d.code, name: d.name })} testid="ct-drill"
@@ -226,47 +248,82 @@ function Matrix({ data, search }) {
 
 function Alerts({ search }) {
   const t = useT('ct');
-  const cache = useQueryClient();
   const filters = { status: search.get('status') ?? 'ACTIVE', severity: search.get('severity') ?? '', ruleCode: search.get('ruleCode') ?? '', projectId: search.get('projectId') ?? '', mine: search.get('mine') ?? '', page: search.get('page') ?? '' };
   const q = useQuery({ queryKey: ['bi', 'exec-alerts', filters], queryFn: () => read(`/bi/exec-alerts${qs(filters)}`), retry: false, placeholderData: (p) => p });
   const set = (k) => (e) => go({ [k]: e.target.value, page: '' });
-  const refresh = () => Promise.all([cache.invalidateQueries({ queryKey: ['bi', 'exec-alerts'] }), cache.invalidateQueries({ queryKey: ['bi', 'tower'] })]);
+  const any = filters.status !== 'ACTIVE' || filters.severity || filters.ruleCode || filters.projectId || filters.mine;
+  const clear = () => go({ status: '', severity: '', ruleCode: '', projectId: '', mine: '', page: '' });
   return <>
-    <div className="actions-row" data-testid="ct-alert-filters">
-      <Field name="ct-a-status" label={t('f.status')}><select value={filters.status} onChange={set('status')}>{['ACTIVE', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'].map((s) => <option key={s} value={s}>{t(`a.status.${s}`)}</option>)}</select></Field>
-      <Field name="ct-a-severity" label={t('f.severity')}><select value={filters.severity} onChange={set('severity')}><option value="">{t('f.all')}</option>{['CRITICAL', 'WARNING', 'INFO'].map((s) => <option key={s} value={s}>{t(`sev.${s}`)}</option>)}</select></Field>
-      <label className="actions-row"><input type="checkbox" checked={Boolean(filters.mine)} onChange={(e) => go({ mine: e.target.checked ? '1' : '', page: '' })} /> {t('f.mine')}</label>
+    <div className="actions-row filters" role="group" aria-label={t('a.filters')} data-testid="ct-alert-filters">
+      <Field name="ct-a-status" label={t('f.status')}><select data-testid="ct-a-status" value={filters.status} onChange={set('status')}>{['ACTIVE', 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'].map((s) => <option key={s} value={s}>{t(`a.status.${s}`)}</option>)}</select></Field>
+      <Field name="ct-a-severity" label={t('f.severity')}><select data-testid="ct-a-severity" value={filters.severity} onChange={set('severity')}><option value="">{t('f.all')}</option>{['CRITICAL', 'WARNING', 'INFO'].map((s) => <option key={s} value={s}>{t(`sev.${s}`)}</option>)}</select></Field>
+      <label className="check"><input type="checkbox" data-testid="ct-a-mine" checked={Boolean(filters.mine)} onChange={(e) => go({ mine: e.target.checked ? '1' : '', page: '' })} /> {t('f.mine')}</label>
+      {any && <button type="button" className="btn" onClick={clear} data-testid="ct-a-clear">{t('f.clear')}</button>}
     </div>
     {q.isPending && <Skeleton label={t('tab.alerts')} rows={4} />}
     {q.error && <ErrorState error={q.error} onRetry={q.refetch} />}
     {q.data && <>
-      <AlertRows rows={q.data.rows} onChanged={refresh} />
-      {q.data.total > q.data.pageSize && <div className="pager"><span>{t('m.page', { page: q.data.page, pages: Math.ceil(q.data.total / q.data.pageSize), total: q.data.total })}</span>
+      <p className="muted" data-testid="ct-alert-scope">{t('a.scope', { n: q.data.total, status: t(`a.status.${filters.status}`), severity: filters.severity ? t(`sev.${filters.severity}`) : t('f.all'), mine: filters.mine ? t('a.scopeMine') : '' })}</p>
+      {!q.data.rows.length && any ? <EmptyState title={t('a.empty')} message={t('a.emptyFiltered')} action={<button type="button" className="btn" onClick={clear} data-testid="ct-a-clear-empty">{t('f.clear')}</button>} />
+        : <AlertRows rows={q.data.rows} />}
+      {q.data.total > q.data.pageSize && <nav className="pager" aria-label={t('a.pages')}><span>{t('a.page', { page: q.data.page, pages: Math.ceil(q.data.total / q.data.pageSize), total: q.data.total })}</span>
         <button type="button" className="btn" disabled={q.data.page <= 1} onClick={() => go({ page: q.data.page - 1 })}>{t('prev')}</button>
-        <button type="button" className="btn" disabled={q.data.page * q.data.pageSize >= q.data.total} onClick={() => go({ page: q.data.page + 1 })}>{t('next')}</button></div>}
+        <button type="button" className="btn" disabled={q.data.page * q.data.pageSize >= q.data.total} onClick={() => go({ page: q.data.page + 1 })}>{t('next')}</button></nav>}
     </>}
   </>;
 }
 
+function SettingsForm({ form, setForm, onDone }) {
+  const t = useT('ct'); const tf = useT('fin'); const act = useAct();
+  const labels = { threshold: t('s.threshold'), periods: t('s.periods'), reason: t('s.reason') };
+  const submit = async (e) => {
+    e.preventDefault();
+    const n = Number(form.threshold); const p = Number(form.periods);
+    const problems = {
+      threshold: (String(form.threshold).trim() === '' || Number.isNaN(n) || n < 0) && t('s.v.threshold'),
+      periods: form.usesPeriods && (!Number.isInteger(p) || p < 1 || p > 6) && t('s.v.periods'),
+      reason: (form.reason.trim().length < 5 || form.reason.length > 500) && t('s.v.reason'),
+    };
+    if (!check(act.setError, problems, summary(tf))) return;
+    if (await act.go(() => write('/bi/exec-alert-settings/requests', { ruleCode: form.ruleCode, enabled: form.enabled, threshold: n, periods: form.usesPeriods ? p : Number(form.periods), severity: form.severity, reason: form.reason.trim() }))) onDone();
+  };
+  return <Section title={`${t('s.change')}: ${form.name}`} testid="ct-settings-form">
+    <form id="ct-settings-form" className="form-grid" noValidate onSubmit={submit} aria-label={`${t('s.change')}: ${form.name}`}>
+      <FormErrors error={act.error} labels={labels} testid="ct-settings-errors" />
+      <Field name="enabled" label={t('s.enabled')}><select id="ct-s-enabled" value={form.enabled ? '1' : '0'} onChange={(e) => setForm({ ...form, enabled: e.target.value === '1' })}><option value="1">{t('s.yes')}</option><option value="0">{t('s.no')}</option></select></Field>
+      <Field name="threshold" label={t('s.threshold')} error={act.error} hint={form.unit ? t('s.unit', { unit: form.unit }) : undefined}><input id="ct-s-threshold" type="text" inputMode="decimal" autoComplete="off" value={form.threshold} onChange={(e) => setForm({ ...form, threshold: e.target.value })} data-testid="ct-s-threshold" /></Field>
+      {form.usesPeriods && <Field name="periods" label={t('s.periods')} error={act.error} hint={t('s.periodsHint')}><input id="ct-s-periods" type="text" inputMode="numeric" autoComplete="off" value={form.periods} onChange={(e) => setForm({ ...form, periods: e.target.value })} data-testid="ct-s-periods" /></Field>}
+      <Field name="severity" label={t('s.severity')}><select id="ct-s-severity" value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>{['CRITICAL', 'WARNING', 'INFO'].map((s) => <option key={s} value={s}>{t(`sev.${s}`)}</option>)}</select></Field>
+      <Field name="reason" label={t('s.reason')} error={act.error} hint={t('s.reasonHint')}><textarea id="ct-s-reason" rows={3} maxLength={500} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} data-testid="ct-s-reason" /></Field>
+      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid="ct-s-submit">{act.busy ? t('a.saving') : t('s.submit')}</button><button type="button" className="btn" onClick={() => setForm(null)}>{t('a.cancel')}</button></div>
+    </form>
+  </Section>;
+}
+
 function Settings({ session }) {
-  const t = useT('ct');
+  const t = useT('ct'); const tf = useT('fin');
   const { number, dateTime } = useFormat();
-  const cache = useQueryClient();
   const q = useQuery({ queryKey: ['bi', 'exec-settings'], queryFn: () => read('/bi/exec-alert-settings'), retry: false });
   const [form, setForm] = useState(null);
+  const [sent, setSent] = useState(false);
   const [comment, setComment] = useState('');
-  const refresh = () => cache.invalidateQueries({ queryKey: ['bi'] });
-  const submit = useMutation({ mutationFn: (body) => write('/bi/exec-alert-settings/requests', body), onSuccess: () => { setForm(null); return refresh(); } });
-  const decide = useMutation({ mutationFn: ({ id, action, version }) => write(`/bi/exec-alert-settings/requests/${id}/act`, { action, version, ...(comment ? { comment } : {}) }), onSuccess: () => { setComment(''); return refresh(); } });
+  const decide = useAct(); const [decided, setDecided] = useState(null);
   if (q.isPending) return <Skeleton label={t('tab.settings')} rows={5} />;
   if (q.error) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const { rules, requests, can } = q.data;
   const pending = requests.filter((r) => r.status === 'SUBMITTED');
   const mayDecide = (r) => session?.user !== r.requestedBy && (r.chain[r.currentStep - 1] ?? '').split('|').some((role) => session?.roles?.includes(role));
+  const act = async (r, action) => {
+    setDecided(null);
+    if (action !== 'approve' && !check(decide.setError, { comment: comment.trim().length < 5 && t('s.v.comment') }, summary(tf))) return;
+    if (await decide.go(() => write(`/bi/exec-alert-settings/requests/${r.id}/act`, { action, version: r.version, ...(comment.trim() ? { comment: comment.trim() } : {}) }))) { setComment(''); setDecided(t(`s.decided.${action}`, { title: r.title })); }
+  };
   return <>
     <p className="muted">{t('s.makerChecker')}</p>
-    <div className="table-scroll"><table className="data-table" data-testid="ct-settings">
-      <thead><tr><th>{t('s.rule')}</th><th>{t('s.enabled')}</th><th className="num">{t('s.threshold')}</th><th className="num">{t('s.periods')}</th><th>{t('s.severity')}</th><th>{t('s.version')}</th>{can.configure && <th />}</tr></thead>
+    {!can.configure && <p className="muted" role="note" data-testid="ct-settings-readonly">{t('s.readOnly')}</p>}
+    <Scroll label={t('tab.settings')}><table className="data-table" data-testid="ct-settings">
+      <caption className="sr-only">{t('tab.settings')}</caption>
+      <thead><tr><th scope="col">{t('s.rule')}</th><th scope="col">{t('s.enabled')}</th><th scope="col" className="num">{t('s.threshold')}</th><th scope="col" className="num">{t('s.periods')}</th><th scope="col">{t('s.severity')}</th><th scope="col">{t('s.version')}</th>{can.configure && <th scope="col"><span className="sr-only">{t('a.actions')}</span></th>}</tr></thead>
       <tbody>{rules.map((r) => <tr key={r.code} data-code={r.code}>
         <td data-label={t('s.rule')}>{r.name}</td>
         <td data-label={t('s.enabled')}>{r.enabled ? t('s.yes') : t('s.no')}</td>
@@ -274,32 +331,23 @@ function Settings({ session }) {
         <td data-label={t('s.periods')} className="num">{r.periods}</td>
         <td data-label={t('s.severity')}><StatusBadge status={r.severity} label={t(`sev.${r.severity}`)} size="sm" /></td>
         <td data-label={t('s.version')}>{r.version ? `${r.version} · ${r.approvedBy}` : t('s.default')}</td>
-        {can.configure && <td><button type="button" className="btn" onClick={() => setForm({ ruleCode: r.code, enabled: r.enabled, threshold: String(r.threshold), periods: r.periods, severity: r.severity, reason: '', usesPeriods: r.usesPeriods, name: r.name })}>{t('s.change')}</button></td>}
+        {can.configure && <td><button type="button" className="btn" aria-label={t('s.changeOf', { rule: r.name })} aria-expanded={form?.ruleCode === r.code} onClick={() => { setSent(false); setForm({ ruleCode: r.code, enabled: r.enabled, threshold: String(r.threshold), periods: String(r.periods), severity: r.severity, reason: '', usesPeriods: r.usesPeriods, name: r.name, unit: r.unit === 'ratio' ? '' : r.unit }); }}>{t('s.change')}</button></td>}
       </tr>)}</tbody>
-    </table></div>
-    {form && <Section title={`${t('s.change')}: ${form.name}`} testid="ct-settings-form">
-      <form onSubmit={(e) => { e.preventDefault(); submit.mutate({ ruleCode: form.ruleCode, enabled: form.enabled, threshold: Number(form.threshold), periods: Number(form.periods), severity: form.severity, reason: form.reason }); }}>
-        <Field name="ct-s-enabled" label={t('s.enabled')}><select value={form.enabled ? '1' : '0'} onChange={(e) => setForm({ ...form, enabled: e.target.value === '1' })}><option value="1">{t('s.yes')}</option><option value="0">{t('s.no')}</option></select></Field>
-        <Field name="ct-s-threshold" label={t('s.threshold')}><input type="number" inputMode="decimal" step="any" required value={form.threshold} onChange={(e) => setForm({ ...form, threshold: e.target.value })} /></Field>
-        {form.usesPeriods && <Field name="ct-s-periods" label={t('s.periods')}><input type="number" inputMode="numeric" min={1} max={6} required value={form.periods} onChange={(e) => setForm({ ...form, periods: e.target.value })} /></Field>}
-        <Field name="ct-s-severity" label={t('s.severity')}><select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>{['CRITICAL', 'WARNING', 'INFO'].map((s) => <option key={s} value={s}>{t(`sev.${s}`)}</option>)}</select></Field>
-        <Field name="ct-s-reason" label={t('s.reason')}><textarea required minLength={5} maxLength={500} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></Field>
-        <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={submit.isPending}>{t('s.submit')}</button><button type="button" className="btn" onClick={() => setForm(null)}>{t('a.cancel')}</button></div>
-        {submit.error && <ErrorState error={submit.error} />}
-      </form>
-    </Section>}
-    {submit.isSuccess && <p role="status">{t('s.submitted')}</p>}
+    </table></Scroll>
+    {form && <SettingsForm key={form.ruleCode} form={form} setForm={setForm} onDone={() => { setForm(null); setSent(true); }} />}
+    {sent && <p role="status" data-testid="ct-settings-sent">{t('s.submitted')}</p>}
     {can.configure && <Section title={t('s.pending')} testid="ct-settings-pending">
+      {decided && <p role="status" data-testid="ct-settings-decided">{decided}</p>}
+      <FormErrors error={decide.error} labels={{ comment: t('s.comment') }} testid="ct-decide-errors" action={decide.error?.status === 409 ? <button type="button" className="btn" onClick={decide.reload}>{t('a.reload')}</button> : null} />
       {!pending.length ? <p className="muted">{t('s.noPending')}</p> : pending.map((r) => <Card key={r.id} title={r.title} subtitle={`${r.requestedBy} · ${dateTime(r.requestedAt)}`}>
         <p>{t('s.from')}: {r.payload.from.threshold} · {r.payload.from.severity} → {t('s.to')}: {r.payload.threshold} · {r.payload.severity}{r.payload.enabled ? '' : ` · ${t('s.no')}`}</p>
         <p>{r.reason}</p>
-        {mayDecide(r) && <>
-          <Field name={`ct-s-comment-${r.id}`} label={t('s.comment')}><textarea maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
+        {mayDecide(r) ? <>
+          <Field name="comment" label={t('s.comment')} hint={t('s.commentHint')} error={decide.error}><textarea id={`ct-s-comment-${r.id}`} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
           <div className="actions-row">{['approve', 'reject', 'return'].map((action) => <button key={action} type="button" className={`btn${action === 'approve' ? ' btn-primary' : ''}`}
-            disabled={decide.isPending || (action !== 'approve' && comment.trim().length < 5)} onClick={() => decide.mutate({ id: r.id, action, version: r.version })}>{t(`s.${action}`)}</button>)}</div>
-        </>}
+            disabled={decide.busy} onClick={() => act(r, action)}>{t(`s.${action}`)}</button>)}</div>
+        </> : <p className="muted small">{session?.user === r.requestedBy ? t('s.ownRequest') : t('s.otherApprover')}</p>}
       </Card>)}
-      {decide.error && <ErrorState error={decide.error} />}
       {requests.some((r) => r.status !== 'SUBMITTED') && <details><summary>{t('s.history')}</summary>
         <ul>{requests.filter((r) => r.status !== 'SUBMITTED').map((r) => <li key={r.id}>{r.title} · {r.status} · {r.requestedBy}{r.steps.map((s) => ` · ${s.decision} ${s.decidedBy}`).join('')}</li>)}</ul>
       </details>}
@@ -309,32 +357,38 @@ function Settings({ session }) {
 
 export function ControlTower({ session, initialTab = 'overview' }) {
   const t = useT('ct');
-  usePageTitle(t('title'));
+  usePageTitle(t(initialTab === 'alerts' ? 'tab.alerts' : 'title'));
   const { dateTime, date } = useFormat();
   const search = useSearch();
-  const cache = useQueryClient();
   const tab = TABS.includes(search.get('tab')) ? search.get('tab') : initialTab;
   const filters = Object.fromEntries(['regionId', 'sector', 'pm', 'rag', 'sort', 'dimension', 'dimensionRag', 'page'].map((k) => [k, search.get(k) ?? '']));
   const q = useQuery({ queryKey: ['bi', 'tower', filters], queryFn: () => read(`/bi/control-tower${qs(filters)}`), retry: false, placeholderData: (p) => p });
-  const run = useMutation({ mutationFn: () => write('/bi/exec-alerts/evaluations', {}), onSuccess: () => setTimeout(() => cache.invalidateQueries({ queryKey: ['bi'] }), 3000) });
+  const run = useAct(); const [queued, setQueued] = useState(false);
+  const exp = useAct(); const [exported, setExported] = useState(null);
   const [format, setFormat] = useState('xlsx');
-  const download = useMutation({ mutationFn: () => downloadReport(`/api/v1/bi/control-tower/export${qs({ ...filters, page: '', format })}`, `control-tower.${format}`) });
-  if (q.error?.status === 403) return <NoPermission what={t('noPermission')} permission="bi.control_tower.view" />;
+  if (q.error?.status === 403) return <NoPermission what={t(initialTab === 'alerts' ? 'noPermissionAlerts' : 'noPermission')} permission={initialTab === 'alerts' ? 'bi.exec_alert.view' : 'bi.control_tower.view'} />;
   if (q.isPending) return <section><PageHeader title={t('title')} /><Skeleton label={t('title')} rows={6} /></section>;
   if (q.error) return <section><PageHeader title={t('title')} /><ErrorState error={q.error} onRetry={q.refetch} /></section>;
   const d = q.data;
+  // the checks run as a background job: the page says it was queued and refreshes after a moment
+  const runNow = async () => { setQueued(false); if (await run.go(() => write('/bi/exec-alerts/evaluations', {}))) { setQueued(true); setTimeout(() => run.reload(), 3000); } };
+  const download = async () => { setExported(null); if (await exp.go(() => downloadReport(`/api/v1/bi/control-tower/export${qs({ ...filters, page: '', format })}`, `control-tower.${format}`).then(() => true))) setExported(t('exported', { n: d.matrix.total, format: format.toUpperCase() })); };
+  const named = (k, v) => (k === 'regionId' ? d.options.regions.find((r) => String(r.id) === v)?.name ?? v : k === 'rag' ? t(`rag.${v}`) : v);
+  const applied = ['regionId', 'sector', 'pm', 'rag'].filter((k) => filters[k]).map((k) => `${t(`f.${k === 'regionId' ? 'region' : k === 'rag' ? 'rag' : k}`)}: ${named(k, filters[k])}`);
   const actions = <>
-    {d.can.run && <button type="button" className="btn" disabled={run.isPending} onClick={() => run.mutate()} data-testid="ct-run">{t('run')}</button>}
-    {d.can.export && <>
+    {d.can.run && <button type="button" className="btn" disabled={run.busy} aria-busy={run.busy || undefined} onClick={runNow} data-testid="ct-run">{run.busy ? t('running') : t('run')}</button>}
+    {d.can.export && tab !== 'alerts' && tab !== 'settings' && <>
       <label className="sr-only" htmlFor="ct-format">{t('format')}</label>
-      <select id="ct-format" value={format} onChange={(e) => setFormat(e.target.value)}>{['xlsx', 'csv', 'pdf'].map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select>
-      <button type="button" className="btn" disabled={download.isPending} onClick={() => download.mutate()} data-testid="ct-export">{t('export')}</button>
+      <select id="ct-format" value={format} onChange={(e) => setFormat(e.target.value)} data-testid="ct-format">{['xlsx', 'csv', 'pdf'].map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select>
+      <button type="button" className="btn" disabled={exp.busy} aria-busy={exp.busy || undefined} onClick={download} data-testid="ct-export">{exp.busy ? t('exporting') : t('export')}</button>
     </>}
   </>;
-  return <section aria-labelledby="ct-h" data-testid="bi-control-tower">
-    <PageHeader id="ct-h" title={t('title')} subtitle={`${t('asOf', { date: date(d.asOf), time: dateTime(d.evaluatedAt) })} · ${d.lastCapturedAt ? t('lastCapture', { time: dateTime(d.lastCapturedAt) }) : t('noCapture')}`} actions={actions} />
-    {run.isSuccess && <p role="status">{t('runQueued')}</p>}
-    {(run.error || download.error) && <ErrorState error={run.error ?? download.error} />}
+  return <section aria-labelledby="ct-h" className="fin-page fin-masters bi-ct" data-testid="bi-control-tower" data-tab={tab}>
+    <PageHeader id="ct-h" title={t(initialTab === 'alerts' ? 'tab.alerts' : 'title')} subtitle={`${t('asOf', { date: date(d.asOf), time: dateTime(d.evaluatedAt) })} · ${d.lastCapturedAt ? t('lastCapture', { time: dateTime(d.lastCapturedAt) }) : t('noCapture')}`} actions={actions} />
+    {tab !== 'alerts' && tab !== 'settings' && <p className="muted" data-testid="ct-scope">{t('scope', { n: d.matrix.total, filters: applied.length ? applied.join(' · ') : t('scopeAll') })}{d.can.export ? ` ${t('exportScope', { n: d.matrix.total })}` : ''}</p>}
+    {queued && <p role="status" data-testid="ct-queued">{t('runQueued')}</p>}
+    {exported && <p role="status" data-testid="ct-exported">{exported}</p>}
+    <FormErrors error={run.error ?? exp.error} labels={{}} testid="ct-errors" />
     <div role="tablist" aria-label={t('title')} className="tabs" data-testid="ct-tabs">
       {TABS.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} data-tab={k}
         onClick={() => go({ tab: k, page: '', ...(k !== 'matrix' ? { projectId: '' } : {}) })}>{t(`tab.${k}`)}{k === 'alerts' && d.alerts.open ? ` (${d.alerts.open})` : ''}</button>)}
