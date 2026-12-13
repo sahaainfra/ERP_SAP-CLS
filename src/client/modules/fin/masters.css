@@ -134,8 +134,8 @@
 .fin-masters.close-ll .ll-current { box-shadow: inset var(--erp-space-1) 0 0 var(--erp-color-border-focus); padding-inline-start: var(--erp-space-3); }
 .fin-masters.close-bm .bm-values > summary { min-block-size: var(--erp-target-min); line-height: var(--erp-target-min); display: list-item; cursor: pointer; }
 .fin-masters.close-bm tfoot th, .fin-masters.close-bm tfoot td { font-weight: 600; }
-/* P716–P718, P722–P743: ui-v3 lets a child of an actions row shrink (min-width: 0); its links and buttons keep their 44 px on a phone */
-:root[data-ui-v3] main .fin-masters:is(.bi-ct, .bi-scn, .bi-why, .bi-mc, .bi-ex, .bi-mr, .bi-mt, .bi-rc, .bi-gov, .bi-rb, .bi-sub, .ai-feat, .ai-fc, .ai-di, .ai-cv, .ai-aa, .adm-cc, .adm-con, .adm-dev, .adm-bk, .adm-mig, .adm-bkp) .actions-row > :is(a, .btn) { min-inline-size: var(--erp-target-min); flex-shrink: 0; justify-content: center; }
+/* P716–P718, P722–P746: ui-v3 lets a child of an actions row shrink (min-width: 0); its links and buttons keep their 44 px on a phone */
+:root[data-ui-v3] main .fin-masters:is(.bi-ct, .bi-scn, .bi-why, .bi-mc, .bi-ex, .bi-mr, .bi-mt, .bi-rc, .bi-gov, .bi-rb, .bi-sub, .ai-feat, .ai-fc, .ai-di, .ai-cv, .ai-aa, .adm-cc, .adm-con, .adm-dev, .adm-bk, .adm-mig, .adm-bkp, .adm-arc, .adm-hd, .adm-sd) .actions-row > :is(a, .btn) { min-inline-size: var(--erp-target-min); flex-shrink: 0; justify-content: center; }
 /* P737–P740: the assistant and the admin consoles keep their record links, settings links and onboarding links at 44 px; a revoke asks on the card */
 .fin-masters:is(.ai-aa, .adm-cc, .adm-con, .adm-dev) :is(.aa-sources, .adm-links, .adm-steps, .dev-links) a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
 .fin-masters.adm-cc .adm-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0 var(--erp-space-3); }
@@ -150,3 +150,18 @@
 .fin-masters:is(.adm-mig, .adm-bkp) .mig-check { display: inline-flex; align-items: center; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
 .fin-masters:is(.adm-bk, .adm-mig) :is(.bk-confirm, .mig-confirm) { display: grid; gap: var(--erp-space-2); padding: var(--erp-space-3); border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); }
 .fin-masters:is(.adm-bk, .adm-mig, .adm-bkp) details > summary { display: flex; align-items: center; min-block-size: var(--erp-target-min); cursor: pointer; }
+/* P744–P746: the figures tables, the guide links, the confirmations and the search keep 44 px; numbers align right */
+.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-figures, .hd-figures) > summary { display: flex; align-items: center; min-block-size: var(--erp-target-min); cursor: pointer; font-weight: 600; }
+.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; table-layout: auto; }
+.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) :is(th, td) { inline-size: auto; padding: var(--erp-space-1) var(--erp-space-2); border-block-end: 1px solid var(--erp-color-border-subtle); text-align: start; vertical-align: top; }
+.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid tfoot, .hd-table .hd-subtotal) :is(th, td) { font-weight: 600; }
+.fin-masters:is(.adm-arc, .adm-sd) caption { caption-side: top; text-align: start; padding-block-end: var(--erp-space-1); }
+.fin-masters.adm-hd .hd-links a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
+.fin-masters:is(.adm-hd, .adm-sd) .hd-confirm { display: grid; gap: var(--erp-space-2); padding: var(--erp-space-3); margin-block-start: var(--erp-space-2); border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); }
+.fin-masters.adm-hd .hd-search { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.fin-masters.adm-hd .hd-search > :is(.fin-error-summary, [role="alert"]) { grid-column: 1 / -1; }
+.fin-masters.adm-hd .hd-search .btn { min-block-size: var(--erp-target-min); }
+.fin-masters:is(.adm-hd, .adm-sd) .hd-list a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
+/* on a phone the wizard's and the editor's actions are not pinned: pinned to the bottom they slid under the dock (and the keyboard) */
+@media (max-width: 599px) { .fin-masters:is(.adm-hd, .adm-sd) .hd-footer { position: static; padding: 0; } }
