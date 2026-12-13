@@ -77,6 +77,8 @@ test('FR-02 BR-01 P756 release reviewer: scope, evaluation, exports equal to the
   // the cut-over: the business check waits for the programme manager; IT plans nothing
   await page.goto(`${G}?tab=cutover`);
   await expect(page.getByTestId('gl-run-provenance')).toContainText(`Started by ${w.u('PCMGR')}`);
+  await expect(page.getByTestId('gl-k-cutover')).toContainText('Window 720 min');
+  await expect(page.getByTestId('gl-k-cutover')).not.toContainText('—');
   await expect(page.getByTestId('gl-step-waits-BUSINESS_CHECK')).toContainText('PCMGR');
   await expect(page.getByTestId('gl-step-note-BUSINESS_CHECK')).toHaveCount(0);
   await expect(page.getByTestId('gl-plan-dry')).toHaveCount(0);

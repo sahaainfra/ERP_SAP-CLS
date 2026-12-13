@@ -837,6 +837,7 @@ export default {
   "gl.noRun": "अभी कोई कट-ओवर रन नहीं",
   "gl.noRunBody": "पहले कट-ओवर रनबुक का ड्राई रन करें।",
   "gl.window": "विंडो {m} मिनट · बीता {e} मिनट",
+  "gl.windowOnly": "विंडो {m} मिनट",
   "gl.start": "रन शुरू करें",
   "gl.rollbackPoint": "रोलबैक बिंदु: {p}",
   "gl.stepNote": "क्या किया गया",

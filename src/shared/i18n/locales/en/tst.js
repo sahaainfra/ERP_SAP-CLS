@@ -837,6 +837,7 @@ export default {
   "gl.noRun": "No cut-over run yet",
   "gl.noRunBody": "Plan a dry run of the cut-over runbook first.",
   "gl.window": "Window {m} min · elapsed {e} min",
+  "gl.windowOnly": "Window {m} min",
   "gl.start": "Start the run",
   "gl.rollbackPoint": "Rollback point: {p}",
   "gl.stepNote": "What was done",
