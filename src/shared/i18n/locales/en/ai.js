@@ -186,5 +186,7 @@ export default {
   "l.exportFailed": "The export failed. Your filters are kept; try again.",
   "l.exported": "Exported {n} calls as {format}.",
   "l.emptyBody": "No call is recorded for these filters. That is no data, not a cost of zero.",
-  "l.more": "Only the newest 50 are listed. Narrow the filters, or export every matching call."
+  "l.more": "Only the newest 50 are listed. Narrow the filters, or export every matching call.",
+  // P734–P736: scope lines, field checks, notices, missing records and exports
+  "x.failed": "The file was not made: {why} Try again.",
 };

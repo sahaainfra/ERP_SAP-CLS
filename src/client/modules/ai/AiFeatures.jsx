@@ -13,7 +13,7 @@ import { Field, Link, can, navigateTo, usePageTitle } from '../core/pages/ui.jsx
 import { useSearch } from '../eng/common.js';
 import { downloadReport } from '../bi/api.js';
 import { FormErrors, Scroll, check, summary } from '../bi/biParts.jsx';
-import { useGlRunner } from '../fin/JournalsPage.jsx';
+import { onFields, useAiAct } from './aiParts.jsx';
 
 // Part 28.01: AI Features & Enablement (configuration page, UI v3 §3.6) with the AI Usage & Cost dashboard and the AI Log report. Every figure
 // comes from /api/v1/ai; enabling a feature goes SYSADM → DIR through the approval inbox, and the kill switch stops every AI call at once.
@@ -31,15 +31,6 @@ const PERIODS = [7, 30, 90];
 /** The IST calendar date of an instant (the log filters by dates). */
 const istDate = (ms) => new Date(ms + 5.5 * 3600_000).toISOString().slice(0, 10);
 const wordOf = (t, key, fallback) => { const v = t(key); return v === key ? fallback : v; };
-/** One action of the page (P733): the shared runner (its progress and its error with the server's field messages) and the AI queries refreshed after it worked. */
-function useAiAct() {
-  const cache = useQueryClient(); const r = useGlRunner();
-  const go = async (fn) => { const x = await r.run(fn); if (x != null) await cache.invalidateQueries({ queryKey: ['ai'] }); return x; };
-  const reload = () => { r.setError(null); return cache.invalidateQueries({ queryKey: ['ai'] }); };
-  return { ...r, go, reload };
-}
-/** The server's field names put on the page's fields (its 400 details), so each message reaches its field. */
-const onFields = (error, map) => (error?.fields ? { ...error, fields: Object.fromEntries(Object.entries(error.fields).map(([k, v]) => [map[k] ?? k, v])) } : error);
 const TONE = { DRAFT: 'DRAFT', SUBMITTED: 'IN_REVIEW', RETURNED: 'RETURNED', APPROVED: 'APPROVED', REJECTED: 'REJECTED', CANCELLED: 'CANCELLED', SUPERSEDED: 'CANCELLED' };
 
 function KillSwitch() {

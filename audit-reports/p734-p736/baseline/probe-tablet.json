@@ -1,0 +1,1370 @@
+{
+ "P734 forecasts PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… CEM-OPC OPC cement 53 grade SND-R River sand Region All regions TS Forecast — statistical, verify Official · model RATE_REG v1 Forecast for 2026-12 444.25 Range 442.94 to 445.55 Last re",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Rate intelligence: CEM-OPC"
+  ],
+  "small": [
+   "a:Rate intelligence: CEM-OPC 149x15"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… Region All regions You may not see this data You may not see rate trends (permission proc.rate_intel.view).",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… Region All regions You may not see this data You may not see rate trends (permission proc.rate_intel.view).",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… CEM-OPC OPC cement 53 grade SND-R River sand Region All regions TS Forecast — statistical, verify Official · model RATE_REG v1 Forecast for 2026-12 444.25 Range 442.94 to 445.55 Last re",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Rate intelligence: CEM-OPC"
+  ],
+  "small": [
+   "a:Rate intelligence: CEM-OPC 149x15"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… CEM-OPC OPC cement 53 grade SND-R River sand Region All regions TS Forecast — statistical, verify Official · model RATE_REG v1 Forecast for 2026-12 444.25 Range 442.94 to 445.55 Last re",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date",
+   "button:Show as table#chart-show-table",
+   "button:CSV",
+   "button:PNG",
+   "link:Rate intelligence: CEM-OPC"
+  ],
+  "small": [
+   "a:Rate intelligence: CEM-OPC 149x15"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 1,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P734 forecasts SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… Region All regions You may not see this data You may not see rate trends (permission proc.rate_intel.view).",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts PM": {
+  "state": "denied",
+  "text": " You do not have access to Forecasts & Anomalies This needs the ai.forecast.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Forecasts & AnomaliesThis needs the ai.forecast.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P734 forecasts FINEX": {
+  "state": "denied",
+  "text": " You do not have access to Forecasts & Anomalies This needs the ai.forecast.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Forecasts & AnomaliesThis needs the ai.forecast.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 1,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Forecasts & Anomalies This needs the ai.forecast.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Forecasts & AnomaliesThis needs the ai.forecast.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=5&region=TS",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P734 forecasts-pick PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… CEM-OPC OPC cement 53 grade SND-R River sand Region All regions TS Choose what to forecast Choose an item (and a region) with rate history from Rate Intelligence.",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts",
+  "errors": []
+ },
+ "P734 forecasts-nodata PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Item * Choose… CEM-OPC OPC cement 53 grade SND-R River sand Region All regions TS Forecast — statistical, verify Official · model RATE_REG v1 Not enough history yet Not enough history for SND-R River ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?itemId=6&region=TS",
+  "errors": []
+ },
+ "P734 forecasts-collections CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Material rateCollectionsProductivityCompletion date Project All projects you may see APTUG4O-MD Metro depot Forecast — statistical, verify · preview: no approved model Preview · Holt linear smoothing (level and trend) Not enough history yet Not enough ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Material rate",
+   "button:Collections",
+   "button:Productivity",
+   "button:Completion date"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?useCase=COLLECTIONS",
+  "errors": []
+ },
+ "P734 anomalies PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Purchase rate 2 open › Material issue 0 open › Site attendance 0 open › Payment 0 open › Paid without attendance 0 open › Status To review Confirmed Dismissed All Kind All kinds Purchase rate Material issue Site attendance Payment Paid without attendan",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "link:Purchase rate2open›",
+   "link:Material issue0open›",
+   "link:Site attendance0open›",
+   "link:Payment0open›",
+   "link:Paid without attendance0open›",
+   "link:CEM-OPC on PO/AD/APTUG4O/OUT",
+   "button:Confirm#af-confirm",
+   "button:Dismiss",
+   "link:CEM-OPC on PO/AD/APTUG4O",
+   "button:Confirm#af-confirm",
+   "button:Dismiss"
+  ],
+  "small": [
+   "a:CEM-OPC on PO/AD/APTUG4O/OUT 141x38",
+   "a:CEM-OPC on PO/AD/APTUG4O 109x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=anomalies",
+  "errors": []
+ },
+ "P734 anomalies PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Purchase rate 0 open › Material issue 0 open › Site attendance 0 open › Payment 0 open › Paid without attendance 0 open › Status To review Confirmed Dismissed All Kind All kinds Purchase rate Material issue Site attendance Payment Paid without attendan",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "link:Purchase rate0open›",
+   "link:Material issue0open›",
+   "link:Site attendance0open›",
+   "link:Payment0open›",
+   "link:Paid without attendance0open›",
+   "button:Look for anomalies now#af-run",
+   "button:Look for anomalies now"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=anomalies",
+  "errors": []
+ },
+ "P734 anomalies AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Purchase rate 2 open › Material issue 0 open › Site attendance 0 open › Payment 0 open › Paid without attendance 0 open › Status To review Confirmed Dismissed All Kind All kinds Purchase rate Material issue Site attendance Payment Paid without attendan",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "link:Purchase rate2open›",
+   "link:Material issue0open›",
+   "link:Site attendance0open›",
+   "link:Payment0open›",
+   "link:Paid without attendance0open›",
+   "link:CEM-OPC on PO/AD/APTUG4O/OUT",
+   "link:CEM-OPC on PO/AD/APTUG4O"
+  ],
+  "small": [
+   "a:CEM-OPC on PO/AD/APTUG4O/OUT 141x38",
+   "a:CEM-OPC on PO/AD/APTUG4O 109x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=anomalies",
+  "errors": []
+ },
+ "P734 anomalies DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Purchase rate 2 open › Material issue 0 open › Site attendance 0 open › Payment 0 open › Paid without attendance 0 open › Status To review Confirmed Dismissed All Kind All kinds Purchase rate Material issue Site attendance Payment Paid without attendan",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "link:Purchase rate2open›",
+   "link:Material issue0open›",
+   "link:Site attendance0open›",
+   "link:Payment0open›",
+   "link:Paid without attendance0open›",
+   "link:CEM-OPC on PO/AD/APTUG4O/OUT",
+   "link:CEM-OPC on PO/AD/APTUG4O"
+  ],
+  "small": [
+   "a:CEM-OPC on PO/AD/APTUG4O/OUT 141x38",
+   "a:CEM-OPC on PO/AD/APTUG4O 109x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=anomalies",
+  "errors": []
+ },
+ "P734 anomalies-note-empty PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Purchase rate 2 open › Material issue 0 open › Site attendance 0 open › Payment 0 open › Paid without attendance 0 open › Status To review Confirmed Dismissed All Kind All kinds Purchase rate Material issue Site attendance Payment Paid without attendan",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "link:Purchase rate2open›",
+   "link:Material issue0open›",
+   "link:Site attendance0open›",
+   "link:Payment0open›",
+   "link:Paid without attendance0open›",
+   "link:CEM-OPC on PO/AD/APTUG4O/OUT",
+   "button:Confirm",
+   "button:Cancel",
+   "link:CEM-OPC on PO/AD/APTUG4O",
+   "button:Confirm#af-confirm",
+   "button:Dismiss"
+  ],
+  "small": [
+   "a:CEM-OPC on PO/AD/APTUG4O/OUT 141x38",
+   "a:CEM-OPC on PO/AD/APTUG4O 109x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=anomalies",
+  "errors": []
+ },
+ "P734 models PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing New model Models & back-testing 1 of 1 Code Forecast Method Status MAPE RATE_REG v1 Material rate Regression on time and drivers Official 0.2%",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:New model#af-new-model",
+   "link:RATE_REG v1"
+  ],
+  "small": [
+   "a:RATE_REG v1 87x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models",
+  "errors": []
+ },
+ "P734 models AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Models & back-testing 1 of 1 Code Forecast Method Status MAPE RATE_REG v1 Material rate Regression on time and drivers Official 0.2%",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "link:RATE_REG v1"
+  ],
+  "small": [
+   "a:RATE_REG v1 87x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models",
+  "errors": []
+ },
+ "P734 models-new-empty PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing New model Code * Capital letters, digits and _ (for example RATE_REG) Name * Forecast * Material rate Collections Productivity Completion date Method * Moving average Holt linear smoothing (level and trend) Regression on time and drivers Periods in the",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Save",
+   "button:Cancel",
+   "link:RATE_REG v1"
+  ],
+  "small": [
+   "a:RATE_REG v1 87x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models",
+  "errors": []
+ },
+ "P734 model-detail PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Cement rate regression · v1 AIM/000001 · RATE_REG · Material rate Back to the list Approved Official Method Regression on time and drivers Parameters {\"lookback\":12} Periods ahead 6 Approved by aptug4o-pcmgr · 13-Dec-2026 17:09 Back-test MAE 0.68 Last-",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Back to the list",
+   "button:Export#af-bt-export",
+   "button:Retire now (disabled)",
+   "button:Prepare a new version#af-amend (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models&id=3",
+  "errors": []
+ },
+ "P734 model-detail AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Cement rate regression · v1 AIM/000001 · RATE_REG · Material rate Back to the list Approved Official Method Regression on time and drivers Parameters {\"lookback\":12} Periods ahead 6 Approved by aptug4o-pcmgr · 13-Dec-2026 17:09 Back-test MAE 0.68 Last-",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Back to the list",
+   "button:Export#af-bt-export"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models&id=3",
+  "errors": []
+ },
+ "P734 model-reason-empty PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Cement rate regression · v1 AIM/000001 · RATE_REG · Material rate Back to the list Approved Official Method Regression on time and drivers Parameters {\"lookback\":12} Periods ahead 6 Approved by aptug4o-pcmgr · 13-Dec-2026 17:09 Back-test MAE 0.68 Last-",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Back to the list",
+   "button:Export#af-bt-export",
+   "button:Retire now (disabled)",
+   "button:Prepare a new version#af-amend (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models&id=3",
+  "errors": []
+ },
+ "P734 model-missing PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Forecasts & Anomalies Add to favourites Forecasts & Anomalies Statistical forecasts with their range and drivers, outliers to review, and the models behind them. Forecasts never replace actuals. ForecastsAnomaliesModels & back-testing Something went wrong That forecast model does not exist. Correlation ID: e809b97c-fb03-4ca3-8826-5c32fda5bda5 Try again",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Forecasts",
+   "button:Anomalies",
+   "button:Models & back-testing",
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongThat forecast model does not exist.Correlation ID: e809b97c-fb03-4ca3-8826-5c32fda5bda5Try again"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/forecasts?tab=models&id=999999",
+  "errors": []
+ },
+ "P735 documents FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. To review 3 Oldest first › Vendor invoices 1 › Certificates 0 › Letters 1 › Contracts 0 › Status To review Accepted Rejected All Type All types Vendor invoices Certificates Letters Contracts Other documents Search the text File format XLSX CSV PDF Export Fields suggested with a confidence below 85% m",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:To review3Oldest first›",
+   "link:Vendor invoices1›",
+   "link:Certificates0›",
+   "link:Letters1›",
+   "link:Contracts0›",
+   "button:Export",
+   "link:shree-invoice.pdf",
+   "link:rb-notice.pdf",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:shree-invoice.pdf 109x18",
+   "a:rb-notice.pdf 82x18",
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 1,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P735 documents DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. To review 3 Oldest first › Vendor invoices 1 › Certificates 0 › Letters 1 › Contracts 0 › Status To review Accepted Rejected All Type All types Vendor invoices Certificates Letters Contracts Other documents Search the text File format XLSX CSV PDF Export Fields suggested with a confidence below 85% m",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:To review3Oldest first›",
+   "link:Vendor invoices1›",
+   "link:Certificates0›",
+   "link:Letters1›",
+   "link:Contracts0›",
+   "button:Export",
+   "link:shree-invoice.pdf",
+   "link:rb-notice.pdf",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:shree-invoice.pdf 109x18",
+   "a:rb-notice.pdf 82x18",
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 1,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P735 documents COMMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. To review 3 Oldest first › Vendor invoices 1 › Certificates 0 › Letters 1 › Contracts 0 › Status To review Accepted Rejected All Type All types Vendor invoices Certificates Letters Contracts Other documents Search the text File format XLSX CSV PDF Export Fields suggested with a confidence below 85% m",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:To review3Oldest first›",
+   "link:Vendor invoices1›",
+   "link:Certificates0›",
+   "link:Letters1›",
+   "link:Contracts0›",
+   "button:Export",
+   "link:shree-invoice.pdf",
+   "link:rb-notice.pdf",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:shree-invoice.pdf 109x18",
+   "a:rb-notice.pdf 82x18",
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 1,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P735 documents AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. To review 3 Oldest first › Vendor invoices 1 › Certificates 0 › Letters 1 › Contracts 0 › Status To review Accepted Rejected All Type All types Vendor invoices Certificates Letters Contracts Other documents Search the text File format XLSX CSV PDF Export Fields suggested with a confidence below 85% m",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:To review3Oldest first›",
+   "link:Vendor invoices1›",
+   "link:Certificates0›",
+   "link:Letters1›",
+   "link:Contracts0›",
+   "button:Export",
+   "link:shree-invoice.pdf",
+   "link:rb-notice.pdf",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:shree-invoice.pdf 109x18",
+   "a:rb-notice.pdf 82x18",
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 1,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P735 documents PM": {
+  "state": "denied",
+  "text": " You do not have access to Extraction Review This needs the ai.docintel.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Extraction ReviewThis needs the ai.docintel.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P735 documents CFO": {
+  "state": "denied",
+  "text": " You do not have access to Extraction Review This needs the ai.docintel.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Extraction ReviewThis needs the ai.docintel.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P735 documents HSEE": {
+  "state": "denied",
+  "text": " You do not have access to Extraction Review This needs the ai.docintel.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Extraction ReviewThis needs the ai.docintel.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P735 documents-invoice FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. shree-invoice.pdf DIX/000001 · Vendor invoice (99%) · text of the PDF Back to the queue To review 0 h Open the document Shree Cement Traders Pvt Ltd Plot 12, Industrial Area, Hyderabad GSTIN: 36AABCT0004C1Z7 TAX INVOICE Invoice No: INV-2026/0458 Invoice Date: 14-11-2026 HSN 2523 OPC cement 53 grade 2",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue",
+   "link:Open the document",
+   "button:Accept and create the draft#di-accept (disabled)",
+   "button:Reject#di-reject (disabled)"
+  ],
+  "small": [
+   "a:Open the document 107x15"
+  ],
+  "alerts": [],
+  "status": [
+   "Still to confirm or correct: Vendor"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents?id=7",
+  "errors": []
+ },
+ "P735 documents-invoice AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. shree-invoice.pdf DIX/000001 · Vendor invoice (99%) · text of the PDF Back to the queue To review 0 h Open the document Shree Cement Traders Pvt Ltd Plot 12, Industrial Area, Hyderabad GSTIN: 36AABCT0004C1Z7 TAX INVOICE Invoice No: INV-2026/0458 Invoice Date: 14-11-2026 HSN 2523 OPC cement 53 grade 2",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue",
+   "link:Open the document"
+  ],
+  "small": [
+   "a:Open the document 107x15"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents?id=7",
+  "errors": []
+ },
+ "P735 documents-accept-early FINEX": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. shree-invoice.pdf DIX/000001 · Vendor invoice (99%) · text of the PDF Back to the queue To review 0 h Open the document Shree Cement Traders Pvt Ltd Plot 12, Industrial Area, Hyderabad GSTIN: 36AABCT0004C1Z7 TAX INVOICE Invoice No: INV-2026/0458 Invoice Date: 14-11-2026 HSN 2523 OPC cement 53 grade 2",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue",
+   "link:Open the document",
+   "button:Accept and create the draft#di-accept (disabled)",
+   "button:Reject#di-reject (disabled)"
+  ],
+  "small": [
+   "a:Open the document 107x15"
+  ],
+  "alerts": [],
+  "status": [
+   "Still to confirm or correct: Vendor"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents?id=7",
+  "errors": []
+ },
+ "P735 documents-reject-empty DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. rb-notice.pdf DIX/000002 · Letter (99%) · text of the PDF Back to the queue To review 0 h Open the document From: Roads and Buildings Department, Hyderabad Ref No: RB/EE/2026/442 Date: 18-11-2026 To: The Project Manager Subject: Notice of delay in pier cap casting at P12 Dear Sir, You are hereby give",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue",
+   "link:Open the document",
+   "button:Accept and create the draft#di-accept (disabled)",
+   "button:Reject#di-reject (disabled)"
+  ],
+  "small": [
+   "a:Open the document 107x15"
+  ],
+  "alerts": [],
+  "status": [
+   "Still to confirm or correct: Category"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents?id=8",
+  "errors": []
+ },
+ "P735 documents-missing DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. Something went wrong That extraction does not exist. Correlation ID: da3256ac-eaa9-4d75-ab6c-0b4ce52ce970 Try again",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongThat extraction does not exist.Correlation ID: da3256ac-eaa9-4d75-ab6c-0b4ce52ce970Try again"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents?id=999999",
+  "errors": []
+ },
+ "P735 documents-nodata DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home My Work Extraction Review Add to favourites Extraction Review Documents read on upload: check each suggestion against the document before it is used. Nothing is applied without your acceptance. To review 3 Oldest first › Vendor invoices 1 › Certificates 0 › Letters 1 › Contracts 0 › Status To review Accepted Rejected All Type All types Vendor invoices Certificates Letters Contracts Other documents Search the text File format XLSX CSV PDF Export Fields suggested with a confidence below 85% m",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:To review3Oldest first›",
+   "link:Vendor invoices1›",
+   "link:Certificates0›",
+   "link:Letters1›",
+   "link:Contracts0›",
+   "button:Export",
+   "link:Open the document register"
+  ],
+  "small": [
+   "a:Open the document register 176x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/documents?status=ACCEPTED",
+  "errors": []
+ },
+ "P736 vision HSEE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. To reviewModel performance To review 1 Oldest first › Reviewed 0 › Nothing to act on 0 › Status To review Reviewed Nothing to act on Not analysed All Detector: ai.vision-aptug4o Review queue 1 of 1 Photograph Waiting To decide Suggested Status Analysed pier-p12-morni",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:To review",
+   "button:Model performance",
+   "link:To review1Oldest first›",
+   "link:Reviewed0›",
+   "link:Nothing to act on0›",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P736 vision QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. To reviewModel performance To review 1 Oldest first › Reviewed 0 › Nothing to act on 0 › Status To review Reviewed Nothing to act on Not analysed All Detector: ai.vision-aptug4o Review queue 1 of 1 Photograph Waiting To decide Suggested Status Analysed pier-p12-morni",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:To review",
+   "button:Model performance",
+   "link:To review1Oldest first›",
+   "link:Reviewed0›",
+   "link:Nothing to act on0›",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P736 vision PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. To reviewModel performance To review 1 Oldest first › Reviewed 0 › Nothing to act on 0 › Status To review Reviewed Nothing to act on Not analysed All Detector: ai.vision-aptug4o Review queue 1 of 1 Photograph Waiting To decide Suggested Status Analysed pier-p12-morni",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:To review",
+   "button:Model performance",
+   "link:To review1Oldest first›",
+   "link:Reviewed0›",
+   "link:Nothing to act on0›",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P736 vision AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. To reviewModel performance To review 1 Oldest first › Reviewed 0 › Nothing to act on 0 › Status To review Reviewed Nothing to act on Not analysed All Detector: ai.vision-aptug4o Review queue 1 of 1 Photograph Waiting To decide Suggested Status Analysed pier-p12-morni",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:To review",
+   "button:Model performance",
+   "link:To review1Oldest first›",
+   "link:Reviewed0›",
+   "link:Nothing to act on0›",
+   "link:pier-p12-morning.png"
+  ],
+  "small": [
+   "a:pier-p12-morning.png 79x38"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 1,
+   "ai/vision": 1
+  },
+  "errors": []
+ },
+ "P736 vision SE": {
+  "state": "denied",
+  "text": " You do not have access to Vision Suggestions This needs the ai.vision.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Vision SuggestionsThis needs the ai.vision.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P736 vision FINEX": {
+  "state": "denied",
+  "text": " You do not have access to Vision Suggestions This needs the ai.vision.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Vision SuggestionsThis needs the ai.vision.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 0,
+   "ai/documents": 1,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P736 vision CFO": {
+  "state": "denied",
+  "text": " You do not have access to Vision Suggestions This needs the ai.vision.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Vision SuggestionsThis needs the ai.vision.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision",
+  "menu": {
+   "ai/forecasts": 1,
+   "ai/documents": 0,
+   "ai/vision": 0
+  },
+  "errors": []
+ },
+ "P736 vision-detail HSEE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. pier-p12-morning.png CVR/000001 · ai.vision-aptug4o/ppe-defect-v3 · 13-Dec-2026 17:09 Back to the queue To review 0 h Faces blurred Boxes show where each suggestion was seen. No helmet To decide 79% sure Raise an observation Not right Slab cast To decide 61% sure Con",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue",
+   "button:Raise an observation#cv-confirm",
+   "button:Not right#cv-wrong",
+   "button:Confirm#cv-confirm",
+   "button:Not right#cv-wrong",
+   "button:Raise an NCR#cv-confirm",
+   "button:Not right#cv-wrong"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision?id=3",
+  "errors": []
+ },
+ "P736 vision-detail AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. pier-p12-morning.png CVR/000001 · ai.vision-aptug4o/ppe-defect-v3 · 13-Dec-2026 17:09 Back to the queue To review 0 h Faces blurred Boxes show where each suggestion was seen. No helmet To decide 79% sure Slab cast To decide 61% sure Crack To decide 58% sure Suggestio",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision?id=3",
+  "errors": []
+ },
+ "P736 vision-wrong-empty HSEE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. pier-p12-morning.png CVR/000001 · ai.vision-aptug4o/ppe-defect-v3 · 13-Dec-2026 17:09 Back to the queue To review 0 h Faces blurred Boxes show where each suggestion was seen. No helmet To decide 79% sure What is wrong * Mark as wrong Cancel Slab cast To decide 61% su",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Back to the queue",
+   "button:Mark as wrong#cv-wrong-go (disabled)",
+   "button:Cancel",
+   "button:Confirm#cv-confirm",
+   "button:Not right#cv-wrong",
+   "button:Raise an NCR#cv-confirm",
+   "button:Not right#cv-wrong"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision?id=3",
+  "errors": []
+ },
+ "P736 vision-missing HSEE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. Something went wrong That vision result does not exist. Correlation ID: 9a579bdc-d851-40f7-bc8f-3c6524a114a7 Try again",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongThat vision result does not exist.Correlation ID: 9a579bdc-d851-40f7-bc8f-3c6524a114a7Try again"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision?id=999999",
+  "errors": []
+ },
+ "P736 vision-nodata HSEE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. To reviewModel performance To review 1 Oldest first › Reviewed 0 › Nothing to act on 0 › Status To review Reviewed Nothing to act on Not analysed All Detector: ai.vision-aptug4o No photographs to review Photographs attached to daily progress reports and quality inspe",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:To review",
+   "button:Model performance",
+   "link:To review1Oldest first›",
+   "link:Reviewed0›",
+   "link:Nothing to act on0›",
+   "link:Open the daily progress report"
+  ],
+  "small": [
+   "a:Open the daily progress report 191x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision?status=FAILED",
+  "errors": []
+ },
+ "P736 vision-performance AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home My Work Vision Suggestions Add to favourites Vision Suggestions Site photographs looked at by a vision model. Each finding is only a suggestion: confirm it, note it, or mark it wrong. Faces are blurred and nobody is identified. To reviewModel performance Model performance Precision = confirmed ÷ (confirmed + wrong), per model and finding Model Finding Suggested Confirmed Wrong Precision Average confidence ai.vision-aptug4o/ppe-defect-v3 Crack 1 0 0 — 58% ai.vision-aptug4o/ppe-defect-v3 No h",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:To review",
+   "button:Model performance"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/vision?tab=performance",
+  "errors": []
+ }
+}

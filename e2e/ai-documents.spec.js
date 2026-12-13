@@ -91,7 +91,10 @@ test('Extraction Review: an invoice and a letter read on upload, reviewed beside
   // BR-01: the vendor name was a guess: accepting waits until it is confirmed
   await page.getByLabel('Purchase order *').selectOption(String(po));
   await expect(page.getByTestId('di-pending')).toContainText('Vendor');
-  await expect(page.getByTestId('di-accept')).toBeDisabled();
+  // P735: accepting now says what is missing (a summary that takes the focus) instead of a disabled button; nothing is created
+  await page.getByTestId('di-accept').click();
+  await expect(page.getByTestId('di-errors')).toBeFocused();
+  await expect(page.getByTestId('di-errors')).toContainText('Vendor');
   await noOverflow();
   await page.screenshot({ path: evidence(`docs/erp/screenshots/28.04/${phone ? 'mobile' : 'desktop'}-extraction-review-with-side-by-side-docu.png`), fullPage: true });
   await checkAppearance(page);
