@@ -10,9 +10,9 @@ import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../site/parts.jsx';
 import { money } from '../fin/api.js';
 import { AskPanel, GlError, useGlRunner } from '../fin/JournalsPage.jsx';
-import { Pills, big, istToday, lastMonth } from '../fin/finparts.jsx';
-import { Decide, MONTH, Rows, Tabs, useKept } from '../fin/pageParts.jsx';
-import { FileButton, FileError, guardOf, useFile, usePerms } from './payParts.jsx';
+import { FormErrors, check } from '../fin/masterParts.jsx';
+import { Decide, MONTH, RUPEES, Rows, Tabs, fyNow, istToday, lastMonth, summary, useKept } from '../fin/pageParts.jsx';
+import { FileButton, FileError, fold, guardOf, useFile, usePerms } from './payParts.jsx';
 import { TONE, runs } from './api.js';
 
 // Part 24.02: the payroll run as a wizard (1 inputs check, 2 compute, 3 review with the checks and holds, 4 approve), the payroll register with the variance
@@ -22,8 +22,6 @@ import { TONE, runs } from './api.js';
 // run that does not exist says so with the way back; a role that may not run payroll is told so; a locked month says that a correction is a supplementary
 // run. Send waits while a run computes or blocks. The print and the export are offered only with their grants and say on the page when a file fails. The
 // run's action bar is not pinned on a phone, where it would sit over the keyboard and the bottom bar.
-const row = { display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' };
-const card = { padding: 12, margin: '6px 0' };
 const amt = (v, t) => (v == null ? t('pr.masked') : money(v));
 const STEPS = ['inputs', 'compute', 'review', 'approve'];
 
@@ -120,19 +118,68 @@ export function RegisterPage() {
   </section>);
 }
 
+// P699: the declarations are a form. The year is kept in the address and checked (a wrong year is said at its field and the last good one stays); each
+// amount is checked before sending and said in a summary and at its field, the server's messages too, and what was typed stays after a refusal. A verified
+// declaration says why it cannot be changed instead of greyed buttons; an account not linked to an employee says so. Verifying is offered only to who may
+// verify (HR sees the list and is told who verifies); returning asks what to correct on the page (it was a pop-up). The sections are named, not keys.
+const SECTIONS = [['sec80C', '80C'], ['sec80CCD1B', '80CCD(1B)'], ['sec80D', '80D'], ['sec24b', '24(b)']];
+const DC_TONE = { VERIFIED: 'APPROVED', SUBMITTED: 'IN_REVIEW', RETURNED: 'RETURNED', DRAFT: 'DRAFT' };
+const nextFy = () => { const [a] = fyNow().split('-').map(Number); return `${a + 1}-${String((a + 2) % 100).padStart(2, '0')}`; };
+const dcFyOk = (v) => { const m = /^(\d{4})-(\d{2})$/.exec(v ?? ''); return Boolean(m) && Number(m[1]) >= 2000 && (Number(m[1]) + 1) % 100 === Number(m[2]) && v <= nextFy(); };
+const secLabel = (t, k) => SECTIONS.find(([s]) => s === k)?.[1] ?? t(`dc.sec.${k}`);
+
+function MyDeclaration({ fy, t }) {
+  const tf = useT('fin'); const { error, setError, note, busy, run } = useGlRunner();
+  const mq = useQuery({ queryKey: ['gl', 'pay-decl-mine', fy], queryFn: () => runs.myDeclaration({ fy }), retry: false });
+  const d = mq.data?.declaration; const [f, setF] = useState(null);
+  if (mq.error?.status === 403) return null;
+  if (mq.error?.status === 422) return <div className="mdm-panel" data-testid="dc-unlinked"><EmptyState compact title={t('dc.unlinked')} message={mq.error.message} /></div>;
+  if (mq.isPending) return null; if (mq.isError) return <GlError error={{ form: mq.error.message }} />;
+  const form = f ?? { regime: d?.regime ?? 'NEW', ...Object.fromEntries(SECTIONS.map(([k]) => [k, d?.declarations?.[k] != null ? String(d.declarations[k]) : ''])) };
+  const set = (k) => (e) => setF({ ...form, [k]: e.target.value }); const locked = d?.status === 'VERIFIED';
+  const go = (submit) => {
+    if (!check(setError, Object.fromEntries(SECTIONS.map(([k]) => [k, form[k].trim() !== '' && !RUPEES.test(form[k].trim()) && t('dc.v.amount')])), summary(tf))) return;
+    const body = { fy, regime: form.regime, declarations: Object.fromEntries(SECTIONS.filter(([k]) => form[k].trim() !== '').map(([k]) => [k, Number(form[k])])), submit };
+    run(() => runs.saveDeclaration(body), submit ? t('dc.sent') : t('dc.saved')).then((x) => x && setF(null));
+  };
+  const shown = fold(error, (k) => k.replace(/^declarations\./, ''));
+  return (<form className="mdm-panel" onSubmit={(e) => { e.preventDefault(); go(e.nativeEvent?.submitter?.dataset?.submit === '1'); }} noValidate aria-labelledby="dc-mine-h" data-testid="dc-mine">
+    <h2 id="dc-mine-h">{t('dc.mine', { name: mq.data.employee })}</h2>
+    {d && <p data-testid="dc-status"><StatusBadge status={DC_TONE[d.status] ?? 'DRAFT'} label={t(`dc.st.${d.status}`)} />{d.note ? ` ${d.note}` : ''}</p>}
+    {note && <p className="mdm-banner" role="status" data-testid="dc-note">{note}</p>}
+    <FormErrors error={shown} labels={{ ...Object.fromEntries(SECTIONS.map(([k, l]) => [k, l])), regime: t('dc.regime'), fy: t('dc.fy') }} testid="dc-errors" />
+    {locked ? <><p className="muted small" data-testid="dc-locked">{t('dc.locked')}</p><Rows rows={[[t('dc.regime'), d.regime === 'OLD' ? t('dc.old') : t('dc.new')], ...Object.entries(d.verified ?? d.declarations).map(([k, v]) => [secLabel(t, k), money(v)])]} /></> : <>
+      <Tabs tabs={[['NEW', t('dc.new')], ['OLD', t('dc.old')]]} tab={form.regime} setTab={(k) => setF({ ...form, regime: k })} label={t('dc.regime')} prefix="dc-regime" />
+      <div id="dc-regime-panel" role="tabpanel" aria-labelledby={`dc-regime-${form.regime}`}>
+        {form.regime === 'NEW' ? <p className="small muted" data-testid="dc-new-note">{t('dc.newNote')}</p>
+          : <div className="form-grid">{SECTIONS.map(([k, l]) => <Field key={k} label={`${l} (${t('dc.upTo')} ${money(mq.data.caps[k])})`} name={k} error={shown} hint={t('dc.u.amount')}><input name={k} inputMode="decimal" value={form[k]} onChange={set(k)} data-testid={`dc-${k}`} /></Field>)}</div>}
+      </div>
+      <div className="actions-row ff-actionbar pay-unpin"><button type="submit" className="btn" data-submit="0" disabled={busy} aria-busy={busy || undefined} data-testid="dc-save">{busy ? t('dc.saving') : t('dc.save')}</button><button type="submit" className="btn btn-primary" data-submit="1" disabled={busy} data-testid="dc-submit">{t('dc.submit')}</button></div></>}
+  </form>);
+}
+
+function ToVerify({ fy, t }) {
+  const may = usePerms(); const { error, note, busy, run } = useGlRunner(); const [asking, setAsking] = useState(null); const verifier = may('pay.declaration.verify');
+  const aq = useQuery({ queryKey: ['gl', 'pay-decls', fy], queryFn: () => runs.declarations({ fy }), retry: false, enabled: may('pay.declaration.view') });
+  if (!may('pay.declaration.view') || aq.error?.status === 403) return null; const g = guardOf(aq, t('dc.all'), 'pay.declaration.view'); if (g) return g;
+  return (<div className="mdm-panel" data-testid="dc-all"><h2>{verifier ? t('dc.all') : t('dc.allSee')}</h2>
+    <GlError error={asking ? null : error} id="dc-all-error" />{note && <p className="mdm-banner" role="status" data-testid="dc-all-note">{note}</p>}
+    {!verifier && <p className="small muted" data-testid="dc-who-verifies">{t('dc.whoVerifies')}</p>}
+    {aq.data.length === 0 ? <p className="muted">{t('dc.noneYet')}</p> : <ul className="lp-list">{aq.data.map((x) => <li key={x.id} className="pay-card pay-divided" data-testid={`dc-row-${x.id}`} data-status={x.status}>
+      <span className="pay-row"><strong>{x.employee}</strong><StatusBadge status={DC_TONE[x.status] ?? 'DRAFT'} label={`${x.regime === 'OLD' ? t('dc.old') : t('dc.new')} · ${t(`dc.st.${x.status}`)}`} /></span>
+      <span className="small">{Object.entries(x.declarations).map(([k, v]) => `${secLabel(t, k)} ${money(v)}`).join(' · ') || t('dc.nothing')}{x.note ? ` · ${x.note}` : ''}</span>
+      {verifier && x.status === 'SUBMITTED' && asking !== x.id && <div className="actions-row"><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => runs.verify(x.id, { action: 'verify' }), t('dc.verified'))} data-testid={`dc-verify-${x.id}`}>{t('dc.verify')}</button><button type="button" className="btn" disabled={busy} onClick={() => setAsking(x.id)} data-testid={`dc-return-${x.id}`}>{t('dc.return')}</button></div>}
+      {asking === x.id && <AskPanel title={t('dc.returnOf', { e: x.employee })} question={t('dc.whyReturn')} needReason reasonError={t('dc.v.note')} reasonMax={300} confirm={t('dc.return')} busy={busy} serverError={error} testid="dc-return-ask" onClose={() => setAsking(null)} onConfirm={({ reason }) => run(() => runs.verify(x.id, { action: 'return', note: reason }), t('dc.returned')).then((r) => r && setAsking(null))} />}
+    </li>)}</ul>}</div>);
+}
+
 export function DeclarationsPage() {
-  const t = useT('pr'); usePageTitle(t('dc.title')); const fyNow = (() => { const d = istToday(); const y = Number(d.slice(5, 7)) >= 4 ? Number(d.slice(0, 4)) : Number(d.slice(0, 4)) - 1; return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; })(); const [fy, setFy] = useState(fyNow); const { error, note, busy, run } = useGlRunner();
-  const mq = useQuery({ queryKey: ['gl', 'pay-decl-mine', fy], queryFn: () => runs.myDeclaration({ fy }), retry: false }); const aq = useQuery({ queryKey: ['gl', 'pay-decls', fy], queryFn: () => runs.declarations({ fy }), retry: false });
-  const d = mq.data?.declaration; const [f, setF] = useState(null); const form = f ?? { regime: d?.regime ?? 'NEW', sec80C: d?.declarations?.sec80C ?? '', sec80D: d?.declarations?.sec80D ?? '', sec24b: d?.declarations?.sec24b ?? '', sec80CCD1B: d?.declarations?.sec80CCD1B ?? '' };
-  const set = (k) => (e) => setF({ ...form, [k]: e.target.value }); const body = (submit) => ({ fy, regime: form.regime, declarations: Object.fromEntries(['sec80C', 'sec80D', 'sec24b', 'sec80CCD1B'].filter((k) => form[k] !== '').map((k) => [k, Number(form[k])])), submit });
-  return (<section aria-labelledby="dc-h" data-testid="dc-page"><PageHeader id="dc-h" title={t('dc.title')} subtitle={t('dc.intro')} />
-    <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
-    <Field label={t('dc.fy')} name="fy" error={null}><input value={fy} onChange={(e) => setFy(e.target.value)} style={big} /></Field>
-    {mq.error?.status === 403 ? null : mq.isPending ? null : mq.isError ? <p className="muted small">{mq.error?.message}</p> : <div className="mdm-panel" data-testid="dc-mine"><h2>{t('dc.mine', { name: mq.data.employee })}</h2>{d && <p><StatusBadge status={d.status === 'VERIFIED' ? 'APPROVED' : d.status === 'SUBMITTED' ? 'IN_REVIEW' : d.status === 'RETURNED' ? 'RETURNED' : 'DRAFT'} label={t(`dc.st.${d.status}`)} />{d.note ? ` ${d.note}` : ''}</p>}
-      <Pills tabs={[['NEW', t('dc.new')], ['OLD', t('dc.old')]]} tab={form.regime} setTab={(k) => setF({ ...form, regime: k })} label={t('dc.regime')} prefix="dc-regime" />
-      {form.regime === 'OLD' && <div className="form-grid">{[['sec80C', '80C'], ['sec80CCD1B', '80CCD(1B)'], ['sec80D', '80D'], ['sec24b', '24(b)']].map(([k, l]) => <Field key={k} label={`${l} (${t('dc.upTo')} ${money(mq.data.caps[k])})`} name={k} error={null}><input inputMode="decimal" value={form[k]} onChange={set(k)} style={big} data-testid={`dc-${k}`} /></Field>)}</div>}
-      <div className="actions-row ff-actionbar"><button type="button" className="btn" style={big} disabled={busy || d?.status === 'VERIFIED'} onClick={() => run(() => runs.saveDeclaration(body(false)), t('dc.saved'))}>{t('dc.save')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy || d?.status === 'VERIFIED'} onClick={() => run(() => runs.saveDeclaration(body(true)), t('dc.sent'))} data-testid="dc-submit">{t('dc.submit')}</button></div></div>}
-    {aq.error?.status === 403 ? null : aq.data && <div className="mdm-panel" data-testid="dc-all"><h2>{t('dc.all')}</h2>{aq.data.length === 0 ? <p className="muted">{t('dc.noneYet')}</p> : <ul className="lp-list">{aq.data.map((x) => <li key={x.id} style={{ ...card, display: 'grid', gap: 4 }}><span style={row}><strong>{x.employee}</strong><span>{x.regime} · {t(`dc.st.${x.status}`)}</span></span><span className="small">{Object.entries(x.declarations).map(([k, v]) => `${k} ${money(v)}`).join(' · ') || '—'}</span>
-      {x.status === 'SUBMITTED' && <div className="actions-row"><button type="button" className="btn btn-primary" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => run(() => runs.verify(x.id, { action: 'verify' }), t('dc.verified'))} data-testid={`dc-verify-${x.id}`}>{t('dc.verify')}</button><button type="button" className="btn" style={{ minHeight: 'var(--erp-target-min)' }} disabled={busy} onClick={() => { const n = globalThis.prompt?.(t('dc.whyReturn')); if (n) run(() => runs.verify(x.id, { action: 'return', note: n }), t('dc.returned')); }}>{t('dc.return')}</button></div>}</li>)}</ul>}</div>}
+  useT('fin'); // the forms and the return question read the finance texts: loaded with the page
+  const t = useT('pr'); usePageTitle(t('dc.title')); const sp = useSearch(); const fy = useKept(sp, 'fy', fyNow, dcFyOk);
+  return (<section aria-labelledby="dc-h" data-testid="dc-page" className="fin-page fin-masters"><PageHeader id="dc-h" title={t('dc.title')} subtitle={t('dc.intro')} />
+    <div className="form-grid"><Field label={t('dc.fy')} name="fy" error={fy.valid ? null : { fields: { fy: t('dc.v.fy', { fy: fy.value }) } }} hint={t('dc.u.fy')}><input name="fy" value={fy.typed} maxLength={7} onChange={(e) => fy.setTyped(e.target.value.trim())} inputMode="numeric" data-testid="dc-fy" /></Field></div>
+    <p className="small" role="status" data-testid="dc-scope">{t('dc.scope', { fy: fy.value })}</p>
+    <MyDeclaration key={fy.value} fy={fy.value} t={t} />
+    <ToVerify fy={fy.value} t={t} />
   </section>);
 }

@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 import { useSession } from '../core/api/index.js';
+import { EmptyState } from '../../platform/feedback/states.jsx';
+import { Link } from '../core/pages/ui.jsx';
 import { guardOf as guard } from '../fin/pageParts.jsx';
 import { file } from './api.js';
 
 // P685–P690: the parts the payroll set-up, run and register pages share.
 //  - what the signed-in person may do (a page offers an action only to who may use it; the server checks again);
 //  - a file made on the server (CSV, PDF): the button says it is working and a failure is said on the page, not in a pop-up;
-//  - the state of a query, where a record that does not exist says so with the way back (only a refusal is No permission).
+//  - the state of a query, where a record that does not exist says so with the way back (only a refusal is No permission);
+//  - P696–P700: a state the server answers 422 (a run not yet approved, an account not linked to an employee) is said as such, not as a fault to retry.
 
 /** The permissions of the signed-in person: `may('pay.run.print')`. */
 export function usePerms() { const s = useSession(); return (p) => Boolean(s.data?.permissions?.includes(p)); }
@@ -29,3 +32,6 @@ export const guardOf = (q, what, permission, missing) => guard(q, what, permissi
 
 /** The server's field messages for `params.slabs`, `components.2.value`, …: shown at the field that holds them (`params`, `components`). */
 export const fold = (error, map) => (error?.fields ? { ...error, fields: Object.fromEntries(Object.entries(error.fields).map(([k, v]) => [map(k), v])) } : error);
+
+/** A query the server answers 422 (a state, not a fault): its message under `title`, with the way back when given (test id `pay-unavailable`). */
+export const unavailableOf = (q, title, back) => (q.error?.status === 422 ? <div data-testid="pay-unavailable"><EmptyState title={title} message={q.error.message} action={back ? <Link className="btn" to={back.to}>{back.label}</Link> : null} /></div> : null);

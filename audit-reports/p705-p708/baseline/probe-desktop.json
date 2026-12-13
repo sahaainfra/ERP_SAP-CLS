@@ -1,0 +1,1080 @@
+{
+ "P705 certificates PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Record client",
+  "controls": [
+   "button:Record client signature#ce-sign-1"
+  ],
+  "small": [
+   "button:Record client signature 167x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Record client",
+  "controls": [
+   "button:Record client signature#ce-sign-1"
+  ],
+  "small": [
+   "button:Record client signature 167x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Record client",
+  "controls": [
+   "button:Record client signature#ce-sign-1"
+  ],
+  "small": [
+   "button:Record client signature 167x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates QCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Record client",
+  "controls": [
+   "button:Record client signature#ce-sign-1"
+  ],
+  "small": [
+   "button:Record client signature 167x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Record client",
+  "controls": [
+   "button:Record client signature#ce-sign-1"
+  ],
+  "small": [
+   "button:Record client signature 167x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates DOC": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning Certificates This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning CertificatesThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning Certificates This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning CertificatesThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P705 certificates SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning Certificates This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning CertificatesThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P705 certificates-sign PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Client signat",
+  "controls": [
+   "button:Issue#ce-sign-save",
+   "button:Cancel"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P705 certificates-sign AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Client signat",
+  "controls": [
+   "button:Issue#ce-sign-save",
+   "button:Cancel"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P705 certificates-sign-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Client signat",
+  "controls": [
+   "button:Issue#ce-sign-save",
+   "button:Cancel"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P705 certificates-sign-future PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Commissioning Certificates Number Certificate System Status Client signature Actions MC/000003 Mechanical Completion PS-01 In approval MC/000002 Mechanical Completion HV-01 Issued Asha Menon · 2026-11-20 MC/000001 Mechanical Completion FW-01 Awaiting client Client signat",
+  "controls": [
+   "button:Issue#ce-sign-save",
+   "button:Cancel"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P706 handovers PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project Scope Status Checklist Effective Liability ends HO/000003 Pump house B handover HOD30RLB Whole project Awaiting client 7 / 10 HO/000002 P",
+  "controls": [
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project Scope Status Checklist Effective Liability ends HO/000003 Pump house B handover HOD30RLB Whole project Awaiting client 7 / 10 HO/000002 P",
+  "controls": [
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project Scope Status Checklist Effective Liability ends HO/000003 Pump house B handover HOD30RLB Whole project Awaiting client 7 / 10 HO/000002 P",
+  "controls": [
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project Scope Status Checklist Effective Liability ends HO/000003 Pump house B handover HOD30RLB Whole project Awaiting client 7 / 10 HO/000002 P",
+  "controls": [
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project Scope Status Checklist Effective Liability ends HO/000003 Pump house B handover HOD30RLB Whole project Awaiting client 7 / 10 HO/000002 P",
+  "controls": [
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Handovers This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to HandoversThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P706 handovers SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Handovers This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to HandoversThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P706 handovers-add PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Project * Choose… HOD30RLA Tower A HOD30RLB Pump house B Title * Scope Whole project Area Defects liability (months) * Save Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project ",
+  "controls": [
+   "button:New handover#ho-add",
+   "button:Save#nh-save",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Project * Choose… HOD30RLA Tower A HOD30RLB Pump house B Title * Scope Whole project Area Defects liability (months) * Save Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project ",
+  "controls": [
+   "button:New handover#ho-add",
+   "button:Save#nh-save",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Project * Choose… HOD30RLA Tower A HOD30RLB Pump house B Title * Scope Whole project Area Defects liability (months) * Save Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project ",
+  "controls": [
+   "button:New handover#ho-add",
+   "button:Save#nh-save",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add-duplicate PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Project * Choose… HOD30RLA Tower A HOD30RLB Pump house B Title * Scope Whole project Area Defects liability (months) * Save Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title Project ",
+  "controls": [
+   "button:New handover#ho-add",
+   "button:Save#nh-save",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [
+   "Something went wrongThe project already has a whole-project handover.Correlation ID: 605b995e-8ff0-41be-8a73-8d6d9245d65b"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add-area PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Project * Choose… HOD30RLA Tower A HOD30RLB Pump house B Title * Scope Whole project Area Area * Defects liability (months) * Save Draft 1 Handovers In approval 0 Handovers Awaiting client 1 Handovers Issued 1 Handovers Handovers Number Title P",
+  "controls": [
+   "button:New handover#ho-add",
+   "button:Save#nh-save",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [
+   "a:HO/000003 75x18",
+   "a:HO/000002 75x18",
+   "a:HO/000001 75x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P707 handover PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Record#hi-edit-1",
+   "button:Record#hi-edit-2",
+   "button:Record#hi-edit-3",
+   "button:Record#hi-edit-4",
+   "button:Record#hi-edit-5",
+   "button:Record#hi-edit-6",
+   "button:Record#hi-edit-7",
+   "button:Record#hi-edit-8",
+   "button:Record#hi-edit-9",
+   "button:Record#hi-edit-10",
+   "button:Add asset#as-add"
+  ],
+  "small": [
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Record#hi-edit-1",
+   "button:Record#hi-edit-2",
+   "button:Record#hi-edit-3",
+   "button:Record#hi-edit-4",
+   "button:Record#hi-edit-5",
+   "button:Record#hi-edit-6",
+   "button:Record#hi-edit-7",
+   "button:Record#hi-edit-8",
+   "button:Record#hi-edit-9",
+   "button:Record#hi-edit-10",
+   "button:Add asset#as-add"
+  ],
+  "small": [
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover-record PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Record#hi-edit-1",
+   "button:Done#hi-done-2",
+   "button:Cancel",
+   "button:Record#hi-edit-3",
+   "button:Record#hi-edit-4",
+   "button:Record#hi-edit-5",
+   "button:Record#hi-edit-6",
+   "button:Record#hi-edit-7",
+   "button:Record#hi-edit-8",
+   "button:Record#hi-edit-9",
+   "button:Record#hi-edit-10",
+   "button:Add asset#as-add"
+  ],
+  "small": [
+   "button:Record 66x28",
+   "button:Done 55x28",
+   "button:Cancel 65x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover-record-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Record#hi-edit-1",
+   "button:Done#hi-done-2",
+   "button:Cancel",
+   "button:Record#hi-edit-3",
+   "button:Record#hi-edit-4",
+   "button:Record#hi-edit-5",
+   "button:Record#hi-edit-6",
+   "button:Record#hi-edit-7",
+   "button:Record#hi-edit-8",
+   "button:Record#hi-edit-9",
+   "button:Record#hi-edit-10",
+   "button:Add asset#as-add"
+  ],
+  "small": [
+   "button:Record 66x28",
+   "button:Done 55x28",
+   "button:Cancel 65x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28"
+  ],
+  "alerts": [
+   "Something went wrongAttach the evidence: a file, an issued document revision or a commissioning certificate.Correlation ID: 7443faed-848e-4b23-bda6-33fa253c3b3d"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover-na-no-note PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Record#hi-edit-1",
+   "button:Record#hi-edit-2",
+   "button:Record#hi-edit-3",
+   "button:Record#hi-edit-4",
+   "button:Record#hi-edit-5",
+   "button:Record#hi-edit-6",
+   "button:Done#hi-done-7",
+   "button:Not applicable#hi-na-7",
+   "button:Cancel",
+   "button:Record#hi-edit-8",
+   "button:Record#hi-edit-9",
+   "button:Record#hi-edit-10",
+   "button:Add asset#as-add"
+  ],
+  "small": [
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Done 55x28",
+   "button:Not applicable 113x28",
+   "button:Cancel 65x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28"
+  ],
+  "alerts": [
+   "Something went wrongSay why the item does not apply (at least 5 characters).Correlation ID: 143e3b23-7f0b-4ca6-a651-aefb8887a1d0"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover-asset-duplicate PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft HOD30RLA · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not done: Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (occupancy, f",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Record#hi-edit-1",
+   "button:Record#hi-edit-2",
+   "button:Record#hi-edit-3",
+   "button:Record#hi-edit-4",
+   "button:Record#hi-edit-5",
+   "button:Record#hi-edit-6",
+   "button:Record#hi-edit-7",
+   "button:Record#hi-edit-8",
+   "button:Record#hi-edit-9",
+   "button:Record#hi-edit-10",
+   "button:Add asset#as-add"
+  ],
+  "small": [
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28",
+   "button:Record 66x28"
+  ],
+  "alerts": [
+   "Something went wrongThe handover already lists DG-01.Correlation ID: 5f1f26e6-3c3c-4fd9-bc42-0a7797941067"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=1",
+  "errors": []
+ },
+ "P707 handover-approved PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000003 Pump house B handover Awaiting client HOD30RLB · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Ready Client signatory * Signed on * Signed copy * Issue Checklist and evidence Items marked * are mandatory. Each is done with its evidence; the d",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Issue#hd-sign"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=3",
+  "errors": []
+ },
+ "P707 handover-approved AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000003 Pump house B handover Awaiting client HOD30RLB · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Ready Checklist and evidence Items marked * are mandatory. Each is done with its evidence; the dossier lists them by section. Section Item Status E",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=3",
+  "errors": []
+ },
+ "P707 handover-sign-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000003 Pump house B handover Awaiting client HOD30RLB · Whole project · Defects liability 12 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Ready Client signatory * Signed on * Signed copy * Issue Checklist and evidence Items marked * are mandatory. Each is done with its evidence; the d",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Issue#hd-sign"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=3",
+  "errors": []
+ },
+ "P707 handover-issued PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "HO/000002 Podium handover Issued HOD30RLA · Podium · Defects liability 24 months Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 7 mandatory checklist item(s) not done: As-built drawings; Operation and maintenance manuals; Warranties and guarantees; Statutory approvals and certificates (",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=2",
+  "errors": []
+ },
+ "P707 handover-none PM": {
+  "state": "timeout",
+  "text": "Handover No handover chosen Open a handover from the list.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover",
+  "errors": []
+ },
+ "P707 handover-missing PM": {
+  "state": "error",
+  "text": "Handover Something went wrong That handover does not exist. Correlation ID: 225736f9-9f84-4b15-bc7b-be666def90bb Try again",
+  "controls": [
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongThat handover does not exist.Correlation ID: 225736f9-9f84-4b15-bc7b-be666def90bbTry again"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=999999",
+  "errors": []
+ },
+ "P708 client-assets PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register What is handed over to the client, for their facility management. Client Asset Register Handover Tag Description Location Make Model Serial number Warranty until HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register What is handed over to the client, for their facility management. Client Asset Register Handover Tag Description Location Make Model Serial number Warranty until HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register What is handed over to the client, for their facility management. Client Asset Register Handover Tag Description Location Make Model Serial number Warranty until HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register What is handed over to the client, for their facility management. Client Asset Register Handover Tag Description Location Make Model Serial number Warranty until HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register What is handed over to the client, for their facility management. Client Asset Register Handover Tag Description Location Make Model Serial number Warranty until HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Client Asset Register This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Client Asset RegisterThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P708 client-assets SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Client Asset Register This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Client Asset RegisterThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P708 client-assets-project PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register What is handed over to the client, for their facility management. Client Asset Register Handover Tag Description Location Make Model Serial number Warranty until HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets?projectId=2",
+  "errors": []
+ }
+}

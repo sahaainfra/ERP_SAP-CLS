@@ -122,7 +122,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/bud/alloc` | Overhead Allocation Rules | bud | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/close/commissioning` | Commissioning | close | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/close/commissioning/system` | Commissioning System | close | Form | PageHeader, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/close/test-packs` | Test Packs | close | Report | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/close/test-packs` | Test Packs | close | Report | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/close/certificates` | Commissioning Certificates | close | Form | PageHeader, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/close/handovers` | Handovers | close | Form | PageHeader, KpiRow, Card | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/close/handover` | Handover | close | Form | PageHeader, Card | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
@@ -571,7 +571,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/payroll/registers` | Labour Registers, Form 16 & Bonus / Gratuity | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/payroll/posting` | Post Payroll & Create Payment | pay | Form | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/payroll/fnf` | Full & Final Settlement | pay | Form | PageHeader, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/payroll/my-payslips` | My Payslips | pay | Report | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/payroll/my-payslips` | My Payslips | pay | Report | PageHeader, KpiRow | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/payroll/declarations` | Tax Declarations | pay | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plan/schedules` | Schedules | plan | List report | PageHeader, ListReport | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/plan/activities` | Activities | plan | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
