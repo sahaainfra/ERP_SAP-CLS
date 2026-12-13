@@ -8,7 +8,8 @@ import { downloadReport } from '../bi/api.js';
 // phone, inline on a desktop, standard §3.5) and the status words → the shared status tones.
 
 export const read = async (path) => (await api.get(path)).data;
-export const post = async (path, body = {}) => (await api.post(path, body, { headers: { 'idempotency-key': globalThis.crypto.randomUUID() } })).data;
+/** A write; `key` keeps one idempotency key across the retries of one draft (a retry after a lost answer is not done twice). */
+export const post = async (path, body = {}, key = null) => (await api.post(path, body, { headers: { 'idempotency-key': key ?? globalThis.crypto.randomUUID() } })).data;
 export const qs = (o) => { const p = new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v != null)); const s = p.toString(); return s ? `?${s}` : ''; };
 export const download = (path, params, name) => downloadReport(`/api/v1${path}${qs(params)}`, name);
 /** Change the page's parameters in the address (so a filter survives a refresh and can be shared). */
@@ -47,11 +48,40 @@ export function ParamPanel({ label, count = 0, done, children, testid }) {
   </>;
 }
 
-/** Pill tabs (standard M-06) bound to a URL parameter. */
-export function PillTabs({ label, tabs, value, onChange, testid }) {
-  return <div role="tablist" aria-label={label} className="tabs" data-testid={testid}>
-    {tabs.map(([k, text]) => <button key={k} type="button" role="tab" aria-selected={value === k} data-tab={k} className={`btn${value === k ? ' btn-primary' : ''}`} onClick={() => onChange(k)}>{text}</button>)}
+/** Pill tabs (standard M-06) bound to a URL parameter. With a `prefix`, each tab names the panel `${prefix}-panel` it controls, only the
+ * chosen tab is in the tab order and the arrow, Home and End keys move between the tabs (the pages give the panel that id). */
+export function PillTabs({ label, tabs, value, onChange, testid, prefix }) {
+  const keys = tabs.map(([k]) => k);
+  const move = (e) => {
+    const i = keys.indexOf(value); const next = e.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : e.key === 'ArrowLeft' ? keys[(i - 1 + keys.length) % keys.length] : e.key === 'Home' ? keys[0] : e.key === 'End' ? keys.at(-1) : null;
+    if (!next || !prefix) return; e.preventDefault(); onChange(next); requestAnimationFrame(() => document.getElementById(`${prefix}-tab-${next}`)?.focus());
+  };
+  return <div role="tablist" aria-label={label} className="tabs" data-testid={testid} onKeyDown={move}>
+    {tabs.map(([k, text]) => <button key={k} type="button" role="tab" aria-selected={value === k} data-tab={k} className={`btn${value === k ? ' btn-primary' : ''}`} onClick={() => onChange(k)}
+      {...(prefix ? { id: `${prefix}-tab-${k}`, 'aria-controls': `${prefix}-panel`, tabIndex: value === k ? 0 : -1 } : {})}>{text}</button>)}
   </div>;
+}
+
+/** The search of a list: sent with its button or Enter, at least 2 characters (said under the field, never silently ignored), with Clear. */
+export function SearchField({ id, label, value, onSearch, t, testid, hint }) {
+  const [text, setText] = useState(value ?? '');
+  const [error, setError] = useState(null);
+  useEffect(() => { setText(value ?? ''); setError(null); }, [value]);
+  const submit = (e) => {
+    e.preventDefault(); const v = text.trim();
+    if (v && v.length < 2) { setError(t('v.search')); document.getElementById(id)?.focus(); return; }
+    setError(null); onSearch(v);
+  };
+  const described = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
+  return <form role="search" className="tst-search" onSubmit={submit} noValidate data-testid={testid} aria-label={label}>
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} name={id} type="search" inputMode="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={80} aria-invalid={error ? 'true' : undefined} aria-describedby={described} />
+      {hint && <p id={`${id}-hint`} className="muted small">{hint}</p>}
+      {error && <p id={`${id}-error`} className="field-error" role="alert">{error}</p>}
+    </div>
+    <div className="actions-row"><button type="submit" className="btn">{t('search')}</button>{value ? <button type="button" className="btn" onClick={() => { setText(''); setError(null); onSearch(''); }}>{t('clearSearch')}</button> : null}</div>
+  </form>;
 }
 
 /** Previous / next of a server page. */
@@ -60,7 +90,7 @@ export function Pager({ page, pageSize, total, onPage, t, testid }) {
   if (pages <= 1) return null;
   return <nav className="actions-row" aria-label={t('pager')} data-testid={testid}>
     <button type="button" className="btn" disabled={page <= 1} onClick={() => onPage(page - 1)}>{t('prev')}</button>
-    <span className="muted">{t('pageOf', { page, pages })}</span>
+    <span className="muted" role="status">{t('pageOf', { page, pages })}</span>
     <button type="button" className="btn" disabled={page >= pages} onClick={() => onPage(page + 1)}>{t('next')}</button>
   </nav>;
 }

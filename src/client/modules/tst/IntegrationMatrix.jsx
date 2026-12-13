@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { useFormat, useT } from '../../platform/i18n/index.js';
 import { Field, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
-import { COLOUR, Pager, ParamPanel, PillTabs, TONE, download, go, post, qs, read } from './common.jsx';
+import { ExportOutcome, Missing, useExport } from '../ai/aiParts.jsx';
+import { COLOUR, Pager, ParamPanel, PillTabs, SearchField, TONE, download, go, post, qs, read } from './common.jsx';
 
 // Part 30.01: Integration Matrix & Test Results (technical console, analytical report §3.5). Chart first, the key figures, the parameters
 // (a bottom sheet on a phone), then the threads and their hand-offs, the matrix of producers, events, consumers and tests, the re-keying audit
@@ -27,40 +28,47 @@ export function IntegrationMatrix() {
   const q = useQuery({ queryKey: ['tst', 'integration', params], queryFn: () => read(`/tst/integration${qs(params)}`), retry: false, placeholderData: (p) => p });
   const [runId, setRunId] = useState(null);
   const [probeId, setProbeId] = useState(null);
-  const [text, setText] = useState(params.q);
+  const [last, setLast] = useState(null);
   const start = useMutation({ mutationFn: () => post('/tst/integration/runs'), onSuccess: (r) => setRunId(r.id) });
   const probe = useMutation({ mutationFn: () => post('/tst/integration/probes'), onSuccess: (r) => setProbeId(r.id) });
   const running = useQuery({ queryKey: ['tst', 'run', runId], queryFn: () => read(`/tst/integration/runs/${runId}`), enabled: Boolean(runId), refetchInterval: (x) => (['DONE', 'FAILED'].includes(x.state.data?.status) ? false : 1500) });
   const probing = useQuery({ queryKey: ['tst', 'probe', probeId], queryFn: () => read(`/tst/integration/probes/${probeId}`), enabled: Boolean(probeId), refetchInterval: (x) => (x.state.data?.status === 'SENT' ? 500 : false) });
   const runDone = ['DONE', 'FAILED'].includes(running.data?.status);
   const probeDone = probing.data && probing.data.status !== 'SENT';
-  useEffect(() => { if (runDone) { cache.invalidateQueries({ queryKey: ['tst', 'integration'] }); setRunId(null); } }, [runDone, cache]);
+  useEffect(() => { if (runDone) { setLast(running.data); cache.invalidateQueries({ queryKey: ['tst', 'integration'] }); setRunId(null); } }, [runDone, running.data, cache]);
   useEffect(() => { if (probeDone) cache.invalidateQueries({ queryKey: ['tst', 'integration'] }); }, [probeDone, cache]);
-  const [format, setFormat] = useState('xlsx');
-  const exp = useMutation({ mutationFn: (f) => download('/tst/integration/export', { run: params.run, status: params.status, module: params.module, format: f }, `integration-matrix.${f}`) });
+  const x = useExport();
+  const set = (patch) => go(BASE, patch);
 
   if (q.error?.status === 403) return <NoPermission what={t('im.noPermission')} permission="tst.integration.view" />;
   if (q.isPending) return <section><PageHeader title={t('im.title')} /><Skeleton label={t('im.title')} rows={8} /></section>;
+  if (q.error?.status === 404 && params.run) return <section className="tst-cls" data-testid="tst-integration"><PageHeader title={t('im.title')} /><Missing title={t('im.m.run')} body={t('im.m.runBody')} back={t('im.m.latest')} onBack={() => set({ run: '' })} /></section>;
   if (q.error) return <section><PageHeader title={t('im.title')} /><ErrorState error={q.error} onRetry={q.refetch} /></section>;
   const d = q.data; const T = d.totals;
   const n = (v) => (v == null ? '—' : number(String(v), { decimals: 0 }));
-  const set = (patch) => go(BASE, patch);
   const chart = { categories: d.byModule.map((m) => m.module), series: [
     { name: t('st.PASS'), colour: COLOUR.PASS, values: d.byModule.map((m) => m.pass), drill: d.byModule.map((m) => `${BASE}?tab=matrix&module=${m.module}&status=PASS`) },
     { name: t('st.FAIL'), colour: COLOUR.FAIL, values: d.byModule.map((m) => m.fail), drill: d.byModule.map((m) => `${BASE}?tab=matrix&module=${m.module}&status=FAIL`) },
     { name: t('im.notExercised'), colour: COLOUR.OTHER, values: d.byModule.map((m) => m.other), drill: d.byModule.map((m) => `${BASE}?tab=matrix&module=${m.module}&status=NOT_EXERCISED`) },
   ] };
   const latencyOk = T.probeP95Ms == null || T.probeP95Ms <= T.targetMs;
-  const menu = d.can.export ? ['xlsx', 'csv', 'pdf'].map((f) => ({ label: t('exportAs', { f: f.toUpperCase() }), testid: `im-export-${f}`, onClick: () => { setFormat(f); exp.mutate(f); } })) : [];
+  const filters = [params.status && t(`st.${params.status}`), params.module, params.q && `"${params.q}"`].filter(Boolean);
+  const exportScope = [params.run ? (d.run.runNo ?? '') : t('im.x.latest'), params.status && t(`st.${params.status}`), params.module].filter(Boolean).join(' · ');
+  const menu = d.can.export ? ['xlsx', 'csv', 'pdf'].map((f) => ({ label: t('exportAs', { f: f.toUpperCase() }), testid: `im-export-${f}`, disabled: x.busy,
+    onClick: () => x.get(() => download('/tst/integration/export', { run: params.run, status: params.status, module: params.module, format: f }, `integration-matrix.${f}`), t('im.x.saved', { f: f.toUpperCase(), scope: exportScope })) })) : [];
+  const noData = T.threads > 0 && T.threadsNoData === T.threads;
   const busy = Boolean(runId) || start.isPending;
-  return <section aria-labelledby="im-h" data-testid="tst-integration" data-result={d.run.status}>
+  return <section aria-labelledby="im-h" className="tst-cls" data-testid="tst-integration" data-result={d.run.status}>
     <PageHeader id="im-h" title={t('im.title')} status={<StatusBadge status={TONE[d.run.status]} label={t(`st.${d.run.status}`)} variant="solid" />}
       subtitle={d.run.live ? t('im.live', { at: dateTime(d.run.computedAt) }) : t('im.runOf', { run: d.run.runNo, at: dateTime(d.run.computedAt) })}
       actions={<>{d.can.run && <button type="button" className="btn btn-primary" onClick={() => start.mutate()} disabled={busy} data-testid="im-run">{busy ? t('running') : t('im.run')}</button>}
         {d.can.run && <button type="button" className="btn" onClick={() => probe.mutate()} disabled={probe.isPending || (probeId && !probeDone)} data-testid="im-probe">{t('im.probe')}</button>}</>}
       menu={menu} />
-    {(start.error || probe.error || exp.error) && <ErrorState error={start.error ?? probe.error ?? exp.error} />}
-    {exp.isPending && <p className="muted" role="status">{t('exporting', { f: format.toUpperCase() })}</p>}
+    <p className="muted small" data-testid="im-asof">{t('im.scope', { at: dateTime(d.run.computedAt), threads: n(T.threads), edges: n(T.edges), events: n(T.eventTypes) })}</p>
+    <RunNote t={t} start={start} running={runId ? running.data : null} last={last} probeError={probe.error} onRun={d.can.run ? () => start.mutate() : null} />
+    {x.busy && <p className="muted small" role="status" data-testid="im-exporting">{t('im.x.saving')}</p>}
+    <ExportOutcome x={x} testid="im-export-outcome" />
+    {noData && <p className="mdm-banner" data-testid="im-nodata">{t('im.noData')}</p>}
     {probing.data && <p className="mdm-banner" role="status" data-testid="im-probe-result" data-status={probing.data.status}>{probing.data.status === 'SENT' ? t('im.probeWaiting') : t('im.probeDone', { no: probing.data.probeNo, ms: n(probing.data.realtimeMs), target: n(probing.data.targetMs), result: t(`st.${probing.data.status}`) })}</p>}
     <Card title={t('im.byModule')} testid="im-chart"><Chart type="stacked" data={chart} title={t('im.byModule')} onDrill={(to) => navigateTo(to)} exportName="integration-by-module" /></Card>
     <KpiRow testid="im-tiles" label={t('im.title')}>
@@ -71,21 +79,38 @@ export function IntegrationMatrix() {
       <KpiTile testid="im-latency" label={t('im.latency')} kind="time" value={T.probeP95Ms == null ? t('im.noProbe') : n(T.probeP95Ms)} unit={T.probeP95Ms == null ? undefined : 'ms'} tone={latencyOk ? 'success' : 'error'} to={`${BASE}?tab=latency`}>{t('im.target', { ms: n(T.targetMs) })}</KpiTile>
       <KpiTile label={t('im.catalogue')} kind="count" value={`${n(T.eventTypes)} · ${n(T.consumers)}`} to={`${BASE}?tab=matrix`}>{t('im.catalogueNote')}</KpiTile>
     </KpiRow>
-    <PillTabs label={t('im.title')} testid="im-tabs" value={tab} onChange={(k) => set({ tab: k === 'threads' ? '' : k })} tabs={[['threads', t('im.tab.threads')], ['matrix', t('im.tab.matrix')], ['rekeying', t('im.tab.rekeying')], ['latency', t('im.tab.latency')]]} />
+    <PillTabs label={t('im.title')} testid="im-tabs" prefix="im" value={tab} onChange={(k) => set({ tab: k === 'threads' ? '' : k })} tabs={[['threads', t('im.tab.threads')], ['matrix', t('im.tab.matrix')], ['rekeying', t('im.tab.rekeying')], ['latency', t('im.tab.latency')]]} />
+    <div role="tabpanel" id="im-panel" aria-labelledby={`im-tab-${tab}`} data-testid="im-panel">
     {tab === 'threads' && <Threads d={d} t={t} n={n} />}
     {tab === 'matrix' && <>
       <ParamPanel label={t('params')} done={t('done')} count={[params.status, params.module, params.q].filter(Boolean).length} testid="im-params">
         <Field name="im-status" label={t('status')}><select value={params.status} onChange={(e) => set({ status: e.target.value, tab: 'matrix' })} data-testid="im-f-status"><option value="">{t('all')}</option>{['PASS', 'FAIL', 'PENDING', 'NOT_EXERCISED'].map((s) => <option key={s} value={s}>{t(`st.${s}`)}</option>)}</select></Field>
         <Field name="im-module" label={t('module')}><select value={params.module} onChange={(e) => set({ module: e.target.value, tab: 'matrix' })} data-testid="im-f-module"><option value="">{t('all')}</option>{d.modules.map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
-        <Field name="im-q" label={t('im.searchEvent')}><input type="search" inputMode="search" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') set({ q: text.trim().length >= 2 ? text.trim() : '', tab: 'matrix' }); }} data-testid="im-f-q" /></Field>
+        <SearchField id="im-q" label={t('im.searchEvent')} value={params.q} onSearch={(v) => set({ q: v, tab: 'matrix' })} t={t} testid="im-search" />
       </ParamPanel>
+      <div className="actions-row" data-testid="im-filter-summary"><p className="muted small" role="status">{t('im.showing', { total: n(d.matrix.total), filters: filters.length ? ` · ${filters.join(' · ')}` : '' })}</p>
+        {filters.length > 0 && <button type="button" className="btn" onClick={() => set({ status: '', module: '', q: '', tab: 'matrix' })} data-testid="im-clear">{t('clear')}</button>}</div>
+      {d.can.export && <p className="muted small" data-testid="im-export-scope">{t('im.x.scope')}</p>}
       <Matrix d={d} t={t} n={n} page={Number(params.page) || 1} />
       {d.dangling.length > 0 && <Card title={t('im.dangling', { n: d.dangling.length })} subtitle={t('im.danglingNote')} testid="im-dangling">
         <ul className="lp-list">{d.dangling.map((x) => <li key={`${x.consumer}|${x.pattern}`}><code>{x.consumer}</code> ← <code>{x.pattern}</code></li>)}</ul></Card>}
     </>}
     {tab === 'rekeying' && <Rekeying d={d} t={t} n={n} />}
     {tab === 'latency' && <Latency d={d} t={t} n={n} dateTime={dateTime} />}
+    </div>
   </section>;
+}
+
+/** What a check that was started is doing: running, finished (with its result), failed (with why, and Run again), or refused. */
+function RunNote({ t, start, running, last, probeError, onRun }) {
+  const why = (e) => e?.message ?? String(e);
+  return <>
+    {start.error && <p className="field-error" role="alert" data-testid="im-run-note">{start.error.status === 409 ? t('im.n.busy') : t('im.n.startFailed', { why: why(start.error) })}</p>}
+    {!start.error && running && <p className="muted small" role="status" data-testid="im-run-note">{t('im.n.running', { run: running.runNo ?? '' })}</p>}
+    {!start.error && !running && last?.status === 'DONE' && <p className="muted small" role="status" data-testid="im-run-note">{t('im.n.done', { run: last.runNo, result: t(`st.${last.result}`) })}</p>}
+    {!start.error && !running && last?.status === 'FAILED' && <div role="alert" className="field-error" data-testid="im-run-note"><p>{t('im.n.failed', { run: last.runNo, why: last.error ?? '' })}</p>{onRun && <button type="button" className="btn" onClick={onRun}>{t('im.n.again')}</button>}</div>}
+    {probeError && <p className="field-error" role="alert" data-testid="im-probe-error">{probeError.status === 409 ? t('im.n.probeBusy') : t('im.n.probeFailed', { why: why(probeError) })}</p>}
+  </>;
 }
 
 function Threads({ d, t, n }) {
