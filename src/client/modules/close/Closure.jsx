@@ -9,7 +9,11 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { browserTransport, uploadFile } from '../../platform/files/upload.js';
 import { useFormat, useT } from '../../platform/i18n/index.js';
 import { downloadReport } from '../bi/api.js';
-import { Field, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { useSession } from '../core/api/index.js';
+import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
+import { FormErrors, check } from '../fin/masterParts.jsx';
+import { summary } from '../fin/pageParts.jsx';
+import { atField, holds, useAct } from './parts.jsx';
 import { useSearch } from '../eng/common.js';
 import { post, qs, read } from './common.js';
 
@@ -27,35 +31,65 @@ function Guard({ q, title, permission, children }) {
   return children(q.data);
 }
 
+const OPEN_CLS = ['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED'];
+/** A wide table in a region of its own: named, and reachable by the keyboard to scroll it on a narrow screen. */
+const Scroll = ({ label, children }) => <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>{children}</div>;
+
+// P712: the closeouts. A closeout is started only by who may (cls.manage: the projects the options offer), from a form that checks the project and
+// says, at the project, that it already has a closeout (the server's 409, or found in the list before sending); who may not start one is told
+// who does. The list states its scope, the export is offered only with cls.export and states its own (every closeout the reader can see), shows
+// that it runs and says a failure on the page. The amounts are in rupees and the margin in per cent, as their headings say.
 export function Closures() {
-  const t = useT('close'); usePageTitle(t('cl.title'));
+  const t = useT('close'); const tf = useT('fin'); usePageTitle(t('cl.title'));
   const { number } = useFormat();
+  const session = useSession(); const canExport = holds(session, 'cls.export');
   const q = useQuery({ queryKey: ['close', 'cls', 'list'], queryFn: () => read('/closures'), retry: false });
   const opts = useQuery({ queryKey: ['close', 'cls', 'options'], queryFn: () => read('/closures/options'), retry: false });
   const [projectId, setProjectId] = useState('');
-  const start = useMutation({ mutationFn: () => post('/closures', { projectId: Number(projectId) }), onSuccess: (c) => navigateTo(`/close/closure?id=${c.id}`) });
-  const exp = useMutation({ mutationFn: () => downloadReport('/api/v1/close/closures/export', 'closeouts.csv') });
+  const start = useAct(); const exp = useAct(); const [exported, setExported] = useState(null);
   const rs = (v) => (v == null ? '—' : number(String(v), { decimals: 0 }));
-  return <Guard q={q} title={t('cl.title')} permission="cls.view">{(rows) => <section aria-labelledby="cl-h" data-testid="close-closures">
-    <PageHeader id="cl-h" title={t('cl.title')} subtitle={t('cl.subtitle')} menu={[{ label: t('ca.export'), testid: 'cl-export', onClick: () => exp.mutate() }]} />
-    {(start.error || exp.error) && <ErrorState error={start.error ?? exp.error} />}
-    {(opts.data?.projects ?? []).length > 0 && <form className="actions-row" onSubmit={(e) => { e.preventDefault(); start.mutate(); }} data-testid="cl-start-form">
-      <Field name="cl-project" label={t('f.project')}><select id="cl-project" required value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="cl-project"><option value="">{t('f.choose')}</option>{opts.data.projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-      <button type="submit" className="btn btn-primary" disabled={start.isPending} data-testid="cl-start">{t('cl.start')}</button>
-    </form>}
-    <KpiRow testid="cl-tiles" label={t('cl.title')}>
-      {['DRAFT', 'SUBMITTED', 'APPROVED'].map((s) => <KpiTile key={s} testid={`cl-k-${s}`} label={t(`cl.st.${s}`)} kind="count" value={String(rows.filter((c) => c.status === s).length)}>{t('cl.kCloseouts')}</KpiTile>)}
-    </KpiRow>
-    <Card title={t('cl.title')} testid="cl-list">
-      {!rows.length ? <EmptyState compact title={t('cl.none')} message={t('cl.noneBody')} /> : <div className="table-scroll"><table className="data-table" data-testid="cl-table">
-        <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.project')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('cl.f.finalAccount')}</th><th scope="col">{t('cl.f.margin')}</th><th scope="col">{t('cl.f.ready')}</th></tr></thead>
-        <tbody>{rows.map((c) => <tr key={c.id} data-testid="cl-row" data-status={c.status}>
-          <td><a href={`/close/closure?id=${c.id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/close/closure?id=${c.id}`); }}>{c.docNo}</a></td><td>{c.project?.code} {c.project?.name}</td><td><Badge t={t} status={c.status} /></td>
-          <td>{rs(c.finalAccount)}</td><td>{c.marginPct == null ? '—' : `${c.marginPct} %`}</td><td>{c.readiness.ready ? t('sys.ready') : t('cl.openItems', { n: c.readiness.blockers.length })}</td>
-        </tr>)}</tbody>
-      </table></div>}
-    </Card>
-  </section>}</Guard>;
+  const projects = opts.data?.projects ?? [];
+  return <Guard q={q} title={t('cl.title')} permission="cls.view">{(rows) => {
+    const existing = (pid) => rows.find((c) => String(c.projectId) === String(pid) && OPEN_CLS.includes(c.status));
+    const begin = async (e) => {
+      e.preventDefault();
+      const has = existing(projectId);
+      if (!check(start.setError, { projectId: (!projectId && t('v.project')) || (has && t('cl.v.exists', { doc: has.docNo })) }, summary(tf))) return;
+      const c = await start.go(() => post('/closures', { projectId: Number(projectId) }));
+      if (c) { navigateTo(`/close/closure?id=${c.id}`); return; }
+      // the server's 409 has no field: it is about the project
+      start.setError((er) => atField(er, 409, 'projectId'));
+    };
+    const exportCsv = async () => {
+      setExported(null);
+      const done = await exp.go(async () => { await downloadReport('/api/v1/close/closures/export', 'closeouts.csv'); return true; });
+      if (done) setExported(rows.length);
+    };
+    return <section className="fin-page fin-masters close-tnc close-cl" aria-labelledby="cl-h" data-testid="close-closures">
+      <PageHeader id="cl-h" title={t('cl.title')} subtitle={t('cl.subtitle')} actions={canExport ? <button type="button" className="btn" disabled={exp.busy || !rows.length} aria-busy={exp.busy || undefined} aria-describedby="cl-export-scope" onClick={exportCsv} data-testid="cl-export">{exp.busy ? t('ca.exporting') : t('ca.export')}</button> : null} />
+      {canExport && <p className="muted small" id="cl-export-scope" data-testid="cl-export-scope">{t('cl.exportScope', { n: rows.length })}</p>}
+      <FormErrors error={exp.error} labels={{}} testid="cl-export-errors" />
+      {exported != null && <p role="status" data-testid="cl-exported">{t('cl.exported', { n: exported })}</p>}
+      {projects.length > 0 ? <Card title={t('cl.start')} testid="cl-start-card"><form className="form-grid" onSubmit={begin} noValidate aria-label={t('cl.start')} data-testid="cl-start-form">
+        <FormErrors error={start.error} labels={{ projectId: t('f.project') }} testid="cl-start-errors" />
+        <Field name="projectId" label={t('f.project')} error={start.error} hint={t('cl.u.project')}><select id="cl-project" name="projectId" value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="cl-project"><option value="">{t('f.choose')}</option>{projects.map((p) => { const has = existing(p.id); return <option key={p.id} value={p.id}>{p.code} {p.name}{has ? ` · ${t('cl.hasOne', { doc: has.docNo })}` : ''}</option>; })}</select></Field>
+        <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={start.busy} aria-busy={start.busy || undefined} data-testid="cl-start">{start.busy ? t('cl.starting') : t('cl.start')}</button></div>
+      </form></Card> : opts.isSuccess && <p className="muted" role="note" data-testid="cl-who-starts">{t('cl.whoStarts')}</p>}
+      <p className="muted" data-testid="cl-scope">{t('cl.scope', { n: rows.length })}</p>
+      <KpiRow testid="cl-tiles" label={t('cl.kLabel')}>
+        {['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED'].map((s) => <KpiTile key={s} testid={`cl-k-${s}`} label={t(`cl.st.${s}`)} kind="count" value={String(rows.filter((c) => c.status === s).length)}>{t('cl.kCloseouts')}</KpiTile>)}
+      </KpiRow>
+      {!rows.length ? <EmptyState title={t('cl.none')} message={projects.length ? t('cl.noneBody') : t('cl.noneRead')} />
+        : <Card title={t('cl.title')} testid="cl-list"><Scroll label={t('cl.title')}><table className="data-table" data-testid="cl-table">
+          <caption className="sr-only">{t('cl.title')}</caption>
+          <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.project')}</th><th scope="col">{t('f.status')}</th><th scope="col" className="num">{t('cl.f.finalAccount')}</th><th scope="col" className="num">{t('cl.f.marginPct')}</th><th scope="col">{t('cl.f.ready')}</th></tr></thead>
+          <tbody>{rows.map((c) => <tr key={c.id} data-testid="cl-row" data-status={c.status}>
+            <td><Link to={`/close/closure?id=${c.id}`}>{c.docNo}</Link></td><td>{c.project?.code} {c.project?.name}</td><td><Badge t={t} status={c.status} /></td>
+            <td className="num">{rs(c.finalAccount)}</td><td className="num">{c.marginPct == null ? '—' : `${c.marginPct} %`}</td><td>{c.readiness.ready ? t('sys.ready') : t('cl.openItems', { n: c.readiness.blockers.length })}</td>
+          </tr>)}</tbody>
+        </table></Scroll></Card>}
+    </section>;
+  }}</Guard>;
 }
 
 export function Closure() {

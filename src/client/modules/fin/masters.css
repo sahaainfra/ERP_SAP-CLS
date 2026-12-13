@@ -128,3 +128,6 @@
   .fin-masters.close-ca .ca-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; height: auto; max-height: 90dvh; inset: auto 0 0; margin: 0; border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0; }
   .fin-masters.close-ca .ca-filter-sheet .filters { display: grid; gap: var(--erp-space-3); }
 }
+/* P709–P712: the defects liability and closeout tables; a complaint opened from a notification (?id=) is marked by its border, and aria-current */
+.fin-masters.close-dl .dc-current > td { box-shadow: inset 0 calc(-1 * var(--erp-space-1)) 0 var(--erp-color-border-focus); }
+.fin-masters.close-dl .data-table tfoot :is(th, td) { font-weight: 700; }
