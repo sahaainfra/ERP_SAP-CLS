@@ -7,7 +7,7 @@ Three routes (parts 29.07–29.08), one reviewed diff:
 
 The three pages use the shared `admin/adminParts.jsx` (from P737–P740). The support desk reuses the help page's ticket view (`TicketView`), so the two pages show a ticket the same way. The 44 px layout of `masters.css` now also covers `.adm-arc`, `.adm-hd` and `.adm-sd`.
 
-The baseline is `5598ad06` (main after P741–P743, PR #164). The implementation, spec, unit test and this report are commit `COMMIT_SHA`; that SHA was filled in by the commit after it. No server code changed, and no role gains or loses access.
+The baseline is `5598ad06` (main after P741–P743, PR #164). The implementation, spec, unit test and this report are commit `6435a8a6`; that SHA was filled in by the commit after it. No server code changed, and no role gains or loses access.
 
 ## The fixture
 
