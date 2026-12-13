@@ -1,0 +1,1691 @@
+{
+ "P753 a11y ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field,",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field,",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field, language, offlin",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y PD": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y DIR": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y CFO": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y HRMGR": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y PM": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y SE": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P753 a11y X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Accessibility & Device Validation This needs the tst.a11y.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Accessibility & Device ValidationThis needs the tst.a11y.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 0
+  },
+  "errors": []
+ },
+ "P753 a11y-search ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field,",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Clear the search",
+   "button:Parameters#ax-params-open",
+   "button:Clear the parameters#ax-clear",
+   "link:/site/dprs"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "1 result(s) · Open or fixed · \"dprs\""
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation?q=dprs",
+  "errors": []
+ },
+ "P753 a11y-short ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field,",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [
+   "Type at least 2 characters to search."
+  ],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": "input",
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "errors": []
+ },
+ "P753 a11y-filter AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field, language, offlin",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters (2)#ax-params-open",
+   "button:Clear the parameters#ax-clear"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 result(s) · Screen reader · 1920 px · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation?kind=SCREEN_READER&width=1920",
+  "errors": []
+ },
+ "P753 a11y-panel ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field,",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Close#ax-panel-close",
+   "button:Mark fixed#ax-fix",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation?result=14",
+  "errors": []
+ },
+ "P753 a11y-panel-fixed AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field, language, offlin",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Close#ax-panel-close",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation?result=15",
+  "errors": []
+ },
+ "P753 a11y-missing ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 1,
+  "empty": 1,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Pages with findings by width 0 1 2 3 360 px 768 px 1280 px 1920 px Serious or critical Moderate or minor only Scroll sideways View as table CSV PNG Business pages with serious findings 1 Must be zero to sign off (BR-01) › Pages swept 4 at 2 widths › Devices passing 1 / 2 2 of 10 devices run; field,",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Back to every issue",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation?result=99999999",
+  "errors": []
+ },
+ "P753 a11y-record ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Accessibility & Device Validation 1 business pages with serious findings Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · 4 page(s) swept at 2 width(s) · latest run A11Y-000007 (Screen reader) by dqme8pu-itadm, 13-Dec-2026 23:57 Record a session Check Screen reader Device journey Screen reader NVDA JAWS VoiceOver TalkBack Narrator Journey * What was done, for example: Record a DPR offline and sync Language English Hindi Telugu Result Pass Fail What happened Optional for a pass. Save Cancel Pages with findings by width 0 1 ",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "button:Save#mf-save",
+   "button:Cancel",
+   "button:CSV",
+   "button:PNG",
+   "link:Business pages with serious findings1Must be zero ",
+   "link:Pages swept4at 2 widths›",
+   "link:Devices passing1 / 22 of 10 devices run; field, la",
+   "link:Open issues41 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open",
+   "link:/site/dprs",
+   "link:/admin/security-findings",
+   "link:/inv/scrap",
+   "link:DQME8PU Telugu DPR form",
+   "link:DQME8PU Approve a purchase order"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 result(s) · Open or fixed"
+  ],
+  "focused": "button#ax-record",
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "errors": []
+ },
+ "P753 a11y-empty ITADM@e": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 4,
+  "text": "Accessibility & Device Validation Not swept yet Record a session WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · nothing swept or recorded yet No sweep recorded Run e2e/tst-a11y-sweep.spec.js at each width; it posts its results here. Business pages with serious findings Not tested No axe sweep is recorded: no finding is known yet, which is not the same as none. › Pages swept Not tested at 0 widths › Devices passing Not run 0 of 10 devices run; field, language, offline, approvals, keyboard and screen-reader journeys › Open issues 0 0 fixed",
+  "controls": [
+   "button:Record a session#ax-record",
+   "button:More actions#ph-more",
+   "link:Business pages with serious findingsNot testedNo a",
+   "link:Pages sweptNot testedat 0 widths›",
+   "link:Devices passingNot run0 of 10 devices run; field, ",
+   "link:Open issues00 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "errors": []
+ },
+ "P753 a11y-empty AUD@e": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 4,
+  "text": "Accessibility & Device Validation Not swept yet WCAG 2.1 AA on every page, every width and the device matrix; issues fixed and re-tested This company · nothing swept or recorded yet No sweep recorded IT runs the sweep at each width and posts its results here. Until then nothing is known: this is not a pass. Business pages with serious findings Not tested No axe sweep is recorded: no finding is known yet, which is not the same as none. › Pages swept Not tested at 0 widths › Devices passing Not run 0 of 10 devices run; field, language, offline, approvals, keyboard and screen-reader journeys › Op",
+  "controls": [
+   "button:More actions#ph-more",
+   "link:Business pages with serious findingsNot testedNo a",
+   "link:Pages sweptNot testedat 0 widths›",
+   "link:Devices passingNot run0 of 10 devices run; field, ",
+   "link:Open issues00 fixed, 0 re-tested›",
+   "button:Search",
+   "button:Parameters#ax-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 result(s) · Open or fixed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/accessibility-validation",
+  "errors": []
+ },
+ "P754 ops ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Sync runbooks Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-down",
+  "controls": [
+   "button:Sync runbooks#op-sync",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Parameters#op-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 deployment(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-downtime rehearsal",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Parameters#op-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 deployment(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-downtime rehearsal",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Parameters#op-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 deployment(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops PD": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops DIR": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops CFO": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops HRMGR": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops PM": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops SE": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P754 ops X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Operations Runbooks & Environments This needs the ops.runbook.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Operations Runbooks & EnvironmentsThis needs the ops.runbook.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 0
+  },
+  "errors": []
+ },
+ "P754 ops-filter ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Operations Runbooks & Environments Environments in parity Sync runbooks Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-down",
+  "controls": [
+   "button:Sync runbooks#op-sync",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Parameters (2)#op-params-open",
+   "button:Clear the parameters#op-clear"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 deployment(s) · Production · Failed"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks?environment=production&status=FAILED",
+  "errors": []
+ },
+ "P754 ops-runbooks SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-downtime rehearsal",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Runbook: renew the TLS certificate#op-open-certificate-renewal",
+   "button:Runbook: the dead-letter drill (background jobs an#op-open-dead-letter-drill",
+   "button:Runbook: deploy a release (blue-green, zero downti#op-open-deploy",
+   "button:Approve Runbook: deploy a release (blue-green, zer#op-approve-deploy",
+   "button:Runbook: e-mail that arrives (SPF, DKIM, DMARC) an#op-open-email-deliverability",
+   "button:Environments#op-open-environments",
+   "button:Runbook: certifying e-invoice and e-way bill with #op-open-gsp-sandbox-certification",
+   "button:Runbook: respond to an incident#op-open-incident-response",
+   "button:Runbook: object storage (S3-compatible bucket) and#op-open-object-storage",
+   "button:Runbook: support payroll day#op-open-payroll-day-support",
+   "button:Runbook: support the month-end close#op-open-period-end-support",
+   "button:Runbook: SQLite → PostgreSQL cut-over (PACK-55, AD#op-open-postgres-cutover",
+   "button:Runbook: provision a hosted environment (PACK-58, #op-open-provision-hosting",
+   "button:Runbook: restore the database#op-open-restore",
+   "button:Runbook: roll back a release#op-open-rollback",
+   "button:Runbook: rotate secrets#op-open-rotate-secrets",
+   "button:Runbook: scale the service#op-open-scale",
+   "button:Support model and operational SLAs#op-open-support-model"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks?tab=runbooks",
+  "errors": []
+ },
+ "P754 ops-runbooks ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Sync runbooks Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-down",
+  "controls": [
+   "button:Sync runbooks#op-sync",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Runbook: renew the TLS certificate#op-open-certificate-renewal",
+   "button:Submit Runbook: renew the TLS certificate for appr#op-submit-certificate-renewal",
+   "button:Runbook: the dead-letter drill (background jobs an#op-open-dead-letter-drill",
+   "button:Submit Runbook: the dead-letter drill (background #op-submit-dead-letter-drill",
+   "button:Runbook: deploy a release (blue-green, zero downti#op-open-deploy",
+   "button:Runbook: e-mail that arrives (SPF, DKIM, DMARC) an#op-open-email-deliverability",
+   "button:Submit Runbook: e-mail that arrives (SPF, DKIM, DM#op-submit-email-deliverability",
+   "button:Environments#op-open-environments",
+   "button:Submit Environments for approval#op-submit-environments",
+   "button:Runbook: certifying e-invoice and e-way bill with #op-open-gsp-sandbox-certification",
+   "button:Submit Runbook: certifying e-invoice and e-way bil#op-submit-gsp-sandbox-certification",
+   "button:Runbook: respond to an incident#op-open-incident-response",
+   "button:Submit Runbook: respond to an incident for approva#op-submit-incident-response",
+   "button:Runbook: object storage (S3-compatible bucket) and#op-open-object-storage",
+   "button:Submit Runbook: object storage (S3-compatible buck#op-submit-object-storage",
+   "button:Runbook: support payroll day#op-open-payroll-day-support",
+   "button:Submit Runbook: support payroll day for approval#op-submit-payroll-day-support",
+   "button:Runbook: support the month-end close#op-open-period-end-support",
+   "button:Submit Runbook: support the month-end close for ap#op-submit-period-end-support",
+   "button:Runbook: SQLite → PostgreSQL cut-over (PACK-55, AD#op-open-postgres-cutover",
+   "button:Submit Runbook: SQLite → PostgreSQL cut-over (PACK#op-submit-postgres-cutover",
+   "button:Runbook: provision a hosted environment (PACK-58, #op-open-provision-hosting",
+   "button:Submit Runbook: provision a hosted environment (PA#op-submit-provision-hosting",
+   "button:Runbook: restore the database#op-open-restore",
+   "button:Submit Runbook: restore the database for approval#op-submit-restore",
+   "button:Runbook: roll back a release#op-open-rollback",
+   "button:Runbook: rotate secrets#op-open-rotate-secrets",
+   "button:Submit Runbook: rotate secrets for approval#op-submit-rotate-secrets",
+   "button:Runbook: scale the service#op-open-scale",
+   "button:Submit Runbook: scale the service for approval#op-submit-scale",
+   "button:Support model and operational SLAs#op-open-support-model",
+   "button:Submit Support model and operational SLAs for appr#op-submit-support-model"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks?tab=runbooks",
+  "errors": []
+ },
+ "P754 ops-runbook-open AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-downtime rehearsal",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Runbook: renew the TLS certificate#op-open-certificate-renewal",
+   "button:Runbook: the dead-letter drill (background jobs an#op-open-dead-letter-drill",
+   "button:Runbook: deploy a release (blue-green, zero downti#op-open-deploy",
+   "button:Runbook: e-mail that arrives (SPF, DKIM, DMARC) an#op-open-email-deliverability",
+   "button:Environments#op-open-environments",
+   "button:Runbook: certifying e-invoice and e-way bill with #op-open-gsp-sandbox-certification",
+   "button:Runbook: respond to an incident#op-open-incident-response",
+   "button:Runbook: object storage (S3-compatible bucket) and#op-open-object-storage",
+   "button:Runbook: support payroll day#op-open-payroll-day-support",
+   "button:Runbook: support the month-end close#op-open-period-end-support",
+   "button:Runbook: SQLite → PostgreSQL cut-over (PACK-55, AD#op-open-postgres-cutover",
+   "button:Runbook: provision a hosted environment (PACK-58, #op-open-provision-hosting",
+   "button:Runbook: restore the database#op-open-restore",
+   "button:Runbook: roll back a release#op-open-rollback",
+   "button:Runbook: rotate secrets#op-open-rotate-secrets",
+   "button:Runbook: scale the service#op-open-scale",
+   "button:Support model and operational SLAs#op-open-support-model",
+   "button:Close#op-runbook-close"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": "button#op-open-certificate-renewal",
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks?tab=runbooks&runbook=certificate-renewal",
+  "errors": []
+ },
+ "P754 ops-oncall ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Sync runbooks Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-down",
+  "controls": [
+   "button:Sync runbooks#op-sync",
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Acknowledge the L3 page db.disk#op-ack-4",
+   "button:Acknowledge the L2 page api.error_rate#op-ack-3",
+   "button:Cancel the L2 shift of dqme8pu-itadm from 13-Dec-2#op-cancel-3",
+   "button:Cancel the L1 shift of dqme8pu-se from 13-Dec-2026#op-cancel-4",
+   "button:Add shift#os-save"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks?tab=oncall",
+  "errors": []
+ },
+ "P754 ops-oncall AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Operations Runbooks & Environments Environments in parity Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · latest deployment DEP-00005 on Staging, 13-Dec-2026 23:57 · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. 0 1 2 3 Developme… Test Staging Production Sandbox Succeeded Rolled back Failed View as table CSV PNG Production build b-2026.12.01-1 Deployed 04-Dec-2026 01:32 on blue › Zero-downtime rehearsal",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:CSV",
+   "button:PNG",
+   "link:Production buildb-2026.12.01-1Deployed 04-Dec-2026",
+   "link:Zero-downtime rehearsalSucceeded1,200 requests, 0 ",
+   "link:Runbooks approved1 / 17›",
+   "link:Open pages2L2 on call: dqme8pu-itadm›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks?tab=oncall",
+  "errors": []
+ },
+ "P754 ops-empty ITADM@e": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Operations Runbooks & Environments Environments in parity Sync runbooks Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · no deployment recorded yet · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. No data for Deployments by environment Change the filters or the period to see figures here. Production build None Not deployed yet › Zero-downtime rehearsal Not run No rehearsal recorded › Runbooks approved 0 /",
+  "controls": [
+   "button:Sync runbooks#op-sync",
+   "button:More actions#ph-more",
+   "link:Production buildNoneNot deployed yet›",
+   "link:Zero-downtime rehearsalNot runNo rehearsal recorde",
+   "link:Runbooks approved0 / 17›",
+   "link:Open pages0L2 on call: nobody›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Parameters#op-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 deployment(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "errors": []
+ },
+ "P754 ops-empty AUD@e": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Operations Runbooks & Environments Environments in parity Environments provisioned by code, deployments through the pipeline, approved runbooks and the on-call rota. This company · no deployment recorded yet · parity read from infra/environments (16 settings each) on this load Deployments by environment The last 12 weeks, by outcome. Select a bar to see those deployments. No data for Deployments by environment Change the filters or the period to see figures here. Production build None Not deployed yet › Zero-downtime rehearsal Not run No rehearsal recorded › Runbooks approved 0 / 17 › Open pag",
+  "controls": [
+   "button:More actions#ph-more",
+   "link:Production buildNoneNot deployed yet›",
+   "link:Zero-downtime rehearsalNot runNo rehearsal recorde",
+   "link:Runbooks approved0 / 17›",
+   "link:Open pages0L2 on call: nobody›",
+   "button:Environments & deployments",
+   "button:Runbooks",
+   "button:On call",
+   "button:Parameters#op-params-open"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 deployment(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/operations-runbooks",
+  "errors": []
+ },
+ "P755 docs ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Generate package Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Send 1 drafts for approval Training exercises on the simulation sandbox English · v1 Exercises ",
+  "controls": [
+   "button:Generate package#dl-generate",
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:Send 1 drafts for approval#dl-submit",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. 0 of 1 selected Select the 1 waiting for me Comment (needed to reject) Needed to reject: at least 5 characters, ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:Select the 1 waiting for me#dl-pick-all",
+   "button:Approve 0#dl-approve",
+   "button:Reject 0#dl-reject",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Training exercises on the simulation sandbox English · v1 Exercises HRMGR 1 Awaiting approval PDF DOCX Security ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 1,
+   "admin/operations-runbooks": 1,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Training exercises on the simulation sandbox English · v1 Exercises HRMGR 1 Awaiting approval PDF DOCX Security ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm Manuals The manuals of your roles and modules, the guides you may read and the exercises Search manuals By title or code Search Parameters 1 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Training exercises on the simulation sandbox English · v1 Exercises HRMGR 1 Awaiting approval PDF ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "1 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Training exercises on the simulation sandbox English · v1 Exercises HRMGR 1 Awaiting approval PDF DOCX Security ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. 0 of 2 selected Select the 2 waiting for me Comment (needed to reject) Needed to reject: at least 5 characters, ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:Select the 2 waiting for me#dl-pick-all",
+   "button:Approve 0#dl-approve",
+   "button:Reject 0#dl-reject",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Training exercises on the simulation sandbox English · v1 Exercises HRMGR 1 Awaiting approval PDF DOCX Security ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm Manuals The manuals of your roles and modules, the guides you may read and the exercises Search manuals By title or code Search Parameters 3 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Training exercises on the simulation sandbox English · v1 Exercises HRMGR 1 Awaiting approval PDF ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "3 manual(s)"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 1
+  },
+  "errors": []
+ },
+ "P755 docs X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Documentation Library This needs the hd.ticket.raise permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Documentation LibraryThis needs the hd.ticket.raise permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "menu": {
+   "admin/accessibility-validation": 0,
+   "admin/operations-runbooks": 0,
+   "help/documentation": 0
+  },
+  "errors": []
+ },
+ "P755 docs-short ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Generate package Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Type at least 2 characters to search. Search Parameters 5 manual(s) An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Send 1 drafts for approval Training exercises on the simu",
+  "controls": [
+   "button:Generate package#dl-generate",
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters#dl-params-open",
+   "button:Send 1 drafts for approval#dl-submit",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en",
+   "button:PDF of User manual — Project Manager#dl-pdf-role.PM.en",
+   "button:Word document of User manual — Project Manager#dl-docx-role.PM.en",
+   "button:PDF of User manual — Site Engineer#dl-pdf-role.SE.en",
+   "button:Word document of User manual — Site Engineer#dl-docx-role.SE.en"
+  ],
+  "small": [],
+  "alerts": [
+   "Type at least 2 characters to search."
+  ],
+  "status": [
+   "5 manual(s)"
+  ],
+  "focused": "input",
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "errors": []
+ },
+ "P755 docs-filter ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Generate package Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters (2) 0 manual(s) · Guide · Approved Clear the parameters An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. Send 1 drafts for approval No manual matches Change",
+  "controls": [
+   "button:Generate package#dl-generate",
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters (2)#dl-params-open",
+   "button:Clear the parameters#dl-clear",
+   "button:Send 1 drafts for approval#dl-submit"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "0 manual(s) · Guide · Approved"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation?kind=GUIDE&status=APPROVED",
+  "errors": []
+ },
+ "P755 docs-owner HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters (1) 3 manual(s) · Awaiting approval Clear the parameters An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. 0 of 2 selected Select the 2 waiting for me Comment (needed to reje",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters (1)#dl-params-open",
+   "button:Clear the parameters#dl-clear",
+   "button:Select the 2 waiting for me#dl-pick-all",
+   "button:Approve 0#dl-approve",
+   "button:Reject 0#dl-reject",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "3 manual(s) · Awaiting approval"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation?status=SUBMITTED",
+  "errors": []
+ },
+ "P755 docs-reject HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes Manuals 5 manuals · 1 approved · 0 need regenerating Search manuals By title or code Search Parameters (1) 3 manual(s) · Awaiting approval Clear the parameters An export holds the manuals of this list that you can read: the same kind, language, status and search, every page of it. 1 field(s) need attention before saving. Comment (needed to reject)",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes",
+   "button:Search",
+   "button:Parameters (1)#dl-params-open",
+   "button:Clear the parameters#dl-clear",
+   "link:Comment (needed to reject): Say why they are rejec",
+   "button:Select the 2 waiting for me#dl-pick-all",
+   "button:Approve 1#dl-approve",
+   "button:Reject 1#dl-reject",
+   "button:PDF of Training exercises on the simulation sandbo#dl-pdf-exercises.sandbox.en",
+   "button:Word document of Training exercises on the simulat#dl-docx-exercises.sandbox.en",
+   "button:PDF of Security guide#dl-pdf-guide.security.en",
+   "button:Word document of Security guide#dl-docx-guide.security.en",
+   "button:PDF of Quick reference card — Site Engineer#dl-pdf-quickref.SE.en",
+   "button:Word document of Quick reference card — Site Engin#dl-docx-quickref.SE.en"
+  ],
+  "small": [],
+  "alerts": [
+   "1 field(s) need attention before saving.Comment (needed to reject): Say why they are rejected (at least 5 characters)."
+  ],
+  "status": [
+   "3 manual(s) · Awaiting approval"
+  ],
+  "focused": "div#dl-decide-errors",
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation?status=SUBMITTED",
+  "errors": []
+ },
+ "P755 docs-drift AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Documentation Library DOC-00001 · build dev · awaiting approval Manuals of your role and modules, made from the current build, as PDF or editable DOCX. Package DOC-00001 of build dev, generated 13-Dec-2026 23:57 by dqme8pu-itadm ManualsScreen changes No screen capture yet Run the screen capture of the build (e2e/tst-manual-screens.spec.js) to compare screens with the manuals.",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation?tab=drift",
+  "errors": []
+ },
+ "P755 docs-empty ITADM@e": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Documentation Library Generate package Manuals of your role and modules, made from the current build, as PDF or editable DOCX. ManualsScreen changes No manuals yet Generate the package to make every manual from the current build.",
+  "controls": [
+   "button:Generate package#dl-generate",
+   "button:More actions#ph-more",
+   "button:Manuals",
+   "button:Screen changes"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "errors": []
+ },
+ "P755 docs-empty SE@e": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Documentation Library Manuals of your role and modules, made from the current build, as PDF or editable DOCX. No manuals yet The manuals appear here once the documentation team generates them from the build.",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": [],
+  "url": "/help/documentation",
+  "errors": []
+ }
+}
