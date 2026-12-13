@@ -39,10 +39,16 @@ for (const [suffix, companyId] of [['d', 1], ['m', 2]]) {
     people.push([`elevation-request-${viewport}`, ['ITADM']]);
     people.push([`sessions-it-${viewport}`, ['ITADM']], [`sessions-pin-${viewport}`, ['PM']],
       [`sessions-other-${viewport}`, ['PM']], [`sessions-new-${viewport}`, []]);
+    // P757–P758 (the shell's entry and the sign-in gate): authorized staff, a field user, a person still being onboarded, a disabled account,
+    // and accounts whose roles, status or session change during the test
+    for (const [name, roles] of [['staff', ['PM']], ['field', ['SE']], ['new', []], ['off', ['PM']], ['revoke', ['PM']], ['mid', ['PM']], ['exp', ['PM']], ['down', ['PM']], ['it', ['ITADM']], ['deep', ['SE']]]) people.push([`entry-${name}-${viewport}`, roles]);
+    // the same for the P757–P758 spec (e2e/adm-p757.spec.js), which runs apart from the probe's accounts
+    for (const [name, roles] of [['staff', ['PM']], ['field', ['SE']], ['off', ['PM']], ['revoke', ['PM']], ['exp', ['PM']], ['down', ['PM']], ['it', ['ITADM']]]) people.push([`gate-${name}-${viewport}`, roles]);
   }
   for (const [name, roles] of people) {
     await users.create({ companyId, username: `${name}-${suffix}`, email: `${name}-${suffix}@example.com`, displayName: `${name[0].toUpperCase()}${name.slice(1)} ${String(suffix).toUpperCase()}`, roles, password: PASSWORD });
   }
+  db.prepare("UPDATE iam_users SET status = 'DISABLED' WHERE company_id = ? AND username LIKE 'entry-off-%' OR company_id = ? AND username LIKE 'gate-off-%'").run(companyId, companyId); // P758: a disabled account
 }
 
 const app = createApp({ config, db });

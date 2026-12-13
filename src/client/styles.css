@@ -203,6 +203,13 @@ textarea.mono { width: 100%; max-width: 100%; box-sizing: border-box; }
 .login-card h1 { margin-top: 0; }
 .login-lang { display: flex; gap: var(--erp-space-3); justify-content: flex-end; }
 .login-lang .is-on { font-weight: 700; }
+/* P758: the sign-in screen's links, choices and checkbox row are 44 px targets; P757: the shell's recovery screen when the session cannot be fetched */
+.login-page .link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
+.login-page label.check { min-block-size: var(--erp-target-min); }
+.login-page .btn, .shell-recover .btn { min-block-size: var(--erp-target-min); }
+.shell-recover { max-width: 40rem; margin: var(--erp-space-6) auto; padding: var(--erp-space-4); }
+.shell-recover .actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); }
+.shell-recover .ph h1 { margin: 0 0 var(--erp-space-3); font-size: var(--erp-font-size-title); }
 .qr { background: var(--erp-color-bg-qr); padding: var(--erp-space-2); border-radius: var(--erp-radius-md, 6px); display: block; }
 .codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--erp-space-2); }
 .codes li { font-family: ui-monospace, monospace; }

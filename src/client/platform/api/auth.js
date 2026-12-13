@@ -2,13 +2,15 @@
 // which is an HttpOnly cookie); a reload signs in again silently through that cookie. No React in this file.
 import { createApiClient } from './client.js';
 
-const store = { mode: 'dev-headers', access: null, user: null };
+const store = { mode: 'dev-headers', access: null, user: null, ended: null };
 const listeners = new Set();
 const emit = () => listeners.forEach((f) => f());
 
 export const authMode = () => store.mode;
 export const accessToken = () => store.access;
 export const signedInUser = () => store.user;
+/** Why the last session in this tab ended: 'you' (the person signed out) or 'ended' (the server ended it, or it ran out). */
+export const sessionEnd = () => store.ended;
 export const onAuthChange = (fn) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -22,7 +24,8 @@ export function setSession(result) {
   store.user = result.user;
   emit();
 }
-export function clearSession() {
+export function clearSession(reason = 'ended') {
+  store.ended = reason;
   store.access = null;
   store.user = null;
   emit();
@@ -120,6 +123,6 @@ export async function signOut() {
   try {
     await publicApi.post('/auth/logout', {}, { headers: { 'x-erp-csrf': '1', ...(store.access ? { authorization: `Bearer ${store.access}` } : {}) } });
   } finally {
-    clearSession();
+    clearSession('you');
   }
 }

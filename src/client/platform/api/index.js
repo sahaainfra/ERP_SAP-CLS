@@ -5,7 +5,7 @@ import { failureEvent, installReporter, isReportableFailure } from '../observabi
 
 export { ApiError, lastApiFailure } from './client.js';
 export { authHeaders, loadIdentity, saveIdentity } from './identity.js';
-export { authMode, clearSession, deviceInfo, initAuth, onAuthChange, publicApi, refreshSession, rememberDevice, rememberedDevice, setSession, signOut, signedInUser } from './auth.js';
+export { authMode, clearSession, deviceInfo, initAuth, onAuthChange, publicApi, refreshSession, rememberDevice, rememberedDevice, sessionEnd, setSession, signOut, signedInUser } from './auth.js';
 
 /** Browser error and performance reports (FR-04). Null outside a browser. */
 export const reporter = installReporter({ authHeaders });

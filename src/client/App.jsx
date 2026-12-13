@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { startOffline, unsentCount, wipeOnSignOut } from './platform/offline/engine.js';
-import { loadIdentity, onAuthChange, saveIdentity, signOut, signedInUser } from './platform/api/index.js';
+import { loadIdentity, onAuthChange, saveIdentity, sessionEnd, signOut, signedInUser } from './platform/api/index.js';
 import { allRoutes, findRoute, routesFor } from './platform/shell/registry.js';
 import { useFeatureFlag, useSession } from './modules/core/api/index.js';
 import LoginPage from './modules/iam/pages/LoginPage.jsx';
@@ -12,6 +12,7 @@ import { APPEARANCE_EVENT, THEMES, announceAppearance, applyAppearance, storedAp
 import { confirmLeave } from './platform/forms/guard.js';
 import { FeedbackProvider } from './platform/feedback/Feedback.jsx';
 import AppShell from './platform/shell/AppShell.jsx';
+import PageHeader from './platform/design/PageHeader.jsx';
 import { useFlag, useFlagOn, useShellMode } from './platform/shell/api.js';
 import { useTableCardLabels } from './platform/list/tableCardLabels.js';
 import { landsOnField } from '../shared/device/breakpoints.js';
@@ -56,8 +57,60 @@ function FlagGate({ flag, children }) {
   return on ? children : null;
 }
 
+/**
+ * P757: the session could not be fetched, so no page can open. One task on the screen: what happened, Try again (which says it is trying),
+ * and Sign out, with the reference IT asks for. The heading takes the focus and names the tab. Nothing of the person's pages is drawn.
+ */
+function Unreachable({ error, retrying, onRetry, onSignOut, identityBar }) {
+  const t = useT('shell');
+  const heading = useRef(null);
+  const offline = globalThis.navigator?.onLine === false;
+  const title = t('app.couldNotReachThe');
+  useEffect(() => { document.title = `${title} - ERP`; }, [title]);
+  useEffect(() => { heading.current?.focus(); }, []);
+  return (
+    <FeedbackProvider>
+      {identityBar}
+      <main id="main" className="shell-recover">
+        <div className="state state-error" role="alert" data-testid="shell-unreachable">
+          <PageHeader id="shell-unreachable-title" title={title} titleProps={{ tabIndex: -1, ref: heading }} />
+          <p>{offline ? t('app.offlineBody') : t('app.unreachableBody')}</p>
+          {error?.correlationId && <p className="muted">{t('app.correlationId')}{' '}<code data-testid="correlation-id">{error.correlationId}</code></p>}
+          <div className="actions">
+            <button type="button" className="btn btn-primary" onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined}>{retrying ? t('app.retrying') : t('app.tryAgain')}</button>
+            {onSignOut && <button type="button" className="btn" onClick={() => { onSignOut().catch(() => {}); }}>{t('app.signOut')}</button>}
+          </div>
+        </div>
+      </main>
+    </FeedbackProvider>
+  );
+}
+
+/** Once the page a person signed in to has drawn its heading, the focus moves there (it was left on the page's body when the sign-in screen went). */
+function useFocusAfterSignIn(on) {
+  useEffect(() => {
+    if (!on) return undefined;
+    let tries = 0;
+    let placed = null;
+    // for up to 10 s: a page that draws its heading again (its data arrived) loses the focus to the body, and it is put back on the new heading
+    const id = setInterval(() => {
+      tries += 1;
+      const active = document.activeElement;
+      const onBody = !active || active === document.body;
+      if ((!onBody && active !== placed) || tries > 100) { clearInterval(id); return; } // the person has moved on, or the page has settled
+      if (!onBody) return;
+      const target = document.querySelector('#main h1') ?? (tries > 30 ? document.getElementById('main') : null);
+      if (!target) return;
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      placed = target;
+    }, 100);
+    return () => clearInterval(id);
+  }, [on]);
+}
+
 /** The application shell for a person who is known: navigation, theme, the page. In development mode the person is a chosen identity. */
-function Shell({ iam, user }) {
+function Shell({ iam, user, fromSignIn = false }) {
   const t = useT('shell');
   const qc = useQueryClient();
   const [look, setLook] = useState(storedAppearance);
@@ -170,18 +223,12 @@ function Shell({ iam, user }) {
       </label>
     </div>
   ) : null;
-  const unreachable = session.isError && (
-    <div className="state state-error" role="alert">
-      <h2>{t('app.couldNotReachThe')}</h2>
-      <p>{session.error.message}</p>
-      {session.error.correlationId && <p className="muted">{t('app.correlationId')}{' '}<code>{session.error.correlationId}</code></p>}
-      <button type="button" className="btn" onClick={() => session.refetch()}>{t('app.tryAgain')}</button>
-    </div>
-  );
+  useFocusAfterSignIn(Boolean(fromSignIn && s && shellOn && mode !== 'loading' && !landing));
 
   // D-828: until the session has arrived, nothing is drawn that is then thrown away. The old header (skip link, menu, identity bar) used to
   // appear for a moment and be replaced by the shell, and a keyboard user's focus fell back to the page body with it.
   if (!s && !session.isError) return <FeedbackProvider><main id="main"><Skeleton label={t('app.loading')} rows={3} /></main></FeedbackProvider>;
+  if (!s) return <Unreachable error={session.error} retrying={session.isFetching} onRetry={() => session.refetch()} onSignOut={iam && user ? signOutHere : null} identityBar={identityBar} />;
   if (s && (mode === 'loading' || landing)) return <FeedbackProvider><main id="main"><Skeleton label={t('app.loading')} rows={3} /></main></FeedbackProvider>;
   if (s && shellOn) {
     return (
@@ -231,7 +278,6 @@ function Shell({ iam, user }) {
       <main id="main">
         {s && route && <RoutePage route={route} session={s} path={route.path} />}
         {s && msgFlag.on && !onboarding && <Suspense fallback={null}><ChatDock session={s} /></Suspense>}
-        {unreachable}
       </main>
     </FeedbackProvider>
   );
@@ -241,6 +287,7 @@ function Shell({ iam, user }) {
 export default function App({ authMode = 'dev-headers' }) {
   const user = useSyncExternalStore(onAuthChange, signedInUser);
   const wasSignedIn = useRef(false);
+  const sawSignIn = useRef(false); // the sign-in screen was shown in this page load: the page signed in to then gets the focus
 
   // An invitation link is opened before anybody is signed in, in either mode.
   if (window.location.pathname === '/accept-invite') return <Suspense fallback={<Skeleton rows={6} />}><AcceptInvitePage /></Suspense>;
@@ -255,9 +302,11 @@ export default function App({ authMode = 'dev-headers' }) {
   if (window.location.pathname === '/vendor-po') return <Suspense fallback={<Skeleton rows={6} />}><VendorPoPage /></Suspense>;
   if (authMode !== 'iam') return <Shell iam={false} user={null} />;
   if (!user) {
-    const notice = wasSignedIn.current ? 'signed-out' : '';
+    // the person's own sign-out is said as such; a session the server ended (or that ran out) says the page comes back after signing in
+    const notice = wasSignedIn.current ? (sessionEnd() === 'you' ? 'you-signed-out' : 'signed-out') : '';
+    sawSignIn.current = true;
     return <LoginPage notice={notice} />;
   }
   wasSignedIn.current = true;
-  return <Shell iam user={user} />;
+  return <Shell iam user={user} fromSignIn={sawSignIn.current} />;
 }

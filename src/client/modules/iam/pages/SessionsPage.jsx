@@ -70,7 +70,7 @@ export default function SessionsPage() {
                       className="btn btn-small"
                       disabled={busy}
                       aria-label={s.current ? t('sessions.signOutOfThis') : `Sign out ${s.device ?? 'this'} session`}
-                      onClick={() => act(async () => { await revoke.mutateAsync(s.id); if (s.current) clearSession(); }, 'Session signed out.')}
+                      onClick={() => act(async () => { await revoke.mutateAsync(s.id); if (s.current) clearSession('you'); }, 'Session signed out.')}
                     >{t('sessions.signOut')}</button>
                   </td>
                 </tr>

@@ -100,6 +100,9 @@ export default {
   // audit AUD-DEF-016 (scripts/i18n_move.mjs)
   "app.developmentIdentityReplacedBy": "विकास पहचान (AUTH_MODE=iam होने पर साइन-इन से बदली जाती है):",
   "app.couldNotReachThe": "सर्वर तक नहीं पहुँच सके",
+  "app.unreachableBody": "सर्वर ने जवाब नहीं दिया, इसलिए कोई पेज नहीं खुल सकता। थोड़ी देर में फिर कोशिश करें। बार-बार ऐसा हो तो IT को बताएं।",
+  "app.offlineBody": "यह डिवाइस ऑफ़लाइन है। इंटरनेट से जुड़ें, फिर कोशिश करें।",
+  "app.retrying": "फिर कोशिश हो रही है…",
   "app.developmentIdentity": "विकास पहचान",
   "main.thePartnerPortalCould": "भागीदार पोर्टल लोड नहीं हो सका। फिर से प्रयास करने के लिए पेज ताज़ा करें।",
   "contextSwitcher.company": "कंपनी:",
