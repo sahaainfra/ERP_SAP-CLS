@@ -7,7 +7,7 @@ Three routes (parts 29.04–29.06), one reviewed diff:
 
 The three pages use the shared `admin/adminParts.jsx` (from P737–P740). The 44 px layout of `masters.css` now also names `.adm-bk`, `.adm-mig` and `.adm-bkp`.
 
-The baseline is `72e9dd88` (this branch after P737–P740, merged into main as `484d9dee` by PR #163). The implementation, spec, unit test and this report are one commit on top of the merge. No server code changed, and no role gains or loses access.
+The baseline is `72e9dd88` (this branch after P737–P740, merged into main as `484d9dee` by PR #163). The implementation, spec, unit test and this report are commit `99bd3889`, on top of the merge (this SHA was added in the commit after it). No server code changed, and no role gains or loses access.
 
 ## The fixture
 
