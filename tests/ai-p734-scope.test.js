@@ -4,6 +4,7 @@ import '../src/server/modules/registry.js';
 import { setupCompany, startApi } from './helpers.js';
 import { todayIST } from '../src/shared/dates.js';
 
+// Parts 28.03–28.05 (briefs P734–P736).
 // P734–P736 (briefs: reconcile report totals against controlled input and the export, date boundaries, empty results, no cross-scope reporting;
 // valid submit, negative validation, conflicting version, restricted role): what the three pages now say rests on the server, which this round
 // does not change. Access to each route is unchanged; the forecast's next value is its first forecast point and three periods are not enough;

@@ -1,4 +1,4 @@
-// Part 28 (briefs P734–P736): forecasts and anomalies, extraction review and vision suggestions at 1280, 768 and 360 px, with the roles each brief names.
+// Parts 28.03–28.05 (briefs P734–P736): forecasts and anomalies, extraction review and vision suggestions at 1280, 768 and 360 px, with the roles each brief names.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { db, open, watch } from './hse-helpers.js';

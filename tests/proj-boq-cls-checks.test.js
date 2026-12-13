@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkBoqLine, checkBoqVersion, checkComm, checkImport, checkLocation, checkNorms, checkQty, checkSplits, checkStakeholder, checkTeam, checkWorkPackage } from '../src/client/modules/proj/checks.js';
 
+// Parts 10.03–10.05 (briefs P311–P320).
 // P311-P320: the checks the locations, work package, BOQ, team and stakeholder pages say before anything is sent mirror the server's (proj/validators.js parts 10.03 to 10.05, boq.js and team.js).
 // Each returns the field and a key the page words; an empty result means the page sends and the server decides.
 

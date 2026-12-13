@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
 import { api, company, everySize, open, people, watch } from './cls-page-helpers.js';
 
+// Part 06.02 (briefs P145–P150): the common master pages.
 // Development-header mode (port 3100). P145-P150, the common master pages served by CommonMasterPage.jsx (part 06.02): GST rates (a change proposed from a later date, waiting, approved, and the rate as of the day
 // before and the day of the change), HSN/SAC codes (filter and search in the address, an export that matches the total), TDS/TCS sections (a viewer without the tax right), States with Districts (the second
 // register's filter and open row in the address with Back), Currencies with Exchange rates (an empty register, a rate added and filtered by currency) and Banks (an invalid IFSC in the summary, one bank after a

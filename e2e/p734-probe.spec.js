@@ -1,4 +1,4 @@
-// Part 28 (briefs P734–P736): the probe of forecasts and anomalies, extraction review and vision suggestions.
+// Parts 28.03–28.05 (briefs P734–P736): the probe of forecasts and anomalies, extraction review and vision suggestions.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';
