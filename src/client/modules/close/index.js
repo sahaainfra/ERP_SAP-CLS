@@ -1,5 +1,6 @@
 import { registerModule } from '../../platform/shell/registry.js';
 import { lazyPage } from '../../platform/shell/lazyPage.js';
+import { registerFormPage } from '../../platform/forms/pages.js';
 
 // Module M26 (close): project closeout. Parts 26.01 commissioning, 26.02 handover, 26.03 defects liability and 26.04 closeout; each part behind its own flag.
 const Commissioning = lazyPage(() => import('./Commissioning.jsx'), 'Commissioning');
@@ -16,6 +17,9 @@ const Closures = lazyPage(() => import('./Closure.jsx'), 'Closures');
 const Closure = lazyPage(() => import('./Closure.jsx'), 'Closure');
 const Lessons = lazyPage(() => import('./Closure.jsx'), 'Lessons');
 const BenchmarkReport = lazyPage(() => import('./Closure.jsx'), 'BenchmarkReport');
+
+// P702: My Drafts opens a saved new-system draft in the commissioning register's form
+registerFormPage('close.new_system', () => '/close/commissioning?new=1');
 
 registerModule({
   code: 'close', label: 'Commissioning & Closeout',

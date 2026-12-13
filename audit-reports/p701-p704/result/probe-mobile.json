@@ -1,0 +1,951 @@
+{
+ "P701 invite PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Partner contact Record type Partner contact Project stakeholder Partner ID The partner's ID in the partner master: a whole number above 0. Contact ID The ID of an active contact of that partner. Portal role Supplier Subcontractor Client Co",
+  "controls": [
+   "link:Portal users#pi-users",
+   "button:Create invitation#pi-save"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "menu": {
+   "admin/portal-invite": 1,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P701 invite COMMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Partner contact Record type Partner contact Project stakeholder Partner ID The partner's ID in the partner master: a whole number above 0. Contact ID The ID of an active contact of that partner. Portal role Supplier Subcontractor Client Co",
+  "controls": [
+   "link:Portal users#pi-users",
+   "button:Create invitation#pi-save"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "menu": {
+   "admin/portal-invite": 1,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P701 invite PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Partner contact Record type Partner contact Project stakeholder Partner ID The partner's ID in the partner master: a whole number above 0. Contact ID The ID of an active contact of that partner. Portal role Supplier Subcontractor Client Co",
+  "controls": [
+   "link:Portal users#pi-users",
+   "button:Create invitation#pi-save"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "menu": {
+   "admin/portal-invite": 1,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P701 invite SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Invite portal user This needs the portal.account.invite permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Invite portal userThis needs the portal.account.invite permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P701 invite X-SUP": {
+  "state": "denied",
+  "text": " You do not have access to Invite portal user This needs the portal.account.invite permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Invite portal userThis needs the portal.account.invite permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P701 invite QCE": {
+  "state": "denied",
+  "text": " You do not have access to Invite portal user This needs the portal.account.invite permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Invite portal userThis needs the portal.account.invite permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P701 invite-empty PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Partner contact Please correct the 2 highlighted field(s). Partner ID: Enter the partner ID: a whole number above 0. Contact ID: Enter the contact ID: a whole number above 0. Record type Partner contact Project stakeholder Partner ID The p",
+  "controls": [
+   "link:Portal users#pi-users",
+   "link:Partner ID: Enter the partner ID: a whole number a",
+   "link:Contact ID: Enter the contact ID: a whole number a",
+   "button:Create invitation#pi-save"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).Partner ID: Enter the partner ID: a whole number above 0.Contact ID: Enter the contact ID: a whole number above 0."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "errors": []
+ },
+ "P701 invite-duplicate PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Partner contact This contact already has a current account or an invitation that has not expired. Find it in portal users instead of inviting again. Find the account in portal users Record type Partner contact Project stakeholder Partner I",
+  "controls": [
+   "link:Portal users#pi-users",
+   "link:Find the account in portal users#pi-find",
+   "button:Create invitation#pi-save"
+  ],
+  "small": [],
+  "alerts": [
+   "This contact already has a current account or an invitation that has not expired. Find it in portal users instead of inviting again.Find the account in portal u"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "errors": []
+ },
+ "P701 invite-stakeholder PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Project stakeholder Record type Partner contact Project stakeholder Stakeholder ID The ID of an active stakeholder in the project team register. Portal role Client Consultant A stakeholder is invited as the client or the consultant, as rec",
+  "controls": [
+   "link:Portal users#pi-users",
+   "button:Create invitation#pi-save"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "errors": []
+ },
+ "P701 invite-valid PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Invite portal user Portal users Invite a partner contact or a project stakeholder to the portal. The contact gets a single-use link that expires after 24 hours. Invitation created Account PTL-0ff55180fae5edd2ebeafa1b5a297295 is invited. Send this single-use link to the named contact. It expires after 24 hours. http://localhost:3100/portal#invite=_vqbRFgrCwFHB1iarQm18vutajo4IM8LN5MoNThL80I Open the",
+  "controls": [
+   "link:Portal users#pi-users",
+   "link:Open the account#pi-open",
+   "button:Invite another#pi-another"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-invite",
+  "errors": []
+ },
+ "P702 commissioning QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning New system Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. Systems 3 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) 50 % Check sheets passed Pre-commissioning (B) 0 % Check sheets passed Commissioning (C) 0 % Check sheets passed",
+  "controls": [
+   "button:New system#cm-add",
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P702 commissioning QCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning New system Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. Systems 3 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) 50 % Check sheets passed Pre-commissioning (B) 0 % Check sheets passed Commissioning (C) 0 % Check sheets passed",
+  "controls": [
+   "button:New system#cm-add",
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P702 commissioning PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. Systems 3 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) 50 % Check sheets passed Pre-commissioning (B) 0 % Check sheets passed Commissioning (C) 0 % Check sheets passed Open class",
+  "controls": [
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 1,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P702 commissioning AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. Systems 3 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) 50 % Check sheets passed Pre-commissioning (B) 0 % Check sheets passed Commissioning (C) 0 % Check sheets passed Open class",
+  "controls": [
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P702 commissioning CM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. Systems 3 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) 50 % Check sheets passed Pre-commissioning (B) 0 % Check sheets passed Commissioning (C) 0 % Check sheets passed Open class",
+  "controls": [
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P702 commissioning SCOPED": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to CommissioningThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P702 commissioning X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to CommissioningThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P702 commissioning SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to CommissioningThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P702 commissioning-project PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 1 system(s) of project TNMRZKIB Pump house B. Systems 1 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) — Check sheets passed Pre-commissioning (B) — Check sheets passed Commissioning (C) — Check sheets passed Open class A punches",
+  "controls": [
+   "link:Test packs passed1 / 1All are needed for start-up›",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning?projectId=4",
+  "errors": []
+ },
+ "P702 commissioning-add QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning New system Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. New system Project Choose… TNMRZKIA Tower A TNMRZKIB Pump house B Code Up to 40 letters, digits and . _ / -, unique in the project. For example FW-01. Name 3 to 200 chara",
+  "controls": [
+   "button:New system#cm-add",
+   "button:Save#ns-save",
+   "button:Cancel#ns-cancel",
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "errors": []
+ },
+ "P702 commissioning-add AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. Systems 3 MC 0 · RFC 0 · RFSU 0 Mechanical completion (A) 50 % Check sheets passed Pre-commissioning (B) 0 % Check sheets passed Commissioning (C) 0 % Check sheets passed Open class",
+  "controls": [
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "errors": []
+ },
+ "P702 commissioning-add-empty QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning New system Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. New system Please correct the 3 highlighted field(s). Project: Choose the project. Code: Enter a code of up to 40 letters, digits and . _ / - (no spaces). Name: Enter a n",
+  "controls": [
+   "button:New system#cm-add",
+   "link:Project: Choose the project.",
+   "link:Code: Enter a code of up to 40 letters, digits and",
+   "link:Name: Enter a name of 3 to 200 characters.",
+   "button:Save#ns-save",
+   "button:Cancel#ns-cancel",
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Project: Choose the project.Code: Enter a code of up to 40 letters, digits and . _ / - (no spaces).Name: Enter a name "
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "errors": []
+ },
+ "P702 commissioning-add-duplicate QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning New system Completion of every system by check-sheet class, open punch items, test packs and certificates. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B 3 system(s) across the 2 project(s) you can see. New system Project Choose… TNMRZKIA Tower A TNMRZKIB Pump house B Code Up to 40 letters, digits and . _ / -, unique in the project. For example FW-01. Name 3 to 200 chara",
+  "controls": [
+   "button:New system#cm-add",
+   "link:Code: The project already has a system FW-01.",
+   "button:Save#ns-save",
+   "button:Cancel#ns-cancel",
+   "link:Test packs passed2 / 4All are needed for start-up›",
+   "link:FW-01",
+   "link:HV-01",
+   "link:PS-01"
+  ],
+  "small": [],
+  "alerts": [
+   "The project already has a system FW-01.Code: The project already has a system FW-01."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning",
+  "errors": []
+ },
+ "P703 system QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HV-01 Chilled water Construction Commissioning register TNMRZKIA · HVAC Readiness and certificates A certificate can be requested once nothing holds it; the QA/QC manager and the project manager approve it and the client signs. Mechanical Completion Not ready 1 class A check sheet(s) not passed. Open class A punch(es): SNG/TNMRZKI/1. Ready for Commissioning Not ready 1 class A check sheet(s) not p",
+  "controls": [
+   "link:Commissioning register#sys-back",
+   "button:Pass#sheet-pass-9",
+   "button:Fail#sheet-fail-9",
+   "button:Pass#sheet-pass-10",
+   "button:Fail#sheet-fail-10",
+   "button:Add tag#tag-add",
+   "button:Pass#pack-pass-6",
+   "button:Fail#pack-fail-6",
+   "button:Pass#pack-pass-7",
+   "button:Fail#pack-fail-7",
+   "button:Add test pack#pack-add",
+   "button:Link#punch-link"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=5",
+  "errors": []
+ },
+ "P703 system PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HV-01 Chilled water Construction Commissioning register TNMRZKIA · HVAC You can see this system; the QA/QC team records its checks and tests. Readiness and certificates A certificate can be requested once nothing holds it; the QA/QC manager and the project manager approve it and the client signs. Mechanical Completion Not ready 1 class A check sheet(s) not passed. Open class A punch(es): SNG/TNMRZ",
+  "controls": [
+   "link:Commissioning register#sys-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=5",
+  "errors": []
+ },
+ "P703 system AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HV-01 Chilled water Construction Commissioning register TNMRZKIA · HVAC You can see this system; the QA/QC team records its checks and tests. Readiness and certificates A certificate can be requested once nothing holds it; the QA/QC manager and the project manager approve it and the client signs. Mechanical Completion Not ready 1 class A check sheet(s) not passed. Open class A punch(es): SNG/TNMRZ",
+  "controls": [
+   "link:Commissioning register#sys-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=5",
+  "errors": []
+ },
+ "P703 system SCOPED": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning System This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning SystemThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=5",
+  "errors": []
+ },
+ "P703 system-fail-no-note QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HV-01 Chilled water Construction Commissioning register TNMRZKIA · HVAC Readiness and certificates A certificate can be requested once nothing holds it; the QA/QC manager and the project manager approve it and the client signs. Mechanical Completion Not ready 1 class A check sheet(s) not passed. Open class A punch(es): SNG/TNMRZKI/1. Ready for Commissioning Not ready 1 class A check sheet(s) not p",
+  "controls": [
+   "link:Commissioning register#sys-back",
+   "link:AHU-01 B: Note: Say what failed in the note: at le",
+   "button:Pass#sheet-pass-9",
+   "button:Fail#sheet-fail-9",
+   "button:Pass#sheet-pass-10",
+   "button:Fail#sheet-fail-10",
+   "button:Add tag#tag-add",
+   "button:Pass#pack-pass-6",
+   "button:Fail#pack-fail-6",
+   "button:Pass#pack-pass-7",
+   "button:Fail#pack-fail-7",
+   "button:Add test pack#pack-add",
+   "button:Link#punch-link"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).AHU-01 B: Note: Say what failed in the note: at least 5 characters."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=5",
+  "errors": []
+ },
+ "P703 system-pack-bad QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HV-01 Chilled water Construction Commissioning register TNMRZKIA · HVAC Readiness and certificates A certificate can be requested once nothing holds it; the QA/QC manager and the project manager approve it and the client signs. Mechanical Completion Not ready 1 class A check sheet(s) not passed. Open class A punch(es): SNG/TNMRZKI/1. Ready for Commissioning Not ready 1 class A check sheet(s) not p",
+  "controls": [
+   "link:Commissioning register#sys-back",
+   "button:Pass#sheet-pass-9",
+   "button:Fail#sheet-fail-9",
+   "button:Pass#sheet-pass-10",
+   "button:Fail#sheet-fail-10",
+   "button:Add tag#tag-add",
+   "link:TP/000003: Witnessed by: Enter who witnessed the t",
+   "link:TP/000003: Tested on: Enter the date of the test.",
+   "button:Pass#pack-pass-6",
+   "button:Fail#pack-fail-6",
+   "button:Pass#pack-pass-7",
+   "button:Fail#pack-fail-7",
+   "button:Add test pack#pack-add",
+   "button:Link#punch-link"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).TP/000003: Witnessed by: Enter who witnessed the test: 2 to 120 characters.TP/000003: Tested on: Enter the date of the"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=5",
+  "errors": []
+ },
+ "P703 system-ready QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 2,
+  "text": "FW-01 Fire water Construction Commissioning register TNMRZKIA · Fire protection Readiness and certificates A certificate can be requested once nothing holds it; the QA/QC manager and the project manager approve it and the client signs. Mechanical Completion ReadyRequest certificate Ready for Commissioning Not ready 1 class B check sheet(s) not passed. The MC certificate is not issued yet. Ready fo",
+  "controls": [
+   "link:Commissioning register#sys-back",
+   "button:Request certificate#sys-request-MC",
+   "button:Pass#sheet-pass-7",
+   "button:Fail#sheet-fail-7",
+   "button:Pass#sheet-pass-8",
+   "button:Fail#sheet-fail-8",
+   "button:Add tag#tag-add",
+   "button:Add test pack#pack-add",
+   "button:Link#punch-link"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=4",
+  "errors": []
+ },
+ "P703 system-none QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "Commissioning system No system chosen Open a system from the commissioning register. Commissioning register",
+  "controls": [
+   "link:Commissioning register#sys-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system",
+  "errors": []
+ },
+ "P703 system-missing QCE": {
+  "state": "missing",
+  "text": "Commissioning system This system does not exist It may have been removed, it may belong to a project you cannot see, or the link is wrong. Open it from the commissioning register. Commissioning register",
+  "controls": [
+   "link:Commissioning register#sys-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/commissioning/system?id=999999",
+  "errors": []
+ },
+ "P704 test-packs QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Scope: All 2 projects yo",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P704 test-packs QCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Scope: All 2 projects yo",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P704 test-packs PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Scope: All 2 projects yo",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 1,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P704 test-packs AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Scope: All 2 projects yo",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P704 test-packs CM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Scope: All 2 projects yo",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 1,
+   "close/commissioning/system": 0,
+   "close/test-packs": 1
+  },
+  "errors": []
+ },
+ "P704 test-packs SCOPED": {
+  "state": "denied",
+  "text": " You do not have access to Test Packs This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Test PacksThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P704 test-packs X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Test Packs This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Test PacksThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P704 test-packs SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Test Packs This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Test PacksThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs",
+  "menu": {
+   "admin/portal-invite": 0,
+   "close/commissioning": 0,
+   "close/commissioning/system": 0,
+   "close/test-packs": 0
+  },
+  "errors": []
+ },
+ "P704 test-packs-project PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Clear filters Scope: TNM",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "button:Clear filters#tp-clear",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs?projectId=3",
+  "errors": []
+ },
+ "P704 test-packs-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Clear filters Scope: TNM",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "button:Clear filters#tp-clear",
+   "button:Clear filters#tp-clear-empty"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs?projectId=4&status=FAILED",
+  "errors": []
+ },
+ "P704 test-packs-day PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Clear filters Scope: All",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "button:Clear filters#tp-clear",
+   "link:PS-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs?from=2026-12-01&to=2026-12-01",
+  "errors": []
+ },
+ "P704 test-packs-bad-dates PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Test Packs Commissioning register Hydrotests, loop checks, insulation, function and performance tests with their witness and result. Project All projects TNMRZKIA Tower A TNMRZKIB Pump house B Status All results Planned Passed Failed Cancelled Test All tests Hydrotest Pneumatic test Loop check Insulation resistance Function test Performance test Other Tested from Tested to Clear filters The end da",
+  "controls": [
+   "link:Commissioning register#tp-register",
+   "button:Clear filters#tp-clear",
+   "link:PS-01",
+   "link:HV-01",
+   "link:HV-01",
+   "link:HV-01"
+  ],
+  "small": [],
+  "alerts": [
+   "The end date is before the start date: the dates are not applied."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/test-packs?from=2026-12-02&to=2026-12-01",
+  "errors": []
+ }
+}
