@@ -134,5 +134,10 @@
 .fin-masters.close-ll .ll-current { box-shadow: inset var(--erp-space-1) 0 0 var(--erp-color-border-focus); padding-inline-start: var(--erp-space-3); }
 .fin-masters.close-bm .bm-values > summary { min-block-size: var(--erp-target-min); line-height: var(--erp-target-min); display: list-item; cursor: pointer; }
 .fin-masters.close-bm tfoot th, .fin-masters.close-bm tfoot td { font-weight: 600; }
-/* P716–P718, P722–P733: ui-v3 lets a child of an actions row shrink (min-width: 0); its links and buttons keep their 44 px on a phone */
-:root[data-ui-v3] main .fin-masters:is(.bi-ct, .bi-scn, .bi-why, .bi-mc, .bi-ex, .bi-mr, .bi-mt, .bi-rc, .bi-gov, .bi-rb, .bi-sub, .ai-feat) .actions-row > :is(a, .btn) { min-inline-size: var(--erp-target-min); flex-shrink: 0; justify-content: center; }
+/* P716–P718, P722–P740: ui-v3 lets a child of an actions row shrink (min-width: 0); its links and buttons keep their 44 px on a phone */
+:root[data-ui-v3] main .fin-masters:is(.bi-ct, .bi-scn, .bi-why, .bi-mc, .bi-ex, .bi-mr, .bi-mt, .bi-rc, .bi-gov, .bi-rb, .bi-sub, .ai-feat, .ai-fc, .ai-di, .ai-cv, .ai-aa, .adm-cc, .adm-con, .adm-dev) .actions-row > :is(a, .btn) { min-inline-size: var(--erp-target-min); flex-shrink: 0; justify-content: center; }
+/* P737–P740: the assistant and the admin consoles keep their record links, settings links and onboarding links at 44 px; a revoke asks on the card */
+.fin-masters:is(.ai-aa, .adm-cc, .adm-con, .adm-dev) :is(.aa-sources, .adm-links, .adm-steps, .dev-links) a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
+.fin-masters.adm-cc .adm-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0 var(--erp-space-3); }
+.fin-masters.adm-dev .dev-confirm { display: grid; gap: var(--erp-space-2); padding: var(--erp-space-3); border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md); }
+.fin-masters.adm-dev .dev-scopes .dev-check { display: flex; align-items: center; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
