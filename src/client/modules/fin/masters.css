@@ -120,3 +120,11 @@
 .fin-masters input[type="file"]:not(.sr-only) { min-block-size: var(--erp-target-min); }
 /* P702–P704: the commissioning tables keep their 44 px links on the line of the row's other cells */
 .fin-masters.close-tnc .data-table td { vertical-align: middle; }
+/* P708: the client asset register keeps its filters in a row on a wide screen and in a sheet from the bottom on a phone */
+.fin-masters.close-ca .ca-sheet-row { display: none; }
+@media (max-width: 47.9375em) {
+  .fin-masters.close-ca .ca-inline-filters { display: none; }
+  .fin-masters.close-ca .ca-sheet-row { display: flex; }
+  .fin-masters.close-ca .ca-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; height: auto; max-height: 90dvh; inset: auto 0 0; margin: 0; border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0; }
+  .fin-masters.close-ca .ca-filter-sheet .filters { display: grid; gap: var(--erp-space-3); }
+}

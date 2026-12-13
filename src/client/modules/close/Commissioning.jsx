@@ -1,22 +1,20 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { authHeaders } from '../../platform/api/index.js';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Card } from '../../platform/design/Card.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
-import { browserTransport, uploadFile } from '../../platform/files/upload.js';
 import { DraftBanner } from '../../platform/forms/layout.jsx';
 import { useDraft } from '../../platform/forms/useDraft.js';
 import { useT } from '../../platform/i18n/index.js';
 import { useSession } from '../core/api/index.js';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
-import { useGlRunner } from '../fin/JournalsPage.jsx';
 import { FormErrors, check } from '../fin/masterParts.jsx';
 import { ID, dateOk, istToday, summary } from '../fin/pageParts.jsx';
 import { TONE, post, qs, read } from './common.js';
+import { SignFields, atField, holds, len, moved, useAct, useSign } from './parts.jsx';
 
 // Part 26.01: testing, pre-commissioning and commissioning. The overview (completion by system and the systems register), a system
 // (tags and check sheets, test packs, punch items, readiness and certificates), the test packs and the certificates. Every figure comes
@@ -27,20 +25,13 @@ import { TONE, post, qs, read } from './common.js';
 // keeps what was typed. Each test pack is recorded with its own witness and date. A system that does not exist, or that is outside the
 // reader's projects, says so with the way back to the register. The test pack report states its scope (projects, status, test, dates, as of
 // today), totals by result that add up to the packs shown, and an empty result that offers to clear the filters.
-const transport = browserTransport(authHeaders);
 const DISCIPLINES = ['GENERAL', 'CIVIL', 'MECHANICAL', 'ELECTRICAL', 'INSTRUMENTATION', 'PIPING', 'HVAC', 'FIRE', 'PLUMBING'];
 const PACK_TYPES = ['HYDROTEST', 'PNEUMATIC', 'LOOP_CHECK', 'INSULATION', 'FUNCTION', 'PERFORMANCE', 'OTHER'];
 const PACK_STATUSES = ['PLANNED', 'PASSED', 'FAILED', 'CANCELLED'];
 const CODE = /^[A-Za-z0-9._/-]+$/;
 const pct = (s) => (s.total ? `${s.passed} / ${s.total}` : '—');
 const Badge = ({ t, status }) => <StatusBadge status={TONE[status] ?? 'DRAFT'} label={t(`st.${status}`)} size="sm" />;
-const len = (v, min, max) => { const n = String(v ?? '').trim().length; return n >= min && n <= max; };
-const holds = (session, p) => Boolean(session.data?.permissions?.includes(p));
 const systemPath = (id) => `/close/commissioning/system?id=${id}`;
-// a server message for one field, moved to the field the page draws (a row's note or witness carries the row's id)
-const moved = (error, map) => (error?.fields ? { ...error, fields: Object.fromEntries(Object.entries(error.fields).map(([k, v]) => [map[k] ?? k, v])) } : error);
-// a refusal without a field (409: the code or the tag is already used) put at the field it is about
-const atField = (error, status, name) => (error?.status === status && !error.fields ? { ...error, fields: { [name]: error.form } } : error);
 
 function Guard({ q, t, title, children, missing }) {
   if (q.error?.status === 403) return <NoPermission what={title} permission="tnc.view" />;
@@ -48,13 +39,6 @@ function Guard({ q, t, title, children, missing }) {
   if (q.error?.status === 404 && missing) return missing;
   if (q.error) return <section className="fin-page fin-masters close-tnc"><PageHeader title={title} /><ErrorState error={q.error} onRetry={q.refetch} /></section>;
   return children(q.data, t);
-}
-
-/** One action of a page: the shared runner (error, busy) and the page's queries refreshed after it worked. */
-function useAct() {
-  const cache = useQueryClient(); const r = useGlRunner();
-  const go = async (fn, done) => { const x = await r.run(fn, done); if (x != null) await cache.invalidateQueries({ queryKey: ['close', 'tnc'] }); return x; };
-  return { ...r, go };
 }
 
 export function Commissioning() {
@@ -312,29 +296,54 @@ export function TestPacks() {
   }}</Guard>;
 }
 
+// P705: the certificates are read by everyone with tnc.view and signed for the client by who holds tnc.certificate.sign (the project manager). The
+// status and the kind are filters in the address. Recording the signature opens its own form under the list: who signed, when (a day that has
+// come) and the signed copy, checked as the server checks them, said in a summary and at the fields, with the upload and the signing shown as they
+// run. A certificate changed meanwhile offers Reload; a system that is no longer ready says why. What was typed is kept after any refusal.
+const CE_STATUSES = ['SUBMITTED', 'APPROVED', 'ISSUED', 'REJECTED', 'CANCELLED'];
+const KINDS = ['MC', 'RFC', 'RFSU'];
 export function Certificates() {
-  const t = useT('close'); usePageTitle(t('ce.title'));
-  const cache = useQueryClient();
-  const q = useQuery({ queryKey: ['close', 'tnc', 'certs'], queryFn: () => read('/commissioning/certificates'), retry: false });
-  const [sign, setSign] = useState(null); const [v, setV] = useState({ signatory: '', signedOn: '', file: null });
-  const m = useMutation({
-    mutationFn: async (c) => { const stored = await uploadFile(v.file, { transport, entity: 'tnc_certificates', entityId: c.id }); return post(`/commissioning/certificates/${c.id}/client-sign`, { signatory: v.signatory, signedOn: v.signedOn, fileId: stored.id }); },
-    onSuccess: () => { setSign(null); setV({ signatory: '', signedOn: '', file: null }); cache.invalidateQueries({ queryKey: ['close', 'tnc'] }); },
-  });
-  return <Guard q={q} t={t} title={t('ce.title')}>{(rows) => <section aria-labelledby="ce-h" data-testid="close-certificates">
-    <PageHeader id="ce-h" title={t('ce.title')} subtitle={t('ce.subtitle')} />
-    {m.error && <ErrorState error={m.error} />}
-    {!rows.length ? <EmptyState title={t('ce.none')} message={t('ce.noneBody')} /> : <Card title={t('ce.title')}><div className="table-scroll"><table className="data-table" data-testid="ce-table">
-      <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.certificate')}</th><th scope="col">{t('f.system')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('f.client')}</th><th scope="col">{t('f.actions')}</th></tr></thead>
-      <tbody>{rows.map((c) => <tr key={c.id} data-testid="ce-row" data-kind={c.kind} data-status={c.status}>
-        <td>{c.docNo}</td><td>{t(`kind.${c.kind}`)}</td><td>{c.system?.code}</td><td><Badge t={t} status={c.status} /></td><td>{c.clientSignatory ? `${c.clientSignatory} · ${c.clientSignedOn}` : ''}</td>
-        <td>{c.status === 'APPROVED' && (sign === c.id ? <form className="form-grid" onSubmit={(e) => { e.preventDefault(); m.mutate(c); }} data-testid="ce-sign-form">
-          <Field name="ce-signatory" label={t('f.signatory')}><input id="ce-signatory" required value={v.signatory} onChange={(e) => setV({ ...v, signatory: e.target.value })} data-testid="ce-signatory" /></Field>
-          <Field name="ce-date" label={t('f.signedOn')}><input id="ce-date" type="date" required value={v.signedOn} onChange={(e) => setV({ ...v, signedOn: e.target.value })} data-testid="ce-date" /></Field>
-          <Field name="ce-file" label={t('f.signedCopy')}><input id="ce-file" type="file" required accept=".pdf,image/*" onChange={(e) => setV({ ...v, file: e.target.files?.[0] ?? null })} data-testid="ce-file" /></Field>
-          <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={m.isPending} data-testid="ce-sign-save">{t('ce.issue')}</button><button type="button" className="btn" onClick={() => setSign(null)}>{t('cancel')}</button></div>
-        </form> : <button type="button" className="btn btn-small" onClick={() => setSign(c.id)} data-testid={`ce-sign-${c.id}`}>{t('ce.sign')}</button>)}</td>
-      </tr>)}</tbody>
-    </table></div></Card>}
-  </section>}</Guard>;
+  const t = useT('close'); useT('fin'); usePageTitle(t('ce.title'));
+  const session = useSession(); const canSign = holds(session, 'tnc.certificate.sign');
+  const search = useSearch(); const status = search.get('status') ?? ''; const kind = search.get('kind') ?? '';
+  const q = useQuery({ queryKey: ['close', 'tnc', 'certs', status, kind], queryFn: () => read(`/commissioning/certificates${qs({ status, kind })}`), retry: false, placeholderData: keepPreviousData });
+  const [signing, setSigning] = useState(null); const [issued, setIssued] = useState(null);
+  const setF = (k, v) => { setSigning(null); navigateTo(`/close/certificates${qs({ status, kind, [k]: v })}`); };
+  return <Guard q={q} t={t} title={t('ce.title')}>{(rows) => {
+    const waiting = rows.filter((c) => c.status === 'APPROVED').length; const any = Boolean(status || kind);
+    const open = rows.find((c) => c.id === signing && c.status === 'APPROVED');
+    return <section className="fin-page fin-masters close-tnc" aria-labelledby="ce-h" aria-busy={q.isPlaceholderData || undefined} data-testid="close-certificates">
+      <PageHeader id="ce-h" title={t('ce.title')} subtitle={t('ce.subtitle')} actions={<Link className="btn" to="/close/commissioning" data-testid="ce-register">{t('tp.register')}</Link>} />
+      <div className="filters" role="group" aria-label={t('ce.filters')}>
+        <label>{t('f.status')}<select value={status} onChange={(e) => setF('status', e.target.value)} data-testid="ce-status"><option value="">{t('ce.allStatuses')}</option>{CE_STATUSES.map((x) => <option key={x} value={x}>{t(`st.${x}`)}</option>)}</select></label>
+        <label>{t('f.certificate')}<select value={kind} onChange={(e) => setF('kind', e.target.value)} data-testid="ce-kind"><option value="">{t('ce.allKinds')}</option>{KINDS.map((x) => <option key={x} value={x}>{t(`kind.${x}`)}</option>)}</select></label>
+        {any && <button type="button" className="btn" onClick={() => { setSigning(null); navigateTo('/close/certificates'); }} data-testid="ce-clear">{t('tp.clear')}</button>}
+      </div>
+      <p className="muted" data-testid="ce-scope">{t('ce.scope', { n: rows.length, waiting })}{waiting > 0 && !canSign ? ` ${t('ce.whoSigns')}` : ''}</p>
+      {issued && <p role="status" data-testid="ce-done">{t('ce.issued', { doc: issued.docNo, system: issued.system?.code ?? '' })}</p>}
+      {!rows.length ? <EmptyState title={any ? t('ce.noMatch') : t('ce.none')} message={any ? t('tp.noMatchBody') : t('ce.noneBody')} action={any ? <button type="button" className="btn" onClick={() => navigateTo('/close/certificates')} data-testid="ce-clear-empty">{t('tp.clear')}</button> : null} />
+        : <Card title={t('ce.title')}><div className="table-scroll"><table className="data-table" data-testid="ce-table">
+          <caption className="sr-only">{t('ce.title')}</caption>
+          <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.certificate')}</th><th scope="col">{t('f.system')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('f.client')}</th>{canSign && <th scope="col">{t('f.actions')}</th>}</tr></thead>
+          <tbody>{rows.map((c) => <tr key={c.id} data-testid="ce-row" data-kind={c.kind} data-status={c.status}>
+            <td>{c.docNo}</td><td>{t(`kind.${c.kind}`)}</td><td>{c.system ? <Link to={systemPath(c.systemId)}>{c.system.code}</Link> : ''}</td><td><Badge t={t} status={c.status} /></td><td>{c.clientSignatory ? `${c.clientSignatory} · ${c.clientSignedOn}` : ''}</td>
+            {canSign && <td>{c.status === 'APPROVED' && <button type="button" className="btn btn-small" aria-expanded={signing === c.id} aria-controls={signing === c.id ? 'ce-sign-form' : undefined} onClick={() => { setIssued(null); setSigning(signing === c.id ? null : c.id); }} data-testid={`ce-sign-${c.id}`}>{t('ce.sign')}</button>}</td>}
+          </tr>)}</tbody>
+        </table></div></Card>}
+      {canSign && open && <CertSign key={open.id} t={t} c={open} onClose={() => setSigning(null)} onDone={(x) => { setSigning(null); setIssued(x); }} />}
+    </section>;
+  }}</Guard>;
+}
+
+function CertSign({ t, c, onClose, onDone }) {
+  const s = useSign({ t, path: `/commissioning/certificates/${c.id}/client-sign`, entity: 'tnc_certificates', entityId: c.id, onDone });
+  const labels = { signatory: t('f.signatory'), signedOn: t('f.signedOn'), file: t('f.signedCopy') };
+  return <Card title={t('ce.signOf', { doc: c.docNo, system: c.system?.code ?? '' })} testid="ce-sign-card">
+    <form className="form-grid" id="ce-sign-form" onSubmit={s.submit} noValidate aria-label={t('ce.signOf', { doc: c.docNo, system: c.system?.code ?? '' })} data-testid="ce-sign-form">
+      <FormErrors error={s.error} labels={labels} testid="ce-sign-errors" action={s.error?.status === 409 ? <button type="button" className="btn" onClick={() => { s.reload(); onClose(); }} data-testid="ce-reload">{t('ce.reload')}</button> : null} />
+      <p className="muted small">{t('ce.signLead')}</p>
+      <SignFields t={t} s={s} prefix="ce" />
+      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={s.busy} aria-busy={s.busy || undefined} data-testid="ce-sign-save">{s.busy ? t('sign.working') : t('ce.issue')}</button><button type="button" className="btn" onClick={onClose} data-testid="ce-sign-cancel">{t('cancel')}</button></div>
+    </form>
+  </Card>;
 }

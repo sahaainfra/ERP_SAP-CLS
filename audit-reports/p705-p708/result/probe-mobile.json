@@ -1,0 +1,1089 @@
+{
+ "P705 certificates PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. Commissioning Certifi",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01",
+   "button:Record client signature#ce-sign-3"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. The project manager r",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. The project manager r",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates QCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. The project manager r",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. The project manager r",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates DOC": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning Certificates This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning CertificatesThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P705 certificates X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning Certificates This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning CertificatesThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P705 certificates SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Commissioning Certificates This needs the tnc.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Commissioning CertificatesThis needs the tnc.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P705 certificates-sign PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. Commissioning Certifi",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01",
+   "button:Record client signature#ce-sign-3",
+   "button:Issue#ce-sign-save",
+   "button:Cancel#ce-sign-cancel"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P705 certificates-sign AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. The project manager r",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P705 certificates-sign-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. Commissioning Certifi",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01",
+   "button:Record client signature#ce-sign-3",
+   "link:Client signatory: Enter who signed for the client,",
+   "link:Signed on: Enter the day the client signed.",
+   "link:Signed copy: Choose the signed copy.",
+   "button:Issue#ce-sign-save",
+   "button:Cancel#ce-sign-cancel"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Client signatory: Enter who signed for the client, in 2 to 120 characters.Signed on: Enter the day the client signed.S"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P705 certificates-sign-future PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Commissioning Certificates Commissioning register Mechanical completion, ready for commissioning and ready for start-up: approval and client signature. Status All statuses In approval Awaiting client Issued Rejected Cancelled Certificate All certificates Mechanical Completion Ready for Commissioning Ready for Start-Up 3 certificate(s) shown, 1 awaiting the client's signature. Commissioning Certifi",
+  "controls": [
+   "link:Commissioning register#ce-register",
+   "link:PS-01",
+   "link:HV-01",
+   "link:FW-01",
+   "button:Record client signature#ce-sign-3",
+   "link:Client signatory: Enter who signed for the client,",
+   "link:Signed on: The client cannot have signed after tod",
+   "link:Signed copy: Choose the signed copy.",
+   "button:Issue#ce-sign-save",
+   "button:Cancel#ce-sign-cancel"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Client signatory: Enter who signed for the client, in 2 to 120 characters.Signed on: The client cannot have signed aft"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/certificates",
+  "errors": []
+ },
+ "P706 handovers PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Project All projects HOMVWKIA Tower A HOMVWKIB Pump house B Status All statuses Draft In approval Awaiting client Issued Rejected Cancelled 3 handover(s) · Project: All projects · Status: All statuses. Draft 1 Handovers In approval 0 H",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Project All projects HOMVWKIA Tower A HOMVWKIB Pump house B Status All statuses Draft In approval Awaiting client Issued Rejected Cancelled 3 handover(s) · Project: All projects · Status: All statuses. Draft 1 Handovers In approval 0 Handovers Awai",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Project All projects HOMVWKIA Tower A HOMVWKIB Pump house B Status All statuses Draft In approval Awaiting client Issued Rejected Cancelled 3 handover(s) · Project: All projects · Status: All statuses. Draft 1 Handovers In approval 0 H",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "button:New handover#ho-add",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Project All projects HOMVWKIA Tower A HOMVWKIB Pump house B Status All statuses Draft In approval Awaiting client Issued Rejected Cancelled 3 handover(s) · Project: All projects · Status: All statuses. Draft 1 Handovers In approval 0 Handovers Awai",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Project All projects HOMVWKIA Tower A HOMVWKIB Pump house B Status All statuses Draft In approval Awaiting client Issued Rejected Cancelled 3 handover(s) · Project: All projects · Status: All statuses. Draft 1 Handovers In approval 0 Handovers Awai",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P706 handovers X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Handovers This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to HandoversThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P706 handovers SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Handovers This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to HandoversThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P706 handovers-add PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Project Choose… HOMVWKIA Tower A HOMVWKIB Pump house B Title 3 to 200 characters, as the client will read it. Scope Whole project Area A project has one whole-project handover; areas are handed over on their own. Defects l",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "button:New handover#ho-add",
+   "button:Save#nh-save",
+   "button:Cancel#nh-cancel",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. Project All projects HOMVWKIA Tower A HOMVWKIB Pump house B Status All statuses Draft In approval Awaiting client Issued Rejected Cancelled 3 handover(s) · Project: All projects · Status: All statuses. Draft 1 Handovers In approval 0 Handovers Awai",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Please correct the 2 highlighted field(s). Project: Choose the project. Title: Enter a title of 3 to 200 characters. Project Choose… HOMVWKIA Tower A HOMVWKIB Pump house B Choose the project. Title 3 to 200 characters, as ",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "button:New handover#ho-add",
+   "link:Project: Choose the project.",
+   "link:Title: Enter a title of 3 to 200 characters.",
+   "button:Save#nh-save",
+   "button:Cancel#nh-cancel",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).Project: Choose the project.Title: Enter a title of 3 to 200 characters."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add-duplicate PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover The project already has a whole-project handover. Scope: The project already has a whole-project handover. Project Choose… HOMVWKIA Tower A HOMVWKIB Pump house B Title 3 to 200 characters, as the client will read it. Scope",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "button:New handover#ho-add",
+   "link:Scope: The project already has a whole-project han",
+   "button:Save#nh-save",
+   "button:Cancel#nh-cancel",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [
+   "The project already has a whole-project handover.Scope: The project already has a whole-project handover."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P706 handovers-add-area PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Handovers Client asset register New handover Handovers of a project or an area: checklist and evidence, client assets, certificate and the defects liability period. New handover Please correct the 4 highlighted field(s). Project: Choose the project. Title: Enter a title of 3 to 200 characters. Area: Name the area handed over. Defects liability (months): Enter whole months from 0 to 120. Project Ch",
+  "controls": [
+   "link:Client asset register#ho-register",
+   "button:New handover#ho-add",
+   "link:Project: Choose the project.",
+   "link:Title: Enter a title of 3 to 200 characters.",
+   "link:Area: Name the area handed over.",
+   "link:Defects liability (months): Enter whole months fro",
+   "button:Save#nh-save",
+   "button:Cancel#nh-cancel",
+   "link:HO/000003",
+   "link:HO/000002",
+   "link:HO/000001"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 4 highlighted field(s).Project: Choose the project.Title: Enter a title of 3 to 200 characters.Area: Name the area handed over.Defects liabil"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handovers",
+  "errors": []
+ },
+ "P707 handover PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Record As-built drawings#hi-edit-61",
+   "button:Record Operation and maintenance manuals#hi-edit-62",
+   "button:Record Warranties and guarantees#hi-edit-63",
+   "button:Record Statutory approvals and certificates (occup#hi-edit-64",
+   "button:Record Test certificates#hi-edit-65",
+   "button:Record Commissioning certificates (ready for start#hi-edit-66",
+   "button:Record Spares and tools handed over#hi-edit-67",
+   "button:Record Training of the client's operators#hi-edit-68",
+   "button:Record Snag list closed#hi-edit-69",
+   "button:Record Keys, access cards and utility meters#hi-edit-70",
+   "link:Open in the client asset register#hd-register",
+   "button:Add asset#as-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. You can see this handover; the project team records the checklist and the assets, and the project manager requests the certificate and records the client's signature. Handover certificate Reques",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "link:Open in the client asset register#hd-register"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Record As-built drawings#hi-edit-61",
+   "button:Record Operation and maintenance manuals#hi-edit-62",
+   "button:Record Warranties and guarantees#hi-edit-63",
+   "button:Record Statutory approvals and certificates (occup#hi-edit-64",
+   "button:Record Test certificates#hi-edit-65",
+   "button:Record Commissioning certificates (ready for start#hi-edit-66",
+   "button:Record Spares and tools handed over#hi-edit-67",
+   "button:Record Training of the client's operators#hi-edit-68",
+   "button:Record Snag list closed#hi-edit-69",
+   "button:Record Keys, access cards and utility meters#hi-edit-70",
+   "link:Open in the client asset register#hd-register",
+   "button:Add asset#as-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers HOMVWKIA · Whole project · Defects liability 12 months You can see this handover; the project team records the checklist and the assets, and the project manager requests the certificate and records the client's signature. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "link:Open in the client asset register#hd-register"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover-record PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Record As-built drawings#hi-edit-61",
+   "button:Record Operation and maintenance manuals#hi-edit-62",
+   "button:Record Warranties and guarantees#hi-edit-63",
+   "button:Record Statutory approvals and certificates (occup#hi-edit-64",
+   "button:Record Test certificates#hi-edit-65",
+   "button:Record Commissioning certificates (ready for start#hi-edit-66",
+   "button:Record Spares and tools handed over#hi-edit-67",
+   "button:Record Training of the client's operators#hi-edit-68",
+   "button:Record Snag list closed#hi-edit-69",
+   "button:Record Keys, access cards and utility meters#hi-edit-70",
+   "button:Done#hi-done-62",
+   "button:Cancel#hi-cancel",
+   "link:Open in the client asset register#hd-register",
+   "button:Add asset#as-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover-record-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Record As-built drawings#hi-edit-61",
+   "button:Record Operation and maintenance manuals#hi-edit-62",
+   "button:Record Warranties and guarantees#hi-edit-63",
+   "button:Record Statutory approvals and certificates (occup#hi-edit-64",
+   "button:Record Test certificates#hi-edit-65",
+   "button:Record Commissioning certificates (ready for start#hi-edit-66",
+   "button:Record Spares and tools handed over#hi-edit-67",
+   "button:Record Training of the client's operators#hi-edit-68",
+   "button:Record Snag list closed#hi-edit-69",
+   "button:Record Keys, access cards and utility meters#hi-edit-70",
+   "link:Evidence: Choose the file that shows the item is d",
+   "button:Done#hi-done-62",
+   "button:Cancel#hi-cancel",
+   "link:Open in the client asset register#hd-register",
+   "button:Add asset#as-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Evidence: Choose the file that shows the item is done."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover-na-no-note PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Record As-built drawings#hi-edit-61",
+   "button:Record Operation and maintenance manuals#hi-edit-62",
+   "button:Record Warranties and guarantees#hi-edit-63",
+   "button:Record Statutory approvals and certificates (occup#hi-edit-64",
+   "button:Record Test certificates#hi-edit-65",
+   "button:Record Commissioning certificates (ready for start#hi-edit-66",
+   "button:Record Spares and tools handed over#hi-edit-67",
+   "button:Record Training of the client's operators#hi-edit-68",
+   "button:Record Snag list closed#hi-edit-69",
+   "button:Record Keys, access cards and utility meters#hi-edit-70",
+   "link:Note: Say why the item does not apply, in at least",
+   "button:Done#hi-done-67",
+   "button:Not applicable#hi-na-67",
+   "button:Cancel#hi-cancel",
+   "link:Open in the client asset register#hd-register",
+   "button:Add asset#as-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Note: Say why the item does not apply, in at least 5 characters."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover-asset-duplicate PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000001 Tower A handover Draft Handovers Dossier index (CSV) HOMVWKIA · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then signed by the client. Not ready 6 mandatory checklist item(s) not ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Record As-built drawings#hi-edit-61",
+   "button:Record Operation and maintenance manuals#hi-edit-62",
+   "button:Record Warranties and guarantees#hi-edit-63",
+   "button:Record Statutory approvals and certificates (occup#hi-edit-64",
+   "button:Record Test certificates#hi-edit-65",
+   "button:Record Commissioning certificates (ready for start#hi-edit-66",
+   "button:Record Spares and tools handed over#hi-edit-67",
+   "button:Record Training of the client's operators#hi-edit-68",
+   "button:Record Snag list closed#hi-edit-69",
+   "button:Record Keys, access cards and utility meters#hi-edit-70",
+   "link:Open in the client asset register#hd-register",
+   "link:Tag: The handover already lists DG-01.",
+   "button:Add asset#as-add"
+  ],
+  "small": [],
+  "alerts": [
+   "The handover already lists DG-01.Tag: The handover already lists DG-01."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=7",
+  "errors": []
+ },
+ "P707 handover-approved PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000003 Pump house B handover Awaiting client Handovers Dossier index (CSV) HOMVWKIB · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. The checklist and the assets are fixed while the handover is Awaiting client. Handover certificate Requested by the project manager when every mandatory item is done, approved by ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "button:Issue#hd-sign",
+   "link:Open in the client asset register#hd-register"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=9",
+  "errors": []
+ },
+ "P707 handover-approved AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000003 Pump house B handover Awaiting client Handovers Dossier index (CSV) HOMVWKIB · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. You can see this handover; the project team records the checklist and the assets, and the project manager requests the certificate and records the client's signature. Handover cer",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "link:Open in the client asset register#hd-register"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=9",
+  "errors": []
+ },
+ "P707 handover-sign-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "HO/000003 Pump house B handover Awaiting client Handovers Dossier index (CSV) HOMVWKIB · Whole project · Defects liability 12 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. The checklist and the assets are fixed while the handover is Awaiting client. Handover certificate Requested by the project manager when every mandatory item is done, approved by ",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "link:Client signatory: Enter who signed for the client,",
+   "link:Signed on: Enter the day the client signed.",
+   "link:Signed copy: Choose the signed copy.",
+   "button:Issue#hd-sign",
+   "link:Open in the client asset register#hd-register"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Client signatory: Enter who signed for the client, in 2 to 120 characters.Signed on: Enter the day the client signed.S"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=9",
+  "errors": []
+ },
+ "P707 handover-issued PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "HO/000002 Podium handover Issued Handovers Dossier index (CSV) HOMVWKIA · Podium · Defects liability 24 months The dossier index lists the 10 checklist item(s) of this handover, with their evidence. The checklist and the assets are fixed while the handover is Issued. Handover certificate Requested by the project manager when every mandatory item is done, approved by the project director, then sign",
+  "controls": [
+   "link:Handovers#hd-back",
+   "button:Dossier index (CSV)#hd-dossier-csv",
+   "link:Open in the client asset register#hd-register"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=8",
+  "errors": []
+ },
+ "P707 handover-none PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "Handover No handover chosen Open a handover from the list. Handovers",
+  "controls": [
+   "link:Handovers#hd-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover",
+  "errors": []
+ },
+ "P707 handover-missing PM": {
+  "state": "missing",
+  "text": "Handover This handover does not exist It may have been removed, the link is wrong, or it belongs to a project you do not see. Open the handovers to find it. Handovers",
+  "controls": [
+   "link:Handovers#hd-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/handover?id=999999",
+  "errors": []
+ },
+ "P708 client-assets PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register Handovers Export (CSV) What is handed over to the client, for their facility management. Filters 3 asset(s) · Project: All projects · Handover: All handovers. The export holds the 3 asset(s) of these filters, every page. Client Asset Register Client Asset Register HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Ac",
+  "controls": [
+   "link:Handovers#ca-handovers",
+   "button:Export (CSV)#ca-export",
+   "button:Filters#ca-filters",
+   "link:HO/000001",
+   "link:HO/000001",
+   "link:HO/000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register Handovers Export (CSV) What is handed over to the client, for their facility management. Filters 3 asset(s) · Project: All projects · Handover: All handovers. The export holds the 3 asset(s) of these filters, every page. Client Asset Register Client Asset Register HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Ac",
+  "controls": [
+   "link:Handovers#ca-handovers",
+   "button:Export (CSV)#ca-export",
+   "button:Filters#ca-filters",
+   "link:HO/000001",
+   "link:HO/000001",
+   "link:HO/000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets DOC": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register Handovers Export (CSV) What is handed over to the client, for their facility management. Filters 3 asset(s) · Project: All projects · Handover: All handovers. The export holds the 3 asset(s) of these filters, every page. Client Asset Register Client Asset Register HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Ac",
+  "controls": [
+   "link:Handovers#ca-handovers",
+   "button:Export (CSV)#ca-export",
+   "button:Filters#ca-filters",
+   "link:HO/000001",
+   "link:HO/000001",
+   "link:HO/000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register Handovers Export (CSV) What is handed over to the client, for their facility management. Filters 3 asset(s) · Project: All projects · Handover: All handovers. The export holds the 3 asset(s) of these filters, every page. Client Asset Register Client Asset Register HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Ac",
+  "controls": [
+   "link:Handovers#ca-handovers",
+   "button:Export (CSV)#ca-export",
+   "button:Filters#ca-filters",
+   "link:HO/000001",
+   "link:HO/000001",
+   "link:HO/000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register Handovers What is handed over to the client, for their facility management. Filters 3 asset(s) · Project: All projects · Handover: All handovers. Client Asset Register Client Asset Register HO/000001 AHU-01 Air handling unit 1 Roof Coolair 2027-12-31 HO/000001 DG-01 Diesel generator 500 kVA Basement Acme SN-100 2028-11-30 HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-",
+  "controls": [
+   "link:Handovers#ca-handovers",
+   "button:Filters#ca-filters",
+   "link:HO/000001",
+   "link:HO/000001",
+   "link:HO/000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 1,
+   "close/handovers": 1,
+   "close/handover": 0,
+   "close/client-assets": 1
+  },
+  "errors": []
+ },
+ "P708 client-assets X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Client Asset Register This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Client Asset RegisterThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P708 client-assets SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Client Asset Register This needs the ho.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Client Asset RegisterThis needs the ho.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets",
+  "menu": {
+   "close/certificates": 0,
+   "close/handovers": 0,
+   "close/handover": 0,
+   "close/client-assets": 0
+  },
+  "errors": []
+ },
+ "P708 client-assets-project PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Client Asset Register Handovers Export (CSV) What is handed over to the client, for their facility management. Filters (on) 1 asset(s) · Project: HOMVWKIB Pump house B · Handover: All handovers. The export holds the 1 asset(s) of these filters, every page. Client Asset Register Client Asset Register HO/000003 PMP-01 Fire pump 75 kW Pump room Hydro 2029-03-31",
+  "controls": [
+   "link:Handovers#ca-handovers",
+   "button:Export (CSV)#ca-export",
+   "button:Filters (on)#ca-filters",
+   "link:HO/000003"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/client-assets?projectId=6",
+  "errors": []
+ }
+}
