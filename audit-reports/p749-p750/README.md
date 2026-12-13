@@ -14,7 +14,7 @@ Both pages use the shared parts from P747–P748 (`SearchField`, `PillTabs` with
 - `post` in `tst/common.jsx` takes an optional idempotency key. Without one it makes a fresh key as before, so nothing else changes.
 - The `.tst-cls` link rule adds `min-width: 44px`, for short link texts such as a part number ("01.06") or a page named "Clients". This also applies to the P747–P748 pages; their spec was run again (below).
 
-The baseline is `a20dd3b4` (this branch after P747–P748). The implementation, spec, unit test and this report are commit `COMMIT_SHA`; that SHA was filled in by the commit after it.
+The baseline is `a20dd3b4` (this branch after P747–P748). The implementation, spec, unit test and this report are commit `64c91b32`. The commit after it fills in that SHA and replaces the literal lengths the new CSS had brought (`44px`, `14rem`, `0.875rem` and a `599px` breakpoint) with tokens (`--erp-target-min`, `--erp-font-size-body`) or rem. The design-literal ratchet in CI had refused them.
 
 **One server change:** the page audit's export was cut at 200 rows (`pages()` capped every page size at 200, and the export asked it for 100 000). The export now holds every page the list holds. No route, permission, field or file column changed, and no role gains or loses access.
 
@@ -162,10 +162,14 @@ At baseline the small controls were:
   - No catalogue is no tests and no run. A malformed part is 400.
   - The latest run carries its source, suite and commit. The catalogue export's rows equal the list's for part, result, type and search.
   - Without the server change, the test fails on the 200-row export.
-- **Existing and sibling specs:** EXISTING_SPECS
+- **Existing and sibling specs**, on the build with the tokens:
+  - ctr config: `adm-p744`, `adm-p747` and `adm-p749`, **21/21** at three sizes. The shared CSS touches all three rounds.
+  - local config: `tst-golive`, `tst-qa` and `tst-device-matrix`, **5 passed, 1 skipped**. The device matrix runs once, by design.
+  - `tst-a11y-sweep` (every page at 360 px) passed on the build before the tokens. The tokens keep the same sizes.
 - **Unit tests:** tst-*, golive, integrations, ui-v3*, i18n* and client-route-permissions, **81/81**.
 - **Ratchets:**
   - hard-coded text: 785, no growth;
+  - design literals (`tests/design-literals.test.js`): no growth, after the fix above;
   - `ui_v3_audit --check` is up to date;
   - isolation audit: 479 specs, 0 writes into company 1;
   - route check (5 333 routes) and flag check (281 flags) OK.

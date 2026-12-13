@@ -152,7 +152,7 @@
 .fin-masters:is(.adm-bk, .adm-mig, .adm-bkp) details > summary { display: flex; align-items: center; min-block-size: var(--erp-target-min); cursor: pointer; }
 /* P744–P746: the figures tables, the guide links, the confirmations and the search keep 44 px; numbers align right */
 .fin-masters:is(.adm-arc, .adm-sd) :is(.arc-figures, .hd-figures) > summary { display: flex; align-items: center; min-block-size: var(--erp-target-min); cursor: pointer; font-weight: 600; }
-.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) { inline-size: 100%; border-collapse: collapse; font-size: 0.875rem; table-layout: auto; }
+.fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) { inline-size: 100%; border-collapse: collapse; font-size: var(--erp-font-size-body); table-layout: auto; }
 .fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) :is(th, td) { inline-size: auto; padding: var(--erp-space-1) var(--erp-space-2); border-block-end: 1px solid var(--erp-color-border-subtle); text-align: start; vertical-align: top; }
 .fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid, .hd-table) .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fin-masters:is(.adm-arc, .adm-sd) :is(.arc-grid tfoot, .hd-table .hd-subtotal) :is(th, td) { font-weight: 600; }
@@ -164,4 +164,4 @@
 .fin-masters.adm-hd .hd-search .btn { min-block-size: var(--erp-target-min); }
 .fin-masters:is(.adm-hd, .adm-sd) .hd-list a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
 /* on a phone the wizard's and the editor's actions are not pinned: pinned to the bottom they slid under the dock (and the keyboard) */
-@media (max-width: 599px) { .fin-masters:is(.adm-hd, .adm-sd) .hd-footer { position: static; padding: 0; } }
+@media (max-width: 37.4375rem) { .fin-masters:is(.adm-hd, .adm-sd) .hd-footer { position: static; padding: 0; } }
