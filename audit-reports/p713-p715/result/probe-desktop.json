@@ -1,0 +1,700 @@
+{
+ "P713 closure PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Approval can be requested when every mandatory item is met: The final account agreed with the client: not recorded. An approved, frozen P&L snapshot linked (23.12): not linked. Retention and securities released or settled: not done. Bank guarantees ret",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure COMMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Final account (Rs) — Not agreed yet Revenue (Rs) — No P&L snapshot linked Margin (%) — No P&L snapshot linked Delay (days) 15 Handover against the scheduled completion Closeout checklist Automatic checks are read from the modules that own the records; ",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. You can read this closeout. The project manager or the commercial manager records it, and the project manager requests approval. Final account (Rs) — Not agreed yet Revenue (Rs) — No P&L snapshot linked Margin (%) — No P&L snapshot linked Delay (days) ",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. You can read this closeout. The project manager or the commercial manager records it, and the project manager requests approval. Final account (Rs) — Not agreed yet Revenue (Rs) — No P&L snapshot linked Margin (%) — No P&L snapshot linked Delay (days) ",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. You can read this closeout. The project manager or the commercial manager records it, and the project manager requests approval. Final account (Rs) — Not agreed yet Revenue (Rs) — No P&L snapshot linked Margin (%) — No P&L snapshot linked Delay (days) ",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Project Closeout Record This needs the cls.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Project Closeout RecordThis needs the cls.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure-record PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Approval can be requested when every mandatory item is met: The final account agreed with the client: not recorded. An approved, frozen P&L snapshot linked (23.12): not linked. Retention and securities released or settled: not done. Bank guarantees ret",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "button:Done#ci-done-RETENTION",
+   "button:Cancel#ci-cancel",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure-record-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Approval can be requested when every mandatory item is met: The final account agreed with the client: not recorded. An approved, frozen P&L snapshot linked (23.12): not linked. Retention and securities released or settled: not done. Bank guarantees ret",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "link:Note: Attach the evidence or say how it was done (",
+   "button:Done#ci-done-RETENTION",
+   "button:Cancel#ci-cancel",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Note: Attach the evidence or say how it was done (at least 5 characters)."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure-final-invalid PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Approval can be requested when every mandatory item is met: The final account agreed with the client: not recorded. An approved, frozen P&L snapshot linked (23.12): not linked. Retention and securities released or settled: not done. Bank guarantees ret",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "link:Final account (Rs): Enter the agreed amount in rup",
+   "link:Agreed on: The final account cannot be agreed afte",
+   "link:Signed copy: Attach the signed copy of the final a",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Final account (Rs): Enter the agreed amount in rupees, up to 2 decimals.Agreed on: The final account cannot be agreed "
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure-final-no-copy PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Approval can be requested when every mandatory item is met: The final account agreed with the client: not recorded. An approved, frozen P&L snapshot linked (23.12): not linked. Retention and securities released or settled: not done. Bank guarantees ret",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "link:Signed copy: Attach the signed copy of the final a",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Signed copy: Attach the signed copy of the final account."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure-snapshot PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "CLS/000004 CLD9IC1A Draft Back to closeouts Tower A Draft: the checklist and the final account are being completed. 6 mandatory item(s) still open. Approval can be requested when every mandatory item is met: The final account agreed with the client: not recorded. An approved, frozen P&L snapshot linked (23.12): not linked. Retention and securities released or settled: not done. Bank guarantees ret",
+  "controls": [
+   "link:Back to closeouts#cs-back",
+   "button:Record Retention and securities released or settle#ci-edit-RETENTION",
+   "button:Record Bank guarantees returned or released#ci-edit-GUARANTEES",
+   "button:Record Subcontract final settlements agreed#ci-edit-SUB_SETTLEMENT",
+   "button:Record Site demobilised and handed back#ci-edit-DEMOB",
+   "button:Record Project records handed to the archive#ci-edit-RECORDS",
+   "button:Save#fa-save",
+   "button:Propose Start to handover: 652 days#cs-suggest-DURATION_DAYS",
+   "button:Propose Handover against the scheduled completion:#cs-suggest-DELAY_DAYS",
+   "button:Propose NCRs per 100 days: 0 count#cs-suggest-NCR_PER_100_DAYS"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=4",
+  "errors": []
+ },
+ "P713 closure-submitted PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "CLS/CLD9IC1/1 CLD9IC1B In approval Back to closeouts Pump house B In approval: project director, then CFO, then director. Nothing can be changed meanwhile. 5 mandatory item(s) still open. The closeout is In approval; it cannot be changed. Final account (Rs) ₹ 4.50 L 4,50,000 Agreed on 2026-11-10 Revenue (Rs) ₹ 5.00 L 5,00,000 No P&L snapshot linked Margin (%) 12 % Rs 60,000 Delay (days) — Handover",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=1",
+  "errors": []
+ },
+ "P713 closure-submitted AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "CLS/CLD9IC1/1 CLD9IC1B In approval Back to closeouts Pump house B In approval: project director, then CFO, then director. Nothing can be changed meanwhile. 5 mandatory item(s) still open. You can read this closeout. The project manager or the commercial manager records it, and the project manager requests approval. Final account (Rs) ₹ 4.50 L 4,50,000 Agreed on 2026-11-10 Revenue (Rs) ₹ 5.00 L 5,0",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=1",
+  "errors": []
+ },
+ "P713 closure-none PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 1,
+  "text": "Project closeout No closeout chosen Open a closeout from the list. Back to closeouts",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure",
+  "errors": []
+ },
+ "P713 closure-missing PM": {
+  "state": "missing",
+  "text": "Project closeout This closeout does not exist It was removed or is outside the projects you can see. Open a closeout from the list. Back to closeouts",
+  "controls": [
+   "link:Back to closeouts#cs-back"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closure?id=999999",
+  "errors": []
+ },
+ "P714 lessons PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only 5 lesson(s): published, and your own. Text: any. Category: All. Agree the final account before demobilising LL/000005 · Commercial · To avoid · C",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "button:Search#ll-search",
+   "button:Submit LL/CLD9IC1/7 for review#ll-submit-4",
+   "button:Submit LL/CLD9IC1/6 for review#ll-submit-3"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P714 lessons PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only 2 lesson(s): published, and your own. Text: any. Category: All. Book the crane before the slab cycle LL/CLD9IC1/5 · Planning · To avoid · publish",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "button:Search#ll-search"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P714 lessons AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned The knowledge base: lessons reviewed by the project controls manager before they are published. You can read the lessons. Members of a project team write them. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only 2 lesson(s): published, and your own. Text: any. Category: All. Book the crane before the slab c",
+  "controls": [
+   "button:Search#ll-search"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P714 lessons CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned The knowledge base: lessons reviewed by the project controls manager before they are published. You can read the lessons. Members of a project team write them. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only 2 lesson(s): published, and your own. Text: any. Category: All. Book the crane before the slab c",
+  "controls": [
+   "button:Search#ll-search"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P714 lessons X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Lessons Learned This needs the kb.lesson.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Lessons LearnedThis needs the kb.lesson.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 0,
+   "close/lessons": 0,
+   "close/benchmarks": 0
+  },
+  "errors": []
+ },
+ "P714 lessons SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Lessons Learned This needs the kb.lesson.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Lessons LearnedThis needs the kb.lesson.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 0,
+   "close/lessons": 0,
+   "close/benchmarks": 0
+  },
+  "errors": []
+ },
+ "P714 lessons-add PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Write a lesson Title 5 to 200 characters. Category Design Procurement Execution Quality Safety Commercial Contract Planning Other Impact To avoid Went well What happened 10 to 4,000 characters. Recommendation 10 to 4,000 characters. Tags Words to find it by, separated by c",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "button:Save#ll-save",
+   "button:Cancel#ll-cancel",
+   "button:Search#ll-search",
+   "button:Submit LL/CLD9IC1/7 for review#ll-submit-4",
+   "button:Submit LL/CLD9IC1/6 for review#ll-submit-3"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "errors": []
+ },
+ "P714 lessons-add AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned The knowledge base: lessons reviewed by the project controls manager before they are published. You can read the lessons. Members of a project team write them. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only 2 lesson(s): published, and your own. Text: any. Category: All. Book the crane before the slab c",
+  "controls": [
+   "button:Search#ll-search"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "errors": []
+ },
+ "P714 lessons-add-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Write a lesson Please correct the 3 highlighted field(s). Title: Enter a title of 5 to 200 characters. What happened: Say what happened in 10 to 4,000 characters. Recommendation: Give the recommendation in 10 to 4,000 characters. Title 5 to 200 characters. Enter a title of",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "link:Title: Enter a title of 5 to 200 characters.",
+   "link:What happened: Say what happened in 10 to 4,000 ch",
+   "link:Recommendation: Give the recommendation in 10 to 4",
+   "button:Save#ll-save",
+   "button:Cancel#ll-cancel",
+   "button:Search#ll-search",
+   "button:Submit LL/CLD9IC1/7 for review#ll-submit-4",
+   "button:Submit LL/CLD9IC1/6 for review#ll-submit-3"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 3 highlighted field(s).Title: Enter a title of 5 to 200 characters.What happened: Say what happened in 10 to 4,000 characters.Recommendation:"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "errors": []
+ },
+ "P714 lessons-add-short PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Write a lesson Please correct the 2 highlighted field(s). What happened: Say what happened in 10 to 4,000 characters. Recommendation: Give the recommendation in 10 to 4,000 characters. Title 5 to 200 characters. Category Design Procurement Execution Quality Safety Commerci",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "link:What happened: Say what happened in 10 to 4,000 ch",
+   "link:Recommendation: Give the recommendation in 10 to 4",
+   "button:Save#ll-save",
+   "button:Cancel#ll-cancel",
+   "button:Search#ll-search",
+   "button:Submit LL/CLD9IC1/7 for review#ll-submit-4",
+   "button:Submit LL/CLD9IC1/6 for review#ll-submit-3"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 2 highlighted field(s).What happened: Say what happened in 10 to 4,000 characters.Recommendation: Give the recommendation in 10 to 4,000 char"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons",
+  "errors": []
+ },
+ "P714 lessons-search PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only Clear filters 1 lesson(s): published, and your own. Text: waterproofing. Category: All. Test the podium membrane before screed LL/CLD9IC1/4 · Qua",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "button:Search#ll-search",
+   "button:Clear filters#ll-clear"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons?q=waterproofing",
+  "errors": []
+ },
+ "P714 lessons-link PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Lessons Learned Write a lesson The knowledge base: lessons reviewed by the project controls manager before they are published. Search the lessons Search Category All Design Procurement Execution Quality Safety Commercial Contract Planning Other Mine only 2 lesson(s): published, and your own. Text: any. Category: All. Book the crane before the slab cycle LL/CLD9IC1/5 · Planning · To avoid · publish",
+  "controls": [
+   "button:Write a lesson#ll-add",
+   "button:Search#ll-search"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/lessons?id=2",
+  "errors": []
+ },
+ "P715 benchmarks PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Benchmarks Approved figures of closed projects, for estimating and planning. Metric All metrics Start to handover (days) Final operating margin (%) NCRs per 100 days (count) 3 metric(s) from 2 closed project(s) across the company. Metric: All metrics. Latest approval: 2026-11-20. Approved benchmarks only. Benchmarks Benchmarks Metric Unit Projects Lowest Median Highest Start to handover days 2 540",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P715 benchmarks PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Benchmarks Approved figures of closed projects, for estimating and planning. Metric All metrics Start to handover (days) Final operating margin (%) NCRs per 100 days (count) 3 metric(s) from 2 closed project(s) across the company. Metric: All metrics. Latest approval: 2026-11-20. Approved benchmarks only. Benchmarks Benchmarks Metric Unit Projects Lowest Median Highest Start to handover days 2 540",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P715 benchmarks AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Benchmarks Approved figures of closed projects, for estimating and planning. Metric All metrics Start to handover (days) Final operating margin (%) NCRs per 100 days (count) 3 metric(s) from 2 closed project(s) across the company. Metric: All metrics. Latest approval: 2026-11-20. Approved benchmarks only. Benchmarks Benchmarks Metric Unit Projects Lowest Median Highest Start to handover days 2 540",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 1,
+   "close/lessons": 1,
+   "close/benchmarks": 1
+  },
+  "errors": []
+ },
+ "P715 benchmarks SE": {
+  "state": "denied",
+  "text": " You do not have access to Benchmarks This needs the kb.benchmark.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to BenchmarksThis needs the kb.benchmark.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 0,
+   "close/lessons": 1,
+   "close/benchmarks": 0
+  },
+  "errors": []
+ },
+ "P715 benchmarks X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Benchmarks This needs the kb.benchmark.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to BenchmarksThis needs the kb.benchmark.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 0,
+   "close/lessons": 0,
+   "close/benchmarks": 0
+  },
+  "errors": []
+ },
+ "P715 benchmarks SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Benchmarks This needs the kb.benchmark.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to BenchmarksThis needs the kb.benchmark.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks",
+  "menu": {
+   "close/closure": 0,
+   "close/closures": 0,
+   "close/lessons": 0,
+   "close/benchmarks": 0
+  },
+  "errors": []
+ },
+ "P715 benchmarks-metric PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Benchmarks Approved figures of closed projects, for estimating and planning. Metric All metrics Start to handover (days) Final operating margin (%) NCRs per 100 days (count) Clear filters 1 metric(s) from 2 closed project(s) across the company. Metric: Final operating margin. Latest approval: 2026-11-20. Approved benchmarks only. Benchmarks Benchmarks Metric Unit Projects Lowest Median Highest Fin",
+  "controls": [
+   "button:Clear filters#bm-clear"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/benchmarks?metricCode=MARGIN_PCT",
+  "errors": []
+ }
+}

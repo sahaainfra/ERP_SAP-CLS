@@ -167,8 +167,9 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   await expect(spiRow).toHaveAttribute('data-status', 'ACKNOWLEDGED');
   const eacRow = page.locator('[data-testid="ct-alert-row"][data-rule="EAC_GROWTH"]');
   await eacRow.getByRole('button', { name: 'Resolve' }).click();
-  await eacRow.getByLabel('Resolution note').fill('Client approved variation VO-12 covering the growth');
-  await eacRow.getByRole('button', { name: 'Confirm' }).click();
+  const resolveForm = page.getByTestId('ct-resolve-form');
+  await resolveForm.getByLabel('Resolution note').fill('Client approved variation VO-12 covering the growth');
+  await resolveForm.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.locator('[data-testid="ct-alert-row"][data-rule="EAC_GROWTH"]')).toHaveCount(0);
   await noOverflow();
   await page.screenshot({ path: evidence(`docs/erp/screenshots/27.04/${phone ? 'mobile' : 'desktop'}-executive-alerts.png`), fullPage: true });
@@ -176,9 +177,10 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   // the settings: a director proposes a change; it waits for another approver
   await page.getByRole('tab', { name: 'Early-warning settings' }).click();
   await page.locator('[data-testid="ct-settings"] tr[data-code="COLLECTIONS_OVERDUE"]').getByRole('button', { name: 'Propose a change' }).click();
-  await page.getByLabel('Threshold').fill('75');
-  await page.getByLabel('Reason for the change').fill('Board asked for earlier collection warnings');
-  await page.getByRole('button', { name: 'Submit for approval' }).click();
+  const settingsForm = page.getByTestId('ct-settings-form');
+  await settingsForm.getByTestId('ct-s-threshold').fill('75');
+  await settingsForm.getByLabel('Reason for the change').fill('Board asked for earlier collection warnings');
+  await settingsForm.getByRole('button', { name: 'Submit for approval' }).click();
   await expect(page.getByTestId('ct-settings-pending').getByText('Early warning: Collections overdue')).toBeVisible();
   await expect(page.getByTestId('ct-settings-pending').getByRole('button', { name: 'Approve' })).toHaveCount(0);
   await noOverflow();

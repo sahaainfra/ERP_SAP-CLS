@@ -1,0 +1,882 @@
+{
+ "P709 dlp PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P709 dlp QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P709 dlp SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P709 dlp AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P709 dlp COMMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P709 dlp X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Defects Liability This needs the dlp.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Defects LiabilityThis needs the dlp.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P709 dlp SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Defects Liability This needs the dlp.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Defects LiabilityThis needs the dlp.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P709 dlp-project PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp?projectId=4",
+  "errors": []
+ },
+ "P709 dlp-status PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Defects Liability Periods opened by the handovers, the complaints of the client and the team, warranty claims and completion. Active periods 3 1 end within 30 days Ended, not completed 1 Request their completion certificate Open complaints 5 Not yet closed › Overdue 1 Past their response time › Periods DLP/000003 DLM27NOB Pump house B handover HO/DLM27NO/3 2026-11-01 · ended Active 0 0 DLP/000002 ",
+  "controls": [
+   "link:Open complaints5Not yet closed›",
+   "link:Overdue1Past their response time›",
+   "link:DLP/000003",
+   "link:DLP/000002",
+   "link:DLP/000001"
+  ],
+  "small": [
+   "a:DLP/000003 80x18",
+   "a:DLP/000002 80x18",
+   "a:DLP/000001 80x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp?status=COMPLETED",
+  "errors": []
+ },
+ "P710 dlp-period PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Rectified#dc-rectify-8",
+   "button:Verify#dc-verify-9",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Rectified#dc-rectify-8",
+   "button:Log complaint#dc-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-report-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-report-future PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 396508a2-947c-4b26-a55a-74ff63883342"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-assign-no-party QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Save#dc-save-7",
+   "button:Cancel",
+   "button:Assign#dc-assign-8",
+   "button:Rectified#dc-rectify-8",
+   "button:Verify#dc-verify-9",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 88e202c1-55ac-41a0-953a-4171637d6491"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-rectify-empty SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Save#dc-save-8",
+   "button:Cancel",
+   "button:Log complaint#dc-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongCannot read properties of null (reading 'size')"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-send-back-no-note QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Rectified#dc-rectify-8",
+   "button:Close#dc-close-9",
+   "button:Send back#dc-back-9",
+   "button:Cancel",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongSome fields are invalid. Fix them and try again.Correlation ID: 0d8659f4-9aaf-480b-9095-f818457c9c77"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-claim-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-claim-expired PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "empty": 0,
+  "text": "DLP/000001 Podium Active DLM27NOA · HO/DLM27NO/1 · 2026-06-01 → 2028-06-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Not ready The period runs until 2028-06-01. 4 complaint(s) not closed: DLC/000001, DLC/000002, DLC/000003, DLC/000004.",
+  "controls": [
+   "button:Assign#dc-assign-7",
+   "button:Assign#dc-assign-8",
+   "button:Assign#dc-assign-10",
+   "button:Log complaint#dc-add",
+   "button:Accepted#dp-claim-ACCEPTED-2",
+   "button:Rejected#dp-claim-REJECTED-2",
+   "button:Make claim#wc-add"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongThe warranty of LIFT-01 ended on 2026-08-31.Correlation ID: ad5be7d9-77b6-4a31-bcfa-de87b3635fdc"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=4",
+  "errors": []
+ },
+ "P710 dlp-period-ready PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 2,
+  "text": "DLP/000003 Pump house B handover Active DLM27NOB · HO/DLM27NO/3 · 2025-11-01 → 2026-11-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Ready Request completion Complaints No complaints Log the defects the client or the team report during ",
+  "controls": [
+   "button:Request completion#dp-complete",
+   "button:Log complaint#dc-add"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=6",
+  "errors": []
+ },
+ "P710 dlp-period-ready AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 2,
+  "text": "DLP/000003 Pump house B handover Active DLM27NOB · HO/DLM27NO/3 · 2025-11-01 → 2026-11-01 Completion certificate Requested by the project manager when the period has ended and every complaint is closed; the commercial manager and the CFO approve it, and the retention is then released in Billing. Ready Complaints No complaints Log the defects the client or the team report during the period. Warrant",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=6",
+  "errors": []
+ },
+ "P710 dlp-period-none PM": {
+  "state": "timeout",
+  "text": "Defects liability period No period chosen Open a period from the overview.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period",
+  "errors": []
+ },
+ "P710 dlp-period-missing PM": {
+  "state": "error",
+  "text": "Defects liability period Something went wrong That defects liability period does not exist. Correlation ID: 7156ee58-c112-44d3-823b-2b876a754fe8 Try again",
+  "controls": [
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongThat defects liability period does not exist.Correlation ID: 7156ee58-c112-44d3-823b-2b876a754fe8Try again"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/period?id=999999",
+  "errors": []
+ },
+ "P711 dlp-complaints PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP Complaints Complaints of every period with their response time, party and status. Status All Open Assigned Rectified Closed Rejected Overdue DLP Complaints DLC/000004 2026-12-04 · Client FM Fire alarm panel fault · Fire control room Critical 2026-12-11 05:41 Overdue Open DLC/000001 2026-12-01 · Client FM Water seepage at the podium slab · Podium level P1 Major 2026-12-16 05:41 Open DLC/000002 ",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P711 dlp-complaints QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP Complaints Complaints of every period with their response time, party and status. Status All Open Assigned Rectified Closed Rejected Overdue DLP Complaints DLC/000004 2026-12-04 · Client FM Fire alarm panel fault · Fire control room Critical 2026-12-11 05:41 Overdue Open DLC/000001 2026-12-01 · Client FM Water seepage at the podium slab · Podium level P1 Major 2026-12-16 05:41 Open DLC/000002 ",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P711 dlp-complaints AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP Complaints Complaints of every period with their response time, party and status. Status All Open Assigned Rectified Closed Rejected Overdue DLP Complaints DLC/000004 2026-12-04 · Client FM Fire alarm panel fault · Fire control room Critical 2026-12-11 05:41 Overdue Open DLC/000001 2026-12-01 · Client FM Water seepage at the podium slab · Podium level P1 Major 2026-12-16 05:41 Open DLC/000002 ",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P711 dlp-complaints X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to DLP Complaints This needs the dlp.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to DLP ComplaintsThis needs the dlp.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P711 dlp-complaints SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to DLP Complaints This needs the dlp.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to DLP ComplaintsThis needs the dlp.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P711 dlp-complaints-overdue PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP Complaints Complaints of every period with their response time, party and status. Status All Open Assigned Rectified Closed Rejected Overdue DLP Complaints DLC/000004 2026-12-04 · Client FM Fire alarm panel fault · Fire control room Critical 2026-12-11 05:41 Overdue Open",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints?overdue=1",
+  "errors": []
+ },
+ "P711 dlp-complaints-project PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "DLP Complaints Complaints of every period with their response time, party and status. Status All Open Assigned Rectified Closed Rejected Overdue DLP Complaints DLC/000004 2026-12-04 · Client FM Fire alarm panel fault · Fire control room Critical 2026-12-11 05:41 Overdue Open DLC/000001 2026-12-01 · Client FM Water seepage at the podium slab · Podium level P1 Major 2026-12-16 05:41 Open DLC/000002 ",
+  "controls": [
+   "button:More actions#ph-more"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/dlp/complaints?projectId=4",
+  "errors": []
+ },
+ "P712 closures PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Project * Choose… DLM27NOA Tower A DLM27NOB Pump house B Start closeout Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A Draft — — 8 open",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Start closeout#cl-start",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P712 closures COMMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Project * Choose… DLM27NOA Tower A DLM27NOB Pump house B Start closeout Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A Draft — — 8 open",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Start closeout#cl-start",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P712 closures PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A Draft — — 8 open",
+  "controls": [
+   "button:More actions#ph-more",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P712 closures AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A Draft — — 8 open",
+  "controls": [
+   "button:More actions#ph-more",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 1,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 1,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P712 closures ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A Draft — — 8 open",
+  "controls": [
+   "button:More actions#ph-more",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 1
+  },
+  "errors": []
+ },
+ "P712 closures X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Project Closeout This needs the cls.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Project CloseoutThis needs the cls.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P712 closures SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Project Closeout This needs the cls.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Project CloseoutThis needs the cls.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "menu": {
+   "close/dlp": 0,
+   "close/dlp/period": 0,
+   "close/dlp/complaints": 0,
+   "close/closures": 0
+  },
+  "errors": []
+ },
+ "P712 closures-start-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Project * Choose… DLM27NOA Tower A DLM27NOB Pump house B Start closeout Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A Draft — — 8 open",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Start closeout#cl-start",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "errors": []
+ },
+ "P712 closures-start-duplicate PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 1,
+  "empty": 0,
+  "text": "Project Closeout The closeout of each project: checklist, final account, final P&L, performance and approval. Something went wrong The project already has a closeout. Correlation ID: 46439a70-345a-4f5a-8db1-686f419a48ed Project * Choose… DLM27NOA Tower A DLM27NOB Pump house B Start closeout Draft 1 Closeouts In approval 0 Closeouts Approved 0 Closeouts Project Closeout CLS/000001 DLM27NOA Tower A ",
+  "controls": [
+   "button:More actions#ph-more",
+   "button:Start closeout#cl-start",
+   "link:CLS/000001"
+  ],
+  "small": [
+   "a:CLS/000001 79x18"
+  ],
+  "alerts": [
+   "Something went wrongThe project already has a closeout.Correlation ID: 46439a70-345a-4f5a-8db1-686f419a48ed"
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/close/closures",
+  "errors": []
+ }
+}

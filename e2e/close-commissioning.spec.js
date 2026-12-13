@@ -133,7 +133,8 @@ test('a project manager records and assigns a complaint against an issued handov
   expect(period.status(), await period.text()).toBe(201);
   await page.addInitScript((identity) => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), tenant.identity('PM', 'pm-dlp'));
   await page.goto('/close/dlp');
-  await page.getByTestId('dl-row').getByRole('link').click();
+  // P709: a row links its period (first) and its handover
+  await page.getByTestId('dl-row').getByRole('link').first().click();
   await page.getByTestId('dc-on').fill('2026-06-15');
   await page.getByTestId('dc-by').fill('Client facilities team');
   await page.getByTestId('dc-desc').fill('Water seepage in the lobby');
@@ -141,7 +142,8 @@ test('a project manager records and assigns a complaint against an issued handov
   const row = page.getByTestId('dc-row').filter({ hasText: 'Water seepage in the lobby' });
   await expect(row).toHaveAttribute('data-status', 'OPEN');
   await row.getByTestId(/^dc-assign-/).click();
-  await row.getByTestId(/^dc-save-/).click();
+  // P710: the complaint's form opens under the table
+  await page.getByTestId('dc-act-form').getByTestId(/^dc-save-/).click();
   await expect(row).toHaveAttribute('data-status', 'ASSIGNED');
   await page.reload();
   await expect(row).toHaveAttribute('data-status', 'ASSIGNED');

@@ -21,6 +21,7 @@ const BenchmarkReport = lazyPage(() => import('./Closure.jsx'), 'BenchmarkReport
 // P702, P706: My Drafts opens a saved new-system draft in the commissioning register's form, a new-handover draft in the handovers' form
 registerFormPage('close.new_system', () => '/close/commissioning?new=1');
 registerFormPage('close.new_handover', () => '/close/handovers?new=1');
+registerFormPage('close.new_lesson', () => '/close/lessons?new=1');
 
 registerModule({
   code: 'close', label: 'Commissioning & Closeout',
