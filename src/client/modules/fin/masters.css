@@ -134,5 +134,5 @@
 .fin-masters.close-ll .ll-current { box-shadow: inset var(--erp-space-1) 0 0 var(--erp-color-border-focus); padding-inline-start: var(--erp-space-3); }
 .fin-masters.close-bm .bm-values > summary { min-block-size: var(--erp-target-min); line-height: var(--erp-target-min); display: list-item; cursor: pointer; }
 .fin-masters.close-bm tfoot th, .fin-masters.close-bm tfoot td { font-weight: 600; }
-/* P716–P718, P722–P728: ui-v3 lets a child of an actions row shrink (min-width: 0); its links and buttons keep their 44 px on a phone */
-:root[data-ui-v3] main .fin-masters:is(.bi-ct, .bi-scn, .bi-why, .bi-mc, .bi-ex, .bi-mr, .bi-mt, .bi-rc) .actions-row > :is(a, .btn) { min-inline-size: var(--erp-target-min); flex-shrink: 0; justify-content: center; }
+/* P716–P718, P722–P730: ui-v3 lets a child of an actions row shrink (min-width: 0); its links and buttons keep their 44 px on a phone */
+:root[data-ui-v3] main .fin-masters:is(.bi-ct, .bi-scn, .bi-why, .bi-mc, .bi-ex, .bi-mr, .bi-mt, .bi-rc, .bi-gov, .bi-rb) .actions-row > :is(a, .btn) { min-inline-size: var(--erp-target-min); flex-shrink: 0; justify-content: center; }

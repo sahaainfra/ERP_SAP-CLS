@@ -1,0 +1,792 @@
+{
+ "P729 governed PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P729 governed QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 2 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request revocation#gov-request-client-billing",
+   "button:Request certification#gov-request-subcontract-billing",
+   "button:Request certification#gov-request-snags"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P729 governed CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request revocation#gov-request-client-billing",
+   "button:Request certification#gov-request-subcontract-billing",
+   "button:Request certification#gov-request-snags",
+   "button:Run#gov-run"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 3,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 1 dataset(s) open to your role, 0 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Snags · v1 Awaiting certification No snapshot captured yet Group by: Project, Category, Punch class, Priority, Status, Responsible · Measures: Snags, Overdue, Reopenings ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 3,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 2 dataset(s) open to your role, 0 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Subcontract billing · v1 Awaiting certification No snapshot captured yet Group by: Project, Subcontractor, Bill month, Status, Payable · Measures: Bills, Gross, Deduction",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Governed Reports This needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Governed ReportsThis needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system "
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 0,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Governed Reports This needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Governed ReportsThis needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system "
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 0,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed-run PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "button:Save report#gov-save",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-run-nomeasure PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Measures: Choose at least one measure.",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Measures: Choose at least one measure."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-asof PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-asof-missing PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:As of month (snapshot): No snapshot of Client bill",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule"
+  ],
+  "small": [],
+  "alerts": [
+   "No snapshot of Client billing was captured for 2020-01.As of month (snapshot): No snapshot of Client billing was captured for 2020-01."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-save-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "link:Report name: Give the report a name of up to 80 ch",
+   "button:Save report#gov-save",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Report name: Give the report a name of up to 80 characters."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-cert-empty PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request revocation#gov-request-client-billing",
+   "link:Reason: Give a reason of 5 to 500 characters.",
+   "button:Request certification#gov-request-subcontract-billing",
+   "button:Request certification#gov-request-snags"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Reason: Give a reason of 5 to 500 characters."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-schedule PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 3 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2",
+   "button:Delete Billing by project#gov-delete-2",
+   "button:Schedule#gov-schedule",
+   "button:Pause",
+   "button:Deliveries"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "Scheduled: Billing by project, Daily, by E-mail to Me. The first run is 14-Dec-2026 07:00."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-deeplink QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see 2 dataset(s) open to your role, 1 certified. Rows are limited to your project and site scope of each dataset's source permission; amounts in rupees, counts are numbers of records; months in India time. Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 row(s) Group by: Project, Bill month, Status, Client state, Bill type · Measures: Bills, Gross, GST, Deductions, Ne",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run#gov-run",
+   "button:Run Billing by project#gov-open-2",
+   "button:Back to the list#gov-close"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed?report=2",
+  "errors": []
+ },
+ "P730 builder PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder CFO": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder AUD": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder SE": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 0,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder QS": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder-save-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Give the report a name of up to 80 characters. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the ord",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Report name: Give the report a name of up to 80 ch",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Report name: Give the report a name of up to 80 characters."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-preview PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Export rows#rb-export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-preview-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Export rows#rb-export",
+   "button:Show all states#rb-all-states",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-duplicate PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * You already have a view called \"Projects in setup\" on this list. Choose another name or change that view. Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle A",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Report name: You already have a view called \"Proje",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [
+   "You already have a view called \"Projects in setup\" on this list. Choose another name or change that view.Report name: You already have a view called \"Projects i"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-share-noroles PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:Role codes: Name the roles by their codes, separat",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the 1 highlighted field(s).Role codes: Name the roles by their codes, separated by commas (for example PM, PD)."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-export PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Export rows#rb-export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "The report export was downloaded (CSV): 2 project(s), All states; columns Code, Project, Lifecycle."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-open PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Build a report of the projects in your scope from the Project Status dataset; the preview and the export hold the same projects. Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields The columns of the report, in the order chosen; at least one. Project ID Code Projec",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview#rb-preview",
+   "button:Save report#rb-save",
+   "button:New report",
+   "button:Delete report#rb-delete",
+   "button:Export rows#rb-export",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ }
+}
