@@ -55,8 +55,9 @@ export async function axWorld(request, tag) {
   } finally {
     d.close();
   }
+  let req = request; // the request context of the test that uses the world (one world serves the tests of one size)
   const call = async (role, method, path, data, ok = true) => {
-    const res = await request.fetch(`/api/v1${path}`, { method, headers: H(role, c, u(role)), data });
+    const res = await req.fetch(`/api/v1${path}`, { method, headers: H(role, c, u(role)), data });
     if (ok) expect(res.status(), `${role} ${method} ${path}: ${await res.text()}`).toBeLessThan(300);
     return res;
   };
@@ -91,5 +92,5 @@ export async function axWorld(request, tag) {
   await expect.poll(async () => (await json('ITADM', 'GET', `/admin/api/deliveries?webhookId=${ids.hook}`)).rows.filter((x) => x.status === 'DELIVERED').length, { timeout: 20_000 }).toBe(1);
   d = db();
   try { ids.runs = d.prepare('SELECT status, COUNT(*) AS n FROM int_sync_runs WHERE company_id = ? GROUP BY status').all(c); } catch { ids.runs = null; } finally { d.close(); }
-  return { ...ids, c, T, u, call, json, hooks: s.hooks, servers: s };
+  return { ...ids, c, T, u, call, json, bind: (r) => { req = r; }, hooks: s.hooks, servers: s };
 }

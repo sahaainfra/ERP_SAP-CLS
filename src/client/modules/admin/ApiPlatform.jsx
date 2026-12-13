@@ -259,13 +259,13 @@ function Portal() {
     </Card>
     <Card title={t('endpoints')} count={{ shown: p.endpoints.length, total: p.endpoints.length }} testid="dev-endpoints">
       <Tabs prefix="devl" label={t('language')} tabs={['curl', 'js', 'python'].map((l) => [l, t(`lang.${l}`)])} value={lang} onChange={setLang} />
-      <ul className="dev-cards" id="devl-panel" role="tabpanel" aria-labelledby={`devl-tab-${lang}`}>{p.endpoints.map((e) => <li key={e.id} className="dev-card" data-testid="dev-endpoint">
+      <div id="devl-panel" role="tabpanel" aria-labelledby={`devl-tab-${lang}`}><ul className="dev-cards">{p.endpoints.map((e) => <li key={e.id} className="dev-card" data-testid="dev-endpoint">
         <div className="actions-row"><strong><code>{e.method} {e.fullPath}</code></strong>{e.deprecated ? <StatusBadge status="AT_RISK" label={t('deprecated', { d: e.sunset })} size="sm" /> : <StatusBadge status="APPROVED" label={e.version} size="sm" />}</div>
         <p className="small">{e.summary}</p>
         <p className="muted small">{t('needs', { s: e.scope })}{e.bulk ? ` · ${t('bulkOk')}` : ''}{e.replacement ? ` · ${t('useInstead', { r: e.replacement })}` : ''}</p>
         <div className="actions-row"><button type="button" className="btn" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? t('hideCode') : t('showCode')}</button></div>
         {open === e.id && <pre className="dev-code" data-testid="dev-snippet">{snippet(lang, e, base)}</pre>}
-      </li>)}</ul>
+      </li>)}</ul></div>
     </Card>
     <Card title={t('tryIt')} subtitle={t('tryItSub')} testid="dev-try">
       <form className="dev-form" noValidate onSubmit={send} aria-busy={run.busy}>
