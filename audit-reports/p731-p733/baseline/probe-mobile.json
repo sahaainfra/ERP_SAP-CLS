@@ -1,0 +1,886 @@
+{
+ "P731 subscriptions PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions New subscription Subscription name * Report Project Status Projects in setup Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Create subscription",
+   "button:Edit",
+   "button:Pause",
+   "button:Remove",
+   "link:Open My Exports",
+   "link:Open My Exports"
+  ],
+  "small": [
+   "a:Open My Exports 107x18",
+   "a:Open My Exports 107x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 1,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P731 subscriptions PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions New subscription Subscription name * Report Project Status Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in My Exports. Create",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Create subscription",
+   "button:Edit",
+   "button:Pause",
+   "button:Remove"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 1,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P731 subscriptions DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions New subscription Subscription name * Report Project Status Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in My Exports. Create",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Create subscription"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 1,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P731 subscriptions PM": {
+  "state": "denied",
+  "text": " You do not have access to Report Subscriptions This needs the proj.project.export permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report SubscriptionsThis needs the proj.project.export permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P731 subscriptions AUD": {
+  "state": "denied",
+  "text": " You do not have access to Report Subscriptions This needs the proj.project.export permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report SubscriptionsThis needs the proj.project.export permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 1,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P731 subscriptions SE": {
+  "state": "denied",
+  "text": " You do not have access to Report Subscriptions This needs the proj.project.export permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report SubscriptionsThis needs the proj.project.export permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P731 subscriptions X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Report Subscriptions This needs the proj.project.export permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report SubscriptionsThis needs the proj.project.export permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P731 subscriptions SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Report Subscriptions This needs the proj.project.export permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report SubscriptionsThis needs the proj.project.export permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P731 subscriptions-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions New subscription Subscription name * Report Project Status Projects in setup Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Create subscription",
+   "button:Edit",
+   "button:Pause",
+   "button:Remove",
+   "link:Open My Exports",
+   "link:Open My Exports"
+  ],
+  "small": [
+   "a:Open My Exports 107x18",
+   "a:Open My Exports 107x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "errors": []
+ },
+ "P731 subscriptions-duplicate PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions New subscription Subscription name * Report Project Status Projects in setup Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Create subscription",
+   "button:Edit",
+   "button:Pause",
+   "button:Remove",
+   "link:Open My Exports",
+   "link:Open My Exports"
+  ],
+  "small": [
+   "a:Open My Exports 107x18",
+   "a:Open My Exports 107x18"
+  ],
+  "alerts": [
+   "Something went wrongYou already have a subscription with that name.Correlation ID: 5feb0f7e-ac77-419b-88d9-7e8c4149ff8b"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "errors": []
+ },
+ "P731 subscriptions-edit PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions Edit subscription Subscription name * Report Project Status Projects in setup Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in My Exports. Save subscription Cancel edit My subscriptions Weekly setup report Weekly on Monday · CSV · In-app notification Next",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Save subscription",
+   "button:Cancel edit",
+   "button:Edit",
+   "button:Pause (disabled)",
+   "button:Remove (disabled)",
+   "link:Open My Exports",
+   "link:Open My Exports"
+  ],
+  "small": [
+   "a:Open My Exports 107x18",
+   "a:Open My Exports 107x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "errors": []
+ },
+ "P731 subscriptions-remove PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Subscriptions Add to favourites Report Subscriptions New subscription Subscription name * Report Project Status Projects in setup Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Frequency Daily Weekly on Monday Monthly on the first day Runs at 08:00 IST. File format CSV XLSX PDF Notify me by In-app notification Email WhatsApp Delivery follows your notification preferences. Files are available in ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Create subscription",
+   "button:Edit",
+   "button:Pause",
+   "button:Remove",
+   "link:Open My Exports",
+   "link:Open My Exports"
+  ],
+  "small": [
+   "a:Open My Exports 107x18",
+   "a:Open My Exports 107x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/subscriptions",
+  "errors": []
+ },
+ "P732 usage AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Usage Add to favourites Report Usage Period Last 7 days Last 30 days Last 90 days Completed exports Project Status · CSV · 2 Project Status · XLSX · 1 Project Status Builder · CSV · 1 Scheduled runs Failed · 1 Ready · 1 Skipped · 1",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/usage",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 1,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P732 usage DIR": {
+  "state": "denied",
+  "text": " You do not have access to Report Usage This needs the core.audit.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report UsageThis needs the core.audit.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/usage",
+  "menu": {
+   "bi/subscriptions": 1,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P732 usage PD": {
+  "state": "denied",
+  "text": " You do not have access to Report Usage This needs the core.audit.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report UsageThis needs the core.audit.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/usage",
+  "menu": {
+   "bi/subscriptions": 1,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P732 usage SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Report Usage This needs the core.audit.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report UsageThis needs the core.audit.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/usage",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P732 usage PM": {
+  "state": "denied",
+  "text": " You do not have access to Report Usage This needs the core.audit.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report UsageThis needs the core.audit.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/usage",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P732 usage-90 AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Usage Add to favourites Report Usage Period Last 7 days Last 30 days Last 90 days Completed exports Project Status · CSV · 2 Project Status · XLSX · 1 Project Status Builder · CSV · 1 Scheduled runs Failed · 1 Ready · 2 Skipped · 1",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/usage",
+  "errors": []
+ },
+ "P733 features SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log AI is on The kill switch stops every AI feature at once. Running Reason * Stop all AI Every AI answer is labelled “AI-generated — verify”. AI never approves, posts, pays or deletes. Variance narrative Explains in plain words why the cost, schedule or margin of a project",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "button:Stop all AI#ai-kill-toggle (disabled)",
+   "link:AIF/000001 · v1",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version"
+  ],
+  "small": [
+   "a:AIF/000001 · v1 310x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P733 features ITADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log AI is on The kill switch stops every AI feature at once. Running Reason * Stop all AI Every AI answer is labelled “AI-generated — verify”. AI never approves, posts, pays or deletes. Variance narrative Explains in plain words why the cost, schedule or margin of a project",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "button:Stop all AI#ai-kill-toggle (disabled)",
+   "link:AIF/000001 · v1",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version",
+   "button:Prepare a version#ai-new-version"
+  ],
+  "small": [
+   "a:AIF/000001 · v1 310x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P733 features DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & cost AI is on The kill switch stops every AI feature at once. Running Reason * Stop all AI Every AI answer is labelled “AI-generated — verify”. AI never approves, posts, pays or deletes. Variance narrative Explains in plain words why the cost, schedule or margin of a project moved",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:Stop all AI#ai-kill-toggle (disabled)",
+   "link:AIF/000001 · v1"
+  ],
+  "small": [
+   "a:AIF/000001 · v1 310x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 1,
+   "bi/usage": 0,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P733 features AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log AI is on The kill switch stops every AI feature at once. Running Every AI answer is labelled “AI-generated — verify”. AI never approves, posts, pays or deletes. Variance narrative Explains in plain words why the cost, schedule or margin of a project moved, from the dete",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "link:AIF/000001 · v1"
+  ],
+  "small": [
+   "a:AIF/000001 · v1 310x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 1,
+   "ai/features": 1
+  },
+  "errors": []
+ },
+ "P733 features PM": {
+  "state": "denied",
+  "text": " You do not have access to AI Features & Enablement This needs the ai.feature.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to AI Features & EnablementThis needs the ai.feature.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P733 features CFO": {
+  "state": "denied",
+  "text": " You do not have access to AI Features & Enablement This needs the ai.feature.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to AI Features & EnablementThis needs the ai.feature.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P733 features X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to AI Features & Enablement This needs the ai.feature.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to AI Features & EnablementThis needs the ai.feature.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "menu": {
+   "bi/subscriptions": 0,
+   "bi/usage": 0,
+   "ai/features": 0
+  },
+  "errors": []
+ },
+ "P733 features-detail SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log Variance narrative · v1 AIF/000001 · ai.variance_narrative Back Approved Live Provider sandbox Prompt version variance-narrative/1 Tools read_variance (read-only or draft-only) Roles PM, DIR Projects All the projects each person may see Quota 50 calls a day per person ·",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "button:Back",
+   "button:Switch off now#ai-disable (disabled)",
+   "button:Prepare a new version (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?id=1",
+  "errors": []
+ },
+ "P733 features-detail AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log Variance narrative · v1 AIF/000001 · ai.variance_narrative Back Approved Live Provider sandbox Prompt version variance-narrative/1 Tools read_variance (read-only or draft-only) Roles PM, DIR Projects All the projects each person may see Quota 50 calls a day per person ·",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "button:Back"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?id=1",
+  "errors": []
+ },
+ "P733 features-kill-empty DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & cost AI is on The kill switch stops every AI feature at once. Running Reason * Stop all AI Every AI answer is labelled “AI-generated — verify”. AI never approves, posts, pays or deletes. Variance narrative Explains in plain words why the cost, schedule or margin of a project moved",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:Stop all AI#ai-kill-toggle (disabled)",
+   "link:AIF/000001 · v1"
+  ],
+  "small": [
+   "a:AIF/000001 · v1 310x20"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features",
+  "errors": []
+ },
+ "P733 features-usage AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log Days 7 30 90 Cost ₹ 12.88 › Calls 6 › Blocked 2 › Errors 1 › Tokens 1,842 People 3 Cost by day 0 5 10 15 12-12 12-13 View as table CSV PNG Cost by feature 0 5 10 15 Variance … View as table CSV PNG Monthly budgets Variance narrative ₹ 12.88 / ₹ 5,000.00 (0%)",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "link:Cost₹ 12.88›",
+   "link:Calls6›",
+   "link:Blocked2›",
+   "link:Errors1›",
+   "button:CSV",
+   "button:PNG",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?tab=usage",
+  "errors": []
+ },
+ "P733 features-usage DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & cost Days 7 30 90 Cost ₹ 12.88 › Calls 6 › Blocked 2 › Errors 1 › Tokens 1,842 People 3 Cost by day 0 5 10 15 12-12 12-13 View as table CSV PNG Cost by feature 0 5 10 15 Variance … View as table CSV PNG Monthly budgets Variance narrative ₹ 12.88 / ₹ 5,000.00 (0%)",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "link:Cost₹ 12.88›",
+   "link:Calls6›",
+   "link:Blocked2›",
+   "link:Errors1›",
+   "button:CSV",
+   "button:PNG",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?tab=usage",
+  "errors": []
+ },
+ "P733 features-usage-90 AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log Days 7 30 90 Cost ₹ 20.88 › Calls 7 › Blocked 2 › Errors 1 › Tokens 2,442 People 3 Cost by day 0 5 10 15 11-03 12-12 12-13 View as table CSV PNG Cost by feature 0 10 20 30 Variance … View as table CSV PNG Monthly budgets Variance narrative ₹ 12.88 / ₹ 5,000.00 (0%)",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "link:Cost₹ 20.88›",
+   "link:Calls7›",
+   "link:Blocked2›",
+   "link:Errors1›",
+   "button:CSV",
+   "button:PNG",
+   "button:CSV",
+   "button:PNG"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?tab=usage&days=90",
+  "errors": []
+ },
+ "P733 features-log AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log Outcome All Answered Blocked Error Person Format XLSX CSV PDF Export 03-Nov-2026 12:00 Variance narrative spmaqu4-sysadm Answered 600 ₹ 8.00 12-Dec-2026 12:00 Variance narrative spmaqu4-dir Error Provider timed out 0 ₹ 0.00 13-Dec-2026 12:00 Variance narrative spmaqu4-p",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "button:Export#ai-log-export",
+   "link:03-Nov-2026 12:00",
+   "link:12-Dec-2026 12:00",
+   "link:13-Dec-2026 12:00",
+   "link:13-Dec-2026 11:00",
+   "link:13-Dec-2026 16:26",
+   "link:13-Dec-2026 16:26",
+   "link:13-Dec-2026 16:26"
+  ],
+  "small": [
+   "a:03-Nov-2026 12:00 127x18",
+   "a:12-Dec-2026 12:00 127x18",
+   "a:13-Dec-2026 12:00 127x18",
+   "a:13-Dec-2026 11:00 127x18",
+   "a:13-Dec-2026 16:26 127x18",
+   "a:13-Dec-2026 16:26 127x18",
+   "a:13-Dec-2026 16:26 127x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?tab=log",
+  "errors": []
+ },
+ "P733 features-log SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log Outcome All Answered Blocked Error Person 03-Nov-2026 12:00 Variance narrative spmaqu4-sysadm Answered 600 ₹ 8.00 12-Dec-2026 12:00 Variance narrative spmaqu4-dir Error Provider timed out 0 ₹ 0.00 13-Dec-2026 12:00 Variance narrative spmaqu4-pm Blocked AI is switched of",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "link:03-Nov-2026 12:00",
+   "link:12-Dec-2026 12:00",
+   "link:13-Dec-2026 12:00",
+   "link:13-Dec-2026 11:00",
+   "link:13-Dec-2026 16:26",
+   "link:13-Dec-2026 16:26",
+   "link:13-Dec-2026 16:26"
+  ],
+  "small": [
+   "a:03-Nov-2026 12:00 127x18",
+   "a:12-Dec-2026 12:00 127x18",
+   "a:13-Dec-2026 12:00 127x18",
+   "a:13-Dec-2026 11:00 127x18",
+   "a:13-Dec-2026 16:26 127x18",
+   "a:13-Dec-2026 16:26 127x18",
+   "a:13-Dec-2026 16:26 127x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?tab=log",
+  "errors": []
+ },
+ "P733 features-provider-empty SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Administration AI Features & Enablement Add to favourites AI Features & Enablement Every AI call is governed here: who may use it, for which projects, at what cost, and with a kill switch. FeaturesProvidersUsage & costAI log A provider names a connector of the integration hub (its key stays in the hub's vault) with a model and its price. Open the connectors sandbox Sandbox (no network) sandbox-1 ai.sandbox-spmaqu4 ENABLED ₹ 300.00 ₹ 1,500.00 ACTIVE Add a provider Code * Provider * Anthropic",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Features",
+   "button:Providers",
+   "button:Usage & cost",
+   "button:AI log",
+   "link:Open the connectors",
+   "button:Add"
+  ],
+  "small": [
+   "a:Open the connectors 131x18"
+  ],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/ai/features?tab=providers",
+  "errors": []
+ }
+}
