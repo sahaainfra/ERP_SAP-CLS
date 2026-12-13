@@ -177,7 +177,9 @@ The 5 tablet axe violations at baseline were all `scrollable-region-focusable`: 
   - A critical is never accepted (422). An accepted risk without its date is 400. The fixer may not re-test (403). A refused decision opens the finding again.
   - The export holds the list, for each filter and the search.
   - A kind a run did not measure is null in the trend. A filter with nothing has no runs. The run export holds the run's journeys; the auditor may not export it.
-- **Existing specs** on the result build: `tst-qa` and `tst-golive` (local config), running.
+- **Existing specs** on the result build (local config, desktop and phone): `tst-qa` (the test programme, security findings and performance consoles) and `tst-golive`, **4/4**.
+  - No shared code or CSS changed, so the earlier rounds' specs were not run again.
+  - `tst-a11y-sweep` was not run in this round. The only change it would see is the four tables becoming named, focusable regions, and the probe checks those pages with axe at three sizes (0 violations).
 - **Unit tests:** tst-*, golive, integrations, ui-v3*, i18n*, client-route-permissions, design-literals, sct-* and security-api, **112/112**.
 - **Ratchets:**
   - hard-coded text: 785, no growth;
