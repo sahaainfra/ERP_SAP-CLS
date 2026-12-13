@@ -11,7 +11,7 @@ The shared parts of the go-live consoles (`tst/common.jsx`) change once for all 
 
 The 44 px layout is in `ui-v3.css` under `.tst-cls`, which only these two pages carry for now.
 
-The baseline is `11689a42` (this branch after P744–P746). The implementation, spec, unit test and this report are commit `COMMIT_SHA`; that SHA was filled in by the commit after it. No server code changed, and no role gains or loses access.
+The baseline is `11689a42` (this branch after P744–P746). The implementation, spec, unit test and this report are commit `600d8f77`; that SHA was filled in by the commit after it. No server code changed, and no role gains or loses access.
 
 ## The fixture
 
