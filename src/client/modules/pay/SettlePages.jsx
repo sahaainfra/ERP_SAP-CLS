@@ -267,7 +267,7 @@ function FnfObject({ id }) {
     {tab.value === 'related' && <div className="mdm-panel" data-testid="ff-related"><Rows rows={[[t('ff.separation'), `${x.separation} (${x.separationType})`], [t('ff.posting'), x.posting ? `${t(`pp.ps.${x.posting.status}`)}${x.posting.voucher ? ` · ${x.posting.voucher}` : ''}` : t('pp.notPosted')], [t('ff.relieving'), x.relievingIssued ? t('ff.issued') : t('ff.notIssued')], [t('ff.amends'), x.amendsId ? <Link to={`/payroll/fnf?id=${x.amendsId}`}>{`#${x.amendsId}`}</Link> : null]]} />
       <div className="actions-row">{c.relieving && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => settle.letter(x.separationId), t('ff.letterIssued'))} data-testid="ff-relieving">{t('ff.issueRelieving')}</button>}<Link to={`/exit/separation?id=${x.separationId}`}>{t('ff.openSeparation')}</Link></div></div>}
     </div>
-    {asking && <AskPanel title={t('ff.amendOf', { doc: x.docNo })} question={t('ff.whyAmend')} needReason reasonError={t('ff.v.reason')} reasonMax={500} confirm={t('ff.amend')} busy={busy} serverError={error} testid="ff-amend-ask" onClose={() => setAsking(false)} onConfirm={({ reason }) => run(() => settle.fnfAct(x.id, 'amend', { reason }), t('ff.amended')).then((y) => y && navigateTo(`/payroll/fnf?id=${y.id}`))} />}
+    {asking && <AskPanel title={t('ff.amendOf', { doc: x.docNo })} question={t('ff.whyAmend')} needReason reasonError={t('ff.vReason')} reasonMax={500} confirm={t('ff.amend')} busy={busy} serverError={error} testid="ff-amend-ask" onClose={() => setAsking(false)} onConfirm={({ reason }) => run(() => settle.fnfAct(x.id, 'amend', { reason }), t('ff.amended')).then((y) => y && navigateTo(`/payroll/fnf?id=${y.id}`))} />}
     {(c.compute || c.submit || c.amend || c.print) && <div className="actions-row ff-actionbar pay-unpin">
       {c.compute && <button type="button" className="btn" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => settle.fnfAct(x.id, 'compute'), t('ff.recomputed'))} data-testid="ff-compute">{t('ff.compute')}</button>}
       {c.submit && <button type="button" className="btn btn-primary" disabled={busy || x.blockers.length > 0} aria-describedby={x.blockers.length ? 'ff-submit-why' : undefined} onClick={() => run(() => settle.fnfAct(x.id, 'submit'), t('ff.sent'))} data-testid="ff-submit">{t('ff.submit')}</button>}
@@ -287,7 +287,7 @@ const Adjustments = function Adjustments({ x, t, onReload, said }) {
     <p className="small muted" data-testid="ff-adjust-readonly">{t('ff.adjustReadOnly')}</p></div>);
   const save = (e) => {
     e.preventDefault(); const problems = {};
-    list.forEach((a, i) => { problems[`l${i}`] = (a.label.trim().length < 2 && t('ff.v.label')); problems[`a${i}`] = (!(RUPEES.test(String(a.amount).trim()) && Number(a.amount) > 0) && t('ff.v.amount')); problems[`r${i}`] = (a.reason.trim().length < 5 && t('ff.v.reason')); });
+    list.forEach((a, i) => { problems[`l${i}`] = (a.label.trim().length < 2 && t('ff.vLabel')); problems[`a${i}`] = (!(RUPEES.test(String(a.amount).trim()) && Number(a.amount) > 0) && t('ff.vAmount')); problems[`r${i}`] = (a.reason.trim().length < 5 && t('ff.vReason')); });
     if (!check(setError, problems, summary(tf))) return;
     run(() => settle.updateFnf(x.id, { version: x.version, adjustments: list.map((a) => ({ label: a.label.trim(), type: a.type, amount: Number(a.amount), reason: a.reason.trim() })) })).then((r) => { if (r) { setAdj(null); said(t('ff.saved')); } });
   };
@@ -301,7 +301,7 @@ const Adjustments = function Adjustments({ x, t, onReload, said }) {
       <Field label={`${t('ff.label')} *`} name={`l${i}`} error={shown}><input name={`l${i}`} value={a.label} maxLength={80} onChange={edit(i, 'label')} data-testid={`ff-label-${i}`} /></Field>
       <Field label={t('ff.kind')} name={`k${i}`} error={shown}><select name={`k${i}`} value={a.type} onChange={edit(i, 'type')} data-testid={`ff-kind-${i}`}><option value="EARNING">{t('ff.earning')}</option><option value="DEDUCTION">{t('ff.deduction')}</option></select></Field>
       <Field label={`${t('ff.amount')} (₹) *`} name={`a${i}`} error={shown}><input name={`a${i}`} inputMode="decimal" value={a.amount} onChange={edit(i, 'amount')} data-testid={`ff-amount-${i}`} /></Field>
-      <Field label={`${t('ff.reason')} *`} name={`r${i}`} error={shown} hint={t('ff.u.reason')}><input name={`r${i}`} value={a.reason} maxLength={500} onChange={edit(i, 'reason')} data-testid={`ff-reason-${i}`} /></Field></div>
+      <Field label={`${t('ff.reason')} *`} name={`r${i}`} error={shown} hint={t('ff.uReason')}><input name={`r${i}`} value={a.reason} maxLength={500} onChange={edit(i, 'reason')} data-testid={`ff-reason-${i}`} /></Field></div>
       <button type="button" className="btn" onClick={() => setAdj(list.filter((_, k) => k !== i))} aria-label={t('ff.removeN', { n: i + 1 })} data-testid={`ff-remove-${i}`}>{t('ff.remove')}</button></fieldset>)}
     <div className="actions-row"><button type="button" className="btn" onClick={() => setAdj([...list, { label: '', type: 'EARNING', amount: '', reason: '' }])} data-testid="ff-add">{t('ff.add')}</button>
       <button type="submit" className="btn btn-primary" disabled={busy || !adj} aria-busy={busy || undefined} data-testid="ff-save">{busy ? t('ff.saving') : t('ff.saveAdj')}</button></div></form>);
@@ -322,7 +322,7 @@ const FnfPay = function FnfPay({ x, t, said }) {
     <FormErrors error={shown} labels={{ bankAccountId: t('pp.bank'), payDate: t('pp.payDate'), mode: t('pp.mode') }} testid="ff-pay-errors" />
     <div className="form-grid">
       <Field label={`${t('pp.bank')} *`} name="bankAccountId" error={shown}><select name="bankAccountId" value={bank} onChange={(e) => setPay({ ...pay, bankAccountId: e.target.value })} data-testid="ff-bank">{bq.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
-      <Field label={`${t('pp.payDate')} *`} name="payDate" error={shown} hint={t('ff.u.payDate', { d: x.dueDate ?? '—' })}><input type="date" name="payDate" min={istToday()} value={pay.payDate} onChange={(e) => setPay({ ...pay, payDate: e.target.value })} data-testid="ff-paydate" /></Field></div>
+      <Field label={`${t('pp.payDate')} *`} name="payDate" error={shown} hint={t('ff.uPayDate', { d: x.dueDate ?? '—' })}><input type="date" name="payDate" min={istToday()} value={pay.payDate} onChange={(e) => setPay({ ...pay, payDate: e.target.value })} data-testid="ff-paydate" /></Field></div>
     <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ff-pay">{busy ? t('pp.preparing') : t('ff.pay', { a: money(x.payable ?? 0) })}</button></div></form>);
 };
 
