@@ -260,7 +260,8 @@ export const bi = {
     });
     // ---- part 27.05: the daily morning management report
     const morning = createMorningReport(context, { ...runtime, environment: config.environment });
-    const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+    // P725/P724: a day that is not on the calendar (2026-13-45) is refused as a field, not carried into the date arithmetic (it was a 500)
+    const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => { const t = Date.parse(`${v}T00:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v; }, 'is not a date');
     router.get('/morning-reports/current', (req, res) => {
       const { date } = parse(z.object({ date: isoDate.optional() }).strict(), req.query);
       return ok(res, morning.open(req.actor, { date }));
@@ -296,7 +297,7 @@ export const bi = {
     const execution = createExecution(context, runtime);
     bindExecution(db, context);
     const execQuery = z.object({ projectId: z.coerce.number().int().positive().optional(), siteId: z.coerce.number().int().positive().optional(),
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), days: z.coerce.number().int().min(7).max(90).optional() }).strict();
+      date: isoDate.optional(), days: z.coerce.number().int().min(7).max(90).optional() }).strict();
     router.get('/execution', (req, res) => ok(res, execution.overview(req.actor, parse(execQuery, req.query))));
     router.get('/execution/valuation', (req, res) => ok(res, execution.valuation(req.actor, parse(execQuery.omit({ days: true }), req.query))));
     router.get('/execution/valuation/export', (req, res) => {
