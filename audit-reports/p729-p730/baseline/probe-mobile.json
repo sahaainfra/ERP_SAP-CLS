@@ -1,0 +1,769 @@
+{
+ "P729 governed PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run (disabled)",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P729 governed QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Report builder Dataset Client billing (v1) Group by (up to 4",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run (disabled)",
+   "button:Run"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net ReasonRequest revocation Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net ReasonRequest certification Snags ·",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request revocation",
+   "button:Request certification",
+   "button:Request certification"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P729 governed CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net ReasonRequest revocation Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net ReasonRequest certification Snags ·",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request revocation",
+   "button:Request certification",
+   "button:Request certification",
+   "button:Run (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed QCE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 3,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Snags · v1 Awaiting certification No snapshot captured yet Project, Category, Punch class, Priority, Status, Responsible · Snags, Overdue, Reopenings Report builder No certified dataset yet. A dataset is used in reports only after certification. Saved reports No saved report yet. Schedules No schedule yet.",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 2,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 3,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet Project, Category, Punch class, Priority, Status, Responsible · Snags, Overdue, Reopenings Report builder No certified dataset yet. A dataset is used i",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Governed Reports This needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Governed ReportsThis needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system "
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 0,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Governed Reports This needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Governed ReportsThis needs the bill.client_bill.view / bill.sub_bill.view / qa.snag.view / bi.metric.certify permission. Ask a system "
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "menu": {
+   "bi/governed": 0,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P729 governed-run PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run",
+   "button:Save report",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-run-nomeasure PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run (disabled)",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-asof PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-asof-missing PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule"
+  ],
+  "small": [],
+  "alerts": [
+   "No snapshot of Client billing was captured for 2020-01."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-save-empty PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run",
+   "button:Save report",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-cert-empty PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net ReasonRequest revocation Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net ReasonRequest certification Snags ·",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Request revocation",
+   "button:Request certification",
+   "button:Request certification"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-schedule PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Snags · v1 Awaiting certification No snapshot captured yet P",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run (disabled)",
+   "button:Run",
+   "button:Delete",
+   "button:Schedule",
+   "button:Pause",
+   "button:Deliveries"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed",
+  "errors": []
+ },
+ "P729 governed-deeplink QS": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Governed Reports Add to favourites Governed Reports Certified datasets, limited to what your role may see Datasets Client billing · v1 Certified Last snapshot 2026-12: 2 rows Project, Bill month, Status, Client state, Bill type · Bills, Gross, GST, Deductions, Net Subcontract billing · v1 Awaiting certification No snapshot captured yet Project, Subcontractor, Bill month, Status, Payable · Bills, Gross, Deductions, TDS, Net Report builder Dataset Client billing (v1) Group by (up to 4",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Run (disabled)",
+   "button:Run"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/governed?report=2",
+  "errors": []
+ },
+ "P730 builder PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report My & Shared Custom Reports Projects in setup Personal",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder PM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report My & Shared Custom Reports No saved reports Select fields ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report My & Shared Custom Reports No saved reports Select fields ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder PCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 1,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report My & Shared Custom Reports No saved reports Select fields ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 1
+  },
+  "errors": []
+ },
+ "P730 builder CFO": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder AUD": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder SE": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder X-CLI": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 0,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder QS": {
+  "state": "denied",
+  "text": " You do not have access to Report Builder This needs the proj.project.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Report BuilderThis needs the proj.project.view permission. Ask a system administrator to grant it."
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "menu": {
+   "bi/governed": 1,
+   "bi/builder": 0
+  },
+  "errors": []
+ },
+ "P730 builder-save-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report My & Shared Custom Reports Projects in setup Personal",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-preview PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report Preview Export format CSV XLSX PDF Export rows Depot build",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Export rows",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-preview-empty PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report Preview Export format CSV XLSX PDF Export rows My & Shared",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Export rows",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-duplicate PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report My & Shared Custom Reports Projects in setup Personal",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [
+   "Something went wrongYou already have a view called \"Projects in setup\" on this list. Choose another name or change that view.Correlation ID: fa495149-ca34-444a-"
+  ],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-share-noroles PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Role codes * Preview Save report New report My & Shared Custom Reports Projects in setup ",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-export PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report Preview Export format CSV XLSX PDF Export rows Depot build",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Export rows",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ },
+ "P730 builder-open PD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "missing": 0,
+  "empty": 0,
+  "text": "Home Reports Report Builder Add to favourites Report Builder Project Status Report name * Lifecycle state All states Setup Mobilisation Execution Suspended Substantially complete Defect liability period Closed Archived Group project count by No grouping Lifecycle Approval status Fields Project ID Code Project Lifecycle code Lifecycle Approval code Approval status Health Visibility Personal Shared with roles Preview Save report New report Delete report Preview Export format CSV XLSX PDF Export ro",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "button:Preview",
+   "button:Save report",
+   "button:New report",
+   "button:Delete report",
+   "button:Export rows",
+   "button:Previous (disabled)",
+   "button:Next (disabled)",
+   "button:Projects in setup"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/bi/builder",
+  "errors": []
+ }
+}
