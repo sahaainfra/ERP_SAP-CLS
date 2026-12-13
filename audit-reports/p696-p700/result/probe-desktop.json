@@ -1,0 +1,1752 @@
+{
+ "P696 posting PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs 3 approved run(s), 2 not yet posted. PRUN/STDIH2Z/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 held · payslips 0 (0 sent) · ₹ 94,000.",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage",
+   "link:PRUN/STDIH2Z/2026-10 · 2026-10Not posted2 employee",
+   "link:PRUN/STDIH2Z/2026-09 · 2026-09Posted · JNL/0000012",
+   "link:PRUN/STDIH2Z/2026-03 · 2026-03Not posted1 employee"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs 3 approved run(s), 2 not yet posted. PRUN/STDIH2Z/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 held · payslips 0 (0 sent) · ₹ 94,000.",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage",
+   "link:PRUN/STDIH2Z/2026-10 · 2026-10Not posted2 employee",
+   "link:PRUN/STDIH2Z/2026-09 · 2026-09Posted · JNL/0000012",
+   "link:PRUN/STDIH2Z/2026-03 · 2026-03Not posted1 employee"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs 3 approved run(s), 2 not yet posted. PRUN/STDIH2Z/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 held · payslips 0 (0 sent) · ₹ 94,000.",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage",
+   "link:PRUN/STDIH2Z/2026-10 · 2026-10Not posted2 employee",
+   "link:PRUN/STDIH2Z/2026-09 · 2026-09Posted · JNL/0000012",
+   "link:PRUN/STDIH2Z/2026-03 · 2026-03Not posted1 employee"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs 3 approved run(s), 2 not yet posted. PRUN/STDIH2Z/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 held · payslips 0 (0 sent) · hidden PR",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage",
+   "link:PRUN/STDIH2Z/2026-10 · 2026-10Not posted2 employee",
+   "link:PRUN/STDIH2Z/2026-09 · 2026-09Posted · JNL/0000012",
+   "link:PRUN/STDIH2Z/2026-03 · 2026-03Not posted1 employee"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 1,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs 3 approved run(s), 2 not yet posted. PRUN/STDIH2Z/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 held · payslips 0 (0 sent) · ₹ 94,000.",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage",
+   "link:PRUN/STDIH2Z/2026-10 · 2026-10Not posted2 employee",
+   "link:PRUN/STDIH2Z/2026-09 · 2026-09Posted · JNL/0000012",
+   "link:PRUN/STDIH2Z/2026-03 · 2026-03Not posted1 employee"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs 3 approved run(s), 2 not yet posted. PRUN/STDIH2Z/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 held · payslips 0 (0 sent) · hidden PR",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage",
+   "link:PRUN/STDIH2Z/2026-10 · 2026-10Not posted2 employee",
+   "link:PRUN/STDIH2Z/2026-09 · 2026-09Posted · JNL/0000012",
+   "link:PRUN/STDIH2Z/2026-03 · 2026-03Not posted1 employee"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting EMP": {
+  "state": "denied",
+  "text": " You do not have access to Post Payroll & Create Payment This needs the pay.posting.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Post Payroll & Create PaymentThis needs the pay.posting.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting SE": {
+  "state": "denied",
+  "text": " You do not have access to Post Payroll & Create Payment This needs the pay.posting.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Post Payroll & Create PaymentThis needs the pay.posting.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Post Payroll & Create Payment This needs the pay.posting.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Post Payroll & Create PaymentThis needs the pay.posting.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 1
+  },
+  "errors": []
+ },
+ "P696 posting PROCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Post Payroll & Create Payment This needs the pay.posting.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Post Payroll & Create PaymentThis needs the pay.posting.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting X-SUP": {
+  "state": "denied",
+  "text": " You do not have access to Post Payroll & Create Payment This needs the pay.posting.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Post Payroll & Create PaymentThis needs the pay.posting.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 0,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P696 posting-wage PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Post Payroll & Create Payment Approved payroll runs: post each to the ledger by project and site, pay the net pay through the bank file of the company's account, and send the payslips. Full & Final Settlement Staff payroll Labour wage runs",
+  "controls": [
+   "link:Full & Final Settlement",
+   "button:Staff payroll#pp-tab-staff",
+   "button:Labour wage runs#pp-tab-wage"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?tab=wage",
+  "errors": []
+ },
+ "P696 posting-run PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-10 · 2026-10 2 employees · 0 held at the approval Not posted All approved runs 1. Post 2. Pay 3. Payslips Net pay ₹ 94,000.00 Gross ₹ 1.00 L ₹ 1,00,000.00 Journal balances Yes Salary cost by project STDIH2ZP ₹ 1,06,486.00 The journal the run makes Dr 530001 Salaries - staff · STDIH2ZP Site 1 ₹ 1,00,000.00 Dr 530003 Employer contributions (PF, ESI, LWF) · STDIH2ZP Site 1 ₹ 3,600.0",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Post to the ledger#pp-post-btn"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=3",
+  "errors": []
+ },
+ "P696 posting-run ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-10 · 2026-10 2 employees · 0 held at the approval Not posted All approved runs 1. Post 2. Pay 3. Payslips Net pay hidden Gross hidden Journal balances Yes The amounts and the journal are hidden: your role does not see salaries. Post to the ledger",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Post to the ledger#pp-post-btn"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=3",
+  "errors": []
+ },
+ "P696 posting-run AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-10 · 2026-10 2 employees · 0 held at the approval Not posted All approved runs You can see this run; the payroll officer posts and pays it and the finance team releases the transfer. 1. Post 2. Pay 3. Payslips Net pay hidden Gross hidden Journal balances Yes The amounts and the journal are hidden: your role does not see salaries. The payroll officer or the accounts manager posts ",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=3",
+  "errors": []
+ },
+ "P696 posting-run HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-10 · 2026-10 2 employees · 0 held at the approval Not posted All approved runs 1. Post 2. Pay 3. Payslips Net pay ₹ 94,000.00 Gross ₹ 1.00 L ₹ 1,00,000.00 Journal balances Yes Salary cost by project STDIH2ZP ₹ 1,06,486.00 The journal the run makes Dr 530001 Salaries - staff · STDIH2ZP Site 1 ₹ 1,00,000.00 Dr 530003 Employer contributions (PF, ESI, LWF) · STDIH2ZP Site 1 ₹ 3,600.0",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=3",
+  "errors": []
+ },
+ "P696 posting-run-pay PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs 1. Post 2. Pay 3. Payslips Paid 0 In a transfer 2 Ready to pay 0 Held 0 Salary transfers SAL/000001 Released to the bank 2 line(s) · NEFT · value date 2026-12-13 · HDFC current · ₹ 94,000.00 · JNL/000002 Lines",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Lines#pp-open-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=2&step=pay",
+  "errors": []
+ },
+ "P696 posting-run-pay ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs 1. Post 2. Pay 3. Payslips Paid 0 In a transfer 2 Ready to pay 0 Held 0 Salary transfers SAL/000001 Released to the bank 2 line(s) · NEFT · value date 2026-12-13 · HDFC current · ₹ 94,000.00 · JNL/000002 Bank file Lines",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Bank file#pp-file-1",
+   "button:Lines#pp-open-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=2&step=pay",
+  "errors": []
+ },
+ "P696 posting-run-pay HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs 1. Post 2. Pay 3. Payslips Paid 0 In a transfer 2 Ready to pay 0 Held 0 Salary transfers SAL/000001 Released to the bank 2 line(s) · NEFT · value date 2026-12-13 · HDFC current · ₹ 94,000.00 · JNL/000002 Lines",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Lines#pp-open-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=2&step=pay",
+  "errors": []
+ },
+ "P696 posting-run-lines ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs 1. Post 2. Pay 3. Payslips Paid 0 In a transfer 2 Ready to pay 0 Held 0 Salary transfers SAL/000001 Released to the bank 2 line(s) · NEFT · value date 2026-12-13 · HDFC current · ₹ 94,000.00 · JNL/000002 Bank file Hide lines STDIH2Z1 Ravi Kumar hidden ••••3456 · HDFC0000123 · Sent to the bank ",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Bank file#pp-file-1",
+   "button:Hide lines#pp-open-1",
+   "button:Confirm 0 line(s)#pp-confirm-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=2&step=pay",
+  "errors": []
+ },
+ "P696 posting-run-prepare-pay PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-10 · 2026-10 2 employees · 0 held at the approval Not posted All approved runs 1. Post 2. Pay 3. Payslips Paid 0 In a transfer 0 Ready to pay 2 Held 0 Not paid yet STDIH2Z1 Ravi Kumar Ready for the bank transfer ₹ 47,000.00 Hold STDIH2Z2 Sita Devi Ready for the bank transfer ₹ 47,000.00 Hold Salary transfers No transfer yet Prepare a transfer of the salaries that are ready.",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Hold#pp-hold-1",
+   "button:Hold#pp-hold-2",
+   "button:Prepare the transfer (2)#pp-prepare"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=3&step=pay",
+  "errors": []
+ },
+ "P696 posting-run-payslips PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs 1. Post 2. Pay 3. Payslips",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Generate again#pp-generate",
+   "button:Send by e-mail#pp-email"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=2&step=payslips",
+  "errors": []
+ },
+ "P696 posting-run-payslips AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs You can see this run; the payroll officer posts and pays it and the finance team releases the transfer. 1. Post 2. Pay 3. Payslips",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=2&step=payslips",
+  "errors": []
+ },
+ "P696 posting-transfer ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "PRUN/STDIH2Z/2026-09 · 2026-09 2 employees · 0 held at the approval Posted · JNL/000001 All approved runs 1. Post 2. Pay 3. Payslips Paid 0 In a transfer 2 Ready to pay 0 Held 0 Salary transfers SAL/000001 Released to the bank 2 line(s) · NEFT · value date 2026-12-13 · HDFC current · ₹ 94,000.00 · JNL/000002 Bank file Lines",
+  "controls": [
+   "link:All approved runs",
+   "button:1. Post#pp-step-post",
+   "button:2. Pay#pp-step-pay",
+   "button:3. Payslips#pp-step-payslips",
+   "button:Bank file#pp-file-1",
+   "button:Lines#pp-open-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?transfer=1",
+  "errors": []
+ },
+ "P696 posting-run-missing PAY": {
+  "state": "missing",
+  "text": "Home Payroll Post Payroll & Create Payment Add to favourites This payroll run does not exist It may have been removed, or the link is wrong. Open the approved runs to find it. All approved runs",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:All approved runs"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?run=999999",
+  "errors": []
+ },
+ "P696 posting-transfer-missing PAY": {
+  "state": "missing",
+  "text": "Home Payroll Post Payroll & Create Payment Add to favourites This bank transfer does not exist It may have been removed, or the link is wrong. Open the run it pays from the approved runs. All approved runs",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:All approved runs"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/posting?transfer=999999",
+  "errors": []
+ },
+ "P697 fnf PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Full & Final Settlement Leavers whose clearance is complete: the settlement is computed from the released inputs, approved by the HR manager and the CFO, and paid by bank transfer. Post Payroll & Create Payment Leavers ready for settlement STDIH2Z3 Arjun Rao SEP/STDIH2Z/2 · Last working day 2026-11-30 Prepare Open 1 Approved, to pay 0 Paid late 0 FNF/000001 · STDIH2Z2 Sita Devi Draft Last working ",
+  "controls": [
+   "link:Post Payroll & Create Payment",
+   "button:Prepare the settlement of STDIH2Z3 Arjun Rao#ff-start-2",
+   "link:FNF/000001 · STDIH2Z2 Sita DeviDraftLast working d#ff-row-1",
+   "button:Export#ff-export"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Full & Final Settlement Leavers whose clearance is complete: the settlement is computed from the released inputs, approved by the HR manager and the CFO, and paid by bank transfer. Post Payroll & Create Payment Leavers ready for settlement The payroll officer prepares these settlements. STDIH2Z3 Arjun Rao SEP/STDIH2Z/2 · Last working day 2026-11-30 Open 1 Approved, to pay 0 Paid late 0 FNF/000001 ",
+  "controls": [
+   "link:Post Payroll & Create Payment",
+   "link:FNF/000001 · STDIH2Z2 Sita DeviDraftLast working d#ff-row-1",
+   "button:Export#ff-export"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Full & Final Settlement Leavers whose clearance is complete: the settlement is computed from the released inputs, approved by the HR manager and the CFO, and paid by bank transfer. Post Payroll & Create Payment Leavers ready for settlement The payroll officer prepares these settlements. STDIH2Z3 Arjun Rao SEP/STDIH2Z/2 · Last working day 2026-11-30 Open 1 Approved, to pay 0 Paid late 0 FNF/000001 ",
+  "controls": [
+   "link:Post Payroll & Create Payment",
+   "link:FNF/000001 · STDIH2Z2 Sita DeviDraftLast working d#ff-row-1",
+   "button:Export#ff-export"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf ACCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Full & Final Settlement This needs the pay.fnf.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Full & Final SettlementThis needs the pay.fnf.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 1,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Full & Final Settlement Leavers whose clearance is complete: the settlement is computed from the released inputs, approved by the HR manager and the CFO, and paid by bank transfer. Post Payroll & Create Payment Leavers ready for settlement The payroll officer prepares these settlements. STDIH2Z3 Arjun Rao SEP/STDIH2Z/2 · Last working day 2026-11-30 Open 1 Approved, to pay 0 Paid late 0 FNF/000001 ",
+  "controls": [
+   "link:Post Payroll & Create Payment",
+   "link:FNF/000001 · STDIH2Z2 Sita DeviDraftLast working d#ff-row-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Full & Final Settlement Leavers whose clearance is complete: the settlement is computed from the released inputs, approved by the HR manager and the CFO, and paid by bank transfer. Post Payroll & Create Payment Leavers ready for settlement The payroll officer prepares these settlements. STDIH2Z3 Arjun Rao SEP/STDIH2Z/2 · Last working day 2026-11-30 Open 1 Approved, to pay 0 Paid late 0 FNF/000001 ",
+  "controls": [
+   "link:Post Payroll & Create Payment",
+   "link:FNF/000001 · STDIH2Z2 Sita DeviDraftLast working d#ff-row-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf EMP": {
+  "state": "denied",
+  "text": " You do not have access to Full & Final Settlement This needs the pay.fnf.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Full & Final SettlementThis needs the pay.fnf.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf SE": {
+  "state": "denied",
+  "text": " You do not have access to Full & Final Settlement This needs the pay.fnf.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Full & Final SettlementThis needs the pay.fnf.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Full & Final Settlement This needs the pay.fnf.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Full & Final SettlementThis needs the pay.fnf.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 1
+  },
+  "errors": []
+ },
+ "P697 fnf PROCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Full & Final Settlement This needs the pay.fnf.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Full & Final SettlementThis needs the pay.fnf.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf X-SUP": {
+  "state": "denied",
+  "text": " You do not have access to Full & Final Settlement This needs the pay.fnf.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Full & Final SettlementThis needs the pay.fnf.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 0,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P697 fnf-object PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related Joined 2019-06-10 Service 7 y 4 m 22 d (7 year(s) counted for gratuity) Monthly pay gross ₹ 50,000.00 · basic and DA ₹ 30,000.00 Last salary of paid by the payroll run Tax of the year ",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "button:Compute again#ff-compute",
+   "button:Send for approval#ff-submit",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1",
+  "errors": []
+ },
+ "P697 fnf-object HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related Joined 2019-06-10 Service 7 y 4 m 22 d (7 year(s) counted for gratuity) Monthly pay gross ₹ 50,000.00 · basic and DA ₹ 30,000.00 Last salary of paid by the payroll run Tax of the year ",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1",
+  "errors": []
+ },
+ "P697 fnf-object AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements You can see this settlement; the payroll officer prepares and pays it. Net settlement hidden Last working day 2026-10-31 Pay by 2026-11-03 TDS hidden Components Adjustments Approvals Payment Related The components are hidden: your role does not see salaries.",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1",
+  "errors": []
+ },
+ "P697 fnf-adjust PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related Adjustments No adjustment. Add an adjustment Save and compute Compute again Send for approval F&F statement",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "button:Add an adjustment#ff-add",
+   "button:Save and compute#ff-save (disabled)",
+   "button:Compute again#ff-compute",
+   "button:Send for approval#ff-submit",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1&tab=adjust",
+  "errors": []
+ },
+ "P697 fnf-adjust CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related Adjustments No adjustment. The payroll officer changes the adjustments while the settlement is a draft or returned. F&F statement",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1&tab=adjust",
+  "errors": []
+ },
+ "P697 fnf-adjust-row PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related Adjustments Adjustment 1 Description * Kind Earning Deduction Amount (₹) * Reason * At least 5 characters: it stays in the audit trail. Remove Add an adjustment Save and compute Comput",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "button:Remove adjustment 1#ff-remove-0",
+   "button:Add an adjustment#ff-add",
+   "button:Save and compute#ff-save",
+   "button:Compute again#ff-compute",
+   "button:Send for approval#ff-submit",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1&tab=adjust",
+  "errors": []
+ },
+ "P697 fnf-payment PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related No transfer yet The settlement is paid once it is approved. Compute again Send for approval F&F statement",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "button:Compute again#ff-compute",
+   "button:Send for approval#ff-submit",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1&tab=payment",
+  "errors": []
+ },
+ "P697 fnf-related PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "FNF/000001 · STDIH2Z2 Sita Devi Projects Draft Not paid All settlements Net settlement ₹ 1.27 L ₹ 1,26,666.67 Last working day 2026-10-31 Pay by 2026-11-03 TDS ₹ 0.00 Components Adjustments Approvals Payment Related Separation SEP/STDIH2Z/1 (RESIGNATION) Posting Not posted Relieving letter Not issued Open the separation Compute again Send for approval F&F statement",
+  "controls": [
+   "link:All settlements",
+   "button:Components#ff-tab-details",
+   "button:Adjustments#ff-tab-adjust",
+   "button:Approvals#ff-tab-approvals",
+   "button:Payment#ff-tab-payment",
+   "button:Related#ff-tab-related",
+   "link:Open the separation",
+   "button:Compute again#ff-compute",
+   "button:Send for approval#ff-submit",
+   "button:F&F statement#ff-print"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=1&tab=related",
+  "errors": []
+ },
+ "P697 fnf-missing PAY": {
+  "state": "missing",
+  "text": "Home Payroll Full & Final Settlement Add to favourites This settlement does not exist It may have been removed, or the link is wrong. Open the settlements to find it. All settlements",
+  "controls": [
+   "link:Home",
+   "button:Add to favourites#favourite-toggle",
+   "link:All settlements"
+  ],
+  "small": [
+   "a:Home 35x17",
+   "button:Add to favourites 149x28"
+  ],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/fnf?id=999999",
+  "errors": []
+ },
+ "P698 my-payslips EMP": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips STDIH2Z1 Ravi Kumar Your payslips open with your employee code in capitals followed by your date of birth as DDMMYYYY. Financial year All years FY 2026-27 FY 2025-26 April to March. 2 payslip(s), March 2026 to September 2026. Payslips 2 Net pay ₹ 94,000.00 September 2026 ₹ 47,000.00 PRUN/STDIH2Z/2026-09 · English Download September 2026 March 2026 ₹ 47,000.00 PRUN/STDIH2Z/2026-03 · Eng",
+  "controls": [
+   "button:Download September 2026#my-download-2026-09",
+   "button:Download March 2026#my-download-2026-03"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips ACCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 1,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips DIR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips AUD": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips SE": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips STDIH2Z3 Arjun Rao Your payslips open with your employee code in capitals followed by your date of birth as DDMMYYYY. No payslip yet Your payslip appears here once the payroll of the month is approved.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 1
+  },
+  "errors": []
+ },
+ "P698 my-payslips PROCMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "My Payslips Your payslips cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P698 my-payslips X-SUP": {
+  "state": "denied",
+  "text": " You do not have access to My Payslips This needs the pay.payslip.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to My PayslipsThis needs the pay.payslip.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/my-payslips",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 0,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations EMP": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Declarations of FY 2026-27. My declaration · STDIH2Z1 Ravi Kumar New regime Old regime The new regime takes no investment declarations: payroll applies its lower rates and the standard deduction. S",
+  "controls": [
+   "button:New regime#dc-regime-NEW",
+   "button:Old regime#dc-regime-OLD",
+   "button:Save#dc-save",
+   "button:Send to payroll#dc-submit"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations PAY": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Declarations of FY 2026-27. Your declaration cannot be shown Your user account is not linked to an employee record. Ask HR to link it. Declarations to verify STDIH2Z2 Sita Devi Old regime · With pa",
+  "controls": [
+   "button:Verify#dc-verify-1",
+   "button:Return#dc-return-1"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations HRMGR": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Declarations of FY 2026-27. Your declaration cannot be shown Your user account is not linked to an employee record. Ask HR to link it. Declarations of the year The payroll officer verifies or retur",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations CFO": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Declarations of FY 2026-27. Your declaration cannot be shown Your user account is not linked to an employee record. Ask HR to link it.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations ACCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 1,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations DIR": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations AUD": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations SE": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations SYSADM": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 1
+  },
+  "errors": []
+ },
+ "P699 declarations PROCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations X-SUP": {
+  "state": "denied",
+  "text": " You do not have access to Tax Declarations This needs the pay.declaration.own permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Tax DeclarationsThis needs the pay.declaration.own permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 0,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P699 declarations-old EMP": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Declarations of FY 2026-27. My declaration · STDIH2Z1 Ravi Kumar New regime Old regime 80C (up to ₹ 1,50,000.00) Rupees, at most 2 decimals; only the limit counts for tax. 80CCD(1B) (up to ₹ 50,000",
+  "controls": [
+   "button:New regime#dc-regime-NEW",
+   "button:Old regime#dc-regime-OLD",
+   "button:Save#dc-save",
+   "button:Send to payroll#dc-submit"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "errors": []
+ },
+ "P699 declarations-bad-fy EMP": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Enter a financial year such as 2026-27, up to next year; 2026-27 is still shown. Declarations of FY 2026-27. My declaration · STDIH2Z1 Ravi Kumar New regime Old regime The new regime takes no inves",
+  "controls": [
+   "button:New regime#dc-regime-NEW",
+   "button:Old regime#dc-regime-OLD",
+   "button:Save#dc-save",
+   "button:Send to payroll#dc-submit"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations",
+  "errors": []
+ },
+ "P699 declarations-verified EMP": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Tax Declarations Choose the tax regime of the year and declare investments and deductions; payroll verifies them and the TDS of every month follows them. Financial year Such as 2026-27 (April to March). Declarations of FY 2025-26. My declaration · STDIH2Z1 Ravi Kumar Verified Payroll has verified this declaration; the TDS of every month follows it. To change it, ask payroll to return it. Regime Ol",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/payroll/declarations?fy=2025-26",
+  "errors": []
+ },
+ "P700 portal-users SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Portal users Portal users (2) Views Columns Export Group by None Account reference Partner ID Contact ID Stakeholder ID Portal role Status Invited Active Revoked Any date Today This month Last month This quarter This FY (2026-27) Last FY (2025-26) More filters Portal users Account reference Partner ID Contact ID Stakeholder ID Portal role Status Created ▼ Actions PTL-af54e93701a94b22e3a30233578682",
+  "controls": [
+   "button:Invited",
+   "button:Active",
+   "button:Revoked",
+   "button:Account reference",
+   "button:Partner ID",
+   "button:Contact ID",
+   "button:Stakeholder ID",
+   "button:Portal role",
+   "button:Status",
+   "button:Created ▼",
+   "button:First (disabled)",
+   "button:Previous (disabled)",
+   "button:Next (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 1
+  },
+  "errors": []
+ },
+ "P700 portal-users PAY": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users HRMGR": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users CFO": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users ACCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 1,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users DIR": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users AUD": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 1,
+   "fnf": 1,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users EMP": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 1,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users SE": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users PROCMGR": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 1,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users X-SUP": {
+  "state": "denied",
+  "text": " You do not have access to Portal users This needs the portal.account.view permission. Ask a system administrator to grant it.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "You do not have access to Portal usersThis needs the portal.account.view permission. Ask a system administrator to grant it."
+  ],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users",
+  "menu": {
+   "posting": 0,
+   "fnf": 0,
+   "my-payslips": 0,
+   "declarations": 0,
+   "portal-users": 0
+  },
+  "errors": []
+ },
+ "P700 portal-users-manage SYSADM": {
+  "state": "page",
+  "innerDenied": 0,
+  "innerError": 0,
+  "text": "Portal users Manage account Supplier · Active PTL-af54e93701a94b22e3a30233578682e9 Documents, notices and requests Revoke access Close Portal users (2) Views Columns Export Group by None Account reference Partner ID Contact ID Stakeholder ID Portal role Status Invited Active Revoked Any date Today This month Last month This quarter This FY (2026-27) Last FY (2025-26) More filters Portal users Acco",
+  "controls": [
+   "button:Revoke access#pu-revoke",
+   "button:Close#pu-close",
+   "button:Invited",
+   "button:Active",
+   "button:Revoked",
+   "button:Account reference",
+   "button:Partner ID",
+   "button:Contact ID",
+   "button:Stakeholder ID",
+   "button:Portal role",
+   "button:Status",
+   "button:Created ▼",
+   "button:First (disabled)",
+   "button:Previous (disabled)",
+   "button:Next (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "overflow": 0,
+  "axe": [],
+  "url": "/admin/portal-users?account=PTL-af54e93701a94b22e3a30233578682e9",
+  "errors": []
+ }
+}

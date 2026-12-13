@@ -115,4 +115,6 @@
 .fin-masters .pay-picked { border: 1px solid var(--erp-color-border-focus); box-shadow: inset 0 0 0 1px var(--erp-color-border-focus); }
 .fin-masters .pay-summary { display: flex; align-items: center; min-block-size: var(--erp-target-min); cursor: pointer; }
 .fin-masters .pay-file { display: grid; gap: var(--erp-space-1); }
+.fin-masters .pay-divided { display: grid; gap: var(--erp-space-1); padding-block: var(--erp-space-2); border: 0; border-block-end: 1px solid var(--erp-color-border-subtle); margin: 0; }
+.fin-masters summary.btn { min-inline-size: var(--erp-target-min); }
 .fin-masters input[type="file"]:not(.sr-only) { min-block-size: var(--erp-target-min); }
