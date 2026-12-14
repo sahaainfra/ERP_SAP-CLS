@@ -1,3 +1,4 @@
+import designTokens from '../src/shared/design/design-tokens.json' with { type: 'json' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startApi, testConfig } from './helpers.js';
@@ -69,7 +70,7 @@ test('FR-07 AC-02 the style guide: everyone outside production, only ui.stylegui
   assert.equal(open.json.data.openToAll, true);
   assert.equal(open.json.data.contrast.failures.length, 0);
   assert.ok(open.json.data.contrast.rows.length > 100);
-  assert.equal(open.json.data.tokens.color.light['brand.primary'], '#1D4F91');
+  assert.equal(open.json.data.tokens.color.light['brand.primary'], designTokens.color.light['brand.primary']);
   assert.deepEqual(open.json.data.icons.counts, { groups: 13, actions: 40, states: 11, construction: 14, modules: 175 });
   await api.close();
   // a production environment name with the test's header identities: loadConfig refuses that combination since AUD-DEF-007 (D-821), so the

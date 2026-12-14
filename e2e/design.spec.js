@@ -1,8 +1,8 @@
+import designTokens from '../src/shared/design/design-tokens.json' with { type: 'json' };
 import { test, expect } from '@playwright/test';
 import { menu, setTheme, userMenu } from './shell-helpers.js';
 
 // Development-header mode (port 3100). The style guide and the theme menu of the shell (part 03.01).
-const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
 function watch(page) {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|status of (400|403|404|409|422)/.test(m.text()) && errors.push(m.text()));
@@ -19,7 +19,7 @@ const open = async (page, roles, path, user) => {
 
 test('Style guide: themes side by side, the contrast report, typography with the served fonts, density, status, and every icon', async ({ page }, info) => {
   const errors = watch(page);
-  await open(page, 'SYSADM', '/admin/design-system', pick(info, 'e2e-ds-d', 'e2e-ds-m'));
+  await open(page, 'SYSADM', '/admin/design-system', `e2e-ds-${info.project.name}`);
   await expect(page.getByRole('heading', { name: 'Design System', exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/Design System/);
   await expect((await menu(page)).getByRole('link', { name: 'Design System' })).toBeVisible();
@@ -33,7 +33,7 @@ test('Style guide: themes side by side, the contrast report, typography with the
   await page.getByLabel('Only pairs that fail').uncheck();
   await page.locator('select[aria-label="Contrast theme"]').selectOption('high-contrast');
   await expect(page.getByTestId('contrast-table').locator('tbody tr').first()).toContainText('high-contrast');
-  await expect(page.getByTestId('swatch-brand.primary')).toContainText('#1D4F91');
+  await expect(page.getByTestId('swatch-brand.primary')).toContainText(designTokens.color.light['brand.primary']);
   await expect(page.getByTestId('status-samples')).toContainText('Overdue');
   expect(await page.getByTestId('status-samples').locator('[data-tone="error"]').count()).toBeGreaterThanOrEqual(3);
   // the fonts are served by the application
@@ -45,8 +45,8 @@ test('Style guide: themes side by side, the contrast report, typography with the
     return { control: box.querySelector('input').getBoundingClientRect().height, font: parseFloat(getComputedStyle(box.querySelector('td')).fontSize) };
   }));
   expect(sizes[0].control).toBe(44);
-  // compact is 28 px where a mouse is used; on a phone every control keeps 44 px so a thumb can hit it (part 03.06, FR-05)
-  expect(sizes[1].control).toBe(info.project.name === 'mobile' ? 44 : 28);
+  // compact is 28 px where a mouse is used; on touch devices every control keeps 44 px so a thumb can hit it (part 03.06, FR-05)
+  expect(sizes[1].control).toBe(info.project.use.hasTouch ? 44 : 28);
   expect(sizes[0].font).toBeGreaterThan(sizes[1].font);
   // icons
   await page.getByRole('searchbox', { name: 'Search icons' }).fill('crane');
@@ -63,7 +63,7 @@ test('Style guide: themes side by side, the contrast report, typography with the
 });
 
 test('T-02 the theme changes every component at once, without a reload, and the choice follows the person to another device', async ({ browser }, info) => {
-  const user = pick(info, 'e2e-theme-d', 'e2e-theme-m');
+  const user = `e2e-theme-${info.project.name}`;
   const first = await browser.newContext({ viewport: info.project.use.viewport });
   const page = await first.newPage();
   const errors = watch(page);
@@ -72,17 +72,19 @@ test('T-02 the theme changes every component at once, without a reload, and the 
   await page.evaluate(() => { window.__notReloaded = true; });
   const surface = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const light = await surface();
-  const saved = page.waitForResponse((r) => r.url().includes('/api/v1/ui/preferences') && r.request().method() === 'PATCH');
+  const preferenceSaved = () => page.waitForResponse((r) => r.url().includes('/api/v1/ui/preferences') && r.request().method() === 'PATCH');
+  const saved = preferenceSaved();
   await setTheme(page, 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await surface()).not.toBe(light);
   expect(await page.evaluate(() => window.__notReloaded)).toBe(true);
   expect((await saved).status()).toBe(200);
+  const contrastSaved = preferenceSaved();
   await setTheme(page, 'high-contrast');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
   expect(await surface()).toBe('rgb(255, 255, 255)');
   expect(errors).toEqual([]);
-  await page.waitForTimeout(300);
+  expect((await contrastSaved).status()).toBe(200);
   await first.close();
 
   // another device: nothing in its storage, the saved theme arrives from the server
@@ -98,7 +100,7 @@ test('T-02 the theme changes every component at once, without a reload, and the 
 test('a first visit follows the device: a device that asks for dark gets the dark theme until the person chooses', async ({ browser }, info) => {
   const ctx = await browser.newContext({ colorScheme: 'dark', viewport: info.project.use.viewport });
   const page = await ctx.newPage();
-  await open(page, 'PM', '/admin/projects', pick(info, 'e2e-firstvisit-d', 'e2e-firstvisit-m'));
+  await open(page, 'PM', '/admin/projects', `e2e-firstvisit-${info.project.name}`);
   await expect(page.getByRole('heading', { name: 'Projects & Sites' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await ctx.close();

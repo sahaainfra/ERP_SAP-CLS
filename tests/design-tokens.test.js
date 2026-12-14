@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { Linter } from 'eslint';
 import { ROOT } from '../src/server/platform/db/index.js';
 import { cssFromTokens, presetSource, tailwindPreset } from '../src/shared/design/build.js';
-import { contrastRatio, contrastReport, TEXT_PAIRS } from '../src/shared/design/contrast.js';
+import { contrastRatio, contrastReport, parseHex, TEXT_PAIRS } from '../src/shared/design/contrast.js';
 import { STATUS_TONES, statusTone } from '../src/shared/design/status.js';
 import erp, { findColour } from '../eslint-rules/no-hardcoded-color.js';
 
@@ -23,6 +23,12 @@ test('T-01 BR-02 every text and background pair in every theme meets WCAG AA; th
   assert.ok(report.rows.length >= 3 * (TEXT_PAIRS.length - 4), `${report.rows.length} pairs checked`);
   assert.deepEqual(report.failures.map((f) => `${f.theme} ${f.fg}/${f.bg} ${f.ratio}`), []);
   assert.equal(report.aaaShare['high-contrast'], 100);
+  for (const [theme, colors] of Object.entries(tokens.color)) {
+    for (const hue of ['blue', 'green', 'amber', 'purple', 'pink', 'teal']) {
+      const key = `icon-tint.${hue}`;
+      assert.ok(contrastRatio(colors[`${key}.fg`], colors[`${key}.bg`]) >= 3, `${theme} ${key}`);
+    }
+  }
   // a token change that breaks contrast is caught
   const broken = structuredClone(tokens);
   broken.color.light['text.muted'] = '#B0B0B0';
@@ -47,9 +53,9 @@ test('FR-01 AC-01 the CSS variables and the Tailwind preset are generated from t
 });
 
 test('FR-01 the scales: brand colours, an eight-hue chart palette, type from caption 12 to display 32, a 4-point spacing grid, radius, shadows, layers and motion', () => {
-  assert.equal(tokens.color.light['brand.primary'], '#1D4F91');
+  assert.deepEqual(parseHex(tokens.color.light['brand.primary']), [47, 111, 214]);
   assert.equal(tokens.color.light['brand.accent'], '#F2A900');
-  assert.equal(tokens.color.light['bg.shell'], '#1C2530');
+  assert.equal(tokens.color.light['bg.shell'], tokens.color.light['bg.surface']);
   for (const theme of ['light', 'dark']) assert.equal(new Set(tokens.chart.categorical[theme]).size, 8);
   assert.equal(tokens.typography.scale.caption.size, 12);
   assert.equal(tokens.typography.scale.display.size, 32);

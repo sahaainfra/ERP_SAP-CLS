@@ -77,6 +77,32 @@ export default {
       "overlay": {
         "backdrop": "var(--erp-color-overlay-backdrop)"
       },
+      "icon-tint": {
+        "blue": {
+          "bg": "var(--erp-color-icon-tint-blue-bg)",
+          "fg": "var(--erp-color-icon-tint-blue-fg)"
+        },
+        "green": {
+          "bg": "var(--erp-color-icon-tint-green-bg)",
+          "fg": "var(--erp-color-icon-tint-green-fg)"
+        },
+        "amber": {
+          "bg": "var(--erp-color-icon-tint-amber-bg)",
+          "fg": "var(--erp-color-icon-tint-amber-fg)"
+        },
+        "purple": {
+          "bg": "var(--erp-color-icon-tint-purple-bg)",
+          "fg": "var(--erp-color-icon-tint-purple-fg)"
+        },
+        "pink": {
+          "bg": "var(--erp-color-icon-tint-pink-bg)",
+          "fg": "var(--erp-color-icon-tint-pink-fg)"
+        },
+        "teal": {
+          "bg": "var(--erp-color-icon-tint-teal-bg)",
+          "fg": "var(--erp-color-icon-tint-teal-fg)"
+        }
+      },
       "chart": {
         "1": "var(--erp-chart-1)",
         "2": "var(--erp-chart-2)",
@@ -109,7 +135,9 @@ export default {
       "md": "var(--erp-radius-md)",
       "lg": "var(--erp-radius-lg)",
       "xl": "var(--erp-radius-xl)",
-      "pill": "var(--erp-radius-pill)"
+      "pill": "var(--erp-radius-pill)",
+      "2xl": "var(--erp-radius-2xl)",
+      "control": "var(--erp-radius-control)"
     },
     "boxShadow": {
       "0": "var(--erp-elevation-0)",

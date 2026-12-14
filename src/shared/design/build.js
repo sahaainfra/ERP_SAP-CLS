@@ -8,7 +8,7 @@ const UNITLESS = /columns|^z-/;
 /** The variables of one theme: colours and the categorical chart palette. */
 function colourLines(t, theme) {
   const lines = Object.entries(t.color[theme]).map(([k, v]) => `--erp-color-${kebab(k)}: ${v};`);
-  const chart = t.chart.categorical[theme === 'dark' ? 'dark' : 'light'];
+  const chart = t.chart.categorical[theme] ?? t.chart.categorical.light;
   chart.forEach((c, i) => lines.push(`--erp-chart-${i + 1}: ${c};`));
   return lines;
 }
