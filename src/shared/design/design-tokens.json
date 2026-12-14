@@ -385,7 +385,11 @@
  "layout": {
   "shellbar.height": 48,
   "sidenav.width": 248,
-  "sidenav.rail": 56,
+  "sidenav.rail": 76,
+  "sidenav.label": 14.5,
+  "sidenav.indicator": 3,
+  "assistant.panel": 320,
+  "assistant.drawer": 360,
   "page.padding.desktop": 24,
   "page.padding.tablet": 16,
   "page.padding.mobile": 12,

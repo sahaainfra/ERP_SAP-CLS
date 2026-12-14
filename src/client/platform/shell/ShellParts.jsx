@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Icon from '../design/Icon.jsx';
+import Icon, { knownIcon } from '../design/Icon.jsx';
 import { LANGUAGES, TEXT_SIZES, THEMES, applyAppearance, storedAppearance } from '../design/appearance.js';
 import { breadcrumbs, entryFor, groupHolds } from './nav.js';
 import { useFavouriteActions, useFavourites, useFlagOn } from './api.js';
@@ -43,28 +43,37 @@ function NavLink({ item, path, go, language }) {
   const text = labelOf(item, language);
   return (
     <a href={item.route} onClick={go(item.route)} aria-current={item.route.split('?')[0] === path ? 'page' : undefined} title={text}>
-      <Icon name={item.icon ?? 'erp.action.info'} size={18} /><span className="sh-label">{text}</span>
+      <Icon name={knownIcon(item.icon) ? item.icon : 'erp.action.info'} size={20} /><span className="sh-label">{text}</span>
     </a>
   );
 }
 
-function Section({ group, path, go, language, name, closedGroups, setClosedGroups }) {
-  const closed = closedGroups.includes(group.code) && !groupHolds(group, path);
+function Section({ collapsed, group, path, go, language, name, closedGroups, setClosedGroups }) {
+  const { open, setOpen, box, button } = usePopover();
+  const label = name ?? labelOf(group, language);
+  useEffect(() => { setOpen(false); }, [collapsed, path]);
+  const closed = collapsed ? !open : closedGroups.includes(group.code) && !groupHolds(group, path);
   const toggle = (e) => {
     e.preventDefault();
+    if (collapsed) { setOpen(!open); return; }
     setClosedGroups(closed ? closedGroups.filter((c) => c !== group.code) : [...closedGroups, group.code]);
   };
   return (
-    <section className="sh-group" data-group={group.code} aria-label={name ?? labelOf(group, language)}>
+    <section ref={box} className="sh-group" data-group={group.code} aria-label={label}
+      onBlur={(e) => { if (collapsed && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <h2>
-        <button type="button" aria-expanded={!closed} onClick={toggle} title={labelOf(group, language)}>
-          <Icon name={group.icon ?? 'erp.group.admin'} size={18} /><span className="sh-label">{name ?? labelOf(group, language)}</span>
+        <button ref={button} type="button" aria-expanded={!closed} aria-label={label} onClick={toggle} title={label}
+          data-current={collapsed && groupHolds(group, path)}>
+          <Icon name={knownIcon(group.icon) ? group.icon : 'erp.group.admin'} size={20} /><span className="sh-label">{label}</span>
           <span className="sh-caret" aria-hidden="true">{closed ? '▸' : '▾'}</span>
         </button>
       </h2>
-      <ul hidden={closed}>
-        {group.pages.map((p) => <li key={p.code}><NavLink item={p} path={path} go={go} language={language} /></li>)}
-      </ul>
+      {!closed && <div className={collapsed ? 'sh-flyout' : undefined}>
+        {collapsed && <strong>{label}</strong>}
+        <ul>
+          {group.pages.map((p) => <li key={p.code}><NavLink item={p} path={path} go={(to) => (e) => { setOpen(false); go(to)(e); }} language={language} /></li>)}
+        </ul>
+      </div>}
     </section>
   );
 }
@@ -97,9 +106,9 @@ export function Sidebar({ groups, account, consoleGroup, path, go, language, ope
   if (drawOnOpen && !open) return <nav id="sh-nav" ref={navRef} className="sh-nav" aria-label={t('nav.main')} data-open={open} data-collapsed={collapsed} />;
   return (
     <nav id="sh-nav" ref={navRef} className="sh-nav" aria-label={t('nav.main')} data-open={open} data-collapsed={collapsed}>
-      {groups.map((g) => <Section key={g.code} group={g} path={path} go={wrapped} language={language} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />)}
-      {account && <Section group={account} path={path} go={wrapped} language={language} name={t('nav.account')} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />}
-      {consoleGroup && <Section group={consoleGroup} path={path} go={wrapped} language={language} name={t('nav.console')} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />}
+      {groups.map((g) => <Section collapsed={collapsed} key={g.code} group={g} path={path} go={wrapped} language={language} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />)}
+      {account && <Section collapsed={collapsed} group={account} path={path} go={wrapped} language={language} name={t('nav.account')} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />}
+      {consoleGroup && <Section collapsed={collapsed} group={consoleGroup} path={path} go={wrapped} language={language} name={t('nav.console')} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />}
     </nav>
   );
 }
@@ -136,7 +145,7 @@ export function Bell({ count, to, go }) {
 
 const applyTextSize = (textSize) => { applyAppearance({ textSize }); return textSize; };
 
-export function UserMenu({ name, theme, setTheme, language, setLanguage, profileRoute, go, onSignOut, deviceMenu = null }) {
+export function UserMenu({ desktop, phone, role, name, theme, setTheme, language, setLanguage, profileRoute, go, onSignOut, deviceMenu = null }) {
   const teluguOn = useFlagOn('ff.field.p16603');
   const t = useT('shell');
   const tc = useT('common');
@@ -146,7 +155,11 @@ export function UserMenu({ name, theme, setTheme, language, setLanguage, profile
   return (
     <span className="sh-menu" ref={box}>
       <button type="button" ref={button} className="sh-user" aria-haspopup="menu" aria-expanded={open} aria-label={t('account.menuFor', { name })} onClick={() => setOpen(!open)} data-testid="user-menu">
-        <Icon name="erp.admin.iam" size={18} /><span className="sh-user-name" data-testid="signed-in-as">{name}</span>
+        {phone ? <Icon name="erp.admin.iam" size={18} /> : <span className="sh-avatar" aria-hidden="true">{(name ?? '').trim().split(/\s+/).slice(0, 2).map((part) => [...part][0]).join('').toUpperCase()}</span>}
+        <span className={desktop || phone ? 'sh-person' : 'sr-only'}>
+          <span className="sh-user-name" data-testid="signed-in-as">{name}</span>
+          {desktop && role && <small>{role}</small>}
+        </span>
       </button>
       {open && (
         <div className="sh-pop sh-user-pop" role="menu" aria-label={t('account.menu')}>

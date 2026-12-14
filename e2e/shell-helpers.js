@@ -6,6 +6,8 @@ export async function menu(page) {
   const nav = page.locator('#sh-nav'); // named Main in English; its name follows the language of the screen
   await page.locator('#sh-nav').waitFor({ state: 'attached' }); // the shell has drawn (on a phone it is there but hidden)
   if (!(await nav.isVisible())) await page.locator('.sh-burger, [data-testid="bottom-more"]').filter({ visible: true }).first().click(); // the button is named Open menu in English
+  // Specs that inspect links across multiple groups need the expanded sidebar.
+  if (await nav.getAttribute('data-collapsed') === 'true') await page.locator('.sh-collapse').click();
   return nav;
 }
 

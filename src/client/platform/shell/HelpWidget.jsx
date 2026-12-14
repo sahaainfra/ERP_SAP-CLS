@@ -1,3 +1,4 @@
+import Icon from '../design/Icon.jsx';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api/index.js';
@@ -9,7 +10,7 @@ import { navigateTo } from '../../modules/core/pages/ui.jsx';
 // Part 29.08 FR-03 FR-04: the help of every page. A "Help" button opens the articles linked to the page, the tour for the person's roles,
 // the current announcements and the latest release, and "Raise a ticket", which carries the page and the last failed call to the form.
 // It shows only where the help desk is on for the company and the person may raise tickets (the context call answers enabled: false otherwise).
-export default function HelpWidget({ path }) {
+export default function HelpWidget({ path, inHeader = false, fallback = null }) {
   const t = useT('hd');
   const route = path.split('?')[0];
   const lang = useLang();
@@ -17,13 +18,13 @@ export default function HelpWidget({ path }) {
   const [step, setStep] = useState(-1);
   const q = useQuery({ queryKey: ['hd', 'context', route], queryFn: async () => (await api.get(`/admin/help/context?route=${encodeURIComponent(route)}`)).data, retry: false, staleTime: 60_000 });
   const seen = useMutation({ mutationFn: (id) => api.post(`/admin/help/tours/${id}/seen`, {}, { headers: { 'idempotency-key': globalThis.crypto.randomUUID() } }) });
-  if (!q.data?.enabled || route.startsWith('/help')) return null;
+  if (!q.data?.enabled || route.startsWith('/help')) return fallback;
   const d = q.data;
   const tour = d.tour;
   const raise = () => { setOpen(false); navigateTo(`/help?tab=raise&from=${encodeURIComponent(path)}&title=${encodeURIComponent(document.title)}`); };
   return <>
     {d.announcements.length > 0 && !open && <div className="hd-announce" role="status" data-testid="hd-announcement"><strong>{d.announcements[0].title}</strong> {d.announcements[0].body}</div>}
-    <button type="button" className="hd-fab btn btn-primary" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)} data-testid="hd-fab">{t('help')}</button>
+    <button type="button" className={inHeader ? 'sh-icon' : 'hd-fab btn btn-primary'} aria-label={t('help')} title={t('help')} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)} data-testid="hd-fab">{inHeader ? <Icon name="erp.action.why" size={20} /> : t('help')}</button>
     {open && <div className="hd-panel" role="dialog" aria-label={t('helpTitle')} data-testid="hd-panel">
       <div className="actions-row"><strong>{t('helpTitle')}</strong><button type="button" className="btn" onClick={() => setOpen(false)} aria-label={t('close')}>×</button></div>
       {tour && <button type="button" className="btn" onClick={() => { setStep(0); setOpen(false); }} data-testid="hd-tour">{tour.title}{d.tourSeen ? '' : ` · ${t('newTour')}`}</button>}

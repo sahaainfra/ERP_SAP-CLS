@@ -4,7 +4,11 @@ import { api } from '../../platform/api/index.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
-import { useFormat, useT } from '../../platform/i18n/index.js';
+import { Bot, Mic } from 'lucide-react';
+import Icon from '../../platform/design/Icon.jsx';
+import { useStoredFlag } from '../../platform/shell/ShellParts.jsx';
+import { useShellWidth } from '../../platform/shell/useShellWidth.js';
+import { useFormat, useLang, useT } from '../../platform/i18n/index.js';
 import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
 import { todayIst } from '../../platform/forms/dates.js';
 import { FormErrors, Tabs, check, summary, useAiAct } from './aiParts.jsx';
@@ -37,6 +41,34 @@ export function Answer({ a }) {
   </div>;
 }
 
+// Dictation only fills the field. Keep speech on-device and let the user review before sending.
+function Dictate({ onText }) {
+  const lang = useLang();
+  const t = useT('aa');
+  const speech = useRef(null);
+  const [listening, setListening] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => () => speech.current?.abort(), []);
+  const toggle = () => {
+    if (listening) { speech.current?.stop(); return; }
+    const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+    if (!Recognition || !('processLocally' in Recognition.prototype)) { setFailed(true); return; }
+    const recognition = new Recognition();
+    speech.current = recognition;
+    recognition.processLocally = true;
+    recognition.lang = lang + '-IN';
+    recognition.onresult = (e) => onText(e.results[0][0].transcript.slice(0, 500));
+    recognition.onerror = () => setFailed(true);
+    recognition.onend = () => setListening(false);
+    setFailed(false);
+    try { recognition.start(); setListening(true); } catch { setFailed(true); }
+  };
+  return <>
+    <button type="button" className="btn" aria-pressed={listening} title={t('dictate')} aria-label={t('dictate')} onClick={toggle}><Mic aria-hidden="true" size={20} /></button>
+    {failed && <small role="status">{t('noVoice')}</small>}
+  </>;
+}
+
 function Ask({ me }) {
   const t = useT('aa'); const tf = useT('fin');
   const [q, setQ] = useState('');
@@ -54,8 +86,14 @@ function Ask({ me }) {
     <form className="aa-ask" noValidate onSubmit={submit} aria-busy={act.busy}>
       <FormErrors error={act.error} labels={{ 'aa-q': t('question') }} testid="aa-errors"
         action={act.error && !act.error.fields && q.trim().length >= 3 ? <button type="button" className="btn" onClick={() => ask(q.trim())} data-testid="aa-retry">{t('askAgain')}</button> : null} />
+      {!history.length && <div className="aa-prompts">
+        {['prompt.status', 'prompt.stock'].map((key) => <button type="button" className="btn" key={key} onClick={() => { setQ(t(key)); document.getElementById('aa-q')?.focus(); }}>{t(key)}</button>)}
+      </div>}
       <Field name="aa-q" label={t('question')} hint={t('questionHint')} error={act.error}><input id="aa-q" name="aa-q" value={q} onChange={(e) => setQ(e.target.value)} maxLength={500} enterKeyHint="send" autoComplete="off" aria-invalid={Boolean(bad)} /></Field>
-      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="aa-ask">{act.busy ? t('asking') : t('ask')}</button>
+      <div className="aa-send">
+        <Dictate onText={setQ} />
+        <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="aa-ask"><Icon name="erp.action.submit" size={20} />{act.busy ? t('asking') : t('ask')}</button>
+      </div>
     </form>
     {act.busy && <p role="status" className="muted small" data-testid="aa-asking">{t('askingNote')}</p>}
     {history.length > 0 && <p className="muted small" data-testid="aa-count">{t('answers', { n: history.length })}</p>}
@@ -182,18 +220,29 @@ export function AssistantPanel({ prefix = 'aat' }) {
 /** The dock in the shell: a button on every page that opens the panel beside the page (a sheet on a phone). */
 export default function AiDock() {
   const t = useT('aa');
-  const [open, setOpen] = useState(false);
-  const me = useQuery({ queryKey: ['ai', 'assistant-me'], queryFn: async () => (await api.get('/ai/assistant/me')).data, retry: false, staleTime: 60_000 });
+  const wide = useShellWidth(1440);
+  const [pinned, setPinned] = useStoredFlag('erp.shell.assistant', true);
+  const [drawer, setDrawer] = useState(false);
+  const open = wide ? pinned : drawer;
+  const setOpen = wide ? setPinned : setDrawer;
+  const trigger = useRef(null);
   const ref = useRef(null);
-  useEffect(() => { if (open) ref.current?.focus(); }, [open]);
-  useEffect(() => { const k = (e) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
+  useEffect(() => { if (wide) setDrawer(false); }, [wide]);
+  useEffect(() => { if (!wide && drawer) ref.current?.focus(); }, [wide, drawer]);
+  const close = () => { setOpen(false); trigger.current?.focus(); };
+  const me = useQuery({ queryKey: ['ai', 'assistant-me'], queryFn: async () => (await api.get('/ai/assistant/me')).data, retry: false, staleTime: 60_000 });
   const m = me.data;
   if (!m || (!m.ask && !m.draft && !m.copilots?.length)) return null;
   if (window.location.pathname === '/ai/assistant') return null;
   return <>
-    <button type="button" className="btn aa-fab" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="aa-dock" data-testid="aa-fab">✦ {t('fab')}</button>
-    {open && <aside id="aa-dock" className="aa-dock" role="dialog" aria-label={t('title')} tabIndex={-1} ref={ref}>
-      <div className="aa-dock-head"><strong>{t('title')}</strong><button type="button" className="btn" onClick={() => setOpen(false)} aria-label={t('close')}>✕</button></div>
+    <button type="button" ref={trigger} className="sh-icon aa-fab" title={t('fab')} aria-label={t('fab')} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={open ? 'aa-dock' : undefined} data-testid="aa-fab"><Bot size={20} aria-hidden="true" /></button>
+    {open && <aside id="aa-dock" className="aa-dock" role={wide ? 'complementary' : 'dialog'} aria-label={t('title')} tabIndex={-1} ref={ref}
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); close(); } }}>
+      <div className="aa-dock-head">
+        <span className="sh-tile"><Bot size={20} aria-hidden="true" /></span>
+        <strong>{t('title')}</strong>
+        <button type="button" className="btn" onClick={close} aria-label={t('close')}><Icon name="erp.action.reject" size={20} /></button>
+      </div>
       <AssistantPanel prefix="aad" />
     </aside>}
   </>;

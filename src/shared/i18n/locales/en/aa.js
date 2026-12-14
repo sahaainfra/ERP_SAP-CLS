@@ -1,5 +1,9 @@
 // English text of the area `aa` (part 28.02: the AI assistant and role copilots).
 export default {
+  "prompt.status": "Project status",
+  "prompt.stock": "Cement stock",
+  "dictate": "Dictate question",
+  "noVoice": "Voice input unavailable. Type your question instead.",
   "title": "AI Assistant",
   "subtitle": "Ask about your projects, run a copilot, or draft a document. Answers come only from data you may see.",
   "fab": "Ask AI",

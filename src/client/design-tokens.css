@@ -121,7 +121,11 @@
   --erp-elevation-3: 0 12px 32px rgba(16,24,40,0.18);
   --erp-shellbar-height: 48px;
   --erp-sidenav-width: 248px;
-  --erp-sidenav-rail: 56px;
+  --erp-sidenav-rail: 76px;
+  --erp-sidenav-label: 14.5px;
+  --erp-sidenav-indicator: 3px;
+  --erp-assistant-panel: 320px;
+  --erp-assistant-drawer: 360px;
   --erp-page-padding-desktop: 24px;
   --erp-page-padding-tablet: 16px;
   --erp-page-padding-mobile: 12px;

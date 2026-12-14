@@ -1,5 +1,9 @@
 // हिन्दी पाठ of the area "aa" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "prompt.status": "परियोजना की स्थिति",
+  "prompt.stock": "सीमेंट का स्टॉक",
+  "dictate": "प्रश्न बोलें",
+  "noVoice": "आवाज़ से इनपुट उपलब्ध नहीं है। अपना प्रश्न लिखें।",
   title: "AI सहायक",
   subtitle: "अपनी परियोजनाओं के बारे में पूछें, सहायक चलाएं या दस्तावेज़ का मसौदा बनाएं। उत्तर केवल आपके दृश्य डेटा से।",
   fab: "AI से पूछें",

@@ -7,7 +7,7 @@ import { shellKeys, useBell, useFavourites, useFlagOn, useNavigation, useRecent 
 import { labelIn, useT } from '../i18n/index.js';
 import I18nSync from '../i18n/I18nSync.jsx';
 import { landsOnField } from '../../../shared/device/breakpoints.js';
-import { useLayout } from '../device/layout.js';
+import { useShellWidth } from './useShellWidth.js';
 import { setLowBandwidthExtras, useLowBandwidth } from '../device/lowBandwidth.js';
 import PwaBanners from '../device/PwaBanners.jsx';
 import RoutePage from './RoutePage.jsx';
@@ -96,11 +96,13 @@ export default function AppShell({ path, go, route, session, onboarding, display
     window.addEventListener(API_UPDATED_EVENT, onUpdated);
     return () => window.removeEventListener(API_UPDATED_EVENT, onUpdated);
   }, [qc]);
-  const layout = useLayout();
+  const phone = !useShellWidth(600);
+  const desktop = useShellWidth(1200);
+  const layout = phone ? 'phone' : desktop ? 'desktop' : 'tablet';
   useLowBandwidth(); // keeps the page's low-bandwidth mark (the data saver, a slow connection, or the person's choice) in step
   // the menu is a rail on a tablet unless the person chose otherwise
   const [storedCollapsed, setCollapsed] = useStoredFlag('erp.shell.collapsed', null);
-  const collapsed = storedCollapsed ?? (device && layout === 'tablet');
+  const collapsed = !phone && (storedCollapsed ?? !desktop);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
   const mainRef = useRef(null);
@@ -147,14 +149,15 @@ export default function AppShell({ path, go, route, session, onboarding, display
   const verdict = guard(nav, path, { knownRoute, context, route, permissions: session?.permissions })
   const profile = entryFor(nav, '/account/profile') ?? accountGroup(nav)?.pages.find((p) => p.code === 'profile');
   const groups = sidebarGroups(nav);
-  const phone = layout === 'phone';
   const home = (landsOnField(session?.roles) && entryFor(nav, '/field')) || entryFor(nav, '/home');
   const work = nav.groups.find((g) => g.code === 'g-mywork')?.pages[0];
   const scan = entryFor(nav, '/field/scan');
   const messages = nav.groups.find((g) => g.code === 'g-messages')?.pages[0];
+  const inbox = entryFor(nav, '/collab/messages') ?? messages;
   const builtIn = { home: home && { key: 'home', label: t('bottom.home'), icon: 'erp.group.home', route: home.route }, work: work && { key: 'work', label: t('bottom.work'), icon: 'erp.action.inbox', route: work.route }, scan: scan && { key: 'scan', label: t('bottom.scan'), icon: 'erp.action.scan', route: scan.route }, messages: messages && { key: 'messages', label: t('bottom.messages'), icon: 'erp.group.collab', route: messages.route } };
   // Part 166.3, FR-02: with ff.field.p16603 ON the four slots come from the navigation registry for the person's role (ui_bottom_bar); My Work is "Tasks"
   const bottom = (nav.bottomBar?.length ? nav.bottomBar.map((b) => (b.item === 'page' ? { key: b.code, label: labelIn(b, language), icon: b.icon ?? 'erp.action.info', route: b.route } : b.item === 'work' && builtIn.work ? { ...builtIn.work, label: t('bottom.tasks') } : builtIn[b.item])) : [builtIn.home, builtIn.work, builtIn.scan, builtIn.messages]).filter(Boolean);
+  const shortcuts = <button type="button" className="sh-icon" aria-label={t('shortcuts.title')} title={t('shortcuts.title')} onClick={() => setHelp(true)}><Icon name="erp.action.why" size={20} /></button>;
   const openMenu = () => { if (!menuOpen) window.scrollTo(0, 0); setMenuOpen((o) => !o); };
 
   return (
@@ -168,16 +171,19 @@ export default function AppShell({ path, go, route, session, onboarding, display
         <button type="button" className="sh-icon sh-collapse" aria-label={collapsed ? t('menu.expand') : t('menu.collapse')} aria-pressed={collapsed} onClick={() => setCollapsed(!collapsed)} title={collapsed ? t('menu.expand') : t('menu.collapse')}>
           <Icon name={collapsed ? 'erp.action.next' : 'erp.action.previous'} size={18} />
         </button>
-        <a className="sh-brand" href="/home" onClick={goTo('/home')} aria-label={t('brand.aria')}><strong>ERP</strong></a>
+        <a className="sh-brand" href="/home" onClick={goTo('/home')} aria-label={t('brand.aria')}>{!phone && <span className="sh-tile"><Icon name="erp.group.site" size={24} /></span>}<strong>ERP</strong></a>
+        {!phone && <span className="spacer" />}
         <button type="button" className="sh-search" onClick={() => setPalette(true)} aria-label={t('search.aria')} aria-keyshortcuts="Control+K" data-testid="search-trigger">
           <Icon name="erp.action.search" size={16} /><span className="sh-search-text">{t('search.button')}</span><kbd className="sh-kbd">Ctrl K</kbd>
         </button>
-        <span className="spacer" />
-        {extras}
+        {phone && <span className="spacer" />}
         {!onboarding && <ContextSwitcher context={context} onChange={setContext} />}
         {!onboarding && <QuickCreate items={nav.quickCreate} go={goTo} />}
+        {extras}
+        {!phone && !onboarding && inbox && <a className="sh-icon sh-messages" href={inbox.route} onClick={goTo(inbox.route)} aria-label={t('bottom.messages')} title={t('bottom.messages')}><Icon name="erp.group.collab" size={20} /></a>}
         {!onboarding && (bell.data?.source === 'notifications' ? <NotificationBell count={bell.data.unread} user={session?.user} go={goTo} /> : approvalsEntry && <Bell count={bell.data?.unread ?? 0} to={approvalsEntry.route} go={goTo} />)}
-        <UserMenu name={displayName} theme={theme} setTheme={setTheme} language={language} setLanguage={setLanguage} profileRoute={profile?.route} go={goTo} onSignOut={onSignOut} deviceMenu={device ? <DeviceMenu /> : null} />
+        {!phone && (!onboarding && session ? <HelpWidget path={path} inHeader fallback={shortcuts} /> : shortcuts)}
+        <UserMenu desktop={desktop} phone={phone} role={session?.roles?.[0]} name={displayName} theme={theme} setTheme={setTheme} language={language} setLanguage={setLanguage} profileRoute={profile?.route} go={goTo} onSignOut={onSignOut} deviceMenu={device ? <DeviceMenu /> : null} />
       </header>
       {device && <PwaBanners />}
       {identityBar}
@@ -192,7 +198,7 @@ export default function AppShell({ path, go, route, session, onboarding, display
       {device && phone && <BottomNav items={bottom} path={path.split('?')[0]} go={goTo} moreOpen={menuOpen} onMore={openMenu} />}
       <CommandPalette open={palette} onClose={() => setPalette(false)} nav={nav} favourites={favs.data ?? []} recent={recent.data ?? []} go={open} searchOn={searchOn} path={path} language={language} actions={{ setTheme, setLanguage, openHelp: () => setHelp(true) }} />
       <ShortcutHelp open={help} onClose={() => setHelp(false)} nav={nav} language={language} />
-      {!onboarding && session && <HelpWidget path={path} />}
+      {phone && !onboarding && session && <HelpWidget path={path} />}
     </div>
   );
 }

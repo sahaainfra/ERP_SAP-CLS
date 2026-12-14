@@ -278,7 +278,7 @@ test('FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcut
 });
 
 test('FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu', async ({ browser, request }, info) => {
-  test.skip(info.project.name === 'desktop', 'the menu is a drawer on a phone only');
+  test.skip(info.project.name !== 'mobile', 'the menu is a drawer on a phone only');
   test.setTimeout(90_000);
   const w = await world(request, 'SHDM');
   const page = await as(browser, info, w.company, 'PM', 'e2e-drawer-m', '/home');
@@ -407,4 +407,35 @@ test('PACK-07 the context switcher by keyboard alone: type and Enter, arrows ove
   await other.getByTestId('context-button').click();
   await expect(other.getByTestId('context-recent').getByRole('option')).toHaveText([new RegExp(`^${w.code}-B`), new RegExp(`^${w.code}-A`)]);
   expect(errors).toEqual([]);
+});
+
+test('Shell breakpoints, rail keyboard navigation and saved collapse choice', async ({ browser }, info) => {
+  const page = await as(browser, info, 1, 'PM', 'shell-widths', '/home');
+  const nav = page.locator('#sh-nav');
+  const collapse = page.locator('.sh-collapse');
+  for (const width of [1200, 1199, 600, 820]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator('.sh-header')).toHaveCSS('height', '64px');
+    await expect(nav).toHaveCSS('width', width >= 1200 ? '248px' : '76px');
+    await noOverflow(page);
+  }
+  const group = nav.getByRole('button').first();
+  await group.focus();
+  await page.keyboard.press('Enter');
+  await expect(group).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  const link = nav.locator('.sh-flyout a').first();
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(group).toBeFocused();
+  await expect(link).toHaveCount(0);
+  await collapse.click();
+  await page.reload();
+  await expect(nav).toHaveCSS('width', '248px');
+  await collapse.click();
+  await expect(nav).toHaveCSS('width', '76px');
+  await group.click();
+  await link.click();
+  await expect(link).toHaveCount(0);
 });

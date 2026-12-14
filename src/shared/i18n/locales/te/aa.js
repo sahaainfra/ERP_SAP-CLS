@@ -1,5 +1,9 @@
 // తెలుగు పాఠం of the area "aa" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "prompt.status": "ప్రాజెక్ట్ స్థితి",
+  "prompt.stock": "సిమెంట్ నిల్వ",
+  "dictate": "ప్రశ్న చెప్పండి",
+  "noVoice": "వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. మీ ప్రశ్నను టైప్ చేయండి.",
     "title": "AI సహాయకుడు",
     "subtitle": "మీ ప్రాజెక్ట్‌ల గురించి అడగండి, కోపైలట్ నడపండి లేదా పత్రం ముసాయిదా చేయండి. జవాబులు మీరు చూడగల డేటా నుండే.",
     "fab": "AIని అడగండి",

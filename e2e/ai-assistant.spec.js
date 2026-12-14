@@ -22,7 +22,7 @@ async function checkAppearance(page) {
 
 test('Assistant panel: governed answer with its query and records, feedback, and an RFI saved as a DRAFT', async ({ page, request }, info) => {
   const phone = info.project.name === 'mobile';
-  const suffix = phone ? 'm' : 'd';
+  const suffix = info.project.name[0];
   const users = { sys: `aa-sys-${suffix}`, dir: `aa-dir-${suffix}`, se: `aa-se-${suffix}` };
   const headers = (roles, company, user) => ({ 'x-erp-roles': roles, 'x-erp-company': String(company), 'x-erp-user': user, 'idempotency-key': randomUUID() });
   const created = await request.post('/api/v1/iam/org/companies', { headers: headers('SYSADM', 1, 'setup'), data: { code: `AAS-${suffix.toUpperCase()}`, legalName: 'Assistant Demo Infrastructure', shortName: 'Assistant Demo' } });
@@ -67,6 +67,27 @@ test('Assistant panel: governed answer with its query and records, feedback, and
   await page.getByTestId('aa-fab').click();
   const panel = page.getByTestId('aa-panel');
   await expect(panel).toBeVisible();
+  if (!phone) {
+    await expect(page.locator('.sh-header :is(.sh-messages, .msg-dock-button):visible')).toHaveCount(1);
+    const dock = page.locator('#aa-dock');
+    await expect(dock).toHaveCSS('width', '360px');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('aa-fab')).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(dock).toHaveCSS('width', '320px');
+    expect((await page.locator('main').boundingBox()).width).toBeLessThanOrEqual(1440 - 320);
+    await dock.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.reload();
+    await expect(page.getByTestId('aa-fab')).toHaveAttribute('aria-expanded', 'false');
+    await page.getByTestId('aa-fab').click();
+    await page.reload();
+    await expect(dock).toBeVisible();
+    await page.setViewportSize(info.project.use.viewport);
+    await expect(dock).toHaveCount(0);
+    await page.getByTestId('aa-fab').click();
+    await panel.getByRole('button', { name: 'Project status' }).click();
+    await expect(panel.getByLabel('Your question')).toHaveValue('Project status');
+  }
   await panel.getByLabel('Your question').fill('What is the status of the projects?');
   await panel.getByTestId('aa-ask').click();
   const answer = panel.getByTestId('aa-answer').first();
