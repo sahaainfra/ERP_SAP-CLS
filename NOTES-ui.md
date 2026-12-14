@@ -63,3 +63,22 @@ UI_SHOTS_TAG=01-before UI_SHOTS_ROUTES=reports/ui-baseline/routes.txt PW_EXE=/us
 The report at `reports/ui-coverage.md` covers 756 registered routes from 31 modules. HR uses the first 45 registrations for prompt 13 and the next 45 for prompt 14. Spec associations are static. URLs built from runtime data may need manual verification.
 
 All 30 captures passed. Each directory under `reports/ui-shots/01-before/` holds ten full-page light PNGs. Desktop uses 1280 × 800, touch tablet 820 × 1180 and touch mobile 360 × 740. The capture run used an isolated Playwright server on port 3120 and a separate disposable SQLite file while the visual suite occupied ports 3100 and 3101. Use a fresh tag for later runs to preserve these pictures. Reports and PNGs are local, Git-ignored outputs.
+
+## Prompt 03 follow-up · 14 December 2026
+
+The full Node run for the shell recorded 2,353 passes, three failures and 17 service skips. These are targeted reruns. Local logs are in `reports/ui-03/recheck/`.
+
+- PostgreSQL 17 passed all 15 checks in the async database and schema suites. MinIO with AES256 and ClamAV 1.4 passed all 20 storage checks. These runs exercised all 17 skipped checks. The disposable services were stopped. The MinIO build was the same cached Bitnami Legacy image as in Prompt 01.
+- The accountability file passed on a separate run. The leave file passed on the project test clock with both August leave in the past and December leave in the future.
+- The UI test catalogue now maps 3,433 of 3,813 entries to parts and 2,293 to requirements. The thresholds are unchanged. Adding requirement labels to eleven existing test names changes their name-derived catalogue IDs.
+- All six desktop and tablet shell visual checks passed with updates disabled. They compare 15 images across three themes. The header, navigation and open tablet flyout are captured separately from the development identity and page content.
+
+```sh
+PW_EXE=/usr/bin/chromium npm run test:e2e -- --config=playwright.local.config.js --project=desktop --project=tablet e2e/shell-visual.spec.js --update-snapshots=none
+node --test tests/client-platform.test.js tests/tst-catalogue.test.js tests/accountability.test.js
+node --import=./tests/helpers/mid_month.mjs --test tests/leave.test.js
+```
+
+### Carry over
+
+The unmodified full-page comparisons for the ten sampled routes stop at `/tasks` at 360 px in all three themes. The reference uses SYSADM and inline filters. The current screen uses SUPADM and a Filters button with export actions. The prompt permits shell-only updates, so the original full-page references remain in place. The leave fixture still depends on the date when run without an explicit test clock.

@@ -1,3 +1,4 @@
+// Part 01.04 — event monitor, replay and job scheduling.
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
 
@@ -19,7 +20,7 @@ const noOverflow = async (page) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 };
 
-test('Monitor: key figures, consumers, the event log with masked data, and the catalogue', async ({ page, request }, info) => {
+test('AC-02 Monitor: key figures, consumers, the event log with masked data, and the catalogue', async ({ page, request }, info) => {
   const fixture = await isolatedCompany(request, 'OPMON', info);
   // Raise real events: saving the company settings writes core.company_settings.changed in the same transaction.
   const current = await request.get('/api/v1/core/company-settings', { headers: fixture.headers() });
@@ -67,7 +68,7 @@ test('Replay: ITADM queues a replay, it runs in the background and the job page 
   expect(errors).toEqual([]);
 });
 
-test('Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive', async ({ page }, info) => {
+test('AC-02 AC-05 Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive', async ({ page }, info) => {
   const errors = await open(page, 'SYSADM', '/admin/operations/dead-letters', company(info, '55', '56'), 'e2e-sys');
   await expect(page.getByRole('heading', { name: 'Dead-Letter Queue' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No dead letters' })).toBeVisible();
@@ -82,7 +83,7 @@ test('Dead-letter queue: empty state, filters, and view-only for a role that can
   expect(errors).toEqual([]);
 });
 
-test('Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes', async ({ page }, info) => {
+test('AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes', async ({ page }, info) => {
   const companyId = company(info, '57', '58');
   const errors = await open(page, 'ITADM', '/admin/operations/schedules', companyId, 'e2e-it');
   await expect(page.getByRole('heading', { name: 'Scheduled Jobs' })).toBeVisible();
@@ -110,7 +111,7 @@ test('Schedules: ITADM previews a cron and asks for a change; SYSADM approves it
   expect(errors.filter((e) => !/400/.test(e))).toEqual([]); // the 400 is the deliberate invalid cron preview
 });
 
-test('PM gets the no-access state and no navigation to the console', async ({ page }, info) => {
+test('AC-05 PM gets the no-access state and no navigation to the console', async ({ page }, info) => {
   const fixture = await isolatedCompany(page.request, 'OPDENY', info);
   await open(page, 'PM', '/admin/operations', String(fixture.id), 'e2e-pm');
   await expect(page.getByTestId('no-permission')).toBeVisible();

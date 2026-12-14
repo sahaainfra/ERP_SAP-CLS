@@ -1,3 +1,4 @@
+// Part 01.05 — attachment upload and storage.
 import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
 

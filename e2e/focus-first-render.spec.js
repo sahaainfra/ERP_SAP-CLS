@@ -1,8 +1,9 @@
+// Part 03.05 — shell keyboard focus during initial navigation.
 import { test, expect } from '@playwright/test';
 
 // D-828: the keyboard focus a person sets once the shell is on screen stays where it is while the page finishes drawing. The app once drew a
 // provisional header before the session arrived and replaced it with the shell, and focus fell back to the page body.
-test('a Tab pressed as soon as the shell shows keeps its focus while the home page finishes drawing', async ({ page }) => {
+test('D-828 a Tab pressed as soon as the shell shows keeps its focus while the home page finishes drawing', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('erp.dev.identity', JSON.stringify({ user: 'focus-pm', roles: 'PM', company: '1' })));
   for (let i = 0; i < 3; i += 1) {
     await page.goto('/home');

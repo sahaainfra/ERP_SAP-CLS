@@ -1,3 +1,4 @@
+// Part 00.03 — build information and administrator access.
 import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
@@ -12,7 +13,7 @@ async function open(page, roles, path = '/admin/about', company = '1') {
   return errors;
 }
 
-test('administrators see version, build, commit, environment and applied migrations', async ({ page }) => {
+test('AC-04 administrators see version, build, commit, environment and applied migrations', async ({ page }) => {
   const errors = await open(page, 'SYSADM');
   await expect(page.getByRole('heading', { name: 'About & Build Information' })).toBeVisible();
   await expect(page).toHaveTitle(/About/);
@@ -23,12 +24,12 @@ test('administrators see version, build, commit, environment and applied migrati
   expect(errors).toEqual([]);
 });
 
-test('IT administrators can view it too', async ({ page }) => {
+test('AC-04 IT administrators can view it too', async ({ page }) => {
   await open(page, 'ITADM');
   await expect(page.getByTestId('about-build')).toBeVisible();
 });
 
-test('other roles get the no-permission state and no build data', async ({ page }) => {
+test('AC-04 other roles get the no-permission state and no build data', async ({ page }) => {
   await open(page, 'PM');
   await expect(page.getByTestId('no-permission')).toBeVisible();
   await expect(page.getByTestId('about-build')).toHaveCount(0);
@@ -45,13 +46,13 @@ test('the shell navigation moves between Feature Flags and About without a reloa
   await expect(page.getByRole('heading', { name: 'Feature Flags' })).toBeVisible();
 });
 
-test('the build ID never appears on the business-facing flags page', async ({ page }) => {
+test('AC-04 the build ID never appears on the business-facing flags page', async ({ page }) => {
   await open(page, 'SYSADM', '/admin/feature-flags');
   await expect(page.getByRole('heading', { name: 'Feature Flags' })).toBeVisible();
   await expect(page.getByTestId('about-build')).toHaveCount(0);
 });
 
-test('no horizontal scroll and the migrations table adapts on a phone', async ({ page }) => {
+test('AC-05 no horizontal scroll and the migrations table adapts on a phone', async ({ page }) => {
   await open(page, 'SYSADM');
   await expect(page.getByTestId('about-build')).toBeVisible();
   // Wider fonts (as on Linux runners) must not cause sideways scrolling either.
@@ -121,7 +122,7 @@ test('P006 reconciles totals, migration IDs and inclusive IST date boundaries', 
   await expect(result).toHaveCount(0);
 });
 
-test('P006 shows a timed load, recovers a failed read and shows an empty ledger', async ({ page }, info) => {
+test('AC-05 P006 shows a timed load, recovers a failed read and shows an empty ledger', async ({ page }, info) => {
   let continueRead;
   const delay = new Promise((resolve) => { continueRead = resolve; });
   await page.route(endpoint, async (route) => {

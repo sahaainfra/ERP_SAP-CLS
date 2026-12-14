@@ -1,3 +1,4 @@
+// Part 166.2 — device text sizing and responsive table labels.
 import { test, expect } from '@playwright/test';
 import { api, company, everySize, open, people, watch } from './cls-page-helpers.js';
 

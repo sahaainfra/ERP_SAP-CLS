@@ -1,3 +1,4 @@
+// Part 02.01 — sessions, remembered devices and MFA.
 import { expect, test } from '@playwright/test';
 import { counterAt, totpAt } from '../src/server/platform/identity/totp.js';
 import { menu } from './shell-helpers.js';

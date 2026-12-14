@@ -1,3 +1,4 @@
+// Part 03.10 — visual checks for migrated screens.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

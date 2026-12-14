@@ -1,3 +1,4 @@
+// Part 01.01 — shared browser API client, route registry and query keys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError, createApiClient } from '../src/client/platform/api/client.js';
