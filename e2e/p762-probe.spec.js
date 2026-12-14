@@ -10,7 +10,9 @@ const OUT = process.env.P762_OUT ?? 'test-results/p762-probe';
 const settle = (page) => page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
 const slow = (ms) => async (r) => { await new Promise((res) => { setTimeout(res, ms); }); await r.continue().catch(() => {}); };
 const down = (r) => r.abort('internetdisconnected');
-const check = async (page, code) => { await page.getByTestId('verify-code').fill(code); await page.getByTestId('verify-code').press('Enter'); await settle(page); };
+// waits for an answer on the page (networkidle alone returns at once when the page was already idle, so a reload could beat the answer)
+const answered = (page) => page.locator('[data-testid="verify-result"], [data-testid="verify-error"], [data-testid="verify-unreachable"]').first().waitFor({ timeout: 10_000 }).catch(() => {});
+const check = async (page, code) => { await page.getByTestId('verify-code').fill(code); await page.getByTestId('verify-code').press('Enter'); await answered(page); await settle(page); };
 const pdf = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
 
 // [name, make(request, info, shared) → { path, ... }, steps(page, made, request, shared)?, early?, before(page)?]
