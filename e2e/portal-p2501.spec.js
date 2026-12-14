@@ -277,8 +277,10 @@ test('external portal sign-in, account workflows and supplier transactions fit t
     const inbox = page.waitForResponse((response) => response.url().endsWith(`${portal}/messages`));
     await page.getByRole('button', { name: 'Inbox', exact: true }).click();
     expect((await inbox).status()).toBe(401);
-
-    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    // P766: a session the server no longer knows returns to the sign-in card by itself and says why, so there is nothing left to sign out of
+    await expect(page.getByTestId('portal-ended')).toHaveText('Your session has ended. Sign in again to continue.');
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toHaveCount(0);
 
     await page.addInitScript((company) => {
       localStorage.setItem('erp.dev.identity', JSON.stringify({ user: 'portal-admin', roles: 'SYSADM', company }));

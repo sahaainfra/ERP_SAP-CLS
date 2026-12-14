@@ -12,15 +12,23 @@ import './portal.css';
 import { useT } from '../../platform/i18n/index.js';
 
 const api = createApiClient({ getAuthHeaders: () => ({}) });
+/** The request could not be made at all: no answer, or the server is down or busy. Anything else is the server's answer. */
+const passing = (err) => !err?.status || err.status === 429 || err.status >= 500;
 
-function Field({ label, ...props }) {
-  return <label>{label}<input required {...props} /></label>;
+// P766: the forms are checked on the page (the message by the field, the field marked and focused) instead of the browser's bubbles; the buttons keep the focus while a request works
+// and a second press is ignored; a session the server no longer knows (it ended, or the account was revoked) returns to the sign-in card and says so; a request that could not be made says
+// so in the portal's words; the heading of each new screen, and each answer, takes the focus; the tab names the screen.
+function Field({ label, name, error, ...props }) {
+  return <label>{label}<input name={name} id={`portal-${name}`} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `portal-${name}-error` : undefined} {...props} />
+    {error && <span id={`portal-${name}-error`} className="portal-error">{error}</span>}</label>;
 }
 
-function ErrorNotice({ error }) {
+function ErrorNotice({ error, focus }) {
   const t = useT('portal');
+  const box = useRef(null);
+  useEffect(() => { if (error && focus) box.current?.focus(); }, [error, focus]);
   if (!error) return null;
-  return <p role="alert">{error.message}{error.correlationId && <>{' '}{t('portal.reference', { correlationId: error.correlationId ?? '' })}</>}</p>;
+  return <p ref={box} tabIndex={-1} role="alert" className="portal-alert" data-testid="portal-error">{error.message}{error.correlationId && <>{' '}{t('portal.reference', { correlationId: error.correlationId ?? '' })}</>}</p>;
 }
 
 export default function Portal({ invitationToken }) {
@@ -30,14 +38,20 @@ export default function Portal({ invitationToken }) {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState(null);
-  const [pending, setPending] = useState(false);
+  const [problems, setProblems] = useState({});
+  const [pending, setPending] = useState(null); // null, or the name of the action that is working
   const [completed, setCompleted] = useState(false);
+  const [leftInvitation, setLeftInvitation] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [register, setRegister] = useState(false);
   const [section, setSection] = useState('home');
   const [documents, setDocuments] = useState([]);
   const [messages, setMessages] = useState([]);
   const [receipt, setReceipt] = useState(null);
   const request = useRef(null);
+  const heading = useRef(null);
+  const answer = useRef(null);
+  const focusNext = useRef(null);
   const [theme, setTheme] = useState(() => deviceDefaults().theme);
   const [language, setLanguage] = useState('en');
   const [largeText, setLargeText] = useState(false);
@@ -45,6 +59,24 @@ export default function Portal({ invitationToken }) {
   useEffect(() => {
     applyAppearance({ theme, language }, { remember: false });
   }, [theme, language]);
+  useEffect(() => {
+    const target = focusNext.current; if (!target) return;
+    const el = target === 'heading' ? heading.current : target === 'answer' ? answer.current : document.getElementById(target);
+    if (el) { el.focus(); focusNext.current = null; }
+  });
+
+  const sections = profile ? [['home', 'Home'], ['profile', 'My company'], ['messages', 'Inbox'], ['documents', 'Documents'],
+    ...(profile.supplierEnabled ? [['rfqs', 'RFQs & Quotations'], ['orders', 'Purchase Orders & ASN']] : []),
+    ...(profile.supplierInvoices ? [['invoices', 'Invoices and payments']] : []),
+    ...(profile.supplierVdr ? [['vendor-documents', 'Vendor document review']] : []),
+    ...(profile.supplierCompliance ? [['compliance', 'Compliance documents']] : []),
+    ...(profile.supplierScorecards ? [['scorecards', 'My Scorecard']] : []),
+    ...(profile.subcontractorEnabled ? SUBCONTRACTOR_SECTIONS : []),
+    ...(profile.clientEnabled ? CLIENT_SECTIONS : [])] : [];
+  const inviting = invitationToken && !completed && !leftInvitation;
+  const screen = profile ? `${t(sections.find(([key]) => key === section)?.[1] ?? 'Home')} - ${profile.companyName}`
+    : register ? t('Register as a vendor') : inviting ? t('Activate your invitation') : t('Sign in');
+  useEffect(() => { document.title = `${screen} - ${t('Partner portal')}`; }, [screen, language]);
 
   const appearance = <div className="portal-appearance">
     <label>{tt('portal.language')}<select value={language} onChange={(event) => setLanguage(event.target.value)}>
@@ -56,36 +88,68 @@ export default function Portal({ invitationToken }) {
     <label>{tt('portal.largeText')}<input type="checkbox" checked={largeText} onChange={(event) => setLargeText(event.target.checked)} /></label>
   </div>;
 
-  async function run(action) {
-    setPending(true);
+  /** Back to the sign-in card: the session is forgotten with everything it showed. */
+  function forget() {
+    setSession(null);
+    setProfile(null);
+    setSection('home');
+    setDocuments([]);
+    setMessages([]);
+    setReceipt(null);
+    setProblems({});
+    request.current = null;
+  }
+
+  async function run(action, name = 'work') {
+    if (pending) return; // a second press while the first works is ignored
+    setPending(name);
     setError(null);
     try {
       await action();
     } catch (err) {
-      setError(err);
+      if (err?.status === 401 && session) {
+        // the server no longer knows this session (it ended, or the account was revoked): back to signing in, saying why
+        forget();
+        setEnded(true);
+        focusNext.current = 'heading';
+      } else {
+        setError(passing(err) ? { message: t('Could not reach the portal. Check your connection and try again.'), correlationId: err?.correlationId } : err);
+        const field = (err?.details ?? []).map((d) => d.field).find((f) => document.getElementById(`portal-${f}`));
+        if (field) { setProblems({ [field]: err.details.find((d) => d.field === field).message }); focusNext.current = `portal-${field}`; }
+      }
     } finally {
-      setPending(false);
+      setPending(null);
     }
   }
 
-  function submit(event, action) {
+  /** The form's fields are checked on the page first: each problem is said by its field, and the first field with one takes the focus. */
+  function submit(event, action, rules = {}, name = 'work') {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
-    void run(() => action(fields));
+    if (pending) return;
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    const found = {};
+    for (const [field, [test, message]] of Object.entries(rules)) if (!test(fields[field] ?? '', form)) found[field] = t(message);
+    setProblems(found);
+    if (Object.keys(found).length) { setError(null); focusNext.current = `portal-${Object.keys(found)[0]}`; return; }
+    void run(() => action(fields), name);
   }
+  const codeRule = [(v) => /^[0-9]{6}$/.test(v.trim()), 'Enter the 6-digit code from your authenticator app.'];
+  const busy = (name) => ({ 'aria-disabled': pending ? 'true' : undefined, 'aria-busy': pending === name ? 'true' : undefined });
 
   const authenticated = (token) => ({ headers: { Authorization: `Bearer ${token}` } });
   const begin = () => run(async () => {
     const result = await api.post('/portal/invitation', { token: invitationToken });
     setInvitation(result.data);
-  });
+    focusNext.current = 'portal-password';
+  }, 'begin');
 
   function openSection(next) {
     return run(async () => {
       if (next === 'documents') setDocuments((await api.get('/portal/documents', authenticated(session))).data);
       if (next === 'messages') setMessages((await api.get('/portal/messages', authenticated(session))).data);
       setSection(next);
-    });
+    }, `open-${next}`);
   }
 
   async function download(id) {
@@ -94,9 +158,9 @@ export default function Portal({ invitationToken }) {
       headers: { ...authenticated(session).headers, 'X-Portal-Download': data.ticket }, cache: 'no-store',
     });
     if (!response.ok) {
-      const result = await response.json();
-      throw Object.assign(new Error(result.error?.message ?? 'The document could not be downloaded.'), {
-        correlationId: result.error?.correlationId,
+      const result = await response.json().catch(() => ({}));
+      throw Object.assign(new Error(result.error?.message ?? t('The document could not be downloaded.')), {
+        status: response.status, correlationId: result.error?.correlationId,
       });
     }
     const url = URL.createObjectURL(await response.blob());
@@ -109,21 +173,14 @@ export default function Portal({ invitationToken }) {
 
   if (profile) return (
     <main className="portal-shell" data-portal-text={largeText ? 'large' : undefined}>
-      <PageHeader title={profile.companyName} subtitle={t('Partner portal')} />
+      <PageHeader title={profile.companyName} subtitle={t('Partner portal')} titleProps={{ ref: heading, tabIndex: -1 }} />
       {appearance}
       <nav aria-label={tt('portal.partnerPortal')} className="portal-nav">
-        {[['home', 'Home'], ['profile', 'My company'], ['messages', 'Inbox'], ['documents', 'Documents'],
-          ...(profile.supplierEnabled ? [['rfqs', 'RFQs & Quotations'], ['orders', 'Purchase Orders & ASN']] : []),
-          ...(profile.supplierInvoices ? [['invoices', 'Invoices and payments']] : []),
-          ...(profile.supplierVdr ? [['vendor-documents', 'Vendor document review']] : []),
-          ...(profile.supplierCompliance ? [['compliance', 'Compliance documents']] : []),
-          ...(profile.supplierScorecards ? [['scorecards', 'My Scorecard']] : []),
-          ...(profile.subcontractorEnabled ? SUBCONTRACTOR_SECTIONS : []),
-          ...(profile.clientEnabled ? CLIENT_SECTIONS : [])].map(([key, label]) =>
+        {sections.map(([key, label]) =>
           <button key={key} className="btn" type="button" aria-current={section === key ? 'page' : undefined}
-            disabled={pending} onClick={() => openSection(key)}>{t(label)}</button>)}
+            {...busy(`open-${key}`)} onClick={() => openSection(key)}>{t(label)}</button>)}
       </nav>
-      <ErrorNotice error={error} />
+      <ErrorNotice error={error} focus />
       {profile.supplierEnabled && ['rfqs', 'orders', 'invoices', 'vendor-documents', 'scorecards', 'compliance'].includes(section) &&
         <SupplierWorkspace key={section} kind={section} api={api} session={session} language={language} />}
       {profile.subcontractorEnabled && section.startsWith('sub-') &&
@@ -141,11 +198,12 @@ export default function Portal({ invitationToken }) {
           <dt>{t('Contact')}</dt><dd>{profile.contactName}</dd>
         </dl>
         <h3>{t('Request a change')}</h3>
-        {receipt && <p role="status" className="portal-reference">{tt('portal.requestReceived', { reference: receipt.reference ?? '' })}</p>}
-        <form className="portal-form" onSubmit={(event) => {
+        {receipt && <p ref={answer} tabIndex={-1} role="status" className="portal-reference">{tt('portal.requestReceived', { reference: receipt.reference ?? '' })}</p>}
+        <form className="portal-form" noValidate onSubmit={(event) => {
           const form = event.currentTarget;
           submit(event, async (fields) => {
             const contents = JSON.stringify(fields);
+            // the same request sent again (a retry after a lost answer) keeps its key, so the server records it once
             if (request.current?.contents !== contents) request.current = { contents, key: crypto.randomUUID() };
             const result = await api.post('/portal/profile/requests', fields, {
               headers: { ...authenticated(session).headers, 'Idempotency-Key': request.current.key },
@@ -153,91 +211,111 @@ export default function Portal({ invitationToken }) {
             setReceipt(result.data);
             request.current = null;
             form.reset();
-          });
+            focusNext.current = 'answer';
+          }, {
+            subject: [(v) => v.trim().length >= 3, 'Write a subject of at least 3 characters.'],
+            body: [(v) => v.trim().length >= 5, 'Describe the change in at least 5 characters.'],
+          }, 'request');
         }}>
-          <Field label={t('Subject')} name="subject" minLength={3} maxLength={120} />
-          <label>{t('Requested changes')}<textarea name="body" required minLength={5} maxLength={1500} /></label>
-          <button className="btn btn-primary" disabled={pending}>{t('Send request')}</button>
+          <Field label={t('Subject')} name="subject" maxLength={120} error={problems.subject} />
+          <label>{t('Requested changes')}<textarea name="body" id="portal-body" maxLength={1500} aria-invalid={problems.body ? 'true' : undefined} aria-describedby={problems.body ? 'portal-body-error' : undefined} />
+            {problems.body && <span id="portal-body-error" className="portal-error">{problems.body}</span>}</label>
+          <button className="btn btn-primary" {...busy('request')}>{pending === 'request' ? t('Sending…') : t('Send request')}</button>
         </form>
       </Card>}
       {section === 'messages' && <Card title={t('Inbox')}>
         {!messages.length && <p>{tt('portal.noMessagesOrRequests')}</p>}
         {messages.map((message) => <article key={message.id} className="portal-item">
-          <h3>{message.subject}</h3><p>{message.body}</p><p>{message.status}</p>
-          {message.status === 'UNREAD' && <button type="button" className="btn" disabled={pending} onClick={() => run(async () => {
+          <h3 id={`portal-message-${message.id}`} tabIndex={-1}>{message.subject}</h3><p>{message.body}</p><p>{message.status}</p>
+          {message.status === 'UNREAD' && <button type="button" className="btn" {...busy(`read-${message.id}`)} onClick={() => run(async () => {
             await api.post(`/portal/messages/${message.id}/read`, {}, authenticated(session));
             setMessages((current) => current.map((item) => item.id === message.id ? { ...item, status: 'READ' } : item));
-          })}>{t('Mark read')}</button>}
+            focusNext.current = `portal-message-${message.id}`; // the button goes: the focus stays on its message
+          }, `read-${message.id}`)}>{t('Mark read')}</button>}
         </article>)}
       </Card>}
       {section === 'documents' && <Card title={t('Shared documents')}>
         {!documents.length && <p>{tt('portal.noDocumentsHaveBeen')}</p>}
         {documents.map((document) => <article key={document.id} className="portal-item">
           <h3>{document.title}</h3><p>{tt('portal.revision', { revision: document.revision ?? '' })}</p>
-          <button type="button" className="btn" disabled={pending} onClick={() => run(() => download(document.id))}>{t('Download')}</button>
+          <button type="button" className="btn" {...busy(`download-${document.id}`)} onClick={() => run(() => download(document.id), `download-${document.id}`)}>{t('Download')}</button>
         </article>)}
       </Card>}
-      <button type="button" className="btn" disabled={pending} onClick={() => run(async () => {
+      <button type="button" className="btn" {...busy('signout')} onClick={() => run(async () => {
         try {
           await api.delete('/portal/session', authenticated(session));
         } catch (err) {
           if (err.status !== 401) throw err;
         }
-        setSession(null);
-        setProfile(null);
-        setSection('home');
-        setDocuments([]);
-        setMessages([]);
-        setReceipt(null);
-        request.current = null;
-      })}>{t('Sign out')}</button>
+        forget();
+        setEnded(false);
+        focusNext.current = 'heading';
+      }, 'signout')}>{t('Sign out')}</button>
     </main>
   );
 
   return (
     <main className="portal-shell" data-portal-text={largeText ? 'large' : undefined}>
-      <PageHeader title={t('Partner portal')} />
+      <PageHeader title={t('Partner portal')} titleProps={{ ref: heading, tabIndex: -1 }} />
       {appearance}
       {register ? <>
         <VendorRegistration api={api} t={t} />
-        <button type="button" className="btn" onClick={() => setRegister(false)}>{t('Back to sign in')}</button>
-      </> : invitationToken && !completed ? (
+        <button type="button" className="btn" onClick={() => { setRegister(false); focusNext.current = 'heading'; }}>{t('Back to sign in')}</button>
+      </> : inviting ? (
         <Card title={t('Activate your invitation')}>
-          <ErrorNotice error={error} />
+          <ErrorNotice error={error} focus />
+          {error?.status === 401 && <div className="portal-recover">
+            <p>{t('Ask the person who invited you to send a new invitation.')}</p>
+            <button type="button" className="btn" onClick={() => { setLeftInvitation(true); setError(null); focusNext.current = 'heading'; }}>{t('Back to sign in')}</button>
+          </div>}
           {invitation ? (
-            <form className="portal-form" onSubmit={(event) => submit(event, async ({ password, code }) => {
+            <form className="portal-form" noValidate onSubmit={(event) => submit(event, async ({ password, code }) => {
               const result = await api.post('/portal/activation', {
                 token: invitationToken, password, code, termsVersion: invitation.termsVersion,
               });
               setAccount(result.data.account);
               setInvitation(null);
               setCompleted(true);
-            })}>
+              focusNext.current = 'answer';
+            }, {
+              password: [(v) => v.length >= 10, 'Choose a password of at least 10 characters.'],
+              code: codeRule,
+              terms: [(v, form) => form.elements.terms.checked, 'Agree to the terms to continue.'],
+            }, 'activate')}>
               <p>{tt('portal.addATimeBased')}</p>
               <code className="portal-reference">{invitation.secret}</code>
-              <Field label={t('New password')} name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} />
-              <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" />
-              <label className="portal-terms"><input type="checkbox" required />{' '}{tt('portal.iAgreeToUse')}</label>
-              <button className="btn btn-primary" disabled={pending}>{t('Activate account')}</button>
+              <Field label={t('New password')} name="password" type="password" autoComplete="new-password" maxLength={128} error={problems.password} />
+              <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={problems.code} />
+              <label className="portal-terms"><input type="checkbox" name="terms" id="portal-terms" aria-invalid={problems.terms ? 'true' : undefined} aria-describedby={problems.terms ? 'portal-terms-error' : undefined} />{' '}{tt('portal.iAgreeToUse')}</label>
+              {problems.terms && <span id="portal-terms-error" className="portal-error">{problems.terms}</span>}
+              <button className="btn btn-primary" {...busy('activate')}>{pending === 'activate' ? t('Activating…') : t('Activate account')}</button>
             </form>
-          ) : <button type="button" className="btn btn-primary" disabled={pending} onClick={begin}>{t('Set up account')}</button>}
+          ) : error?.status !== 401 && <button type="button" className="btn btn-primary" {...busy('begin')} onClick={begin}>{t('Set up account')}</button>}
         </Card>
       ) : (
         <Card title={t('Sign in')}>
-          {completed && <p role="status">{tt('portal.accountActivatedSaveYour')}</p>}
-          <ErrorNotice error={error} />
-          <form className="portal-form" onSubmit={(event) => submit(event, async (fields) => {
+          {completed && <p ref={answer} tabIndex={-1} role="status">{tt('portal.accountActivatedSaveYour')}</p>}
+          {ended && <p role="status" className="portal-alert" data-testid="portal-ended">{t('Your session has ended. Sign in again to continue.')}</p>}
+          <ErrorNotice error={error} focus />
+          <form className="portal-form" noValidate onSubmit={(event) => submit(event, async (fields) => {
             const result = await api.post('/portal/session', fields);
             const details = await api.get('/portal/profile', authenticated(result.data.token));
             setSession(result.data.token);
             setProfile(details.data);
-          })}>
-            <Field label={t('Portal account reference')} name="account" autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} />
-            <Field label={t('Password')} name="password" type="password" autoComplete="current-password" maxLength={128} />
-            <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" />
-            <button className="btn btn-primary" disabled={pending}>{t('Sign in')}</button>
+            setEnded(false);
+            setProblems({});
+            focusNext.current = 'heading';
+          }, {
+            account: [(v) => v.trim().length > 0, 'Enter your portal account reference.'],
+            password: [(v) => v.length > 0, 'Enter your password.'],
+            code: codeRule,
+          }, 'signin')}>
+            <Field label={t('Portal account reference')} name="account" autoComplete="username" value={account} onChange={(event) => setAccount(event.target.value)} error={problems.account} />
+            <Field label={t('Password')} name="password" type="password" autoComplete="current-password" maxLength={128} error={problems.password} />
+            <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={problems.code} />
+            <button className="btn btn-primary" {...busy('signin')}>{pending === 'signin' ? t('Signing in…') : t('Sign in')}</button>
           </form>
-          <button className="btn" type="button" onClick={() => setRegister(true)}>{t('Register as a vendor')}</button>
+          <button className="btn" type="button" onClick={() => { setRegister(true); setError(null); focusNext.current = 'heading'; }}>{t('Register as a vendor')}</button>
         </Card>
       )}
     </main>

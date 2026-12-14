@@ -84,3 +84,26 @@
   padding-block: 0.75rem;
   cursor: pointer;
 }
+
+/* P766: the portal's own checks and answers. A field's problem is said under it; an answer that needs reading takes the focus. */
+.portal-error {
+  color: var(--erp-color-status-error-fg);
+  font-weight: 400;
+}
+.portal-alert {
+  margin-block: var(--erp-space-3);
+  padding: var(--erp-space-3);
+  border-inline-start: var(--erp-space-1) solid var(--erp-color-status-error-solid);
+  background: var(--erp-color-status-error-bg);
+  color: var(--erp-color-status-error-fg);
+  overflow-wrap: anywhere;
+}
+.portal-recover {
+  display: grid;
+  gap: var(--erp-space-2);
+  justify-items: start;
+  margin-block-end: var(--erp-space-3);
+}
+.portal-recover p {
+  margin: 0;
+}

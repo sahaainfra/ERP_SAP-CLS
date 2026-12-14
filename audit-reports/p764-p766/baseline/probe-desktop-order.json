@@ -1,0 +1,900 @@
+{
+ "p-fresh": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000001",
+  "headings": [
+   "h1 PO/000001",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000001 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000002",
+  "headings": [
+   "h1 PO/000002",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000002 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-missing": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/"
+  ],
+  "url": "/vendor-po",
+  "title": "Your purchase order",
+  "heading": "Your purchase order",
+  "headings": [
+   "h1 Your purchase order"
+  ],
+  "text": "Your purchase order Sign in first: no user identity was supplied.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Sign in first: no user identity was supplied."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-bad": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "Your purchase order",
+  "headings": [
+   "h1 Your purchase order"
+  ],
+  "text": "Your purchase order This link is not valid.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This link is not valid."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-expired": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "Your purchase order",
+  "headings": [
+   "h1 Your purchase order"
+  ],
+  "text": "Your purchase order This link has expired. Ask the buyer to send you a new one.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This link has expired. Ask the buyer to send you a new one."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-cancelled": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "Your purchase order",
+  "headings": [
+   "h1 Your purchase order"
+  ],
+  "text": "Your purchase order This purchase order is no longer open.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This purchase order is no longer open."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-closed": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000005",
+  "headings": [
+   "h1 PO/000005",
+   "h2 Acknowledge"
+  ],
+  "text": "PO/000005 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "Your purchase order",
+  "headings": [
+   "h1 Your purchase order"
+  ],
+  "text": "Your purchase order Failed to fetch",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-ack-busy": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/acknowledge"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000007",
+  "headings": [
+   "h1 PO/000007",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000007 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order (disabled)",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-ack": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/acknowledge",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000008",
+  "headings": [
+   "h1 PO/000008",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000008 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. You acknowledged it on 14 Dec 2026. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Thank you. The order is acknowledged. Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Thank you. The order is acknowledged."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-ack-offline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/acknowledge"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000009",
+  "headings": [
+   "h1 PO/000009",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000009 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Failed to fetch Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-acked": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000010",
+  "headings": [
+   "h1 PO/000010",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000010 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. You acknowledged it on 14 Dec 2026. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-dispatch-empty": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000011",
+  "headings": [
+   "h1 PO/000011",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000011 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-dispatch-over": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/dispatch"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000012",
+  "headings": [
+   "h1 PO/000012",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000012 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Correct the highlighted fields More than the balance of line 1 (100) is on the way Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill You",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Correct the highlighted fields More than the balance of line 1 (100) is on the way"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 1,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-dispatch-partial": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/dispatch",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000013",
+  "headings": [
+   "h1 PO/000013",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000013 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) The dispatch is recorded. Thank you. ASN/000001 Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan numbe",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "The dispatch is recorded. Thank you. ASN/000001"
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-dispatch-busy": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/dispatch"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000014",
+  "headings": [
+   "h1 PO/000014",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000014 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order (disabled)",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-dispatch-offline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/dispatch"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000015",
+  "headings": [
+   "h1 PO/000015",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000015 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Failed to fetch Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-received": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000016",
+  "headings": [
+   "h1 PO/000016",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000016 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 40 (left 60) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-milestones": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000017",
+  "headings": [
+   "h1 PO/000017",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending",
+   "h2 Your progress"
+  ],
+  "text": "PO/000017 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details Your progress Requir",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)",
+   "input:Drawing approval expected",
+   "input:Drawing approval finished",
+   "input:Drawing approval note",
+   "button:Save",
+   "input:Raw material procurement expected",
+   "input:Raw material procurement finished",
+   "input:Raw material procurement note",
+   "button:Save",
+   "input:Manufacturing expected",
+   "input:Manufacturing finished",
+   "input:Manufacturing note",
+   "button:Save",
+   "input:Testing and inspection expected",
+   "input:Testing and inspection finished",
+   "input:Testing and inspection note",
+   "button:Save",
+   "input:Dispatch expected",
+   "input:Dispatch finished",
+   "input:Dispatch note",
+   "button:Save"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "p-milestone-save": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/milestones/6",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000018",
+  "headings": [
+   "h1 PO/000018",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending",
+   "h2 Your progress"
+  ],
+  "text": "PO/000018 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details Your progress Requir",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)",
+   "input:Drawing approval expected",
+   "input:Drawing approval finished",
+   "input:Drawing approval note",
+   "button:Save",
+   "input:Raw material procurement expected",
+   "input:Raw material procurement finished",
+   "input:Raw material procurement note",
+   "button:Save",
+   "input:Manufacturing expected",
+   "input:Manufacturing finished",
+   "input:Manufacturing note",
+   "button:Save",
+   "input:Testing and inspection expected",
+   "input:Testing and inspection finished",
+   "input:Testing and inspection note",
+   "button:Save",
+   "input:Dispatch expected",
+   "input:Dispatch finished",
+   "input:Dispatch note",
+   "button:Save"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Thank you. The buyer is told."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button@vp-ms-save Save",
+  "overflow": 0,
+  "axe": []
+ },
+ "p-milestone-offline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/milestones/11"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000019",
+  "headings": [
+   "h1 PO/000019",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending",
+   "h2 Your progress"
+  ],
+  "text": "PO/000019 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details Your progress Requir",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)",
+   "input:Drawing approval expected",
+   "input:Drawing approval finished",
+   "input:Drawing approval note",
+   "button:Save",
+   "input:Raw material procurement expected",
+   "input:Raw material procurement finished",
+   "input:Raw material procurement note",
+   "button:Save",
+   "input:Manufacturing expected",
+   "input:Manufacturing finished",
+   "input:Manufacturing note",
+   "button:Save",
+   "input:Testing and inspection expected",
+   "input:Testing and inspection finished",
+   "input:Testing and inspection note",
+   "button:Save",
+   "input:Dispatch expected",
+   "input:Dispatch finished",
+   "input:Dispatch note",
+   "button:Save"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button@vp-ms-save Save",
+  "overflow": 0,
+  "axe": []
+ },
+ "p-back": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones"
+  ],
+  "url": "/vendor-po?token=<token>",
+  "title": "Your purchase order",
+  "heading": "PO/000020",
+  "headings": [
+   "h1 PO/000020",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000020 VPDKRW has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 # Item Quantity Rate GST Delivery Sent so far 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Cement OPC 53 grade (bag)2. TMT bars Fe 500 (kg) Dispatch date Expected at site Vehicle number E-way bill Your invoice number LR / challan number Send the dispatch details",
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details (disabled)"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ }
+}

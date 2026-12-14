@@ -1,0 +1,1112 @@
+{
+ "pt-fresh": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 3,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-empty": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 3,
+  "focused": "input account",
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-bad": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Check the account, password and authenticator code. · Reference 527e3e36-a69f-4d75-991f-3181d869135c Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Check the account, password and authenticator code. · Reference 527e3e36-a69f-4d75-991f-3181d869135c"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-unreachable": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Cannot reach the server. Check your connection and try again. · Reference 9da49234-a33a-4af8-a40e-d7ae324b5b1f Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again. · Reference 9da49234-a33a-4af8-a40e-d7ae324b5b1f"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-busy": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in (disabled)",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "input code",
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-register": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Registered address State code Submit for approval Registration access receipt Check status Back to sign in",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 7,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-fresh": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Set up account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-prepared": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Add a time-based account in your authenticator app with this setup key. UKB64GIJ7YDQUAFEP27KQ57FIJHV2YLF New password Authenticator code I agree to use this portal for my company’s authorised work, protect my credentials, and keep shared records confidential. Activate account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:password",
+   "input:code",
+   "input:checkbox",
+   "button:Activate account"
+  ],
+  "small": [
+   "input:checkbox 13x13",
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 3,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-bad": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Check the portal form fields and try again. · Reference af73dcbf-a273-4c34-850a-ebb7058759e8 Set up account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Check the portal form fields and try again. · Reference af73dcbf-a273-4c34-850a-ebb7058759e8"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-expired": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation The invitation is unavailable or has expired. · Reference 8218a1ed-c850-45b5-9a8a-65fb307d920c Set up account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "The invitation is unavailable or has expired. · Reference 8218a1ed-c850-45b5-9a8a-65fb307d920c"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-weak": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation",
+   "POST /portal/activation"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation The invitation is unavailable or has expired. · Reference 6fd1db69-aa26-45be-a3d5-e6c1ca452d79 Add a time-based account in your authenticator app with this setup key. RUJCXCKDVAONAWJ6D6ZXAHWQLYDWMP5D New password Authenticator code I agree to use this portal for my company’s authorised work, protect my credentials, and keep shared records confidential. Activate account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:password",
+   "input:code",
+   "input:checkbox",
+   "button:Activate account"
+  ],
+  "small": [
+   "input:checkbox 13x13",
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "The invitation is unavailable or has expired. · Reference 6fd1db69-aa26-45be-a3d5-e6c1ca452d79"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-done": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation",
+   "POST /core/ops/client-events [x-erp-user]",
+   "POST /portal/activation"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Account activated. Save your account reference and sign in with the next authenticator code. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Account activated. Save your account reference and sign in with the next authenticator code."
+  ],
+  "invalid": [],
+  "bubble": 2,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-home": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Ambuja Traders Partner Person 9 Signed in as X-SUP PTL-52ce95d32b130c3049c56b0b5bfed828 Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-refresh": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 3,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PTDZP2-V1 Contact Partner Person 11 Request a change Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 2,
+  "focused": "button My company",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile-sent": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "POST /portal/profile/requests [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PTDZP2-V1 Contact Partner Person 12 Request a change Request received · PTM-2a26058fcdfa2258b497b10b8e7132ea Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Request received · PTM-2a26058fcdfa2258b497b10b8e7132ea"
+  ],
+  "invalid": [],
+  "bubble": 2,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile-empty": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PTDZP2-V1 Contact Partner Person 13 Request a change Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 2,
+  "focused": "input subject",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile-offline": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "POST /portal/profile/requests [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Cannot reach the server. Check your connection and try again. · Reference 07f809a0-fea9-48fc-951d-97483de00c16 My company Business partner Ambuja Traders Partner code PTDZP2-V1 Contact Partner Person 14 Request a change Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again. · Reference 07f809a0-fea9-48fc-951d-97483de00c16"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-inbox": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Inbox",
+   "h3 Site access from Monday"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox Site access from Monday Deliveries reach the Tower site gate 2 from Monday, 8 am to 6 pm. UNREAD Mark read Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Mark read",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-inbox-read": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "POST /portal/messages/3/read [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Inbox",
+   "h3 Site access from Monday"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox Site access from Monday Deliveries reach the Tower site gate 2 from Monday, 8 am to 6 pm. READ Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-documents": {
+  "errors": [],
+  "requests": [
+   "POST /core/ops/client-events [x-erp-user]",
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Shared documents"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Shared documents No documents have been shared with this account. Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-section-offline": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Cannot reach the server. Check your connection and try again. · Reference d960a3a4-9409-4d68-81dc-307be9739d06 Ambuja Traders Partner Person 18 Signed in as X-SUP PTL-71a83e0b2088f83598f3cb203dc195b1 Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again. · Reference d960a3a4-9409-4d68-81dc-307be9739d06"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-session-ended": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Sign in to the portal. · Reference 34c3e5cc-d774-4cf5-bf98-206ed578dced Ambuja Traders Partner Person 19 Signed in as X-SUP PTL-179ce8af2ebec66f9d7d70127d6e8112 Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Sign in to the portal. · Reference 34c3e5cc-d774-4cf5-bf98-206ed578dced"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-revoked": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Sign in to the portal. · Reference 74aebfb2-2cc9-4380-b40d-03f0401d1d17 Ambuja Traders Partner Person 20 Signed in as X-SUP PTL-5209d088eb0d159a8bb2af7259915f88 Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Sign in to the portal. · Reference 74aebfb2-2cc9-4380-b40d-03f0401d1d17"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-signout": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "DELETE /portal/session [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 2,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-rfqs": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/rfqs [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 RFQs & Quotations"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard RFQs & Quotations RFQ/000001Cement for slab 1 24-Dec-2026 · ISSUED Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:RFQ/000001",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button RFQs & Quotations",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-orders": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/orders [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Construction ERP",
+  "heading": "PTDZP2",
+  "headings": [
+   "h1 PTDZP2",
+   "h2 Purchase Orders & ASN"
+  ],
+  "text": "PTDZP2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Purchase Orders & ASN PO/000001 14-Dec-2026 · APPROVED Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:PO/000001",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button Purchase Orders & ASN",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-back": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "about:blank",
+  "title": "",
+  "heading": "",
+  "headings": [],
+  "text": "",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ }
+}

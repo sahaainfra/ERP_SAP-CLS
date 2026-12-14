@@ -168,6 +168,21 @@ const hi = {
   "Your return": "आपकी टिप्पणी",
   "Your return was sent to the project team.": "आपकी टिप्पणी परियोजना टीम को भेजी गई।",
   "Your certification was sent to the project team.": "आपका प्रमाणन परियोजना टीम को भेजा गया।",
+  // P766: the portal's own checks, busy words and recovery
+  "Could not reach the portal. Check your connection and try again.": "पोर्टल तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
+  "The document could not be downloaded.": "दस्तावेज़ डाउनलोड नहीं हो सका।",
+  "Sending…": "भेजा जा रहा है…",
+  "Activating…": "सक्रिय किया जा रहा है…",
+  "Signing in…": "साइन इन हो रहा है…",
+  "Ask the person who invited you to send a new invitation.": "जिसने आपको आमंत्रित किया है, उनसे नया आमंत्रण भेजने को कहें।",
+  "Your session has ended. Sign in again to continue.": "आपका सत्र समाप्त हो गया है। जारी रखने के लिए फिर से साइन इन करें।",
+  "Write a subject of at least 3 characters.": "कम से कम 3 अक्षरों का विषय लिखें।",
+  "Describe the change in at least 5 characters.": "बदलाव को कम से कम 5 अक्षरों में बताएँ।",
+  "Choose a password of at least 10 characters.": "कम से कम 10 अक्षरों का पासवर्ड चुनें।",
+  "Agree to the terms to continue.": "जारी रखने के लिए शर्तों से सहमत हों।",
+  "Enter your portal account reference.": "अपना पोर्टल खाता संदर्भ दर्ज करें।",
+  "Enter your password.": "अपना पासवर्ड दर्ज करें।",
+  "Enter the 6-digit code from your authenticator app.": "अपने प्रमाणीकरण ऐप से 6 अंकों का कोड दर्ज करें।",
 };
 
 const te = {
@@ -340,6 +355,21 @@ const te = {
   "Your return": "మీ సమీక్ష",
   "Your return was sent to the project team.": "మీ సమీక్ష ప్రాజెక్టు బృందానికి పంపబడింది.",
   "Your certification was sent to the project team.": "మీ ధృవీకరణ ప్రాజెక్టు బృందానికి పంపబడింది.",
+  // P766: the portal's own checks, busy words and recovery
+  "Could not reach the portal. Check your connection and try again.": "పోర్టల్‌ను చేరుకోలేకపోయాం. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+  "The document could not be downloaded.": "పత్రాన్ని డౌన్‌లోడ్ చేయలేకపోయాం.",
+  "Sending…": "పంపుతోంది…",
+  "Activating…": "సక్రియం చేస్తోంది…",
+  "Signing in…": "ప్రవేశిస్తోంది…",
+  "Ask the person who invited you to send a new invitation.": "మిమ్మల్ని ఆహ్వానించిన వారిని కొత్త ఆహ్వానం పంపమని అడగండి.",
+  "Your session has ended. Sign in again to continue.": "మీ సెషన్ ముగిసింది. కొనసాగించడానికి మళ్లీ ప్రవేశించండి.",
+  "Write a subject of at least 3 characters.": "కనీసం 3 అక్షరాల విషయం రాయండి.",
+  "Describe the change in at least 5 characters.": "మార్పును కనీసం 5 అక్షరాలలో వివరించండి.",
+  "Choose a password of at least 10 characters.": "కనీసం 10 అక్షరాల పాస్‌వర్డ్‌ను ఎంచుకోండి.",
+  "Agree to the terms to continue.": "కొనసాగించడానికి నిబంధనలకు అంగీకరించండి.",
+  "Enter your portal account reference.": "మీ పోర్టల్ ఖాతా సూచికను నమోదు చేయండి.",
+  "Enter your password.": "మీ పాస్‌వర్డ్‌ను నమోదు చేయండి.",
+  "Enter the 6-digit code from your authenticator app.": "మీ ధృవీకరణ యాప్ నుండి 6 అంకెల కోడ్‌ను నమోదు చేయండి.",
 };
 
 export function portalLabel(language, label) {

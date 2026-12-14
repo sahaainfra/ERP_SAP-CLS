@@ -1027,6 +1027,17 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 .verify-page [data-match] { margin: var(--erp-space-3) 0 0; padding: var(--erp-space-2) var(--erp-space-3); border: 1px solid; border-radius: var(--erp-radius-md); }
 .verify-page [data-match='true'] { border-color: var(--erp-color-status-success-solid); background: var(--erp-color-status-success-bg); }
 .verify-page [data-match='false'] { border-color: var(--erp-color-status-error-solid); background: var(--erp-color-status-error-bg); }
+/* P764–P765: the vendor's quotation and order pages, opened from a link with no sign-in: one column on a phone, 44px fields and larger buttons, the states in plain words. */
+.vendor-page { max-width: 62.5rem; margin: 0 auto; padding: var(--erp-space-4); }
+.vendor-page input:not([type='checkbox']), .vendor-page select, .vendor-page textarea { inline-size: 100%; box-sizing: border-box; min-block-size: var(--erp-target-min); }
+.vendor-page .btn { justify-content: center; min-block-size: var(--erp-target-large); }
+.vendor-line { margin-block-end: var(--erp-space-3); padding: var(--erp-space-3); min-width: 0; }
+.vendor-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); max-width: none; }
+.vendor-check { display: flex; align-items: center; gap: var(--erp-space-2); min-block-size: var(--erp-target-min); }
+.vendor-check input { inline-size: 1.25rem; block-size: 1.25rem; }
+.vendor-state { display: grid; gap: var(--erp-space-2); justify-items: start; }
+.vendor-state p { margin: 0; }
+.vendor-ask { margin-block-start: var(--erp-space-5); }
 .sig-preview { display: block; max-width: 220px; max-height: 80px; border: 1px solid var(--erp-color-border-subtle); background: var(--erp-color-bg-surface); }
 
 /* Part 04.14: comments, mentions, activity timeline and trace */
