@@ -1,5 +1,11 @@
 // हिन्दी पाठ of the area "shell" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "bottom.home.short": "होम",
+  "bottom.work.short": "मेरा कार्य",
+  "bottom.tasks.short": "काम",
+  "bottom.scan.short": "स्कैन",
+  "bottom.messages.short": "संदेश",
+  "bottom.more.short": "और",
   "settings.back": "वापस",
   "settings.profile": "मेरी प्रोफ़ाइल देखें",
   "settings.appearance": "दिखावट",

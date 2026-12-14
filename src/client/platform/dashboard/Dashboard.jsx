@@ -1,5 +1,6 @@
 import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../design/Icon.jsx';
+import Truncate from '../design/Truncate.jsx';
 import { ErrorState, Skeleton } from '../feedback/states.jsx';
 import WidgetBody from './WidgetBody.jsx';
 import { useWidgetData } from './api.js';
@@ -97,7 +98,7 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
     >
       <header className="wd-head ui-card-head">
         {edit && <span className="wd-grip" aria-hidden="true" title={tt('dashboard.dragToMove')}>⠿</span>}
-        <h2 id={`wd-${item.id}`} className="wd-title">{label}</h2>
+        <h2 id={`wd-${item.id}`} className="wd-title"><Truncate text={label} lines={2} /></h2>
         <span className="wd-meta small muted" data-testid="widget-updated">{q.data && !hideResult ? updatedText(q.data.asOf) : ''}</span>
         <button type="button" className="btn btn-small wd-refresh" aria-label={`Refresh ${label}`} onClick={() => q.refetch()} disabled={q.isFetching}><Icon name="erp.action.refresh" size={14} /></button>
       </header>

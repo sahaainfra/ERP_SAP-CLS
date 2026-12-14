@@ -1,3 +1,4 @@
+import TabLabel from '../design/TabLabel.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/index.js';
@@ -37,7 +38,7 @@ export default function ItemSelector({ open, onClose, onPick, types = null, mult
   return (
     <dialog ref={ref} className="dialog dialog-wide item-selector" aria-labelledby={titleId} onClose={onClose} data-testid="item-selector">
       <h2 id={titleId}>{title}</h2>
-      <div role="tablist" aria-label={tt('itemSelector.whereToLook')} className="seg">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn btn-small ${tab === k ? 'btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`is-tab-${k}`}>{l}</button>)}</div>
+      <div role="tablist" aria-label={tt('itemSelector.whereToLook')} className="seg">{TABS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn btn-small ${tab === k ? 'btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`is-tab-${k}`}><TabLabel name={k} text={l} /></button>)}</div>
       <div className="srch-form">
         {tab === 'all' && <label className="field srch-q"><span>{tt('itemSelector.codeNameOrSpecification')}</span><input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={tt('itemSelector.forExampleOpc53')} autoFocus data-testid="is-q" /></label>}
         {!types && <label className="field"><span>{tt('itemSelector.type')}</span><select value={type} onChange={(e) => setType(e.target.value)} data-testid="is-type"><option value="">{tt('itemSelector.all')}</option>{(cats.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select></label>}

@@ -1,3 +1,4 @@
+import TabLabel from '../design/TabLabel.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../design/Icon.jsx';
 import { EmptyState, QueryError, Skeleton } from '../feedback/states.jsx';
@@ -161,7 +162,7 @@ export function Gallery({ id }) {
   return (
     <section aria-labelledby="gal-title" data-testid="gallery"><h3 id="gal-title">{t('features.media')}</h3>
       <div className="toolbar" role="tablist" aria-label={t('features.kindOfMedia')}>
-        {[['photos', 'Photos'], ['documents', 'Documents'], ['links', 'Links']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={`lr-chip${kind === k ? ' is-on' : ''}`} onClick={() => setKind(k)} data-testid={`gal-${k}`}>{l}</button>)}
+        {[['photos', 'Photos'], ['documents', 'Documents'], ['links', 'Links']].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={`lr-chip${kind === k ? ' is-on' : ''}`} onClick={() => setKind(k)} data-testid={`gal-${k}`}><TabLabel name={k} text={l} /></button>)}
       </div>
       {q.isPending && <Skeleton label={t('features.loadingMedia')} rows={1} />}
       {q.isError && <QueryError error={q.error} what="the media" permission="" onRetry={q.refetch} />}

@@ -1,3 +1,5 @@
+import Truncate from './Truncate.jsx';
+import IconBox from './IconBox.jsx';
 import { useId } from 'react';
 import { navigateTo } from '../../modules/core/pages/ui.jsx';
 import { useT } from '../i18n/index.js';
@@ -10,20 +12,22 @@ import { useT } from '../i18n/index.js';
  * `<Card title="Bills waiting" subtitle="Older than 30 days" count={{ shown: 5, total: 23 }} viewAll="/bill/client-bills?status=SENT">…</Card>`.
  * `menu` is a node (a small button row) shown at the top right; `footer` replaces the "View all" link; `level` is the heading level (2).
  */
-export function Card({ title, subtitle, count, menu, footer, viewAll, viewAllLabel = 'View all', level = 2, testid, className = '', children, as: Tag = 'section', ...rest }) {
+export function Card({ title, icon, action, subtitle, count, menu, footer, viewAll, viewAllLabel = 'View all', level = 2, testid, className = '', children, as: Tag = 'section', ...rest }) {
   const t = useT('common');
   const id = useId();
   const H = `h${level}`;
-  const hasHead = title || subtitle || menu || count;
+  const hasHead = icon || title || subtitle || menu || action || count;
   return (
     <Tag className={`mdm-panel ui-card ${className}`.trim()} aria-labelledby={title ? id : undefined} data-testid={testid} {...rest}>
       {hasHead && (
         <div className="ui-card-head">
+          {icon && <IconBox name={icon} tint="blue" />}
           <div className="ui-card-titles">
-            {title && <H id={id} className="ui-card-title">{title}</H>}
+            {title && <H id={id} className="ui-card-title"><Truncate text={title} lines={2} /></H>}
             {subtitle && <p className="muted small ui-card-subtitle">{subtitle}</p>}
           </div>
           {count && <span className="ui-card-count muted small" data-testid={testid ? `${testid}-count` : undefined}>{t('card.of', { shown: count.shown ?? '', total: count.total ?? '' })}</span>}
+          {action && <div className="ui-card-action">{action}</div>}
           {menu && <div className="ui-card-menu">{menu}</div>}
         </div>
       )}

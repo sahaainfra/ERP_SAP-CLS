@@ -1,3 +1,4 @@
+import TabLabel from '../design/TabLabel.jsx';
 import { Fragment, useMemo, useState } from 'react';
 import { AttachmentList, FileUploader } from '../../modules/core/components/Attachments.jsx';
 import { Changes } from '../audit/RecordHistory.jsx';
@@ -246,7 +247,7 @@ export function CollabTabs({ entity, id, navigate }) {
   return (
     <section aria-label={t('collabTabs.collaboration')} className="col-tabs" data-testid="collab-tabs">
       <div role="tablist" aria-label={t('collabTabs.discussionTimelineAndTrace')} className="op-tabs" onKeyDown={onKey}>
-        {tabs.map(([k, l]) => <button key={k} type="button" role="tab" id={`col-tab-${k}`} aria-selected={tab === k} aria-controls={`col-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)}>{l}</button>)}
+        {tabs.map(([k, l]) => <button key={k} type="button" role="tab" id={`col-tab-${k}`} aria-selected={tab === k} aria-controls={`col-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)}><TabLabel name={k} text={l} /></button>)}
       </div>
       <div role="tabpanel" id={`col-panel-${tab}`} aria-labelledby={`col-tab-${tab}`} className="op-panel" tabIndex={0}>
         {tab === 'discussion' && <DiscussionTab entity={entity} id={id} />}

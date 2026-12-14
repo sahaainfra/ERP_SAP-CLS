@@ -1,5 +1,11 @@
 // తెలుగు పాఠం of the area "shell" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "bottom.home.short": "హోమ్",
+  "bottom.work.short": "నా పని",
+  "bottom.tasks.short": "పనులు",
+  "bottom.scan.short": "స్కాన్",
+  "bottom.messages.short": "సందేశాలు",
+  "bottom.more.short": "మరిన్ని",
   "settings.back": "వెనుకకు",
   "settings.profile": "నా ప్రొఫైల్ చూడండి",
   "settings.appearance": "రూపం",

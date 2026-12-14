@@ -1,5 +1,11 @@
 // English text of the area `shell` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "bottom.home.short": "Home",
+  "bottom.work.short": "My Work",
+  "bottom.tasks.short": "Tasks",
+  "bottom.scan.short": "Scan",
+  "bottom.messages.short": "Messages",
+  "bottom.more.short": "More",
   "settings.back": "Back",
   "settings.profile": "View my profile",
   "settings.appearance": "Appearance",

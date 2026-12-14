@@ -1,3 +1,4 @@
+import Truncate from './Truncate.jsx';
 import { statusTone } from '../../../shared/design/status.js';
 import Icon from './Icon.jsx';
 
@@ -14,5 +15,5 @@ export default function StatusBadge({ status, label, variant = 'soft', size = 'm
   const text = label ?? String(status ?? '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
   const v = BADGE_VARIANTS.includes(variant) ? variant : 'soft';
   const cls = `tone tone-${tone}${v === 'soft' ? '' : ` badge-${v}`}${size === 'sm' ? ' badge-sm' : ''}`;
-  return <span className={cls} data-tone={tone}>{v === 'dot' ? <span className="badge-dot" aria-hidden="true" /> : <Icon name={ICON[tone]} size={size === 'sm' ? 12 : 16} />}{text}</span>;
+  return <span className={cls} data-tone={tone}>{v === 'dot' ? <span className="badge-dot" aria-hidden="true" /> : <Icon name={ICON[tone]} size={size === 'sm' ? 12 : 16} />}<Truncate text={text} /></span>;
 }

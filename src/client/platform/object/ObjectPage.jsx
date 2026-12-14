@@ -1,3 +1,4 @@
+import TabLabel from '../design/TabLabel.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { authHeaders } from '../api/index.js';
 import Icon from '../design/Icon.jsx';
@@ -165,7 +166,7 @@ export default function ObjectPage({ type, id, query, heading, subtitle, chips, 
             const n = { attachments: rec.counts?.attachments, approvals: rec.counts?.approvals, discussion: rec.counts?.comments, amendments: rec.counts?.versions }[t];
             return (
               <button key={t} type="button" role="tab" id={`tab-${t}`} data-tab={t} aria-selected={active === t} aria-controls={`panel-${t}`} tabIndex={active === t ? 0 : -1} className={`op-tab${active === t ? ' is-active' : ''}`} onClick={() => choose(t)}>
-                {TAB_LABEL[t]}{n ? <span className="op-count" aria-label={`${n} items`}>{n}</span> : null}
+                <TabLabel name={t} text={TAB_LABEL[t]} />{n ? <span className="op-count" aria-label={`${n} items`}>{n}</span> : null}
               </button>
             );
           })}

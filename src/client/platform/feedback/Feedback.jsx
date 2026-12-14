@@ -6,7 +6,7 @@ import { useT } from '../i18n/index.js';
 // (errors stay until closed, so they are not missed); both announce themselves to screen readers (aria-live). The provider wraps the shell.
 const ToastContext = createContext(null);
 const ICON = { success: 'erp.state.approved', error: 'erp.state.rejected', info: 'erp.action.info', warning: 'erp.state.returned' };
-const TIMEOUT = { success: 5000, info: 6000, warning: 9000, error: 0 };
+const TIMEOUT = { success: 4000, info: 6000, warning: 9000, error: 0 };
 
 export function useToast() {
   const ctx = useContext(ToastContext);

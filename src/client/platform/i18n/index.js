@@ -172,3 +172,28 @@ if (typeof window !== 'undefined') {
   };
   if (document.readyState === 'complete') setTimeout(later, 3_000); else window.addEventListener('load', () => setTimeout(later, 3_000), { once: true });
 }
+
+// Existing KPI callers pass translated strings. Match only loaded labels with a
+// curated short form, without loading other modules or changing their translations.
+const shortKpis = Object.keys(common).filter((key) => key.startsWith('kpi.') && key.endsWith('.short')).map((key) => {
+  const [, area, ...parts] = key.split('.');
+  return { key, area, source: parts.slice(0, -1).join('.') };
+});
+export function compactKpiLabel(label, t) {
+  if (typeof label !== 'string') return label;
+  const lang = active();
+  for (const { key, area, source } of shortKpis) {
+    if (!BUILT_IN.en[area]) continue;
+    const strings = catalogueFor(area);
+    const template = strings[lang][area][source] ?? strings.en[area][source];
+    if (!template) continue;
+    if (label === template) return t(key);
+    const param = /\{(\w+)\}/.exec(template);
+    if (!param) continue;
+    const [prefix, suffix] = template.split(param[0]);
+    if (label.startsWith(prefix) && label.endsWith(suffix) && label.length > prefix.length + suffix.length) {
+      return t(key, { [param[1]]: label.slice(prefix.length, label.length - suffix.length) });
+    }
+  }
+  return label;
+}

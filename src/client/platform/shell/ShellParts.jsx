@@ -1,3 +1,4 @@
+import Truncate from '../design/Truncate.jsx';
 import { useCallback, useSyncExternalStore, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import Icon, { knownIcon } from '../design/Icon.jsx';
@@ -45,7 +46,7 @@ function NavLink({ item, path, go, language }) {
   const text = labelOf(item, language);
   return (
     <a href={item.route} onClick={go(item.route)} aria-current={item.route.split('?')[0] === path ? 'page' : undefined} title={text}>
-      <Icon name={knownIcon(item.icon) ? item.icon : 'erp.action.info'} size={20} /><span className="sh-label">{text}</span>
+      <Icon name={knownIcon(item.icon) ? item.icon : 'erp.action.info'} size={20} /><Truncate className="sh-label" text={text} />
     </a>
   );
 }
@@ -66,7 +67,7 @@ function Section({ collapsed, group, path, go, language, name, closedGroups, set
       <h2>
         <button ref={button} type="button" aria-expanded={!closed} aria-label={label} onClick={toggle} title={label}
           data-current={collapsed && groupHolds(group, path)}>
-          <Icon name={knownIcon(group.icon) ? group.icon : 'erp.group.admin'} size={20} /><span className="sh-label">{label}</span>
+          <Icon name={knownIcon(group.icon) ? group.icon : 'erp.group.admin'} size={20} /><Truncate className="sh-label" text={label} />
           <span className="sh-caret" aria-hidden="true">{closed ? '▸' : '▾'}</span>
         </button>
       </h2>
@@ -180,11 +181,11 @@ export function BottomNav({ items, path, go, moreOpen, onMore }) {
         <a key={i.key} href={i.route} onClick={go(i.route)} aria-current={i.route.split('?')[0] === path ? 'page' : undefined} data-testid={`bottom-${i.key}`}>
           <span className="sh-tab-icon"><Icon name={i.icon} size={24} />
             {i.key === 'messages' && unread > 0 && <span className="sh-badge" aria-label={t('bell.unread', { count: unread })}>{unread > 99 ? '99+' : unread}</span>}
-          </span><span>{i.label}</span>
+          </span><Truncate text={i.label} />
         </a>
       ))}
       <button type="button" aria-label={t('bottom.more')} aria-current={path === '/account/settings' ? 'page' : undefined} aria-expanded={moreOpen} aria-controls="sh-nav" onClick={onMore} data-testid="bottom-more">
-        <span className="sh-tab-icon"><Icon name="erp.action.more" size={24} /></span><span>{t('bottom.more')}</span>
+        <span className="sh-tab-icon"><Icon name="erp.action.more" size={24} /></span><Truncate text={t('bottom.more.short')} />
       </button>
     </nav>
   );

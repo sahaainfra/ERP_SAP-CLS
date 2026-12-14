@@ -105,3 +105,15 @@ The full Node run during development had 2,350 passes, six failures and 17 servi
 ### Carry over
 
 The existing account, profile and appearance specs passed 84 of 90 cases. Two failures repeated at each size. In zz-appearance.spec.js:39 the test searches for English Cancel after switching to Hindi. In account-security.spec.js:91 it submits a different current password from the generated fixture password. Temporary copies using the Hindi button label and the generated password passed all six reruns. The original specs remain unchanged.
+
+## Prompt 07 · Shared page parts
+
+Updated the shared header and action menu, KPI tiles, cards and dashboard widgets, buttons, pills, tabs, navigation labels and toast timing. Added EmptyState, Skeleton, IconBox and Truncate. The design-system Text fit sample and e2e/text-fit.spec.js cover English, Hindi, Telugu, exact amounts, mobile abbreviations, tap dismissal and dashboard actions. Page-specific adoption of empty and loading states stays with prompts 13–30.
+
+Lint, typecheck, build, bundle budget (232.1 KB gzip) and 18 design, translation and catalogue tests passed. All 21 accessibility cases passed. The final Playwright run passed 45 cases covering the shell, text fit, header interactions and tag 07 captures of the ten sample routes on desktop, tablet and phone. The sample at 360, 600, 820, 1024 and 1280 px had equal heights within each tile row and no horizontal spill. The ten-route axe sweep at 360, 820 and 1280 px found no violations or page overflow.
+
+### Carry over
+
+- The full Node run passed 2,355 of 2,373 tests. Seventeen require PostgreSQL, S3 or ClamAV. The one failure at tests/leave.test.js:198 tried to cancel leave that had already started on the current clock. All ten leave tests passed with tests/helpers/mid_month.mjs. No business rules or test dates changed.
+- After increasing the phone card footer targets, the 360 px sweep still flagged three small HR input targets and 33 fields below 16 px across the sample routes. Address these with the form controls.
+- The full-page visual spec stopped at /tasks in each theme, then at /finance/dashboard when /tasks was excluded. A diagnostic run using soft assertions compared all ten routes in three themes at 360, 768 and 1280 px. All 90 comparisons differed. The references include the older shell and role, and Tasks also has a different filter layout. The dedicated shell comparisons passed. Keep the full-page baselines until the broader differences are reviewed separately.

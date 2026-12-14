@@ -4,8 +4,30 @@ import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { QueryState, downloadCsv, usePageTitle } from '../core/pages/ui.jsx';
 import { useStyleGuide } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { KpiRow } from '../../platform/design/Kpi.jsx';
+import { Card } from '../../platform/design/Card.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import { useT } from '../../platform/i18n/index.js';
+
+function TextFit() {
+  const t = useT('common');
+  return (
+    <Card title={t('parts.fit')} icon="erp.action.info" testid="text-fit" className="text-fit">
+      <KpiRow label={t('parts.fit')}>
+        <KpiTile label={t('parts.attendance')} shortLabel={t('parts.attendance.short')} kind="people" value={142} />
+        <KpiTile label={t('parts.vendor')} shortLabel={t('parts.vendor.short')} kind="money" amount={123456789} value="₹ 12,34,56,789.00" />
+        <KpiTile label={t('parts.activities')} shortLabel={t('parts.activities.short')} kind="progress" value={85} unit="%" />
+        <KpiTile label={t('parts.attendanceHi')} kind="people" tint="teal" value={318} />
+      </KpiRow>
+      <Truncate text={t('parts.attendance')} />
+      <Truncate text={t('parts.activities')} />
+      <Truncate text={t('parts.vendor')} />
+      <Truncate lang="hi" text={t('parts.attendanceHi')} />
+      <Truncate lang="te" text={t('parts.attendanceTe')} />
+      <div className="fit-document">{t('parts.document')} <code>{'CLS-2026-DPR-00000012345'}</code></div>
+    </Card>
+  );
+}
 
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['high-contrast', 'High contrast']];
 const kebab = (k) => k.replace(/\./g, '-');
@@ -47,6 +69,7 @@ export default function StyleGuidePage() {
     <section className="style-guide" aria-labelledby="page-title">
       <nav aria-label={tt('styleGuide.breadcrumb')} className="breadcrumb">{tt('styleGuide.administrationDesignSystem')}</nav>
       <PageHeader id="page-title" title={tt('styleGuide.designSystem')} subtitle={<>{tt('styleGuide.theDesignTokensThemes')}<code>src/shared/design/design-tokens.json</code>{tt('styleGuide.changingATokenIs')}{d && <>{' '}{d.openToAll ? tt('styleGuide.environmentAccess', { environment: d.environment }) : tt('styleGuide.inProductionOnlyPeople')}</>}</>} />
+      <TextFit />
       <QueryState query={q} what="the design tokens" permission="ui.styleguide.view" />
       {t && (
         <>
