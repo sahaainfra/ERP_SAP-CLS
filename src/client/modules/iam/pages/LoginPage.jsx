@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import './login.css';
+import { Eye, EyeOff, UserRound } from 'lucide-react';
+import Icon from '../../../platform/design/Icon.jsx';
+import { cloneElement, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { deviceInfo, publicApi, rememberDevice, rememberedDevice, setSession } from '../../../platform/api/index.js';
 import { errorInfo } from '../../core/pages/ui.jsx';
@@ -15,12 +18,64 @@ const loadLang = () => {
   }
 };
 
+const LOGIN_COPY = {
+  en: {
+    brand: 'CLS', tagline: 'One workspace for the site and the office.',
+    projects: 'Projects and sites', finance: 'Finance and billing', safety: 'Safety and HR',
+    subtitle: 'Use your work account to continue.', show: 'Show password', hide: 'Hide password',
+    minimum: 'At least 10 characters', scan: 'Scan the QR code or enter the key in your authenticator app.',
+    enter: 'Enter the code from the app.', confirm: 'Verify your account',
+  },
+  hi: {
+    brand: 'CLS', tagline: 'साइट और कार्यालय के लिए एक साझा कार्यस्थल।',
+    projects: 'परियोजनाएँ और साइटें', finance: 'वित्त और बिलिंग', safety: 'सुरक्षा और मानव संसाधन',
+    subtitle: 'आगे बढ़ने के लिए अपने कार्य खाते का उपयोग करें।', show: 'पासवर्ड दिखाएँ', hide: 'पासवर्ड छिपाएँ',
+    minimum: 'कम से कम 10 अक्षर', scan: 'अपने ऑथेंटिकेटर ऐप में QR कोड स्कैन करें या कुंजी डालें।',
+    enter: 'ऐप से मिला कोड डालें।', confirm: 'खाता सत्यापित करें',
+  },
+};
+
+function LoginField({ label, error, copy, icon, children }) {
+  const input = children.props;
+  const [visible, setVisible] = useState(false);
+  const password = input.type === 'password' && input.name !== 'pin';
+  const id = 'login-' + input.name;
+  const message = error?.field === input.name ? error.form : error?.fields?.[input.name];
+  const hint = input.minLength ? copy.minimum : null;
+  return (
+    <div className="login-field">
+      <label>
+        <span>{label}</span>
+        <span className="login-input">
+          {icon === 'user' ? <UserRound size={20} aria-hidden="true" /> : icon && <Icon name={icon} size={20} />}
+          {cloneElement(children, {
+            type: password && visible ? 'text' : input.type,
+            'aria-invalid': message ? true : undefined,
+            'aria-describedby': [input['aria-describedby'], hint && id + '-hint', message && !input['aria-describedby'] && id + '-error'].filter(Boolean).join(' ') || undefined,
+          })}
+        </span>
+      </label>
+      {password && (
+        <button type="button" className="login-eye" aria-label={visible ? copy.hide : copy.show}
+          aria-pressed={visible} onClick={() => setVisible(!visible)}>
+          {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+        </button>
+      )}
+      {hint && <small className="muted" id={id + '-hint'}>{hint}</small>}
+      {message && <span className="field-error" id={id + '-error'}>{message}</span>}
+    </div>
+  );
+}
+
 function Problem({ error }) {
   if (!error?.form) return null;
   return (
-    <p className="field-error" role="alert" data-testid="login-error" id="login-error" tabIndex={-1}>
-      {error.form}
-      {error.correlationId && <> (<code>{error.correlationId}</code>)</>}
+    <p className="login-alert" role="alert" data-testid="login-error" id="login-error" tabIndex={-1}>
+      <Icon name="erp.state.exception" size={20} />
+      <span>
+        {error.form}
+        {error.correlationId && <> (<code>{error.correlationId}</code>)</>}
+      </span>
     </p>
   );
 }
@@ -50,6 +105,7 @@ export default function LoginPage({ notice = '' }) {
   const qc = useQueryClient();
   const [lang, setLang] = useState(loadLang);
   const t = STRINGS[lang];
+  const copy = LOGIN_COPY[lang];
   const remembered = rememberedDevice();
   const [step, setStep] = useState(remembered.token ? 'pin' : 'credentials');
   const [username, setUsername] = useState(remembered.user ?? '');
@@ -205,60 +261,88 @@ export default function LoginPage({ notice = '' }) {
   const backBtn = (to = 'credentials') => <button type="button" className="btn" onClick={() => { setStep(to); setError(null); setInfo(''); }}>{t.back}</button>;
 
   return (
-    <main className="login-page" id="main">
+    <main className="login-page" id="main" lang={lang}>
+      <div className="login-brand">
+        <div>
+          <div className="login-identity">
+            <span className="login-logo"><Icon name="erp.group.site" size={24} /></span>
+            <strong>{copy.brand}<span> {t.subtitle}</span></strong>
+          </div>
+          <p>{copy.tagline}</p>
+          <ul>
+            <li><Icon name="erp.group.projects" size={20} />{copy.projects}</li>
+            <li><Icon name="erp.group.finance" size={20} />{copy.finance}</li>
+            <li><Icon name="erp.group.qhse" size={20} />{copy.safety}</li>
+          </ul>
+        </div>
+      </div>
       <section className="login-card" aria-labelledby="login-title">
         <div className="login-lang" role="group" aria-label={t.language}>
           <button type="button" className={`link${lang === 'en' ? ' is-on' : ''}`} aria-pressed={lang === 'en'} onClick={() => chooseLang('en')} lang="en">{LANGUAGE_NAMES.en}</button>
           <button type="button" className={`link${lang === 'hi' ? ' is-on' : ''}`} aria-pressed={lang === 'hi'} onClick={() => chooseLang('hi')} lang="hi">{LANGUAGE_NAMES.hi}</button>
         </div>
-        <p className="muted">{t.subtitle}</p>
+        <Problem error={error} />
         {notice && <p role="status" className="notice">{notice === 'signed-out' ? t.signedOut : notice === 'you-signed-out' ? t.youSignedOut : notice}</p>}
         {info && <p role="status" className="notice" data-testid="login-info">{info}</p>}
 
         {step === 'credentials' && (
-          <form onSubmit={signIn} aria-labelledby="login-title" className="form-grid" noValidate>
-            <PageHeader id="login-title" title={t.title} />
-            <label className="field"><span>{t.username}</span><input name="username" autoComplete="username" defaultValue={username} required autoFocus {...marked('username')} /></label>
-            <label className="field"><span>{t.password}</span><input name="password" type="password" autoComplete="current-password" required {...marked('password')} /></label>
-            {captcha && <label className="field"><span>{captcha.question} ({t.captcha})</span><input name="captcha" inputMode="numeric" required {...marked('captcha')} /></label>}
-            <label className="check"><input name="remember" type="checkbox" /> {t.remember}</label>
-            <Problem error={error} />
+          <form onSubmit={signIn} aria-labelledby="login-title" className="login-form" noValidate>
+            <PageHeader id="login-title" title={t.title} subtitle={copy.subtitle} />
+            <LoginField label={t.username} error={error} copy={copy} icon="user">
+              <input name="username" autoComplete="username" defaultValue={username} required autoFocus {...marked('username')} />
+            </LoginField>
+            <LoginField label={t.password} error={error} copy={copy} icon="erp.action.lock">
+              <input name="password" type="password" autoComplete="current-password" required {...marked('password')} />
+            </LoginField>
+            {captcha && <LoginField label={<>{captcha.question} ({t.captcha})</>} error={error} copy={copy}>
+              <input name="captcha" inputMode="numeric" required {...marked('captcha')} />
+            </LoginField>}
+            <div className="login-options">
+              <label className="check"><input name="remember" type="checkbox" /> {t.remember}</label>
+              <button type="button" className="link" onClick={() => { setStep('forgot'); setError(null); setInfo(''); }}>{t.forgot}</button>
+            </div>
             <div className="actions">{submit(t.signIn, t.signingIn)}</div>
-            <p><button type="button" className="link" onClick={() => { setStep('forgot'); setError(null); setInfo(''); }}>{t.forgot}</button></p>
           </form>
         )}
 
         {step === 'mfa' && challenge && (
-          <form onSubmit={verify} aria-labelledby="login-title" className="form-grid" noValidate>
+          <form onSubmit={verify} aria-labelledby="login-title" className="login-form" noValidate>
             <PageHeader id="login-title" title={t.mfaTitle} subtitle={method === 'backup' ? t.backupCode : t.mfaHelp} />
-            <label className="field"><span>{method === 'backup' ? t.backupCode : t.code}</span><input name="code" inputMode={method === 'backup' ? 'text' : 'numeric'} autoComplete="one-time-code" required autoFocus {...marked('code')} /></label>
-            <label className="check"><input name="remember" type="checkbox" /> {t.remember}</label>
-            <Problem error={error} />
-            <div className="actions">{backBtn()}{submit(t.verify)}</div>
-            <p>
+            <LoginField label={method === 'backup' ? t.backupCode : t.code} error={error} copy={copy}>
+              <input name="code" inputMode={method === 'backup' ? 'text' : 'numeric'} autoComplete="one-time-code" required autoFocus {...marked('code')} />
+            </LoginField>
+            <div className="login-methods">
               {challenge.factors.some((f) => f.type === 'backup') && method !== 'backup' && <button type="button" className="link" onClick={() => setMethod('backup')}>{t.useBackup}</button>}
               {method !== 'totp' && challenge.factors.some((f) => f.type === 'totp') && <button type="button" className="link" onClick={() => setMethod('totp')}>{t.useApp}</button>}
               {['sms', 'whatsapp'].filter((m) => challenge.factors.some((f) => f.type === m)).map((m) => (
                 <button type="button" className="link" key={m} onClick={() => { setMethod(m); void sendCode(); }}>{t.sendCode} ({m === 'sms' ? tt('login.sms') : tt('login.whatsapp')})</button>
               ))}
-            </p>
-          </form>
-        )}
-
-        {step === 'enrol' && enrol && (
-          <form onSubmit={confirmEnrol} aria-labelledby="login-title" className="form-grid" noValidate>
-            <PageHeader id="login-title" title={t.enrolTitle} subtitle={t.enrolHelp} />
-            <img src={enrol.qr} alt={tt('login.qrCodeForThe')} width="200" height="200" className="qr" />
-            <p>{t.manualKey}: <code data-testid="totp-secret">{enrol.secret}</code></p>
-            <label className="field"><span>{t.code}</span><input name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus {...marked('code')} /></label>
+            </div>
             <label className="check"><input name="remember" type="checkbox" /> {t.remember}</label>
-            <Problem error={error} />
             <div className="actions">{backBtn()}{submit(t.verify)}</div>
           </form>
         )}
 
+        {step === 'enrol' && enrol && (
+          <form onSubmit={confirmEnrol} aria-labelledby="login-title" className="login-form" noValidate>
+            <PageHeader id="login-title" title={t.enrolTitle} />
+            <div className="login-steps">
+              <p>{copy.scan}</p>
+              <img src={enrol.qr} alt={tt('login.qrCodeForThe')} width="200" height="200" className="qr" />
+              <p>{t.manualKey}: <code data-testid="totp-secret">{enrol.secret}</code></p>
+              <p>{copy.enter}</p>
+              <LoginField label={t.code} error={error} copy={copy}>
+                <input name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus {...marked('code')} />
+              </LoginField>
+              <label className="check"><input name="remember" type="checkbox" /> {t.remember}</label>
+              <p>{copy.confirm}</p>
+              <div className="actions">{backBtn()}{submit(t.verify)}</div>
+            </div>
+          </form>
+        )}
+
         {step === 'backup' && done && (
-          <div className="form-grid" aria-labelledby="login-title">
+          <div className="login-form" aria-labelledby="login-title">
             <PageHeader id="login-title" title={t.backupTitle} subtitle={t.backupHelp} />
             <ul className="plain codes" data-testid="backup-codes">{done.backupCodes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
             <div className="actions"><button type="button" className="btn btn-primary" onClick={() => start(done)}>{t.savedCodes}</button></div>
@@ -266,38 +350,44 @@ export default function LoginPage({ notice = '' }) {
         )}
 
         {step === 'password' && challenge && (
-          <form onSubmit={newPassword} aria-labelledby="login-title" className="form-grid" noValidate>
+          <form onSubmit={newPassword} aria-labelledby="login-title" className="login-form" noValidate>
             <PageHeader id="login-title" title={t.passwordTitle} />
-            <label className="field"><span>{t.newPassword}</span><input name="newPassword" type="password" autoComplete="new-password" required minLength={10} autoFocus {...marked('newPassword')} /></label>
-            <Problem error={error} />
+            <LoginField label={t.newPassword} error={error} copy={copy} icon="erp.action.lock">
+              <input name="newPassword" type="password" autoComplete="new-password" required minLength={10} autoFocus {...marked('newPassword')} />
+            </LoginField>
             <div className="actions">{backBtn()}{submit(t.setPassword)}</div>
           </form>
         )}
 
         {step === 'forgot' && (
-          <form onSubmit={forgot} aria-labelledby="login-title" className="form-grid" noValidate>
+          <form onSubmit={forgot} aria-labelledby="login-title" className="login-form" noValidate>
             <PageHeader id="login-title" title={t.resetTitle} />
-            <label className="field"><span>{t.username}</span><input name="identifier" required autoFocus {...marked('identifier')} /></label>
-            <Problem error={error} />
+            <LoginField label={t.username} error={error} copy={copy} icon="user">
+              <input name="identifier" required autoFocus {...marked('identifier')} />
+            </LoginField>
             <div className="actions">{backBtn()}{submit(t.sendReset)}</div>
           </form>
         )}
 
         {step === 'reset' && (
-          <form onSubmit={reset} aria-labelledby="login-title" className="form-grid" noValidate>
+          <form onSubmit={reset} aria-labelledby="login-title" className="login-form" noValidate>
             <PageHeader id="login-title" title={t.resetTitle} />
-            <label className="field"><span>{t.resetCode}</span><input name="code" autoComplete="one-time-code" required autoFocus {...marked('code')} /></label>
-            <label className="field"><span>{t.newPassword}</span><input name="newPassword" type="password" autoComplete="new-password" required minLength={10} {...marked('newPassword')} /></label>
-            <Problem error={error} />
+            <LoginField label={t.resetCode} error={error} copy={copy}>
+              <input name="code" autoComplete="one-time-code" required autoFocus {...marked('code')} />
+            </LoginField>
+            <LoginField label={t.newPassword} error={error} copy={copy} icon="erp.action.lock">
+              <input name="newPassword" type="password" autoComplete="new-password" required minLength={10} {...marked('newPassword')} />
+            </LoginField>
             <div className="actions">{backBtn()}{submit(t.reset)}</div>
           </form>
         )}
 
         {step === 'pin' && (
-          <form onSubmit={unlock} aria-labelledby="login-title" className="form-grid" noValidate>
+          <form onSubmit={unlock} aria-labelledby="login-title" className="login-form" noValidate>
             <PageHeader id="login-title" title={t.pinTitle} subtitle={remembered.user} />
-            <label className="field"><span>{t.pin}</span><input name="pin" type="password" inputMode="numeric" pattern="\d{4,8}" autoComplete="off" required autoFocus {...marked('pin')} /></label>
-            <Problem error={error} />
+            <LoginField label={t.pin} error={error} copy={copy}>
+              <input name="pin" type="password" inputMode="numeric" pattern="\d{4,8}" autoComplete="off" required autoFocus {...marked('pin')} />
+            </LoginField>
             <div className="actions">{submit(t.unlock)}</div>
             <p><button type="button" className="link" onClick={() => { setStep('credentials'); setError(null); }}>{t.usePassword}</button></p>
           </form>

@@ -51,3 +51,12 @@ POLISH (premium feel, all light; CSS only unless stated):
 - Dates through the existing date formatter; amounts right-aligned with tabular figures.
 - Accessibility AA: text contrast 4.5:1, meaningful icons and borders 3:1.
 ACCEPTANCE (every prompt checks these before it commits): no hex colours outside design-tokens.json; only the widths 600, 1200 and 1600; no sideways scroll at 360 px; no box in a row changes height between English, Hindi and Telugu; no text spills out of its box; touch targets at least 44 px; all checks and e2e specs pass; speed not worse than the baseline in NOTES-ui.md.
+
+LOGIN
+- At 1200 px and wider use a 45% brand-tint panel and a 55% page-colour area with a centred 420 px card. The panel has the logo tile, CLS Construction ERP at 28/700 in header ink, a muted line and three tinted icons for projects and sites, finance and billing, safety and HR.
+- From 600 to 1199 px centre the logo and name above a 440 px card. Below 600 px use a short brand name and a borderless full-width form with 20 px gutters. Keep content scrollable on short screens.
+- Use the theme surface, 1 px border, 16 px corners and 32 px padding (24 on tablet). Place the available languages in a segmented pill at top right. Use one 24/700 title and muted guidance. Use theme tokens in light, dark and high contrast.
+- Place 14/600 labels above 48 px fields with 10 px corners and a 2 px brand focus ring. Show user and lock icons and a 44 px password visibility toggle. Place remember-device and recovery together, then the full-width 48 px primary action. Show the CAPTCHA question with its field.
+- Focus the error alert above the form, with an alert icon and soft error colours. Associate inline errors with inputs. Use info colours for signed-out and informational notices.
+- Centre and space the MFA code and 4–8 digit PIN. Use numeric keyboards for digits. Place available alternative methods in soft chips below the code and Back beside Verify. Number the three setup steps and frame the 200 px QR code. Show backup codes in two columns of sunken chips with tabular digits and a saved-codes confirmation.
+- Use the same card for recovery, reset and mandatory changes. Show the existing minimum length below new passwords. Preserve each step’s actions, links, submission and autofill behaviour.

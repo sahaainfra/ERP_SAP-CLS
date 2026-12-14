@@ -209,12 +209,6 @@ textarea.mono { width: 100%; max-width: 100%; box-sizing: border-box; }
 .trace code { overflow-wrap: anywhere; }
 
 /* ---- Part 02.01: sign-in and account security ---- */
-.login-page { min-height: 100vh; display: grid; place-items: center; padding: var(--erp-space-4); }
-.login-card { width: min(28rem, 100%); background: var(--erp-color-bg-surface); border: 1px solid var(--erp-color-border-subtle); border-radius: var(--erp-radius-md, 6px); padding: var(--erp-space-5); }
-.login-card h1 { margin-top: 0; }
-.login-lang { display: flex; gap: var(--erp-space-3); justify-content: flex-end; }
-.login-lang .is-on { font-weight: 700; }
-/* P758: the sign-in screen's links, choices and checkbox row are 44 px targets; P757: the shell's recovery screen when the session cannot be fetched */
 .login-page .link { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--erp-target-min); min-block-size: var(--erp-target-min); }
 .login-page label.check { min-block-size: var(--erp-target-min); }
 .login-page .btn, .shell-recover .btn { min-block-size: var(--erp-target-min); }

@@ -82,3 +82,16 @@ node --import=./tests/helpers/mid_month.mjs --test tests/leave.test.js
 ### Carry over
 
 The unmodified full-page comparisons for the ten sampled routes stop at `/tasks` at 360 px in all three themes. The reference uses SYSADM and inline filters. The current screen uses SUPADM and a Filters button with export actions. The prompt permits shell-only updates, so the original full-page references remain in place. The leave fixture still depends on the date when run without an explicit test clock.
+
+## Prompt 05 · Sign-in
+
+The production bundle measured 226.8 KB gzip. Lint, typecheck, build and the bundle budget passed. The full Node run recorded 2,352 passes, four failures and 17 service-dependent skips. The design check and sign-in markup check passed after UI fixes. The secret scan passed after removing temporary browser fixtures. The leave cancellation case at tests/leave.test.js:198 rejected leave that had already started. All ten leave tests passed with the mid_month helper.
+
+### Carry over
+
+Across desktop, tablet and mobile, 63 of 69 unchanged auth checks passed, including the forgotten-password case rerun after a serial failure. Two cases failed on each device.
+
+- e2e/account-security.spec.js:79 submits a different current password from the one generated for the fixture.
+- e2e/signin.spec.js:178 looks for users on the first page of a paginated list.
+
+Diagnostic copies passed on all three devices when they used the fixture password and searched for the users. The tracked tests and authentication logic are unchanged.
