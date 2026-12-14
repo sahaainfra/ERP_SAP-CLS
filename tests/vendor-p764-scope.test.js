@@ -69,7 +69,8 @@ test('P764–P766 a request that could not be made is told apart from an answer,
 
 test('P766 the portal keeps its entry, its invitation handling and one idempotency key per distinct request', () => {
   assert.match(main, /const invitationToken = new URLSearchParams\(window\.location\.hash\.slice\(1\)\)\.get\('invite'\);/);
-  assert.match(main, /if \(invitationToken\) window\.history\.replaceState\(null, '', window\.location\.pathname\);/);
+  // the token still leaves the address bar; P767 resets an address under /portal/ to the alias at the same time
+  assert.match(main, /if \(invitationToken \|\| strayed\) window\.history\.replaceState\(null, '', home\);/);
   assert.match(portal, /if \(request\.current\?\.contents !== contents\) request\.current = \{ contents, key: crypto\.randomUUID\(\) \};/);
   assert.match(portal, /'Idempotency-Key': request\.current\.key/);
   assert.match(portal, /api\.post\('\/portal\/invitation', \{ token: invitationToken \}\)/);

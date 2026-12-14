@@ -183,6 +183,8 @@ const hi = {
   "Enter your portal account reference.": "अपना पोर्टल खाता संदर्भ दर्ज करें।",
   "Enter your password.": "अपना पासवर्ड दर्ज करें।",
   "Enter the 6-digit code from your authenticator app.": "अपने प्रमाणीकरण ऐप से 6 अंकों का कोड दर्ज करें।",
+  // P767: an address under /portal/ that is not the portal's
+  "The address you opened is not a page of the portal. Sign in to continue.": "आपने जो पता खोला वह पोर्टल का पेज नहीं है। जारी रखने के लिए साइन इन करें।",
 };
 
 const te = {
@@ -370,6 +372,8 @@ const te = {
   "Enter your portal account reference.": "మీ పోర్టల్ ఖాతా సూచికను నమోదు చేయండి.",
   "Enter your password.": "మీ పాస్‌వర్డ్‌ను నమోదు చేయండి.",
   "Enter the 6-digit code from your authenticator app.": "మీ ధృవీకరణ యాప్ నుండి 6 అంకెల కోడ్‌ను నమోదు చేయండి.",
+  // P767: an address under /portal/ that is not the portal's
+  "The address you opened is not a page of the portal. Sign in to continue.": "మీరు తెరిచిన చిరునామా పోర్టల్ పేజీ కాదు. కొనసాగించడానికి ప్రవేశించండి.",
 };
 
 export function portalLabel(language, label) {

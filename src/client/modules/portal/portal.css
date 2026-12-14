@@ -107,3 +107,11 @@
 .portal-recover p {
   margin: 0;
 }
+
+/* P767: said once on the sign-in card when the address opened under /portal/ was not the portal's own */
+.portal-note {
+  margin-block: var(--erp-space-3);
+  padding: var(--erp-space-3);
+  border-inline-start: var(--erp-space-1) solid currentColor;
+  overflow-wrap: anywhere;
+}

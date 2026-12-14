@@ -31,7 +31,7 @@ function ErrorNotice({ error, focus }) {
   return <p ref={box} tabIndex={-1} role="alert" className="portal-alert" data-testid="portal-error">{error.message}{error.correlationId && <>{' '}{t('portal.reference', { correlationId: error.correlationId ?? '' })}</>}</p>;
 }
 
-export default function Portal({ invitationToken }) {
+export default function Portal({ invitationToken, strayed: openedElsewhere = false }) {
   const tt = useT('portal');
   const [invitation, setInvitation] = useState(null);
   const [account, setAccount] = useState('');
@@ -43,6 +43,7 @@ export default function Portal({ invitationToken }) {
   const [completed, setCompleted] = useState(false);
   const [leftInvitation, setLeftInvitation] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [strayed, setStrayed] = useState(openedElsewhere); // P767: opened at an address under /portal/ that is not the portal's
   const [register, setRegister] = useState(false);
   const [section, setSection] = useState('home');
   const [documents, setDocuments] = useState([]);
@@ -296,6 +297,7 @@ export default function Portal({ invitationToken }) {
         <Card title={t('Sign in')}>
           {completed && <p ref={answer} tabIndex={-1} role="status">{tt('portal.accountActivatedSaveYour')}</p>}
           {ended && <p role="status" className="portal-alert" data-testid="portal-ended">{t('Your session has ended. Sign in again to continue.')}</p>}
+          {strayed && !ended && !completed && <p role="status" className="portal-note" data-testid="portal-strayed">{t('The address you opened is not a page of the portal. Sign in to continue.')}</p>}
           <ErrorNotice error={error} focus />
           <form className="portal-form" noValidate onSubmit={(event) => submit(event, async (fields) => {
             const result = await api.post('/portal/session', fields);
@@ -303,6 +305,7 @@ export default function Portal({ invitationToken }) {
             setSession(result.data.token);
             setProfile(details.data);
             setEnded(false);
+            setStrayed(false);
             setProblems({});
             focusNext.current = 'heading';
           }, {
@@ -315,7 +318,7 @@ export default function Portal({ invitationToken }) {
             <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={problems.code} />
             <button className="btn btn-primary" {...busy('signin')}>{pending === 'signin' ? t('Signing in…') : t('Sign in')}</button>
           </form>
-          <button className="btn" type="button" onClick={() => { setRegister(true); setError(null); focusNext.current = 'heading'; }}>{t('Register as a vendor')}</button>
+          <button className="btn" type="button" onClick={() => { setRegister(true); setStrayed(false); setError(null); focusNext.current = 'heading'; }}>{t('Register as a vendor')}</button>
         </Card>
       )}
     </main>

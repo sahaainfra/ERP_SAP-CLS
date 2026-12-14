@@ -1,0 +1,106 @@
+{
+ "m-alias": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "m-documents": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "POST /iam/auth/resume"
+  ],
+  "landed": "/portal/documents",
+  "url": "/portal/documents",
+  "title": "Sign in - ERP",
+  "heading": "Sign in",
+  "headings": [
+   "h1 Sign in"
+  ],
+  "text": "English हिन्दी Construction ERP Sign in Username, email or mobile Password Remember this device for 30 days Sign in Forgot password?",
+  "portal": 0,
+  "controls": [
+   "button:English",
+   "button:हिन्दी",
+   "input:username",
+   "input:password",
+   "input:remember",
+   "button:Sign in",
+   "button:Forgot password?"
+  ],
+  "small": [
+   "input:remember 13x13"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 2,
+  "focused": "input username",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "m-double": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "POST /iam/auth/resume"
+  ],
+  "landed": "/portal//",
+  "url": "/portal//",
+  "title": "Sign in - ERP",
+  "heading": "Sign in",
+  "headings": [
+   "h1 Sign in"
+  ],
+  "text": "English हिन्दी Construction ERP Sign in Username, email or mobile Password Remember this device for 30 days Sign in Forgot password?",
+  "portal": 0,
+  "controls": [
+   "button:English",
+   "button:हिन्दी",
+   "input:username",
+   "input:password",
+   "input:remember",
+   "button:Sign in",
+   "button:Forgot password?"
+  ],
+  "small": [
+   "input:remember 13x13"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 2,
+  "focused": "input username",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ }
+}

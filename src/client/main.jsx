@@ -61,13 +61,19 @@ import App from './App.jsx';
 window.__erpBooted = true; // every script of the shell arrived: public/boot-guard.js leaves the page alone (part 166.4)
 window.__erpOpenedAt = window.location.pathname;
 installTableLabels(); // a table cell without data-label takes its column's name, so phone cards name every value
-if (['/portal', '/portal/'].includes(window.location.pathname)) {
+if (/^\/portal(\/|$)/.test(window.location.pathname)) {
+  // `/portal` and its alias `/portal/` are the partner portal. P767: no page of the application lives under `/portal/` either, so any other address there
+  // (an old bookmark, a typed `/portal/documents`, `/portal//`) opens the portal at `/portal/`, with its invitation if it carries one, instead of falling
+  // through to the internal application. The invitation token leaves the address bar as before.
+  const opened = window.location.pathname;
+  const home = opened === '/portal' ? opened : '/portal/';
   const invitationToken = new URLSearchParams(window.location.hash.slice(1)).get('invite');
-  if (invitationToken) window.history.replaceState(null, '', window.location.pathname);
+  const strayed = opened !== home;
+  if (invitationToken || strayed) window.history.replaceState(null, '', home);
   const root = createRoot(document.getElementById('root'));
   void import('./modules/portal/Portal.jsx').then(({ default: Portal }) => {
     window.__erpBooted = true;
-    root.render(<StrictMode><Portal invitationToken={invitationToken} /></StrictMode>);
+    root.render(<StrictMode><Portal invitationToken={invitationToken} strayed={strayed && !invitationToken} /></StrictMode>);
   }).catch(() => {
     root.render(<main role="alert">{translate('shell', 'main.thePartnerPortalCould')}</main>);
   });
