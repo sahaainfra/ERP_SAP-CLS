@@ -1,0 +1,688 @@
+{
+ "verify-fresh": {
+  "errors": [],
+  "requests": [],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check",
+  "controls": [
+   "input:",
+   "button:Check (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-empty": {
+  "errors": [],
+  "requests": [],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check",
+  "controls": [
+   "input:",
+   "button:Check (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-short": {
+  "errors": [],
+  "requests": [],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check A code is 8 to 24 letters and digits, printed under the QR code.",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [
+   "A code is 8 to 24 letters and digits, printed under the QR code."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-typed": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0041 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:37 e2e-pm Electronic approval 14-Dec-2026 08:37 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-typed-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check",
+  "controls": [
+   "input:",
+   "button:Check (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-unknown": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Not found"
+  ],
+  "status": "UNKNOWN",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Not found No document of this system carries this code.",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-busy": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0043 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:38 e2e-pm Electronic approval 14-Dec-2026 08:38 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Failed to fetch",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "verify-server-error": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check The service is unavailable. (reference 00000000-0000-4000-8000-000000000503)",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [
+   "The service is unavailable. (reference 00000000-0000-4000-8000-000000000503)"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": "input@verify-code",
+  "overflow": 0,
+  "axe": []
+ },
+ "code-valid": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0046 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:38 e2e-pm Electronic approval 14-Dec-2026 08:38 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>",
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0047 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:38 e2e-pm Electronic approval 14-Dec-2026 08:38 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-lowercase": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0048 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:38 e2e-pm Electronic approval 14-Dec-2026 08:38 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-unsigned": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0049 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:38 Nobody has signed this document yet. Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-superseded": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Superseded",
+   "h3 Compare the file you hold"
+  ],
+  "status": "SUPERSEDED",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Superseded Superseded on 14-Dec-2026. A newer version of this document exists. Document Purchase order Number PO/2026-27/0050 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:38 e2e-pm Electronic approval 14-Dec-2026 08:38 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-cancelled": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Cancelled",
+   "h3 Compare the file you hold"
+  ],
+  "status": "CANCELLED",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Cancelled Cancelled on 14-Dec-2026. Document Purchase order Number PO/2026-27/0051 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:39 e2e-pm Electronic approval 14-Dec-2026 08:39 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-tampered": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Do not rely on this",
+   "h3 Compare the file you hold"
+  ],
+  "status": "INVALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Do not rely on this The stored file no longer matches its record. Do not rely on this document. Document Purchase order Number PO/2026-27/0052 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:39 e2e-pm Electronic approval 14-Dec-2026 08:39 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-unknown": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Not found"
+  ],
+  "status": "UNKNOWN",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Not found No document of this system carries this code.",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-malformed": {
+  "errors": [],
+  "requests": [],
+  "url": "/verify/xx",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check A code is 8 to 24 letters and digits, printed under the QR code.",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [
+   "A code is 8 to 24 letters and digits, printed under the QR code."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-flag-off": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check No document of this system carries this code. (reference b23d1abb-6de6-42d0-9e66-7f66f190878f)",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [
+   "No document of this system carries this code. (reference b23d1abb-6de6-42d0-9e66-7f66f190878f)"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document"
+  ],
+  "status": null,
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Failed to fetch",
+  "controls": [
+   "input:",
+   "button:Check"
+  ],
+  "small": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "code-back": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>",
+   "GET /verify/<code>",
+   "GET /verify/<code>"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0054 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:40 e2e-pm Electronic approval 14-Dec-2026 08:40 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF)",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "file-match": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>",
+   "POST /verify/<code>/file"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0056 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:40 e2e-pm Electronic approval 14-Dec-2026 08:40 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF) The file is exactly the original issued by VFMY7A",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [
+   "The file is exactly the original issued by VFMY7AA Infra Pvt Ltd. Fingerprint b687b2f5fd8906db."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "file-mismatch": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>",
+   "POST /verify/<code>/file"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0057 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:40 e2e-pm Electronic approval 14-Dec-2026 08:40 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF) The file is NOT the document that was issued: at ",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [
+   "The file is NOT the document that was issued: at least one byte differs. Fingerprint d11c1316f3c9a455."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "file-busy": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>",
+   "POST /verify/<code>/file"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0058 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:40 e2e-pm Electronic approval 14-Dec-2026 08:40 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF) Comparing…",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [],
+  "statusText": [
+   "Comparing…"
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "file-offline": {
+  "errors": [],
+  "requests": [
+   "GET /verify/<code>",
+   "POST /verify/<code>/file"
+  ],
+  "url": "/verify/<code>",
+  "title": "Verify a document - ERP",
+  "heading": "Verify a document",
+  "headings": [
+   "h1 Verify a document",
+   "h2 Genuine and current",
+   "h3 Compare the file you hold"
+  ],
+  "status": "VALID",
+  "text": "Verify a document दस्तावेज़ की जाँच करें Scan the QR code on the document, or type the code printed under it. Nothing here needs a sign-in. Code on the document Check Genuine and current This is a genuine, current document. Document Purchase order Number PO/2026-27/0059 Version 1 Issued by VFMY7AA Infra Pvt Ltd Issued on 14-Dec-2026 08:40 e2e-pm Electronic approval 14-Dec-2026 08:40 Signed Compare the file you hold Choose the PDF you received. It is compared with the fingerprint of the document that was issued; it is not stored. Your file (PDF) Failed to fetch",
+  "controls": [
+   "input:",
+   "button:Check",
+   "input:file"
+  ],
+  "small": [],
+  "alerts": [
+   "Failed to fetch"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ }
+}

@@ -1018,6 +1018,15 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 .verify-facts dt { color: var(--erp-color-text-secondary); }
 .verify-facts dd { margin: 0; overflow-wrap: anywhere; }
 .verify-file { margin-top: var(--erp-space-4); border-top: 1px solid var(--erp-color-border-subtle); padding-top: var(--erp-space-3); }
+/* P762–P763: the public check keeps 44px targets at every size; a check that could not be made sits in a warning box with Try again under it;
+   a wrong code reads in the error colour (.error has no rule of its own), and the file's answer sits in a box of its tone. */
+.verify-page .btn { justify-content: center; min-block-size: var(--erp-target-min); }
+.verify-down { display: grid; gap: var(--erp-space-2); justify-items: start; }
+.verify-down p { margin: 0; }
+.verify-page .error { color: var(--erp-color-status-error-fg); }
+.verify-page [data-match] { margin: var(--erp-space-3) 0 0; padding: var(--erp-space-2) var(--erp-space-3); border: 1px solid; border-radius: var(--erp-radius-md); }
+.verify-page [data-match='true'] { border-color: var(--erp-color-status-success-solid); background: var(--erp-color-status-success-bg); }
+.verify-page [data-match='false'] { border-color: var(--erp-color-status-error-solid); background: var(--erp-color-status-error-bg); }
 .sig-preview { display: block; max-width: 220px; max-height: 80px; border: 1px solid var(--erp-color-border-subtle); background: var(--erp-color-bg-surface); }
 
 /* Part 04.14: comments, mentions, activity timeline and trace */

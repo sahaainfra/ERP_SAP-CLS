@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { formatDateTime } from '../../platform/format.js';
 import { verifyCode, verifyFile } from '../../platform/signatures/api.js';
@@ -7,44 +7,90 @@ import { useT } from '../../platform/i18n/index.js';
 
 // The public verification page (part 04.12, section 7.1): outside the application shell and before anybody is signed in. The QR code of a document leads here (/verify/<code>). It shows only what the company
 // chose to make public; the person can also drop the file they hold to see whether it is exactly what was issued.
-const TONE = { VALID: ['approved', 'Genuine and current'], SUPERSEDED: ['returned', 'Superseded'], CANCELLED: ['rejected', 'Cancelled'], INVALID: ['rejected', 'Do not rely on this'], UNKNOWN: ['rejected', 'Not found'] };
+// P762–P763: the labels come from the catalogue; a check that could not be made (no network, the server down or busy) offers Try again instead of the browser's own error;
+// a code typed here moves the address to /verify/<code>, so a refresh or a shared link shows the same result; the outcome of each action gets the focus.
+const TONE = { VALID: ['approved', 'verify.genuine'], SUPERSEDED: ['returned', 'verify.superseded'], CANCELLED: ['rejected', 'verify.cancelled'], INVALID: ['rejected', 'verify.doNotRely'], UNKNOWN: ['rejected', 'verify.notFound'] };
+const SHAPE = /^[A-Z0-9]{8,24}$/;
 const codeFromPath = () => decodeURIComponent((window.location.pathname.split('/')[2] ?? '').trim());
+/** The check could not be made at all: no answer, or the server is down or busy. Anything else is the server's answer about the code. */
+const passing = (err) => !err?.status || err.status === 429 || err.status >= 500;
 
 export default function VerifyPage() {
   const t = useT('eng');
   const [code, setCode] = useState(codeFromPath());
-  const [state, setState] = useState({ busy: false, result: null, error: null });
-  const [fileState, setFileState] = useState({ busy: false, result: null, error: null });
-  useEffect(() => { document.title = 'Verify a document - ERP'; }, []);
-  const run = async (c) => {
+  // checked: the code the result belongs to (a code typed afterwards does not change what the file is compared with)
+  const [state, setState] = useState({ busy: false, result: null, error: null, down: false, checked: null, codeError: null });
+  const [fileState, setFileState] = useState({ busy: false, result: null, error: null, down: false });
+  const outcome = useRef(null);
+  const fileOutcome = useRef(null);
+  const input = useRef(null);
+  const lastFile = useRef(null);
+  const focusNext = useRef(null);
+  const r = state.result;
+  const tone = r ? TONE[r.status] ?? TONE.UNKNOWN : null;
+  const what = tone ? t(tone[1]) : state.down ? t('verify.titleUnreachable') : state.codeError ? t('verify.titleCode') : null;
+  useEffect(() => { document.title = what ? t('verify.titleWith', { what }) : t('verify.title'); }, [what, t]);
+  useEffect(() => {
+    const target = { outcome, fileOutcome, input }[focusNext.current];
+    if (target?.current) { target.current.focus(); focusNext.current = null; }
+  });
+  const run = async (c, { focus = false } = {}) => {
+    if (state.busy) return;
     const value = c.trim().toUpperCase();
-    setFileState({ busy: false, result: null, error: null });
-    if (!/^[A-Z0-9]{8,24}$/.test(value)) { setState({ busy: false, result: null, error: { message: 'A code is 8 to 24 letters and digits, printed under the QR code.' } }); return; }
-    setState({ busy: true, result: null, error: null });
-    try { setState({ busy: false, result: await verifyCode(value), error: null }); } catch (e) { setState({ busy: false, result: null, error: e }); }
+    setFileState({ busy: false, result: null, error: null, down: false });
+    if (!value || !SHAPE.test(value)) {
+      setState({ busy: false, result: null, error: null, down: false, checked: null, codeError: value ? 'verify.codeShape' : 'verify.codeNeeded' });
+      if (focus) focusNext.current = 'input';
+      return;
+    }
+    setState({ busy: true, result: null, error: null, down: false, checked: null, codeError: null });
+    let next;
+    try {
+      next = { result: await verifyCode(value), error: null, down: false };
+      // the address follows the code, so a refresh or a copied link shows the same result (no new history entry: Back leaves the page as before)
+      if (window.location.pathname !== `/verify/${value}`) window.history.replaceState(window.history.state, '', `/verify/${value}`);
+    } catch (e) {
+      // a code this system does not answer for (or whose company keeps the check off) reads exactly like a code nobody issued
+      if (e.status === 404) next = { result: { found: false, status: 'UNKNOWN', message: e.message }, error: null, down: false };
+      else next = { result: null, error: passing(e) ? null : e, down: passing(e) };
+    }
+    setState({ busy: false, checked: value, codeError: null, ...next });
+    if (focus) focusNext.current = 'outcome';
   };
   useEffect(() => { if (codeFromPath()) run(codeFromPath()); }, []);
   const compare = async (file) => {
-    if (!file) return;
-    setFileState({ busy: true, result: null, error: null });
-    try { setFileState({ busy: false, result: (await verifyFile(code.trim().toUpperCase(), file)).file, error: null }); } catch (e) { setFileState({ busy: false, result: null, error: e }); }
+    if (!file || fileState.busy || !state.checked) return;
+    lastFile.current = file;
+    setFileState({ busy: true, result: null, error: null, down: false });
+    let next;
+    try { next = { result: (await verifyFile(state.checked, file)).file, error: null, down: false }; } catch (e) { next = { result: null, error: passing(e) ? null : e, down: passing(e) }; }
+    setFileState({ busy: false, ...next });
+    focusNext.current = 'fileOutcome';
   };
-  const r = state.result;
-  const tone = r ? TONE[r.status] ?? TONE.UNKNOWN : null;
+  const reference = (e) => (e?.correlationId ? ` ${t('verify.reference', { id: e.correlationId })}` : '');
+  const codeError = state.codeError ? t(state.codeError) : null;
   return (
     <main id="main" className="verify-page" data-testid="verify-page">
       <PageHeader title={t('verify.verifyADocument')} />
       <p lang="hi" className="muted">{t('verify.दसतवज')}</p>
       <p className="muted">{t('verify.scanTheQrCode')}</p>
-      <form className="srch-form" onSubmit={(e) => { e.preventDefault(); run(code); }} aria-label={t('verify.checkACode')}>
-        <label className="field"><span>{t('verify.codeOnTheDocument')}</span><input value={code} maxLength={24} autoComplete="off" spellCheck="false" onChange={(e) => setCode(e.target.value.toUpperCase())} data-testid="verify-code" /></label>
-        <button type="submit" className="btn btn-primary" disabled={state.busy || !code.trim()} data-testid="verify-go">{t('verify.check')}</button>
+      <form className="srch-form" noValidate onSubmit={(e) => { e.preventDefault(); run(code, { focus: true }); }} aria-label={t('verify.checkACode')}>
+        <label className="field"><span>{t('verify.codeOnTheDocument')}</span>
+          <input ref={input} value={code} maxLength={24} autoComplete="off" autoCapitalize="characters" spellCheck="false" onChange={(e) => setCode(e.target.value.toUpperCase())}
+            aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'verify-code-error' : undefined} data-testid="verify-code" /></label>
+        <button type="submit" className="btn btn-primary" aria-disabled={state.busy ? 'true' : undefined} aria-busy={state.busy ? 'true' : undefined} data-testid="verify-go">{state.busy ? t('verify.checking') : t('verify.check')}</button>
       </form>
+      {codeError && <p id="verify-code-error" role="alert" className="error" data-testid="verify-error">{codeError}</p>}
       {state.busy && <p role="status" aria-busy="true">{t('verify.checking')}</p>}
-      {state.error && <p role="alert" className="error" data-testid="verify-error">{state.error.message}{state.error.correlationId ? ` (reference ${state.error.correlationId})` : ''}</p>}
+      {state.error && <p ref={outcome} tabIndex={-1} role="alert" className="error" data-testid="verify-error">{state.error.message}{reference(state.error)}</p>}
+      {state.down && (
+        <div ref={outcome} tabIndex={-1} className="notice is-warning verify-down" role="alert" data-testid="verify-unreachable">
+          <p>{t('verify.unreachable')}</p>
+          <button type="button" className="btn" onClick={() => run(code || state.checked || '', { focus: true })} data-testid="verify-retry">{t('verify.tryAgain')}</button>
+        </div>)}
       {r && (
         <section className="card" aria-labelledby="vr-title" data-testid="verify-result" data-status={r.status}>
-          <h2 id="vr-title"><StatusBadge status={tone[0]} label={tone[1]} /></h2>
+          <h2 id="vr-title" ref={outcome} tabIndex={-1}><StatusBadge status={tone[0]} label={t(tone[1])} /></h2>
           <p data-testid="verify-message">{r.message}</p>
           {r.found && (
             <dl className="verify-facts">
@@ -57,16 +103,21 @@ export default function VerifyPage() {
               {r.amount !== undefined && <><dt>{t('verify.amount')}</dt><dd>{r.amount}</dd></>}
             </dl>)}
           {r.signers && (r.signers.length === 0 ? <p className="muted">{t('verify.nobodyHasSignedThis')}</p> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('verify.signatures')}><table className="grid" data-testid="verify-signers"><thead><tr><th>{t('verify.signedBy')}</th><th>{t('verify.how')}</th><th>{t('verify.when')}</th><th>{t('verify.status')}</th></tr></thead>
-              <tbody>{r.signers.map((s, i) => <tr key={i}><th scope="row" data-label="Signed by">{s.name}</th><td data-label="How">{s.method}</td><td data-label="When">{formatDateTime(s.at)}</td><td data-label="Status">{s.status}</td></tr>)}</tbody></table></div>))}
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('verify.signatures')}><table className="grid" data-testid="verify-signers"><thead><tr><th scope="col">{t('verify.signedBy')}</th><th scope="col">{t('verify.how')}</th><th scope="col">{t('verify.when')}</th><th scope="col">{t('verify.status')}</th></tr></thead>
+              <tbody>{r.signers.map((s, i) => <tr key={i}><th scope="row" data-label={t('verify.signedBy')}>{s.name}</th><td data-label={t('verify.how')}>{s.method}</td><td data-label={t('verify.when')}>{formatDateTime(s.at)}</td><td data-label={t('verify.status')}>{s.status}</td></tr>)}</tbody></table></div>))}
           {r.found && (
             <div className="verify-file">
               <h3>{t('verify.compareTheFileYou')}</h3>
-              <p className="muted small">{t('verify.chooseThePdfYou')}</p>
-              <label className="field"><span>{t('verify.yourFilePdf')}</span><input type="file" accept="application/pdf,.pdf" onChange={(e) => compare(e.target.files?.[0])} data-testid="verify-file" /></label>
+              <p className="muted small" id="verify-file-hint">{t('verify.chooseThePdfYou')}</p>
+              <label className="field"><span>{t('verify.yourFilePdf')}</span><input type="file" accept="application/pdf,.pdf" aria-describedby="verify-file-hint" aria-busy={fileState.busy ? 'true' : undefined} onChange={(e) => compare(e.target.files?.[0])} data-testid="verify-file" /></label>
               {fileState.busy && <p role="status" aria-busy="true">{t('verify.comparing')}</p>}
-              {fileState.error && <p role="alert" className="error">{fileState.error.message}</p>}
-              {fileState.result && <p role="status" className={fileState.result.match ? 'notice' : 'error'} data-testid="verify-file-result" data-match={String(fileState.result.match)}>{fileState.result.message} <span className="muted small">{t('verify.fingerprint', { fingerprint: fileState.result.fingerprint ?? '' })}.</span></p>}
+              {fileState.error && <p ref={fileOutcome} tabIndex={-1} role="alert" className="error" data-testid="verify-file-error">{fileState.error.message}{reference(fileState.error)}</p>}
+              {fileState.down && (
+                <div ref={fileOutcome} tabIndex={-1} className="notice is-warning verify-down" role="alert" data-testid="verify-file-unreachable">
+                  <p>{t('verify.fileUnreachable')}</p>
+                  <button type="button" className="btn" onClick={() => compare(lastFile.current)} data-testid="verify-file-retry">{t('verify.tryAgain')}</button>
+                </div>)}
+              {fileState.result && <p ref={fileOutcome} tabIndex={-1} role="status" className={fileState.result.match ? 'notice' : 'error'} data-testid="verify-file-result" data-match={String(fileState.result.match)}>{fileState.result.message} <span className="muted small">{t('verify.fingerprint', { fingerprint: fileState.result.fingerprint ?? '' })}.</span></p>}
             </div>)}
         </section>)}
     </main>
