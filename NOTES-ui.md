@@ -21,6 +21,19 @@ The suite started before tooling edits and ran concurrently with tooling work. B
 
 The runner skipped five PostgreSQL checks, eight S3 checks, one ClamAV check and three combined storage and antivirus checks. The corresponding CI services were absent. Logs are in `reports/ui-baseline/`.
 
+## Follow-up on the 17 skipped checks
+
+All 17 passed in targeted reruns on 14 December 2026 at `90662fa0a`. The counts below include previously passing tests from the same files.
+
+| Test files | Services | Passed | Failed | Skipped |
+| --- | --- | ---: | ---: | ---: |
+| `tests/db-async-*.test.js`, `tests/pg-schema.test.js` | PostgreSQL 17 Alpine with max_locks_per_transaction set to 1024 | 15 | 0 | 0 |
+| `tests/storage-contract.test.js`, `tests/files-object-storage.test.js` | MinIO with AES256 and ClamAV 1.4 | 20 | 0 | 0 |
+
+The Go module download redirected to a blocked host. The storage run used Bitnami Legacy MinIO build `ecde75f9112f8410cb6cacb4b76193f1475b587e` from May 2025, which differs from CI's February 2026 pin. The disposable services were stopped after testing. Local logs are in `reports/ui-baseline/postgres.log` and `reports/ui-baseline/storage.log`.
+
+Lint and type checking passed again. Coverage regenerated with 756 routes and the screenshot ZIP passed its integrity check.
+
 ## Existing visual failures
 
 The unfiltered run used `PW_EXE=/usr/bin/chromium npm run test:visual -- --config=playwright.local.config.js --output=reports/ui-baseline/visual-results`. All three tests in `e2e/a0-visual.spec.js` failed at `/admin/api` at 360 × 740. Light differed by 5,295 pixels, dark by 5,323 and high contrast by 6,167. The tolerance is 1%. In the light comparison the reference shows SYSADM and the current spec uses SUPADM. Both show the access-denied view with different typography and wrapping. Later comparisons in these tests remain unverified. Preserve the original snapshots for review.
