@@ -2,6 +2,7 @@
 // project team (ptl_reviews): it does not certify a bill, close a snag or sign a handover; the team acts in the owning flow and closes the return.
 import { useEffect, useRef, useState } from 'react';
 import { SupplierLanguage, useSupplierLocale } from './SupplierLocale.js';
+import { portalFailure } from './failure.js';
 import { Card } from '../../platform/design/Card.jsx';
 
 const BASE = '/portal/client';
@@ -47,11 +48,13 @@ function Certify({ bill, send, busy }) {
   </form>;
 }
 
-function ClientWorkspace({ kind, api, session, consultant }) {
+function ClientWorkspace({ kind, api, session, consultant, onSessionEnd }) {
   const { t, date, money } = useSupplierLocale();
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
+  /** P768: a session the server no longer knows returns the portal to signing in; any other failure is said here, in the portal's words where the server gave none. */
+  const fail = (err) => { if (err?.status === 401 && onSessionEnd) { onSessionEnd(); return; } setError(portalFailure(err, t)); };
   const [notice, setNotice] = useState('');
   const retry = useRef(null);
   const auth = `Bearer ${session}`;
@@ -63,7 +66,7 @@ function ClientWorkspace({ kind, api, session, consultant }) {
     api.get(`${BASE}${path}`, { signal: controller.signal, headers: { Authorization: auth } }).then((result) => {
       setData(result.data);
       setBusy(false);
-    }).catch((err) => { if (!controller.signal.aborted) { setError(err); setBusy(false); } });
+    }).catch((err) => { if (!controller.signal.aborted) { fail(err); setBusy(false); } });
     return () => controller.abort();
   }, [api, auth, path]);
 
@@ -78,7 +81,7 @@ function ClientWorkspace({ kind, api, session, consultant }) {
         retry.current = null;
         setNotice(`${t(message)} ${result.data.reference ?? ''}`.trim());
         setData(await get(path));
-      } catch (err) { setError(err); } finally { setBusy(false); }
+      } catch (err) { fail(err); } finally { setBusy(false); }
     })();
   }
 

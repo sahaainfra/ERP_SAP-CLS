@@ -5,6 +5,8 @@ import { useT } from '../../platform/i18n/index.js';
 
 /** The request could not be made at all: no answer, or the server is down or busy. Anything else is the server's answer. */
 const passing = (err) => !err?.status || err.status === 429 || err.status >= 500;
+/** P768: the server is answering, but this connection sent too many requests in the last minute: said as such, not as no connection. */
+const tooMany = (err) => err?.status === 429;
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 
 // The milestones panel (part 15.07, FR-01): the vendor tells the forecast date, the actual date and a note of each milestone of the expediting plan; the planned dates stay as the buyer approved them.
@@ -22,7 +24,7 @@ function Milestones({ tk }) {
     if (saving) return;
     setMsg(null); setErr(null); setSaving(m.id); const e = edit[m.id] ?? {};
     try { const r = await vpo.milestone(tk, m.id, { forecastDate: e.forecastDate ?? m.forecastDate ?? null, actualDate: e.actualDate ?? m.actualDate ?? null, remarks: e.remarks ?? m.remarks ?? null }); setEdit({}); await load(); setMsg({ id: m.id, text: r.message }); }
-    catch (x) { setErr({ id: m.id, text: passing(x) ? t('vendorPo.notSaved') : x.message }); } finally { setSaving(null); }
+    catch (x) { setErr({ id: m.id, text: passing(x) ? t(tooMany(x) ? 'vendorPo.tooMany' : 'vendorPo.notSaved') : x.message }); } finally { setSaving(null); }
   };
   return (
     <div className="mdm-panel" data-testid="vp-milestones"><h2>{t('vendorPo.yourProgress')}</h2><p className="muted">{t('vendorPo.requiredAtSiteBy')}{' '}{fmtDate(data.plan.requiredOnSite)}{t('vendorPo.tellUsTheDate')}</p>
@@ -43,6 +45,7 @@ const token = () => new URLSearchParams(window.location.search).get('token') ?? 
 export default function VendorPoPage() {
   const t = useT('proc');
   const [info, setInfo] = useState(null); const [view, setView] = useState('loading'); const [gone, setGone] = useState(null); const [attempt, setAttempt] = useState(0);
+  const [limited, setLimited] = useState(false); // the page is down because of too many attempts, not for want of a connection
   const [error, setError] = useState(null); const [done, setDone] = useState(null); const [busy, setBusy] = useState(null); const [note, setNote] = useState(''); const [qty, setQty] = useState({}); const [problems, setProblems] = useState({});
   const [f, setF] = useState({ dispatchDate: today(), expectedArrival: '', vehicleNo: '', ewayBillNo: '', vendorInvoiceNo: '', lrNo: '' });
   const outcome = useRef(null); const focusNext = useRef(null);
@@ -51,17 +54,17 @@ export default function VendorPoPage() {
     const el = target === 'outcome' ? outcome.current : document.getElementById(target);
     if (el) { el.focus(); focusNext.current = null; }
   });
-  const title = view === 'gone' ? t('vendorPo.titleGone') : view === 'down' ? t('vendorPo.titleUnreachable') : info ? t('vendorPo.titleOf', { docNo: info.docNo }) : t('vendorPo.title');
+  const title = view === 'gone' ? t('vendorPo.titleGone') : view === 'down' ? t(limited ? 'vendorPo.titleTooMany' : 'vendorPo.titleUnreachable') : info ? t('vendorPo.titleOf', { docNo: info.docNo }) : t('vendorPo.title');
   useEffect(() => { document.title = title; }, [title]);
   const load = () => vpo.info(token()).then((d) => { setInfo(d); setView('ready'); });
   useEffect(() => {
     if (!token()) { setGone(t('vendorPo.incomplete')); setView('gone'); return; } // a link without its token is not sent to the server
     setView('loading');
-    load().catch((e) => { if (passing(e)) setView('down'); else { setGone(e.message); setView('gone'); } if (attempt) focusNext.current = 'outcome'; });
+    load().catch((e) => { if (passing(e)) { setLimited(tooMany(e)); setView('down'); } else { setGone(e.message); setView('gone'); } if (attempt) focusNext.current = 'outcome'; });
   }, [attempt]);
   const failed = (e, field) => {
     if (e.status === 410) { setGone(e.message); setView('gone'); focusNext.current = 'outcome'; return; }
-    setError({ message: passing(e) ? t('vendorPo.notSent') : e.message, details: passing(e) ? [] : e.details });
+    setError({ message: passing(e) ? t(tooMany(e) ? 'vendorPo.tooMany' : 'vendorPo.notSent') : e.message, details: passing(e) ? [] : e.details });
     focusNext.current = field ?? 'outcome';
   };
   const ack = async () => {
@@ -86,7 +89,7 @@ export default function VendorPoPage() {
   if (view === 'gone') return shell(<><PageHeader title={t('vendorPo.yourPurchaseOrder')} />
     <div ref={outcome} tabIndex={-1} className="vendor-state" role="alert"><p className="field-error" data-testid="vp-error">{gone}</p><p>{t('vendorPo.askForANewLink')}</p></div></>);
   if (view === 'down') return shell(<><PageHeader title={t('vendorPo.yourPurchaseOrder')} />
-    <div ref={outcome} tabIndex={-1} className="notice is-warning vendor-state" role="alert" data-testid="vp-unreachable"><p>{t('vendorPo.unreachable')}</p>
+    <div ref={outcome} tabIndex={-1} className="notice is-warning vendor-state" role="alert" data-testid="vp-unreachable"><p>{t(limited ? 'vendorPo.tooMany' : 'vendorPo.unreachable')}</p>
       <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)} data-testid="vp-retry">{t('vendorPo.tryAgain')}</button></div></>);
   if (!info) return shell(<><PageHeader title={t('vendorPo.yourPurchaseOrder')} /><p role="status">{t('vendorPo.openingTheOrder')}</p></>);
   const answer = done ? <p ref={outcome} tabIndex={-1} role="status" className="mdm-banner" data-testid="vp-done">{done}</p>

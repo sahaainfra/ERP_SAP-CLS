@@ -39,7 +39,8 @@ async function signIn(page, acc) {
   acc.used = counterAt(Date.now());
   await field(page, 'code').fill(code(acc));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Ambuja Traders' })).toBeVisible({ timeout: 15_000 });
+  // signed in: home, or since P768 the section the address names
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible({ timeout: 15_000 });
 }
 const signInCard = async (page) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Partner portal' })).toBeVisible();
@@ -78,19 +79,20 @@ test('FR-01 P767 the alias opens the portal as /portal does: signed in there, th
   await expect(page.getByText('No documents have been shared with this account.')).toBeVisible();
   for (const label of ['Home', 'My company', 'Inbox', 'Documents', 'Sign out']) await tall(page.getByRole('button', { name: label, exact: true }));
   await noOverflow(page);
-  expect(path(page)).toBe('/portal/');
+  expect(path(page)).toBe('/portal/#documents'); // P768: each section has its own address at the alias too
   expect(await stored(page)).toEqual([]); // the session's token lives in the page only
-  // a refresh: signed out, nothing of the session shown
+  // a refresh: signed out, nothing of the session shown; the section stays in the address for when the person signs in (P768)
   await page.reload();
   await signInCard(page);
-  expect(path(page)).toBe('/portal/');
+  expect(path(page)).toBe('/portal/#documents');
   // signed in again, away to another page and Back: the alias again, asking to sign in
   await signIn(page, acc);
+  await expect(page.getByText('No documents have been shared with this account.')).toBeVisible();
   await page.goto('/vendor-quote?token=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz');
   await expect(page.getByTestId('vq-error')).toBeVisible();
   await page.goBack();
   await signInCard(page);
-  expect(path(page)).toBe('/portal/');
+  expect(path(page)).toBe('/portal/#documents');
   expect(calls).toEqual([]);
   expect(errors).toEqual([]);
   await context.close();

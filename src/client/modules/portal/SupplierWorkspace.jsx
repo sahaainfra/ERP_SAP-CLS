@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SupplierLanguage, useSupplierLocale } from './SupplierLocale.js';
+import { portalFailure } from './failure.js';
 import SupplierUpload from './SupplierUpload.jsx';
 import { Card } from '../../platform/design/Card.jsx';
 import { useT } from '../../platform/i18n/index.js';
@@ -315,12 +316,14 @@ function OrderDetail({ record, submit, busy, auth }) {
   </>;
 }
 
-function SupplierWorkspace({ kind, api, session }) {
+function SupplierWorkspace({ kind, api, session, onSessionEnd }) {
   const { t, date } = useSupplierLocale();
   const [list, setList] = useState({ items: [], nextBefore: null });
   const [record, setRecord] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
+  /** P768: a session the server no longer knows returns the portal to signing in; any other failure is said here, in the portal's words where the server gave none. */
+  const fail = (err) => { if (err?.status === 401 && onSessionEnd) { onSessionEnd(); return; } setError(portalFailure(err, t)); };
   const [notice, setNotice] = useState('');
   const [formRevision, setFormRevision] = useState(0);
   const retry = useRef(null);
@@ -333,7 +336,7 @@ function SupplierWorkspace({ kind, api, session }) {
       setList(result.data);
       setBusy(false);
     }).catch((err) => {
-      if (!controller.signal.aborted) { setError(err); setBusy(false); }
+      if (!controller.signal.aborted) { fail(err); setBusy(false); }
     });
     return () => controller.abort();
   }, [api, auth, path]);
@@ -341,7 +344,7 @@ function SupplierWorkspace({ kind, api, session }) {
   async function run(action) {
     setBusy(true);
     setError(null);
-    try { await action(); } catch (err) { setError(err); } finally { setBusy(false); }
+    try { await action(); } catch (err) { fail(err); } finally { setBusy(false); }
   }
 
   const get = async (url) => (await api.get(url, { headers: { Authorization: auth } })).data;

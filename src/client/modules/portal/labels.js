@@ -184,6 +184,15 @@ const hi = {
   "Enter your password.": "अपना पासवर्ड दर्ज करें।",
   "Enter the 6-digit code from your authenticator app.": "अपने प्रमाणीकरण ऐप से 6 अंकों का कोड दर्ज करें।",
   // P767: an address under /portal/ that is not the portal's
+  "Too many attempts came from your connection. Wait a minute, then try again.": "आपके कनेक्शन से बहुत अधिक प्रयास हुए। एक मिनट रुकें, फिर से प्रयास करें।",
+  "This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again.": "यह पेज फिर से खोला गया, इसलिए आपका आमंत्रण अब इस पर नहीं है। अपना खाता सेट करने के लिए, अपने आमंत्रण संदेश का लिंक फिर से खोलें।",
+  "Enter the ERP company code you were given.": "आपको दिया गया ERP कंपनी कोड दर्ज करें।",
+  "Enter the legal business name, at least 3 characters.": "कानूनी व्यवसाय का नाम दर्ज करें, कम से कम 3 अक्षर।",
+  "Enter the contact name, at least 2 characters.": "संपर्क का नाम दर्ज करें, कम से कम 2 अक्षर।",
+  "Enter an email address, such as name@example.com.": "ईमेल पता दर्ज करें, जैसे name@example.com।",
+  "Enter the registered address, at least 5 characters.": "पंजीकृत पता दर्ज करें, कम से कम 5 अक्षर।",
+  "Enter the state code of 2 or 3 characters.": "2 या 3 अक्षरों का राज्य कोड दर्ज करें।",
+  "Enter the access receipt you were given when you registered.": "पंजीकरण के समय दी गई रसीद दर्ज करें।",
   "The address you opened is not a page of the portal. Sign in to continue.": "आपने जो पता खोला वह पोर्टल का पेज नहीं है। जारी रखने के लिए साइन इन करें।",
 };
 
@@ -373,6 +382,15 @@ const te = {
   "Enter your password.": "మీ పాస్‌వర్డ్‌ను నమోదు చేయండి.",
   "Enter the 6-digit code from your authenticator app.": "మీ ధృవీకరణ యాప్ నుండి 6 అంకెల కోడ్‌ను నమోదు చేయండి.",
   // P767: an address under /portal/ that is not the portal's
+  "Too many attempts came from your connection. Wait a minute, then try again.": "మీ కనెక్షన్ నుండి చాలా ఎక్కువ ప్రయత్నాలు వచ్చాయి. ఒక నిమిషం ఆగి, మళ్లీ ప్రయత్నించండి.",
+  "This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again.": "ఈ పేజీ మళ్లీ తెరవబడింది, కాబట్టి మీ ఆహ్వానం ఇప్పుడు దీనిపై లేదు. మీ ఖాతాను సిద్ధం చేయడానికి, మీ ఆహ్వాన సందేశంలోని లింక్‌ను మళ్లీ తెరవండి.",
+  "Enter the ERP company code you were given.": "మీకు ఇచ్చిన ERP కంపెనీ కోడ్‌ను నమోదు చేయండి.",
+  "Enter the legal business name, at least 3 characters.": "చట్టబద్ధమైన వ్యాపార పేరును నమోదు చేయండి, కనీసం 3 అక్షరాలు.",
+  "Enter the contact name, at least 2 characters.": "సంప్రదింపు వ్యక్తి పేరును నమోదు చేయండి, కనీసం 2 అక్షరాలు.",
+  "Enter an email address, such as name@example.com.": "ఈమెయిల్ చిరునామాను నమోదు చేయండి, ఉదా. name@example.com.",
+  "Enter the registered address, at least 5 characters.": "నమోదిత చిరునామాను నమోదు చేయండి, కనీసం 5 అక్షరాలు.",
+  "Enter the state code of 2 or 3 characters.": "2 లేదా 3 అక్షరాల రాష్ట్ర కోడ్‌ను నమోదు చేయండి.",
+  "Enter the access receipt you were given when you registered.": "నమోదు చేసినప్పుడు మీకు ఇచ్చిన రసీదును నమోదు చేయండి.",
   "The address you opened is not a page of the portal. Sign in to continue.": "మీరు తెరిచిన చిరునామా పోర్టల్ పేజీ కాదు. కొనసాగించడానికి ప్రవేశించండి.",
 };
 

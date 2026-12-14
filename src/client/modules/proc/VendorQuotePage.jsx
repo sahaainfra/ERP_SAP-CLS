@@ -12,12 +12,15 @@ const addDays = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).to
 const num = (s) => (s === '' || s == null ? undefined : Number(s));
 /** The request could not be made at all: no answer, or the server is down or busy. Anything else is the server's answer about the link. */
 const passing = (err) => !err?.status || err.status === 429 || err.status >= 500;
+/** P768: the server is answering, but this connection sent too many requests in the last minute: said as such, not as no connection. */
+const tooMany = (err) => err?.status === 429;
 const LINE_FIELDS = [['offeredQty', 'vendorQuote.quantityYouOffer', '0.001'], ['rate', 'vendorQuote.ratePer', '0.01'], ['discountPct', 'vendorQuote.discountPct', '0.01'], ['gstRate', 'vendorQuote.gstPct', '0.01'], ['freight', 'vendorQuote.freight', '0.01'], ['loading', 'vendorQuote.loading', '0.01'], ['otherCharges', 'vendorQuote.otherCharges', '0.01']];
 
 export default function VendorQuotePage() {
   const t = useT('proc');
   const [info, setInfo] = useState(null);
   const [view, setView] = useState('loading'); // loading | ready | gone | down | done | declined
+  const [limited, setLimited] = useState(false); // the page is down because of too many attempts, not for want of a connection
   const [gone, setGone] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [done, setDone] = useState(null);
@@ -38,7 +41,7 @@ export default function VendorQuotePage() {
     const el = target === 'outcome' ? outcome.current : document.getElementById(target);
     if (el) { el.focus(); focusNext.current = null; }
   });
-  const title = { done: t('vendorQuote.titleDone'), declined: t('vendorQuote.titleDeclined'), gone: t('vendorQuote.titleGone'), down: t('vendorQuote.titleUnreachable') }[view] ?? t('vendorQuote.title');
+  const title = { done: t('vendorQuote.titleDone'), declined: t('vendorQuote.titleDeclined'), gone: t('vendorQuote.titleGone'), down: t(limited ? 'vendorQuote.titleTooMany' : 'vendorQuote.titleUnreachable') }[view] ?? t('vendorQuote.title');
   useEffect(() => { document.title = title; }, [title]);
   useEffect(() => {
     if (!token()) { setGone(t('vendorQuote.incomplete')); setView('gone'); return; } // a link without its token is not sent to the server
@@ -47,7 +50,7 @@ export default function VendorQuotePage() {
       setInfo(d); setRows(d.lines.map((l) => ({ rfqLineId: l.id, offeredQty: String(l.qty), rate: '', discountPct: '', gstRate: '', freight: '', loading: '', otherCharges: '', make: '', deviation: '' })));
       const days = Number(d.rfq.terms?.validityDays); if (days) setF((x) => ({ ...x, validUntil: addDays(days) }));
       setView('ready');
-    }).catch((e) => { if (passing(e)) setView('down'); else { setGone(e.message); setView('gone'); } if (attempt) focusNext.current = 'outcome'; });
+    }).catch((e) => { if (passing(e)) { setLimited(tooMany(e)); setView('down'); } else { setGone(e.message); setView('gone'); } if (attempt) focusNext.current = 'outcome'; });
   }, [attempt]);
   const set = (k, v) => setF({ ...f, [k]: v });
   const setRow = (i, k, v) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
@@ -62,7 +65,7 @@ export default function VendorQuotePage() {
     return out;
   };
   const failed = (e, field) => {
-    if (passing(e)) { setFormError({ message: t('vendorQuote.notSent') }); focusNext.current = 'outcome'; return; }
+    if (passing(e)) { setFormError({ message: t(tooMany(e) ? 'vendorQuote.tooMany' : 'vendorQuote.notSent') }); focusNext.current = 'outcome'; return; }
     const sent = rows.map((r, i) => [r, i]).filter(([r]) => r.rate !== '');
     // the server names lines by their place in what was sent (only the lines with a rate): put each message on the field of the page
     const mine = {}; const rest = [];
@@ -97,7 +100,7 @@ export default function VendorQuotePage() {
     if (question.trim().length < 5) { setQuestionError(t('vendorQuote.questionTooShort')); focusNext.current = 'vq-question'; return; }
     setQuestionError(null); setAsked(null); setBusy('ask');
     try { setAsked((await vq.ask(token(), question.trim())).message); setQuestion(''); focusNext.current = 'vq-asked'; }
-    catch (e) { setQuestionError(passing(e) ? t('vendorQuote.questionNotSent') : e.message); focusNext.current = 'vq-question'; } finally { setBusy(null); }
+    catch (e) { setQuestionError(passing(e) ? t(tooMany(e) ? 'vendorQuote.tooMany' : 'vendorQuote.questionNotSent') : e.message); focusNext.current = 'vq-question'; } finally { setBusy(null); }
   };
   const shell = (children) => <main id="main" className="vendor-page" data-testid="vendor-quote-page">{children}</main>;
   const busyProps = (what) => ({ 'aria-disabled': busy ? 'true' : undefined, 'aria-busy': busy === what ? 'true' : undefined });
@@ -112,7 +115,7 @@ export default function VendorQuotePage() {
   </>);
   if (view === 'down') return shell(<>
     <PageHeader title={t('vendorQuote.sendYourQuotation')} />
-    <div ref={outcome} tabIndex={-1} className="notice is-warning vendor-state" role="alert" data-testid="vq-unreachable"><p>{t('vendorQuote.unreachable')}</p>
+    <div ref={outcome} tabIndex={-1} className="notice is-warning vendor-state" role="alert" data-testid="vq-unreachable"><p>{t(limited ? 'vendorQuote.tooMany' : 'vendorQuote.unreachable')}</p>
       <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)} data-testid="vq-retry">{t('vendorQuote.tryAgain')}</button></div>
   </>);
   if (view === 'loading') return shell(<><PageHeader title={t('vendorQuote.sendYourQuotation')} /><p role="status">{t('vendorQuote.openingTheRequest')}</p></>);

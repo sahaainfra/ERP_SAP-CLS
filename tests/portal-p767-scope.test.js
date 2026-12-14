@@ -23,8 +23,8 @@ test('P767 the entry is the one the page runs', () => {
   assert.match(entry, /const home = opened === '\/portal' \? opened : '\/portal\/';/);
   assert.match(entry, /const invitationToken = new URLSearchParams\(window\.location\.hash\.slice\(1\)\)\.get\('invite'\);/);
   assert.match(entry, /const strayed = opened !== home;/);
-  assert.match(entry, /if \(invitationToken \|\| strayed\) window\.history\.replaceState\(null, '', home\);/);
-  assert.match(entry, /<Portal invitationToken=\{invitationToken\} strayed=\{strayed && !invitationToken\} \/>/);
+  assert.match(entry, /if \(invitationToken \|\| strayed\) window\.history\.replaceState\(invitationToken \? \{ portalInvitation: true \} : null, '', home\);/);
+  assert.match(entry, /<Portal invitationToken=\{invitationToken\} strayed=\{strayed && !invitationToken\} invitationLost=\{invitationLost\} \/>/);
   assert.doesNotMatch(entry, /pushState|location\.assign|location\.href\s*=/); // the address is replaced, never a new history entry
 });
 
@@ -47,7 +47,7 @@ test('P767 no page of the application lives under `/portal/`, so the entry takes
 
 test('P767 the note is said on the sign-in card only, in English, Hindi and Telugu, and goes once the person signs in or registers', () => {
   const label = 'The address you opened is not a page of the portal. Sign in to continue.';
-  assert.match(portal, /export default function Portal\(\{ invitationToken, strayed: openedElsewhere = false \}\)/);
+  assert.match(portal, /export default function Portal\(\{ invitationToken, strayed: openedElsewhere = false, invitationLost = false \}\)/);
   assert.match(portal, /\{strayed && !ended && !completed && <p role="status" className="portal-note" data-testid="portal-strayed">\{t\('The address you opened is not a page of the portal\. Sign in to continue\.'\)\}<\/p>\}/);
   assert.equal((portal.match(/setStrayed\(false\)/g) ?? []).length, 2);
   assert.notEqual(portalLabel('hi', label), label);

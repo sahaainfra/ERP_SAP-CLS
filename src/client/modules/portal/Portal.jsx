@@ -8,16 +8,32 @@ import SupplierWorkspace from './SupplierWorkspace.jsx';
 import SubcontractorWorkspace, { SUBCONTRACTOR_SECTIONS } from './SubcontractorWorkspace.jsx';
 import ClientWorkspace, { CLIENT_SECTIONS } from './ClientWorkspace.jsx';
 import VendorRegistration from './VendorRegistration.jsx';
+import { portalFailure } from './failure.js';
 import './portal.css';
 import { useT } from '../../platform/i18n/index.js';
 
 const api = createApiClient({ getAuthHeaders: () => ({}) });
-/** The request could not be made at all: no answer, or the server is down or busy. Anything else is the server's answer. */
-const passing = (err) => !err?.status || err.status === 429 || err.status >= 500;
+/** P768: the portal's address without a section, and the section an address names (`#messages`), if it names one. */
+const here = () => `${window.location.pathname}${window.location.search}`;
+const sectionInAddress = () => { const key = decodeURIComponent(window.location.hash.slice(1)); return /^[a-z][a-z-]*$/.test(key) ? key : null; };
+/** The sections this account may open: each is a key for the address and a label. */
+function sectionsOf(profile) {
+  return profile ? [['home', 'Home'], ['profile', 'My company'], ['messages', 'Inbox'], ['documents', 'Documents'],
+    ...(profile.supplierEnabled ? [['rfqs', 'RFQs & Quotations'], ['orders', 'Purchase Orders & ASN']] : []),
+    ...(profile.supplierInvoices ? [['invoices', 'Invoices and payments']] : []),
+    ...(profile.supplierVdr ? [['vendor-documents', 'Vendor document review']] : []),
+    ...(profile.supplierCompliance ? [['compliance', 'Compliance documents']] : []),
+    ...(profile.supplierScorecards ? [['scorecards', 'My Scorecard']] : []),
+    ...(profile.subcontractorEnabled ? SUBCONTRACTOR_SECTIONS : []),
+    ...(profile.clientEnabled ? CLIENT_SECTIONS : [])] : [];
+}
 
 // P766: the forms are checked on the page (the message by the field, the field marked and focused) instead of the browser's bubbles; the buttons keep the focus while a request works
 // and a second press is ignored; a session the server no longer knows (it ended, or the account was revoked) returns to the sign-in card and says so; a request that could not be made says
 // so in the portal's words; the heading of each new screen, and each answer, takes the focus; the tab names the screen.
+// P768: each section has its own address (`/portal#messages`), so Back and Forward move between the sections and a section asked for before signing in
+// opens once signed in; a workspace whose session ends returns to signing in like the rest of the portal; too many attempts are said as such; a page
+// reloaded after its invitation token left the address bar says to open the invitation again (the token is not kept: only that there was one).
 function Field({ label, name, error, ...props }) {
   return <label>{label}<input name={name} id={`portal-${name}`} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `portal-${name}-error` : undefined} {...props} />
     {error && <span id={`portal-${name}-error`} className="portal-error">{error}</span>}</label>;
@@ -31,7 +47,7 @@ function ErrorNotice({ error, focus }) {
   return <p ref={box} tabIndex={-1} role="alert" className="portal-alert" data-testid="portal-error">{error.message}{error.correlationId && <>{' '}{t('portal.reference', { correlationId: error.correlationId ?? '' })}</>}</p>;
 }
 
-export default function Portal({ invitationToken, strayed: openedElsewhere = false }) {
+export default function Portal({ invitationToken, strayed: openedElsewhere = false, invitationLost = false }) {
   const tt = useT('portal');
   const [invitation, setInvitation] = useState(null);
   const [account, setAccount] = useState('');
@@ -44,6 +60,7 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
   const [leftInvitation, setLeftInvitation] = useState(false);
   const [ended, setEnded] = useState(false);
   const [strayed, setStrayed] = useState(openedElsewhere); // P767: opened at an address under /portal/ that is not the portal's
+  const [lostInvitation, setLostInvitation] = useState(invitationLost); // P768: reloaded after the invitation's token left the address bar
   const [register, setRegister] = useState(false);
   const [section, setSection] = useState('home');
   const [documents, setDocuments] = useState([]);
@@ -66,14 +83,7 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
     if (el) { el.focus(); focusNext.current = null; }
   });
 
-  const sections = profile ? [['home', 'Home'], ['profile', 'My company'], ['messages', 'Inbox'], ['documents', 'Documents'],
-    ...(profile.supplierEnabled ? [['rfqs', 'RFQs & Quotations'], ['orders', 'Purchase Orders & ASN']] : []),
-    ...(profile.supplierInvoices ? [['invoices', 'Invoices and payments']] : []),
-    ...(profile.supplierVdr ? [['vendor-documents', 'Vendor document review']] : []),
-    ...(profile.supplierCompliance ? [['compliance', 'Compliance documents']] : []),
-    ...(profile.supplierScorecards ? [['scorecards', 'My Scorecard']] : []),
-    ...(profile.subcontractorEnabled ? SUBCONTRACTOR_SECTIONS : []),
-    ...(profile.clientEnabled ? CLIENT_SECTIONS : [])] : [];
+  const sections = sectionsOf(profile);
   const inviting = invitationToken && !completed && !leftInvitation;
   const screen = profile ? `${t(sections.find(([key]) => key === section)?.[1] ?? 'Home')} - ${profile.companyName}`
     : register ? t('Register as a vendor') : inviting ? t('Activate your invitation') : t('Sign in');
@@ -101,6 +111,14 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
     request.current = null;
   }
 
+  /** The server no longer knows this session (it ended, or the account was revoked): back to signing in, saying why. Also asked by the workspaces. */
+  function sessionEnded() {
+    forget();
+    setEnded(true);
+    window.history.replaceState(null, '', here()); // the section's address goes with the session
+    focusNext.current = 'heading';
+  }
+
   async function run(action, name = 'work') {
     if (pending) return; // a second press while the first works is ignored
     setPending(name);
@@ -109,12 +127,9 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
       await action();
     } catch (err) {
       if (err?.status === 401 && session) {
-        // the server no longer knows this session (it ended, or the account was revoked): back to signing in, saying why
-        forget();
-        setEnded(true);
-        focusNext.current = 'heading';
+        sessionEnded();
       } else {
-        setError(passing(err) ? { message: t('Could not reach the portal. Check your connection and try again.'), correlationId: err?.correlationId } : err);
+        setError(portalFailure(err, t));
         const field = (err?.details ?? []).map((d) => d.field).find((f) => document.getElementById(`portal-${f}`));
         if (field) { setProblems({ [field]: err.details.find((d) => d.field === field).message }); focusNext.current = `portal-${field}`; }
       }
@@ -145,13 +160,33 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
     focusNext.current = 'portal-password';
   }, 'begin');
 
-  function openSection(next) {
+  /** What a section needs before it is drawn (the workspaces load their own). */
+  async function load(next, token) {
+    if (next === 'documents') setDocuments((await api.get('/portal/documents', authenticated(token))).data);
+    if (next === 'messages') setMessages((await api.get('/portal/messages', authenticated(token))).data);
+  }
+  /** Opens a section; a section chosen on the page becomes a new address, so Back returns to the one before. */
+  function openSection(next, { push = true } = {}) {
     return run(async () => {
-      if (next === 'documents') setDocuments((await api.get('/portal/documents', authenticated(session))).data);
-      if (next === 'messages') setMessages((await api.get('/portal/messages', authenticated(session))).data);
+      await load(next, session);
       setSection(next);
+      if (push && next !== section) window.history.pushState({ portalSection: next }, '', next === 'home' ? here() : `${here()}#${next}`);
     }, `open-${next}`);
   }
+  // Back and Forward between sections: only while signed in; signed out, the sign-in card stays and shows nothing of a session
+  const popped = useRef(null);
+  popped.current = (event) => {
+    if (!profile) return;
+    const asked = event.state?.portalSection ?? sectionInAddress() ?? 'home';
+    const next = sections.some(([key]) => key === asked) ? asked : 'home';
+    focusNext.current = 'heading';
+    void openSection(next, { push: false });
+  };
+  useEffect(() => {
+    const onPop = (event) => popped.current(event);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   async function download(id) {
     const { data } = await api.get(`/portal/documents/${id}/ticket`, authenticated(session));
@@ -183,11 +218,11 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
       </nav>
       <ErrorNotice error={error} focus />
       {profile.supplierEnabled && ['rfqs', 'orders', 'invoices', 'vendor-documents', 'scorecards', 'compliance'].includes(section) &&
-        <SupplierWorkspace key={section} kind={section} api={api} session={session} language={language} />}
+        <SupplierWorkspace key={section} kind={section} api={api} session={session} language={language} onSessionEnd={sessionEnded} />}
       {profile.subcontractorEnabled && section.startsWith('sub-') &&
-        <SubcontractorWorkspace key={section} kind={section} api={api} session={session} language={language} />}
+        <SubcontractorWorkspace key={section} kind={section} api={api} session={session} language={language} onSessionEnd={sessionEnded} />}
       {profile.clientEnabled && section.startsWith('cli-') &&
-        <ClientWorkspace key={section} kind={section} api={api} session={session} language={language} consultant={Boolean(profile.consultant)} />}
+        <ClientWorkspace key={section} kind={section} api={api} session={session} language={language} consultant={Boolean(profile.consultant)} onSessionEnd={sessionEnded} />}
       {section === 'home' && <Card title={profile.partnerName} subtitle={profile.contactName}>
         <p>{tt('portal.signedInAs', { role: profile.role ?? '' })}</p>
         <p className="portal-reference">{profile.account}</p>
@@ -250,6 +285,7 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
         }
         forget();
         setEnded(false);
+        window.history.replaceState(null, '', here());
         focusNext.current = 'heading';
       }, 'signout')}>{t('Sign out')}</button>
     </main>
@@ -267,7 +303,7 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
           <ErrorNotice error={error} focus />
           {error?.status === 401 && <div className="portal-recover">
             <p>{t('Ask the person who invited you to send a new invitation.')}</p>
-            <button type="button" className="btn" onClick={() => { setLeftInvitation(true); setError(null); focusNext.current = 'heading'; }}>{t('Back to sign in')}</button>
+            <button type="button" className="btn" onClick={() => { setLeftInvitation(true); setError(null); window.history.replaceState(null, '', here()); focusNext.current = 'heading'; }}>{t('Back to sign in')}</button>
           </div>}
           {invitation ? (
             <form className="portal-form" noValidate onSubmit={(event) => submit(event, async ({ password, code }) => {
@@ -277,6 +313,7 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
               setAccount(result.data.account);
               setInvitation(null);
               setCompleted(true);
+              window.history.replaceState(null, '', here()); // the invitation is used: a reload is a plain sign-in
               focusNext.current = 'answer';
             }, {
               password: [(v) => v.length >= 10, 'Choose a password of at least 10 characters.'],
@@ -298,14 +335,22 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
           {completed && <p ref={answer} tabIndex={-1} role="status">{tt('portal.accountActivatedSaveYour')}</p>}
           {ended && <p role="status" className="portal-alert" data-testid="portal-ended">{t('Your session has ended. Sign in again to continue.')}</p>}
           {strayed && !ended && !completed && <p role="status" className="portal-note" data-testid="portal-strayed">{t('The address you opened is not a page of the portal. Sign in to continue.')}</p>}
+          {lostInvitation && !ended && !completed && <p role="status" className="portal-note" data-testid="portal-invitation-lost">{t('This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again.')}</p>}
           <ErrorNotice error={error} focus />
           <form className="portal-form" noValidate onSubmit={(event) => submit(event, async (fields) => {
             const result = await api.post('/portal/session', fields);
             const details = await api.get('/portal/profile', authenticated(result.data.token));
+            // the section the address asked for, if this account has it (return to target); otherwise home
+            const asked = sectionInAddress();
+            let target = asked && asked !== 'home' && sectionsOf(details.data).some(([key]) => key === asked) ? asked : 'home';
+            try { await load(target, result.data.token); } catch { target = 'home'; } // signed in all the same: the section can be opened again from home
             setSession(result.data.token);
             setProfile(details.data);
+            setSection(target);
+            window.history.replaceState({ portalSection: target }, '', target === 'home' ? here() : `${here()}#${target}`);
             setEnded(false);
             setStrayed(false);
+            setLostInvitation(false);
             setProblems({});
             focusNext.current = 'heading';
           }, {
@@ -318,7 +363,7 @@ export default function Portal({ invitationToken, strayed: openedElsewhere = fal
             <Field label={t('Authenticator code')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={problems.code} />
             <button className="btn btn-primary" {...busy('signin')}>{pending === 'signin' ? t('Signing in…') : t('Sign in')}</button>
           </form>
-          <button className="btn" type="button" onClick={() => { setRegister(true); setStrayed(false); setError(null); focusNext.current = 'heading'; }}>{t('Register as a vendor')}</button>
+          <button className="btn" type="button" onClick={() => { setRegister(true); setStrayed(false); setLostInvitation(false); setError(null); focusNext.current = 'heading'; }}>{t('Register as a vendor')}</button>
         </Card>
       )}
     </main>

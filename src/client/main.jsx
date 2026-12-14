@@ -64,16 +64,18 @@ installTableLabels(); // a table cell without data-label takes its column's name
 if (/^\/portal(\/|$)/.test(window.location.pathname)) {
   // `/portal` and its alias `/portal/` are the partner portal. P767: no page of the application lives under `/portal/` either, so any other address there
   // (an old bookmark, a typed `/portal/documents`, `/portal//`) opens the portal at `/portal/`, with its invitation if it carries one, instead of falling
-  // through to the internal application. The invitation token leaves the address bar as before.
+  // through to the internal application. The invitation token leaves the address bar as before. P768: the page keeps only that it was opened from an
+  // invitation (never the token), so opening it again says to open the invitation link again instead of showing a sign-in card that seems to have lost it.
   const opened = window.location.pathname;
   const home = opened === '/portal' ? opened : '/portal/';
   const invitationToken = new URLSearchParams(window.location.hash.slice(1)).get('invite');
+  const invitationLost = !invitationToken && window.history.state?.portalInvitation === true;
   const strayed = opened !== home;
-  if (invitationToken || strayed) window.history.replaceState(null, '', home);
+  if (invitationToken || strayed) window.history.replaceState(invitationToken ? { portalInvitation: true } : null, '', home);
   const root = createRoot(document.getElementById('root'));
   void import('./modules/portal/Portal.jsx').then(({ default: Portal }) => {
     window.__erpBooted = true;
-    root.render(<StrictMode><Portal invitationToken={invitationToken} strayed={strayed && !invitationToken} /></StrictMode>);
+    root.render(<StrictMode><Portal invitationToken={invitationToken} strayed={strayed && !invitationToken} invitationLost={invitationLost} /></StrictMode>);
   }).catch(() => {
     root.render(<main role="alert">{translate('shell', 'main.thePartnerPortalCould')}</main>);
   });

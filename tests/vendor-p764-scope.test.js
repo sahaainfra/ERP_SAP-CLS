@@ -11,6 +11,7 @@ const holes = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]
 const quote = readFileSync('src/client/modules/proc/VendorQuotePage.jsx', 'utf8');
 const order = readFileSync('src/client/modules/proc/VendorPoPage.jsx', 'utf8');
 const portal = readFileSync('src/client/modules/portal/Portal.jsx', 'utf8');
+const failure = readFileSync('src/client/modules/portal/failure.js', 'utf8');
 const app = readFileSync('src/client/App.jsx', 'utf8');
 const main = readFileSync('src/client/main.jsx', 'utf8');
 const css = readFileSync('src/client/styles.css', 'utf8');
@@ -55,8 +56,11 @@ test('P764–P765 the link stays the proof: the same addresses, the same request
 });
 
 test('P764–P766 a request that could not be made is told apart from an answer, and a button keeps the focus while it works', () => {
+  // P768: the portal's rule lives in failure.js, shared with its workspaces, and 429 is said as too many attempts rather than as no connection
+  assert.match(failure, /export const unreachable = \(err\) => !err\?\.status \|\| err\.status >= 500;/);
+  assert.match(failure, /export const passing = \(err\) => unreachable\(err\) \|\| err\.status === 429;/);
   for (const source of [quote, order, portal]) {
-    assert.match(source, /const passing = \(err\) => !err\?\.status \|\| err\.status === 429 \|\| err\.status >= 500;/);
+    if (source !== portal) assert.match(source, /const passing = \(err\) => !err\?\.status \|\| err\.status === 429 \|\| err\.status >= 500;/);
     assert.match(source, /aria-busy/);
     assert.doesNotMatch(source, /\sdisabled=\{/);
     assert.doesNotMatch(source, /style=\{\{/);
@@ -70,13 +74,14 @@ test('P764–P766 a request that could not be made is told apart from an answer,
 test('P766 the portal keeps its entry, its invitation handling and one idempotency key per distinct request', () => {
   assert.match(main, /const invitationToken = new URLSearchParams\(window\.location\.hash\.slice\(1\)\)\.get\('invite'\);/);
   // the token still leaves the address bar; P767 resets an address under /portal/ to the alias at the same time
-  assert.match(main, /if \(invitationToken \|\| strayed\) window\.history\.replaceState\(null, '', home\);/);
+  assert.match(main, /if \(invitationToken \|\| strayed\) window\.history\.replaceState\(invitationToken \? \{ portalInvitation: true \} : null, '', home\);/);
   assert.match(portal, /if \(request\.current\?\.contents !== contents\) request\.current = \{ contents, key: crypto\.randomUUID\(\) \};/);
   assert.match(portal, /'Idempotency-Key': request\.current\.key/);
   assert.match(portal, /api\.post\('\/portal\/invitation', \{ token: invitationToken \}\)/);
   assert.match(portal, /token: invitationToken, password, code, termsVersion: invitation\.termsVersion,/);
   // a session the server no longer knows goes back to signing in: its token is forgotten with what it showed
-  assert.match(portal, /if \(err\?\.status === 401 && session\) \{[\s\S]{0,200}forget\(\);\s+setEnded\(true\);/);
+  assert.match(portal, /if \(err\?\.status === 401 && session\) \{\s+sessionEnded\(\);/);
+  assert.match(portal, /function sessionEnded\(\) \{\s+forget\(\);\s+setEnded\(true\);/);
   assert.match(portal, /function forget\(\) \{\s+setSession\(null\);\s+setProfile\(null\);/);
 });
 

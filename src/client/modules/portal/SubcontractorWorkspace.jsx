@@ -2,6 +2,7 @@
 // grant of the session; a change (signing a measurement, a compliance return, a snag marked rectified) goes through the owning module's flow.
 import { useEffect, useRef, useState } from 'react';
 import { SupplierLanguage, useSupplierLocale } from './SupplierLocale.js';
+import { portalFailure } from './failure.js';
 import SupplierUpload from './SupplierUpload.jsx';
 import { Card } from '../../platform/design/Card.jsx';
 
@@ -116,12 +117,14 @@ function Snag({ snag, send, busy, auth }) {
   </li>;
 }
 
-function SubcontractorWorkspace({ kind, api, session }) {
+function SubcontractorWorkspace({ kind, api, session, onSessionEnd }) {
   const { t, date, money, qty } = useSupplierLocale();
   const [data, setData] = useState(null);
   const [record, setRecord] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
+  /** P768: a session the server no longer knows returns the portal to signing in; any other failure is said here, in the portal's words where the server gave none. */
+  const fail = (err) => { if (err?.status === 401 && onSessionEnd) { onSessionEnd(); return; } setError(portalFailure(err, t)); };
   const [notice, setNotice] = useState('');
   const retry = useRef(null);
   const auth = `Bearer ${session}`;
@@ -133,14 +136,14 @@ function SubcontractorWorkspace({ kind, api, session }) {
     api.get(`${BASE}${path}`, { signal: controller.signal, headers: { Authorization: auth } }).then((result) => {
       setData(result.data);
       setBusy(false);
-    }).catch((err) => { if (!controller.signal.aborted) { setError(err); setBusy(false); } });
+    }).catch((err) => { if (!controller.signal.aborted) { fail(err); setBusy(false); } });
     return () => controller.abort();
   }, [api, auth, path]);
 
   async function run(action) {
     setBusy(true);
     setError(null);
-    try { await action(); } catch (err) { setError(err); } finally { setBusy(false); }
+    try { await action(); } catch (err) { fail(err); } finally { setBusy(false); }
   }
   /** A change, with one idempotency key per distinct request so a retry after a lost answer is not applied twice. */
   function send(method, url, body, message, once = true) {
