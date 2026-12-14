@@ -1,5 +1,6 @@
 // తెలుగు పాఠం of the area "shell" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  'phone.brand': 'CLS ERP', 'phone.settings': 'సెట్టింగ్‌లు', 'phone.lowData': 'తక్కువ డేటా',
     "context.recent": "ఇటీవలి",
     "context.recentAria": "ఇటీవలి పని సందర్భాలు",
     "page.loading": "పేజీ తెరుచుకుంటోంది",

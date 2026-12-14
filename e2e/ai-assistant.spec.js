@@ -64,6 +64,28 @@ test('Assistant panel: governed answer with its query and records, feedback, and
 
   // FR-01: the dock is in the shell on an ordinary page and knows the project of the page
   await page.goto(`/home?projectId=${project}`);
+  if (phone) {
+    const fab = page.getByTestId('aa-fab');
+    await expect(fab).toHaveCSS('width', '58px');
+    const button = await fab.boundingBox();
+    const bar = await page.getByTestId('bottom-nav').boundingBox();
+    expect(bar.y - button.y - button.height).toBeCloseTo(16, 0);
+    await fab.click();
+    const sheet = page.locator('.aa-sheet');
+    await expect(sheet).toBeVisible();
+    expect((await sheet.boundingBox()).height).toBeCloseTo(info.project.use.viewport.height * 0.78, 0);
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(fab).toBeFocused();
+    await fab.click();
+    const handle = page.locator('.aa-handle');
+    await handle.hover();
+    const grip = await handle.boundingBox();
+    await page.mouse.down();
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + 100);
+    await page.mouse.up();
+    await expect(sheet).toBeHidden();
+    await expect(fab).toBeFocused();
+  }
   await page.getByTestId('aa-fab').click();
   const panel = page.getByTestId('aa-panel');
   await expect(panel).toBeVisible();

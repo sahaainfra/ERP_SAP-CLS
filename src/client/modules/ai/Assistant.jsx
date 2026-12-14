@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states
 import { Bot, Mic } from 'lucide-react';
 import Icon from '../../platform/design/Icon.jsx';
 import { useStoredFlag } from '../../platform/shell/ShellParts.jsx';
+import PhoneDialog from '../../platform/shell/PhoneDialog.jsx';
 import { useShellWidth } from '../../platform/shell/useShellWidth.js';
 import { useFormat, useLang, useT } from '../../platform/i18n/index.js';
 import { Field, Link, usePageTitle } from '../core/pages/ui.jsx';
@@ -220,7 +221,9 @@ export function AssistantPanel({ prefix = 'aat' }) {
 /** The dock in the shell: a button on every page that opens the panel beside the page (a sheet on a phone). */
 export default function AiDock() {
   const t = useT('aa');
+  const phone = !useShellWidth(600);
   const wide = useShellWidth(1440);
+  const startY = useRef(null);
   const [pinned, setPinned] = useStoredFlag('erp.shell.assistant', true);
   const [drawer, setDrawer] = useState(false);
   const open = wide ? pinned : drawer;
@@ -229,22 +232,38 @@ export default function AiDock() {
   const ref = useRef(null);
   useEffect(() => { if (wide) setDrawer(false); }, [wide]);
   useEffect(() => { if (!wide && drawer) ref.current?.focus(); }, [wide, drawer]);
-  const close = () => { setOpen(false); trigger.current?.focus(); };
+  const close = () => { setOpen(false); if (!phone) trigger.current?.focus(); };
   const me = useQuery({ queryKey: ['ai', 'assistant-me'], queryFn: async () => (await api.get('/ai/assistant/me')).data, retry: false, staleTime: 60_000 });
   const m = me.data;
   if (!m || (!m.ask && !m.draft && !m.copilots?.length)) return null;
   if (window.location.pathname === '/ai/assistant') return null;
+  const panel = <>
+    <div className="aa-dock-head">
+      {phone && <div className="aa-handle" aria-hidden="true"
+        onPointerDown={(e) => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerCancel={() => { startY.current = null; }}
+        onPointerUp={(e) => {
+          if (startY.current !== null && e.clientY - startY.current > e.currentTarget.offsetHeight * 2) close();
+          startY.current = null;
+        }} />}
+      <span className="sh-tile"><Bot size={20} aria-hidden="true" /></span>
+      <strong>{t('title')}</strong>
+      <button type="button" className="btn" onClick={close} aria-label={t('close')}><Icon name="erp.action.reject" size={20} /></button>
+    </div>
+    <AssistantPanel prefix="aad" />
+  </>;
   return <>
-    <button type="button" ref={trigger} className="sh-icon aa-fab" title={t('fab')} aria-label={t('fab')} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={open ? 'aa-dock' : undefined} data-testid="aa-fab"><Bot size={20} aria-hidden="true" /></button>
-    {open && <aside id="aa-dock" className="aa-dock" role={wide ? 'complementary' : 'dialog'} aria-label={t('title')} tabIndex={-1} ref={ref}
-      onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); close(); } }}>
-      <div className="aa-dock-head">
-        <span className="sh-tile"><Bot size={20} aria-hidden="true" /></span>
-        <strong>{t('title')}</strong>
-        <button type="button" className="btn" onClick={close} aria-label={t('close')}><Icon name="erp.action.reject" size={20} /></button>
-      </div>
-      <AssistantPanel prefix="aad" />
-    </aside>}
+    <button type="button" ref={trigger} className="sh-icon aa-fab" title={t('fab')} aria-label={t('fab')} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={open ? 'aa-dock' : undefined} data-testid="aa-fab"><Bot size={phone ? 24 : 20} aria-hidden="true" /></button>
+    {open && (phone ? (
+      <PhoneDialog open returnFocus={trigger} onClose={close} label={t('title')} className="aa-sheet">
+        <div id="aa-dock" className="aa-dock">{panel}</div>
+      </PhoneDialog>
+    ) : (
+      <aside id="aa-dock" className="aa-dock" role={wide ? 'complementary' : 'dialog'} aria-label={t('title')} tabIndex={-1} ref={ref}
+        onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); close(); } }}>
+        {panel}
+      </aside>
+    ))}
   </>;
 }
 

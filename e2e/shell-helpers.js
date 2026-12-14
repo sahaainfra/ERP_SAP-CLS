@@ -13,6 +13,7 @@ export async function menu(page) {
 
 /** The account menu (language, theme, sign out), opened. */
 export async function userMenu(page) {
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   const button = page.getByTestId('user-menu');
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   return page.locator('.sh-user-pop'); // its name is the account menu in the language of the screen

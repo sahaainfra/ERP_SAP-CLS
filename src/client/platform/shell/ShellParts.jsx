@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useSyncExternalStore, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import Icon, { knownIcon } from '../design/Icon.jsx';
 import { LANGUAGES, TEXT_SIZES, THEMES, applyAppearance, storedAppearance } from '../design/appearance.js';
 import { breadcrumbs, entryFor, groupHolds } from './nav.js';
@@ -83,29 +84,10 @@ export function Sidebar({ groups, account, consoleGroup, path, go, language, ope
   const t = useT('shell');
   const [closedGroups, setClosedGroups] = useStored('erp.shell.closed-groups', []);
   const wrapped = (to) => (e) => { go(to)(e); onClose(); };
-  const navRef = useRef(null);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-  // the phone menu: opening it moves focus to the current page's entry (or the first one); Escape closes it and gives focus back to what opened it
-  useEffect(() => {
-    if (!open) return undefined;
-    const opener = document.activeElement;
-    const el = navRef.current;
-    const shown = (n) => n && n.getClientRects().length > 0;
-    const current = el?.querySelector('a[aria-current="page"]');
-    (shown(current) ? current : [...(el?.querySelectorAll('a[href], button') ?? [])].find(shown))?.focus({ preventScroll: true });
-    const onKey = (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return; // a dialog on top takes its own Escape
-      closeRef.current?.();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
   // part 166.4 (with ff.perf.p16604, on a phone): the menu is a closed drawer; its hundreds of entries are drawn when it is opened, not at start
-  if (drawOnOpen && !open) return <nav id="sh-nav" ref={navRef} className="sh-nav" aria-label={t('nav.main')} data-open={open} data-collapsed={collapsed} />;
+  if (drawOnOpen && !open) return <nav id="sh-nav" className="sh-nav" aria-label={t('nav.main')} data-open={open} data-collapsed={collapsed} />;
   return (
-    <nav id="sh-nav" ref={navRef} className="sh-nav" aria-label={t('nav.main')} data-open={open} data-collapsed={collapsed}>
+    <nav id="sh-nav" className="sh-nav" aria-label={t('nav.main')} data-open={open} data-collapsed={collapsed}>
       {groups.map((g) => <Section collapsed={collapsed} key={g.code} group={g} path={path} go={wrapped} language={language} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />)}
       {account && <Section collapsed={collapsed} group={account} path={path} go={wrapped} language={language} name={t('nav.account')} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />}
       {consoleGroup && <Section collapsed={collapsed} group={consoleGroup} path={path} go={wrapped} language={language} name={t('nav.console')} closedGroups={closedGroups} setClosedGroups={setClosedGroups} />}
@@ -145,7 +127,7 @@ export function Bell({ count, to, go }) {
 
 const applyTextSize = (textSize) => { applyAppearance({ textSize }); return textSize; };
 
-export function UserMenu({ desktop, phone, role, name, theme, setTheme, language, setLanguage, profileRoute, go, onSignOut, deviceMenu = null }) {
+export function UserMenu({ desktop, role, name, theme, setTheme, language, setLanguage, profileRoute, go, onSignOut, deviceMenu = null }) {
   const teluguOn = useFlagOn('ff.field.p16603');
   const t = useT('shell');
   const tc = useT('common');
@@ -155,8 +137,8 @@ export function UserMenu({ desktop, phone, role, name, theme, setTheme, language
   return (
     <span className="sh-menu" ref={box}>
       <button type="button" ref={button} className="sh-user" aria-haspopup="menu" aria-expanded={open} aria-label={t('account.menuFor', { name })} onClick={() => setOpen(!open)} data-testid="user-menu">
-        {phone ? <Icon name="erp.admin.iam" size={18} /> : <span className="sh-avatar" aria-hidden="true">{(name ?? '').trim().split(/\s+/).slice(0, 2).map((part) => [...part][0]).join('').toUpperCase()}</span>}
-        <span className={desktop || phone ? 'sh-person' : 'sr-only'}>
+        <span className="sh-avatar" aria-hidden="true">{(name ?? '').trim().split(/\s+/).slice(0, 2).map((part) => [...part][0]).join('').toUpperCase()}</span>
+        <span className={desktop ? 'sh-person' : 'sr-only'}>
           <span className="sh-user-name" data-testid="signed-in-as">{name}</span>
           {desktop && role && <small>{role}</small>}
         </span>
@@ -187,15 +169,21 @@ export function UserMenu({ desktop, phone, role, name, theme, setTheme, language
  */
 export function BottomNav({ items, path, go, moreOpen, onMore }) {
   const t = useT('shell');
+  // Observe the chat dock's cached count without starting another request.
+  const client = useQueryClient();
+  const subscribe = useCallback((notify) => client.getQueryCache().subscribe(notify), [client]);
+  const unread = useSyncExternalStore(subscribe, () => client.getQueryData(['msg', 'unread'])?.unread ?? 0);
   return (
     <nav className="sh-bottom" aria-label={t('bottom.aria')} data-testid="bottom-nav">
       {items.map((i) => (
         <a key={i.key} href={i.route} onClick={go(i.route)} aria-current={i.route.split('?')[0] === path ? 'page' : undefined} data-testid={`bottom-${i.key}`}>
-          <Icon name={i.icon} size={22} /><span>{i.label}</span>
+          <span className="sh-tab-icon"><Icon name={i.icon} size={24} />
+            {i.key === 'messages' && unread > 0 && <span className="sh-badge" aria-label={t('bell.unread', { count: unread })}>{unread > 99 ? '99+' : unread}</span>}
+          </span><span>{i.label}</span>
         </a>
       ))}
-      <button type="button" aria-label={moreOpen ? t('menu.close') : t('menu.open')} aria-expanded={moreOpen} aria-controls="sh-nav" onClick={onMore} data-testid="bottom-more">
-        <Icon name="erp.action.more" size={22} /><span>{t('bottom.more')}</span>
+      <button type="button" aria-label={t('bottom.more')} aria-expanded={moreOpen} aria-controls="sh-nav" onClick={onMore} data-testid="bottom-more">
+        <span className="sh-tab-icon"><Icon name="erp.action.more" size={24} /></span><span>{t('bottom.more')}</span>
       </button>
     </nav>
   );
@@ -229,7 +217,7 @@ function FavouriteToggle({ nav, path }) {
 }
 
 /** Home › group › page, from the registry (FR-05), and the favourite toggle of the page. */
-export function Breadcrumbs({ nav, path, go, language = 'en' }) {
+export function Breadcrumbs({ tools, nav, path, go, language = 'en' }) {
   const t = useT('shell');
   const inLanguage = useFlagOn('ff.field.p16603') && language !== 'en'; // part 166.3: the trail in the language of the screens
   const entry = entryFor(nav, path);
@@ -240,7 +228,7 @@ export function Breadcrumbs({ nav, path, go, language = 'en' }) {
     if (c.to === '/home') return { ...c, label: t('bottom.home') };
     return group ? { ...c, label: labelIn(group, language) } : c;
   });
-  if (crumbs.length === 0) return null;
+  if (crumbs.length === 0) return tools ? <div className="sh-tools">{tools}</div> : null;
   return (
     <div className="sh-crumbs">
       <nav aria-label={t('crumbs.aria')}>
@@ -252,6 +240,7 @@ export function Breadcrumbs({ nav, path, go, language = 'en' }) {
           ))}
         </ol>
       </nav>
+      {tools && <div className="sh-tools">{tools}</div>}
       <FavouriteToggle nav={nav} path={path} />
     </div>
   );

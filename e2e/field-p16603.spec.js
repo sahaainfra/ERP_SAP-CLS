@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
 import { isolatedCompany } from './fixtures.js';
 import { menu } from './shell-helpers.js';
+import { trackPageRequests } from './page-requests.js';
 
 // Development-header mode (port 3100). Part 166.3 in the browser, on the mobile project (360 px):
 //  T-01 each field role reaches its daily task in one tap from Home (a field tile, or the bottom bar for a manager), the task's first screen has its
@@ -70,7 +71,7 @@ test('T-01 FR-01 FR-02 each field role reaches its daily task in one tap from Ho
     const errors = watch(page);
     await expect(page.locator('main')).toBeVisible();
     if (role !== 'CM') await expect(page, `${role} lands on the field home`).toHaveURL(/\/field$/);
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId(target)).toBeVisible();
     let taps = 0;
     await page.getByTestId(target).click(); taps += 1;
     await expect(page, `${role}: one tap opens ${route}`).toHaveURL(new RegExp(`${route.replace(/\//g, '\\/')}(\\?|$)`));
@@ -102,7 +103,7 @@ test('FR-01 the field home: greeting band, today\'s tasks from the records, quic
   await expect(page.getByTestId('sync-count')).toContainText('Not sent yet (2)');
   await page.evaluate(() => { localStorage.setItem('erp.sync.queue', '[]'); window.dispatchEvent(new StorageEvent('storage', { key: 'erp.sync.queue' })); });
   const bottom = page.getByTestId('bottom-nav');
-  await expect(bottom.getByRole('link')).toHaveText(['Home', 'Tasks', 'Scan', 'Messages']);
+  await expect(bottom.getByRole('link')).toHaveText(['Home', 'My Work', 'Scan', 'Messages']);
   await page.screenshot({ path: `${OUT}/after-field-home-mobile.png`, fullPage: true });
   await page.getByTestId('field-today-dpr').click();
   await expect(page).toHaveURL(/\/site\/dpr-entry/);
@@ -137,15 +138,17 @@ test('T-03 FR-07 the field pages in Telugu: Telugu text, no missing key, the Tel
   await expect(page.getByTestId('field-band').getByRole('heading', { level: 1 })).toContainText(/శుభోదయం|నమస్కారం|శుభ సాయంత్రం/);
   await expect(page.getByTestId('field-online')).toContainText('ఆన్‌లైన్');
   await expect(page.getByTestId('field-tile-dpr')).toContainText('రోజువారీ ప్రగతి నివేదిక');
-  await expect(page.getByTestId('bottom-nav').getByRole('link')).toHaveText(['హోమ్', 'పనులు', 'స్కాన్', 'సందేశాలు']);
+  await expect(page.getByTestId('bottom-nav').getByRole('link')).toHaveText(['హోమ్', 'నా పని', 'స్కాన్', 'సందేశాలు']);
   const font = await page.evaluate(async () => { await document.fonts.ready; await document.fonts.load('16px "Noto Sans Telugu"', 'తెలుగు'); return document.fonts.check('16px "Noto Sans Telugu"', 'తెలుగు'); });
   expect(font, 'the Telugu typeface is served by the application').toBe(true);
   await page.screenshot({ path: `${OUT}/after-field-home-telugu-mobile.png`, fullPage: true });
   const problems = [];
+  const settled = trackPageRequests(page);
   for (const path of ['/field', '/field/scan', `/site/dpr-entry?siteId=${w.site.id}`, '/field/sync', '/account/profile']) {
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await expect.poll(settled, { timeout: 20000 }).toEqual([]);
+    await page.evaluate(() => document.fonts.ready);
     if (path.startsWith('/site/dpr-entry')) { await page.getByTestId('dpr-start').click(); await expect(page.getByTestId('dpr-work')).toBeVisible(); }
     const missing = await page.evaluate(() => [...(window.__erpMissingKeys ?? [])].filter((k) => /^te\.(common|shell|palette|field|format|site\.dpr)\./.test(k)));
     if (missing.length) problems.push(`${path}: missing ${missing.join(', ')}`);

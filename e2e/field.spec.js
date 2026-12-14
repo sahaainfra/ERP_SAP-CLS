@@ -88,16 +88,16 @@ test('FR-07 BR-01 a site person lands on the field home: quick actions for the r
   expect(errors).toEqual([]);
 });
 
-test('FR-01 on a phone the bottom navigation has Home, Tasks (My Work), Scan and More; More opens the whole menu; every target is thumb-sized', async ({ browser, request }, info) => {
+test('FR-01 on a phone the bottom navigation has Home, My Work, Scan and More; More opens the whole menu; every target is thumb-sized', async ({ browser, request }, info) => {
   test.skip(info.project.name !== 'mobile', 'the phone layout');
   const w = await world(request, 'FLDB');
   const page = await as(browser, info, w.company, 'SE', 'e2e-se-bottom', '/');
   const errors = watch(page);
   const bottom = page.getByTestId('bottom-nav');
   await expect(bottom).toBeVisible();
-  await expect(bottom.getByRole('link')).toHaveText(['Home', 'Tasks', 'Scan', 'Messages']); // Messages since 05.01; My Work is called Tasks from 166.3
-  await expect(bottom.getByRole('button', { name: 'Open menu' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open menu' })).toHaveCount(1); // the header has no second menu button
+  await expect(bottom.getByRole('link')).toHaveText(['Home', 'My Work', 'Scan', 'Messages']);
+  await expect(bottom.getByRole('button', { name: 'More' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Open menu' })).toBeVisible();
   await expect(page.getByTestId('bottom-home')).toHaveAttribute('aria-current', 'page');
   expect((await bottom.boundingBox()).y + (await bottom.boundingBox()).height).toBeCloseTo(740, -1); // fixed at the bottom of the screen
   expect(await smallTargets(page), 'Field Home').toEqual([]);
@@ -121,7 +121,7 @@ test('FR-01 a tablet has a rail that opens on demand, a computer the full sideba
   const w = await world(request, 'FLDT');
   const page = await as(browser, info, w.company, 'PM', 'e2e-pm-tablet', '/home');
   const widthOfNav = () => page.getByRole('navigation', { name: 'Main' }).evaluate((el) => el.getBoundingClientRect().width);
-  for (const [width, layout] of [[1920, 'desktop'], [1280, 'desktop'], [1024, 'desktop'], [800, 'tablet'], [768, 'tablet'], [360, 'phone']]) {
+  for (const [width, layout] of [[1920, 'desktop'], [1280, 'desktop'], [1024, 'tablet'], [800, 'tablet'], [768, 'tablet'], [360, 'phone']]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.app-shell')).toHaveAttribute('data-layout', layout);
     await noOverflow(page);
@@ -262,6 +262,7 @@ test('BR-02 FR-04 FR-06 a photo is made smaller before it goes anywhere, the tim
   expect(kept.orientation, 'the pixels are already upright').toBe(1);
   // low-bandwidth mode: smaller again
   await (await userMenu(page)).getByTestId('lowbw-select').selectOption('on');
+  if (info.project.name === 'mobile') await expect(page.locator('.sh-low')).toHaveText('Low data');
   await page.keyboard.press('Escape');
   await choose(original);
   await expect(summary).toContainText('683 x 1024');

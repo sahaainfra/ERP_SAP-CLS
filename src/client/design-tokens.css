@@ -124,6 +124,10 @@
   --erp-sidenav-rail: 76px;
   --erp-sidenav-label: 14.5px;
   --erp-sidenav-indicator: 3px;
+  --erp-phone-header: 56px;
+  --erp-phone-navigation: 76px;
+  --erp-phone-assistant: 58px;
+  --erp-phone-drawer: 320px;
   --erp-assistant-panel: 320px;
   --erp-assistant-drawer: 360px;
   --erp-page-padding-desktop: 24px;
