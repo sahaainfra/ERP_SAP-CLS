@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useReasonCodes, useSaveReason } from '../../platform/protocol/api.js';
@@ -47,14 +48,23 @@ function Form({ initial, onDone, onCancel }) {
 
 export default function ReasonCodesPage({ session }) {
   const t = useT('eng');
+  const columns = useMemo(() => [
+    { key: 'actionType', label: t('reasonCodes.action'), value: r => ACTIONS[r.actionType] },
+    { key: 'code', label: t('reasonCodes.code') },
+    { key: 'label', label: t('reasonCodes.reason') },
+    { key: 'requiresEvidence', label: t('reasonCodes.needsEvidence'), type: 'yes/no' },
+    { key: 'needsText', label: t('reasonCodes.needsWords'), type: 'yes/no' },
+    { key: 'scope', label: t('reasonCodes.source'), value: r => t(r.scope === 'system' ? 'reasonCodes.shared' : 'reasonCodes.thisCompany') },
+    { key: 'active', label: t('reasonCodes.offered'), type: 'status', order: ['true', 'false'], labels: { true: t('reasonCodes.yes'), false: t('reasonCodes.switchedOff') } },
+  ], [t]);
   usePageTitle(t('reasonCodes.reasonCodes'));
   const [action, setAction] = useState('');
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
   const list = useReasonCodes(true);
+  const rows = useMemo(() => (list.data ?? []).filter((r) => !action || r.actionType === action), [list.data, action]);
   const manage = can(session, 'eng.pcs.manage');
   if (list.error?.status === 403) return <NoPermission what="the reason codes" permission="eng.pcs.view" />;
-  const rows = (list.data ?? []).filter((r) => !action || r.actionType === action);
   return (
     <section className="protocol-page" aria-labelledby="rc-title" data-testid="reason-codes">
       <PageHeader id="rc-title" title={t('reasonCodes.reasonCodes')} subtitle={t('reasonCodes.theReasonsOfferedWhen')} />
@@ -67,18 +77,15 @@ export default function ReasonCodesPage({ session }) {
       {list.isPending && <Skeleton label={t('reasonCodes.loadingTheReasonCodes')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={t('reasonCodes.theReasonCodesCould')} error={list.error} onRetry={() => list.refetch()} />}
       {list.data && (rows.length === 0 ? <EmptyState title={t('reasonCodes.noReasonCode')} message="Add one for this action." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('reasonCodes.reasonCodes2')}>
-          <table className="grid">
-            <thead><tr><th>{t('reasonCodes.action')}</th><th>{t('reasonCodes.code')}</th><th>{t('reasonCodes.reason')}</th><th>{t('reasonCodes.needsEvidence')}</th><th>{t('reasonCodes.needsWords')}</th><th>{t('reasonCodes.source')}</th><th>{t('reasonCodes.offered')}</th><th><span className="sr-only">{t('reasonCodes.actions')}</span></th></tr></thead>
-            <tbody>{rows.map((r) => (
-              <tr key={`${r.actionType}-${r.code}`} data-testid={`rc-row-${r.actionType}-${r.code}`}>
-                <td data-label="Action">{ACTIONS[r.actionType]}</td><th scope="row" data-label="Code"><code>{r.code}</code></th><td data-label="Reason">{r.label}</td>
-                <td data-label="Needs evidence">{r.requiresEvidence ? t('reasonCodes.yes') : t('reasonCodes.no')}</td><td data-label="Needs words">{r.needsText ? t('reasonCodes.yes') : t('reasonCodes.no')}</td><td data-label="Source">{r.scope === 'system' ? t('reasonCodes.shared') : t('reasonCodes.thisCompany')}</td>
-                <td data-label="Offered"><StatusBadge status={r.active ? 'approved' : 'cancelled'} label={r.active ? t('reasonCodes.yes') : t('reasonCodes.switchedOff')} /></td>
-                <td data-label="Actions">{manage && <button type="button" className="btn btn-small" onClick={() => { if (confirmLeave()) setEditing(r); }}>{t('reasonCodes.change')}<span className="sr-only"> {r.code}</span></button>}</td>
-              </tr>))}</tbody>
-          </table>
-        </div>
+        <PlainTable title={t('reasonCodes.reasonCodes2')} rows={rows} columns={columns} actions={t('reasonCodes.actions')}>
+          {(r) => (
+            <tr key={`${r.actionType}-${r.code}`} data-testid={`rc-row-${r.actionType}-${r.code}`}>
+              <td data-label={t('reasonCodes.action')}>{ACTIONS[r.actionType]}</td><th scope="row" data-label={t('reasonCodes.code')}><code>{r.code}</code></th><td data-label={t('reasonCodes.reason')}>{r.label}</td>
+              <td data-label={t('reasonCodes.needsEvidence')}>{r.requiresEvidence ? t('reasonCodes.yes') : t('reasonCodes.no')}</td><td data-label={t('reasonCodes.needsWords')}>{r.needsText ? t('reasonCodes.yes') : t('reasonCodes.no')}</td><td data-label={t('reasonCodes.source')}>{r.scope === 'system' ? t('reasonCodes.shared') : t('reasonCodes.thisCompany')}</td>
+              <td data-label={t('reasonCodes.offered')}><StatusBadge status={r.active ? 'approved' : 'cancelled'} label={r.active ? t('reasonCodes.yes') : t('reasonCodes.switchedOff')} /></td>
+              <td data-label={t('reasonCodes.actions')}>{manage && <button type="button" className="btn btn-small" onClick={() => { if (confirmLeave()) setEditing(r); }}>{t('reasonCodes.change')}<span className="sr-only"> {r.code}</span></button>}</td>
+            </tr>)}
+        </PlainTable>
       ))}
     </section>
   );

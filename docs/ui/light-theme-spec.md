@@ -64,3 +64,24 @@ ACCEPTANCE (every prompt checks these before it commits): no hex colours outside
 - Search: waits 300 ms after the person stops typing before asking the server; Enter searches at once; the old rows stay on screen while new ones load (placeholderData, as today) with a thin progress line at the top of the list, never a full-page spinner.
 - No results: the shared EmptyState with "No results for these filters" and a "Clear filters" button.
 - Everything works by keyboard: menus use arrow keys, Escape closes, focus returns to the button that opened it; screen readers hear the result count change.
+
+### How to add sort and filter to a table
+
+**Check the server route first.** Use local controls only when the browser has the complete dataset. If a request sends `page`, `pageSize`, `limit` or `offset`, check which collection is paged. Use only the endpoint's existing `sort` or `q` support for that collection. Keep unsupported controls off and record the table under **Tables that need server sort** in NOTES-ui.md. Sorting a single server page misrepresents the order of the whole list.
+
+For a complete collection, import the default `PlainTable` from `platform/list/TableTools.jsx`. Keep rows and columns stable with `useMemo` when deriving them. Supply raw numbers, amounts and dates. Use `value: row => …` for nested fields, `order` and `labels` for status codes, and `sortable: false` or `filterable: false` where needed. Keep the existing cells, row keys and actions.
+
+```jsx
+const columns = useMemo(() => [
+  { key: 'name', label: t('name') },
+  { key: 'cost', label: t('cost'), type: 'money' },
+  { key: 'paid', label: t('paid'), type: 'yes/no' },
+], [t]);
+return <PlainTable title={t('orders')} rows={orders} columns={columns}>
+  {row => <tr key={row.id}>
+    <td>{row.name}</td><td>{money(row.cost)}</td><td>{t(row.paid ? 'yes' : 'no')}</td>
+  </tr>}
+</PlainTable>;
+```
+
+For custom markup, pass `useTableControls(rows, columns)` to `TableTools` and `SortableTh` as `controls`. Put the table and its scroll container inside TableTools and render `controls.rows`. Local search waits 200 ms, or runs immediately on Enter. Up to 12 distinct statuses get quick chips. Above 300 source rows, show 100 matches at a time after sorting and filtering. Keep the existing phone card labels. Saved views, column settings and exports remain with the pages that support them.

@@ -62,6 +62,8 @@ export default {
   "listReport.selectEveryRowOn": "ఈ పేజీలో అన్ని వరుసలు ఎంచుకోండి",
   "listReport.updating": "(నవీకరిస్తున్నాం…)",
   "listReport.rowsPerPage": "పేజీకి వరుసలు",
+  "lr.showing": "మొత్తం {total}లో {count} చూపిస్తున్నాం",
+  "lr.showMore": "మరిన్ని చూపించు",
   "lr.sort": "క్రమం",
   "lr.defaultOrder": "డిఫాల్ట్ క్రమం",
   "lr.az": "A నుండి Z",

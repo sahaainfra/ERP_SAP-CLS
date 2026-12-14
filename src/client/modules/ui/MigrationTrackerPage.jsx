@@ -1,3 +1,4 @@
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useMemo, useRef, useState } from 'react';
 import Chart from '../../platform/charts/Chart.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -120,6 +121,14 @@ function PendingRoutes({ me }) {
 
 export default function MigrationTrackerPage({ session }) {
   const tt = useT('uix');
+  const columns = useMemo(() => [
+    { key: 'label', label: tt('migrationTracker.page'), value: r => [r.label, r.code].join(' ') },
+    { key: 'module', label: tt('migrationTracker.module'), value: r => MODULE[r.module] },
+    { key: 'type', label: tt('migrationTracker.type'), value: r => TYPE[r.type] },
+    { key: 'newRoute', label: tt('migrationTracker.address'), value: r => [r.newRoute, r.redirects ? r.oldRoute : ''].join(' ') },
+    { key: 'status', label: tt('migrationTracker.status'), type: 'status', order: ['NOT_STARTED', 'SCHEDULED', 'MIGRATED', 'VERIFIED'], labels: STATUS },
+    { key: 'openDefects', label: tt('migrationTracker.openDefects2'), type: 'number' },
+  ], [tt]);
   usePageTitle(tt('migrationTracker.screenMigrationTracker'));
   const [filters, setFilters] = useState({ module: '', status: '', type: '', q: '', defects: '' });
   const [notice, setNotice] = useState('');
@@ -187,24 +196,19 @@ export default function MigrationTrackerPage({ session }) {
             {(filters.module || filters.status || filters.type || filters.q || filters.defects) && <button type="button" className="btn" onClick={() => setFilters({ module: '', status: '', type: '', q: '', defects: '' })}>{tt('migrationTracker.clearFilters')}</button>}
           </div>
           {rows.length === 0 ? <EmptyState title={tt('migrationTracker.noPageMatches')} message="Change the parameters above." action={{ label: 'Clear filters', onClick: () => setFilters({ module: '', status: '', type: '', q: '', defects: '' }) }} /> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('migrationTracker.pages2')}>
-              <table className="grid">
-                <thead><tr><th>{tt('migrationTracker.page')}</th><th>{tt('migrationTracker.module')}</th><th>{tt('migrationTracker.type')}</th><th>{tt('migrationTracker.address')}</th><th>{tt('migrationTracker.status')}</th><th className="num">{tt('migrationTracker.openDefects2')}</th><th><span className="sr-only">{tt('migrationTracker.actions')}</span></th></tr></thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.code} data-testid={`mt-row-${r.code}`}>
-                      <th scope="row" data-label="Page">{r.label}<br /><code className="small">{r.code}</code></th>
-                      <td data-label="Module">{MODULE[r.module]}</td><td data-label="Type">{TYPE[r.type]}</td>
-                      <td data-label="Address"><code>{r.newRoute}</code>{r.redirects && <><br /><span className="muted small">{tt('migrationTracker.from')}{' '}<code>{r.oldRoute}</code></span></>}</td>
-                      <td data-label="Status"><StatusBadge status={r.status === 'VERIFIED' ? 'approved' : r.status === 'SCHEDULED' ? 'returned' : r.status === 'MIGRATED' ? 'submitted' : 'draft'} label={STATUS[r.status]} />{r.scheduledPart && <span className="muted small">{' '}{tt('migrationTracker.to', { scheduledPart: r.scheduledPart ?? '' })}</span>}</td>
-                      <td className="num" data-label="Open defects">{r.openDefects}</td>
-                      <td><button type="button" className="btn btn-small" aria-label={`Details of ${r.label}`} onClick={() => { setOpen(r.code); setTimeout(() => dialog.current?.showModal(), 0); }}>{tt('migrationTracker.details')}</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot><tr><th scope="row" colSpan={5}>{tt('migrationTracker.totalOfThePage', { rowsCount: rows.length ?? '' })}</th><td className="num" data-testid="mt-shown-defects">{rows.reduce((n, r) => n + r.openDefects, 0)}</td><td /></tr></tfoot>
-              </table>
-            </div>
+            <PlainTable title={tt('migrationTracker.pages2')} rows={rows} columns={columns} actions={tt('migrationTracker.actions')}
+              footer={shown => <tfoot><tr><th scope="row" colSpan={5}>{tt('migrationTracker.totalOfThePage', { rowsCount: shown.length })}</th><td className="num" data-testid="mt-shown-defects">{shown.reduce((n, r) => n + r.openDefects, 0)}</td><td /></tr></tfoot>}>
+              {(r) => (
+                <tr key={r.code} data-testid={`mt-row-${r.code}`}>
+                  <th scope="row" data-label={tt('migrationTracker.page')}>{r.label}<br /><code className="small">{r.code}</code></th>
+                  <td data-label={tt('migrationTracker.module')}>{MODULE[r.module]}</td><td data-label={tt('migrationTracker.type')}>{TYPE[r.type]}</td>
+                  <td data-label={tt('migrationTracker.address')}><code>{r.newRoute}</code>{r.redirects && <><br /><span className="muted small">{tt('migrationTracker.from')}{' '}<code>{r.oldRoute}</code></span></>}</td>
+                  <td data-label={tt('migrationTracker.status')}><StatusBadge status={r.status === 'VERIFIED' ? 'approved' : r.status === 'SCHEDULED' ? 'returned' : r.status === 'MIGRATED' ? 'submitted' : 'draft'} label={STATUS[r.status]} />{r.scheduledPart && <span className="muted small">{' '}{tt('migrationTracker.to', { scheduledPart: r.scheduledPart ?? '' })}</span>}</td>
+                  <td className="num" data-label={tt('migrationTracker.openDefects2')}>{r.openDefects}</td>
+                  <td><button type="button" className="btn btn-small" aria-label={`Details of ${r.label}`} onClick={() => { setOpen(r.code); setTimeout(() => dialog.current?.showModal(), 0); }}>{tt('migrationTracker.details')}</button></td>
+                </tr>
+              )}
+            </PlainTable>
           )}
           <p className="muted small">{tt('migrationTracker.schedulingThisReportBy')}</p>
         </>

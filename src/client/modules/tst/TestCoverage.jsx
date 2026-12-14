@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Chart from '../../platform/charts/Chart.jsx';
 import { Card, CardGrid } from '../../platform/design/Card.jsx';
@@ -38,6 +39,16 @@ export function TestCoverage() {
 }
 
 function Coverage({ t, d, params, tabs }) {
+  const columns = useMemo(() => [
+    { key: 'partId', label: t('tc.part') },
+    { key: 'title', label: t('tc.partTitle') },
+    { key: 'status', label: t('status'), type: 'status', value: p => p.gap ? t('tc.gap') : p.status },
+    { key: 'tests', label: t('tc.tests'), type: 'number' },
+    { key: 'requirements', label: t('tc.requirements'), type: 'number' },
+    { key: 'passed', label: t('st.PASS'), type: 'number' },
+    { key: 'failed', label: t('st.FAIL'), type: 'number' },
+  ], [t]);
+  const parts = useMemo(() => params.gaps ? d.parts : [...d.parts].sort((a, b) => Number(b.gap) - Number(a.gap) || b.failed - a.failed || a.partId.localeCompare(b.partId, 'en', { numeric: true })), [params.gaps, d.parts]);
   const { number, dateTime } = useFormat();
   const cache = useQueryClient();
   const n = (v) => (v == null ? '—' : number(String(v), { decimals: 0 }));
@@ -69,7 +80,6 @@ function Coverage({ t, d, params, tabs }) {
     { name: t('st.FAIL'), colour: COLOUR.FAIL, values: d.byType.map((x) => x.failed ?? 0), drill: d.byType.map((x) => `${BASE}?type=${x.type}&result=FAIL`) },
     { name: t('tc.notRun'), colour: COLOUR.OTHER, values: d.byType.map((x) => x.tests - (x.passed ?? 0) - (x.failed ?? 0)), drill: d.byType.map((x) => `${BASE}?type=${x.type}&result=NOT_RUN`) },
   ] };
-  const parts = params.gaps ? d.parts : [...d.parts].sort((a, b) => Number(b.gap) - Number(a.gap) || b.failed - a.failed || a.partId.localeCompare(b.partId, 'en', { numeric: true }));
   const P = d.permission; const W = d.workflow;
   const latest = d.runs[0];
   return <>
@@ -108,17 +118,16 @@ function Coverage({ t, d, params, tabs }) {
     </CardGrid>
     <Card title={t('tc.parts')} subtitle={params.gaps ? t('tc.gapsOnly') : t('tc.partsNote')} testid="tc-parts-card"><span id="parts" />
       <div className="actions-row"><button type="button" className={`btn btn-small${params.gaps ? ' btn-primary' : ''}`} aria-pressed={Boolean(params.gaps)} onClick={() => set({ gaps: params.gaps ? '' : '1' })} data-testid="tc-gaps">{t('tc.showGaps')}</button></div>
-      {!parts.length ? <EmptyState compact title={t('tc.noGaps')} message={t('tc.noGapsBody')} /> : <div className="table-scroll"><table className="data-table" data-testid="tc-parts-table">
-        <thead><tr><th>{t('tc.part')}</th><th>{t('tc.partTitle')}</th><th>{t('status')}</th><th className="num">{t('tc.tests')}</th><th className="num">{t('tc.requirements')}</th><th className="num">{t('st.PASS')}</th><th className="num">{t('st.FAIL')}</th></tr></thead>
-        <tbody>{parts.slice(0, params.gaps ? 500 : 40).map((p) => <tr key={p.partId} data-testid="tc-part" data-gap={p.gap ? '1' : '0'}>
+      {!parts.length ? <EmptyState compact title={t('tc.noGaps')} message={t('tc.noGapsBody')} /> : <PlainTable title={t('tc.parts')} rows={parts} columns={columns} className="data-table" testId="tc-parts-table"
+        footer={() => <tfoot className="sticky-total"><tr><th scope="row" colSpan={3}>{t('tc.partsTotal', { parts: n(T.parts), delivered: n(T.delivered), covered: n(T.partsCovered) })}</th><td className="num" data-label={t('tc.tests')}>{n(T.tests - T.unassigned)}</td><td colSpan={3} className="small muted" data-label={t('tc.unassigned')}>{t('tc.unassignedN', { n: n(T.unassigned) })}</td></tr></tfoot>}>
+        {(p) => <tr key={p.partId} data-testid="tc-part" data-gap={p.gap ? '1' : '0'}>
           <td data-label={t('tc.part')}><a href={`${BASE}?part=${p.partId}#tests`} onClick={(e) => { e.preventDefault(); set({ part: p.partId }); }}>{p.partId}</a></td>
           <td data-label={t('tc.partTitle')}>{p.title}</td>
           <td data-label={t('status')}>{p.gap ? <StatusBadge status="REJECTED" label={t('tc.gap')} size="sm" /> : <span className="small">{p.status}</span>}</td>
           <td data-label={t('tc.tests')} className="num">{n(p.tests)}</td><td data-label={t('tc.requirements')} className="num">{n(p.requirements)}</td>
           <td data-label={t('st.PASS')} className="num">{n(p.passed)}</td><td data-label={t('st.FAIL')} className="num">{n(p.failed)}</td>
-        </tr>)}</tbody>
-        <tfoot className="sticky-total"><tr><th scope="row" colSpan={3}>{t('tc.partsTotal', { parts: n(T.parts), delivered: n(T.delivered), covered: n(T.partsCovered) })}</th><td className="num" data-label={t('tc.tests')}>{n(T.tests - T.unassigned)}</td><td colSpan={3} className="small muted" data-label={t('tc.unassigned')}>{t('tc.unassignedN', { n: n(T.unassigned) })}</td></tr></tfoot>
-      </table></div>}
+        </tr>}
+      </PlainTable>}
     </Card>
     <Card title={t('tc.testsTitle')} subtitle={params.part ? t('tc.ofPart', { part: params.part }) : t('tc.allTests')} testid="tc-tests-card"><span id="tests" />
       <ParamPanel label={t('params')} done={t('done')} count={[params.part, params.type, params.result, params.q].filter(Boolean).length} testid="tc-params">

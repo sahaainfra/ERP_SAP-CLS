@@ -85,23 +85,23 @@ html:has(.lr-sheet[open]) { overflow: hidden; }
 .lr .lr-progress { height: var(--erp-space-1); margin-top: calc(-1 * var(--erp-space-3)); }
 .lr .lr-progress[data-loading=true] { background: var(--erp-color-brand-primary); }
 .lr [data-testid=list-notice]:empty { display: none; }
-.lr .lr-table thead th { background: var(--erp-color-bg-page); color: var(--erp-color-text-secondary); font-size: var(--erp-list-header); font-weight: 600; padding-block: 0; vertical-align: middle; }
-.lr .lr-table th:is([aria-sort=ascending],[aria-sort=descending]) { color: var(--erp-color-brand-primary-text); }
+.lr :is(.lr-table, .plain-grid) thead th { background: var(--erp-color-bg-page); color: var(--erp-color-text-secondary); font-size: var(--erp-list-header); font-weight: 600; padding-block: 0; vertical-align: middle; }
+.lr :is(.lr-table, .plain-grid) th:is([aria-sort=ascending],[aria-sort=descending]) { color: var(--erp-color-brand-primary-text); }
 .lr .lr-sort { min-height: var(--erp-target-min); display: inline-flex; align-items: center; gap: var(--erp-space-2); }
 .lr-unsorted { opacity: .55; }
 .lr-ascending { transform: rotate(-45deg); }
 .lr-descending { transform: rotate(135deg); }
 .lr .lr-table tbody tr[data-testid] td { height: var(--erp-target-large); vertical-align: middle; padding-block: 0; }
 .lr .lr-table tbody tr:not(.is-selected):not(.lr-group-row) td { background: var(--erp-color-bg-surface); }
-.lr .lr-table tbody tr:not(.is-selected):hover td { background: var(--erp-color-bg-hover); }
+.lr .lr-table tbody tr:not(.is-selected):hover td, .lr .plain-grid tbody tr:hover :is(td, th) { background: var(--erp-color-bg-hover); }
 
 @media (width >= 600px) {
-  .lr .lr-table { display: table; }
-  .lr .lr-table thead { display: table-header-group; }
-  .lr .lr-table tbody { display: table-row-group; }
-  .lr .lr-table tr { display: table-row; }
-  .lr .lr-table td { display: table-cell; width: auto; }
-  .lr .lr-table td::before { content: none; }
+  .lr :is(.lr-table, .plain-grid) { display: table; }
+  .lr :is(.lr-table, .plain-grid) thead { display: table-header-group; }
+  .lr :is(.lr-table, .plain-grid) tbody { display: table-row-group; }
+  .lr :is(.lr-table, .plain-grid) tr { display: table-row; }
+  .lr :is(.lr-table, .plain-grid) td { display: table-cell; width: auto; }
+  .lr :is(.lr-table, .plain-grid) td::before { content: none; }
 }
 @media (width < 600px) {
   .lr .lr-controls .lr-heading .btn-primary { min-height: var(--erp-target-large); max-width: 50%; white-space: normal; }
@@ -118,4 +118,24 @@ html:has(.lr-sheet[open]) { overflow: hidden; }
   .lr-grip { display: grid; place-items: center; flex: none; height: var(--erp-space-7); touch-action: none; }
   .lr-grip::before { content: ''; height: var(--erp-space-2); width: var(--erp-space-9); border-radius: var(--erp-radius-pill); background: var(--erp-color-border-control); }
   .lr .lr-controls :is(.lr-bar, .lr-heading) .lr-pop { position: fixed; inset: auto var(--erp-space-3) var(--sh-nav-space, 0px); width: auto; min-width: 0; max-width: none; max-height: 70dvh; z-index: var(--erp-z-modal); }
+}
+
+/* Plain tables keep the application's automatic phone card labels. */
+.lr.plain-table .lr-controls .lr-sort-menu > .lr-pop { left: auto; right: 0; }
+.lr-window { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--erp-space-3); }
+.lr-window .btn { min-height: var(--erp-target-min); }
+.lr.plain-table .table-wrap { min-width: 0; }
+.lr.plain-table :is(.lr-sort, .lr-chip) { min-width: var(--erp-target-min); }
+.lr.plain-table .lr-sort svg { flex: none; }
+@media (width >= 600px) {
+  .lr.plain-table .plain-grid tbody :is(td, th) {
+    height: var(--erp-target-large); vertical-align: middle; padding-block: var(--erp-space-2); overflow-wrap: normal;
+  }
+  .lr.plain-table .plain-grid :is(.chip, .link, .lr-sort) { white-space: nowrap; }
+  .lr.plain-table .plain-grid code { overflow-wrap: break-word; }
+}
+@media (width < 600px) {
+  .lr.plain-table .lr-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lr.plain-table :is(th, td) { overflow-wrap: anywhere; white-space: normal; }
+  .lr.plain-table tbody th[scope=row] { display: block; width: 100%; }
 }

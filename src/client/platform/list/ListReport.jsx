@@ -13,7 +13,7 @@ import { confirmLeave } from '../forms/guard.js';
 import { ConfirmDialog } from '../feedback/Dialogs.jsx';
 import { EmptyState, QueryError } from '../feedback/states.jsx';
 import { PAGE_SIZES, filtersFromSearch, listFromSearch, nextSort, toQuery, viewConfig, visibleColumns, windowOf, writeListAddress } from './state.js';
-import Toolbar from './Toolbar.jsx';
+import Toolbar, { useMedia, useMenuDismiss } from './Toolbar.jsx';
 import { menuKeys, SortArrow } from './SortMenu.jsx';
 import './list.css';
 
@@ -24,18 +24,6 @@ import './list.css';
 // states. API: see the Form Components / List Report section of the design system and docs/erp/ARCHITECTURE.md section 27.
 
 const unwrap = async (p) => (await p).data;
-const useMedia = (q) => {
-  const [on, setOn] = useState(() => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(q).matches : false));
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const mq = window.matchMedia(q);
-    const on2 = () => setOn(mq.matches);
-    mq.addEventListener('change', on2);
-    return () => mq.removeEventListener('change', on2);
-  }, [q]);
-  return on;
-};
-
 /** A value shown the Indian way for its column type. */
 export function formatCell(col, value) {
   if (value === null || value === undefined || value === '') return '';
@@ -103,18 +91,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   const resizing = useRef(null);
   const columns = desc.data?.columns ?? [];
 
-  // the drop-down menus (views, columns, export, filters, row actions) close on a click outside them or on Escape
-  useEffect(() => {
-    const closeOthers = (target) => document.querySelectorAll('details.lr-menu[open]').forEach((d) => { if (!d.contains(target)) d.open = false; });
-    const onDown = (e) => closeOthers(e.target);
-    const onKey = (e) => { if (e.key !== 'Escape' || e.target.closest('dialog')) return;
-      const current = document.querySelector('details.lr-menu[open]');
-      closeOthers(null);
-      current?.querySelector('summary').focus(); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
-  }, []);
+  useMenuDismiss();
 
   // first state: the person's default view, else their table settings, else the list's defaults
   useEffect(() => {

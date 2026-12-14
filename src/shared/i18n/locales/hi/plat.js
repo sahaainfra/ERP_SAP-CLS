@@ -1,5 +1,7 @@
 // हिन्दी text of the area `plat` (audit AUD-DEF-016: the plat screens).
 export default {
+  "lr.showing": "{total} में से {count} दिख रहे हैं",
+  "lr.showMore": "और दिखाएँ",
   "lr.sort": "क्रम",
   "lr.defaultOrder": "मूल क्रम",
   "lr.az": "A से Z",

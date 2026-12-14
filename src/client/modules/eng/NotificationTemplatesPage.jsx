@@ -1,5 +1,6 @@
+import PlainTable from '../../platform/list/TableTools.jsx';
 import './NotificationAdmin.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { usePreviewTemplate, useProposeTemplate, useTemplate, useTemplates } from '../../platform/notifications/api.js';
@@ -88,6 +89,13 @@ function Editor({ code, canEdit, onDone }) {
 
 export default function NotificationTemplatesPage({ session }) {
   const t = useT('eng');
+  const columns = useMemo(() => [
+    { key: 'code', label: t('notificationTemplates.code') },
+    { key: 'category', label: t('notificationTemplates.kind'), value: r => CATEGORY[r.category] },
+    { key: 'version', label: t('notificationTemplates.version2'), type: 'number' },
+    { key: 'texts', label: t('notificationTemplates.texts'), type: 'number' },
+    { key: 'state', label: t('notificationTemplates.state'), type: 'status', value: r => r.pending ? 'pending' : r.changedHere ? 'changed' : 'shared', order: ['pending', 'changed', 'shared'], labels: { pending: t('notificationTemplates.changeWaiting'), changed: t('notificationTemplates.changedHere'), shared: t('notificationTemplates.shared') } },
+  ], [t]);
   usePageTitle(t('notificationTemplates.notificationTemplates'));
   const [filters, setFilters] = useState({ category: '', q: '' });
   const [open, setOpen] = useState(null);
@@ -105,17 +113,14 @@ export default function NotificationTemplatesPage({ session }) {
       {q.isError && q.error?.status !== 403 && <ErrorState title={t('notificationTemplates.theTemplatesCouldNot')} error={q.error} onRetry={() => q.refetch()} />}
       {open && <Editor key={open} code={open} canEdit={can(session, 'ntf.template.edit')} onDone={() => q.refetch()} />}
       {d && (d.rows.length === 0 ? <EmptyState title={t('notificationTemplates.noTemplateMatches')} message="Change the filters." /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('notificationTemplates.templates')}>
-          <table className="grid">
-            <thead><tr><th>{t('notificationTemplates.code')}</th><th>{t('notificationTemplates.kind')}</th><th className="num">{t('notificationTemplates.version2')}</th><th className="num">{t('notificationTemplates.texts')}</th><th>{t('notificationTemplates.state')}</th><th><span className="sr-only">{t('notificationTemplates.actions')}</span></th></tr></thead>
-            <tbody>{d.rows.map((r) => (
-              <tr key={r.code} data-testid={`tpl-row-${r.code}`}>
-                <th scope="row" data-label="Code"><code>{r.code}</code></th><td data-label="Kind">{CATEGORY[r.category]}</td><td className="num" data-label="Version">{r.version}</td><td className="num" data-label="Texts">{r.texts}</td>
-                <td data-label="State">{r.pending ? <StatusBadge status="submitted" label={t('notificationTemplates.changeWaiting')} /> : r.changedHere ? <StatusBadge status="approved" label={t('notificationTemplates.changedHere')} /> : <StatusBadge status="draft" label={t('notificationTemplates.shared')} />}</td>
-                <td data-label="Actions"><button type="button" className="btn btn-small" onClick={() => setOpen(r.code)}>{can(session, 'ntf.template.edit') ? t('notificationTemplates.open') : t('notificationTemplates.view')}<span className="sr-only"> {r.code}</span></button></td>
-              </tr>))}</tbody>
-          </table>
-        </div>
+        <PlainTable title={t('notificationTemplates.templates')} rows={d.rows} columns={columns} actions={t('notificationTemplates.actions')}>
+          {(r) => (
+            <tr key={r.code} data-testid={`tpl-row-${r.code}`}>
+              <th scope="row" data-label={t('notificationTemplates.code')}><code>{r.code}</code></th><td data-label={t('notificationTemplates.kind')}>{CATEGORY[r.category]}</td><td className="num" data-label={t('notificationTemplates.version2')}>{r.version}</td><td className="num" data-label={t('notificationTemplates.texts')}>{r.texts}</td>
+              <td data-label={t('notificationTemplates.state')}>{r.pending ? <StatusBadge status="submitted" label={t('notificationTemplates.changeWaiting')} /> : r.changedHere ? <StatusBadge status="approved" label={t('notificationTemplates.changedHere')} /> : <StatusBadge status="draft" label={t('notificationTemplates.shared')} />}</td>
+              <td data-label={t('notificationTemplates.actions')}><button type="button" className="btn btn-small" onClick={() => setOpen(r.code)}>{can(session, 'ntf.template.edit') ? t('notificationTemplates.open') : t('notificationTemplates.view')}<span className="sr-only"> {r.code}</span></button></td>
+            </tr>)}
+        </PlainTable>
       ))}
     </section>
   );

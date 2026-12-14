@@ -1,5 +1,7 @@
 // English text of the area `plat` (audit AUD-DEF-016: the plat screens).
 export default {
+  "lr.showing": "Showing {count} of {total}",
+  "lr.showMore": "Show more",
   "lr.sort": "Sort",
   "lr.defaultOrder": "Default order",
   "lr.az": "A to Z",

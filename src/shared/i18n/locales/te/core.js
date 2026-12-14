@@ -1,5 +1,17 @@
 // తెలుగు పాఠం of the area `core`: PACK-70 (ff.core.pack70) — the go-live card of the feature-flag page; the rest of the area falls back to English.
 export default {
+  "schedules.scheduledJobs": "షెడ్యూల్ చేసిన పనులు",
+  "schedules.scheduledJobs2": "షెడ్యూల్ చేసిన పనులు",
+  "schedules.schedule": "షెడ్యూల్",
+  "schedules.cron": "క్రాన్",
+  "schedules.job": "పని",
+  "schedules.status": "స్థితి",
+  "schedules.lastRunIst": "చివరిసారి నడిచిన సమయం (IST)",
+  "schedules.nextRunIst": "తదుపరి సమయం (IST)",
+  "schedules.requestChange": "మార్పు కోరండి",
+  "schedules.enabled": "ప్రారంభించబడింది",
+  "schedules.disabled": "నిలిపివేయబడింది",
+  "schedules.never": "ఎప్పుడూ లేదు",
   "approvals.giveReason": "ఈ అభ్యర్థనను తిరస్కరించడానికి వ్యాఖ్యను నమోదు చేయండి.",
   "approvals.recording": "నిర్ణయాన్ని నమోదు చేస్తోంది…",
   "approvals.requestNoun": "అభ్యర్థన",

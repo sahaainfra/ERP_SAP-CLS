@@ -172,7 +172,7 @@ export function toggleOption(filters, key, value) {
 }
 
 export function sortLabels(col, statusKey) {
-  if ((statusKey && col.key === statusKey) || col.key === 'status') return ['statusAsc', 'statusDesc'];
+  if (col.type === 'status' || (statusKey && col.key === statusKey) || col.key === 'status') return ['statusAsc', 'statusDesc'];
   if (['date', 'datetime'].includes(col.type)) return ['oldest', 'newest'];
   if (['number', 'money', 'id'].includes(col.type)) return ['low', 'high'];
   return ['az', 'za'];
