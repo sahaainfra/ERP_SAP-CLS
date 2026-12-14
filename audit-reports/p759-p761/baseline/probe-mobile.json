@@ -1,0 +1,1240 @@
+{
+ "invite-fresh": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.fresh.mobile.mxmn1jb0. New password At least 10 characters; not a common password, and not your username. Type it again Set my password If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Set my password"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.refresh.mobile.mxmn1kxp. New password At least 10 characters; not a common password, and not your username. Type it again Set my password If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Set my password"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-empty": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.empty.mobile.mxmn1n4a. New password At least 10 characters; not a common password, and not your username. Type it again Set my password If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Set my password"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": "input[name=password]",
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-mismatch": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.mismatch.mobile.mxmn1ovw. New password At least 10 characters; not a common password, and not your username. Type it again The two passwords are not the same. Set my password If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Set my password"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": "button Set my password",
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-weak": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "POST /iam/invitations/<token>/accept"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.weak.mobile.mxmn1qet. New password At least 10 characters; not a common password, and not your username. That password is too common. Choose something harder to guess. Type it again Please correct the highlighted fields. (b9d14923-77f8-41aa-b284-92b7838d328c) Set my password If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Set my password"
+  ],
+  "small": [],
+  "alerts": [
+   "Please correct the highlighted fields. (b9d14923-77f8-41aa-b284-92b7838d328c)"
+  ],
+  "status": [],
+  "invalid": [
+   "input[name=password] described by pw-hint"
+  ],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-busy": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "POST /iam/invitations/<token>/accept"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.busy.mobile.mxmn1rwf. New password At least 10 characters; not a common password, and not your username. Type it again Saving... If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Saving... (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-offline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "POST /iam/invitations/<token>/accept"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Hello Meera Kulkarni. Choose a password to finish setting up your account p759.offline.mobile.mxmn1tgh. New password At least 10 characters; not a common password, and not your username. Type it again Cannot reach the server. Check your connection and try again. (03e6d239-1ff4-4864-9160-6837e85857af) Set my password If your role needs a second step, you will be asked to set up an authenticator app the first time you sign in.",
+  "controls": [
+   "input:password",
+   "input:again",
+   "button:Set my password"
+  ],
+  "small": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again. (03e6d239-1ff4-4864-9160-6837e85857af)"
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-done": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "POST /iam/invitations/<token>/accept"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP Your password is set, Meera Kulkarni. Your username is p759.done.mobile.mxmn1uvg. You can sign in now. Until an administrator approves a role for you, you will see only a welcome page and your profile. Go to sign-in",
+  "controls": [
+   "a:Go to sign-in"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "Your password is set, Meera Kulkarni. Your username is p759.done.mobile.mxmn1uvg.You can sign in now. Until an administrator approves a role for you, you will see only a welcome page and your profile.Go to sign-in"
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-used": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "POST /iam/invitations/<token>/accept",
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-back": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>",
+   "POST /iam/invitations/<token>/accept",
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-expired": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-bad": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This invitation link has expired, was replaced by a newer one or was already used. Ask your administrator to send a new invitation."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-missing": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/"
+  ],
+  "url": "/accept-invite",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP This invitation link is not valid. Check that you copied the whole link, or ask your administrator to send a new one.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This invitation link is not valid. Check that you copied the whole link, or ask your administrator to send a new one."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "invite-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /iam/invitations/<token>"
+  ],
+  "url": "/accept-invite?token=<token>",
+  "title": "Accept your invitation - ERP",
+  "lang": "en",
+  "heading": "Welcome to the ERP",
+  "headings": [
+   "h1 Welcome to the ERP"
+  ],
+  "text": "Welcome to the ERP This invitation link is not valid. Check that you copied the whole link, or ask your administrator to send a new one.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This invitation link is not valid. Check that you copied the whole link, or ask your administrator to send a new one."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "offer-fresh": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00001. A note (optional) Decline Accept the offer",
+  "controls": [
+   "textarea:",
+   "button:Decline",
+   "button:Accept the offer"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "GET /hr/offer-link/<token>"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00002. A note (optional) Decline Accept the offer",
+  "controls": [
+   "textarea:",
+   "button:Decline",
+   "button:Accept the offer"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-busy": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "POST /hr/offer-link/<token>/respond"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00003. A note (optional) Decline Accept the offer",
+  "controls": [
+   "textarea:",
+   "button:Decline (disabled)",
+   "button:Accept the offer (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-accept": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "POST /hr/offer-link/<token>/respond"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00004. You accepted this offer. Welcome. Please give your joining details; they become your employee record. About you First name (required) Last name Gender (required) Choose Male Female Other Date of birth (required) Permanent address Address Ci",
+  "controls": [
+   "input:",
+   "input:",
+   "select:ChooseMaleFemaleOther",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "select:Emergency contactFamily memberNominee",
+   "input:",
+   "input:",
+   "input:",
+   "button:Remove",
+   "button:Add emergency contact",
+   "button:Add family member",
+   "button:Add nominee",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "input:",
+   "input:",
+   "input:",
+   "button:Save the details"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "You accepted this offer. Welcome."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-decline": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "POST /hr/offer-link/<token>/respond"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00005. You declined this offer. Thank you for your time.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "You declined this offer. Thank you for your time."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-declined-reopen": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "POST /hr/offer-link/<token>/respond",
+   "GET /hr/offer-link/<token>"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer This offer link is not valid any more. Ask the HR team for a new one.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This offer link is not valid any more. Ask the HR team for a new one."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-respond-offline": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "POST /hr/offer-link/<token>/respond"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer Cannot reach the server. Check your connection and try again. OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00007. A note (optional) Decline Accept the offer",
+  "controls": [
+   "textarea:",
+   "button:Decline",
+   "button:Accept the offer"
+  ],
+  "small": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-details-empty": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "POST /hr/offer-link/<token>/respond"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-21. Offer OFR-00008. You accepted this offer. Welcome. Please give your joining details; they become your employee record. About you First name (required) Last name Gender (required) Choose Male Female Other Date of birth (required) Permanent address Address Ci",
+  "controls": [
+   "input:",
+   "input:",
+   "select:ChooseMaleFemaleOther",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "select:Emergency contactFamily memberNominee",
+   "input:",
+   "input:",
+   "input:",
+   "button:Remove",
+   "button:Add emergency contact",
+   "button:Add family member",
+   "button:Add nominee",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "input:",
+   "input:",
+   "input:",
+   "button:Save the details"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "You accepted this offer. Welcome."
+  ],
+  "invalid": [],
+  "focused": "select@pj-gender ChooseMaleFemaleOther",
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-expired": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer OFM1IWO Infra Pvt Ltd Dear Ramesh Patil, we offer you the position of Site Engineer (grade G3), joining on 2027-01-03, at ₹8,00,000 a year. Basic salary ₹26,667 ₹3,20,000 House rent allowance ₹13,333 ₹1,60,000 Special allowance ₹23,584 ₹2,83,008 Employer provident fund ₹1,800 ₹21,600 Gratuity ₹1,283 ₹15,392 Open until 2026-12-13. Offer OFR-00009. This offer has lapsed. Ask the HR team for a new one.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "This offer has lapsed. Ask the HR team for a new one."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-bad": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer This offer link is not valid any more. Ask the HR team for a new one.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "This offer link is not valid any more. Ask the HR team for a new one."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-missing": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/"
+  ],
+  "url": "/offer-response",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer No such API route.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "No such API route."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "offer-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /hr/offer-link/<token>",
+   "GET /hr/offer-link/<token>",
+   "GET /hr/offer-link/<token>"
+  ],
+  "url": "/offer-response?token=<token>",
+  "title": "Your offer",
+  "lang": "en",
+  "heading": "Your offer",
+  "headings": [
+   "h1 Your offer"
+  ],
+  "text": "Your offer Cannot reach the server. Check your connection and try again.",
+  "controls": [],
+  "small": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 0,
+  "axe": []
+ },
+ "link-fresh": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00001: Sample document. Formwork plywood Raised by alm-maker Amount ₹12,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00002: Sample document. Formwork plywood Raised by alm-maker Amount ₹12,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-approve": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/decide"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval Approved. Thank you.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "Approved. Thank you."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-reject": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00004: Sample document. Shuttering oil Raised by alm-maker Amount ₹6,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 Why are you rejecting it? (needed) Approve Reject now",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject now (disabled)"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-reject-done": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/decide"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval Rejected. The person who raised it has been told.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "Rejected. The person who raised it has been told."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-busy": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/decide"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00006: Sample document. Cover blocks Raised by alm-maker Amount ₹5,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve (disabled)",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-decide-offline": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/decide"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00007: Sample document. Cover blocks Raised by alm-maker Amount ₹5,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 Cannot reach the server. Check your connection and try again. Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-used": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/decide",
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval This link has expired, was already used, or is not valid. Open the approval from your inbox instead. Open My Approvals",
+  "controls": [
+   "a:Open My Approvals"
+  ],
+  "small": [
+   "a:Open My Approvals 122x18"
+  ],
+  "alerts": [
+   "This link has expired, was already used, or is not valid. Open the approval from your inbox instead. Open My Approvals"
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-expired": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval This link has expired, was already used, or is not valid. Open the approval from your inbox instead. Open My Approvals",
+  "controls": [
+   "a:Open My Approvals"
+  ],
+  "small": [
+   "a:Open My Approvals 122x18"
+  ],
+  "alerts": [
+   "This link has expired, was already used, or is not valid. Open the approval from your inbox instead. Open My Approvals"
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-bad": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval This link has expired, was already used, or is not valid. Open the approval from your inbox instead. Open My Approvals",
+  "controls": [
+   "a:Open My Approvals"
+  ],
+  "small": [
+   "a:Open My Approvals 122x18"
+  ],
+  "alerts": [
+   "This link has expired, was already used, or is not valid. Open the approval from your inbox instead. Open My Approvals"
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-missing": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/"
+  ],
+  "url": "/approve-link",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval No such API route. Open My Approvals",
+  "controls": [
+   "a:Open My Approvals"
+  ],
+  "small": [
+   "a:Open My Approvals 122x18"
+  ],
+  "alerts": [
+   "No such API route. Open My Approvals"
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "GET /workflow/links/<token>",
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval Cannot reach the server. Check your connection and try again. Open My Approvals",
+  "controls": [
+   "a:Open My Approvals"
+  ],
+  "small": [
+   "a:Open My Approvals 122x18"
+  ],
+  "alerts": [
+   "Cannot reach the server. Check your connection and try again. Open My Approvals"
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-big": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00011: Sample document. Crane hire Raised by alm-maker Amount ₹40,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 The amount is high, so you must be signed in as yourself to decide. Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-big-approver": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/confirm"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval Approved. Thank you.",
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "status": [
+   "Approved. Thank you."
+  ],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-big-other": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/confirm"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00013: Sample document. Crane hire Raised by alm-maker Amount ₹40,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 The amount is high, so you must be signed in as yourself to decide. This link was made for another person. Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [
+   "This link was made for another person."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-big-maker": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/confirm"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval WSD-00014: Sample document. Crane hire Raised by alm-maker Amount ₹40,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 The amount is high, so you must be signed in as yourself to decide. This link was made for another person. Comment (optional) Approve Reject",
+  "controls": [
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [],
+  "alerts": [
+   "This link was made for another person."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ },
+ "link-big-signedout": {
+  "errors": [],
+  "requests": [
+   "GET /workflow/links/<token>",
+   "POST /workflow/links/<token>/confirm"
+  ],
+  "url": "/approve-link?t=<token>",
+  "title": "Approve - ERP",
+  "lang": "en",
+  "heading": "Approval",
+  "headings": [
+   "h1 Approval"
+  ],
+  "text": "Approval Sign in to continue. Sign in, then open this link again. WSD-00015: Sample document. Crane hire Raised by alm-maker Amount ₹40,000.00 Step MANAGER The link works until 14-Dec-2026 08:44 The amount is high, so you must be signed in as yourself to decide. Comment (optional) Approve Reject",
+  "controls": [
+   "a:Sign in",
+   "textarea:",
+   "button:Approve",
+   "button:Reject"
+  ],
+  "small": [
+   "a:Sign in 42x18"
+  ],
+  "alerts": [
+   "Sign in to continue. Sign in, then open this link again."
+  ],
+  "status": [],
+  "invalid": [],
+  "focused": null,
+  "overflow": 0,
+  "mainId": 1,
+  "axe": []
+ }
+}

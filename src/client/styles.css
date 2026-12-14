@@ -952,6 +952,15 @@ a.wd-row:hover { background: var(--erp-color-bg-hover); }
 .mob-actions { display: flex; flex-wrap: wrap; gap: var(--erp-space-3); margin: var(--erp-space-4) 0; }
 .mob-actions .mob-btn { flex: 1 1 8rem; }
 .link-page { max-width: 36rem; margin: 0 auto; padding: var(--erp-space-5) var(--erp-page-padding-mobile); }
+/* P759–P761: the pages a link opens before sign-in (an invitation, an offer, an approval). Every way out is a 44 px target, the offer is
+   wide enough for its breakup, and a state with its way out (unreachable, not valid, done) is one stacked group. */
+.offer-page { max-width: 44rem; }
+.link-page .btn, .invite-state .btn { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--erp-target-min); }
+.link-page a.btn:not(.btn-primary), .invite-state a.btn:not(.btn-primary) { color: var(--erp-color-text-primary); }
+.link-page a.btn, .invite-state a.btn { text-decoration: none; text-align: center; }
+.invite-state { display: grid; gap: var(--erp-space-3); justify-items: start; }
+.invite-state p { margin: 0; }
+.link-state .mob-actions { margin-block-start: var(--erp-space-3); }
 
 /* Protocol & Control Engine (part 04.04): the control cycle, and the dashboard's two columns. */
 .wf-step-done { border-color: var(--erp-color-brand-primary); }
