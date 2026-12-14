@@ -85,6 +85,7 @@ test('FR-01 a list shows its title with the count and groups its rows; FR-04 on 
   await open(page, { user: `e2e-list-${info.project.name}`, roles: 'PROCMGR', company, path: '/proc/purchase-orders' });
   await expect(page.getByTestId('list-title')).toContainText('(1)');
   if (info.project.name === 'desktop') {
+    await page.getByTestId('list-more').click();
     await page.getByTestId('list-group-by').selectOption({ label: 'Status' });
     await expect(page.getByTestId('list-group').first()).toContainText('Status:');
     await shot(page, info, 'list-group-by');
@@ -93,7 +94,8 @@ test('FR-01 a list shows its title with the count and groups its rows; FR-04 on 
     await page.getByTestId('filter-sheet-open').click();
     const sheet = page.getByRole('dialog', { name: /Filters of/ });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('group', { name: 'Quick filters' })).toBeVisible();
+    await expect(sheet.getByRole('group', { name: 'Status', exact: true })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Apply' })).toBeVisible();
     await shot(page, info, 'list-filter-sheet');
     await sheet.getByTestId('filter-sheet-close').click();
     await expect(page.getByTestId('filter-sheet')).toBeHidden();

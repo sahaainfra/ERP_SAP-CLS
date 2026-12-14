@@ -42,7 +42,7 @@ async function world(request, code) {
 test('List Report on the reference register: filters, totals, columns kept, a default view, bulk submit, export and row links', async ({ page, request }, info) => {
   test.setTimeout(90_000);
   test.skip(info.project.name === 'mobile', 'the phone layout has its own test');
-  const w = await world(request, 'LRD');
+  const w = await world(request, info.project.name === 'tablet' ? 'LRT' : 'LRD');
   const errors = watch(page);
   await open(page, w.company, 'PM', '/admin/sample-requests', 'e2e-pm');
   const list = page.getByTestId('list-ui.sample_requests');
@@ -54,11 +54,13 @@ test('List Report on the reference register: filters, totals, columns kept, a de
   await expect(page.getByTestId('total-total')).toHaveText('1,68,000.00');
   await expect(list.getByRole('listitem').filter({ hasText: 'Status is one of Draft' })).toBeVisible();
   // the advanced builder: total at least 44,000 (requests 11 and 12)
-  await page.getByText('More filters').click();
+  await list.getByTestId('filter-sheet-open').click();
+  await page.getByText('More conditions').click();
   await page.getByRole('form', { name: 'Add a filter' }).getByLabel('Field').selectOption({ label: 'Total (₹)' });
   await page.getByRole('form', { name: 'Add a filter' }).getByLabel('Operator').selectOption('gte');
   await page.getByRole('form', { name: 'Add a filter' }).getByLabel('Value').fill('44000');
   await page.getByRole('button', { name: 'Add filter' }).click();
+  await page.getByTestId('filter-sheet').getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page.getByText('2 requests, page 1 of 1')).toBeVisible();
   await page.getByRole('button', { name: /Remove the filter Total/ }).click();
   await expect(page.getByText('4 requests, page 1 of 1')).toBeVisible();
@@ -74,12 +76,14 @@ test('List Report on the reference register: filters, totals, columns kept, a de
   await expect(page.getByText('3 requests, page 1 of 1')).toBeVisible();
   // hide a column; it stays hidden after a reload (kept per person)
   await page.getByRole('button', { name: 'Clear all' }).click();
+  if (!(await list.getByTestId('column-chooser').isVisible())) await list.getByTestId('list-more').click();
   await page.getByTestId('column-chooser').locator('summary').click();
   await page.getByTestId('column-chooser').getByRole('checkbox', { name: 'Site' }).uncheck();
   await expect(list.getByRole('columnheader', { name: 'Site' })).toHaveCount(0);
   // a default view: submitted only, sorted by total
   await page.getByRole('button', { name: 'Submitted', exact: true }).click();
   await page.getByRole('button', { name: /^Total \(₹\)/ }).click();
+  if (!(await list.getByTestId('views-menu').isVisible())) await list.getByTestId('list-more').click();
   await page.getByTestId('views-menu').locator('summary').click();
   await page.getByLabel('View name').fill('Submitted by value');
   await page.getByLabel('Open with this view').check();
@@ -91,7 +95,7 @@ test('List Report on the reference register: filters, totals, columns kept, a de
   await expect(list.getByRole('columnheader', { name: 'Site' })).toHaveCount(0);
   await expect(list.getByRole('columnheader', { name: /Total/ })).toHaveAttribute('aria-sort', 'ascending');
   // export the current view as Excel
-  await page.getByTestId('export-menu').locator('summary').click();
+  await page.getByTestId('export-menu').locator(':scope > summary').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'XLSX' }).click()]);
   expect(download.suggestedFilename()).toMatch(/^ui-sample_requests-\d{8}-\d{4}\.xlsx$/);
   await expect(page.getByTestId('list-notice')).toContainText('Exported 9 rows as XLSX');
@@ -109,10 +113,10 @@ test('List Report on the reference register: filters, totals, columns kept, a de
 });
 
 test('the system administrator sees the commercial total masked, also in the totals and the export', async ({ page, request }, info) => {
-  const w = await world(request, pick(info, 'LRSD', 'LRSM'));
+  const w = await world(request, 'LRS' + info.project.name[0].toUpperCase());
   await open(page, w.company, 'SYSADM', '/admin/sample-requests', pick(info, 'e2e-sys-d', 'e2e-sys-m'));
   await expect(page.getByText('12 requests, page 1 of 1')).toBeVisible();
-  if (info.project.name === 'desktop') {
+  if (info.project.name !== 'mobile') {
     await expect(page.getByTestId('total-total')).toHaveText('•••');
     await expect(page.getByRole('columnheader', { name: /Total/ }).getByRole('button')).toHaveCount(0);
   } else {
@@ -126,7 +130,7 @@ test('the system administrator sees the commercial total masked, also in the tot
 });
 
 test('T-04 cards at phone width without horizontal page scroll; My Exports and the List Report documentation', async ({ page, request }, info) => {
-  const w = await world(request, pick(info, 'LRMD', 'LRMM'));
+  const w = await world(request, 'LRM' + info.project.name[0].toUpperCase());
   const errors = watch(page);
   await open(page, w.company, 'PM', '/admin/sample-requests', 'e2e-pm');
   await expect(page.getByText('12 requests, page 1 of 1')).toBeVisible();
@@ -134,11 +138,7 @@ test('T-04 cards at phone width without horizontal page scroll; My Exports and t
     await expect(page.getByTestId('list-cards')).toBeVisible();
     await expect(page.locator('.lr-card')).toHaveCount(12);
     await expect(page.getByTestId('list-totals')).toContainText('Total of 12 rows');
-    // with the filter sheet of a phone (ff.ui.p16607) the quick filters are in the sheet
-    const sheetOpen = page.getByTestId('filter-sheet-open');
-    if (await sheetOpen.count()) await sheetOpen.click();
     await page.getByRole('button', { name: 'My records' }).click();
-    if (await sheetOpen.count() && await page.getByTestId('filter-sheet').isVisible()) await page.getByTestId('filter-sheet-close').click();
     await expect(page.getByText('8 requests, page 1 of 1')).toBeVisible();
   } else {
     await expect(page.getByTestId('list-cards')).toHaveCount(0);

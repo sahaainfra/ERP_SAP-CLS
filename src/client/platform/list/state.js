@@ -17,8 +17,13 @@ export function datePresets(today) {
   const fyStart = m >= 3 ? y : y - 1;
   const prevMonth = m === 0 ? [y - 1, 11] : [y, m - 1];
   const q = Math.floor(m / 3);
+  const day = new Date(today);
+  const shift = (offset) => new Date(day.getTime() + offset * 86400000).toISOString().slice(0, 10);
+  const monday = -((day.getUTCDay() + 6) % 7);
   return [
     { id: 'today', label: 'Today', from: today, to: today },
+    { id: 'yesterday', label: 'Yesterday', from: shift(-1), to: shift(-1) },
+    { id: 'this-week', label: 'This week', from: shift(monday), to: shift(monday + 6) },
     { id: 'this-month', label: 'This month', from: iso(y, m, 1), to: iso(y, m, lastDay(y, m)) },
     { id: 'last-month', label: 'Last month', from: iso(prevMonth[0], prevMonth[1], 1), to: iso(prevMonth[0], prevMonth[1], lastDay(prevMonth[0], prevMonth[1])) },
     { id: 'this-quarter', label: 'This quarter', from: iso(y, q * 3, 1), to: iso(y, q * 3 + 2, lastDay(y, q * 3 + 2)) },
@@ -102,14 +107,14 @@ export function windowOf({ count, rowHeight, viewport, scrollTop, overscan = 8 }
 }
 
 /** Plain words for the active filters ("Status is Draft; Total from 1000"), for chips and for the export footer. */
-export function describeFilters(filters, columns) {
+export function describeFilters(filters, columns, labels = OPERATOR_LABELS) {
   const label = (k) => columns.find((c) => c.key === k)?.label ?? k;
   const value = (f) => {
     const col = columns.find((c) => c.key === f.key);
     const opt = (v) => col?.options?.find(([o]) => o === v)?.[1] ?? v;
     return String(f.value).split(',').map(opt).join(', ');
   };
-  return filters.map((f) => `${label(f.key)} ${OPERATOR_LABELS[f.op] ?? f.op}${NO_VALUE.has(f.op) ? '' : ` ${value(f)}`}`);
+  return filters.map((f) => `${label(f.key)} ${labels[f.op] ?? f.op}${NO_VALUE.has(f.op) ? '' : ` ${value(f)}`}`);
 }
 
 /**
@@ -140,4 +145,35 @@ export function listFromSearch(search) {
   const size = Number(p.get('pageSize'));
   if (PAGE_SIZES.includes(size)) out.pageSize = size;
   return out;
+}
+
+// Keep the same wire representation for the quick chips, the panel and saved views.
+export function rangeValues(filters, key) {
+  const read = (op) => filters.find(f => f.key === key && f.op === op)?.value;
+  const [from, to] = String(read('between') ?? '').split(',');
+  return [read('gte') ?? from, read('lte') ?? to ?? ''];
+}
+
+export function setRange(filters, key, from, to) {
+  const rest = filters.filter(f => f.key !== key || !['between', 'gte', 'lte'].includes(f.op));
+  if (from !== '' && to !== '') return [...rest, { key, op: 'between', value: [from, to].join(',') }];
+  if (from === '' && to === '') return rest;
+  return [...rest, { key, op: from !== '' ? 'gte' : 'lte', value: from !== '' ? from : to }];
+}
+
+export function optionValues(filters, key) {
+  return String(filters.find(f => f.key === key && ['eq', 'in'].includes(f.op))?.value ?? '').split(',').filter(Boolean);
+}
+
+export function toggleOption(filters, key, value) {
+  const values = optionValues(filters, key);
+  const next = values.includes(value) ? values.filter(x => x !== value) : [...values, value];
+  return setFilter(removeFilter(filters, key, 'eq'), { key, op: 'in', value: next.join(',') });
+}
+
+export function sortLabels(col, statusKey) {
+  if ((statusKey && col.key === statusKey) || col.key === 'status') return ['statusAsc', 'statusDesc'];
+  if (['date', 'datetime'].includes(col.type)) return ['oldest', 'newest'];
+  if (['number', 'money', 'id'].includes(col.type)) return ['low', 'high'];
+  return ['az', 'za'];
 }
