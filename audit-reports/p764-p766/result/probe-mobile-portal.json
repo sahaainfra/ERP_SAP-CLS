@@ -1,0 +1,1108 @@
+{
+ "pt-fresh": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-empty": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Enter your portal account reference. Password Enter your password. Authenticator code Enter the 6-digit code from your authenticator app. Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input described by portal-account-error",
+   "input described by portal-password-error",
+   "input described by portal-code-error"
+  ],
+  "bubble": 0,
+  "focused": "input#portal-account account",
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-bad": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Check the account, password and authenticator code. · Reference d78d02f4-9e1c-4e52-8956-7a5a03b34fd5 Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Check the account, password and authenticator code. · Reference d78d02f4-9e1c-4e52-8956-7a5a03b34fd5"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error Check the account, password an",
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-unreachable": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Could not reach the portal. Check your connection and try again. · Reference 4c9e8d50-8d7d-4ed7-9e4a-51b1417b1f17 Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference 4c9e8d50-8d7d-4ed7-9e4a-51b1417b1f17"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error Could not reach the portal. Ch",
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-busy": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Signing in… Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Signing in… (aria-disabled) (busy)",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "input#portal-code code",
+  "overflow": 0,
+  "axe": []
+ },
+ "pt-register": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Registered address State code Submit for approval Registration access receipt Check status Back to sign in",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 7,
+  "focused": "h1 Partner portal",
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-fresh": {
+  "errors": [],
+  "requests": [],
+  "url": "/portal",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Set up account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-prepared": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "url": "/portal",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Add a time-based account in your authenticator app with this setup key. ZUIDPGIO4MRNSH4JINNZTQ2IHC47XWQD New password Authenticator code I agree to use this portal for my company’s authorised work, protect my credentials, and keep shared records confidential. Activate account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:password",
+   "input:code",
+   "input:terms",
+   "button:Activate account"
+  ],
+  "small": [
+   "input:checkbox 24x24",
+   "input:terms 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "input#portal-password password",
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-bad": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "url": "/portal",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Check the portal form fields and try again. · Reference 969de30e-9c03-4878-8afa-93c219830746 Set up account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Check the portal form fields and try again. · Reference 969de30e-9c03-4878-8afa-93c219830746"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error Check the portal form fields a",
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-expired": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "url": "/portal",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation The invitation is unavailable or has expired. · Reference 9064c986-0b48-4f00-8f2d-98361de6eb85 Ask the person who invited you to send a new invitation. Back to sign in",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "The invitation is unavailable or has expired. · Reference 9064c986-0b48-4f00-8f2d-98361de6eb85"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error The invitation is unavailable",
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-weak": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation",
+   "POST /portal/activation"
+  ],
+  "url": "/portal",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation The invitation is unavailable or has expired. · Reference 3e881744-e839-4f03-8d7f-a40538ebe47a Ask the person who invited you to send a new invitation. Back to sign in Add a time-based account in your authenticator app with this setup key. OKA5EEFCNZR6YB7JIF7MNBAZLDTX4O6C New password Authenticator code I agree to use this portal for my company’s authorised work, protect my credentials, and keep shared records confidential. Activate account",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Back to sign in",
+   "input:password",
+   "input:code",
+   "input:terms",
+   "button:Activate account"
+  ],
+  "small": [
+   "input:checkbox 24x24",
+   "input:terms 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "The invitation is unavailable or has expired. · Reference 3e881744-e839-4f03-8d7f-a40538ebe47a"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error The invitation is unavailable",
+  "overflow": 0,
+  "axe": []
+ },
+ "inv-done": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation",
+   "POST /portal/activation"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Account activated. Save your account reference and sign in with the next authenticator code. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Account activated. Save your account reference and sign in with the next authenticator code."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p Account activated. Save your a",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-home": {
+  "errors": [],
+  "requests": [
+   "POST /core/ops/client-events [x-erp-user]",
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Home - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Ambuja Traders Partner Person 9 Signed in as X-SUP PTL-b9cc1d8ab3dd4f2540eb1a8a959320e2 Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 PTMGLB",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-refresh": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "My company - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PTMGLB-V1 Contact Partner Person 11 Request a change Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button My company",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile-sent": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "POST /portal/profile/requests [bearer]"
+  ],
+  "url": "/portal",
+  "title": "My company - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PTMGLB-V1 Contact Partner Person 12 Request a change Request received · PTM-00e54e3eafa0b005a73bbe8defdf0009 Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Request received · PTM-00e54e3eafa0b005a73bbe8defdf0009"
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p Request received · PTM-00e54e3",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile-empty": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "url": "/portal",
+  "title": "My company - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PTMGLB-V1 Contact Partner Person 13 Request a change Subject Write a subject of at least 3 characters. Requested changes Describe the change in at least 5 characters. Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input described by portal-subject-error",
+   "textarea described by portal-body-error"
+  ],
+  "bubble": 0,
+  "focused": "input#portal-subject subject",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-profile-offline": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "POST /portal/profile/requests [bearer]"
+  ],
+  "url": "/portal",
+  "title": "My company - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Could not reach the portal. Check your connection and try again. · Reference d3b38b6a-b9b1-4623-a96a-868840f092e9 My company Business partner Ambuja Traders Partner code PTMGLB-V1 Contact Partner Person 14 Request a change Subject Requested changes Send request Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference d3b38b6a-b9b1-4623-a96a-868840f092e9"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error Could not reach the portal. Ch",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-inbox": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Inbox - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 Inbox",
+   "h3 Site access from Monday"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox Site access from Monday Deliveries reach the Tower site gate 2 from Monday, 8 am to 6 pm. UNREAD Mark read Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Mark read",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button Inbox",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-inbox-read": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "POST /portal/messages/6/read [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Inbox - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 Inbox",
+   "h3 Site access from Monday"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox Site access from Monday Deliveries reach the Tower site gate 2 from Monday, 8 am to 6 pm. READ Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h3#portal-message-6 Site access from Monday",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-documents": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Documents - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 Shared documents"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Shared documents No documents have been shared with this account. Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button Documents",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-section-offline": {
+  "errors": [],
+  "requests": [
+   "POST /core/ops/client-events [x-erp-user]",
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Home - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Could not reach the portal. Check your connection and try again. · Reference 1f05099d-fa4c-4fc9-bae5-7950f703d8d5 Ambuja Traders Partner Person 18 Signed in as X-SUP PTL-3ba8f0453f731f38a33c1641bf7c2f30 Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference 1f05099d-fa4c-4fc9-bae5-7950f703d8d5"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@portal-error Could not reach the portal. Ch",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-session-ended": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Your session has ended. Sign in again to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Your session has ended. Sign in again to continue."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-revoked": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Your session has ended. Sign in again to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Your session has ended. Sign in again to continue."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-signout": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "DELETE /portal/session [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-rfqs": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/rfqs [bearer]"
+  ],
+  "url": "/portal",
+  "title": "RFQs & Quotations - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 RFQs & Quotations"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard RFQs & Quotations RFQ/000001Cement for slab 1 24-Dec-2026 · ISSUED Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:RFQ/000001",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button RFQs & Quotations",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-orders": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/orders [bearer]"
+  ],
+  "url": "/portal",
+  "title": "Purchase Orders & ASN - PTMGLB - Partner portal",
+  "heading": "PTMGLB",
+  "headings": [
+   "h1 PTMGLB",
+   "h2 Purchase Orders & ASN"
+  ],
+  "text": "PTMGLB Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Purchase Orders & ASN PO/000001 14-Dec-2026 · APPROVED Sign out",
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:PO/000001",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button Purchase Orders & ASN",
+  "overflow": 0,
+  "axe": []
+ },
+ "in-back": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "url": "about:blank",
+  "title": "",
+  "heading": "",
+  "headings": [],
+  "text": "",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ }
+}

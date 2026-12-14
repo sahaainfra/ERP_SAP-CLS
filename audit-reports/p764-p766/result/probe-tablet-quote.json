@@ -1,0 +1,929 @@
+{
+ "q-fresh": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 1",
+  "headings": [
+   "h1 Cement for slab 1",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 1 VQTYAI asks Ambuja Traders for a quotation, reference RFQ/000001. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your ",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-refresh": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 1",
+  "headings": [
+   "h1 Cement for slab 1",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 1 VQTYAI asks Birla Dealers for a quotation, reference RFQ/000001. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your q",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-missing": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]"
+  ],
+  "url": "/vendor-quote",
+  "title": "Link cannot be used - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation This link is not complete. Open it again from the message the buyer sent you, or copy the whole link. If you still want to quote, ask the buyer who sent you this request for a new link.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This link is not complete. Open it again from the message the buyer sent you, or copy the whole link.If you still want to quote, ask the buyer who sent you this request for a new link."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-bad": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Link cannot be used - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation This link is not valid. If you still want to quote, ask the buyer who sent you this request for a new link.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This link is not valid.If you still want to quote, ask the buyer who sent you this request for a new link."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-expired": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Link cannot be used - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation This link has expired. Ask the buyer to send you a new one. If you still want to quote, ask the buyer who sent you this request for a new link.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This link has expired. Ask the buyer to send you a new one.If you still want to quote, ask the buyer who sent you this request for a new link."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-closed": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Link cannot be used - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation This request for quotation is closed. If you still want to quote, ask the buyer who sent you this request for a new link.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "This request for quotation is closed.If you still want to quote, ask the buyer who sent you this request for a new link."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-used": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Link cannot be used - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation You have already sent your quotation through this link. To revise it, ask the buyer to send you a new link. If you still want to quote, ask the buyer who sent you this request for a new link.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "You have already sent your quotation through this link. To revise it, ask the buyer to send you a new link.If you still want to quote, ask the buyer who sent you this request for a new link."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-unreachable": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Could not reach the server - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation Could not reach the server, so the request could not be opened. The link may still be good: check your connection and try again. Try again",
+  "controls": [
+   "button:Try again"
+  ],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [
+   "Could not reach the server, so the request could not be opened. The link may still be good: check your connection and try again.Try again"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-submit-empty": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 3",
+  "headings": [
+   "h1 Cement for slab 3",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 3 VQTYAI asks Core Suppliers for a quotation, reference RFQ/000003. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Give a rate for at least one line. Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I ",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input described by vq-f-lines-0-rate-error"
+  ],
+  "bubble": 0,
+  "focused": "input#vq-f-lines-0-rate@vq-rate",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-submit-invalid": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 4",
+  "headings": [
+   "h1 Cement for slab 4",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 4 VQTYAI asks Ambuja Traders for a quotation, reference RFQ/000004. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until The quotation must be valid until today or later. Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send ",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input described by vq-f-validUntil-error"
+  ],
+  "bubble": 0,
+  "focused": "input#vq-f-validUntil@vq-valid",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-submit-busy": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/submit"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 4",
+  "headings": [
+   "h1 Cement for slab 4",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 4 VQTYAI asks Birla Dealers for a quotation, reference RFQ/000004. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Sending… I will not quote Ask a question Your question a",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Sending… (aria-disabled) (busy)",
+   "button:I will not quote (aria-disabled)",
+   "textarea:",
+   "button:Send question (aria-disabled)"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button@vq-submit Sending…",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-submit-done": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/submit"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Quotation sent - ERP",
+  "heading": "Thank you",
+  "headings": [
+   "h1 Thank you"
+  ],
+  "text": "Thank you Your quotation is received. Thank you. This link now stops working; the buyer will contact you. Your reference: QTN/000002 (version 1).",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Your quotation is received. Thank you. This link now stops working; the buyer will contact you."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 Thank you",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-submit-offline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/submit"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 5",
+  "headings": [
+   "h1 Cement for slab 5",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 5 VQTYAI asks Ambuja Traders for a quotation, reference RFQ/000005. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Could not reach the server, so nothing was sent. Your e",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Could not reach the server, so nothing was sent. Your entries are kept: check your connection and send again."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p@vq-form-error Could not reach the server, so",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-partial": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/submit"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Quotation sent - ERP",
+  "heading": "Thank you",
+  "headings": [
+   "h1 Thank you"
+  ],
+  "text": "Thank you Your quotation is received. Thank you. This link now stops working; the buyer will contact you. Your reference: QTN/000003 (version 1).",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Your quotation is received. Thank you. This link now stops working; the buyer will contact you."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 Thank you",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-decline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/decline"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Answer sent - ERP",
+  "heading": "Thank you",
+  "headings": [
+   "h1 Thank you"
+  ],
+  "text": "Thank you Thank you for letting us know.",
+  "controls": [],
+  "small": [],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Thank you for letting us know."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "h1 Thank you",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-decline-cancel": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 6",
+  "headings": [
+   "h1 Cement for slab 6",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 6 VQTYAI asks Ambuja Traders for a quotation, reference RFQ/000006. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your ",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "button#vq-decline-btn@vq-decline I will not quote",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-ask-short": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 6",
+  "headings": [
+   "h1 Cement for slab 6",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 6 VQTYAI asks Birla Dealers for a quotation, reference RFQ/000006. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your q",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:ok?",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Write a question of at least 5 characters."
+  ],
+  "statusText": [],
+  "invalid": [
+   "textarea described by vq-question-error"
+  ],
+  "bubble": 0,
+  "focused": "textarea#vq-question@vq-question ok?",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-ask": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/clarify"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 6",
+  "headings": [
+   "h1 Cement for slab 6",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 6 VQTYAI asks Core Suppliers for a quotation, reference RFQ/000006. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your ",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [
+   "Your question is sent. The answer will appear on this page."
+  ],
+  "invalid": [],
+  "bubble": 0,
+  "focused": "p#vq-asked@vq-asked Your question is sent. The ans",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-ask-offline": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/clarify"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 7",
+  "headings": [
+   "h1 Cement for slab 7",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 7 VQTYAI asks Ambuja Traders for a quotation, reference RFQ/000007. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your ",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:Can we deliver in two lots of 300 bags?",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [
+   "Could not reach the server, so the question was not sent. Check your connection and send it again."
+  ],
+  "statusText": [],
+  "invalid": [
+   "textarea described by vq-question-error"
+  ],
+  "bubble": 0,
+  "focused": "textarea#vq-question@vq-question Can we deliver in two lots of",
+  "overflow": 0,
+  "axe": []
+ },
+ "q-clarified": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 8",
+  "headings": [
+   "h1 Cement for slab 8",
+   "h2 Questions and answers",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 8 VQTYAI asks Core Suppliers for a quotation, reference RFQ/000008. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Specification OPC 53 grade to IS 269 Questions and answers Is 43 grade acceptable in place of 53? Only 53 grade, as the specification says. Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payme",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-revising": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 9",
+  "headings": [
+   "h1 Cement for slab 9",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 9 VQTYAI asks Ambuja Traders for a quotation, reference RFQ/000009. Please reply by 24 Dec 2026. You have quoted before: this replaces your earlier quotation. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates inclu",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ },
+ "q-back": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate?keys=ff.iam.p0202,ff.ui.p0305,ff.ui.p0301,ff.ui.p0306,ff.ui.p0308,ff.ui.p0309,ff.ui.p0310,ff.ui.p16602,ff.eng.p0415,ff.msg.p0501,ff.field.p16603,ff.perf.p16604,ff.ui.p16605,ff.ui.p16607,ff.ai.p2802,ff.ui.pack07,ff.list.pack10,ff.charts.pack12 [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 7",
+  "headings": [
+   "h1 Cement for slab 7",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 7 VQTYAI asks Birla Dealers for a quotation, reference RFQ/000007. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCT Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other deviations or conditions My rates include GST Send my quotation I will not quote Ask a question Your q",
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "unlabelled": [],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "bubble": 0,
+  "focused": null,
+  "overflow": 0,
+  "axe": []
+ }
+}
