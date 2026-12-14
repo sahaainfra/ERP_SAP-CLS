@@ -61,12 +61,12 @@ function PageSkeleton() {
 }
 
 /** <RoutePage route={route} session={session} path={path} />: the route's page inside its loading and load-failure states. */
-export default function RoutePage({ route, session, path }) {
+export default function RoutePage({ route, session, path, pageProps }) {
   const Page = route.Page;
   return (
     <ChunkBoundary path={path}>
       <Suspense fallback={<PageSkeleton />}>
-        <Page session={session} />
+        <Page session={session} {...pageProps} />
       </Suspense>
     </ChunkBoundary>
   );

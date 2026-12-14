@@ -95,3 +95,13 @@ Across desktop, tablet and mobile, 63 of 69 unchanged auth checks passed, includ
 - e2e/signin.spec.js:178 looks for users on the first page of a paginated list.
 
 Diagnostic copies passed on all three devices when they used the fixture password and searched for the users. The tracked tests and authentication logic are unchanged.
+
+## Prompt 06 · Settings
+
+The signed-in shell resolves /account/settings without adding a database menu or migration row. My Profile and the account menu retain their existing controls for compatibility. Lint, typecheck, build, secret scan and the bundle budget passed (228.7 KB gzip). All nine Settings checks passed across desktop, tablet and phone, including simulated push notifications, concurrent edits and the signed-in profile flow. The combined device run had 18 passes and three viewport-specific skips.
+
+The full Node run during development had 2,350 passes, six failures and 17 service skips. All six passed targeted reruns. The route, migration, flag and test inventories passed after the final changes. The deployment fixture passed on a stable build, and the leave cancellation test passed with tests/helpers/mid_month.mjs.
+
+### Carry over
+
+The existing account, profile and appearance specs passed 84 of 90 cases. Two failures repeated at each size. In zz-appearance.spec.js:39 the test searches for English Cancel after switching to Hindi. In account-security.spec.js:91 it submits a different current password from the generated fixture password. Temporary copies using the Hindi button label and the generated password passed all six reruns. The original specs remain unchanged.

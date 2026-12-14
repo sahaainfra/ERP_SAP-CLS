@@ -8,7 +8,7 @@ import { needsInstallForPush, pushStatus, pushSupported, sendTestPush, subscribe
  * The device settings in the account menu (part 03.06): low-bandwidth mode for this device, and notifications on this device with a test
  * message. Only shown where the device part is switched on.
  */
-export default function DeviceMenu() {
+export function useDeviceSettings() {
   const t = useT('field');
   const low = useLowBandwidth();
   const toast = useToast();
@@ -20,6 +20,15 @@ export default function DeviceMenu() {
     setBusy(true);
     try { await fn(); toast.success(done); setStatus(await pushStatus()); } catch (e) { toast.error(e.message); } finally { setBusy(false); }
   };
+  const enable = () => run(() => subscribePush({ deviceLabel: `${navigator.platform || 'Device'} ${new Date().toLocaleDateString('en-IN')}` }), t('device.push.enableDone'));
+  const disable = () => run(unsubscribePush, t('device.push.disableDone'));
+  const test = () => run(sendTestPush, t('device.push.testDone'));
+  return { low, status, busy, enable, disable, test };
+}
+
+export default function DeviceMenu() {
+  const t = useT('field');
+  const { low, status, busy, enable, disable, test } = useDeviceSettings();
   return (
     <div className="device-menu" role="group" aria-label={t('device.group')}>
       <label className="shell-field"><span>{t('device.lowbw')}</span>
@@ -36,11 +45,11 @@ export default function DeviceMenu() {
           {needsInstallForPush() && <span className="muted small">{t('device.push.ios')}</span>}
           {status.subscribed ? (
             <>
-              <button type="button" className="btn btn-small" disabled={busy} onClick={() => run(sendTestPush, t('device.push.testDone'))}>{t('device.push.test')}</button>
-              <button type="button" className="btn btn-small" disabled={busy} onClick={() => run(unsubscribePush, t('device.push.disableDone'))}>{t('device.push.disable')}</button>
+              <button type="button" className="btn btn-small" disabled={busy} onClick={test}>{t('device.push.test')}</button>
+              <button type="button" className="btn btn-small" disabled={busy} onClick={disable}>{t('device.push.disable')}</button>
             </>
           ) : (
-            <button type="button" className="btn btn-small" disabled={busy || status.permission === 'denied'} onClick={() => run(() => subscribePush({ deviceLabel: `${navigator.platform || 'Device'} ${new Date().toLocaleDateString('en-IN')}` }), t('device.push.enableDone'))} data-testid="push-on">{t('device.push.enable')}</button>
+            <button type="button" className="btn btn-small" disabled={busy || status.permission === 'denied'} onClick={enable} data-testid="push-on">{t('device.push.enable')}</button>
           )}
         </div>
       ) : <p className="muted small">{t('device.push.unsupported')}</p>}

@@ -1,7 +1,8 @@
 import { useCallback, useSyncExternalStore, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import Icon, { knownIcon } from '../design/Icon.jsx';
-import { LANGUAGES, TEXT_SIZES, THEMES, applyAppearance, storedAppearance } from '../design/appearance.js';
+import { useTextSize } from '../design/useTextSize.js';
+import { LANGUAGES, TEXT_SIZES, THEMES } from '../design/appearance.js';
 import { breadcrumbs, entryFor, groupHolds } from './nav.js';
 import { useFavouriteActions, useFavourites, useFlagOn } from './api.js';
 import { useToast } from '../feedback/Feedback.jsx';
@@ -125,7 +126,6 @@ export function Bell({ count, to, go }) {
   );
 }
 
-const applyTextSize = (textSize) => { applyAppearance({ textSize }); return textSize; };
 
 export function UserMenu({ desktop, role, name, theme, setTheme, language, setLanguage, profileRoute, go, onSignOut, deviceMenu = null }) {
   const teluguOn = useFlagOn('ff.field.p16603');
@@ -133,7 +133,7 @@ export function UserMenu({ desktop, role, name, theme, setTheme, language, setLa
   const tc = useT('common');
   const { open, setOpen, box, button } = usePopover();
   // the text size is this device's choice (not saved with the person's preferences): it applies at once
-  const [textSize, setTextSize] = useState(() => storedAppearance().textSize);
+  const [textSize, setTextSize] = useTextSize();
   return (
     <span className="sh-menu" ref={box}>
       <button type="button" ref={button} className="sh-user" aria-haspopup="menu" aria-expanded={open} aria-label={t('account.menuFor', { name })} onClick={() => setOpen(!open)} data-testid="user-menu">
@@ -153,9 +153,10 @@ export function UserMenu({ desktop, role, name, theme, setTheme, language, setLa
             <select value={theme} onChange={(e) => setTheme(e.target.value)}>{THEMES.map((th) => <option key={th} value={th}>{tc(`theme.${th}`)}</option>)}</select>
           </label>
           <label className="shell-field"><span>{t('account.textSize')}</span>
-            <select value={textSize} onChange={(e) => setTextSize(applyTextSize(e.target.value))} data-testid="text-size">{TEXT_SIZES.map((v) => <option key={v} value={v}>{t(`account.textSize.${v}`)}</option>)}</select>
+            <select value={textSize} onChange={(e) => setTextSize(e.target.value)} data-testid="text-size">{TEXT_SIZES.map((v) => <option key={v} value={v}>{t(`account.textSize.${v}`)}</option>)}</select>
           </label>
           {deviceMenu}
+          <a role="menuitem" href="/account/settings" onClick={(e) => { setOpen(false); go('/account/settings')(e); }}>{t('phone.settings')}</a>
           {onSignOut && <button type="button" role="menuitem" className="btn btn-small" onClick={() => { setOpen(false); onSignOut(); }}>{t('account.signOut')}</button>}
         </div>
       )}
@@ -182,7 +183,7 @@ export function BottomNav({ items, path, go, moreOpen, onMore }) {
           </span><span>{i.label}</span>
         </a>
       ))}
-      <button type="button" aria-label={t('bottom.more')} aria-expanded={moreOpen} aria-controls="sh-nav" onClick={onMore} data-testid="bottom-more">
+      <button type="button" aria-label={t('bottom.more')} aria-current={path === '/account/settings' ? 'page' : undefined} aria-expanded={moreOpen} aria-controls="sh-nav" onClick={onMore} data-testid="bottom-more">
         <span className="sh-tab-icon"><Icon name="erp.action.more" size={24} /></span><span>{t('bottom.more')}</span>
       </button>
     </nav>

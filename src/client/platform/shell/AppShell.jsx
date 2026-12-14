@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react';
+import { ArrowLeft, Menu } from 'lucide-react';
 import PhoneDialog from './PhoneDialog.jsx';
 import NotificationBell from '../notifications/NotificationBell.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -118,7 +118,11 @@ export default function AppShell({ path, go, route, session, onboarding, display
   }, [go]);
   const open = useCallback((to) => goTo(to)(), [goTo]);
 
-  useLayoutEffect(() => { if (nav) document.title = titleFor(nav, path); }, [nav, path]);
+  const settings = route?.path === '/account/settings';
+  const phoneSettings = settings && phone;
+  const previous = useRef(null);
+  useEffect(() => { if (!settings) previous.current = path; }, [settings, path]);
+  useLayoutEffect(() => { if (nav) document.title = settings ? t('phone.settings') + ' - ERP' : titleFor(nav, path); }, [nav, path, settings, t]);
   useEffect(() => { setMenuOpen(false); }, [path, phone]);
 
   // keyboard: Ctrl/Cmd+K, ? for help, "g" then a letter to go to a page
@@ -175,18 +179,23 @@ export default function AppShell({ path, go, route, session, onboarding, display
       <I18nSync />
       <a href="#main" className="skip">{t('skip')}</a>
       <header className="sh-header">
-        <button type="button" className="sh-icon sh-burger" aria-label={menuOpen ? t('menu.close') : t('menu.open')} aria-expanded={menuOpen} aria-controls="sh-nav" onClick={openMenu}>
-          <Menu aria-hidden="true" size={24} />
-        </button>
-        <button type="button" className="sh-icon sh-collapse" aria-label={collapsed ? t('menu.expand') : t('menu.collapse')} aria-pressed={collapsed} onClick={() => setCollapsed(!collapsed)} title={collapsed ? t('menu.expand') : t('menu.collapse')}>
-          <Icon name={collapsed ? 'erp.action.next' : 'erp.action.previous'} size={18} />
-        </button>
-        <a className="sh-brand" href="/home" onClick={goTo('/home')} aria-label={t('brand.aria')}>
-          <span className="sh-tile"><Icon name="erp.group.site" size={24} /></span>
-          <span className="sh-wordmark"><strong>{phone ? t('phone.brand') : 'ERP'}</strong>
-            {phone && low && <span className="sh-low">{t('phone.lowData')}</span>}
-          </span>
-        </a>
+        {phoneSettings ? <>
+          <button type="button" className="sh-icon" aria-label={t('settings.back')} onClick={() => previous.current ? window.history.back() : open(home?.route ?? '/')}><ArrowLeft size={24} aria-hidden="true" /></button>
+          <strong className="sh-settings-title">{t('phone.settings')}</strong>
+        </> : <>
+          <button type="button" className="sh-icon sh-burger" aria-label={menuOpen ? t('menu.close') : t('menu.open')} aria-expanded={menuOpen} aria-controls="sh-nav" onClick={openMenu}>
+            <Menu aria-hidden="true" size={24} />
+          </button>
+          <button type="button" className="sh-icon sh-collapse" aria-label={collapsed ? t('menu.expand') : t('menu.collapse')} aria-pressed={collapsed} onClick={() => setCollapsed(!collapsed)} title={collapsed ? t('menu.expand') : t('menu.collapse')}>
+            <Icon name={collapsed ? 'erp.action.next' : 'erp.action.previous'} size={18} />
+          </button>
+          <a className="sh-brand" href="/home" onClick={goTo('/home')} aria-label={t('brand.aria')}>
+            <span className="sh-tile"><Icon name="erp.group.site" size={24} /></span>
+            <span className="sh-wordmark"><strong>{phone ? t('phone.brand') : 'ERP'}</strong>
+              {phone && low && <span className="sh-low">{t('phone.lowData')}</span>}
+            </span>
+          </a>
+        </>}
         <span className="spacer" />
         <button type="button" className="sh-search" onClick={() => setPalette(true)} aria-label={t('search.aria')} aria-keyshortcuts="Control+K" data-testid="search-trigger">
           <Icon name="erp.action.search" size={phone ? 24 : 16} /><span className="sh-search-text">{t('search.button')}</span><kbd className="sh-kbd">Ctrl K</kbd>
@@ -194,9 +203,11 @@ export default function AppShell({ path, go, route, session, onboarding, display
         {!phone && tools}
         {extras}
         {!phone && !onboarding && inbox && <a className="sh-icon sh-messages" href={inbox.route} onClick={goTo(inbox.route)} aria-label={t('bottom.messages')} title={t('bottom.messages')}><Icon name="erp.group.collab" size={20} /></a>}
-        {!onboarding && (bell.data?.source === 'notifications' ? <NotificationBell count={bell.data.unread} user={session?.user} go={goTo} /> : approvalsEntry && <Bell count={bell.data?.unread ?? 0} to={approvalsEntry.route} go={goTo} />)}
-        {!phone && (!onboarding && session ? <HelpWidget path={path} inHeader fallback={shortcuts} /> : shortcuts)}
-        <UserMenu desktop={desktop} role={session?.roles?.[0]} name={displayName} theme={theme} setTheme={setTheme} language={language} setLanguage={setLanguage} profileRoute={profile?.route} go={goTo} onSignOut={onSignOut} deviceMenu={device ? <DeviceMenu /> : null} />
+        {phoneSettings ? shortcuts : <>
+          {!onboarding && (bell.data?.source === 'notifications' ? <NotificationBell count={bell.data.unread} user={session?.user} go={goTo} /> : approvalsEntry && <Bell count={bell.data?.unread ?? 0} to={approvalsEntry.route} go={goTo} />)}
+          {!phone && (!onboarding && session ? <HelpWidget path={path} inHeader fallback={shortcuts} /> : shortcuts)}
+          <UserMenu desktop={desktop} role={session?.roles?.[0]} name={displayName} theme={theme} setTheme={setTheme} language={language} setLanguage={setLanguage} profileRoute={profile?.route} go={goTo} onSignOut={onSignOut} deviceMenu={device ? <DeviceMenu /> : null} />
+        </>}
       </header>
       {device && <PwaBanners />}
       {identityBar}
@@ -216,8 +227,8 @@ export default function AppShell({ path, go, route, session, onboarding, display
           </PhoneDialog>
         ) : sidebar}
         <main id="main" tabIndex={-1} ref={mainRef}>
-          <Breadcrumbs tools={phone && tools} nav={nav} path={path} go={goTo} language={language} />
-          {verdict.ok && route ? <RoutePage route={route} session={session} path={path} /> : <GuardState verdict={verdict.ok ? { reason: 'unknown' } : verdict} path={path} go={goTo} />}
+          {!settings && <Breadcrumbs tools={phone && tools} nav={nav} path={path} go={goTo} language={language} />}
+          {verdict.ok && route ? <RoutePage route={route} session={session} path={path} pageProps={settings ? { nav, displayName, onSignOut, context: onboarding ? null : context, device, phone, go: goTo, profile } : undefined} /> : <GuardState verdict={verdict.ok ? { reason: 'unknown' } : verdict} path={path} go={goTo} />}
         </main>
       </div>
       {device && phone && <BottomNav items={bottom} path={path.split('?')[0]} go={goTo} moreOpen={menuOpen} onMore={openMenu} />}

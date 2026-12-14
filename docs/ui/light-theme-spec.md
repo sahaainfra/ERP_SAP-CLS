@@ -60,3 +60,12 @@ LOGIN
 - Focus the error alert above the form, with an alert icon and soft error colours. Associate inline errors with inputs. Use info colours for signed-out and informational notices.
 - Centre and space the MFA code and 4–8 digit PIN. Use numeric keyboards for digits. Place available alternative methods in soft chips below the code and Back beside Verify. Number the three setup steps and frame the 200 px QR code. Show backup codes in two columns of sunken chips with tabular digits and a saved-codes confirmation.
 - Use the same card for recovery, reset and mandatory changes. Show the existing minimum length below new passwords. Preserve each step’s actions, links, submission and autofill behaviour.
+
+SETTINGS
+- Use the standard phone header with Back, Settings, search and help. Highlight More in bottom navigation. Centre the content in a 720 px column on larger screens.
+- Show initials on brand tint, name at 18/700, role and current project, then a divider and View my profile.
+- Group 64 px rows in surface cards under small muted uppercase headings. Use 38 px tinted icon tiles, 15.5/600 labels and muted chevrons.
+- Appearance includes language and start-page style pickers (sheet on phone, popover elsewhere), Light / Dark / High contrast, four text-size samples and Comfortable / Compact. Highlight selections with brand tint and border. Keep the existing preference save and conflict handling.
+- On phone, tap the Text size heading or long-press a tile for a sheet with handle, device-only guidance, live preview, four 58 px radio rows and Done.
+- This phone (This device on larger screens) includes notification status, toggle, test alert and applicable installation guidance, Auto / On / Off low data mode with slow-network guidance, and the start page picker.
+- Account and security links to the existing eligible password, session, elevation and access review pages. End with a full-width soft red sign-out action.
