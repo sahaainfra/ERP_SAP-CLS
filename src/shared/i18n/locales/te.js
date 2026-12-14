@@ -59,7 +59,12 @@ import exp from './te/exp.js';
 import sep from './te/sep.js';
 import bd from './te/bd.js';
 
+import eng from "./te/eng.js";
+import uix from "./te/uix.js";
+
 export default {
+  eng,
+  uix,
   fin,
   inv,
   bud,

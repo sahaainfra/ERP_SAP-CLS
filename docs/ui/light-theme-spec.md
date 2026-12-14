@@ -69,3 +69,37 @@ SETTINGS
 - On phone, tap the Text size heading or long-press a tile for a sheet with handle, device-only guidance, live preview, four 58 px radio rows and Done.
 - This phone (This device on larger screens) includes notification status, toggle, test alert and applicable installation guidance, Auto / On / Off low data mode with slow-network guidance, and the start page picker.
 - Account and security links to the existing eligible password, session, elevation and access review pages. End with a full-width soft red sign-out action.
+
+## SORT AND FILTER
+- Title row: list title 18/700 with the result count beside it in muted text ("Purchase orders 124"); the primary New button on the right.
+- Toolbar (desktop and tablet), one row, 44 px controls: search box on the left (search icon, placeholder "Search purchase orders", clear x button, grows to fill), then buttons with icon and label: Sort, Filters (with a count badge when filters are on), Views, Columns, and a More menu for Export and Group by. On tablet, Columns and Views also move into More if the row is too narrow.
+- Phone toolbar: search box full width; under it three equal 44 px buttons: Sort, Filters (count badge), Views; Export and Group by in the More menu in the page header. Columns is hidden on phone because rows show as cards.
+- Sort: header click still sorts on desktop and tablet (keep aria-sort and nextSort), with a clear arrow icon (up, down, or a faint up-down on sortable columns that are not sorted). The Sort button opens a menu (desktop and tablet) or a bottom sheet (phone) listing every sortable column with two plain choices that fit its type: text A to Z / Z to A; date Oldest first / Newest first; number and money Low to high / High to low; status in its own order. The current choice has a tick. "Default order" sits at the top. The sorted column header text uses the brand colour.
+- Quick filters: a chip row under the toolbar: status chips (from the status column, as today), Mine, and a Date chip that opens presets (Today, Yesterday, This week, This month, Last month, This financial year, Custom range with from and to fields). Chips are 36 px high with a 44 px touch area, soft grey when off and brand tint with a tick when on. On phone the row scrolls sideways and does not wrap.
+- Filters panel: desktop and tablet a 380 px panel from the right; phone a bottom sheet at 90% height with a drag handle (the existing lr-sheet, same focus trap and Escape). Inside, one section per filterable column, the 6 most useful first and "Show all fields" for the rest. Each section uses a control that fits the type: text, a contains field; options and status, a checkbox list (with a small search box when there are more than 8 options); date, the presets plus from and to fields; number and money, min and max fields; yes/no, Any / Yes / No. "More conditions" opens the existing operator builder for the rare cases. A sticky footer holds "Clear all" and a primary "Apply". Panel changes apply together on Apply, so the server is asked once; quick chips apply at once.
+- Active filters: a row of removable chips ("Status: Approved x", "Date: This month x", "Sorted: Date, newest first x") with "Clear all" at the end. These are the existing describeFilters words.
+- Views: a menu with My views and Shared views, a tick on the current one, "Save current view" and "Manage views". Same save and share rules as today.
+- Search: waits 300 ms after the person stops typing before asking the server; Enter searches at once; the old rows stay on screen while new ones load (placeholderData, as today) with a thin progress line at the top of the list, never a full-page spinner.
+- No results: the shared EmptyState with "No results for these filters" and a "Clear filters" button.
+- Everything works by keyboard: menus use arrow keys, Escape closes, focus returns to the button that opened it; screen readers hear the result count change.
+
+### How to add sort and filter to a table
+
+**Check the server route first.** Use local controls only when the browser has the complete dataset. If a request sends `page`, `pageSize`, `limit` or `offset`, check which collection is paged. Use only the endpoint's existing `sort` or `q` support for that collection. Keep unsupported controls off and record the table under **Tables that need server sort** in NOTES-ui.md. Sorting a single server page misrepresents the order of the whole list.
+
+For a complete collection, import the default `PlainTable` from `platform/list/TableTools.jsx`. Keep rows and columns stable with `useMemo` when deriving them. Supply raw numbers, amounts and dates. Use `value: row => …` for nested fields, `order` and `labels` for status codes, and `sortable: false` or `filterable: false` where needed. Keep the existing cells, row keys and actions.
+
+```jsx
+const columns = useMemo(() => [
+  { key: 'name', label: t('name') },
+  { key: 'cost', label: t('cost'), type: 'money' },
+  { key: 'paid', label: t('paid'), type: 'yes/no' },
+], [t]);
+return <PlainTable title={t('orders')} rows={orders} columns={columns}>
+  {row => <tr key={row.id}>
+    <td>{row.name}</td><td>{money(row.cost)}</td><td>{t(row.paid ? 'yes' : 'no')}</td>
+  </tr>}
+</PlainTable>;
+```
+
+For custom markup, pass `useTableControls(rows, columns)` to `TableTools` and `SortableTh` as `controls`. Put the table and its scroll container inside TableTools and render `controls.rows`. Local search waits 200 ms, or runs immediately on Enter. Up to 12 distinct statuses get quick chips. Above 300 source rows, show 100 matches at a time after sorting and filtering. Keep the existing phone card labels. Saved views, column settings and exports remain with the pages that support them.

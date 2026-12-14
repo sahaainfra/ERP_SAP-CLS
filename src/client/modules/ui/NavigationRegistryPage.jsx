@@ -1,7 +1,7 @@
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { exportRegistry, useDecideChange, useImportRegistry, useProposeChange, useRegistry, useRegistryHistory } from '../../platform/shell/api.js';
 import { Banner } from '../../platform/feedback/Feedback.jsx';
-import { EmptyState } from '../../platform/feedback/states.jsx';
 import { Field, FormDialog, QueryState, errorInfo, useOneAtATime, usePageTitle } from '../core/pages/ui.jsx';
 import Icon from '../../platform/design/Icon.jsx';
 import { fmtDateTime } from '../../../shared/dates.js';
@@ -147,10 +147,19 @@ function Pending({ pending, me }) {
 /** Administration: the navigation registry (FR-01, AC-05): order, labels, icons, permissions and flags, changed by request and approval. */
 export default function NavigationRegistryPage({ session }) {
   const t = useT('uix');
+  const columns = useMemo(() => [
+    { key: 'label', label: t('navigationRegistry.entry'), value: e => [e.label, e.code, e.groupLabel].join(' ') },
+    { key: 'placement', label: t('navigationRegistry.where'), value: e => PLACEMENT[e.placement] },
+    { key: 'route', label: t('navigationRegistry.route') },
+    { key: 'permissionKey', label: t('navigationRegistry.permission') },
+    { key: 'featureFlag', label: t('navigationRegistry.flag') },
+    { key: 'sortOrder', label: t('navigationRegistry.order'), type: 'number' },
+    { key: 'mobileVisible', label: t('navigationRegistry.phones'), type: 'yes/no', value: e => e.kind === 'page' ? e.mobileVisible : null },
+    { key: 'isActive', label: t('navigationRegistry.status'), type: 'status', order: ['true', 'false'], labels: { true: t('navigationRegistry.active'), false: t('navigationRegistry.hidden') } },
+  ], [t]);
   usePageTitle(t('navigationRegistry.navigationRegistry'));
   const reg = useRegistry();
   const importer = useImportRegistry();
-  const [q, setQ] = useState('');
   const [placement, setPlacement] = useState('');
   const [editing, setEditing] = useState(null);
   const [historyOf, setHistoryOf] = useState(null);
@@ -162,10 +171,7 @@ export default function NavigationRegistryPage({ session }) {
   const fileRef = useRef(null);
   const importReasonRef = useRef(null);
 
-  const rows = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return (reg.data?.entries ?? []).filter((e) => (!placement || e.placement === placement) && (!needle || `${e.label} ${e.code} ${e.route ?? ''} ${e.permissionKey ?? ''}`.toLowerCase().includes(needle)));
-  }, [reg.data, q, placement]);
+  const rows = useMemo(() => (reg.data?.entries ?? []).filter(e => !placement || e.placement === placement), [reg.data, placement]);
 
   const edit = (e) => { setEditing(e); setTimeout(() => editRef.current?.showModal(), 0); };
   const history = (e) => { setHistoryOf(e.code); setTimeout(() => historyRef.current?.showModal(), 0); };
@@ -208,38 +214,31 @@ export default function NavigationRegistryPage({ session }) {
       <QueryState query={reg} what="the navigation registry" permission="ui.nav.manage" />
       {reg.isSuccess && (
         <>
-          <div className="toolbar" role="search">
-            <label className="shell-field"><span>{t('navigationRegistry.findAnEntry')}</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('navigationRegistry.labelCodeRouteOr')} /></label>
+          <div className="toolbar">
             <label className="shell-field"><span>{t('navigationRegistry.shownIn')}</span>
               <select value={placement} onChange={(e) => setPlacement(e.target.value)}><option value="">{t('navigationRegistry.everywhere')}</option>{Object.entries(PLACEMENT).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             </label>
             <button type="button" className="btn" disabled={exporting} aria-busy={exporting} onClick={download}><Icon name="erp.action.export" size={14} />{' '}{t('navigationRegistry.exportSettings')}</button>
           </div>
           {exportError && <p role="alert">{exportError}</p>}
-          <div className="table-wrap" role="region" aria-label={t('navigationRegistry.navigationEntries')} tabIndex={0}>
-            <table className="grid" aria-label={t('navigationRegistry.navigationEntries')}>
-              <thead><tr><th>{t('navigationRegistry.entry')}</th><th>{t('navigationRegistry.where')}</th><th>{t('navigationRegistry.route')}</th><th>{t('navigationRegistry.permission')}</th><th>{t('navigationRegistry.flag')}</th><th>{t('navigationRegistry.order')}</th><th>{t('navigationRegistry.phones')}</th><th>{t('navigationRegistry.status')}</th><th><span className="visually-hidden">{t('navigationRegistry.actions')}</span></th></tr></thead>
-              <tbody>
-                {rows.map((e) => (
-                  <tr key={e.code} data-code={e.code} className={e.kind === 'group' ? 'row-group' : undefined}>
-                    <td>{e.icon && <Icon name={e.icon} size={16} />} <strong>{e.label}</strong><div className="muted small"><code>{e.code}</code>{e.kind === 'page' && e.groupLabel ? ` in ${e.groupLabel}` : " " + t('navigationRegistry.group2')}</div></td>
-                    <td>{PLACEMENT[e.placement]}</td>
-                    <td>{e.route ? <code>{e.route}</code> : ''}</td>
-                    <td>{e.permissionKey ? <code>{e.permissionKey}</code> : e.kind === 'page' ? t('navigationRegistry.noneAllowed') : ''}</td>
-                    <td>{e.featureFlag ? <code>{e.featureFlag}</code> : ''}</td>
-                    <td>{e.sortOrder}</td>
-                    <td>{e.kind === 'page' ? (e.mobileVisible ? t('navigationRegistry.yes') : t('navigationRegistry.no')) : ''}</td>
-                    <td>{e.isActive ? t('navigationRegistry.active') : t('navigationRegistry.hidden')}</td>
-                    <td>
-                      <button type="button" className="btn btn-small" onClick={() => edit(e)} aria-label={`Change ${e.label}`}>{t('navigationRegistry.change')}</button>
-                      <button type="button" className="btn btn-small" onClick={() => history(e)} aria-label={`History of ${e.label}`}>{t('navigationRegistry.history')}</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {rows.length === 0 && <EmptyState title={t('navigationRegistry.noEntryMatches')} message="Clear the search to see every entry." />}
-          </div>
+          <PlainTable title={t('navigationRegistry.navigationEntries')} rows={rows} columns={columns} actions={t('navigationRegistry.actions')} searchLabel={t('navigationRegistry.findAnEntry')}>
+            {(e) => (
+              <tr key={e.code} data-code={e.code} className={e.kind === 'group' ? 'row-group' : undefined}>
+                <td>{e.icon && <Icon name={e.icon} size={16} />} <strong>{e.label}</strong><div className="muted small"><code>{e.code}</code>{e.kind === 'page' && e.groupLabel ? ` in ${e.groupLabel}` : " " + t('navigationRegistry.group2')}</div></td>
+                <td>{PLACEMENT[e.placement]}</td>
+                <td>{e.route ? <code>{e.route}</code> : ''}</td>
+                <td>{e.permissionKey ? <code>{e.permissionKey}</code> : e.kind === 'page' ? t('navigationRegistry.noneAllowed') : ''}</td>
+                <td>{e.featureFlag ? <code>{e.featureFlag}</code> : ''}</td>
+                <td>{e.sortOrder}</td>
+                <td>{e.kind === 'page' ? (e.mobileVisible ? t('navigationRegistry.yes') : t('navigationRegistry.no')) : ''}</td>
+                <td>{e.isActive ? t('navigationRegistry.active') : t('navigationRegistry.hidden')}</td>
+                <td>
+                  <button type="button" className="btn btn-small" onClick={() => edit(e)} aria-label={`Change ${e.label}`}>{t('navigationRegistry.change')}</button>
+                  <button type="button" className="btn btn-small" onClick={() => history(e)} aria-label={`History of ${e.label}`}>{t('navigationRegistry.history')}</button>
+                </td>
+              </tr>
+            )}
+          </PlainTable>
           <h2>{t('navigationRegistry.waitingForApproval')}</h2>
           <Pending pending={reg.data.pending} me={session.user} />
           <h2>{t('navigationRegistry.importSettings')}</h2>

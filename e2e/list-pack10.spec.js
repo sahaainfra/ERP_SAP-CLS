@@ -25,10 +25,9 @@ async function world(request, code, { flag = true } = {}) {
   expect(put.status(), await put.text()).toBe(200);
   await post('/core/financial-years', 'SYSADM', company, { startDate: '2026-04-01' });
   await post('/core/number-series', 'SYSADM', company, { docType: 'SAMPLE_MR', name: 'Sample material requests', prefix: 'MR', format: '{PREFIX}/{FY}/{SEQ:4}', resetRule: 'financial_year', reason: 'initial set-up' });
-  if (flag) {
-    const f = await request.patch('/api/v1/core/feature-flags/ff.list.pack10', { headers: H('SYSADM', company, 'e2e-setup'), data: { scope: { level: 'company', companyId: company }, enabled: true, reason: 'e2e: PACK-10' } });
-    expect(f.status(), await f.text()).toBe(200);
-  }
+  // Explicitly set both fixture states, independent of environment rollouts.
+  const f = await request.patch('/api/v1/core/feature-flags/ff.list.pack10', { headers: H('SYSADM', company, 'e2e-setup'), data: { scope: { level: 'company', companyId: company }, enabled: flag, reason: 'e2e: PACK-10' } });
+  expect(f.status(), await f.text()).toBe(200);
   const project = await post('/iam/org/projects', 'PM', company, { code: `${code}-P`, name: 'NH-48 Widening', type: 'ROAD' });
   return { company, project, post };
 }
@@ -82,10 +81,16 @@ test('PACK-10 phone cards: a plain table gets its column names as captions; a la
     await open(page, w.company, 'PM', '/admin/sample-requests', user);
     await expect(page.getByText(/requests?|No .* yet/).first()).toBeVisible();
     await page.waitForTimeout(500); // the flag is read
-    await page.evaluate((html) => { const d = document.createElement('div'); d.innerHTML = html; document.querySelector('main')?.append(d) ?? document.body.append(d); }, PLAIN);
+    // UI v3 always labels single-header tables. PACK-10 alone also handles grouped headers.
+    const grouped = PLAIN.replace('pack10-plain', 'pack10-grouped').replace('<thead>', '<thead><tr><th colspan="4">Materials</th></tr>');
+    await page.evaluate(html => document.querySelector('main').insertAdjacentHTML('beforeend', html), PLAIN + grouped);
+    const groupedCells = page.locator('#pack10-grouped tbody tr').first().locator('td');
     const cells = page.locator('#pack10-plain tbody tr').first().locator('td');
+    await expect(cells.nth(0)).toHaveAttribute('data-label', 'Item');
     if (expectOn) {
-      await expect(cells.nth(0)).toHaveAttribute('data-label', 'Item');
+      await expect(groupedCells.first()).toHaveAttribute('data-label', 'Item');
+      await expect(groupedCells.nth(2)).toHaveAttribute('data-label', 'Quantity and unit');
+      await expect(groupedCells.nth(3)).toHaveAttribute('data-label', 'Own label');
       await expect(cells.nth(1)).toHaveAttribute('data-label', 'Quantity and unit');
       await expect(cells.nth(2)).toHaveAttribute('data-label', 'Quantity and unit');
       await expect(cells.nth(3)).toHaveAttribute('data-label', 'Own label');
@@ -94,7 +99,7 @@ test('PACK-10 phone cards: a plain table gets its column names as captions; a la
       expect(await cells.nth(0).evaluate((td) => getComputedStyle(td, '::before').content)).toBe('"Item"');
     } else {
       await page.waitForTimeout(300);
-      await expect(cells.nth(0)).not.toHaveAttribute('data-label', /.+/);
+      await expect(groupedCells.first()).not.toHaveAttribute('data-label', /.+/);
     }
     await context.close();
   }

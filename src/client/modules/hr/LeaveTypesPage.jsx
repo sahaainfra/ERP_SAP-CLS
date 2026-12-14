@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
@@ -41,6 +42,15 @@ const blankType = () => ({ id: null, code: '', name: '', paid: true, status: 'AC
 const editOf = (t) => ({ id: t.id, version: t.rowVersion, code: t.code, name: t.name, paid: t.paid, status: t.status, rules: { ...t.rules } });
 export default function LeaveTypesPage() {
   const tt = useT('hr');
+  const columns = useMemo(() => [
+    { key: 'code', label: tt('leaveTypes.code') },
+    { key: 'name', label: tt('leaveTypes.name') },
+    { key: 'paid', label: tt('leaveTypes.paid'), type: 'yes/no' },
+    { key: 'quota', label: tt('leaveTypes.quotaDays'), type: 'number', value: row => row.rules.quota },
+    { key: 'accrual', label: tt('leaveTypes.accrual'), value: row => tt(`leaveTypes.acc.${row.rules.accrual}`) },
+    { key: 'carryForwardMax', label: tt('leaveTypes.carryForwardDays'), type: 'number', value: row => row.rules.carryForwardMax },
+    { key: 'status', label: tt('leaveTypes.status'), type: 'status', order: ['ACTIVE', 'INACTIVE'], labels: { ACTIVE: tt('leaveTypes.inUse'), INACTIVE: tt('leaveTypes.notInUse') } },
+  ], [tt]);
   usePageTitle(tt('leaveTypes.leaveTypesRules'));
   const qc = useQueryClient();
   const session = useSession();
@@ -86,12 +96,11 @@ export default function LeaveTypesPage() {
       {canEdit && <div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => open(null)} data-testid="lt-new">{tt('leaveTypes.newLeaveType')}</button></div>}
       {q.data && <p className="muted small hr-asof" data-testid="lt-asof">{tt('leaveTypes.typesRead', { n: q.data.length, ...readAt(q.dataUpdatedAt) })}</p>}
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={tt('leaveTypes.loadingTheTypes')} rows={4} /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('leaveTypes.leaveTypes')}>
-          <table className="grid" data-testid="lt-table"><thead><tr><th>{tt('leaveTypes.code')}</th><th>{tt('leaveTypes.name')}</th><th>{tt('leaveTypes.paid')}</th><th className="num">{tt('leaveTypes.quotaDays')}</th><th>{tt('leaveTypes.accrual')}</th><th className="num">{tt('leaveTypes.carryForwardDays')}</th><th>{tt('leaveTypes.status')}</th>{canEdit && <th><span className="sr-only">{tt('leaveTypes.actions')}</span></th>}</tr></thead>
-            <tbody>{q.data.map((t) => (
-              <tr key={t.id} data-testid="lt-row" data-code={t.code}><th scope="row" data-label={tt('leaveTypes.code')}>{t.code}</th><td data-label={tt('leaveTypes.name')}>{t.name}</td><td data-label={tt('leaveTypes.paid')}>{t.paid ? tt('leaveTypes.paid') : tt('leaveTypes.unpaid')}</td><td className="num" data-label={tt('leaveTypes.quotaDays')}>{t.rules.quota}</td><td data-label={tt('leaveTypes.accrual')}>{tt(`leaveTypes.acc.${t.rules.accrual}`)}</td><td className="num" data-label={tt('leaveTypes.carryForwardDays')}>{t.rules.carryForwardMax}</td><td data-label={tt('leaveTypes.status')}>{t.status === 'ACTIVE' ? tt('leaveTypes.inUse') : tt('leaveTypes.notInUse')}</td>
-                {canEdit && <td data-label={tt('leaveTypes.actions')}><button type="button" className="btn btn-small" disabled={busy} onClick={() => open(t)} aria-label={tt('leaveTypes.editRow', { code: t.code })} data-testid="lt-edit">{tt('leaveTypes.edit')}</button></td>}</tr>))}</tbody></table>
-        </div>
+        <PlainTable title={tt('leaveTypes.leaveTypes')} rows={q.data} columns={columns} testId="lt-table" actions={canEdit && tt('leaveTypes.actions')}>
+          {(t) => (
+            <tr key={t.id} data-testid="lt-row" data-code={t.code}><th scope="row" data-label={tt('leaveTypes.code')}>{t.code}</th><td data-label={tt('leaveTypes.name')}>{t.name}</td><td data-label={tt('leaveTypes.paid')}>{t.paid ? tt('leaveTypes.paid') : tt('leaveTypes.unpaid')}</td><td className="num" data-label={tt('leaveTypes.quotaDays')}>{t.rules.quota}</td><td data-label={tt('leaveTypes.accrual')}>{tt(`leaveTypes.acc.${t.rules.accrual}`)}</td><td className="num" data-label={tt('leaveTypes.carryForwardDays')}>{t.rules.carryForwardMax}</td><td data-label={tt('leaveTypes.status')}>{t.status === 'ACTIVE' ? tt('leaveTypes.inUse') : tt('leaveTypes.notInUse')}</td>
+              {canEdit && <td data-label={tt('leaveTypes.actions')}><button type="button" className="btn btn-small" disabled={busy} onClick={() => open(t)} aria-label={tt('leaveTypes.editRow', { code: t.code })} data-testid="lt-edit">{tt('leaveTypes.edit')}</button></td>}</tr>)}
+        </PlainTable>
       )}
       {edit && (
         <form className="mdm-panel" noValidate onSubmit={(e) => { e.preventDefault(); save(); }} aria-label={tt('leaveTypes.leaveType')} data-testid="lt-form">

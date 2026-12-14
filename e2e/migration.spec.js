@@ -127,6 +127,7 @@ test('FR-06 the tracker on a phone: progress, chart, filters and the table fit t
   await expect(page.getByTestId('mt-total')).toHaveText(String(registeredPages().length));
   await expect(page.locator('svg.ch-svg')).toBeVisible();
   await params(page).getByLabel('Module').selectOption('ui');
+  await page.getByTestId('table-tools').getByRole('searchbox').fill('/home');
   await page.getByRole('button', { name: 'Details of Home' }).click();
   await expect(page.getByRole('dialog')).toContainText('home');
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();

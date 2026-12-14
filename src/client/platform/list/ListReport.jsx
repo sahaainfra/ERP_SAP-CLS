@@ -7,12 +7,15 @@ import { api, authHeaders, authMode, refreshSession } from '../api/index.js';
 import Icon from '../design/Icon.jsx';
 import StatusBadge from '../design/StatusBadge.jsx';
 import { formatNumberInput } from '../../../shared/forms/numbers.js';
-import { formatBusinessDate, todayIst } from '../forms/dates.js';
+import { formatBusinessDate } from '../forms/dates.js';
 import { formatDateTime } from '../format.js';
 import { confirmLeave } from '../forms/guard.js';
 import { ConfirmDialog } from '../feedback/Dialogs.jsx';
-import { QueryError } from '../feedback/states.jsx';
-import { NO_VALUE, OPERATOR_LABELS, PAGE_SIZES, datePresets, describeFilters, filtersFromSearch, listFromSearch, moveColumn, nextSort, removeFilter, setFilter, toQuery, viewConfig, visibleColumns, windowOf, writeListAddress } from './state.js';
+import { EmptyState, QueryError } from '../feedback/states.jsx';
+import { PAGE_SIZES, filtersFromSearch, listFromSearch, nextSort, toQuery, viewConfig, visibleColumns, windowOf, writeListAddress } from './state.js';
+import Toolbar, { useMedia, useMenuDismiss } from './Toolbar.jsx';
+import { menuKeys, SortArrow } from './SortMenu.jsx';
+import './list.css';
 
 // The List Report (part 03.03): every register's list. The server does the work (BR-01): search, filters with operators, sort, pages of
 // 25-200, the total count and the totals of numeric columns over the whole filtered set. The component adds the filter bar (quick
@@ -21,18 +24,6 @@ import { NO_VALUE, OPERATOR_LABELS, PAGE_SIZES, datePresets, describeFilters, fi
 // states. API: see the Form Components / List Report section of the design system and docs/erp/ARCHITECTURE.md section 27.
 
 const unwrap = async (p) => (await p).data;
-const useMedia = (q) => {
-  const [on, setOn] = useState(() => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(q).matches : false));
-  useEffect(() => {
-    if (!window.matchMedia) return undefined;
-    const mq = window.matchMedia(q);
-    const on2 = () => setOn(mq.matches);
-    mq.addEventListener('change', on2);
-    return () => mq.removeEventListener('change', on2);
-  }, [q]);
-  return on;
-};
-
 /** A value shown the Indian way for its column type. */
 export function formatCell(col, value) {
   if (value === null || value === undefined || value === '') return '';
@@ -47,101 +38,6 @@ export function formatCell(col, value) {
   if (col.type === 'datetime') return formatDateTime(value);
   if (col.type === 'enum') return col.options?.find(([v]) => v === value)?.[1] ?? value;
   return String(value);
-}
-
-function FilterBuilder({ columns, onAdd }) {
-  const t = useT('plat');
-  const filterable = columns.filter((c) => c.filterable && c.operators.length);
-  const [key, setKey] = useState(filterable[0]?.key ?? '');
-  const col = filterable.find((c) => c.key === key);
-  const [op, setOp] = useState(col?.operators[0] ?? 'eq');
-  const [value, setValue] = useState('');
-  const [to, setTo] = useState('');
-  useEffect(() => { if (col && !col.operators.includes(op)) setOp(col.operators[0]); }, [col, op]);
-  if (!col) return null;
-  const input = (v, set, label) => (col.options
-    ? <select aria-label={label} value={v} onChange={(e) => set(e.target.value)}><option value="">{t('listReport.choose')}</option>{col.options.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select>
-    : <input aria-label={label} type={col.type === 'date' || col.type === 'datetime' ? 'date' : 'text'} inputMode={['money', 'number'].includes(col.type) ? 'decimal' : undefined} value={v} onChange={(e) => set(e.target.value)} />);
-  return (
-    <form className="lr-builder" onSubmit={(e) => { e.preventDefault(); onAdd({ key, op, value: NO_VALUE.has(op) ? '1' : op === 'between' ? `${value},${to}` : value }); setValue(''); setTo(''); }} aria-label={t('listReport.addAFilter')}>
-      <select aria-label={t('listReport.field')} value={key} onChange={(e) => setKey(e.target.value)}>{filterable.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
-      <select aria-label={t('listReport.operator')} value={op} onChange={(e) => setOp(e.target.value)}>{col.operators.map((o) => <option key={o} value={o}>{OPERATOR_LABELS[o]}</option>)}</select>
-      {!NO_VALUE.has(op) && input(value, setValue, 'Value')}
-      {op === 'between' && input(to, setTo, 'Up to')}
-      <button type="submit" className="btn btn-small" disabled={!NO_VALUE.has(op) && (value === '' || (op === 'between' && to === ''))}>{t('listReport.addFilter')}</button>
-    </form>
-  );
-}
-
-function ViewsMenu({ list, views, current, canShare, onApply, onSave, onDelete, roles }) {
-  const t = useT('plat');
-  const [name, setName] = useState('');
-  const [shared, setShared] = useState(false);
-  const [shareRoles, setShareRoles] = useState('');
-  const [makeDefault, setMakeDefault] = useState(false);
-  const [error, setError] = useState('');
-  const save = async (e) => {
-    e.preventDefault();
-    setError('');
-    try {
-      await onSave({ name: name.trim(), isShared: shared, shareScope: shared ? { roles: shareRoles.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean) } : {}, isDefault: makeDefault });
-      setName('');
-    } catch (err) { setError(err.message); }
-  };
-  return (
-    <details className="lr-menu" data-testid="views-menu">
-      <summary className="btn"><Icon name="erp.action.pin" size={16} />{current ? `View: ${current.name}` : t('listReport.views')}</summary>
-      <div className="lr-pop" role="group" aria-label={t('listReport.savedViews')}>
-        {views.length === 0 && <p className="muted small">{t('listReport.noSavedViewsYet')}</p>}
-        <ul className="lr-views">
-          {views.map((v) => (
-            <li key={v.id}>
-              <button type="button" className="link" onClick={() => onApply(v)} aria-current={current?.id === v.id ? 'true' : undefined}>{v.name}</button>
-              <span className="muted small">{v.isShared ? `shared${v.shareScope?.roles?.length ? ` with ${v.shareScope.roles.join(', ')}` : ''}${v.mine ? '' : ` by ${v.owner}`}` : t('listReport.personal')}{v.isDefault ? t('listReport.default') : ''}</span>
-              {v.mine && <button type="button" className="link" aria-label={`Delete the view ${v.name}`} onClick={() => onDelete(v)}>{t('listReport.delete')}</button>}
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={save} className="lr-saveview">
-          <label className="ff-mini">{t('listReport.saveTheCurrentView')}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required aria-label={t('listReport.viewName')} /></label>
-          <label className="ff-check"><input type="checkbox" checked={makeDefault} onChange={(e) => setMakeDefault(e.target.checked)} />{' '}{t('listReport.openWithThisView')}</label>
-          {canShare && <label className="ff-check"><input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />{' '}{t('listReport.shareIt')}</label>}
-          {canShare && shared && <label className="ff-mini">{t('listReport.withRolesCommaSeparated')}<input value={shareRoles} onChange={(e) => setShareRoles(e.target.value)} placeholder={roles.join(', ')} aria-label={t('listReport.shareWithRoles')} /></label>}
-          <button type="submit" className="btn btn-small btn-primary" disabled={!name.trim()}>{t('listReport.saveView')}</button>
-          {error && <p className="ff-error" role="alert">{error}</p>}
-          <p className="muted small">{t('listReport.listViewsKeepColumns', { list: list ?? '' })}</p>
-        </form>
-      </div>
-    </details>
-  );
-}
-
-function ColumnChooser({ all, order, hidden, onChange, onReset }) {
-  const t = useT('plat');
-  const keys = [...order.filter((k) => all.some((c) => c.key === k)), ...all.map((c) => c.key).filter((k) => !order.includes(k))];
-  return (
-    <details className="lr-menu" data-testid="column-chooser">
-      <summary className="btn"><Icon name="erp.action.settings" size={16} />{t('listReport.columns')}</summary>
-      <div className="lr-pop" role="group" aria-label={t('listReport.chooseAndOrderColumns')}>
-        {/* the first column is always shown: one moved there is shown, and a saved view whose first column is hidden can show it again */}
-        <ul className="lr-cols">
-          {keys.map((k, i) => {
-            const c = all.find((x) => x.key === k);
-            return (
-              <li key={k}>
-                <label className="ff-check"><input type="checkbox" checked={!hidden.includes(k)} disabled={i === 0 && !hidden.includes(k)} onChange={(e) => onChange({ order: keys, hidden: e.target.checked ? hidden.filter((h) => h !== k) : [...hidden, k] })} /> {c.label}</label>
-                <span className="lr-move">
-                  <button type="button" className="btn btn-small" aria-label={`Move ${c.label} left`} disabled={i === 0} onClick={() => onChange({ order: moveColumn(keys, k, -1), hidden: i === 1 ? hidden.filter((h) => h !== k) : hidden })}>↑</button>
-                  <button type="button" className="btn btn-small" aria-label={`Move ${c.label} right`} disabled={i === keys.length - 1} onClick={() => onChange({ order: moveColumn(keys, k, 1), hidden: i === 0 ? hidden.filter((h) => h !== keys[1]) : hidden })}>↓</button>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <button type="button" className="btn btn-small" onClick={onReset}>{t('listReport.resetColumns')}</button>
-      </div>
-    </details>
-  );
 }
 
 /**
@@ -176,7 +72,7 @@ function CardRow({ rowHref, onOpenRow, actions, selectable, selected, onSelect, 
 export default function ListReport({ listCode, endpoint, exportEndpoint, csvExportEndpoint, exportPermission, exportFormats = ['xlsx', 'csv', 'pdf'], title, rowHref, onOpen, cardFields, statusKey, mineFilter, dateKey, bulkActions = [], rowActions, newAction, session, empty, permission, contextFilters = [], address = false, clampPage = false, selectList }) {
   const t = useT('plat');
   const qc = useQueryClient();
-  const narrow = useMedia('(max-width: 767px)');
+  const narrow = useMedia('(width < 600px)');
   const desc = useQuery({ queryKey: ['ui', 'list', listCode], queryFn: () => unwrap(api.get(`/ui/lists/${listCode}`)), staleTime: 5 * 60_000, retry: false });
   const prefs = useQuery({ queryKey: ['ui', 'preferences'], queryFn: () => unwrap(api.get('/ui/preferences')), staleTime: 60_000, retry: false });
   const views = useQuery({ queryKey: ['ui', 'saved-views', listCode], queryFn: () => unwrap(api.get(`/ui/saved-views?list=${encodeURIComponent(listCode)}`)), retry: false });
@@ -195,15 +91,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   const resizing = useRef(null);
   const columns = desc.data?.columns ?? [];
 
-  // the drop-down menus (views, columns, export, filters, row actions) close on a click outside them or on Escape
-  useEffect(() => {
-    const closeOthers = (target) => document.querySelectorAll('details.lr-menu[open]').forEach((d) => { if (!d.contains(target)) d.open = false; });
-    const onDown = (e) => closeOthers(e.target);
-    const onKey = (e) => { if (e.key === 'Escape') closeOthers(null); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
-  }, []);
+  useMenuDismiss();
 
   // first state: the person's default view, else their table settings, else the list's defaults
   useEffect(() => {
@@ -220,12 +108,21 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
     if (def) setView(def);
   }, [state, desc.data, views.isPending, views.data, prefs.isPending, prefs.data, listCode]);
 
-  // `address`: the list's search, sort, page, size and the person's own filters follow into the address (replaceState: no extra history entry); the page's other parameters stay
-  useEffect(() => {
-    if (!address || !state) return;
-    const next = writeListAddress(window.location.search, state, { sort: desc.data?.defaultSort ?? '', pageSize: 25 });
+  // Some pages remount the register when a page-level filter changes. Keep the
+  // draft in their URL immediately, while only committed state drives the query.
+  const pendingSearch = useRef(null);
+  const syncAddress = (current) => {
+    if (!address || !current) return;
+    const next = writeListAddress(window.location.search, current, { sort: desc.data?.defaultSort ?? '', pageSize: 25 });
     const url = `${window.location.pathname}${next ? `?${next}` : ''}`;
     if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, '', url);
+  };
+  const draftSearch = q => {
+    pendingSearch.current = q === state.q ? null : q;
+    syncAddress(q === state.q ? state : { ...state, q, page: 1 });
+  };
+  useEffect(() => {
+    syncAddress(pendingSearch.current === null ? state : { ...state, q: pendingSearch.current, page: 1 });
   }, [address, state, desc.data?.defaultSort]);
 
   // the working context (part 03.05) narrows the list on top of the person's own filters: { key, op, value } rows of the page
@@ -249,6 +146,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   // Part 10: the selection survives moving between pages, sorting and changing columns, so rows can be chosen across pages; a new search,
   // filter, view or grouping is a different set of rows, and starts the selection again (what is chosen is always inside what is shown)
   const update = (patch, { keep = false } = {}) => {
+    if ('q' in patch) pendingSearch.current = null;
     setState((s) => ({ ...s, ...patch, page: patch.page ?? (keep ? s.page : 1) }));
     if (['q', 'filters', 'groupBy'].some((k) => k in patch)) setSelected(new Set());
     setBulkResult(null);
@@ -259,8 +157,8 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
     persist.mutate({ pageSize: s.pageSize, columns: s.columns, hidden: s.hidden, widths: s.widths });
   };
 
-  const saveView = useMutation({ mutationFn: (body) => unwrap(api.post('/ui/saved-views', { list: listCode, ...body, config: viewConfig(state) })), onSuccess: (v) => { qc.invalidateQueries({ queryKey: ['ui', 'saved-views', listCode] }); setView(v); setNotice(`View "${v.name}" saved.`); } });
-  const deleteView = useMutation({ mutationFn: (v) => unwrap(api.delete(`/ui/saved-views/${v.id}`, {}, { version: v.version })), onSuccess: () => { qc.invalidateQueries({ queryKey: ['ui', 'saved-views', listCode] }); setView(null); setNotice('View deleted.'); } });
+  const saveView = useMutation({ mutationFn: (body) => unwrap(api.post('/ui/saved-views', { list: listCode, ...body, config: viewConfig(state) })), onSuccess: (v) => { qc.invalidateQueries({ queryKey: ['ui', 'saved-views', listCode] }); setView(v); setNotice(t('lr.saved', { name: v.name })); } });
+  const deleteView = useMutation({ mutationFn: (v) => unwrap(api.delete(`/ui/saved-views/${v.id}`, {}, { version: v.version })), onSuccess: () => { qc.invalidateQueries({ queryKey: ['ui', 'saved-views', listCode] }); setView(null); setNotice(t('lr.deleted')); } });
 
   const can = (p) => !p || Boolean(session?.permissions?.includes(p));
   const actions = bulkActions.filter((a) => can(a.permission));
@@ -340,32 +238,13 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   };
 
   // virtual scrolling for long pages
-  const ROW_H = 44;
-  const v7 = useFlagOn('ff.ui.p16607'); // part 166.7: the title with the count, group-by, the filter sheet on a phone
-  const [sheet, setSheet] = useState(false);
-  // PACK-11: the filter sheet is a modal on the phone: focus moves into it, Tab stays in it, Escape closes it, focus goes back to the button
-  const sheetRef = useRef(null); const sheetOpener = useRef(null); const sheetWasOpen = useRef(false);
-  useEffect(() => {
-    if (sheet) sheetRef.current?.querySelector('[data-testid="filter-sheet-close"]')?.focus();
-    else if (sheetWasOpen.current) sheetOpener.current?.focus();
-    sheetWasOpen.current = sheet;
-  }, [sheet]);
-  const onSheetKey = (e) => {
-    if (!sheet) return;
-    if (e.key === 'Escape') { e.stopPropagation(); setSheet(false); return; }
-    if (e.key !== 'Tab') return;
-    const all = [...sheetRef.current.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled && el.getClientRects().length > 0 && !el.closest('details:not([open]) > :not(summary)'));
-    if (!all.length) return;
-    const first = all[0]; const last = all[all.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  };
+  const ROW_H = 48;
+  const v7 = useFlagOn('ff.ui.p16607'); // Keep the existing group-by gate.
   const groupBy = v7 ? state?.groupBy ?? '' : '';
   const long = !narrow && rows.length > 60 && !groupBy;
   const win = long ? windowOf({ count: rows.length, rowHeight: ROW_H, viewport: 560, scrollTop }) : { start: 0, end: rows.length, before: 0, after: 0 };
-  const statusCol = columns.find((c) => c.key === statusKey);
-  const presets = useMemo(() => datePresets(todayIst()), []);
-  const dateFilter = state?.filters.find((f) => f.key === dateKey && f.op === 'between');
-  const mine = mineFilter && state?.filters.some((f) => f.key === mineFilter.key && f.op === 'eq');
+  const rangeKey = columns.find(c => c.key === dateKey && c.filterable)?.key
+    ?? columns.find(c => ['date', 'datetime'].includes(c.type) && c.filterable)?.key;
   const startResize = (key) => (e) => {
     e.preventDefault();
     const th = e.currentTarget.parentElement;
@@ -394,7 +273,6 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   }
   if (!state || !desc.data) return <div className="skeleton" aria-busy="true" aria-label={`Loading ${title}`}>{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton-row" />)}</div>;
 
-  const filterWords = describeFilters(state.filters, columns);
   const firstKey = shown[0]?.key;
   // group-by (part 166.7, R18): the rows are sorted by the group's column on the server; a header starts each group, with the rows of the page in it
   // and the totals of their money and quantity columns
@@ -405,61 +283,19 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   const groupLabel = (r) => (groupCol ? (groupCol.key === statusKey ? String(r[groupCol.key] ?? '').replace(/_/g, ' ').toLowerCase() : formatCell(groupCol, r[groupCol.key])) || '(none)' : '');
   const groupSum = (members, c) => members.reduce((n, x) => n + (Number(x[c.key]) || 0), 0);
   const groupable = columns.filter((c) => !['money', 'number', 'date', 'datetime'].includes(c.type) && !c.hiddenFromGroup);
-  const filterCount = state.filters.length;
-  const filtersOnSheet = v7 && narrow;
   return (
-    <div className="lr" data-testid={`list-${listCode}`}>
-      {v7 && <p className="lr-title" data-testid="list-title"><strong>{title}</strong>{meta && <span className="muted" data-testid="list-count"> ({meta.total})</span>}</p>}
-      <div className="lr-bar" role="search">
-        <input type="search" className="lr-search" aria-label={`Search ${title}`} placeholder={t('listReport.search')} value={state.q} onChange={(e) => update({ q: e.target.value })} />
-        <ViewsMenu list={listCode} views={views.data ?? []} current={view} canShare={can('ui.view.share')} roles={session?.roles ?? []}
-          onApply={(v) => { setView(v); update({ ...v.config, page: 1 }); setNotice(`View "${v.name}" applied.`); }} onSave={(b) => saveView.mutateAsync(b)} onDelete={(v) => window.confirm(`Delete the view "${v.name}"?`) && deleteView.mutate(v)} />
-        <ColumnChooser all={columns} order={state.columns} hidden={state.hidden} onChange={({ order, hidden }) => saveColumns({ columns: order, hidden })} onReset={() => saveColumns({ columns: [], hidden: [], widths: {} })} />
-        {canExport && <details className="lr-menu" data-testid="export-menu">
-          <summary className="btn"><Icon name="erp.action.export" size={16} />{exporting ? `Exporting ${exporting.toUpperCase()}...` : t('listReport.export')}</summary>
-          <div className="lr-pop lr-pop-export" role="group" aria-label={t('listReport.exportTheCurrentView')}>
-            <p className="muted small">{t('listReport.theRowsOfThe')}{' '}{meta ? `${meta.total} rows.` : ''}</p>
-            {exportFormats.map((f) => <button key={f} type="button" className="btn btn-small" disabled={Boolean(exporting) || !meta?.total} onClick={() => exportAs(f)}>{f.toUpperCase()}</button>)}
-          </div>
-        </details>}
-        {v7 && groupable.length > 0 && (
-          <label className="lr-group">{t('listReport.groupBy')}<select value={groupBy} onChange={(e) => update({ groupBy: e.target.value, ...(e.target.value ? { sort: e.target.value } : {}) })} data-testid="list-group-by">
-              <option value="">{t('listReport.none')}</option>
-              {groupable.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-            </select>
-          </label>
-        )}
-        {filtersOnSheet && <button type="button" className="btn" ref={sheetOpener} onClick={() => setSheet(true)} aria-haspopup="dialog" data-testid="filter-sheet-open"><Icon name="erp.action.filter" size={16} />{t('listReport.filters')}{filterCount ? ` (${filterCount})` : ''}</button>}
-        <span className="spacer" />
-        {newAction && can(newAction.permission) && <button type="button" className="btn btn-primary" onClick={newAction.onClick}><Icon name="erp.action.create" size={16} />{newAction.label}</button>}
-      </div>
+    <div className="lr" data-testid={`list-${listCode}`} onKeyDown={menuKeys}>
+      <Toolbar draftSearch={draftSearch} title={title} meta={meta} phone={narrow} state={state} update={update} defaultSort={desc.data.defaultSort ?? ''}
+        columns={columns} statusKey={statusKey ?? 'status'} mineFilter={mineFilter} dateKey={rangeKey} user={session?.user}
+        newAction={newAction && can(newAction.permission) ? newAction : null} saveColumns={saveColumns}
+        viewProps={{
+          list: listCode, views: views.data ?? [], current: view, canShare: can('ui.view.share'), roles: session?.roles ?? [],
+          onApply: v => { setView(v); update({ groupBy: '', ...v.config, page: 1 }); setNotice(t('lr.applied', { name: v.name })); },
+          onSave: b => saveView.mutateAsync(b),
+          onDelete: v => window.confirm(t('lr.confirmDelete', { name: v.name })) && deleteView.mutate(v),
+        }}
+        canExport={canExport} exportAs={exportAs} exporting={exporting} exportFormats={exportFormats} groupable={v7 ? groupable : []} />
       {ctxFilters.length > 0 && <p className="muted small" data-testid="list-context">{t('listReport.showingTheWorkingContext', { v: ctxFilters.map((c) => c.value).join(' / ') })}</p>}
-      {filtersOnSheet && sheet && <div className="lr-sheet-backdrop" onClick={() => setSheet(false)} aria-hidden="true" />}
-      <div className={filtersOnSheet ? `lr-sheet${sheet ? ' is-open' : ''}` : 'lr-filters'} role={filtersOnSheet ? 'dialog' : undefined} aria-modal={filtersOnSheet && sheet ? 'true' : undefined} aria-label={filtersOnSheet ? `Filters of ${title}` : undefined} hidden={filtersOnSheet && !sheet} data-testid={filtersOnSheet ? 'filter-sheet' : undefined} ref={sheetRef} onKeyDown={filtersOnSheet ? onSheetKey : undefined}>
-      {filtersOnSheet && <div className="lr-sheet-head"><strong>{t('listReport.filters')}</strong><button type="button" className="btn btn-small" onClick={() => setSheet(false)} data-testid="filter-sheet-close">{t('listReport.done')}</button></div>}
-      <div className="lr-quick" role="group" aria-label={t('listReport.quickFilters')}>
-        {statusCol?.options?.map(([v, l]) => {
-          const on = state.filters.some((f) => f.key === statusKey && f.op === 'in' && f.value.split(',').includes(v));
-          const values = (state.filters.find((f) => f.key === statusKey && f.op === 'in')?.value ?? '').split(',').filter(Boolean);
-          const next = on ? values.filter((x) => x !== v) : [...values, v];
-          return <button key={v} type="button" className={`lr-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => update({ filters: setFilter(removeFilter(state.filters, statusKey, 'in'), { key: statusKey, op: 'in', value: next.join(',') }) })}>{l}</button>;
-        })}
-        {mineFilter && <button type="button" className={`lr-chip ${mine ? 'is-on' : ''}`} aria-pressed={Boolean(mine)} onClick={() => update({ filters: mine ? removeFilter(state.filters, mineFilter.key, 'eq') : setFilter(state.filters, { key: mineFilter.key, op: 'eq', value: session?.user ?? '' }) })}>{t('listReport.myRecords')}</button>}
-        {dateKey && (
-          <select aria-label={t('listReport.dateRange')} value={presets.find((p) => dateFilter?.value === `${p.from},${p.to}`)?.id ?? ''} onChange={(e) => { const p = presets.find((x) => x.id === e.target.value); update({ filters: p ? setFilter(removeFilter(state.filters, dateKey, 'between'), { key: dateKey, op: 'between', value: `${p.from},${p.to}` }) : removeFilter(state.filters, dateKey, 'between') }); }}>
-            <option value="">{t('listReport.anyDate')}</option>
-            {presets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-          </select>
-        )}
-        <details className="lr-menu"><summary className="btn btn-small"><Icon name="erp.action.filter" size={16} />{t('listReport.moreFilters')}</summary><div className="lr-pop"><FilterBuilder columns={columns} onAdd={(f) => update({ filters: setFilter(state.filters, f) })} /></div></details>
-      </div>
-      {state.filters.length > 0 && (
-        <ul className="lr-active" aria-label={t('listReport.activeFilters')}>
-          {state.filters.map((f, i) => <li key={`${f.key}-${f.op}`} className="lr-chip is-on">{filterWords[i]} <button type="button" className="link" aria-label={`Remove the filter ${filterWords[i]}`} onClick={() => update({ filters: removeFilter(state.filters, f.key, f.op) })}>×</button></li>)}
-          <li><button type="button" className="link" onClick={() => update({ filters: [], q: '' })}>{t('listReport.clearAll')}</button></li>
-        </ul>
-      )}
-      </div>
       <p role="status" className="notice" data-testid="list-notice">{notice}</p>
       {selectable && selected.size > 0 && (
         <div className="toolbar lr-bulk" role="group" aria-label={t('listReport.actionsForTheSelected')} data-testid="bulk-bar">
@@ -494,13 +330,12 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
         </div>
       )}
       {list.isPending && <div className="skeleton" aria-busy="true" aria-label={`Loading ${title}`}>{[0, 1, 2].map((i) => <div key={i} className="skeleton-row" />)}</div>}
-      {meta && rows.length === 0 && (
-        <div className="state">
-          <h2>{state.filters.length || state.q ? `No ${title.toLowerCase()} match` : empty?.title ?? `No ${title.toLowerCase()} yet`}</h2>
-          <p>{state.filters.length || state.q ? t('listReport.changeTheSearchOr') : empty?.text}</p>
-          {state.filters.length || state.q ? <button type="button" className="btn" onClick={() => update({ filters: [], q: '' })}>{t('listReport.clearTheFilters')}</button> : newAction && can(newAction.permission) && <button type="button" className="btn btn-primary" onClick={newAction.onClick}>{newAction.label}</button>}
-        </div>
-      )}
+      <div className="lr-progress" aria-hidden="true" data-loading={list.isFetching} />
+      {meta && rows.length === 0 && (state.filters.length || state.q
+        ? <EmptyState title={t('lr.noResults')} message={t('listReport.changeTheSearchOr')}
+          action={<button type="button" className="btn" onClick={() => update({ filters: [], q: '' })}>{t('lr.clearFilters')}</button>} />
+        : <EmptyState title={empty?.title ?? t('lr.noRows', { title: title.toLowerCase() })} message={empty?.text}
+          action={newAction && can(newAction.permission) ? <button type="button" className="btn btn-primary" onClick={newAction.onClick}>{newAction.label}</button> : null} />)}
       {(pull.offset > 0 || pull.refreshing) && <p className="pull-indicator" role="status" style={{ height: pull.offset }}>{pull.refreshing ? t('listReport.refreshing') : pull.ready ? t('listReport.letGoToRefresh') : t('listReport.pullDownToRefresh')}</p>}
       {rows.length > 0 && narrow && (
         <ul className="lr-cards" aria-label={title} data-testid="list-cards">
@@ -531,7 +366,7 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
                   const dir = state.sort === c.key ? 'ascending' : state.sort === `-${c.key}` ? 'descending' : 'none';
                   return (
                     <th key={c.key} scope="col" aria-sort={dir} className={`${i === 0 ? 'lr-freeze ' : ''}${['money', 'number'].includes(c.type) ? 'num' : ''}`} style={state.widths[c.key] ? { width: state.widths[c.key], minWidth: state.widths[c.key] } : undefined}>
-                      {c.sortable ? <button type="button" className="lr-sort" onClick={() => update({ sort: nextSort(state.sort, c.key) })}>{c.label}<span aria-hidden="true">{dir === 'ascending' ? ' ▲' : dir === 'descending' ? ' ▼' : ''}</span></button> : c.label}
+                      {c.sortable ? <button type="button" className="lr-sort" onClick={() => update({ sort: nextSort(state.sort, c.key) })}>{c.label}<SortArrow direction={dir} /></button> : c.label}
                       <span className="lr-resize" role="separator" aria-orientation="vertical" aria-label={`Resize ${c.label}`} aria-valuenow={state.widths[c.key] ?? 160} aria-valuemin={60} aria-valuemax={800} tabIndex={0} onPointerDown={startResize(c.key)} onKeyDown={resizeKey(c.key)} />
                     </th>
                   );

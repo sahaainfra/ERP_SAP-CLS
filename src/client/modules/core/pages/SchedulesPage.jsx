@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import PlainTable from '../../../platform/list/TableTools.jsx';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import { useActOnRequest, useChangeRequests, useCronPreview, useRequestScheduleChange, useSchedules } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
 import { Field, FormDialog, Link, QueryState, can, errorInfo, usePageTitle } from './ui.jsx';
@@ -53,6 +54,14 @@ function Pending({ session }) {
 
 export default function SchedulesPage({ session }) {
   const tt = useT('core');
+  const columns = useMemo(() => [
+    { key: 'code', label: tt('schedules.schedule'), value: s => [s.code, s.description].join(' ') },
+    { key: 'cron', label: tt('schedules.cron') },
+    { key: 'jobType', label: tt('schedules.job') },
+    { key: 'enabled', label: tt('schedules.status'), type: 'status', order: ['true', 'false'], labels: { true: tt('schedules.enabled'), false: tt('schedules.disabled') } },
+    { key: 'lastRunAt', label: tt('schedules.lastRunIst'), type: 'date' },
+    { key: 'nextRunAt', label: tt('schedules.nextRunIst'), type: 'date', value: s => s.enabled ? s.nextRunAt : null },
+  ], [tt]);
   usePageTitle(tt('schedules.scheduledJobs2'));
   const schedules = useSchedules();
   const requestChange = useRequestScheduleChange();
@@ -113,25 +122,19 @@ export default function SchedulesPage({ session }) {
       <QueryState query={schedules} what="schedules" permission="core.schedule.view" />
       {schedules.data?.length === 0 && <div className="state"><h2>{tt('schedules.noSchedules')}</h2><p>{tt('schedules.noModuleHasRegistered')}</p></div>}
       {schedules.data?.length > 0 && (
-        <div className="table-wrap" role="region" aria-label={tt('schedules.scheduledJobs')} tabIndex={0}>
-          <table>
-            <caption className="sr-only">{tt('schedules.scheduledJobs')}</caption>
-            <thead><tr><th>{tt('schedules.schedule')}</th><th>{tt('schedules.cron')}</th><th>{tt('schedules.job')}</th><th>{tt('schedules.status')}</th><th>{tt('schedules.lastRunIst')}</th><th>{tt('schedules.nextRunIst')}</th><th /></tr></thead>
-            <tbody>
-              {schedules.data.map((s) => (
-                <tr key={s.id} data-testid={`schedule-${s.code}`}>
-                  <td data-label="Schedule"><code>{s.code}</code><div className="muted small">{s.description}</div></td>
-                  <td data-label="Cron"><code>{s.cron}</code></td>
-                  <td data-label="Job"><code>{s.jobType}</code></td>
-                  <td data-label="Status"><span className={`chip ${s.enabled ? 'chip-on' : 'chip-off'}`}>{s.enabled ? tt('schedules.enabled') : tt('schedules.disabled')}</span></td>
-                  <td data-label="Last run">{s.lastRunAt ? formatDateTime(s.lastRunAt) : tt('schedules.never')}</td>
-                  <td data-label="Next run">{s.enabled && s.nextRunAt ? formatDateTime(s.nextRunAt) : '-'}</td>
-                  <td>{canManage && <button type="button" className="link" aria-label={`Request a change to ${s.code}`} onClick={() => open(s)}>{tt('schedules.requestChange')}</button>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PlainTable title={tt('schedules.scheduledJobs')} rows={schedules.data} columns={columns} actions={tt('schedules.requestChange')}>
+          {(s) => (
+            <tr key={s.id} data-testid={`schedule-${s.code}`}>
+              <td data-label={tt('schedules.schedule')}><code>{s.code}</code><div className="muted small">{s.description}</div></td>
+              <td data-label={tt('schedules.cron')}><code>{s.cron}</code></td>
+              <td data-label={tt('schedules.job')}><code>{s.jobType}</code></td>
+              <td data-label={tt('schedules.status')}><span className={`chip ${s.enabled ? 'chip-on' : 'chip-off'}`}>{s.enabled ? tt('schedules.enabled') : tt('schedules.disabled')}</span></td>
+              <td data-label={tt('schedules.lastRunIst')}>{s.lastRunAt ? formatDateTime(s.lastRunAt) : tt('schedules.never')}</td>
+              <td data-label={tt('schedules.nextRunIst')}>{s.enabled && s.nextRunAt ? formatDateTime(s.nextRunAt) : '-'}</td>
+              <td>{canManage && <button type="button" className="link" aria-label={`Request a change to ${s.code}`} onClick={() => open(s)}>{tt('schedules.requestChange')}</button>}</td>
+            </tr>
+          )}
+        </PlainTable>
       )}
 
       {can(session, 'core.requests.view') && <Pending session={session} />}

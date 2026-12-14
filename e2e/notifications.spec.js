@@ -107,6 +107,7 @@ test('FR-05 AC-02 preferences are kept and respected; the templates are read in 
   const sys = await as(browser, info, c, 'SYSADM', 'e2e-sys', '/admin/notification-templates');
   const e2 = watch(sys);
   await expect(sys.getByRole('heading', { name: 'Notification Templates', level: 1 })).toBeVisible();
+  await sys.getByTestId('table-tools').getByRole('searchbox').fill('workflow.task.assigned');
   await sys.getByTestId('tpl-row-workflow.task.assigned').getByRole('button', { name: /Open|View/ }).click();
   await expect(sys.getByTestId('tpl-preview')).toContainText('anil.pd sent Sample document'.replace('Sample document', 'Purchase order'));
   await sys.getByLabel('Language').selectOption('hi');
@@ -350,6 +351,7 @@ test('P092 to P094 admin templates and filtered reports', async ({ browser, requ
     const path = '/admin/' + name;
     const page = await as(browser, info, c, role, 'fixture-admin', path);
     if (name === 'notification-templates') {
+      await page.getByTestId('table-tools').getByRole('searchbox').fill('workflow.task.assigned');
       await page.getByTestId('tpl-row-workflow.task.assigned').getByRole('button').click();
       await expect(page.getByTestId('tpl-preview')).toContainText('Purchase order');
     } else {

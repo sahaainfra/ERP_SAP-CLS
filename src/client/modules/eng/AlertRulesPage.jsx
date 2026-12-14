@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDateTime } from '../../platform/format.js';
@@ -29,6 +30,12 @@ function DryRunResult({ out, onClose }) {
 
 export default function AlertRulesPage() {
   const t = useT('eng');
+  const columns = useMemo(() => [
+    { key: 'name', label: t('alertRules.rule'), value: r => [r.name, r.description, r.code].join(' ') },
+    { key: 'ownerModule', label: t('alertRules.module') },
+    { key: 'trigger', label: t('alertRules.looksAt'), value: triggerText },
+    { key: 'severity', label: t('alertRules.severity'), type: 'status', order: Object.keys(SEVERITY), labels: Object.fromEntries(Object.entries(SEVERITY).map(([k, v]) => [k, v[1]])) },
+  ], [t]);
   usePageTitle(t('alertRules.alertRules'));
   const q = useRules();
   const [logCode, setLogCode] = useState('');
@@ -43,11 +50,12 @@ export default function AlertRulesPage() {
   const [adopting, setAdopting] = useState(null);
   const [reason, setReason] = useState('');
   const [filter, setFilter] = useState('');
+  const match = useMemo(() => r => !filter || `${r.code} ${r.name} ${r.ownerModule}`.toLowerCase().includes(filter.toLowerCase()), [filter]);
+  const library = useMemo(() => q.data?.library.filter(match) ?? [], [q.data, match]);
   if (q.error?.status === 403) return <NoPermission what="the alert rules" permission="alr.rule.view" />;
   if (q.isPending) return <section aria-labelledby="ar-title"><PageHeader id="ar-title" title={t('alertRules.alertRules')} /><Skeleton label={t('alertRules.loadingTheRules')} rows={4} /></section>;
   if (q.isError) return <ErrorState title={t('alertRules.theRulesCouldNot')} error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
-  const match = (r) => !filter || `${r.code} ${r.name} ${r.ownerModule}`.toLowerCase().includes(filter.toLowerCase());
   const doEnable = (r, on) => { setError(null); setNotice(''); enable.mutate({ code: r.code, enabled: on, reason: on ? undefined : 'Switched off from the rules list' }, { onSuccess: () => setNotice(`${r.code} is ${on ? 'on' : 'off'}.${on ? '' : ' Its alerts stay.'}`), onError: (e) => setError(errorInfo(e)) }); };
   const doRun = (r) => { setError(null); run.mutate(r.code, { onSuccess: (o) => setNotice(`${r.code} ran: ${o.matched} matched, ${o.created} new alert(s), ${o.throttled} held back${o.errors ? `, ${o.errors} error(s)` : ''}.`), onError: (e) => setError(errorInfo(e)) }); };
   const doDry = (r) => { setError(null); setDryOut(null); dry.mutate({ code: r.code }, { onSuccess: setDryOut, onError: (e) => setError(errorInfo(e)) }); };
@@ -95,24 +103,21 @@ export default function AlertRulesPage() {
               <tbody>{runs.data?.rows.map((r) => <tr key={r.id}><td data-label="When">{formatDateTime(r.startedAt)}</td><th scope="row" data-label="Rule">{r.code}</th><td data-label="How">{r.trigger}</td><td className="num" data-label="Matched">{r.matched}</td><td className="num" data-label="New">{r.created}</td><td className="num" data-label="Held back">{r.throttled}</td><td className="num" data-label="Actions">{r.actions}</td><td data-label="Errors" className={r.errors ? 'error small' : 'small'}>{r.errors ? r.error ?? r.errors : ''}</td></tr>)}</tbody></table>
           </div>)}
       </section>
-      <h2>{t('alertRules.theStandardLibrary')}</h2>
+      <h2 className="sr-only">{t('alertRules.theStandardLibrary')}</h2>
       {adopting && (
         <form className="card wf-inline" onSubmit={doAdopt} aria-label={`Take ${adopting}`}>
           <Field label={`Why does the company take ${adopting}?`} name="reason" error={error}><input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
           <button type="submit" className="btn btn-primary" disabled={adopt.isPending || reason.trim().length < 5}>{t('alertRules.takeThisRule')}</button>
           <button type="button" className="btn" onClick={() => setAdopting(null)}>{t('alertRules.cancel')}</button>
         </form>)}
-      <div className="table-wrap" tabIndex={0} role="region" aria-label={t('alertRules.library')}>
-        <table className="grid">
-          <thead><tr><th>{t('alertRules.rule')}</th><th>{t('alertRules.module')}</th><th>{t('alertRules.looksAt')}</th><th>{t('alertRules.severity')}</th><th><span className="sr-only">{t('alertRules.actions')}</span></th></tr></thead>
-          <tbody>{d.library.filter(match).map((r) => (
-            <tr key={r.code} data-testid={`lib-${r.code}`}>
-              <th scope="row" data-label="Rule">{r.name}<br /><span className="muted small">{r.description}</span></th><td data-label="Module">{r.ownerModule}</td><td data-label="Looks at" className="small">{triggerText(r)}</td>
-              <td data-label="Severity"><StatusBadge status={SEVERITY[r.severity][0]} label={SEVERITY[r.severity][1]} /></td>
-              <td data-label="Actions">{r.adopted ? <span className="muted small">{t('alertRules.taken')}</span> : d.canEdit ? <button type="button" className="btn btn-small" onClick={() => { setAdopting(r.code); setReason(''); }} aria-label={`Take ${r.code}`}>{r.ready ? t('alertRules.takeThisRule') : `Take it (waits for ${r.awaiting})`}</button> : null}</td>
-            </tr>))}</tbody>
-        </table>
-      </div>
+      <PlainTable title={t('alertRules.theStandardLibrary')} rows={library} columns={columns} actions={t('alertRules.actions')}>
+        {(r) => (
+          <tr key={r.code} data-testid={`lib-${r.code}`}>
+            <th scope="row" data-label={t('alertRules.rule')}>{r.name}<br /><span className="muted small">{r.description}</span></th><td data-label={t('alertRules.module')}>{r.ownerModule}</td><td data-label={t('alertRules.looksAt')} className="small">{triggerText(r)}</td>
+            <td data-label={t('alertRules.severity')}><StatusBadge status={SEVERITY[r.severity][0]} label={SEVERITY[r.severity][1]} /></td>
+            <td data-label={t('alertRules.actions')}>{r.adopted ? <span className="muted small">{t('alertRules.taken')}</span> : d.canEdit ? <button type="button" className="btn btn-small" onClick={() => { setAdopting(r.code); setReason(''); }} aria-label={`Take ${r.code}`}>{r.ready ? t('alertRules.takeThisRule') : `Take it (waits for ${r.awaiting})`}</button> : null}</td>
+          </tr>)}
+      </PlainTable>
       <p className="muted small"><Link to="/alerts">{t('alertRules.openTheAlertCentre')}</Link></p>
     </section>
   );

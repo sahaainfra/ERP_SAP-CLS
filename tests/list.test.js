@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateRawSync } from 'node:zlib';
-import { datePresets, describeFilters, filtersFromSearch, moveColumn, nextSort, removeFilter, setFilter, toQuery, visibleColumns, windowOf } from '../src/client/platform/list/state.js';
+import { rangeValues, setRange, sortLabels, toggleOption, writeListAddress, listFromSearch, datePresets, describeFilters, filtersFromSearch, moveColumn, nextSort, removeFilter, setFilter, toQuery, visibleColumns, windowOf } from '../src/client/platform/list/state.js';
 import { defineList, parseListRequest, queryOf, whereOf } from '../src/server/platform/list/index.js';
 import { inert, toCsv, toPdf, toXlsx } from '../src/server/platform/export/index.js';
 
@@ -127,4 +127,29 @@ test('a list with address state writes its search, sort, page, size and filters 
   // the defaults are left out, and nonsense in the address is ignored
   assert.equal(writeListAddress('', { q: '', sort: 'code', page: 1, pageSize: 25, filters: [] }, { sort: 'code', pageSize: 25 }), '');
   assert.deepEqual(listFromSearch('?page=-2&pageSize=7'), {});
+});
+
+test('FR-02 list panel and quick filters share one range and option set through the address', () => {
+  const start = [{ key: 'status', op: 'eq', value: 'A' }];
+  const one = setRange(toggleOption(start, 'status', 'B'), 'amount', '0', '');
+  assert.deepEqual(one, [{ key: 'status', op: 'in', value: 'A,B' }, { key: 'amount', op: 'gte', value: '0' }]);
+  const both = setRange(one, 'amount', '0', '10.5');
+  assert.deepEqual(rangeValues(both, 'amount'), ['0', '10.5']);
+  const address = writeListAddress('?tab=all', { filters: both, q: ' steel ', sort: '-amount' });
+  assert.equal(new URLSearchParams(address).get('tab'), 'all');
+  assert.deepEqual(filtersFromSearch(address), both);
+  assert.deepEqual(listFromSearch(address), { q: 'steel', sort: '-amount' });
+  assert.deepEqual(setRange(both, 'amount', '', '10').at(-1), { key: 'amount', op: 'lte', value: '10' });
+  assert.deepEqual(setRange(both, 'amount', '', ''), one.slice(0, 1));
+  assert.deepEqual(toggleOption(start, 'status', 'A'), []);
+});
+
+test('FR-02 list presets cross year and leap boundaries and sorts describe each type', () => {
+  const week = datePresets('2027-01-03').find(p => p.id === 'this-week');
+  assert.deepEqual([week.from, week.to], ['2026-12-28', '2027-01-03']);
+  assert.equal(datePresets('2024-03-01').find(p => p.id === 'yesterday').from, '2024-02-29');
+  for (const [type, first] of Object.entries({ date: 'oldest', datetime: 'oldest', money: 'low', number: 'low', text: 'az' })) {
+    assert.equal(sortLabels({ type, key: 'sample' })[0], first);
+  }
+  assert.deepEqual(sortLabels({ key: 'stage' }, 'stage'), ['statusAsc', 'statusDesc']);
 });
