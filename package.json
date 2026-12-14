@@ -15,6 +15,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test --test-reporter=spec \"tests/*.test.js\"",
     "test:e2e": "playwright test",
+    "ui:shots": "playwright test e2e/ui-shots.spec.js",
+    "ui:coverage": "node scripts/ui_coverage.mjs",
     "test:visual": "playwright test e2e/a0-visual.spec.js --project=desktop",
     "test:visual:update": "playwright test e2e/a0-visual.spec.js --project=desktop --update-snapshots",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs up",

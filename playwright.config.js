@@ -15,6 +15,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, channel, trace: 'retain-on-failure', launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
+    { name: 'tablet', use: { viewport: { width: 820, height: 1180 }, hasTouch: true } },
     { name: 'mobile', use: { viewport: { width: 360, height: 740 }, hasTouch: true } },
   ],
   webServer: [
