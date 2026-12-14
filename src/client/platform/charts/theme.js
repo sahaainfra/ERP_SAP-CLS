@@ -2,12 +2,27 @@
 // a series looks the same on the cost report and on the dashboard. The colours are the UI v3 tokens --ui-c1 … --ui-c8 (src/client/ui-v3.css),
 // which fall back to the design tokens --erp-chart-1 … 8; both follow the light, dark and high-contrast themes.
 
+// The light palette is defined once in design-tokens. Keep the same slot when another series is hidden.
 export const SERIES_COUNT = 8;
+export const MAX_VISIBLE_SERIES = 6;
+export const chartTheme = {
+  labelSize: 'var(--erp-list-header)',
+  valueSize: 'var(--erp-font-size-kpi)',
+  labelColour: 'var(--erp-color-text-secondary)',
+  grid: 'var(--erp-color-border-subtle)',
+  lineWidth: 'var(--erp-space-1)',
+  barRadius: 'var(--erp-radius-sm)',
+  barClip: 'inset(0 round var(--erp-radius-sm) var(--erp-radius-sm) 0 0) fill-box',
+};
 
 /** The colour of series number i (eight colours, then they repeat). */
 export const seriesColour = (i) => { const n = (((i % SERIES_COUNT) + SERIES_COUNT) % SERIES_COUNT) + 1; return `var(--ui-c${n}, var(--erp-chart-${n}))`; };
 
-/** A number in a tooltip, axis or legend, the Indian way (12,34,567.5). */
+/** Preserve the figure in the table and tooltip. Only the axis abbreviates it. */
+const exactNumber = new Intl.NumberFormat('en-IN', { maximumSignificantDigits: 21 });
+export const formatValue = (n) => typeof n === 'number' ? exactNumber.format(n) : String(n ?? '');
+
+/** A count or short label, the Indian way (12,34,567.5). */
 export const formatCount = (n) => (typeof n === 'number' ? n.toLocaleString('en-IN', { maximumFractionDigits: 1 }) : String(n ?? ''));
 
 /**

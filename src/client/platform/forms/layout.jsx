@@ -9,7 +9,7 @@ import { fieldId } from './useForm.js';
 // Layout of a data-entry form (part 03.02, FR-02, FR-03, FR-07, FR-08): sections in 1, 2 or 3 columns that fold to one on a phone,
 // collapsible groups, a sticky action bar, the error summary that links to each field, the draft banner and the duplicate warning.
 
-/** A titled group of fields; `columns` 1-3 (one column under 640 px, two under 1024 px); `collapsible` folds it. */
+/** A titled group of fields; `columns` 1-3 (one column below 600 px, up to two below 1200 px); `collapsible` folds it. */
 export function FormSection({ title, columns = 2, collapsible = false, defaultOpen = true, children, id, description }) {
   const body = <div className={`ff-grid ff-cols-${columns}`}>{children}</div>;
   if (!collapsible) {
@@ -30,11 +30,11 @@ export function FormSection({ title, columns = 2, collapsible = false, defaultOp
   );
 }
 
-/** The action bar stays at the bottom of the screen while the form scrolls (Save Draft, Submit, Cancel and the draft status). */
+/** Keep actions after the fields in keyboard order, even when shown at the top on larger screens. */
 export function ActionBar({ children, status }) {
   const tt = useT('plat');
   return (
-    <div className="ff-actionbar" role="toolbar" aria-label={tt('layout.formActions')}>
+    <div className="ff-actionbar ff-form-actions" role="toolbar" aria-label={tt('layout.formActions')}>
       <span className="ff-actionbar-status" aria-live="polite">{status}</span>
       <div className="actions">{children}</div>
     </div>

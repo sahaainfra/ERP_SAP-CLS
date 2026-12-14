@@ -1,5 +1,9 @@
 // తెలుగు పాఠం of the area "plat" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "lineGrid.edit": "సవరించండి",
+  "lineGrid.editRow": "{n}వ వరుసను సవరించండి",
+  "lineGrid.jump": "వరుసకు వెళ్లండి",
+  "lineGrid.position": "మొత్తం {count} వరుసల్లో {n}వ వరుస",
   "listReport.choose": "ఎంచుకోండి…",
   "listReport.addFilter": "ఫిల్టర్ జోడించండి",
   "listReport.noSavedViewsYet": "ఇంకా వీక్షణలు లేవు. ప్రస్తుత ఫిల్టర్లు, నిలువు వరుసలు, క్రమాన్ని క్రింద సేవ్ చేయండి.",

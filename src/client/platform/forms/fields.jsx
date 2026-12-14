@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import Icon from '../design/Icon.jsx';
 import Markdown from '../Markdown.jsx';
 import { formatNumberInput, parseNumberInput } from '../../../shared/forms/numbers.js';
 import { formatBusinessDate } from './dates.js';
@@ -7,6 +8,10 @@ import { useT } from '../i18n/index.js';
 // The field components of the data-entry framework (part 03.02, FR-01). Every field is controlled (value, onChange(value)), has a
 // visible label, an optional hint, an error shown under it and announced (aria-invalid, aria-describedby), and a read-only form
 // that shows the value as text rather than a greyed-out input (BR-03). `demo` forces a visual state for the components gallery.
+
+export function FieldError({ children, className = '', ...props }) {
+  return <span className={`ff-error ${className}`.trim()} {...props}><Icon name="erp.state.exception" size={16} />{children}</span>;
+}
 
 /** Label, hint, error and read-only text around a control. */
 export function FieldShell({ id, label, required = false, hint, error, readOnly = false, text, children, group = false, className = '' }) {
@@ -24,7 +29,7 @@ export function FieldShell({ id, label, required = false, hint, error, readOnly 
         ? <div className="ff-text" id={id} aria-labelledby={`${id}-label`}>{text === '' || text === null || text === undefined ? <span className="muted">{t('fields.notGiven')}</span> : text}</div>
         : (typeof children === 'function' ? children({ 'aria-describedby': [hintId, errId].filter(Boolean).join(' ') || undefined, 'aria-invalid': error ? true : undefined }) : children)}
       {hint && !readOnly && <span className="ff-hint" id={hintId}>{hint}</span>}
-      {error && <span className="ff-error" id={errId} role="alert">{error}</span>}
+      {error && <FieldError id={errId} role="alert">{error}</FieldError>}
     </Tag>
   );
 }
@@ -34,7 +39,7 @@ const demoClass = (demo) => (demo === 'focus' ? ' is-focus' : '');
 export function TextField({ id, label, value, onChange, onBlur, error, hint, required, disabled, readOnly, maxLength, placeholder, inputMode, autoComplete, type = 'text', demo }) {
   return (
     <FieldShell id={id} label={label} required={required} hint={hint} error={error} readOnly={readOnly} text={value}>
-      {(aria) => <input id={id} name={id} type={type} className={`ff-input${demoClass(demo)}`} value={value ?? ''} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} required={required} disabled={disabled} maxLength={maxLength} placeholder={placeholder} inputMode={inputMode} autoComplete={autoComplete} {...aria} />}
+      {(aria) => <input id={id} name={id} type={type} className={`ff-input${demoClass(demo)}`} value={value ?? ''} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} required={required} disabled={disabled} maxLength={maxLength} placeholder={placeholder} inputMode={inputMode ?? (type === 'number' ? 'decimal' : undefined)} autoComplete={autoComplete} {...aria} />}
     </FieldShell>
   );
 }
@@ -63,7 +68,7 @@ export function NumberField({ id, label, value, onChange, onBlur, error, hint, r
   const shown = typed ?? (parsed.ok && parsed.value !== '' ? formatNumberInput(parsed.value, { scale: places, trim: kind === 'percent' }) : (value ?? ''));
   const text = parsed.ok && parsed.value !== '' ? `${k.prefix ?? ''}${formatNumberInput(parsed.value, { scale: places, trim: kind === 'percent' })}${k.suffix ?? ''}` : value;
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint} error={error} readOnly={readOnly} text={text}>
+    <FieldShell id={id} label={label} required={required} hint={hint} error={error} readOnly={readOnly} text={text} className="ff-number">
       {(aria) => (
         <span className={`ff-affix${disabled ? ' is-disabled' : ''}`}>
           {k.prefix && <span className="ff-prefix" aria-hidden="true">{k.prefix}</span>}
@@ -124,7 +129,7 @@ export function CheckboxField({ id, label, value, onChange, onBlur, error, hint,
         {label}
       </label>
       {hint && <span className="ff-hint" id={`${id}-hint`}>{hint}</span>}
-      {error && <span className="ff-error" role="alert">{error}</span>}
+      {error && <FieldError role="alert">{error}</FieldError>}
     </div>
   );
 }
@@ -155,7 +160,7 @@ export function SwitchField({ id, label, value, onChange, onBlur, error, hint, d
         {value ? t('fields.on') : t('fields.off')}
       </button>
       {hint && <span className="ff-hint">{hint}</span>}
-      {error && <span className="ff-error" role="alert">{error}</span>}
+      {error && <FieldError role="alert">{error}</FieldError>}
     </div>
   );
 }

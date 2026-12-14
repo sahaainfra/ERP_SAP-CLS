@@ -3,6 +3,7 @@ import Icon from '../design/Icon.jsx';
 import { formatNumberInput, total } from '../../../shared/forms/numbers.js';
 import { formatBusinessDate } from './dates.js';
 import { SCALES, columnParser, computeCell, newRow, pasteInto } from './grid.js';
+import { FieldError } from './fields.jsx';
 import { LookupField } from './LookupField.jsx';
 import { fieldId } from './useForm.js';
 import { useT } from '../i18n/index.js';
@@ -20,7 +21,22 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
   const editable = columns.filter((c) => !c.computed);
   const totals = columns.filter((c) => c.total);
 
-  const focusCell = (r, key) => requestAnimationFrame(() => document.getElementById(fieldId(`${id}.${r}.${key}`))?.focus());
+  const cardsShown = () => table.current && getComputedStyle(table.current).display === 'block';
+  const focusCell = (r, key) => requestAnimationFrame(() => {
+    if (cardsShown()) table.current.parentElement.scrollIntoView({ block: 'start' });
+    document.getElementById(fieldId(`${id}.${r}.${key}`))?.focus();
+  });
+  // The mobile cards use the original cells, including their IDs, paste and keyboard handlers.
+  const showRow = (index) => {
+    setCurrent(index);
+    table.current.tBodies[0].rows[index]?.scrollIntoView({ block: 'nearest', inline: 'start' });
+  };
+  const syncCard = (event) => {
+    const wrap = event.currentTarget;
+    if (wrap.scrollWidth <= wrap.clientWidth || !cardsShown()) return;
+    const index = Math.round(wrap.scrollLeft / wrap.clientWidth);
+    setCurrent(Math.max(0, Math.min(rows.length - 1, index)));
+  };
   const setRows = (next, message = '') => { onChange(next); if (message) setNotice(message); };
   const setCell = (r, key, value) => setRows(rows.map((row, i) => (i === r ? { ...row, [key]: value } : row)));
   const add = (at = rows.length) => {
@@ -122,8 +138,13 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
         </div>
       )}
       <p className="visually-hidden" aria-live="polite" data-testid="grid-notice">{notice}</p>
-      {errors[id] && <p className="ff-error" role="alert" id={`${fieldId(id)}-err`}>{errors[id]}</p>}
-      <div className="ff-gridwrap" tabIndex={-1} data-no-cards="">
+      {errors[id] && <FieldError role="alert" id={`${fieldId(id)}-err`}>{errors[id]}</FieldError>}
+      {rows.length > 1 && (
+        <select className="ff-row-picker" aria-label={t('lineGrid.jump')} value={current} onChange={(e) => showRow(Number(e.target.value))}>
+          {rows.map((row, i) => <option key={row._k ?? row.id ?? i} value={i}>{t('lineGrid.position', { n: i + 1, count: rows.length })}</option>)}
+        </select>
+      )}
+      <div className="ff-gridwrap" tabIndex={-1} onScrollEnd={syncCard}>
         <table className="ff-table" ref={table} aria-label={label}>
           <thead>
             <tr>
@@ -139,13 +160,21 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
               return (
                 <tr key={row._k ?? row.id ?? r} className={`${r === current ? 'is-current' : ''} ${errs.length ? 'has-error' : ''}`} data-row={r}>
                   {!readOnly && <td className="ff-col-select"><input type="checkbox" aria-label={`Select row ${r + 1}`} checked={selected.has(r)} onChange={() => toggle(r)} /></td>}
-                  <td className="ff-col-no">{r + 1}</td>
+                  <td className="ff-col-no">
+                    <span>{r + 1}</span>
+                    {!readOnly && editable.length > 0 && (
+                      <button type="button" className="btn btn-secondary ff-edit-row" aria-label={t('lineGrid.editRow', { n: r + 1 })} onClick={() => focusCell(r, editable[0].key)}>
+                        <Icon name="erp.action.edit" size={16} />{t('lineGrid.edit')}
+                      </button>
+                    )}
+                  </td>
                   {columns.map((c) => {
                     const err = errors[`${id}.${r}.${c.key}`];
                     return (
                       <td key={c.key} className={`${c.freeze ? 'ff-freeze ' : ''}${c.computed ? 'num ' : ''}${err ? 'ff-cell-invalid' : ''}`} data-label={c.label}>
+                        <span className="ff-card-label" aria-hidden="true">{c.label}{c.required && !readOnly && <span className="ff-req"> *</span>}</span>
                         {cell(row, r, c)}
-                        {err && <span className="ff-error ff-cell-error" id={`${fieldId(`${id}.${r}.${c.key}`)}-err`}>{err}</span>}
+                        {err && <FieldError className="ff-cell-error" id={`${fieldId(`${id}.${r}.${c.key}`)}-err`}>{err}</FieldError>}
                       </td>
                     );
                   })}
@@ -159,7 +188,7 @@ export function LineGrid({ id, label, columns, rows, onChange, errors = {}, maxR
               <tr>
                 {!readOnly && <td />}
                 <th scope="row" colSpan={1 + columns.findIndex((c) => c.total)} className="ff-freeze">{t('lineGrid.total', { rowsCount: rows.length ?? '' })} {rows.length === 1 ? t('lineGrid.row') : t('lineGrid.rows')})</th>
-                {columns.slice(columns.findIndex((c) => c.total)).map((c) => <td key={c.key} className="num" data-testid={c.total ? `total-${c.key}` : undefined}>{c.total ? <strong>{sums[c.key] === '•••' ? '•••' : formatNumberInput(sums[c.key], { scale: c.scale ?? 2 })}</strong> : ''}</td>)}
+                {columns.slice(columns.findIndex((c) => c.total)).map((c) => <td key={c.key} className="num" data-label={c.total ? c.label : undefined} data-testid={c.total ? `total-${c.key}` : undefined}>{c.total ? <strong>{sums[c.key] === '•••' ? '•••' : formatNumberInput(sums[c.key], { scale: c.scale ?? 2 })}</strong> : ''}</td>)}
                 {rowExtra && <td />}
               </tr>
             </tfoot>

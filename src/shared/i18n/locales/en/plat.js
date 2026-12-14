@@ -1,5 +1,9 @@
 // English text of the area `plat` (audit AUD-DEF-016: the plat screens).
 export default {
+  "lineGrid.edit": "Edit",
+  "lineGrid.editRow": "Edit row {n}",
+  "lineGrid.jump": "Go to row",
+  "lineGrid.position": "Row {n} of {count}",
   "lr.showing": "Showing {count} of {total}",
   "lr.showMore": "Show more",
   "lr.sort": "Sort",
