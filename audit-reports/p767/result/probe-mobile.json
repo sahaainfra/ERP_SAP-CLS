@@ -1,0 +1,1237 @@
+{
+ "a-fresh": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-plain": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-query": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/?from=email",
+  "url": "/portal/?from=email",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-hash": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/#documents",
+  "url": "/portal/#documents",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-empty": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Enter your portal account reference. Password Enter your password. Authenticator code Enter the 6-digit code from your authenticator app. Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "input#portal-account account",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-unreachable": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Could not reach the portal. Check your connection and try again. · Reference 8848b779-9f94-4043-b4bb-129cd37436f6 Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference 8848b779-9f94-4043-b4bb-129cd37436f6"
+  ],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "p Could not reach the portal. Ch",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-register": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Registered address State code Submit for approval Registration access receipt Check status Back to sign in",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 7,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-invite": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Set up account",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-invite-done": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation",
+   "POST /portal/activation"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Account activated. Save your account reference and sign in with the next authenticator code. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "Account activated. Save your account reference and sign in with the next authenticator code."
+  ],
+  "bubble": 0,
+  "focused": "p Account activated. Save your a",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-invite-expired": {
+  "errors": [],
+  "requests": [
+   "POST /portal/invitation"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation The invitation is unavailable or has expired. · Reference 11548b7c-85b1-4598-89d0-d364f6e8f8c7 Ask the person who invited you to send a new invitation. Back to sign in",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "The invitation is unavailable or has expired. · Reference 11548b7c-85b1-4598-89d0-d364f6e8f8c7"
+  ],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "p The invitation is unavailable",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "a-invite-reload": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-home": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Home - PAMAM2 - Partner portal",
+  "heading": "PAMAM2",
+  "headings": [
+   "h1 PAMAM2",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PAMAM2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Ambuja Traders Alias Person 6 Signed in as X-SUP PTL-<account> Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "h1 PAMAM2",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-refresh": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-inbox": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Inbox - PAMAM2 - Partner portal",
+  "heading": "PAMAM2",
+  "headings": [
+   "h1 PAMAM2",
+   "h2 Inbox",
+   "h3 Site access from Monday"
+  ],
+  "text": "PAMAM2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox Site access from Monday Deliveries reach the Tower site gate 2 from Monday, 8 am to 6 pm. UNREAD Mark read Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Mark read",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "button Inbox",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-inbox-empty": {
+  "errors": [],
+  "requests": [
+   "POST /core/ops/client-events [x-erp-user]",
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Inbox - PAMAM2 - Partner portal",
+  "heading": "PAMAM2",
+  "headings": [
+   "h1 PAMAM2",
+   "h2 Inbox"
+  ],
+  "text": "PAMAM2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox No messages or requests yet. Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "button Inbox",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-documents-empty": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Documents - PAMAM2 - Partner portal",
+  "heading": "PAMAM2",
+  "headings": [
+   "h1 PAMAM2",
+   "h2 Shared documents"
+  ],
+  "text": "PAMAM2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Shared documents No documents have been shared with this account. Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "button Documents",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-request": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "POST /portal/profile/requests [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "My company - PAMAM2 - Partner portal",
+  "heading": "PAMAM2",
+  "headings": [
+   "h1 PAMAM2",
+   "h2 My company",
+   "h3 Request a change"
+  ],
+  "text": "PAMAM2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard My company Business partner Ambuja Traders Partner code PAMAM2-V1 Contact Alias Person 11 Request a change Request received · PTM-c16c9ccfd93755bd53f03c810044f36d Subject Requested changes Send request Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "input:subject",
+   "textarea:body",
+   "button:Send request",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "Request received · PTM-c16c9ccfd93755bd53f03c810044f36d"
+  ],
+  "bubble": 0,
+  "focused": "p Request received · PTM-c16c9cc",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-section-offline": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]",
+   "GET /portal/documents [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Home - PAMAM2 - Partner portal",
+  "heading": "PAMAM2",
+  "headings": [
+   "h1 PAMAM2",
+   "h2 Ambuja Traders"
+  ],
+  "text": "PAMAM2 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Could not reach the portal. Check your connection and try again. · Reference 515e4d5b-738d-4b49-9eb2-aa497028d1d0 Ambuja Traders Alias Person 12 Signed in as X-SUP PTL-<account> Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference 515e4d5b-738d-4b49-9eb2-aa497028d1d0"
+  ],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "p Could not reach the portal. Ch",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-session-ended": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Your session has ended. Sign in again to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "Your session has ended. Sign in again to continue."
+  ],
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-revoked": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/documents [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Your session has ended. Sign in again to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "Your session has ended. Sign in again to continue."
+  ],
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-signout": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "DELETE /portal/session [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-back": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "landed": "/portal/",
+  "url": "about:blank",
+  "title": "",
+  "heading": "",
+  "headings": [],
+  "text": "",
+  "portal": 0,
+  "controls": [],
+  "small": [],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [
+   "(no storage: not a page of the site)"
+  ],
+  "overflow": 0,
+  "axe": []
+ },
+ "s-return": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate [x-erp-user]",
+   "GET /proc/vendor-quote/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+  ],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-documents": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-messages": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-requests": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-invitation": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-double": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-index": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-upper": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate [x-erp-user]",
+   "GET /core/session [x-erp-user]",
+   "GET /ui/page-migration/redirects [x-erp-user]",
+   "GET /ui/navigation [x-erp-user]",
+   "POST /off/devices [x-erp-user]",
+   "GET /off/masters [x-erp-user]",
+   "GET /ui/translations/en/all [x-erp-user]",
+   "GET /ui/locale-preferences [x-erp-user]",
+   "GET /ui/preferences [x-erp-user]",
+   "GET /ui/context-options [x-erp-user]",
+   "GET /ui/favourites [x-erp-user]",
+   "GET /ui/launchpad [x-erp-user]",
+   "GET /admin/help/context [x-erp-user]",
+   "GET /ui/recent [x-erp-user]",
+   "GET /ui/bell [x-erp-user]",
+   "GET /ui/dashboards/home-insights [x-erp-user]",
+   "GET /ui/widgets [x-erp-user]",
+   "GET /ntf/notifications [x-erp-user]",
+   "GET /ui/widgets/ov.todo.mine/data [x-erp-user]",
+   "GET /ui/widgets/ov.feed.notifications/data [x-erp-user]",
+   "GET /msg/unread [x-erp-user]",
+   "GET /msg/calls/ringing [x-erp-user]",
+   "POST /msg/presence [x-erp-user]"
+  ],
+  "landed": "/home",
+  "url": "/home",
+  "title": "Home - ERP",
+  "heading": "Home",
+  "headings": [
+   "h1 Home",
+   "h2 Your pages",
+   "h2 Favourites",
+   "h2 Recent records",
+   "h2 Insights for your role",
+   "h2 Waiting for my decision",
+   "h2 Nothing is waiting for you",
+   "h2 Latest notifications",
+   "h2 Nothing to show"
+  ],
+  "text": "Skip to content ERP sysadmin Development identity (replaced by sign-in when AUTH_MODE=iam): User Role SYSADM ITADM PM ACCMGR CFO PCMGR HRMGR PD Company Home Home Welcome, sysadmin. Everything below follows what your role may open. 0 Approvals waiting for you 0 Drafts you have not finished 0 Exports being prepared Your pages My Work My Work Advanced Search My Work Approvals My Work My Drafts My Work My Exports My Work Projects & Sites Projects Field Home Site Scan Site Sample Material Requests Procurement Requests Overview Procurement Sample Bills Contracts & Billing Company Settings Administra",
+  "portal": 0,
+  "controls": [
+   "a:Skip to content",
+   "a:ERP home",
+   "button:Search or go to",
+   "button:Quick create",
+   "button:No unread notifications",
+   "button:Account menu for sysadmin",
+   "input:",
+   "select:SYSADMITADMPMACCMGRCFOPCMGRHRMGRPD",
+   "input:number",
+   "a:0Approvals waiting for you",
+   "a:0Drafts you have not finished",
+   "a:0Exports being prepared",
+   "a:My WorkMy Work",
+   "a:Advanced SearchMy Work",
+   "a:ApprovalsMy Work",
+   "a:My DraftsMy Work",
+   "a:My ExportsMy Work",
+   "a:Projects & SitesProjects",
+   "a:Field HomeSite",
+   "a:ScanSite",
+   "a:Sample Material RequestsProcurement",
+   "a:Requests OverviewProcurement",
+   "a:Sample BillsContracts & Billing",
+   "a:Company SettingsAdministration",
+   "a:Dashboard DesignerAdministration",
+   "a:Search AdministrationAdministration",
+   "a:TranslationsAdministration",
+   "a:UsersAdministration",
+   "a:RolesAdministration",
+   "a:OrganisationAdministration",
+   "a:Navigation RegistryAdministration",
+   "button:Customise",
+   "button:Refresh Waiting for my decision",
+   "a:Open Waiting for my decision",
+   "button:Refresh Latest notifications",
+   "a:Open Latest notifications",
+   "a:Home",
+   "a:Tasks",
+   "a:Scan",
+   "a:Messages",
+   "button:Open menu"
+  ],
+  "small": [
+   "a:Open Waiting for my decision 51x24",
+   "a:Open Latest notifications 51x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [
+   "erp.appearance",
+   "erp.dev.identity",
+   "erp.theme",
+   "erp.offline.device"
+  ],
+  "overflow": 0,
+  "axe": []
+ },
+ "n-invite-deep": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Activate your invitation - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Activate your invitation"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Activate your invitation Set up account",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Set up account"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ }
+}

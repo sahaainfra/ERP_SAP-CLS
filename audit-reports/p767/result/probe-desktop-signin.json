@@ -1,0 +1,108 @@
+{
+ "m-alias": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "m-documents": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "m-double": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal/",
+  "url": "/portal/",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in The address you opened is not a page of the portal. Sign in to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 13x13"
+  ],
+  "alerts": [],
+  "statusText": [
+   "The address you opened is not a page of the portal. Sign in to continue."
+  ],
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ }
+}
