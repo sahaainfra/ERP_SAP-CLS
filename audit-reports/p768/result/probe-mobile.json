@@ -1,0 +1,1045 @@
+{
+ "w-rfq-open": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/rfqs [bearer]",
+   "GET /portal/supplier/rfqs/4 [bearer]"
+  ],
+  "landed": "/portal",
+  "url": "/portal#rfqs",
+  "title": "RFQs & Quotations - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 RFQs & Quotations",
+   "h2 RFQ/000001",
+   "h3 Clarifications"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard RFQs & Quotations Back to listRefresh RFQ/000001 Due 24-Dec-2026 · ISSUED delivery · Within 10 days at the Tower site payment · 30 days from receipt OPCM Cement OPC 53 grade · 600.000 bag · Required by 2027-01-13 Quotation reference Valid until Delivery days Commercial terms Leave quantity and rate blank for lines you aren’t quoting. OPCM Cement OPC 53",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Back to list",
+   "button:Refresh",
+   "input:quoteRef",
+   "input:validUntil",
+   "input:deliveryDays",
+   "input:4-offeredQty",
+   "input:4-rate",
+   "input:file",
+   "input:file",
+   "button:Submit quotation",
+   "textarea:question",
+   "button:Send question",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 2,
+  "bubble": 2,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "w-rfq-ended": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/rfqs [bearer]",
+   "GET /portal/supplier/rfqs/4 [bearer]"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Your session has ended. Sign in again to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "Your session has ended. Sign in again to continue."
+  ],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "w-orders-ended": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/orders [bearer]"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Your session has ended. Sign in again to continue. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "Your session has ended. Sign in again to continue."
+  ],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "w-rfq-offline": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/supplier/rfqs [bearer]",
+   "GET /portal/supplier/rfqs/4 [bearer]",
+   "GET /portal/supplier/rfqs/4 [bearer]",
+   "GET /portal/supplier/rfqs/4 [bearer]",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/portal",
+  "url": "/portal#rfqs",
+  "title": "RFQs & Quotations - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 RFQs & Quotations"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard RFQs & Quotations Could not reach the portal. Check your connection and try again. · Reference 318e553d-263d-48ae-b5ed-6a61fdfc54b8 RFQ/000001Cement for slab 1 24-Dec-2026 · ISSUED Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:RFQ/000001",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference 318e553d-263d-48ae-b5ed-6a61fdfc54b8"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-back-section": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/documents [bearer]",
+   "GET /portal/messages [bearer]",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/portal",
+  "url": "/portal#messages",
+  "title": "Inbox - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 Inbox"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox No messages or requests yet. Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 FUMZR3",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-back-twice": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/documents [bearer]",
+   "GET /portal/messages [bearer]",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Home - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 Ambuja Traders"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Ambuja Traders Follow-up Person 6 Signed in as X-SUP PTL-<account> Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 FUMZR3",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-forward": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/documents [bearer]",
+   "GET /portal/messages [bearer]",
+   "GET /portal/documents [bearer]",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/portal",
+  "url": "/portal#documents",
+  "title": "Documents - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 Shared documents"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Shared documents No documents have been shared with this account. Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 FUMZR3",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-target": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "landed": "/portal#messages",
+  "url": "/portal#messages",
+  "title": "Inbox - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 Inbox"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Inbox No messages or requests yet. Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 FUMZR3",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-target-unknown": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]"
+  ],
+  "landed": "/portal#nowhere",
+  "url": "/portal",
+  "title": "Home - FUMZR3 - Partner portal",
+  "heading": "FUMZR3",
+  "headings": [
+   "h1 FUMZR3",
+   "h2 Ambuja Traders"
+  ],
+  "text": "FUMZR3 Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Home My company Inbox Documents RFQs & Quotations Purchase Orders & ASN Invoices and payments Vendor document review Compliance documents My Scorecard Ambuja Traders Follow-up Person 9 Signed in as X-SUP PTL-<account> Sign out",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "button:Home",
+   "button:My company",
+   "button:Inbox",
+   "button:Documents",
+   "button:RFQs & Quotations",
+   "button:Purchase Orders & ASN",
+   "button:Invoices and payments",
+   "button:Vendor document review",
+   "button:Compliance documents",
+   "button:My Scorecard",
+   "button:Sign out"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 FUMZR3",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-signout-back": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]",
+   "DELETE /portal/session [bearer]",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "h1 Partner portal",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "b-refresh-section": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session",
+   "GET /portal/profile [bearer]",
+   "GET /portal/messages [bearer]"
+  ],
+  "landed": "/portal",
+  "url": "/portal#messages",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "i-reload": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again."
+  ],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "i-reload-signin": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again. Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [
+   "This page was opened again, so your invitation is no longer on it. To set up your account, open the link in your invitation message again."
+  ],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "r-empty": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration ERP company code Enter the ERP company code you were given. Legal business name Enter the legal business name, at least 3 characters. Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Enter the contact name, at least 2 characters. Contact email Enter an email address, such as name@example.com. Registered address Enter",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input#reg-companyCode described by reg-companyCode-error",
+   "input#reg-legalName described by reg-legalName-error",
+   "input#reg-contactName described by reg-contactName-error",
+   "input#reg-email described by reg-email-error",
+   "textarea#reg-address described by reg-address-error",
+   "input#reg-stateCode described by reg-stateCode-error"
+  ],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "input#reg-companyCode companyCode",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "r-email": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Enter an email address, such as name@example.com. Registered address State code Submit for approval Registration access receipt Check status Back to sign in",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input#reg-email described by reg-email-error"
+  ],
+  "nativeChecks": 0,
+  "bubble": 1,
+  "focused": "input#reg-email email",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "r-status-empty": {
+  "errors": [],
+  "requests": [],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Registered address State code Submit for approval Registration access receipt Enter the access receipt you were given when you registered. Check status Back to sign in",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [],
+  "statusText": [],
+  "invalid": [
+   "input#reg-receipt described by reg-receipt-error"
+  ],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "input#reg-receipt receipt",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "r-offline": {
+  "errors": [],
+  "requests": [
+   "POST /portal/registrations",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration Could not reach the portal. Check your connection and try again. · Reference 35b5a184-2eaf-42fc-8b8f-3d7e71e3e6dc ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Registered address State code Submit for approval Registration access receipt Check status Back to sign ",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Could not reach the portal. Check your connection and try again. · Reference 35b5a184-2eaf-42fc-8b8f-3d7e71e3e6dc"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "div Could not reach the portal. Ch",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "r-unknown-company": {
+  "errors": [],
+  "requests": [
+   "POST /portal/registrations"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Register as a vendor - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Vendor registration"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Vendor registration Vendor registration is unavailable. · Reference 2ae2ca45-4b44-4cf1-aba2-440d1208abd6 ERP company code Legal business name Constitution Proprietorship Partnership Limited liability partnership Private limited company Public limited company Trust Society Government body Hindu undivided family Individual Other PAN CIN, if applicable Contact name Contact email Registered address State code Submit for approval Registration access receipt Check status Back to sign in",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:companyCode",
+   "input:legalName",
+   "select:ProprietorshipPartnershipLimited liabili",
+   "input:pan",
+   "input:cin",
+   "input:contactName",
+   "input:email",
+   "textarea:address",
+   "input:stateCode",
+   "button:Submit for approval",
+   "input:receipt",
+   "button:Check status",
+   "button:Back to sign in"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Vendor registration is unavailable. · Reference 2ae2ca45-4b44-4cf1-aba2-440d1208abd6"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "div Vendor registration is unavail",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "t-signin-429": {
+  "errors": [],
+  "requests": [
+   "POST /portal/session"
+  ],
+  "landed": "/portal",
+  "url": "/portal",
+  "title": "Sign in - Partner portal",
+  "heading": "Partner portal",
+  "headings": [
+   "h1 Partner portal",
+   "h2 Sign in"
+  ],
+  "text": "Partner portal Language English हिन्दी తెలుగు Theme Light Dark High contrast Large text Sign in Too many attempts came from your connection. Wait a minute, then try again. · Reference probe-429 Portal account reference Password Authenticator code Sign in Register as a vendor",
+  "portal": 1,
+  "controls": [
+   "select:Englishहिन्दीతెలుగు",
+   "select:LightDarkHigh contrast",
+   "input:checkbox",
+   "input:account",
+   "input:password",
+   "input:code",
+   "button:Sign in",
+   "button:Register as a vendor"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Too many attempts came from your connection. Wait a minute, then try again. · Reference probe-429"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "p Too many attempts came from yo",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "t-quote-429": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate [x-erp-user]",
+   "GET /proc/vendor-quote/<token>"
+  ],
+  "landed": "/vendor-quote?token=<token>",
+  "url": "/vendor-quote?token=<token>",
+  "title": "Too many attempts - ERP",
+  "heading": "Send your quotation",
+  "headings": [
+   "h1 Send your quotation"
+  ],
+  "text": "Send your quotation Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again. Try again",
+  "portal": 0,
+  "controls": [
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again.Try again"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "t-quote-submit-429": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate [x-erp-user]",
+   "GET /proc/vendor-quote/<token>",
+   "POST /proc/vendor-quote/<token>/submit"
+  ],
+  "landed": "/vendor-quote?token=<token>",
+  "url": "/vendor-quote?token=<token>",
+  "title": "Send your quotation - ERP",
+  "heading": "Cement for slab 3",
+  "headings": [
+   "h1 Cement for slab 3",
+   "h2 Your rates",
+   "h2 Ask a question"
+  ],
+  "text": "Cement for slab 3 FUMZR3 asks Birla Dealers for a quotation, reference RFQ/000003. Please reply by 24 Dec 2026. Delivery Within 10 days at the Tower site Payment 30 days from receipt Your rates Rates in rupees for the unit shown. Charges (freight, loading, other) are for the whole line. 1. OPCM Cement OPC 53 grade: 600 bag, by 13 Jan 2027 Quantity you offer Rate per bag (₹) Discount (%) GST (%) Freight (₹) Loading and unloading (₹) Other charges (₹) Make or brand Deviation from the specification Your quotation number Valid until Delivery in (days) Payment terms you offer Freight terms Other de",
+  "portal": 0,
+  "controls": [
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:date",
+   "input:number",
+   "input:",
+   "input:",
+   "input:",
+   "input:checkbox",
+   "button:Send my quotation",
+   "button:I will not quote",
+   "textarea:",
+   "button:Send question"
+  ],
+  "small": [
+   "input:checkbox 24x24"
+  ],
+  "alerts": [
+   "Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "p Too many attempts came from yo",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "t-order-429": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate [x-erp-user]",
+   "GET /proc/vendor-po/<token>"
+  ],
+  "landed": "/vendor-po?token=<token>",
+  "url": "/vendor-po?token=<token>",
+  "title": "Too many attempts - ERP",
+  "heading": "Your purchase order",
+  "headings": [
+   "h1 Your purchase order"
+  ],
+  "text": "Your purchase order Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again. Try again",
+  "portal": 0,
+  "controls": [
+   "button:Try again"
+  ],
+  "small": [],
+  "alerts": [
+   "Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again.Try again"
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": null,
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ },
+ "t-ack-429": {
+  "errors": [],
+  "requests": [
+   "GET /iam/auth/config",
+   "GET /core/feature-flags/evaluate [x-erp-user]",
+   "GET /proc/vendor-po/<token>",
+   "GET /proc/vendor-po/<token>/milestones",
+   "POST /proc/vendor-po/<token>/acknowledge",
+   "POST /core/ops/client-events [x-erp-user]"
+  ],
+  "landed": "/vendor-po?token=<token>",
+  "url": "/vendor-po?token=<token>",
+  "title": "PO/000002 - Your purchase order - ERP",
+  "heading": "PO/000002",
+  "headings": [
+   "h1 PO/000002",
+   "h2 Acknowledge",
+   "h2 Tell us what you are sending"
+  ],
+  "text": "PO/000002 FUMZR3 has placed this order with Ambuja Traders, dated 14 Dec 2026. Please acknowledge it. Deliver to Tower site, Pune Payment 30 days from receipt, advance 10% Value with GST ₹ 51,000 Lines of the order 1 Cement OPC 53 grade 100 bag ₹ 380 0% 24 Dec 2026: 100 0 (left 100) 2 TMT bars Fe 500 200 kg ₹ 65 0% 26 Dec 2026: 200 0 (left 200) Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again. Acknowledge Note (optional) I acknowledge this order Tell us what you are sending Enter the quantity on the vehicle for each line. 1. Ceme",
+  "portal": 0,
+  "controls": [
+   "input:",
+   "button:I acknowledge this order",
+   "input:number",
+   "input:number",
+   "input:date",
+   "input:date",
+   "input:",
+   "input:",
+   "input:",
+   "input:",
+   "button:Send the dispatch details"
+  ],
+  "small": [],
+  "alerts": [
+   "Too many attempts came from your connection, so this was not done. Nothing is lost: wait a minute, then try again."
+  ],
+  "statusText": [],
+  "invalid": [],
+  "nativeChecks": 0,
+  "bubble": 0,
+  "focused": "p Too many attempts came from yo",
+  "stored": [],
+  "overflow": 0,
+  "axe": []
+ }
+}
