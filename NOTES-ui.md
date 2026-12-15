@@ -471,11 +471,11 @@ All six loads finished with no HTTP failures or uncaught page errors. The boot s
 
 ### Verification
 
-- The final production build passed with a 225.6 KB gzip initial download and 1,171 scripts. Lint, type checking, 56 focused tests including connector APIs and shell behaviour, the declared-route check (5,333), the credential scan and the isolation audit (504 specs) passed.
+- The initial production build passed with a 225.6 KB gzip initial download and 1,171 scripts. Lint, type checking, 56 focused tests including connector APIs and shell behaviour, the declared-route check (5,333), the credential scan and the isolation audit (504 specs) passed.
 - The first full Node run on the input checkpoint in a clean checkout without dist took 13,847 seconds. It reported 2,362 passes, seven failures, 17 skips and zero cancellations. Running six affected files serially passed 25 of 27 cases. The helpdesk, document extraction, BI, list performance and first deployment failures cleared. The zero-downtime drill passed on a subsequent run without a concurrent build. PostgreSQL 17 passed 15 tests. MinIO and ClamAV passed 20 in a separate service run. Those groups include cases skipped in the default run.
 - The second all-features crawl reported 755 routes, 100% coverage and zero findings. It cleared the first run's blank commissioning page. Browser results combine the initial project runs and focused repeats. The temporary worker configuration allowed longer startup, action and expectation times. It retained test-specific limits, assertions and the one-percent visual tolerance.
 - After the multilingual and measured layout checks, all 30 Prompt 16 rows were ticked in the ignored coverage report. The 164 previous ticks were retained. These ticks record page checks, with visual approval tracked separately.
-- The restore-point test kept seeing build rp-A when rp-B was expected. Port 3392 was still served by a detached process from the interrupted smoke check in the disposable checkout. A copy changing only the port to 3692 passed. After verifying the old listener's PID and deleted release directory, the test server was stopped and the original test passed on 3392 in 31 seconds. All seven initial failures were reproduced or investigated and passed on retry. There was no single all-green full-suite run.
+- The restore-point test kept seeing build rp-A when rp-B was expected. Port 3392 was still served by a detached process from the interrupted smoke check in the disposable checkout. A copy changing only the port to 3692 passed. After verifying the old listener's PID and deleted release directory, the test server was stopped and the original test passed on 3392 in 31 seconds. All seven initial failures were reproduced or investigated and passed on retry. The local full-suite record combines the original run and retries. GitHub reran all four unit shards on the corrected code.
 - The registry-wide responsive phone test timed out twice while background requests were still pending. An isolated run completed in 26 minutes with the original 45-minute limit and no assertion changes. Latest results across the 46 mapped files and the additional organisation chart spec follow.
 
 | Project | Passed | Skipped | Failed |
@@ -493,13 +493,36 @@ The separate review set covers all 29 non-onboarding routes, each at 360, 768 an
 
 A separate production build at `fc63c5029a9436b4f652ce004605132cfc11aae3` produced pixel-identical /admin/control images in every theme and at every visual-suite width (nine of nine). This establishes that the first failure predates this change. It does not establish that all later differences are intentional.
 
-With the final production build, a separate read-only regression against the 522 proposed screenshots passed all three theme tests per project. It used the existing visual spec and one-percent threshold, pointed the snapshot path at the candidate directory and disabled updates. Desktop took 10.7 minutes and tablet 10.8 minutes.
+With the initial production build, a separate read-only regression against the 522 proposed screenshots passed all three theme tests per project. It used the existing visual spec and one-percent threshold, pointed the snapshot path at the candidate directory and disabled updates. Desktop took 10.7 minutes and tablet 10.8 minutes.
 
 The image-only commit `db51897c401722d78f6bd6a3fb152006466f56f9` in [PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) contains the proposed references. A fresh local run of `e2e/a0-visual.spec.js` read the tracked PNGs with `--update-snapshots=none`. All six tests passed. Desktop took 11.7 minutes and tablet took 11.9 minutes. The table above combines these results with the other browser checks and retries.
+
+### Verification after the CI fixes
+
+The production build on `704b9742a` passed at 226.0 KB gzip for the first download, with a 350 KB budget. The 49 focused tests and all 26 local regression stages passed. The regression command used `--skip-e2e --skip unit-api`. The official visual spec ran separately with snapshot updates disabled. All six theme tests passed again, covering 522 comparisons in 11.0 minutes on desktop and 11.2 minutes on tablet. The review archive matches the 522 proposed files on this commit and 261 original files on `fc63c5029` byte for byte.
+
+[GitHub Actions run 49673499164](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49673499164) passed all four unit shards, integration threads, the client build, PostgreSQL, object storage, security, the combined static checks and verify. GitHub reported dependency review unavailable. The earlier page audit and translation failures cleared without changing the thresholds.
+
+The repeated 180-view sweep on the same build covered all 30 routes in three languages at 360 and 820 px. It found no page overflow, clipped measured text, undersized measured targets or uncaught page errors. Only Welcome returned HTTP 403 responses for shell services before role assignment. All 72 tab positions and 18 action bars cleared their checks after scrolling.
+
+The 360 px Authentication Policy bar still passed behind the phone navigation on entry in English and Hindi. A further check made a local draft on a disposable fixture, tabbed to both actions and checked pointer access without submitting. Both actions measured 318 × 44 px in each language and cleared the navigation by at least 194 px when focused. Discarding the draft disabled the discard action again.
+
+A fresh Fast 3G measurement used the same two routes and conditions as above. All six cold visits succeeded without HTTP or page errors. Times are in milliseconds. The longest task across these runs took 138 ms.
+
+| Route | Run | Bytes | Boot shell | Paint | Loading placeholder | Heading | Ready | Longest task |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| /admin/support | 1 | 876548 | 994 | 1036 | 2839 | 3733 | 3914 | 102 |
+| /admin/support | 2 | 876228 | 1074 | 1096 | 2873 | 3880 | 4111 | 138 |
+| /admin/support | 3 | 876226 | 957 | 980 | 2786 | 3660 | 3850 | 96 |
+| /admin/support | Median | 876228 | 994 | 1036 | 2839 | 3733 | 3914 | 102 |
+| /help | 1 | 866354 | 977 | 996 | 2671 | 4235 | 4235 | 83 |
+| /help | 2 | 866353 | 978 | 996 | 2690 | 4322 | 4322 | 79 |
+| /help | 3 | 866356 | 938 | 964 | 2630 | 4209 | 4209 | 55 |
+| /help | Median | 866354 | 977 | 996 | 2671 | 4235 | 4235 | 79 |
 
 ### Carry over
 
 - The PR is ready for review. An independent reviewer must check the 522 references and record approval on GitHub before merge. Follow §3 of `docs/erp/E2E_EVIDENCE.md`.
 - CI shard 4 originally failed. Locally the P629 vendor invoice test expected the Indian business date but SQLite inserted a real UTC creation time. The fixture now sets that timestamp explicitly and retains the original export, date, age and permission assertions. All three cases passed in each of five runs including both fixed CI dates and the India–UTC date boundary.
-- All four unit shards passed on `463eccee4`. To address the static checks, the next change refreshes the generated page audit and reuses existing Settings and date labels. It keeps 30 required abbreviations in Latin script across Hindi and Telugu. The three local checks and 49 focused tests passed.
+- All four unit shards passed on `463eccee4`. Commit `704b9742a` refreshed the generated page audit, reused existing Settings and date labels and kept 30 required abbreviations in Latin script across Hindi and Telugu.
 - Check the current CI results and the repository's Dependency graph setting. The initial dependency review reported that the service was unavailable. No dependencies changed.
