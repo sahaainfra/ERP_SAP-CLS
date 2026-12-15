@@ -363,7 +363,7 @@ test('P092 to P094 admin templates and filtered reports', async ({ browser, requ
       if (process.env.ADMIN_LOG_CAPTURE) await page.screenshot({ path: process.env.ADMIN_LOG_CAPTURE + '-' + name + '-' + width + '.png' });
       if (!process.env.BASELINE_CAPTURE) {
         await noOverflow(page);
-        const control = page.getByRole('search').last().getByRole('combobox').first();
+        const control = page.getByRole('search').getByRole('combobox').first();
         await control.focus();
         await expect(control).toBeFocused();
         expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -412,14 +412,14 @@ test('P092 to P094 admin templates and filtered reports', async ({ browser, requ
       const day = data.rows[0].at.slice(0, 10);
       await page.getByLabel('From', { exact: true }).fill(day);
       await page.getByLabel('To', { exact: true }).fill(day);
-      await expect(page.getByTestId(ready).locator('strong').first()).toHaveText(String(data.total));
+      await expect(page.getByTestId(ready).locator('.kpi-value').first()).toHaveText(String(data.total));
       await page.route('**/export?**', route => route.abort());
       await page.getByRole('button', { name: 'Export CSV' }).click();
       await expect(page.getByText('Export failed. Try the export again.')).toBeVisible();
       await page.unroute('**/export?**');
       const words = page.getByLabel('Words');
       await words.fill('unmatched-fixture-123');
-      await expect(page.getByTestId(ready).locator('strong').first()).toHaveText('0');
+      await expect(page.getByTestId(ready).locator('.kpi-value').first()).toHaveText('0');
       await expect(page.locator('table.grid tbody tr')).toHaveCount(0);
       const download = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Export CSV' }).click();
