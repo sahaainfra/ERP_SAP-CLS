@@ -11,3 +11,14 @@ export async function isolatedCompany(request, prefix, info) {
   const id = (await res.json()).data.id;
   return { id, code, headers: (roles = 'SYSADM', user = `${prefix.toLowerCase()}-user`) => header(roles, id, user), identity: (roles = 'SYSADM', user = `${prefix.toLowerCase()}-user`) => ({ user, roles, company: String(id) }) };
 }
+
+/** Complete initial setup so page sweeps can open business routes without an onboarding redirect. */
+export async function configureCompany(request, company) {
+  const path = '/api/v1/core/company-settings';
+  const headers = () => company.headers('SYSADM', 'e2e-setup');
+  const current = await request.get(path, { headers: headers() });
+  const version = current.ok() ? (await current.json()).data?.version : undefined;
+  const data = { legalName: `${company.code} Infra Pvt Ltd`, reason: 'initial set-up', version };
+  const saved = await request.put(path, { headers: headers(), data });
+  if (!saved.ok()) throw new Error(`Could not configure ${company.code}: ${saved.status()} ${await saved.text()}`);
+}

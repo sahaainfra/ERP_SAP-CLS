@@ -301,9 +301,14 @@ test('P091 notification preferences in the personal role shell', async ({ browse
   await expect(screen.getByRole('alert')).toContainText('language');
   await expect(language).toHaveValue('te');
   await page.unroute('**/ui/preferences');
+  // The error clears as soon as the retry starts, before the new language is saved.
+  const retry = page.waitForResponse(response => response.url().endsWith('/ui/preferences') && response.request().method() === 'PATCH');
   await screen.getByRole('alert').getByRole('button').click();
+  expect((await retry).ok()).toBeTruthy();
+  await expect(language).toBeEnabled();
+  await expect(language).toHaveValue('te');
   await expect(screen.getByRole('alert')).toHaveCount(0);
-  await expect.poll(async () => (await api(request, c, 'PM', 'fixture-pm', 'get', preferences)).language).toBe('te');
+  expect((await api(request, c, 'PM', 'fixture-pm', 'get', preferences)).language).toBe('te');
   await expect(channel).toBeChecked();
   const keys = [];
   await page.route('**/ntf/notifications/test', async route => {

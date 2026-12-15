@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { configureCompany, isolatedCompany } from './fixtures.js';
 import { trackPageRequests } from './page-requests.js';
 import { onlyRoutes, registeredPages } from './pages.js';
 import { TEMPLATE_PERMISSIONS } from '../src/server/platform/authz/templates.js';
@@ -10,21 +11,10 @@ import { TEMPLATE_PERMISSIONS } from '../src/server/platform/authz/templates.js'
 //  T-02 no key figure is laid out in the form grid;
 //  T-03 on a phone nothing scrolls the page sideways, and every table is cards or opted out (data-no-cards) in a box that scrolls on its own;
 //  T-04 with the text 25 % larger, no header, key-figure tile or button cuts its words off.
-const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 const only = onlyRoutes();
 const pages = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
 // every internal role: the external portal roles (X-*), the guard, the employee and the subcontractor have shells of their own
 const ROLES = Object.keys(TEMPLATE_PERMISSIONS).filter((c) => !/^(X-.*|GUARD|EMP|SUBCO)$/.test(c)).join(',');
-
-async function company(request, code) {
-  const res = await request.post('/api/v1/iam/org/companies', { headers: H('SYSADM', 1, 'e2e-setup'), data: { code, legalName: `${code} Infra Pvt Ltd`, shortName: code } });
-  expect(res.status(), await res.text()).toBeLessThan(300);
-  const id = (await res.json()).data.id;
-  const get = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') });
-  const version = get.ok() ? (await get.json()).data?.version : undefined;
-  expect((await request.put('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup'), data: { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) } })).status()).toBe(200);
-  return id;
-}
 
 /** What the checks need, read from the page in one go. */
 const facts = () => {
@@ -50,9 +40,10 @@ const facts = () => {
 
 test('T-01 T-02 T-03 T-04 every registered page has the page header, no key figure in a form grid, and fits the screen', async ({ browser, request }, info) => {
   test.setTimeout(5_400_000); // every registered page (632 at part 166.2), about 1 to 3 s each
-  const c = await company(request, info.project.name === 'mobile' ? 'UV3M' : 'UV3D');
+  const company = await isolatedCompany(request, 'UV3', info);
+  await configureCompany(request, company);
   const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport, hasTouch: info.project.use.hasTouch });
-  await context.addInitScript((v) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); localStorage.setItem('erp.appearance', JSON.stringify({ theme: 'light', density: 'comfortable', language: 'en' })); }, { user: 'e2e-allroles', roles: ROLES, company: String(c) });
+  await context.addInitScript((v) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); localStorage.setItem('erp.appearance', JSON.stringify({ theme: 'light', density: 'comfortable', language: 'en' })); }, { user: 'e2e-allroles', roles: ROLES, company: String(company.id) });
   const page = await context.newPage();
   const settled = trackPageRequests(page, { dataOnly: true });
   const phone = info.project.name === 'mobile';
@@ -62,9 +53,10 @@ test('T-01 T-02 T-03 T-04 every registered page has the page header, no key figu
     await page.goto(p.route);
     await expect(page.locator('main')).toBeVisible({ timeout: 30_000 }); // the workspace can take more than 5 s to open on a loaded machine (audit E2E triage); the checks below allow 30 s too
     await expect(page.getByTestId('page-loading')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator('main h1'), `Heading for ${p.route}`).toHaveCount(1, { timeout: 30_000 });
     await expect.poll(settled, { timeout: 30_000, message: `Page requests settled for ${p.route}` }).toEqual([]);
     const f = await page.evaluate(facts);
-    const at = `${p.route} @${phone ? 360 : 1280}`;
+    const at = `${p.route} @${info.project.use.viewport.width}`;
     if (f.denied) problems.push(`${at}: shows the no-access state, so its content was not checked`);
     if (!f.uiV3) problems.push(`${at}: the UI v3 flag is not applied`);
     if (f.h1 !== 1) problems.push(`${at}: ${f.h1} level-1 headings`);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { pageCode, onlyRoutes, registeredPages } from './pages.js';
+import { configureCompany, isolatedCompany } from './fixtures.js';
 import { trackPageRequests } from './page-requests.js';
 
 // Development-header mode (port 3100). Part 03.10, FR-01, FR-02, FR-03, BR-02: every page of the application is opened by a super administrator and
@@ -8,25 +9,11 @@ import { trackPageRequests } from './page-requests.js';
 // it has no console error, no placeholder text, no horizontal scroll at 360, 768 and 1280, and axe finds nothing serious or critical. A page with a
 // finding fails here; a finding that is not the page's own is logged in DEFECTS.md.
 const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 const PLACEHOLDER = /lorem ipsum|\bTODO\b|\bFIXME\b|coming soon|under construction|\bdummy\b|\bplaceholder text\b|undefined|\[object Object\]|NaN\b/i;
 const SIZES = [{ width: 360, height: 740 }, { width: 768, height: 1024 }, { width: 1280, height: 800 }];
 
 const only = onlyRoutes();
 const pages = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
-
-async function company(request, code) {
-  const post = async (path, data, roles = 'SYSADM') => {
-    const res = await request.post(`/api/v1${path}`, { headers: H(roles, 1, 'e2e-setup'), data });
-    expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
-    return (await res.json()).data;
-  };
-  const id = (await post('/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
-  const get = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') });
-  const version = get.ok() ? (await get.json()).data?.version : undefined;
-  expect((await request.put('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup'), data: { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) } })).status()).toBe(200);
-  return id;
-}
 
 test('every registered page is a page of the tracker, and no page is registered twice', () => {
   const codes = registeredPages().filter((p) => !p.onboardingOnly).map((p) => pageCode(p.route)); // the whole registry, whatever PAGES_ROUTES_FILE limits
@@ -37,10 +24,11 @@ test('every registered page is a page of the tracker, and no page is registered 
 test('FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'the pages are visited at all three widths in one run');
   test.setTimeout(5_400_000); // every page at three widths (361 pages in 12.04, 28 min alone; about 50 min in 166.5 with lazy pages): the sweep grows with every part
-  const c = await company(request, 'PGS');
+  const company = await isolatedCompany(request, 'PGS', info);
+  await configureCompany(request, company);
   const { baseURL } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport: SIZES[2] });
-  await context.addInitScript((v) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); localStorage.setItem('erp.appearance', JSON.stringify({ theme: 'light', density: 'comfortable', language: 'en' })); }, { user: 'e2e-super', roles: 'SUPADM', company: String(c) });
+  await context.addInitScript((v) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); localStorage.setItem('erp.appearance', JSON.stringify({ theme: 'light', density: 'comfortable', language: 'en' })); }, { user: 'e2e-super', roles: 'SUPADM', company: String(company.id) });
   const page = await context.newPage();
   const settled = trackPageRequests(page, { dataOnly: true });
   const errors = [];
@@ -53,6 +41,7 @@ test('FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completio
       await page.goto(p.route);
       await expect(page.locator('main')).toBeVisible({ timeout: 30_000 }); // the workspace can take more than 5 s to open on a loaded machine (audit E2E triage); the checks below allow 30 s too
       await expect(page.getByTestId('page-loading')).toHaveCount(0, { timeout: 30_000 });
+      await expect(page.locator('main h1'), `Heading for ${p.route}`).toHaveCount(1, { timeout: 30_000 });
       await expect.poll(settled, { timeout: 30_000, message: `Page requests settled for ${p.route}` }).toEqual([]);
       const at = `${p.route} @${size.width}`;
       const facts = await page.evaluate(() => ({
