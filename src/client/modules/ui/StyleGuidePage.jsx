@@ -9,15 +9,24 @@ import Truncate from '../../platform/design/Truncate.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import { useT } from '../../platform/i18n/index.js';
 
+// Isolated typography examples for the style guide. Keep the full and compact
+// money displays tied to the same amount.
+const sampleAmount = 123456789;
+const fitExamples = [
+  { label: 'parts.attendance', shortLabel: 'parts.attendance.short', kind: 'people', value: 142 },
+  { label: 'parts.vendor', shortLabel: 'parts.vendor.short', kind: 'money', amount: sampleAmount, value: '₹ ' + sampleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 }) },
+  { label: 'parts.activities', shortLabel: 'parts.activities.short', kind: 'progress', value: 85, unit: '%' },
+  { label: 'parts.attendanceHi', kind: 'people', tint: 'teal', value: 318 },
+];
+
 function TextFit() {
   const t = useT('common');
   return (
     <Card title={t('parts.fit')} icon="erp.action.info" testid="text-fit" className="text-fit">
       <KpiRow label={t('parts.fit')}>
-        <KpiTile label={t('parts.attendance')} shortLabel={t('parts.attendance.short')} kind="people" value={142} />
-        <KpiTile label={t('parts.vendor')} shortLabel={t('parts.vendor.short')} kind="money" amount={123456789} value="₹ 12,34,56,789.00" />
-        <KpiTile label={t('parts.activities')} shortLabel={t('parts.activities.short')} kind="progress" value={85} unit="%" />
-        <KpiTile label={t('parts.attendanceHi')} kind="people" tint="teal" value={318} />
+        {fitExamples.map(({ label, shortLabel, ...props }) => (
+          <KpiTile key={label} label={t(label)} shortLabel={shortLabel && t(shortLabel)} {...props} />
+        ))}
       </KpiRow>
       <Truncate text={t('parts.attendance')} />
       <Truncate text={t('parts.activities')} />

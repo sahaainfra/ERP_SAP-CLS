@@ -8,7 +8,6 @@ import { useContextOptions } from '../shell/api.js';
 import { Banner } from '../feedback/Feedback.jsx';
 import { QueryState, errorInfo, navigateTo } from '../../modules/core/pages/ui.jsx';
 import PageHeader from '../design/PageHeader.jsx';
-import { useShellWidth } from '../shell/useShellWidth.js';
 import { EmptyState, Skeleton } from '../feedback/states.jsx';
 import { useT } from '../i18n/index.js';
 
@@ -35,7 +34,6 @@ const startFilters = (saved, selected) => ({ projectId: saved.projectId ?? selec
  */
 export default function DashboardView({ code, heading, crumb, intro, embedded = false, currentResultsOnly = false, summary, reports }) {
   const t = useT('plat');
-  const phone = !useShellWidth(600);
   const [compare, setCompare] = useState(true);
   const [metrics, setMetrics] = useState({});
   const onMetric = useCallback((id, metric) => {
@@ -116,10 +114,6 @@ export default function DashboardView({ code, heading, crumb, intro, embedded = 
             <button type="button" className="btn" onClick={() => { if (!dirty || window.confirm('Discard your changes to the layout?')) setDraft(null); }}>{t('dashboardView.cancel')}</button>
           </>
         )}</>);
-        if (phone && !embedded) return <>
-          <PageHeader id={headId} title={view.name ?? heading} crumb={crumb} subtitle={intro} />
-          <div className="dash-embedded-actions">{actions}</div>
-        </>;
         return embedded
           ? <div className="dash-embedded-head"><h2 id={headId}>{heading}</h2><span className="dash-embedded-actions">{actions}</span></div>
           : <PageHeader id={headId} title={view.name ?? heading} crumb={crumb} subtitle={intro} actions={actions} />; })()}

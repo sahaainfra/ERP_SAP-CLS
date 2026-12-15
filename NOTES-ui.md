@@ -297,3 +297,23 @@ The shell appeared in under a second. The page skeleton took about 2.6 seconds. 
 - Two page inventory runs under the SUPADM identity each flagged 129 missing titles across 43 routes and three widths. Investigate the role and page state. Six visual runs stopped at the 360 px HR overview in light, dark and high contrast. Review the supplied differences before accepting any baseline. No saved snapshots were overwritten.
 - Node failures cover two BI literal KPI checks in the style guide, two deployment checks, the 100,000-row lookup timing threshold, leave cancellation after the start date, the zero-downtime switch and the test catalogue requirement threshold. A separate deployment rehearsal timed out.
 - Recheck residual translated labels, long sort headings and role-specific data on a physical phone. Server-provided values and some shared list labels can still appear in English. The full suites preceded the final touch adjustments and wiring of two existing translated employee hints. Rerun them after addressing the failures above.
+
+## Prompts 12 and 13 · Merge follow-up
+
+These results supersede the failure counts in the two earlier sections for the checks rerun here. The comparison point was GitHub `main` at `590385764`.
+
+- The shell gives denied pages and registered detail routes meaningful document titles. The dashboard uses the shared phone header again. Customise and secondary actions are in More, and Save stays visible during editing.
+- The style guide renders its typography examples from one collection and derives both money displays from one amount. The dashboard scan still detects a planted hard-coded figure.
+- Test fixtures keep the three leave applications in the same accrual year. The browser cancellation scenario selects two future working days and follows the chosen year. The ledger unit test fixes the clock between its past and future applications.
+- List tests find the create button in the heading, verify readers cannot create, and check the current empty message. The catalogue now associates the existing filter, sort, column and export tests with their corresponding List Report requirements. Validation thresholds, roles, server code and workflows are unchanged.
+
+### Verification
+
+- Lint, typecheck, production build and bundle budget passed. The first download was 225.1 KB gzip and the largest script was 171.7 KB gzip.
+- 50 distinct focused Node tests passed across the reruns. All nine failed or cancelled cases from the Prompt 13 Node run passed individually or in their suites. The full 2,386-case suite was not repeated.
+- Two old rehearsal processes were still serving test builds on ports 3391 and 3392. After stopping those processes, all three deployment tests passed in an isolated copy of the source and scripts without generated client assets. The zero-downtime test initially saw connection resets under concurrent load and passed on a separate run with its original assertions.
+- 65 distinct functional browser checks passed across the reruns, with 28 desktop, 29 tablet and 8 mobile cases. The HR page checklist passed on both desktop and tablet projects at 360, 768 and 1280 px. The phone dashboard checks include editing, saving, resetting, Escape and focus return. All 34 refreshed phone captures passed.
+
+### Carry over
+
+The visual suite still reports differences at 360 px for `/hr` and `/bi/control-tower`. Compared with a separate production build of `590385764`, the final render was pixel-identical at both routes in light, dark and high contrast. These are the first failures in the two scoped runs. They do not verify later visual comparisons. The visual account sees access-denied states and the stored baselines use an older shell. The tablet project also lacks its own reference images. Saved baselines are unchanged. The design owner can review the six comparisons under the process in `docs/erp/E2E_EVIDENCE.md`.

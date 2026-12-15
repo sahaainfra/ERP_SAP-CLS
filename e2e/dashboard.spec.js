@@ -126,6 +126,10 @@ test('FR-03 FR-04 T-03 a person arranges their own dashboard by buttons or dragg
   await expect(kpi(page, 'requests.submitted')).toHaveText('1');
   await withDashboardFilters(page, () => filters(page).getByLabel('Project').selectOption(''));
   // customise: move one place later by its button, remove one, add a notice
+  const openLayoutActions = async (view) => {
+    if (view.viewportSize().width < 600) await view.getByTestId('dashboard').getByTestId('ph-more').click();
+  };
+  await openLayoutActions(page);
   await page.getByTestId('customise').click();
   await expect(page.getByTestId('save-layout')).toBeDisabled();
   await page.getByRole('button', { name: 'Move later: Approvals waiting for me' }).click();
@@ -138,6 +142,7 @@ test('FR-03 FR-04 T-03 a person arranges their own dashboard by buttons or dragg
     expect((await order())[0]).toBe(was);
   }
   await page.getByRole('button', { name: 'Remove: Quick actions' }).click();
+  await openLayoutActions(page);
   await page.getByTestId('add-widget').selectOption({ label: 'Notice' });
   await expect(page.getByTestId('save-layout')).toBeDisabled(); // the notice has no text yet
   await page.locator('article[data-widget="notice.text"] textarea').fill('Cube test results are due on Friday.');
@@ -155,6 +160,7 @@ test('FR-03 FR-04 T-03 a person arranges their own dashboard by buttons or dragg
   await expect(widget(other, 'notice.text')).toContainText('Cube test results');
   // reset gives the personal copy up
   other.on('dialog', (d) => d.accept());
+  await openLayoutActions(other);
   await other.getByRole('button', { name: 'Reset to default' }).click();
   await expect(other.getByTestId('dashboard')).toHaveAttribute('data-source', 'system');
   await expect(widget(other, 'actions.quick')).toBeVisible();

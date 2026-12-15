@@ -455,7 +455,7 @@ test('FR-49 P209 daily attendance: the count the server\'s, the search in the ad
   await expect(rows).toHaveCount(Math.min(one, 25));
   await search.fill('zzqx-none');
   await expect(rows).toHaveCount(0);
-  await expect(page.getByTestId('daily')).toContainText(/match/i);
+  await expect(page.getByTestId('daily')).toContainText('No results for these filters');
   const r = await open(browser, info, g.c, 'SE', g.u.se, '/att/daily');
   await expect(r.page.getByTestId('list-count')).toHaveText(` (${await meta('SE', g.u.se)})`);
   await denied(browser, info, g.c, 'EMP', g.u.emp, '/att/daily', 'att.register.view');

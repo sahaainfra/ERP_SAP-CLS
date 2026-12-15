@@ -68,14 +68,25 @@ test('AC-01 apply, approve and cancel leave, the balance, the team calendar, the
   const c = await company(request, phone ? 'LVM' : 'LVD');
   const g = seed(c, phone ? 'lvm' : 'lvd');
   const shot = async (page, name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/${name}${sfx}.png`, fullPage: true }); };
-  await api(request, c, 'HRMGR', g.u('hr'), 'post', '/hr/leave/accrual/run', { from: '2026-01-01', to: '2026-12-31' });
-  // Bhanu has applied for the 15th already (through the API, as he would)
+  // Use two consecutive working days that have yet to start in India.
+  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  let year = Number(today.slice(0, 4));
+  const lastPair = y => {
+    const end = new Date(Date.UTC(y, 11, 31));
+    while (end.getUTCDay() < 2) end.setUTCDate(end.getUTCDate() - 1);
+    return [new Date(end.getTime() - 86_400_000), end].map(d => d.toISOString().slice(0, 10));
+  };
+  if (lastPair(year)[0] <= today) year += 1;
+  const [fromDate, toDate] = lastPair(year);
+  const myLeave = `/leave/my?year=${year}`;
+  await api(request, c, 'HRMGR', g.u('hr'), 'post', '/hr/leave/accrual/run', { from: `${year}-01-01`, to: `${year}-12-31` });
+  // Bhanu has applied for the second day already (through the API, as he would)
   const bhanu = (await api(request, c, 'EMP', g.u('emp2'), 'get', '/hr/leave/my')).employeeId;
   const types = await api(request, c, 'HRMGR', g.u('hr'), 'get', '/hr/leave/types');
-  await api(request, c, 'EMP', g.u('emp2'), 'post', '/hr/applications', { employeeId: bhanu, leaveTypeId: types.find((x) => x.code === 'CL').id, fromDate: '2026-12-15', toDate: '2026-12-15', halfDay: 'NONE', reason: 'Visiting the bank', submit: true });
+  await api(request, c, 'EMP', g.u('emp2'), 'post', '/hr/applications', { employeeId: bhanu, leaveTypeId: types.find((x) => x.code === 'CL').id, fromDate: toDate, toDate, halfDay: 'NONE', reason: 'Visiting the bank', submit: true });
   const emp = await open(browser, info, c, 'EMP', g.u('emp'), '/leave/apply');
   const errors = watch(emp.page);
-  await emp.page.getByTestId('al-from').fill('2026-12-14'); await emp.page.getByTestId('al-to').fill('2026-12-15');
+  await emp.page.getByTestId('al-from').fill(fromDate); await emp.page.getByTestId('al-to').fill(toDate);
   await expect(emp.page.getByTestId('al-days')).toContainText('2 days');
   await expect(emp.page.getByTestId('al-balance')).toContainText('after this leave 10');
   await expect(emp.page.getByTestId('al-clash')).toContainText('Bhanu Rao');
@@ -84,6 +95,7 @@ test('AC-01 apply, approve and cancel leave, the balance, the team calendar, the
   await shot(emp.page, '01-apply');
   await emp.page.getByTestId('al-send').click();
   await expect(emp.page.getByTestId('ml-note')).toContainText('was sent for approval');
+  await emp.page.getByTestId('ml-year').selectOption(String(year));
   await expect(emp.page.getByTestId('ml-row').first()).toHaveAttribute('data-status', 'SUBMITTED');
   await expect(emp.page.getByTestId('ml-balance').filter({ has: emp.page.locator('[data-label="Type"]', { hasText: 'Casual' }) })).toContainText('12');
   if (phone) await noOverflow(emp.page);
@@ -98,19 +110,19 @@ test('AC-01 apply, approve and cancel leave, the balance, the team calendar, the
   await shot(mgr.page, '03-approvals');
   await mgr.page.getByTestId('la-approve').click();
   await expect(mgr.page.getByTestId('la-done')).toContainText('1 done');
-  await emp.page.goto('/leave/my');
+  await emp.page.goto(myLeave);
   await expect(emp.page.getByTestId('ml-row').first()).toHaveAttribute('data-status', 'APPROVED');
   await expect(emp.page.getByTestId('ml-balance').filter({ hasText: 'Casual' })).toContainText('10');
   // the team calendar
   const hr = await open(browser, info, c, 'HRMGR', g.u('hr'), '/leave/calendar');
   const hErrors = watch(hr.page);
-  await hr.page.getByTestId('tc-from').fill('2026-12-01');
+  await hr.page.getByTestId('tc-from').fill(`${year}-12-01`);
   await expect(hr.page.getByTestId('tc-row')).toHaveCount(2);
   await expect(hr.page.locator('[data-testid="tc-cell"][data-status="APPROVED"]')).toHaveCount(2);
   if (phone) await noOverflow(hr.page);
   await shot(hr.page, '04-calendar');
   // Asha cancels before it starts: the days go back
-  await emp.page.goto('/leave/my');
+  await emp.page.goto(myLeave);
   await emp.page.getByTestId('ml-row').first().getByTestId('ml-cancel').click();
   await emp.page.getByTestId('ml-reason').fill('Plans changed, the wedding moved'); // the reason is asked on the page (P215)
   await emp.page.getByTestId('ml-reason-go').click();
@@ -129,7 +141,7 @@ test('AC-01 apply, approve and cancel leave, the balance, the team calendar, the
   await hr.page.getByTestId('lt-save').click();
   await expect(hr.page.getByTestId('lt-note')).toContainText('was saved');
   await hr.page.goto('/leave/year-end');
-  await hr.page.getByTestId('ye-year').fill('2026');
+  await hr.page.getByTestId('ye-year').fill(String(year));
   await expect(hr.page.getByTestId('ye-totals')).toBeVisible();
   await expect(hr.page.getByTestId('ye-waiting')).toContainText('1 leave application');
   await expect(hr.page.getByTestId('ye-run')).toBeDisabled();
