@@ -1,51 +1,99 @@
-# Prompt 15 checkpoint
+# Prompt 15 — development checkpoint and handoff
 
-Development paused at the user's request on 2026-12-15 around 14:04 UTC. This checkpoint is on `checkpoint/ui-light-15-20261215-1404` in [sahaainfra/ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS). Keep it separate from main until the user requests otherwise.
+**Paused:** 15 December 2026, approximately 21:26 IST.
+**Repository:** https://github.com/sahaainfra/ERP_SAP-CLS
+**Checkpoint branch:** `checkpoint/ui-light-15-20261215-2126-ist`
+**Base:** GitHub `main` at `fc63c5029a9436b4f652ce004605132cfc11aae3`.
+**Scope of this checkpoint:** all code already in the verified remote base and this updated handoff. The current session has no ERP checkout, index, or working tree; no new uncommitted project files can be reviewed, recovered, or claimed saved. This is a remote-state checkpoint, not a verified snapshot of another session's local worktree. Development is paused; do not merge or resume without instruction.
 
-## Goal and scope
+## Original goal
 
-Complete the light UI redesign for all 53 `eng` routes covering approvals, workflow, tasks, notifications, alerts, controls, documents and imports. Follow `docs/ui/light-theme-spec.md` and the Prompt 15 entry of `NOTES-ui.md`. Retain routes, test IDs, accessible labels and behavior. The scope is UI only. Keep server code, database, APIs, validation, permissions and workflow steps unchanged. Use the shared design system, tokens and English, Hindi and Telugu translations. The original target was about three hours including checks, three-width before and after captures, and Fast 3G measurements.
+Complete the UI-only light-theme redesign for all 53 eng routes covering approvals, workflow, tasks, notifications, alerts, controls, documents and imports. Follow `docs/ui/light-theme-spec.md` and Prompt 15 of `NOTES-ui.md`. Preserve routes, test IDs, accessible labels, business logic, server code, database, APIs, validation, permissions and workflow behavior. Use the shared design system and English, Hindi and Telugu translations. Verify desktop (1280 px), tablet (820 px), mobile (360 px), before/after evidence and cold Fast 3G performance.
 
-## What is saved
+## Completed and preserved
 
-- Main already contains Prompt 15 in commit `ab2c72bb6643426f475f7fbc6631b4c38014ac0f`. That push was verified before the pause request. The implementation, locale files, initial UI test updates and notes are part of this branch's history. Prompt 14 ended at `0a4c14632`.
-- The only unfinished tracked changes at pause were in `e2e/notifications.spec.js` and `e2e/pages.spec.js`. They are included with this handoff. The notification test now selects a combobox across search regions and reads the first shared KPI value. The page checklist keeps title, count and search checks for all tables, and requires an export menu only for List Reports. Plain tables share the toolbar class. Both files passed targeted ESLint. Browser verification of these edits is incomplete.
-- The 53 route rows are checked in the local, Git-ignored `reports/ui-coverage.md`. Each route was opened. No route was checked only in code. The checked paths are recorded at the end of this file for a fresh checkout.
-- Temporary scripts, local databases, generated builds, browser traces, test images, logs, credentials and environment files are excluded from the commit. Local evidence remains in this workspace while it exists. No approved snapshot was overwritten.
+The previous checkpoint, `checkpoint/ui-light-15-20261215-1404` at `bb076e90de0b0ef23b07f9718bd38717054799b7`, is an ancestor of the verified base. GitHub compare confirms main is three commits ahead and zero behind that checkpoint:
 
-## Implementation decisions
+- `a8bd15f790b48a8e032b7af969af24af16461093` — isolate UI sweep companies and verify notification language after retry.
+- `45dc3995afe4b7c249ee0633ee990f75ed887932` — separate Style Guide sample data from the audited UI page.
+- `fc63c5029a9436b4f652ce004605132cfc11aae3` — record Prompt 15 verification, outstanding visual reviews and cold Fast 3G measurements.
 
-- Shared headers, KPIs, action bars, badges, phone cards, loading and empty states, error recovery and tap-to-read labels replace repeated markup. Six small stylesheets were consolidated. The workflow canvas and authority grid scroll independently. Configured authority columns are shown initially, with search and a control to reveal empty columns.
-- Both inboxes emphasize amount and requester. Approve is primary and Reject uses soft danger styling. Today highlights and counts due items on the current page in India time because there is no server filter. Overdue uses the existing SLA query, including escalations. By me opens submissions. Inbox search waits 300 ms or runs on Enter.
-- Complete collections use the shared plain-table controls. Server-paged or capped collections retain supported server ordering and filters. Editable grids retain their workflow order. See the table inventory in `NOTES-ui.md`.
+The seven paths changed since the previous checkpoint are `NOTES-ui.md`, `e2e/fixtures.js`, `e2e/notifications.spec.js`, `e2e/pages.spec.js`, `e2e/ui-v3.spec.js`, `src/client/modules/ui/StyleGuidePage.jsx`, and `src/client/modules/ui/styleGuideSamples.js`. All are already committed in the base. This checkpoint changes only HANDOFF.md. No production development changes, tests, builds, dependency installs, merges, force-pushes, or environment changes were performed in the pause session.
 
-## Results at pause
+## Key decisions
 
-- Full lint, typecheck, production build and bundle budget passed. The last build measured 225.3 KB gzip on first download. Each language has 3,180 keys with matching placeholders. The 360 px accessibility sweep, device matrix and sign-in journeys passed.
-- After retries the seeded checks covered all 53 pages in each language at 360 and 820 px. No page overflow, undersized targets or page errors were recorded. At 820 px the import template designer's justification help value scrolls inside its editable input in each language. Check that case manually. Approval chips, local table controls and authority-grid expansion passed at 360, 820 and 1280 px.
-- Before captures are complete, 159 images. Two Authority Limits captures needed a Chromium fallback. All 53 desktop and 53 tablet after captures were reviewed. The mobile set was still running, with a timeout on `/approvals/task`. Finish the visual comparison, including the additional populated examples. The separate visual regression suite found old desktop references with a different header and role, and missing tablet references. Follow `docs/erp/E2E_EVIDENCE.md` for review.
-- All 32 relevant Playwright specs were launched for desktop, tablet and mobile. The provisional retry-aware count at 14:04 UTC was 271 passed, 86 skipped and 24 failed across 381 cases. This includes earlier failures awaiting reruns. Capture final counts from the logs before interpreting them. The full 755-route crawl reached 100% coverage and flagged a blank `/bill/client-bill-new`, outside eng.
-- Known open checks include the notification totals selector, the plain-table export assumption, intermittent missing headings or requests still pending during page sweeps, visual baselines, and tablet functional retries. The desktop offline conflict scenario passed after replacing an expired test timestamp with a fresh capture time. The seven-day server rule was preserved.
-- The full Node test suite was running. Three failures had appeared in `tests/deploy.test.js` involving the rollback rehearsal, restore fallback and artifact rejection. Retry in a clean checkout under lighter load and inspect the final output for other failures. The earlier Prompt 14 static-audit issues are documented in `NOTES-ui.md`.
-- Preliminary cold Fast 3G measurements on a busy runner used 360 px, 150 ms latency, 1.6 Mbps down and 750 Kbps up. For `/notifications/preferences` the boot shell appeared at 1.20 s and skeleton at 2.64 s. For `/admin/templates` they appeared at 1.71 s and 4.33 s. Longest main-thread tasks reached 425 and 1,097 ms respectively. Repeat under lighter load before concluding that startup is responsive. These are provisional results.
+- Use shared headers, KPIs, action bars, status badges, phone cards, loading/empty/error states, and tap-to-read labels. Workflow canvas and authority grid scroll independently; the authority grid reveals unconfigured columns on demand.
+- Approval inboxes emphasize amount and requester. Approve is primary; Reject uses soft danger styling. Today is a current-page highlight/count in India time (no server filter), Overdue uses the existing SLA query including escalations, and By me opens submissions. Search waits 300 ms or runs on Enter.
+- Retain supported server sort/filter on paged or bounded data. Complete collections use shared table controls; editor grids retain workflow order. See the Prompt 15 table inventory in NOTES-ui.md.
+- Use separate seeded companies for parallel/shared-database UI checks and wait for route headings. Keep Style Guide sample data separate from real business figures without weakening the audit. No server, schema, authorization, workflow or audit-rule changes.
+- Preserve existing approved visual references until a named design review under `docs/erp/E2E_EVIDENCE.md`.
 
-## Running jobs and resumption
+## Latest recorded verification (from NOTES-ui.md at the base)
 
-At pause, previously started local verification jobs were still active. They may finish independently. No development server or test process needs to be restarted just to inspect the checkpoint.
+These are prior recorded results, not tests newly run by this pause session.
 
-- The full `npm test` job writes to `/tmp/e15-node.log`. Playwright retries for tablet, the page checklist and mobile UI sweep, plus after screenshots, were running. Previously queued scripts cover missing screenshots and further notification and desktop checklist retries.
-- In the original workspace, inspect `/tmp/e15-*.status` and matching logs, run `/tmp/e15-newstatus` and `python /tmp/e15-e2e.py` if still present. The latter aggregates tests across attempts. Check timestamps and which version each worker loaded. A missing status file is inconclusive without checking the process. The local QA servers used ports 3503 and 3504. Test runs used isolated ports and databases.
-- Generated evidence lives in `reports/ui-shots/15-before`, `reports/ui-shots/15-after`, `reports/ui15`, `/tmp/e15-combined.jsonl` and `/tmp/e15-perf-loaded.jsonl`. The temporary paths and running processes do not transfer to a fresh checkout. Jobs cannot resume mid-test after termination. Keep completed captures, rerun missing routes or individual specs, and restart the full Node suite if interrupted.
+| Check | Recorded result |
+| --- | --- |
+| Lint, typecheck, E2E isolation audit, production build, bundle budget | Passed; first download 225.3 KB gzip |
+| 32 Playwright specs, three projects | 289 passed, 86 conditional/built-in skips, 6 visual failures; total 381 |
+| Phone route crawl | 755 routes, 100% coverage, no findings, including the formerly blank client bill route |
+| Accessibility | 53 routes at 360 px; no axe violations, page overflow or undersized measured targets; inputs below 16 px reported on 36 routes |
+| Seeded English/Hindi/Telugu checks | 318 combinations at 360 and 820 px; no page errors, denied routes, overflow or small measured targets |
+| Visual captures | 159 before/after pairs compared; all 159 after captures passed the standard capture command; 59 additional manual screens without errors |
+| Full Node suite (before final Style Guide fix) | 2,366 passed, 17 skipped, 3 failed out of 2,386 |
+| Focused follow-up | All 5 document intelligence tests and all 4 page audit tests passed; 9 Style Guide browser checks passed |
+| Service checks | PostgreSQL 17: 15 passed. MinIO/ClamAV: 20 passed; separate runs covered all 17 skipped cases; disposable containers stopped |
 
-## Setup and run
+Cold Fast 3G measurements (three fresh Chromium contexts at 360 x 740; cache disabled, service workers blocked, 150 ms latency, 1.6 Mbps downstream, 750 Kbps upstream; times from navigation):
 
-Use Node 24 or later and npm. This workspace used Node 24.22.3 and npm 11.19.1. From the repository root on the checkpoint branch, install dependencies with `npm ci` on a fresh checkout. Run `npm run dev` for the API on port 3000 and Vite on 5173. Alternatively run `npm run build` and `npm start`. The local database is created and migrated on startup. Use disposable test databases for browser tests.
+| Route | Median first contentful paint | Median first skeleton | Median heading | Longest task |
+| --- | --- | --- | --- | --- |
+| /notifications/preferences | 0.960 s | 2.023 s | 3.118 s | 53 ms |
+| /admin/templates | 0.960 s | 2.148 s | 3.054 s | 83 ms |
 
-After the user resumes development, first collect existing job results. Then recheck the two pending test edits with a freshly launched worker. The following commands assume system Chromium and the repository's local Playwright config. With a different installation, set PW_EXE to the installed Chromium executable. Run browser jobs sequentially when sharing the default ports.
+Prior busy-runner pauses did not recur under lighter load. These are emulated results, not a physical-device test. A heading is not proof all requests completed.
+
+## Unfinished work and known errors
+
+1. Six visual cases stop at Workflow Definitions at 360 px (light, dark, high contrast): desktop references use the old shell/SYSADM while the test identity is SUPADM; tablet references are missing. Later comparisons were not exercised by those failed tests. Review evidence before accepting new references.
+2. The full Node suite has not been rerun after the Style Guide fixture refactor. The full-run document query exceeded the 500 ms threshold (1,345 ms under load) but all document intelligence cases passed in isolation; two page-audit failures passed after the fixture separation. Rerun the full suite in an isolated, lightly loaded environment and record results.
+3. Review the compact inputs reported on 36 mobile routes, including real touch/device behavior. The 820 px import designer justification help scrolls within its editable input in each language; Home/End worked without changing its content. Physical-device startup/interaction remains unverified.
+4. Local evidence archive `reports/ui-shots/15-review.zip`, coverage report, earlier screenshots, logs, traces, temporary scripts, local/test databases, and any work from another session were not available in the pause workspace. They are not included or claimed saved. Recover the original workspace/evidence if available, or regenerate selectively. Existing Git history is retained.
+5. This session has no local Git repository. The original working tree and staging area, its untracked files, and any additional local commits cannot be inspected for relevance or secrets; no such files are included. Do not discard a previous checkout until its work is reconciled. No credentials, environment files, or unrelated scratch artifacts are added in this checkpoint.
+6. GitHub branch and commit verification is possible via the authenticated repository connector. Local HEAD-to-remote comparison is not possible without the original checkout.
+
+## Jobs and resumption
+
+- No ERP development, build, or test processes were found in the current pause environment. The previous checkpoint's original local worker processes cannot be observed or stopped here. They cannot resume mid-test if their host was terminated; rerun only missing or failed checks after recovering completed logs.
+- The GitHub Actions API listed CI run 49576209144 on main at the base as queued at the pause check: https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49576209144 . The in-progress listing returned an inconsistent total without run details, so other jobs could not be confirmed. No CI jobs were cancelled, triggered manually, or restarted. Check actual statuses in GitHub Actions when resuming.
+- The historical original checkpoint listed `/tmp/e15-*.status` and `/tmp/e15-node.log`, `/tmp/e15-combined.jsonl`, `/tmp/e15-perf-loaded.jsonl` and QA servers on ports 3503/3504. Those paths were not present as verified ERP evidence in this session; the later NOTES-ui.md records the rerun results.
+
+## Setup and run (only when the user resumes)
+
+Open the original worktree FIRST if it exists; review its status/diffs and preserve uncommitted changes separately before switching branches. For a fresh clone:
 
 ```bash
-export PW_EXE=/usr/bin/chromium
-awk '/^### Checked paths/{p=1;next} p && /^\//{print}' HANDOFF.md > /tmp/eng15.routes
+git clone https://github.com/sahaainfra/ERP_SAP-CLS.git
+cd ERP_SAP-CLS
+git switch checkpoint/ui-light-15-20261215-2126-ist
+nvm use                 # Node 24 required
+npm ci
+cp .env.example .env    # on Windows use copy; set secrets locally, never commit
+npm run dev             # API :3000, Vite :5173
+# or npm run build && npm start
+```
+
+Use disposable test databases and isolated browser workers. For verification after resumption use `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run erp:bundle-budget`, and `npm run erp:regression` as appropriate. The README and `docs/erp/ARCHITECTURE.md` describe setup; the regression report is `reports/regression/report.html`. Configure locally installed Chromium (e.g. `PW_EXE=/usr/bin/chromium` where applicable); use `playwright.local.config.js` and the three projects for the exact 53-route tests. Follow `docs/erp/E2E_EVIDENCE.md` for visual review. Do not commit local .env, traces, DBs, logs, credentials, or generated builds.
+
+## Next step
+
+Stop development now. On explicit resumption, first locate the original checkout and reconcile any uncommitted work with this remote-only checkpoint. Confirm the saved commit and review the old visual references. Collect CI results, rerun the full Node suite after the latest fix, complete the six visual comparisons and physical mobile checks. Record evidence in NOTES-ui.md. Keep this checkpoint separate until the user explicitly authorizes a merge.
+
+## Verified route inventory
+
+These paths are carried forward from the original checkpoint and previous verification reports.
+
+### Checked paths/{p=1;next} p && /^\//{print}' HANDOFF.md > /tmp/eng15.routes
 export PAGES_ROUTES_FILE=/tmp/eng15.routes
 export VISUAL_ROUTES_FILE=/tmp/eng15.routes
 npm run test:e2e -- --config=playwright.local.config.js --project=desktop e2e/notifications.spec.js:339 e2e/pages.spec.js:37
@@ -123,3 +171,5 @@ All 53 paths below were opened and checked in English, Hindi and Telugu.
 /projects/activity
 /engine/sample-docs
 ```
+
+
