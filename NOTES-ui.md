@@ -117,3 +117,98 @@ Lint, typecheck, build, bundle budget (232.1 KB gzip) and 18 design, translation
 - The full Node run passed 2,355 of 2,373 tests. Seventeen require PostgreSQL, S3 or ClamAV. The one failure at tests/leave.test.js:198 tried to cancel leave that had already started on the current clock. All ten leave tests passed with tests/helpers/mid_month.mjs. No business rules or test dates changed.
 - After increasing the phone card footer targets, the 360 px sweep still flagged three small HR input targets and 33 fields below 16 px across the sample routes. Address these with the form controls.
 - The full-page visual spec stopped at /tasks in each theme, then at /finance/dashboard when /tasks was excluded. A diagnostic run using soft assertions compared all ten routes in three themes at 360, 768 and 1280 px. All 90 comparisons differed. The references include the older shell and role, and Tasks also has a different filter layout. The dedicated shell comparisons passed. Keep the full-page baselines until the broader differences are reviewed separately.
+
+## Prompt 10 · Forms and charts
+
+Updated the shared fields, sections, action bar, line items and chart theme. Below 600 px, swipe between line cards or choose a row, then use Edit to focus its first field. The original inputs handle pasting and keyboard entry. Chart chips control the drawing. Hiding a series keeps its colour reserved and leaves the complete table and CSV available.
+
+Lint, typecheck, the production build and the bundle budget passed. The first download was 298.4 KB gzip and the largest script was 171.7 KB gzip. All 46 focused Node checks passed across forms, charts, widgets, translations and UI v3. Chromium checks at 360, 600, 820, 1024 and 1280 px covered row editing, keyboard legend controls, stable colours, complete table data and page width. At 360 px the totals stayed above the actions on the second card and the legend grew to 20 px at 125% text size.
+
+Tag 10 captured 15 screenshots across desktop, tablet and phone for `/admin/design-system/forms`, `/admin/sample-requests?new=1`, `/labour/workers/new`, `/admin/design-system/patterns` and `/proc/dashboard`. The browser runs used system Chromium with separate databases per viewport run and longer runner timeouts under concurrent load. No assertions or test files changed.
+
+### Carry over
+
+- Playwright ran 49 cases per project. Desktop had 37 passes, 10 skips and 2 failures. Tablet had 31 passes, 16 skips and 2 failures. Phone had 35 passes, 9 skips and 5 failures. The field gallery, 50-row submission, crash recovery, keyboard entry, action bar, chart accessibility and responsive grid checks passed on their applicable projects.
+- All nine failures reproduced on a separate build of `b7963a86a`. In `forms-drafts.spec.js` lines 12 and 71, the estimator lacks the Import Center link gated by `xl.import.use` at every size. Three phone checks could not reach Customise (`dashboard.spec.js` line 109), Print or save as PDF (`p046-org-chart.spec.js` line 70) and Status badges (`page-patterns.spec.js` line 21). The chart table and download assertions passed before that last menu check.
+- The forms and patterns visual comparisons each stopped at 360 px in light, dark and high contrast. The stored baselines include the older header and bottom navigation. Replacing those captures would approve unrelated shell changes, so the snapshots remain unchanged.
+- Full `ERP_TEST_TIME_FACTOR=3 npm test` ran 2,381 cases in 1h 44m. It passed 2,358, skipped 17 and failed 6. Two BI dashboard checks flagged existing literal KPIs in `StyleGuidePage.jsx` lines 17–20, also reproduced on the starting commit. The catalogue found requirement references for 2,296 of 3,829 entries, just under 60%. The deployment rehearsal lost requests during the full run and failed the startup drill on two separate reruns.
+- Two failures were date-sensitive. Leave cancellation passed with `tests/helpers/mid_month.mjs`. The vendor invoice check reproduced on the starting commit after India had moved to 15 December while SQLite still returned 14 December UTC. It passed using `ERP_TEST_NOW=2026-12-14T06:00:00Z` with `tests/helpers/test_clock.mjs`.
+
+## Prompt 11 · Shared breakpoints and speed
+
+Shared CSS now uses phone through 599.98 px, tablet from 600 through 1199.98 px and desktop from 1200 px. Wide rules may start at 1600 px. No current shared rule needs the wide threshold. CSS media conditions cannot read custom properties, so the numbers mirror the sm, lg and xl design tokens. `tests/ui-breakpoints.test.js` runs the PostCSS check in `scripts/ui_breakpoints.mjs` with `npm test`. It scans all client CSS outside modules, including compound queries. The assistant layout follows the existing pinned panel role.
+
+Table cards and the phone label observer stop at 600 px. The observer reuses the shared table helpers and preserves supplied labels. On the forms gallery, 360 and 599 px showed labelled cards. At 600, 640 and 820 px the same cells returned to table layout.
+
+### Startup and measurements
+
+The build and bundle budget passed. With the workspace `.env` selecting development React, the initial scripts totalled 289.0 KB gzip, down from 298.4 KB in Prompt 10 and 289.5 KB in Prompt 01. With `NODE_ENV=production npm run build`, the initial scripts totalled 224.5 KB gzip, down from 232.9 KB on a clean production build of `b7963a86a`. The largest script stayed at 171.7 KB gzip. Prompt 01 recorded no per-page load durations to compare against.
+
+All 756 registered routes and the separate settings route use `lazyPage`. Sign-in, the command palette with shortcuts and the help panel load on demand and remain in the offline cache. All navigation links remain available while off-screen groups defer rendering icons and measuring text. The dashboard measures the grid before paint. The shell applies header spacing before paint, and the shared CSS reserves loading space for counts, directory links and dashboard content.
+
+All 33 compiled font faces use `font-display: swap`. The eight family and weight combinations are IBM Plex Sans 400, 500 and 600, IBM Plex Sans Devanagari 400 and 600, Noto Sans Telugu 400 and 600, and IBM Plex Mono 400. No new packages, weights or images were added. Icons still use Lucide SVGs.
+
+The production Chromium run of `e2e/ui-speed.spec.js` passed all 11 applicable checks in 2.0 minutes. The phone boundary check ran once. The test times navigation to a visible, enabled page control in three fresh contexts per screen, with service workers and tracing off. It also waits for page requests and fonts to settle. All 30 visits finished below 2,500 ms and had zero horizontal overflow. Layout shifts without recent input stayed below 0.1 over the whole load and below 0.01 after the control became usable.
+
+Times are medians in milliseconds. The two shift columns are the largest sums across the desktop and phone visits. A separate 360 px run used Chromium network emulation at 9 Mbps down, 1.5 Mbps up and 60 ms latency, with the cloud machine's CPU. All five production medians met the budget. Of 15 simulated 4G visits, 14 were below 2,500 ms. One employee directory visit took 3,727 ms. The other two took 1,082 and 1,014 ms. These timings do not measure a physical handset.
+
+| Screen | 1280 px | 360 px | 360 px on 4G | Load shift | Shift after ready |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/home` | 864 | 631 | 1091 | 0.00372 | 0.00372 |
+| `/hr/employees` | 840 | 609 | 1082 | 0.00518 | 0.00518 |
+| `/tasks` | 619 | 551 | 990 | 0.00774 | 0.00774 |
+| `/finance/dashboard` | 1042 | 644 | 1205 | 0.00992 | 0.00992 |
+| `/proc/dashboard` | 1458 | 726 | 1362 | 0.00143 | 0.00143 |
+
+Both runs of `npm run erp:perf-baseline` completed with zero request errors. The first missed the bill creation target. The second met all nine targets. These API timings are independent of browser rendering.
+
+| Journey | First p95 (ms) | Repeat p95 (ms) | Budget (ms) |
+| --- | ---: | ---: | ---: |
+| `session` | 53.68 | 65.86 | 300 |
+| `flags_list` | 59.27 | 74.04 | 500 |
+| `sample_documents_list` | 51.15 | 61.1 | 500 |
+| `sample_bills_list` | 57.36 | 64.7 | 500 |
+| `events_list` | 99.33 | 83.56 | 500 |
+| `formula_detail` | 40.23 | 53.99 | 300 |
+| `calc_bench` | 51.87 | 58.68 | 300 |
+| `bill_create` | 1281.22 | 154.56 | 800 |
+| `file_upload` | 134.78 | 173.73 | 800 |
+
+### Verification
+
+Lint, typecheck and 21 focused tests passed on the final code. Tag 11 captured all 30 production screenshots for the same ten routes as Prompt 01 at 1280, 820 and 360 px. The build after the list CSS range syntax adjustment produced the same hashed assets.
+
+`e2e/performance.spec.js` exercises the appraisal workflow. It passed in 1.4 minutes on desktop, 1.2 minutes on tablet and 1.0 minute on phone under concurrent test load. All 21 production browser checks for this prompt passed across the three sizes, including sign-in deep links, help in Telugu, lazy page loading, search, keyboard shortcuts and rail navigation. The feature-flag request count in `perf-p16604.spec.js:43` was 16 with development React and one with production React on each size. No API or feature-flag logic changed.
+
+### Width inventory
+
+Original widths across `src/client` in px, em and rem were 1100px, 1200px, 1279px, 1280px, 1440px, 30rem, 37.4375rem, 37.5em, 37.5rem, 400px, 40em, 40rem, 47.9375em, 47.9375rem, 47.99em, 480px, 48em, 48rem, 56.1875rem, 56.25rem, 599px, 600px, 640px, 64em, 64rem, 75rem, 767px, 768px, 800px, 899px, 900px.
+
+Module stylesheets still using other widths, relative to `src/client/modules/`
+
+| Widths | Stylesheets |
+| --- | --- |
+| 30rem | `inv/inv-cls.css` |
+| 30rem, 37.4375rem, 40rem, 47.9375em, 47.9375rem | `fin/masters.css` |
+| 37.5em | `hse/dashboard.css`, `hse/esg.css`, `ui/DashboardPages.css` |
+| 37.5rem | `eng/ProjectActivityPage.css`, `eng/SampleDocsPage.css`, `mdm/CommonMasterPage.css`, `mdm/ItemCategoriesPage.css`, `mdm/ItemMigrationPage.css`, `mdm/ItemPage.css`, `mdm/LookupListManagerPage.css`, `mdm/MasterRecordsPage.css`, `mdm/NewItemPage.css`, `mdm/QualityRulesPage.css`, `mdm/RateAnalysesPage.css`, `mdm/RateLibraryPage.css`, `mdm/StatutoryPage.css`, `msg/AnnouncementsPage.css`, `msg/AutoGroupsPage.css`, `msg/InstructionRegisterPage.css`, `msg/LicenceRegisterPage.css`, `msg/NewAnnouncementPage.css`, `msg/NewConversationPage.css`, `pol/MyPoliciesPage.css`, `pol/PolicyDraftsPage.css`, `pol/PolicyEditorPage.css`, `pol/PolicyRegisterPage.css`, `ui/SettingsPage.css` |
+| 37.5rem, 75rem | `iam/pages/login.css` |
+| 40em | `ui/DashboardDesignerPage.css` |
+| 40em, 64em | `core/pages/ConnectorsPage.css` |
+| 40rem | `plan/plan-cls.css`, `site/site-cls.css` |
+| 40rem, 47.9375rem, 56.25rem | `bill/mb.css` |
+| 40rem, 48rem | `proj/proj-cls.css` |
+| 47.9375em | `qa/qa-test-pages.css` |
+| 47.9375rem | `ctr/registers.css` |
+| 47.99em | `iam/pages/OrgChartPage.css`, `iam/pages/OrganisationPage.css` |
+| 48em | `core/pages/about-page.css`, `iam/pages/RolesPage.css`, `iam/pages/UsersPage.css` |
+| 56.1875rem | `mdm/ItemMasterPage.css` |
+| 64rem | `hr/hr-pages.css` |
+
+### Carry over
+
+- The nine Prompt 10 browser failures also reproduced in the production rerun. Both draft tests could not reach Import Center at all three sizes. The three phone menu checks still could not find Customise, Print or save as PDF, or Status badges.
+- `npm run test:visual` stopped at `/admin/control` at 360 px in all themes. The stored baselines differed by 27,808 pixels in light, 11,628 in dark and 16,332 in high contrast. A separate run on `b7963a86a` produced pixel-identical actual screenshots in all three themes. The stored baselines remain unchanged.
+- Full `ERP_TEST_TIME_FACTOR=3 npm test` ran 2,384 cases in 88m 42s. It passed 2,360, skipped 17 and reported seven failures. Six match the Prompt 10 run above, covering two BI assertions, the vendor invoice export, leave cancellation, the deployment rehearsal and catalogue coverage.
+- The seventh failure counted four literal lengths in the list media queries before the final change. The equivalent range queries now pass the unchanged design check. All 21 focused cases including the literal, breakpoint, text size and performance suites passed on the final code. The full suite was not repeated after that fix.
+- One of three simulated 4G visits to the employee directory missed the 2.5 second target. The production median was 1.082 seconds. Check the slow visit on a physical phone when available.

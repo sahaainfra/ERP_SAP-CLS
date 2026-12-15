@@ -21,7 +21,7 @@
 /* ---- today's tasks: white rounded cards, label, count, chevron; each is one tap to its list ---- */
 .field-home-v3 .fh-today h2, .field-home-v3 > h2 { font-size: 1.05rem; margin: var(--erp-space-4) 0 var(--erp-space-2); }
 .fh-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--erp-space-2); grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 768px) { .fh-cards { grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); } }
+@media (min-width: 600px) { .fh-cards { grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); } }
 .fh-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--erp-space-3);
   min-height: 56px; padding: var(--erp-space-3) var(--erp-space-4);
@@ -53,7 +53,7 @@
 .voice-note-done audio { max-width: 100%; }
 
 /* ---- low-end phones (FR-08): on a phone the field pages move only by opacity and transform, and keep no shadows ---- */
-@media (max-width: 640px) {
+@media (max-width: 599.98px) {
   .field-home-v3 *, .field-home-v3 *::before, .field-home-v3 *::after { transition-property: opacity, transform !important; box-shadow: none !important; }
 }
 

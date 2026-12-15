@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/index.js';
 import Icon from '../design/Icon.jsx';
-import { FieldShell } from './fields.jsx';
+import { FieldError, FieldShell } from './fields.jsx';
 import { MONTH_NAMES, addDays, formatBusinessDate, isoOf, monthGrid, parseTypedDate, todayIst } from './dates.js';
 import { useT } from '../i18n/index.js';
 
@@ -145,7 +145,7 @@ export function DateRangeField({ id, label, value = {}, onChange, error, hint, r
         <DateField id={`${id}-to`} label={t('dateField.to')} value={v.to} onChange={(to) => onChange({ ...v, to })} min={/^\d{4}/.test(v.from ?? '') ? v.from : undefined} disabled={disabled} siteId={siteId} hint=" " />
       </div>
       {hint && <span className="ff-hint">{hint}</span>}
-      {(error || rangeError) && <span className="ff-error" role="alert">{error ?? rangeError}</span>}
+      {(error || rangeError) && <FieldError role="alert">{error ?? rangeError}</FieldError>}
     </fieldset>
   );
 }

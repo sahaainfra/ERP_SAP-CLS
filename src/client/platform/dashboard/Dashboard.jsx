@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../design/Icon.jsx';
 import Truncate from '../design/Truncate.jsx';
 import { ErrorState, Skeleton } from '../feedback/states.jsx';
@@ -131,8 +131,12 @@ function WidgetFrame({ item, widget, filters, presets, edit, index, count, onCha
 const useWidth = (ref) => {
   // the first frame takes the window's width (a phone draws the phone layout at once, not the desktop's and then the phone's: layout shift, 166.4)
   const [w, setW] = useState(() => (typeof window === 'undefined' ? 1280 : Math.max(320, Math.round(window.innerWidth))));
-  useEffect(() => {
-    if (!ref.current || typeof ResizeObserver === 'undefined') return undefined;
+  useLayoutEffect(() => {
+    // The sidebar can put the grid in a different column layout from the window.
+    // Measure before the first paint, then follow resizes of the grid itself.
+    if (!ref.current) return undefined;
+    setW(ref.current.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)));
     ro.observe(ref.current);
     return () => ro.disconnect();

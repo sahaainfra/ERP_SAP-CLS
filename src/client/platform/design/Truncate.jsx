@@ -14,8 +14,8 @@ export default function Truncate({ text, lines = 1, as: Tag = 'span', className 
       setFull(clipped ? el.textContent.trim() : '');
     };
     const observer = new ResizeObserver(measure);
+    // The initial notification also measures newly mounted text, without forcing synchronous layout in long menus.
     observer.observe(el);
-    measure();
     return () => observer.disconnect();
   }, [text, lines, Tag]);
   useLayoutEffect(() => {

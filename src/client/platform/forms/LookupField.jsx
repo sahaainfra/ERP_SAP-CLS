@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/index.js';
-import { FieldShell } from './fields.jsx';
+import { FieldError, FieldShell } from './fields.jsx';
 import { useT } from '../i18n/index.js';
 
 const PAGE = 20;
@@ -125,7 +125,7 @@ export function LookupField({ id, label, lookup, value, onChange, onPick, onBlur
                 )}
               </ul>
               <div className="ff-pop-foot" aria-live="polite">
-                {results.isFetching ? tt('lookupField.searching') : results.isError ? <span className="ff-error">{results.error.message}</span> : rows.length === 0 ? `Nothing matches "${debounced}".` : `${meta.total} found`}
+                {results.isFetching ? tt('lookupField.searching') : results.isError ? <FieldError>{results.error.message}</FieldError> : rows.length === 0 ? `Nothing matches "${debounced}".` : `${meta.total} found`}
               </div>
             </div>
           )}

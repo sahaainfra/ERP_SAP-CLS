@@ -1,7 +1,8 @@
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { DENSE_POINTS, arcPath, areaPath, bands, chartSummary, chartTable, dayFraction, formatCount, heatFill, linePath, nearestIndex, niceTicks, seriesColour, sliceAngles, tipStyle, toCsv } from './scale.js';
 import { downloadCsv } from '../../modules/core/pages/ui.jsx';
-import { formatAxis, isEmptyChart } from './theme.js';
+import { MAX_VISIBLE_SERIES, chartTheme, formatAxis, formatValue, isEmptyChart } from './theme.js';
+import Truncate from '../design/Truncate.jsx';
 import { EmptyState } from '../feedback/states.jsx';
 import { useLowBandwidthSaves } from '../device/lowBandwidth.js';
 import { useFlagOn } from '../shell/api.js';
@@ -13,9 +14,9 @@ import { useT } from '../i18n/index.js';
 // A bar or stacked series may name its own `colour` (a status token, for a RAG chart); otherwise the series palette applies.
 const W = 480;
 const H = 240;
-const PAD = { l: 48, r: 10, t: 12, b: 34 };
+const PAD = { l: 64, r: 10, t: 12, b: 34 };
 const short = (s, n = 12) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
-const TEXT = 'var(--erp-color-text-secondary)';
+const TEXT = chartTheme.labelColour;
 
 function Mark({ label, drill, onDrill, setTip, children }) {
   const go = drill && onDrill ? () => onDrill(drill) : null;
@@ -32,22 +33,21 @@ function Mark({ label, drill, onDrill, setTip, children }) {
   );
 }
 
-function Axes({ ticks, plotW, plotH, y }) {
+function Axes({ ticks, plotW, y }) {
   return (
     <g aria-hidden="true">
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={PAD.l} x2={PAD.l + plotW} y1={y(t)} y2={y(t)} stroke="var(--erp-color-border-subtle)" strokeWidth="1" />
-          <text x={PAD.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill={TEXT}>{formatAxis(t)}</text>
+          <line x1={PAD.l} x2={PAD.l + plotW} y1={y(t)} y2={y(t)} stroke={chartTheme.grid} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <text x={PAD.l - 6} y={y(t) + 4} textAnchor="end" fontSize={chartTheme.labelSize} fill={TEXT}>{formatAxis(t)}</text>
         </g>
       ))}
-      <line x1={PAD.l} x2={PAD.l + plotW} y1={PAD.t + plotH} y2={PAD.t + plotH} stroke="var(--erp-color-border-strong)" strokeWidth="1" />
     </g>
   );
 }
 
-function Cartesian({ kind, data, onDrill, setTip, denseOk = false }) {
-  const plotW = W - PAD.l - PAD.r;
+function Cartesian({ kind, data, width, onDrill, setTip, denseOk = false }) {
+  const plotW = width - PAD.l - PAD.r;
   const plotH = H - PAD.t - PAD.b;
   const n = data.categories.length;
   const stacked = kind === 'stacked';
@@ -59,7 +59,9 @@ function Cartesian({ kind, data, onDrill, setTip, denseOk = false }) {
   const centre = (i) => PAD.l + cols[i].x + cols[i].w / 2;
   const drillOf = (s, i) => s.drill?.[i] ?? data.drill;
   const unit = data.unit ? ` ${data.unit}` : '';
-  const skip = Math.ceil(n / 8);
+  const longest = data.categories.reduce((len, c) => Math.max(len, String(c).length), 0);
+  const labelWidth = Math.max(48, Math.min(10, longest) * 8);
+  const skip = Math.ceil(n / Math.max(1, Math.floor(plotW / labelWidth)));
   // PACK-12: a long line (an S-curve of thousands of days) is drawn as its lines only, with one pointer layer for the tooltip: no mark per
   // point (thousands of nodes and handlers). Only when no point is a link; the table gives every figure.
   const dense = denseOk && (kind === 'line' || kind === 'area') && n > DENSE_POINTS && !data.drill && data.series.every((s) => !s.drill);
@@ -68,14 +70,15 @@ function Cartesian({ kind, data, onDrill, setTip, denseOk = false }) {
     if (!ctm) return;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const i = nearestIndex(pt.matrixTransform(ctm.inverse()).x, PAD.l, plotW, n);
-    const parts = data.series.map((s) => (s.values[i] == null ? null : `${s.name} ${formatCount(s.values[i])}${unit}`)).filter(Boolean);
+    const parts = data.series.map((s) => (s.values[i] == null ? null : `${s.name} ${formatValue(s.values[i])}${unit}`)).filter(Boolean);
     setTip({ label: `${data.categories[i]}: ${parts.join(', ')}`, x: e.clientX, y: e.clientY });
   };
   return (
     <>
-      <Axes ticks={ticks} plotW={plotW} plotH={plotH} y={y} />
-      {data.categories.map((c, i) => (i % skip === 0 ? <text key={c} x={centre(i)} y={H - PAD.b + 16} textAnchor="middle" fontSize="11" fill={TEXT} aria-hidden="true">{short(c, 10)}</text> : null))}
+      <Axes ticks={ticks} plotW={plotW} y={y} />
+      {data.categories.map((c, i) => (i % skip === 0 ? <text key={c} x={centre(i)} y={H - PAD.b + 16} textAnchor="middle" fontSize={chartTheme.labelSize} fill={TEXT} aria-hidden="true">{short(c, 10)}</text> : null))}
       {(kind === 'bar' || stacked) && data.categories.map((c, i) => {
+        const topIndex = stacked ? data.series.findLastIndex((s) => s.values[i]) : -1;
         let base = 0;
         return data.series.map((s, si) => {
           const v = s.values[i] ?? 0;
@@ -85,23 +88,26 @@ function Cartesian({ kind, data, onDrill, setTip, denseOk = false }) {
           const h = (stacked ? y(base) : y(0)) - y0;
           base += v;
           return v === 0 ? null : (
-            <Mark key={`${c}-${si}`} label={`${c}, ${s.name}: ${formatCount(v)}${unit}`} drill={drillOf(s, i)} onDrill={onDrill} setTip={setTip}>
-              <rect x={x} y={y0} width={Math.max(1, slot)} height={Math.max(1, h)} rx="2" fill={s.colour ?? seriesColour(si)} />
+            <Mark key={`${c}-${si}`} label={`${c}, ${s.name}: ${formatValue(v)}${unit}`} drill={drillOf(s, i)} onDrill={onDrill} setTip={setTip}>
+              <rect x={x} y={y0} width={Math.max(1, slot)} height={Math.max(1, h)} fill={s.colour}
+                style={!stacked || si === topIndex ? { clipPath: chartTheme.barClip } : undefined} />
             </Mark>
           );
         });
       })}
-      {(kind === 'line' || kind === 'area') && data.series.map((s, si) => {
+      {(kind === 'line' || kind === 'area') && data.series.map((s) => {
         // a missing value (null) is a gap in the line, not a zero (S-curves: the actual stops at the data date, the forecast starts there)
         const pts = s.values.map((v, i) => (v == null ? null : [centre(i), y(v)]));
+        const last = pts.findLastIndex(Boolean);
         const runs = []; for (const p of pts) { if (p) { if (runs.at(-1)?.open) runs.at(-1).pts.push(p); else runs.push({ open: true, pts: [p] }); } else if (runs.at(-1)) runs.at(-1).open = false; }
         return (
           <g key={s.name}>
-            {kind === 'area' && runs.map((r, ri) => <path key={`a${ri}`} d={areaPath(r.pts, PAD.t + plotH)} fill={seriesColour(si)} fillOpacity="0.18" aria-hidden="true" />)}
-            {runs.map((r, ri) => <path key={`l${ri}`} d={linePath(r.pts)} fill="none" stroke={seriesColour(si)} strokeWidth="2.5" strokeLinejoin="round" aria-hidden="true" />)}
+            {kind === 'area' && runs.map((r, ri) => <path key={`a${ri}`} d={areaPath(r.pts, PAD.t + plotH)} fill={s.colour} fillOpacity="0.18" aria-hidden="true" />)}
+            {runs.map((r, ri) => <path key={`l${ri}`} d={linePath(r.pts)} fill="none" stroke={s.colour} strokeWidth={chartTheme.lineWidth} vectorEffect="non-scaling-stroke" strokeLinejoin="round" aria-hidden="true" />)}
+            {dense && last >= 0 && <circle cx={pts[last][0]} cy={pts[last][1]} r="4" fill={s.colour} />}
             {!dense && pts.map((pt, i) => pt && (
-              <Mark key={data.categories[i]} label={`${data.categories[i]}, ${s.name}: ${formatCount(s.values[i])}${unit}`} drill={drillOf(s, i)} onDrill={onDrill} setTip={setTip}>
-                <circle cx={pt[0]} cy={pt[1]} r={n > 24 ? 2 : 4} fill="var(--erp-color-bg-surface)" stroke={seriesColour(si)} strokeWidth="2" />
+              <Mark key={data.categories[i]} label={`${data.categories[i]}, ${s.name}: ${formatValue(s.values[i])}${unit}`} drill={drillOf(s, i)} onDrill={onDrill} setTip={setTip}>
+                <circle cx={pt[0]} cy={pt[1]} r={i === last ? 4 : 6} fill={i === last ? s.colour : 'transparent'} />
               </Mark>
             ))}
           </g>
@@ -119,12 +125,12 @@ function Donut({ data, onDrill, setTip }) {
   return (
     <g transform="translate(120 120)">
       {data.slices.map((s, i) => (
-        <Mark key={s.label} label={`${s.label}: ${formatCount(s.value)} (${Math.round(angles[i].share * 100)}%)`} drill={s.drill} onDrill={onDrill} setTip={setTip}>
-          <path d={arcPath(0, 0, 100, 62, angles[i].a0, angles[i].a1)} fill={seriesColour(i)} stroke="var(--erp-color-bg-surface)" strokeWidth="2" />
+        <Mark key={s.label} label={`${s.label}: ${formatValue(s.value)} (${Math.round(angles[i].share * 100)}%)`} drill={s.drill} onDrill={onDrill} setTip={setTip}>
+          <path d={arcPath(0, 0, 100, 62, angles[i].a0, angles[i].a1)} fill={s.colour} stroke="var(--erp-color-bg-surface)" strokeWidth="2" />
         </Mark>
       ))}
-      <text y="2" textAnchor="middle" fontSize="28" fontWeight="700" fill="var(--erp-color-text-primary)" aria-hidden="true">{formatCount(total)}</text>
-      <text y="22" textAnchor="middle" fontSize="12" fill={TEXT} aria-hidden="true">{data.unit ?? t('chart.total')}</text>
+      <text y="2" textAnchor="middle" fontSize={chartTheme.valueSize} fontWeight="700" fill="var(--erp-color-text-primary)" aria-hidden="true">{formatValue(total)}</text>
+      <text y="22" textAnchor="middle" fontSize={chartTheme.labelSize} fill={TEXT} aria-hidden="true">{data.unit ?? t('chart.total')}</text>
     </g>
   );
 }
@@ -143,8 +149,8 @@ function Gauge({ data }) {
       <path d={arcPath(0, 0, 100, 70, -Math.PI / 2, Math.PI / 2)} fill="var(--erp-color-bg-surface-sunken)" />
       {frac > 0 && <path d={arcPath(0, 0, 100, 70, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI)} fill={RAG[data.status] ?? seriesColour(0)} />}
       {tFrac !== null && <line x1={tx1} y1={ty1} x2={tx2} y2={ty2} stroke="var(--erp-color-text-primary)" strokeWidth="3" />}
-      <text y="-8" textAnchor="middle" fontSize="30" fontWeight="700" fill="var(--erp-color-text-primary)">{formatCount(data.value)}{data.unit}</text>
-      <text y="14" textAnchor="middle" fontSize="12" fill={TEXT}>{data.target === null || data.target === undefined ? '' : `Target ${formatCount(data.target)}${data.unit}`}</text>
+      <text y="-8" textAnchor="middle" fontSize={chartTheme.valueSize} fontWeight="700" fill="var(--erp-color-text-primary)">{formatValue(data.value)}{data.unit}</text>
+      <text y="14" textAnchor="middle" fontSize={chartTheme.labelSize} fill={TEXT}>{data.target === null || data.target === undefined ? '' : `Target ${formatValue(data.target)}${data.unit}`}</text>
     </g>
   );
 }
@@ -157,12 +163,12 @@ function Heatmap({ data, onDrill, setTip }) {
   const max = Math.max(...data.cells.map((c) => c.value), 0);
   return (
     <g>
-      {data.cols.map((c, ci) => <text key={c} x={left + ci * cw + cw / 2} y={16} textAnchor="middle" fontSize="11" fill={TEXT} aria-hidden="true">{short(c, 12)}</text>)}
-      {data.rows.map((r, ri) => <text key={r} x={left - 6} y={top + ri * ch + ch / 2 + 4} textAnchor="end" fontSize="11" fill={TEXT} aria-hidden="true">{short(r, 10)}</text>)}
+      {data.cols.map((c, ci) => <text key={c} x={left + ci * cw + cw / 2} y={16} textAnchor="middle" fontSize={chartTheme.labelSize} fill={TEXT} aria-hidden="true">{short(c, 12)}</text>)}
+      {data.rows.map((r, ri) => <text key={r} x={left - 6} y={top + ri * ch + ch / 2 + 4} textAnchor="end" fontSize={chartTheme.labelSize} fill={TEXT} aria-hidden="true">{short(r, 10)}</text>)}
       {data.cells.map((c) => (
-        <Mark key={`${c.row}-${c.col}`} label={`${data.rows[c.row]}, ${data.cols[c.col]}: ${formatCount(c.value)}${data.unit ? ` ${data.unit}` : ''}`} drill={c.value > 0 ? c.drill : null} onDrill={onDrill} setTip={setTip}>
-          <rect x={left + c.col * cw + 1} y={top + c.row * ch + 1} width={cw - 2} height={ch - 2} rx="3" fill={heatFill(c.value, max)} />
-          <text x={left + c.col * cw + cw / 2} y={top + c.row * ch + ch / 2 + 4} textAnchor="middle" fontSize="11" fill={max > 0 && c.value / max > 0.85 ? 'var(--erp-color-text-on-primary)' : 'var(--erp-color-text-primary)'}>{formatCount(c.value)}</text>
+        <Mark key={`${c.row}-${c.col}`} label={`${data.rows[c.row]}, ${data.cols[c.col]}: ${formatValue(c.value)}${data.unit ? ` ${data.unit}` : ''}`} drill={c.value > 0 ? c.drill : null} onDrill={onDrill} setTip={setTip}>
+          <rect x={left + c.col * cw + 1} y={top + c.row * ch + 1} width={cw - 2} height={ch - 2} rx={chartTheme.barRadius} fill={heatFill(c.value, max)} />
+          <text x={left + c.col * cw + cw / 2} y={top + c.row * ch + ch / 2 + 4} textAnchor="middle" fontSize={chartTheme.labelSize} fill={max > 0 && c.value / max > 0.85 ? 'var(--erp-color-text-on-primary)' : 'var(--erp-color-text-primary)'}>{formatValue(c.value)}</text>
         </Mark>
       ))}
     </g>
@@ -178,15 +184,15 @@ function Gantt({ data, onDrill, setTip }) {
   const w = W - left - 10;
   return (
     <g>
-      <text x={left} y={H - 12} fontSize="11" fill={TEXT} aria-hidden="true">{start}</text>
-      <text x={W - 10} y={H - 12} fontSize="11" textAnchor="end" fill={TEXT} aria-hidden="true">{end}</text>
+      <text x={left} y={H - 12} fontSize={chartTheme.labelSize} fill={TEXT} aria-hidden="true">{start}</text>
+      <text x={W - 10} y={H - 12} fontSize={chartTheme.labelSize} textAnchor="end" fill={TEXT} aria-hidden="true">{end}</text>
       {data.rows.map((r, i) => {
         const x0 = left + dayFraction(r.start, start, end) * w;
         const x1 = left + dayFraction(r.end, start, end) * w;
         return (
           <Mark key={`${r.label}-${i}`} label={`${r.label}: ${r.start} to ${r.end}${r.status ? `, ${r.status.toLowerCase()}` : ''}`} drill={r.drill} onDrill={onDrill} setTip={setTip}>
-            <text x={left - 6} y={12 + i * rowH + rowH / 2} textAnchor="end" fontSize="11" fill={TEXT}>{short(r.label, 12)}</text>
-            <rect x={x0} y={12 + i * rowH + 3} width={Math.max(6, x1 - x0)} height={rowH - 6} rx="3" fill={seriesColour(GANTT_STATUS[r.status] ?? 1)} />
+            <text x={left - 6} y={12 + i * rowH + rowH / 2} textAnchor="end" fontSize={chartTheme.labelSize} fill={TEXT}>{short(r.label, 12)}</text>
+            <rect x={x0} y={12 + i * rowH + 3} width={Math.max(6, x1 - x0)} height={rowH - 6} rx={chartTheme.barRadius} fill={seriesColour(GANTT_STATUS[r.status] ?? 1)} />
           </Mark>
         );
       })}
@@ -212,13 +218,13 @@ function Scatter({ data, onDrill, setTip }) {
   const y = (v) => PAD.t + plotH - ((v - y0) / (y1 - y0 || 1)) * plotH;
   return (
     <g>
-      <Axes ticks={yt} plotW={plotW} plotH={plotH} y={y} />
+      <Axes ticks={yt} plotW={plotW} y={y} />
       <g aria-hidden="true">
-        {xt.map((t) => <text key={t} x={x(t)} y={PAD.t + plotH + 16} textAnchor="middle" fontSize="11" fill={TEXT}>{formatAxis(t)}</text>)}
-        {data.xLabel && <text x={PAD.l + plotW} y={H - 4} textAnchor="end" fontSize="11" fill={TEXT}>{data.xLabel}</text>}
+        {xt.map((t) => <text key={t} x={x(t)} y={PAD.t + plotH + 16} textAnchor="middle" fontSize={chartTheme.labelSize} fill={TEXT}>{formatAxis(t)}</text>)}
+        {data.xLabel && <text x={PAD.l + plotW} y={H - 4} textAnchor="end" fontSize={chartTheme.labelSize} fill={TEXT}>{data.xLabel}</text>}
       </g>
       {data.points.map((p, i) => (
-        <Mark key={`${p.label}-${i}`} label={`${p.label}: ${data.xLabel ?? 'x'} ${formatCount(Number(p.x) || 0)}, ${data.yLabel ?? 'y'} ${formatCount(Number(p.y) || 0)}`} drill={p.drill} onDrill={onDrill} setTip={setTip}>
+        <Mark key={`${p.label}-${i}`} label={`${p.label}: ${data.xLabel ?? 'x'} ${formatValue(Number(p.x) || 0)}, ${data.yLabel ?? 'y'} ${formatValue(Number(p.y) || 0)}`} drill={p.drill} onDrill={onDrill} setTip={setTip}>
           <circle cx={x(Number(p.x) || 0)} cy={y(Number(p.y) || 0)} r="6" fill={seriesColour(p.series ?? 0)} fillOpacity="0.85" stroke="var(--erp-color-bg-surface)" strokeWidth="1.5" />
         </Mark>
       ))}
@@ -226,19 +232,47 @@ function Scatter({ data, onDrill, setTip }) {
   );
 }
 
-/** The legend: what each colour means, with the value where the chart has one per colour. */
-function Legend({ type, data }) {
+function legendItems(type, data) {
+  if (type === 'donut') return data.slices.map((s, i) => ({ label: s.label, value: s.value, colour: seriesColour(i) }));
+  if (type === 'gantt') {
+    const statuses = new Set(data.rows.map((r) => r.status ?? 'Open'));
+    return [...statuses].map((label) => ({ label, colour: seriesColour(GANTT_STATUS[label] ?? 1) }));
+  }
+  return (data.series ?? []).map((s, i) => ({ label: s.name, colour: s.colour ?? seriesColour(i) }));
+}
+
+// Only the drawing is filtered. The accessible table and CSV always contain the original figures.
+function visibleData(type, data, items, visible) {
+  if (type === 'gantt') {
+    const statuses = new Set(visible.map((i) => items[i].label));
+    return { ...data, rows: data.rows.filter((row) => statuses.has(row.status ?? 'Open')) };
+  }
+  const key = type === 'donut' ? 'slices' : 'series';
+  if (!data[key]) return data;
+  const series = data[key].flatMap((s, i) => visible.includes(i) ? [{ ...s, colour: items[i].colour }] : []);
+  return { ...data, [key]: series };
+}
+
+function Legend({ type, data, items, visible, onToggle }) {
   const t = useT('plat');
-  const items = type === 'donut' ? data.slices.map((s, i) => ({ label: s.label, value: s.value, i }))
-    : type === 'heatmap' || type === 'gauge' || type === 'scatter' ? []
-      : type === 'gantt' ? [...new Set(data.rows.map((r) => r.status ?? 'Open'))].map((label) => ({ label, i: GANTT_STATUS[label] ?? 1 }))
-        : data.series.length > 1 ? data.series.map((s, i) => ({ label: s.name, i, colour: s.colour })) : [];
   if (type === 'gauge') return <p className="ch-legend muted small"><span className="ch-rag" style={{ background: RAG[data.status] }} aria-hidden="true" />{RAG_WORD[data.status] ?? ''}{data.decided ? `, from ${data.decided} decided approval${data.decided === 1 ? '' : 's'}` : ''}</p>;
   if (type === 'heatmap') return <p className="ch-legend muted small">{t('chart.darkerMeansMore')}</p>;
   if (items.length === 0) return null;
   return (
     <ul className="ch-legend" aria-label={t('chart.legend')}>
-      {items.map((it) => <li key={it.label}><span className="ch-swatch" style={{ background: it.colour ?? seriesColour(it.i) }} aria-hidden="true" />{it.label}{it.value !== undefined ? <strong>{formatCount(it.value)}</strong> : null}</li>)}
+      {items.map((item, i) => {
+        const shown = visible.includes(i);
+        const last = shown && visible.length === 1;
+        return (
+          <li key={i}>
+            <button type="button" aria-pressed={shown} aria-disabled={last || undefined} onClick={() => { if (!last) onToggle(i); }}>
+              <span className="ch-swatch" style={{ background: item.colour }} aria-hidden="true" />
+              <Truncate text={item.label} />
+              {item.value !== undefined && <strong>{formatValue(item.value)}</strong>}
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -252,7 +286,8 @@ export async function exportPng(svg, filename) {
   copy.setAttribute('height', String(svg.viewBox.baseVal.height));
   copy.setAttribute('font-family', style.fontFamily);
   const bg = style.getPropertyValue('--erp-color-bg-surface').trim() || 'Canvas';
-  const resolve = (t) => t.replace(/var\((--[\w-]+)\)/g, (_, name) => style.getPropertyValue(name).trim() || 'currentColor');
+  const resolve = (t) => t.replace(/var\((--[\w-]+)(?:, var\((--[\w-]+)\))?\)/g, (_, name, fallback) =>
+    style.getPropertyValue(name).trim() || (fallback && style.getPropertyValue(fallback).trim()) || 'currentColor');
   const markup = resolve(new XMLSerializer().serializeToString(copy)).replace('>', `><rect width="100%" height="100%" fill="${bg}"/>`);
   const img = new Image();
   const loaded = new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; });
@@ -276,7 +311,20 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
   const t = useT('plat');
   const id = useId();
   const svgRef = useRef(null);
+  // Fit the plot to a narrow widget without scaling down the axis labels.
+  const [width, setWidth] = useState(W);
+  const cartesian = Boolean(data?.series);
+  const attachSvg = useCallback((svg) => {
+    svgRef.current = svg;
+    if (!cartesian) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setWidth(Math.max(280, Math.min(W, Math.round(entry.contentRect.width))));
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [cartesian]);
   const [tip, setTip] = useState(null);
+  const [selection, setSelection] = useState(null);
   const saves = useLowBandwidthSaves(); // low-bandwidth mode with ff.perf.p16604 (part 166.4, FR-03): the table first, the chart on request
   const [drawAnyway, setDrawAnyway] = useState(false);
   const [asTable, setAsTable] = useState(false); // "Show as table" (part 166.5, FR-04): the same figures as a table in place of the drawing
@@ -286,16 +334,27 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
   if (isEmptyChart(type, data)) return <figure className="ch ch-empty" data-chart={type} data-testid="chart-empty"><EmptyState compact title={title ? `No data for ${title}` : t('chart.noDataToChart')} message="Change the filters or the period to see figures here." /></figure>;
   const table = chartTable(type, data);
   const pointCount = table.rows.length;
-  const body = type === 'donut' ? <Donut data={data} onDrill={onDrill} setTip={setTip} />
-    : type === 'gauge' ? <Gauge data={data} />
-      : type === 'heatmap' ? <Heatmap data={data} onDrill={onDrill} setTip={setTip} />
-        : type === 'gantt' ? <Gantt data={data} onDrill={onDrill} setTip={setTip} />
-          : type === 'scatter' ? <Scatter data={data} onDrill={onDrill} setTip={setTip} />
-            : <Cartesian kind={type} data={data} onDrill={onDrill} setTip={setTip} denseOk={pack12} />;
+  const items = legendItems(type, data);
+  const identity = JSON.stringify([type, title, items.map((item) => item.label)]);
+  const limit = data.series ? MAX_VISIBLE_SERIES : items.length;
+  const visible = selection?.identity === identity ? selection.indices : items.slice(0, limit).map((_, i) => i);
+  const toggle = (index) => {
+    const indices = visible.includes(index) ? visible.filter((i) => i !== index) : [...visible, index].slice(-limit);
+    setSelection({ identity, indices });
+    setTip(null);
+  };
+  const legend = <Legend type={type} data={data} items={items} visible={visible} onToggle={toggle} />;
+  const drawing = visibleData(type, data, items, visible);
+  const body = type === 'donut' ? <Donut data={drawing} onDrill={onDrill} setTip={setTip} />
+    : type === 'gauge' ? <Gauge data={drawing} />
+      : type === 'heatmap' ? <Heatmap data={drawing} onDrill={onDrill} setTip={setTip} />
+        : type === 'gantt' ? <Gantt data={drawing} onDrill={onDrill} setTip={setTip} />
+          : type === 'scatter' ? <Scatter data={drawing} onDrill={onDrill} setTip={setTip} />
+            : <Cartesian kind={type} width={width} data={drawing} onDrill={onDrill} setTip={setTip} denseOk={pack12} />;
   // PACK-12: the accessible summary says what the chart shows, not only how many rows it has
   const summaryText = (() => {
     if (!pack12) return null;
-    const sm = chartSummary(type, data); const u = data?.unit ? ` ${data.unit}` : ''; const f = (v) => `${formatCount(v)}${u}`;
+    const sm = chartSummary(type, drawing); const u = data?.unit ? ` ${data.unit}` : ''; const f = (v) => `${formatValue(v)}${u}`;
     const out = [];
     if (sm.kind === 'series') {
       out.push(tc('chart.sum.points', { n: formatCount(sm.n), from: sm.from, to: sm.to }));
@@ -312,7 +371,7 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
     <table>
       <caption className="sr-only">{title}</caption>
       <thead><tr>{table.columns.map((c, i) => <th key={`${c}-${i}`} scope="col">{c}</th>)}</tr></thead>
-      <tbody>{table.rows.map((r, ri) => <tr key={ri}>{r.map((c, ci) => (ci === 0 ? <th key={ci} scope="row">{String(c)}</th> : <td key={ci}>{typeof c === 'number' ? formatCount(c) : String(c ?? '')}</td>))}</tr>)}</tbody>
+      <tbody>{table.rows.map((r, ri) => <tr key={ri}>{r.map((c, ci) => (ci === 0 ? <th key={ci} scope="row">{String(c)}</th> : <td key={ci} className={typeof c === 'number' ? 'num' : undefined}>{typeof c === 'number' ? formatValue(c) : String(c ?? '')}</td>))}</tr>)}</tbody>
     </table>
   );
   if (saves && !drawAnyway) {
@@ -329,7 +388,7 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
       </figure>
     );
   }
-  const box = type === 'donut' ? '0 0 240 240' : type === 'gauge' ? '0 0 240 150' : `0 0 ${W} ${H}`;
+  const box = type === 'donut' ? '0 0 240 240' : type === 'gauge' ? '0 0 240 150' : `0 0 ${cartesian ? width : W} ${H}`;
   const exports = (
     <span className="ch-export">
       <button type="button" className="btn btn-small" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)} data-testid="chart-show-table">{asTable ? t('chart.showAsChart') : t('chart.showAsTable')}</button>
@@ -348,24 +407,24 @@ export default function Chart({ type, data, title, onDrill, exportName = 'chart'
   if (tableSwitch) {
     return (
       <figure className="ch ch-v5" data-chart={type}>
-        <svg ref={svgRef} viewBox={box} role="group" aria-roledescription="chart" aria-labelledby={`${id}-t`} focusable="false" className="ch-svg">
+        <svg ref={attachSvg} viewBox={box} role="group" aria-roledescription="chart" aria-labelledby={`${id}-t`} focusable="false" className="ch-svg">
           <title id={`${id}-t`}>{summaryText ?? `${title}. ${pointCount} ${pointCount === 1 ? 'row' : 'rows'}; "Show as table" gives the same figures as a table.`}</title>
           {body}
         </svg>
         {tip && <div className="ch-tip" role="status" style={tipStyle(tip)}>{tip.label}</div>}
-        <Legend type={type} data={data} />
+        {legend}
         <figcaption className="ch-foot">{exports}</figcaption>
       </figure>
     );
   }
   return (
     <figure className="ch" data-chart={type}>
-      <svg ref={svgRef} viewBox={box} role="group" aria-roledescription="chart" aria-labelledby={`${id}-t`} focusable="false" className="ch-svg">
+      <svg ref={attachSvg} viewBox={box} role="group" aria-roledescription="chart" aria-labelledby={`${id}-t`} focusable="false" className="ch-svg">
         <title id={`${id}-t`}>{summaryText ?? `${title}. ${pointCount} ${pointCount === 1 ? 'row' : 'rows'}; the same figures are in the table below.`}</title>
         {body}
       </svg>
       {tip && <div className="ch-tip" role="status" style={tipStyle(tip)}>{tip.label}</div>}
-      <Legend type={type} data={data} />
+      {legend}
       <figcaption className="ch-foot">
         <details className="ch-table" onToggle={(e) => setTableOpen(e.currentTarget.open)}>
           <summary>{t('chart.viewAsTable')}</summary>

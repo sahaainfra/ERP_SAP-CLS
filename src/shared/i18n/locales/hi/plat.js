@@ -1,5 +1,9 @@
 // हिन्दी text of the area `plat` (audit AUD-DEF-016: the plat screens).
 export default {
+  "lineGrid.edit": "संपादित करें",
+  "lineGrid.editRow": "पंक्ति {n} संपादित करें",
+  "lineGrid.jump": "पंक्ति पर जाएँ",
+  "lineGrid.position": "{count} में से पंक्ति {n}",
   "lr.showing": "{total} में से {count} दिख रहे हैं",
   "lr.showMore": "और दिखाएँ",
   "lr.sort": "क्रम",
