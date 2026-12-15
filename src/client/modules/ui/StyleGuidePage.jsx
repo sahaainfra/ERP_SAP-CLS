@@ -8,16 +8,7 @@ import { Card } from '../../platform/design/Card.jsx';
 import Truncate from '../../platform/design/Truncate.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import { useT } from '../../platform/i18n/index.js';
-
-// Isolated typography examples for the style guide. Keep the full and compact
-// money displays tied to the same amount.
-const sampleAmount = 123456789;
-const fitExamples = [
-  { label: 'parts.attendance', shortLabel: 'parts.attendance.short', kind: 'people', value: 142 },
-  { label: 'parts.vendor', shortLabel: 'parts.vendor.short', kind: 'money', amount: sampleAmount, value: '₹ ' + sampleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 }) },
-  { label: 'parts.activities', shortLabel: 'parts.activities.short', kind: 'progress', value: 85, unit: '%' },
-  { label: 'parts.attendanceHi', kind: 'people', tint: 'teal', value: 318 },
-];
+import { fitExamples, SAMPLE_STATUSES } from './styleGuideSamples.js';
 
 function TextFit() {
   const t = useT('common');
@@ -41,7 +32,6 @@ function TextFit() {
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['high-contrast', 'High contrast']];
 const kebab = (k) => k.replace(/\./g, '-');
 const groupOf = (k) => k.split('.')[0];
-const SAMPLE_STATUSES = ['DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'COMPLETED', 'RETURNED', 'AT_RISK', 'REJECTED', 'OVERDUE', 'CRITICAL', 'CANCELLED'];
 
 /** One small screen drawn with the tokens, inside a container that carries a theme, so the three themes sit side by side. */
 function ThemeSample({ theme, label }) {
