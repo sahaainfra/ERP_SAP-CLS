@@ -1,3 +1,4 @@
+import english from '../../../shared/i18n/locales/en/shell.js';
 import { lazyPage } from './lazyPage.js';
 import { hasRoutePermission } from '../access/index.js';
 
@@ -8,7 +9,7 @@ const modules = new Map();
 // Settings belongs to the signed-in shell. Resolve its deep link without adding it to
 // the module inventory, migration tracker, start-page choices or database navigation.
 const settings = {
-  path: '/account/settings', label: 'Settings', module: 'ui', menu: false, onboarding: true,
+  path: '/account/settings', label: english['phone.settings'], module: 'ui', menu: false, onboarding: true,
   Page: lazyPage(() => import('../../modules/ui/SettingsPage.jsx')),
 };
 

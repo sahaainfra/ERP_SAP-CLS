@@ -501,4 +501,5 @@ The image-only commit `db51897c401722d78f6bd6a3fb152006466f56f9` in [PR #167](ht
 
 - The PR is ready for review. An independent reviewer must check the 522 references and record approval on GitHub before merge. Follow §3 of `docs/erp/E2E_EVIDENCE.md`.
 - CI shard 4 originally failed. Locally the P629 vendor invoice test expected the Indian business date but SQLite inserted a real UTC creation time. The fixture now sets that timestamp explicitly and retains the original export, date, age and permission assertions. All three cases passed in each of five runs including both fixed CI dates and the India–UTC date boundary.
+- All four unit shards passed on `463eccee4`. To address the static checks, the next change refreshes the generated page audit and reuses existing Settings and date labels. It keeps 30 required abbreviations in Latin script across Hindi and Telugu. The three local checks and 49 focused tests passed.
 - Check the current CI results and the repository's Dependency graph setting. The initial dependency review reported that the service was unavailable. No dependencies changed.
