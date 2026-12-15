@@ -40,11 +40,11 @@ function DeptNode({ node, canMove, closed, toggle, drag, setDrag, onDrop, onMove
         onDragOver={(e) => { if (drag && !blocked) e.preventDefault(); }}
         onDrop={(e) => { e.preventDefault(); if (drag && !blocked) onDrop(drag, node); }}
       >
-        {kids.length > 0 ? <button type="button" className="btn btn-small" onClick={() => toggle(node.id)} aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${node.name}`}><Truncate text={isOpen ? '−' : '+'} /></button> : <span className="chart-leaf" />}
+        {kids.length > 0 ? <button type="button" className="btn btn-small" onClick={() => toggle(node.id)} aria-label={t(isOpen ? 'orgChart.collapseNode' : 'orgChart.expandNode', { name: node.name })}><Truncate text={isOpen ? '−' : '+'} /></button> : <span className="chart-leaf" />}
         <strong>{node.code}</strong> <span>{node.name}</span>
         <span className="muted small">{node.kind === 'DIVISION' ? t('orgChart.division') : t('orgChart.department')}{node.headName ? t('detail.head', { name: node.headName }) : ''}</span>
         {node.status !== 'ACTIVE' && <StatusChip status={node.status} />}
-        {canMove && <button type="button" className="btn btn-small" onClick={() => onMove(node)} aria-label={`Move ${node.code}`}><Truncate text={t('orgChart.move')} /></button>}
+        {canMove && <button type="button" className="btn btn-small" onClick={() => onMove(node)} aria-label={t('orgChart.moveNode', { code: node.code })}><Truncate text={t('orgChart.move')} /></button>}
       </div>
       {kids.length > 0 && isOpen && (
         <ul role="group">{kids.map((k) => <DeptNode key={k.id} node={k} canMove={canMove} closed={closed} toggle={toggle} drag={drag} setDrag={setDrag} onDrop={onDrop} onMove={onMove} searching={searching} />)}</ul>
@@ -53,16 +53,19 @@ function DeptNode({ node, canMove, closed, toggle, drag, setDrag, onDrop, onMove
   );
 }
 
-const Plain = ({ nodes, label }) => (
-  <ul className="chart-plain" aria-label={label}>
-    {nodes.map((n) => (
-      <li key={n.id}><strong>{n.code}</strong> {n.name} {n.status && n.status !== 'ACTIVE' && <StatusChip status={n.status} />}
-        {(n.children?.length ?? 0) > 0 && <Plain nodes={n.children} label={`${n.name} children`} />}
-        {(n.sites?.length ?? 0) > 0 && <Plain nodes={n.sites} label={`${n.name} sites`} />}
-      </li>
-    ))}
-  </ul>
-);
+function Plain({ nodes, label }) {
+  const t = useT('iam');
+  return (
+    <ul className="chart-plain" aria-label={label}>
+      {nodes.map((n) => (
+        <li key={n.id}><strong>{n.code}</strong> {n.name} {n.status && n.status !== 'ACTIVE' && <StatusChip status={n.status} />}
+          {(n.children?.length ?? 0) > 0 && <Plain nodes={n.children} label={t('orgChart.childNodes', { name: n.name })} />}
+          {(n.sites?.length ?? 0) > 0 && <Plain nodes={n.sites} label={t('orgChart.nodeSites', { name: n.name })} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function OrgChartPage({ session }) {
   const tt = useT('iam');

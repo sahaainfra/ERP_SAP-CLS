@@ -111,7 +111,7 @@ export default function SessionsPage() {
               <td data-label={t('elevation.actions')}>
                 <div className="actions">
                   <button type="button" className="btn btn-small" disabled={busy || !d.trustedUntil || !canSetPin} title={profile.data?.mfaRequired ? t('sessions.pinNeedsPassword') : !d.trustedUntil ? t('sessions.tickRememberThisDevice') : undefined} onClick={() => { setPinFor(d); setError(null); setActionError(null); setNotice(''); pinDialog.current?.showModal(); }}><Truncate text={d.hasPin ? t('sessions.changePin') : t('sessions.setPin')} /></button>
-                  <button type="button" className="btn btn-small" disabled={busy} aria-label={`Forget ${d.name}`} onClick={() => act(() => forget.mutateAsync(d.id), t('feedback.forgot'))}><Truncate text={t('sessions.forget')} /></button>
+                  <button type="button" className="btn btn-small" disabled={busy} aria-label={t('sessions.forgetDeviceName', { name: d.name })} onClick={() => act(() => forget.mutateAsync(d.id), t('feedback.forgot'))}><Truncate text={t('sessions.forget')} /></button>
                 </div>
               </td>
             </tr>

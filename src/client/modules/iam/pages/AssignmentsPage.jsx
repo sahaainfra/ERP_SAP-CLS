@@ -101,7 +101,7 @@ export default function AssignmentsPage({ session }) {
                     <td data-label={t('loginHistory.from')}>{a.effectiveFrom ? formatDate(a.effectiveFrom) : t('assignments.approval')}</td>
                     <td data-label={t('loginHistory.to')}>{a.effectiveTo ? formatDate(a.effectiveTo) : t('assignments.noEnd')}</td>
                     <td data-label={t('elevation.status')}><span className={`chip ${a.status === 'ENDED' ? 'chip-never' : a.inForce ? 'chip-pass' : 'chip-not_applicable'}`}>{a.status === 'ENDED' ? t('assignments.ended') : a.inForce ? t('assignments.inForce') : t('assignments.notInForceYet')}</span></td>
-                    <td data-label={t('elevation.actions')}>{manage && a.status === 'ACTIVE' && <button type="button" className="btn btn-small" aria-label={`End the assignment of ${a.roleCode} to ${a.username}`} onClick={() => { setEndTarget(a); setError(null); endDialog.current?.showModal(); }}><Truncate text={t('assignments.end')} /></button>}</td>
+                    <td data-label={t('elevation.actions')}>{manage && a.status === 'ACTIVE' && <button type="button" className="btn btn-small" aria-label={t('assignments.endForUser', { role: a.roleCode, user: a.username })} onClick={() => { setEndTarget(a); setError(null); endDialog.current?.showModal(); }}><Truncate text={t('assignments.end')} /></button>}</td>
                   </tr>
                 ))}
               </tbody>

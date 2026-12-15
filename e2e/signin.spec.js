@@ -1,3 +1,5 @@
+import { DatabaseSync } from 'node:sqlite';
+import { PASSWORD as PW } from './iam-fixture-password.js';
 import { test, expect } from '@playwright/test';
 import { counterAt, totpAt } from '../src/server/platform/identity/totp.js';
 import { menu, signOut } from './shell-helpers.js';
@@ -7,7 +9,6 @@ import { menu, signOut } from './shell-helpers.js';
 test.use({ baseURL: 'http://localhost:3101' });
 test.describe.configure({ mode: 'serial' });
 
-const PW = 'Excavator-Test-9-Pw';
 const state = { d: {}, m: {} };
 const suf = (info) => (info.project.name === 'desktop' ? 'd' : 'm');
 const code = (secret) => totpAt(secret, counterAt(Date.now()));
@@ -46,6 +47,25 @@ async function enrolViaApi(request, username, device = 'api-device-0001') {
   return { token: done.data.accessToken, backupCodes: done.data.backupCodes };
 }
 
+// The serial login-history test unlocks this account several scenarios later.
+// Only extend an actual lock produced by the preceding sign-in attempts. The
+// default one-minute lock may otherwise expire on a loaded browser worker.
+function keepFixtureLocked(username) {
+  const db = new DatabaseSync('data/e2e-iam.sqlite', { timeout: 8000 });
+  try {
+    const until = new Date(Date.now() + 10 * 60_000).toISOString();
+    const user = db.prepare('SELECT id FROM iam_users WHERE username = ?').get(username);
+    const lock = db.prepare('SELECT locked_until FROM iam_login_throttle WHERE key = ?').get(username);
+    expect(Date.parse(lock.locked_until)).toBeGreaterThan(Date.now());
+    db.exec('BEGIN IMMEDIATE');
+    expect(db.prepare('UPDATE iam_credentials SET locked_until = ? WHERE user_id = ? AND locked_until = ?').run(until, user.id, lock.locked_until).changes).toBe(1);
+    expect(db.prepare('UPDATE iam_login_throttle SET locked_until = ? WHERE key = ? AND locked_until = ?').run(until, username, lock.locked_until).changes).toBe(1);
+    db.exec('COMMIT');
+  } finally {
+    db.close();
+  }
+}
+
 test('Sign-in: the same message for every failure, a question after repeated failures, a lock, and English or Hindi', async ({ page }, info) => {
   const s = suf(info);
   const errors = watch(page);
@@ -77,6 +97,7 @@ test('Sign-in: the same message for every failure, a question after repeated fai
   await expect.poll(() => failure(page)).toBe(known);
   await expect(page.getByTestId('signed-in-as')).toHaveCount(0);
 
+  keepFixtureLocked(`lock-${s}`);
   await page.getByRole('button', { name: 'हिन्दी' }).click();
   await expect(page.getByRole('heading', { name: 'साइन इन करें' })).toBeVisible();
   await page.getByRole('button', { name: 'English' }).click();

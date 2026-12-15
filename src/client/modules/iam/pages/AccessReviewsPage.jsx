@@ -24,7 +24,7 @@ const flatten = (nodes) => nodes.flatMap((n) => [n, ...flatten(n.children ?? [])
 function Progress({ c }) {
   const t = useT('iam');
   const done = c.total - c.pending;
-  return <><progress max={c.total || 1} value={done} aria-label={`${done} of ${c.total} decided`} /> <span>{t('accessReviews.of', { done: done ?? '', total: c.total ?? '' })}</span></>;
+  return <><progress max={c.total || 1} value={done} aria-label={t('accessReviews.decidedCount', { done, total: c.total })} /> <span>{t('accessReviews.of', { done: done ?? '', total: c.total ?? '' })}</span></>;
 }
 
 /** One campaign: who must still decide, the lines, and the reassign and close actions. */
@@ -73,7 +73,7 @@ function CampaignDetail({ id, session, onClose, notify }) {
           ]}>
             {(r) => (
               <tr key={r.id}><td data-label={t('accessReviews.reviewer')}>{r.reviewerName} ({r.reviewer})</td><td data-label={t('accessReviews.lines')}>{r.total}</td><td data-label={t('accessReviews.undecided')}>{r.pending}</td><td data-label={t('elevation.status')}><StatusChip status={r.status} /></td>
-                <td data-label={t('elevation.actions')}>{manage && c.status === 'OPEN' && <button type="button" className="btn btn-small" aria-label={`Reassign the lines of ${r.reviewer}`} onClick={() => { setTarget(r); setError(null); reassignDialog.current?.showModal(); }}><Truncate text={t('accessReviews.reassign')} /></button>}</td></tr>
+                <td data-label={t('elevation.actions')}>{manage && c.status === 'OPEN' && <button type="button" className="btn btn-small" aria-label={t('accessReviews.reassignLines', { name: r.reviewer })} onClick={() => { setTarget(r); setError(null); reassignDialog.current?.showModal(); }}><Truncate text={t('accessReviews.reassign')} /></button>}</td></tr>
             )}
           </PlainTable>
           {manage && c.status === 'OPEN' && (
@@ -118,7 +118,7 @@ function CampaignDetail({ id, session, onClose, notify }) {
           </FormDialog>
           <FormDialog
             dialogRef={cancelDialog}
-            title={`Cancel ${c.code}`}
+            title={t('accessReviews.cancelCode', { code: c.code })}
             submitLabel={t('labels.cancelTheCampaign')}
             error={error}
             busy={cancel.isPending}
@@ -206,7 +206,7 @@ export default function AccessReviewsPage({ session }) {
                       <td data-label={t('accessReviews.due')}>{formatDate(c.dueDate)}{c.overdue ? " " + t('accessReviews.overdue') : ''}</td>
                       <td data-label={t('accessReviews.progress')}><Progress c={c} /></td>
                       <td data-label={t('elevation.status')}><StatusChip status={c.status} /></td>
-                      <td data-label={t('elevation.actions')}><button type="button" className="btn btn-small" aria-label={`Open campaign ${c.code}`} data-campaign-id={c.id} aria-expanded={selected === c.id} onClick={() => openCampaign(c.id)}><Truncate text={t('accessReviews.open')} /></button></td>
+                      <td data-label={t('elevation.actions')}><button type="button" className="btn btn-small" aria-label={t('accessReviews.openCode', { code: c.code })} data-campaign-id={c.id} aria-expanded={selected === c.id} onClick={() => openCampaign(c.id)}><Truncate text={t('accessReviews.open')} /></button></td>
                     </tr>
                   ))}
                 </tbody>

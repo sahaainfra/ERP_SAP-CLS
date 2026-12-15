@@ -145,7 +145,7 @@ function ViolationsTab({ session, location }) {
                     <td data-label={t('sodViolations.severity')}><SeverityChip severity={v.severity} /></td>
                     <td data-label={t('sodViolations.whatHappened')}>{v.source === 'ASSIGNMENT' ? t('feedback.both', { value: (v.detail.a ?? []).join(', '), detail: (v.detail.b ?? []).join(', ') }) : t('detail.sequence', { action: t(v.outcome === 'BLOCKED' ? 'detail.tried' : 'detail.did'), doing: v.detail.doing, did: v.detail.did, type: v.documentType, id: v.documentId })}</td>
                     <td data-label={t('elevation.status')}><StatusChip status={v.status} /></td>
-                    <td data-label={t('elevation.actions')}>{v.status === 'OPEN' && <button type="button" className="btn btn-small" id={`open-violation-${v.id}`} aria-label={`Open violation ${v.id}`} onClick={() => update({ violation: v.id }, true)}><Truncate text={can(session, 'iam.sod.resolve') || (v.source === 'ASSIGNMENT' && can(session, 'iam.user.manage')) ? t('sodViolations.dealWithIt') : t('sodViolations.view')} /></button>}</td>
+                    <td data-label={t('elevation.actions')}>{v.status === 'OPEN' && <button type="button" className="btn btn-small" id={`open-violation-${v.id}`} aria-label={t('sodViolations.openId', { id: v.id })} onClick={() => update({ violation: v.id }, true)}><Truncate text={can(session, 'iam.sod.resolve') || (v.source === 'ASSIGNMENT' && can(session, 'iam.user.manage')) ? t('sodViolations.dealWithIt') : t('sodViolations.view')} /></button>}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,6 +1,19 @@
 // Localise static form, column and option metadata at render time. Keep the
 // underlying values, export headers, API codes and stored selections intact.
 const keys = {
+  "Close": "userImport.close",
+  "Site in-charge": "detail.siteInCharge",
+  "Put on hold": "detail.holdProject",
+  "Mark completed": "detail.markComplete",
+  "Resume": "detail.resumeProject",
+  "Changed": "detail.recordChanged",
+  "Activated": "detail.recordActivated",
+  "Activated after approval": "detail.activatedOnApproval",
+  "Status changed": "detail.changedStatus",
+  "Geofence changed after approval": "detail.approvedFence",
+  "Change scheduled": "detail.scheduledChange",
+  "Change took effect": "detail.appliedChange",
+  "Scheduled change cancelled": "detail.cancelledChange",
   "10 digits, or with a country code": "labels.10DigitsOrWithACountryCode",
   "A region groups branches. Each branch carries the state and the GST registration used on its invoices.": "labels.aRegionGroupsBranchesEachBranchCarries",
   "A request appears here with each approver's decision.": "meta.aRequestAppearsHereWithEachApprover",

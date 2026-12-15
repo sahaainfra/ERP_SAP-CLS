@@ -128,7 +128,9 @@ export default function AppShell({ path, go, route, session, onboarding, display
   const phoneSettings = settings && phone;
   const previous = useRef(null);
   useEffect(() => { if (!settings) previous.current = path; }, [settings, path]);
-  useLayoutEffect(() => { if (nav) document.title = settings ? t('phone.settings') + ' - ERP' : titleFor(nav, path, route?.label ? `${route.label} - ERP` : 'ERP'); }, [nav, path, route?.label, settings, t]);
+  // A late catalogue refresh must not replace the page's more specific title with the menu label.
+  const shellTitle = nav && (settings ? t('phone.settings') + ' - ERP' : titleFor(nav, path, route?.label ? `${route.label} - ERP` : 'ERP'));
+  useLayoutEffect(() => { if (shellTitle) document.title = shellTitle; }, [shellTitle, path]);
   useEffect(() => { setMenuOpen(false); }, [path, phone]);
 
   // keyboard: Ctrl/Cmd+K, ? for help, "g" then a letter to go to a page

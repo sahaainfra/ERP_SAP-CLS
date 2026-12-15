@@ -19,6 +19,18 @@ import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow, KpiTile } from '../../../platform/design/Kpi.jsx';
 import { useT, translate } from '../../../platform/i18n/index.js';
 
+function invitationText(t, invitation) {
+  const { status, channel, sentTo, expiresAt, sentAt, delivered } = invitation;
+  const key = { PENDING: 'labels.pending', ACCEPTED: 'detail.inviteAccepted', EXPIRED: 'detail.inviteExpired', REVOKED: 'detail.inviteRevoked', WITHDRAWN: 'meta.withdrawn' }[status];
+  return t('detail.invitationLine', {
+    status: (key ? t(key) : status).toLowerCase(),
+    channel,
+    recipient: sentTo,
+    time: status === 'PENDING' ? t('detail.expiresAt', { date: formatDateTime(expiresAt) }) : t('detail.sentAt', { date: formatDateTime(sentAt) }),
+    failure: delivered ? '' : t('feedback.failed'),
+  });
+}
+
 const TABS = [['details', 'Details'], ['assignments', 'Assignments'], ['sessions', 'Sessions'], ['history', 'Login history'], ['approvals', 'Approvals'], ['timeline', 'Timeline']];
 const REQUEST_STATUS = { SUBMITTED: 'Waiting', APPROVED: 'Approved', REJECTED: 'Rejected', RETURNED: 'Returned', CANCELLED: 'Withdrawn' };
 const REQUEST_CHIP = { SUBMITTED: 'chip-not_applicable', APPROVED: 'chip-pass', REJECTED: 'chip-fail', RETURNED: 'chip-fail', CANCELLED: 'chip-never' };
@@ -109,10 +121,10 @@ export default function UserPage({ id, session, onBack }) {
             {tab === 'details' && (
               <div className="card">
                 {dl(t, [
-                  ['Name', u.displayName], ['Username', u.username], ['Email', u.email], ['Mobile', u.mobile], ['Language', u.language === 'hi' ? 'Hindi' : 'English'], ['Type', iamLabel(t, typeLabel(u.userType))],
+                  ['Name', u.displayName], ['Username', u.username], ['Email', u.email], ['Mobile', u.mobile], ['Language', u.language === 'te' ? t('detail.telugu') : iamLabel(t, u.language === 'hi' ? 'Hindi' : 'English')], ['Type', iamLabel(t, typeLabel(u.userType))],
                   ['Employee code', u.employeeCode], ['Employee record', u.employeeId ? `#${u.employeeId}` : u.employeeCode ? t('feedback.employee') : ''], ['Department', u.departmentName], ['Home project', u.projectName],
                   ['Created', `${formatDateTime(u.createdAt)}${u.createdBy ? t('detail.by', { name: u.createdBy }) : ''}`], ['Last sign-in', u.lastLoginAt ? formatDateTime(u.lastLoginAt) : iamLabel(t, 'Never')],
-                  ['Password set', u.hasPassword ? t('user.yes') : t('feedback.notAccepted')], ['Invitation', u.invitation ? `${u.invitation.status.toLowerCase()} (${u.invitation.channel} to ${u.invitation.sentTo}), ${u.invitation.status === 'PENDING' ? `expires ${formatDateTime(u.invitation.expiresAt)}` : `sent ${formatDateTime(u.invitation.sentAt)}`}${u.invitation.delivered ? '' : t('feedback.failed')}` : ''],
+                  ['Password set', u.hasPassword ? t('user.yes') : t('feedback.notAccepted')], ['Invitation', u.invitation ? invitationText(t, u.invitation) : ''],
                 ])}
               </div>
             )}

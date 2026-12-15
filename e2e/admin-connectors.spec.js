@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { evidence } from './output.js';
 
-import { todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
+import { formatBusinessDate, formatDateTime, todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
 // Part 29.02 (AC-01, T-01, T-UI-01, T-UI-02): business connectors on a 1280 px desktop and a 360 px phone. The connectors with their health;
 // the accounts manager fetches a bank statement that reaches 23.06 and matches the payment; IT proposes a device-user mapping and the HR
 // manager approves it; the biometric pull stores a punch pulled twice only once; the sync runs list them.
@@ -114,6 +114,9 @@ test('Business connectors: health, a bank statement sync that matches, an approv
     // FR-03 BR-01 the biometric pull goes through attendance; the punch pulled twice is stored once
     await page.goto('/admin/connectors');
     const bio = page.locator('[data-testid="con-connector"][data-code^="bio.gate-"]');
+    // Midnight in India must already have passed, including before 05:30 IST.
+    const since = await bio.getByLabel('Since (date and time)').inputValue();
+    expect(formatDateTime(since)).toBe(`${formatBusinessDate(todayIST())} 00:00`);
     await bio.getByTestId('con-pull').click();
     await expect(bio.getByTestId('con-result')).toContainText('1 already stored');
     await page.getByRole('tab', { name: 'Sync runs' }).click();

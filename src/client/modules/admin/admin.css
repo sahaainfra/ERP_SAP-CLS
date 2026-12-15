@@ -23,10 +23,16 @@
   max-inline-size: 100%;
 }
 .admin-page :is(button, input:not([type="hidden"]), select, summary, a) { min-inline-size: var(--erp-target-min); }
-.admin-page :is(a, .check, label:has(> input[type="checkbox"]):not(.field)) {
+.admin-page :is(a:not(.kpi-link), .check, label:has(> input[type="checkbox"]):not(.field)) {
   display: inline-flex;
   align-items: center;
   gap: var(--erp-space-2);
+}
+/* Let a populated backup timestamp break between its date and time, even at larger text sizes. */
+:root .adm-bkp .kpi-tile[data-kind="time"] .kpi-value {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .admin-page .ff-actionbar { grid-column: 1 / -1; }
 .admin-page :is(.actions, .actions-row, .ff-actionbar) { flex-wrap: wrap; }
@@ -40,6 +46,8 @@
   .admin-page .table-scroll thead tr > :first-child { z-index: 1; background: var(--erp-color-bg-page); }
 }
 @media (width < 600px) {
+  :root .adm-bkp .kpi-tile[data-kind="time"] .kpi-value { font-size: var(--erp-font-size-title); }
+  :root .admin-page :is(input, select, textarea) { font-size: var(--erp-font-size-body-lg); }
   .admin-page :is(.form-grid, .hd-split) { grid-template-columns: minmax(0, 1fr); }
   .admin-page .ff-actionbar .actions { inline-size: 100%; }
   .admin-page .btn-primary { min-height: var(--erp-target-large); }

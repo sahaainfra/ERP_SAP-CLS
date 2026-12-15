@@ -121,7 +121,7 @@ export default function EffectivePage() {
                       <td data-label={tt('effective.permission')}><code>{p.key}</code>{p.sensitive ? ' *' : ''}<div className="muted small">{p.description}</div></td>
                       <td data-label={tt('loginHistory.result')}><span className={`chip ${p.allowed ? 'chip-pass' : 'chip-fail'}`}>{p.allowed ? tt('effective.allowed') : tt('effective.refused')}</span></td>
                       <td data-label={tt('effective.why')}><Truncate lines={2} text={p.reason} /></td>
-                      <td data-label={tt('labels.grantedBy')}>{p.sources.length === 0 ? <span className="muted">{tt('effective.noRole')}</span> : p.sources.map((s, i) => <div key={i}><span className={`chip ${s.effect === 'allow' ? 'chip-pass' : 'chip-fail'}`}>{s.effect}</span> {s.role} <span className="muted">({where(s, tt)})</span></div>)}</td>
+                      <td data-label={tt('labels.grantedBy')}>{p.sources.length === 0 ? <span className="muted">{tt('effective.noRole')}</span> : p.sources.map((s, i) => <div key={i}><span className={`chip ${s.effect === 'allow' ? 'chip-pass' : 'chip-fail'}`}>{s.effect === 'allow' || s.effect === 'deny' ? tt(`query.${s.effect}`).toLowerCase() : s.effect}</span> {s.role} <span className="muted">({where(s, tt)})</span></div>)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -172,8 +172,8 @@ export default function ElevationPage({ session }) {
                     <td data-label={t('elevation.status')}><StatusChip status={e.status} /></td>
                     <td data-label={t('elevation.time')}>{remaining(e, t)}</td>
                     <td data-label={t('elevation.actions')} className="actions">
-                      <button type="button" className="btn btn-small" id={`elevation-open-${e.id}`} aria-expanded={selected === e.id} aria-label={`Open request ${e.id}`} onClick={() => openRequest(e.id)}><Truncate text={t('elevation.open')} /></button>
-                      {e.mine && e.status === 'REQUESTED' && <button type="button" className="btn btn-small" disabled={cancel.isPending} aria-label={`Cancel request ${e.id}`} onClick={async () => { setNotice(''); try { await cancel.mutateAsync(e.id); setNotice(t('feedback.cancelled')); } catch (err) { setNotice(errorInfo(err).form); } }}><Truncate text={cancel.isPending && cancel.variables === e.id ? t('elevation.cancelling') : t('elevation.cancel')} /></button>}
+                      <button type="button" className="btn btn-small" id={`elevation-open-${e.id}`} aria-expanded={selected === e.id} aria-label={t('elevation.openRequestById', { id: e.id })} onClick={() => openRequest(e.id)}><Truncate text={t('elevation.open')} /></button>
+                      {e.mine && e.status === 'REQUESTED' && <button type="button" className="btn btn-small" disabled={cancel.isPending} aria-label={t('elevation.cancelRequestById', { id: e.id })} onClick={async () => { setNotice(''); try { await cancel.mutateAsync(e.id); setNotice(t('feedback.cancelled')); } catch (err) { setNotice(errorInfo(err).form); } }}><Truncate text={cancel.isPending && cancel.variables === e.id ? t('elevation.cancelling') : t('elevation.cancel')} /></button>}
                     </td>
                   </tr>
                 ))}
@@ -288,9 +288,9 @@ export function ElevationApprovalsPage({ session }) {
                       <td data-label={t('elevation.status')}><StatusChip status={e.status} /></td>
                       <td data-label={t('elevation.time')}>{remaining(e, t)}</td>
                       <td data-label={t('elevation.actions')} className="actions">
-                        <button type="button" className="btn btn-small" id={`approval-open-${e.id}`} aria-expanded={selected === e.id} aria-label={`Open elevation ${e.id}`} onClick={() => openElevation(e.id)}><Truncate text={t('elevation.open')} /></button>
-                        {mayDecide(e) && <><button type="button" className="btn btn-small btn-primary" disabled={writing} aria-label={`Approve elevation ${e.id}`} onClick={() => { setTarget(e); setMode('approve'); setError(null); dialog.current?.showModal(); }}><Truncate text={t('elevation.approve')} /></button><button type="button" className="btn btn-small" disabled={writing} aria-label={`Reject elevation ${e.id}`} onClick={() => { setTarget(e); setMode('reject'); setError(null); dialog.current?.showModal(); }}><Truncate text={t('elevation.reject')} /></button></>}
-                        {mayRevoke(e) && <button type="button" className="btn btn-small" disabled={writing} aria-label={`Revoke elevation ${e.id}`} onClick={() => { setTarget(e); setError(null); revokeDialog.current?.showModal(); }}><Truncate text={t('elevation.revoke')} /></button>}
+                        <button type="button" className="btn btn-small" id={`approval-open-${e.id}`} aria-expanded={selected === e.id} aria-label={t('elevation.openElevationById', { id: e.id })} onClick={() => openElevation(e.id)}><Truncate text={t('elevation.open')} /></button>
+                        {mayDecide(e) && <><button type="button" className="btn btn-small btn-primary" disabled={writing} aria-label={t('elevation.approveElevationById', { id: e.id })} onClick={() => { setTarget(e); setMode('approve'); setError(null); dialog.current?.showModal(); }}><Truncate text={t('elevation.approve')} /></button><button type="button" className="btn btn-small" disabled={writing} aria-label={t('elevation.rejectElevationById', { id: e.id })} onClick={() => { setTarget(e); setMode('reject'); setError(null); dialog.current?.showModal(); }}><Truncate text={t('elevation.reject')} /></button></>}
+                        {mayRevoke(e) && <button type="button" className="btn btn-small" disabled={writing} aria-label={t('elevation.revokeElevationById', { id: e.id })} onClick={() => { setTarget(e); setError(null); revokeDialog.current?.showModal(); }}><Truncate text={t('elevation.revoke')} /></button>}
                       </td>
                     </tr>
                   ))}

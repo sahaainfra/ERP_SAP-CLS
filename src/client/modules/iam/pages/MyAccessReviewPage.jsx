@@ -89,15 +89,15 @@ export function MyAccessReviewPage() {
               <tbody>
                 {rows.map((i) => (
                   <tr key={i.id} data-testid={`review-line-${i.id}`}>
-                    <td data-label={t('labels.select')}><input type="checkbox" aria-label={`Select ${i.roleCode} of ${i.user}`} checked={selected.includes(i.id)} onChange={() => toggle(i.id)} disabled={!editable(i) || decide.isPending} /></td>
+                    <td data-label={t('labels.select')}><input type="checkbox" aria-label={t('myAccessReview.selectRole', { role: i.roleCode, user: i.user })} checked={selected.includes(i.id)} onChange={() => toggle(i.id)} disabled={!editable(i) || decide.isPending} /></td>
                     <td data-label={t('elevation.person')}>{i.displayName} <span className="muted">({i.user})</span></td>
                     <td data-label={t('elevation.role')}><code>{i.roleCode}</code> {i.roleName}{i.privileged ? " " + t('accessReviews.privileged') : ''}</td>
                     <td data-label={t('accessReviews.heldFor')}>{i.scope}</td>
                     <td data-label={t('loginHistory.lastSignIn')}>{i.lastLoginAt ? formatDateTime(i.lastLoginAt) : t('accessReviews.never')}</td>
                     <td data-label={t('accessReviews.decision')}><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td>
                     <td data-label={t('elevation.actions')} className="actions">
-                      <button type="button" className="btn btn-small" aria-label={`Certify ${i.roleCode} of ${i.user}`} disabled={!editable(i) || decide.isPending} onClick={() => certify(i.id)}><Truncate text={t('accessReviews.certify')} /></button>
-                      <button type="button" className="btn btn-small" aria-label={`Revoke ${i.roleCode} of ${i.user}`} disabled={!editable(i) || decide.isPending} onClick={() => open('REVOKE', [i.id])}><Truncate text={t('accessReviews.revoke')} /></button>
+                      <button type="button" className="btn btn-small" aria-label={t('myAccessReview.certifyRole', { role: i.roleCode, user: i.user })} disabled={!editable(i) || decide.isPending} onClick={() => certify(i.id)}><Truncate text={t('accessReviews.certify')} /></button>
+                      <button type="button" className="btn btn-small" aria-label={t('myAccessReview.revokeRole', { role: i.roleCode, user: i.user })} disabled={!editable(i) || decide.isPending} onClick={() => open('REVOKE', [i.id])}><Truncate text={t('accessReviews.revoke')} /></button>
                     </td>
                   </tr>
                 ))}

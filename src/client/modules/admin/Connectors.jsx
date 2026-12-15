@@ -55,7 +55,7 @@ function RunResult({ run }) {
 function ConnectorCard({ c, data }) {
   const t = useT('con'); const tf = useT('fin');
   const { dateTime, number } = useFormat();
-  const [form, setForm] = useState({ bankAccountId: data.bankAccounts[0]?.id ?? '', from: monthStart(), to: today(), since: `${today()}T00:00:00Z`, ifsc: '', accountNo: '', name: '' });
+  const [form, setForm] = useState({ bankAccountId: data.bankAccounts[0]?.id ?? '', from: monthStart(), to: today(), since: new Date(`${today()}T00:00:00+05:30`).toISOString(), ifsc: '', accountNo: '', name: '' });
   const [result, setResult] = useState(null);
   const [tested, setTested] = useState(null);
   const [busyOn, setBusyOn] = useState(null); // which action of the card is running, so only its button says so

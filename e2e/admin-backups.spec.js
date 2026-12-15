@@ -12,7 +12,7 @@ async function checkAppearance(page) {
     const clipped = await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
       document.documentElement.style.fontSize = '125%';
-      return [...document.querySelectorAll('main h1, main h2, main button, main .kpi-label, main .kpi-value')]
+      return [...document.querySelectorAll('main h1, main h2, main button, main .kpi-label, main .kpi-value, main [data-kind="time"] .kpi-figure')]
         .filter((element) => element.getClientRects().length && element.scrollWidth > element.clientWidth + 1).map((element) => element.textContent.trim());
     }, theme);
     expect(clipped, `clipped labels at larger text size in the ${theme} theme`).toEqual([]);

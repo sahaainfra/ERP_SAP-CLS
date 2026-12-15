@@ -200,9 +200,9 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
                   {pts.map((p, i) => (
                     <tr key={i}>
                       <td  data-label="#">{i + 1}</td>
-                      <td data-label={tt('geofenceEditor.latitude')}><input type="number" step="any" aria-label={`Corner ${i + 1} latitude`} readOnly={readOnly} value={p[0]} onChange={(e) => setPoint(i, 0, e.target.value)} /></td>
-                      <td data-label={tt('geofenceEditor.longitude')}><input type="number" step="any" aria-label={`Corner ${i + 1} longitude`} readOnly={readOnly} value={p[1]} onChange={(e) => setPoint(i, 1, e.target.value)} /></td>
-                      <td>{!readOnly && <button type="button" className="btn btn-small" onClick={() => removePoint(i)} aria-label={`Remove corner ${i + 1}`}><Truncate text={tt('geofenceEditor.remove')} /></button>}</td>
+                      <td data-label={tt('geofenceEditor.latitude')}><input type="number" step="any" aria-label={tt('geofenceEditor.cornerLatitude', { n: i + 1 })} readOnly={readOnly} value={p[0]} onChange={(e) => setPoint(i, 0, e.target.value)} /></td>
+                      <td data-label={tt('geofenceEditor.longitude')}><input type="number" step="any" aria-label={tt('geofenceEditor.cornerLongitude', { n: i + 1 })} readOnly={readOnly} value={p[1]} onChange={(e) => setPoint(i, 1, e.target.value)} /></td>
+                      <td>{!readOnly && <button type="button" className="btn btn-small" onClick={() => removePoint(i)} aria-label={tt('geofenceEditor.removeCornerNumber', { n: i + 1 })}><Truncate text={tt('geofenceEditor.remove')} /></button>}</td>
                     </tr>
                   ))}
                 </tbody>

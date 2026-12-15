@@ -267,9 +267,9 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                     {showActions && <td data-label={t('elevation.actions')}>
                       {canManage && (
                         <div className="actions">
-                          {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.code}`}><Truncate text={t('orgList.edit')} /></button>}
-                          {r.status === 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'activate')} aria-label={`Activate ${r.code}`}><Truncate text={t('orgList.activate')} /></button>}
-                          {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={`Deactivate ${r.code}`}><Truncate text={t('orgList.deactivate')} /></button>}
+                          {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={t('orgList.editByCode', { code: r.code })}><Truncate text={t('orgList.edit')} /></button>}
+                          {r.status === 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'activate')} aria-label={t('orgList.activateCode', { code: r.code })}><Truncate text={t('orgList.activate')} /></button>}
+                          {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={t('orgList.deactivateCode', { code: r.code })}><Truncate text={t('orgList.deactivate')} /></button>}
                         </div>
                       )}
                     </td>}
@@ -308,8 +308,8 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
 
       <FormDialog
         dialogRef={stateDialog}
-        title={state?.kind === 'activate' ? `Activate ${noun} ${state?.row.code}` : `Deactivate ${noun} ${state?.row.code ?? ''}`}
-        submitLabel={state?.kind === 'activate' ? 'Activate' : 'Deactivate'}
+        title={t(state?.kind === 'activate' ? 'orgList.activateRecord' : 'orgList.deactivateRecord', { noun, code: state?.row.code ?? '' })}
+        submitLabel={t(state?.kind === 'activate' ? 'orgList.activate' : 'orgList.deactivate')}
         error={error?.raw?.some?.((d) => d.field === 'blockers') ? { ...error, form: error.form } : error}
         busy={deactivate.isPending || activate.isPending}
         onSubmit={async (f) => {
@@ -319,7 +319,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
             if (state.kind === 'activate') await activate.mutateAsync(body);
             else await deactivate.mutateAsync(body);
             stateDialog.current?.close();
-            setNotice(t('feedback.status', { value: noun, code: state.row.code, extra: state.kind === 'activate' ? 'active' : 'inactive' }));
+            setNotice(t('feedback.status', { value: noun, code: state.row.code, extra: t(state.kind === 'activate' ? 'user.active' : 'labels.inactive').toLowerCase() }));
           } catch (err) {
             setError({ ...errorInfo(err), raw: err.details ?? [] });
           }

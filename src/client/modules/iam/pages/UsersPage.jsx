@@ -321,7 +321,7 @@ function UserList({ session, onOpen, location, restored }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`user-row-${r.username}`}>
-                    <td data-label={t('labels.select')}><input type="checkbox" aria-label={`Select ${r.displayName}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} /></td>
+                    <td data-label={t('labels.select')}><input type="checkbox" aria-label={t('users.selectName', { name: r.displayName })} checked={selected.has(r.id)} onChange={() => toggle(r.id)} /></td>
                     {shown.map((c, i) => (
                       <td key={c.key} data-label={iamLabel(t, c.label)}>
                         {i === 0 ? <a id={'directory-user-' + r.id} href={detailHref(r.id)} onClick={e => {

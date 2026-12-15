@@ -1,49 +1,66 @@
-# Prompt 16 checkpoint · Users, access and administration
+# Prompt 16 · Users, access and administration
 
-Development paused by request on 15 December 2026 at 16:31 UTC. Resume from branch `checkpoint/ui-light-16-20261215-1631` in [sahaainfra/ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS). The base is `fc63c5029a9436b4f652ce004605132cfc11aae3` on main. This saves the uncommitted work from `ui-light-16`. The earlier Prompt 15 handoff is available with `git show fc63c5029:HANDOFF.md`, and its verification results are in `NOTES-ui.md`.
+**Status on 15 December 2026 UTC** — Implementation and functional verification are complete. Six official visual tests remain red. The stored desktop images show an older shell and there are no matching tablet images. No checked-in screenshots have changed. Prompt 17 is queued and has not started.
 
-## Goal and constraints
+## Source and recovery
 
-Complete Prompt 16 of 31 from `16-users-access-and-admin.md`. Apply `docs/ui/light-theme-spec.md` across 30 IAM and admin routes, excluding LoginPage. Use the shared components from Prompts 07–12, existing tokens and only 600, 1200 and 1600 px breakpoints. Keep English, Hindi and Telugu labels readable at 360 and 820 px, 44 px touch targets, phone card layouts and tap-to-read truncation. Keep the approved UI, routes, test IDs, accessible names, field names, data and behavior. Preserve permissions, APIs, workflows, validation, server, database, seeds and migrations. No new dependencies, flags, navigation entries or additional exposure of sensitive values.
+- Repository [sahaainfra/ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS). The fetched branch `checkpoint/ui-light-16-20261215-1631` matched `2445442003ea907a8b3354368ee9ff3d09b9370a` exactly. A second remote lookup confirmed the same SHA. The checkpoint remains unchanged.
+- Work continued on `resume/ui-light-16-verified` in `/workspace/ERP_SAP-CLS-p16`. The comparison base for the complete change is `fc63c5029a9436b4f652ce004605132cfc11aae3` on the original main line. The earlier checkout was left in place. No push or merge was made.
+- Use `git status -sb`, `git log -2` and `git merge-base --is-ancestor 2445442003ea907a8b3354368ee9ff3d09b9370a HEAD` before continuing. If the local branch is unavailable, fetch the checkpoint and restore the separate incremental Git bundle supplied with this handoff. A bundle needs the checkpoint commit in the receiving repository. To recover in another clone, run these commands after putting the supplied bundle in the current directory. The existing checkout can keep using the working branch.
 
-The original three-hour time box began around 15:29 UTC. About one hour of work was done before the pause. The requested eventual completion commit is `ui-light 16: iam and admin pages`. This is an unfinished checkpoint. Do not merge or resume development until requested.
+```bash
+git fetch origin refs/heads/checkpoint/ui-light-16-20261215-1631
+test "$(git rev-parse FETCH_HEAD)" = 2445442003ea907a8b3354368ee9ff3d09b9370a || exit 1
+git bundle verify ui-light-16.bundle
+git fetch ./ui-light-16.bundle refs/heads/resume/ui-light-16-verified
+git switch -c recovered/ui-light-16 FETCH_HEAD
+```
 
-## Work saved
+- The original Prompt 16 attachment and previous ignored evidence were unavailable. Scope was recovered from the checkpoint handoff, route inventory, project documentation and `docs/ui/light-theme-spec.md`. Evidence was recreated. Dependencies, temporary test databases and synthetic accounts were sufficient for all local checks. No production credentials or database were needed.
 
-- Updated all 30 route surfaces and their related forms, dialogs, detail views and tables. Added scoped IAM and admin CSS, shared headers and overflow actions, KPI tiles, feedback, field and phone action layouts, text truncation and links back to Settings on security screens.
-- Added IAM QueryState using the shared Skeleton and QueryError, SettingsLink, static label translation support, and admin ReportTable. Report tables mount on first open so closed disclosures do not contain an extra Sort summary.
-- Complete local tables use the shared controls. Effective permissions retains URL search, record and result scope, and exports the full filtered set across the 100-row display window. Server-paged Users, Roles and organisation lists keep the existing server sort. Keep bounded history, assignments, approvals, review queues, login activity and similar subsets in server order. Keep editable matrices, ordered geofence coordinates, bulk entry and limited previews in their original order.
-- Added Telugu IAM and registered it, expanded English and Hindi IAM, and filled Telugu admin locale gaps. Checked 1,562 IAM keys and placeholder parity. The new files and six changed E2E specs are included. The tests now reuse the generated account password, close the phone drawer, open the site action menu, and find users or permissions beyond the first page before asserting state.
-- Changes are confined to the two client modules, locale resources, tests and this handoff. No production credentials, local environment, SQLite files, dependencies, compiled output or browser data are included.
+## Goal and decisions
 
-## Verification at pause
+Prompt 16 of 31 covers nine administration and 21 IAM routes. LoginPage is excluded. Preserve the approved design, role checks, data, API contracts, workflows and validation. No server, schema, migration, seed or dependency changes were made. The verification reruns exceeded the original three-hour estimate.
 
-Runs overlapped several UI builds. Repeat on the saved revision before sign-off.
+- Reuse the shared header, overflow actions, KPIs, forms, phone action bars, loading and retry states and tap-to-read text. Keep 44 px touch targets, 16 px phone inputs and the shared 600, 1200 and 1600 px breakpoints. The detailed rules are in `NOTES-ui.md` under Prompt 16.
+- Only complete local tables use local ordering. Paged Users, Roles and organisation screens keep server sorting. Bounded reports and histories retain server order. Effective permissions exports the complete filtered set across the 100-row display window. Editable matrices, bulk data and geofence coordinates retain meaningful order.
+- The three languages have matching key and placeholder sets. Dynamic actions, history and field labels are localised without translating stored values. First and last tabs remain reachable, delayed list reloads restore rule focus and populated backup timestamps fit. A small shared shell change prevents a translation refresh from overwriting the active page title.
+- The initial connector pull time now represents the start of the Indian business day in UTC. It previously fell in the future before 05:30 IST. The sign-in test only extends a verified lock on disposable fixture data. Production lock duration and validation are unchanged.
 
-- Captured and inspected 90 `16-before` screenshots. A separate seeded review opened all 30 pages in English, Hindi and Telugu at 360 and 820 px. All 180 combinations passed after fixes to the organisation chart and tablet sort labels. The last translation and loading-state changes still need a fresh pass. The 360 px axe sweep covered 29 routes with no violations, page overflow or undersized measured targets. Onboarding was verified separately.
-- Full lint and type checking passed. The last role spec edit passed focused ESLint. Production builds passed. An earlier bundle check passed at 225.5 KB gzip for the first download. Repeat the stock build and budget after the last CSS change.
-- The 755-route mobile crawl reached 100% coverage with zero findings. The scoped page, layout, accessibility and manual-screen sweeps passed where applicable. Playwright covered the 46 mapped specs plus `p046-org-chart.spec.js`. After retries desktop had 134 passes, 9 skips and 3 visual failures. Tablet had 131 passes, 12 skips and 3 visual failures.
-- Mobile functional testing stopped during `responsive.spec.js` at case 113 of 137. The first 112 had 104 passes, one skip and seven failures. All seven passed in fresh runs. The separate mobile roles and sign-in retries also passed. Rerun the full mobile group or at least responsive, roles, shell, signin, sod and users. The original interrupted group used an older copy of several tests.
-- Six `a0-visual.spec.js` cases stop at `/admin/control` at 360 px in light, dark and high contrast. Desktop references show the earlier shell with the same permission gate. Tablet reference images are missing. The mobile project skips this spec because it sets its own widths. No baselines were changed. Follow the named review process in `docs/erp/E2E_EVIDENCE.md`. Remaining screens in that spec were not compared.
-- Full `npm test` used a disposable checkout without dist and an earlier copy of the client. On interruption its summary showed 1,243 passed, 2 failed, 8 skipped and 198 cancelled. This is a partial run. The volume case in `tests/bi-control-tower.test.js` failed under concurrent load and needs an isolated retry. The design-literals check flagged the two min-width media queries. They now use the same 600 px range syntax as the project. All 29 targeted design, i18n, table control, link and shell checks passed after that fix. The PostgreSQL, MinIO and ClamAV integration reruns are pending.
+## Verification and remaining failure
 
-## Jobs and local evidence
+- The final production build, bundle budget (225.6 KB gzip), lint, type check, 56 focused tests, route declarations, E2E isolation and secret scan passed. The full Node run used the input checkpoint in a separate clean checkout. It had 2,362 passes, seven failures, 17 skips and zero cancellations. All seven failures subsequently passed, including the original rollback test on port 3392 after removing its own stale test listener. The full suite was not repeated end to end after the edits. Separate service runs passed 15 PostgreSQL tests and 20 storage and antivirus tests.
+- Latest browser results including retries across 47 files are 403 passed, 29 skipped and six failed out of 438. Mobile passed all 138 applicable cases. Both the registry sweep at 360 px and the all-features 755-route crawl passed. The 29-route mobile axe run reported zero violations. The separate seeded checks cover all 180 combinations of language, route and 360 or 820 px width, including onboarding. The ignored coverage report includes all 30 new checks and 164 earlier ones.
+- Median ready times under emulated Fast 3G were 3.972 s on Support and 4.455 s on Help. The boot shell appeared around one second. The longest recorded main-thread task was 201 ms. See `NOTES-ui.md` for individual runs and limitations.
+- The six failures stop at `/admin/control` in `e2e/a0-visual.spec.js` on desktop and tablet. All nine current captures of that route are pixel-identical to the pre-Prompt 16 build across the three themes and three widths. Of 261 desktop comparisons with checked-in images, all differed. The 261 corresponding tablet references are absent. Fresh desktop and tablet captures agree within the 1% limit. A second read-only run on the final production build passed all 522 candidate comparisons in six theme tests. This measures reproducibility. No candidate constitutes approval.
 
-The full Node job and mobile Playwright group were stopped on request. The waiting follow-up script for the final layout review and service tests was stopped before it launched them. No verification job is scheduled to resume. Restart from a fresh worker and test database. Partial logs are useful for diagnosis only. In the original workspace, ignored `reports/ui16/` contains logs, QA utilities, route and spec lists, localized examples, layout data and comparison inputs. `reports/ui-shots/16-before/` contains the before set. Temporary copies under `/tmp/erp16-*` and generated reports are machine-local. They do not travel with Git. Do not commit test databases, test identities, traces or local environment files.
+## Next step
+
+Review the visual package under `docs/erp/E2E_EVIDENCE.md` §3. A second person must review the proposed references in a pull request. The offline list in `visual-review.md` enumerates all 522 candidates. With permission to publish, prepare the baseline proposal for the design and module owners, review each image, record their approval and rerun both official projects with snapshot updates disabled. Do not replace references to silence a failure. Do not merge or change the checkpoint.
+
+Only after Prompt 16 is verified, proceed with `17-company-set-up-messages-and-policies.md`. The attachment is outside Git. Start by reading carry-over notes and the 44 core, msg and pol rows and by capturing the 17-before images. No Prompt 17 implementation has begun.
+
+## Evidence and jobs
+
+- No Prompt 16 verification jobs remain active at handoff. The test databases and worktrees are disposable. A reset requires fresh processes. The thread goal requests continuation when supported. External review and any missing attachment still require input.
+- The local archive `/workspace/ui-light-16.zip` contains the review viewer, 90 standard pairs, 39 additional enabled or signed-in pairs, phone language captures, proposed visual references, pixel results, measurements, browser case histories, summary and coverage. Extract it and open `index.html`. Reports, screenshots, browser profiles, local configuration, databases and credentials are excluded from Git. The code bundle is `/workspace/ui-light-16.bundle`.
 
 ## Setup and run
 
-Use Node 24 (tested with 24.22.3) and npm (11.19.1 here). Fetch the checkpoint, compare its full SHA with the verified ID reported to the user and create a new working branch from that exact SHA. Read this handoff, `NOTES-ui.md` and the design spec before editing. Run `npm ci` on a fresh checkout. Use `npm run dev` for the API on 3000 and Vite on 5173, or `npm run build` followed by `npm start`. Local databases are created and migrated on startup. Use only disposable databases for verification. Check for missing required configuration before proceeding.
+Use Node 24 and npm 11 (tested on 24.22.3 and 11.19.1). From the working branch run `npm ci`. Run `npm run dev` for the API on 3000 and Vite on 5173, or `npm run build` then `npm start`. Local SQLite databases are initialised on start. Use disposable databases for tests. Playwright's test servers replace their own fixture databases. Run each browser project separately with ports 3100 and 3101 free. Keep deployment tests separate from a populated dist directory and avoid competing CPU-heavy checks. The cloud worker used 180 s start and general test timeouts, 40 s actions and 45 s expectations. Test-specific timeouts remained in force.
 
-Run from the repository root. Use the local Playwright configuration with system Chromium if available. Preserve any existing coverage ticks before regenerating the ignored report.
+Preserve the marked `reports/ui-coverage.md` before regenerating the inventory. The evidence archive also supplies `routes.txt` and `specs.txt`. The main commands are below.
 
 ```bash
 npm run lint
 npm run typecheck
 node --test --test-reporter=spec tests/bi-control-tower.test.js
-npm test
+ERP_TEST_TIME_FACTOR=3 npm test
 NODE_ENV=production npm run build
 npm run erp:bundle-budget
+npm run erp:route-check
+npm run erp:secret-scan
+node scripts/e2e_isolation_audit.mjs
 npm run ui:coverage
 export PW_EXE=/usr/bin/chromium
 awk -F' *[|] *' '$4=="16" {print $3}' reports/ui-coverage.md > /tmp/ui16.routes
@@ -51,20 +68,19 @@ awk -F' *[|] *' '$4=="16" {print $5}' reports/ui-coverage.md | tr ',' '\n' | sed
 wc -l /tmp/ui16.routes /tmp/ui16.specs
 export PAGES_ROUTES_FILE=/tmp/ui16.routes VISUAL_ROUTES_FILE=/tmp/ui16.routes
 export A11Y_ROUTES=/tmp/ui16.routes MAN_ROUTES=/tmp/ui16.routes UI_SHOTS_ROUTES=/tmp/ui16.routes
-npm run test:e2e -- --config=playwright.local.config.js --project=mobile e2e/{responsive,roles,shell,signin,sod,users}.spec.js
 for project in desktop tablet mobile; do
   npm run test:e2e -- --config=playwright.local.config.js --project="$project" --update-snapshots=none $(cat /tmp/ui16.specs) e2e/p046-org-chart.spec.js
 done
 UI_SHOTS_TAG=16-after npm run ui:shots -- --config=playwright.local.config.js
 ```
 
-## Next step and carry over
 
-1. On resumption, verify the branch and inspect any remaining logs. Start with the interrupted mobile group and isolated volume test. Rerun full Node before generating dist because deployment tests expect a clean tree. Use separate fresh test servers per browser project. Recheck the six unresolved visual cases with their reviewer.
-2. Review remaining dynamic notices, status fragments, table labels and permission text for English fallbacks and truncation, especially on populated records. Repeat all 180 combinations with appropriate identities including an onboarding account. Confirm the phone action bar clears the bottom navigation. Check untouched API values and identifiers.
-3. Capture all 90 after images. Compare with the before set. If the local evidence is gone, regenerate `16-before` separately from the base SHA. Default development headers can show permission gates, so also inspect seeded, signed-in screens.
-4. Reconfirm the two heaviest mobile pages by transferred JS, CSS and API bytes. The preliminary leaders were `/admin/projects` and `/admin/security/policy`. Measure three cold runs each at 360 × 740 using Fast 3G, 150 ms latency, 1.6 Mbps down and 750 kbps up. Record first paint, skeleton, ready heading and longest task. No final timings exist yet.
-5. Tick only verified rows in `reports/ui-coverage.md`. Add Prompt 16 results, timings, tables needing server sort and unresolved items under Carry over in `NOTES-ui.md`. These completion steps have not been performed.
+Separate checks with disposable PostgreSQL 17, MinIO and ClamAV 1.4 used the configured service test environments and the following suites.
+
+```bash
+node --test tests/db-async-*.test.js tests/pg-schema.test.js
+node --test tests/storage-contract.test.js tests/files-object-storage.test.js
+```
 
 ## Prompt 16 routes
 

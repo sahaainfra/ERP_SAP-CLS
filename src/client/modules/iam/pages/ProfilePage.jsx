@@ -84,8 +84,8 @@ function PictureField({ label, kind, userId, fileId, onChange, hint, busy }) {
   return (
     <div className="field" data-testid={`picture-${kind}`}>
       <span>{label}</span>
-      {fileId && url.isError ? <QueryState query={url} what={label} permission={t('query.aSignedInAccount')} /> : fileId && url.data ? <img src={url.data} alt={`Your ${kind}`} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : t('detail.emptyPicture', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })}</p>}
-      <input disabled={Boolean(state) || busy} ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={`Choose a ${kind}`} onChange={(e) => e.target.files?.[0] && attach(e.target.files[0])} />
+      {fileId && url.isError ? <QueryState query={url} what={label} permission={t('query.aSignedInAccount')} /> : fileId && url.data ? <img src={url.data} alt={t('profile.yourImage', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : t('detail.emptyPicture', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })}</p>}
+      <input disabled={Boolean(state) || busy} ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={t('profile.chooseImage', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })} onChange={(e) => e.target.files?.[0] && attach(e.target.files[0])} />
       {fileId && <button type="button" className="btn btn-small" disabled={Boolean(state) || busy} onClick={remove}><Truncate text={t('profile.removeThe', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })} /></button>}
       <span className="muted small">{hint}</span>
       {state && <span role="status">{state}</span>}

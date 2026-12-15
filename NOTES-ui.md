@@ -423,3 +423,74 @@ Each page was measured three times in fresh Chromium contexts at 360 × 740 with
 | `/admin/templates` | 0.960 s | 2.148 s | 3.054 s | 83 ms |
 
 The much longer pauses in the provisional results did not recur on this runner. These timings are from emulation. A physical device was not tested.
+
+## Prompt 16 · Users, access and administration
+
+Resumed from the verified checkpoint `2445442003ea907a8b3354368ee9ff3d09b9370a` on `resume/ui-light-16-verified`. The comparison base is `fc63c5029a9436b4f652ce004605132cfc11aae3`. Scope covers 21 IAM and nine administration routes. The login screen, access rules, API contracts, server, database, seeds, migrations, workflows and dependencies are unchanged.
+
+### Screen and interaction changes
+
+- The screens use the shared page header, overflow actions, KPI tiles, loading and error states, action bars and tap-to-read text. Security screens link back to Settings. Closed admin disclosures defer rendering their report table until first opened.
+- The three languages each provide 1,628 IAM keys and 183 administration keys with matching placeholders. The last pass covered dynamic form titles, permission state, record history, invitation details and accessible action names. It retains the English accessible text, record identifiers, original server text and export fields.
+- The Telugu backup status uses the short form “ధృవీకృతం”. The admin link rule leaves the shared KPI layout intact. At 360 px the verified status measured 94 px in a 146 px link on five observations.
+- Short tab groups keep their alignment. If the tabs are wider than the row, scrolling starts at the first tab. This keeps the Assignments tab reachable on user details. Returning from a reloaded segregation-of-duties rule waits for the list query before returning focus. The regression test holds the list request until Back closes the detail.
+- The serial sign-in test checks that a real lock exists before extending its expiration for the later unlock scenario on the disposable IAM database. The one-minute application default is unchanged.
+
+### Tables that need server sort
+
+- Users, Roles and organisation lists keep their existing server search, filter and sort options. Additional global orderings of those paged lists need server support. Only complete local datasets use the shared local sort and search.
+- Assignments, review queues, approval queues, login activity and bounded histories keep the supplied order. A sort of the loaded subset would give a misleading view of the full result. Editable permission matrices, geofence coordinates, bulk entry and previews retain their meaningful order.
+- Effective permissions keeps record and result scope and URL search. The screen shows up to 100 rows at a time. CSV export uses the complete filtered set.
+
+### Layout and visual evidence
+
+- Compared 90 pairs of full-page light-theme screenshots at 360, 820 and 1280 px. The standard development fixture shows disabled features on nine pages, redirects an already authorised visitor away from Welcome and cannot load three personal account screens. A second comparison covered those 13 routes at all three widths using enabled test features, an onboarding account and signed-in test sessions. Session counts, backup times and company identifiers vary by fixture.
+- The seeded review covered all 30 routes in English, Hindi and Telugu at 360 and 820 px. After targeted repeats there were no denied pages, uncaught page errors, horizontal page overflow, clipped measured labels or undersized measured controls. The onboarding account receives expected HTTP 403 responses for shell services unavailable before role assignment.
+- All 18 visible action-bar measurements cleared the phone navigation when scrolled into view. On Authentication Policy the form starts below the visible content in the English and Hindi development layout. The bar passes behind the navigation while entering the viewport. Once pinned, its bottom was at 590 px against a navigation top of 664 px. Twelve edit, move and clone dialog checks and 72 first/last tab checks passed.
+- The 360 px automated accessibility sweep covered 29 routes. It found zero axe violations, page overflows or undersized targets in the measured set. The first pass found input text below 16 px on 15 routes. Applying the shared body-lg token on phones brought this count to zero. The 14-case mobile retry also passed sign-in, unlock, user lifecycle, sessions and page layout. Onboarding is covered by separate account and layout checks.
+- Backups with real timestamps exposed intermittent overflow at 360 px. A populated time value can wrap between the date and time. All 15 follow-up measurements over the three languages had zero page overflow. The backup workflow checks the time container at 125% text size in dark and high contrast modes.
+- The connector form filled its initial sync time with the Indian date at UTC midnight. Between 00:00 and 05:30 IST that was in the future. It now serialises Indian midnight as a UTC instant. The server, validation and manual entry remain unchanged. The test checks the displayed instant and a real pull of duplicate synthetic punches. All six backup and connector runs passed across phone, tablet and desktop.
+- A late translation refresh let the shell replace the full Segregation of Duties Rules title with the shorter menu label. The shell now applies its default title when the title text or path changes. The existing title assertion and rule approval flow passed on all three projects.
+
+### Fast 3G
+
+An English 360 × 740 ranking of all 30 routes by transferred scripts, stylesheets and API responses put Support and Help first. Localised data, permissions and waiting for deferred requests affect that ranking. Three cold runs of each page used fresh Chromium contexts, disabled cache, blocked service workers and 150 ms latency at 1.6 Mbps down and 750 kbps up. Values below are milliseconds from navigation, apart from the byte counts. First paint and first contentful paint coincided. Ready means an h1 had appeared and the main area had no skeleton or busy marker. The last column is the longest main-thread task observed.
+
+| Route | Run | Bytes | Boot shell | Paint | Loading placeholder | Heading | Ready | Longest task |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| /admin/support | 1 | 876027 | 1018 | 1044 | 2803 | 3723 | 3924 | 105 |
+| /admin/support | 2 | 876028 | 1010 | 1028 | 2901 | 3865 | 4052 | 115 |
+| /admin/support | 3 | 876027 | 1036 | 1056 | 2884 | 3784 | 3972 | 91 |
+| /admin/support | Median | 876027 | 1018 | 1044 | 2884 | 3784 | 3972 | 105 |
+| /help | 1 | 866150 | 1005 | 1032 | 2874 | 4455 | 4455 | 201 |
+| /help | 2 | 866152 | 963 | 976 | 2711 | 4308 | 4308 | 89 |
+| /help | 3 | 866150 | 963 | 992 | 2845 | 4621 | 4621 | 112 |
+| /help | Median | 866150 | 963 | 992 | 2845 | 4455 | 4455 | 112 |
+
+All six loads finished with no HTTP failures or uncaught page errors. The boot shell appeared at about one second, with a distinct loading placeholder around 2.8 seconds. The browser recorded tasks longer than 50 ms. These measurements do not establish instantaneous loading or uninterrupted interaction on a physical phone.
+
+### Verification
+
+- The final production build passed with a 225.6 KB gzip initial download and 1,171 scripts. Lint, type checking, 56 focused tests including connector APIs and shell behaviour, the declared-route check (5,333), the credential scan and the isolation audit (504 specs) passed.
+- The first full Node run on the input checkpoint in a clean checkout without dist took 13,847 seconds. It reported 2,362 passes, seven failures, 17 skips and zero cancellations. Running six affected files serially passed 25 of 27 cases. The helpdesk, document extraction, BI, list performance and first deployment failures cleared. The zero-downtime drill passed on a subsequent run without a concurrent build. PostgreSQL 17 passed 15 tests. MinIO and ClamAV passed 20 in a separate service run. Those groups include cases skipped in the default run.
+- The second all-features crawl reported 755 routes, 100% coverage and zero findings. It cleared the first run's blank commissioning page. Browser results combine the initial project runs and focused repeats. The temporary worker configuration allowed longer startup, action and expectation times. It retained test-specific limits, assertions and the one-percent visual tolerance.
+- After the multilingual and measured layout checks, all 30 Prompt 16 rows were ticked in the ignored coverage report. The 164 previous ticks were retained. These ticks record page checks, with visual approval tracked separately.
+- The restore-point test kept seeing build rp-A when rp-B was expected. Port 3392 was still served by a detached process from the interrupted smoke check in the disposable checkout. A copy changing only the port to 3692 passed. After verifying the old listener's PID and deleted release directory, the test server was stopped and the original test passed on 3392 in 31 seconds. All seven initial failures were reproduced or investigated and passed on retry. There was no single all-green full-suite run.
+- The registry-wide responsive phone test timed out twice while background requests were still pending. An isolated run completed in 26 minutes with the original 45-minute limit and no assertion changes. Latest results across the 46 mapped files and the additional organisation chart spec follow.
+
+| Project | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Desktop | 134 | 9 | 3 |
+| Tablet | 131 | 12 | 3 |
+| Mobile | 138 | 8 | 0 |
+| Total | 403 | 29 | 6 |
+
+### Carry over
+
+All six failures are in `e2e/a0-visual.spec.js`. They stop at the /admin/control access screen at 360 px. Desktop references differ by 27,808 pixels in light, 16,332 in dark and 11,628 in high contrast. The original references contain the older shell. Tablet references are missing. The mobile project skips this spec because the spec sets its own widths. The stored snapshots have not been replaced.
+
+The separate review set covers all 29 non-onboarding routes, each at 360, 768 and 1280 px in three themes for both projects. The Playwright comparator found 261 changed desktop references and 261 missing tablet references. The two independent sets of captures were within 1% for every pair. The largest difference was 0.208% at /admin/legacy-access. This does not grant baseline approval.
+
+A separate production build at `fc63c5029a9436b4f652ce004605132cfc11aae3` produced pixel-identical /admin/control images in every theme and at every visual-suite width (nine of nine). This establishes that the first failure predates this change. It does not establish that all later differences are intentional.
+
+With the final production build, a separate read-only regression against the 522 proposed screenshots passed all three theme tests per project. It used the existing visual spec and one-percent threshold, pointed the snapshot path at the candidate directory and disabled updates. Desktop took 10.7 minutes and tablet 10.8 minutes. The six official failures above remain open. Follow section 3 of `docs/erp/E2E_EVIDENCE.md` for a reviewed proposal and approval before replacing any repository references. Prompt 17 remains queued.

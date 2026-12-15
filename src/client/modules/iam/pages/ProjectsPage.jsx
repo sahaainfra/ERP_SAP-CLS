@@ -71,7 +71,7 @@ function Tabs({ kind, tab, setTab }) {
     event.currentTarget.querySelectorAll('[role="tab"]')[next].focus();
   }
   return (
-    <div onKeyDown={move} role="tablist" aria-label={`${kind} sections`} className="actions">
+    <div onKeyDown={move} role="tablist" aria-label={t('projects.objectSections', { kind: iamLabel(t, kind) })} className="actions">
       {sections.map(([id, label]) => (
         <button key={id} type="button" role="tab" id={`otab-${id}`} aria-controls="project-object-panel" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}><Truncate text={iamLabel(t, label)} /></button>
       ))}
@@ -80,12 +80,13 @@ function Tabs({ kind, tab, setTab }) {
 }
 
 function EditDialog({ dialogRef, entity, row, fields, onDone }) {
+  const t = useT('iam');
   const update = useOrgUpdate(entity);
   const [error, setError] = useState(null);
   return (
     <FormDialog
       dialogRef={dialogRef}
-      title={`Edit ${row?.code ?? ''}`}
+      title={t('orgList.editByCode', { code: row?.code ?? '' })}
       error={error}
       busy={update.isPending}
       onSubmit={async (f) => {
@@ -93,7 +94,7 @@ function EditDialog({ dialogRef, entity, row, fields, onDone }) {
         try {
           await update.mutateAsync({ id: row.id, version: row.version, ...readForm(f, fields, { creating: false }), reason: String(f.get('reason')) });
           dialogRef.current?.close();
-          onDone('Saved.');
+          onDone(t('projects.editSaved'));
         } catch (err) {
           setError(errorInfo(err));
         }
@@ -156,7 +157,7 @@ function ProjectObject({ id, session, back, openSite }) {
           <ReasonDialog dialogRef={activation} title={t('feedback.activate', { code: p.code })} submitLabel={t('labels.sendRequest')} onDone={() => setNotice(t('feedback.activation'))} onRun={(reason) => request.mutateAsync({ id: p.id, reason })}>
             <p className="muted">{t('projects.theProjectDirectorApproves')}</p>
           </ReasonDialog>
-          <ReasonDialog dialogRef={statusDialog} title={`${move?.label ?? ''} ${p.code}`} submitLabel={move?.label} onDone={() => setNotice(t('feedback.project', { value: labelOf([], move?.to).toLowerCase() }))} onRun={(reason) => status.mutateAsync({ id: p.id, status: move.to, reason, version: p.version })}>
+          <ReasonDialog dialogRef={statusDialog} title={`${iamLabel(t, move?.label) ?? ''} ${p.code}`} submitLabel={iamLabel(t, move?.label)} onDone={() => setNotice(t('feedback.project', { value: iamLabel(t, labelOf([], move?.to)).toLowerCase() }))} onRun={(reason) => status.mutateAsync({ id: p.id, status: move.to, reason, version: p.version })}>
             <p className="muted">{t('projects.completingOrClosingA')}</p>
           </ReasonDialog>
         </>

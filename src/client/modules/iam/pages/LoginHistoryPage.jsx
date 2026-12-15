@@ -117,7 +117,7 @@ function Sessions({ canManage, location }) {
                   <tr key={s.id} data-testid={`admin-session-${s.user}`}>
                     <td data-label={t('loginHistory.user')}>{s.user}</td><td data-label={t('loginHistory.device')}>{s.device ?? '-'}</td><td data-label={t('loginHistory.address')}>{s.ip ?? '-'}</td>
                     <td data-label={t('loginHistory.signedIn')}>{formatDateTime(s.createdAt)}</td><td data-label={t('loginHistory.lastActive')}>{formatDateTime(s.lastSeenAt)}</td>
-                    <td data-label={t('labels.force')}><button type="button" className="btn btn-small" disabled={!canManage} aria-label={`Force sign-out of ${s.user} on ${s.device ?? 'a device'}`} onClick={() => { setTarget(s); setError(null); dialog.current?.showModal(); }}><Truncate text={t('loginHistory.forceSignOut')} /></button></td>
+                    <td data-label={t('labels.force')}><button type="button" className="btn btn-small" disabled={!canManage} aria-label={t('loginHistory.forceDeviceSignOut', { user: s.user, device: s.device ?? t('loginHistory.aDevice') })} onClick={() => { setTarget(s); setError(null); dialog.current?.showModal(); }}><Truncate text={t('loginHistory.forceSignOut')} /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -184,8 +184,8 @@ function Users({ canManage, location }) {
                     <td data-label={t('loginHistory.lastSignIn')}>{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : t('loginHistory.never')}</td>
                     <td data-label={t('elevation.actions')}>
                       <div className="actions">
-                        <button type="button" className="btn btn-small" disabled={!canManage || !u.locked} onClick={() => { setTarget({ ...u, kind: 'unlock' }); setError(null); dialog.current?.showModal(); }} aria-label={`Unlock ${u.username}`}><Truncate text={t('loginHistory.unlock')} /></button>
-                        <button type="button" className="btn btn-small" disabled={!canManage || u.liveSessions === 0} onClick={() => { setTarget({ ...u, kind: 'signout' }); setError(null); dialog.current?.showModal(); }} aria-label={`Sign out ${u.username} everywhere`}><Truncate text={t('loginHistory.signOutEverywhere')} /></button>
+                        <button type="button" className="btn btn-small" disabled={!canManage || !u.locked} onClick={() => { setTarget({ ...u, kind: 'unlock' }); setError(null); dialog.current?.showModal(); }} aria-label={t('loginHistory.unlockUser', { name: u.username })}><Truncate text={t('loginHistory.unlock')} /></button>
+                        <button type="button" className="btn btn-small" disabled={!canManage || u.liveSessions === 0} onClick={() => { setTarget({ ...u, kind: 'signout' }); setError(null); dialog.current?.showModal(); }} aria-label={t('loginHistory.signOutUserEverywhere', { name: u.username })}><Truncate text={t('loginHistory.signOutEverywhere')} /></button>
                       </div>
                     </td>
                   </tr>

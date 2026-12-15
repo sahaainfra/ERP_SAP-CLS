@@ -21,6 +21,8 @@
 .iam-page :is(.btn, .chip, [role="tab"], a, .th-sort) svg { flex: none; }
 .iam-page :is(.btn, a, .chip, [role="tab"]) > .t-clamp-1 { min-width: 0; line-height: 1.6; }
 .iam-page :is(.iam-role-list, .actions, .ff-actionbar) { flex-wrap: wrap; }
+/* Align short groups as before. Overflowing tabs must be reachable from the start. */
+.iam-page .actions[role="tablist"] { justify-content: safe flex-end; }
 .iam-page .ff-actionbar { grid-column: 1 / -1; }
 .iam-page .toolbar:not(.toolbar .toolbar, [role="tablist"]) {
   background: var(--erp-color-bg-surface);
@@ -60,6 +62,7 @@
   .iam-page .table-wrap thead tr > :first-child { z-index: 1; background: var(--erp-color-bg-page); }
 }
 @media (width < 600px) {
+  :root .iam-page :is(input, select, textarea) { font-size: var(--erp-font-size-body-lg); }
   .iam-security :is(.card, .state, .table-wrap) { margin-block: var(--erp-space-5); }
   .iam-security .card { padding: var(--erp-space-5); }
   .iam-page :is(.form-grid, .ff-actionbar .actions) { grid-template-columns: minmax(0, 1fr); inline-size: 100%; }

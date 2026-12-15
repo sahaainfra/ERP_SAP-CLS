@@ -1,3 +1,4 @@
+import { iamLabel } from '../labels.js';
 import QueryState from './QueryState.jsx';
 import Truncate from '../../../platform/design/Truncate.jsx';
 import PlainTable from '../../../platform/list/TableTools.jsx';
@@ -24,7 +25,7 @@ export function RequestsPanel({ entity, id }) {
       {q.data && rows.length === 0 && <EmptyState title={t('objectPanels.noApprovalRequests')} message={t('objectPanels.requestsToActivateThis')} />}
       {rows.map((r) => (
         <article key={r.id} className="card" data-testid={`request-${r.id}`}>
-          <h3>{r.title} <span className={`chip ${REQUEST_CHIP[r.status]}`}>{REQUEST_STATUS[r.status] ?? r.status}</span></h3>
+          <h3>{r.title} <span className={`chip ${REQUEST_CHIP[r.status]}`}>{iamLabel(t, REQUEST_STATUS[r.status]) ?? r.status}</span></h3>
           <p className="muted">{t('objectPanels.raisedByOnReason', { requestedBy: r.requestedBy ?? '', requestedAt: formatDateTime(r.requestedAt), reason: r.reason ?? '' })}</p>
           <ol className="steps">
             {r.chain.map((role, i) => {
@@ -60,7 +61,7 @@ export function HistoryPanel({ entity, id, canManage }) {
             <>
               <h3><Truncate lines={2} text={t('objectPanels.assignments')} /></h3>
               <PlainTable title={t('objectPanels.effectiveDatedAssignments')} rows={h.assignments} actions={t('orgList.actions')} columns={[
-                { key: 'role', label: t('objectPanels.role'), value: row => ROLE[row.role] },
+                { key: 'role', label: t('objectPanels.role'), value: row => iamLabel(t, ROLE[row.role]) },
                 { key: 'user', label: t('objectPanels.person'), value: row => row.userName ?? row.user ?? t('objectPanels.vacant') },
                 { key: 'effectiveFrom', label: t('objectPanels.from'), type: 'date' },
                 { key: 'effectiveTo', label: t('objectPanels.to'), type: 'date' },
@@ -68,7 +69,7 @@ export function HistoryPanel({ entity, id, canManage }) {
               ]}>
                 {(a) => (
                   <tr key={a.id} data-testid={`assignment-${a.id}`}>
-                    <td data-label={t('elevation.role')}>{ROLE[a.role]}</td>
+                    <td data-label={t('elevation.role')}>{iamLabel(t, ROLE[a.role])}</td>
                     <td data-label={t('elevation.person')}>{a.userName ?? a.user ?? t('objectPanels.vacant')}</td>
                     <td data-label={t('loginHistory.from')}>{formatDate(a.effectiveFrom)}{a.pending && <> <span className="chip chip-not_applicable"><Truncate text={t('objectPanels.scheduled')} /></span></>}</td>
                     <td data-label={t('loginHistory.to')}>{a.effectiveTo ? formatDate(a.effectiveTo) : a.pending ? '' : t('objectPanels.current')}</td>
@@ -88,7 +89,7 @@ export function HistoryPanel({ entity, id, canManage }) {
                 <thead><tr><th>{t('objectPanels.whenIst')}</th><th>{t('objectPanels.what')}</th><th>{t('objectPanels.by')}</th><th>{t('objectPanels.reason')}</th></tr></thead>
                 <tbody>
                   {h.audit.map((a, i) => (
-                    <tr key={i}><td data-label={t('elevation.when')}>{formatDateTime(a.at)}</td><td data-label={t('sessions.what')}>{describe(a)}</td><td data-label={t('policy.by')}><Truncate text={a.actor} /></td><td data-label={t('elevation.reason')}>{a.reason ?? ''}</td></tr>
+                    <tr key={i}><td data-label={t('elevation.when')}>{formatDateTime(a.at)}</td><td data-label={t('sessions.what')}>{iamLabel(t, describe(a))}</td><td data-label={t('policy.by')}><Truncate text={a.actor} /></td><td data-label={t('elevation.reason')}>{a.reason ?? ''}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -109,7 +110,7 @@ export function AssignDialog({ dialogRef, entity, row, role, onDone }) {
   return (
     <FormDialog
       dialogRef={dialogRef}
-      title={`Change ${ROLE[role].toLowerCase()} of ${row?.code ?? ''}`}
+      title={t('objectPanels.changeHolder', { role: iamLabel(t, ROLE[role]).toLowerCase(), code: row?.code ?? '' })}
       error={error}
       busy={assign.isPending}
       onSubmit={async (f) => {
@@ -124,7 +125,7 @@ export function AssignDialog({ dialogRef, entity, row, role, onDone }) {
         }
       }}
     >
-      <Field label={ROLE[role]} name="userId" error={error}>
+      <Field label={iamLabel(t, ROLE[role])} name="userId" error={error}>
         <select name="userId" defaultValue="">
           <option value="">{t('objectPanels.vacant')}</option>
           {(users.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.displayName} ({u.username})</option>)}

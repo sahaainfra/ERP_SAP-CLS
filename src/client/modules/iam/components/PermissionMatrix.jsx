@@ -62,7 +62,7 @@ export default function PermissionMatrix({ registry, grants, editable = false, o
       {byModule.map(([mod, m]) => {
         const actions = [...m.actions].sort();
         return (
-          <section key={mod} aria-label={`Permissions of ${mod}`} className="card">
+          <section key={mod} aria-label={t('permissionMatrix.modulePermissions', { name: mod })} className="card">
             <h3>{mod}{editable && <> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'allow')}><Truncate text={t('permissionMatrix.allowAll')} /></button> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'none')}><Truncate text={t('permissionMatrix.clearAll')} /></button></>}</h3>
             <div className="table-wrap">
               <table>
@@ -80,7 +80,7 @@ export default function PermissionMatrix({ registry, grants, editable = false, o
                         return (
                           <td key={a} data-label={a.replace(/_/g, ' ')}>
                             {editable ? (
-                              <button type="button" className={`btn btn-small${state === 'allow' ? ' btn-primary' : ''}`} aria-label={`${p.key}: ${LABEL[state] === '-' ? 'not granted' : LABEL[state]}. Click to change`} aria-pressed={state !== 'none'} data-testid={`cell-${p.key}`} onClick={() => set(p.key)} title={p.description}><Truncate text={text} /></button>
+                              <button type="button" className={`btn btn-small${state === 'allow' ? ' btn-primary' : ''}`} aria-label={t('permissionMatrix.changeCell', { key: p.key, value: state === 'none' ? t('permissionMatrix.notGranted') : LABEL[state] })} aria-pressed={state !== 'none'} data-testid={`cell-${p.key}`} onClick={() => set(p.key)} title={p.description}><Truncate text={text} /></button>
                             ) : (
                               <span className={`chip ${state === 'allow' ? 'chip-pass' : state === 'deny' ? 'chip-fail' : 'chip-never'}`} title={p.description} data-testid={`cell-${p.key}`}>{text}</span>
                             )}

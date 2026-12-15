@@ -145,7 +145,7 @@ function RoleList({ session, location, trigger, onOpen, picked, setPicked, onlyD
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`role-row-${r.code}`}>
-                    <td data-label={t('roles.compare')}><input type="checkbox" aria-label={`Select ${r.code} to compare`} checked={picked.includes(r.id)} onChange={() => toggle(r.id)} /></td>
+                    <td data-label={t('roles.compare')}><input type="checkbox" aria-label={t('roles.selectToCompare', { code: r.code })} checked={picked.includes(r.id)} onChange={() => toggle(r.id)} /></td>
                     <td data-label={t('accessReviews.code')}><a id={'role-link-' + r.id} href={roleHref(r.id)} onClick={e => {
                       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                       e.preventDefault();
@@ -158,7 +158,7 @@ function RoleList({ session, location, trigger, onOpen, picked, setPicked, onlyD
                     <td data-label={t('roles.clearance')}><Truncate text={iamLabel(t, r.clearance)} /></td>
                     <td data-label={t('effective.allowed')}>{r.allowCount}{r.denyCount ? t('detail.denied', { count: r.denyCount }) : ''}</td>
                     <td data-label={t('roles.people')}><Truncate text={r.holders} /></td>
-                    <td data-label={t('elevation.actions')}>{manage && <button type="button" className="btn btn-small" onClick={() => open(r)} aria-label={`Clone ${r.code}`}><Truncate text={t('roles.clone')} /></button>}</td>
+                    <td data-label={t('elevation.actions')}>{manage && <button type="button" className="btn btn-small" onClick={() => open(r)} aria-label={t('roles.cloneCode', { code: r.code })}><Truncate text={t('roles.clone')} /></button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -251,7 +251,7 @@ function RolePage({ id, session, onBack }) {
   const t = useT('iam');
   const q = useRole(id);
   const role = q.isSuccess ? q.data : null;
-  usePageTitle(role ? `Role ${role.code}` : t('roles.role'));
+  usePageTitle(role ? t('roles.roleCodeTitle', { code: role.code }) : t('roles.role'));
   const registry = usePermissions();
   const fields = useMaskFields();
   const request = useRequestRoleChange();
@@ -322,7 +322,7 @@ function RolePage({ id, session, onBack }) {
                               <td data-label={t('labels.default')}>{f.defaultRule}</td>
                               <td data-label={t('roles.thisRole')}>
                                 {editable ? (
-                                  <select aria-label={`Mask rule for ${k}`} value={maskNow.get(k) ?? ''} onChange={(e) => { const n = new Map(maskNow); if (e.target.value) n.set(k, e.target.value); else n.delete(k); setMaskDraft(n); }}>
+                                  <select aria-label={t('roles.maskRuleFor', { key: k })} value={maskNow.get(k) ?? ''} onChange={(e) => { const n = new Map(maskNow); if (e.target.value) n.set(k, e.target.value); else n.delete(k); setMaskDraft(n); }}>
                                     {RULES.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}
                                   </select>
                                 ) : (RULES.find(([v]) => v === (storedMasks.get(k) ?? ''))?.[1])}

@@ -103,13 +103,6 @@ export default function SodRulesPage({ session }) {
   const selected = Number.isSafeInteger(entry) && entry > 0 ? entry : null;
   const listRegion = useRef(null);
   const previousRule = useRef(null);
-  useEffect(() => {
-    if (!selected && previousRule.current) {
-      const trigger = listRegion.current?.querySelector(`[data-rule-id="${previousRule.current}"]`);
-      (trigger ?? listRegion.current)?.focus();
-    }
-    previousRule.current = selected;
-  }, [selected]);
   const [editing, setEditing] = useState(null);
   const [off, setOff] = useState(null);
   const [error, setError] = useState(null);
@@ -123,6 +116,16 @@ export default function SodRulesPage({ session }) {
   const loading = list.isPlaceholderData || (list.isSuccess && page > list.data.meta.totalPages);
   const result = list.isSuccess && !loading ? list.data : null;
   const rows = result?.data ?? [];
+  const waitingForRows = list.isPending || loading;
+  useEffect(() => {
+    if (!selected && previousRule.current) {
+      // Back can close a reloaded detail before its list query has returned.
+      if (waitingForRows) return;
+      const trigger = listRegion.current?.querySelector(`[data-rule-id="${previousRule.current}"]`);
+      (trigger ?? listRegion.current)?.focus();
+    }
+    previousRule.current = selected;
+  }, [selected, waitingForRows]);
   const filter = fields => update({ page: 1, ruleId: '', ...fields });
 
   function selectRule(id) {
@@ -170,7 +173,7 @@ export default function SodRulesPage({ session }) {
                       <td data-label={t('sodRules.ifBroken')}><SeverityChip severity={r.severity} /></td>
                       <td data-label={t('sodRules.openViolations')}>{r.openViolations}</td>
                       <td data-label={t('sodRules.state')}>{r.active ? t('sodRules.on') : t('sodRules.off')}</td>
-                      <td data-label={t('sodRules.actions')}><button type="button" className="btn btn-small" aria-label={`Open rule ${r.code}`} data-rule-id={r.id} aria-expanded={selected === r.id} onClick={() => selectRule(r.id)}><Truncate text={t('sodRules.open')} /></button></td>
+                      <td data-label={t('sodRules.actions')}><button type="button" className="btn btn-small" aria-label={t('sodRules.openCode', { code: r.code })} data-rule-id={r.id} aria-expanded={selected === r.id} onClick={() => selectRule(r.id)}><Truncate text={t('sodRules.open')} /></button></td>
                     </tr>
                   ))}
                 </tbody>
