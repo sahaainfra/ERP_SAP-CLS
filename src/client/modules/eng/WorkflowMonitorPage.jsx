@@ -1,5 +1,8 @@
+import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useMemo, useState } from 'react';
-import './WorkflowScreens.css';
 import Chart from '../../platform/charts/Chart.jsx';
 import Icon from '../../platform/design/Icon.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -14,6 +17,17 @@ import { useT } from '../../platform/i18n/index.js';
 // approval takes. Every figure leads to the instances behind it; the table can be exported.
 export default function WorkflowMonitorPage() {
   const tt = useT('eng');
+  const monitorColumns = useMemo(() => [
+    { key: 'label', label: tt('workflowMonitor.documentType') },
+    { key: 'running', label: tt('workflowMonitor.running2'), type: 'number' },
+    { key: 'stuck', label: tt('workflowMonitor.waitingForAnAdministrator2'), type: 'number' },
+    { key: 'overdue', label: tt('workflowMonitor.overdue2'), type: 'number' },
+    { key: 'approved', label: tt('workflowMonitor.approved2'), type: 'number' },
+    { key: 'rejected', label: tt('workflowMonitor.rejected2'), type: 'number' },
+    { key: 'returned', label: tt('workflowMonitor.returned2'), type: 'number' },
+    { key: 'cancelled', label: tt('workflowMonitor.cancelledOrWithdrawn'), type: 'number' },
+    { key: 'avgCycleHours', label: tt('workflowMonitor.averageHoursToApprove'), type: 'number' },
+  ], [tt]);
   usePageTitle(tt('workflowMonitor.workflowMonitor'));
   const [filters, setFilters] = useState({ docType: '', from: '', to: '' });
   const [notice, setNotice] = useState('');
@@ -24,9 +38,9 @@ export default function WorkflowMonitorPage() {
   const period = [filters.from && tt('workflowMonitor.submittedFrom') + ' ' + filters.from, filters.to && tt('workflowMonitor.submittedTo') + ' ' + filters.to].filter(Boolean).join(' · ') || tt('workflowMonitor.allDates');
   const chart = useMemo(() => data && ({
     categories: data.byType.map((r) => r.label),
-    series: [['running', 'Running'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['returned', 'Returned'], ['cancelled', 'Cancelled or withdrawn']].map(([k, name]) => ({ name, values: data.byType.map((r) => r[k]) })),
-    unit: 'documents',
-  }), [data]);
+    series: [['running', tt('engMessage.running')], ['approved', tt('engMessage.approved')], ['rejected', tt('engMessage.rejected')], ['returned', tt('engMessage.returned')], ['cancelled', tt('engMessage.cancelledOrWithdrawn')]].map(([k, name]) => ({ name, values: data.byType.map((r) => r[k]) })),
+    unit: tt('engMessage.documents'),
+  }), [data, tt]);
   const download = async (format) => {
     setExporting(true);
     setNotice(tt('workflowMonitor.preparing'));
@@ -43,10 +57,10 @@ export default function WorkflowMonitorPage() {
       setExporting(false);
     }
   };
-  if (monitor.error?.status === 403) return <NoPermission what="the workflow monitor" permission="eng.workflow.view" />;
+  if (monitor.error?.status === 403) return <NoPermission what={tt('engWhat.theWorkflowMonitor')} permission="eng.workflow.view" />;
   const t = data?.totals;
   return (
-    <section aria-labelledby="wm-title" data-testid="workflow-monitor">
+    <section className="eng-workspace" aria-labelledby="wm-title" data-testid="workflow-monitor">
       <PageHeader id="wm-title" title={tt('workflowMonitor.workflowMonitor')} subtitle={tt('workflowMonitor.documentsInApprovalBy')} />
       {notice && <p role="status" className="notice">{notice}</p>}
       <form className="srch-form" role="search" aria-label={tt('workflowMonitor.reportParameters')} onSubmit={(e) => e.preventDefault()}>
@@ -60,36 +74,36 @@ export default function WorkflowMonitorPage() {
       {monitor.isError && monitor.error?.status !== 403 && <ErrorState title={tt('workflowMonitor.theMonitorCouldNot')} error={monitor.error} onRetry={() => monitor.refetch()} />}
       {data && (
         <>
-          <ul className="srch-meta" aria-label={tt('workflowMonitor.totals')} data-testid="wm-totals">
-            <li><strong data-testid="wm-running">{t.running}</strong>{' '}{tt('workflowMonitor.running')}</li><li><strong data-testid="wm-stuck">{t.stuck}</strong>{' '}{tt('workflowMonitor.waitingForAnAdministrator')}</li><li><strong data-testid="wm-overdue">{t.overdue}</strong>{' '}{tt('workflowMonitor.overdue')}</li>
-            <li><strong>{t.approved}</strong>{' '}{tt('workflowMonitor.approved')}</li><li><strong>{t.rejected}</strong>{' '}{tt('workflowMonitor.rejected')}</li><li><strong>{t.returned}</strong>{' '}{tt('workflowMonitor.returned')}</li><li><strong>{t.cancelled}</strong>{' '}{tt('workflowMonitor.cancelledOrWithdrawn')}</li>
-            <li><strong>{t.avgCycleHours == null ? tt('workflowMonitor.noFigureYet') : `${t.avgCycleHours} h`}</strong>{' '}{tt('workflowMonitor.averageTimeToApprove')}</li>
-          </ul>
-          {data.byType.length === 0 ? <EmptyState title={tt('workflowMonitor.nothingHasBeenSubmitted')} message="Documents appear here as soon as one is submitted into approval." /> : (
+          <KpiRow aria-label={tt('workflowMonitor.totals')} data-testid="wm-totals">
+            <KpiTile kind="count" label={tt('workflowMonitor.running')} value={t.running} valueTestid="wm-running" />
+            <KpiTile kind="risk" label={tt('workflowMonitor.waitingForAnAdministrator')} value={t.stuck} valueTestid="wm-stuck" />
+            <KpiTile kind="risk" label={tt('workflowMonitor.overdue')} value={t.overdue} valueTestid="wm-overdue" />
+            <KpiTile kind="count" label={tt('workflowMonitor.approved')} value={t.approved} />
+            <KpiTile kind="risk" label={tt('workflowMonitor.rejected')} value={t.rejected} />
+            <KpiTile kind="count" label={tt('workflowMonitor.returned')} value={t.returned} />
+            <KpiTile kind="count" label={tt('workflowMonitor.cancelledOrWithdrawn')} value={t.cancelled} />
+            <KpiTile kind="time" label={tt('workflowMonitor.averageTimeToApprove')} value={t.avgCycleHours == null ? <Truncate className="small" text={tt('workflowMonitor.noFigureYet')} /> : `${t.avgCycleHours} h`} />
+          </KpiRow>
+          {data.byType.length === 0 ? <EmptyState title={tt('workflowMonitor.nothingHasBeenSubmitted')} message={tt('engMessage.documentsAppearHereAsSoonAs')} /> : (
             <>
-              <div className="wd-body" style={{ maxWidth: '44rem' }}><Chart type="stacked" data={chart} title={tt('workflowMonitor.documentsByTypeAnd')} exportName="workflow-monitor" /></div>
+              <div className="wd-body eng-monitor-chart"><Chart type="stacked" data={chart} title={tt('workflowMonitor.documentsByTypeAnd')} exportName="workflow-monitor" /></div>
               <div className="srch-tools">
-                <button type="button" className="btn" disabled={exporting} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('workflowMonitor.exportXlsx')}</button>
-                <button type="button" className="btn" disabled={exporting} onClick={() => download('csv')}><Icon name="erp.action.export" size={16} />{' '}{tt('workflowMonitor.exportCsv')}</button>
+                <button type="button" className="btn" disabled={exporting} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}<Truncate text={tt('workflowMonitor.exportXlsx')} /></button>
+                <button type="button" className="btn" disabled={exporting} onClick={() => download('csv')}><Icon name="erp.action.export" size={16} />{' '}<Truncate text={tt('workflowMonitor.exportCsv')} /></button>
               </div>
-              <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('workflowMonitor.byDocumentType')}>
-                <table className="grid">
-                  <thead><tr><th>{tt('workflowMonitor.documentType')}</th><th className="num">{tt('workflowMonitor.running2')}</th><th className="num">{tt('workflowMonitor.waitingForAnAdministrator2')}</th><th className="num">{tt('workflowMonitor.overdue2')}</th><th className="num">{tt('workflowMonitor.approved2')}</th><th className="num">{tt('workflowMonitor.rejected2')}</th><th className="num">{tt('workflowMonitor.returned2')}</th><th className="num">{tt('workflowMonitor.cancelledOrWithdrawn')}</th><th className="num">{tt('workflowMonitor.averageHoursToApprove')}</th></tr></thead>
-                  <tbody>
-                    {data.byType.map((r) => (
-                      <tr key={r.docType}>
-                        <th scope="row" data-label="Document type"><Link to={`/admin/workflows?docType=${r.docType}`}>{r.label}</Link></th>
-                        <td className="num" data-label="Running">{r.running}</td><td className="num" data-label="Waiting for an administrator">{r.stuck}</td><td className="num" data-label="Overdue">{r.overdue}</td>
-                        <td className="num" data-label="Approved">{r.approved}</td><td className="num" data-label="Rejected">{r.rejected}</td><td className="num" data-label="Returned">{r.returned}</td><td className="num" data-label="Cancelled or withdrawn">{r.cancelled}</td><td className="num" data-label="Average hours to approve">{r.avgCycleHours ?? tt('workflowMonitor.noFigure')}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot><tr><th scope="row">{tt('workflowMonitor.total')}</th><td className="num">{t.running}</td><td className="num">{t.stuck}</td><td className="num">{t.overdue}</td><td className="num">{t.approved}</td><td className="num">{t.rejected}</td><td className="num">{t.returned}</td><td className="num">{t.cancelled}</td><td className="num">{t.avgCycleHours ?? ''}</td></tr></tfoot>
-                </table>
-              </div>
+              <PlainTable title={tt('workflowMonitor.byDocumentType')} rows={data.byType} columns={monitorColumns}
+                footer={shown => shown.length === data.byType.length ? <tfoot><tr><th scope="row">{tt('workflowMonitor.total')}</th><td className="num">{t.running}</td><td className="num">{t.stuck}</td><td className="num">{t.overdue}</td><td className="num">{t.approved}</td><td className="num">{t.rejected}</td><td className="num">{t.returned}</td><td className="num">{t.cancelled}</td><td className="num">{t.avgCycleHours ?? ''}</td></tr></tfoot> : null}>
+                {(r) => (
+                  <tr key={r.docType}>
+                    <th scope="row" data-label={tt('workflowMonitor.documentType')}><Link to={`/admin/workflows?docType=${r.docType}`}>{r.label}</Link></th>
+                    <td className="num" data-label={tt('workflowMonitor.running2')}>{r.running}</td><td className="num" data-label={tt('workflowMonitor.waitingForAnAdministrator2')}>{r.stuck}</td><td className="num" data-label={tt('workflowMonitor.overdue2')}>{r.overdue}</td>
+                    <td className="num" data-label={tt('workflowMonitor.approved2')}>{r.approved}</td><td className="num" data-label={tt('workflowMonitor.rejected2')}>{r.rejected}</td><td className="num" data-label={tt('workflowMonitor.returned2')}>{r.returned}</td><td className="num" data-label={tt('engTable.cancelled')}>{r.cancelled}</td><td className="num" data-label={tt('workflowMonitor.averageHoursToApprove')}>{r.avgCycleHours ?? tt('workflowMonitor.noFigure')}</td>
+                  </tr>
+                )}
+              </PlainTable>
             </>
           )}
-          <h2>{tt('workflowMonitor.needingAttention')}</h2>
+          <h2><Truncate text={tt('workflowMonitor.needingAttention')} lines={2} /></h2>
           {data.attention.length === 0 ? <p className="muted" data-testid="wm-clear">{tt('workflowMonitor.nothingIsStuckOr')}</p> : (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('workflowMonitor.stuckAndOverdueDocuments')}>
               <table className="grid">
@@ -97,8 +111,8 @@ export default function WorkflowMonitorPage() {
                 <tbody>
                   {data.attention.map((a) => (
                     <tr key={a.id} data-testid={`wm-attention-${a.id}`}>
-                      <th scope="row" data-label="Document"><Link to={`/workflow/instance?id=${a.id}`}>{a.docRef ?? a.title ?? a.id}</Link></th>
-                      <td data-label="Raised by">{a.submittedBy}</td><td data-label="At step">{a.currentStep}</td><td data-label="Why">{a.reason}</td><td data-label="Due">{a.dueAt ? formatDateTime(a.dueAt) : ''}</td>
+                      <th scope="row" data-label={tt('workflowMonitor.document')}><Link to={`/workflow/instance?id=${a.id}`}>{a.docRef ?? a.title ?? a.id}</Link></th>
+                      <td data-label={tt('workflowMonitor.raisedBy')}>{a.submittedBy}</td><td data-label={tt('workflowMonitor.atStep')}>{a.currentStep}</td><td data-label={tt('workflowMonitor.why')}>{a.reason}</td><td data-label={tt('workflowMonitor.due')}>{a.dueAt ? formatDateTime(a.dueAt) : ''}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,3 +1,7 @@
+import { useEngLabels } from './useEngLabels.js';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useState } from 'react';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
@@ -22,24 +26,24 @@ function Attach({ id }) {
   const d = q.data;
   const v = d.versions.find((x) => x.id === d.draftVersionId);
   if (!v || !d.allowed.upload) return (
-    <section aria-labelledby="nd-title">
+    <section className="eng-workspace" aria-labelledby="nd-title">
       <PageHeader id="nd-title" title={d.docNo} subtitle={d.title} />
       <p role="status" className="notice">{t(v ? 'newDocument.readOnlyRevision' : 'newDocument.thisDocumentHasNo')}</p>
       {v && <AttachmentList entity="doc_version" entityId={v.id} />}
-      <Link to={docLink(id)}>{t('newDocument.backToTheDocument')}</Link>
+      <Link to={docLink(id)}><Truncate text={t('newDocument.backToTheDocument')} /></Link>
     </section>
   );
   const send = () => { setError(null); act.mutate({ id, action: 'submit' }, { onSuccess: () => navigateTo(docLink(id)), onError: (er) => setError(errorInfo(er)) }); };
   return (
-    <section aria-labelledby="nd-title" data-testid="attach-revision">
+    <section className="eng-workspace" aria-labelledby="nd-title" data-testid="attach-revision">
       <PageHeader id="nd-title" title={<>{t('newDocument.revisionOf', { revision: v.revision ?? '', docNo: d.docNo ?? '' })}</>} subtitle={<>{d.title}{t('newDocument.attachTheFileOf')}</>} />
       <div aria-busy={act.isPending}>
         <FileUploader key={replacing?.id ?? 'new'} entity="doc_version" entityId={v.id} supersedes={replacing} disabled={act.isPending} onDone={() => { setReplacing(null); q.refetch(); }} />
-        {replacing && <button type="button" className="btn" onClick={() => setReplacing(null)}>{t('newDocument.cancel')}</button>}
+        {replacing && <button type="button" className="btn" onClick={() => setReplacing(null)}><Truncate text={t('newDocument.cancel')} /></button>}
         <AttachmentList entity="doc_version" entityId={v.id} canEdit={!act.isPending} onReplace={setReplacing} />
       </div>
       {error?.form && <p role="alert" className="error">{error.form}</p>}
-      <div className="actions"><button type="button" className="btn btn-primary" disabled={act.isPending || !d.allowed.submit} onClick={send}>{t(act.isPending ? 'newDocument.sending' : 'newDocument.sendForApproval')}</button><Link to={docLink(id)}>{t('newDocument.backToTheDocument')}</Link></div>
+      <div className="actions"><button type="button" className="btn btn-primary" disabled={act.isPending || !d.allowed.submit} onClick={send}><Truncate text={t(act.isPending ? 'newDocument.sending' : 'newDocument.sendForApproval')} /></button><Link to={docLink(id)}><Truncate text={t('newDocument.backToTheDocument')} /></Link></div>
     </section>
   );
 }
@@ -54,6 +58,8 @@ export default function NewDocumentPage() {
 
 function Register() {
   const tt = useT('eng');
+  const levelsLabels = useEngLabels(LEVELS);
+  const retentionLabels = useEngLabels(RETENTION);
   const types = useDocTypes();
   const create = useCreateDocument();
   const [f, setF] = useState({ title: '', docType: '', projectId: '', discipline: '', confidentiality: '', retentionClass: '', validUntil: '', owner: '', tags: '' });
@@ -71,31 +77,31 @@ function Register() {
     create.mutate(body, { onSuccess: (r) => navigateTo(`/documents/new?document=${r.id}`), onError: (er) => setError(errorInfo(er)) });
   };
   return (
-    <section aria-labelledby="nd-title" data-testid="new-document">
+    <section className="eng-workspace" aria-labelledby="nd-title" data-testid="new-document">
       <PageHeader id="nd-title" title={tt('newDocument.newDocument')} subtitle={tt('newDocument.giveTheDetailsFirst')} />
-      {types.isLoading && <Skeleton label={tt('newDocument.loadingTypes')} rows={1} />}
+      {types.isLoading && <Skeleton label={tt('newDocument.loadingTypes')} rows={7} />}
       {types.isError && <ErrorState error={types.error} onRetry={() => types.refetch()} />}
       {types.isSuccess && !types.data.types.length && <p role="status">{tt('newDocument.noTypes')}</p>}
-      <form className="form-grid" aria-busy={create.isPending} onSubmit={submit} aria-label={tt('newDocument.registerADocument')} data-testid="document-form">
+      {!types.isLoading && <form className="form-grid" aria-busy={create.isPending} onSubmit={submit} aria-label={tt('newDocument.registerADocument')} data-testid="document-form">
         <Field label={tt('newDocument.title')} name="title" error={error}><input value={f.title} maxLength={200} minLength={3} required onChange={(e) => set({ title: e.target.value })} /></Field>
         <Field label={tt('newDocument.documentType')} name="docType" error={error}>
           <select value={f.docType} disabled={!types.isSuccess} required onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('newDocument.chooseAType')}</option>{(types.data?.types ?? []).map((t) => <option key={t.code} value={t.code}>{t.name}</option>)}</select>
         </Field>
-        {type && <p className="small muted">{type.requiresReview ? `Reviewed by ${type.reviewerRole.split('|').join(' or ')}, then ` : ''}{tt('newDocument.approvedBy', { approverRole: type.approverRole ?? '' })}.</p>}
+        {type && <p className="small muted">{type.requiresReview ? tt('engDetail.reviewed', { a: type.reviewerRole.split('|').join(' or ') }) : ''}{tt('newDocument.approvedBy', { approverRole: type.approverRole ?? '' })}.</p>}
         <LookupField id="nd-project" label={tt('newDocument.project')} lookup="iam/projects" value={f.projectId} onChange={(v) => set({ projectId: v })} />
         <div className="wf-inline">
           <Field label={tt('newDocument.discipline')} name="discipline" error={error}><input value={f.discipline} maxLength={60} onChange={(e) => set({ discipline: e.target.value })} /></Field>
           <Field label={tt('newDocument.owner')} name="owner" error={error}><input value={f.owner} maxLength={60} onChange={(e) => set({ owner: e.target.value })} /></Field>
         </div>
         <div className="wf-inline">
-          <label className="field"><span>{tt('newDocument.confidentiality')}</span><select value={f.confidentiality} onChange={(e) => set({ confidentiality: e.target.value })}><option value="">{tt('newDocument.typeDefault')}{type ? ` (${LEVELS[type.defaultConfidentiality] ?? ''})` : ''}</option>{Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          <label className="field"><span>{tt('newDocument.retention')}</span><select value={f.retentionClass} onChange={(e) => set({ retentionClass: e.target.value })}><option value="">{tt('newDocument.typeDefault')}</option>{Object.entries(RETENTION).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+          <label className="field"><span>{tt('newDocument.confidentiality')}</span><select value={f.confidentiality} onChange={(e) => set({ confidentiality: e.target.value })}><option value="">{tt('newDocument.typeDefault')}{type ? ` (${levelsLabels[type.defaultConfidentiality] ?? ''})` : ''}</option>{Object.entries(levelsLabels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+          <label className="field"><span>{tt('newDocument.retention')}</span><select value={f.retentionClass} onChange={(e) => set({ retentionClass: e.target.value })}><option value="">{tt('newDocument.typeDefault')}</option>{Object.entries(retentionLabels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         </div>
         {(type?.hasValidity ?? false) && <Field label={tt('newDocument.validUntil')} name="validUntil" error={error}><input type="date" required value={f.validUntil} onChange={(e) => set({ validUntil: e.target.value })} /></Field>}
         <Field label={tt('newDocument.tagsSeparatedByCommas')} name="tags" error={error}><input value={f.tags} onChange={(e) => set({ tags: e.target.value })} /></Field>
         {error?.form && <p role="alert" className="error">{error.form}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={create.isPending || f.title.trim().length < 3 || !types.isSuccess || !type || (type.hasValidity && !f.validUntil)}>{tt(create.isPending ? 'newDocument.registering' : 'newDocument.registerAndGoOn')}</button><Link to="/documents">{tt('newDocument.cancel')}</Link></div>
-      </form>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={create.isPending || f.title.trim().length < 3 || !types.isSuccess || !type || (type.hasValidity && !f.validUntil)}><Truncate text={tt(create.isPending ? 'newDocument.registering' : 'newDocument.registerAndGoOn')} /></button><Link to="/documents"><Truncate text={tt('newDocument.cancel')} /></Link></ActionBar>
+      </form>}
     </section>
   );
 }

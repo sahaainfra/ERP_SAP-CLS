@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useRef, useState } from 'react';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -51,12 +53,12 @@ function Conflict({ c, title, online, onDone }) {
         </fieldset>
       ))}
       {Object.keys(c.conflict.otherChanges ?? {}).length > 0 && <p className="muted small">{t('conflict.yourOtherChangesDo', { v: Object.keys(c.conflict.otherChanges).join(', ') })}</p>}
-      {error && <p className="field-error" role="alert" data-testid="cf-error">{error.form}{error.correlationId ? ` (Correlation ID: ${error.correlationId})` : ''}</p>}
+      {error && <p className="field-error" role="alert" data-testid="cf-error">{error.form}{error.correlationId ? t('engDetail.correlation', { a: error.correlationId }) : ''}</p>}
       <p className="muted small" id={hintId} data-testid="cf-progress">{t('conflict.chosen', { picked, total: fields.length })}</p>
       <div className="actions">
-        <button type="button" className="btn btn-primary btn-large" disabled={disabled} onClick={() => decide('MINE')} data-testid="cf-mine">{t('conflict.keepMine')}</button>
-        <button type="button" className="btn btn-large" disabled={disabled} onClick={() => decide('SERVER')} data-testid="cf-server">{t('conflict.keepTheServerS')}</button>
-        <button type="button" className="btn btn-large" disabled={disabled || !ready} aria-describedby={hintId} onClick={() => decide('MERGE', chosen)} data-testid="cf-merge">{busy ? t('conflict.saving') : t('conflict.useMyChoices')}</button>
+        <button type="button" className="btn btn-primary btn-large" disabled={disabled} onClick={() => decide('MINE')} data-testid="cf-mine"><Truncate text={t('conflict.keepMine')} /></button>
+        <button type="button" className="btn btn-large" disabled={disabled} onClick={() => decide('SERVER')} data-testid="cf-server"><Truncate text={t('conflict.keepTheServerS')} /></button>
+        <button type="button" className="btn btn-large" disabled={disabled || !ready} aria-describedby={hintId} onClick={() => decide('MERGE', chosen)} data-testid="cf-merge"><Truncate text={busy ? t('conflict.saving') : t('conflict.useMyChoices')} /></button>
       </div>
     </article>
   );
@@ -71,7 +73,7 @@ export default function ConflictPage() {
   const [done, setDone] = useState(null);
   const noticeRef = useRef(null);
   useEffect(() => { if (done) noticeRef.current?.focus(); }, [done]);
-  if (q.isError && q.error?.status === 403) return <NoPermission what="your conflicts" permission="" />;
+  if (q.isError && q.error?.status === 403) return <NoPermission what={t('engWhat.yourConflicts')} permission="" />;
   const rows = q.data?.rows ?? [];
   const total = q.data?.total ?? rows.length;
   const resolved = q.data?.counts?.RESOLVED ?? 0;
@@ -80,7 +82,7 @@ export default function ConflictPage() {
   const titleOf = (c) => c.label ?? (off.forms.find((f) => f.code === c.type) ? labelIn(off.forms.find((f) => f.code === c.type), language) : c.type);
   const offline = !off.online;
   return (
-    <section aria-labelledby="cr-title" className="conflicts" data-testid="conflicts">
+    <section aria-labelledby="cr-title" className="conflicts eng-workspace" data-testid="conflicts">
       <PageHeader id="cr-title" title={t('conflict.conflictResolution')} subtitle={t('conflict.theseChangesWereMade')} />
       <p className="muted small" data-testid="cr-scope">{t('conflict.scope')}</p>
       {done && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="cr-done">{done.choice ? t(`conflict.done.${done.choice}`, { title: done.title }) : t('conflict.doneElsewhere', { title: done.title })}</p>}
@@ -94,9 +96,9 @@ export default function ConflictPage() {
         </KpiRow>
       )}
       {q.data && total > rows.length && <p className="muted small" role="status" data-testid="cr-more">{t('conflict.showingFirst', { shown: rows.length, total })}</p>}
-      {q.data && rows.length === 0 && <EmptyState title={t('conflict.noConflicts')} message="Everything you sent was saved without a clash." action={{ label: t('conflict.openSync'), onClick: () => navigateTo('/field/sync') }} />}
+      {q.data && rows.length === 0 && <EmptyState title={t('conflict.noConflicts')} message={t('engMessage.everythingYouSentWasSavedWithout')} action={{ label: t('conflict.openSync'), onClick: () => navigateTo('/field/sync') }} />}
       {rows.map((c) => <Conflict key={c.id} c={c} title={titleOf(c)} online={!offline} onDone={(d) => { setDone(d); q.refetch(); }} />)}
-      {rows.length > 0 && <p className="muted small"><Link to="/field/sync">{t('conflict.openSync')}</Link></p>}
+      {rows.length > 0 && <p className="muted small"><Link to="/field/sync"><Truncate text={t('conflict.openSync')} /></Link></p>}
     </section>
   );
 }

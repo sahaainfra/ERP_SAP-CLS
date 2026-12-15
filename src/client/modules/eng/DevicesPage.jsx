@@ -1,3 +1,6 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -33,6 +36,7 @@ const csvRow = (r) => [r.user, r.name, r.platform ?? '', r.registeredAt, r.lastS
 
 export default function DevicesPage() {
   const t = useT('eng');
+  const deviceStatusLabels = useEngLabels(DEVICE_STATUS);
   usePageTitle(t('devices.devices'));
   const initial = useRef(fromUrl()).current;
   const [filters, setFilters] = useState({ status: initial.status, q: initial.q });
@@ -56,7 +60,7 @@ export default function DevicesPage() {
   const totalPages = d ? Math.max(1, Math.ceil(d.total / PAGE)) : 1;
   // a page past the end (a shared link after devices were removed, or a filter that narrowed the list) goes to the last page
   useEffect(() => { if (d && page > totalPages) setPage(totalPages); }, [d, page, totalPages]);
-  if (list.error?.status === 403) return <NoPermission what="the devices" permission="off.device.manage" />;
+  if (list.error?.status === 403) return <NoPermission what={t('engWhat.theDevices')} permission="off.device.manage" />;
   const filtered = Boolean(filters.status || filters.q);
   const set = (p) => { setFilters((f) => ({ ...f, ...p })); setPage(1); };
   const clear = () => { setTyped(''); setFilters({ status: '', q: '' }); setPage(1); };
@@ -80,7 +84,7 @@ export default function DevicesPage() {
     try {
       await act.revoke.mutateAsync({ id: target.id, reason });
       dialog.current?.close?.();
-      setNotice(`${target.name || 'The device'} of ${target.user} was revoked. Its offline data is removed at its next contact.`);
+      setNotice(t('engMessage.deviceRevoked', { value: target.name || t('engMessage.device'), second: target.user }));
       setTarget(null);
     } catch (er) {
       // revoked meanwhile by someone else, or by an earlier try whose answer was lost: the list is read again and shows it
@@ -90,43 +94,43 @@ export default function DevicesPage() {
   };
   const statusLabel = (s) => (s === 'ACTIVE' ? t('devices.active') : t('devices.revoked'));
   return (
-    <section aria-labelledby="dv-title" className="devices-page" data-testid="devices">
+    <section aria-labelledby="dv-title" className="devices-page eng-workspace" data-testid="devices">
       <PageHeader id="dv-title" title={t('devices.devices')} subtitle={t('devices.browsersRegisteredForOffline')} />
       {notice && <p role="status" className="notice" data-testid="dv-notice">{notice}</p>}
       {d && <p className="muted" data-testid="dv-counts">{t('devices.activeRevoked', { active: d.counts.active ?? '', revoked: d.counts.revoked ?? '' })}{' '}{t('devices.timesIst')}</p>}
       <form className="srch-form" role="search" aria-label={t('devices.filterTheDevices')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('devices.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })} data-testid="dv-status"><option value="">{t('devices.anyStatus')}</option><option value="ACTIVE">{t('devices.active')}</option><option value="REVOKED">{t('devices.revoked')}</option></select></label>
         <label className="field"><span>{t('devices.personOrDevice')}</span><input type="search" value={typed} maxLength={60} onChange={(e) => setTyped(e.target.value)} data-testid="dv-q" /></label>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!d?.rows.length || exporting} data-testid="dv-export">{exporting ? t('devices.exporting') : t('devices.exportCsv')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={!d?.rows.length || exporting} data-testid="dv-export"><Truncate text={exporting ? t('devices.exporting') : t('devices.exportCsv')} /></button>
       </form>
       {exportError && <p role="alert" className="error" data-testid="dv-export-error">{exportError.form}{exportError.correlationId ? ` (reference ${exportError.correlationId})` : ''}</p>}
       {filtered && d && (
         <p className="dv-filter" role="status" data-testid="dv-filter">
           {t('devices.filterSummary', { total: d.total, filters: [filters.status && statusLabel(filters.status), filters.q && `“${filters.q}”`].filter(Boolean).join(', ') })}{' '}
-          <button type="button" className="btn btn-small" onClick={clear} data-testid="dv-clear">{t('devices.clearFilters')}</button>
+          <button type="button" className="btn btn-small" onClick={clear} data-testid="dv-clear"><Truncate text={t('devices.clearFilters')} /></button>
         </p>
       )}
       {list.isPending && <Skeleton label={t('devices.loadingTheDevices')} rows={3} />}
       {list.isError && <ErrorState title={t('devices.theDevicesCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
       {d && (d.rows.length === 0 ? (filtered
         ? <EmptyState title={t('devices.noMatch')} message={t('devices.noMatchHint')} action={{ label: t('devices.clearFilters'), onClick: clear }} />
-        : <EmptyState title={t('devices.noDevice')} message="A device appears here when a person opens the application on it with offline work switched on." />) : (
+        : <EmptyState title={t('devices.noDevice')} message={t('engMessage.aDeviceAppearsHereWhenA')} />) : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('devices.devices')}>
           <table className="grid">
             <thead><tr><th>{t('devices.person')}</th><th>{t('devices.device')}</th><th>{t('devices.lastSync')}</th><th className="num">{t('devices.clockS')}</th><th>{t('devices.waiting')}</th><th>{t('devices.status')}</th><th><span className="sr-only">{t('devices.actions')}</span></th></tr></thead>
             <tbody>{d.rows.map((r) => (
               <tr key={r.id} data-testid={`dv-row-${r.id}`}>
-                <th scope="row" data-label="Person">{r.user}</th><td data-label="Device">{r.name || r.platform || r.deviceId.slice(0, 12)}</td>
-                <td data-label="Last sync">{r.lastSyncAt ? <><span>{ago(r.lastSyncAt)}</span> <span className="muted small">{formatDateTime(r.lastSyncAt)}</span></> : t('devices.never')}</td>
-                <td className="num" data-label="Clock (s)">{Math.round(r.clockDriftMs / 1000)}</td><td data-label="Waiting">{r.pending}</td>
-                <td data-label="Status"><StatusBadge status={DEVICE_STATUS[r.status][0]} label={DEVICE_STATUS[r.status][1]} />{r.revokedAt && <span className="muted small"> {formatDateTime(r.revokedAt)}</span>}</td>
-                <td data-label={t('devices.actions')}>{!r.revokedAt ? <button type="button" className="btn btn-small" onClick={() => open(r)} aria-label={`${t('devices.revoke')} ${r.name || r.deviceId.slice(0, 12)} (${r.user})`} data-testid={`dv-revoke-${r.id}`}>{t('devices.revoke')}</button> : <span className="muted small">—</span>}</td>
+                <th scope="row" data-label={t('devices.person')}>{r.user}</th><td data-label={t('devices.device')}>{r.name || r.platform || r.deviceId.slice(0, 12)}</td>
+                <td data-label={t('devices.lastSync')}>{r.lastSyncAt ? <><span>{ago(r.lastSyncAt, t)}</span> <span className="muted small">{formatDateTime(r.lastSyncAt)}</span></> : t('devices.never')}</td>
+                <td className="num" data-label={t('devices.clockS')}>{Math.round(r.clockDriftMs / 1000)}</td><td data-label={t('devices.waiting')}>{r.pending}</td>
+                <td data-label={t('devices.status')}><StatusBadge status={deviceStatusLabels[r.status][0]} label={deviceStatusLabels[r.status][1]} />{r.revokedAt && <span className="muted small"> {formatDateTime(r.revokedAt)}</span>}</td>
+                <td data-label={t('devices.actions')}>{!r.revokedAt ? <button type="button" className="btn btn-small" onClick={() => open(r)} aria-label={`${t('devices.revoke')} ${r.name || r.deviceId.slice(0, 12)} (${r.user})`} data-testid={`dv-revoke-${r.id}`}><Truncate text={t('devices.revoke')} /></button> : <span className="muted small">—</span>}</td>
               </tr>))}</tbody>
           </table>
         </div>
       ))}
       <Pager meta={d ? { total: d.total, page: Math.min(page, totalPages), totalPages } : null} page={page} setPage={setPage} noun="device(s)" />
-      <FormDialog dialogRef={dialog} title={`Revoke the device of ${target?.user ?? ''}`} onSubmit={revoke} error={error} busy={act.revoke.isPending} submitLabel="Revoke the device" reason={false}>
+      <FormDialog dialogRef={dialog} title={t('engDetail.revokeDevice', { a: target?.user ?? '' })} onSubmit={revoke} error={error} busy={act.revoke.isPending} submitLabel="Revoke the device" reason={false}>
         <p>{t('devices.thePersonIsSigned')}</p>
         <Field label={t('devices.reason')} name="reason" error={error}><input value={reason} required minLength={3} maxLength={300} onChange={(e) => setReason(e.target.value)} data-testid="dv-reason" /></Field>
       </FormDialog>

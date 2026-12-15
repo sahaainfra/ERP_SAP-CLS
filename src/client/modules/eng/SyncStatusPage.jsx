@@ -1,3 +1,6 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -30,6 +33,7 @@ const readShow = () => {
 
 export default function SyncStatusPage({ session }) {
   const t = useT('eng');
+  const cmdStatusLabels = useEngLabels(CMD_STATUS);
   usePageTitle(t('syncStatus.syncStatus'));
   const off = useOffline();
   const sup = can(session, 'off.sync.confirm');
@@ -63,12 +67,12 @@ export default function SyncStatusPage({ session }) {
   const decideError = act.decide.error ? errorInfo(act.decide.error) : null;
   const groupLabel = (key) => t(`syncStatus.group.${key}`);
   return (
-    <section aria-labelledby="ss-title" className="sync-status" data-testid="sync-status">
+    <section aria-labelledby="ss-title" className="sync-status eng-workspace" data-testid="sync-status">
       <PageHeader id="ss-title" title={t('syncStatus.syncStatus')} subtitle={t('syncStatus.scope', { user: off.user ?? '' })} />
       <ul className="field-status" aria-label={t('syncStatus.connection')}>
         <li data-testid="ss-online" data-online={off.online}><Icon name={off.online ? 'erp.state.sync' : 'erp.action.offline'} size={18} /> {off.online ? t('syncStatus.online') : t('syncStatus.offline')}</li>
         <li data-testid="ss-count" data-count={off.queue.length}><Icon name="erp.action.inbox" size={18} /> {off.queue.length === 0 ? t('syncStatus.nothingIsWaiting') : t('syncStatus.inTheQueue', { count: off.queue.length })}</li>
-        <li data-testid="ss-last">{t('syncStatus.lastSync')}{' '}<strong>{off.lastSync ? `${ago(off.lastSync)} (${formatDateTime(off.lastSync)})` : t('syncStatus.never')}</strong></li>
+        <li data-testid="ss-last">{t('syncStatus.lastSync')}{' '}<strong>{off.lastSync ? `${ago(off.lastSync, t)} (${formatDateTime(off.lastSync)})` : t('syncStatus.never')}</strong></li>
         {off.lastAttempt && (!off.lastSync || Date.parse(off.lastAttempt) > Date.parse(off.lastSync)) && <li data-testid="ss-attempt">{t('syncStatus.lastAttempt')}{' '}<strong>{formatDateTime(off.lastAttempt)}</strong></li>}
       </ul>
       {off.driftWarning && <p role="alert" className="notice" data-testid="ss-drift">{off.driftWarning}</p>}
@@ -76,8 +80,8 @@ export default function SyncStatusPage({ session }) {
       {off.locked && <p role="alert" className="error">{t('syncStatus.theOfflineCopyHas')}</p>}
       {off.lastError && <p role="alert" className="error" data-testid="ss-error">{off.lastError.message}</p>}
       <div className="actions">
-        <button type="button" className="btn btn-primary btn-large" onClick={force} disabled={busy || off.syncing || !off.online || !off.ready} aria-describedby={!off.online ? 'ss-offline-hint' : undefined} data-testid="ss-force">{busy || off.syncing ? t('syncStatus.sending') : t('syncStatus.sendNow')}</button>
-        {counts.CONFLICT > 0 && <Link to="/field/sync/conflicts">{t('syncStatus.decideConflictS', { CONFLICT: counts.CONFLICT ?? '' })}</Link>}
+        <button type="button" className="btn btn-primary btn-large" onClick={force} disabled={busy || off.syncing || !off.online || !off.ready} aria-describedby={!off.online ? 'ss-offline-hint' : undefined} data-testid="ss-force"><Truncate text={busy || off.syncing ? t('syncStatus.sending') : t('syncStatus.sendNow')} /></button>
+        {counts.CONFLICT > 0 && <Link to="/field/sync/conflicts"><Truncate text={t('syncStatus.decideConflictS', { CONFLICT: counts.CONFLICT ?? '' })} /></Link>}
       </div>
       {!off.online && <p className="muted small" id="ss-offline-hint" data-testid="ss-offline-hint">{t('syncStatus.offlineHint')}</p>}
       {msg && <p role="status" className="notice" data-testid="ss-message">{msg}</p>}
@@ -90,27 +94,27 @@ export default function SyncStatusPage({ session }) {
       {show && off.queue.length > 0 && (
         <p className="ss-filter" role="status" data-testid="ss-filter">
           {t('syncStatus.showing', { shown: rows.length, total: off.queue.length, group: groupLabel(show) })}{' '}
-          <button type="button" className="btn btn-small" onClick={() => filter(show)} data-testid="ss-show-all">{t('syncStatus.showAll')}</button>
+          <button type="button" className="btn btn-small" onClick={() => filter(show)} data-testid="ss-show-all"><Truncate text={t('syncStatus.showAll')} /></button>
         </p>
       )}
-      {off.queue.length === 0 ? <EmptyState compact title={t('syncStatus.nothingIsWaiting')} message="Forms you fill in without a connection wait here until they can be sent." action={{ label: 'Open the forms', onClick: () => navigateTo('/field/forms') }} /> : rows.length === 0 ? (
+      {off.queue.length === 0 ? <EmptyState compact title={t('syncStatus.nothingIsWaiting')} message={t('engMessage.formsYouFillInWithoutA')} action={{ label: t('engDetail.openForms'), onClick: () => navigateTo('/field/forms') }} /> : rows.length === 0 ? (
         <EmptyState compact title={t('syncStatus.noneInGroup', { group: groupLabel(show) })} message={t('syncStatus.noneInGroupHint')} />
       ) : (
         <ul className="op-comments" aria-label={t('syncStatus.theQueue')}>
           {rows.map((c) => {
-            const [tone, text] = CMD_STATUS[c.status] ?? CMD_STATUS.PENDING;
+            const [tone, text] = cmdStatusLabels[c.status] ?? cmdStatusLabels.PENDING;
             const waitingPhotos = (c.files ?? []).filter((f) => !f.error); const refusedPhotos = (c.files ?? []).filter((f) => f.error);
             return (
               <li key={c.id} data-testid="ss-item" data-status={c.status}>
-                <strong>{c.label}</strong> <StatusBadge status={tone} label={text} />
+                <strong><Truncate text={c.label} /></strong> <StatusBadge status={tone} label={text} />
                 <p className="muted small">{t('syncStatus.captured', { createdAt: formatDateTime(c.createdAt) })}{waitingPhotos.length ? ` · ${t('syncStatus.photosWaiting', { count: waitingPhotos.length })}` : ''}{c.attempts ? ` · ${t('syncStatus.tried', { count: c.attempts })}` : ''}</p>
                 {c.error && <p className="field-error" role="alert">{c.error}</p>}
                 {refusedPhotos.map((f) => <p key={f.index} className="field-error" role="alert" data-testid="ss-photo-refused">{t('syncStatus.photoWasNotAccepted', { name: f.name ?? '' })}{' '}{f.error}</p>)}
                 <div className="actions">
-                  {['ERROR', 'DEFERRED', 'PENDING'].includes(c.status) && <button type="button" className="btn btn-small" disabled={!off.online} onClick={() => retry(c.id)}>{t('syncStatus.tryAgain')}</button>}
-                  {c.status === 'CONFLICT' && <Link to="/field/sync/conflicts">{t('syncStatus.decide')}</Link>}
-                  {c.status === 'APPLIED' && refusedPhotos.length > 0 && waitingPhotos.length === 0 && <button type="button" className="btn btn-small" onClick={() => discard(c.id)} data-testid="ss-dismiss">{t('syncStatus.dismiss')}</button>}
-                  {['ERROR', 'PENDING', 'DEFERRED'].includes(c.status) && <button type="button" className="btn btn-small" onClick={() => { if (window.confirm(t('syncStatus.confirmDelete'))) discard(c.id); }}>{t('syncStatus.delete')}</button>}
+                  {['ERROR', 'DEFERRED', 'PENDING'].includes(c.status) && <button type="button" className="btn btn-small" disabled={!off.online} onClick={() => retry(c.id)}><Truncate text={t('syncStatus.tryAgain')} /></button>}
+                  {c.status === 'CONFLICT' && <Link to="/field/sync/conflicts"><Truncate text={t('syncStatus.decide')} /></Link>}
+                  {c.status === 'APPLIED' && refusedPhotos.length > 0 && waitingPhotos.length === 0 && <button type="button" className="btn btn-small" onClick={() => discard(c.id)} data-testid="ss-dismiss"><Truncate text={t('syncStatus.dismiss')} /></button>}
+                  {['ERROR', 'PENDING', 'DEFERRED'].includes(c.status) && <button type="button" className="btn btn-small" onClick={() => { if (window.confirm(t('syncStatus.confirmDelete'))) discard(c.id); }}><Truncate text={t('syncStatus.delete')} /></button>}
                 </div>
               </li>
             );
@@ -119,14 +123,14 @@ export default function SyncStatusPage({ session }) {
       )}
       {sup && conf.data?.rows?.length > 0 && (
         <>
-          <h2>{t('syncStatus.oldOfflineWorkTo')}</h2>
+          <h2><Truncate text={t('syncStatus.oldOfflineWorkTo')} lines={2} /></h2>
           {decideError && <p role="alert" className="error" data-testid="ss-decide-error">{decideError.form}{decideError.correlationId ? ` (reference ${decideError.correlationId})` : ''}</p>}
           <ul className="op-comments" aria-label={t('syncStatus.waitingForConfirmation')}>
             {conf.data.rows.map((r) => (
               <li key={r.id} data-testid="ss-confirm"><strong>{r.label ?? r.type}</strong> <span className="muted small">{t('syncStatus.byCaptured', { user: r.user ?? '', clientCreatedAt: formatDateTime(r.clientCreatedAt) })}</span>
                 <div className="actions">
-                  <button type="button" className="btn btn-primary btn-small" disabled={act.decide.isPending} onClick={() => act.decide.mutate({ id: r.id, decision: 'CONFIRM' })}>{t('syncStatus.confirm')}</button>
-                  <button type="button" className="btn btn-small" disabled={act.decide.isPending} onClick={() => act.decide.mutate({ id: r.id, decision: 'DECLINE', reason: 'Declined after review' })}>{t('syncStatus.decline')}</button>
+                  <button type="button" className="btn btn-primary btn-small" disabled={act.decide.isPending} onClick={() => act.decide.mutate({ id: r.id, decision: 'CONFIRM' })}><Truncate text={t('syncStatus.confirm')} /></button>
+                  <button type="button" className="btn btn-small" disabled={act.decide.isPending} onClick={() => act.decide.mutate({ id: r.id, decision: 'DECLINE', reason: 'Declined after review' })}><Truncate text={t('syncStatus.decline')} /></button>
                 </div>
               </li>
             ))}

@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDateTime } from '../../platform/format.js';
@@ -53,6 +57,13 @@ function check(t, f, tt) {
 
 export default function ImportTemplateDesignerPage({ session }) {
   const tt = useT('eng');
+  const historyColumns = useMemo(() => [
+    { key: 'version', label: tt('importTemplateDesigner.version2'), type: 'number' },
+    { key: 'status', label: tt('importTemplateDesigner.status'), type: 'status' },
+    { key: 'by', label: tt('importTemplateDesigner.by') },
+    { key: 'at', label: tt('importTemplateDesigner.when'), type: 'date' },
+    { key: 'reason', label: tt('importTemplateDesigner.reason') },
+  ], [tt]);
   usePageTitle(tt('importTemplateDesigner.importTemplateDesigner'));
   const allowed = can(session, 'xl.template.view');
   const q = useDesigner();
@@ -71,10 +82,10 @@ export default function ImportTemplateDesignerPage({ session }) {
   useEffect(() => { if (!code && types.length) setCode(types[0].code); }, [types, code]);
   useEffect(() => { setSent(false); setError(null); setReason(''); }, [code]);
   useEffect(() => { if (t && loadedFor !== version) { setForm(startOf(t)); setLoadedFor(version); } }, [t, version, loadedFor]);
-  if (!allowed) return <NoPermission what="the import templates" permission="xl.template.view" />;
+  if (!allowed) return <NoPermission what={tt('engWhat.theImportTemplates')} permission="xl.template.view" />;
   if (q.isPending) return <Skeleton label={tt('importTemplateDesigner.loadingTheTemplates')} rows={4} />;
   if (q.isError) return <ErrorState title={tt('importTemplateDesigner.theTemplatesCouldNot')} error={q.error} onRetry={() => q.refetch()} />;
-  if (!types.length) return <section aria-labelledby="dt-title"><PageHeader id="dt-title" title={tt('importTemplateDesigner.importTemplateDesigner')} /><EmptyState title={tt('importTemplateDesigner.noImportRegistered')} message="Modules register their imports; none is registered yet." /></section>;
+  if (!types.length) return <section className="eng-workspace" aria-labelledby="dt-title"><PageHeader id="dt-title" title={tt('importTemplateDesigner.importTemplateDesigner')} /><EmptyState title={tt('importTemplateDesigner.noImportRegistered')} message={tt('engMessage.modulesRegisterTheirImportsNoneIs')} /></section>;
   const f = t && loadedFor === version ? form : null;
   const edit = q.data.canEdit && !t?.pending;
   const start = t ? startOf(t) : null;
@@ -110,11 +121,11 @@ export default function ImportTemplateDesignerPage({ session }) {
   };
   const cellError = (key, part) => error?.fields?.[`columns.${key}.${part}`];
   return (
-    <section aria-labelledby="dt-title" className="import-template-designer" data-testid="template-designer">
+    <section aria-labelledby="dt-title" className="import-template-designer eng-workspace" data-testid="template-designer">
       <PageHeader id="dt-title" title={tt('importTemplateDesigner.importTemplateDesigner')} subtitle={tt('importTemplateDesigner.changeTheWordingAnd')} />
       <label className="field"><span>{tt('importTemplateDesigner.import')}</span><select value={code} onChange={(e) => setCode(e.target.value)} data-testid="designer-type">{types.map((x) => <option key={x.code} value={x.code}>{x.label}{' '}{tt('importTemplateDesigner.version', { version: x.version ?? '' })})</option>)}</select></label>
       {t && <p className="muted small" data-testid="designer-scope">{tt('importTemplateDesigner.scope', { module: t.module ?? '', version: t.version ?? 0, maxRows: t.maxRows ?? '' })}</p>}
-      {t?.pending && <p role="status" className="notice" data-testid="designer-pending">{tt('importTemplateDesigner.aChangeIsWaiting', { by: t.pending.by ?? '' })}: {t.pending.reason}).{t.pending.instanceId ? <> <Link to={`/workflow/instance?id=${t.pending.instanceId}`}>{tt('importTemplateDesigner.openTheApproval')}</Link></> : ''}</p>}
+      {t?.pending && <p role="status" className="notice" data-testid="designer-pending">{tt('importTemplateDesigner.aChangeIsWaiting', { by: t.pending.by ?? '' })}: {t.pending.reason}).{t.pending.instanceId ? <> <Link to={`/workflow/instance?id=${t.pending.instanceId}`}><Truncate text={tt('importTemplateDesigner.openTheApproval')} /></Link></> : ''}</p>}
       {!q.data.canEdit && <p className="muted" data-testid="designer-readonly">{tt('importTemplateDesigner.readOnly')}</p>}
       {sent && <p role="status" className="notice" data-testid="designer-sent">{tt('importTemplateDesigner.sentForApprovalThe')}</p>}
       {t && f && (
@@ -125,16 +136,16 @@ export default function ImportTemplateDesignerPage({ session }) {
             {error?.fields?.columns && <p className="field-error" id="dt-columns-error">{error.fields.columns}</p>}
             <div className="table-wrap" tabIndex={0} role="region" id={fieldId('columns')} aria-label={tt('importTemplateDesigner.columns')} aria-describedby={error?.fields?.columns ? 'dt-columns-error' : undefined}><table className="grid" data-testid="designer-columns"><thead><tr><th>{tt('importTemplateDesigner.column')}</th><th>{tt('importTemplateDesigner.kind')}</th><th>{tt('importTemplateDesigner.labelInTheTemplate')}</th><th>{tt('importTemplateDesigner.help')}</th><th>{tt('importTemplateDesigner.required')}</th></tr></thead>
               <tbody>{t.columns.map((c) => (
-                <tr key={c.key}><th scope="row" data-label="Column">{c.key}</th><td data-label="Kind">{c.type}</td>
-                  <td data-label="Label">
-                    <input id={fieldId(`columns.${c.key}.label`)} aria-label={`Label of ${c.key}`} value={f.cols[c.key]?.label ?? ''} maxLength={60} onChange={(e) => set(c.key, { label: e.target.value })} aria-invalid={cellError(c.key, 'label') ? true : undefined} aria-describedby={cellError(c.key, 'label') ? `dt-err-${c.key}-label` : undefined} />
+                <tr key={c.key}><th scope="row" data-label={tt('importTemplateDesigner.column')}>{c.key}</th><td data-label={tt('importTemplateDesigner.kind')}>{c.type}</td>
+                  <td data-label={tt('engTable.label')}>
+                    <input id={fieldId(`columns.${c.key}.label`)} aria-label={tt('engDetail.label', { a: c.key })} value={f.cols[c.key]?.label ?? ''} maxLength={60} onChange={(e) => set(c.key, { label: e.target.value })} aria-invalid={cellError(c.key, 'label') ? true : undefined} aria-describedby={cellError(c.key, 'label') ? `dt-err-${c.key}-label` : undefined} />
                     {cellError(c.key, 'label') && <span className="field-error" id={`dt-err-${c.key}-label`}>{cellError(c.key, 'label')}</span>}
                   </td>
-                  <td data-label="Help">
-                    <input id={fieldId(`columns.${c.key}.help`)} aria-label={`Help of ${c.key}`} value={f.cols[c.key]?.help ?? ''} maxLength={300} onChange={(e) => set(c.key, { help: e.target.value })} aria-invalid={cellError(c.key, 'help') ? true : undefined} aria-describedby={cellError(c.key, 'help') ? `dt-err-${c.key}-help` : undefined} />
+                  <td data-label={tt('importTemplateDesigner.help')}>
+                    <input id={fieldId(`columns.${c.key}.help`)} aria-label={tt('engDetail.help', { a: c.key })} value={f.cols[c.key]?.help ?? ''} maxLength={300} onChange={(e) => set(c.key, { help: e.target.value })} aria-invalid={cellError(c.key, 'help') ? true : undefined} aria-describedby={cellError(c.key, 'help') ? `dt-err-${c.key}-help` : undefined} />
                     {cellError(c.key, 'help') && <span className="field-error" id={`dt-err-${c.key}-help`}>{cellError(c.key, 'help')}</span>}
                   </td>
-                  <td data-label="Required"><label className="dt-check"><input type="checkbox" id={fieldId(`columns.${c.key}.required`)} aria-label={`${c.key} is required`} checked={Boolean(f.cols[c.key]?.required)} disabled={c.defaultRequired} onChange={(e) => set(c.key, { required: e.target.checked })} /><span className="muted small">{c.defaultRequired ? tt('importTemplateDesigner.alwaysRequired') : ''}</span></label></td></tr>))}</tbody></table></div>
+                  <td data-label={tt('importTemplateDesigner.required')}><label className="dt-check"><input type="checkbox" id={fieldId(`columns.${c.key}.required`)} aria-label={tt('engDetail.required', { a: c.key })} checked={Boolean(f.cols[c.key]?.required)} disabled={c.defaultRequired} onChange={(e) => set(c.key, { required: e.target.checked })} /><span className="muted small">{c.defaultRequired ? tt('importTemplateDesigner.alwaysRequired') : ''}</span></label></td></tr>))}</tbody></table></div>
           </fieldset>
           <Field label={tt('importTemplateDesigner.instructionsOneLineEach')} name="instructions" error={error}><textarea id={fieldId('instructions')} rows="4" value={f.instr} maxLength={2000} disabled={!edit} onChange={(e) => { touch(); setForm((cur) => ({ ...cur, instr: e.target.value })); }} /></Field>
           <fieldset disabled={!edit || !t.chunkedPossible} className="form-section">
@@ -145,16 +156,17 @@ export default function ImportTemplateDesignerPage({ session }) {
           {edit && <>
             <Field label={tt('importTemplateDesigner.reasonForTheChange')} name="reason" error={error}><input id={fieldId('reason')} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} data-testid="designer-reason" /></Field>
             {!changed && <p className="muted small" id="dt-unchanged" data-testid="designer-unchanged">{tt('importTemplateDesigner.nothingChanged')}</p>}
-            <div className="actions">
-              <button type="submit" className="btn btn-primary" disabled={propose.isPending || !changed || reason.trim().length < 5} aria-describedby={!changed ? 'dt-unchanged' : undefined} data-testid="designer-send">{propose.isPending ? tt('importTemplateDesigner.sending') : tt('importTemplateDesigner.sendForApproval')}</button>
-              {changed && <button type="button" className="btn" disabled={propose.isPending} onClick={() => { setForm(startOf(t)); setError(null); }} data-testid="designer-reset">{tt('importTemplateDesigner.undoChanges')}</button>}
-            </div>
+            <ActionBar>
+              <button type="submit" className="btn btn-primary" disabled={propose.isPending || !changed || reason.trim().length < 5} aria-describedby={!changed ? 'dt-unchanged' : undefined} data-testid="designer-send"><Truncate text={propose.isPending ? tt('importTemplateDesigner.sending') : tt('importTemplateDesigner.sendForApproval')} /></button>
+              {changed && <button type="button" className="btn" disabled={propose.isPending} onClick={() => { setForm(startOf(t)); setError(null); }} data-testid="designer-reset"><Truncate text={tt('importTemplateDesigner.undoChanges')} /></button>}
+            </ActionBar>
           </>}
         </form>)}
       {t && t.history.length > 0 && (
-        <section className="card" aria-labelledby="dt-history"><h2 id="dt-history">{tt('importTemplateDesigner.history')}</h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('importTemplateDesigner.versions')}><table className="grid" data-testid="designer-history"><thead><tr><th>{tt('importTemplateDesigner.version2')}</th><th>{tt('importTemplateDesigner.status')}</th><th>{tt('importTemplateDesigner.by')}</th><th>{tt('importTemplateDesigner.when')}</th><th>{tt('importTemplateDesigner.reason')}</th></tr></thead>
-            <tbody>{t.history.map((h) => <tr key={h.version}><th scope="row" data-label="Version">{h.version}</th><td data-label="Status"><StatusBadge status={h.status === 'ACTIVE' ? 'approved' : h.status === 'PENDING' ? 'submitted' : h.status === 'REJECTED' ? 'rejected' : 'cancelled'} label={h.status.charAt(0) + h.status.slice(1).toLowerCase()} /></td><td data-label="By">{h.by}</td><td data-label="When">{formatDateTime(h.at)}</td><td data-label="Reason">{h.reason}</td></tr>)}</tbody></table></div>
+        <section className="card" aria-labelledby="dt-history"><h2 id="dt-history"><Truncate text={tt('importTemplateDesigner.history')} lines={2} /></h2>
+          <PlainTable title={tt('importTemplateDesigner.versions')} rows={t.history} columns={historyColumns} testId="designer-history">
+            {(h) => <tr key={h.version}><th scope="row" data-label={tt('importTemplateDesigner.version2')}>{h.version}</th><td data-label={tt('importTemplateDesigner.status')}><StatusBadge status={h.status === 'ACTIVE' ? 'approved' : h.status === 'PENDING' ? 'submitted' : h.status === 'REJECTED' ? 'rejected' : 'cancelled'} label={h.status.charAt(0) + h.status.slice(1).toLowerCase()} /></td><td data-label={tt('importTemplateDesigner.by')}>{h.by}</td><td data-label={tt('importTemplateDesigner.when')}>{formatDateTime(h.at)}</td><td data-label={tt('importTemplateDesigner.reason')}>{h.reason}</td></tr>}
+          </PlainTable>
         </section>)}
     </section>
   );

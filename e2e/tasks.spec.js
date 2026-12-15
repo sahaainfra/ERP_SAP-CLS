@@ -89,15 +89,15 @@ test('AC-01 FR-04 a task from the form to closing: evidence is asked for, the ch
   await expect(pm.getByTestId('count-open')).toHaveText('2', { timeout: 15_000 });
   await expect(pm.getByTestId('count-overdue')).toHaveText('1');
   await expect(pm.getByTestId('task-row-' + (await api(request, c, 'PM', 'e2e-pm', 'get', '/tsk/tasks?status=open&limit=1&sort=due')).rows[0].id)).toContainText('late');
-  await pm.getByRole('button', { name: 'Board' }).click();
+  await pm.getByTestId('my-tasks').getByRole('button', { name: 'Board', exact: true }).click();
   await expect(pm.getByTestId('board-OPEN')).toContainText('Renew the site insurance');
   await expect(pm.getByTestId('board-OPEN')).toContainText('Monthly reconciliation');
   await noOverflow(pm);
-  await pm.getByRole('button', { name: 'Calendar' }).click();
+  await pm.getByTestId('my-tasks').getByRole('button', { name: 'Calendar', exact: true }).click();
   await expect(pm.getByTestId('task-calendar')).toBeVisible();
   await expect(pm.getByTestId('task-calendar')).toContainText('Monthly reconciliation');
   await noOverflow(pm);
-  await pm.getByRole('button', { name: 'List' }).click();
+  await pm.getByTestId('my-tasks').getByRole('button', { name: 'List', exact: true }).click();
   if (info.project.name === 'mobile') await pm.getByRole('button', { name: 'Filters', exact: true }).click();
   await pm.getByRole('searchbox').or(pm.getByLabel('Words')).first().fill('insurance');
   if (info.project.name === 'mobile') await pm.getByRole('button', { name: 'Done', exact: true }).click();

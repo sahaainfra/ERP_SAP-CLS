@@ -369,3 +369,29 @@ The transfer ranking varied with background requests on a repeat sweep. Also tes
 - Six browser failures come from two draft tests on each project seeking an Import Center link on `/est/import`. Two more come from the desktop and tablet worker tests looking for “match” in the shared empty state, which says “No results for these filters”. Temporary diagnostic copies using the existing Estimates link and the current empty text passed all eight applicable cases after a retry. Update the expectations with the owners of those flows.
 - Six visual tests stop at the 360 px `/att/punch` access-denied screen in light, dark and high contrast. Desktop references show the old shell. Tablet reference files are missing. Review them under `docs/erp/E2E_EVIDENCE.md` before promotion. The interrupted comparisons leave later routes unverified by those tests.
 - Profile the cold startup pauses and repeat on a physical gate device. Browser tests used simulated touch, synthetic records and the test camera and location flows.
+
+## Prompt 15 · Approvals, workflow, tasks and alerts
+
+### Changes
+
+- Applied the shared light theme across the 53 routes. Six small stylesheets now share rules in `eng-pages.css`. The workflow canvas and the authority grid scroll within their own areas. In the latter, configured columns appear by default. Search and **Show empty columns** expose unconfigured entries. Draft edits remain in the grid.
+- Both approval inboxes emphasize requester and amount. Approve is primary and Reject uses the shared danger style. The manager inbox waits 300 ms after typing or searches immediately on Enter. Overdue uses the existing SLA filter, including escalations. By me opens the user’s submissions. Today counts and highlights due dates in India time on the current page. The service has no today filter, so the full queue and its order stay intact.
+- Used the shared plain table toolbar, sorting, search and filters for complete datasets, including document evidence and approval lines. Preserved row actions and server ordering. The import history test now locates its existing “File or person” field by name because the templates table also has search.
+- Added shared loading, error and empty states, form action bars, status badges, KPI tiles and tap-to-read text. English, Hindi and Telugu each have 3,180 eng keys with matching placeholders. Record content, server messages and codes are retained as supplied.
+- No changes to server logic, schema, API contracts, permissions, workflow decisions, validation or dependencies.
+
+### Tables that need server sort
+
+- Paged collections retain the available server search and sort. These include the accountability ledger, alert centre, approval matrices, communication and consent logs, delegations, deliveries, devices, document register, exceptions, generated documents, import jobs and their preview and error rows, approval inbox, my tasks, sample documents, signatures, submissions, template library and workflow versions. The inbox already supports urgency, age and amount. My tasks has due-date ordering.
+- Bounded collections include rule dry runs (200), rule runs (10), authority history (20), recent communication and accountability activity (15), top failing controls (8), form records (100), notification gaps (100), people lookup (50) and workflow attention rows (100). Global sort or search beyond those limits needs server support.
+- The authority matrix, document types, escalation levels and thresholds, import column designer, notification preferences and RACI are editable grids. Their row or column positions identify settings or steps. They retain the editor’s order and controls.
+
+### Checks at the first merge
+
+- The full lint, type check, production build and bundle budget passed. The last build measured 225.3 KB gzip on first download. The revised files also passed targeted lint. The 360 px accessibility sweep passed for all 53 routes, as did the device matrix and sign-in tests. The approval chips, table tools and authority controls passed interaction checks at 360, 820 and 1280 px.
+- The UI tests now target the task view buttons and delivery select precisely, handle a visible action alongside an empty state and use a fresh capture timestamp for the offline conflict scenario. The previous fixed date triggered the seven-day confirmation rule before conflict resolution.
+- All 159 before captures are available locally. Two Authority Limits captures needed a full-height Chromium fallback after the regular screenshot command timed out.
+
+### Carry over
+
+- Finish the unit suite, browser retries, language checks, after captures, coverage log and Fast 3G timings. The initial browser run includes timeouts and ambiguous selectors. The desktop visual references for workflow definitions still show the old application header and a different role. Review baseline changes separately under `docs/erp/E2E_EVIDENCE.md`.

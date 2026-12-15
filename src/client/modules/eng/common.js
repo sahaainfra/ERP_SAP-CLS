@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
 // Shared small things of the workflow pages (part 04.01).
-export const DEF_STATUS = { DRAFT: ['draft', 'Draft'], PENDING: ['submitted', 'Waiting for approval'], ACTIVE: ['approved', 'Active'], RETIRED: ['cancelled', 'Retired'], REJECTED: ['rejected', 'Rejected'] };
-export const INST_STATUS = { RUNNING: ['submitted', 'In approval'], APPROVED: ['approved', 'Approved'], REJECTED: ['rejected', 'Rejected'], RETURNED: ['returned', 'Returned'], CANCELLED: ['cancelled', 'Cancelled'], WITHDRAWN: ['cancelled', 'Withdrawn'] };
-export const TASK_STATUS = { OPEN: ['submitted', 'Waiting'], DONE: ['approved', 'Decided'], SKIPPED: ['cancelled', 'Not needed'], CANCELLED: ['cancelled', 'Closed'], ADMIN_QUEUE: ['returned', 'With the administrators'] };
+export const DEF_STATUS = { DRAFT: ['draft', 'engChoice.Draft'], PENDING: ['submitted', 'controlsDashboard.waitingForApproval'], ACTIVE: ['approved', 'devices.active'], RETIRED: ['cancelled', 'engChoice.Retired'], REJECTED: ['rejected', 'approveLink.titleRejected'] };
+export const INST_STATUS = { RUNNING: ['submitted', 'engChoice.InApproval'], APPROVED: ['approved', 'approveLink.titleApproved'], REJECTED: ['rejected', 'approveLink.titleRejected'], RETURNED: ['returned', 'accountabilityReport.returned'], CANCELLED: ['cancelled', 'verify.cancelled'], WITHDRAWN: ['cancelled', 'engChoice.Withdrawn'] };
+export const TASK_STATUS = { OPEN: ['submitted', 'devices.waiting'], DONE: ['approved', 'document.decided'], SKIPPED: ['cancelled', 'engChoice.NotNeeded'], CANCELLED: ['cancelled', 'engChoice.Closed'], ADMIN_QUEUE: ['returned', 'engChoice.WithTheAdministrators'] };
 export const EVENT = {
-  SUBMITTED: 'Submitted', STEP_STARTED: 'Step started', TASK_CREATED: 'Task made', STEP_SKIPPED: 'Step skipped', NOTIFIED: 'People told', SYSTEM_ACTION: 'System action', APPROVED: 'Approved', REJECTED: 'Rejected', RETURNED: 'Returned to the originator',
-  RETURNED_TO_STEP: 'Returned to an earlier step', RESUBMITTED: 'Resubmitted', WAITING: 'Waiting for the others', CLARIFICATION_ASKED: 'Question asked', CLARIFICATION_ANSWERED: 'Question answered', DELEGATED: 'Delegated', ADMIN_QUEUE: 'No approver found: with the administrators',
-  ASSIGNED: 'Assigned by an administrator', REMINDER: 'Reminder sent', ESCALATED: 'Escalated', COMPLETED: 'Completed', CANCELLED: 'Cancelled', WITHDRAWN: 'Withdrawn',
+  SUBMITTED: 'engChoice.Submitted', STEP_STARTED: 'engChoice.StepStarted', TASK_CREATED: 'engChoice.TaskMade', STEP_SKIPPED: 'engChoice.StepSkipped', NOTIFIED: 'engChoice.PeopleTold', SYSTEM_ACTION: 'workflowEditor.systemAction', APPROVED: 'approveLink.titleApproved', REJECTED: 'approveLink.titleRejected', RETURNED: 'engChoice.ReturnedToTheOriginator',
+  RETURNED_TO_STEP: 'engChoice.ReturnedToAnEarlierStep', RESUBMITTED: 'engChoice.Resubmitted', WAITING: 'engChoice.WaitingForTheOthers', CLARIFICATION_ASKED: 'engChoice.QuestionAsked', CLARIFICATION_ANSWERED: 'engChoice.QuestionAnswered', DELEGATED: 'engChoice.Delegated', ADMIN_QUEUE: 'engChoice.NoApproverFoundWithTheAdministrators',
+  ASSIGNED: 'engChoice.AssignedByAnAdministrator', REMINDER: 'engChoice.ReminderSent', ESCALATED: 'teamTasks.escalated', COMPLETED: 'engChoice.Completed', CANCELLED: 'verify.cancelled', WITHDRAWN: 'engChoice.Withdrawn',
 };
 
 /** The query string of the page, re-read whenever the shell moves within the same page (a link to another record of the same page changes only the query). */

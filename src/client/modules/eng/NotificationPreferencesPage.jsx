@@ -1,3 +1,7 @@
+import { useEngLabels } from './useEngLabels.js';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import './NotificationPreferences.css';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -11,8 +15,8 @@ import { useT } from '../../platform/i18n/index.js';
 
 // My Notification Preferences (part 04.06, section 7.2): for each kind of notification the channels it may use, the quiet hours in which only urgent ones come through at once, how the
 // rest are gathered (at once, hourly or daily), and the language of the messages. Security and statutory notices always reach the centre and the e-mail.
-const CHANNEL = { IN_APP: 'In the centre', EMAIL: 'E-mail', SMS: 'Text message', WHATSAPP: 'WhatsApp', PUSH: 'Push on my phone' };
-const DIGEST = { INSTANT: 'At once', HOURLY: 'An hourly digest', DAILY: 'A daily digest' };
+const CHANNEL = { IN_APP: 'engChoice.InTheCentre', EMAIL: 'templateEditor.eMail', SMS: 'engChoice.TextMessage', WHATSAPP: 'ruleBuilder.whatsapp', PUSH: 'engChoice.PushOnMyPhone' };
+const DIGEST = { INSTANT: 'engChoice.AtOnce', HOURLY: 'engChoice.AnHourlyDigest', DAILY: 'engChoice.ADailyDigest' };
 
 export default function NotificationPreferencesPage({ session }) {
   const scope = JSON.stringify([session.companyId, session.user]);
@@ -21,6 +25,9 @@ export default function NotificationPreferencesPage({ session }) {
 
 function PersonalPreferences({ scope }) {
   const t = useT('eng');
+  const channelLabels = useEngLabels(CHANNEL);
+  const categoryLabels = useEngLabels(CATEGORY);
+  const digestLabels = useEngLabels(DIGEST);
   usePageTitle(t('notificationPreferences.notificationPreferences'));
   const q = usePreferences(scope);
   const save = useSavePreferences();
@@ -86,20 +93,20 @@ function PersonalPreferences({ scope }) {
     test.mutate(undefined, { onSuccess: () => setNotice(t('notificationPreferences.testSent')) });
   };
   return (
-    <section aria-labelledby="np-title" data-testid="notification-preferences">
+    <section className="eng-workspace" aria-labelledby="np-title" data-testid="notification-preferences">
       <PageHeader id="np-title" title={t('notificationPreferences.notificationPreferences')} />
       {language.isPending && <p role="status">{t('workflowEditor.saving')}</p>}
       {notice && <p role="status" className="notice" data-testid="np-notice">{notice}</p>}
       <form className="form-grid" onSubmit={submit} aria-label={t('notificationPreferences.notificationPreferences2')}>
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('notificationPreferences.channelsByKind')}>
             <table className="grid">
-              <thead><tr><th>{t('notificationPreferences.kind')}</th>{d.channels.map((c) => <th key={c} scope="col">{CHANNEL[c]}</th>)}</tr></thead>
+              <thead><tr><th>{t('notificationPreferences.kind')}</th>{d.channels.map((c) => <th key={c} scope="col">{channelLabels[c]}</th>)}</tr></thead>
               <tbody>{d.categoryList.map((k) => (
                 <tr key={k} data-testid={`np-row-${k}`}>
-                  <th scope="row" data-label="Kind">{CATEGORY[k]}{d.mandatory.includes(k) && <><br /><span className="muted small">{t('notificationPreferences.alwaysReachesTheCentre')}</span></>}</th>
+                  <th scope="row" data-label={t('notificationPreferences.kind')}>{categoryLabels[k]}{d.mandatory.includes(k) && <><br /><span className="muted small">{t('notificationPreferences.alwaysReachesTheCentre')}</span></>}</th>
                   {d.channels.map((c) => {
                     const forced = d.mandatory.includes(k) && (c === 'IN_APP' || c === 'EMAIL');
-                    return <td key={c} data-label={CHANNEL[c]}><label className="np-target"><input type="checkbox" aria-label={`${CATEGORY[k]}: ${CHANNEL[c]}`} checked={forced || Boolean(edits[k + '.' + c] ?? d.categories[k][c])} disabled={forced || save.isPending} onChange={(e) => edit(k + '.' + c, e.target.checked, d.categories[k][c])} /></label></td>;
+                    return <td key={c} data-label={channelLabels[c]}><label className="np-target"><input type="checkbox" aria-label={`${categoryLabels[k]}: ${channelLabels[c]}`} checked={forced || Boolean(edits[k + '.' + c] ?? d.categories[k][c])} disabled={forced || save.isPending} onChange={(e) => edit(k + '.' + c, e.target.checked, d.categories[k][c])} /></label></td>;
                   })}
                 </tr>))}</tbody>
             </table>
@@ -114,20 +121,20 @@ function PersonalPreferences({ scope }) {
             </div>
           )}
           <Field label={t('notificationPreferences.otherMessagesAreSent')} name="digest" error={error}>
-            <select value={digest} onChange={(e) => edit('digest', e.target.value, d.digest)}>{Object.entries(DIGEST).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            <select value={digest} onChange={(e) => edit('digest', e.target.value, d.digest)}>{Object.entries(digestLabels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </Field>
         </fieldset>
-        <Field label={t('notificationPreferences.languageOfTheMessages')} name="language" error={error} hint="The same choice as the language of the screens.">
+        <Field label={t('notificationPreferences.languageOfTheMessages')} name="language" error={error} hint={t('engHint.theSameChoiceAsTheLanguage')}>
           <select disabled={busy} value={languageChoice ?? d.language} onChange={(e) => changeLanguage(e.target.value)}><option value="en">{t('notificationPreferences.english')}</option><option value="hi">{t('notificationPreferences.हनदHindi')}</option><option value="te">{t('notificationPreferences.telugu')}</option></select>
         </Field>
         {language.isError && <ErrorState title={t('notificationPreferences.languageFailed')} error={language.error} onRetry={() => changeLanguage(languageChoice)} />}
         {test.isError && <ErrorState title={t('notificationPreferences.testFailed')} error={test.error} onRetry={() => sendTest()} />}
-        {conflict && <button type="button" className="btn" disabled={q.isFetching} onClick={review}>{t('notificationPreferences.reviewLatest')}</button>}
+        {conflict && <button type="button" className="btn" disabled={q.isFetching} onClick={review}><Truncate text={t('notificationPreferences.reviewLatest')} /></button>}
         {error && <div role="alert" className="error" data-testid="np-error"><p>{error.form}</p>{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{m}</p>)}{error.correlationId && <p className="small">{t('notificationPreferences.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
-        <div className="actions">
-          <button type="submit" className="btn btn-primary" disabled={busy || conflict || !changed}>{save.isPending ? t('workflowEditor.saving') : t('notificationPreferences.save')}</button>
-          <button type="button" className="btn" disabled={busy} onClick={sendTest}>{test.isPending ? t('notificationPreferences.sending') : t('notificationPreferences.sendMeATest')}</button>
-        </div>
+        <ActionBar>
+          <button type="submit" className="btn btn-primary" disabled={busy || conflict || !changed}><Truncate text={save.isPending ? t('workflowEditor.saving') : t('notificationPreferences.save')} /></button>
+          <button type="button" className="btn" disabled={busy} onClick={sendTest}><Truncate text={test.isPending ? t('notificationPreferences.sending') : t('notificationPreferences.sendMeATest')} /></button>
+        </ActionBar>
       </form>
     </section>
   );

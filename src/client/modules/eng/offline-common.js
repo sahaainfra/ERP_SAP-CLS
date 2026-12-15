@@ -1,14 +1,14 @@
 // Words and tones shared by the offline pages (part 04.15).
 export const CMD_STATUS = {
-  PENDING: ['IN_REVIEW', 'Waiting to be sent'], DEFERRED: ['IN_REVIEW', 'Waiting for an earlier change'], APPLIED: ['COMPLETED', 'Saved; photos waiting'], ERROR: ['REJECTED', 'Refused'],
-  CONFLICT: ['RETURNED', 'Needs your decision'], NEEDS_CONFIRMATION: ['IN_REVIEW', 'Waiting for a supervisor'], RESOLVED: ['COMPLETED', 'Resolved'], DECLINED: ['REJECTED', 'Declined'], REJECTED: ['REJECTED', 'Refused'],
+  PENDING: ['IN_REVIEW', 'syncStatus.group.waiting'], DEFERRED: ['IN_REVIEW', 'engChoice.WaitingForAnEarlierChange'], APPLIED: ['COMPLETED', 'engChoice.SavedPhotosWaiting'], ERROR: ['REJECTED', 'syncStatus.group.refused'],
+  CONFLICT: ['RETURNED', 'syncStatus.group.decide'], NEEDS_CONFIRMATION: ['IN_REVIEW', 'syncStatus.group.supervisor'], RESOLVED: ['COMPLETED', 'conflict.resolved'], DECLINED: ['REJECTED', 'engChoice.Declined'], REJECTED: ['REJECTED', 'syncStatus.group.refused'],
 };
-export const DEVICE_STATUS = { ACTIVE: ['COMPLETED', 'Active'], REVOKED: ['REJECTED', 'Revoked'], WIPED: ['REJECTED', 'Revoked and wiped'] };
-export const ago = (iso) => {
-  if (!iso) return 'never';
+export const DEVICE_STATUS = { ACTIVE: ['COMPLETED', 'devices.active'], REVOKED: ['REJECTED', 'devices.revoked'], WIPED: ['REJECTED', 'engChoice.RevokedAndWiped'] };
+export const ago = (iso, t) => {
+  if (!iso) return t('devices.never');
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
+  if (s < 60) return t('engTime.now');
+  if (s < 3600) return t('engTime.minutes', { n: Math.floor(s / 60) });
+  if (s < 86400) return t('engTime.hours', { n: Math.floor(s / 3600) });
+  return t('engTime.days', { n: Math.floor(s / 86400) });
 };

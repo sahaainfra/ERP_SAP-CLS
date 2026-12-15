@@ -1,4 +1,6 @@
-import './AccountabilityPages.css';
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useState } from 'react';
 import MentionsInbox from '../../platform/collab/MentionsInbox.jsx';
 import { useFlagOn } from '../../platform/shell/api.js';
@@ -12,8 +14,8 @@ import { useT } from '../../platform/i18n/index.js';
 
 // Notification Centre (part 04.06, section 7.1): everything the person was told, newest first and grouped by day, with filters by kind, unread and archived views, a link to the work each
 // one is about, and marks to read, unread and archive. It follows the person's own room, so a new notification appears as it is made.
-export const CATEGORY = { approvals: 'Approvals', tasks: 'Tasks', alerts: 'Alerts', mentions: 'Mentions', system: 'System', security: 'Security', statutory: 'Statutory' };
-const STATE = { inbox: 'All', unread: 'Unread', archived: 'Archived' };
+export const CATEGORY = { approvals: 'mobileApprovals.approvals', tasks: 'projectActivity.kind.task', alerts: 'alertCentre.alerts', mentions: 'engChoice.Mentions', system: 'engChoice.System', security: 'engChoice.Security', statutory: 'engChoice.Statutory' };
+const STATE = { inbox: 'engTab.all', unread: 'engTab.unread', archived: 'engTab.archived' };
 const PAGE = 25;
 const dayOf = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 const dayLabel = (iso) => {
@@ -25,6 +27,7 @@ const dayLabel = (iso) => {
 
 export default function NotificationsPage({ session }) {
   const t = useT('eng');
+  const categoryLabels = useEngLabels(CATEGORY);
   usePageTitle(t('notifications.notifications'));
   const collab = useFlagOn('ff.eng.p0414');
   const [filters, setFilters] = useState({ state: 'inbox', category: '', q: '' });
@@ -65,19 +68,19 @@ export default function NotificationsPage({ session }) {
     set({ state: keys[next] });
   };
   return (
-    <section aria-labelledby="nc-title" data-testid="notifications">
+    <section className="eng-workspace" aria-labelledby="nc-title" data-testid="notifications">
       <PageHeader id="nc-title" title={t('notifications.notifications')} />
       {collab && <MentionsInbox navigate={navigateTo} />}
-      <p className="muted">{t('notifications.whatTheSystemTold')}{' '}<Link to="/notifications/preferences">{t('notifications.preferences')}</Link>{' '}{t('notifications.decideTheChannelsThe')}</p>
-      <div role="tablist" onKeyDown={moveTab} aria-label={t('notifications.show')} className="wf-inline">
-        {Object.entries(STATE).map(([k, l]) => <button key={k} role="tab" id={`nc-tab-${k}`} aria-controls="nc-results" tabIndex={filters.state === k ? 0 : -1} type="button" aria-selected={filters.state === k} className={filters.state === k ? 'btn btn-primary' : 'btn'} onClick={() => set({ state: k })}>{l}{k === 'unread' && d?.counts.unread ? ` (${d.counts.unread})` : ''}</button>)}
+      <p className="muted">{t('notifications.whatTheSystemTold')}{' '}<Link to="/notifications/preferences"><Truncate text={t('notifications.preferences')} /></Link>{' '}{t('notifications.decideTheChannelsThe')}</p>
+      <div role="tablist" onKeyDown={moveTab} aria-label={t('notifications.show')} className="op-tabs">
+        {Object.entries(STATE).map(([k, l]) => <button key={k} role="tab" id={`nc-tab-${k}`} aria-controls="nc-results" tabIndex={filters.state === k ? 0 : -1} type="button" aria-selected={filters.state === k} className={filters.state === k ? 'op-tab is-active' : 'op-tab'} onClick={() => set({ state: k })}><Truncate text={t(l)} />{k === 'unread' && d?.counts.unread ? ` (${d.counts.unread})` : ''}</button>)}
       </div>
       <form className="srch-form" role="search" aria-label={t('notifications.filterTheNotifications')} onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>{t('notifications.kind')}</span><select value={filters.category} onChange={(e) => set({ category: e.target.value })}><option value="">{t('notifications.allKinds')}</option>{Object.entries(CATEGORY).map(([k, l]) => <option key={k} value={k}>{l}{d?.counts.byCategory[k] ? ` (${d.counts.byCategory[k]} unread)` : ''}</option>)}</select></label>
+        <label className="field"><span>{t('notifications.kind')}</span><select value={filters.category} onChange={(e) => set({ category: e.target.value })}><option value="">{t('notifications.allKinds')}</option>{Object.entries(categoryLabels).map(([k, l]) => <option key={k} value={k}>{l}{d?.counts.byCategory[k] ? ` (${d.counts.byCategory[k]} unread)` : ''}</option>)}</select></label>
         <label className="field"><span>{t('notifications.words')}</span><input type="search" maxLength={80} value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-        {(filters.category || filters.q) && <button type="button" className="btn" onClick={() => set({ category: '', q: '' })}>{t('notifications.clearFilters')}</button>}
+        {(filters.category || filters.q) && <button type="button" className="btn" onClick={() => set({ category: '', q: '' })}><Truncate text={t('notifications.clearFilters')} /></button>}
       </form>
-      <div className="srch-tools"><button type="button" className="btn" disabled={busy || !(filters.category ? d?.counts.byCategory[filters.category] : d?.counts.unread)} onClick={() => { mark.reset(); readAll.mutate(filters.category ? { category: filters.category } : {}); }}>{t('notifications.markAllAsRead')}</button></div>
+      <div className="srch-tools"><button type="button" className="btn" disabled={busy || !(filters.category ? d?.counts.byCategory[filters.category] : d?.counts.unread)} onClick={() => { mark.reset(); readAll.mutate(filters.category ? { category: filters.category } : {}); }}><Truncate text={t('notifications.markAllAsRead')} /></button></div>
       {filters.q && <p className="muted small">{t('notifications.readAllScope')}</p>}
       {busy && <p role="status">{t('workflowEditor.saving')}</p>}
       {mutationError && <p className="error" role="alert">{mutationError.message}</p>}
@@ -85,17 +88,17 @@ export default function NotificationsPage({ session }) {
         {(q.isPending || q.isPlaceholderData) && <Skeleton label={t('notifications.loadingTheNotifications')} rows={4} />}
         {q.isError && <ErrorState title={t('notifications.theNotificationsCouldNot')} error={q.error} onRetry={() => q.refetch()} />}
         {d && (d.rows.length === 0 ? (
-          <EmptyState title={filtered ? t('notifications.noMatches') : filters.state === 'archived' ? t('notifications.nothingArchived') : filters.state === 'unread' ? t('notifications.youHaveReadEverything') : t('notifications.noNotificationsYet')} message={filtered ? t('notifications.changeFilters') : t('notifications.emptyHint')} action={filtered ? { label: t('notifications.clearFilters'), onClick: () => set({ category: '', q: '' }) } : { label: 'Choose what you are told', onClick: () => navigateTo('/notifications/preferences') }} />
+          <EmptyState title={filtered ? t('notifications.noMatches') : filters.state === 'archived' ? t('notifications.nothingArchived') : filters.state === 'unread' ? t('notifications.youHaveReadEverything') : t('notifications.noNotificationsYet')} message={filtered ? t('notifications.changeFilters') : t('notifications.emptyHint')} action={filtered ? { label: t('notifications.clearFilters'), onClick: () => set({ category: '', q: '' }) } : { label: t('engDetail.chooseUpdates'), onClick: () => navigateTo('/notifications/preferences') }} />
         ) : (
           groups.map((g) => (
             <section key={g.label} aria-label={g.label} className="ntf-day">
-              <h2>{g.label}</h2>
+              <h2><Truncate text={g.label} lines={2} /></h2>
               <ul className="ntf-list" data-testid="nc-list" aria-label={g.label}>
                 {g.rows.map((n) => (
                   <li key={n.id} className={n.read ? 'ntf-item' : 'ntf-item ntf-unread'} data-testid={`nc-item-${n.id}`}>
                     <button type="button" className="ntf-open" disabled={busy} onClick={() => open(n)}>
-                      <strong>{n.title}</strong><span>{n.body}</span>
-                      <span className="muted small">{CATEGORY[n.category]} · {new Date(n.at).toLocaleTimeString('en-IN', { timeStyle: 'short', timeZone: 'Asia/Kolkata' })}{n.priority === 'URGENT' || n.priority === 'HIGH' ? ' · ' : ''}{n.priority === 'URGENT' ? <StatusBadge status="rejected" label={t('notifications.urgent')} /> : n.priority === 'HIGH' ? <StatusBadge status="returned" label={t('notifications.high')} /> : null}</span>
+                      <strong><Truncate text={n.title} /></strong><span>{n.body}</span>
+                      <span className="muted small">{categoryLabels[n.category]} · {new Date(n.at).toLocaleTimeString('en-IN', { timeStyle: 'short', timeZone: 'Asia/Kolkata' })}{n.priority === 'URGENT' || n.priority === 'HIGH' ? ' · ' : ''}{n.priority === 'URGENT' ? <StatusBadge status="rejected" label={t('notifications.urgent')} /> : n.priority === 'HIGH' ? <StatusBadge status="returned" label={t('notifications.high')} /> : null}</span>
                     </button>
                     <span className="ntf-actions">
                       <button type="button" className="btn btn-small" disabled={busy} onClick={() => markItem({ id: n.id, action: n.read ? 'unread' : 'read' })}>{n.read ? t('notifications.markUnread') : t('notifications.markRead')}<span className="sr-only"> {n.title}</span></button>
@@ -109,7 +112,7 @@ export default function NotificationsPage({ session }) {
         ))}
       </div>
       {d && <div className="pager"><span>{d?.total ?? 0}{' '}{t('notifications.notificationSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('notifications.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t('notifications.next')}</button></div>}
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}><Truncate text={t('notifications.previous')} /></button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}><Truncate text={t('notifications.next')} /></button></div>}
     </section>
   );
 }

@@ -1,11 +1,11 @@
 // What the task pages share (part 04.08).
-export const STATUS = { OPEN: ['submitted', 'Open'], ACCEPTED: ['submitted', 'Accepted'], IN_PROGRESS: ['draft', 'In progress'], BLOCKED: ['returned', 'Blocked'], DONE: ['approved', 'Done'], VERIFIED: ['approved', 'Verified'], CLOSED: ['approved', 'Closed'], CANCELLED: ['cancelled', 'Cancelled'] };
-export const PRIORITY = { LOW: ['cancelled', 'Low'], MEDIUM: ['draft', 'Medium'], HIGH: ['returned', 'High'], URGENT: ['rejected', 'Urgent'] };
-export const ORIGIN = { manual: 'Made by hand', auto: 'Made by the system', instruction: 'Instruction from a senior' };
-export const VIEWS = [['assigned', 'Given to me'], ['watching', 'I watch'], ['created', 'I gave'], ['team', 'My team']];
-export const ACTION_LABEL = { accept: 'Accept', start: 'Start', block: 'Mark blocked', unblock: 'Unblock', complete: 'Mark done', verify: 'Verify', close: 'Close', reopen: 'Send back', cancel: 'Cancel task' };
+export const STATUS = { OPEN: ['submitted', 'controlPoints.open'], ACCEPTED: ['submitted', 'engChoice.Accepted'], IN_PROGRESS: ['draft', 'engChoice.InProgress'], BLOCKED: ['returned', 'controlPoints.blocked'], DONE: ['approved', 'inbox.done'], VERIFIED: ['approved', 'engChoice.Verified'], CLOSED: ['approved', 'engChoice.Closed'], CANCELLED: ['cancelled', 'verify.cancelled'] };
+export const PRIORITY = { LOW: ['cancelled', 'engChoice.Low'], MEDIUM: ['draft', 'engChoice.Medium'], HIGH: ['returned', 'notifications.high'], URGENT: ['rejected', 'notifications.urgent'] };
+export const ORIGIN = { manual: 'engChoice.MadeByHand', auto: 'engChoice.MadeByTheSystem', instruction: 'engChoice.InstructionFromASenior' };
+export const VIEWS = [['assigned', 'engTab.giventome'], ['watching', 'engTab.iwatch'], ['created', 'engTab.igave'], ['team', 'engTab.myteam']];
+export const ACTION_LABEL = { accept: 'engChoice.Accept', start: 'engChoice.Start', block: 'engChoice.MarkBlocked', unblock: 'engChoice.Unblock', complete: 'engChoice.MarkDone', verify: 'engChoice.Verify', close: 'alertRules.close', reopen: 'engChoice.SendBack', cancel: 'engChoice.CancelTask' };
 export const NEEDS_REASON = ['block', 'reopen', 'cancel'];
-export const BOARD = [['OPEN', 'Open'], ['ACCEPTED', 'Accepted'], ['IN_PROGRESS', 'In progress'], ['BLOCKED', 'Blocked'], ['DONE', 'Done'], ['CLOSED', 'Closed']];
+export const BOARD = [['OPEN', 'controlPoints.open'], ['ACCEPTED', 'engChoice.Accepted'], ['IN_PROGRESS', 'engChoice.InProgress'], ['BLOCKED', 'controlPoints.blocked'], ['DONE', 'inbox.done'], ['CLOSED', 'engChoice.Closed']];
 export const taskLink = (id) => `/tasks/task?id=${id}`;
 /** The filters My Tasks starts with; Team Tasks opens My Tasks on the team view with some of them set (P100). */
 export const TASK_FILTERS = Object.freeze({ status: 'open', priority: '', q: '', overdue: false });

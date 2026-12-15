@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -32,8 +33,8 @@ export default function Variants({ list, filters, empty, apply }) {
     <div className="wf-inline" role="group" aria-label={t('variants.savedVariants')}>
       <label className="field"><span>{t('variants.savedVariant')}</span><select value={chosen} onChange={(e) => pick(e.target.value)}><option value="">{t('variants.none')}</option>{items.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
       <label className="field"><span>{t('variants.nameForThisFilter')}</span><input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-      <button type="button" className="btn btn-small" disabled={!name.trim() || save.isPending} onClick={() => save.mutate(name.trim(), { onSuccess: () => setName('') })}>{t('variants.saveVariant')}</button>
-      {chosen && <button type="button" className="btn btn-small" onClick={() => { remove.mutate(items.find((x) => String(x.id) === chosen)); setChosen(''); }}>{t('variants.deleteVariant')}</button>}
+      <button type="button" className="btn btn-small" disabled={!name.trim() || save.isPending} onClick={() => save.mutate(name.trim(), { onSuccess: () => setName('') })}><Truncate text={t('variants.saveVariant')} /></button>
+      {chosen && <button type="button" className="btn btn-small" onClick={() => { remove.mutate(items.find((x) => String(x.id) === chosen)); setChosen(''); }}><Truncate text={t('variants.deleteVariant')} /></button>}
     </div>
   );
 }

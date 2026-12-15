@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useState } from 'react';
 import Chart from '../../platform/charts/Chart.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -21,7 +23,7 @@ export default function TeamTasksPage({ session }) {
   const [project, setProject] = useState('');
   const q = useTeamDashboard({ projectId: project });
   const projectRow = useLookupLabel('iam/projects', project);
-  if (q.error?.status === 403) return <NoPermission what="the tasks of your team" permission="tsk.team.view" />;
+  if (q.error?.status === 403) return <NoPermission what={tt('engWhat.theTasksOfYourTeam')} permission="tsk.team.view" />;
   const d = q.data;
   const asOf = todayIST();
   // week labels short enough not to run together; the full dates are in the chart's title and in the table view
@@ -37,11 +39,11 @@ export default function TeamTasksPage({ session }) {
     </KpiTile>
   );
   return (
-    <section aria-labelledby="tt-title" data-testid="team-tasks">
+    <section className="eng-workspace" aria-labelledby="tt-title" data-testid="team-tasks">
       <PageHeader id="tt-title" title={tt('teamTasks.teamTasks')} subtitle={tt('teamTasks.theTasksOfThe')} />
       <form className="srch-form" role="search" aria-label={tt('teamTasks.filters')} onSubmit={(e) => e.preventDefault()}>
         <LookupField id="tt-project" label={tt('teamTasks.project')} lookup="iam/projects" value={project} onChange={setProject} />
-        {project && <button type="button" className="btn" onClick={() => setProject('')}>{tt('teamTasks.allMyProjects')}</button>}
+        {project && <button type="button" className="btn" onClick={() => setProject('')}><Truncate text={tt('teamTasks.allMyProjects')} /></button>}
       </form>
       <p className="muted" data-testid="tt-scope" aria-live="polite">{tt('teamTasks.scopeLine', { date: formatDate(asOf), scope: scopeName ? tt('teamTasks.projectScope', { name: scopeName }) : tt('teamTasks.allYourProjects') })}</p>
       {q.isPending && <Skeleton label={tt('teamTasks.loadingTheTeamS')} rows={4} />}
@@ -55,20 +57,20 @@ export default function TeamTasksPage({ session }) {
           <Tile label={tt('teamTasks.waitingToBeVerified')} value={d.tiles.toVerify} testId="tile-verify" />
           <Tile label={tt('teamTasks.closedIn30Days')} value={d.tiles.closed30} status="success" testId="tile-closed" />
         </KpiRow>
-        {d.people.length === 0 ? <EmptyState title={tt('teamTasks.noOpenTasksIn')} message="When tasks are given to people in your projects, their workload appears here." action={{ label: 'New task', onClick: () => navigateTo('/tasks/new') }} /> : <>
+        {d.people.length === 0 ? <EmptyState title={tt('teamTasks.noOpenTasksIn')} message={tt('engMessage.whenTasksAreGivenToPeople')} action={{ label: tt('myTasks.newTask'), onClick: () => navigateTo('/tasks/new') }} /> : <>
           <Chart type="stacked" data={load} title={tt('teamTasks.openTasksByPerson')} exportName="team-workload" />
           <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('teamTasks.workloadByPerson')}>
             <table className="grid">
               <caption className="sr-only">{tt('teamTasks.workloadByPerson')}</caption>
               <thead><tr><th scope="col">{tt('teamTasks.person')}</th><th scope="col" className="num">{tt('teamTasks.open')}</th><th scope="col" className="num">{tt('teamTasks.overdue')}</th><th scope="col" className="num">{tt('teamTasks.highOrUrgent')}</th></tr></thead>
-              <tbody>{d.people.map((p) => <tr key={p.user} data-testid={`person-${p.user}`}><th scope="row" data-label="Person">{p.name}<br /><span className="muted small">{p.user}</span></th><td className="num" data-label="Open">{p.open}</td><td className="num" data-label="Overdue">{p.overdue}</td><td className="num" data-label="High or urgent">{p.high}</td></tr>)}</tbody>
+              <tbody>{d.people.map((p) => <tr key={p.user} data-testid={`person-${p.user}`}><th scope="row" data-label={tt('teamTasks.person')}><Truncate text={p.name} /><br /><span className="muted small">{p.user}</span></th><td className="num" data-label={tt('teamTasks.open')}>{p.open}</td><td className="num" data-label={tt('teamTasks.overdue')}>{p.overdue}</td><td className="num" data-label={tt('teamTasks.highOrUrgent')}>{p.high}</td></tr>)}</tbody>
             </table>
           </div>
           <p className="muted small" data-testid="tt-count-note">{tt('teamTasks.countNote')}{d.people.length >= 50 ? ` ${tt('teamTasks.first50')}` : ''}</p></>}
         <Chart type="line" data={trend} title={tt('teamTasks.trendTitle', { from: formatDate(d.trend[0]?.week), to: formatDate(asOf) })} exportName="task-trend" />
         <section aria-labelledby="tt-late" data-testid="overdue-list">
-          <h2 id="tt-late">{tt('teamTasks.theMostOverdue')}</h2>
-          {d.overdueList.length === 0 ? <p className="muted">{tt('teamTasks.nothingIsOverdue')}</p> : <ul>{d.overdueList.map((t) => <li key={t.id}><Link to={taskLink(t.id)}>{t.taskNo} {t.title}</Link> <span className="muted small">{t.assignees.map((a) => a.user).join(', ')}, {t.daysLate}{' '}{tt('teamTasks.daySLate')}{t.escalationLevel ? `, level ${t.escalationLevel}` : ''}</span></li>)}</ul>}
+          <h2 id="tt-late"><Truncate text={tt('teamTasks.theMostOverdue')} lines={2} /></h2>
+          {d.overdueList.length === 0 ? <EmptyState compact title={tt('teamTasks.nothingIsOverdue')} /> : <ul>{d.overdueList.map((t) => <li key={t.id}><Link to={taskLink(t.id)}>{t.taskNo} {t.title}</Link> <span className="muted small">{t.assignees.map((a) => a.user).join(', ')}, {t.daysLate}{' '}{tt('teamTasks.daySLate')}{t.escalationLevel ? `, level ${t.escalationLevel}` : ''}</span></li>)}</ul>}
         </section>
       </>}
     </section>

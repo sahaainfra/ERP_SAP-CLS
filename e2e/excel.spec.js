@@ -176,7 +176,7 @@ test('FR-01 FR-02 FR-06 BR-01 P113 Import Center responsive draft and retry', as
   await page.goto('/');
   await (await menu(page)).locator('a[href="/import"]').first().click();
   await expect(page.getByTestId('jobs-table')).toContainText('retry.xlsx');
-  await page.getByRole('searchbox').fill('no-match');
+  await page.getByRole('searchbox', { name: 'File or person', exact: true }).fill('no-match');
   await expect(page.getByTestId('jobs-table')).toHaveCount(0);
   await expect(page.getByTestId('empty-state')).toContainText('No matching imports');
   await page.route('**/exports/xl.jobs?*', (route) => route.abort(), { times: 1 });

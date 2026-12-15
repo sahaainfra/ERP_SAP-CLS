@@ -1,3 +1,6 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -18,13 +21,16 @@ export default function ImportJobPage({ session }) {
   const tt = useT('eng');
   usePageTitle(tt('importJob.importJob'));
   const id = Number(new URLSearchParams(window.location.search).get('id'));
-  if (!can(session, 'xl.import.use')) return <NoPermission what="the Import Center" permission="xl.import.use" />;
-  if (!Number.isSafeInteger(id) || id < 1) return <section className="import-job" aria-labelledby="ij-title" data-testid="import-job"><PageHeader id="ij-title" title={tt('importJob.importJob')} /><EmptyState title={tt('importJob.noJobChosen')} message={tt('importJob.chooseHistory')} action={{ label: tt('importJob.openCenter'), onClick: () => navigateTo('/import') }} /></section>;
+  if (!can(session, 'xl.import.use')) return <NoPermission what={tt('engWhat.theImportCenter')} permission="xl.import.use" />;
+  if (!Number.isSafeInteger(id) || id < 1) return <section className="import-job eng-workspace" aria-labelledby="ij-title" data-testid="import-job"><PageHeader id="ij-title" title={tt('importJob.importJob')} /><EmptyState title={tt('importJob.noJobChosen')} message={tt('importJob.chooseHistory')} action={{ label: tt('importJob.openCenter'), onClick: () => navigateTo('/import') }} /></section>;
   return <JobReport key={id} id={id} />;
 }
 
 function JobReport({ id }) {
   const tt = useT('eng');
+  const jobStatusLabels = useEngLabels(JOB_STATUS);
+  const actionLabels = useEngLabels(ACTION);
+  const onExistingLabels = useEngLabels(ON_EXISTING);
   const [tab, setTab] = useState('preview');
   const [page, setPage] = useState(1);
   const [skip, setSkip] = useState(false);
@@ -74,13 +80,13 @@ function JobReport({ id }) {
     document.getElementById(`ij-tab-${TABS[next]}`)?.focus();
   };
   const pageOf = (total, size, unit) => (
-    <div className="pager"><span>{tt(unit, { total, page })} {Math.max(1, Math.ceil(total / size))}</span><button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('importJob.previous')}</button><button type="button" className="btn" disabled={page >= Math.ceil(total / size)} onClick={() => setPage(page + 1)}>{tt('importJob.next')}</button></div>
+    <div className="pager"><span>{tt(unit, { total, page })} {Math.max(1, Math.ceil(total / size))}</span><button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}><Truncate text={tt('importJob.previous')} /></button><button type="button" className="btn" disabled={page >= Math.ceil(total / size)} onClick={() => setPage(page + 1)}><Truncate text={tt('importJob.next')} /></button></div>
   );
   return (
-    <section className="import-job" aria-labelledby="ij-title" data-testid="import-job" data-status={j.status}>
-      <p className="muted small"><Link to="/import">{tt('importJob.importCenter')}</Link>{' '}{tt('importJob.job', { id: j.id ?? '' })}</p>
-      <PageHeader id="ij-title" title={<>{j.typeLabel}: {j.fileName}</>} meta={<><StatusBadge status={JOB_STATUS[j.status][0]} label={JOB_STATUS[j.status][1]} />{' '}{tt('importJob.startedByOnTemplate', { startedBy: j.startedBy ?? '', startedAt: formatDateTime(j.startedAt), templateVersion: j.templateVersion ?? '' })}.</>} />
-      {live && <p role="status" aria-busy="true" data-testid="job-progress">{j.status === 'COMMITTING' ? `Saving the records… ${j.progress}%` : tt('importJob.checkingTheFile')} <progress max="100" value={j.progress} aria-label={tt('importJob.progress')} /></p>}
+    <section className="import-job eng-workspace" aria-labelledby="ij-title" data-testid="import-job" data-status={j.status}>
+      <p className="muted small"><Link to="/import"><Truncate text={tt('importJob.importCenter')} /></Link>{' '}{tt('importJob.job', { id: j.id ?? '' })}</p>
+      <PageHeader id="ij-title" title={<>{j.typeLabel}: {j.fileName}</>} meta={<><StatusBadge status={jobStatusLabels[j.status][0]} label={jobStatusLabels[j.status][1]} />{' '}{tt('importJob.startedByOnTemplate', { startedBy: j.startedBy ?? '', startedAt: formatDateTime(j.startedAt), templateVersion: j.templateVersion ?? '' })}.</>} />
+      {live && <p role="status" aria-busy="true" data-testid="job-progress">{j.status === 'COMMITTING' ? tt('engDetail.saveRows', { a: j.progress }) : tt('importJob.checkingTheFile')} <progress max="100" value={j.progress} aria-label={tt('importJob.progress')} /></p>}
       {downloading && <p role="status">{tt('importCenter.preparingFile')}</p>}
       {writing && <p role="status">{tt(commit.isPending ? 'importJob.saving' : 'importJob.cancelling')}</p>}
       {['PARTIAL', 'CANCELLED'].includes(j.status) && j.committedRows > 0 && <p role="status">{tt('importJob.alreadySaved', { count: j.committedRows })}</p>}
@@ -97,39 +103,39 @@ function JobReport({ id }) {
           <KpiTile value={j.updateRows} label={tt(j.status === 'COMMITTED' ? 'importJob.updated' : 'importJob.toUpdate')} />
           <KpiTile value={j.skipRows} label={tt('importJob.leftOut')} />
         </KpiRow>)}
-      {j.status === 'COMMITTED' && <p role="status" className="notice" data-testid="job-result">{tt('importJob.importedCreatedUpdatedLeft', { created: j.result.created ?? '', updated: j.result.updated ?? '', skipped: j.result.skipped ?? '' })}{j.result.left ? `, ${j.result.left} with errors not imported` : ''}.{j.result.refs?.length ? ` First records: ${j.result.refs.slice(0, 5).map((r) => r.ref).join(', ')}.` : ''}</p>}
+      {j.status === 'COMMITTED' && <p role="status" className="notice" data-testid="job-result">{tt('importJob.importedCreatedUpdatedLeft', { created: j.result.created ?? '', updated: j.result.updated ?? '', skipped: j.result.skipped ?? '' })}{j.result.left ? tt('engDetail.notImported', { a: j.result.left }) : ''}.{j.result.refs?.length ? tt('engDetail.first', { a: j.result.refs.slice(0, 5).map((r) => r.ref).join(', ') }) : ''}</p>}
       <div className="actions">
         {types.isError && j.canCommit && <ErrorState title={tt('importCenter.theTemplatesCouldNot')} error={types.error} onRetry={() => types.refetch()} />}
         {j.canCommit && type?.canImport && (<>
           {j.errorRows > 0 && <label className="field"><span><input type="checkbox" disabled={writing} checked={skip} onChange={(e) => setSkip(e.target.checked)} data-testid="skip-invalid" />{' '}{tt('importJob.importOnlyTheCorrect', { validRows: j.validRows ?? '', errorRows: j.errorRows ?? '' })}</span></label>}
           {type?.chunked && <label className="field"><span><input type="checkbox" disabled={writing || j.mode === 'CHUNKED'} checked={chunked || j.mode === 'CHUNKED'} onChange={(e) => setChunked(e.target.checked)} />{' '}{tt('importJob.saveInChunksA')}</span></label>}
-          <button type="button" className="btn btn-primary" disabled={writing || (j.errorRows > 0 && !skip) || j.createRows + j.updateRows === 0} onClick={go} data-testid="commit">{j.status === 'PARTIAL' ? tt('importJob.resumeTheImport') : tt('importJob.commitTheImport')}</button>
+          <button type="button" className="btn btn-primary" disabled={writing || (j.errorRows > 0 && !skip) || j.createRows + j.updateRows === 0} onClick={go} data-testid="commit"><Truncate text={j.status === 'PARTIAL' ? tt('importJob.resumeTheImport') : tt('importJob.commitTheImport')} /></button>
         </>)}
-        {j.canCancel && <button type="button" className="btn" disabled={writing} onClick={stop} data-testid="cancel">{tt('importJob.cancelTheJob')}</button>}
-        {j.errorCount > 0 && <button type="button" className="btn" disabled={downloading} onClick={errorFile} data-testid="error-file">{tt('importJob.downloadTheErrorFile')}</button>}
-        <button type="button" className="btn" onClick={() => navigateTo('/import')}>{tt('importJob.backToTheImport')}</button>
+        {j.canCancel && <button type="button" className="btn" disabled={writing} onClick={stop} data-testid="cancel"><Truncate text={tt('importJob.cancelTheJob')} /></button>}
+        {j.errorCount > 0 && <button type="button" className="btn" disabled={downloading} onClick={errorFile} data-testid="error-file"><Truncate text={tt('importJob.downloadTheErrorFile')} /></button>}
+        <button type="button" className="btn" onClick={() => navigateTo('/import')}><Truncate text={tt('importJob.backToTheImport')} /></button>
       </div>
-      <div role="tablist" aria-label={tt('importJob.job2')} className="srch-tools" onKeyDown={onTabKey}>{TABS.map((key) => (
-        <button key={key} id={`ij-tab-${key}`} role="tab" type="button" aria-controls="ij-panel" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} className={`btn${tab === key ? ' btn-primary' : ''}`} onClick={() => selectTab(key)} data-testid={`tab-${key}`}>{tt(`importJob.${key}`)}{key === 'errors' && j.errorCount ? ` (${j.errorCount})` : ''}</button>
+      <div role="tablist" aria-label={tt('importJob.job2')} className="op-tabs" onKeyDown={onTabKey}>{TABS.map((key) => (
+        <button key={key} id={`ij-tab-${key}`} role="tab" type="button" aria-controls="ij-panel" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} className={tab === key ? 'op-tab is-active' : 'op-tab'} onClick={() => selectTab(key)} data-testid={`tab-${key}`}><Truncate text={tt(`importJob.${key}`)} />{key === 'errors' && j.errorCount ? ` (${j.errorCount})` : ''}</button>
       ))}</div>
       <div role="tabpanel" id="ij-panel" aria-labelledby={`ij-tab-${tab}`} tabIndex={0}>
       {tab === 'preview' && (!ready ? <EmptyState compact title={tt('importJob.noPreviewYet')} message={live ? tt('importJob.theFileIsBeing') : tt(j.status === 'CANCELLED' ? 'importJob.cancelledPreview' : 'importJob.thisJobHasNo')} /> : preview.isPending ? <Skeleton label={tt('importJob.loadingThePreview')} rows={3} /> : preview.isError ? <ErrorState title={tt('importJob.thePreviewCouldNot')} error={preview.error} onRetry={() => preview.refetch()} /> : (
         <div>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('importJob.previewOfTheRows')}><table className="grid" data-testid="preview-table"><thead><tr><th>{tt('importJob.row')}</th><th>{tt('importJob.whatHappens')}</th>{preview.data.columns.map((c) => <th key={c.key}>{c.label}</th>)}</tr></thead>
-            <tbody>{preview.data.rows.map((r) => <tr key={r.line} data-testid={`row-${r.line}`}><th scope="row" data-label="Row">{r.line}</th><td data-label="What happens"><StatusBadge status={ACTION[r.action][0]} label={ACTION[r.action][1]} /></td>{preview.data.columns.map((c) => <td key={c.key} data-label={c.label} className={r.errors.some((e) => e.column === c.key) ? 'error' : undefined}>{r.cells[c.key]}</td>)}</tr>)}</tbody></table></div>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('importJob.previewOfTheRows')}><table className="grid" data-testid="preview-table"><thead><tr><th>{tt('importJob.row')}</th><th>{tt('importJob.whatHappens')}</th>{preview.data.columns.map((c) => <th key={c.key}><Truncate text={c.label} /></th>)}</tr></thead>
+            <tbody>{preview.data.rows.map((r) => <tr key={r.line} data-testid={`row-${r.line}`}><th scope="row" data-label={tt('importJob.row')}>{r.line}</th><td data-label={tt('importJob.whatHappens')}><StatusBadge status={actionLabels[r.action][0]} label={actionLabels[r.action][1]} /></td>{preview.data.columns.map((c) => <td key={c.key} data-label={c.label} className={r.errors.some((e) => e.column === c.key) ? 'error' : undefined}>{r.cells[c.key]}</td>)}</tr>)}</tbody></table></div>
           {pageOf(preview.data.total, preview.data.limit, 'importJob.rowSPageOf')}
         </div>))}
       {tab === 'errors' && (errs.isPending ? <Skeleton label={tt('importJob.loadingTheErrors')} rows={3} /> : errs.isError ? <ErrorState title={tt('importJob.theErrorsCouldNot')} error={errs.error} onRetry={() => errs.refetch()} /> : errs.data.total === 0 ? <EmptyState compact title={tt('importJob.noErrors')} message={tt('importJob.noRecordedErrors')} /> : (
         <div>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('importJob.errors')}><table className="grid" data-testid="errors-table"><thead><tr><th>{tt('importJob.sheet')}</th><th>{tt('importJob.row')}</th><th>{tt('importJob.column')}</th><th>{tt('importJob.value')}</th><th>{tt('importJob.whatIsWrong')}</th></tr></thead>
-            <tbody>{errs.data.rows.map((e) => <tr key={e.id}><td data-label="Sheet">{e.sheet}</td><th scope="row" data-label="Row">{e.row || ''}</th><td data-label="Column">{e.column}</td><td data-label="Value">{e.value}</td><td data-label="What is wrong">{e.message}</td></tr>)}</tbody></table></div>
+            <tbody>{errs.data.rows.map((e) => <tr key={e.id}><td data-label={tt('importJob.sheet')}>{e.sheet}</td><th scope="row" data-label={tt('importJob.row')}>{e.row || ''}</th><td data-label={tt('importJob.column')}>{e.column}</td><td data-label={tt('importJob.value')}>{e.value}</td><td data-label={tt('importJob.whatIsWrong')}>{e.message}</td></tr>)}</tbody></table></div>
           {pageOf(errs.data.total, errs.data.limit, 'importJob.errorsPage')}
         </div>))}
       {tab === 'details' && (
         <dl className="verify-facts" data-testid="job-details">
-          <dt>{tt('importJob.file')}</dt><dd>{j.fileName}</dd><dt>{tt('importJob.fingerprint')}</dt><dd><code>{j.fileHash.slice(0, 24)}</code></dd><dt>{tt('importJob.existingRecords')}</dt><dd>{ON_EXISTING[j.onExisting]}</dd><dt>{tt('importJob.mode')}</dt><dd>{j.mode === 'CHUNKED' ? tt('importJob.inChunks') : tt('importJob.allOrNothing')}</dd>
-          <dt>{tt('importJob.checked')}</dt><dd>{j.validatedAt ? formatDateTime(j.validatedAt) : ''}</dd><dt>{tt('importJob.committed')}</dt><dd>{j.committedAt ? `${formatDateTime(j.committedAt)} by ${j.committedBy}` : ''}</dd>
-          {j.cancelledAt && <><dt>{tt('importJob.cancelled')}</dt><dd>{formatDateTime(j.cancelledAt)}</dd></>}
+          <dt><Truncate text={tt('importJob.file')} lines={2} /></dt><dd>{j.fileName}</dd><dt><Truncate text={tt('importJob.fingerprint')} lines={2} /></dt><dd><code>{j.fileHash.slice(0, 24)}</code></dd><dt><Truncate text={tt('importJob.existingRecords')} lines={2} /></dt><dd>{onExistingLabels[j.onExisting]}</dd><dt><Truncate text={tt('importJob.mode')} lines={2} /></dt><dd>{j.mode === 'CHUNKED' ? tt('importJob.inChunks') : tt('importJob.allOrNothing')}</dd>
+          <dt><Truncate text={tt('importJob.checked')} lines={2} /></dt><dd>{j.validatedAt ? formatDateTime(j.validatedAt) : ''}</dd><dt><Truncate text={tt('importJob.committed')} lines={2} /></dt><dd>{j.committedAt ? `${formatDateTime(j.committedAt)} by ${j.committedBy}` : ''}</dd>
+          {j.cancelledAt && <><dt><Truncate text={tt('importJob.cancelled')} lines={2} /></dt><dd>{formatDateTime(j.cancelledAt)}</dd></>}
         </dl>)}
       </div>
     </section>

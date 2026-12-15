@@ -1,0 +1,88 @@
+/* Shared sizing for approval, control, task, document and communication pages. */
+.eng-workspace {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.eng-workspace :is(fieldset, .field, .card, .srch-form, .form-grid, .wf-inline, .actions,
+  .ff-actionbar, .table-wrap, .plain-table, .op-tabs, .kv > div, .kv dd, .lr-quick) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.eng-workspace :is(button, .btn, select, input:not([type="hidden"]), textarea, summary, a, .check) {
+  min-block-size: var(--erp-target-min);
+  max-inline-size: 100%;
+}
+
+.eng-workspace :is(button, select, input:not([type="hidden"]), textarea, a, summary) {
+  min-inline-size: var(--erp-target-min);
+}
+
+.eng-workspace :is(a, .check, .inbox-select, label:has(> input[type="checkbox"]):not(.field)) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--erp-space-2);
+  min-block-size: var(--erp-target-min);
+}
+
+.eng-workspace :is(.srch-tools, .wf-inline, .actions, .ff-actionbar) { flex-wrap: wrap; }
+.eng-workspace .op-tabs { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; }
+.eng-workspace .op-tab { display: inline-flex; align-items: center; }
+.eng-workspace :is(.op-tab, .btn, .lr-chip, .chip) svg { flex: none; }
+.eng-workspace :is(.btn, .op-tab, .lr-chip, a) > .t-clamp-1 {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  line-height: 1.6;
+}
+.eng-workspace .plain-table { margin-block: var(--erp-space-3); }
+.eng-workspace .table-wrap { overscroll-behavior-inline: contain; }
+.eng-workspace .grid :is(td, th) { overflow-wrap: break-word; }
+.eng-workspace .eng-monitor-chart { max-inline-size: 44rem; }
+.eng-preview { white-space: pre-wrap; }
+.eng-image { position: relative; max-inline-size: 100%; }
+.eng-image > img { display: block; max-inline-size: 100%; block-size: auto; }
+
+.eng-workspace .eng-quick { gap: var(--erp-space-2); margin-block: var(--erp-space-3); }
+.eng-workspace .eng-quick .lr-chip { justify-content: center; text-decoration: none; }
+.eng-workspace .eng-amount { font: var(--erp-type-title); font-variant-numeric: tabular-nums; }
+.eng-workspace .eng-requester { font: var(--erp-type-title-sm); }
+.eng-workspace .eng-today > :is(td, th, .mob-card) { background: var(--erp-color-brand-primary-tint); }
+.eng-workspace .eng-today > :first-child { border-inline-start: var(--erp-space-1) solid var(--erp-color-brand-primary); }
+.eng-workspace .mob-card { margin-block-start: 0; background: var(--erp-color-bg-surface); border-radius: var(--erp-radius-2xl); }
+.eng-workspace .mob-card:is(:hover, :focus-visible) { border-color: var(--erp-color-brand-primary); }
+.eng-workspace .mob-card > * { max-inline-size: 100%; }
+.eng-workspace .eng-limits {
+  max-block-size: 60dvh;
+  overflow: auto;
+  scroll-padding-block-start: var(--erp-target-large);
+}
+.eng-limits input { inline-size: 9rem; }
+
+@media (width >= 600px) {
+  .eng-limits thead th { position: sticky; inset-block-start: 0; z-index: 2; }
+  .eng-limits tr > th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
+  .eng-limits thead tr > th:first-child { z-index: 3; }
+  .eng-limits tr > th { background: var(--erp-color-bg-surface); white-space: nowrap; }
+}
+
+@media (width < 600px) {
+  .eng-workspace .eng-limits.is-compact td.eng-limit-empty { display: none; }
+  .eng-workspace .eng-quick .lr-chip {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-inline: var(--erp-space-2);
+  }
+  .eng-workspace :is(.ff-actionbar, .ff-actionbar .actions) { inline-size: 100%; }
+  .eng-workspace .ff-actionbar { bottom: var(--sh-clearance, 0px); }
+  .eng-workspace .ff-actionbar .actions { gap: var(--erp-space-2); }
+  .eng-workspace .ff-actionbar .btn { flex: 1 1 7rem; max-inline-size: 100%; }
+  .eng-workspace :is(input, select, textarea, button, a) {
+    scroll-margin-block-end: calc(2 * var(--erp-target-large) + var(--sh-clearance, 0px));
+  }
+  .eng-workspace :is(.field, .wf-inline, .srch-form, .form-grid, .card, .actions, .table-wrap, .kv) > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .eng-workspace .grid :is(th, td) { overflow-wrap: anywhere; }
+}

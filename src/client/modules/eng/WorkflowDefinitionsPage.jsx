@@ -1,3 +1,6 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -13,6 +16,7 @@ const PAGE = 25;
 
 export default function WorkflowDefinitionsPage({ session }) {
   const tt = useT('eng');
+  const defStatusLabels = useEngLabels(DEF_STATUS);
   usePageTitle(tt('workflowDefinitions.workflowDefinitions'));
   const [filters, setFilters] = useState({ docType: '', status: '', q: '' });
   const [page, setPage] = useState(1);
@@ -22,7 +26,7 @@ export default function WorkflowDefinitionsPage({ session }) {
   const draft = useDraftFrom();
   const canDefine = can(session, 'eng.workflow.define');
   const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
-  if (list.error?.status === 403) return <NoPermission what="the workflow definitions" permission="eng.workflow.view" />;
+  if (list.error?.status === 403) return <NoPermission what={tt('engWhat.theWorkflowDefinitions')} permission="eng.workflow.view" />;
   const data = list.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1;
   const newVersion = (docType) => {
@@ -38,16 +42,16 @@ export default function WorkflowDefinitionsPage({ session }) {
   const error = draft.error && errorInfo(draft.error);
   const clear = Object.values(filters).some(Boolean);
   return (
-    <section aria-labelledby="wd-title" data-testid="workflow-definitions">
+    <section className="eng-workspace" aria-labelledby="wd-title" data-testid="workflow-definitions">
       <PageHeader id="wd-title" title={tt('workflowDefinitions.workflowDefinitions')} subtitle={tt('workflowDefinitions.howEachKindOf')} />
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
       {list.isPending && <Skeleton label={tt('workflowDefinitions.loadingTheDefinitions')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('workflowDefinitions.theDefinitionsCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
       <form className="srch-form" role="search" aria-label={tt('workflowDefinitions.filterTheDefinitions')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{tt('workflowDefinitions.documentType')}</span><select value={filters.docType} onChange={(e) => set({ docType: e.target.value })}><option value="">{tt('workflowDefinitions.allDocumentTypes')}</option>{(options.data?.docTypes ?? data?.docTypes ?? []).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select></label>
-        <label className="field"><span>{tt('workflowDefinitions.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('workflowDefinitions.anyStatus')}</option>{Object.entries(DEF_STATUS).map(([k, [, label]]) => <option key={k} value={k}>{label}</option>)}</select></label>
+        <label className="field"><span>{tt('workflowDefinitions.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('workflowDefinitions.anyStatus')}</option>{Object.entries(defStatusLabels).map(([k, [, label]]) => <option key={k} value={k}>{label}</option>)}</select></label>
         <label className="field"><span>{tt('workflowDefinitions.name')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-        {clear && <button type="button" className="btn" onClick={() => { setFilters({ docType: '', status: '', q: '' }); setPage(1); }}>{tt('workflowDefinitions.clearFilters')}</button>}
+        {clear && <button type="button" className="btn" onClick={() => { setFilters({ docType: '', status: '', q: '' }); setPage(1); }}><Truncate text={tt('workflowDefinitions.clearFilters')} /></button>}
       </form>
       {data && (
         <>
@@ -57,7 +61,7 @@ export default function WorkflowDefinitionsPage({ session }) {
                 <select value={attempt?.docType ?? ''} onChange={(e) => newVersion(e.target.value)} disabled={draft.isPending} data-testid="wd-new"><option value="">{tt('workflowDefinitions.chooseADocumentType')}</option>{data.docTypes.map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select>
               </label>
               {draft.isPending && <span role="status">{tt('workflowDefinitions.creatingDraft')}</span>}
-              {draft.isError && attempt && <button type="button" className="btn" onClick={() => newVersion(attempt.docType)}>{tt('workflowDefinitions.retryDraft')}</button>}
+              {draft.isError && attempt && <button type="button" className="btn" onClick={() => newVersion(attempt.docType)}><Truncate text={tt('workflowDefinitions.retryDraft')} /></button>}
             </div>
           )}
           {data.rows.length === 0 ? (
@@ -69,11 +73,11 @@ export default function WorkflowDefinitionsPage({ session }) {
                 <tbody>
                   {data.rows.map((r) => (
                     <tr key={r.id} data-testid={`wd-row-${r.id}`}>
-                      <th scope="row" data-label="Document type">{r.docLabel}<br /><code className="small">{r.docType}</code></th>
-                      <td className="num" data-label="Version">{r.version}</td><td data-label="Name">{r.name}</td>
-                      <td data-label="Status"><StatusBadge status={DEF_STATUS[r.status][0]} label={DEF_STATUS[r.status][1]} /></td>
-                      <td className="num" data-label="Steps">{r.stepCount}</td><td className="num" data-label="Running">{r.running}</td>
-                      <td data-label="Changed">{(r.updatedAt ?? r.createdAt)?.slice(0, 10)}<br /><span className="muted small">{r.activatedBy ? `activated by ${r.activatedBy}` : r.createdBy}</span></td>
+                      <th scope="row" data-label={tt('workflowDefinitions.documentType')}>{r.docLabel}<br /><code className="small">{r.docType}</code></th>
+                      <td className="num" data-label={tt('workflowDefinitions.version')}>{r.version}</td><td data-label={tt('workflowDefinitions.name')}><Truncate text={r.name} /></td>
+                      <td data-label={tt('workflowDefinitions.status')}><StatusBadge status={defStatusLabels[r.status][0]} label={defStatusLabels[r.status][1]} /></td>
+                      <td className="num" data-label={tt('workflowDefinitions.steps')}>{r.stepCount}</td><td className="num" data-label={tt('workflowDefinitions.running')}>{r.running}</td>
+                      <td data-label={tt('workflowDefinitions.changed')}>{(r.updatedAt ?? r.createdAt)?.slice(0, 10)}<br /><span className="muted small">{r.activatedBy ? `activated by ${r.activatedBy}` : r.createdBy}</span></td>
                       <td><Link to={`/admin/workflows/editor?id=${r.id}`}>{canDefine && ['DRAFT', 'REJECTED'].includes(r.status) ? tt('workflowDefinitions.edit') : tt('workflowDefinitions.view')}<span className="sr-only"> {r.docLabel}{' '}{tt('workflowDefinitions.version2', { version: r.version ?? '' })}</span></Link></td>
                     </tr>
                   ))}
@@ -82,9 +86,9 @@ export default function WorkflowDefinitionsPage({ session }) {
             </div>
           )}
           <div className="pager"><span>{tt('workflowDefinitions.definitionSPageOf', { total: data.total ?? '', page: page ?? '' })}{' '}{pages}</span>
-            <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('workflowDefinitions.previous')}</button>
-            <button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('workflowDefinitions.next')}</button></div>
-          <p className="muted small"><Link to="/admin/workflows/monitor">{tt('workflowDefinitions.workflowMonitor')}</Link>{' '}{tt('workflowDefinitions.showsTheDocumentsRunning')}</p>
+            <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}><Truncate text={tt('workflowDefinitions.previous')} /></button>
+            <button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}><Truncate text={tt('workflowDefinitions.next')} /></button></div>
+          <p className="muted small"><Link to="/admin/workflows/monitor"><Truncate text={tt('workflowDefinitions.workflowMonitor')} /></Link>{' '}{tt('workflowDefinitions.showsTheDocumentsRunning')}</p>
         </>
       )}
     </section>

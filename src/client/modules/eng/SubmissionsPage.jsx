@@ -1,3 +1,6 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useState } from 'react';
 import ApprovalFilters from './ApprovalFilters.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -18,6 +21,7 @@ export default function SubmissionsPage({ session }) {
 
 function Submissions({ scope }) {
   const t = useT('eng');
+  const instStatusLabels = useEngLabels(INST_STATUS);
   usePageTitle(t('submissions.mySubmissionsWatchList'));
   const saved = window.history.state?.submissions;
   const [view, setView] = useState(() => saved?.scope === scope ? saved : { kind: 'submitted', status: '', q: '', page: 1 });
@@ -41,20 +45,20 @@ function Submissions({ scope }) {
   const filtered = Boolean(q || status);
   const emptyTitle = filtered ? t('submissions.noMatches') : kind === 'submitted' ? t('submissions.youHaveNotSubmitted') : t('submissions.youFollowNoDocument');
   const tab = (k, label) => <button type="button" role="tab" id={'sb-' + k} aria-controls="sb-panel" tabIndex={kind === k ? 0 : -1}
-    aria-selected={kind === k} className={`btn${kind === k ? ' btn-primary' : ''}`} onClick={() => filter({ kind: k })}
+    aria-selected={kind === k} className={kind === k ? 'op-tab is-active' : 'op-tab'} onClick={() => filter({ kind: k })}
     onKeyDown={(e) => {
       const other = k === 'submitted' ? 'watching' : 'submitted';
       const next = { ArrowRight: other, ArrowLeft: other, Home: 'submitted', End: 'watching' }[e.key];
       if (next) { e.preventDefault(); filter({ kind: next }); document.getElementById('sb-' + next).focus(); }
-    }}>{label}</button>;
+    }}><Truncate text={label} /></button>;
   return (
-    <section className="submissions" aria-labelledby="sb-title" data-testid="submissions">
+    <section className="submissions eng-workspace" aria-labelledby="sb-title" data-testid="submissions">
       <PageHeader id="sb-title" title={t('submissions.mySubmissionsWatchList')} subtitle={t('submissions.theDocumentsYouSent')} />
-      <div role="tablist" aria-label={t('submissions.whichDocuments')} className="wf-tabs">{tab('submitted', t('submissions.submitted'))}{tab('watching', t('submissions.watching'))}</div>
+      <div role="tablist" aria-label={t('submissions.whichDocuments')} className="op-tabs">{tab('submitted', t('submissions.submitted'))}{tab('watching', t('submissions.watching'))}</div>
       <div role="tabpanel" id="sb-panel" aria-labelledby={'sb-' + kind}>
         <ApprovalFilters label={t('submissions.filterTheDocuments')} done={t('inbox.done')}>
           <form className="srch-form" role="search" aria-label={t('submissions.filterTheDocuments')} onSubmit={(e) => e.preventDefault()}>
-            <label className="field"><span>{t('submissions.status')}</span><select value={status} onChange={(e) => { filter({ status: e.target.value }); }}><option value="">{t('submissions.anyStatus')}</option>{Object.entries(INST_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+            <label className="field"><span>{t('submissions.status')}</span><select value={status} onChange={(e) => { filter({ status: e.target.value }); }}><option value="">{t('submissions.anyStatus')}</option>{Object.entries(instStatusLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <label className="field"><span>{t('submissions.words')}</span><input type="search" value={q} onChange={(e) => { filter({ q: e.target.value }); }} /></label>
           </form>
         </ApprovalFilters>
@@ -71,7 +75,7 @@ function Submissions({ scope }) {
                 <tr key={r.instanceId} data-testid={`sb-row-${r.instanceId}`}>
                   <th scope="row" data-label={t('submissions.document')}><Link to={`/workflow/instance?id=${r.instanceId}`}>{r.docRef ?? r.title}</Link><br /><span className="muted small">{r.docLabel}: {r.title}{r.cycle > 1 ? ` · round ${r.cycle}` : ''}</span></th>
                   <td className="num" data-label={t('submissions.amount')}>{r.amount == null ? '' : formatINR(r.amount)}</td>
-                  <td data-label={t('submissions.status')}><StatusBadge status={INST_STATUS[r.status][0]} label={INST_STATUS[r.status][1]} /></td>
+                  <td data-label={t('submissions.status')}><StatusBadge status={instStatusLabels[r.status][0]} label={instStatusLabels[r.status][1]} /></td>
                   <td data-label={t('submissions.waitingFor')}>{r.status === 'RUNNING' ? (r.waitingFor.join(', ') || t('submissions.noOne')) : r.status === 'RETURNED' ? t('submissions.youItWasReturned') : ''}{r.needsAdmin ? " " + t('submissions.anAdministratorMustAssign') : ''}</td>
                   <td data-label={t('submissions.sent')}>{formatDateTime(r.submittedAt)}</td>
                   <td>{kind === 'watching' && r.submittedBy !== undefined && <button type="button" className="btn btn-small" disabled={action.isPending} aria-busy={action.isPending && action.variables?.id === r.instanceId} onClick={() => unwatch(r.instanceId)}>{t('submissions.stopFollowing')}<span className="sr-only"> {r.docRef}</span></button>}</td>
@@ -80,7 +84,7 @@ function Submissions({ scope }) {
           </div>
         ))}
         {data && <div className="pager"><span>{data?.total ?? 0}{' '}{t('submissions.documentSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-          <button type="button" className="btn" disabled={page <= 1} onClick={() => setView({ ...view, page: page - 1 })}>{t('submissions.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setView({ ...view, page: page + 1 })}>{t('submissions.next')}</button></div>}
+          <button type="button" className="btn" disabled={page <= 1} onClick={() => setView({ ...view, page: page - 1 })}><Truncate text={t('submissions.previous')} /></button><button type="button" className="btn" disabled={page >= pages} onClick={() => setView({ ...view, page: page + 1 })}><Truncate text={t('submissions.next')} /></button></div>}
       </div>
     </section>
   );

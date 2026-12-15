@@ -1,3 +1,7 @@
+import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import './MyTasks.css';
 import AuditListFilters from '../core/pages/AuditListFilters.jsx';
 import { useEffect, useState } from 'react';
@@ -14,41 +18,46 @@ import { todayIST } from '../../../shared/dates.js';
 
 // My Tasks (part 04.08, section 7.1): the tasks given to you, the ones you watch or gave, and your team's, as a list, a board by status or a calendar by due date. A task opens as an Object Page;
 // a new one starts from the button. The figures at the top are yours: open, overdue, due today, waiting for your acceptance, waiting for you to verify.
-const LAYOUTS = [['list', 'List'], ['board', 'Board'], ['calendar', 'Calendar']];
+const LAYOUTS = [['list', 'engChoice.List'], ['board', 'engChoice.Board'], ['calendar', 'engChoice.Calendar']];
 const EMPTY = TASK_FILTERS;
 const PAGE = 25;
 const pad = (n) => String(n).padStart(2, '0');
 
 function Row({ t }) {
   const tt = useT('eng');
+  const statusLabels = useEngLabels(STATUS);
+  const priorityLabels = useEngLabels(PRIORITY);
   return (
     <tr data-testid={`task-row-${t.id}`}>
-      <th scope="row" data-label="Task"><Link to={taskLink(t.id)}>{t.taskNo}</Link><br /><span className="muted small">{t.title}</span></th>
-      <td data-label="Status"><StatusBadge status={STATUS[t.status][0]} label={STATUS[t.status][1]} /></td>
-      <td data-label="Priority"><StatusBadge status={PRIORITY[t.priority][0]} label={PRIORITY[t.priority][1]} /></td>
-      <td data-label="Due">{t.dueDate ? formatDate(t.dueDate) : '—'}{t.overdue ? <><br /><span className="error small">{tt('myTasks.daySLate', { daysLate: t.daysLate ?? '' })}{t.escalationLevel ? `, escalated (level ${t.escalationLevel})` : ''}</span></> : null}</td>
-      <td data-label="Given to">{t.assignees.map((a) => a.user).join(', ') || '—'}</td>
-      <td data-label="Record">{t.entityLabel ?? ''}</td>
-      <td data-label="Checklist">{t.checklist.total ? `${t.checklist.done} of ${t.checklist.total}` : ''}</td>
+      <th scope="row" data-label={tt('myTasks.task')}><Link to={taskLink(t.id)}>{t.taskNo}</Link><br /><span className="muted small"><Truncate text={t.title} lines={2} /></span></th>
+      <td data-label={tt('myTasks.status')}><StatusBadge status={statusLabels[t.status][0]} label={statusLabels[t.status][1]} /></td>
+      <td data-label={tt('myTasks.priority')}><StatusBadge status={priorityLabels[t.priority][0]} label={priorityLabels[t.priority][1]} /></td>
+      <td data-label={tt('myTasks.due')}>{t.dueDate ? formatDate(t.dueDate) : '—'}{t.overdue ? <><br /><span className="error small">{tt('myTasks.daySLate', { daysLate: t.daysLate ?? '' })}{t.escalationLevel ? tt('engDetail.escalated', { a: t.escalationLevel }) : ''}</span></> : null}</td>
+      <td data-label={tt('myTasks.givenTo')}>{t.assignees.map((a) => a.user).join(', ') || '—'}</td>
+      <td data-label={tt('myTasks.record')}>{t.entityLabel ?? ''}</td>
+      <td data-label={tt('myTasks.checklist')}>{t.checklist.total ? `${t.checklist.done} of ${t.checklist.total}` : ''}</td>
     </tr>
   );
 }
 
 function Board({ rows }) {
   const tt = useT('eng');
+  const boardLabels = useEngLabels(BOARD);
+  const statusLabels = useEngLabels(STATUS);
+  const priorityLabels = useEngLabels(PRIORITY);
   return (
     <div className="tsk-board" role="group" aria-label={tt('myTasks.tasksByStatus')} data-testid="task-board">
-      {(rows.some(t => t.status === 'CANCELLED') ? [...BOARD, ['CANCELLED', STATUS.CANCELLED[1]]] : BOARD).map(([status, label]) => {
+      {(rows.some(t => t.status === 'CANCELLED') ? [...boardLabels, ['CANCELLED', statusLabels.CANCELLED[1]]] : boardLabels).map(([status, label]) => {
         const col = rows.filter((t) => (status === 'DONE' ? ['DONE', 'VERIFIED'].includes(t.status) : t.status === status));
         return (
-          <section key={status} className="card tsk-col" aria-label={`${label}, ${col.length} task(s)`} data-testid={`board-${status}`}>
+          <section key={status} className="card tsk-col" aria-label={tt('engDetail.tasks', { a: label, b: col.length })} data-testid={`board-${status}`}>
             <h3>{label} <span className="muted small">{col.length}</span></h3>
             {col.length === 0 && <p className="muted small">{tt('myTasks.nothingHere')}</p>}
             <ul>{col.map((t) => (
               <li key={t.id} className="tsk-card">
                 <Link to={taskLink(t.id)}>{t.taskNo} {t.title}</Link>
                 <span className="muted small">{t.dueDate ? ` due ${formatDate(t.dueDate)}` : ''}{t.overdue ? " " + tt('myTasks.late') : ''}</span>
-                <StatusBadge status={PRIORITY[t.priority][0]} label={PRIORITY[t.priority][1]} />
+                <StatusBadge status={priorityLabels[t.priority][0]} label={priorityLabels[t.priority][1]} />
               </li>))}</ul>
           </section>
         );
@@ -69,13 +78,13 @@ function Calendar({ month, setMonth, rows }) {
   const name = first.toLocaleString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   return (
     <div data-testid="task-calendar">
-      <div className="srch-tools"><button type="button" className="btn" onClick={() => move(-1)}>{tt('myTasks.previousMonth')}</button><strong aria-live="polite" data-testid="cal-month">{name}</strong><button type="button" className="btn" onClick={() => move(1)}>{tt('myTasks.nextMonth')}</button></div>
+      <div className="srch-tools"><button type="button" className="btn" onClick={() => move(-1)}><Truncate text={tt('myTasks.previousMonth')} /></button><strong aria-live="polite" data-testid="cal-month">{name}</strong><button type="button" className="btn" onClick={() => move(1)}><Truncate text={tt('myTasks.nextMonth')} /></button></div>
       <div className="tsk-cal" role="group" aria-label={name}>
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} aria-hidden="true" className="muted small">{d}</div>)}
         {cells.map((d, i) => (
           <div key={i} role={d ? 'group' : undefined} className={`tsk-day${d ? '' : ' tsk-day-empty'}`} aria-label={d ? `${d} ${name}` : undefined}>
             {d && <><span className="muted small">{d}</span>
-              <ul>{rows.filter((t) => t.dueDate === key(d)).map((t) => <li key={t.id}><Link to={taskLink(t.id)}>{t.title}</Link></li>)}</ul></>}
+              <ul>{rows.filter((t) => t.dueDate === key(d)).map((t) => <li key={t.id}><Link to={taskLink(t.id)}><Truncate text={t.title} /></Link></li>)}</ul></>}
           </div>))}
       </div>
     </div>
@@ -91,6 +100,9 @@ function MyTasks({ scope, session }) {
   const saved = window.history.state?.myTasks;
   const restored = saved?.scope === scope ? saved : {};
   const tt = useT('eng');
+  const layoutsLabels = useEngLabels(LAYOUTS);
+  const statusLabels = useEngLabels(STATUS);
+  const priorityLabels = useEngLabels(PRIORITY);
   usePageTitle(tt('myTasks.myTasks'));
   const [view, setView] = useState(restored.view ?? 'assigned');
   const [layout, setLayout] = useState(restored.layout ?? 'list');
@@ -131,39 +143,43 @@ function MyTasks({ scope, session }) {
       setExporting(false);
     }
   };
-  if (list.error?.status === 403) return <NoPermission what="those tasks" permission="tsk.team.view" />;
+  if (list.error?.status === 403) return <NoPermission what={tt('engWhat.thoseTasks')} permission="tsk.team.view" />;
   const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
   const c = counts.data;
   return (
-    <section aria-labelledby="mt-title" data-testid="my-tasks">
+    <section className="eng-workspace" aria-labelledby="mt-title" data-testid="my-tasks">
       <PageHeader id="mt-title" title={tt('myTasks.myTasks')} subtitle={tt('myTasks.whatYouMustDo')} />
       {notice && <p role="status" className="notice">{notice}</p>}
       {counts.isError && <ErrorState title={tt('myTasks.countsError')} error={counts.error} onRetry={() => counts.refetch()} />}
-      {c && <ul className="srch-meta" aria-label={tt('myTasks.yourTasks')} data-testid="task-counts">
-        <li><strong data-testid="count-open">{c.open}</strong>{' '}{tt('myTasks.open')}</li><li><strong data-testid="count-overdue">{c.overdue}</strong>{' '}{tt('myTasks.overdue')}</li><li><strong>{c.dueToday}</strong>{' '}{tt('myTasks.dueToday')}</li>
-        {c.toAccept > 0 && <li><strong>{c.toAccept}</strong>{' '}{tt('myTasks.toAccept')}</li>}{c.toVerify > 0 && <li><strong>{c.toVerify}</strong>{' '}{tt('myTasks.toVerify')}</li>}</ul>}
+      {c && <KpiRow aria-label={tt('myTasks.yourTasks')} data-testid="task-counts">
+        <KpiTile kind="count" label={tt('myTasks.open')} value={c.open} valueTestid="count-open" />
+        <KpiTile kind="risk" label={tt('myTasks.overdue')} value={c.overdue} valueTestid="count-overdue" />
+        <KpiTile kind="time" label={tt('myTasks.dueToday')} value={c.dueToday} />
+        {c.toAccept > 0 && <KpiTile kind="people" label={tt('myTasks.toAccept')} value={c.toAccept} />}
+        {c.toVerify > 0 && <KpiTile kind="count" label={tt('myTasks.toVerify')} value={c.toVerify} />}
+      </KpiRow>}
       <div className="srch-tools">
-        <div role="tablist" aria-label={tt('myTasks.whoseTasks')}>{VIEWS.filter(([k]) => k !== 'team' || team).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={`btn${view === k ? ' btn-primary' : ''}`} onClick={() => { setView(k); setPage(1); }}>{l}</button>)}</div>
-        <div role="group" aria-label={tt('myTasks.layout')}>{LAYOUTS.map(([k, l]) => <button key={k} type="button" aria-pressed={layout === k} className={`btn${layout === k ? ' btn-primary' : ''}`} onClick={() => { setLayout(k); setPage(1); }}>{l}</button>)}</div>
+        <div className="op-tabs" role="tablist" aria-label={tt('myTasks.whoseTasks')}>{VIEWS.filter(([k]) => k !== 'team' || team).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'op-tab is-active' : 'op-tab'} onClick={() => { setView(k); setPage(1); }}><Truncate text={tt(l)} /></button>)}</div>
+        <div role="group" aria-label={tt('myTasks.layout')}>{layoutsLabels.map(([k, l]) => <button key={k} type="button" aria-pressed={layout === k} className={`btn${layout === k ? ' btn-primary' : ''}`} onClick={() => { setLayout(k); setPage(1); }}><Truncate text={l} /></button>)}</div>
         <button type="button" className="btn btn-primary" onClick={() => navigateTo('/tasks/new')}><Icon name="erp.action.create" size={16} />{' '}{tt('myTasks.newTask')}</button>
       </div>
       <AuditListFilters><form className="srch-form" role="search" aria-label={tt('myTasks.filters')} onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>{tt('myTasks.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('myTasks.anyStatus')}</option><option value="open">{tt('myTasks.notFinished')}</option><option value="finished">{tt('myTasks.finished')}</option>{Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label className="field"><span>{tt('myTasks.priority')}</span><select value={filters.priority} onChange={(e) => set({ priority: e.target.value })}><option value="">{tt('myTasks.any')}</option>{Object.entries(PRIORITY).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('myTasks.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('myTasks.anyStatus')}</option><option value="open">{tt('myTasks.notFinished')}</option><option value="finished">{tt('myTasks.finished')}</option>{Object.entries(statusLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('myTasks.priority')}</span><select value={filters.priority} onChange={(e) => set({ priority: e.target.value })}><option value="">{tt('myTasks.any')}</option>{Object.entries(priorityLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{tt('myTasks.words')}</span><input type="search" maxLength={80} value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
         <label className="field"><span><input type="checkbox" checked={filters.overdue} onChange={(e) => set({ overdue: e.target.checked })} />{' '}{tt('myTasks.overdueOnly')}</span></label>
-        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('myTasks.clearFilters')}</button>}
+        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}><Truncate text={tt('myTasks.clearFilters')} /></button>}
       </form></AuditListFilters>
       <div className="srch-tools">
         <button type="button" className="btn" disabled={!d || exporting} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{tt('myTasks.exportXlsx')}</button>
-        <button type="button" className="btn" disabled={!d || exporting} onClick={() => download('csv')}>{tt('myTasks.exportCsv')}</button>
-        <button type="button" className="btn" disabled={!d || exporting} onClick={() => download('pdf')}>{tt('myTasks.exportPdf')}</button>
+        <button type="button" className="btn" disabled={!d || exporting} onClick={() => download('csv')}><Truncate text={tt('myTasks.exportCsv')} /></button>
+        <button type="button" className="btn" disabled={!d || exporting} onClick={() => download('pdf')}><Truncate text={tt('myTasks.exportPdf')} /></button>
       </div>
       {exporting && <p role="status">{tt('workflowMonitor.preparing')}</p>}
       {d?.total > 200 && <p className="muted small">{tt('myTasks.exportLimit')}</p>}
       {list.isPending && <Skeleton label={tt('myTasks.loadingTheTasks')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('myTasks.theTasksCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
-      {d && d.rows.length === 0 && layout !== 'calendar' && <EmptyState title={tt('myTasks.noTaskMatches')} message="Tasks given to you appear here. Change the filters, or make a task for yourself." action={{ label: 'New task', onClick: () => navigateTo('/tasks/new') }} />}
+      {d && d.rows.length === 0 && layout !== 'calendar' && <EmptyState title={tt('myTasks.noTaskMatches')} message={tt('engMessage.tasksGivenToYouAppearHere')} action={{ label: tt('myTasks.newTask'), onClick: () => navigateTo('/tasks/new') }} />}
       {d && layout === 'list' && d.rows.length > 0 && (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('myTasks.tasks')}>
           <table className="grid">
@@ -175,7 +191,7 @@ function MyTasks({ scope, session }) {
       {d && layout === 'board' && d.rows.length > 0 && <Board rows={d.rows} />}
       {d && calendar && <Calendar month={month} setMonth={value => { setMonth(value); setPage(1); }} rows={d.rows} />}
       {d && page <= pages && (layout === 'list' || pages > 1) && <div className="pager"><span>{d.total}{' '}{tt('myTasks.taskSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('myTasks.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('myTasks.next')}</button></div>}
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}><Truncate text={tt('myTasks.previous')} /></button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}><Truncate text={tt('myTasks.next')} /></button></div>}
     </section>
   );
 }

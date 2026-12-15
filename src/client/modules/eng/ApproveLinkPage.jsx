@@ -1,3 +1,6 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useRef, useState } from 'react';
 import { confirmLink, decideLink, peekLink } from '../../platform/workflow/api.js';
 import { formatDateTime, formatINR } from '../../platform/format.js';
@@ -60,38 +63,38 @@ export default function ApproveLinkPage() {
   };
   const startRejecting = () => { if (acting) return; setRejecting(true); requestAnimationFrame(() => field.current?.focus()); };
   const working = (action) => ({ 'aria-disabled': acting ? true : undefined, 'aria-busy': acting === action || undefined });
-  const toApprovals = <a className="btn mob-btn" href="/approvals">{t('approveLink.openMyApprovals')}</a>;
+  const toApprovals = <a className="btn mob-btn" href="/approvals"><Truncate text={t('approveLink.openMyApprovals')} /></a>;
 
   return (
-    <main id="main" className="link-page" data-testid="approve-link">
+    <main id="main" className="link-page eng-workspace" data-testid="approve-link">
       <PageHeader title={t('approveLink.approval')} titleProps={{ ref: heading, tabIndex: -1 }} />
       {state === 'loading' && <p role="status">{t('approveLink.checkingTheLink')}</p>}
       {state === 'gone' && (
         <div className="link-state">
           <p role="alert" className="error" data-testid="link-gone" tabIndex={-1} ref={outcome}>{message || t('approveLink.thisLinkHasExpired')}</p>
-          <div className="mob-actions">{toApprovals}</div>
+          <ActionBar>{toApprovals}</ActionBar>
         </div>
       )}
       {state === 'unreachable' && (
         <div className="link-state" data-testid="link-unreachable">
           <p role="alert" className="error" tabIndex={-1} ref={outcome}>{message || t('approveLink.unreachable')}</p>
-          <div className="mob-actions">
-            <button type="button" className="btn btn-primary mob-btn" onClick={() => { setState('loading'); setAttempt((n) => n + 1); }}>{t('approveLink.tryAgain')}</button>
+          <ActionBar>
+            <button type="button" className="btn btn-primary mob-btn" onClick={() => { setState('loading'); setAttempt((n) => n + 1); }}><Truncate text={t('approveLink.tryAgain')} /></button>
             {toApprovals}
-          </div>
+          </ActionBar>
         </div>
       )}
       {state === 'done' && <p role="status" className="notice" data-testid="link-done" tabIndex={-1} ref={outcome}>{message}</p>}
       {state === 'signin' && (
         <div className="link-state">
           <p role="alert" className="error" data-testid="link-signin" tabIndex={-1} ref={outcome}>{t('approveLink.signInFirst')}</p>
-          <div className="mob-actions"><a className="btn btn-primary mob-btn" href="/approvals">{t('approveLink.signIn')}</a></div>
+          <ActionBar><a className="btn btn-primary mob-btn" href="/approvals"><Truncate text={t('approveLink.signIn')} /></a></ActionBar>
         </div>
       )}
       {info && ['ready', 'busy', 'signin'].includes(state) && (
         <>
           <p><strong>{info.docRef ?? info.title}</strong>: {info.docLabel}. {info.title}</p>
-          <dl className="kv"><div><dt>{t('approveLink.raisedBy')}</dt><dd>{info.submittedBy}</dd></div>{info.amount != null && <div><dt>{t('approveLink.amount')}</dt><dd>{formatINR(info.amount)}</dd></div>}<div><dt>{t('approveLink.step')}</dt><dd>{info.step}</dd></div><div><dt>{t('approveLink.theLinkWorksUntil')}</dt><dd>{formatDateTime(info.expiresAt)}</dd></div></dl>
+          <dl className="kv"><div><dt><Truncate text={t('approveLink.raisedBy')} lines={2} /></dt><dd>{info.submittedBy}</dd></div>{info.amount != null && <div><dt><Truncate text={t('approveLink.amount')} lines={2} /></dt><dd>{formatINR(info.amount)}</dd></div>}<div><dt><Truncate text={t('approveLink.step')} lines={2} /></dt><dd>{info.step}</dd></div><div><dt><Truncate text={t('approveLink.theLinkWorksUntil')} lines={2} /></dt><dd>{formatDateTime(info.expiresAt)}</dd></div></dl>
           <Flags flags={info.flags} />
           {info.reauthRequired && <p className="notice is-warning" role="note">{t('approveLink.theAmountIsHigh')}</p>}
           {message && state === 'ready' && <p role="alert" className="error" data-testid="link-refused" tabIndex={-1} ref={outcome}>{message}</p>}
@@ -99,12 +102,12 @@ export default function ApproveLinkPage() {
             <textarea rows={3} value={comment} maxLength={1000} ref={field} onChange={(e) => { setComment(e.target.value); if (reasonError) setReasonError(''); }} aria-invalid={reasonError ? true : undefined} aria-describedby={reasonError ? 'link-reason-error' : undefined} />
             {reasonError && <span className="field-error" id="link-reason-error">{reasonError}</span>}
           </label>
-          <div className="mob-actions">
-            <button type="button" className="btn btn-primary mob-btn" onClick={() => decide('approve')} {...working('approve')}>{acting === 'approve' ? t('approveLink.approving') : t('approveLink.approve')}</button>
+          <ActionBar>
+            <button type="button" className="btn btn-primary mob-btn" onClick={() => decide('approve')} {...working('approve')}><Truncate text={acting === 'approve' ? t('approveLink.approving') : t('approveLink.approve')} /></button>
             {!rejecting
-              ? <button type="button" className="btn btn-danger mob-btn" onClick={startRejecting} aria-disabled={acting ? true : undefined}>{t('approveLink.reject')}</button>
-              : <button type="button" className="btn btn-danger mob-btn" onClick={() => decide('reject')} {...working('reject')}>{acting === 'reject' ? t('approveLink.rejecting') : t('approveLink.rejectNow')}</button>}
-          </div>
+              ? <button type="button" className="btn btn-danger mob-btn" onClick={startRejecting} aria-disabled={acting ? true : undefined}><Truncate text={t('approveLink.reject')} /></button>
+              : <button type="button" className="btn btn-danger mob-btn" onClick={() => decide('reject')} {...working('reject')}><Truncate text={acting === 'reject' ? t('approveLink.rejecting') : t('approveLink.rejectNow')} /></button>}
+          </ActionBar>
         </>
       )}
     </main>

@@ -79,7 +79,7 @@ test('T-01 FR-01 FR-02 each field role reaches its daily task in one tap from Ho
     await expect(page.getByTestId('no-permission'), `${role} may use ${route}`).toHaveCount(0);
     // the second tap starts the task: a control of the task itself is on the first screen (a fresh company may show the task's own empty state,
     // whose action is then that control), with no further navigation through the menu
-    const action = page.locator('main section').first().locator('button, a, select, input, label.btn').first().or(page.getByTestId('empty-state')); // an approvals list with nothing waiting is its own answer
+    const action = page.locator('main section').first().locator('button, a, select, input, label.btn').first().or(page.getByTestId('empty-state')).first(); // an approvals list with nothing waiting is its own answer
     await expect(action, `${role}: the task's first action is on the screen`).toBeVisible();
     if (taps > 1) problems.push(`${role}: ${taps} taps`);
     if (await overflow(page) > 0) problems.push(`${role}: ${route} scrolls sideways`);

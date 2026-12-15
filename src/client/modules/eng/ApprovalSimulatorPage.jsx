@@ -1,3 +1,6 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import './ApprovalForms.css';
 import { useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -31,7 +34,7 @@ export default function ApprovalSimulatorPage() {
   const error = submittedKey === inputKey ? failure : null;
   const [busy, setBusy] = useState(false);
   const versions = useMatrixHistory(docType);
-  if (types.error?.status === 403) return <NoPermission what="the approval simulator" permission="eng.matrix.view" />;
+  if (types.error?.status === 403) return <NoPermission what={tt('engWhat.theApprovalSimulator')} permission="eng.matrix.view" />;
   const run = async (e) => {
     e.preventDefault();
     setSubmittedKey(inputKey);
@@ -45,7 +48,7 @@ export default function ApprovalSimulatorPage() {
   };
   const set = (i, p) => setRows(rows.map((r, k) => (k === i ? { ...r, ...p } : r)));
   return (
-    <section aria-labelledby="as-title" data-testid="approval-simulator">
+    <section className="eng-workspace" aria-labelledby="as-title" data-testid="approval-simulator">
       <PageHeader id="as-title" title={tt('approvalSimulator.approvalSimulator')} subtitle={tt('approvalSimulator.describeADocumentBy')} />
       {types.isError && <ErrorState title={tt('approvalSimulator.documentType')} error={types.error} onRetry={() => types.refetch()} />}
       {versions.isError && <ErrorState title={tt('approvalSimulator.versionToTry')} error={versions.error} onRetry={() => versions.refetch()} />}
@@ -53,9 +56,9 @@ export default function ApprovalSimulatorPage() {
         <Field label={tt('approvalSimulator.documentType')} name="docType" error={error}>
           <select required value={docType} onChange={(e) => { setDocType(e.target.value); setMatrixId(''); setResult(null); }}><option value="">{tt('approvalSimulator.chooseADocumentType')}</option>{(types.data?.docTypes ?? []).map((t) => <option key={t.docType} value={t.docType}>{t.label}</option>)}</select>
         </Field>
-        <Field label={tt('approvalSimulator.versionToTry')} name="matrixId" error={error} hint="The one in force unless you choose a draft."><select value={matrixId} onChange={(e) => setMatrixId(e.target.value)} disabled={!docType}><option value="">{tt('approvalSimulator.theVersionInForce')}</option>{(versions.data ?? []).map((v) => <option key={v.id} value={v.id}>{tt('approvalSimulator.version', { version: v.version ?? '' })} ({v.status.toLowerCase()})</option>)}</select></Field>
+        <Field label={tt('approvalSimulator.versionToTry')} name="matrixId" error={error} hint={tt('engHint.theOneInForceUnlessYou')}><select value={matrixId} onChange={(e) => setMatrixId(e.target.value)} disabled={!docType}><option value="">{tt('approvalSimulator.theVersionInForce')}</option>{(versions.data ?? []).map((v) => <option key={v.id} value={v.id}>{tt('approvalSimulator.version', { version: v.version ?? '' })} ({v.status.toLowerCase()})</option>)}</select></Field>
         <Field label={tt('approvalSimulator.date')} name="date" error={error}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-        <Field label={tt('approvalSimulator.projectNumberOptional')} name="projectId" error={error} hint="A project may have a matrix of its own."><input inputMode="numeric" value={projectId} onChange={(e) => setProjectId(e.target.value.replace(/\D/g, ''))} /></Field>
+        <Field label={tt('approvalSimulator.projectNumberOptional')} name="projectId" error={error} hint={tt('engHint.aProjectMayHaveAMatrix')}><input inputMode="numeric" value={projectId} onChange={(e) => setProjectId(e.target.value.replace(/\D/g, ''))} /></Field>
         <fieldset className="wf-editor-step"><legend>{tt('approvalSimulator.factsOfTheDocument')}</legend>
           {rows.map((r, i) => (
             <div className="wf-inline" key={i}>
@@ -64,26 +67,26 @@ export default function ApprovalSimulatorPage() {
               <button type="button" className="btn btn-small" onClick={() => setRows(rows.filter((_, k) => k !== i))}>{tt('approvalSimulator.remove')}<span className="sr-only">{' '}{tt('approvalSimulator.fact', { v: i + 1 })}</span></button>
             </div>
           ))}
-          <div className="wf-inline">{PRESETS.map(([k, v]) => <button key={k} type="button" className="btn btn-small" onClick={() => setRows([...rows.filter((r) => r.key !== k), { key: k, value: v }])}>{tt('approvalSimulator.add', { k: k ?? '' })}</button>)}
-            <button type="button" className="btn btn-small" onClick={() => setRows([...rows, { key: '', value: '' }])}>{tt('approvalSimulator.addAnotherFact')}</button></div>
+          <div className="wf-inline">{PRESETS.map(([k, v]) => <button key={k} type="button" className="btn btn-small" onClick={() => setRows([...rows.filter((r) => r.key !== k), { key: k, value: v }])}><Truncate text={tt('approvalSimulator.add', { k: k ?? '' })} /></button>)}
+            <button type="button" className="btn btn-small" onClick={() => setRows([...rows, { key: '', value: '' }])}><Truncate text={tt('approvalSimulator.addAnotherFact')} /></button></div>
           <p className="muted small">{tt('approvalSimulator.amountsAreInRupees')}</p>
         </fieldset>
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy || !docType}>{tt('approvalSimulator.showTheChain')}</button></div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={busy || !docType}><Truncate text={tt('approvalSimulator.showTheChain')} /></button></ActionBar>
       </form>
       {error && <div role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{tt('approvalSimulator.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
       {submittedKey === inputKey && result && (
         <section aria-labelledby="as-result" data-testid="as-result">
-          <h2 id="as-result">{tt('approvalSimulator.theChain')}</h2>
+          <h2 id="as-result"><Truncate text={tt('approvalSimulator.theChain')} lines={2} /></h2>
           {!result.found && <p className="notice" role="note">{result.message}</p>}
           {result.found && !result.matched && <p role="alert" className="error">{result.message}</p>}
           {result.matched && (
             <>
-              <p>{tt('approvalSimulator.rule')}{' '}<strong data-testid="as-rule">{result.trace.rule}</strong>{' '}{tt('approvalSimulator.priorityOfVersionDecides', { priority: result.trace.priority ?? '', matrixVersion: result.trace.matrixVersion ?? '' })}{' '}<Link to={`/admin/approval-matrix/editor?id=${result.trace.matrixId}`}>{tt('approvalSimulator.openThatVersion')}</Link></p>
+              <p>{tt('approvalSimulator.rule')}{' '}<strong data-testid="as-rule">{result.trace.rule}</strong>{' '}{tt('approvalSimulator.priorityOfVersionDecides', { priority: result.trace.priority ?? '', matrixVersion: result.trace.matrixVersion ?? '' })}{' '}<Link to={`/admin/approval-matrix/editor?id=${result.trace.matrixId}`}><Truncate text={tt('approvalSimulator.openThatVersion')} /></Link></p>
               <ol className="wf-diagram" aria-label={tt('approvalSimulator.stepsOfTheChain')} data-testid="as-steps">
                 {result.steps.map((s, i) => (
                   <li key={s.code} className={`wf-step${s.applies ? '' : ' wf-step-skipped'}`}>
                     <span className="wf-step-no" aria-hidden="true">{i + 1}</span>
-                    <strong>{s.name}</strong>
+                    <strong><Truncate text={s.name} /></strong>
                     <span className="small">{s.approvers.map((a) => a.label).join(s.mode === 'parallel_all' ? ' and ' : ' / ')}</span>
                     {s.approvers.some((a) => a.holders.length > 0) && <span className="muted small">{s.approvers.flatMap((a) => a.holders).join(', ')}</span>}
                     {s.slaHours && <span className="muted small">{tt('approvalSimulator.workingHours', { slaHours: s.slaHours ?? '' })}</span>}

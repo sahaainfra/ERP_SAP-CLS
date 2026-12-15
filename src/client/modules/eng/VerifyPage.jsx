@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { EmptyState } from '../../platform/feedback/states.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { formatDateTime } from '../../platform/format.js';
 import { verifyCode, verifyFile } from '../../platform/signatures/api.js';
@@ -17,6 +21,12 @@ const passing = (err) => !err?.status || err.status === 429 || err.status >= 500
 
 export default function VerifyPage() {
   const t = useT('eng');
+  const signerColumns = useMemo(() => [
+    { key: 'name', label: t('verify.signedBy') },
+    { key: 'method', label: t('verify.how') },
+    { key: 'at', label: t('verify.when'), type: 'date' },
+    { key: 'status', label: t('verify.status'), type: 'status' },
+  ], [t]);
   const [code, setCode] = useState(codeFromPath());
   // checked: the code the result belongs to (a code typed afterwards does not change what the file is compared with)
   const [state, setState] = useState({ busy: false, result: null, error: null, down: false, checked: null, codeError: null });
@@ -70,7 +80,7 @@ export default function VerifyPage() {
   const reference = (e) => (e?.correlationId ? ` ${t('verify.reference', { id: e.correlationId })}` : '');
   const codeError = state.codeError ? t(state.codeError) : null;
   return (
-    <main id="main" className="verify-page" data-testid="verify-page">
+    <main id="main" className="verify-page eng-workspace" data-testid="verify-page">
       <PageHeader title={t('verify.verifyADocument')} />
       <p lang="hi" className="muted">{t('verify.दसतवज')}</p>
       <p className="muted">{t('verify.scanTheQrCode')}</p>
@@ -78,7 +88,7 @@ export default function VerifyPage() {
         <label className="field"><span>{t('verify.codeOnTheDocument')}</span>
           <input ref={input} value={code} maxLength={24} autoComplete="off" autoCapitalize="characters" spellCheck="false" onChange={(e) => setCode(e.target.value.toUpperCase())}
             aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'verify-code-error' : undefined} data-testid="verify-code" /></label>
-        <button type="submit" className="btn btn-primary" aria-disabled={state.busy ? 'true' : undefined} aria-busy={state.busy ? 'true' : undefined} data-testid="verify-go">{state.busy ? t('verify.checking') : t('verify.check')}</button>
+        <button type="submit" className="btn btn-primary" aria-disabled={state.busy ? 'true' : undefined} aria-busy={state.busy ? 'true' : undefined} data-testid="verify-go"><Truncate text={state.busy ? t('verify.checking') : t('verify.check')} /></button>
       </form>
       {codeError && <p id="verify-code-error" role="alert" className="error" data-testid="verify-error">{codeError}</p>}
       {state.busy && <p role="status" aria-busy="true">{t('verify.checking')}</p>}
@@ -86,7 +96,7 @@ export default function VerifyPage() {
       {state.down && (
         <div ref={outcome} tabIndex={-1} className="notice is-warning verify-down" role="alert" data-testid="verify-unreachable">
           <p>{t('verify.unreachable')}</p>
-          <button type="button" className="btn" onClick={() => run(code || state.checked || '', { focus: true })} data-testid="verify-retry">{t('verify.tryAgain')}</button>
+          <button type="button" className="btn" onClick={() => run(code || state.checked || '', { focus: true })} data-testid="verify-retry"><Truncate text={t('verify.tryAgain')} /></button>
         </div>)}
       {r && (
         <section className="card" aria-labelledby="vr-title" data-testid="verify-result" data-status={r.status}>
@@ -94,20 +104,21 @@ export default function VerifyPage() {
           <p data-testid="verify-message">{r.message}</p>
           {r.found && (
             <dl className="verify-facts">
-              {r.type !== undefined && <><dt>{t('verify.document')}</dt><dd>{r.type}</dd></>}
-              {r.docNo !== undefined && <><dt>{t('verify.number')}</dt><dd data-testid="verify-docno">{r.docNo}</dd></>}
-              {r.version !== undefined && <><dt>{t('verify.version')}</dt><dd>{r.version}</dd></>}
-              {r.issuer !== undefined && <><dt>{t('verify.issuedBy')}</dt><dd>{r.issuer}</dd></>}
-              {r.issuedAt !== undefined && <><dt>{t('verify.issuedOn')}</dt><dd>{formatDateTime(r.issuedAt)}</dd></>}
-              {r.project !== undefined && <><dt>{t('verify.project')}</dt><dd>{r.project}</dd></>}
-              {r.amount !== undefined && <><dt>{t('verify.amount')}</dt><dd>{r.amount}</dd></>}
+              {r.type !== undefined && <><dt><Truncate text={t('verify.document')} lines={2} /></dt><dd>{r.type}</dd></>}
+              {r.docNo !== undefined && <><dt><Truncate text={t('verify.number')} lines={2} /></dt><dd data-testid="verify-docno">{r.docNo}</dd></>}
+              {r.version !== undefined && <><dt><Truncate text={t('verify.version')} lines={2} /></dt><dd>{r.version}</dd></>}
+              {r.issuer !== undefined && <><dt><Truncate text={t('verify.issuedBy')} lines={2} /></dt><dd>{r.issuer}</dd></>}
+              {r.issuedAt !== undefined && <><dt><Truncate text={t('verify.issuedOn')} lines={2} /></dt><dd>{formatDateTime(r.issuedAt)}</dd></>}
+              {r.project !== undefined && <><dt><Truncate text={t('verify.project')} lines={2} /></dt><dd>{r.project}</dd></>}
+              {r.amount !== undefined && <><dt><Truncate text={t('verify.amount')} lines={2} /></dt><dd>{r.amount}</dd></>}
             </dl>)}
-          {r.signers && (r.signers.length === 0 ? <p className="muted">{t('verify.nobodyHasSignedThis')}</p> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('verify.signatures')}><table className="grid" data-testid="verify-signers"><thead><tr><th scope="col">{t('verify.signedBy')}</th><th scope="col">{t('verify.how')}</th><th scope="col">{t('verify.when')}</th><th scope="col">{t('verify.status')}</th></tr></thead>
-              <tbody>{r.signers.map((s, i) => <tr key={i}><th scope="row" data-label={t('verify.signedBy')}>{s.name}</th><td data-label={t('verify.how')}>{s.method}</td><td data-label={t('verify.when')}>{formatDateTime(s.at)}</td><td data-label={t('verify.status')}>{s.status}</td></tr>)}</tbody></table></div>))}
+          {r.signers && (r.signers.length === 0 ? <EmptyState compact title={t('verify.nobodyHasSignedThis')} /> : (
+            <PlainTable title={t('verify.signatures')} rows={r.signers} columns={signerColumns} testId="verify-signers">
+              {(s, i) => <tr key={i}><th scope="row" data-label={t('verify.signedBy')}><Truncate text={s.name} /></th><td data-label={t('verify.how')}>{s.method}</td><td data-label={t('verify.when')}>{formatDateTime(s.at)}</td><td data-label={t('verify.status')}>{s.status}</td></tr>}
+            </PlainTable>))}
           {r.found && (
             <div className="verify-file">
-              <h3>{t('verify.compareTheFileYou')}</h3>
+              <h3><Truncate text={t('verify.compareTheFileYou')} lines={2} /></h3>
               <p className="muted small" id="verify-file-hint">{t('verify.chooseThePdfYou')}</p>
               <label className="field"><span>{t('verify.yourFilePdf')}</span><input type="file" accept="application/pdf,.pdf" aria-describedby="verify-file-hint" aria-busy={fileState.busy ? 'true' : undefined} onChange={(e) => compare(e.target.files?.[0])} data-testid="verify-file" /></label>
               {fileState.busy && <p role="status" aria-busy="true">{t('verify.comparing')}</p>}
@@ -115,7 +126,7 @@ export default function VerifyPage() {
               {fileState.down && (
                 <div ref={fileOutcome} tabIndex={-1} className="notice is-warning verify-down" role="alert" data-testid="verify-file-unreachable">
                   <p>{t('verify.fileUnreachable')}</p>
-                  <button type="button" className="btn" onClick={() => compare(lastFile.current)} data-testid="verify-file-retry">{t('verify.tryAgain')}</button>
+                  <button type="button" className="btn" onClick={() => compare(lastFile.current)} data-testid="verify-file-retry"><Truncate text={t('verify.tryAgain')} /></button>
                 </div>)}
               {fileState.result && <p ref={fileOutcome} tabIndex={-1} role="status" className={fileState.result.match ? 'notice' : 'error'} data-testid="verify-file-result" data-match={String(fileState.result.match)}>{fileState.result.message} <span className="muted small">{t('verify.fingerprint', { fingerprint: fileState.result.fingerprint ?? '' })}.</span></p>}
             </div>)}

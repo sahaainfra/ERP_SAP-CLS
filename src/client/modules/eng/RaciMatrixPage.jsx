@@ -1,4 +1,7 @@
-import './AccountabilityPages.css';
+import { useEngLabels } from './useEngLabels.js';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useMemo, useState } from 'react';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useApplyTemplate, useGaps, useProposeRaci, useRaci, useRaciScopes } from '../../platform/accountability/api.js';
@@ -11,7 +14,7 @@ import { useT } from '../../platform/i18n/index.js';
 // a department, a project or a site). Exactly one person is Accountable for a process in a scope; many may be Responsible. A change of a live project is approved by its project
 // manager and then its project director; any other change takes effect at once. The gap check lists the processes nobody is accountable for.
 const LETTERS = ['', 'R', 'A', 'C', 'I'];
-const NAME = { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed' };
+const NAME = { R: 'engChoice.Responsible', A: 'raciMatrix.accountable', C: 'engChoice.Consulted', I: 'engChoice.Informed' };
 const colKey = (c) => `${c.kind}:${c.ref}`;
 
 function fromGrid(grid) {
@@ -40,12 +43,12 @@ function TemplateForm({ scope, templates, apply, onDone, onCancel }) {
   };
   return (
     <form className="form-grid card" onSubmit={submit} aria-label={tt('raciMatrix.applyTheStandardTemplate')}>
-      <h2>{tt('raciMatrix.applyTheStandardProcesses')}</h2>
+      <h2><Truncate text={tt('raciMatrix.applyTheStandardProcesses')} lines={2} /></h2>
       <p className="muted">{tt('raciMatrix.everyStandardProcessGets')}</p>
-      {roles.map((r) => <Field key={r} label={`Who is ${r}`} name={`people.${r}`} error={error}><input name={`p-${r}`} required minLength={2} maxLength={60} /></Field>)}
+      {roles.map((r) => <Field key={r} label={tt('engDetail.who', { a: r })} name={`people.${r}`} error={error}><input name={`p-${r}`} required minLength={2} maxLength={60} /></Field>)}
       <Field label={tt('raciMatrix.reason')} name="reason" error={error}><input name="reason" required minLength={5} maxLength={500} defaultValue="The standard set of processes for this scope" /></Field>
       {error && <p role="alert" className="error">{error.form}{error.correlationId && <> (<code>{error.correlationId}</code>)</>}</p>}
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={apply.isPending}>{apply.isPending ? tt('workflowEditor.saving') : tt('raciMatrix.apply')}</button><button type="button" className="btn" disabled={apply.isPending} onClick={onCancel}>{tt('raciMatrix.cancel')}</button></div>
+      <ActionBar><button type="submit" className="btn btn-primary" disabled={apply.isPending}><Truncate text={apply.isPending ? tt('workflowEditor.saving') : tt('raciMatrix.apply')} /></button><button type="button" className="btn" disabled={apply.isPending} onClick={onCancel}><Truncate text={tt('raciMatrix.cancel')} /></button></ActionBar>
     </form>
   );
 }
@@ -58,12 +61,12 @@ function Gaps({ projectId }) {
   const g = q.data;
   return (
     <section className="card" aria-labelledby="gap-title" data-testid="raci-gaps">
-      <h2 id="gap-title">{t('raciMatrix.gapCheck')}</h2>
+      <h2 id="gap-title"><Truncate text={t('raciMatrix.gapCheck')} lines={2} /></h2>
       <p data-testid="gap-summary"><strong>{g.summary.gaps}</strong>{' '}{t('raciMatrix.processEsWithNobody')}{' '}<strong>{g.summary.multiple}</strong>{' '}{t('raciMatrix.withMoreThanOne', { projects: g.summary.projects ?? '' })}</p>
       {g.rows.length === 0 ? <p className="muted">{t('raciMatrix.everyProcessHasExactly')}</p> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('raciMatrix.processesWithoutAnAccountable')}>
           <table className="grid"><thead><tr><th>{t('raciMatrix.project')}</th><th>{t('raciMatrix.process')}</th><th>{t('raciMatrix.problem')}</th></tr></thead>
-            <tbody>{g.rows.slice(0, 100).map((r) => <tr key={`${r.projectId}-${r.processCode}`}><td data-label="Project">{r.project}</td><th scope="row" data-label="Process">{r.process}</th><td data-label="Problem">{r.status === 'GAP' ? t('raciMatrix.nobodyIsAccountable') : t('raciMatrix.moreThanOneAccountable')}</td></tr>)}</tbody></table>
+            <tbody>{g.rows.slice(0, 100).map((r) => <tr key={`${r.projectId}-${r.processCode}`}><td data-label={t('raciMatrix.project')}>{r.project}</td><th scope="row" data-label={t('raciMatrix.process')}><Truncate text={r.process} /></th><td data-label={t('raciMatrix.problem')}>{r.status === 'GAP' ? t('raciMatrix.nobodyIsAccountable') : t('raciMatrix.moreThanOneAccountable')}</td></tr>)}</tbody></table>
         </div>
       )}
     </section>
@@ -76,11 +79,11 @@ export default function RaciMatrixPage() {
   const scopes = useRaciScopes();
   const [scope, setScope] = useState({ scopeType: 'PROJECT', scopeId: '' });
   const want = scope.scopeType === 'COMPANY' || scope.scopeId ? { scopeType: scope.scopeType, scopeId: scope.scopeType === 'COMPANY' ? 0 : Number(scope.scopeId) } : null;
-  if (scopes.error?.status === 403) return <NoPermission what="the RACI matrix" permission="acc.raci.view" />;
+  if (scopes.error?.status === 403) return <NoPermission what={t('engWhat.theRaciMatrix')} permission="acc.raci.view" />;
   const options = scopes.data;
   const choices = options ? { PROJECT: options.projects.map((p) => [p.id, `${p.code} ${p.name}`]), SITE: options.sites.map((s) => [s.id, `${s.code} ${s.name}`]), DEPARTMENT: options.departments.map((d) => [d.id, d.name]) }[scope.scopeType] ?? [] : [];
   return (
-    <section aria-labelledby="rc-title" data-testid="raci-matrix">
+    <section className="eng-workspace" aria-labelledby="rc-title" data-testid="raci-matrix">
       <PageHeader id="rc-title" title={t('raciMatrix.raciMatrix')} subtitle={t('raciMatrix.whoIsResponsibleAccountable')} />
       <form className="srch-form" role="search" aria-label={t('raciMatrix.chooseTheScope')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{t('raciMatrix.scope')}</span><select value={scope.scopeType} onChange={(e) => setScope({ scopeType: e.target.value, scopeId: '' })}><option value="PROJECT">{t('raciMatrix.project')}</option><option value="SITE">{t('raciMatrix.site')}</option><option value="DEPARTMENT">{t('raciMatrix.department')}</option><option value="COMPANY">{t('raciMatrix.theWholeCompany')}</option></select></label>
@@ -91,13 +94,14 @@ export default function RaciMatrixPage() {
       {!want && options && <EmptyState title={t('raciMatrix.chooseAScope')} message={choices.length || scope.scopeType === 'COMPANY' ? t('raciMatrix.pickTheProjectSite') : t('raciMatrix.thereIsNothingOf')} />}
       {want && <ScopeEditor key={`${want.scopeType}:${want.scopeId}`} want={want} />}
       <Gaps projectId={scope.scopeType === 'PROJECT' ? scope.scopeId : ''} />
-      <p className="muted small"><Link to="/accountability">{t('raciMatrix.myAccountability')}</Link>{' '}{t('raciMatrix.showsWhatYouAnswer')}{' '}<Link to="/reports/accountability">{t('raciMatrix.theAccountabilityReport')}</Link>{' '}{t('raciMatrix.showsHowEachPerson')}</p>
+      <p className="muted small"><Link to="/accountability"><Truncate text={t('raciMatrix.myAccountability')} /></Link>{' '}{t('raciMatrix.showsWhatYouAnswer')}{' '}<Link to="/reports/accountability"><Truncate text={t('raciMatrix.theAccountabilityReport')} /></Link>{' '}{t('raciMatrix.showsHowEachPerson')}</p>
     </section>
   );
 }
 
 function ScopeEditor({ want }) {
   const t = useT('eng');
+  const nameLabels = useEngLabels(NAME);
   const [addedCols, setAddedCols] = useState([]);
   const [edits, setEdits] = useState({});
   const [reason, setReason] = useState('');
@@ -142,7 +146,7 @@ function ScopeEditor({ want }) {
       processes: changed.map((p) => ({ processCode: p.code, assignments: cols.filter((c) => cells[`${p.code}|${colKey(c)}`]).map((c) => ({ ...(c.kind === 'user' ? { user: c.ref } : { role: c.ref }), raci: cells[`${p.code}|${colKey(c)}`] })) })),
     };
     propose.mutate(body, {
-      onSuccess: (r) => { setNotice(r.applied ? `Saved: ${r.processes.length} process(es) changed.` : `Sent for approval by the project manager and then the project director (${r.processes.length} process(es)).`); discard(); },
+      onSuccess: (r) => { setNotice(r.applied ? t('engMessage.saved', { value: r.processes.length }) : t('engMessage.requestProject', { value: r.processes.length })); discard(); },
       onError: (er) => setError(errorInfo(er)),
     });
   };
@@ -154,17 +158,17 @@ function ScopeEditor({ want }) {
       {g && (
         <>
           <p data-testid="raci-scope"><strong>{g.scope.label}</strong>{g.scope.live ? " " + t('raciMatrix.aLiveProjectChanges') : ''}</p>
-          {g.pending && <p role="status" className="notice" data-testid="raci-pending">{t('raciMatrix.aChangeByFor', { by: g.pending.by ?? '', processesCount: g.pending.processes.length ?? '' })}{g.pending.instanceId ? <> — <Link to={`/workflow/instance?id=${g.pending.instanceId}`}>{t('raciMatrix.followIt')}</Link></> : ''}{t('raciMatrix.nothingElseCanBe')}</p>}
-          <div className="srch-tools">{g.canMaintain && !g.pending && <button type="button" className="btn" onClick={() => setTemplate(true)}>{t('raciMatrix.applyTheStandardProcesses')}</button>}</div>
-          {template && g.canMaintain && (!g.pending || apply.isPending) && <TemplateForm apply={apply} scope={g.scope} templates={g.templates} onCancel={() => setTemplate(false)} onDone={(r) => { discard(); setTemplate(false); setNotice(r.applied ? `Applied: ${r.processes.length} process(es).` : `Sent for approval (${r.processes.length} process(es)).`); }} />}
+          {g.pending && <p role="status" className="notice" data-testid="raci-pending">{t('raciMatrix.aChangeByFor', { by: g.pending.by ?? '', processesCount: g.pending.processes.length ?? '' })}{g.pending.instanceId ? <> — <Link to={`/workflow/instance?id=${g.pending.instanceId}`}><Truncate text={t('raciMatrix.followIt')} /></Link></> : ''}{t('raciMatrix.nothingElseCanBe')}</p>}
+          <div className="srch-tools">{g.canMaintain && !g.pending && <button type="button" className="btn" onClick={() => setTemplate(true)}><Truncate text={t('raciMatrix.applyTheStandardProcesses')} /></button>}</div>
+          {template && g.canMaintain && (!g.pending || apply.isPending) && <TemplateForm apply={apply} scope={g.scope} templates={g.templates} onCancel={() => setTemplate(false)} onDone={(r) => { discard(); setTemplate(false); setNotice(r.applied ? t('engMessage.applied', { value: r.processes.length }) : t('engMessage.request', { value: r.processes.length })); }} />}
           {g.canMaintain && !g.pending && (
             <form className="wf-inline" aria-label={t('raciMatrix.addAPersonOr')} onSubmit={addCol}>
               <label className="field"><span>{t('raciMatrix.addAColumnFor')}</span><select value={newCol.kind} onChange={(e) => setNewCol({ ...newCol, kind: e.target.value })}><option value="user">{t('raciMatrix.aPerson')}</option><option value="role">{t('raciMatrix.aRole')}</option></select></label>
               <label className="field"><span>{newCol.kind === 'user' ? t('raciMatrix.userName') : t('raciMatrix.roleCodeSuchAs')}</span><input value={newCol.ref} maxLength={60} onChange={(e) => setNewCol({ ...newCol, ref: newCol.kind === 'role' ? e.target.value.toUpperCase() : e.target.value })} /></label>
-              <button type="submit" className="btn btn-small" disabled={newCol.ref.trim().length < 2}>{t('raciMatrix.addColumn')}</button>
+              <button type="submit" className="btn btn-small" disabled={newCol.ref.trim().length < 2}><Truncate text={t('raciMatrix.addColumn')} /></button>
             </form>
           )}
-          {cols.length === 0 ? <EmptyState title={t('raciMatrix.nobodyIsAssignedYet')} message="Apply the standard processes, or add a person or a role as a column and set R, A, C or I for each process." /> : (
+          {cols.length === 0 ? <EmptyState title={t('raciMatrix.nobodyIsAssignedYet')} message={t('engMessage.applyTheStandardProcessesOrAdd')} /> : (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={t('raciMatrix.raciGrid')}>
               <table className="grid" data-testid="raci-grid">
                 <thead><tr><th>{t('raciMatrix.process')}</th>{cols.map((c) => <th key={colKey(c)} scope="col">{c.ref}<br /><span className="muted small">{c.kind === 'role' ? t('raciMatrix.role') : t('raciMatrix.person')}</span></th>)}<th>{t('raciMatrix.accountable')}</th></tr></thead>
@@ -172,15 +176,15 @@ function ScopeEditor({ want }) {
                   const a = cols.filter((c) => cells[`${p.code}|${colKey(c)}`] === 'A');
                   return (
                     <tr key={p.code} data-testid={`raci-row-${p.code}`}>
-                      <th scope="row" data-label="Process">{p.name}{changed.some((x) => x.code === p.code) && <span className="small">{' '}{t('raciMatrix.changed')}</span>}</th>
+                      <th scope="row" data-label={t('raciMatrix.process')}><Truncate text={p.name} />{changed.some((x) => x.code === p.code) && <span className="small">{' '}{t('raciMatrix.changed')}</span>}</th>
                       {cols.map((c) => (
                         <td key={colKey(c)} data-label={c.ref}>
                           <select aria-label={`${p.name}: ${c.ref}`} value={cells[`${p.code}|${colKey(c)}`] ?? ''} disabled={!g.canMaintain || Boolean(g.pending) || propose.isPending || apply.isPending} onChange={(e) => set(p.code, c, e.target.value)}>
-                            {LETTERS.map((l) => <option key={l || 'none'} value={l} disabled={l === 'A' && c.kind === 'role'}>{l ? `${l} ${NAME[l]}` : '-'}</option>)}
+                            {LETTERS.map((l) => <option key={l || 'none'} value={l} disabled={l === 'A' && c.kind === 'role'}>{l ? `${l} ${nameLabels[l]}` : '-'}</option>)}
                           </select>
                         </td>
                       ))}
-                      <td data-label="Accountable">{a.length === 1 ? a[0].ref : a.length > 1 ? <strong role="alert">{t('raciMatrix.moreThanOne')}</strong> : p.inherited ? <span className="muted">{t('raciMatrix.from', { user: p.inherited.user ?? '' })}{' '}{p.inherited.scope.type.toLowerCase()})</span> : <strong>{t('raciMatrix.nobody')}</strong>}</td>
+                      <td data-label={t('raciMatrix.accountable')}>{a.length === 1 ? a[0].ref : a.length > 1 ? <strong role="alert">{t('raciMatrix.moreThanOne')}</strong> : p.inherited ? <span className="muted">{t('raciMatrix.from', { user: p.inherited.user ?? '' })}{' '}{p.inherited.scope.type.toLowerCase()})</span> : <strong>{t('raciMatrix.nobody')}</strong>}</td>
                     </tr>
                   );
                 })}</tbody>
@@ -193,7 +197,7 @@ function ScopeEditor({ want }) {
               <Field label={t('raciMatrix.takesEffectFromToday')} name="effectiveFrom" error={error}><input type="date" value={from} min={todayIst()} onChange={(e) => setFrom(e.target.value)} /></Field>
               <Field label={t('raciMatrix.reason')} name="reason" error={error}><input value={reason} required minLength={5} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
               {error && <div role="alert" className="error" data-testid="raci-error"><p>{error.form}</p>{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{m}</p>)}{error.correlationId && <p className="small">{t('raciMatrix.correlationId')}{' '}<code>{error.correlationId}</code></p>}</div>}
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5}>{propose.isPending ? t('workflowEditor.saving') : g.scope.live ? t('raciMatrix.sendForApproval') : t('raciMatrix.save')}</button><button type="button" className="btn" onClick={discard} disabled={propose.isPending}>{t('raciMatrix.discardTheChanges')}</button></div>
+              <ActionBar><button type="submit" className="btn btn-primary" disabled={propose.isPending || reason.trim().length < 5}><Truncate text={propose.isPending ? t('workflowEditor.saving') : g.scope.live ? t('raciMatrix.sendForApproval') : t('raciMatrix.save')} /></button><button type="button" className="btn" onClick={discard} disabled={propose.isPending}><Truncate text={t('raciMatrix.discardTheChanges')} /></button></ActionBar>
             </form>
           )}
         </>

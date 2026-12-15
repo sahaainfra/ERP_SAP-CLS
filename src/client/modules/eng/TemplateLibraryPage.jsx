@@ -1,5 +1,8 @@
-import './DocumentAdminForms.css';
-import { useState } from 'react';
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -18,6 +21,11 @@ const PAGE = 25;
 function Rules({ session, docTypes }) {
   const t = useT('eng');
   const q = useRules();
+  const milestoneColumns = useMemo(() => [
+    { key: 'workflowDocType', label: t('templateLibrary.approvedRecord'), value: r => q.data?.workflowTypes.find(w => w.code === r.workflowDocType)?.label ?? r.workflowDocType },
+    { key: 'docType', label: t('templateLibrary.documentMade'), value: r => docTypes.find(d => d.code === r.docType)?.label ?? r.docType },
+    { key: 'enabled', label: t('templateLibrary.status'), type: 'boolean' },
+  ], [t, q.data, docTypes]);
   const set = useSetRule();
   const [form, setForm] = useState({ workflowDocType: '', docType: '' });
   const [error, setError] = useState(null);
@@ -27,22 +35,21 @@ function Rules({ session, docTypes }) {
   const toggle = (r, enabled) => { setError(null); set.mutate({ workflowDocType: r.workflowDocType, docType: r.docType, templateCode: r.templateCode ?? undefined, enabled }, { onError: (e) => setError(errorInfo(e)) }); };
   return (
     <section className="card" aria-labelledby="tpl-rules" data-testid="tpl-rules">
-      <h2 id="tpl-rules">{t('templateLibrary.generateAtAnApproval')}</h2>
+      <h2 id="tpl-rules"><Truncate text={t('templateLibrary.generateAtAnApproval')} lines={2} /></h2>
       <p className="muted">{t('templateLibrary.whenARecordOf')}</p>
-      {q.data.rows.length === 0 ? <p className="muted">{t('templateLibrary.noMilestoneMakesA')}</p> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('templateLibrary.milestones')}>
-          <table className="grid"><thead><tr><th>{t('templateLibrary.approvedRecord')}</th><th>{t('templateLibrary.documentMade')}</th><th>{t('templateLibrary.status')}</th>{canEdit && <th><span className="sr-only">{t('templateLibrary.action')}</span></th>}</tr></thead>
-            <tbody>{q.data.rows.map((r) => (
-              <tr key={r.id}><td data-label="Approved record">{q.data.workflowTypes.find((w) => w.code === r.workflowDocType)?.label ?? r.workflowDocType}</td><td data-label="Document made">{docTypes.find((d) => d.code === r.docType)?.label ?? r.docType}</td>
-                <td data-label="Status"><StatusBadge status={r.enabled ? 'approved' : 'cancelled'} label={r.enabled ? t('templateLibrary.on') : t('templateLibrary.off')} /></td>
-                {canEdit && <td data-label="Action"><button type="button" className="btn btn-small" disabled={set.isPending} onClick={() => toggle(r, !r.enabled)}>{r.enabled ? t('templateLibrary.switchOff') : t('templateLibrary.switchOn')}</button></td>}</tr>))}</tbody></table>
-        </div>)}
+      {q.data.rows.length === 0 ? <EmptyState compact title={t('templateLibrary.noMilestoneMakesA')} /> : (
+        <PlainTable title={t('templateLibrary.milestones')} rows={q.data.rows} columns={milestoneColumns} actions={canEdit && t('templateLibrary.action')}>
+          {(r) => (
+          <tr key={r.id}><td data-label={t('templateLibrary.approvedRecord')}>{q.data.workflowTypes.find((w) => w.code === r.workflowDocType)?.label ?? r.workflowDocType}</td><td data-label={t('templateLibrary.documentMade')}>{docTypes.find((d) => d.code === r.docType)?.label ?? r.docType}</td>
+            <td data-label={t('templateLibrary.status')}><StatusBadge status={r.enabled ? 'approved' : 'cancelled'} label={r.enabled ? t('templateLibrary.on') : t('templateLibrary.off')} /></td>
+            {canEdit && <td data-label={t('templateLibrary.action')}><button type="button" className="btn btn-small" disabled={set.isPending} onClick={() => toggle(r, !r.enabled)}><Truncate text={r.enabled ? t('templateLibrary.switchOff') : t('templateLibrary.switchOn')} /></button></td>}</tr>)}
+        </PlainTable>)}
       {set.isPending && <p role="status">{t('workflowEditor.saving')}</p>}
       {canEdit && (
         <form className="srch-form" aria-label={t('templateLibrary.addAMilestone')} onSubmit={(e) => { e.preventDefault(); setError(null); set.mutate({ ...form, enabled: true }, { onSuccess: () => setForm({ workflowDocType: '', docType: '' }), onError: (er) => setError(errorInfo(er)) }); }}>
           <Field label={t('templateLibrary.whenThisIsApproved')} name="workflowDocType" error={error}><select disabled={set.isPending} value={form.workflowDocType} onChange={(e) => setForm({ ...form, workflowDocType: e.target.value })}><option value="">{t('templateLibrary.choose')}</option>{q.data.workflowTypes.map((w) => <option key={w.code} value={w.code}>{w.label}</option>)}</select></Field>
           <Field label={t('templateLibrary.makeThisDocument')} name="docType" error={error}><select disabled={set.isPending} value={form.docType} onChange={(e) => setForm({ ...form, docType: e.target.value })}><option value="">{t('templateLibrary.choose')}</option>{docTypes.map((d) => <option key={d.code} value={d.code}>{d.label}</option>)}</select></Field>
-          <button type="submit" className="btn" disabled={!form.workflowDocType || !form.docType || set.isPending}>{t('templateLibrary.addTheMilestone')}</button>
+          <button type="submit" className="btn" disabled={!form.workflowDocType || !form.docType || set.isPending}><Truncate text={t('templateLibrary.addTheMilestone')} /></button>
           {error?.form && <p role="alert" className="error">{error.form}</p>}
         </form>)}
     </section>
@@ -51,45 +58,46 @@ function Rules({ session, docTypes }) {
 
 export default function TemplateLibraryPage({ session }) {
   const tt = useT('eng');
+  const templateStatusLabels = useEngLabels(TEMPLATE_STATUS);
   usePageTitle(tt('templateLibrary.templates'));
   const [filters, setFilters] = useState(EMPTY);
   const [typeLabel, setTypeLabel] = useState('');
   const [page, setPage] = useState(1);
   const list = useTemplates({ ...filters, limit: PAGE, offset: (page - 1) * PAGE });
-  if (list.error?.status === 403) return <NoPermission what="the templates" permission="tpl.template.view" />;
+  if (list.error?.status === 403) return <NoPermission what={tt('engWhat.theTemplates')} permission="tpl.template.view" />;
   const d = list.data;
   const pages = d ? Math.max(1, Math.ceil(d.total / PAGE)) : 1;
   const set = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
   return (
-    <section aria-labelledby="tl-title" data-testid="template-library">
+    <section className="eng-workspace" aria-labelledby="tl-title" data-testid="template-library">
       <PageHeader id="tl-title" title={tt('templateLibrary.templates')} subtitle={tt('templateLibrary.theFormatsOfPurchase')} />
       <div className="srch-tools">
         {d?.canEdit && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/templates/editor?new=1')}><Icon name="erp.action.create" size={16} />{' '}{tt('templateLibrary.newTemplate')}</button>}
-        <button type="button" className="btn" onClick={() => navigateTo('/documents/generated')}>{tt('templateLibrary.generatedDocuments')}</button>
+        <button type="button" className="btn" onClick={() => navigateTo('/documents/generated')}><Truncate text={tt('templateLibrary.generatedDocuments')} /></button>
       </div>
       <form className="srch-form" role="search" aria-label={tt('templateLibrary.filters')} onSubmit={(e) => e.preventDefault()}>
         <label className="field"><span>{tt('templateLibrary.documentType')}</span><select value={filters.docType} onChange={(e) => { setTypeLabel(e.target.selectedOptions[0].text); set({ docType: e.target.value }); }}><option value="">{tt('templateLibrary.anyType')}</option>{filters.docType && !d && <option value={filters.docType}>{typeLabel}</option>}{(d?.docTypes ?? []).map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select></label>
-        <label className="field"><span>{tt('templateLibrary.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('templateLibrary.anyStatus')}</option>{Object.entries(TEMPLATE_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{tt('templateLibrary.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{tt('templateLibrary.anyStatus')}</option>{Object.entries(templateStatusLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{tt('templateLibrary.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{tt('templateLibrary.clearFilters')}</button>}
+        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}><Truncate text={tt('templateLibrary.clearFilters')} /></button>}
       </form>
       {list.isPending && <Skeleton label={tt('templateLibrary.loadingTheTemplates')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={tt('templateLibrary.theTemplatesCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
-      {d && (d.rows.length === 0 ? <EmptyState title={tt('templateLibrary.noTemplate')} message="No template matches. Change the filters, or make a new template." action={d.canEdit ? { label: 'New template', onClick: () => navigateTo('/admin/templates/editor?new=1') } : undefined} /> : (
+      {d && (d.rows.length === 0 ? <EmptyState title={tt('templateLibrary.noTemplate')} message={tt('engMessage.noTemplateMatchesChangeTheFilters')} action={d.canEdit ? { label: tt('templateLibrary.newTemplate'), onClick: () => navigateTo('/admin/templates/editor?new=1') } : undefined} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('templateLibrary.templates')}>
           <table className="grid" data-testid="template-table">
             <thead><tr><th>{tt('templateLibrary.code')}</th><th>{tt('templateLibrary.name')}</th><th>{tt('templateLibrary.document')}</th><th>{tt('templateLibrary.version')}</th><th>{tt('templateLibrary.status')}</th><th>{tt('templateLibrary.approvedBy')}</th><th>{tt('templateLibrary.effectiveFrom')}</th></tr></thead>
             <tbody>{d.rows.map((r) => (
               <tr key={r.id} data-testid={`template-${r.code}-${r.version}`}>
-                <th scope="row" data-label="Code"><Link to={templateLink(r.id)}>{r.code}</Link>{r.shared && <span className="muted small">{' '}{tt('templateLibrary.standard')}</span>}</th>
-                <td data-label="Name">{r.name}</td><td data-label="Document">{r.typeLabel}<br /><span className="muted small">{tt('templateLibrary.approvedBy2', { owner: r.owner ?? '' })}</span></td><td data-label="Version">{r.version}</td>
-                <td data-label="Status"><StatusBadge status={TEMPLATE_STATUS[r.status][0]} label={TEMPLATE_STATUS[r.status][1]} /></td>
-                <td data-label="Approved by">{r.approvedBy ?? ''}</td><td data-label="Effective from">{r.effectiveFrom ? formatDate(r.effectiveFrom) : ''}</td>
+                <th scope="row" data-label={tt('templateLibrary.code')}><Link to={templateLink(r.id)}>{r.code}</Link>{r.shared && <span className="muted small">{' '}{tt('templateLibrary.standard')}</span>}</th>
+                <td data-label={tt('templateLibrary.name')}><Truncate text={r.name} /></td><td data-label={tt('templateLibrary.document')}>{r.typeLabel}<br /><span className="muted small">{tt('templateLibrary.approvedBy2', { owner: r.owner ?? '' })}</span></td><td data-label={tt('templateLibrary.version')}>{r.version}</td>
+                <td data-label={tt('templateLibrary.status')}><StatusBadge status={templateStatusLabels[r.status][0]} label={templateStatusLabels[r.status][1]} /></td>
+                <td data-label={tt('templateLibrary.approvedBy')}>{r.approvedBy ?? ''}</td><td data-label={tt('templateLibrary.effectiveFrom')}>{r.effectiveFrom ? formatDate(r.effectiveFrom) : ''}</td>
               </tr>))}</tbody>
           </table>
         </div>))}
       <div className="pager"><span>{d?.total ?? 0}{' '}{tt('templateLibrary.templateSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{tt('templateLibrary.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>{tt('templateLibrary.next')}</button></div>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}><Truncate text={tt('templateLibrary.previous')} /></button><button type="button" className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}><Truncate text={tt('templateLibrary.next')} /></button></div>
       {d && <Rules session={session} docTypes={d.docTypes} />}
     </section>
   );

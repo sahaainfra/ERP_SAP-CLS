@@ -1,3 +1,6 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -22,6 +25,8 @@ export default function AlertCentrePage({ session }) {
 
 function AlertCentre({ scope }) {
   const t = useT('eng');
+  const alertStatusLabels = useEngLabels(ALERT_STATUS);
+  const severityLabels = useEngLabels(SEVERITY);
   usePageTitle(t('alertCentre.alertCentre'));
   const [view, setView] = useState('mine');
   const [filters, setFilters] = useState(EMPTY);
@@ -63,7 +68,7 @@ function AlertCentre({ scope }) {
       setView('mine'); setPage(1); setPicked([]); setResolving(null); setNote('');
     }
   }, [list.error, view]);
-  if (list.error?.status === 403 && view !== 'project') return <NoPermission what="these alerts" permission="alr.alert.view" />;
+  if (list.error?.status === 403 && view !== 'project') return <NoPermission what={t('engWhat.theseAlerts')} permission="alr.alert.view" />;
   const set = (p) => { setFilters((f) => ({ ...f, ...p })); setPage(1); setPicked([]); };
   const write = once(async (body, multiple) => {
     setError(null);
@@ -74,7 +79,7 @@ function AlertCentre({ scope }) {
     try {
       if (multiple) {
         const r = await bulk.mutateAsync(payload);
-        setNotice(`${r.done.length} acknowledged${r.failed.length ? `, ${r.failed.length} could not be (${r.failed[0].message})` : ''}.`);
+        setNotice(t('engMessage.ack', { count: r.done.length, failed: r.failed.length ? t('engMessage.failedAck', { count: r.failed.length, error: r.failed[0].message }) : '' }));
         setPicked([]);
       } else {
         await act.mutateAsync(payload);
@@ -90,7 +95,7 @@ function AlertCentre({ scope }) {
   const rows = d?.rows ?? [];
   const actable = rows.filter((a) => a.canAct && a.status === 'OPEN');
   return (
-    <section aria-labelledby="ac-title" data-testid="alert-centre">
+    <section className="eng-workspace" aria-labelledby="ac-title" data-testid="alert-centre">
       <PageHeader id="ac-title" title={t('alertCentre.alertCentre')} subtitle={t('alertCentre.whatNeedsYourAttention')} />
       {notice && <p role="status" className="notice" data-testid="ac-notice">{notice}</p>}
       {error?.form && <p role="alert" className="error" data-testid="ac-error">{error.form}</p>}
@@ -100,49 +105,49 @@ function AlertCentre({ scope }) {
         <Tile label={t('alertCentre.notYetSeen')} value={s.mineNew} testId="tile-new" />
       </KpiRow>}
       <div className="srch-tools">
-        <div role="tablist" aria-label={t('alertCentre.whoseAlerts')}>
-          <button type="button" role="tab" aria-selected={view === 'mine'} className={`btn${view === 'mine' ? ' btn-primary' : ''}`} onClick={() => { setView('mine'); setPage(1); setPicked([]); }}>{t('alertCentre.myAlerts')}</button>
-          {s?.canViewProject && <button type="button" role="tab" aria-selected={view === 'project'} className={`btn${view === 'project' ? ' btn-primary' : ''}`} onClick={() => { setView('project'); setPage(1); setPicked([]); }}>{t('alertCentre.projectAlerts')}</button>}
+        <div className="op-tabs" role="tablist" aria-label={t('alertCentre.whoseAlerts')}>
+          <button type="button" role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'op-tab is-active' : 'op-tab'} onClick={() => { setView('mine'); setPage(1); setPicked([]); }}><Truncate text={t('alertCentre.myAlerts')} /></button>
+          {s?.canViewProject && <button type="button" role="tab" aria-selected={view === 'project'} className={view === 'project' ? 'op-tab is-active' : 'op-tab'} onClick={() => { setView('project'); setPage(1); setPicked([]); }}><Truncate text={t('alertCentre.projectAlerts')} /></button>}
         </div>
         <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('xlsx')}><Icon name="erp.action.export" size={16} />{' '}{t('alertCentre.exportXlsx')}</button>
-        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('csv')}>{t('alertCentre.exportCsv')}</button>
-        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('pdf')}>{t('alertCentre.exportPdf')}</button>
+        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('csv')}><Truncate text={t('alertCentre.exportCsv')} /></button>
+        <button type="button" className="btn" aria-busy={exporting} disabled={exporting} onClick={() => download('pdf')}><Truncate text={t('alertCentre.exportPdf')} /></button>
       </div>
       <form className="srch-form" role="search" aria-label={t('alertCentre.filters')} onSubmit={(e) => e.preventDefault()}>
-        <label className="field"><span>{t('alertCentre.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{t('alertCentre.any')}</option><option value="open">{t('alertCentre.notResolved')}</option>{Object.entries(ALERT_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label className="field"><span>{t('alertCentre.severity')}</span><select value={filters.severity} onChange={(e) => set({ severity: e.target.value })}><option value="">{t('alertCentre.any')}</option>{Object.entries(SEVERITY).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{t('alertCentre.status')}</span><select value={filters.status} onChange={(e) => set({ status: e.target.value })}><option value="">{t('alertCentre.any')}</option><option value="open">{t('alertCentre.notResolved')}</option>{Object.entries(alertStatusLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="field"><span>{t('alertCentre.severity')}</span><select value={filters.severity} onChange={(e) => set({ severity: e.target.value })}><option value="">{t('alertCentre.any')}</option>{Object.entries(severityLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="field"><span>{t('alertCentre.rule')}</span><input value={filters.rule} onChange={(e) => set({ rule: e.target.value.trim() })} placeholder={t('alertCentre.taskOverdue')} /></label>
         <label className="field"><span>{t('alertCentre.words')}</span><input type="search" value={filters.q} onChange={(e) => set({ q: e.target.value })} /></label>
-        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}>{t('alertCentre.clearFilters')}</button>}
+        {JSON.stringify(filters) !== JSON.stringify(EMPTY) && <button type="button" className="btn" onClick={() => set(EMPTY)}><Truncate text={t('alertCentre.clearFilters')} /></button>}
       </form>
-      {picked.length > 0 && <div className="srch-tools" role="group" aria-label={t('alertCentre.forTheChosenAlerts')}><span>{t('alertCentre.chosen', { pickedCount: picked.length ?? '' })}</span><button type="button" className="btn" disabled={busy} onClick={() => write({ ids: picked, action: 'ack' }, true)}>{t('alertCentre.acknowledgeThem')}</button><button type="button" className="btn" onClick={() => setPicked([])}>{t('alertCentre.clearTheChoice')}</button></div>}
+      {picked.length > 0 && <div className="srch-tools" role="group" aria-label={t('alertCentre.forTheChosenAlerts')}><span>{t('alertCentre.chosen', { pickedCount: picked.length ?? '' })}</span><button type="button" className="btn" disabled={busy} onClick={() => write({ ids: picked, action: 'ack' }, true)}><Truncate text={t('alertCentre.acknowledgeThem')} /></button><button type="button" className="btn" onClick={() => setPicked([])}><Truncate text={t('alertCentre.clearTheChoice')} /></button></div>}
       {resolving && (
         <form className="card wf-inline" aria-label={t('alertCentre.resolveTheAlert')} onSubmit={(e) => { e.preventDefault(); if (note.trim().length >= 3) write({ id: resolving, action: 'resolve', note }, false); }}>
           <Field label={t('alertCentre.whatWasDoneAbout')} name="resolution" error={error}><input ref={noteInput} required minLength={3} disabled={busy} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} /></Field>
-          <button type="submit" className="btn btn-primary" disabled={busy || note.trim().length < 3}>{t('alertCentre.resolve')}</button><button type="button" className="btn" disabled={busy} onClick={() => setResolving(null)}>{t('alertCentre.cancel')}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || note.trim().length < 3}><Truncate text={t('alertCentre.resolve')} /></button><button type="button" className="btn" disabled={busy} onClick={() => setResolving(null)}><Truncate text={t('alertCentre.cancel')} /></button>
         </form>)}
       {list.isPending && <Skeleton label={t('alertCentre.loadingTheAlerts')} rows={4} />}
       {list.isError && list.error?.status !== 403 && <ErrorState title={t('alertCentre.theAlertsCouldNot')} error={list.error} onRetry={() => list.refetch()} />}
-      {d && (rows.length === 0 ? <EmptyState title={t('alertCentre.noAlertHere')} message="Nothing needs your attention with these filters. Rules raise alerts as they find something." /> : (
+      {d && (rows.length === 0 ? <EmptyState title={t('alertCentre.noAlertHere')} message={t('engMessage.nothingNeedsYourAttentionWithThese')} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('alertCentre.alerts')}>
           <table className="grid">
             <thead><tr><th><span className="sr-only">{t('alertCentre.choose')}</span></th><th>{t('alertCentre.severity')}</th><th>{t('alertCentre.alert')}</th><th>{t('alertCentre.record')}</th><th>{t('alertCentre.since')}</th><th>{t('alertCentre.status')}</th><th><span className="sr-only">{t('alertCentre.actions')}</span></th></tr></thead>
             <tbody>{rows.map((a) => (
               <tr key={a.id} data-testid={`alert-${a.id}`}>
-                <td data-label="Choose">{a.canAct && a.status === 'OPEN' && <label className="alert-choice"><input type="checkbox" aria-label={`Choose alert ${a.id}`} checked={picked.includes(a.id)} onChange={() => setPicked(picked.includes(a.id) ? picked.filter((x) => x !== a.id) : [...picked, a.id])} /></label>}</td>
-                <td data-label="Severity"><StatusBadge status={SEVERITY[a.severity][0]} label={SEVERITY[a.severity][1]} /></td>
-                <th scope="row" data-label="Alert">{a.message}<br /><span className="muted small">{a.ruleCode}{a.occurrences > 1 ? `, raised ${a.occurrences} times` : ''}{a.escalatedAt ? t('alertCentre.escalated') : ''}</span>{a.resolution && <><br /><span className="small">{t('alertCentre.resolved', { resolution: a.resolution ?? '' })}</span></>}</th>
-                <td data-label="Record">{a.route ? <Link to={a.route}>{a.label ?? t('alertCentre.open')}</Link> : a.label}</td>
-                <td data-label="Since">{formatDateTime(a.firstSeenAt)}</td>
-                <td data-label="Status"><StatusBadge status={ALERT_STATUS[a.status][0]} label={ALERT_STATUS[a.status][1]} />{a.acknowledgedBy && a.status !== 'OPEN' ? <><br /><span className="muted small">{a.acknowledgedBy}</span></> : null}</td>
-                <td data-label="Actions">{a.canAct && a.status === 'OPEN' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => write({ id: a.id, action: 'ack' }, false)} aria-label={`Acknowledge alert ${a.id}`}>{t('alertCentre.acknowledge')}</button>}
-                  {a.canAct && a.status !== 'RESOLVED' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { if (resolving !== a.id) { setResolving(a.id); setNote(''); setError(null); } }} aria-label={`Resolve alert ${a.id}`}>{t('alertCentre.resolve')}</button>}</td>
+                <td data-label={t('alertCentre.choose')}>{a.canAct && a.status === 'OPEN' && <label className="alert-choice"><input type="checkbox" aria-label={t('engDetail.chooseAlert', { a: a.id })} checked={picked.includes(a.id)} onChange={() => setPicked(picked.includes(a.id) ? picked.filter((x) => x !== a.id) : [...picked, a.id])} /></label>}</td>
+                <td data-label={t('alertCentre.severity')}><StatusBadge status={severityLabels[a.severity][0]} label={severityLabels[a.severity][1]} /></td>
+                <th scope="row" data-label={t('alertCentre.alert')}>{a.message}<br /><span className="muted small">{a.ruleCode}{a.occurrences > 1 ? `, raised ${a.occurrences} times` : ''}{a.escalatedAt ? t('alertCentre.escalated') : ''}</span>{a.resolution && <><br /><span className="small">{t('alertCentre.resolved', { resolution: a.resolution ?? '' })}</span></>}</th>
+                <td data-label={t('alertCentre.record')}>{a.route ? <Link to={a.route}><Truncate text={a.label ?? t('alertCentre.open')} /></Link> : a.label}</td>
+                <td data-label={t('alertCentre.since')}>{formatDateTime(a.firstSeenAt)}</td>
+                <td data-label={t('alertCentre.status')}><StatusBadge status={alertStatusLabels[a.status][0]} label={alertStatusLabels[a.status][1]} />{a.acknowledgedBy && a.status !== 'OPEN' ? <><br /><span className="muted small">{a.acknowledgedBy}</span></> : null}</td>
+                <td data-label={t('alertCentre.actions')}>{a.canAct && a.status === 'OPEN' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => write({ id: a.id, action: 'ack' }, false)} aria-label={t('engDetail.acknowledge', { a: a.id })}><Truncate text={t('alertCentre.acknowledge')} /></button>}
+                  {a.canAct && a.status !== 'RESOLVED' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { if (resolving !== a.id) { setResolving(a.id); setNote(''); setError(null); } }} aria-label={t('engDetail.resolve', { a: a.id })}><Truncate text={t('alertCentre.resolve')} /></button>}</td>
               </tr>))}</tbody>
           </table>
         </div>))}
       {actable.length > 1 && picked.length === 0 && <p className="muted small">{t('alertCentre.chooseSeveralAlertsTo')}</p>}
       <div className="pager"><span>{d?.total ?? 0}{' '}{t('alertCentre.alertSPageOf', { page: page ?? '' })}{' '}{pages}</span>
-        <button type="button" className="btn" disabled={page <= 1} onClick={() => { setPage(page - 1); setPicked([]); }}>{t('alertCentre.previous')}</button><button type="button" className="btn" disabled={page >= pages} onClick={() => { setPage(page + 1); setPicked([]); }}>{t('alertCentre.next')}</button></div>
+        <button type="button" className="btn" disabled={page <= 1} onClick={() => { setPage(page - 1); setPicked([]); }}><Truncate text={t('alertCentre.previous')} /></button><button type="button" className="btn" disabled={page >= pages} onClick={() => { setPage(page + 1); setPicked([]); }}><Truncate text={t('alertCentre.next')} /></button></div>
     </section>
   );
 }

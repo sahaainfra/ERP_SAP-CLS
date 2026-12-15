@@ -1,7 +1,11 @@
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
+import PlainTable from '../../platform/list/TableTools.jsx';
 import './ChannelSettings.css';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useChannels, useProposeChannels, useSendSample, useSyncWhatsapp } from '../../platform/comm/api.js';
 import { Field, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { CHANNEL } from './CommunicationLogPage.jsx';
@@ -15,6 +19,14 @@ const toDraft = (c) => ({ channel: c.channel, primaryConnector: c.active?.primar
 
 export default function ChannelSettingsPage() {
   const tt = useT('eng');
+  const channelLabels = useEngLabels(CHANNEL);
+  const templateColumns = useMemo(() => [
+    { key: 'name', label: tt('channelSettings.name') },
+    { key: 'language', label: tt('channelSettings.language') },
+    { key: 'category', label: tt('channelSettings.category') },
+    { key: 'status', label: tt('channelSettings.status'), type: 'status' },
+    { key: 'templateCode', label: tt('channelSettings.notification') },
+  ], [tt]);
   usePageTitle(tt('channelSettings.channelSettings'));
   const q = useChannels();
   const propose = useProposeChannels();
@@ -32,7 +44,7 @@ export default function ChannelSettingsPage() {
   };
   const sent = sample.data;
   const d = q.data;
-  if (q.error?.status === 403) return <NoPermission what="the channel settings" permission="comm.channel.view" />;
+  if (q.error?.status === 403) return <NoPermission what={tt('engWhat.theChannelSettings')} permission="comm.channel.view" />;
   if (q.isError && !d) return <ErrorState title={tt('channelSettings.theChannelSettingsCould')} error={q.error} onRetry={() => q.refetch()} />;
   if (!d) return <Skeleton label={tt('channelSettings.loadingTheChannelSettings')} rows={4} />;
   const waiting = Boolean(d.pendingBatch);
@@ -52,12 +64,12 @@ export default function ChannelSettingsPage() {
     setNotice('');
     const channels = draft.map((c) => ({ channel: c.channel, ...(c.channel === 'PUSH' ? {} : { primaryConnector: c.primaryConnector || null, secondaryConnector: c.secondaryConnector || null }), senderId: c.senderId || null, dltEntityId: c.dltEntityId || null, ratePerMinute: Number(c.ratePerMinute), enabled: c.enabled }));
     propose.mutate({ channels, dltTemplates: dlt.map((t) => ({ ...t, senderId: t.senderId || null })), reason }, {
-      onSuccess: () => { setNotice('Sent for approval by the system administrator. The settings in force are unchanged until then.'); setReason(''); setDraft(null); setDlt(null); },
+      onSuccess: () => { setNotice(tt('engMessage.settings')); setReason(''); setDraft(null); setDlt(null); },
       onError: (er) => setError(errorInfo(er)),
     });
   };
   return (
-    <section aria-labelledby="cs-title" data-testid="channel-settings">
+    <section className="eng-workspace" aria-labelledby="cs-title" data-testid="channel-settings">
       <PageHeader id="cs-title" title={tt('channelSettings.channelSettings')} subtitle={tt('channelSettings.chooseWhichConnectorSends')} />
       {q.isError && <ErrorState title={tt('channelSettings.theChannelSettingsCould')} error={q.error} onRetry={() => q.refetch()} />}
       {notice && <p role="status" className="notice" data-testid="cs-notice">{notice}</p>}
@@ -65,7 +77,7 @@ export default function ChannelSettingsPage() {
       <form className="form-grid" onSubmit={submit} aria-label={tt('channelSettings.channelSettings2')}>
         {draft.map((c, i) => (
           <fieldset key={c.channel} className="card" data-testid={`cs-${c.channel}`}>
-            <legend>{CHANNEL[c.channel]} {d.channels[i].pending ? <StatusBadge status="submitted" label={tt('channelSettings.changeWaiting')} /> : null}</legend>
+            <legend>{channelLabels[c.channel]} {d.channels[i].pending ? <StatusBadge status="submitted" label={tt('channelSettings.changeWaiting')} /> : null}</legend>
             <label className="field"><span><input type="checkbox" checked={c.enabled} disabled={off} onChange={(e) => patch(i, { enabled: e.target.checked })} />{' '}{tt('channelSettings.switchedOn')}</span></label>
             {c.channel === 'PUSH' ? <p className="muted small">{tt('channelSettings.pushGoesToThe')}</p> : (
               <div className="wf-inline">
@@ -85,41 +97,40 @@ export default function ChannelSettingsPage() {
         <fieldset className="card" data-testid="cs-dlt">
           <legend>{tt('channelSettings.dltTemplatesTextMessages')}</legend>
           {d.pendingDlt.length > 0 && <p className="muted small">{tt('channelSettings.templateSWaitingFor', { pendingDltCount: d.pendingDlt.length ?? '' })}</p>}
-          {dlt.length === 0 && <p className="muted">{tt('channelSettings.noTemplateIsRegistered')}</p>}
+          {dlt.length === 0 && <EmptyState compact title={tt('channelSettings.noTemplateIsRegistered')} />}
           {dlt.map((t, i) => (
             <div key={i} className="wf-inline" data-testid={`cs-dlt-${i}`}>
               <label className="field"><span>{tt('channelSettings.notification')}</span><select value={t.templateCode} disabled={off} onChange={(e) => patchDlt(i, { templateCode: e.target.value })}>{[...new Set([t.templateCode, ...d.smsTemplates])].map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
               <Field label={tt('channelSettings.dltTemplateId')} name={`dltTemplates.${i}.dltTemplateId`} error={error}><input value={t.dltTemplateId} required inputMode="numeric" pattern="[0-9]{10,30}" maxLength={30} disabled={off} onChange={(e) => patchDlt(i, { dltTemplateId: e.target.value })} /></Field>
               <Field label={tt('channelSettings.registeredText', { mark: '{#var#}' })} name={`dltTemplates.${i}.bodyPattern`} error={error}><input value={t.bodyPattern} required minLength={5} maxLength={1000} disabled={off} onChange={(e) => patchDlt(i, { bodyPattern: e.target.value })} /></Field>
-              {!off && <button type="button" className="btn btn-small" onClick={() => setDlt(dlt.filter((_, j) => j !== i))}>{tt('channelSettings.remove')}</button>}
+              {!off && <button type="button" className="btn btn-small" onClick={() => setDlt(dlt.filter((_, j) => j !== i))}><Truncate text={tt('channelSettings.remove')} /></button>}
             </div>
           ))}
-          {!off && <button type="button" className="btn" onClick={() => setDlt([...dlt, { templateCode: d.smsTemplates[0] ?? '', dltTemplateId: '', senderId: '', bodyPattern: '' }])}>{tt('channelSettings.addADltTemplate')}</button>}
+          {!off && <button type="button" className="btn" onClick={() => setDlt([...dlt, { templateCode: d.smsTemplates[0] ?? '', dltTemplateId: '', senderId: '', bodyPattern: '' }])}><Truncate text={tt('channelSettings.addADltTemplate')} /></button>}
         </fieldset>
         {d.canEdit && !waiting && <>
           <Field label={tt('channelSettings.reasonForTheChange')} name="reason" error={error}><input value={reason} required minLength={5} disabled={off} maxLength={500} onChange={(e) => setReason(e.target.value)} /></Field>
           {error && <div role="alert" className="error"><p>{error.form}</p>{Object.entries(error.fields).map(([field, message]) => <p key={field}>{message}</p>)}</div>}
-          <button type="submit" className="btn btn-primary" disabled={off || !changed || reason.trim().length < 5} aria-busy={propose.isPending}>{tt(propose.isPending ? 'channelSettings.submitting' : 'channelSettings.sendForApproval')}</button>
+          <button type="submit" className="btn btn-primary" disabled={off || !changed || reason.trim().length < 5} aria-busy={propose.isPending}><Truncate text={tt(propose.isPending ? 'channelSettings.submitting' : 'channelSettings.sendForApproval')} /></button>
         </>}
       </form>
       <section className="card" aria-label={tt('channelSettings.whatsappTemplates')} data-testid="cs-wa">
-        <h2>{tt('channelSettings.whatsappTemplates')}</h2>
-        {d.canEdit && <button type="button" className="btn" disabled={sync.isPending} aria-busy={sync.isPending} onClick={() => sync.mutate()}>{tt(sync.isPending ? 'channelSettings.syncing' : 'channelSettings.syncFromTheProvider')}</button>}
+        <h2><Truncate text={tt('channelSettings.whatsappTemplates')} lines={2} /></h2>
+        {d.canEdit && <button type="button" className="btn" disabled={sync.isPending} aria-busy={sync.isPending} onClick={() => sync.mutate()}><Truncate text={tt(sync.isPending ? 'channelSettings.syncing' : 'channelSettings.syncFromTheProvider')} /></button>}
         {sync.isError && <p role="alert" className="error">{sync.error.message}</p>}
         {sync.isSuccess && <p role="status">{tt('channelSettings.synced', { count: sync.data.synced })}</p>}
-        {d.whatsapp.length === 0 ? <p className="muted">{tt('channelSettings.noTemplateHasBeen')}</p> : (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('channelSettings.whatsappTemplates')}>
-            <table className="grid"><thead><tr><th>{tt('channelSettings.name')}</th><th>{tt('channelSettings.language')}</th><th>{tt('channelSettings.category')}</th><th>{tt('channelSettings.status')}</th><th>{tt('channelSettings.notification')}</th></tr></thead>
-              <tbody>{d.whatsapp.map((w) => <tr key={w.id}><th scope="row" data-label="Name">{w.name}</th><td data-label="Language">{w.language}</td><td data-label="Category">{w.category}</td><td data-label="Status"><StatusBadge status={w.status === 'APPROVED' ? 'approved' : w.status === 'REJECTED' ? 'rejected' : 'submitted'} label={w.status} /></td><td data-label="Notification">{w.templateCode ?? tt('channelSettings.notMatched')}</td></tr>)}</tbody></table>
-          </div>
+        {d.whatsapp.length === 0 ? <EmptyState compact title={tt('channelSettings.noTemplateHasBeen')} /> : (
+          <PlainTable title={tt('channelSettings.whatsappTemplates')} rows={d.whatsapp} columns={templateColumns}>
+            {(w) => <tr key={w.id}><th scope="row" data-label={tt('channelSettings.name')}><Truncate text={w.name} /></th><td data-label={tt('channelSettings.language')}>{w.language}</td><td data-label={tt('channelSettings.category')}>{w.category}</td><td data-label={tt('channelSettings.status')}><StatusBadge status={w.status === 'APPROVED' ? 'approved' : w.status === 'REJECTED' ? 'rejected' : 'submitted'} label={w.status} /></td><td data-label={tt('channelSettings.notification')}>{w.templateCode ?? tt('channelSettings.notMatched')}</td></tr>}
+          </PlainTable>
         )}
       </section>
       {d.canEdit && <form className="card wf-inline" aria-label={tt('channelSettings.sendASample')} data-testid="cs-sample" onSubmit={(e) => { e.preventDefault(); if (!sample.isPending) sample.mutate(to); }}>
-        <label className="field"><span>{tt('channelSettings.channel')}</span><select disabled={sample.isPending} value={to.channel} onChange={(e) => changeRecipient({ channel: e.target.value })}>{Object.keys(TYPE).map((k) => <option key={k} value={k}>{CHANNEL[k]}</option>)}</select></label>
+        <label className="field"><span>{tt('channelSettings.channel')}</span><select disabled={sample.isPending} value={to.channel} onChange={(e) => changeRecipient({ channel: e.target.value })}>{Object.keys(TYPE).map((k) => <option key={k} value={k}>{channelLabels[k]}</option>)}</select></label>
         <label className="field"><span>{tt('channelSettings.sendASampleTo')}</span><input required minLength={3} maxLength={120} disabled={sample.isPending} value={to.to} onChange={(e) => changeRecipient({ to: e.target.value })} placeholder={tt('channelSettings.n919800000000OrAB')} /></label>
-        <button type="submit" className="btn" aria-busy={sample.isPending} disabled={sample.isPending || to.to.trim().length < 3}>{tt(sample.isPending ? 'channelSettings.sendingSample' : 'channelSettings.sendSample')}</button>
+        <button type="submit" className="btn" aria-busy={sample.isPending} disabled={sample.isPending || to.to.trim().length < 3}><Truncate text={tt(sample.isPending ? 'channelSettings.sendingSample' : 'channelSettings.sendSample')} /></button>
         {sample.isError && <p role="alert" className="error">{sample.error.message}</p>}
-        {sent && <p role="status" data-testid="cs-sample-result">{sent.status}{sent.error ? `: ${sent.error}` : ''}{sent.connector ? ` via ${sent.connector}` : ''}</p>}
+        {sent && <p role="status" data-testid="cs-sample-result">{sent.status}{sent.error ? `: ${sent.error}` : ''}{sent.connector ? tt('engDetail.via', { a: sent.connector }) : ''}</p>}
       </form>}
     </section>
   );

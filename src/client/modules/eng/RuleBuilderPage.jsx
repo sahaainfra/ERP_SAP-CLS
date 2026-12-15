@@ -1,3 +1,7 @@
+import { useEngLabels } from './useEngLabels.js';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useState } from 'react';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { useBuilder, useDryRun, useRule, useSaveRule } from '../../platform/alerts/api.js';
@@ -35,6 +39,10 @@ export default function RuleBuilderPage() {
 
 function RuleBuilder({ code }) {
   const tt = useT('eng');
+  const opLabelLabels = useEngLabels(OP_LABEL);
+  const actionLabelLabels = useEngLabels(ACTION_LABEL);
+  const severityLabels = useEngLabels(SEVERITY);
+  const outcomeLabels = useEngLabels(OUTCOME);
   usePageTitle(tt('ruleBuilder.ruleBuilder'));
   const b = useBuilder();
   const existing = useRule(code);
@@ -46,8 +54,8 @@ function RuleBuilder({ code }) {
   const preview = dry.data;
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { const r = existing.data?.active ?? existing.data?.pending; if (r && !loaded) { setF(fromRule(r)); setLoaded(true); } }, [existing.data, loaded]);
-  if (b.error?.status === 403) return <NoPermission what="the rule builder" permission="alr.rule.view" />;
-  if (b.isPending || (code && existing.isPending)) return <section aria-labelledby="rb-title"><PageHeader id="rb-title" title={tt('ruleBuilder.ruleBuilder')} /><Skeleton label={tt('ruleBuilder.loadingTheBuilder')} rows={4} /></section>;
+  if (b.error?.status === 403) return <NoPermission what={tt('engWhat.theRuleBuilder')} permission="alr.rule.view" />;
+  if (b.isPending || (code && existing.isPending)) return <section className="eng-workspace" aria-labelledby="rb-title"><PageHeader id="rb-title" title={tt('ruleBuilder.ruleBuilder')} /><Skeleton label={tt('ruleBuilder.loadingTheBuilder')} rows={4} /></section>;
   if (b.isError) return <ErrorState title={tt('ruleBuilder.theBuilderCouldNot')} error={b.error} onRetry={() => b.refetch()} />;
   if (code && existing.isError) return <ErrorState title={tt('ruleBuilder.ruleBuilder')} error={existing.error} onRetry={() => existing.refetch()} />;
   const d = b.data;
@@ -62,14 +70,14 @@ function RuleBuilder({ code }) {
     setError(null);
     setNotice('');
     save.mutate({ ...toBody(f), reason: f.reason, ...(f.version ? { version: f.version } : {}) }, {
-      onSuccess: (r) => { setNotice(r.status === 'PENDING' ? 'This rule sends messages outside, so it was sent for approval by the process owner and the system administrator. The version in force is unchanged until then.' : `Saved as version ${r.version}.`); if (r.status === 'ACTIVE') navigateTo('/admin/alert-rules'); },
+      onSuccess: (r) => { setNotice(r.status === 'PENDING' ? tt('engMessage.external') : tt('engMessage.version', { value: r.version })); if (r.status === 'ACTIVE') navigateTo('/admin/alert-rules'); },
       onError: (er) => setError(errorInfo(er)),
     });
   };
   const tryIt = () => { setError(null); dry.mutate({ draft: toBody(f) }, { onError: (er) => setError(errorInfo(er)) }); };
   const err = (path) => error?.fields?.[path];
   return (
-    <section aria-labelledby="rb-title" data-testid="rule-builder">
+    <section className="eng-workspace" aria-labelledby="rb-title" data-testid="rule-builder">
       <PageHeader id="rb-title" title={tt('ruleBuilder.ruleBuilder')} subtitle={tt('ruleBuilder.sayWhatToWatch')} />
       {notice && <p role="status" className="notice" data-testid="rb-notice">{notice}</p>}
       {code && existing.data?.pending && <p role="status" className="notice">{tt('ruleBuilder.aChangeOfThis')}</p>}
@@ -105,19 +113,19 @@ function RuleBuilder({ code }) {
             <div key={i} className="wf-inline" data-testid={`cond-${i}`}>
               {fields ? <label className="field"><span>{tt('ruleBuilder.field')}</span><select value={c.field} onChange={(e) => setCond(i, { field: e.target.value })}><option value="">{tt('ruleBuilder.choose')}</option>{fields.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
                 : <Field label={tt('ruleBuilder.fieldOfTheEvent')} name={`condition.${i}.field`} error={error}><input value={c.field} onChange={(e) => setCond(i, { field: e.target.value })} /></Field>}
-              <label className="field"><span>{tt('ruleBuilder.is')}</span><select value={c.op} onChange={(e) => setCond(i, { op: e.target.value })}>{d.ops.map((o) => <option key={o} value={o}>{OP_LABEL[o]}</option>)}</select></label>
+              <label className="field"><span>{tt('ruleBuilder.is')}</span><select value={c.op} onChange={(e) => setCond(i, { op: e.target.value })}>{d.ops.map((o) => <option key={o} value={o}>{opLabelLabels[o]}</option>)}</select></label>
               {!['empty', 'notEmpty'].includes(c.op) && <Field label={['in', 'nin'].includes(c.op) ? tt('ruleBuilder.valuesCommaBetween') : tt('ruleBuilder.value')} name={`condition.${i}.value`} error={error}><input value={c.value} onChange={(e) => setCond(i, { value: e.target.value })} /></Field>}
-              <button type="button" className="btn btn-small" onClick={() => set({ conditions: f.conditions.filter((_, j) => j !== i) })}>{tt('ruleBuilder.remove')}</button>
+              <button type="button" className="btn btn-small" onClick={() => set({ conditions: f.conditions.filter((_, j) => j !== i) })}><Truncate text={tt('ruleBuilder.remove')} /></button>
               {err(`condition.${i}.field`) && <p role="alert" className="error small">{err(`condition.${i}.field`)}</p>}
             </div>))}
-          <button type="button" className="btn" onClick={() => set({ conditions: [...f.conditions, { field: '', op: 'eq', value: '' }] })}>{tt('ruleBuilder.addACondition')}</button>
+          <button type="button" className="btn" onClick={() => set({ conditions: [...f.conditions, { field: '', op: 'eq', value: '' }] })}><Truncate text={tt('ruleBuilder.addACondition')} /></button>
         </fieldset>
         <fieldset className="card" data-testid="actions"><legend>{tt('ruleBuilder.then')}</legend>
           {f.actions.map((a, i) => (
             <div key={i} className="card" data-testid={`action-${i}`}>
               <div className="wf-inline">
-                <label className="field"><span>{tt('ruleBuilder.do')}</span><select value={a.type} onChange={(e) => setAction(i, { type: e.target.value })}>{d.actions.map((t) => <option key={t} value={t}>{ACTION_LABEL[t]}</option>)}</select></label>
-                {f.actions.length > 1 && <button type="button" className="btn btn-small" onClick={() => set({ actions: f.actions.filter((_, j) => j !== i) })}>{tt('ruleBuilder.removeThisAction')}</button>}
+                <label className="field"><span>{tt('ruleBuilder.do')}</span><select value={a.type} onChange={(e) => setAction(i, { type: e.target.value })}>{d.actions.map((t) => <option key={t} value={t}>{actionLabelLabels[t]}</option>)}</select></label>
+                {f.actions.length > 1 && <button type="button" className="btn btn-small" onClick={() => set({ actions: f.actions.filter((_, j) => j !== i) })}><Truncate text={tt('ruleBuilder.removeThisAction')} /></button>}
               </div>
               {a.type === 'notify' && <>
                 <div role="group" aria-label={tt('ruleBuilder.whoIsTold')} className="wf-inline">{TOKENS.map(([k, l]) => <label key={k}><input type="checkbox" checked={a.to.includes(k)} onChange={() => setAction(i, { to: toggle(a.to, k) })} /> {l}</label>)}</div>
@@ -137,14 +145,14 @@ function RuleBuilder({ code }) {
               {a.type === 'flag' && <Field label={tt('ruleBuilder.flagLowerCase')} name={`actions.${i}.flag`} error={error}><input value={a.flag ?? ''} onChange={(e) => setAction(i, { flag: e.target.value })} /></Field>}
               {['to', 'channels', 'title', 'assignee', 'role', 'connector', 'flag'].map((k) => err(`actions.${i}.${k}`) && <p key={k} role="alert" className="error small">{err(`actions.${i}.${k}`)}</p>)}
             </div>))}
-          <button type="button" className="btn" onClick={() => set({ actions: [...f.actions, { type: 'notify', to: ['owner'], channels: [] }] })}>{tt('ruleBuilder.addAnAction')}</button>
+          <button type="button" className="btn" onClick={() => set({ actions: [...f.actions, { type: 'notify', to: ['owner'], channels: [] }] })}><Truncate text={tt('ruleBuilder.addAnAction')} /></button>
           {sendsOutside(f) && <p role="status" className="notice" data-testid="outside-note">{tt('ruleBuilder.thisRuleSendsMessages')}</p>}
         </fieldset>
         <fieldset className="card"><legend>{tt('ruleBuilder.theAlert')}</legend>
           <Field label={tt('ruleBuilder.messageMayUse', { mark: '{{fields}}' })} name="messageTemplate" error={error}><input value={f.messageTemplate} maxLength={500} onChange={(e) => set({ messageTemplate: e.target.value })} /></Field>
           {ds && <p className="muted small">{tt('ruleBuilder.fields')}{' '}{ds.fields.map((x) => <code key={x.key}>{`{{${x.key}}} `}</code>)}</p>}
           <div className="wf-inline">
-            <label className="field"><span>{tt('ruleBuilder.severity')}</span><select value={f.severity} onChange={(e) => set({ severity: e.target.value })}>{Object.entries(SEVERITY).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
+            <label className="field"><span>{tt('ruleBuilder.severity')}</span><select value={f.severity} onChange={(e) => set({ severity: e.target.value })}>{Object.entries(severityLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <Field label={tt('ruleBuilder.doNotRepeatThe')} name="throttleMinutes" error={error}><input type="number" min="0" max="525600" value={f.throttleMinutes} onChange={(e) => set({ throttleMinutes: e.target.value })} /></Field>
             <label className="field"><span>{tt('ruleBuilder.processOwnerRole')}</span><select value={f.ownerRole} onChange={(e) => set({ ownerRole: e.target.value })}>{d.roles.map((r) => <option key={r} value={r}>{r}</option>)}</select></label>
             <label className="field"><span><input type="checkbox" checked={f.enabled} onChange={(e) => set({ enabled: e.target.checked })} />{' '}{tt('ruleBuilder.switchedOn')}</span></label>
@@ -152,18 +160,18 @@ function RuleBuilder({ code }) {
         </fieldset>
         <Field label={tt('ruleBuilder.reasonForSavingIt')} name="reason" error={error}><input value={f.reason} maxLength={500} onChange={(e) => set({ reason: e.target.value })} /></Field>
         {error?.form && <p role="alert" className="error" data-testid="rb-error">{error.form}</p>}
-        <div className="actions">
-          <button type="button" className="btn" disabled={dry.isPending} onClick={tryIt}>{tt('ruleBuilder.tryItOnToday')}</button>
-          {d.canEdit && <button type="submit" className="btn btn-primary" disabled={save.isPending || f.reason.trim().length < 5}>{sendsOutside(f) ? tt('ruleBuilder.sendForApproval') : tt('ruleBuilder.saveTheRule')}</button>}
-          <Link to="/admin/alert-rules">{tt('ruleBuilder.backToTheRules')}</Link>
-        </div>
+        <ActionBar>
+          <button type="button" className="btn" disabled={dry.isPending} onClick={tryIt}><Truncate text={tt('ruleBuilder.tryItOnToday')} /></button>
+          {d.canEdit && <button type="submit" className="btn btn-primary" disabled={save.isPending || f.reason.trim().length < 5}><Truncate text={sendsOutside(f) ? tt('ruleBuilder.sendForApproval') : tt('ruleBuilder.saveTheRule')} /></button>}
+          <Link to="/admin/alert-rules"><Truncate text={tt('ruleBuilder.backToTheRules')} /></Link>
+        </ActionBar>
       </form>
       {preview && (
         <section className="card" aria-live="polite" aria-label={tt('ruleBuilder.preview')} data-testid="rb-preview">
-          <h2>{tt('ruleBuilder.whatItWouldDo')}</h2>
+          <h2><Truncate text={tt('ruleBuilder.whatItWouldDo')} lines={2} /></h2>
           <p>{tt('ruleBuilder.lookedAtRecordS', { looked: preview.looked ?? '' })}{' '}<strong data-testid="prev-matched">{preview.matched}</strong>{' '}{tt('ruleBuilder.matchNewAlertS', { wouldCreate: preview.wouldCreate ?? '', throttled: preview.throttled ?? '' })}</p>
           {preview.error && <p role="alert" className="error">{preview.error}</p>}
-          <ul>{preview.items.map((i) => <li key={`${i.entity}-${i.entityId}`}><strong>{i.label}</strong>: {i.message} <span className="muted small">({OUTCOME[i.outcome]}; {i.actions.join('; ') || tt('ruleBuilder.noAction')})</span></li>)}</ul>
+          <ul>{preview.items.map((i) => <li key={`${i.entity}-${i.entityId}`}><strong><Truncate text={i.label} /></strong>: {i.message} <span className="muted small">({outcomeLabels[i.outcome]}; {i.actions.join('; ') || tt('ruleBuilder.noAction')})</span></li>)}</ul>
         </section>)}
     </section>
   );

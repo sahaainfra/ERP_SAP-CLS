@@ -361,7 +361,7 @@ test('FR-06 BR-01 P118 Conflict Resolution totals, choices, retries and scope', 
   const clash = async (n, title, amount) => {
     const doc = await api(request, c, 'SE', se, 'post', '/eng/sample-docs', { title, amount: '1000.00', projectId: project.id });
     await api(request, c, 'SE', se, 'put', `/eng/sample-docs/${doc.id}`, { title: `${title} (site office)`, amount: '1250.00', projectId: project.id, version: doc.version });
-    const sent = await api(request, c, 'SE', se, 'post', '/off/sync', { deviceId: dev, commands: [{ id: `cmd-p118-${n}`, seq: n, type: 'sample_doc', op: 'update', entityId: String(doc.id), baseVersion: doc.version, baseValues: { title, amount: '1000.00' }, values: { title: `${title} (from the phone)`, amount }, createdAt: '2026-12-04T05:30:00.000Z' }] });
+    const sent = await api(request, c, 'SE', se, 'post', '/off/sync', { deviceId: dev, commands: [{ id: `cmd-p118-${n}`, seq: n, type: 'sample_doc', op: 'update', entityId: String(doc.id), baseVersion: doc.version, baseValues: { title, amount: '1000.00' }, values: { title: `${title} (from the phone)`, amount }, createdAt: new Date().toISOString() }] });
     expect(sent.results[0].status).toBe('CONFLICT');
     return doc.id;
   };

@@ -1,3 +1,8 @@
+import { useEngLabels } from './useEngLabels.js';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { ConfirmDialog } from '../../platform/feedback/Dialogs.jsx';
@@ -44,7 +49,7 @@ function StepFields({ step, i, count, set, move, remove, options, disabled, erro
     <fieldset className="wf-editor-step" disabled={disabled} data-testid={`wf-edit-step-${i}`}>
       <legend>{t('workflowEditor.step', { v: i + 1 })}: {step.name}</legend>
       <div className="form-grid">
-        <Field label={t('workflowEditor.code')} name={`steps.${i}.code`} error={error} hint="Letters and digits; used in the history."><input value={step.code} maxLength={24} onChange={(e) => set({ code: e.target.value })} /></Field>
+        <Field label={t('workflowEditor.code')} name={`steps.${i}.code`} error={error} hint={t('engHint.lettersAndDigitsUsedInThe')}><input value={step.code} maxLength={24} onChange={(e) => set({ code: e.target.value })} /></Field>
         <Field label={t('workflowEditor.name')} name={`steps.${i}.name`} error={error}><input value={step.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} /></Field>
         <Field label={t('workflowEditor.kindOfStep')} name={`steps.${i}.type`} error={error}>
           <select value={step.type} onChange={(e) => set({ type: e.target.value, approvers: ['approval', 'review'].includes(e.target.value) ? (step.approvers.length ? step.approvers : [blankApprover]) : [], notify: e.target.value === 'notification' ? (step.notify.length ? step.notify : [blankApprover]) : [], action: e.target.value === 'system' ? (options.systemActions[0] ?? null) : null })}>
@@ -52,7 +57,7 @@ function StepFields({ step, i, count, set, move, remove, options, disabled, erro
           </select>
         </Field>
         {decides && <Field label={t('workflowEditor.whoMustDecide')} name={`steps.${i}.mode`} error={error}><select value={step.mode} onChange={(e) => set({ mode: e.target.value })}><option value="single">{t('workflowEditor.oneApprover')}</option><option value="parallel_all">{t('workflowEditor.allOfThemIn')}</option><option value="parallel_any">{t('workflowEditor.anyOneOfThem')}</option></select></Field>}
-        {decides && <Field label={t('workflowEditor.timeAllowedHours')} name={`steps.${i}.slaHours`} error={error} hint="Empty uses the company default."><input type="number" min={1} max={2160} value={step.slaHours ?? ''} onChange={(e) => set({ slaHours: e.target.value === '' ? null : Number(e.target.value) })} /></Field>}
+        {decides && <Field label={t('workflowEditor.timeAllowedHours')} name={`steps.${i}.slaHours`} error={error} hint={t('engHint.emptyUsesTheCompanyDefault')}><input type="number" min={1} max={2160} value={step.slaHours ?? ''} onChange={(e) => set({ slaHours: e.target.value === '' ? null : Number(e.target.value) })} /></Field>}
         {step.type === 'system' && <Field label={t('workflowEditor.action')} name={`steps.${i}.action`} error={error}><select value={step.action ?? ''} onChange={(e) => set({ action: e.target.value })}>{options.systemActions.map((a) => <option key={a} value={a}>{a}</option>)}{options.systemActions.length === 0 && <option value="">{t('workflowEditor.noSystemActionIs')}</option>}</select></Field>}
       </div>
       {decides && <ApproverRows list={step.approvers} onChange={(approvers) => set({ approvers })} options={options} disabled={disabled} label={t('workflowEditor.approver')} prefix={`steps.${i}.approvers`} error={error} />}
@@ -60,7 +65,7 @@ function StepFields({ step, i, count, set, move, remove, options, disabled, erro
       {decides && (
         <div className="form-grid">
           <label className="check"><input type="checkbox" checked={step.requireAttachment} onChange={(e) => set({ requireAttachment: e.target.checked })} />{' '}{t('workflowEditor.theApproverMustAttach')}</label>
-          <Field label={t('workflowEditor.checklistOneItemPer')} name={`steps.${i}.checklist`} error={error} hint="Every item must be ticked before the approver approves."><textarea rows="2" value={step.checklist.join('\n')} onChange={(e) => set({ checklist: e.target.value.split('\n') })} /></Field>
+          <Field label={t('workflowEditor.checklistOneItemPer')} name={`steps.${i}.checklist`} error={error} hint={t('engHint.everyItemMustBeTickedBefore')}><textarea rows="2" value={step.checklist.join('\n')} onChange={(e) => set({ checklist: e.target.value.split('\n') })} /></Field>
         </div>
       )}
       <div className="wf-inline">
@@ -91,6 +96,11 @@ export default function WorkflowEditorPage({ session }) {
 
 function Editor({ session, id }) {
   const t = useT('eng');
+  const defStatusLabels = useEngLabels(DEF_STATUS);
+  const stepColumns = useMemo(() => [
+    { key: 'name', label: t('workflowEditor.step3'), value: r => (r.to ?? r.from).name },
+    { key: 'change', order: ['SAME', 'CHANGED', 'ADDED', 'REMOVED'], labels: { SAME: t('engTable.noChange'), CHANGED: t('engTable.changed'), ADDED: t('engTable.added'), REMOVED: t('engTable.removed') }, label: t('workflowEditor.changeFromThatVersion'), type: 'status' },
+  ], [t]);
   usePageTitle(t('workflowEditor.workflowDefinitionEditor'));
   const query = useDefinition(id);
   const options = useDefinitionOptions();
@@ -117,8 +127,8 @@ function Editor({ session, id }) {
   const change = (patch) => { setNotice(''); setDraft({ ...form, ...patch }); };
   const setStep = (i, patch) => change({ steps: form.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const preview = useMemo(() => form?.steps.map((s) => ({ ...s, notify: s.notify ?? [] })) ?? [], [form]);
-  if (!id) return <section aria-labelledby="we-title"><PageHeader id="we-title" title={t('workflowEditor.workflowDefinitionEditor')} /><EmptyState title={t('workflowEditor.noDefinitionChosen')} message="Open a definition from the list, or make a new version of a document type there." action={{ label: 'Open the workflow definitions', onClick: () => navigateTo('/admin/workflows') }} /></section>;
-  if (query.error?.status === 403) return <NoPermission what="the workflow definitions" permission="eng.workflow.view" />;
+  if (!id) return <section className="eng-workspace" aria-labelledby="we-title"><PageHeader id="we-title" title={t('workflowEditor.workflowDefinitionEditor')} /><EmptyState title={t('workflowEditor.noDefinitionChosen')} message={t('engMessage.openADefinitionFromTheList')} action={{ label: t('engDetail.openWorkflows'), onClick: () => navigateTo('/admin/workflows') }} /></section>;
+  if (query.error?.status === 403) return <NoPermission what={t('engWhat.theWorkflowDefinitions')} permission="eng.workflow.view" />;
   const doSave = async () => {
     if (!editable || busy) return false;
     const definition = {
@@ -154,18 +164,18 @@ function Editor({ session, id }) {
     navigateTo(`/workflow/instance?id=${out.instance.id}`, { force: true });
   };
   return (
-    <section aria-labelledby="we-title" className="workflow-editor" data-testid="workflow-editor">
+    <section aria-labelledby="we-title" className="workflow-editor eng-workspace" data-testid="workflow-editor">
       <PageHeader id="we-title" title={t('workflowEditor.workflowDefinitionEditor')} />
       {query.isPending && <Skeleton label={t('workflowEditor.loadingTheDefinition')} rows={4} />}
       {query.isError && query.error?.status !== 403 && <ErrorState title={t('workflowEditor.theDefinitionCouldNot')} error={query.error} onRetry={() => query.refetch()} />}
       {def && form && (
         <>
-          <p><strong>{def.docLabel}</strong> <code className="small">{def.docType}</code>{' '}{t('workflowEditor.version', { version: def.version ?? '' })} · <StatusBadge status={DEF_STATUS[def.status][0]} label={DEF_STATUS[def.status][1]} />
-            {def.status === 'PENDING' && def.requestInstanceId && <> · <Link to={`/workflow/instance?id=${def.requestInstanceId}`}>{t('workflowEditor.seeItsApproval')}</Link></>}</p>
+          <p><strong>{def.docLabel}</strong> <code className="small">{def.docType}</code>{' '}{t('workflowEditor.version', { version: def.version ?? '' })} · <StatusBadge status={defStatusLabels[def.status][0]} label={defStatusLabels[def.status][1]} />
+            {def.status === 'PENDING' && def.requestInstanceId && <> · <Link to={`/workflow/instance?id=${def.requestInstanceId}`}><Truncate text={t('workflowEditor.seeItsApproval')} /></Link></>}</p>
           {!editable && <p className="notice" role="note">{['DRAFT', 'REJECTED'].includes(def.status) ? t('workflowEditor.youCanReadThis') : def.status === 'PENDING' ? t('workflowEditor.thisVersionIsWaiting') : t('workflowEditor.anActiveOrRetired')}</p>}
           {def.status === 'REJECTED' && <p className="notice" role="note">{t('workflowEditor.theApprovalOfThis')}</p>}
           {notice && <p role="status" className="notice" data-testid="we-notice">{notice}</p>}
-          {error && <div ref={summary} tabIndex={-1} role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{t('workflowEditor.correlationId')}{' '}<code>{error.correlationId}</code></p>}{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{k}: {m}</p>)}{error.conflict && <button type="button" className="btn" onClick={() => setConfirm('reload')}>{t('workflowEditor.reloadLatest')}</button>}</div>}
+          {error && <div ref={summary} tabIndex={-1} role="alert" className="state state-error"><p>{error.form}</p>{error.correlationId && <p className="muted small">{t('workflowEditor.correlationId')}{' '}<code>{error.correlationId}</code></p>}{Object.entries(error.fields ?? {}).map(([k, m]) => <p key={k} className="small">{k}: {m}</p>)}{error.conflict && <button type="button" className="btn" onClick={() => setConfirm('reload')}><Truncate text={t('workflowEditor.reloadLatest')} /></button>}</div>}
           <form onSubmit={(e) => { e.preventDefault(); doSave(); }} aria-label={t('workflowEditor.definition')} noValidate>
             <fieldset disabled={!editable || busy} className="form-grid">
               <legend>{t('workflowEditor.theDefinition')}</legend>
@@ -173,39 +183,38 @@ function Editor({ session, id }) {
               <Field label={t('workflowEditor.afterAReturnTo')} name="settings" error={error}><select value={form.settings.resubmit} onChange={(e) => change({ settings: { ...form.settings, resubmit: e.target.value } })}><option value="first">{t('workflowEditor.fromTheFirstStep')}</option><option value="returning_step">{t('workflowEditor.fromTheStepThat')}</option></select></Field>
               <label className="check"><input type="checkbox" checked={form.settings.distinctApprovers} onChange={(e) => change({ settings: { ...form.settings, distinctApprovers: e.target.checked } })} />{' '}{t('workflowEditor.onePersonMayDecide')}</label>
             </fieldset>
-            <h2>{t('workflowEditor.steps')}</h2>
+            <h2><Truncate text={t('workflowEditor.steps')} lines={2} /></h2>
             {form.steps.map((s, i) => (
               <StepFields key={i} step={s} i={i} count={form.steps.length} options={options.data ?? { roles: [], resolvers: [], systemActions: [], operators: [] }} disabled={!editable || busy} error={error}
                 set={(patch) => setStep(i, patch)} move={(d) => { const steps = [...form.steps]; [steps[i], steps[i + d]] = [steps[i + d], steps[i]]; change({ steps }); }} remove={() => change({ steps: form.steps.filter((_, j) => j !== i) })} />
             ))}
-            {editable && <div className="actions"><button type="button" className="btn" disabled={busy} onClick={() => change({ steps: [...form.steps, blankStep(form.steps.length + 1)] })}>{t('workflowEditor.addAStep')}</button></div>}
-            <h2>{t('workflowEditor.whatThisMakes')}</h2>
+            {editable && <div className="actions"><button type="button" className="btn" disabled={busy} onClick={() => change({ steps: [...form.steps, blankStep(form.steps.length + 1)] })}><Truncate text={t('workflowEditor.addAStep')} /></button></div>}
+            <h2><Truncate text={t('workflowEditor.whatThisMakes')} lines={2} /></h2>
             <StepDiagram steps={preview} label={t('workflowEditor.diagramOfTheWorkflow')} />
             {editable && (
-              <div className="actions">
-                <button type="submit" className="btn" disabled={busy}>{save.isPending ? t('workflowEditor.saving') : t('workflowEditor.saveDraft')}</button>
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setConfirm('activate')}>{t('workflowEditor.saveAndRequestActivation')}</button>
-                <button type="button" className="btn btn-danger" disabled={busy} onClick={() => setConfirm('delete')}>{t('workflowEditor.deleteThisDraft')}</button>
-              </div>
+              <ActionBar>
+                <button type="submit" className="btn" disabled={busy}><Truncate text={save.isPending ? t('workflowEditor.saving') : t('workflowEditor.saveDraft')} /></button>
+                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setConfirm('activate')}><Truncate text={t('workflowEditor.saveAndRequestActivation')} /></button>
+                <button type="button" className="btn btn-danger" disabled={busy} onClick={() => setConfirm('delete')}><Truncate text={t('workflowEditor.deleteThisDraft')} /></button>
+              </ActionBar>
             )}
           </form>
-          <h2>{t('workflowEditor.compareWithAnotherVersion')}</h2>
+          <h2><Truncate text={t('workflowEditor.compareWithAnotherVersion')} lines={2} /></h2>
           <label className="field"><span>{t('workflowEditor.version2')}</span>
-            <select value={compareWith} onChange={(e) => setCompareWith(e.target.value)}><option value="">{t('workflowEditor.chooseAVersion')}</option>{(versions.data?.rows ?? []).filter((v) => v.id !== def.id).map((v) => <option key={v.id} value={v.id}>{t('workflowEditor.version3', { version: v.version ?? '' })} ({DEF_STATUS[v.status][1]})</option>)}</select></label>
+            <select value={compareWith} onChange={(e) => setCompareWith(e.target.value)}><option value="">{t('workflowEditor.chooseAVersion')}</option>{(versions.data?.rows ?? []).filter((v) => v.id !== def.id).map((v) => <option key={v.id} value={v.id}>{t('workflowEditor.version3', { version: v.version ?? '' })} ({defStatusLabels[v.status][1]})</option>)}</select></label>
           {compareWith && compare.isPending && <Skeleton label={t('workflowEditor.comparingVersions')} rows={2} />}
           {compareWith && compare.isError && <ErrorState title={t('workflowEditor.compareFailed')} error={compare.error} onRetry={() => compare.refetch()} />}
           {compareWith && compare.isSuccess && (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('workflowEditor.differences')}>
-              <table className="grid"><thead><tr><th>{t('workflowEditor.step3')}</th><th>{t('workflowEditor.changeFromThatVersion')}</th></tr></thead>
-                <tbody>{compare.data.map((c) => <tr key={c.code}><th scope="row" data-label="Step">{(c.to ?? c.from).name} <code className="small">{c.code}</code></th><td data-label="Change">{{ SAME: 'No change', CHANGED: 'Changed', ADDED: 'Added', REMOVED: 'Removed' }[c.change]}</td></tr>)}</tbody></table>
-            </div>
+            <PlainTable title={t('workflowEditor.differences')} rows={compare.data} columns={stepColumns}>
+              {(c) => <tr key={c.code}><th scope="row" data-label={t('workflowEditor.step3')}>{(c.to ?? c.from).name} <code className="small">{c.code}</code></th><td data-label={t('engTable.change')}>{t({ SAME: 'engTable.noChange', CHANGED: 'engTable.changed', ADDED: 'engTable.added', REMOVED: 'engTable.removed' }[c.change])}</td></tr>}
+            </PlainTable>
           )}
           <p className="muted small">{t('workflowEditor.activationIsARequest')}</p>
         </>
       )}
       <ConfirmDialog open={confirm === 'reload'} title={t('workflowEditor.reloadLatest')} text={t('workflowEditor.discardChanges')} confirmLabel={t('workflowEditor.reloadLatest')} onConfirm={reload} onCancel={() => setConfirm(null)} />
-      <ConfirmDialog open={confirm === 'activate'} title={t('workflowEditor.requestActivationOfThis')} text="The version is saved and sent to the approval chain. It becomes the one new documents use only when every step has approved it; documents already in approval keep the version they started with." confirmLabel="Request activation" onConfirm={request} onCancel={() => setConfirm(null)} />
-      <ConfirmDialog open={confirm === 'delete'} title={t('workflowEditor.deleteThisDraft2')} text="The draft is removed. Versions that were active are never deleted." confirmLabel="Delete" danger onConfirm={async () => { await remove.mutateAsync(id); setDraft(null); setConfirm(null); navigateTo('/admin/workflows', { force: true }); }} onCancel={() => setConfirm(null)} />
+      <ConfirmDialog open={confirm === 'activate'} title={t('workflowEditor.requestActivationOfThis')} text={t('engText.theVersionIsSavedAndSent')} confirmLabel={t('engConfirmLabel.requestActivation')} onConfirm={request} onCancel={() => setConfirm(null)} />
+      <ConfirmDialog open={confirm === 'delete'} title={t('workflowEditor.deleteThisDraft2')} text={t('engText.theDraftIsRemovedVersionsThatAlt')} confirmLabel={t('engConfirmLabel.delete')} danger onConfirm={async () => { await remove.mutateAsync(id); setDraft(null); setConfirm(null); navigateTo('/admin/workflows', { force: true }); }} onCancel={() => setConfirm(null)} />
     </section>
   );
 }

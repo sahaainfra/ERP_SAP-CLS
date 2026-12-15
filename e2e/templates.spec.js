@@ -114,7 +114,7 @@ test('AC-01 AC-02 AC-03 FR-04 FR-05 FR-06 generate a tax invoice from approved d
   const [popup] = await Promise.all([acc.waitForEvent('popup'), acc.getByTestId('open-pdf').click()]);
   await popup.close();
   // delivery by the portal is recorded and waits for the portal; the log shows it
-  await acc.getByLabel('How').selectOption('PORTAL');
+  await acc.getByRole('combobox', { name: 'How', exact: true }).selectOption('PORTAL');
   await acc.getByTestId('deliver-to').fill('msrdc-portal');
   await acc.getByTestId('deliver-send').click();
   await expect(acc.getByTestId('gd-notice')).toContainText('1 delivery');
@@ -253,7 +253,7 @@ test('P111 generated documents at three viewport sizes', async ({ browser, reque
   await page.goto('/');
   await (await menu(page)).locator('a[href="/documents/generated"]').first().click();
   await area.getByRole('link', { name: 'INV-P111' }).click();
-  await page.getByLabel('How').selectOption('PORTAL');
+  await page.getByRole('combobox', { name: 'How', exact: true }).selectOption('PORTAL');
   await page.getByTestId('deliver-to').fill('fixture-portal');
   const keys = [];
   await page.route('**/tpl/generated/*/deliver', async route => {

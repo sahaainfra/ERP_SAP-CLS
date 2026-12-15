@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
+import { useEngLabels } from './useEngLabels.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useEffect, useRef, useState } from 'react';
+import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { fetchContent, saveBlob, useAddAnnotation, useAnnotations, useModelSummary, useSetAnnotation } from '../../platform/documents/api.js';
 import { useT } from '../../platform/i18n/index.js';
 import { errorInfo } from '../core/pages/ui.jsx';
 
 // The viewer (part 04.10, FR-07): a PDF is drawn page by page in the browser (pdf.js), a picture as it is; markups are drawn over each page as a layer and saved with the revision, never in the file.
 // The file is fetched with the person's own sign-in, so a link cannot be passed on. Coordinates of a markup are fractions of the page, so they stay put at any size.
-const TOOLS = [['', 'Look'], ['rect', 'Box'], ['ellipse', 'Circle'], ['arrow', 'Arrow'], ['pen', 'Pencil'], ['note', 'Note']];
+const TOOLS = [['', 'document.look'], ['rect', 'engChoice.Box'], ['ellipse', 'engChoice.Circle'], ['arrow', 'engChoice.Arrow'], ['pen', 'engChoice.Pencil'], ['note', 'engChoice.Note']];
 const COLORS = { red: 'var(--erp-color-status-error-solid)', blue: 'var(--erp-color-status-info-solid)', green: 'var(--erp-color-status-success-solid)', orange: 'var(--erp-color-status-warning-solid)' };
 const MAX_PAGES = 60;
 
@@ -26,6 +29,7 @@ function Shape({ s, w, h, dim }) {
 }
 
 function Layer({ page, width, height, tool, color, items, canMark, onDone }) {
+  const t = useT('eng');
   const ref = useRef(null);
   const [draft, setDraft] = useState(null);
   const at = (e) => { const r = ref.current.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
@@ -49,7 +53,7 @@ function Layer({ page, width, height, tool, color, items, canMark, onDone }) {
     if (!tiny) onDone(page, d.kind === 'pen' ? { kind: 'pen', points: d.points, color: d.color } : d.kind === 'arrow' ? { kind: 'arrow', x: d.x, y: d.y, x2: d.x2, y2: d.y2, color: d.color } : d.kind === 'note' ? { kind: 'note', x: d.x, y: d.y, color: d.color } : { kind: d.kind, x: d.x, y: d.y, w: d.w, h: d.h, color: d.color });
   };
   return (
-    <svg ref={ref} className="doc-layer" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Markups on page ${page}`} data-testid={`layer-${page}`} style={{ touchAction: tool ? 'none' : 'auto', cursor: tool && canMark ? 'crosshair' : 'default' }} onPointerDown={down} onPointerMove={move} onPointerUp={up}>
+    <svg ref={ref} className="doc-layer" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t('engDetail.markups', { a: page })} data-testid={`layer-${page}`} style={{ touchAction: tool ? 'none' : 'auto', cursor: tool && canMark ? 'crosshair' : 'default' }} onPointerDown={down} onPointerMove={move} onPointerUp={up}>
       {items.map((a) => <Shape key={a.id} s={a.shape} w={width} h={height} dim={a.resolved} />)}
       {draft && <Shape s={draft} w={width} h={height} />}
     </svg>
@@ -101,15 +105,21 @@ export function PdfPages({ buffer, render }) {
 
 /** PACK-33 (ADR-794): a BIM model (IFC) is summarised from its text; the 3D viewer is planned, not built, and the panel says so. */
 function ModelSummary({ versionId }) {
-  const t = useT('engg'); const q = useModelSummary(versionId); const nf = new Intl.NumberFormat('en-IN');
+  const t = useT('engg');
+  const elementColumns = useMemo(() => [
+    { key: 'type', label: t('bim.element') },
+    { key: 'count', label: t('bim.count'), type: 'number' },
+  ], [t]); const q = useModelSummary(versionId); const nf = new Intl.NumberFormat('en-IN');
   if (q.isPending) return <Skeleton label={t('bim.title')} rows={2} />; if (q.isError) return <p className="muted" data-testid="bim-summary-unavailable">{q.error?.status === 404 ? t('bim.off') : q.error?.message}</p>;
   const m = q.data; if (!m.valid) return <p className="muted">{t('bim.invalid')}</p>;
   return (
     <section aria-label={t('bim.title')} data-testid="bim-summary" className="mdm-panel">
-      <h3>{t('bim.title')}</h3>
+      <h3><Truncate text={t('bim.title')} lines={2} /></h3>
       <p>{t('bim.line', { schema: m.schema ?? '—', app: m.application ?? '—', n: nf.format(m.entities) })}</p>
       <p className="muted small">{[m.name, m.timestamp, (m.authors ?? []).join(', '), (m.organisations ?? []).join(', ')].filter(Boolean).join(' · ')}{m.truncated ? ` · ${t('bim.truncated')}` : ''}</p>
-      {m.keyElements.length > 0 && <div className="table-scroll"><table className="data-table" data-testid="bim-elements"><thead><tr><th>{t('bim.element')}</th><th className="num">{t('bim.count')}</th></tr></thead><tbody>{m.keyElements.map((k) => <tr key={k.type}><td>{k.type}</td><td className="num">{nf.format(k.count)}</td></tr>)}</tbody></table></div>}
+      {m.keyElements.length > 0 && <PlainTable title={t('bim.title')} rows={m.keyElements} columns={elementColumns} testId="bim-elements">
+          {(k) => <tr key={k.type}><td data-label={t('bim.element')}>{k.type}</td><td data-label={t('bim.count')} className="num">{nf.format(k.count)}</td></tr>}
+        </PlainTable>}
       <p className="notice" role="note" data-testid="bim-no-viewer">{t('bim.noViewer')}</p>
     </section>
   );
@@ -117,6 +127,7 @@ function ModelSummary({ versionId }) {
 
 export default function DocumentViewer({ version, canMark }) {
   const tt = useT('eng');
+  const toolsLabels = useEngLabels(TOOLS);
   const [file, setFile] = useState(null);
   const [error, setError] = useState(null);
   const [tool, setTool] = useState('');
@@ -149,26 +160,26 @@ export default function DocumentViewer({ version, canMark }) {
     <div data-testid="doc-viewer">
       {file.watermark && <p role="status" className="notice" data-testid="viewer-watermark">{tt('documentViewer.thisRevisionWasSuperseded')}{' '}{file.watermark === 'applied' ? tt('documentViewer.theCopyCarriesA') : tt('documentViewer.theKindOfFile')}</p>}
       <div className="srch-tools" role="toolbar" aria-label={tt('documentViewer.markupTools')}>
-        {TOOLS.map(([k, l]) => <button key={k} type="button" className={`btn${tool === k ? ' btn-primary' : ''}`} aria-pressed={tool === k} disabled={Boolean(k) && !canMark} onClick={() => setTool(k)}>{l}</button>)}
+        {toolsLabels.map(([k, l]) => <button key={k} type="button" className={`btn${tool === k ? ' btn-primary' : ''}`} aria-pressed={tool === k} disabled={Boolean(k) && !canMark} onClick={() => setTool(k)}><Truncate text={l} /></button>)}
         <label className="field"><span>{tt('documentViewer.colour')}</span><select value={color} onChange={(e) => setColor(e.target.value)}>{Object.keys(COLORS).map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
         <label className="field"><span>{tt('documentViewer.commentForTheNext')}</span><input value={comment} maxLength={300} onChange={(e) => setComment(e.target.value)} /></label>
-        <button type="button" className="btn" onClick={() => saveBlob(file.buffer, file.type, file.name)}>{tt('documentViewer.downloadThisRevision')}</button>
+        <button type="button" className="btn" onClick={() => saveBlob(file.buffer, file.type, file.name)}><Truncate text={tt('documentViewer.downloadThisRevision')} /></button>
       </div>
       <p className="muted small">{tt('documentViewer.markupsAreKeptAs')}{!canMark ? " " + tt('documentViewer.youMayLookAt') : ''}</p>
       {fail?.form && <p role="alert" className="error">{fail.form}</p>}
       <div className="doc-pages">
         {isPdf && <PdfPages buffer={file.buffer} render={(p) => (
-          <div key={p.n} className="doc-page" style={{ width: p.width, height: p.height }} data-testid={`page-${p.n}`}><img src={p.url} width={p.width} height={p.height} alt={`Page ${p.n}`} />{layer(p.n, p.width, p.height)}</div>)} />}
-        {img && <div className="doc-page" style={{ maxWidth: '100%' }} data-testid="page-1"><ImageWithLayer src={img} layer={layer} /></div>}
+          <div key={p.n} className="doc-page" style={{ width: p.width, height: p.height }} data-testid={`page-${p.n}`}><img src={p.url} width={p.width} height={p.height} alt={tt('engDetail.page', { a: p.n })} />{layer(p.n, p.width, p.height)}</div>)} />}
+        {img && <div className="doc-page eng-image" data-testid="page-1"><ImageWithLayer src={img} layer={layer} /></div>}
         {!isPdf && !img && /\.ifc$/i.test(file.name) && <ModelSummary versionId={version.id} />}
         {!isPdf && !img && !/\.ifc$/i.test(file.name) && <p className="muted">{tt('documentViewer.thisKindOfFile')}{file.name.split('.').pop()}{tt('documentViewer.cannotBeShownHere')}</p>}
       </div>
       <section aria-label={tt('documentViewer.markups2')} data-testid="markup-list">
         <h3>{tt('documentViewer.markups', { itemsCount: items.length ?? '' })})</h3>
-        {items.length === 0 ? <p className="muted">{tt('documentViewer.noMarkupsYet')}</p> : (
+        {items.length === 0 ? <EmptyState compact title={tt('documentViewer.noMarkupsYet')} /> : (
           <ul>{items.map((a) => (
             <li key={a.id} data-testid={`markup-${a.id}`}><strong>{a.user}</strong>{tt('documentViewer.page', { page: a.page ?? '' })}, {a.shape.kind}{a.comment ? `: ${a.comment}` : ''}{a.resolved ? " " + tt('documentViewer.resolved') : ''}
-              {canMark && <> <button type="button" className="btn btn-small" onClick={() => set.mutate({ id: a.id, resolved: !a.resolved })}>{a.resolved ? tt('documentViewer.reopen') : tt('documentViewer.resolve')}</button> <button type="button" className="btn btn-small" aria-label={`Remove markup ${a.id}`} onClick={() => { setNote(''); set.mutate({ id: a.id, remove: true }, { onError: (e) => setFail(errorInfo(e)) }); }}>{tt('documentViewer.remove')}</button></>}</li>))}</ul>)}
+              {canMark && <> <button type="button" className="btn btn-small" onClick={() => set.mutate({ id: a.id, resolved: !a.resolved })}><Truncate text={a.resolved ? tt('documentViewer.reopen') : tt('documentViewer.resolve')} /></button> <button type="button" className="btn btn-small" aria-label={tt('engDetail.removeMarkup', { a: a.id })} onClick={() => { setNote(''); set.mutate({ id: a.id, remove: true }, { onError: (e) => setFail(errorInfo(e)) }); }}><Truncate text={tt('documentViewer.remove')} /></button></>}</li>))}</ul>)}
         <span className="sr-only">{note}</span>
       </section>
     </div>
@@ -179,8 +190,8 @@ function ImageWithLayer({ src, layer }) {
   const tt = useT('eng');
   const [size, setSize] = useState(null);
   return (
-    <div style={{ position: 'relative', width: size?.w, maxWidth: '100%' }}>
-      <img src={src} alt={tt('documentViewer.theRevision')} style={{ display: 'block', maxWidth: '100%', height: 'auto' }} onLoad={(e) => setSize({ w: e.currentTarget.clientWidth, h: e.currentTarget.clientHeight })} data-testid="doc-image" />
+    <div className="eng-image" style={{ width: size?.w }}>
+      <img src={src} alt={tt('documentViewer.theRevision')} onLoad={(e) => setSize({ w: e.currentTarget.clientWidth, h: e.currentTarget.clientHeight })} data-testid="doc-image" />
       {size && layer(1, size.w, size.h)}
     </div>
   );

@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { EventList } from '../../platform/collab/CollabTabs.jsx';
@@ -68,7 +70,7 @@ export default function ProjectActivityPage() {
   // a page past the end (a shared link after a filter narrowed the feed) goes to the last page
   useEffect(() => { if (d && filters.page > pages) setFilters((f) => ({ ...f, page: pages })); }, [d, filters.page, pages]);
 
-  if (projectsQ.error?.status === 403) return <NoPermission what="the project activity feed" permission="col.activity.view" />;
+  if (projectsQ.error?.status === 403) return <NoPermission what={t('engWhat.theProjectActivityFeed')} permission="col.activity.view" />;
   const chosen = projects.find((p) => String(p.id) === filters.projectId);
   // EventList keeps its own filter shape; the page adds the page number and resets it whenever a filter changes
   const listFilters = { kinds: filters.kinds, from: filters.from, to: filters.to, q: typed, offset: 0, limit: PAGE };
@@ -85,7 +87,7 @@ export default function ProjectActivityPage() {
   const last = d ? Math.min(d.total, (filters.page - 1) * PAGE + d.rows.length) : 0;
 
   return (
-    <section aria-labelledby="paf-title" className="project-activity" data-testid="project-activity">
+    <section aria-labelledby="paf-title" className="project-activity eng-workspace" data-testid="project-activity">
       <PageHeader id="paf-title" title={t('projectActivity.projectActivityFeed')} subtitle={t('projectActivity.whatHappenedAcrossThe')} />
       {projectsQ.isPending && <Skeleton label={t('projectActivity.loadingTheProjects')} />}
       {projectsQ.isError && <ErrorState error={projectsQ.error} onRetry={projectsQ.refetch} />}
@@ -102,31 +104,31 @@ export default function ProjectActivityPage() {
           {!filters.projectId ? <EmptyState compact title={t('projectActivity.chooseAProject')} message={t('projectActivity.oneProjectAtATime')} /> : (
             <>
               <p className="muted small" data-testid="paf-scope">{t('projectActivity.scope')}</p>
-              {feed.error?.status === 403 ? <NoPermission what="the activity of this project" permission="col.activity.view" />
+              {feed.error?.status === 403 ? <NoPermission what={t('engWhat.theActivityOfThisProject')} permission="col.activity.view" />
                 : feed.isError ? <ErrorState error={feed.error} onRetry={feed.refetch} /> : null}
               {!feed.isError && (
                 <>
                   <div className="paf-summary" data-testid="paf-summary">
                     <h2 id="paf-results" tabIndex={-1} ref={heading} className="paf-results-title">{chosen ? `${chosen.code} ${chosen.name}` : t('projectActivity.projectNumber', { id: filters.projectId })}</h2>
                     <dl className="paf-totals">
-                      <div><dt>{t('projectActivity.entries')}</dt><dd data-testid="paf-total">{d ? d.total : '…'}</dd></div>
-                      <div><dt>{t('projectActivity.showing')}</dt><dd>{kindLabel}</dd></div>
-                      <div><dt>{t('projectActivity.dates')}</dt><dd data-testid="paf-range">{range}</dd></div>
+                      <div><dt><Truncate text={t('projectActivity.entries')} lines={2} /></dt><dd data-testid="paf-total">{d ? d.total : '…'}</dd></div>
+                      <div><dt><Truncate text={t('projectActivity.showing')} lines={2} /></dt><dd>{kindLabel}</dd></div>
+                      <div><dt><Truncate text={t('projectActivity.dates')} lines={2} /></dt><dd data-testid="paf-range">{range}</dd></div>
                     </dl>
                     <p className="muted small" role="status" data-testid="paf-status">
                       {feed.isFetching && d ? t('projectActivity.updating') : d && d.total > 0 ? t('projectActivity.showingRange', { first, last, total: d.total }) : ''}
                       {filters.q && d ? ` ${t('projectActivity.matching', { q: filters.q })}` : ''}
                     </p>
-                    {filtered && <button type="button" className="btn" onClick={clear} data-testid="paf-clear">{t('projectActivity.clearFilters')}</button>}
+                    {filtered && <button type="button" className="btn" onClick={clear} data-testid="paf-clear"><Truncate text={t('projectActivity.clearFilters')} /></button>}
                   </div>
                   {badRange && <p className="field-error" role="alert" data-testid="paf-range-error">{t('projectActivity.badRange')}</p>}
                   <EventList data={d} query={badRange ? { isPending: false, isError: false } : feed} filters={listFilters} setFilters={setListFilters} withRecord navigate={navigateTo} paged />
-                  {d && filtered && d.total === 0 && <p><button type="button" className="btn" onClick={clear}>{t('projectActivity.clearFilters')}</button></p>}
+                  {d && filtered && d.total === 0 && <p><button type="button" className="btn" onClick={clear}><Truncate text={t('projectActivity.clearFilters')} /></button></p>}
                   {d && d.total > PAGE && (
                     <nav className="pager" aria-label={t('projectActivity.pages')} data-testid="paf-pager">
                       <span>{t('projectActivity.pageOf', { page: filters.page, pages })}</span>
-                      <button type="button" className="btn" disabled={filters.page <= 1} onClick={() => goPage(filters.page - 1)} data-testid="paf-newer">{t('projectActivity.newer')}</button>
-                      <button type="button" className="btn" disabled={filters.page >= pages} onClick={() => goPage(filters.page + 1)} data-testid="paf-older">{t('projectActivity.older')}</button>
+                      <button type="button" className="btn" disabled={filters.page <= 1} onClick={() => goPage(filters.page - 1)} data-testid="paf-newer"><Truncate text={t('projectActivity.newer')} /></button>
+                      <button type="button" className="btn" disabled={filters.page >= pages} onClick={() => goPage(filters.page + 1)} data-testid="paf-older"><Truncate text={t('projectActivity.older')} /></button>
                     </nav>
                   )}
                 </>

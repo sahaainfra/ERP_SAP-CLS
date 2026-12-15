@@ -1,3 +1,7 @@
+import { useEngLabels } from './useEngLabels.js';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import './eng-pages.css';
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
@@ -33,6 +37,7 @@ const fieldOf = (path) => ({ assignees: 'assignee', recurrence: 'interval', chec
 
 export default function NewTaskPage({ session }) {
   const tt = useT('eng');
+  const priorityLabels = useEngLabels(PRIORITY);
   usePageTitle(tt('newTask.newTask'));
   const senior = can(session, 'tsk.instruction.create');
   const assign = can(session, 'tsk.task.assign');
@@ -117,7 +122,7 @@ export default function NewTaskPage({ session }) {
   const r = preview.data;
   const pending = create.isPending || instruct.isPending;
   const label = { title: tt('newTask.title'), description: tt('newTask.description'), topicCode: tt('newTask.topicForExampleSafety'), priority: tt('newTask.priority'), dueDate: tt('newTask.dueDate'), projectId: tt('newTask.project'), departmentId: tt('newTask.department'), assignee: tt('newTask.giveItToLeave'), checklist: tt('newTask.checklistOneItemOn'), interval: tt('newTask.everyHowMany') };
-  const tab = (m, text) => <button id={`nt-tab-${m}`} type="button" role="tab" aria-selected={mode === m} aria-controls="nt-panel" tabIndex={mode === m ? 0 : -1} className={`btn${mode === m ? ' btn-primary' : ''}`} onClick={() => choose(m)}>{text}</button>;
+  const tab = (m, text) => <button id={`nt-tab-${m}`} type="button" role="tab" aria-selected={mode === m} aria-controls="nt-panel" tabIndex={mode === m ? 0 : -1} className={mode === m ? 'op-tab is-active' : 'op-tab'} onClick={() => choose(m)}><Truncate text={text} /></button>;
   const formEl = (
     <form className="form-grid" noValidate onSubmit={submit} aria-label={instruction ? tt('newTask.raiseAnInstruction') : tt('newTask.makeATask')} data-testid="task-form">
       <ErrorSummary formError={error?.form ? error : null} errors={error?.fields} labelOf={(k) => label[k] ?? k} />
@@ -126,7 +131,7 @@ export default function NewTaskPage({ session }) {
       <Field label={tt('newTask.description')} name="description" error={error}><textarea id={fieldId('description')} rows="3" value={f.description} maxLength={4000} onChange={(e) => set({ description: e.target.value })} /></Field>
       {instruction && <Field label={tt('newTask.topicForExampleSafety')} name="topicCode" error={error}><input id={fieldId('topicCode')} value={f.topicCode} maxLength={60} required onChange={(e) => set({ topicCode: e.target.value.trim() })} /></Field>}
       <div className="wf-inline">
-        <Field label={tt('newTask.priority')} name="priority" error={error}><select id={fieldId('priority')} value={f.priority} onChange={(e) => set({ priority: e.target.value })}>{Object.entries(PRIORITY).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={tt('newTask.priority')} name="priority" error={error}><select id={fieldId('priority')} value={f.priority} onChange={(e) => set({ priority: e.target.value })}>{Object.entries(priorityLabels).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
         <Field label={tt('newTask.dueDate')} name="dueDate" error={error}><input id={fieldId('dueDate')} type="date" value={f.dueDate} onChange={(e) => set({ dueDate: e.target.value })} /></Field>
       </div>
       <div className="wf-inline">
@@ -145,7 +150,7 @@ export default function NewTaskPage({ session }) {
       </div>}
       {instruction && (
         <section className="card" aria-live="polite" aria-label={tt('newTask.whereThisInstructionGoes')} data-testid="route-preview">
-          <h2>{tt('newTask.whereItGoes')}</h2>
+          <h2><Truncate text={tt('newTask.whereItGoes')} lines={2} /></h2>
           {preview.isError && <p role="alert" className="error" data-testid="route-error">{tt('newTask.routeFailed', { message: errorInfo(preview.error).form })}</p>}
           {!r && !preview.isError && <p className="muted">{preview.isFetching ? tt('newTask.workingOutTheRoute') : tt('newTask.enterATopicTo')}</p>}
           {r && !preview.isError && <>
@@ -154,18 +159,18 @@ export default function NewTaskPage({ session }) {
             <ol>{r.trail.map((x, i) => <li key={i} className="small">{x}</li>)}</ol>
           </>}
         </section>)}
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={pending}>{pending ? tt('newTask.sending') : instruction ? tt('newTask.sendTheInstruction') : tt('newTask.makeTheTask')}</button><Link to="/tasks">{tt('newTask.cancel')}</Link>
-        <button type="button" className="btn" disabled={pending} onClick={clear}>{tt('newTask.clearTheForm')}</button></div>
+      <ActionBar><button type="submit" className="btn btn-primary" disabled={pending}><Truncate text={pending ? tt('newTask.sending') : instruction ? tt('newTask.sendTheInstruction') : tt('newTask.makeTheTask')} /></button><Link to="/tasks"><Truncate text={tt('newTask.cancel')} /></Link>
+        <button type="button" className="btn" disabled={pending} onClick={clear}><Truncate text={tt('newTask.clearTheForm')} /></button></ActionBar>
     </form>
   );
   return (
-    <section aria-labelledby="nt-title" data-testid="new-task">
+    <section className="eng-workspace" aria-labelledby="nt-title" data-testid="new-task">
       <PageHeader id="nt-title" title={tt('newTask.newTaskSeniorInstruction')} />
-      {senior && <div role="tablist" aria-label={tt('newTask.whatToMake')} className="tabs" onKeyDown={onTabKey}>
+      {senior && <div role="tablist" aria-label={tt('newTask.whatToMake')} className="op-tabs" onKeyDown={onTabKey}>
         {tab('task', tt('newTask.task'))}{tab('instruction', tt('newTask.seniorInstructionByTopic'))}</div>}
-      <p className="muted">{instruction ? tt('newTask.nameTheTopicThe') : 'A task for yourself' + (assign ? ', or for someone else.' : '.')}</p>
+      <p className="muted">{instruction ? tt('newTask.nameTheTopicThe') : tt('engDetail.self') + (assign ? tt('engDetail.someone') : '.')}</p>
       {senior ? <div role="tabpanel" id="nt-panel" aria-labelledby={`nt-tab-${mode}`}>{formEl}</div> : formEl}
-      {!senior && instruction && <EmptyState title={tt('newTask.instructionsAreForSeniors')} message="You may make tasks for yourself." />}
+      {!senior && instruction && <EmptyState title={tt('newTask.instructionsAreForSeniors')} message={tt('engMessage.youMayMakeTasksForYourself')} />}
     </section>
   );
 }
