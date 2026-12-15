@@ -480,17 +480,25 @@ All six loads finished with no HTTP failures or uncaught page errors. The boot s
 
 | Project | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Desktop | 134 | 9 | 3 |
-| Tablet | 131 | 12 | 3 |
+| Desktop | 137 | 9 | 0 |
+| Tablet | 134 | 12 | 0 |
 | Mobile | 138 | 8 | 0 |
-| Total | 403 | 29 | 6 |
+| Total | 409 | 29 | 0 |
 
-### Carry over
+### Visual review history
 
-All six failures are in `e2e/a0-visual.spec.js`. They stop at the /admin/control access screen at 360 px. Desktop references differ by 27,808 pixels in light, 16,332 in dark and 11,628 in high contrast. The original references contain the older shell. Tablet references are missing. The mobile project skips this spec because the spec sets its own widths. The stored snapshots have not been replaced.
+The six original failures were in `e2e/a0-visual.spec.js`. They stopped at the /admin/control access screen at 360 px. The original desktop references differed by 27,808 pixels in light, 16,332 in dark and 11,628 in high contrast. The original references contain the older shell. Tablet references were missing. The mobile project skips this spec because the spec sets its own widths.
 
 The separate review set covers all 29 non-onboarding routes, each at 360, 768 and 1280 px in three themes for both projects. The Playwright comparator found 261 changed desktop references and 261 missing tablet references. The two independent sets of captures were within 1% for every pair. The largest difference was 0.208% at /admin/legacy-access. This does not grant baseline approval.
 
 A separate production build at `fc63c5029a9436b4f652ce004605132cfc11aae3` produced pixel-identical /admin/control images in every theme and at every visual-suite width (nine of nine). This establishes that the first failure predates this change. It does not establish that all later differences are intentional.
 
-With the final production build, a separate read-only regression against the 522 proposed screenshots passed all three theme tests per project. It used the existing visual spec and one-percent threshold, pointed the snapshot path at the candidate directory and disabled updates. Desktop took 10.7 minutes and tablet 10.8 minutes. The six official failures above remain open. Follow section 3 of `docs/erp/E2E_EVIDENCE.md` for a reviewed proposal and approval before replacing any repository references. Prompt 17 remains queued.
+With the final production build, a separate read-only regression against the 522 proposed screenshots passed all three theme tests per project. It used the existing visual spec and one-percent threshold, pointed the snapshot path at the candidate directory and disabled updates. Desktop took 10.7 minutes and tablet 10.8 minutes.
+
+The image-only commit `db51897c401722d78f6bd6a3fb152006466f56f9` in [PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) contains the proposed references. A fresh local run of `e2e/a0-visual.spec.js` read the tracked PNGs with `--update-snapshots=none`. All six tests passed. Desktop took 11.7 minutes and tablet took 11.9 minutes. The table above combines these results with the other browser checks and retries.
+
+### Carry over
+
+- The PR is ready for review. An independent reviewer must check the 522 references and record approval on GitHub before merge. Follow §3 of `docs/erp/E2E_EVIDENCE.md`.
+- CI shard 4 originally failed. Locally the P629 vendor invoice test expected the Indian business date but SQLite inserted a real UTC creation time. The fixture now sets that timestamp explicitly and retains the original export, date, age and permission assertions. All three cases passed in each of five runs including both fixed CI dates and the India–UTC date boundary.
+- Check the current CI results and the repository's Dependency graph setting. The initial dependency review reported that the service was unavailable. No dependencies changed.

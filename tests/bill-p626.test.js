@@ -53,7 +53,11 @@ test('FR-02 FR-05 P627 the subcontractor bill export holds every row past 100 wi
 });
 
 test('FR-02 FR-05 P629 the vendor invoice export is the queue as shown (a quick queue narrows it), every row past 100, within the export grant and behind the flag', async () => {
-  const r = await ready(opened, { baseline: false }); const w = await subWorld(r); copies(r, 'bill_vendor_invoices', w.vi.id, 104, (i) => ({ doc_no: `VIN-COPY-${i}`, invoice_no: `INV/COPY/${i}`, status: 'REJECTED', blocked: 0, match_status: 'MATCHED' }));
+  const r = await ready(opened, { baseline: false }); const w = await subWorld(r);
+  // SQLite's UTC default ignores the test clock and can still be on the previous day in India.
+  // Give the invoice an entered timestamp on the fixture date in both UTC and IST.
+  r.d.prepare('UPDATE bill_vendor_invoices SET created_at = ? WHERE id = ?').run(`${today}T00:00:00.000Z`, w.vi.id);
+  copies(r, 'bill_vendor_invoices', w.vi.id, 104, (i) => ({ doc_no: `VIN-COPY-${i}`, invoice_no: `INV/COPY/${i}`, status: 'REJECTED', blocked: 0, match_status: 'MATCHED' }));
   const all = await raw(r, U.fin, '/ui/lists/bill.vendor_invoices/export?format=csv'); assert.equal(all.status, 200, all.lines.slice(0, 3).join('\n'));
   assert.equal(all.lines.filter((l) => l.includes('INV/COPY/')).length, 104, 'every row, not the first 100'); assert.ok(all.lines.some((l) => l.includes('INV/ONE')));
   const blocked = await raw(r, U.fin, '/ui/lists/bill.vendor_invoices/export?format=csv&filter[hold]=BLOCKED'); assert.equal(blocked.status, 200); assert.ok(blocked.lines.some((l) => l.includes('INV/ONE'))); assert.ok(!blocked.lines.some((l) => l.includes('INV/COPY/')), 'the queue narrows the export');
