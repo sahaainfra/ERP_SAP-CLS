@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -61,16 +62,16 @@ export default function ClaimApprovalsPage() {
   const count = (k) => (d ? d.items.filter((x) => !k || x.kind === k).length : 0);
   const links = [['hr.expense.report', '/expenses/analysis', t('ana.title')], ['hr.expense.configure', '/expenses/policies', t('pol.title')]].filter(([p]) => perms.includes(p));
   return (
-    <section aria-labelledby="ca-title" data-testid="approvals" className="hr-cls">
+    <section aria-labelledby="ca-title" data-testid="approvals" className="hr-cls hr-workspace">
       <PageHeader id="ca-title" title={t('appr.title')} />
       {error?.form && !mode && <p className="field-error" role="alert" data-testid="ca-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="ca-note">{note}</p>}
       {q.isPending ? <Skeleton label={t('appr.title')} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <>
           <AsOf query={q} t={t} testid="ca-asof" />
-          <h2>{t('appr.waiting')}</h2>
+          <h2><Truncate text={t('appr.waiting')} lines={2} /></h2>
           <div className="actions-row no-print" role="group" aria-label={t('appr.showKind')} data-testid="ca-kinds">
-            {['', ...KINDS].map((k) => <button key={k || 'all'} type="button" className={`btn btn-small${kind === k ? ' btn-primary' : ''}`} aria-pressed={kind === k} onClick={() => setKind(k)} data-testid={`ca-kind-${k || 'all'}`}>{k ? t(`appr.kind.${k}`) : t('appr.all')} ({count(k)})</button>)}
+            {['', ...KINDS].map((k) => <button key={k || 'all'} type="button" className="btn btn-small" aria-pressed={kind === k} onClick={() => setKind(k)} data-testid={`ca-kind-${k || 'all'}`}><Truncate text={k ? t(`appr.kind.${k}`) : t('appr.all')} /> ({count(k)})</button>)}
           </div>
           {items.length === 0 ? <EmptyState title={t('appr.none')} message={t('appr.noneHint')} /> : (
             <>
@@ -81,7 +82,7 @@ export default function ClaimApprovalsPage() {
                     <tr key={x.taskId} data-testid="ca-row" data-kind={x.kind} data-flags={x.flags.length} data-doc={x.docNo}>
                       <td data-label={t('appr.pick')}><input type="checkbox" checked={picked.includes(x.taskId)} onChange={() => toggle(x.taskId)} aria-label={`${t('appr.pick')} ${x.docNo}`} data-testid="ca-pick" /></td>
                       <th scope="row" data-label={t('appr.record')}><Link to={`/expenses/${x.kind}?id=${x.docId}`}>{x.docNo}</Link> <span className="muted small">{t(`appr.kind.${x.kind}`)} · {x.title}</span></th>
-                      <td data-label={t('appr.employee')}>{x.employee} <span className="muted small">{x.employeeCode}</span></td>
+                      <td data-label={t('appr.employee')}><Truncate text={x.employee} /> <span className="muted small">{x.employeeCode}</span></td>
                       <td data-label={t('claim.amount')}>{inr(x.amount)}{x.kind === 'claim' ? <span className="muted small"> · {t('claim.net')} {inr(x.netPayable)}</span> : null}</td>
                       <td data-label={t('claim.flag')}>{x.flags.length === 0 ? '—' : <ul className="mdm-list">{x.flags.map((f) => <li key={f.lineNo}><StatusBadge status="AT_RISK" label={t(`flag.${f.flag}`)} /> {t('claim.line', { n: f.lineNo })}: {f.text}{f.justification ? ` — ${f.justification}` : ''}</li>)}</ul>}</td>
                     </tr>))}</tbody></table>
@@ -91,9 +92,9 @@ export default function ClaimApprovalsPage() {
                   busy={Boolean(busy)} error={error?.form} onSend={(why) => decide(mode.kind, why)} onClose={() => { setMode(null); setError(null); }} testid="ca-reason" />
               )}
               <div className="actions-row no-print" data-testid="ca-bulk">
-                <button type="button" className="btn btn-primary" disabled={chosen.length === 0 || Boolean(busy)} aria-busy={busy === 'APPROVE'} onClick={approve} data-testid="ca-approve">{busy === 'APPROVE' ? t('claim.working') : t('appr.approve')}</button>
-                <button type="button" className="btn" disabled={chosen.length === 0 || Boolean(busy)} onClick={() => { setError(null); setMode({ kind: 'RETURN' }); }} data-testid="ca-return">{t('appr.return')}</button>
-                <button type="button" className="btn" disabled={chosen.length === 0 || Boolean(busy)} onClick={() => { setError(null); setMode({ kind: 'REJECT' }); }} data-testid="ca-reject">{t('appr.reject')}</button>
+                <button type="button" className="btn btn-primary" disabled={chosen.length === 0 || Boolean(busy)} aria-busy={busy === 'APPROVE'} onClick={approve} data-testid="ca-approve"><Truncate text={busy === 'APPROVE' ? t('claim.working') : t('appr.approve')} /></button>
+                <button type="button" className="btn" disabled={chosen.length === 0 || Boolean(busy)} onClick={() => { setError(null); setMode({ kind: 'RETURN' }); }} data-testid="ca-return"><Truncate text={t('appr.return')} /></button>
+                <button type="button" className="btn" disabled={chosen.length === 0 || Boolean(busy)} onClick={() => { setError(null); setMode({ kind: 'REJECT' }); }} data-testid="ca-reject"><Truncate text={t('appr.reject')} /></button>
               </div>
             </>
           )}
@@ -103,12 +104,12 @@ export default function ClaimApprovalsPage() {
               onSend={(ref) => (mode.pay ? run(`paid-${mode.pay.id}`, () => exp.claimAct(mode.pay.id, 'paid', { reference: ref }), t('claim.paidNote')) : run(`disburse-${mode.disburse.id}`, () => exp.advanceAct(mode.disburse.id, 'disburse', { reference: ref }), t('adv.paidNote')))}
               onClose={() => { setMode(null); setError(null); }} />
           )}
-          {d.toPass.length > 0 && <><h2>{t('appr.toPass')}</h2><ul className="mdm-list" data-testid="ca-topass">{d.toPass.map((c) => <li key={c.id} data-testid="ca-pass-row"><Link to={`/expenses/claim?id=${c.id}`}>{c.docNo}</Link> · {c.employee} · {t('claim.net')} {inr(c.netPayable)} <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `pass-${c.id}`} onClick={() => pass(c)} data-testid="ca-pass">{busy === `pass-${c.id}` ? t('claim.working') : t('claim.pass')}</button></li>)}</ul></>}
-          {d.toPay.length > 0 && <><h2>{t('appr.toPay')}</h2><ul className="mdm-list" data-testid="ca-topay">{d.toPay.map((c) => <li key={c.id} data-testid="ca-pay-row"><Link to={`/expenses/claim?id=${c.id}`}>{c.docNo}</Link> · {c.employee} · {inr(c.netPayable)} <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setError(null); setMode({ pay: c }); }} data-testid="ca-paid">{t('claim.markPaid')}</button></li>)}</ul></>}
-          {d.toDisburse.length > 0 && <><h2>{t('appr.toDisburse')}</h2><ul className="mdm-list" data-testid="ca-todisburse">{d.toDisburse.map((a) => <li key={a.id}><Link to={`/expenses/advance?id=${a.id}`}>{a.docNo}</Link> · {a.employee} · {t(`atype.${a.type}`)} {inr(a.amount)} <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setError(null); setMode({ disburse: a }); }} data-testid="ca-disburse">{t('adv.markPaid')}</button></li>)}</ul></>}
+          {d.toPass.length > 0 && <><h2><Truncate text={t('appr.toPass')} lines={2} /></h2><ul className="mdm-list" data-testid="ca-topass">{d.toPass.map((c) => <li key={c.id} data-testid="ca-pass-row"><Link to={`/expenses/claim?id=${c.id}`}>{c.docNo}</Link> · {c.employee} · {t('claim.net')} {inr(c.netPayable)} <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `pass-${c.id}`} onClick={() => pass(c)} data-testid="ca-pass"><Truncate text={busy === `pass-${c.id}` ? t('claim.working') : t('claim.pass')} /></button></li>)}</ul></>}
+          {d.toPay.length > 0 && <><h2><Truncate text={t('appr.toPay')} lines={2} /></h2><ul className="mdm-list" data-testid="ca-topay">{d.toPay.map((c) => <li key={c.id} data-testid="ca-pay-row"><Link to={`/expenses/claim?id=${c.id}`}>{c.docNo}</Link> · {c.employee} · {inr(c.netPayable)} <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setError(null); setMode({ pay: c }); }} data-testid="ca-paid"><Truncate text={t('claim.markPaid')} /></button></li>)}</ul></>}
+          {d.toDisburse.length > 0 && <><h2><Truncate text={t('appr.toDisburse')} lines={2} /></h2><ul className="mdm-list" data-testid="ca-todisburse">{d.toDisburse.map((a) => <li key={a.id}><Link to={`/expenses/advance?id=${a.id}`}>{a.docNo}</Link> · {a.employee} · {t(`atype.${a.type}`)} {inr(a.amount)} <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setError(null); setMode({ disburse: a }); }} data-testid="ca-disburse"><Truncate text={t('adv.markPaid')} /></button></li>)}</ul></>}
         </>
       )}
-      <p className="small hr-links" data-testid="ca-links"><Link to="/expenses">{t('my.title')}</Link>{links.map(([p, to, label]) => <span key={p}> · <Link to={to}>{label}</Link></span>)}</p>
+      <p className="small hr-links" data-testid="ca-links"><Link to="/expenses"><Truncate text={t('my.title')} /></Link>{links.map(([p, to, label]) => <span key={p}> · <Link to={to}><Truncate text={label} /></Link></span>)}</p>
     </section>
   );
 }

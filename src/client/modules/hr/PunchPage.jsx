@@ -1,3 +1,4 @@
+import GateClock from './GateClock.jsx';
 import { optionLabel } from './optionLabel.js';
 import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -135,6 +136,7 @@ export default function PunchPage() {
   return (
     <section aria-labelledby="pu-title" data-testid="punch-page" className="att-punch hr-cls hr-workspace">
       <PageHeader id="pu-title" title={tt('punch.punchInOut')} />
+      <GateClock>{tt(c.nextType === 'IN' ? 'gate.nextIn' : 'gate.nextOut')}</GateClock>
       <p className="mdm-banner" role="note" data-testid="pu-notice">{c.notice}</p>
       <p className={`att-net${offline.online === false || !navigator.onLine ? ' is-off' : ''}`} role="status" data-testid="pu-net">{navigator.onLine ? tt('punch.online') : tt('punch.offline')}{offline.queue?.filter(isWaiting).length ? ` · ${tt('punch.waitingToSend', { n: offline.queue.filter(isWaiting).length })}` : ''}</p>
       {c.sites.length === 0 && !visit && <p className="mdm-banner is-warning" data-testid="pu-nosite">{tt('punch.youAreNotDeployed')}</p>}
@@ -146,12 +148,12 @@ export default function PunchPage() {
       </div>
       {!visit && site && <MiniMap fence={site.geofence} pos={pos} inside={inside} />}
       <p className="att-fence" role="status" data-testid="pu-fence">
-        {pos ? <>{tt('punch.accuracy', { accuracyM: pos.accuracyM ?? '' })} m · {inside === null ? tt('punch.thisSiteHasNo') : inside ? <strong className="att-in">{tt('punch.insideTheFence')}</strong> : <strong className="att-out">{tt('punch.outsideTheFence')}</strong>}</> : tt('punch.yourLocationHasNot')}
+        {pos ? <>{tt('punch.accuracy', { accuracyM: pos.accuracyM ?? '' })} {tt('punch.metres')} · {inside === null ? tt('punch.thisSiteHasNo') : inside ? <strong className="att-in">{tt('punch.insideTheFence')}</strong> : <strong className="att-out">{tt('punch.outsideTheFence')}</strong>}</> : tt('punch.yourLocationHasNot')}
       </p>
       {posError && <p className="field-error" role="alert" data-testid="pu-pos-error">{posError}</p>}
       <div className="actions-row">
         <button type="button" className="btn" onClick={read} data-testid="pu-locate"><Truncate text={tt('punch.checkMyLocation')} /></button>
-        <label className="btn">{selfie ? tt('punch.retakeSelfie') : needsSelfie ? tt('punch.takeASelfieRequired') : tt('punch.takeASelfie')}<input type="file" disabled={Boolean(c.selfieNotice) && !consented} accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
+        <label className="btn"><Truncate text={selfie ? tt('punch.retakeSelfie') : needsSelfie ? tt('punch.takeASelfieRequired') : tt('punch.takeASelfie')} /><input type="file" disabled={Boolean(c.selfieNotice) && !consented} accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
       </div>
       {c.selfieNotice && <div>
         <label className="check"><input type="checkbox" checked={consented} onChange={(e) => {
@@ -163,7 +165,7 @@ export default function PunchPage() {
       {selfie && <img src={selfie} alt={tt('punch.yourSelfieForThis')} className="att-thumb" data-testid="pu-thumb" />}
       {error?.form && <p className="field-error" role="alert" data-testid="pu-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
       {note && <p className={`mdm-banner${note.result === 'REJECTED' ? ' is-warning' : ''}`} role="status" data-testid="pu-note" data-result={note.result}>{note.text}</p>}
-      <button type="button" className="btn btn-primary att-big" disabled={busy || !target || (visit && reason.trim().length < 5)} aria-busy={busy} onClick={punch} data-testid="pu-punch"><Truncate text={busy ? tt('punch.punching') : c.nextType === 'IN' ? tt('punch.punchIn') : tt('punch.punchOut')} /></button>
+      <div className="att-submit"><button type="button" className="btn btn-primary att-big" disabled={busy || !target || (visit && reason.trim().length < 5)} aria-busy={busy} onClick={punch} data-testid="pu-punch"><Truncate text={busy ? tt('punch.punching') : c.nextType === 'IN' ? tt('punch.punchIn') : tt('punch.punchOut')} /></button></div>
       <h2>{tt('punch.yourLastPunches')}</h2>
       {c.last.length === 0 ? <EmptyState compact title={tt('punch.noPunchYet')} /> : (
         <ul className="mdm-list" data-testid="pu-last">{c.last.map((p) => <li key={p.id}>{formatDateTime(p.effectiveTime)} · {p.type === 'IN' ? tt('punch.in') : tt('punch.out')} · {RESULT[p.result] ? <StatusBadge status={RESULT[p.result][0]} label={optionLabel(RESULT[p.result][1])} /> : p.result}{p.reasonText ? ` · ${p.reasonText}` : ''}{p.offline ? " " + tt('punch.offline2') : ''}</li>)}</ul>

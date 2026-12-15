@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import { statusOptions } from './HrTables.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -35,6 +39,17 @@ export function checkPolicy(v) {
 const editOf = () => { const n = Number(new URLSearchParams(window.location.search).get('edit')); return Number.isInteger(n) && n > 0 ? n : null; };
 export default function ExpensePoliciesPage() {
   const t = useT('exp');
+  const columns = useMemo(() => [
+    { key: 'grade', label: t('pol.grade') },
+    { key: 'category', label: t('claim.category'), value: row => row.category === '*' ? t('pol.any') : t(`cat.${row.category}`) },
+    { key: 'cityTier', label: t('claim.tier'), value: row => row.cityTier === '*' ? t('pol.any') : t(`tier.${row.cityTier}`) },
+    { key: 'limit', label: t('pol.limit'), type: 'money' },
+    { key: 'perDiem', label: t('pol.perDiem'), type: 'money' },
+    { key: 'mileageRate', label: t('pol.mileage'), type: 'money' },
+    { key: 'receiptAbove', label: t('pol.receipt'), type: 'money' },
+    { key: 'effectiveFrom', label: t('pol.effective'), type: 'date' },
+    { key: 'status', label: t('act.status'), ...statusOptions(TONE, code => t(`pst.${code}`)) },
+  ], [t]);
   usePageTitle(t('pol.title'));
   const qc = useQueryClient();
   const session = useSession();
@@ -73,29 +88,28 @@ export default function ExpensePoliciesPage() {
   const nameOf = (p) => `${p.grade} · ${p.category === '*' ? t('pol.any') : t(`cat.${p.category}`)} · ${p.cityTier === '*' ? t('pol.any') : t(`tier.${p.cityTier}`)}`;
   const openHistory = (p) => act(`history-${p.id}`, async () => setHist({ id: p.id, name: nameOf(p), rows: await exp.policyHistory(p.id) }), null);
   return (
-    <section aria-labelledby="po-title" data-testid="policies" className="hr-cls">
+    <section aria-labelledby="po-title" data-testid="policies" className="hr-cls hr-workspace">
       <PageHeader id="po-title" title={t('pol.title')} />
       {rowError?.form && <p className="field-error" role="alert" data-testid="po-error">{rowError.form}{rowError.fields ? ` ${Object.values(rowError.fields).join('; ')}` : ''}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="po-note">{note}</p>}
       <AsOf query={q} t={t} testid="po-asof" />
       {q.isPending ? <Skeleton label={t('pol.title')} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.data.length === 0 ? <EmptyState title={t('pol.none')} message={t('pol.noneHint')} /> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('pol.title')}>
-          <table className="grid" data-testid="po-table"><thead><tr><th>{t('pol.grade')}</th><th>{t('claim.category')}</th><th>{t('claim.tier')}</th><th>{t('pol.limit')}</th><th>{t('pol.perDiem')}</th><th>{t('pol.mileage')}</th><th>{t('pol.receipt')}</th><th>{t('pol.effective')}</th><th>{t('act.status')}</th><th><span className="sr-only">{t('act.actions')}</span></th></tr></thead>
-            <tbody>{q.data.map((p) => (
+        <PlainTable title={t('pol.title')} rows={q.data} testId="po-table" actions={t('act.actions')} columns={columns}>
+          {(p) => (
               <tr key={p.id} data-testid="po-row" data-status={p.status} data-id={p.id}>
                 <th scope="row" data-label={t('pol.grade')}>{p.grade}</th><td data-label={t('claim.category')}>{p.category === '*' ? t('pol.any') : t(`cat.${p.category}`)}</td><td data-label={t('claim.tier')}>{p.cityTier === '*' ? t('pol.any') : t(`tier.${p.cityTier}`)}</td>
                 <td data-label={t('pol.limit')}>{inr(p.limit)}</td><td data-label={t('pol.perDiem')}>{inr(p.perDiem)}</td><td data-label={t('pol.mileage')}>{inr(p.mileageRate)}</td><td data-label={t('pol.receipt')}>{p.receiptAbove == null ? t('pol.default') : inr(p.receiptAbove)}</td>
                 <td data-label={t('pol.effective')}>{p.effectiveFrom}{p.effectiveTo ? ` → ${p.effectiveTo}` : ''}</td><td data-label={t('act.status')}><StatusBadge status={TONE[p.status]} label={t(`pst.${p.status}`)} /></td>
                 <td data-label={t('act.actions')}><div className="actions-row">
-                  <button type="button" className="btn btn-small" onClick={() => setEditing(p)} aria-label={`${t('act.edit')}: ${nameOf(p)}`} data-testid="po-edit">{t('act.edit')}</button>
-                  {canActivate && p.status === 'DRAFT' && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `activate-${p.id}`} onClick={() => ask(t('pol.activateAsk', { name: nameOf(p) }), `activate-${p.id}`, () => exp.policyAct(p.id, 'activate'), t('pol.activated'))} data-testid="po-activate">{busy === `activate-${p.id}` ? t('claim.working') : t('pol.activate')}</button>}
-                  {canActivate && p.status === 'ACTIVE' && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `retire-${p.id}`} onClick={() => ask(t('pol.retireAsk', { name: nameOf(p) }), `retire-${p.id}`, () => exp.policyAct(p.id, 'retire'), t('pol.retired'))} data-testid="po-retire">{busy === `retire-${p.id}` ? t('claim.working') : t('pol.retire')}</button>}
-                  <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => openHistory(p)} aria-label={`${t('act.history')}: ${nameOf(p)}`} data-testid="po-history">{t('act.history')}</button>
+                  <button type="button" className="btn btn-small" onClick={() => setEditing(p)} aria-label={`${t('act.edit')}: ${nameOf(p)}`} data-testid="po-edit"><Truncate text={t('act.edit')} /></button>
+                  {canActivate && p.status === 'DRAFT' && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `activate-${p.id}`} onClick={() => ask(t('pol.activateAsk', { name: nameOf(p) }), `activate-${p.id}`, () => exp.policyAct(p.id, 'activate'), t('pol.activated'))} data-testid="po-activate"><Truncate text={busy === `activate-${p.id}` ? t('claim.working') : t('pol.activate')} /></button>}
+                  {canActivate && p.status === 'ACTIVE' && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `retire-${p.id}`} onClick={() => ask(t('pol.retireAsk', { name: nameOf(p) }), `retire-${p.id}`, () => exp.policyAct(p.id, 'retire'), t('pol.retired'))} data-testid="po-retire"><Truncate text={busy === `retire-${p.id}` ? t('claim.working') : t('pol.retire')} /></button>}
+                  <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => openHistory(p)} aria-label={`${t('act.history')}: ${nameOf(p)}`} data-testid="po-history"><Truncate text={t('act.history')} /></button>
                 </div></td>
-              </tr>))}</tbody></table>
-        </div>
+              </tr>)}
+        </PlainTable>
       )}
-      {hist && <div className="mdm-panel" data-testid="po-history-panel"><h3>{t('act.history')}: {hist.name}</h3><ul className="mdm-list">{hist.rows.map((h, i) => <li key={i}><span className="muted small">{whenIST(h.at)}</span> {h.action} · {h.by}{h.old ? ` · ${JSON.stringify(h.old)} → ${JSON.stringify(h.new)}` : ''}</li>)}</ul><div className="actions"><button type="button" className="btn" onClick={() => setHist(null)} data-testid="po-history-close">{t('act.close')}</button></div></div>}
+      {hist && <div className="mdm-panel" data-testid="po-history-panel"><h3>{t('act.history')}: {hist.name}</h3><ul className="mdm-list">{hist.rows.map((h, i) => <li key={i}><span className="muted small">{whenIST(h.at)}</span> {h.action} · {h.by}{h.old ? ` · ${JSON.stringify(h.old)} → ${JSON.stringify(h.new)}` : ''}</li>)}</ul><div className="actions"><button type="button" className="btn" onClick={() => setHist(null)} data-testid="po-history-close"><Truncate text={t('act.close')} /></button></div></div>}
       <form className="mdm-panel mdm-fields" noValidate onSubmit={save} data-testid="po-form" aria-label={editing ? `${t('act.edit')}: ${nameOf(editing)}` : t('pol.new')}>
         <h3>{editing ? `${t('act.edit')}: ${nameOf(editing)}` : t('pol.new')}</h3>
         <div className="hr-full" data-testid="po-error-summary"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? IDS.grade, labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid="po-summary" /></div>
@@ -108,9 +122,9 @@ export default function ExpensePoliciesPage() {
         <Field label={labels.receiptAbove} name="receiptAbove" error={error} hint={t('pol.receiptHint')}><input id={IDS.receiptAbove} type="number" min="0" step="0.01" value={v.receiptAbove} onChange={(e) => setV({ ...v, receiptAbove: e.target.value })} data-testid="po-receipt" /></Field>
         <Field label={labels.effectiveFrom} name="effectiveFrom" error={error}><input id={IDS.effectiveFrom} type="date" value={v.effectiveFrom} onChange={(e) => setV({ ...v, effectiveFrom: e.target.value })} required data-testid="po-from" /></Field>
         <Field label={labels.effectiveTo} name="effectiveTo" error={error}><input id={IDS.effectiveTo} type="date" value={v.effectiveTo} onChange={(e) => setV({ ...v, effectiveTo: e.target.value })} data-testid="po-to" /></Field>
-        <div className="actions">{editing && <button type="button" className="btn" onClick={() => setEditing(null)} data-testid="po-close">{t('act.close')}</button>}<button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="po-save">{busy === 'save' ? t('claim.working') : t('act.save')}</button></div>
+        <ActionBar>{editing && <button type="button" className="btn" onClick={() => setEditing(null)} data-testid="po-close"><Truncate text={t('act.close')} /></button>}<button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="po-save"><Truncate text={busy === 'save' ? t('claim.working') : t('act.save')} /></button></ActionBar>
       </form>
-      <p className="small hr-links" data-testid="po-links">{perms.includes('hr.expense.report') && <><Link to="/expenses/analysis">{t('ana.title')}</Link> · </>}<Link to="/expenses">{t('my.title')}</Link></p>
+      <p className="small hr-links" data-testid="po-links">{perms.includes('hr.expense.report') && <><Link to="/expenses/analysis"><Truncate text={t('ana.title')} /></Link> · </>}<Link to="/expenses"><Truncate text={t('my.title')} /></Link></p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, usePageTitle } from '../core/pages/ui.jsx';
@@ -15,12 +16,12 @@ export default function LeaveBalanceReportPage() {
   const session = useSession();
   const perms = session.data?.permissions ?? [];
   return (
-    <section aria-labelledby="lb-title" data-testid="leave-balances" className="hr-cls">
+    <section aria-labelledby="lb-title" data-testid="leave-balances" className="hr-cls hr-workspace">
       <PageHeader id="lb-title" srOnly title={t('leaveBalanceReport.leaveBalanceReport')} />
       <ListReport listCode="lv.balances" endpoint="/hr/leave/balances" title={t('leaveBalanceReport.leaveBalanceReport')} session={session.data} address
         cardFields={['employee', 'type', 'year', 'remaining']}
         empty={{ title: t('leaveBalanceReport.emptyTitle'), text: t('leaveBalanceReport.emptyText') }} />
-      <p className="small hr-links"><Link to="/leave/calendar">{t('leaveBalanceReport.teamLeaveCalendar')}</Link>{perms.includes('lv.yearend.run') && <> · <Link to="/leave/year-end">{t('leaveBalanceReport.yearEndProcessing')}</Link></>}{perms.includes('lv.type.view') && <> · <Link to="/leave/types">{t('leaveBalanceReport.leaveTypesRules')}</Link></>}</p>
+      <p className="small hr-links"><Link to="/leave/calendar"><Truncate text={t('leaveBalanceReport.teamLeaveCalendar')} /></Link>{perms.includes('lv.yearend.run') && <> · <Link to="/leave/year-end"><Truncate text={t('leaveBalanceReport.yearEndProcessing')} /></Link></>}{perms.includes('lv.type.view') && <> · <Link to="/leave/types"><Truncate text={t('leaveBalanceReport.leaveTypesRules')} /></Link></>}</p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -44,13 +45,13 @@ export default function SkillMatrixPage() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'skill-matrix.csv'; a.click(); URL.revokeObjectURL(a.href);
   };
   return (
-    <section aria-labelledby="sk-title" data-testid="skill-matrix" className="hr-cls">
+    <section aria-labelledby="sk-title" data-testid="skill-matrix" className="hr-cls hr-workspace">
       <PageHeader id="sk-title" title={t('skill.title')} />
       <form className="srch-form mdm-fields no-print" aria-label={t('skill.filters')} onSubmit={(e) => e.preventDefault()}>
         <LookupField id="sk-site" label={t('s.site')} lookup="iam/sites" value={f.siteId} onChange={(x) => setF({ ...f, siteId: x })} />
         <Field label={t('skill.trade')} name="trade" error={null}><select value={f.trade} onChange={(e) => setF({ ...f, trade: e.target.value })} data-testid="sk-trade"><option value="">{t('skill.allTrades')}</option>{trades.map((x) => <option key={x} value={x}>{x}</option>)}</select></Field>
         <Field label={t('ses.kind')} name="kind" error={null}><select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} data-testid="sk-kind"><option value="EMPLOYEE">{t('ses.employee')}</option><option value="WORKER">{t('ses.worker')}</option></select></Field>
-        <div className="actions"><button type="button" className="btn" onClick={csv} disabled={!d} data-testid="sk-export">{t('act.csv')}</button><button type="button" className="btn" onClick={() => window.print()} data-testid="sk-print">{t('cal.print')}</button></div>
+        <div className="actions"><button type="button" className="btn" onClick={csv} disabled={!d} data-testid="sk-export"><Truncate text={t('act.csv')} /></button><button type="button" className="btn" onClick={() => window.print()} data-testid="sk-print"><Truncate text={t('cal.print')} /></button></div>
       </form>
       {error?.form && <p className="field-error" role="alert" data-testid="sk-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="sk-note">{note}</p>}
@@ -60,21 +61,21 @@ export default function SkillMatrixPage() {
         <AsOf query={q} t={t} testid="sk-asof" />
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('skill.title')} aria-busy={Boolean(saving)}>
           <table className="grid trn-matrix" data-testid="sk-table">
-            <thead><tr><th scope="col">{t('skill.person')}</th>{d.skills.map((s) => <th scope="col" key={s.code} title={s.trade ?? ''}>{s.name}</th>)}</tr></thead>
+            <thead><tr><th scope="col">{t('skill.person')}</th>{d.skills.map((s) => <th scope="col" key={s.code} title={s.trade ?? ''}><Truncate text={s.name} /></th>)}</tr></thead>
             <tbody>{d.people.map((p) => (
               <tr key={p.id} data-testid="sk-row" data-code={p.code} data-self={p.self ? 'true' : undefined}>
-                <th scope="row">{p.name} <span className="muted small">{p.code}{p.trade ? ` · ${p.trade}` : ''}{p.self ? ` · ${t('skill.you')}` : ''}</span></th>
+                <th scope="row" data-label={t('skill.person')}><Truncate text={p.name} /> <span className="muted small">{p.code}{p.trade ? ` · ${p.trade}` : ''}{p.self ? ` · ${t('skill.you')}` : ''}</span></th>
                 {d.skills.map((s) => { const c = p.cells[s.code.toUpperCase()]; return (
                   <td key={s.code} className={`att-${TONE[c?.level ?? 0]}`} data-label={s.name} data-level={c?.level ?? ''}>
                     {canAssess && !p.self ? <select aria-label={`${p.name} · ${s.name}`} value={c?.level ?? ''} disabled={Boolean(saving)} aria-busy={saving === `${p.id}:${s.code}`} onChange={(e) => e.target.value !== '' && assess(p, s.code, e.target.value)} data-testid="sk-cell"><option value="">–</option>{[0, 1, 2, 3, 4].map((l) => <option key={l} value={l}>{l}</option>)}</select> : (c?.level ?? '–')}
                   </td>); })}
               </tr>))}</tbody>
-            <tfoot><tr><th scope="row">{t('skill.skilled')}</th>{d.totals.map((x) => <td key={x.code} data-testid="sk-total">{x.skilled}/{x.assessed}{x.trainers ? ` · ${x.trainers}★` : ''}</td>)}</tr></tfoot>
+            <tfoot><tr><th scope="row">{t('skill.skilled')}</th>{d.totals.map((x, i) => <td key={x.code} data-label={d.skills[i]?.name ?? x.code} data-testid="sk-total">{x.skilled}/{x.assessed}{x.trainers ? ` · ${x.trainers}★` : ''}</td>)}</tr></tfoot>
           </table>
         </div>
         </>
       )}
-      <p className="small hr-links">{perms.includes('hr.training.configure') && <Link to="/training/setup">{t('setup.title')}</Link>}{perms.includes('hr.training.report') && <Link to="/training/compliance">{t('comp.title')}</Link>}{perms.includes('hr.cert.view') && <Link to="/training/certifications">{t('cert.title')}</Link>}</p>
+      <p className="small hr-links">{perms.includes('hr.training.configure') && <Link to="/training/setup"><Truncate text={t('setup.title')} /></Link>}{perms.includes('hr.training.report') && <Link to="/training/compliance"><Truncate text={t('comp.title')} /></Link>}{perms.includes('hr.cert.view') && <Link to="/training/certifications"><Truncate text={t('cert.title')} /></Link>}</p>
     </section>
   );
 }

@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import { statusOptions } from './HrTables.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -47,6 +51,22 @@ export function checkCycle(c) {
 }
 export default function KpiLibraryPage() {
   const t = useT('prf');
+  const kpiColumns = useMemo(() => [
+    { key: 'code', label: t('kpi.code') },
+    { key: 'name', label: t('kpi.name') },
+    { key: 'metricLabel', label: t('kpi.metric') },
+    { key: 'target', label: t('my.target'), type: 'number' },
+    { key: 'weight', label: t('my.weight'), type: 'number' },
+    { key: 'appliesTo', label: t('kpi.appliesTo'), value: row => row.appliesTo.all ? t('setup.everyone') : [...(row.appliesTo.designationCodes ?? []), ...(row.appliesTo.departmentCodes ?? [])].join(', ') },
+    { key: 'status', label: t('s.status'), ...statusOptions(KTONE, code => t(`kpi.st.${code}`)) },
+  ], [t]);
+  const cycleColumns = useMemo(() => [
+    { key: 'code', label: t('kpi.code') },
+    { key: 'name', label: t('kpi.name') },
+    { key: 'startDate', label: t('cyc.period'), type: 'date' },
+    { key: 'reviews', label: t('rvl.title'), type: 'number' },
+    { key: 'status', label: t('s.status'), ...statusOptions(CTONE, code => t(`cyc.st.${code}`)) },
+  ], [t]);
   usePageTitle(t('kpi.title'));
   const qc = useQueryClient();
   const session = useSession();
@@ -94,33 +114,32 @@ export default function KpiLibraryPage() {
   const summary = (error, ids, labels, testid) => <div className="hr-full" data-testid={`${testid}-wrap`}><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([f, m]) => [ids[f] ?? Object.values(ids)[0], labels[f] ?? f, m])} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid={testid} /></div>;
   const label = (key, text) => (busy === key ? t('goal.working') : text);
   return (
-    <section aria-labelledby="kl-title" data-testid="kpi-library" className="hr-cls">
+    <section aria-labelledby="kl-title" data-testid="kpi-library" className="hr-cls hr-workspace">
       <PageHeader id="kl-title" title={t('kpi.title')} />
-      <div className="actions-row" role="tablist" aria-label={t('kpi.title')}>{TABS.map(([key, l]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={`btn${tab === key ? ' btn-primary' : ''}`} onClick={() => setTab(key)} data-testid={`kl-tab-${key}`}>{t(l)}</button>)}</div>
+      <div className="op-tabs" role="tablist" aria-label={t('kpi.title')}>{TABS.map(([key, l]) => <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'op-tab is-active' : 'op-tab'} onClick={() => setTab(key)} data-testid={`kl-tab-${key}`}><Truncate text={t(l)} /></button>)}</div>
       {rowError?.form && <p className="field-error" role="alert" data-testid="kl-error">{rowError.form}{rowError.fields ? ` ${Object.values(rowError.fields).join('; ')}` : ''}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="kl-note">{note}</p>}
       {tab === 'kpis' ? (
         <div role="tabpanel" aria-label={t('kpi.library')}>
-          <h2>{t('kpi.library')}</h2>
+          <h2 className={kpis.data?.length ? 'sr-only' : undefined}>{t('kpi.library')}</h2>
           <AsOf query={kpis} t={t} testid="kl-asof" />
           {kpis.isPending ? <Skeleton label={t('kpi.library')} rows={3} /> : kpis.isError ? <ErrorState error={kpis.error} onRetry={kpis.refetch} /> : kpis.data.length === 0 ? <EmptyState title={t('kpi.none')} message={t('kpi.noneHint')} /> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('kpi.library')}>
-              <table className="grid" data-testid="kl-table"><thead><tr><th>{t('kpi.code')}</th><th>{t('kpi.name')}</th><th>{t('kpi.metric')}</th><th>{t('my.target')}</th><th>{t('my.weight')}</th><th>{t('kpi.appliesTo')}</th><th>{t('s.status')}</th><th><span className="sr-only">{t('act.actions')}</span></th></tr></thead>
-                <tbody>{kpis.data.map((x) => (
+            <PlainTable title={t('kpi.library')} rows={kpis.data} testId="kl-table" actions={t('act.actions')} columns={kpiColumns}>
+              {(x) => (
                   <tr key={x.id} data-testid="kl-row" data-code={x.code} data-status={x.status}>
-                    <th scope="row" data-label={t('kpi.code')}>{x.code}</th><td data-label={t('kpi.name')}>{x.name}</td><td data-label={t('kpi.metric')}>{x.metricLabel}</td><td data-label={t('my.target')}>{x.target}{x.direction === 'LOWER' ? ` (${t('my.lower')})` : ''}</td><td data-label={t('my.weight')}>{x.weight}%</td>
+                    <th scope="row" data-label={t('kpi.code')}>{x.code}</th><td data-label={t('kpi.name')}><Truncate text={x.name} /></td><td data-label={t('kpi.metric')}><Truncate text={x.metricLabel} /></td><td data-label={t('my.target')}>{x.target}{x.direction === 'LOWER' ? ` (${t('my.lower')})` : ''}</td><td data-label={t('my.weight')}>{x.weight}%</td>
                     <td data-label={t('kpi.appliesTo')}>{x.appliesTo.all ? t('setup.everyone') : [...(x.appliesTo.designationCodes ?? []), ...(x.appliesTo.departmentCodes ?? [])].join(', ') || '—'}</td>
                     <td data-label={t('s.status')}><StatusBadge status={KTONE[x.status]} label={t(`kpi.st.${x.status}`)} /></td>
                     <td data-label={t('act.actions')}><div className="actions-row">
-                      <button type="button" className="btn btn-small" onClick={() => edit(x)} aria-label={`${t('act.edit')}: ${x.code}`} data-testid="kl-edit">{t('act.edit')}</button>
-                      {canActivate && x.status === 'DRAFT' && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `activate-${x.id}`} onClick={() => ask(t('kpi.activateAsk', { code: x.code }), `activate-${x.id}`, () => perf.kpiAct(x.id, 'activate'), t('kpi.activated'))} data-testid="kl-activate">{label(`activate-${x.id}`, t('kpi.activate'))}</button>}
-                      {canActivate && x.status === 'ACTIVE' && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `retire-${x.id}`} onClick={() => ask(t('kpi.retireAsk', { code: x.code }), `retire-${x.id}`, () => perf.kpiAct(x.id, 'retire'), t('kpi.retired'))} data-testid="kl-retire">{label(`retire-${x.id}`, t('kpi.retire'))}</button>}
-                      <button type="button" className="btn btn-small" onClick={() => showHistory(x)} aria-label={`${t('ses.history')}: ${x.code}`} data-testid="kl-history">{t('ses.history')}</button>
+                      <button type="button" className="btn btn-small" onClick={() => edit(x)} aria-label={`${t('act.edit')}: ${x.code}`} data-testid="kl-edit"><Truncate text={t('act.edit')} /></button>
+                      {canActivate && x.status === 'DRAFT' && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `activate-${x.id}`} onClick={() => ask(t('kpi.activateAsk', { code: x.code }), `activate-${x.id}`, () => perf.kpiAct(x.id, 'activate'), t('kpi.activated'))} data-testid="kl-activate"><Truncate text={label(`activate-${x.id}`, t('kpi.activate'))} /></button>}
+                      {canActivate && x.status === 'ACTIVE' && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `retire-${x.id}`} onClick={() => ask(t('kpi.retireAsk', { code: x.code }), `retire-${x.id}`, () => perf.kpiAct(x.id, 'retire'), t('kpi.retired'))} data-testid="kl-retire"><Truncate text={label(`retire-${x.id}`, t('kpi.retire'))} /></button>}
+                      <button type="button" className="btn btn-small" onClick={() => showHistory(x)} aria-label={`${t('ses.history')}: ${x.code}`} data-testid="kl-history"><Truncate text={t('ses.history')} /></button>
                     </div></td>
-                  </tr>))}</tbody></table>
-            </div>
+                  </tr>)}
+            </PlainTable>
           )}
-          {hist && <div className="mdm-panel" data-testid="kl-history-panel"><h3>{t('ses.history')}: {hist.code}</h3><ul className="mdm-list">{hist.rows.map((h, i) => <li key={i}><span className="muted small">{whenIST(h.at)}</span> {h.action} · {h.by}{h.old ? ` · ${JSON.stringify(h.old)} → ${JSON.stringify(h.new)}` : ''}</li>)}</ul><div className="actions"><button type="button" className="btn" onClick={() => setHist(null)} data-testid="kl-history-close">{t('act.close')}</button></div></div>}
+          {hist && <div className="mdm-panel" data-testid="kl-history-panel"><h3>{t('ses.history')}: {hist.code}</h3><ul className="mdm-list">{hist.rows.map((h, i) => <li key={i}><span className="muted small">{whenIST(h.at)}</span> {h.action} · {h.by}{h.old ? ` · ${JSON.stringify(h.old)} → ${JSON.stringify(h.new)}` : ''}</li>)}</ul><div className="actions"><button type="button" className="btn" onClick={() => setHist(null)} data-testid="kl-history-close"><Truncate text={t('act.close')} /></button></div></div>}
           <form className="mdm-panel mdm-fields" noValidate onSubmit={saveKpi} data-testid="kl-form" aria-label={editing ? `${t('act.edit')}: ${editing.code}` : t('kpi.new')}>
             <h3>{editing ? `${t('act.edit')}: ${editing.code}` : t('kpi.new')}</h3>
             {summary(kError, KIDS, kLabels, 'kl-summary')}
@@ -136,29 +155,28 @@ export default function KpiLibraryPage() {
             <Field label={kLabels.departments} name="departments" error={kError} hint={t('setup.csvHint')}><input id={KIDS.departments} value={k.departments} onChange={(e) => setK({ ...k, departments: e.target.value })} data-testid="kl-dept" /></Field>
             <Field label={kLabels.effectiveFrom} name="effectiveFrom" error={kError}><input id={KIDS.effectiveFrom} type="date" value={k.effectiveFrom} onChange={(e) => setK({ ...k, effectiveFrom: e.target.value })} required data-testid="kl-from" /></Field>
             <Field label={kLabels.effectiveTo} name="effectiveTo" error={kError}><input id={KIDS.effectiveTo} type="date" value={k.effectiveTo} onChange={(e) => setK({ ...k, effectiveTo: e.target.value })} data-testid="kl-to" /></Field>
-            <div className="actions">{editing && <button type="button" className="btn" onClick={() => { setEditing(null); setK(blank); setKError(null); }} data-testid="kl-close">{t('act.close')}</button>}<button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'kpi'} data-testid="kl-save">{label('kpi', t('act.save'))}</button></div>
+            <ActionBar>{editing && <button type="button" className="btn" onClick={() => { setEditing(null); setK(blank); setKError(null); }} data-testid="kl-close"><Truncate text={t('act.close')} /></button>}<button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'kpi'} data-testid="kl-save"><Truncate text={label('kpi', t('act.save'))} /></button></ActionBar>
           </form>
         </div>
       ) : (
         <div role="tabpanel" aria-label={t('kpi.cycles')}>
-          <h2>{t('kpi.cycles')}</h2>
+          <h2 className={cycles.data?.length ? 'sr-only' : undefined}>{t('kpi.cycles')}</h2>
           <AsOf query={cycles} t={t} testid="cy-asof" />
-          {cycles.isPending ? <Skeleton label={t('kpi.cycles')} rows={2} /> : cycles.isError ? <ErrorState error={cycles.error} onRetry={cycles.refetch} /> : cycles.data.length === 0 ? <p className="muted" data-testid="cy-none">{t('kpi.noCycles')}</p> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('kpi.cycles')}>
-              <table className="grid" data-testid="cy-table"><thead><tr><th>{t('kpi.code')}</th><th>{t('kpi.name')}</th><th>{t('cyc.period')}</th><th>{t('rvl.title')}</th><th>{t('s.status')}</th><th><span className="sr-only">{t('act.actions')}</span></th></tr></thead>
-                <tbody>{cycles.data.map((x) => (
+          {cycles.isPending ? <Skeleton label={t('kpi.cycles')} rows={2} /> : cycles.isError ? <ErrorState error={cycles.error} onRetry={cycles.refetch} /> : cycles.data.length === 0 ? <div data-testid="cy-none"><EmptyState compact title={t('kpi.noCycles')} /></div> : (
+            <PlainTable title={t('kpi.cycles')} rows={cycles.data} testId="cy-table" actions={t('act.actions')} columns={cycleColumns}>
+              {(x) => (
                   <tr key={x.id} data-testid="cy-row" data-code={x.code} data-status={x.status}>
-                    <th scope="row" data-label={t('kpi.code')}>{x.code}</th><td data-label={t('kpi.name')}>{x.name}</td><td data-label={t('cyc.period')}>{x.startDate} → {x.endDate}</td><td data-label={t('rvl.title')}>{x.reviews}</td>
+                    <th scope="row" data-label={t('kpi.code')}>{x.code}</th><td data-label={t('kpi.name')}><Truncate text={x.name} /></td><td data-label={t('cyc.period')}>{x.startDate} → {x.endDate}</td><td data-label={t('rvl.title')}>{x.reviews}</td>
                     <td data-label={t('s.status')}><StatusBadge status={CTONE[x.status]} label={t(`cyc.st.${x.status}`)} /></td>
                     <td data-label={t('act.actions')}>
-                      {x.status === 'DRAFT' && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `open-${x.id}`} onClick={() => ask(t('cyc.openAsk', { name: x.name }), `open-${x.id}`, () => perf.cycleAct(x.id, 'open'), t('cyc.opened'))} data-testid="cy-open">{label(`open-${x.id}`, t('cyc.open'))}</button>}
-                      {x.status === 'OPEN' && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `close-${x.id}`} onClick={() => ask(t('cyc.closeAsk', { name: x.name, n: x.reviews }), `close-${x.id}`, () => perf.cycleAct(x.id, 'close'), t('cyc.closed'))} data-testid="cy-close">{label(`close-${x.id}`, t('cyc.close'))}</button>}
+                      {x.status === 'DRAFT' && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `open-${x.id}`} onClick={() => ask(t('cyc.openAsk', { name: x.name }), `open-${x.id}`, () => perf.cycleAct(x.id, 'open'), t('cyc.opened'))} data-testid="cy-open"><Truncate text={label(`open-${x.id}`, t('cyc.open'))} /></button>}
+                      {x.status === 'OPEN' && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `close-${x.id}`} onClick={() => ask(t('cyc.closeAsk', { name: x.name, n: x.reviews }), `close-${x.id}`, () => perf.cycleAct(x.id, 'close'), t('cyc.closed'))} data-testid="cy-close"><Truncate text={label(`close-${x.id}`, t('cyc.close'))} /></button>}
                     </td>
-                  </tr>))}</tbody></table>
-            </div>
+                  </tr>)}
+            </PlainTable>
           )}
           <form className="mdm-panel mdm-fields" noValidate onSubmit={saveCycle} data-testid="cy-form" aria-label={t('cyc.new')}>
-            <h3>{t('cyc.new')}</h3>
+            <h3><Truncate text={t('cyc.new')} lines={2} /></h3>
             {summary(cError, CIDS, cLabels, 'cy-summary')}
             <Field label={cLabels.code} name="code" error={cError} hint={t('kpi.codeHint')}><input id={CIDS.code} value={c.code} maxLength={30} onChange={(e) => setC({ ...c, code: e.target.value.toUpperCase() })} required data-testid="cy-code" /></Field>
             <Field label={cLabels.name} name="name" error={cError}><input id={CIDS.name} value={c.name} maxLength={120} onChange={(e) => setC({ ...c, name: e.target.value })} required data-testid="cy-name" /></Field>
@@ -167,11 +185,11 @@ export default function KpiLibraryPage() {
             <Field label={cLabels.endDate} name="endDate" error={cError}><input id={CIDS.endDate} type="date" value={c.endDate} onChange={(e) => setC({ ...c, endDate: e.target.value })} required data-testid="cy-end" /></Field>
             <Field label={cLabels.selfDue} name="selfDue" error={cError}><input id={CIDS.selfDue} type="date" value={c.selfDue} onChange={(e) => setC({ ...c, selfDue: e.target.value })} data-testid="cy-due" /></Field>
             <Field label={cLabels.seniorFromLevel} name="seniorFromLevel" error={cError} hint={t('cyc.seniorHint')}><input id={CIDS.seniorFromLevel} type="number" min="1" max="20" step="1" value={c.seniorFromLevel} onChange={(e) => setC({ ...c, seniorFromLevel: e.target.value })} data-testid="cy-senior" /></Field>
-            <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'cycle'} data-testid="cy-save">{label('cycle', t('act.save'))}</button></div>
+            <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'cycle'} data-testid="cy-save"><Truncate text={label('cycle', t('act.save'))} /></button></ActionBar>
           </form>
         </div>
       )}
-      <p className="small hr-links"><Link to="/performance/reviews">{t('rvl.title')}</Link> · <Link to="/performance/team">{t('team.title')}</Link></p>
+      <p className="small hr-links"><Link to="/performance/reviews"><Truncate text={t('rvl.title')} /></Link> · <Link to="/performance/team"><Truncate text={t('team.title')} /></Link></p>
     </section>
   );
 }

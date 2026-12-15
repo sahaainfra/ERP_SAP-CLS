@@ -1,8 +1,10 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT, useLang } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { perf } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -38,34 +40,34 @@ export default function MyPerformancePage() {
   };
   const name = (k) => (lang === 'hi' && k.nameHi ? k.nameHi : k.name);
   return (
-    <section aria-labelledby="mp-title" data-testid="my-performance" className="hr-cls">
+    <section aria-labelledby="mp-title" data-testid="my-performance" className="hr-cls hr-workspace">
       <PageHeader id="mp-title" title={t('my.title')} />
       <p className="muted" data-testid="mp-cycle">{d.cycle ? `${d.cycle.name} · ${d.cycle.startDate} → ${d.cycle.endDate}` : t('my.noCycle')}</p>
       {error?.form && <p className="field-error" role="alert" data-testid="mp-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="mp-note">{note}</p>}
       <AsOf query={q} t={t} testid="mp-asof" />
       <dl className="op-figures" data-testid="mp-tiles">
-        <div><dt>{t('my.kpiScore')}</dt><dd data-testid="mp-score"><StatusBadge status={TONE[d.tone]} label={d.kpiScore == null ? '—' : String(d.kpiScore)} /></dd></div>
-        <div><dt>{t('my.goalScore')}</dt><dd>{d.goalScore == null ? '—' : `${d.goalScore}%`}</dd></div>
-        <div><dt>{t('my.review')}</dt><dd data-testid="mp-review">{d.review ? <Link to={`/performance/review?id=${d.review.id}`}>{t(`stage.${d.review.stage}`)}</Link> : '—'}</dd></div>
-        <div><dt>{t('my.disputes')}</dt><dd>{d.openDisputes}</dd></div>
+        <div><dt><Truncate text={t('my.kpiScore')} lines={2} /></dt><dd data-testid="mp-score"><StatusBadge status={TONE[d.tone]} label={d.kpiScore == null ? '—' : String(d.kpiScore)} /></dd></div>
+        <div><dt><Truncate text={t('my.goalScore')} lines={2} /></dt><dd>{d.goalScore == null ? '—' : `${d.goalScore}%`}</dd></div>
+        <div><dt><Truncate text={t('my.review')} lines={2} /></dt><dd data-testid="mp-review">{d.review ? <Link to={`/performance/review?id=${d.review.id}`}><Truncate text={t(`stage.${d.review.stage}`)} /></Link> : '—'}</dd></div>
+        <div><dt><Truncate text={t('my.disputes')} lines={2} /></dt><dd>{d.openDisputes}</dd></div>
       </dl>
-      {d.pending.length > 0 && <><h2>{t('my.pending')}</h2><ul className="mdm-list" data-testid="mp-pending">{d.pending.map((p) => <li key={p.kind}><Link to={p.to}>{t(`pending.${p.kind}`, { n: p.n ?? 0 })}</Link></li>)}</ul></>}
-      <div className="actions-row no-print"><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'compute'} onClick={() => run('compute', () => perf.compute({ employeeId: d.employee.id }), t('my.refreshed'))} data-testid="mp-refresh">{busy === 'compute' ? t('my.computing') : t('my.refresh')}</button>
-        <Link to="/performance/goals">{t('goal.title')}</Link> · <Link to="/performance/feedback">{t('fb.title')}</Link></div>
-      <h2>{t('my.kpis')}</h2>
-      {d.kpis.length === 0 ? <p className="muted" data-testid="mp-none">{t('my.noKpis')}</p> : (
+      {d.pending.length > 0 && <><h2><Truncate text={t('my.pending')} lines={2} /></h2><ul className="mdm-list" data-testid="mp-pending">{d.pending.map((p) => <li key={p.kind}><Link to={p.to}><Truncate text={t(`pending.${p.kind}`, { n: p.n ?? 0 })} /></Link></li>)}</ul></>}
+      <div className="actions-row no-print"><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'compute'} onClick={() => run('compute', () => perf.compute({ employeeId: d.employee.id }), t('my.refreshed'))} data-testid="mp-refresh"><Truncate text={busy === 'compute' ? t('my.computing') : t('my.refresh')} /></button>
+        <Link to="/performance/goals"><Truncate text={t('goal.title')} /></Link> · <Link to="/performance/feedback"><Truncate text={t('fb.title')} /></Link></div>
+      <h2><Truncate text={t('my.kpis')} lines={2} /></h2>
+      {d.kpis.length === 0 ? <div data-testid="mp-none"><EmptyState compact title={t('my.noKpis')} /></div> : (
         <ul className="prf-kpis" data-testid="mp-kpis">{d.kpis.map((k) => (
           <li key={k.code} className="prf-kpi" data-code={k.code} data-tone={k.tone}>
             <div className="prf-kpi-head"><strong>{name(k)}</strong> <StatusBadge status={TONE[k.tone]} label={k.latest?.score == null ? '—' : String(k.latest.score)} /></div>
             <p className="muted small">{t('my.value')}: <span data-testid="mp-value">{fmt(k.latest?.value, k.unit)}</span> · {t('my.target')}: {fmt(k.target, k.unit)} {k.direction === 'LOWER' ? t('my.lower') : ''} · {t('my.weight')} {k.weight}%{k.latest?.excludedDays ? ` · ${t('my.excluded', { n: k.latest.excludedDays })}` : ''}{k.latest?.status === 'DISPUTED' ? ` · ${t('my.frozen')}` : ''}</p>
             <div className="prf-trend" role="img" aria-label={t('my.trend')}>{k.trend.map((x) => <span key={x.id} className="prf-bar" title={`${x.period}: ${fmt(x.value, k.unit)}`}><span style={{ blockSize: `${x.score ?? 0}%` }} /></span>)}</div>
-            {k.latest && <button type="button" className="btn btn-small" aria-expanded={open === k.latest.id} onClick={() => { setOpen(k.latest.id); setReason(''); }} data-testid="mp-evidence">{t('my.evidence')}</button>}
+            {k.latest && <button type="button" className="btn btn-small" aria-expanded={open === k.latest.id} onClick={() => { setOpen(k.latest.id); setReason(''); }} data-testid="mp-evidence"><Truncate text={t('my.evidence')} /></button>}
           </li>))}</ul>
       )}
       {open && (
         <div className="mdm-panel" data-testid="mp-evidence-panel">
-          <h2>{t('ev.title')}</h2>
+          <h2><Truncate text={t('ev.title')} lines={2} /></h2>
           {ev.isPending ? <Skeleton label={t('ev.title')} rows={3} /> : ev.isError ? <ErrorState error={ev.error} onRetry={ev.refetch} /> : (
             <>
               <p>{ev.data.name} · {ev.data.period} · {t('my.value')} {fmt(ev.data.value, ev.data.unit)} · {t('my.target')} {fmt(ev.data.target, ev.data.unit)} · {t('ev.sample', { n: ev.data.sample })}</p>
@@ -81,12 +83,12 @@ export default function MyPerformancePage() {
                 <form className="mdm-fields" noValidate onSubmit={(e) => { e.preventDefault(); dispute(); }} data-testid="ev-dispute-form" aria-label={t('ev.raise')}>
                   {evError?.form && <p className="field-error" role="alert" data-testid="ev-error">{evError.form}</p>}
                   <label className="field">{t('ev.reason')} <textarea id="ev-f-reason" rows="2" value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={500} required aria-invalid={evError ? true : undefined} data-testid="ev-reason" /></label>
-                  <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'dispute'} data-testid="ev-raise">{busy === 'dispute' ? t('my.sending') : t('ev.raise')}</button></div>
+                  <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'dispute'} data-testid="ev-raise"><Truncate text={busy === 'dispute' ? t('my.sending') : t('ev.raise')} /></button></ActionBar>
                 </form>
               )}
             </>
           )}
-          <div className="actions"><button type="button" className="btn" onClick={() => setOpen(null)} data-testid="ev-close">{t('act.close')}</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={() => setOpen(null)} data-testid="ev-close"><Truncate text={t('act.close')} /></button></div>
         </div>
       )}
     </section>

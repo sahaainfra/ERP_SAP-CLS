@@ -139,6 +139,7 @@ export default {
   "grv.share": "शिकायतकर्ता के साथ साझा करें",
   "grv.subject": "विषय",
   "grv.text": "टिप्पणी",
+  "grv.noId": "कोई शिकायत नहीं चुनी गई।",
   "grv.title": "शिकायतें",
   "grv.track": "गुमनाम शिकायत देखें",
   "grv.withdrawn": "शिकायत वापस ली गई।",

@@ -139,6 +139,7 @@ export default {
   'grv.share': "Share with the complainant",
   'grv.subject': "Subject",
   'grv.text': "Note",
+  'grv.noId': "No grievance chosen.",
   'grv.title': "Grievances",
   'grv.track': "Track an anonymous grievance",
   'grv.withdrawn': "Grievance withdrawn.",

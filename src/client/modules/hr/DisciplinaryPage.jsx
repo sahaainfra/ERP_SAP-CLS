@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -105,30 +107,30 @@ export default function DisciplinaryPage() {
   const onMine = window.location.pathname === '/disciplinary/mine';
   const links = [['hr.disciplinary.view', '/disciplinary', t('dsc.title')], ['hr.separation.view', '/disciplinary/mine', t('dsc.mine')]].filter(([p, to]) => perms.includes(p) && to !== (onMine ? '/disciplinary/mine' : '/disciplinary'));
   return (
-    <section aria-labelledby="dc-title" data-testid="disciplinary" className="hr-cls">
+    <section aria-labelledby="dc-title" data-testid="disciplinary" className="hr-cls hr-workspace">
       <PageHeader id="dc-title" title={onMine ? t('dsc.mine') : t('dsc.title')} />
       <p className="muted small">{canManage && !onMine ? t('dsc.restricted') : t('dsc.yours')}</p>
       {!q.isPending && !q.isError && <AsOf query={q} t={t} testid="dc-asof" />}
       {error && !['create', 'step', 'respond'].includes(error.where) && <FormSummary title={error.form} items={[]} correlationId={error.correlationId} correlationLabel={t('cls.correlationId')} testid="dc-error" />}
       {note && <p className="mdm-banner" role="status" data-testid="dc-note">{note}</p>}
-      {canManage && !onMine && !adding && <div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => { setError(null); setAdding(true); }} data-testid="dc-new">{t('dsc.open')}</button></div>}
+      {canManage && !onMine && !adding && <div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => { setError(null); setAdding(true); }} data-testid="dc-new"><Truncate text={t('dsc.open')} /></button></div>}
       {adding && (
         <form className="mdm-panel mdm-fields" noValidate onSubmit={create} data-testid="dc-form" aria-label={t('dsc.open')}>
-          <h3>{t('dsc.open')}</h3>
+          <h3><Truncate text={t('dsc.open')} lines={2} /></h3>
           {summary('create', 'dc-summary')}
           <LookupField id={IDS.employeeId} label={labels.employeeId} lookup="hr/employees" value={v.employeeId} onChange={(x) => setV({ ...v, employeeId: x })} error={error?.where === 'create' ? error.fields?.employeeId : undefined} required />
           <Field label={labels.incidentDate} name="incidentDate" error={error?.where === 'create' ? error : null}><input id={IDS.incidentDate} type="date" max={today} value={v.incidentDate} onChange={(e) => setV({ ...v, incidentDate: e.target.value })} data-testid="dc-date" /></Field>
           <Field label={t('dsc.category')} name="category" error={null}><select value={v.category} onChange={(e) => setV({ ...v, category: e.target.value })} data-testid="dc-category">{CATS.map((k) => <option key={k} value={k}>{t(`dcat.${k}`)}</option>)}</select></Field>
           <Field label={t('dsc.severity')} name="severity" error={null}><select value={v.severity} onChange={(e) => setV({ ...v, severity: e.target.value })} data-testid="dc-severity">{['MINOR', 'MAJOR', 'GROSS'].map((k) => <option key={k} value={k}>{t(`sev.${k}`)}</option>)}</select></Field>
           <Field label={labels.incident} name="incident" error={error?.where === 'create' ? error : null} hint={t('dsc.incidentHint')}><textarea id={IDS.incident} rows="4" maxLength={4000} value={v.incident} onChange={(e) => setV({ ...v, incident: e.target.value })} required data-testid="dc-incident" /></Field>
-          <div className="actions"><button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setAdding(false); setError(null); }} data-testid="dc-form-close">{t('act.close')}</button><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'create'} data-testid="dc-create">{busyLabel('create', t('dsc.save'))}</button></div>
+          <ActionBar><button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setAdding(false); setError(null); }} data-testid="dc-form-close"><Truncate text={t('act.close')} /></button><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'create'} data-testid="dc-create"><Truncate text={busyLabel('create', t('dsc.save'))} /></button></ActionBar>
         </form>
       )}
       {q.isPending ? <Skeleton label={t('dsc.title')} rows={3} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : list.length === 0 ? <EmptyState title={t('dsc.none')} message={canManage && !onMine ? t('dsc.noneHint') : ''} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('dsc.title')}>
           <table className="grid" data-testid="dc-table"><thead><tr><th>{t('dsc.case')}</th><th>{t('list.employee')}</th><th>{t('dsc.category')}</th><th>{t('dsc.severity')}</th><th>{t('sep.status')}</th></tr></thead>
             <tbody>{list.map((x) => (
-              <tr key={x.id} data-testid="dc-row" data-status={x.status} data-id={x.id} aria-current={x.id === open ? 'true' : undefined}><th scope="row" data-label={t('dsc.case')}><button type="button" className="link-button" aria-pressed={x.id === open} onClick={() => { if (x.id !== open) { setError(null); setNote(null); } setOpen(x.id); }} data-testid="dc-open">{x.docNo}</button></th><td data-label={t('list.employee')}>{x.employee} <span className="muted small">{x.employeeCode}</span></td><td data-label={t('dsc.category')}>{t(`dcat.${x.category}`)}</td><td data-label={t('dsc.severity')}>{t(`sev.${x.severity}`)}</td><td data-label={t('sep.status')}><StatusBadge status={TONE[x.status]} label={t(`cs.${x.status}`)} /></td></tr>))}</tbody></table>
+              <tr key={x.id} data-testid="dc-row" data-status={x.status} data-id={x.id} aria-current={x.id === open ? 'true' : undefined}><th scope="row" data-label={t('dsc.case')}><button type="button" className="link-button" aria-pressed={x.id === open} onClick={() => { if (x.id !== open) { setError(null); setNote(null); } setOpen(x.id); }} data-testid="dc-open">{x.docNo}</button></th><td data-label={t('list.employee')}><Truncate text={x.employee} /> <span className="muted small">{x.employeeCode}</span></td><td data-label={t('dsc.category')}>{t(`dcat.${x.category}`)}</td><td data-label={t('dsc.severity')}>{t(`sev.${x.severity}`)}</td><td data-label={t('sep.status')}><StatusBadge status={TONE[x.status]} label={t(`cs.${x.status}`)} /></td></tr>))}</tbody></table>
         </div>
       )}
       {open && !q.isPending && !q.isError && !c && <p className="muted" role="status" data-testid="dc-gone">{t('dsc.gone')}</p>}
@@ -143,7 +145,7 @@ export default function DisciplinaryPage() {
             <form className="mdm-fields" noValidate onSubmit={respond} data-testid="dc-respond" aria-label={t('dsc.answer')}>
               {summary('respond', 'dc-summary')}
               <Field label={labels.answer} name="answer" error={error?.where === 'respond' ? error : null} hint={t('dsc.answerHint')}><textarea id={IDS.answer} rows="4" maxLength={4000} value={answer} onChange={(e) => setAnswer(e.target.value)} required data-testid="dc-answer" /></Field>
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'respond'} data-testid="dc-answer-send">{busyLabel('respond', t('act.send'))}</button></div>
+              <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'respond'} data-testid="dc-answer-send"><Truncate text={busyLabel('respond', t('act.send'))} /></button></ActionBar>
             </form>
           )}
           {c.can.manage && (
@@ -153,13 +155,13 @@ export default function DisciplinaryPage() {
               {st.stage === 'SHOW_CAUSE' && <Field label={labels.dueDate} name="dueDate" error={error?.where === 'step' ? error : null}><input id={IDS.dueDate} type="date" min={today} value={st.dueDate} onChange={(e) => setSt({ ...st, dueDate: e.target.value })} required data-testid="dc-due" /></Field>}
               {st.stage === 'ACTION' && <Field label={labels.action} name="action" error={null}><select value={st.action} onChange={(e) => setSt({ ...st, action: e.target.value })} data-testid="dc-action">{ACTIONS.map((k) => <option key={k} value={k}>{t(`act2.${k}`)}</option>)}</select></Field>}
               <Field label={labels.text} name="text" error={error?.where === 'step' ? error : null}><textarea id={IDS.text} rows="3" maxLength={4000} value={st.text} onChange={(e) => setSt({ ...st, text: e.target.value })} required data-testid="dc-text" /></Field>
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'step'} data-testid="dc-step-go">{busyLabel('step', t('dsc.record'))}</button></div>
+              <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'step'} data-testid="dc-step-go"><Truncate text={busyLabel('step', t('dsc.record'))} /></button></ActionBar>
             </form>
           )}
-          <div className="actions"><button type="button" className="btn" onClick={() => { setOpen(null); setError(null); }} data-testid="dc-case-close">{t('act.close')}</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={() => { setOpen(null); setError(null); }} data-testid="dc-case-close"><Truncate text={t('act.close')} /></button></div>
         </div>
       )}
-      {links.length > 0 && <p className="small hr-links" data-testid="dc-links">{links.map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}>{label}</Link></span>)}</p>}
+      {links.length > 0 && <p className="small hr-links" data-testid="dc-links">{links.map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}><Truncate text={label} /></Link></span>)}</p>}
     </section>
   );
 }

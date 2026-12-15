@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
@@ -30,12 +31,12 @@ export default function MyExpensesPage() {
   const fields = { claims: ['docNo', 'purpose', 'total', 'status'], advances: ['docNo', 'type', 'amount', 'balance', 'status'], travel: ['docNo', 'to', 'startDate', 'estCost', 'status'] }[tab];
   const links = [['hr.claim.approve', '/expenses/approvals', t('appr.title')], ['hr.expense.report', '/expenses/analysis', t('ana.title')]].filter(([p]) => perms.includes(p));
   return (
-    <section aria-labelledby="me-title" data-testid="my-expenses" className="hr-cls">
+    <section aria-labelledby="me-title" data-testid="my-expenses" className="hr-cls hr-workspace">
       <PageHeader id="me-title" srOnly title={t('my.title')} />
-      <div className="actions-row" role="tablist" aria-label={t('my.title')}>{TABS.map(([k]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`me-tab-${k}`}>{t(`my.tab.${k}`)}</button>)}</div>
-      <ListReport key={tab} listCode={code} endpoint={endpoint} title={t(`my.tab.${tab}`)} session={session.data} address rowHref={(r) => `${route}?id=${r.id}`} onOpen={(r) => navigateTo(`${route}?id=${r.id}`)} cardFields={fields} statusKey="status"
+      <div className="op-tabs" role="tablist" aria-label={t('my.title')}>{TABS.map(([k]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'op-tab is-active' : 'op-tab'} onClick={() => setTab(k)} data-testid={`me-tab-${k}`}><Truncate text={t(`my.tab.${k}`)} /></button>)}</div>
+      <ListReport key={tab} listCode={code} endpoint={endpoint} title={t(`my.tab.${tab}`)} session={session.data} address rowHref={(r) => `${route}?id=${r.id}`} onOpen={(r) => navigateTo(`${route}?id=${r.id}`)} cardFields={fields} statusKey="status" dateKey={{ claims: 'periodFrom', travel: 'startDate' }[tab]}
         newAction={perms.includes(create) ? { label: t(`my.new.${tab}`), onClick: () => navigateTo(route) } : undefined} empty={{ title: t('my.emptyTitle'), text: t('my.emptyText') }} />
-      {links.length > 0 && <p className="small hr-links" data-testid="me-links">{links.map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}>{label}</Link></span>)}</p>}
+      {links.length > 0 && <p className="small hr-links" data-testid="me-links">{links.map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}><Truncate text={label} /></Link></span>)}</p>}
     </section>
   );
 }

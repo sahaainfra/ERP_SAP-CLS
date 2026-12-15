@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -116,7 +118,7 @@ export default function ClaimPage() {
   const needs = pv?.submitProblems ?? [];
   const advOptions = c?.openAdvances ?? [];
   return (
-    <section aria-labelledby="cl-title" data-testid="claim" data-status={c?.status ?? 'NEW'} className="hr-cls">
+    <section aria-labelledby="cl-title" data-testid="claim" data-status={c?.status ?? 'NEW'} className="hr-cls hr-workspace">
       <PageHeader id="cl-title" title={c ? <>{c.docNo} <StatusBadge status={TONE[c.status]} label={t(`cst.${c.status}`)} /></> : t('claim.title')} />
       {c && <p className="muted">{c.employee} · {c.employeeCode}{c.grade ? ` · ${t('claim.grade')} ${c.grade}` : ''}</p>}
       {c && <AsOf query={q} t={t} keys={['cls.readAt', 'cls.refresh', 'cls.refreshing']} testid="cl-asof" />}
@@ -129,7 +131,7 @@ export default function ClaimPage() {
         <Field label={t('claim.to')} name="periodTo" error={error}><input id={HEAD_IDS.periodTo} type="date" value={head.periodTo} disabled={!editable} onChange={(e) => setHead({ ...head, periodTo: e.target.value })} data-testid="cl-to" /></Field>
         <Field label={t('claim.tier')} name="cityTier" error={error} hint={t('claim.tierHint')}><select id={HEAD_IDS.cityTier} value={head.cityTier} disabled={!editable} onChange={(e) => setHead({ ...head, cityTier: e.target.value })} data-testid="cl-tier">{['T1', 'T2', 'T3'].map((x) => <option key={x} value={x}>{t(`tier.${x}`)}</option>)}</select></Field>
         {id && editable && advOptions.length > 0 && <Field label={t('claim.advance')} name="advanceId" error={error}><select id={HEAD_IDS.advanceId} value={head.advanceId} onChange={(e) => setHead({ ...head, advanceId: e.target.value })} data-testid="cl-advance"><option value="">{t('claim.noAdvance')}</option>{advOptions.map((a) => <option key={a.id} value={a.id}>{a.docNo} · {t('claim.outstanding')} {inr(a.outstanding)}</option>)}</select></Field>}
-        <h3>{t('claim.lines')}</h3>
+        <h3><Truncate text={t('claim.lines')} lines={2} /></h3>
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('claim.lines')}>
           <table className="grid exp-lines" data-testid="cl-lines">
             <thead><tr><th>#</th><th>{t('claim.category')}</th><th>{t('claim.date')}</th><th>{t('claim.description')}</th><th>{t('claim.amount')}</th><th>{tt('claim.gst')}</th><th>{t('claim.invoice')}</th><th>{t('claim.bill')}</th><th><span className="sr-only">{t('claim.flag')}</span></th></tr></thead>
@@ -149,9 +151,9 @@ export default function ClaimPage() {
                     {canCost && <LookupField id={`cl-cc-${l.key}`} label={t('claim.costCode')} lookup="fin/cost-codes" value={l.costCodeId} onChange={(x) => set(l.key, { costCodeId: x })} readOnly={!editable} compact />}
                   </td>
                   <td data-label={t('claim.amount')}>{computed ? <strong data-testid="cl-computed">{f?.amount != null ? inr(f.amount) : '—'}</strong> : <input id={lineId(i, 'amount')} aria-invalid={bad(i, 'amount')} type="number" min="0" step="0.01" value={l.amount} disabled={!editable} onChange={(e) => set(l.key, { amount: e.target.value })} aria-label={t('claim.amount')} data-testid="cl-amount" />}</td>
-                  <td data-label="GST">{computed ? '—' : <input id={lineId(i, 'gst')} aria-invalid={bad(i, 'gst')} type="number" min="0" step="0.01" value={l.gst} disabled={!editable} onChange={(e) => set(l.key, { gst: e.target.value })} aria-label={tt('claim.gst')} data-testid="cl-gst" />}</td>
+                  <td data-label={tt('claim.gst')}>{computed ? '—' : <input id={lineId(i, 'gst')} aria-invalid={bad(i, 'gst')} type="number" min="0" step="0.01" value={l.gst} disabled={!editable} onChange={(e) => set(l.key, { gst: e.target.value })} aria-label={tt('claim.gst')} data-testid="cl-gst" />}</td>
                   <td data-label={t('claim.invoice')}>{computed ? '—' : <input id={lineId(i, 'invoiceNo')} value={l.invoiceNo} maxLength={40} disabled={!editable} onChange={(e) => set(l.key, { invoiceNo: e.target.value })} aria-label={t('claim.invoice')} data-testid="cl-invoice" />}</td>
-                  <td data-label={t('claim.bill')}>{computed ? '—' : l.fileId ? <a href={`/api/v1/core/files/${l.fileId}/download`} target="_blank" rel="noreferrer" data-testid="cl-bill">{t('claim.open')}</a> : editable && id ? <label className="btn btn-small">{t('claim.takePhoto')}<input id={lineId(i, 'fileId')} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => photo(l.key, e.target.files?.[0])} data-testid="cl-photo" /></label> : <span className="muted small" id={lineId(i, 'fileId')} tabIndex={-1}>{editable ? t('claim.saveFirst') : '—'}</span>}</td>
+                  <td data-label={t('claim.bill')}>{computed ? '—' : l.fileId ? <a href={`/api/v1/core/files/${l.fileId}/download`} target="_blank" rel="noreferrer" data-testid="cl-bill"><Truncate text={t('claim.open')} /></a> : editable && id ? <label className="btn btn-small"><Truncate text={t('claim.takePhoto')} /><input id={lineId(i, 'fileId')} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => photo(l.key, e.target.files?.[0])} data-testid="cl-photo" /></label> : <span className="muted small" id={lineId(i, 'fileId')} tabIndex={-1}>{editable ? t('claim.saveFirst') : '—'}</span>}</td>
                   <td data-label={t('claim.flag')}>{(f?.flag ?? c?.lines?.[i]?.flag ?? 'NONE') !== 'NONE' && <div><StatusBadge status="AT_RISK" label={t(`flag.${f?.flag ?? c.lines[i].flag}`)} /> <span className="small" data-testid="cl-flag-text">{f?.flagText ?? c?.lines?.[i]?.flagText}</span>
                     <label>{t('claim.justification')} <textarea id={lineId(i, 'justification')} aria-invalid={bad(i, 'justification')} rows="2" value={l.justification} disabled={!editable} onChange={(e) => set(l.key, { justification: e.target.value })} data-testid="cl-justification" /></label></div>}
                     {['date', 'description', 'amount', 'gst', 'vendorGstin', 'days', 'km', 'fileId', 'justification'].filter((k) => problem(i, k)).map((k) => <p key={k} className="field-error">{lineLabel(`lines.${i}.${k}`)}: {problem(i, k)}</p>)}
@@ -160,17 +162,17 @@ export default function ClaimPage() {
             })}</tbody>
           </table>
         </div>
-        {editable && <div className="actions"><button type="button" className="btn" onClick={() => setLines((ls) => [...ls, blankLine()])} data-testid="cl-add-line">{t('claim.addLine')}</button></div>}
+        {editable && <div className="actions"><button type="button" className="btn" onClick={() => setLines((ls) => [...ls, blankLine()])} data-testid="cl-add-line"><Truncate text={t('claim.addLine')} /></button></div>}
         <dl className="op-figures" data-testid="cl-totals">
-          <div><dt>{t('claim.total')}</dt><dd data-testid="cl-total">{inr(pv?.total ?? c?.total)}</dd></div><div><dt>{tt('claim.gst')}</dt><dd>{inr(pv?.gst ?? c?.gst)}</dd></div>
-          <div><dt>{t('claim.adjusted')}</dt><dd data-testid="cl-adjusted">{inr(pv?.advanceAdjusted ?? c?.advanceAdjusted)}</dd></div><div><dt>{t('claim.net')}</dt><dd data-testid="cl-net">{inr(pv?.netPayable ?? c?.netPayable)}</dd></div>
-          <div><dt>{t('claim.recoverable')}</dt><dd>{inr(pv?.recoverable ?? c?.recoverable)}</dd></div><div><dt>{t('claim.level')}</dt><dd data-testid="cl-level">{t(`level.${pv?.level ?? c?.level ?? 1}`)}</dd></div>
+          <div><dt><Truncate text={t('claim.total')} lines={2} /></dt><dd data-testid="cl-total">{inr(pv?.total ?? c?.total)}</dd></div><div><dt><Truncate text={tt('claim.gst')} lines={2} /></dt><dd>{inr(pv?.gst ?? c?.gst)}</dd></div>
+          <div><dt><Truncate text={t('claim.adjusted')} lines={2} /></dt><dd data-testid="cl-adjusted">{inr(pv?.advanceAdjusted ?? c?.advanceAdjusted)}</dd></div><div><dt><Truncate text={t('claim.net')} lines={2} /></dt><dd data-testid="cl-net">{inr(pv?.netPayable ?? c?.netPayable)}</dd></div>
+          <div><dt><Truncate text={t('claim.recoverable')} lines={2} /></dt><dd>{inr(pv?.recoverable ?? c?.recoverable)}</dd></div><div><dt><Truncate text={t('claim.level')} lines={2} /></dt><dd data-testid="cl-level">{t(`level.${pv?.level ?? c?.level ?? 1}`)}</dd></div>
         </dl>
         {editable && needs.length > 0 && <ul className="mdm-list" data-testid="cl-needs" aria-label={t('claim.toFix')}>{needs.map((n, i) => <li key={i} className="field-error">{n.message}</li>)}</ul>}
-        <div className="actions no-print">
-          {editable && <button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="cl-save">{busy === 'save' ? t('claim.working') : t('act.saveDraft')}</button>}
-          {editable && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} onClick={() => save(true)} data-testid="cl-send">{busy === 'send' ? t('claim.working') : t('act.saveSend')}</button>}
-        </div>
+        <ActionBar>
+          {editable && <button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="cl-save"><Truncate text={busy === 'save' ? t('claim.working') : t('act.saveDraft')} /></button>}
+          {editable && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} onClick={() => save(true)} data-testid="cl-send"><Truncate text={busy === 'send' ? t('claim.working') : t('act.saveSend')} /></button>}
+        </ActionBar>
       </form>
       {c && mode && (
         <ReasonPanel title={t(mode === 'paid' ? 'claim.markPaid' : `act.${mode}`)} label={mode === 'paid' ? t('claim.payRef') : t('act.why')} min={mode === 'paid' ? 2 : 5} multiline={mode !== 'paid'} short={t(mode === 'paid' ? 'claim.refShort' : 'claim.reasonShort')}
@@ -179,16 +181,18 @@ export default function ClaimPage() {
       )}
       {c && (
         <div className="actions-row no-print" data-testid="cl-actions">
-          {c.can.delete && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { if (window.confirm(t('claim.deleteAsk', { no: c.docNo }))) run(async () => { await exp.removeClaim(id); navigateTo('/expenses', { force: true }); }, null, 'delete', setRowError); }} data-testid="cl-delete">{t('act.delete')}</button>}
-          {c.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('withdraw'); }} data-testid="cl-withdraw">{t('act.withdraw')}</button>}
-          {c.can.cancel && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('cancel'); }} data-testid="cl-cancel">{t('act.cancel')}</button>}
-          {c.can.pass && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'pass'} onClick={() => { if (window.confirm(t('claim.passAsk', { no: c.docNo, amount: inr(c.netPayable) }))) run(() => exp.claimAct(id, 'pass'), t('claim.passed'), 'pass', setRowError); }} data-testid="cl-pass">{busy === 'pass' ? t('claim.working') : t('claim.pass')}</button>}
-          {c.can.paid && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('paid'); }} data-testid="cl-paid">{t('claim.markPaid')}</button>}
-          {c.can.print && <a className="btn" href={`/api/v1/hr/claims/${id}/print`} target="_blank" rel="noreferrer" data-testid="cl-print">{t('act.print')}</a>}
+          {c.can.delete && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { if (window.confirm(t('claim.deleteAsk', { no: c.docNo }))) run(async () => { await exp.removeClaim(id); navigateTo('/expenses', { force: true }); }, null, 'delete', setRowError); }} data-testid="cl-delete"><Truncate text={t('act.delete')} /></button>}
+          {c.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('withdraw'); }} data-testid="cl-withdraw"><Truncate text={t('act.withdraw')} /></button>}
+          {c.can.cancel && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('cancel'); }} data-testid="cl-cancel"><Truncate text={t('act.cancel')} /></button>}
+          {c.can.pass && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'pass'} onClick={() => { if (window.confirm(t('claim.passAsk', { no: c.docNo, amount: inr(c.netPayable) }))) run(() => exp.claimAct(id, 'pass'), t('claim.passed'), 'pass', setRowError); }} data-testid="cl-pass"><Truncate text={busy === 'pass' ? t('claim.working') : t('claim.pass')} /></button>}
+          {c.can.paid && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('paid'); }} data-testid="cl-paid"><Truncate text={t('claim.markPaid')} /></button>}
+          {c.can.print && <a className="btn" href={`/api/v1/hr/claims/${id}/print`} target="_blank" rel="noreferrer" data-testid="cl-print"><Truncate text={t('act.print')} /></a>}
         </div>
       )}
+      {h.isPending && <Skeleton rows={2} />}
+      {h.isError && h.error?.status !== 403 && <ErrorState error={h.error} onRetry={h.refetch} />}
       <HistoryList data={h.data} title={t('act.history')} testid="cl-history" />
-      <p className="small hr-links"><Link to="/expenses">{t('my.title')}</Link></p>
+      <p className="small hr-links"><Link to="/expenses"><Truncate text={t('my.title')} /></Link></p>
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import PlainTable from '../../platform/list/TableTools.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -70,7 +72,7 @@ export default function LeaveTypesPage() {
     const found = q.data.find((x) => x.code === want);
     setEdit(want === 'new' ? blankType() : found ? editOf(found) : null);
   }, [want, q.data, canEdit]);
-  if (q.error?.status === 403) return <NoPermission what="leave types" permission="lv.type.view" />;
+  if (q.error?.status === 403) return <NoPermission what={tt('leaveTypes.leaveTypes')} permission="lv.type.view" />;
   const open = (t) => { setNote(null); setError(null); setEdit(t ? editOf(t) : blankType()); const k = t ? t.code : 'new'; setWant(k); writeParam('edit', k); };
   const close = () => { setEdit(null); setError(null); setWant(''); writeParam('edit', ''); };
   const setRule = (k, v) => setEdit((e) => ({ ...e, rules: { ...e.rules, [k]: v } }));
@@ -90,16 +92,16 @@ export default function LeaveTypesPage() {
   };
   const fieldId = (k) => `lt-f-${k}`;
   return (
-    <section aria-labelledby="lt-title" data-testid="leave-types" className="hr-cls">
+    <section aria-labelledby="lt-title" data-testid="leave-types" className="hr-cls hr-workspace">
       <PageHeader id="lt-title" title={tt('leaveTypes.leaveTypesRules')} />
       {note && <p className="mdm-banner" role="status" data-testid="lt-note">{note}</p>}
-      {canEdit && <div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => open(null)} data-testid="lt-new">{tt('leaveTypes.newLeaveType')}</button></div>}
+      {canEdit && <div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => open(null)} data-testid="lt-new"><Truncate text={tt('leaveTypes.newLeaveType')} /></button></div>}
       {q.data && <p className="muted small hr-asof" data-testid="lt-asof">{tt('leaveTypes.typesRead', { n: q.data.length, ...readAt(q.dataUpdatedAt) })}</p>}
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={tt('leaveTypes.loadingTheTypes')} rows={4} /> : (
         <PlainTable title={tt('leaveTypes.leaveTypes')} rows={q.data} columns={columns} testId="lt-table" actions={canEdit && tt('leaveTypes.actions')}>
           {(t) => (
-            <tr key={t.id} data-testid="lt-row" data-code={t.code}><th scope="row" data-label={tt('leaveTypes.code')}>{t.code}</th><td data-label={tt('leaveTypes.name')}>{t.name}</td><td data-label={tt('leaveTypes.paid')}>{t.paid ? tt('leaveTypes.paid') : tt('leaveTypes.unpaid')}</td><td className="num" data-label={tt('leaveTypes.quotaDays')}>{t.rules.quota}</td><td data-label={tt('leaveTypes.accrual')}>{tt(`leaveTypes.acc.${t.rules.accrual}`)}</td><td className="num" data-label={tt('leaveTypes.carryForwardDays')}>{t.rules.carryForwardMax}</td><td data-label={tt('leaveTypes.status')}>{t.status === 'ACTIVE' ? tt('leaveTypes.inUse') : tt('leaveTypes.notInUse')}</td>
-              {canEdit && <td data-label={tt('leaveTypes.actions')}><button type="button" className="btn btn-small" disabled={busy} onClick={() => open(t)} aria-label={tt('leaveTypes.editRow', { code: t.code })} data-testid="lt-edit">{tt('leaveTypes.edit')}</button></td>}</tr>)}
+            <tr key={t.id} data-testid="lt-row" data-code={t.code}><th scope="row" data-label={tt('leaveTypes.code')}>{t.code}</th><td data-label={tt('leaveTypes.name')}><Truncate text={t.name} /></td><td data-label={tt('leaveTypes.paid')}>{t.paid ? tt('leaveTypes.paid') : tt('leaveTypes.unpaid')}</td><td className="num" data-label={tt('leaveTypes.quotaDays')}>{t.rules.quota}</td><td data-label={tt('leaveTypes.accrual')}>{tt(`leaveTypes.acc.${t.rules.accrual}`)}</td><td className="num" data-label={tt('leaveTypes.carryForwardDays')}>{t.rules.carryForwardMax}</td><td data-label={tt('leaveTypes.status')}>{t.status === 'ACTIVE' ? tt('leaveTypes.inUse') : tt('leaveTypes.notInUse')}</td>
+              {canEdit && <td data-label={tt('leaveTypes.actions')}><button type="button" className="btn btn-small" disabled={busy} onClick={() => open(t)} aria-label={tt('leaveTypes.editRow', { code: t.code })} data-testid="lt-edit"><Truncate text={tt('leaveTypes.edit')} /></button></td>}</tr>)}
         </PlainTable>
       )}
       {edit && (
@@ -114,10 +116,10 @@ export default function LeaveTypesPage() {
           {BOOL.map((k) => <label key={k} className="check"><input type="checkbox" checked={Boolean(edit.rules[k])} onChange={(e) => setRule(k, e.target.checked)} data-testid={`lt-${k}`} /> {tt(`leaveTypes.bool.${k}`)}</label>)}
           <Field label={tt('leaveTypes.for')} name="genders" error={error}><select id={fieldId('genders')} value={edit.rules.genders[0] ?? ''} onChange={(e) => setRule('genders', e.target.value ? [e.target.value] : [])} data-testid="lt-gender"><option value="">{tt('leaveTypes.everyone')}</option><option value="FEMALE">{tt('leaveTypes.women')}</option><option value="MALE">{tt('leaveTypes.men')}</option></select></Field>
           <Field label={tt('leaveTypes.status')} name="status" error={error}><select id={fieldId('status')} value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })} data-testid="lt-status"><option value="ACTIVE">{tt('leaveTypes.inUse')}</option><option value="INACTIVE">{tt('leaveTypes.notInUse')}</option></select></Field>
-          <div className="actions"><button type="button" className="btn" onClick={close} data-testid="lt-close">{tt('leaveTypes.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="lt-save">{busy ? tt('requisition.working') : tt('leaveTypes.save')}</button></div>
+          <ActionBar><button type="button" className="btn" onClick={close} data-testid="lt-close"><Truncate text={tt('leaveTypes.close')} /></button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="lt-save"><Truncate text={busy ? tt('requisition.working') : tt('leaveTypes.save')} /></button></ActionBar>
         </form>
       )}
-      <p className="small hr-links"><Link to="/leave/balances">{tt('leaveTypes.leaveBalanceReport')}</Link></p>
+      <p className="small hr-links"><Link to="/leave/balances"><Truncate text={tt('leaveTypes.leaveBalanceReport')} /></Link></p>
     </section>
   );
 }

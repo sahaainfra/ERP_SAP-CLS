@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { statusOptions } from './HrTables.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -20,6 +23,12 @@ const WHERE = { leave: '/leave/approvals', regularisation: '/att/approvals', ove
 export const teamDayOf = (search) => { const d = new URLSearchParams(search).get('date'); return d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : dayIST(0); };
 export default function MyTeamPage() {
   const t = useT('ess');
+  const columns = useMemo(() => [
+    { key: 'name', label: t('team.members') },
+    { key: 'status', label: t('att.title'), ...statusOptions(TONE, code => t(`status.${code}`)) },
+    { key: 'inTime', label: t('home.in', { time: '' }).trim() },
+    { key: 'outTime', label: t('home.out', { time: '' }).trim() },
+  ], [t]);
   usePageTitle(t('team.title'));
   const [date, setDate0] = useState(() => teamDayOf(window.location.search));
   const setDate = (d) => { setDate0(d); writeParam('date', d, dayIST(0)); };
@@ -27,27 +36,26 @@ export default function MyTeamPage() {
   if (q.error?.status === 403) return <NoPermission what={t('team.title')} permission="hr.ess.team" />;
   const d = q.data;
   return (
-    <section aria-labelledby="mt-title" data-testid="my-team" className="hr-cls">
+    <section aria-labelledby="mt-title" data-testid="my-team" className="hr-cls hr-workspace">
       <PageHeader id="mt-title" title={t('team.title')} />
-      <form className="srch-form" aria-label={t('team.date')} onSubmit={(e) => e.preventDefault()}><Field label={t('team.date')} name="date" error={null}><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} data-testid="mt-date" /></Field>{date !== dayIST(0) && <div className="actions"><button type="button" className="btn" onClick={() => setDate(dayIST(0))} data-testid="mt-today">{t('team.today')}</button></div>}</form>
+      <form className="srch-form" aria-label={t('team.date')} onSubmit={(e) => e.preventDefault()}><Field label={t('team.date')} name="date" error={null}><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} data-testid="mt-date" /></Field>{date !== dayIST(0) && <div className="actions"><button type="button" className="btn" onClick={() => setDate(dayIST(0))} data-testid="mt-today"><Truncate text={t('team.today')} /></button></div>}</form>
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('team.title')} rows={5} /> : d.members.length === 0 ? <EmptyState title={t('team.none')} message="" /> : (
         <>
           <AsOf query={q} t={t} keys={['home.readAt', 'home.refresh', 'home.refreshing']} testid="mt-asof" />
-          <dl className="op-figures" data-testid="mt-summary">{[['total', d.summary.total], ['present', d.summary.present], ['onLeave', d.summary.onLeave], ['absent', d.summary.absent], ['notIn', d.summary.notIn], ['late', d.summary.late]].map(([k, n]) => <div key={k}><dt>{t(`team.${k}`)}</dt><dd data-testid={`mt-${k}`}>{n}</dd></div>)}</dl>
-          <h2>{t('team.approvals')}</h2>
+          <dl className="op-figures" data-testid="mt-summary">{[['total', d.summary.total], ['present', d.summary.present], ['onLeave', d.summary.onLeave], ['absent', d.summary.absent], ['notIn', d.summary.notIn], ['late', d.summary.late]].map(([k, n]) => <div key={k}><dt><Truncate text={t(`team.${k}`)} lines={2} /></dt><dd data-testid={`mt-${k}`}>{n}</dd></div>)}</dl>
+          <h2><Truncate text={t('team.approvals')} lines={2} /></h2>
           {d.approvalsTotal === 0 ? <p className="muted">{t('pending.none')}</p> : <ul className="mdm-list" data-testid="mt-approvals">{Object.entries(d.approvals).map(([k, n]) => <li key={k}><Link to={WHERE[k] ?? '/work/approvals'}>{t(`team.kind.${k}`)}: {n}</Link></li>)}</ul>}
-          <h2>{t('team.away')}</h2>
+          <h2><Truncate text={t('team.away')} lines={2} /></h2>
           {d.away.length === 0 ? <p className="muted">{t('team.nobodyAway')}</p> : <ul className="mdm-list" data-testid="mt-away">{d.away.map((a) => <li key={a.id}>{a.name}: {a.from}{a.to !== a.from ? ` – ${a.to}` : ''} ({a.type}{a.waiting ? `, ${t('team.waiting')}` : ''})</li>)}</ul>}
-          <h2>{t('team.members')}</h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('team.members')}>
-            <table className="grid" data-testid="mt-table"><thead><tr><th>{t('team.members')}</th><th>{t('att.title')}</th><th>{t('home.in', { time: '' }).trim()}</th><th>{t('home.out', { time: '' }).trim()}</th></tr></thead>
-              <tbody>{d.members.map((m) => (
+          <h2 className="sr-only">{t('team.members')}</h2>
+          <PlainTable title={t('team.members')} rows={d.members} testId="mt-table" columns={columns}>
+            {(m) => (
                 <tr key={m.id} data-testid="mt-row" data-code={m.code} data-status={m.status}>
-                  <th scope="row" data-label={t('team.members')}>{m.name} <span className="muted small">{m.code}{m.designation ? ` · ${m.designation}` : ''}{m.direct ? '' : ` · ${t('team.indirect')}`}</span></th>
+                  <th scope="row" data-label={t('team.members')}><Truncate text={m.name} /> <span className="muted small">{m.code}{m.designation ? ` · ${m.designation}` : ''}{m.direct ? '' : ` · ${t('team.indirect')}`}</span></th>
                   <td data-label={t('att.title')}><StatusBadge status={TONE[m.status] ?? 'ACTIVE'} label={m.leaveType && m.status === 'ON_LEAVE' ? `${t('status.ON_LEAVE')}: ${m.leaveType}` : t(`status.${m.status}`)} />{m.late ? ` · ${t('home.late')}` : ''}</td><td data-label={t('home.in', { time: '' }).trim()}>{m.inTime ?? '—'}</td><td data-label={t('home.out', { time: '' }).trim()}>{m.outTime ?? '—'}</td>
-                </tr>))}</tbody></table>
-          </div>
-          <p className="small hr-links"><Link to="/leave/calendar">{t('act.myleave')}</Link> · <Link to="/my-hr">{t('home.title')}</Link></p>
+                </tr>)}
+          </PlainTable>
+          <p className="small hr-links"><Link to="/leave/calendar"><Truncate text={t('act.myleave')} /></Link> · <Link to="/my-hr"><Truncate text={t('home.title')} /></Link></p>
         </>
       )}
     </section>

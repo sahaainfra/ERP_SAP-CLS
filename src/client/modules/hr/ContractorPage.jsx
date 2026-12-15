@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -36,8 +38,8 @@ export default function ContractorPage() {
   const q = useQuery({ queryKey: ['lab', 'contractor', id], queryFn: () => lab.contractor(id), enabled: Boolean(id), retry: false });
   const [f, setF] = useState(null); const [error, setError] = useState(null); const [note, setNote] = useState(null); const [busy, setBusy] = useState(false);
   useEffect(() => { const c = q.data?.compliance; setF({ clraLicenceNo: c?.clraLicenceNo ?? '', licenceValidUntil: c?.licenceValidUntil ?? '', maxWorkers: c?.maxWorkers ?? '', pfCode: c?.pfCode ?? '', esiCode: c?.esiCode ?? '', woReference: c?.woReference ?? '', woValidUntil: c?.woValidUntil ?? '' }); }, [q.data]);
-  if (!id) return <section aria-labelledby="contractor-h" data-testid="contractor-none"><PageHeader id="contractor-h" title={t('contractor.contractorCompliance')} subtitle={<>{t('contractor.openAContractorFrom')}{' '}<Link to="/labour/contractors">{t('contractor.labourContractors')}</Link></>} /></section>;
-  if (q.error?.status === 403) return <NoPermission what="contractors" permission="hr.worker.view" />;
+  if (!id) return <section aria-labelledby="contractor-h" data-testid="contractor-none"><PageHeader id="contractor-h" title={t('contractor.contractorCompliance')} subtitle={<>{t('contractor.openAContractorFrom')}{' '}<Link to="/labour/contractors"><Truncate text={t('contractor.labourContractors')} /></Link></>} /></section>;
+  if (q.error?.status === 403) return <NoPermission what={t('contractors.labourContractors')} permission="hr.worker.view" />;
   if (q.isPending || !f) return <Skeleton label={t('contractor.loadingTheContractor')} rows={5} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const d = q.data; const set = (p) => setF((x) => ({ ...x, ...p }));
@@ -51,8 +53,8 @@ export default function ContractorPage() {
     try { await lab.setCompliance(id, { clraLicenceNo: f.clraLicenceNo.trim() || null, licenceValidUntil: f.licenceValidUntil || null, maxWorkers: f.maxWorkers === '' ? null : Number(f.maxWorkers), pfCode: f.pfCode.trim() || null, esiCode: f.esiCode.trim() || null, woReference: f.woReference.trim() || null, woValidUntil: f.woValidUntil || null, version: d.compliance?.rowVersion ?? 0 }); setNote(t('contractor.saved')); qc.invalidateQueries({ queryKey: ['lab'] }); } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="cp-title" data-testid="contractor" className="hr-cls">
-      <p className="hr-back"><Link to="/labour/contractors">{t('contractor.labourContractors2')}</Link></p>
+    <section aria-labelledby="cp-title" data-testid="contractor" className="hr-cls hr-workspace">
+      <p className="hr-back"><Link to="/labour/contractors"><Truncate text={t('contractor.labourContractors2')} /></Link></p>
       <PageHeader id="cp-title" title={<>{d.name} <span className="muted small">{d.code}</span></>} meta={<><StatusBadge status={LICENCE_STATE[d.state][0]} label={t(`contractors.state.${d.state}`)} data-testid="cp-state" /> <span className="muted small">{t('contractor.registeredDeployedTodayPresent', { registered: d.registered ?? '', deployed: d.deployed ?? '', present: d.present ?? '' })}</span></>} />
       <p className="muted small hr-asof" data-testid="cp-asof">{t('contractor.readAt', readAt(q.dataUpdatedAt))}</p>
       {!d.can.edit && <p className="muted" role="note" data-testid="cp-readonly">{t('contractor.readOnly')}</p>}
@@ -67,8 +69,8 @@ export default function ContractorPage() {
         <Field label={t('contractor.workOrderReference')} name="woReference" error={error}><input id="cp-f-wo" value={f.woReference} maxLength={80} disabled={!d.can.edit} onChange={(e) => set({ woReference: e.target.value })} /></Field>
         <Field label={t('contractor.workOrderValidUntil')} name="woValidUntil" error={error}><input id="cp-f-wo-valid" type="date" value={f.woValidUntil} disabled={!d.can.edit} onChange={(e) => set({ woValidUntil: e.target.value })} /></Field>
       </form>
-      {d.can.edit && <div className="actions"><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={save} data-testid="cp-save">{busy ? t('contractor.saving') : t('contractor.save')}</button></div>}
-      <h2>{t('contractor.documentsInThePartner')}</h2>
+      {d.can.edit && <ActionBar><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={save} data-testid="cp-save"><Truncate text={busy ? t('contractor.saving') : t('contractor.save')} /></button></ActionBar>}
+      <h2><Truncate text={t('contractor.documentsInThePartner')} lines={2} /></h2>
       {d.documents.length === 0 ? <p className="muted">{t('contractor.noneComplianceDocumentsAre')}</p> : <ul className="mdm-list" data-testid="cp-docs">{d.documents.map((x, i) => <li key={i}>{x.type}{x.number ? ` ${x.number}` : ''}{x.validTo ? `, ${t('contractor.validUntilDate', { date: x.validTo })}` : ''}</li>)}</ul>}
     </section>
   );

@@ -2418,4 +2418,9 @@ export default {
   "people.none": "कोई नहीं",
   "people.and": " और ",
   "people.hours": "{value} घंटे",
+  "gate.ist": "भारतीय समय",
+  "gate.nextIn": "अगला पंच · प्रवेश",
+  "gate.nextOut": "अगला पंच · निकास",
+  "gate.crewSelected": "{count} चुने गए",
+  "punch.metres": "मी",
 };

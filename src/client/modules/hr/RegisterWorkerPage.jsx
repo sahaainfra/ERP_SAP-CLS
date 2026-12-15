@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -71,8 +73,8 @@ export default function RegisterWorkerPage() {
   const fe = (k) => error?.fields?.[k];
   const cancel = () => { if (dirty && !window.confirm(tt('registerWorker.leaveConfirm'))) return; navigateTo(editId ? `/labour/workers/worker?id=${editId}` : '/labour/workers'); };
   return (
-    <section aria-labelledby="rw-title" data-testid="register-worker" className="hr-cls">
-      <p className="hr-back"><Link to="/labour/workers">{tt('registerWorker.workersRegister')}</Link></p>
+    <section aria-labelledby="rw-title" data-testid="register-worker" className="hr-cls hr-workspace">
+      <p className="hr-back"><Link to="/labour/workers"><Truncate text={tt('registerWorker.workersRegister')} /></Link></p>
       <PageHeader id="rw-title" title={editId ? tt('registerWorker.workerCode', { code: existing.data?.workerCode ?? '' }) : tt('registerWorker.registerWorker')} />
       <div data-testid="rw-error"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? 'rw-f-name', labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={tt('newRequisition.correlationId')} testid="rw-summary" /></div>
       <form className="mdm-fields" noValidate onSubmit={(e) => { e.preventDefault(); save(false); }}>
@@ -99,11 +101,11 @@ export default function RegisterWorkerPage() {
         {ids ? <IdField id="rw-emergencyMobile" kind="mobile" label={tt('registerWorker.emergencyMobile')} value={v.emergencyMobile} onChange={(x) => set({ emergencyMobile: x })} error={fe('emergencyMobile')} />
           : <Field label={tt('registerWorker.emergencyMobile')} name="emergencyMobile" error={error}><input id="rw-emergencyMobile" inputMode="numeric" maxLength={10} value={v.emergencyMobile} onChange={(e) => set({ emergencyMobile: e.target.value.replace(/\D/g, '') })} /></Field>}
       </form>
-      <div className="actions">
-        <button type="button" className="btn" onClick={cancel} data-testid="rw-cancel">{tt('registerWorker.cancel')}</button>
-        <button type="button" className="btn" disabled={Boolean(busy) || under} aria-busy={busy === 'save'} onClick={() => save(false)} data-testid="rw-save">{busy === 'save' ? tt('registerWorker.saving') : tt('registerWorker.saveDraft')}</button>
-        <button type="button" className="btn btn-primary" disabled={Boolean(busy) || under} aria-busy={busy === 'send'} onClick={() => save(true)} data-testid="rw-send">{busy === 'send' ? tt('registerWorker.sending') : tt('registerWorker.sendForApproval')}</button>
-      </div>
+      <ActionBar>
+        <button type="button" className="btn" onClick={cancel} data-testid="rw-cancel"><Truncate text={tt('registerWorker.cancel')} /></button>
+        <button type="button" className="btn" disabled={Boolean(busy) || under} aria-busy={busy === 'save'} onClick={() => save(false)} data-testid="rw-save"><Truncate text={busy === 'save' ? tt('registerWorker.saving') : tt('registerWorker.saveDraft')} /></button>
+        <button type="button" className="btn btn-primary" disabled={Boolean(busy) || under} aria-busy={busy === 'send'} onClick={() => save(true)} data-testid="rw-send"><Truncate text={busy === 'send' ? tt('registerWorker.sending') : tt('registerWorker.sendForApproval')} /></button>
+      </ActionBar>
     </section>
   );
 }

@@ -83,7 +83,7 @@ export default function AnomaliesPage() {
               <tr key={a.id} data-testid="an-row" data-type={a.type}>
                 <td data-label={t('anomalies.pick')}>{canReview && a.status === 'OPEN' && <input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} aria-label={t('anomalies.pickRow', { person: a.person, what: a.typeLabel })} data-testid="an-pick" />}</td>
                 <td data-label={t('anomalies.priority')}><StatusBadge status={SEVERITY[a.severity][0]} label={optionLabel(SEVERITY[a.severity][1])} /></td>
-                <td data-label={t('anomalies.age')}><span className={`att-dot att-${a.colour}`} aria-hidden="true" /> {a.ageHours} h<span className="sr-only"> ({a.colour})</span></td>
+                <td data-label={t('anomalies.age')}><span className={`att-dot att-${a.colour}`} aria-hidden="true" /> {t('people.hours', { value: a.ageHours })}<span className="sr-only"> ({a.colour})</span></td>
                 <td data-label={t('anomalies.person')}>{a.person} <span className="muted small">{a.code}</span></td>
                 <td data-label={t('anomalies.what')}>{a.typeLabel}<span className="muted small"> {a.detail ?? ''}</span></td>
                 <td data-label={t('anomalies.site')}>{a.site}</td>

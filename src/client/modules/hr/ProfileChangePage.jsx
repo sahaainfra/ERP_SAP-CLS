@@ -1,8 +1,10 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { ess } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -44,7 +46,7 @@ export default function ProfileChangePage() {
     try { await ess.amendMine({ type: 'PROFILE', changes, reason: v.reason.trim() }); setNote(t('profile.sent')); setV({ mobile: '', email: '', reason: '' }); qc.invalidateQueries({ queryKey: ['ess'] }); } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="pc-title" data-testid="profile-change" className="hr-cls">
+    <section aria-labelledby="pc-title" data-testid="profile-change" className="hr-cls hr-workspace">
       <PageHeader id="pc-title" title={t('profile.title')} subtitle={t('profile.intro')} />
       <div data-testid="pc-error"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? 'pc-f-mobile', labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={t('profile.correlationId')} testid="pc-summary" /></div>
       {note && <p className="mdm-banner" role="status" data-testid="pc-note">{note}</p>}
@@ -52,14 +54,14 @@ export default function ProfileChangePage() {
         <Field label={t('profile.mobile')} name="mobile" error={error}><input id="pc-f-mobile" inputMode="numeric" autoComplete="tel" maxLength={10} value={v.mobile} onChange={(e) => setV({ ...v, mobile: e.target.value.replace(/\D/g, '') })} data-testid="pc-mobile" /></Field>
         <Field label={t('profile.email')} name="email" error={error}><input id="pc-f-email" type="email" autoComplete="email" maxLength={120} value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} data-testid="pc-email" /></Field>
         <Field label={t('profile.reason')} name="reason" error={error}><textarea id="pc-f-reason" rows="2" maxLength={500} value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} data-testid="pc-reason" /></Field>
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="pc-send">{busy ? t('profile.sending') : t('profile.send')}</button></div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="pc-send"><Truncate text={busy ? t('profile.sending') : t('profile.send')} /></button></ActionBar>
       </form>
-      <h2>{t('profile.mine')}</h2>
+      <h2><Truncate text={t('profile.mine')} lines={2} /></h2>
       {q.data && <p className="muted small hr-asof" data-testid="pc-asof">{t('profile.readAt', { n: q.data.length, ...readAt(q.dataUpdatedAt) })}</p>}
-      {q.isPending ? <Skeleton label={t('profile.mine')} rows={2} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.data.length === 0 ? <p className="muted" data-testid="pc-none">{t('profile.none')}</p> : (
+      {q.isPending ? <Skeleton label={t('profile.mine')} rows={2} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.data.length === 0 ? <div data-testid="pc-none"><EmptyState compact title={t('profile.none')} /></div> : (
         <ul className="mdm-list" data-testid="pc-list">{q.data.map((c) => <li key={c.id} data-status={c.status} data-testid="pc-item">{t(`profile.type.${c.type}`)} · {c.effectiveDate} · <StatusBadge status={TONE[c.status] ?? 'IN_REVIEW'} label={TONE[c.status] ? t(`profile.st.${c.status}`) : c.status} /> {Object.entries(c.summary ?? {}).map(([k, x]) => `${labels[k] ?? k}: ${x}`).join('; ')}</li>)}</ul>
       )}
-      <p className="small hr-links"><Link to="/my-hr">{t('home.title')}</Link></p>
+      <p className="small hr-links"><Link to="/my-hr"><Truncate text={t('home.title')} /></Link></p>
     </section>
   );
 }

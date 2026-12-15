@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { readAt } from './hrAddress.js';
 
 // P231-P240: "Read on dd-Mon-yyyy at HH:MM" (India time) of the data a page shows, with the button that reads it again. `t` is the page's translator; `keys` names its three texts
@@ -9,7 +10,7 @@ export default function AsOf({ query, t, keys = ['cls.readAt', 'cls.refresh', 'c
   return (
     <p className="muted small hr-asof hr-said" data-testid={testid}>
       <span>{t(said, readAt(query.dataUpdatedAt))}</span>
-      <button type="button" className="btn btn-small" onClick={() => query.refetch()} disabled={query.isFetching} data-testid={`${testid}-refresh`}>{query.isFetching ? t(busy) : t(again)}</button>
+      <button type="button" className="btn btn-small" onClick={() => query.refetch()} disabled={query.isFetching} data-testid={`${testid}-refresh`}><Truncate text={query.isFetching ? t(busy) : t(again)} /></button>
     </p>
   );
 }

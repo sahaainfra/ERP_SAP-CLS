@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
@@ -49,12 +50,12 @@ export default function TeamPerformancePage() {
   };
   const tile = (k, label, value, testid) => {
     const on = show === k;
-    return <div key={k}><dt>{label}</dt><dd><button type="button" className={`btn btn-small${on ? ' btn-primary' : ''}`} aria-pressed={on} onClick={() => setShow(on ? '' : k)} aria-label={`${label}: ${value}. ${on ? t('team.showAll') : t('team.showThese')}`} data-testid={`tp-tile-${k}`}><span data-testid={testid}>{value}</span></button></dd></div>;
+    return <div key={k}><dt><Truncate text={label} lines={2} /></dt><dd><button type="button" className="btn btn-small" aria-pressed={on} onClick={() => setShow(on ? '' : k)} aria-label={`${label}: ${value}. ${on ? t('team.showAll') : t('team.showThese')}`} data-testid={`tp-tile-${k}`}><span data-testid={testid}>{value}</span></button></dd></div>;
   };
   const rows = d ? (show ? d.people.filter(SHOWS[show]) : d.people) : [];
   const busy = progress != null;
   return (
-    <section aria-labelledby="tp-title" data-testid="team-performance" className="hr-cls">
+    <section aria-labelledby="tp-title" data-testid="team-performance" className="hr-cls hr-workspace">
       <PageHeader id="tp-title" title={t('team.title')} />
       {error?.form && <p className="field-error" role="alert" data-testid="tp-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="tp-note">{note}</p>}
@@ -63,31 +64,31 @@ export default function TeamPerformancePage() {
           <p className="muted" data-testid="tp-cycle">{d.cycle ? `${d.cycle.name} · ${d.cycle.startDate} → ${d.cycle.endDate}` : t('my.noCycle')}</p>
           <AsOf query={q} t={t} testid="tp-asof" />
           <dl className="op-figures" data-testid="tp-summary">
-            <div><dt>{t('team.people')}</dt><dd data-testid="tp-people">{d.summary.people}</dd></div><div><dt>{t('team.avg')}</dt><dd data-testid="tp-avg">{d.summary.avgScore ?? '—'}</dd></div>
+            <div><dt><Truncate text={t('team.people')} lines={2} /></dt><dd data-testid="tp-people">{d.summary.people}</dd></div><div><dt><Truncate text={t('team.avg')} lines={2} /></dt><dd data-testid="tp-avg">{d.summary.avgScore ?? '—'}</dd></div>
             {tile('green', t('team.green'), d.summary.green, 'tp-green')}{tile('amber', t('team.amber'), d.summary.amber, 'tp-amber')}{tile('red', t('team.red'), d.summary.red, 'tp-red')}
             {tile('goals', t('team.goalsWaiting'), d.summary.goalsWaiting, 'tp-goals')}{tile('reviews', t('team.reviewsWaiting'), d.summary.reviewsWaiting, 'tp-reviews')}{tile('disputes', t('my.disputes'), d.summary.openDisputes, 'tp-disputes')}
           </dl>
           <div className="actions-row no-print">
-            <button type="button" className="btn" onClick={refresh} disabled={busy} aria-busy={busy} data-testid="tp-refresh">{busy ? t('team.computing', { done: progress.done + 1, of: progress.of }) : t('my.refresh')}</button>
+            <button type="button" className="btn" onClick={refresh} disabled={busy} aria-busy={busy} data-testid="tp-refresh"><Truncate text={busy ? t('team.computing', { done: progress.done + 1, of: progress.of }) : t('my.refresh')} /></button>
           </div>
           <p className="muted small" role="status" data-testid="tp-shown">{show ? t('team.shownFiltered', { n: rows.length, of: d.people.length, what: t(`team.show.${show}`) }) : t('team.shown', { n: rows.length })}
-            {show && <> <button type="button" className="btn btn-small" onClick={() => setShow('')} data-testid="tp-clear">{t('team.showAll')}</button></>}</p>
-          {rows.length === 0 ? <p className="muted" data-testid="tp-none-shown">{t('team.noneShown')}</p> : (
+            {show && <> <button type="button" className="btn btn-small" onClick={() => setShow('')} data-testid="tp-clear"><Truncate text={t('team.showAll')} /></button></>}</p>
+          {rows.length === 0 ? <div data-testid="tp-none-shown"><EmptyState compact title={t('team.noneShown')} /></div> : (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={t('team.title')}>
               <table className="grid" data-testid="tp-table"><thead><tr><th>{t('team.person')}</th><th>{t('my.kpiScore')}</th><th>{t('team.goals')}</th><th>{t('my.review')}</th><th>{t('my.disputes')}</th></tr></thead>
                 <tbody>{rows.map((p) => (
                   <tr key={p.id} data-testid="tp-row" data-code={p.code}>
-                    <th scope="row" data-label={t('team.person')}>{p.name} <span className="muted small">{p.code}{p.direct ? '' : ` · ${t('team.indirect')}`}</span></th>
+                    <th scope="row" data-label={t('team.person')}><Truncate text={p.name} /> <span className="muted small">{p.code}{p.direct ? '' : ` · ${t('team.indirect')}`}</span></th>
                     <td data-label={t('my.kpiScore')}><StatusBadge status={TONE[p.tone]} label={p.kpiScore == null ? '—' : String(p.kpiScore)} /></td>
                     <td data-label={t('team.goals')}>{p.goalsAgreed} {t('goal.agreed')}{p.goalsWaiting ? ` · ${p.goalsWaiting} ${t('team.waiting')}` : ''}</td>
-                    <td data-label={t('my.review')}>{p.review ? <Link to={`/performance/review?id=${p.review.id}`}>{t(`stage.${p.review.stage}`)}</Link> : '—'}</td>
+                    <td data-label={t('my.review')}>{p.review ? <Link to={`/performance/review?id=${p.review.id}`}><Truncate text={t(`stage.${p.review.stage}`)} /></Link> : '—'}</td>
                     <td data-label={t('my.disputes')}>{p.openDisputes}</td>
                   </tr>))}</tbody></table>
             </div>
           )}
         </>
       )}
-      <p className="small hr-links"><Link to="/performance/goals">{t('goal.title')}</Link> · <Link to="/performance/reviews">{t('rvl.title')}</Link> · <Link to="/performance">{t('my.title')}</Link></p>
+      <p className="small hr-links"><Link to="/performance/goals"><Truncate text={t('goal.title')} /></Link> · <Link to="/performance/reviews"><Truncate text={t('rvl.title')} /></Link> · <Link to="/performance"><Truncate text={t('my.title')} /></Link></p>
     </section>
   );
 }

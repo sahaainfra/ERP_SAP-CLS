@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Field } from '../core/pages/ui.jsx';
 
@@ -25,10 +27,10 @@ export default function ReasonPanel({ title, label, min = 5, short, go, working,
       <Field label={label} name="reason" error={said ? { fields: { reason: said } } : null}>
         <Input id={`${testid}-input`} ref={ref} {...(multiline ? { rows: 2 } : {})} maxLength={maxLength} required value={text} onChange={(e) => setText(e.target.value)} data-testid={testid} />
       </Field>
-      <div className="actions">
-        <button type="button" className="btn" onClick={onClose} data-testid={`${testid}-close`}>{close}</button>
-        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid={`${testid}-go`}>{busy ? working : go}</button>
-      </div>
+      <ActionBar>
+        <button type="button" className="btn" onClick={onClose} data-testid={`${testid}-close`}><Truncate text={close} /></button>
+        <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid={`${testid}-go`}><Truncate text={busy ? working : go} /></button>
+      </ActionBar>
     </form>
   );
 }

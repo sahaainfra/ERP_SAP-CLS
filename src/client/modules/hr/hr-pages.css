@@ -83,7 +83,10 @@
     position: static; inline-size: 100%; min-inline-size: 0; overflow-wrap: anywhere;
     text-align: start; white-space: normal; padding: var(--erp-space-1) 0;
   }
+  /* Keep the standard table card layout, including its labelled cells. */
+  .hr-workspace .plain-table .table-wrap:not(.att-register) .plain-grid tbody > tr { display: block; }
   .hr-workspace .table-wrap tfoot { display: block; }
+  .hr-workspace .trn-matrix tfoot td::before { content: attr(data-label); display: block; font: var(--erp-type-label); }
   .hr-workspace [data-testid="rq-row"] > :nth-child(2),
   .hr-workspace [data-testid="ap-table"] tbody td:nth-child(4),
   .hr-workspace [data-testid="la-table"] tbody td:nth-child(3),
@@ -123,7 +126,7 @@
     transform: translateY(calc(-1 * var(--erp-space-1))) rotate(45deg);
   }
 }
-.hr-workspace .lr .lr-sort { inline-size: max-content; min-inline-size: var(--erp-target-min); }
+.hr-workspace .lr .lr-sort { inline-size: max-content; min-inline-size: var(--erp-target-min); padding-inline-end: var(--erp-space-3); }
 .hr-workspace .lr details:not([open]) > .lr-pop { display: none; }
 @media (width < 600px) {
   .hr-workspace :is(input:not([type=checkbox], [type=radio]), select, textarea),
@@ -131,4 +134,77 @@
   .hr-workspace .att-grid td select { font-size: var(--erp-font-size-body-lg); }
   .hr-workspace .lr .lr-pop .lr-group { min-inline-size: var(--erp-target-min); grid-template-columns: minmax(0, 1fr); }
   .hr-workspace .lr .lr-group select { min-inline-size: var(--erp-target-min); }
+}
+
+/* The favourite action sits beside the HR page, outside its section. */
+main:has(.hr-workspace) button.sh-fav { min-block-size: var(--erp-target-min); }
+
+/* Keep the gate's clock, direction and feedback readable at arm's length. */
+.hr-workspace.att-punch { margin-inline: auto; }
+.hr-workspace .att-clock {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--erp-space-3); margin-block: var(--erp-space-4); padding: var(--erp-space-4);
+  border-radius: var(--erp-radius-2xl); background: var(--erp-color-brand-primary-tint);
+  color: var(--erp-color-brand-primary-text);
+}
+.hr-workspace .att-clock time { font: var(--erp-type-kpi-hero); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hr-workspace .att-clock small { font: var(--erp-type-label); }
+.hr-workspace .att-clock strong, .hr-workspace .att-answer strong { font: var(--erp-type-title); }
+.hr-workspace .att-answer .att-answer-big { font: var(--erp-type-kpi-hero); }
+.hr-workspace .att-submit {
+  grid-column: 1 / -1; padding-block: var(--erp-space-3);
+  background: var(--erp-color-bg-surface); z-index: var(--erp-z-sticky);
+}
+.hr-workspace.att-punch .att-submit .att-big,
+.hr-workspace.att-punch .att-toggle .btn {
+  min-block-size: calc(var(--erp-target-large) + var(--erp-space-7));
+  margin: 0; font: var(--erp-type-kpi); touch-action: manipulation;
+}
+.hr-workspace.att-punch .att-submit .att-big:enabled:active {
+  background: var(--erp-color-brand-primary-pressed);
+}
+/* Leave room for the font's full height so Truncate doesn't intercept a gate tap. */
+.hr-workspace.att-punch :is(.att-submit .att-big, .att-toggle .btn) > .t-clamp-1 {
+  line-height: 1.6;
+}
+.hr-workspace .btn[aria-pressed="true"] {
+  background: var(--erp-color-brand-primary-tint); color: var(--erp-color-brand-primary-text);
+  border-color: var(--erp-color-brand-primary);
+}
+.hr-workspace.att-kiosk .mdm-fields > :is(.att-toggle, .actions-row, .field-error) { grid-column: 1 / -1; }
+.hr-workspace.att-kiosk .mdm-fields { grid-template-columns: minmax(0, 1fr); }
+.hr-workspace.att-punch .actions-row > .btn { flex: 1 1 auto; justify-content: center; }
+.hr-workspace .att-member, .hr-workspace :is(.att-answer, .att-clock, .mdm-list, .op-figures) > * {
+  min-inline-size: 0; overflow-wrap: anywhere;
+}
+.hr-workspace.att-punch :is([data-testid="pu-note"], [data-testid="cp-result"], [data-testid="cp-offline-saved"]) {
+  font: var(--erp-type-title);
+}
+
+.hr-workspace .op-tabs .op-tab { flex: 0 1 auto; min-inline-size: var(--erp-target-min); }
+.hr-workspace .op-figures > div { min-inline-size: 0; border-radius: var(--erp-radius-2xl); }
+.hr-workspace .op-figures dt { min-block-size: 2lh; }
+.hr-workspace .mdm-fields:has(#rq-employee) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28ch), 1fr));
+}
+.hr-workspace .trn-chip > span, .hr-workspace .prf-kpi-head > * { min-inline-size: 0; max-inline-size: 100%; }
+.hr-workspace .mdm-list a { min-inline-size: var(--erp-target-min); max-inline-size: 100%; overflow-wrap: anywhere; }
+.hr-workspace .exp-lines label.btn { min-inline-size: max-content; }
+.hr-workspace .exp-lines td input.sr-only { min-inline-size: 0; min-block-size: 0; }
+.hr-workspace .mdm-fields > .plain-table { grid-column: 1 / -1; min-inline-size: 0; }
+.hr-workspace .ff-actionbar:has(.actions:empty) { display: none; }
+@media (width < 600px) {
+  .hr-workspace .att-submit { position: sticky; bottom: var(--sh-clearance, 0px); }
+  .hr-workspace.att-punch .att-map { max-inline-size: calc(3 * var(--erp-target-large)); }
+  .hr-workspace .exp-lines td :is(input:not(.sr-only), select, textarea) { min-inline-size: 0; max-inline-size: 100%; }
+  .hr-workspace .exp-lines label.btn { min-inline-size: var(--erp-target-min); }
+  .hr-workspace .op-tabs { margin: 0; padding: 0; flex-wrap: wrap; }
+  .hr-workspace .op-tabs .op-tab { flex: 1 1 var(--erp-target-large); padding-inline: var(--erp-space-2); }
+  .hr-workspace .op-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width >= 600px) {
+  .hr-workspace .ff-actionbar { position: static; }
+}
+@media print {
+  .hr-workspace .ff-actionbar { display: none; }
 }

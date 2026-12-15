@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import { statusOptions } from './HrTables.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -34,6 +38,13 @@ export const progressOk = (x) => { const n = Number(x); return String(x).trim() 
 const idOf = (k) => { const n = Number(new URLSearchParams(window.location.search).get(k)); return Number.isInteger(n) && n > 0 ? String(n) : ''; };
 export default function GoalSettingPage() {
   const t = useT('prf');
+  const columns = useMemo(() => [
+    { key: 'title', label: t('goal.goal') },
+    { key: 'target', label: t('goal.target'), value: row => row.target ?? row.measure },
+    { key: 'weight', label: t('my.weight'), type: 'number' },
+    { key: 'progress', label: t('goal.progress'), type: 'number', sortable: false, filterable: false },
+    { key: 'status', label: t('s.status'), ...statusOptions(TONE, code => t(`goal.st.${code}`)) },
+  ], [t]);
   usePageTitle(t('goal.title'));
   const qc = useQueryClient();
   const [who, setWho0] = useState(() => idOf('who'));
@@ -82,7 +93,7 @@ export default function GoalSettingPage() {
   };
   const remove = (g) => { if (window.confirm(t('goal.deleteAsk', { title: g.title }))) act(`delete-${g.id}`, async () => { await perf.removeGoal(g.id); if (edit?.id === g.id) setEdit(null); }, t('goal.deleted')); };
   return (
-    <section aria-labelledby="gs-title" data-testid="goals" className="hr-cls">
+    <section aria-labelledby="gs-title" data-testid="goals" className="hr-cls hr-workspace">
       <PageHeader id="gs-title" title={t('goal.title')} />
       <div className="mdm-fields no-print"><LookupField id="gs-who" label={t('goal.for')} lookup="hr/employees" value={who} onChange={setWho} hint={t('goal.forHint')} /></div>
       {rowError?.form && !giveBack && <p className="field-error" role="alert" data-testid="gs-error">{rowError.form}{rowError.fields ? ` ${Object.values(rowError.fields).join('; ')}` : ''}</p>}
@@ -95,23 +106,22 @@ export default function GoalSettingPage() {
             <ReasonPanel title={`${t('goal.giveBack')}: ${giveBack.title}`} label={t('goal.why')} short={t('goal.reasonShort')} go={t('goal.giveBack')} working={t('goal.working')} close={t('act.close')} busy={Boolean(busy)} error={rowError?.form}
               onSend={(why) => act(`return-${giveBack.id}`, () => perf.goalAct(giveBack.id, 'return', { reason: why }), t('goal.returned'))} onClose={() => setGiveBack(null)} testid="gs-reason" />
           )}
-          {d.goals.length === 0 ? <p className="muted" data-testid="gs-none">{t('goal.none')}</p> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('goal.title')}>
-              <table className="grid" data-testid="gs-table"><thead><tr><th>{t('goal.goal')}</th><th>{t('goal.target')}</th><th>{t('my.weight')}</th><th>{t('goal.progress')}</th><th>{t('s.status')}</th><th><span className="sr-only">{t('act.actions')}</span></th></tr></thead>
-                <tbody>{d.goals.map((g) => (
+          {d.goals.length === 0 ? <div data-testid="gs-none"><EmptyState compact title={t('goal.none')} /></div> : (
+            <PlainTable title={t('goal.title')} rows={d.goals} testId="gs-table" actions={t('act.actions')} columns={columns}>
+              {(g) => (
                   <tr key={g.id} data-testid="gs-row" data-status={g.status} data-id={g.id}>
-                    <th scope="row" data-label={t('goal.goal')}>{g.title}{g.managerNote ? <span className="muted small"> · {g.managerNote}</span> : null}</th><td data-label={t('goal.target')}>{g.target ?? g.measure ?? '—'}</td><td data-label={t('my.weight')}>{g.weight}%</td>
+                    <th scope="row" data-label={t('goal.goal')}><Truncate text={g.title} />{g.managerNote ? <span className="muted small"> · {g.managerNote}</span> : null}</th><td data-label={t('goal.target')}>{g.target ?? g.measure ?? '—'}</td><td data-label={t('my.weight')}>{g.weight}%</td>
                     <td data-label={t('goal.progress')}>{g.can.progress ? <input type="number" min="0" max="100" step="1" defaultValue={g.progress} aria-label={`${t('goal.progress')} ${g.title}`} disabled={Boolean(busy)} onBlur={(e) => progress(g, e.target.value, e.target)} data-testid="gs-progress" /> : `${g.progress}%`}</td>
                     <td data-label={t('s.status')}><StatusBadge status={TONE[g.status]} label={t(`goal.st.${g.status}`)} /></td>
                     <td data-label={t('act.actions')}><div className="actions-row">
-                      {g.can.edit && <button type="button" className="btn btn-small" onClick={() => setEdit(g)} aria-label={`${t('act.edit')}: ${g.title}`} data-testid="gs-edit">{t('act.edit')}</button>}
-                      {g.can.propose && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `propose-${g.id}`} onClick={() => propose(g)} data-testid="gs-propose">{busy === `propose-${g.id}` ? t('goal.working') : t('goal.send')}</button>}
+                      {g.can.edit && <button type="button" className="btn btn-small" onClick={() => setEdit(g)} aria-label={`${t('act.edit')}: ${g.title}`} data-testid="gs-edit"><Truncate text={t('act.edit')} /></button>}
+                      {g.can.propose && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `propose-${g.id}`} onClick={() => propose(g)} data-testid="gs-propose"><Truncate text={busy === `propose-${g.id}` ? t('goal.working') : t('goal.send')} /></button>}
                       {g.can.delete && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => remove(g)} aria-label={`${t('act.delete')}: ${g.title}`} data-testid="gs-delete">×</button>}
-                      {g.can.agree && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `agree-${g.id}`} onClick={() => act(`agree-${g.id}`, () => perf.goalAct(g.id, 'agree'), t('goal.agreedNote'))} data-testid="gs-agree">{busy === `agree-${g.id}` ? t('goal.working') : t('goal.agree')}</button>}
-                      {g.can.return && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setRowError(null); setGiveBack(g); }} data-testid="gs-return">{t('goal.giveBack')}</button>}
+                      {g.can.agree && <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `agree-${g.id}`} onClick={() => act(`agree-${g.id}`, () => perf.goalAct(g.id, 'agree'), t('goal.agreedNote'))} data-testid="gs-agree"><Truncate text={busy === `agree-${g.id}` ? t('goal.working') : t('goal.agree')} /></button>}
+                      {g.can.return && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setRowError(null); setGiveBack(g); }} data-testid="gs-return"><Truncate text={t('goal.giveBack')} /></button>}
                     </div></td>
-                  </tr>))}</tbody></table>
-            </div>
+                  </tr>)}
+            </PlainTable>
           )}
           <form className="mdm-panel mdm-fields" noValidate onSubmit={save} data-testid="gs-form" aria-label={edit ? `${t('act.edit')}: ${edit.title}` : t('goal.add')}>
             <h3>{edit ? `${t('act.edit')}: ${edit.title}` : t('goal.add')}</h3>
@@ -120,11 +130,11 @@ export default function GoalSettingPage() {
             <Field label={labels.measure} name="measure" error={error}><input id={IDS.measure} value={v.measure} maxLength={200} onChange={(e) => setV({ ...v, measure: e.target.value })} data-testid="gs-measure" /></Field>
             <Field label={labels.target} name="target" error={error}><input id={IDS.target} value={v.target} maxLength={200} onChange={(e) => setV({ ...v, target: e.target.value })} data-testid="gs-target" /></Field>
             <Field label={`${labels.weight} (%)`} name="weight" error={error} hint={t('goal.left', { n: d.weightLeft })}><input id={IDS.weight} type="number" min="1" max="100" step="1" value={v.weight} onChange={(e) => setV({ ...v, weight: e.target.value })} required data-testid="gs-weight" /></Field>
-            <div className="actions">{edit && <button type="button" className="btn" onClick={() => setEdit(null)} data-testid="gs-close">{t('act.close')}</button>}<button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="gs-save">{busy === 'save' ? t('goal.working') : t('act.save')}</button></div>
+            <ActionBar>{edit && <button type="button" className="btn" onClick={() => setEdit(null)} data-testid="gs-close"><Truncate text={t('act.close')} /></button>}<button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="gs-save"><Truncate text={busy === 'save' ? t('goal.working') : t('act.save')} /></button></ActionBar>
           </form>
         </>
       )}
-      <p className="small hr-links"><Link to="/performance">{t('my.title')}</Link> · <Link to="/performance/team">{t('team.title')}</Link></p>
+      <p className="small hr-links"><Link to="/performance"><Truncate text={t('my.title')} /></Link> · <Link to="/performance/team"><Truncate text={t('team.title')} /></Link></p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -27,18 +28,18 @@ export default function ReviewsPage() {
     try { const r = await perf.launch(c.id); setNote(t('rvl.made', { n: r.made, name: c.name })); qc.invalidateQueries({ queryKey: ['ui', 'list'] }); qc.invalidateQueries({ queryKey: ['perf'] }); } catch (e) { setError(errorInfo(e)); } finally { busyRef.current = false; setBusy(null); }
   };
   return (
-    <section aria-labelledby="rl-title" data-testid="reviews" className="hr-cls">
+    <section aria-labelledby="rl-title" data-testid="reviews" className="hr-cls hr-workspace">
       <PageHeader id="rl-title" srOnly title={t('rvl.title')} />
       {error?.form && <p className="field-error" role="alert" data-testid="rl-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="rl-note">{note}</p>}
-      {perms.includes('hr.review.create') && open.length > 0 && <div className="actions-row no-print">{open.map((c) => <button key={c.id} type="button" className="btn btn-primary" disabled={busy != null} aria-busy={busy === c.id} onClick={() => launch(c)} data-testid="rl-launch">{busy === c.id ? t('rvl.launching') : t('rvl.launch', { name: c.name })}</button>)}</div>}
+      {perms.includes('hr.review.create') && open.length > 0 && <div className="actions-row no-print">{open.map((c) => <button key={c.id} type="button" className="btn btn-primary" disabled={busy != null} aria-busy={busy === c.id} onClick={() => launch(c)} data-testid="rl-launch"><Truncate text={busy === c.id ? t('rvl.launching') : t('rvl.launch', { name: c.name })} /></button>)}</div>}
       <ListReport listCode="hr.reviews" endpoint="/hr/reviews" title={t('rvl.title')} session={session.data} address
         rowHref={(r) => `/performance/review?id=${r.id}`} onOpen={(r) => navigateTo(`/performance/review?id=${r.id}`)} cardFields={['employee', 'cycle', 'stage', 'status']} statusKey="status"
         empty={{ title: t('rvl.emptyTitle'), text: t('rvl.emptyText') }} />
       <p className="small hr-links" data-testid="rl-links">
-        {perms.includes('hr.perf.team') && <Link to="/performance/team">{t('team.title')}</Link>}
+        {perms.includes('hr.perf.team') && <Link to="/performance/team"><Truncate text={t('team.title')} /></Link>}
         {perms.includes('hr.perf.team') && perms.includes('hr.perf.configure') && ' · '}
-        {perms.includes('hr.perf.configure') && <Link to="/performance/kpis">{t('kpi.title')}</Link>}
+        {perms.includes('hr.perf.configure') && <Link to="/performance/kpis"><Truncate text={t('kpi.title')} /></Link>}
       </p>
     </section>
   );

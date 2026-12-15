@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -51,30 +53,30 @@ export default function GrievancesPage() {
   }, accept ? setError : setReopenError);
   const accept = () => { if (busyRef.current || !window.confirm(t('grv.acceptAsk', { no: tr.docNo }))) return; setError(null); answer(true); };
   return (
-    <section aria-labelledby="gl-title" data-testid="grievances" className="hr-cls">
+    <section aria-labelledby="gl-title" data-testid="grievances" className="hr-cls hr-workspace">
       <PageHeader id="gl-title" srOnly title={t('grv.title')} />
-      <ListReport listCode="hr.grievances" endpoint="/hr/grievances" title={t('grv.title')} session={session.data} address rowHref={(r) => `/grievances/grievance?id=${r.id}`} onOpen={(r) => navigateTo(`/grievances/grievance?id=${r.id}`)} cardFields={['docNo', 'subject', 'slaDue', 'status']} statusKey="status"
+      <ListReport listCode="hr.grievances" endpoint="/hr/grievances" title={t('grv.title')} session={session.data} address rowHref={(r) => `/grievances/grievance?id=${r.id}`} onOpen={(r) => navigateTo(`/grievances/grievance?id=${r.id}`)} cardFields={['subject', 'slaDue', 'status', 'docNo']} statusKey="status" dateKey="slaDue"
         newAction={perms.includes('hr.grievance.create') ? { label: t('grv.raise'), onClick: () => navigateTo('/grievances/new') } : undefined} empty={{ title: t('grv.emptyTitle'), text: t('grv.emptyText') }} />
       <form className="mdm-panel mdm-fields" noValidate onSubmit={track} data-testid="gl-track" aria-label={t('grv.track')}>
-        <h2>{t('grv.track')}</h2>
+        <h2><Truncate text={t('grv.track')} lines={2} /></h2>
         <p className="muted small hr-wide">{t('grv.trackHint')}</p>
         <div className="hr-full"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([, m]) => ['gl-code', t('grv.code'), m])} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid="gl-summary" /></div>
         <Field label={t('grv.code')} name="code" error={error}><input id="gl-code" value={code} maxLength={12} onChange={(e) => setCode(e.target.value)} autoComplete="off" spellCheck={false} data-testid="gl-code" /></Field>
-        <div className="actions"><button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'track'} data-testid="gl-track-go">{busy === 'track' ? t('act.working') : t('grv.find')}</button></div>
+        <ActionBar><button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'track'} data-testid="gl-track-go"><Truncate text={busy === 'track' ? t('act.working') : t('grv.find')} /></button></ActionBar>
       </form>
       {error?.form && !error.fields && <p className="field-error" role="alert" data-testid="gl-error">{error.form}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="gl-note">{note}</p>}
       {tr && (
         <div className="mdm-panel" data-testid="gl-tracked"><h2>{tr.docNo}: {tr.subject}</h2><p><StatusBadge status={TONE(tr.status)} label={t(`gst.${tr.status}`)} /> · {t(`gcat.${tr.category}`)} · {t('grv.by', { date: tr.slaDue ?? '—' })}</p>
           {tr.notes.length > 0 && <ul className="mdm-list" data-testid="gl-notes">{tr.notes.map((n, i) => <li key={i} className="small"><span className="muted">{whenIST(n.at)}</span> · {n.text}</li>)}</ul>}
-          {tr.resolution && <><h3>{t('grv.resolution')}</h3><p data-testid="gl-resolution">{tr.resolution}</p></>}
+          {tr.resolution && <><h3><Truncate text={t('grv.resolution')} lines={2} /></h3><p data-testid="gl-resolution">{tr.resolution}</p></>}
           {reopening && <ReasonPanel title={`${t('grv.reopen')}: ${tr.docNo}`} label={t('grv.reopenWhy')} short={t('act.why')} go={t('grv.reopen')} working={t('act.working')} close={t('act.close')} busy={Boolean(busy)} error={reopenError?.form}
             onSend={(r) => answer(false, r)} onClose={() => { setReopening(false); setReopenError(null); }} testid="gl-reason" />}
-          {tr.can.accept && !reopening && <div className="actions"><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'accept'} onClick={accept} data-testid="gl-accept">{busy === 'accept' ? t('act.working') : t('grv.accept')}</button><button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setReopenError(null); setReopening(true); }} data-testid="gl-reopen">{t('grv.reopen')}</button></div>}
+          {tr.can.accept && !reopening && <ActionBar><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'accept'} onClick={accept} data-testid="gl-accept"><Truncate text={busy === 'accept' ? t('act.working') : t('grv.accept')} /></button><button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setReopenError(null); setReopening(true); }} data-testid="gl-reopen"><Truncate text={t('grv.reopen')} /></button></ActionBar>}
         </div>
       )}
       <p className="small hr-links" data-testid="gl-links">
-        {[['hr.grievance.create', '/grievances/new', t('grv.raise')], ['hr.separation.view_all', '/exit/separations', t('list.title')]].filter(([p]) => perms.includes(p)).map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}>{label}</Link></span>)}
+        {[['hr.grievance.create', '/grievances/new', t('grv.raise')], ['hr.separation.view_all', '/exit/separations', t('list.title')]].filter(([p]) => perms.includes(p)).map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}><Truncate text={label} /></Link></span>)}
       </p>
     </section>
   );

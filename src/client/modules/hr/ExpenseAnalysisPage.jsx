@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -66,17 +67,17 @@ export default function ExpenseAnalysisPage() {
   const heads = [t('ana.group'), t('claim.description'), t('claim.amount'), tt('expenseAnalysis.gst'), t('ana.lines'), t('ana.flagged')];
   const groups = [['byProject', 'ana.byProject'], ['byCategory', 'ana.byCategory'], ['byEmployee', 'ana.byEmployee']];
   const block = (key, label) => (
-    <div key={key}><h2>{t(label)}</h2>
+    <div key={key}><h2><Truncate text={t(label)} lines={2} /></h2>
       {d[key].length === 0 ? <p className="muted">{t('ana.none')}</p> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t(label)}>
           <table className="grid" data-testid={`an-${key}`}><thead><tr><th>{t(label)}</th><th>{t('claim.amount')}</th><th>{tt('expenseAnalysis.gst')}</th><th>{t('ana.lines')}</th><th>{t('ana.flagged')}</th><th>{t('ana.share')}</th></tr></thead>
-            <tbody>{d[key].map((g) => { const pct = d.total ? Math.round((g.amount / d.total) * 100) : 0; return <tr key={g.key} data-testid="an-row"><th scope="row" data-label={t(label)}>{g.name}</th><td data-label={t('claim.amount')}>{inr(g.amount)}</td><td data-label={tt('expenseAnalysis.gst')}>{inr(g.gst)}</td><td data-label={t('ana.lines')}>{g.lines}</td><td data-label={t('ana.flagged')}>{g.flagged}</td><td data-label={t('ana.share')}><span className="trn-bar" role="img" aria-label={`${pct}%`}><span style={{ inlineSize: `${pct}%` }} /></span> <span className="small">{pct}%</span></td></tr>; })}</tbody></table>
+            <tbody>{d[key].map((g) => { const pct = d.total ? Math.round((g.amount / d.total) * 100) : 0; return <tr key={g.key} data-testid="an-row"><th scope="row" data-label={t(label)}><Truncate text={g.name} /></th><td data-label={t('claim.amount')}>{inr(g.amount)}</td><td data-label={tt('expenseAnalysis.gst')}>{inr(g.gst)}</td><td data-label={t('ana.lines')}>{g.lines}</td><td data-label={t('ana.flagged')}>{g.flagged}</td><td data-label={t('ana.share')}><span className="trn-bar" role="img" aria-label={`${pct}%`}><span style={{ inlineSize: `${pct}%` }} /></span> <span className="small">{pct}%</span></td></tr>; })}</tbody></table>
         </div>
       )}
     </div>
   );
   return (
-    <section aria-labelledby="an-title" data-testid="analysis" className="hr-cls">
+    <section aria-labelledby="an-title" data-testid="analysis" className="hr-cls hr-workspace">
       <PageHeader id="an-title" title={t('ana.title')} />
       <form className="mdm-panel mdm-fields no-print" noValidate aria-label={t('ana.period')} onSubmit={(e) => e.preventDefault()} data-testid="an-form">
         <div className="hr-full" data-testid="an-error-summary"><FormSummary title={summaryItems.length ? t('ana.fixFirst') : ''} items={summaryItems} testid="an-summary" /></div>
@@ -88,12 +89,12 @@ export default function ExpenseAnalysisPage() {
       {read && <AsOf query={q} t={t} testid="an-asof" />}
       {!read ? null : q.isPending ? <Skeleton label={t('ana.title')} rows={5} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : d.lines === 0 ? <EmptyState title={t('ana.noneTitle')} message={t('ana.noneHint')} /> : (
         <>
-          <dl className="op-figures" data-testid="an-summary-figures"><div><dt>{t('claim.total')}</dt><dd data-testid="an-total">{inr(d.total)}</dd></div><div><dt>{tt('expenseAnalysis.gst')}</dt><dd data-testid="an-gst">{inr(d.gst)}</dd></div><div><dt>{t('ana.lines')}</dt><dd data-testid="an-lines">{d.lines}</dd></div><div><dt>{t('ana.flagged')}</dt><dd data-testid="an-flagged">{d.flagged}</dd></div></dl>
-          <div className="actions-row no-print"><button type="button" className="btn" onClick={() => saveCsv(`expense-analysis-${read.from}-${read.to}.csv`, [[scope], heads, ...groups.flatMap(([k, label]) => d[k].map((g) => [t(label), g.name, g.amount, g.gst, g.lines, g.flagged])), [t('claim.total'), '', d.total, d.gst, d.lines, d.flagged]])} data-testid="an-export">{t('act.csv')}</button><button type="button" className="btn" onClick={() => window.print()} data-testid="an-print">{t('act.print')}</button></div>
+          <dl className="op-figures" data-testid="an-summary-figures"><div><dt><Truncate text={t('claim.total')} lines={2} /></dt><dd data-testid="an-total">{inr(d.total)}</dd></div><div><dt><Truncate text={tt('expenseAnalysis.gst')} lines={2} /></dt><dd data-testid="an-gst">{inr(d.gst)}</dd></div><div><dt><Truncate text={t('ana.lines')} lines={2} /></dt><dd data-testid="an-lines">{d.lines}</dd></div><div><dt><Truncate text={t('ana.flagged')} lines={2} /></dt><dd data-testid="an-flagged">{d.flagged}</dd></div></dl>
+          <div className="actions-row no-print"><button type="button" className="btn" onClick={() => saveCsv(`expense-analysis-${read.from}-${read.to}.csv`, [[scope], heads, ...groups.flatMap(([k, label]) => d[k].map((g) => [t(label), g.name, g.amount, g.gst, g.lines, g.flagged])), [t('claim.total'), '', d.total, d.gst, d.lines, d.flagged]])} data-testid="an-export"><Truncate text={t('act.csv')} /></button><button type="button" className="btn" onClick={() => window.print()} data-testid="an-print"><Truncate text={t('act.print')} /></button></div>
           {groups.map(([k, label]) => block(k, label))}
         </>
       )}
-      <p className="small hr-links" data-testid="an-links"><Link to="/expenses">{t('my.title')}</Link>{perms.includes('hr.expense.configure') && <> · <Link to="/expenses/policies">{t('pol.title')}</Link></>}{perms.includes('hr.claim.approve') && <> · <Link to="/expenses/approvals">{t('appr.title')}</Link></>}</p>
+      <p className="small hr-links" data-testid="an-links"><Link to="/expenses"><Truncate text={t('my.title')} /></Link>{perms.includes('hr.expense.configure') && <> · <Link to="/expenses/policies"><Truncate text={t('pol.title')} /></Link></>}{perms.includes('hr.claim.approve') && <> · <Link to="/expenses/approvals"><Truncate text={t('appr.title')} /></Link></>}</p>
     </section>
   );
 }

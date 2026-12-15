@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -63,9 +65,9 @@ export default function ClearanceWorklistPage() {
   const list = q.data ?? [];
   const shown = tone ? list.filter((c) => c.tone === tone) : list;
   const count = (k) => (k ? list.filter((c) => c.tone === k).length : list.length);
-  const tile = (k, label) => <div key={k || 'all'}><dt>{label}</dt><dd><button type="button" className={`btn btn-small${tone === k ? ' btn-primary' : ''}`} aria-pressed={tone === k} onClick={() => setTone(tone === k && k ? '' : k)} data-testid={`cw-tile-${k || 'all'}`}><span data-testid={`cw-n-${k || 'all'}`}>{count(k)}</span></button></dd></div>;
+  const tile = (k, label) => <div key={k || 'all'}><dt><Truncate text={label} lines={2} /></dt><dd><button type="button" className="btn btn-small" aria-pressed={tone === k} onClick={() => setTone(tone === k && k ? '' : k)} data-testid={`cw-tile-${k || 'all'}`}><span data-testid={`cw-n-${k || 'all'}`}>{count(k)}</span></button></dd></div>;
   return (
-    <section aria-labelledby="cw-title" data-testid="clearances" className="hr-cls">
+    <section aria-labelledby="cw-title" data-testid="clearances" className="hr-cls hr-workspace">
       <PageHeader id="cw-title" title={t('clr.title')} />
       {note && <p className="mdm-banner" role="status" data-testid="cw-note">{note}</p>}
       {q.isPending ? <Skeleton label={t('clr.title')} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : list.length === 0 ? <EmptyState title={t('clr.none')} message={t('clr.noneHint')} /> : (
@@ -73,7 +75,7 @@ export default function ClearanceWorklistPage() {
           <AsOf query={q} t={t} testid="cw-asof" />
           <dl className="op-figures" data-testid="cw-figures">{tile('', t('clr.all'))}{tile('RED', t('clr.tone.RED'))}{tile('AMBER', t('clr.tone.AMBER'))}{tile('GREEN', t('clr.tone.GREEN'))}</dl>
           <p className="muted small" role="status" data-testid="cw-shown">{tone ? t('clr.shownFiltered', { n: shown.length, of: list.length, what: t(`clr.tone.${tone}`) }) : t('clr.shown', { n: shown.length })}</p>
-          {shown.length === 0 ? <p className="muted" data-testid="cw-none-shown">{t('clr.noneShown')}</p> : (
+          {shown.length === 0 ? <div data-testid="cw-none-shown"><EmptyState compact title={t('clr.noneShown')} /></div> : (
             <ul className="mdm-list" data-testid="cw-list">{shown.map((c) => { const err = errors[c.id]; return (
               <li key={c.id} className="mdm-panel" data-testid="cw-item" data-dept={c.department} data-tone={c.tone} data-id={c.id}>
                 <h2><StatusBadge status={TONE[c.tone]} label={c.daysLeft < 0 ? t('clr.late', { n: -c.daysLeft }) : t('clr.left', { n: c.daysLeft })} /> {c.name}: {c.employee} <span className="muted small">{c.employeeCode} · {c.docNo} · {t('sep.lwd')} {c.lastWorkingDay}</span></h2>
@@ -92,12 +94,12 @@ export default function ClearanceWorklistPage() {
                 {changed(c) && <p className="muted small" role="status" data-testid="cw-unsaved">{t('clr.unsaved')}</p>}
                 {waiving?.id === c.id && <ReasonPanel title={`${t('clr.waive')}: ${c.name} · ${c.employee}`} label={t('act.reason')} short={t('act.why')} go={t('clr.waive')} working={t('act.working')} close={t('act.close')} busy={Boolean(busy)} error={waiveError?.form}
                   onSend={(r) => run(`waive-${c.id}`, () => ext.waive(c.id, r), t('clr.waived'), setWaiveError)} onClose={() => { setWaiving(null); setWaiveError(null); }} testid="cw-reason" />}
-                <div className="actions">
-                  {c.can.clear && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === `save-${c.id}`} onClick={() => save(c)} data-testid="cw-save">{busy === `save-${c.id}` ? t('act.working') : t('act.save')}</button>}
-                  {c.can.clear && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => c.items.forEach((i) => setItem(c, i, { status: 'CLEARED' }))} data-testid="cw-all">{t('clr.allCleared')}</button>}
-                  {c.can.waive && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setWaiveError(null); setWaiving(c); }} data-testid="cw-waive">{t('clr.waive')}</button>}
-                  <Link to={`/exit/separation?id=${c.separationId}`}>{t('sep.open')}</Link>
-                </div>
+                <ActionBar>
+                  {c.can.clear && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === `save-${c.id}`} onClick={() => save(c)} data-testid="cw-save"><Truncate text={busy === `save-${c.id}` ? t('act.working') : t('act.save')} /></button>}
+                  {c.can.clear && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => c.items.forEach((i) => setItem(c, i, { status: 'CLEARED' }))} data-testid="cw-all"><Truncate text={t('clr.allCleared')} /></button>}
+                  {c.can.waive && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setWaiveError(null); setWaiving(c); }} data-testid="cw-waive"><Truncate text={t('clr.waive')} /></button>}
+                  <Link to={`/exit/separation?id=${c.separationId}`}><Truncate text={t('sep.open')} /></Link>
+                </ActionBar>
               </li>); })}</ul>
           )}
         </>

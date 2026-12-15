@@ -1,3 +1,4 @@
+import GateClock from './GateClock.jsx';
 import Truncate from '../../platform/design/Truncate.jsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
@@ -61,6 +62,7 @@ export default function CrewPunchPage() {
   return (
     <section aria-labelledby="cp-title" data-testid="crew-punch" className="att-punch hr-cls hr-workspace">
       <PageHeader id="cp-title" title={tt('crewPunch.crewPunch')} />
+      <GateClock>{tt('gate.crewSelected', { count: ticked.length })}</GateClock>
       <div className="mdm-fields">
         {useOff ? <Field label={tt('crewPunch.crew')} name="crewId" error={null}><select value={crewId} onChange={(e) => { setCrewId(e.target.value); setTicked([]); }} data-testid="cp-crew-offline"><option value="">{tt('crewPunch.chooseCrew')}</option>{offCrews.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></Field>
           : <LookupField id="cp-crew" label={tt('crewPunch.crew')} lookup="hr/crews" value={crewId} onChange={(x) => { setCrewId(x); setTicked([]); }} required />}
@@ -72,11 +74,11 @@ export default function CrewPunchPage() {
           <label className="check att-all"><input type="checkbox" checked={all} onChange={(e) => setTicked(e.target.checked ? members.map((m) => m.personId) : [])} data-testid="cp-all" />{' '}{tt('crewPunch.tickAll', { membersCount: members.length ?? '' })})</label>
           {!useOff && crew.data && <p className="muted small hr-asof" data-testid="cp-asof">{tt('crewPunch.shownRead', { n: members.length, ...readAt(crew.dataUpdatedAt) })}</p>}
           <ul className="att-members" data-testid="cp-members">{members.map((m) => <li key={m.id}><label className="check att-member"><input type="checkbox" checked={ticked.includes(m.personId)} onChange={() => toggle(m.personId)} data-testid="cp-member" /> {m.name} <span className="muted small">{m.code ?? ''}</span></label></li>)}</ul>
-          <div className="actions-row"><label className="btn">{photo ? tt('crewPunch.retakeGroupPhoto') : tt('crewPunch.takeTheGroupPhoto')}<input type="file" accept="image/*" capture="environment" onChange={take} className="sr-only" data-testid="cp-photo" /></label></div>
+          <div className="actions-row"><label className="btn"><Truncate text={photo ? tt('crewPunch.retakeGroupPhoto') : tt('crewPunch.takeTheGroupPhoto')} /><input type="file" accept="image/*" capture="environment" onChange={take} className="sr-only" data-testid="cp-photo" /></label></div>
           {photo && <img src={photo} alt={tt('crewPunch.groupPhotoOfThe')} className="att-thumb" data-testid="cp-thumb" />}
           {error?.form && <p className="field-error" role="alert" data-testid="cp-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
           {(!ticked.length || !photo) && <p className="muted small" role="status" data-testid="cp-needs">{!ticked.length && !photo ? tt('crewPunch.needsBoth') : !ticked.length ? tt('crewPunch.needsMember') : tt('crewPunch.needsPhoto')}</p>}
-          <button type="button" className="btn btn-primary att-big" disabled={busy || !ticked.length || !photo} aria-busy={busy} onClick={send} data-testid="cp-send"><Truncate text={busy ? tt('crewPunch.sending') : tt(type === 'IN' ? 'crewPunch.punchInFor' : 'crewPunch.punchOutFor', { n: ticked.length })} /></button>
+          <div className="att-submit"><button type="button" className="btn btn-primary att-big" disabled={busy || !ticked.length || !photo} aria-busy={busy} onClick={send} data-testid="cp-send"><Truncate text={busy ? tt('crewPunch.sending') : tt(type === 'IN' ? 'crewPunch.punchInFor' : 'crewPunch.punchOutFor', { n: ticked.length })} /></button></div>
         </>
       )}
       {out?.offline && <p className="mdm-banner" role="status" data-testid="cp-offline-saved">{tt('crewPunch.savedOffline', { count: out.count })}</p>}

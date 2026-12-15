@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import { RegisterTable } from './HrTables.jsx';
+import { useMemo, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
@@ -19,6 +22,14 @@ const lastYear = () => Number(dayIST(0).slice(0, 4)) - 1;
 export const yearOf = (search) => { const y = Number(new URLSearchParams(search).get('year')); return Number.isInteger(y) && y >= 2000 && y <= 2100 ? y : lastYear(); };
 export default function YearEndPage() {
   const t = useT('hr');
+  const columns = useMemo(() => [
+    { key: 'employee', label: t('yearEnd.person') },
+    { key: 'type', label: t('yearEnd.type') },
+    { key: 'balance', label: t('yearEnd.balance'), type: 'number' },
+    { key: 'encash', label: t('yearEnd.encash'), type: 'number' },
+    { key: 'carry', label: t('yearEnd.carryForward'), type: 'number' },
+    { key: 'lapse', label: t('yearEnd.lapse'), type: 'number' },
+  ], [t]);
   usePageTitle(t('yearEnd.yearEndProcessing'));
   const qc = useQueryClient();
   const [typed, setTyped] = useState(() => String(yearOf(window.location.search)));
@@ -31,7 +42,7 @@ export default function YearEndPage() {
   const [busy, setBusy] = useState(false);
   const q = useQuery({ queryKey: ['lv', 'yearend', year], queryFn: () => lv.yearEndPreview(year), enabled: valid, retry: false });
   const runs = useQuery({ queryKey: ['lv', 'yearend-runs'], queryFn: lv.yearEndRuns, retry: false });
-  if (q.error?.status === 403) return <NoPermission what="year-end processing" permission="lv.yearend.run" />;
+  if (q.error?.status === 403) return <NoPermission what={t('yearEnd.yearEndProcessing')} permission="lv.yearend.run" />;
   const d = valid ? q.data : null;
   const setYear = (v) => { setTyped(v); setNote(null); setError(null); const y = Number(v); if (/^\d{4}$/.test(v) && y >= 2000 && y <= 2100) writeParam('year', v, String(lastYear())); };
   const run = async () => {
@@ -43,7 +54,7 @@ export default function YearEndPage() {
   };
   const why = !d ? '' : d.done ? t('yearEnd.whyDone') : d.waiting > 0 ? t('yearEnd.whyWaiting') : d.rows.length === 0 ? t('yearEnd.whyNothing') : '';
   return (
-    <section aria-labelledby="ye-title" data-testid="year-end" className="hr-cls">
+    <section aria-labelledby="ye-title" data-testid="year-end" className="hr-cls hr-workspace">
       <PageHeader id="ye-title" title={t('yearEnd.yearEndProcessing')} />
       <form className="srch-form" aria-label={t('yearEnd.parameters')} noValidate onSubmit={(e) => e.preventDefault()}>
         <Field label={t('yearEnd.leaveYear')} name="year" error={valid ? null : { fields: { year: t('yearEnd.notAYear') } }}><input type="number" min="2000" max="2100" inputMode="numeric" value={typed} onChange={(e) => setYear(e.target.value)} data-testid="ye-year" /></Field>
@@ -54,19 +65,18 @@ export default function YearEndPage() {
         <>
           <p className="muted small hr-asof" data-testid="ye-asof">{t('yearEnd.planRead', { year, ...readAt(q.dataUpdatedAt) })}</p>
           {d.done && <p className="mdm-banner" data-testid="ye-done">{t('yearEnd.yearEndOfWas', { year: d.year ?? '', doneBy: d.doneBy ?? '' })}.</p>}
-          {d.waiting > 0 && <p className="field-error" role="alert" data-testid="ye-waiting">{t('yearEnd.leaveApplicationSOf', { waiting: d.waiting ?? '', year: d.year ?? '' })} <Link to="/leave/approvals">{t('yearEnd.openApprovals')}</Link></p>}
-          <dl className="op-figures" data-testid="ye-totals" aria-label={t('yearEnd.totalsDays')}><div><dt>{t('yearEnd.people')}</dt><dd>{d.totals.people}</dd></div><div><dt>{t('yearEnd.carriedForwardDays')}</dt><dd>{d.totals.carry}</dd></div><div><dt>{t('yearEnd.lapsingDays')}</dt><dd>{d.totals.lapse}</dd></div><div><dt>{t('yearEnd.toBeEncashedDays')}</dt><dd>{d.totals.encash}</dd></div></dl>
+          {d.waiting > 0 && <p className="field-error" role="alert" data-testid="ye-waiting">{t('yearEnd.leaveApplicationSOf', { waiting: d.waiting ?? '', year: d.year ?? '' })} <Link to="/leave/approvals"><Truncate text={t('yearEnd.openApprovals')} /></Link></p>}
+          <dl className="op-figures" data-testid="ye-totals" aria-label={t('yearEnd.totalsDays')}><div><dt><Truncate text={t('yearEnd.people')} lines={2} /></dt><dd>{d.totals.people}</dd></div><div><dt><Truncate text={t('yearEnd.carriedForwardDays')} lines={2} /></dt><dd>{d.totals.carry}</dd></div><div><dt><Truncate text={t('yearEnd.lapsingDays')} lines={2} /></dt><dd>{d.totals.lapse}</dd></div><div><dt><Truncate text={t('yearEnd.toBeEncashedDays')} lines={2} /></dt><dd>{d.totals.encash}</dd></div></dl>
           {d.rows.length === 0 ? <EmptyState title={t('yearEnd.nothingToProcess')} message={t('yearEnd.emptyText')} /> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('yearEnd.yearEndPlan')}>
-              <table className="grid" data-testid="ye-table"><caption className="sr-only">{t('yearEnd.caption', { year })}</caption><thead><tr><th>{t('yearEnd.person')}</th><th>{t('yearEnd.type')}</th><th className="num">{t('yearEnd.balance')}</th><th className="num">{t('yearEnd.encash')}</th><th className="num">{t('yearEnd.carryForward')}</th><th className="num">{t('yearEnd.lapse')}</th></tr></thead>
-                <tbody>{d.rows.map((r) => <tr key={`${r.employeeId}-${r.type}`} data-testid="ye-row"><th scope="row" data-label={t('yearEnd.person')}>{r.employee} <span className="muted small">{r.code}</span></th><td data-label={t('yearEnd.type')}>{r.type}</td><td className="num" data-label={t('yearEnd.balance')}>{r.balance}</td><td className="num" data-label={t('yearEnd.encash')}>{r.encash}</td><td className="num" data-label={t('yearEnd.carryForward')}>{r.carry}</td><td className="num" data-label={t('yearEnd.lapse')}>{r.lapse}</td></tr>)}</tbody></table>
-            </div>
+            <RegisterTable title={t('yearEnd.yearEndPlan')} rows={d.rows} testId="ye-table" caption={t('yearEnd.caption', { year })} columns={columns}>
+              {(r) => <tr key={`${r.employeeId}-${r.type}`} data-testid="ye-row"><th scope="row" data-label={t('yearEnd.person')}><Truncate text={r.employee} /> <span className="muted small">{r.code}</span></th><td data-label={t('yearEnd.type')}>{r.type}</td><td className="num" data-label={t('yearEnd.balance')}>{r.balance}</td><td className="num" data-label={t('yearEnd.encash')}>{r.encash}</td><td className="num" data-label={t('yearEnd.carryForward')}>{r.carry}</td><td className="num" data-label={t('yearEnd.lapse')}>{r.lapse}</td></tr>}
+            </RegisterTable>
           )}
-          <div className="actions"><button type="button" className="btn btn-primary" disabled={d.done || d.waiting > 0 || d.rows.length === 0 || busy} aria-busy={busy} aria-describedby={why ? 'ye-why' : undefined} onClick={run} data-testid="ye-run">{busy ? t('yearEnd.processing') : t('yearEnd.runYearEndOf', { year })}</button>{why && <span id="ye-why" className="muted small" data-testid="ye-why">{' '}{why}</span>}</div>
+          <ActionBar><button type="button" className="btn btn-primary" disabled={d.done || d.waiting > 0 || d.rows.length === 0 || busy} aria-busy={busy} aria-describedby={why ? 'ye-why' : undefined} onClick={run} data-testid="ye-run"><Truncate text={busy ? t('yearEnd.processing') : t('yearEnd.runYearEndOf', { year })} /></button>{why && <span id="ye-why" className="muted small" data-testid="ye-why">{' '}{why}</span>}</ActionBar>
         </>
       )}
       {runs.data?.length > 0 && <p className="muted small" data-testid="ye-runs">{t('yearEnd.earlierRuns', { v: runs.data.map((r) => `${r.year} (${r.runBy})`).join(', ') })}</p>}
-      <p className="small hr-links"><Link to="/leave/balances">{t('yearEnd.leaveBalanceReport')}</Link> · <Link to="/leave/types">{t('yearEnd.leaveTypesRules')}</Link></p>
+      <p className="small hr-links"><Link to="/leave/balances"><Truncate text={t('yearEnd.leaveBalanceReport')} /></Link> · <Link to="/leave/types"><Truncate text={t('yearEnd.leaveTypesRules')} /></Link></p>
     </section>
   );
 }

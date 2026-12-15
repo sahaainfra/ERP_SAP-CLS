@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -65,32 +67,32 @@ export default function SeparationsPage() {
   };
   const a = an.data;
   return (
-    <section aria-labelledby="sl-title" data-testid="separations" className="hr-cls">
+    <section aria-labelledby="sl-title" data-testid="separations" className="hr-cls hr-workspace">
       <PageHeader id="sl-title" srOnly title={t('list.title')} />
-      <ListReport listCode="hr.separations" endpoint="/hr/separations" title={t('list.title')} session={session.data} address rowHref={(r) => `/exit/separation?id=${r.id}`} onOpen={(r) => navigateTo(`/exit/separation?id=${r.id}`)} cardFields={['employee', 'type', 'lastWorkingDay', 'status']} statusKey="status"
+      <ListReport listCode="hr.separations" endpoint="/hr/separations" title={t('list.title')} session={session.data} address rowHref={(r) => `/exit/separation?id=${r.id}`} onOpen={(r) => navigateTo(`/exit/separation?id=${r.id}`)} cardFields={['employee', 'type', 'lastWorkingDay', 'status']} statusKey="status" dateKey="lastWorkingDay"
         newAction={canTerminate ? { label: t('list.terminate'), onClick: () => setAdding(true) } : undefined} empty={{ title: t('list.emptyTitle'), text: t('list.emptyText') }} />
       {adding && canTerminate && (
         <form className="mdm-panel mdm-fields" noValidate onSubmit={start} data-testid="sl-terminate" aria-label={t('list.terminate')}>
-          <h3>{t('list.terminate')}</h3>
+          <h3><Truncate text={t('list.terminate')} lines={2} /></h3>
           <div className="hr-full" data-testid="sl-error-summary"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? IDS.reason, labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid="sl-summary" /></div>
           <LookupField id={IDS.employeeId} label={labels.employeeId} lookup="hr/employees" value={v.employeeId} onChange={(x) => setV({ ...v, employeeId: x })} onPick={(r) => setPerson(r ? `${r.code} ${r.name}` : '')} error={error?.fields?.employeeId} required />
           <Field label={labels.reasonCode} name="reasonCode" error={error}><select id={IDS.reasonCode} value={v.reasonCode} onChange={(e) => setV({ ...v, reasonCode: e.target.value })} data-testid="sl-reason-code">{REASONS.map((r) => <option key={r} value={r}>{t(`reason.${r}`)}</option>)}</select></Field>
           <Field label={labels.reason} name="reason" error={error}><textarea id={IDS.reason} rows="3" value={v.reason} maxLength={1000} onChange={(e) => setV({ ...v, reason: e.target.value })} required data-testid="sl-reason" /></Field>
           <Field label={labels.submittedOn} name="submittedOn" error={error}><input id={IDS.submittedOn} type="date" value={v.submittedOn} onChange={(e) => setV({ ...v, submittedOn: e.target.value })} data-testid="sl-on" /></Field>
           <Field label={labels.requestedLwd} name="requestedLwd" error={error} hint={t('list.lwdHint')}><input id={IDS.requestedLwd} type="date" value={v.requestedLwd} onChange={(e) => setV({ ...v, requestedLwd: e.target.value })} data-testid="sl-lwd" /></Field>
-          <div className="actions"><button type="button" className="btn" onClick={close} data-testid="sl-close">{t('act.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="sl-send">{busy ? t('act.working') : t('act.send')}</button></div>
+          <ActionBar><button type="button" className="btn" onClick={close} data-testid="sl-close"><Truncate text={t('act.close')} /></button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="sl-send"><Truncate text={busy ? t('act.working') : t('act.send')} /></button></ActionBar>
         </form>
       )}
       {a && (
         <div data-testid="sl-analytics">
-          <h2>{t('an.title')}</h2>
+          <h2><Truncate text={t('an.title')} lines={2} /></h2>
           <AsOf query={an} t={t} testid="sl-asof" />
-          <dl className="op-figures"><div><dt>{t('an.leavers')}</dt><dd data-testid="sl-leavers">{a.leavers}</dd></div><div><dt>{t('an.interviews')}</dt><dd data-testid="sl-interviews">{a.interviews}</dd></div><div><dt>{t('an.rating')}</dt><dd>{a.avgRating ?? '—'}</dd></div><div><dt>{t('an.rejoin')}</dt><dd>{a.wouldRejoinPct == null ? '—' : `${a.wouldRejoinPct}%`}</dd></div></dl>
+          <dl className="op-figures"><div><dt><Truncate text={t('an.leavers')} lines={2} /></dt><dd data-testid="sl-leavers">{a.leavers}</dd></div><div><dt><Truncate text={t('an.interviews')} lines={2} /></dt><dd data-testid="sl-interviews">{a.interviews}</dd></div><div><dt><Truncate text={t('an.rating')} lines={2} /></dt><dd>{a.avgRating ?? '—'}</dd></div><div><dt><Truncate text={t('an.rejoin')} lines={2} /></dt><dd>{a.wouldRejoinPct == null ? '—' : `${a.wouldRejoinPct}%`}</dd></div></dl>
           {a.byReason.length > 0 && <ul className="trn-bars" aria-label={t('an.reasons')}>{a.byReason.map((r) => <li key={r.key}><span>{t(`reason.${r.key}`)}</span><span className="trn-bar" role="img" aria-label={String(r.n)}><span style={{ inlineSize: `${a.interviews ? Math.round((r.n / a.interviews) * 100) : 0}%` }} /></span><span>{r.n}</span></li>)}</ul>}
         </div>
       )}
       <p className="small hr-links" data-testid="sl-links">
-        {[['hr.clearance.view', '/exit/clearances', t('clr.title')], ['hr.grievance.view', '/grievances', t('grv.title')]].filter(([p]) => perms.includes(p)).map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}>{label}</Link></span>)}
+        {[['hr.clearance.view', '/exit/clearances', t('clr.title')], ['hr.grievance.view', '/grievances', t('grv.title')]].filter(([p]) => perms.includes(p)).map(([p, to, label], i) => <span key={p}>{i > 0 && ' · '}<Link to={to}><Truncate text={label} /></Link></span>)}
       </p>
     </section>
   );

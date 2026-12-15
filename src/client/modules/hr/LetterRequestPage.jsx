@@ -1,8 +1,10 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSession } from '../core/api/index.js';
 import { REQ_STATUS, ess } from './api.js';
@@ -74,17 +76,17 @@ export default function LetterRequestPage() {
       <th scope="row" data-label={tt('letterRequest.no')}>{r.docNo}</th><td data-label={t('letter.type')}>{t(`letter.${r.letterType}`)}{issue_ ? ` · ${r.employee}` : ''}</td><td data-label={t('letter.purpose')}>{r.purpose}</td>
       <td data-label={tt('letterRequest.status')}><StatusBadge status={TONE[r.status] ?? (REQ_STATUS[r.status] ?? [r.status])[0]} label={r.statusLabel} /></td>
       <td data-label={tt('letterRequest.actions')}><span className="hr-said">
-        {!issue_ && r.can.submit && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `sub${r.id}`} onClick={() => act(`sub${r.id}`, () => ess.submitLetter(r.id), t('letter.sent', { no: r.docNo }))} data-testid="lr-submit">{busy === `sub${r.id}` ? t('letter.sending') : t('letter.send')}</button>}
-        {!issue_ && r.can.delete && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => remove(r)} aria-label={`${t('letter.delete')} ${r.docNo}`} data-testid="lr-delete">{t('letter.delete')}</button>}
-        {!issue_ && r.can.withdraw && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setWithdraw(r); setReason(''); setRowError(null); }} aria-label={`${t('letter.withdraw')} ${r.docNo}`} data-testid="lr-withdraw">{t('letter.withdraw')}</button>}
-        {r.can.download && <a className="btn btn-small" href={`/api/v1/hr/ess/letters/${r.id}/content`} target="_blank" rel="noreferrer" data-testid="lr-download">{t('letter.download')}</a>}
-        {issue_ && r.can.issue && <>{r.letterType === 'SALARY' && <input type="number" min="1" inputMode="numeric" aria-label={`${tt('letterRequest.grossMonthlySalary')} ${r.docNo}`} aria-invalid={rowError?.row === r.id || undefined} placeholder={tt('letterRequest.month')} value={salary[r.id] ?? ''} onChange={(e) => setSalary({ ...salary, [r.id]: e.target.value })} data-testid="lq-salary" />} <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `iss${r.id}`} onClick={() => issue(r)} data-testid="lq-issue">{busy === `iss${r.id}` ? t('letter.working') : tt('letterRequest.issue')}</button></>}
+        {!issue_ && r.can.submit && <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `sub${r.id}`} onClick={() => act(`sub${r.id}`, () => ess.submitLetter(r.id), t('letter.sent', { no: r.docNo }))} data-testid="lr-submit"><Truncate text={busy === `sub${r.id}` ? t('letter.sending') : t('letter.send')} /></button>}
+        {!issue_ && r.can.delete && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => remove(r)} aria-label={`${t('letter.delete')} ${r.docNo}`} data-testid="lr-delete"><Truncate text={t('letter.delete')} /></button>}
+        {!issue_ && r.can.withdraw && <button type="button" className="btn btn-small" disabled={Boolean(busy)} onClick={() => { setWithdraw(r); setReason(''); setRowError(null); }} aria-label={`${t('letter.withdraw')} ${r.docNo}`} data-testid="lr-withdraw"><Truncate text={t('letter.withdraw')} /></button>}
+        {r.can.download && <a className="btn btn-small" href={`/api/v1/hr/ess/letters/${r.id}/content`} target="_blank" rel="noreferrer" data-testid="lr-download"><Truncate text={t('letter.download')} /></a>}
+        {issue_ && r.can.issue && <>{r.letterType === 'SALARY' && <input type="number" min="1" inputMode="numeric" aria-label={`${tt('letterRequest.grossMonthlySalary')} ${r.docNo}`} aria-invalid={rowError?.row === r.id || undefined} placeholder={tt('letterRequest.month')} value={salary[r.id] ?? ''} onChange={(e) => setSalary({ ...salary, [r.id]: e.target.value })} data-testid="lq-salary" />} <button type="button" className="btn btn-small btn-primary" disabled={Boolean(busy)} aria-busy={busy === `iss${r.id}`} onClick={() => issue(r)} data-testid="lq-issue"><Truncate text={busy === `iss${r.id}` ? t('letter.working') : tt('letterRequest.issue')} /></button></>}
       </span></td>
     </tr>
   );
   const head = <thead><tr><th>{tt('letterRequest.no')}</th><th>{t('letter.type')}</th><th>{t('letter.purpose')}</th><th>{tt('letterRequest.status')}</th><th><span className="sr-only">{tt('letterRequest.actions')}</span></th></tr></thead>;
   return (
-    <section aria-labelledby="lr-title" data-testid="letters" className="hr-cls">
+    <section aria-labelledby="lr-title" data-testid="letters" className="hr-cls hr-workspace">
       <PageHeader id="lr-title" title={t('letter.title')} subtitle={t('letter.intro')} />
       {note && <p className="mdm-banner" role="status" data-testid="lr-note">{note}</p>}
       {rowError?.form && <p className="field-error" role="alert" data-testid="lr-error">{rowError.form}{Object.keys(rowError.fields ?? {}).length && !withdraw ? ` ${Object.values(rowError.fields).join('; ')}` : ''}</p>}
@@ -94,35 +96,35 @@ export default function LetterRequestPage() {
           <Field label={t('letter.type')} name="letterType" error={error}><select id={IDS.letterType} value={v.letterType} onChange={(e) => setType(e.target.value)} data-testid="lr-type">{TYPES.map((k) => <option key={k} value={k}>{t(`letter.${k}`)}</option>)}</select></Field>
           <Field label={t('letter.purpose')} name="purpose" error={error}><textarea id={IDS.purpose} rows="2" required maxLength={300} value={v.purpose} onChange={(e) => setV({ ...v, purpose: e.target.value })} data-testid="lr-purpose" /></Field>
           <Field label={t('letter.addressed')} name="addressedTo" error={error}><input id={IDS.addressedTo} value={v.addressedTo} maxLength={150} onChange={(e) => setV({ ...v, addressedTo: e.target.value })} data-testid="lr-to" /></Field>
-          <div className="actions"><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} onClick={() => save(false)} data-testid="lr-save">{busy === 'save' ? t('letter.saving') : t('letter.save')}</button><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} onClick={() => save(true)} data-testid="lr-send">{busy === 'send' ? t('letter.sending') : t('letter.send')}</button></div>
+          <ActionBar><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} onClick={() => save(false)} data-testid="lr-save"><Truncate text={busy === 'save' ? t('letter.saving') : t('letter.save')} /></button><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} onClick={() => save(true)} data-testid="lr-send"><Truncate text={busy === 'send' ? t('letter.sending') : t('letter.send')} /></button></ActionBar>
         </form>
       )}
       {withdraw && (
         <form className="mdm-panel" noValidate aria-label={t('letter.withdrawTitle', { no: withdraw.docNo })} onSubmit={(e) => { e.preventDefault(); sendWithdraw(); }} data-testid="lr-reason-form">
           <p><strong>{t('letter.withdrawTitle', { no: withdraw.docNo })}</strong></p>
           <Field label={t('letter.reason')} name="reason" error={rowError}><textarea id="lr-f-reason" rows="2" required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="lr-reason" /></Field>
-          <div className="actions"><button type="button" className="btn" onClick={() => { setWithdraw(null); setRowError(null); }}>{t('letter.close')}</button><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={Boolean(busy)} data-testid="lr-reason-go">{busy ? t('letter.working') : t('letter.withdraw')}</button></div>
+          <ActionBar><button type="button" className="btn" onClick={() => { setWithdraw(null); setRowError(null); }}><Truncate text={t('letter.close')} /></button><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={Boolean(busy)} data-testid="lr-reason-go"><Truncate text={busy ? t('letter.working') : t('letter.withdraw')} /></button></ActionBar>
         </form>
       )}
-      {!unlinked && <h2>{t('letter.mine')}</h2>}
+      {!unlinked && <h2><Truncate text={t('letter.mine')} lines={2} /></h2>}
       {unlinked ? null : mine.isPending ? <Skeleton label={t('letter.mine')} rows={2} /> : mine.isError ? <ErrorState error={mine.error} onRetry={mine.refetch} /> : (
         <>
           <AsOf query={mine} t={t} keys={['home.readAt', 'home.refresh', 'home.refreshing']} testid="lr-asof" />
-          {mine.data.length === 0 ? <p className="muted" data-testid="lr-none">{t('letter.none')}</p> : <div className="table-wrap" tabIndex={0} role="region" aria-label={t('letter.mine')}><table className="grid" data-testid="lr-table">{head}<tbody>{mine.data.map((r) => row(r, false))}</tbody></table></div>}
+          {mine.data.length === 0 ? <div data-testid="lr-none"><EmptyState compact title={t('letter.none')} /></div> : <div className="table-wrap" tabIndex={0} role="region" aria-label={t('letter.mine')}><table className="grid" data-testid="lr-table">{head}<tbody>{mine.data.map((r) => row(r, false))}</tbody></table></div>}
         </>
       )}
       {hr && (
         <>
-          <h2>{tt('letterRequest.hr')}</h2>
+          <h2><Truncate text={tt('letterRequest.hr')} lines={2} /></h2>
           {queue.isPending ? <Skeleton label={tt('letterRequest.hr')} rows={2} /> : queue.isError ? <ErrorState error={queue.error} onRetry={queue.refetch} /> : (
             <>
               <AsOf query={queue} t={t} keys={['home.readAt', 'home.refresh', 'home.refreshing']} testid="lq-asof" />
-              {queue.data.length === 0 ? <p className="muted" data-testid="lq-none">{t('letter.noneHr')}</p> : <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('letterRequest.requestsOfEveryone')}><table className="grid" data-testid="lq-table">{head}<tbody>{queue.data.map((r) => row(r, true))}</tbody></table></div>}
+              {queue.data.length === 0 ? <div data-testid="lq-none"><EmptyState compact title={t('letter.noneHr')} /></div> : <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('letterRequest.requestsOfEveryone')}><table className="grid" data-testid="lq-table">{head}<tbody>{queue.data.map((r) => row(r, true))}</tbody></table></div>}
             </>
           )}
         </>
       )}
-      <p className="small hr-links"><Link to="/my-hr">{t('home.title')}</Link></p>
+      <p className="small hr-links"><Link to="/my-hr"><Truncate text={t('home.title')} /></Link></p>
     </section>
   );
 }

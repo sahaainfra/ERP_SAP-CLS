@@ -23,3 +23,9 @@ export function RegisterTable({ rows, columns, title, children, days, caption, t
     </TableTools>
   );
 }
+
+// Sort by the same status sequence used by the page and translate filter chips.
+export function statusOptions(tones, label) {
+  const order = Object.keys(tones);
+  return { type: 'status', order, labels: Object.fromEntries(order.map(code => [code, label(code)])) };
+}

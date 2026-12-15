@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -63,7 +65,7 @@ export default function TravelRequestPage() {
   };
   const saveNow = (submit) => run(async () => { const out = id ? await exp.updateTravel(id, { ...body(), version: r.rowVersion }) : await exp.createTravel({ ...body(), submit }); if (id && submit) await exp.travelAct(id, 'submit'); if (!id) navigateTo(`/expenses/travel?id=${out.id}`, { force: true }); else loaded.current = false; return out; }, submit ? t('travel.sent') : t('travel.saved'), submit ? 'send' : 'save');
   return (
-    <section aria-labelledby="tr-title" data-testid="travel" data-status={r?.status ?? 'NEW'} className="hr-cls">
+    <section aria-labelledby="tr-title" data-testid="travel" data-status={r?.status ?? 'NEW'} className="hr-cls hr-workspace">
       <PageHeader id="tr-title" title={r ? <>{r.docNo} <StatusBadge status={TONE[r.status]} label={t(`tst.${r.status}`)} /></> : t('travel.title')} />
       {r && <AsOf query={q} t={t} testid="tr-asof" />}
       {rowError?.form && !mode && <p className="field-error" role="alert" data-testid="tr-error">{rowError.form}</p>}
@@ -79,7 +81,7 @@ export default function TravelRequestPage() {
         <Field label={t('travel.mode')} name="mode" error={error}><select id={IDS.mode} value={v.mode} disabled={!editable} onChange={(e) => setV({ ...v, mode: e.target.value })} data-testid="tr-mode">{MODES.map((m) => <option key={m} value={m}>{t(`mode.${m}`)}</option>)}</select></Field>
         <Field label={t('travel.estCost')} name="estCost" error={error}><input id={IDS.estCost} type="number" min="0" step="0.01" value={v.estCost} disabled={!editable} onChange={(e) => setV({ ...v, estCost: e.target.value })} required data-testid="tr-cost" /></Field>
         <Field label={t('travel.advance')} name="advance" error={error} hint={t('travel.advanceHint')}><input id={IDS.advance} type="number" min="0" step="0.01" value={v.advance} disabled={!editable} onChange={(e) => setV({ ...v, advance: e.target.value })} data-testid="tr-advance" /></Field>
-        {editable && <div className="actions"><button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="tr-save">{busy === 'save' ? t('claim.working') : t('act.saveDraft')}</button><button type="button" className="btn btn-primary" onClick={() => save(true)} disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="tr-send">{busy === 'send' ? t('claim.working') : t('act.saveSend')}</button></div>}
+        {editable && <ActionBar><button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="tr-save"><Truncate text={busy === 'save' ? t('claim.working') : t('act.saveDraft')} /></button><button type="button" className="btn btn-primary" onClick={() => save(true)} disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="tr-send"><Truncate text={busy === 'send' ? t('claim.working') : t('act.saveSend')} /></button></ActionBar>}
       </form>
       {r && mode && (
         <ReasonPanel title={t(`act.${mode}`)} label={t('act.why')} short={t('claim.reasonShort')} go={t(`act.${mode}`)} working={t('claim.working')} close={t('act.close')} busy={Boolean(busy)} error={rowError?.form}
@@ -87,16 +89,18 @@ export default function TravelRequestPage() {
       )}
       {r && (
         <div className="actions-row no-print" data-testid="tr-actions">
-          {r.can.delete && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { if (window.confirm(t('travel.deleteAsk', { no: r.docNo }))) run(async () => { await exp.removeTravel(id); navigateTo('/expenses?tab=travel', { force: true }); }, null, 'delete', setRowError); }} data-testid="tr-delete">{t('act.delete')}</button>}
-          {r.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('withdraw'); }} data-testid="tr-withdraw">{t('act.withdraw')}</button>}
-          {r.can.cancel && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('cancel'); }} data-testid="tr-cancel">{t('act.cancel')}</button>}
-          {r.can.advance && <a className="btn" href={`/expenses/advance?travel=${id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/expenses/advance?travel=${id}`); }} data-testid="tr-ask-advance">{t('travel.askAdvance')}</a>}
-          {r.can.claim && <a className="btn btn-primary" href={`/expenses/claim?travel=${id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/expenses/claim?travel=${id}`); }} data-testid="tr-claim">{t('travel.makeClaim')}</a>}
-          {r.can.print && <a className="btn" href={`/api/v1/hr/travel-requests/${id}/print`} target="_blank" rel="noreferrer">{t('act.print')}</a>}
+          {r.can.delete && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { if (window.confirm(t('travel.deleteAsk', { no: r.docNo }))) run(async () => { await exp.removeTravel(id); navigateTo('/expenses?tab=travel', { force: true }); }, null, 'delete', setRowError); }} data-testid="tr-delete"><Truncate text={t('act.delete')} /></button>}
+          {r.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('withdraw'); }} data-testid="tr-withdraw"><Truncate text={t('act.withdraw')} /></button>}
+          {r.can.cancel && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('cancel'); }} data-testid="tr-cancel"><Truncate text={t('act.cancel')} /></button>}
+          {r.can.advance && <a className="btn" href={`/expenses/advance?travel=${id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/expenses/advance?travel=${id}`); }} data-testid="tr-ask-advance"><Truncate text={t('travel.askAdvance')} /></a>}
+          {r.can.claim && <a className="btn btn-primary" href={`/expenses/claim?travel=${id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/expenses/claim?travel=${id}`); }} data-testid="tr-claim"><Truncate text={t('travel.makeClaim')} /></a>}
+          {r.can.print && <a className="btn" href={`/api/v1/hr/travel-requests/${id}/print`} target="_blank" rel="noreferrer"><Truncate text={t('act.print')} /></a>}
         </div>
       )}
+      {h.isPending && <Skeleton rows={2} />}
+      {h.isError && h.error?.status !== 403 && <ErrorState error={h.error} onRetry={h.refetch} />}
       <HistoryList data={h.data} title={t('act.history')} testid="tr-history" />
-      <p className="small hr-links"><Link to="/expenses">{t('my.title')}</Link></p>
+      <p className="small hr-links"><Link to="/expenses"><Truncate text={t('my.title')} /></Link></p>
     </section>
   );
 }

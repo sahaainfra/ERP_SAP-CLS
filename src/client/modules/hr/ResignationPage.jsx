@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -85,7 +87,7 @@ export default function ResignationPage() {
   };
   const summary = (err, ids, lbls, testid) => <div className="hr-full" data-testid={`${testid}-wrap`}><FormSummary title={err?.form ?? ''} items={Object.entries(err?.fields ?? {}).map(([k, m]) => [ids[k] ?? Object.values(ids)[0], lbls[k] ?? k, m])} correlationId={err?.correlationId} correlationLabel={t('cls.correlationId')} testid={testid} /></div>;
   return (
-    <section aria-labelledby="rs-title" data-testid="resignation" data-status={s?.status ?? 'NONE'} className="hr-cls">
+    <section aria-labelledby="rs-title" data-testid="resignation" data-status={s?.status ?? 'NONE'} className="hr-cls hr-workspace">
       <PageHeader id="rs-title" title={t('resign.title')} />
       <p className="muted" data-testid="rs-policy">{d.employee.name} · {t('resign.joined', { date: d.employee.doj })} · {d.employee.confirmed ? t('resign.confirmed') : t('resign.probation')} · {t('resign.notice', { n: d.employee.noticeDays })}</p>
       <AsOf query={q} t={t} testid="rs-asof" />
@@ -100,24 +102,24 @@ export default function ResignationPage() {
           <Field label={labels.requestedLwd} name="requestedLwd" error={error} hint={pv ? t('resign.standard', { date: pv.standardLwd }) : null}><input id={IDS.requestedLwd} type="date" value={v.requestedLwd} min={v.submittedOn} onChange={(e) => setV({ ...v, requestedLwd: e.target.value })} data-testid="rs-lwd" /></Field>
           {pv?.shortDays > 0 && <Field label={t('resign.early', { n: pv.shortDays })} name="earlyMode" error={error}><select id={IDS.earlyMode} value={v.earlyMode} onChange={(e) => setV({ ...v, earlyMode: e.target.value })} data-testid="rs-early"><option value="NONE">{t('resign.choose')}</option><option value="WAIVER">{t('resign.waiver')}</option><option value="BUYOUT">{t('resign.buyout')}</option></select></Field>}
           <p className="hr-full" role="status" data-testid="rs-preview">{pv ? t('resign.leaveOn', { date: pv.lastWorkingDay }) : pvError ? <span className="field-error">{pvError}</span> : '—'}</p>
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="rs-send">{busy === 'send' ? t('act.working') : t('resign.send')}</button></div>
+          <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="rs-send"><Truncate text={busy === 'send' ? t('act.working') : t('resign.send')} /></button></ActionBar>
         </form>
       ) : (
         <>
           <dl className="op-figures" data-testid="rs-status">
-            <div><dt>{t('sep.status')}</dt><dd><StatusBadge status={TONE[s.status]} label={t(`st.${s.status}`)} /></dd></div><div><dt>{t('sep.lwd')}</dt><dd data-testid="rs-lwd-shown">{s.lastWorkingDay}</dd></div>
-            <div><dt>{t('sep.notice')}</dt><dd>{t('resign.days', { n: s.noticeDays })}</dd></div>{s.waiverDays > 0 && <div><dt>{t('sep.waiver')}</dt><dd>{t('resign.days', { n: s.waiverDays })}</dd></div>}{s.buyoutDays > 0 && <div><dt>{t('sep.buyout')}</dt><dd>{t('resign.days', { n: s.buyoutDays })}</dd></div>}
+            <div><dt><Truncate text={t('sep.status')} lines={2} /></dt><dd><StatusBadge status={TONE[s.status]} label={t(`st.${s.status}`)} /></dd></div><div><dt><Truncate text={t('sep.lwd')} lines={2} /></dt><dd data-testid="rs-lwd-shown">{s.lastWorkingDay}</dd></div>
+            <div><dt><Truncate text={t('sep.notice')} lines={2} /></dt><dd>{t('resign.days', { n: s.noticeDays })}</dd></div>{s.waiverDays > 0 && <div><dt><Truncate text={t('sep.waiver')} lines={2} /></dt><dd>{t('resign.days', { n: s.waiverDays })}</dd></div>}{s.buyoutDays > 0 && <div><dt><Truncate text={t('sep.buyout')} lines={2} /></dt><dd>{t('resign.days', { n: s.buyoutDays })}</dd></div>}
           </dl>
-          {s.clearances.length > 0 && <><h2>{t('sep.clearances')}</h2><ul className="mdm-list" data-testid="rs-clearances">{s.clearances.map((c) => <li key={c.id}>{c.name} <StatusBadge status={CTONE[c.status]} label={t(`cst.${c.status}`)} /></li>)}</ul></>}
+          {s.clearances.length > 0 && <><h2><Truncate text={t('sep.clearances')} lines={2} /></h2><ul className="mdm-list" data-testid="rs-clearances">{s.clearances.map((c) => <li key={c.id}>{c.name} <StatusBadge status={CTONE[c.status]} label={t(`cst.${c.status}`)} /></li>)}</ul></>}
           {s.can.interview && !s.interview && (
             <form className="mdm-panel mdm-fields" noValidate onSubmit={saveInterview} data-testid="rs-interview" aria-label={t('iv.title')}>
-              <h3>{t('iv.title')}</h3>
+              <h3><Truncate text={t('iv.title')} lines={2} /></h3>
               {summary(ivError, IV_IDS, ivLabels, 'iv-summary')}
               <Field label={ivLabels.rating} name="rating" error={ivError}><select id={IV_IDS.rating} value={iv.rating} onChange={(e) => setIv({ ...iv, rating: e.target.value })} required data-testid="iv-rating"><option value="">–</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
               <Field label={ivLabels.likedMost} name="likedMost" error={ivError}><textarea id={IV_IDS.likedMost} rows="2" value={iv.likedMost} maxLength={1000} onChange={(e) => setIv({ ...iv, likedMost: e.target.value })} data-testid="iv-liked" /></Field>
               <Field label={ivLabels.improve} name="improve" error={ivError}><textarea id={IV_IDS.improve} rows="2" value={iv.improve} maxLength={1000} onChange={(e) => setIv({ ...iv, improve: e.target.value })} data-testid="iv-improve" /></Field>
               <Field label={ivLabels.wouldRejoin} name="wouldRejoin" error={ivError}><select id={IV_IDS.wouldRejoin} value={iv.wouldRejoin} onChange={(e) => setIv({ ...iv, wouldRejoin: e.target.value })} data-testid="iv-rejoin"><option value="">–</option><option value="yes">{t('iv.yes')}</option><option value="no">{t('iv.no')}</option></select></Field>
-              <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'interview'} data-testid="iv-save">{busy === 'interview' ? t('act.working') : t('act.save')}</button></div>
+              <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'interview'} data-testid="iv-save"><Truncate text={busy === 'interview' ? t('act.working') : t('act.save')} /></button></ActionBar>
             </form>
           )}
           {s.interview && <p className="muted" data-testid="rs-interview-done">{t('iv.done')}</p>}
@@ -126,14 +128,14 @@ export default function ResignationPage() {
               onSend={(why) => run('withdraw', () => ext.sepAct(s.id, 'withdraw', { reason: why }), t('resign.withdrawn'))} onClose={() => { setWithdrawing(false); setRowError(null); }} testid="rs-reason" />
           )}
           <div className="actions-row no-print" data-testid="rs-actions">
-            {s.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setWithdrawing(true); }} data-testid="rs-withdraw">{t('act.withdraw')}</button>}
-            {s.relievingIssued && <a className="btn" href={`/api/v1/hr/separations/${s.id}/letters/relieving`} target="_blank" rel="noreferrer" data-testid="rs-relieving">{t('letter.relieving')}</a>}
-            {s.experienceIssued && <a className="btn" href={`/api/v1/hr/separations/${s.id}/letters/experience`} target="_blank" rel="noreferrer" data-testid="rs-experience">{t('letter.experience')}</a>}
-            <Link to={`/exit/separation?id=${s.id}`}>{t('sep.open')}</Link>
+            {s.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setWithdrawing(true); }} data-testid="rs-withdraw"><Truncate text={t('act.withdraw')} /></button>}
+            {s.relievingIssued && <a className="btn" href={`/api/v1/hr/separations/${s.id}/letters/relieving`} target="_blank" rel="noreferrer" data-testid="rs-relieving"><Truncate text={t('letter.relieving')} /></a>}
+            {s.experienceIssued && <a className="btn" href={`/api/v1/hr/separations/${s.id}/letters/experience`} target="_blank" rel="noreferrer" data-testid="rs-experience"><Truncate text={t('letter.experience')} /></a>}
+            <Link to={`/exit/separation?id=${s.id}`}><Truncate text={t('sep.open')} /></Link>
           </div>
         </>
       )}
-      {perms.includes('hr.grievance.create') && <p className="small hr-links"><Link to="/grievances/new">{t('grv.raise')}</Link></p>}
+      {perms.includes('hr.grievance.create') && <p className="small hr-links"><Link to="/grievances/new"><Truncate text={t('grv.raise')} /></Link></p>}
     </section>
   );
 }

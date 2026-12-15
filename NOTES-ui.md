@@ -317,3 +317,55 @@ These results supersede the failure counts in the two earlier sections for the c
 ### Carry over
 
 The visual suite still reports differences at 360 px for `/hr` and `/bi/control-tower`. Compared with a separate production build of `590385764`, the final render was pixel-identical at both routes in light, dark and high contrast. These are the first failures in the two scoped runs. They do not verify later visual comparisons. The visual account sees access-denied states and the stored baselines use an older shell. The tablet project also lacks its own reference images. Saved baselines are unchanged. The design owner can review the six comparisons under the process in `docs/erp/E2E_EVIDENCE.md`.
+
+## Prompt 14 · HR and attendance, part 2
+
+Reviewed the last 45 HR routes, from `/leave/balances` through `/disciplinary/mine`, plus the 11 attendance routes named in the brief. All 90 HR rows in the generated `reports/ui-coverage.md` are ticked. All 56 routes in this pass opened in Chromium with isolated test records. None required a code-only tick. The standard screenshot account has no linked employee, and bare detail URLs omit the record ID. The populated checks used linked employees and record IDs to exercise those views.
+
+- The gate shows India time and the selected direction or crew count. The clock updates independently of the forms. Punch and kiosk buttons measure 72 px high at 360 and 820 px. The original punch handlers, photo consent, offline queue, reset timer and geofence checks remain in place.
+- Forms use the shared action bar above phone navigation. The register pages use the existing table controls, status badges and localized card labels. Complete tables keep their original order until the user chooses a sort. The year-end table retains its caption.
+- The server still orders balances by employee, workers by descending worker code, wage rates by newest effective date, certifications by expiry and the remaining reports by descending document number. Date chips use the applicable effective, expiry, claim start, trip start, last working or SLA date. These reports have no suitable authenticated-user filter key.
+- Filled 219 Telugu HR entries and 151 Telugu performance entries. Corrected the empty grievance detail message in English, Hindi and Telugu. The remaining inline styles in Part 2 set bar dimensions from data.
+- Compared the JSX with the starting commit `f65dc8aad`. All 3,109 checked attributes and handlers and 245 request and query expressions matched in 57 files, accounting for the shared table props that forward IDs and accessible names.
+
+### Tables that need server sort
+
+| View | Why local sorting would be misleading |
+| --- | --- |
+| Labour ID cards | Worker lookup requests 100 rows. |
+| Letter requests | The service caps personal history at 100 and the HR queue at 200. |
+| Skills and mandatory training | The matrix limits people to 300. Compliance returns an offset and limit slice. The separate training cost groups are complete. |
+| KPI evidence and team performance | Evidence returns up to 300 records and the team view takes up to 300 people. |
+| Expense approvals and analysis | The worklist uses 200 assigned tasks. Each analysis group returns its top 50. |
+| Disciplinary cases, including the personal view | The service limits the list to 500 cases. |
+
+The expense lines and clearance worklist are editable forms. Their input order stays intact for validation and submission. The attendance exceptions from Part 1 still apply.
+
+### Verification
+
+- Lint, typecheck, the production build and the bundle budget passed. The first download measured 225.2 KB gzip and the largest script 171.7 KB gzip. All 24 focused UI, routing, translation and table tests passed.
+- Captured and reviewed 168 images per tag with `ui:shots`, covering 56 routes at 1280, 820 and 360 px under `14-before` and `14-after`. The generated coverage report and screenshots live under ignored `reports/`. The test identity bar and navigation can appear partway down a full-page capture.
+- Checked 336 populated views across English, Hindi and Telugu at 360 and 820 px. The checks included the longest visible labels. No page errors, horizontal page overflow, unhandled text spill or undersized controls were reported. The accessibility runs covered all 56 routes at 360, 820 and 1280 px. They reported no violations, overflow, tiny inputs or small targets. The route crawler and both desktop and tablet page checklists passed.
+- Ran all 26 relevant Playwright specs on three projects. Counting the last unmodified result for each case gives 209 passes, 80 built-in skips and 14 failures. The original specs and reference images are unchanged. The supplemental diagnostics below are excluded from the totals.
+- The full `npm test` run reported 2,362 passes, 17 skips and 7 failures. The helpdesk timing check passed separately. All three deployment tests passed on retry in a separate copy of the same source and scripts without generated client assets. The zero-downtime rehearsal failed under concurrent load and in the separate copy. It passed alone in the workspace with the built client. The two remaining Node failures are in page audit.
+- The final gate CSS change gives the large button labels enough line height to prevent a false truncation tooltip from intercepting a tap. Refreshed all nine gate captures and tested the production build in each language at both widths. All three primary buttons were reachable and 72 px high. A first tap on the kiosk direction or a crew member updated the status in 5–20 ms. The full suites preceded this CSS adjustment. The punch, crew, kiosk, anomalies and report workflow passed again on desktop, tablet and mobile. Tablet needed its own test database because it shares the company code GPD with desktop.
+
+### Fast 3G on mobile
+
+Ranked the English routes by transferred resource bytes, excluding Socket.IO. The initial sweep put expense policies and the draft claim first at 924,633 and 923,408 bytes. Playwright used Chromium at 360 × 740 with a cold cache, 150 ms latency, 1.6 Mbps down and 750 kbps up. Times below are from navigation on the final build. The tap column measures pointer down to the matching DOM update without saving anything.
+
+| Route | First paint with shell placeholders | Page loading indicator | Heading without skeleton | Last resource including background work | Tap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/expenses/policies` | 1.05 s | 2.33 s | 4.39 s | 20.81 s | Edit 20 ms |
+| `/expenses/claim` | 1.02 s | 2.45 s | 4.56 s | 18.40 s | Add line 12 ms |
+
+The final run recorded maximum frame gaps of 333 and 183 ms respectively. Earlier runs under load reached 1,067 ms. Both actions responded promptly after load. Startup still needs profiling before the no-freeze goal can be confirmed.
+
+The transfer ranking varied with background requests on a repeat sweep. Also tested the next two pages under the same throttle. Worker registration painted at 1.08 s, showed the loading indicator at 2.18 s and displayed its heading at 3.13 s. Separation detail painted at 0.96 s, showed the indicator at 2.30 s and displayed its heading at 4.45 s.
+
+### Carry over
+
+- Resolve the two page-audit failures in `tests/tst-page-audit.test.js`. They reproduced on retry. The static scan flags `src/client/modules/ui/StyleGuidePage.jsx:15` for hard-coded figures, which also leaves one open audit issue. The file is unchanged from `f65dc8aad` and outside HR.
+- Six browser failures come from two draft tests on each project seeking an Import Center link on `/est/import`. Two more come from the desktop and tablet worker tests looking for “match” in the shared empty state, which says “No results for these filters”. Temporary diagnostic copies using the existing Estimates link and the current empty text passed all eight applicable cases after a retry. Update the expectations with the owners of those flows.
+- Six visual tests stop at the 360 px `/att/punch` access-denied screen in light, dark and high contrast. Desktop references show the old shell. Tablet reference files are missing. Review them under `docs/erp/E2E_EVIDENCE.md` before promotion. The interrupted comparisons leave later routes unverified by those tests.
+- Profile the cold startup pauses and repeat on a physical gate device. Browser tests used simulated touch, synthetic records and the test camera and location flows.

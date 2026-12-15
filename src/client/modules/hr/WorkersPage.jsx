@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -16,14 +17,14 @@ export default function WorkersPage() {
   const perms = session.data?.permissions ?? [];
   const canNew = perms.includes('hr.worker.create');
   return (
-    <section aria-labelledby="wk-title" data-testid="workers" className="hr-cls">
+    <section aria-labelledby="wk-title" data-testid="workers" className="hr-cls hr-workspace">
       <PageHeader id="wk-title" srOnly title={t('workers.workersRegister')} />
       <ListReport listCode="hr.workers" endpoint="/hr/workers" title={t('workers.workersRegister')} session={session.data} address
         rowHref={(r) => `/labour/workers/worker?id=${r.id}`} onOpen={(r) => navigateTo(`/labour/workers/worker?id=${r.id}`)}
-        cardFields={['workerCode', 'name', 'trade', 'contractor', 'status']} statusKey="status"
+        cardFields={['name', 'workerCode', 'status', 'trade', 'contractor']} statusKey="status"
         newAction={canNew ? { label: t('workers.registerWorker'), onClick: () => navigateTo('/labour/workers/new') } : undefined}
         empty={{ title: t('workers.emptyTitle'), text: canNew ? t('workers.emptyCanNew') : t('workers.emptyReader') }} />
-      <p className="small hr-links"><Link to="/labour/contractors">{t('workers.labourContractors')}</Link>{perms.includes('hr.worker.print') && <> · <Link to="/labour/cards">{t('workers.printLabourIdCards')}</Link></>} · <Link to="/labour/wages">{t('workers.wageRatesMinimumWages')}</Link></p>
+      <p className="small hr-links"><Link to="/labour/contractors"><Truncate text={t('workers.labourContractors')} /></Link>{perms.includes('hr.worker.print') && <> · <Link to="/labour/cards"><Truncate text={t('workers.printLabourIdCards')} /></Link></>} · <Link to="/labour/wages"><Truncate text={t('workers.wageRatesMinimumWages')} /></Link></p>
     </section>
   );
 }

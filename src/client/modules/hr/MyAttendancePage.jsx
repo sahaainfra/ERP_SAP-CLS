@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { statusOptions } from './HrTables.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
+import { useMemo, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -19,6 +22,12 @@ const ist = (iso) => new Date(Date.parse(iso) + 19_800_000).toISOString().slice(
 const TONE = { PRESENT: 'ACTIVE', ON_DUTY: 'ACTIVE', HALF_DAY: 'AT_RISK', ON_LEAVE: 'IN_REVIEW', ABSENT: 'OVERDUE', MISSING_PUNCH: 'OVERDUE', WEEKLY_OFF: 'CLOSED', HOLIDAY: 'CLOSED', COMP_OFF: 'ACTIVE', HOLIDAY_WORKED: 'ACTIVE', WEEKLY_OFF_WORKED: 'ACTIVE' };
 export default function MyAttendancePage() {
   const t = useT('ess');
+  const columns = useMemo(() => [
+    { key: 'date', label: t('team.date'), type: 'date' },
+    { key: 'status', label: t('att.title'), ...statusOptions(TONE, code => t(`status.${code}`)) },
+    { key: 'in', label: t('att.in') },
+    { key: 'out', label: t('att.out') },
+  ], [t]);
   usePageTitle(t('att.title'));
   const [month, setMonth0] = useState(() => myMonthOf(window.location.search));
   useEffect(() => { const back = () => setMonth0(myMonthOf(window.location.search)); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
@@ -27,25 +36,24 @@ export default function MyAttendancePage() {
   if (q.error?.status === 403) return <NoPermission what={t('att.title')} permission="hr.ess.view" />;
   const d = q.data;
   return (
-    <section aria-labelledby="ma-title" data-testid="my-attendance" className="hr-cls">
+    <section aria-labelledby="ma-title" data-testid="my-attendance" className="hr-cls hr-workspace">
       <PageHeader id="ma-title" title={t('att.title')} />
       <form className="srch-form" aria-label={t('att.month')} onSubmit={(e) => e.preventDefault()}><Field label={t('att.month')} name="month" error={null}><input type="month" value={month} max={dayIST(0).slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} data-testid="ma-month" /></Field></form>
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('att.title')} rows={5} /> : (
         <>
           <p className="muted small hr-asof" data-testid="ma-asof">{t('att.readAt', { days: d.days.length, ...readAt(q.dataUpdatedAt) })}</p>
-          <div className="mdm-panel" data-testid="ma-today"><h2>{t('att.punches')}</h2>
+          <div className="mdm-panel" data-testid="ma-today"><h2><Truncate text={t('att.punches')} lines={2} /></h2>
             <p><StatusBadge status={TONE[d.today.status] ?? 'ACTIVE'} label={t(`status.${d.today.status}`)} /></p>
             {d.today.punches.length === 0 ? <p className="muted">{t('home.noPunch')}</p> : <ul className="mdm-list">{d.today.punches.map((p, i) => <li key={i}>{p.type === 'IN' ? t('home.in', { time: ist(p.at) }) : t('home.out', { time: ist(p.at) })} ({t(`result.${p.result}`)})</li>)}</ul>}
           </div>
-          <dl className="op-figures" data-testid="ma-totals"><div><dt>{t('att.paid')}</dt><dd data-testid="ma-paid">{d.totals.paidDays}</dd></div><div><dt>{t('att.lop')}</dt><dd data-testid="ma-lop">{d.totals.lopDays}</dd></div><div><dt>{t('att.late')}</dt><dd data-testid="ma-late">{d.totals.lateMarks}</dd></div><div><dt>{t('att.ot')}</dt><dd data-testid="ma-ot">{d.totals.otMinutes}</dd></div></dl>
+          <dl className="op-figures" data-testid="ma-totals"><div><dt><Truncate text={t('att.paid')} lines={2} /></dt><dd data-testid="ma-paid">{d.totals.paidDays}</dd></div><div><dt><Truncate text={t('att.lop')} lines={2} /></dt><dd data-testid="ma-lop">{d.totals.lopDays}</dd></div><div><dt><Truncate text={t('att.late')} lines={2} /></dt><dd data-testid="ma-late">{d.totals.lateMarks}</dd></div><div><dt><Truncate text={t('att.ot')} lines={2} /></dt><dd data-testid="ma-ot">{d.totals.otMinutes}</dd></div></dl>
           {d.days.length === 0 ? <EmptyState title={t('att.empty')} message="" /> : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={t('att.legend')}>
-              <table className="grid" data-testid="ma-table"><thead><tr><th>{t('team.date')}</th><th>{t('att.title')}</th><th>{t('att.in')}</th><th>{t('att.out')}</th></tr></thead>
-                <tbody>{d.days.map((x) => (
-                  <tr key={x.date} data-testid="ma-row" data-status={x.status}><th scope="row" data-label={t('team.date')}>{x.date}</th><td data-label={t('att.title')}><StatusBadge status={TONE[x.status] ?? 'ACTIVE'} label={t(`status.${x.status}`)} />{x.late ? ` · ${t('home.late')}` : ''}</td><td data-label={t('att.in')}>{x.in ?? '—'}</td><td data-label={t('att.out')}>{x.out ?? '—'}</td></tr>))}</tbody></table>
-            </div>
+            <PlainTable title={t('att.legend')} rows={d.days} testId="ma-table" columns={columns}>
+              {(x) => (
+                  <tr key={x.date} data-testid="ma-row" data-status={x.status}><th scope="row" data-label={t('team.date')}>{x.date}</th><td data-label={t('att.title')}><StatusBadge status={TONE[x.status] ?? 'ACTIVE'} label={t(`status.${x.status}`)} />{x.late ? ` · ${t('home.late')}` : ''}</td><td data-label={t('att.in')}>{x.in ?? '—'}</td><td data-label={t('att.out')}>{x.out ?? '—'}</td></tr>)}
+            </PlainTable>
           )}
-          <p className="small hr-links"><Link to="/att/regularisation">{t('act.regularise')}</Link> · <Link to="/my-hr">{t('home.title')}</Link></p>
+          <p className="small hr-links"><Link to="/att/regularisation"><Truncate text={t('act.regularise')} /></Link> · <Link to="/my-hr"><Truncate text={t('home.title')} /></Link></p>
         </>
       )}
     </section>

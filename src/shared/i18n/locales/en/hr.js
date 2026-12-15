@@ -2418,4 +2418,9 @@ export default {
   "people.none": "none",
   "people.and": " and ",
   "people.hours": "{value} h",
+  "gate.ist": "IST",
+  "gate.nextIn": "Next punch · IN",
+  "gate.nextOut": "Next punch · OUT",
+  "gate.crewSelected": "{count} selected",
+  "punch.metres": "m",
 };

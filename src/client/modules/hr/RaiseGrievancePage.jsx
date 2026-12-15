@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useRef, useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
@@ -45,17 +47,17 @@ export default function RaiseGrievancePage() {
     } catch (x) { setError(errorInfo(x)); } finally { busyRef.current = false; setBusy(null); }
   };
   const copy = async () => { try { await navigator.clipboard.writeText(done.trackingCode); setCopied(true); } catch { setCopied(false); } };
-  const links = <p className="small hr-links" data-testid="rg-links">{perms.includes('hr.grievance.view') && <Link to="/grievances">{t('grv.title')}</Link>}</p>;
+  const links = <p className="small hr-links" data-testid="rg-links">{perms.includes('hr.grievance.view') && <Link to="/grievances"><Truncate text={t('grv.title')} /></Link>}</p>;
   if (done) return (
-    <section aria-labelledby="rg-title" data-testid="raise-grievance" className="hr-cls">
+    <section aria-labelledby="rg-title" data-testid="raise-grievance" className="hr-cls hr-workspace">
       <PageHeader id="rg-title" title={t('grv.raise')} />
       <div className="mdm-panel" role="status" data-testid="rg-done"><p>{t('grv.sentAnon', { no: done.docNo })}</p><p className="exp-code" data-testid="rg-code">{done.trackingCode}</p><p className="muted">{t('grv.keepCode')}</p>
-        <div className="actions"><button type="button" className="btn" onClick={copy} data-testid="rg-copy">{t('grv.copyCode')}</button>{copied && <span className="muted small" role="status" data-testid="rg-copied">{t('grv.copied')}</span>}</div></div>
+        <div className="actions"><button type="button" className="btn" onClick={copy} data-testid="rg-copy"><Truncate text={t('grv.copyCode')} /></button>{copied && <span className="muted small" role="status" data-testid="rg-copied">{t('grv.copied')}</span>}</div></div>
       {links}
     </section>
   );
   return (
-    <section aria-labelledby="rg-title" data-testid="raise-grievance" className="hr-cls">
+    <section aria-labelledby="rg-title" data-testid="raise-grievance" className="hr-cls hr-workspace">
       <PageHeader id="rg-title" title={t('grv.raise')} />
       <form className="mdm-panel mdm-fields" noValidate onSubmit={(e) => { e.preventDefault(); send(true); }} data-testid="rg-form" aria-label={t('grv.raise')}>
         <div className="hr-full" data-testid="rg-error-summary"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? IDS.description, labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid="rg-summary" /></div>
@@ -67,10 +69,10 @@ export default function RaiseGrievancePage() {
         {v.forWorker && <LookupField id={IDS.workerId} label={labels.workerId} lookup="hr/workers" value={v.workerId} onChange={(x) => setV({ ...v, workerId: x })} error={error?.fields?.workerId} required />}
         {!v.forWorker && <label className="check hr-wide"><input type="checkbox" checked={v.anonymous} onChange={(e) => setV({ ...v, anonymous: e.target.checked })} data-testid="rg-anonymous" /> {t('grv.anonymous')}</label>}
         {v.anonymous && <p className="muted small hr-wide" data-testid="rg-anon-hint">{t('grv.anonHint')}</p>}
-        <div className="actions">
-          {!v.anonymous && <button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} onClick={() => send(false)} data-testid="rg-save">{busy === 'save' ? t('act.working') : t('act.saveDraft')}</button>}
-          <button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="rg-send">{busy === 'send' ? t('act.working') : t('act.send')}</button>
-        </div>
+        <ActionBar>
+          {!v.anonymous && <button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} onClick={() => send(false)} data-testid="rg-save"><Truncate text={busy === 'save' ? t('act.working') : t('act.saveDraft')} /></button>}
+          <button type="submit" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="rg-send"><Truncate text={busy === 'send' ? t('act.working') : t('act.send')} /></button>
+        </ActionBar>
       </form>
       {links}
     </section>

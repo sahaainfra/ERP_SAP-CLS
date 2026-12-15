@@ -1,3 +1,4 @@
+import GateClock from './GateClock.jsx';
 import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,19 +65,20 @@ export default function KioskPage() {
   return (
     <section aria-labelledby="ki-title" data-testid="kiosk" className="att-punch att-kiosk hr-cls hr-workspace">
       <PageHeader id="ki-title" title={tt('kiosk.kioskMode')} />
+      <GateClock>{tt(type === 'IN' ? 'kiosk.punchIn' : 'kiosk.punchOut')}</GateClock>
       {today.isLoading && <Skeleton label={tt('kiosk.loadingTheSiteS')} rows={2} />}{today.isError && today.error?.status !== 403 && <ErrorState error={today.error} onRetry={today.refetch} />}
       {answer ? (
-        <div className={`att-answer ${answer.result === 'REJECTED' ? 'is-bad' : 'is-good'}`} role="status" aria-live="assertive" data-testid="ki-answer"><p className="att-answer-big">{answer.result === 'REJECTED' ? tt('kiosk.notAccepted') : answer.type === 'IN' ? tt('kiosk.welcome') : tt('kiosk.goodbye')}</p><p>{answer.person ?? ''} {answer.result === 'REJECTED' ? answer.reasonText : tt(answer.type === 'IN' ? 'kiosk.inAt' : 'kiosk.outAt', { at: formatDateTime(answer.effectiveTime) })}</p><p className="small" data-testid="ki-left">{tt('kiosk.clearsIn', { n: left })}</p><button type="button" className="btn" onClick={reset} data-testid="ki-next"><Truncate text={tt('kiosk.nextPerson')} /></button></div>
+        <div className={`att-answer ${answer.result === 'REJECTED' ? 'is-bad' : 'is-good'}`} role="status" aria-live="assertive" data-testid="ki-answer"><p className="att-answer-big">{answer.result === 'REJECTED' ? tt('kiosk.notAccepted') : answer.type === 'IN' ? tt('kiosk.welcome') : tt('kiosk.goodbye')}</p><p><strong>{answer.person ?? ''}</strong> {answer.result === 'REJECTED' ? answer.reasonText : tt(answer.type === 'IN' ? 'kiosk.inAt' : 'kiosk.outAt', { at: formatDateTime(answer.effectiveTime) })}</p><p className="small" data-testid="ki-left">{tt('kiosk.clearsIn', { n: left })}</p><button type="button" className="btn" onClick={reset} data-testid="ki-next"><Truncate text={tt('kiosk.nextPerson')} /></button></div>
       ) : (
         <form className="mdm-fields" onSubmit={go} aria-label={tt('kiosk.punchWithABadge')}>
           <LookupField id="ki-site" label={tt('kiosk.siteOfThisTablet')} lookup="iam/sites" value={siteId} onChange={choose} required />
-          <div role="group" aria-label={tt('kiosk.inOrOut')} className="att-toggle"><button type="button" className={`btn${type === 'IN' ? ' btn-primary' : ''}`} aria-pressed={type === 'IN'} onClick={() => setType('IN')} data-testid="ki-in"><Truncate text={tt('kiosk.in')} /></button><button type="button" className={`btn${type === 'OUT' ? ' btn-primary' : ''}`} aria-pressed={type === 'OUT'} onClick={() => setType('OUT')} data-testid="ki-out"><Truncate text={tt('kiosk.out')} /></button></div>
+          <div role="group" aria-label={tt('kiosk.inOrOut')} className="att-toggle"><button type="button" className="btn" aria-pressed={type === 'IN'} onClick={() => setType('IN')} data-testid="ki-in"><Truncate text={tt('kiosk.in')} /></button><button type="button" className="btn" aria-pressed={type === 'OUT'} onClick={() => setType('OUT')} data-testid="ki-out"><Truncate text={tt('kiosk.out')} /></button></div>
           <Field label={tt('kiosk.codeOnTheCard')} name="badge" error={error}><input value={badge} onChange={(e) => setBadge(e.target.value)} autoComplete="off" autoFocus data-testid="ki-badge" /></Field>
-          <div className="actions-row"><button type="button" className="btn" onClick={scan} data-testid="ki-scan"><Truncate text={tt('kiosk.scanTheQr')} /></button><label className="btn">{photo ? tt('kiosk.retakePhoto') : tt('kiosk.takeAPhoto')}<input type="file" accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="ki-photo" /></label></div>
+          <div className="actions-row"><button type="button" className="btn" onClick={scan} data-testid="ki-scan"><Truncate text={tt('kiosk.scanTheQr')} /></button><label className="btn"><Truncate text={photo ? tt('kiosk.retakePhoto') : tt('kiosk.takeAPhoto')} /><input type="file" accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="ki-photo" /></label></div>
           {scanning && <video ref={video} className="att-video" playsInline muted aria-label={tt('kiosk.cameraForTheQr')} />}
           {photo && <img src={photo} alt={tt('kiosk.photoOfTheWorker')} className="att-thumb" data-testid="ki-thumb" />}
           {error?.form && <p className="field-error" role="alert" data-testid="ki-error">{error.form}</p>}
-          <button type="submit" className="btn btn-primary att-big" disabled={busy || !siteId || !badge.trim()} aria-busy={busy} data-testid="ki-go"><Truncate text={busy ? tt('kiosk.punching') : type === 'IN' ? tt('kiosk.punchIn') : tt('kiosk.punchOut')} /></button>
+          <div className="att-submit"><button type="submit" className="btn btn-primary att-big" disabled={busy || !siteId || !badge.trim()} aria-busy={busy} data-testid="ki-go"><Truncate text={busy ? tt('kiosk.punching') : type === 'IN' ? tt('kiosk.punchIn') : tt('kiosk.punchOut')} /></button></div>
         </form>
       )}
       {siteId && today.data?.length > 0 && <><h2>{tt('kiosk.justNowAtThis')}</h2><p className="muted small hr-asof" data-testid="ki-asof">{tt('requisition.readAt', readAt(today.dataUpdatedAt))}</p><ul className="mdm-list" data-testid="ki-recent">{today.data.slice(0, 8).map((p) => <li key={p.id}>{p.person} · {p.type === 'IN' ? tt('kiosk.in2') : tt('kiosk.out2')} · {formatDateTime(p.effectiveTime)} · {p.result === 'REJECTED' ? tt('kiosk.rejected') : tt('kiosk.ok')}</li>)}</ul></>}

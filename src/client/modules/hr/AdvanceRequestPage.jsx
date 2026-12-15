@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -58,7 +60,7 @@ export default function AdvanceRequestPage() {
   const saveNow = (submit) => run(async () => { const out = id ? await exp.updateAdvance(id, { ...body(), version: a.rowVersion }) : await exp.createAdvance({ ...body(), submit }); if (id && submit) await exp.advanceAct(id, 'submit'); if (!id) navigateTo(`/expenses/advance?id=${out.id}`, { force: true }); else loaded.current = false; return out; }, submit ? t('adv.sent') : t('adv.saved'), submit ? 'send' : 'save');
   const per = v.type === 'SALARY' && Number(v.amount) > 0 ? Number(v.amount) / Math.max(1, Number(v.instalments || 1)) : null;
   return (
-    <section aria-labelledby="ad-title" data-testid="advance" data-status={a?.status ?? 'NEW'} className="hr-cls">
+    <section aria-labelledby="ad-title" data-testid="advance" data-status={a?.status ?? 'NEW'} className="hr-cls hr-workspace">
       <PageHeader id="ad-title" title={a ? <>{a.docNo} <StatusBadge status={TONE[a.status]} label={t(`ast.${a.status}`)} /></> : t('adv.title')} />
       {a && <AsOf query={q} t={t} testid="ad-asof" />}
       {rowError?.form && !mode && <p className="field-error" role="alert" data-testid="ad-error">{rowError.form}</p>}
@@ -71,28 +73,30 @@ export default function AdvanceRequestPage() {
         {v.type === 'SALARY' && <Field label={t('adv.instalments')} name="instalments" error={error} hint={per ? t('adv.perInstalment', { amount: inr(per) }) : t('adv.recoveredFromSalary')}><input id={IDS.instalments} type="number" min="1" max="36" step="1" value={v.instalments} disabled={!editable} onChange={(e) => setV({ ...v, instalments: e.target.value })} data-testid="ad-instalments" /></Field>}
         {v.type !== 'SALARY' && <p className="muted small">{t('adv.settled')}</p>}
         {v.travelRequestId && <p className="muted small">{t('adv.forTrip')}: <Link to={`/expenses/travel?id=${v.travelRequestId}`}>#{v.travelRequestId}</Link></p>}
-        {editable && <div className="actions"><button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="ad-save">{busy === 'save' ? t('claim.working') : t('act.saveDraft')}</button><button type="button" className="btn btn-primary" onClick={() => save(true)} disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="ad-send">{busy === 'send' ? t('claim.working') : t('act.saveSend')}</button></div>}
+        {editable && <ActionBar><button type="submit" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'save'} data-testid="ad-save"><Truncate text={busy === 'save' ? t('claim.working') : t('act.saveDraft')} /></button><button type="button" className="btn btn-primary" onClick={() => save(true)} disabled={Boolean(busy)} aria-busy={busy === 'send'} data-testid="ad-send"><Truncate text={busy === 'send' ? t('claim.working') : t('act.saveSend')} /></button></ActionBar>}
       </form>
       {a && (
         <>
-          <dl className="op-figures" data-testid="ad-figures"><div><dt>{t('adv.amount')}</dt><dd>{inr(a.amount)}</dd></div><div><dt>{t('claim.outstanding')}</dt><dd data-testid="ad-outstanding">{inr(a.outstanding)}</dd></div><div><dt>{t('adv.paidOn')}</dt><dd>{a.disbursedAt ?? '—'}{a.disbursedRef ? ` · ${a.disbursedRef}` : ''}</dd></div></dl>
-          {a.recoveries?.length > 0 && <><h2>{t('adv.recoveries')}</h2><ul className="mdm-list" data-testid="ad-recoveries">{a.recoveries.map((r) => <li key={r.id}>{t(`rec.${r.kind}`)} · {r.dueMonth ?? r.doneOn} · {inr(r.amount)} · {t(`recst.${r.status}`)}</li>)}</ul></>}
+          <dl className="op-figures" data-testid="ad-figures"><div><dt><Truncate text={t('adv.amount')} lines={2} /></dt><dd>{inr(a.amount)}</dd></div><div><dt><Truncate text={t('claim.outstanding')} lines={2} /></dt><dd data-testid="ad-outstanding">{inr(a.outstanding)}</dd></div><div><dt><Truncate text={t('adv.paidOn')} lines={2} /></dt><dd>{a.disbursedAt ?? '—'}{a.disbursedRef ? ` · ${a.disbursedRef}` : ''}</dd></div></dl>
+          {a.recoveries?.length > 0 && <><h2><Truncate text={t('adv.recoveries')} lines={2} /></h2><ul className="mdm-list" data-testid="ad-recoveries">{a.recoveries.map((r) => <li key={r.id}>{t(`rec.${r.kind}`)} · {r.dueMonth ?? r.doneOn} · {inr(r.amount)} · {t(`recst.${r.status}`)}</li>)}</ul></>}
           {mode && (
             <ReasonPanel title={t(mode === 'disburse' ? 'adv.markPaid' : `act.${mode}`)} label={mode === 'disburse' ? t('claim.payRef') : t('act.why')} min={mode === 'disburse' ? 2 : 5} multiline={mode !== 'disburse'} short={t(mode === 'disburse' ? 'claim.refShort' : 'claim.reasonShort')}
               go={t(mode === 'disburse' ? 'adv.markPaid' : `act.${mode}`)} working={t('claim.working')} close={t('act.close')} busy={Boolean(busy)} error={rowError?.form}
               onSend={async (text) => Boolean(await run(() => exp.advanceAct(id, mode, mode === 'disburse' ? { reference: text } : { reason: text }), t(mode === 'disburse' ? 'adv.paidNote' : `adv.${mode}Note`), mode, setRowError))} onClose={() => { setMode(null); setRowError(null); }} testid="ad-reason" />
           )}
           <div className="actions-row no-print" data-testid="ad-actions">
-            {a.can.delete && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { if (window.confirm(t('adv.deleteAsk', { no: a.docNo }))) run(async () => { await exp.removeAdvance(id); navigateTo('/expenses?tab=advances', { force: true }); }, null, 'delete', setRowError); }} data-testid="ad-delete">{t('act.delete')}</button>}
-            {a.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('withdraw'); }} data-testid="ad-withdraw">{t('act.withdraw')}</button>}
-            {a.can.cancel && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('cancel'); }} data-testid="ad-cancel">{t('act.cancel')}</button>}
-            {a.can.disburse && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('disburse'); }} data-testid="ad-disburse">{t('adv.markPaid')}</button>}
-            {a.can.print && <a className="btn" href={`/api/v1/hr/advances/${id}/print`} target="_blank" rel="noreferrer">{t('act.print')}</a>}
+            {a.can.delete && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { if (window.confirm(t('adv.deleteAsk', { no: a.docNo }))) run(async () => { await exp.removeAdvance(id); navigateTo('/expenses?tab=advances', { force: true }); }, null, 'delete', setRowError); }} data-testid="ad-delete"><Truncate text={t('act.delete')} /></button>}
+            {a.can.withdraw && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('withdraw'); }} data-testid="ad-withdraw"><Truncate text={t('act.withdraw')} /></button>}
+            {a.can.cancel && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('cancel'); }} data-testid="ad-cancel"><Truncate text={t('act.cancel')} /></button>}
+            {a.can.disburse && <button type="button" className="btn btn-primary" disabled={Boolean(busy)} onClick={() => { setRowError(null); setMode('disburse'); }} data-testid="ad-disburse"><Truncate text={t('adv.markPaid')} /></button>}
+            {a.can.print && <a className="btn" href={`/api/v1/hr/advances/${id}/print`} target="_blank" rel="noreferrer"><Truncate text={t('act.print')} /></a>}
           </div>
         </>
       )}
+      {h.isPending && <Skeleton rows={2} />}
+      {h.isError && h.error?.status !== 403 && <ErrorState error={h.error} onRetry={h.refetch} />}
       <HistoryList data={h.data} title={t('act.history')} testid="ad-history" />
-      <p className="small hr-links"><Link to="/expenses">{t('my.title')}</Link></p>
+      <p className="small hr-links"><Link to="/expenses"><Truncate text={t('my.title')} /></Link></p>
     </section>
   );
 }
