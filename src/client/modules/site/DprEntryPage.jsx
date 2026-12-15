@@ -87,6 +87,9 @@ const missingReasons = (f, tol) => {
 export default function DprEntryPage() {
   const t = useT('site'); usePageTitle(t('dpr.entry'));
   const sp = useSearch(); const editId = Number(sp.get('id')) || null; const offline = useOffline(); const online = offline.online !== false && navigator.onLine;
+  // The photo shortcut still needs the usual day, site and report selection.
+  const photoStart = !editId && sp.get('step') === 'photos';
+  const firstStep = photoStart ? STEPS.indexOf('photos') : 1;
   const [step, setStep] = useState(0); const [siteId, setSiteId] = useState(Number(sp.get('siteId')) || null); const [date, setDateState] = useState(DAY.test(sp.get('date') ?? '') ? sp.get('date') : today()); const [scope, setScopeState] = useState(SCOPES.includes(sp.get('scope')) ? sp.get('scope') : 'SITE');
   const setDate = (v) => { setDateState(v); if (!editId) writeParam('date', v, today()); };
   const setScope = (v) => { setScopeState(v); if (!editId) writeParam('scope', v, 'SITE'); };
@@ -126,9 +129,9 @@ export default function DprEntryPage() {
     try {
       let p = null;
       if (online) { try { p = await st.dprPrefill(siteId, date, scope); } catch (e) { if (e?.status) throw e; } }
-      if (p) { setExisting(p.existing); setMeta({ site: `${p.site.projectCode} ${p.site.code}`, tolerance: p.tolerance, cutoff: p.cutoff, date, scope }); setForm(fromPrefill(p)); if (!p.existing || !['DRAFT', 'RETURNED'].includes(p.existing.status)) goToStep(1); return; }
+      if (p) { setExisting(p.existing); setMeta({ site: `${p.site.projectCode} ${p.site.code}`, tolerance: p.tolerance, cutoff: p.cutoff, date, scope }); setForm(fromPrefill(p)); if (!p.existing || !['DRAFT', 'RETURNED'].includes(p.existing.status)) goToStep(firstStep); return; }
       const row = (offline.masters?.dpr_prefill ?? []).find((r) => r.id === `${siteId}:${date}`);
-      setMeta({ site: row?.site ?? String(siteId), tolerance: { qtyPct: 5, labourPct: 10 }, date, scope, cached: Boolean(row) }); setForm(fromPrefill(row ?? { work: [], labour: [], materials: [], equipment: [], notes: [], nextDay: null })); setNote(row ? t('dpr.fromPhone') : t('dpr.noCache')); goToStep(1);
+      setMeta({ site: row?.site ?? String(siteId), tolerance: { qtyPct: 5, labourPct: 10 }, date, scope, cached: Boolean(row) }); setForm(fromPrefill(row ?? { work: [], labour: [], materials: [], equipment: [], notes: [], nextDay: null })); setNote(row ? t('dpr.fromPhone') : t('dpr.noCache')); goToStep(firstStep);
     } catch (e) {
       setError({ form: t('dpr.prefillFailed'), correlationId: e?.correlationId ?? null });
     } finally { setBusy(null); going.current = false; }
@@ -200,10 +203,11 @@ export default function DprEntryPage() {
       <FormSummary title={error?.form ?? ''} items={errorItems} correlationId={error?.correlationId} correlationLabel={t('cls.correlationId')} testid="dpr-error" />
       {editId && eq.data && <AsOf query={eq} t={t} testid="dpr-asof" />}
       {note && <p className="mdm-banner" role="status" data-testid="dpr-note">{note}</p>}
-      {pack09 && <DraftBanner draft={ld.draft} onResume={() => { const p = ld.resume(); if (p?.form) { setForm(p.form); setMeta(p.meta); goToStep(1); } }} onDiscard={ld.discard} />}
+      {pack09 && <DraftBanner draft={ld.draft} onResume={() => { const p = ld.resume(); if (p?.form) { setForm(p.form); setMeta(p.meta); goToStep(firstStep); } }} onDiscard={ld.discard} />}
       {eq.isPending && editId && <Skeleton label={t('dpr.entry')} rows={4} />}
       {eq.isError && <ErrorState error={eq.error} onRetry={eq.refetch} />}
 
+      {step === 0 && photoStart && <p role="status">{tf('board.photoHint')}</p>}
       {step === 0 && !editId && (
         <div className="mdm-panel" data-testid="dpr-day">
           <h2 ref={stepHeading} tabIndex={-1}>{t('dpr.s.day')}</h2>

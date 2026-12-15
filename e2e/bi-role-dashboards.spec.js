@@ -63,6 +63,7 @@ test('Every role opens its role dashboard with its cards loaded', async ({ page,
     const cards = dash.locator('[data-testid^="widget-"][data-widget]');
     expect(await cards.count(), `${role} has cards`).toBeGreaterThanOrEqual(2);
     await expect(dash.getByText(/could not be loaded/), `${role}: no card fails`).toHaveCount(0);
+    await expect(dash.getByTestId('card-failed'), `${role}: no widget errors`).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `${role} overflow` }).toBeLessThanOrEqual(0);
     if (role === 'PM') {
       await page.screenshot({ path: evidence(`docs/erp/screenshots/27.10/${phone ? 'mobile' : 'desktop'}-role-dashboards-for-every-role-in-06-rol.png`), fullPage: true });

@@ -1,5 +1,14 @@
 // English text of the area `field` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "board.daily": "Daily report",
+  "board.punch": "Attendance",
+  "board.material": "Material request",
+  "board.check": "Safety check",
+  "board.photo": "Photo",
+  "board.scan": "Scan",
+  "board.more": "More actions",
+  "board.site": "Select site",
+  "board.photoHint": "Choose the site and start the report to add photos.",
   'scan.scope': 'Company {company}',
   'scan.interrupted': 'Could not look up {code}',
   'scan.offline': 'Reconnect to look up this code.',

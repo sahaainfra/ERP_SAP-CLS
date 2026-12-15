@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
@@ -58,7 +59,7 @@ test('project cost control: the dashboard drills to the source documents, the va
   // every figure opens the documents behind it: the actual of the substructure is the direct receipt, and the receipt into the store is shown as not counted
   await p.getByTestId('ctl-row').filter({ hasText: 'Substructure' }).getByTestId('ctl-cell-actual').click(); await expect(p.getByTestId('ctl-drill')).toBeVisible(); await expect(p.getByTestId('ctl-drill-row')).toHaveCount(2); await expect(p.getByTestId('ctl-drill')).toContainText(`GD-${s.T}`); await expect(p.getByTestId('ctl-drill')).toContainText('Not counted'); await expect(p.getByTestId('ctl-drill-total')).toContainText('1,30,000');
   await shot(p, 'dashboard-drill', info); await p.getByTestId('ctl-drill-close').click(); await expect(p.getByTestId('ctl-drill')).toHaveCount(0);
-  await p.getByTestId('ctl-by').selectOption('byResource'); await expect(p.getByTestId('ctl-row')).toHaveCount(3); await p.getByTestId('ctl-by').selectOption('byCostHead'); await expect(p.getByTestId('ctl-row').first()).toBeVisible(); await p.getByTestId('ctl-by').selectOption('byWbs');
+  await withDashboardFilters(p, () => p.getByTestId('ctl-by').selectOption('byResource')); await expect(p.getByTestId('ctl-row')).toHaveCount(3); await withDashboardFilters(p, () => p.getByTestId('ctl-by').selectOption('byCostHead')); await expect(p.getByTestId('ctl-row').first()).toBeVisible(); await withDashboardFilters(p, () => p.getByTestId('ctl-by').selectOption('byWbs'));
   await p.getByTestId('ctl-reconcile').click(); await expect(p.getByTestId('ctl-recon-note')).toContainText('Clean'); await noOverflow(p); await shot(p, 'dashboard', info);
   // the variance analysis: the quantity and rate variance add up to the cost variance; it exports
   await p.goto(`/site/control-variance?projectId=${s.pid}`); await expect(p.getByTestId('cvr-table')).toBeVisible(); await expect(p.getByTestId('cvr-row')).toHaveCount(3); await expect(p.getByTestId('cvr-totals')).toBeVisible();

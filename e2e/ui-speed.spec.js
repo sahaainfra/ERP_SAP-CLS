@@ -20,6 +20,9 @@ test.beforeAll(async ({ request }, info) => {
 });
 
 async function measureScreen(page, path, role, selector) {
+  if (page.viewportSize().width < 600 && ['/proc/dashboard', '/finance/dashboard'].includes(path)) {
+    selector = '[data-testid="dashboard-filters-button"]';
+  }
   const settled = trackPageRequests(page);
   await page.addInitScript(({ identity, selector }) => {
     localStorage.setItem('erp.dev.identity', JSON.stringify(identity));

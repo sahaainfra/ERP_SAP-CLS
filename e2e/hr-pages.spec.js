@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
 import { api, everySize, open, watch } from './cls-page-helpers.js';
@@ -61,14 +62,14 @@ test('FR-13 P173 HR Overview: each card the server\'s figure for its period, the
   await page.goto(`/hr?view=detail&from=${p.from}&to=${p.to}`);
   await expect(page.getByTestId('hro-headcount')).toContainText(tile('headcount'));
   await expect(page.getByTestId('hro-asof')).toContainText('Read at');
-  await page.getByTestId('hro-location').selectOption('SITE');
+  await withDashboardFilters(page, () => page.getByTestId('hro-location').selectOption('SITE'));
   await expect(page).toHaveURL(/location=SITE/);
   const atSite = await api(request, h.c, 'HRMGR', h.u.hr, 'get', `/hr/employees/overview?from=${p.from}&to=${p.to}&locationType=SITE`);
   await expect(page.getByTestId('hro-headcount')).toContainText(String(atSite.tiles.find((x) => x.key === 'headcount').value));
   await page.reload();
   await expect(page.getByTestId('hro-location')).toHaveValue('SITE');
-  await page.getByTestId('hro-from').fill('2027-01-31');
-  await page.getByTestId('hro-to').fill('2027-01-01');
+  await withDashboardFilters(page, () => page.getByTestId('hro-from').fill('2027-01-31'));
+  await withDashboardFilters(page, () => page.getByTestId('hro-to').fill('2027-01-01'));
   await expect(page.getByTestId('hro-wrong')).toContainText('ends before it starts');
   await expect(page.getByTestId('hro-headcount')).toContainText(String(atSite.tiles.find((x) => x.key === 'headcount').value));
   // no data apart from zero: a company with no employee says so on its cards

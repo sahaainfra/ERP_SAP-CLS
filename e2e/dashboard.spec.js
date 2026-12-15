@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
@@ -117,13 +118,13 @@ test('FR-03 FR-04 T-03 a person arranges their own dashboard by buttons or dragg
   const before = await order();
   expect(before[0]).toBe('approvals.waiting');
   // the global filters narrow every widget: last financial year has none of this year's requests
-  await filters(page).getByLabel('Period').selectOption('last-fy');
+  await withDashboardFilters(page, () => filters(page).getByLabel('Period').selectOption('last-fy'));
   await expect(kpi(page, 'requests.submitted')).toHaveText('0');
-  await filters(page).getByLabel('Period').selectOption('this-fy');
+  await withDashboardFilters(page, () => filters(page).getByLabel('Period').selectOption('this-fy'));
   await expect(kpi(page, 'requests.submitted')).toHaveText('1');
-  await filters(page).getByLabel('Project').selectOption({ label: `${w.project.code} NH-48 Widening` });
+  await withDashboardFilters(page, () => filters(page).getByLabel('Project').selectOption({ label: `${w.project.code} NH-48 Widening` }));
   await expect(kpi(page, 'requests.submitted')).toHaveText('1');
-  await filters(page).getByLabel('Project').selectOption('');
+  await withDashboardFilters(page, () => filters(page).getByLabel('Project').selectOption(''));
   // customise: move one place later by its button, remove one, add a notice
   await page.getByTestId('customise').click();
   await expect(page.getByTestId('save-layout')).toBeDisabled();
@@ -229,8 +230,8 @@ test('Requests Overview keeps register links scoped through filter changes and r
   const footer = submitted.getByTestId('widget-view-all');
   const number = submitted.getByTestId('kpi-value');
   await expect(number).toHaveText('1');
-  await filters(page).getByLabel('Project').selectOption(String(w.project.id));
-  await filters(page).getByLabel('Site').selectOption(String(w.site.id));
+  await withDashboardFilters(page, () => filters(page).getByLabel('Project').selectOption(String(w.project.id)));
+  await withDashboardFilters(page, () => filters(page).getByLabel('Site').selectOption(String(w.site.id)));
   await expect(footer).toHaveAttribute('href', /siteCode/);
   const href = await footer.getAttribute('href');
   expect(href).toBe(await submitted.locator('a.wd-kpi').getAttribute('href'));
@@ -257,7 +258,7 @@ test('Requests Overview keeps register links scoped through filter changes and r
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   await page.route(endpoint, async intercepted => { await gate; await intercepted.continue(); });
-  await filters(page).getByLabel('Period').selectOption('last-fy');
+  await withDashboardFilters(page, () => filters(page).getByLabel('Period').selectOption('last-fy'));
   try {
     await expect(submitted.locator('.wd-body')).toHaveAttribute('aria-busy', 'true');
     await expect(number).toHaveCount(0);
@@ -356,8 +357,8 @@ test('FR-05 P055 reconciles the preview, chart table and drilldown across filter
   const page = await as(browser, info, w.company, 'SYSADM', 'designer-kpi', '/admin/dashboards');
   await page.getByTestId('dd-dashboard').selectOption('requests-overview');
   await page.getByTestId('dd-role').selectOption('SE');
-  await filters(page).getByLabel('Project').selectOption(String(w.project.id));
-  await filters(page).getByLabel('Site').selectOption(String(w.site.id));
+  await withDashboardFilters(page, () => filters(page).getByLabel('Project').selectOption(String(w.project.id)));
+  await withDashboardFilters(page, () => filters(page).getByLabel('Site').selectOption(String(w.site.id)));
   const card = widget(page, 'requests.submitted');
   await expect(card.getByTestId('kpi-value')).toHaveText('1');
   const bars = widget(page, 'requests.by_project');
@@ -373,13 +374,13 @@ test('FR-05 P055 reconciles the preview, chart table and drilldown across filter
   await page.goBack();
   await expect(page.getByTestId('dd-dashboard')).toHaveValue('requests-overview');
   await expect(page.getByTestId('dd-role')).toHaveValue('SE');
-  await expect(filters(page).getByLabel('Site')).toHaveValue(String(w.site.id));
+  await withDashboardFilters(page, () => expect(filters(page).getByLabel('Site')).toHaveValue(String(w.site.id)));
   const endpoint = '**/widgets/requests.submitted/data*';
   let release;
   const hold = new Promise(resolve => { release = resolve; });
   await page.route(endpoint, async route => { await hold; await route.continue(); });
   try {
-    await filters(page).getByLabel('Period').selectOption('last-fy');
+    await withDashboardFilters(page, () => filters(page).getByLabel('Period').selectOption('last-fy'));
     await expect(card.locator('.wd-body')).toHaveAttribute('aria-busy', 'true');
     await expect(drill).toHaveCount(0);
   } finally { release(); }
@@ -433,4 +434,34 @@ test('AC-05 P055 keeps imported drafts and retryable history scoped to the selec
   await page.reload();
   await expect(page.getByTestId('flag-off')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/admin/dashboards"]')).toHaveCount(0);
+});
+
+test('sorting loaded tasks keeps their links, selected order and query count', async ({ page, request }, info) => {
+  const company = await isolatedCompany(request, 'SORT12', info);
+  await page.addInitScript(identity => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), company.identity('PM'));
+  let reads = 0;
+  await page.route('**/widgets/tasks.mine/data*', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    reads += 1;
+    json.data.data.rows = [
+      { id: 1, title: 'Task B', due: '2026-05-03', drill: '/tasks?id=1' },
+      { id: 2, title: 'Task A', due: '2026-05-05', drill: '/tasks?id=2' },
+    ];
+    await route.fulfill({ response, json });
+  });
+  await page.goto('/work');
+  const card = widget(page, 'tasks.mine');
+  const rows = card.locator('.wd-row-title');
+  await expect(rows).toHaveText(['Task B', 'Task A']);
+  const start = reads;
+  await card.getByRole('combobox').selectOption('due.desc');
+  await expect(rows).toHaveText(['Task A', 'Task B']);
+  await expect(card.locator('a.wd-row').first()).toHaveAttribute('href', '/tasks?id=2');
+  expect(reads).toBe(start);
+  await card.getByRole('button', { name: /^Refresh/ }).click();
+  await expect.poll(() => reads).toBeGreaterThan(start);
+  await expect(card.getByRole('combobox')).toHaveValue('due.desc');
+  await expect(rows).toHaveText(['Task A', 'Task B']);
+  await noOverflow(page);
 });

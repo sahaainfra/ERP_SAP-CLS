@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
@@ -17,7 +18,7 @@ test('HSE dashboard: rates from man-hours and incidents, safe man-hours, leading
   const pm = await open(browser, info, c, 'PM', s.u('pm'), '/hse/dashboard?view=detail'); const p = pm.page; const errors = watch(p);
   await expect(p.getByTestId('hse-dashboard')).toBeVisible(); await expect(p.getByTestId('hse-kpi-ltifr-value')).toHaveText('2'); await expect(p.getByTestId('hse-kpi-ltifr')).toHaveAttribute('data-status', 'red'); await expect(p.getByTestId('hse-kpi-severityRate-value')).toContainText('19.96'); await expect(p.getByTestId('hse-safe-value')).toHaveText('1,000'); await expect(p.getByTestId('hse-dash-site-row')).toHaveCount(1); await expect(p.getByTestId('hse-dash-exception').first()).toBeVisible();
   await noOverflow(p); await shot(p, '1-dashboard', info);
-  await p.getByTestId('hse-dash-project').selectOption(String(s.A)); await p.getByTestId('hse-dash-site').selectOption(String(s.site)); await expect(p.getByTestId('hse-dash-site-row')).toHaveCount(1); await p.getByTestId('hse-dash-from').fill(day(-2)); await p.getByTestId('hse-dash-to').fill(day(0)); await expect(p.getByTestId('hse-kpi-manHours-value')).toHaveText('1,000 h'); await expect(p.getByTestId('hse-dash-period')).toContainText('rates per 10,00,000'); await shot(p, '2-filtered', info);
+  await withDashboardFilters(p, () => p.getByTestId('hse-dash-project').selectOption(String(s.A))); await withDashboardFilters(p, () => p.getByTestId('hse-dash-site').selectOption(String(s.site))); await expect(p.getByTestId('hse-dash-site-row')).toHaveCount(1); await withDashboardFilters(p, () => p.getByTestId('hse-dash-from').fill(day(-2))); await withDashboardFilters(p, () => p.getByTestId('hse-dash-to').fill(day(0))); await expect(p.getByTestId('hse-kpi-manHours-value')).toHaveText('1,000 h'); await expect(p.getByTestId('hse-dash-period')).toContainText('rates per 10,00,000'); await shot(p, '2-filtered', info);
   const [csv] = await Promise.all([p.waitForEvent('download'), p.getByTestId('hse-dash-export').click()]);
   expect(csv.suggestedFilename()).toContain('hse-kpis');
   const contents = await readFile(await csv.path(), 'utf8');
@@ -40,12 +41,14 @@ test('HSE dashboard: rates from man-hours and incidents, safe man-hours, leading
   await p.goto(`/hse/dashboard?view=detail&projectId=${s.A}&siteId=${s.site}&from=${day(-2)}&to=${day(0)}`);
   await expect(p.getByTestId('hse-kpi-manHours-value')).toHaveText('1,000 h');
   const site = p.getByTestId('hse-dash-site');
-  await site.focus();
-  await expect(site).toBeFocused();
-  expect((await site.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await withDashboardFilters(p, async () => {
+    await site.focus();
+    await expect(site).toBeFocused();
+    expect((await site.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  });
   const endpoint = '**/api/v1/hse/dashboard?*';
   await p.route(endpoint, route => route.abort('internetdisconnected'));
-  await site.selectOption(String(second));
+  await withDashboardFilters(p, () => site.selectOption(String(second)));
   await expect(p.getByTestId('error-state')).toBeVisible();
   await expect(p.getByTestId('hse-kpi-manHours-value')).toHaveCount(0);
   await expect(site).toHaveValue(String(second));
@@ -53,7 +56,7 @@ test('HSE dashboard: rates from man-hours and incidents, safe man-hours, leading
   await p.getByTestId('error-state').getByRole('button').click();
   await expect(p.getByTestId('hse-kpi-manHours-value')).toHaveText('0 h');
   await expect(p.getByTestId('hse-kpi-ltifr-value')).toHaveText('—');
-  await site.selectOption(String(s.site));
+  await withDashboardFilters(p, () => site.selectOption(String(s.site)));
   await expect(p.getByTestId('hse-kpi-manHours-value')).toHaveText('1,000 h');
   const denied = await open(browser, info, c, 'SE', s.u('se'), '/hse/dashboard');
   await expect(denied.page.getByTestId('no-permission')).toContainText('hse.dashboard.view');

@@ -1,3 +1,4 @@
+import { DashboardFilters, RangePresets } from '../../platform/dashboard/DashboardTools.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -50,26 +51,21 @@ function HrOverviewPageClassic() {
     </section>
   ); };
   return (
-    <section aria-labelledby="hro-title" data-testid="hr-overview">
+    <section aria-labelledby="hro-title" className="db-detail" data-testid="hr-overview">
       <PageHeader id="hro-title" title={tt('hrOverview.hrOverview')} />
+      {d && <KpiRow data-testid="hro-tiles">{d.tiles.map((t) => <Tile key={t.key} label={t.label} value={t.value} status={t.tone} hint={t.hint} to={t.to} testId={`hro-${t.key}`} />)}</KpiRow>}
+      <DashboardFilters>
       <form className="srch-form" aria-label={tt('hrOverview.filters')} onSubmit={(e) => e.preventDefault()}>
+        <RangePresets from={f.from} to={f.to} onChange={range => setF(prev => ({ ...prev, ...range }))} />
         <Field label={tt('hrOverview.joinersAndLeaversFrom')} name="from" error={null}><input type="date" id="f-from" value={f.from} aria-invalid={wrong || undefined} aria-describedby={wrong ? 'hro-wrong' : undefined} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="hro-from" /></Field>
         <Field label={tt('hrOverview.to')} name="to" error={null}><input type="date" id="f-to" value={f.to} aria-invalid={wrong || undefined} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="hro-to" /></Field>
         <Field label={tt('hrOverview.workLocation')} name="locationType" error={null}><select value={f.locationType} onChange={(e) => setF({ ...f, locationType: e.target.value })} data-testid="hro-location"><option value="">{tt('hrOverview.all')}</option><option value="HO">{tt('hrOverview.headOffice')}</option><option value="SITE">{tt('hrOverview.site')}</option></select></Field>
       </form>
       {wrong && <p className="field-error" role="alert" id="hro-wrong" data-testid="hro-wrong">{tt('hrOverview.wrongPeriod')}</p>}
+      </DashboardFilters>
       {q.data && <p className="muted small" data-testid="hro-asof">{tt('hrOverview.asOf', { at: formatDateTime(new Date(q.dataUpdatedAt).toISOString()), from: formatDate(asked.from), to: formatDate(asked.to) })}</p>}
       {q.isPending ? <Skeleton label={tt('hrOverview.loadingTheHrOverview')} rows={4} /> : (
         <>
-          <KpiRow data-testid="hro-tiles">{d.tiles.map((t) => <Tile key={t.key} label={t.label} value={t.value} status={t.tone} hint={t.hint} to={t.to} testId={`hro-${t.key}`} />)}</KpiRow>
-          <div className="mdm-two">
-            <section aria-labelledby="hro-attention"><h2 id="hro-attention">{tt('hrOverview.needsAttention')}</h2>
-              {d.attention.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingNeedsAttention')} message="No expired document, no access left open." /> : <ul className="mdm-list" data-testid="hro-attention">{d.attention.map((x) => <li key={x.text} className={KIND[x.kind]}><Link to={x.link}>{x.text}</Link></li>)}</ul>}
-            </section>
-            <section aria-labelledby="hro-mine"><h2 id="hro-mine">{tt('hrOverview.myPendingActions')}</h2>
-              {w.isError ? <p className="muted">{tt('hrOverview.theWorklistIsFor')}</p> : (d.mine.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingWaitsForYou')} message="New employees and changes you must approve appear here." /> : <ul className="mdm-list" data-testid="hro-mine">{d.mine.map((r) => <li key={`${r.kind}${r.id}`}><button type="button" className="link-button" onClick={() => navigateTo(`/hr/employees/employee?id=${r.employeeId}`)}>{r.code} {r.name}: {r.what}</button></li>)}</ul>)}
-            </section>
-          </div>
           <div className="mdm-two">
             <Bars title={tt('hrOverview.headcountByDepartment')} rows={d.byDepartment} href={(r) => `/hr/employees?filter[departmentId]=${r.key ?? ''}&filter[status]=ACTIVE,NOTICE`} />
             <Bars title={tt('hrOverview.headcountBySite')} rows={d.bySite} href={(r) => (r.key ? `/hr/employees?filter[siteId]=${r.key}` : '/hr/employees?filter[locationType]=HO')} />
@@ -79,6 +75,14 @@ function HrOverviewPageClassic() {
             <section aria-labelledby="hro-recent"><h2 id="hro-recent">{tt('hrOverview.recentJoinersAndLeavers')}</h2>
               <ul className="mdm-list" data-testid="hro-recent">{d.recentJoiners.map((r) => <li key={`j${r.id}`}><Link to={`/hr/employees/employee?id=${r.id}`}>{r.code} {r.name}</Link>{' '}{tt('hrOverview.joined', { doj: formatDate(r.doj) })}{r.department ? ` · ${r.department}` : ''}</li>)}{d.recentLeavers.map((r) => <li key={`l${r.id}`}><Link to={`/hr/employees/employee?id=${r.id}`}>{r.code} {r.name}</Link> {r.status === 'ABSCONDING' ? tt('hrOverview.absconded') : tt('hrOverview.left')} {r.date ? formatDate(r.date) : ''}</li>)}</ul>
               {d.recentJoiners.length + d.recentLeavers.length === 0 && <EmptyState compact title={tt('hrOverview.noJoinersOrLeavers')} message="Joiners and leavers appear here as employees are approved and separated." />}
+            </section>
+          </div>
+          <div className="mdm-two">
+            <section aria-labelledby="hro-attention"><h2 id="hro-attention">{tt('hrOverview.needsAttention')}</h2>
+              {d.attention.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingNeedsAttention')} message="No expired document, no access left open." /> : <ul className="mdm-list" data-testid="hro-attention">{d.attention.map((x) => <li key={x.text} className={KIND[x.kind]}><Link to={x.link}>{x.text}</Link></li>)}</ul>}
+            </section>
+            <section aria-labelledby="hro-mine"><h2 id="hro-mine">{tt('hrOverview.myPendingActions')}</h2>
+              {w.isError ? <p className="muted">{tt('hrOverview.theWorklistIsFor')}</p> : (d.mine.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingWaitsForYou')} message="New employees and changes you must approve appear here." /> : <ul className="mdm-list" data-testid="hro-mine">{d.mine.map((r) => <li key={`${r.kind}${r.id}`}><button type="button" className="link-button" onClick={() => navigateTo(`/hr/employees/employee?id=${r.employeeId}`)}>{r.code} {r.name}: {r.what}</button></li>)}</ul>)}
             </section>
           </div>
           <p className="small"><Link to="/hr/employees">{tt('hrOverview.employeeDirectory')}</Link>{w.data ? ` · ${tt('hrOverview.inWorklist', { n: Object.values(w.data.counts).reduce((a, b) => a + b, 0) })}` : ''}</p>

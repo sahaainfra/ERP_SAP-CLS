@@ -212,3 +212,32 @@ Module stylesheets still using other widths, relative to `src/client/modules/`
 - Full `ERP_TEST_TIME_FACTOR=3 npm test` ran 2,384 cases in 88m 42s. It passed 2,360, skipped 17 and reported seven failures. Six match the Prompt 10 run above, covering two BI assertions, the vendor invoice export, leave cancellation, the deployment rehearsal and catalogue coverage.
 - The seventh failure counted four literal lengths in the list media queries before the final change. The equivalent range queries now pass the unchanged design check. All 21 focused cases including the literal, breakpoint, text size and performance suites passed on the final code. The full suite was not repeated after that fix.
 - One of three simulated 4G visits to the employee directory missed the 2.5 second target. The production median was 1.082 seconds. Check the slow visit on a physical phone when available.
+
+## Prompt 12 · Dashboards
+
+Started from `590385764` on `ui-light-12`. The changes are confined to client UI, English, Hindi and Telugu labels, and tests. No server, schema, permissions, menu entries, flags or package changes.
+
+- Management Home now shows six personal counts, the existing filters and role-specific cards. It reserves space during loading. Users can still arrange their personal layout.
+- Field Home uses the working site and permitted navigation entries. Photo sends the user to the photo step after the required site, day and report selection. The shortcut remains separate from starting a normal daily report.
+- Dashboard filters use the existing scope and date fields. Phone filters open in a sheet. Compare is available on widgets that return previous-period trends. Local sorting keeps the original query data and links. Widget failures can be retried independently.
+- The 23 affected routes are ticked in the generated, Git-ignored `reports/ui-coverage.md`. A copy accompanies the screenshots.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck and focused checks | Passed. All 17 tests for dashboard layout, translation keys, design literals and breakpoints passed on the final code. |
+| Final Home and Field check | 7 passed, 2 skipped by viewport. All six Home and Field screenshots were regenerated after the loading fix. |
+| Production build and bundle budget | Passed. First download 225.0 KB gzip, largest script 171.7 KB gzip. |
+| Dashboard, widget, field and related browser tests | Desktop, tablet and mobile ran 162 cases. After targeted reruns, 132 passed, 24 were skipped by the specs and 6 inventory checks failed as described below. |
+| Additional Home, Site, Finance, Workforce and overview tests | 35 passed, one duplicate viewport case skipped. The three additional multi-width Site scenarios passed. |
+| Speed | 11 passed, one skipped. Across three cold visits, median time to the first usable Home control was 702 ms at 1280 px and 581 ms at 360 px. Worst Home layout shift was below 0.006. |
+| Screenshots | Tag 12 captured 34 routes at 1280, 820 and 360 px. All 102 captures passed and matched the target widths. |
+| Full Node suite | `ERP_TEST_TIME_FACTOR=3 npm test` ran 2,386 cases in 83m 47s. 2,364 passed, 17 skipped and 5 failed. One of those five was a field translation check fixed during the run. The updated translation and dashboard checks passed separately. |
+
+### Carry over
+
+- The two reference PNGs were unavailable. The written light-theme specification guided the layout. Pixel matching against those images remains unverified.
+- Some roles receive no inline project progress, stock or messaging data on Home. The cards use available widgets and permitted report links. The billing chart needs a nonzero visible monetary measure. Field Home retains the existing company-wide task scope.
+- Four failures from earlier runs remain. Two Node BI checks and two inventory scenarios at each viewport flag the four example KPIs in `src/client/modules/ui/StyleGuidePage.jsx`. The other Node failures are the elapsed leave date in `tests/leave.test.js` and the requirement-reference threshold in `tests/tst-catalogue.test.js`.
+- The scoped visual comparison stopped at the 360 px BI Control Tower access-denied screen in all three themes. The saved screenshots use a different shell, navigation and development role. No baselines were overwritten. The screenshot archive includes expected, actual and difference images.

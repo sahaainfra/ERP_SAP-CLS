@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 // Parts 23.14–23.15 (briefs P676–P680): the period close, financial statements, finance dashboard, year-end and inter-company pages.
 import { test, expect } from '@playwright/test';
 import { api, iso, noOverflow, open } from './hse-helpers.js';
@@ -165,7 +166,7 @@ test('P678 dashboard: the decision figures first with their date; the tiles, the
   const { page, context } = await as(browser, info, w, 'CFO', '/finance/dashboard');
   await expect(page.getByTestId('db-asof')).toContainText(w.last); await expect(page.getByTestId('db-asof')).toContainText('2026-27');
   // the decision figures come before the month and the working capital
-  const first = await page.getByTestId('db-decision').boundingBox(); const month = await page.getByTestId('db-period').boundingBox();
+  const first = await page.getByTestId('db-decision').boundingBox(); const month = await page.getByTestId(page.viewportSize().width < 600 ? 'dashboard-filters-button' : 'db-period').boundingBox();
   expect(first.y).toBeLessThan(month.y);
   // the tile's exact value (its tooltip) is the value of the exact table
   const revenue = page.getByTestId('db-revenue');
@@ -176,7 +177,7 @@ test('P678 dashboard: the decision figures first with their date; the tiles, the
   await page.getByTestId('chart-show-table').first().click();
   await expect(page.getByTestId('chart-table-view').first()).toContainText(w.last);
   // another month: kept in the address; the date, the tile, the exact table and the chart's table follow it
-  await page.getByTestId('db-period').fill(w.before);
+  await withDashboardFilters(page, () => page.getByTestId('db-period').fill(w.before));
   await expect(page).toHaveURL(new RegExp(`period=${w.before}`));
   await expect(page.getByTestId('db-asof')).toContainText(w.before);
   await expect(revenue).toHaveAttribute('title', '₹ 50,00,000.00');

@@ -1,5 +1,14 @@
 // తెలుగు పాఠం of the area "field" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "board.daily": "రోజువారీ ప్రగతి నివేదిక",
+  "board.punch": "హాజరు",
+  "board.material": "సామగ్రి అభ్యర్థన",
+  "board.check": "భద్రతా తనిఖీ",
+  "board.photo": "ఫోటో",
+  "board.scan": "స్కాన్",
+  "board.more": "మరిన్ని చర్యలు",
+  "board.site": "సైట్‌ను ఎంచుకోండి",
+  "board.photoHint": "ఫోటోలు జోడించడానికి సైట్‌ను ఎంచుకుని నివేదికను ప్రారంభించండి.",
   'scan.scope': 'కంపెనీ {company}',
   'scan.interrupted': '{code} కోసం శోధన పూర్తి కాలేదు',
   'scan.offline': 'ఈ కోడ్ కోసం చూడటానికి మళ్లీ కనెక్ట్ అవ్వండి.',

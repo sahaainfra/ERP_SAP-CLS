@@ -1,3 +1,4 @@
+import { DashboardFilters, RangePresets } from '../../platform/dashboard/DashboardTools.jsx';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import Chart from '../../platform/charts/Chart.jsx';
@@ -26,6 +27,7 @@ export function ProdFilters({ t, f, set, projects, sites, error, testId = 'pd' }
       <div className="form-grid">
         <Field label={t('cnd.prg.project')} name="projectId"><select id={`${testId}-project`} value={f.projectId} onChange={(e) => set({ projectId: e.target.value, siteId: '' })} data-testid={`${testId}-project`}><option value="">{t('cnd.prd.allProjects')}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}</select></Field>
         <Field label={t('f.site')} name="siteId"><select id={`${testId}-site`} value={f.siteId} onChange={(e) => set({ siteId: e.target.value })} data-testid={`${testId}-site`}><option value="">{t('dpr.allSites')}</option>{sites.filter((s) => !f.projectId || String(s.projectId) === String(f.projectId)).map((s) => <option key={s.id} value={s.id}>{s.code} {s.name}</option>)}</select></Field>
+        {testId === 'pd' && <RangePresets from={f.from} to={f.to} max={today()} onChange={set} />}
         <Field label={t('h.from')} name="from" error={error}><input id={`${testId}-from`} type="date" value={f.from} max={today()} onChange={(e) => set({ from: e.target.value })} data-testid={`${testId}-from`} /></Field>
         <Field label={t('h.to')} name="to" error={error}><input id={`${testId}-to`} type="date" value={f.to} max={today()} onChange={(e) => set({ to: e.target.value })} data-testid={`${testId}-to`} /></Field>
       </div>
@@ -69,9 +71,11 @@ export default function ProductivityDashboardPage() {
   if (q.error?.status === 403) return <NoPermission what={t('cnd.prd.title')} permission="site.productivity.view" />;
   const d = q.data; const rep = `/site/productivity-report?${qsOf(f)}`;
   return (
-    <section className="hr-cls bd-pages" aria-labelledby="pd-h" data-testid="site-productivity">
+    <section className="hr-cls bd-pages db-detail" aria-labelledby="pd-h" data-testid="site-productivity">
       <PageHeader id="pd-h" title={t('cnd.prd.title')} />
-      <ProdFilters t={t} f={f} set={set} projects={d?.projects ?? []} sites={d?.sites ?? []} error={bad} />
+      <DashboardFilters>
+        <ProdFilters t={t} f={f} set={set} projects={d?.projects ?? []} sites={d?.sites ?? []} error={bad} />
+      </DashboardFilters>
       {q.isPending && !bad && <Skeleton label={t('cnd.prd.title')} rows={6} />}
       {q.isError && q.error?.status !== 403 && <ErrorState error={q.error} onRetry={q.refetch} />}
       {d && !bad && (

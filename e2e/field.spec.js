@@ -64,7 +64,7 @@ test('FR-07 BR-01 a site person lands on the field home: quick actions for the r
   await expect(page.getByTestId('field-band').getByRole('heading', { level: 1 })).toContainText(/Good (morning|afternoon|evening), e2e-se/);
   await expect(page.getByTestId('field-tile-scan')).toBeVisible();
   await expect(page.getByTestId('field-tile-drafts')).toBeVisible();
-  await expect(page.getByTestId('field-tile-material-request')).toHaveCount(0); // a site engineer does not raise these here
+  await expect(page.getByTestId('field-tile-material-request')).toHaveCount(0); // the obsolete sample request stays off the field menu
   await expect(page.getByTestId('location-notice')).toContainText('read once');
   await expect(page.getByTestId('field-online')).toHaveAttribute('data-online', 'true');
   await expect(page.getByTestId('sync-count')).toContainText('Nothing is waiting to be sent');
@@ -84,6 +84,8 @@ test('FR-07 BR-01 a site person lands on the field home: quick actions for the r
   await pm.goto('/field');
   await expect(pm.getByTestId('field-tile-phone-approvals')).toContainText('Approvals');
   await expect(pm.getByTestId('field-tile-material-request')).toHaveCount(0);
+  await expect(pm.getByTestId('field-tile-mr-new')).toHaveCount(0);
+  await expect(pm.getByTestId('field-tile-photo')).toHaveCount(0);
   if (info.project.name === 'mobile') await noOverflow(page);
   expect(errors).toEqual([]);
 });

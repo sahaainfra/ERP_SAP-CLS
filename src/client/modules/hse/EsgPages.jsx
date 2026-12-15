@@ -1,3 +1,4 @@
+import { DashboardFilters, RangePresets } from '../../platform/dashboard/DashboardTools.jsx';
 import { useRetryablePost } from './useRetryablePost.js';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -45,12 +46,21 @@ export function EsgDashboardPage() {
     return path + qs({ 'filter[date][between]': from + '-01,' + last, 'filter[project]': project?.code, 'filter[metric]': metric });
   };
   return (
-    <section aria-labelledby="esg-h" data-testid="hse-esg-dashboard"><PageHeader id="esg-h" title={t('esg.dashboard')} subtitle={<>{t('esg.intro')} {canRecord && <><Link to={registerAvailable ? register('/hse/esg-entry') : '/hse/esg-entry'}>{t('esg.entry')}</Link> · </>} <Link to={ready ? carbonPath : '/hse/carbon'}>{t('esg.carbon')}</Link> · <Link to={registerAvailable ? register('/hse/waste') : '/hse/waste'}>{t('esg.waste')}</Link></>} /><Period from={from} to={to} setFrom={value => changePeriod('from', setFrom, value)} setTo={value => changePeriod('to', setTo, value)} />
-      <Field label={t('project')} name="projectId"><select value={projectId} onChange={e => changePeriod('projectId', setProjectId, e.target.value)} data-testid="hse-esg-project"><option value="">{t('cmp.all')}</option>{d?.projects.map(p => <option key={p.id} value={p.id}>{p.code}</option>)}{projectId && !project && <option value={projectId}>{projectId}</option>}</select></Field>
+    <section aria-labelledby="esg-h" className="db-detail" data-testid="hse-esg-dashboard"><PageHeader id="esg-h" title={t('esg.dashboard')} subtitle={<>{t('esg.intro')} {canRecord && <><Link to={registerAvailable ? register('/hse/esg-entry') : '/hse/esg-entry'}>{t('esg.entry')}</Link> · </>} <Link to={ready ? carbonPath : '/hse/carbon'}>{t('esg.carbon')}</Link> · <Link to={registerAvailable ? register('/hse/waste') : '/hse/waste'}>{t('esg.waste')}</Link></>} />
       {!valid ? <p role="alert">{t('cmp.dateOrder')}</p> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : !ready ? <Skeleton label={t('esg.dashboard')} rows={4} /> : <>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+      <div className="tiles kpi-row">
         <Tile id="hse-esg-t-elec" to={canRecord && registerAvailable ? register('/hse/esg-entry', 'ELECTRICITY') : undefined} label={t('esg.electricity')} value={num(d.electricityKwh)} unit="kWh" /><Tile id="hse-esg-t-diesel" to={canRecord && registerAvailable ? register('/hse/esg-entry', 'FUEL_DIESEL') : undefined} label={t('esg.diesel')} value={num(d.dieselLitres)} unit="L" /><Tile id="hse-esg-t-water" to={canRecord && registerAvailable ? register('/hse/esg-entry', 'WATER') : undefined} label={t('esg.water')} value={num(d.waterKl)} unit="kL" />
         <Tile id="hse-esg-t-co2" to={carbonPath} label={t('esg.emissions')} value={num(d.emissions.totalTonnes)} unit="tCO2e" /><Tile id="hse-esg-t-waste" to={registerAvailable ? register('/hse/waste') : undefined} label={t('esg.wasteDiverted')} value={d.waste.divertedPct == null ? '—' : `${d.waste.divertedPct}%`} unit="" /></div>
+      </>}
+      <DashboardFilters>
+        <RangePresets precision="month" from={from} to={to} onChange={range => {
+          changePeriod('from', setFrom, range.from);
+          changePeriod('to', setTo, range.to);
+        }} />
+        <Period from={from} to={to} setFrom={value => changePeriod('from', setFrom, value)} setTo={value => changePeriod('to', setTo, value)} />
+      <Field label={t('project')} name="projectId"><select value={projectId} onChange={e => changePeriod('projectId', setProjectId, e.target.value)} data-testid="hse-esg-project"><option value="">{t('cmp.all')}</option>{d?.projects.map(p => <option key={p.id} value={p.id}>{p.code}</option>)}{projectId && !project && <option value={projectId}>{projectId}</option>}</select></Field>
+      </DashboardFilters>
+      {ready && <>
       {d.emissions.missingFactors.length > 0 && <p className="field-error" role="alert" data-testid="hse-esg-missing">{t('esg.missingFactors', { m: d.emissions.missingFactors.join(', ') })} <Link to="/hse/emission-factors">{t('esg.factors')}</Link></p>}
       <h2>{t('esg.monitoring')}</h2><div className="table-scroll" role="region" aria-label={t('esg.monitoring')} tabIndex={0}><table className="data-table" data-testid="hse-esg-monitoring"><thead><tr><th>{t('esg.metric')}</th><th>{t('esg.limit')}</th><th>{t('esg.readings')}</th><th>{t('esg.breaches')}</th></tr></thead><tbody>{d.monitoring.map((m) => <tr key={m.metric}><td>{canRecord && registerAvailable ? <Link to={register('/hse/esg-entry', m.metric)}>{m.label}</Link> : m.label}</td><td>{m.limit} {m.uom}</td><td>{m.readings}</td><td>{m.breaches > 0 ? <StatusBadge status="REJECTED" label={String(m.breaches)} /> : 0}</td></tr>)}</tbody></table></div>
       <h2>{t('esg.consents')}</h2><p data-testid="hse-esg-consents">{t('esg.consentLine', { n: d.consents.items.length, exp: d.consents.expiring, gone: d.consents.expired })} <Link to="/hse/consents">{t('esg.consents')}</Link></p>

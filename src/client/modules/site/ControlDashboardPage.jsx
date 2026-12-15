@@ -1,3 +1,4 @@
+import { DashboardFilters, MonthPresets } from '../../platform/dashboard/DashboardTools.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -61,16 +62,19 @@ export default function ControlDashboardPage() {
   const tl = d?.tiles; const groupName = t(`cnd.ctl.g.${GROUPS[by]}`);
   const shown = MEASURES.filter(([k]) => ['budget', 'committed', 'actual', 'earned'].includes(k));
   return (
-    <section className="hr-cls bd-pages" aria-labelledby="ctl-h" data-testid="site-control">
+    <section className="hr-cls bd-pages db-detail" aria-labelledby="ctl-h" data-testid="site-control">
       <PageHeader id="ctl-h" title={t('cnd.ctl.title')} subtitle={t('cnd.ctl.intro')} />
-      <form className="mdm-panel no-print st-params" onSubmit={(e) => e.preventDefault()} aria-label={t('cnd.prd.params')} noValidate>
+      <DashboardFilters>
+        <form className="mdm-panel no-print st-params" onSubmit={(e) => e.preventDefault()} aria-label={t('cnd.prd.params')} noValidate>
         <Summary t={t} error={bad} fieldOf={{ period: ['ctl-period', t('cnd.ctl.period')] }} fallback="ctl-period" testid="ctl-period-error" />
         <div className="form-grid">
           <Field label={t('cnd.prg.project')} name="projectId"><select id="ctl-project" value={projectId} onChange={(e) => { setF({ projectId: e.target.value }); setDrillState(null); }} data-testid="ctl-project">{(pq.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} · {p.name}</option>)}</select></Field>
+          <MonthPresets month={f.period} onChange={period => { setF({ period }); setDrillState(null); }} />
           <Field label={t('cnd.ctl.period')} name="period" error={bad} hint={t('ctl.periodHint')}><input id="ctl-period" type="month" value={f.period} onChange={(e) => { setF({ period: e.target.value }); setDrillState(null); }} data-testid="ctl-period" /></Field>
           <Field label={t('cnd.ctl.groupBy')} name="by"><select id="ctl-by" value={by} onChange={(e) => { setF({ by: e.target.value }); setDrillState(null); }} data-testid="ctl-by">{Object.entries(GROUPS).map(([k, g]) => <option key={k} value={k}>{t(`cnd.ctl.g.${g}`)}</option>)}</select></Field>
         </div>
       </form>
+      </DashboardFilters>
       {pq.isSuccess && pq.data.length === 0 && <section className="mdm-panel" aria-labelledby="ctl-none-h" data-testid="ctl-no-project"><h2 id="ctl-none-h">{t('cnd.ctl.noProject')}</h2><p className="muted">{t('cnd.ctl.noProjectBody')}</p></section>}
       {q.isPending && projectId && !bad && <Skeleton label={t('cnd.ctl.title')} rows={6} />}{q.isError && q.error?.status !== 403 && <ErrorState error={q.error} onRetry={q.refetch} />}
       {d && !bad && (

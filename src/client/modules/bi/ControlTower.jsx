@@ -1,3 +1,4 @@
+import { DashboardFilters } from '../../platform/dashboard/DashboardTools.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -383,7 +384,7 @@ export function ControlTower({ session, initialTab = 'overview' }) {
       <button type="button" className="btn" disabled={exp.busy} aria-busy={exp.busy || undefined} onClick={download} data-testid="ct-export">{exp.busy ? t('exporting') : t('export')}</button>
     </>}
   </>;
-  return <section aria-labelledby="ct-h" className="fin-page fin-masters bi-ct" data-testid="bi-control-tower" data-tab={tab}>
+  return <section aria-labelledby="ct-h" className="fin-page fin-masters bi-ct db-detail" data-testid="bi-control-tower" data-tab={tab}>
     <PageHeader id="ct-h" title={t(initialTab === 'alerts' ? 'tab.alerts' : 'title')} subtitle={`${t('asOf', { date: date(d.asOf), time: dateTime(d.evaluatedAt) })} · ${d.lastCapturedAt ? t('lastCapture', { time: dateTime(d.lastCapturedAt) }) : t('noCapture')}`} actions={actions} />
     {tab !== 'alerts' && tab !== 'settings' && <p className="muted" data-testid="ct-scope">{t('scope', { n: d.matrix.total, filters: applied.length ? applied.join(' · ') : t('scopeAll') })}{d.can.export ? ` ${t('exportScope', { n: d.matrix.total })}` : ''}</p>}
     {queued && <p role="status" data-testid="ct-queued">{t('runQueued')}</p>}
@@ -393,7 +394,7 @@ export function ControlTower({ session, initialTab = 'overview' }) {
       {TABS.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`btn${tab === k ? ' btn-primary' : ''}`} data-tab={k}
         onClick={() => go({ tab: k, page: '', ...(k !== 'matrix' ? { projectId: '' } : {}) })}>{t(`tab.${k}`)}{k === 'alerts' && d.alerts.open ? ` (${d.alerts.open})` : ''}</button>)}
     </div>
-    {tab !== 'settings' && tab !== 'alerts' && <Filters data={d} search={search} />}
+    {tab !== 'settings' && tab !== 'alerts' && <DashboardFilters><Filters data={d} search={search} /></DashboardFilters>}
     {tab === 'overview' && <Overview data={d} filters={filters} />}
     {tab === 'matrix' && <Matrix data={d} search={search} />}
     {tab === 'alerts' && <Alerts search={search} />}

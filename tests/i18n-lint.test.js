@@ -22,6 +22,7 @@ test('BR-01 the rule refuses text in JSX, in the attributes people read and in a
 });
 
 const FILES = {
+  'src/client/platform/dashboard/clock.js': ['field'],
   'src/client/platform/shell/AppShell.jsx': ['shell'], 'src/client/platform/shell/RoutePage.jsx': ['shell'], 'src/client/platform/shell/ShellParts.jsx': ['shell', 'common'], 'src/client/platform/shell/CommandPalette.jsx': ['palette', 'shell', 'common'],
   'src/client/platform/feedback/states.jsx': ['common'], 'src/client/modules/ui/FieldHomePage.jsx': ['field'], 'src/client/modules/ui/ScannerPage.jsx': ['field'], 'src/client/modules/ui/FormatPanel.jsx': ['format'],
   'src/client/modules/hr/PunchPage.jsx': ['field', 'hr'],

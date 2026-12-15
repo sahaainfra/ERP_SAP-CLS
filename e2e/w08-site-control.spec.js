@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { everySize, open, watch } from './cls-page-helpers.js';
 import { siteControlSeed } from './w06-pages-seed.js';
@@ -117,12 +118,12 @@ test.describe('progress periods, productivity, project control and material requ
     await expect(page.getByTestId('pd-range-error')).toContainText(/must not be before the start/);
     await expect(page.locator('#pd-to')).toHaveAttribute('aria-invalid', 'true');
     expect(asks).toEqual([]);
-    await page.getByTestId('pd-from').fill(shift(g.today, -29));
-    await page.getByTestId('pd-to').fill(g.today);
+    await withDashboardFilters(page, () => page.getByTestId('pd-from').fill(shift(g.today, -29)));
+    await withDashboardFilters(page, () => page.getByTestId('pd-to').fill(g.today));
     await expect(page.getByTestId('pd-range-error')).toHaveCount(0);
     await expect(page.getByTestId('pd-tiles')).toBeVisible();
     await page.route('**/site/productivity/dashboard?*', (r) => r.abort());
-    await page.getByTestId('pd-site').selectOption({ index: 1 });
+    await withDashboardFilters(page, () => page.getByTestId('pd-site').selectOption({ index: 1 }));
     await expect(page.getByTestId('error-state')).toBeVisible();
     await page.unroute('**/site/productivity/dashboard?*');
     await page.getByTestId('error-state').getByRole('button').first().click();
@@ -231,7 +232,7 @@ test.describe('progress periods, productivity, project control and material requ
     await expect(page.getByTestId('ctl-budget')).toContainText('10,00,000');
     await page.reload();
     await expect(page.getByTestId('ctl-by')).toHaveValue('byResource');
-    await page.getByTestId('ctl-by').selectOption('byWbs');
+    await withDashboardFilters(page, () => page.getByTestId('ctl-by').selectOption('byWbs'));
     await expect(page.getByTestId('ctl-row').first().locator('th[scope=row]')).not.toBeEmpty();
     const cell = page.getByTestId('ctl-row').filter({ hasText: 'Substructure' }).getByTestId('ctl-cell-actual');
     await cell.click();

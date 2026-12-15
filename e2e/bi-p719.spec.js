@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 // Part 27 (briefs P719–P721): my role dashboard, the dashboard inventory and the leakage & controls tower.
 import { test, expect } from '@playwright/test';
 import { H, noOverflow, open } from './hse-helpers.js';
@@ -56,15 +57,18 @@ test('P720 dashboard inventory: tiles, chart, table and export follow the filter
   // decision figures first: the tiles come before the chart on every size
   expect(await page.evaluate(() => { const a = document.querySelector('[data-testid="inv-tiles"]'); const b = document.querySelector('[data-testid="inv-chart"]'); return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); })).toBe(true);
   // a filter: in the address, in the scope, and the tiles, the table and the export follow it
-  await page.getByTestId('inv-f-status').selectOption('REVIEW');
+  await withDashboardFilters(page, () => page.getByTestId('inv-f-status').selectOption('REVIEW'));
   await expect(page.getByTestId('inv-scope')).toContainText(`${n(review.totals.widgets)} of ${n(T.widgets)} widgets shown · status To review`); expect(new URL(page.url()).searchParams.get('status')).toBe('REVIEW');
   await expect(page.getByTestId('inv-widget-row')).toHaveCount(review.widgets.length); await expect(page.getByTestId('inv-total')).toContainText(n(review.totals.widgets));
   await expect(page.locator('[data-testid="inv-widget-row"]:not([data-status="REVIEW"])')).toHaveCount(0);
+  const more = page.locator('[data-page-header] .ph-more-btn');
+  if (page.viewportSize().width < 600) await more.click();
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('inv-export').click()]);
+  if (page.viewportSize().width < 600 && await more.getAttribute('aria-expanded') === 'true') await more.click();
   expect(file.suggestedFilename()).toBe('dashboard-inventory.xlsx'); await expect(page.getByTestId('inv-exported')).toContainText(`The export of ${n(review.widgets.length)} widget(s) was downloaded (XLSX)`);
   // the module list still offers every module while one status is chosen
   expect(await page.getByTestId('inv-f-module').locator('option').count()).toBe(all.byModule.length + 1);
-  await page.getByTestId('inv-clear').click(); await expect(page.getByTestId('inv-widget-row')).toHaveCount(T.widgets);
+  await withDashboardFilters(page, () => page.getByTestId('inv-clear').click()); await expect(page.getByTestId('inv-widget-row')).toHaveCount(T.widgets);
   // nothing matches: said, with the way back
   await page.goto('/bi/dashboard-inventory?module=zz');
   await expect(page.getByTestId('inv-empty')).toContainText('No widget matches these filters'); await page.getByTestId('inv-empty').getByTestId('inv-clear').click();
@@ -74,7 +78,7 @@ test('P720 dashboard inventory: tiles, chart, table and export follow the filter
   await expect(page.getByTestId('inv-role-row')).toHaveCount(all.roles.length); await expect(page.getByTestId('inv-role-table').locator('tfoot')).toContainText(`${all.roles.length} roles · ${T.rolesCovered} covered`);
   await expect(page.locator('[data-testid="inv-role-row"][data-covered="1"]')).toHaveCount(T.rolesCovered);
   await page.getByTestId('inv-rescan').click(); await expect(page.getByTestId('inv-scanned')).toContainText(/The scan read [\d,]+ files and found 0 hard-coded figure/);
-  await tall(page.getByTestId('inv-rescan')); await tall(page.getByTestId('inv-f-status'));
+  await tall(page.getByTestId('inv-rescan')); await withDashboardFilters(page, () => tall(page.getByTestId('inv-f-status')));
   await noOverflow(page);
   await expect((await menu(page)).locator('a[href="/bi/dashboard-inventory"]')).toHaveCount(1); await context.close();
   // the auditor reads it; the CFO, the project manager and the client hold no bi.dashboard_inventory.view

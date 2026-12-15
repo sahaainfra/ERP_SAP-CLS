@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 // Part 27 (briefs P716–P718): the enterprise control tower, the executive alerts and the scenario builder.
 import { test, expect } from '@playwright/test';
 import { H, noOverflow, open } from './hse-helpers.js';
@@ -32,17 +33,20 @@ test('P716 control tower: scope, tiles and health reconcile with the matrix and 
   await expect(page.getByTestId('ct-tile-eac-value')).toContainText('69.50 Cr');
   if (info.project.name === 'mobile') await expect(page.getByTestId('ct-tiles').locator('.kpi-tile').first()).toHaveAttribute('data-testid', 'ct-tile-eac');
   // a filter: in the address, said in the scope, and the count follows
-  await page.getByTestId('ct-sector').selectOption('BUILDINGS');
+  await withDashboardFilters(page, () => page.getByTestId('ct-sector').selectOption('BUILDINGS'));
   await expect(page.getByTestId('ct-scope')).toContainText('2 project(s) in your scope · Sector: BUILDINGS'); expect(new URL(page.url()).searchParams.get('sector')).toBe('BUILDINGS');
   await expect(page.getByTestId('ct-project-count')).toContainText('2');
   // the matrix: NEW reads "no certified data" with dashes, not zeros
   await page.getByRole('tab', { name: 'Health matrix' }).click();
   const depot = page.locator(`[data-testid="ct-matrix-row"][data-code="${w.T}NEW"]`);
   await expect(depot).toHaveAttribute('data-overall', 'NONE'); await expect(depot.locator('td').nth(7)).toHaveText('—');
-  await page.getByTestId('ct-clear').first().click(); await expect(page.getByTestId('ct-matrix-row')).toHaveCount(3);
+  await withDashboardFilters(page, () => page.getByTestId('ct-clear').first().click()); await expect(page.getByTestId('ct-matrix-row')).toHaveCount(3);
   // the export: its scope is said, it runs and says what it downloaded
   await expect(page.getByTestId('ct-scope')).toContainText('The export holds the 3 project(s) of these filters');
+  const more = page.locator('[data-page-header] .ph-more-btn');
+  if (page.viewportSize().width < 600) await more.click();
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('ct-export').click()]);
+  if (page.viewportSize().width < 600 && await more.getAttribute('aria-expanded') === 'true') await more.click();
   expect(file.suggestedFilename()).toMatch(/^control-tower(-\d{4}-\d{2}-\d{2})?\.xlsx$/); await expect(page.getByTestId('ct-exported')).toContainText('The export of 3 project(s) was downloaded (XLSX)');
   // a project outside the tower says so and closes back to the matrix
   await page.goto('/bi/control-tower?tab=matrix&projectId=999999');

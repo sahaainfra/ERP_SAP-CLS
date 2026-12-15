@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigation, useLaunchpad, useFieldToday, useFlagOn } from '../../platform/shell/api.js';
+import { useGreeting, useDashboardClock } from '../../platform/dashboard/clock.js';
+import IconBox from '../../platform/design/IconBox.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { OPEN_CONTEXT_EVENT, readContext } from '../../platform/shell/ContextSwitcher.jsx';
+import { ReportLinks } from '../../platform/dashboard/ReportLinks.jsx';
+import '../../platform/dashboard/dashboard.css';
+import { useContextOptions, useNavigation, useLaunchpad, useFieldToday, useFlagOn } from '../../platform/shell/api.js';
 import { flatPages } from '../../platform/shell/nav.js';
 import { useFormat, useLang, useT, labelIn } from '../../platform/i18n/index.js';
 import { useOnline } from '../../platform/device/layout.js';
@@ -23,34 +29,8 @@ const go = (to) => (e) => {
   window.dispatchEvent(new PopStateEvent('popstate'));
 };
 
-// Keep an open report current across Indian midnight and the greeting boundaries.
-function useFieldClock() {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    let timer;
-    function sync() {
-      const time = Date.now();
-      setNow(time);
-      clearTimeout(timer);
-      timer = setTimeout(sync, 3_600_000 - ((time + 1_800_000) % 3_600_000));
-    }
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', sync);
-    };
-  }, []);
-  return now;
-}
-
 // the icon of each of today's task cards (part 166.3)
 const TASK_ICON = { approvals: 'erp.action.inbox', dpr: 'erp.group.projects', dprDraft: 'erp.action.edit', inspections: 'erp.kpi.quality', ncrs: 'erp.kpi.risk', observations: 'erp.kpi.safety', permits: 'erp.kpi.safety', gate: 'erp.group.supply' };
-/** The greeting of the hour in India: morning to noon, afternoon to five, then evening. */
-const greeting = (t, name, now = new Date()) => {
-  const h = (now.getUTCHours() + 5 + Math.floor((now.getUTCMinutes() + 30) / 60)) % 24;
-  return h < 12 ? t('greet.morning', { name }) : h < 17 ? t('greet.afternoon', { name }) : t('greet.evening', { name });
-};
 /** The label of each of today's task cards, written out so that the catalogue check sees every key. */
 const taskLabel = (t, code) => ({
   approvals: t('today.approvals'), dpr: t('today.dpr'), dprDraft: t('today.dprDraft'), attendance: t('today.attendance'), inspections: t('today.inspections'),
@@ -74,7 +54,16 @@ export default function FieldHomePage({ session }) {
   const t = useT('field');
   const f = useFormat();
   const syncEnabled = useFlagOn('ff.eng.p0415');
-  const now = useFieldClock();
+  const now = useDashboardClock();
+  // Subscribe to the shell's existing context without fetching a separate copy.
+  const options = useContextOptions(false);
+  const [context, setContext] = useState(readContext);
+  useEffect(() => {
+    const update = () => setContext(readContext());
+    window.addEventListener('erp:context', update);
+    return () => window.removeEventListener('erp:context', update);
+  }, []);
+  const site = options.data?.sites.find(s => s.id === Number(context.siteId));
   const day = todayIst(now);
   const today = useFieldToday(v3, { company: session?.companyId, user: session?.user, roles: session?.roles, day });
   const report = today.isSuccess ? today.data : null;
@@ -84,15 +73,37 @@ export default function FieldHomePage({ session }) {
   // part 166.4 (CLS): the tiles and the location notice are drawn once today's cards have arrived (or failed), so the cards do not push them down
   const holdTiles = useFlagOn('ff.perf.p16604') && v3 && today.isPending && today.fetchStatus === 'fetching'; // never while offline (a paused query)
   const pull = usePullToRefresh(async () => { await Promise.all([nav.refetch(), v3 ? today.refetch() : lp.refetch()]); });
-  const tiles = flatPages(nav.data).filter((p) => p.field).sort((a, b) => a.field.order - b.field.order);
+  const pages = flatPages(nav.data);
+  const inScope = p => (p.requiresContext !== 'site' || context.siteId) && (p.requiresContext !== 'project' || context.projectId);
+  const tiles = pages.filter(p => p.field && (!v3 || inScope(p))).sort((a, b) => a.field.order - b.field.order);
+  // Only offer destinations present in this person's filtered navigation.
+  const shortcuts = [
+    ['/site/dpr-entry', 'dpr', t('board.daily'), 'erp.group.projects', 'blue'],
+    ['/att/punch', 'punch', t('board.punch'), 'erp.kpi.people', 'green'],
+    ['/proc/material-requests/new', 'material-request', t('board.material'), 'erp.group.supply', 'amber'],
+    ['/hse/observation', 'observation', t('board.check'), 'erp.kpi.safety', 'purple'],
+    ['/site/dpr-entry', 'photo', t('board.photo'), 'erp.action.camera', 'pink'],
+    ['/field/scan', 'scan', t('board.scan'), 'erp.action.scan', 'teal'],
+  ].flatMap(([path, code, label, icon, tint]) => {
+    const page = pages.find(p => p.route.split('?')[0] === path);
+    if (!page || !inScope(page)) return [];
+    const isPhoto = code === 'photo';
+    const route = isPhoto ? path + '?step=photos' + (site ? '&siteId=' + site.id : '') : page.route;
+    return [{ route, code: isPhoto ? code : page.field?.code ?? code, label, icon, tint, page }];
+  });
+  const extra = v3 ? tiles.filter(tile => !shortcuts.some(action => action.page === tile)) : tiles;
   const text = (tile) => labelIn(tile.field, language);
   const pending = lp.data?.pending;
   const name = session?.displayName ?? session?.name ?? session?.user ?? '';
+  const greeting = useGreeting(name, new Date(now));
 
   return (
     <section aria-labelledby="page-title" className={`field-home${v3 ? ' field-home-v3' : ''}`}>
       {v3 ? (
-        <PageHeader className="fh-band" testid="field-band" id="page-title" title={greeting(t, name, new Date(now))} meta={<span className="fh-eyebrow" data-testid="field-title">{t('title')}</span>} subtitle={t('greet.date', { date: f.date(day) })}>
+        <PageHeader className="fh-band" testid="field-band" id="page-title" title={greeting} meta={<span className="fh-eyebrow" data-testid="field-title">{t('title')}</span>} subtitle={t('greet.date', { date: f.date(day) })}>
+          <button type="button" className="btn db-site" disabled={!options.data?.projects.length} onClick={() => window.dispatchEvent(new CustomEvent(OPEN_CONTEXT_EVENT))}>
+            <Icon name="erp.action.location" size={16} /><Truncate text={site ? [site.code, site.name].filter(Boolean).join(' · ') : t('board.site')} />
+          </button>
           <ul className="fh-status" aria-label={t('status.aria')}>
             <li data-testid="field-online" data-online={online}><Icon name={online ? 'erp.state.sync' : 'erp.action.offline'} size={18} /> {online ? t('online') : t('offline')}</li>
             <li data-testid="sync-count" data-count={queue.length}><Icon name="erp.action.inbox" size={18} /> {syncEnabled ? <a href="/field/sync" title={t('sync.open')} onClick={go('/field/sync')}>{syncLabel}</a> : syncLabel}</li>
@@ -128,7 +139,7 @@ export default function FieldHomePage({ session }) {
                 <li key={c.code}>
                   <a href={c.route} onClick={go(c.route)} className="fh-card" data-testid={`field-today-${c.code}`} data-count={c.count}>
                     <Icon name={TASK_ICON[c.code] ?? 'erp.action.info'} size={24} />
-                    <span className="fh-card-label">{taskLabel(t, c.code)}</span>
+                    <Truncate className="fh-card-label" lines={2} text={taskLabel(t, c.code)} />
                     <strong className="fh-card-count">{f.number(c.count, { decimals: 0 })}</strong>
                     <Icon name="erp.action.next" size={18} />
                   </a>
@@ -140,12 +151,24 @@ export default function FieldHomePage({ session }) {
       )}
 
       <QueryState query={nav} what={t('tiles.what')} />
-      {nav.data && tiles.length === 0 && <EmptyState title={t('empty.title')} message={t('empty.body')} />}
-      {tiles.length > 0 && !holdTiles && (
+      {nav.data && !tiles.length && !(v3 && shortcuts.length) && <EmptyState title={t('empty.title')} message={t('empty.body')} />}
+      {v3 && shortcuts.length > 0 && !holdTiles && <section className="db-quick" aria-labelledby="db-quick-head">
+        <h2 id="db-quick-head">{t('actions.title')}</h2>
+        <ul>
+          {shortcuts.map(({ route, code, label, icon, tint, page }) => (
+            <li key={code}><a href={route} onClick={go(route)} data-testid={`field-tile-${code}`} data-tone={page.field?.tone ?? tint}>
+              <IconBox name={icon} box={40} size={24} tint={tint} />
+              <Truncate text={label} lines={2} />
+            </a></li>
+          ))}
+        </ul>
+      </section>}
+      {v3 && !holdTiles && <ReportLinks pages={pages} context={context} field />}
+      {extra.length > 0 && !holdTiles && (
         <>
-          {v3 && <h2>{t('actions.title')}</h2>}
+          {v3 && <h2>{t('board.more')}</h2>}
           <ul className="field-tiles" aria-label={t('tiles.aria')}>
-            {tiles.map((tile) => (
+            {extra.map((tile) => (
               <li key={tile.field.code}>
                 <a href={tile.route} onClick={go(tile.route)} data-testid={`field-tile-${tile.field.code}`} data-tone={v3 ? tile.field.tone ?? 'navy' : undefined}><Icon name={tile.icon ?? 'erp.action.info'} size={32} /><strong>{text(tile)}</strong></a>
               </li>

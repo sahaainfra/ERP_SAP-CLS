@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { api, company, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
@@ -15,7 +16,7 @@ test('ESG dashboard totals, scoped registers, permissions and recovery', async (
   await post('waste', { wasteDate: '2025-03-19', category: 'WOOD', qtyKg: 4.567, disposalMethod: 'REUSED' });
   const { page } = await open(browser, info, c, 'HSEE', s.u('he'), '/hse/esg?from=2025-03&to=2025-03');
   const project = page.getByTestId('hse-esg-project');
-  await project.selectOption(String(s.A));
+  await withDashboardFilters(page, () => project.selectOption(String(s.A)));
   const water = page.getByTestId('hse-esg-t-water');
   await expect(water).toContainText('12.345');
   await water.getByRole('link').click();
@@ -57,13 +58,13 @@ test('ESG dashboard totals, scoped registers, permissions and recovery', async (
   await page.getByTestId('hse-esg-pull').click();
   await expect(page.getByTestId('hse-esg-note')).toBeVisible();
   await page.goto('/hse/esg?from=2025-03&to=2025-03');
-  await project.selectOption(String(other.A));
+  await withDashboardFilters(page, () => project.selectOption(String(other.A)));
   await expect(water).toContainText('0 kL');
   await expect(page.getByTestId('hse-esg-t-waste')).toContainText('—');
-  await page.getByTestId('hse-esg-from').fill('2025-04');
+  await withDashboardFilters(page, () => page.getByTestId('hse-esg-from').fill('2025-04'));
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(water).toHaveCount(0);
-  await page.getByTestId('hse-esg-from').fill('2025-03');
+  await withDashboardFilters(page, () => page.getByTestId('hse-esg-from').fill('2025-03'));
   await expect(water).toBeVisible();
   const paths = ['/hse/esg', '/hse/esg-entry', '/hse/waste'];
   const nav = await menu(page);
