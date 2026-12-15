@@ -241,3 +241,59 @@ Started from `590385764` on `ui-light-12`. The changes are confined to client UI
 - Some roles receive no inline project progress, stock or messaging data on Home. The cards use available widgets and permitted report links. The billing chart needs a nonzero visible monetary measure. Field Home retains the existing company-wide task scope.
 - Four failures from earlier runs remain. Two Node BI checks and two inventory scenarios at each viewport flag the four example KPIs in `src/client/modules/ui/StyleGuidePage.jsx`. The other Node failures are the elapsed leave date in `tests/leave.test.js` and the requirement-reference threshold in `tests/tst-catalogue.test.js`.
 - The scoped visual comparison stopped at the 360 px BI Control Tower access-denied screen in all three themes. The saved screenshots use a different shell, navigation and development role. No baselines were overwritten. The screenshot archive includes expected, actual and difference images.
+
+## Prompt 13 · HR and attendance, part 1
+
+Started from `f9b3c4653` on `ui-light-13`. All 45 Prompt 13 routes were opened and ticked in the Git-ignored `reports/ui-coverage.md`. A tick records a route review. The full test suites still have failures.
+
+- Updated the HR pages, module CSS and English, Hindi and Telugu labels. The employee and deployment cards put the person, date and status first. List reports use the available date and status fields and preserve the server's default ordering.
+- Complete local tables use shared sorting and filtering. Register cards and desktop rows use the same filtered records. Calendar days remain actions and totals retain their original meaning. Form actions use the shared action bar. The candidate board scrolls inside its own container.
+- Kept the server, schema, seeds, API calls, permissions, validation, workflows and menu unchanged.
+
+### Tables that need server sort
+
+These responses are paged or capped. Sorting the returned slice would misrepresent the full set. Kept existing order and controls pending server support.
+
+| View | Current limit |
+| --- | --- |
+| Employee 360 changes and onboarding | 30 changes and 500 onboarding rows |
+| Roster planner | 300 employees and 200 recent changes, with the latest 15 changes shown |
+| Policy assignment levels and anomalies | 500 assignments and 200 anomalies |
+| Today's attendance | 200 site summaries and 200 punches per drilldown bucket |
+| Attendance and leave approvals | 200 assigned workflow items |
+| My leave | 50 applications |
+| Regularisation, overtime and manual requests | 25 rows per server page |
+
+The candidate board also has a 1,000-record cap. No new client sorting was added there.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build and bundle budget | Passed. The production build measured 225.1 KB gzip for the first download and 171.7 KB gzip for the largest script. |
+| Focused tests | All 16 passed, including design tokens, language keys and table controls. |
+| Languages and layout | Checked 45 routes and 23 populated variants in English, Hindi and Telugu at 360 and 820 px. No page-level horizontal overflow or JavaScript errors in 408 views. |
+| Interactions | Eight passed. Checked calendar sorting, filtering and phone cards, board containment, five create actions and card field order. At 360 px the board held 2,529 px of content inside 336 px. |
+| Accessibility | All 45 routes at 360, 820 and 1280 px had zero axe violations and zero page overflow. The phone rerun reduced small targets from 56 to zero and small input text findings from 155 to zero. |
+| Screenshots | Reviewed 135 before and 135 after images from `npm run ui:shots` at 1280, 820 and 360 px. All 270 matched the expected widths. The archive includes 23 additional captures with synthetic test data. |
+| Full Node suite | `ERP_TEST_TIME_FACTOR=3 npm test` ran 2,386 cases in 128m 33s. 2,360 passed, 17 skipped, 8 failed and 1 was cancelled. |
+| Playwright | Ran all 20 listed specs across desktop, tablet and mobile. The first run had 113 passes, 58 skips and 51 failures. The route crawl passed. The tablet punch test passed on retry. The desktop deployment retry reached the same missing New crew locator as tablet and mobile. |
+
+### Fast 3G on mobile
+
+The two largest English pages by cold transfer size were both populated detail views. Each had one timed Chromium visit at 360 px with cache disabled, 150 ms latency, 1.6 Mbit/s download and 750 kbit/s upload. Times start at navigation. Content means the main heading was present and the main skeleton had cleared.
+
+| View | Transferred | Boot shell | Loading skeleton | Content | Last observed response | Longest task | Largest frame gap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Requisition detail | 960,415 B | 966 ms | 2,639 ms | 3,786 ms | 17,986 ms | 100 ms | 83 ms |
+| Employee 360 | 957,074 B | 933 ms | 2,554 ms | 3,688 ms | 18,053 ms | 68 ms | 100 ms |
+
+The shell appeared in under a second. The page skeleton took about 2.6 seconds. Each run recorded one task over 50 ms. Neither showed a sustained freeze. Immediate skeleton display remains unverified.
+
+### Carry over
+
+- Start with the failed browser checks. Twenty leave-page cases stopped during setup when the future leave date crossed into January without accrued days. Three leave cancellation checks could not find the cancel control. Verify the ledger dates and eligibility before changing any UI.
+- Thirteen HR deployment checks and the deployment scenario at each width looked for create actions inside the search region. The desktop scenario initially timed out on submission and reached that locator on retry. The shared list places them outside that region. The buttons worked in direct checks. One policy navigation case timed out. Two daily attendance checks expect “match” in the shared “No results for these filters” message.
+- Two page inventory runs under the SUPADM identity each flagged 129 missing titles across 43 routes and three widths. Investigate the role and page state. Six visual runs stopped at the 360 px HR overview in light, dark and high contrast. Review the supplied differences before accepting any baseline. No saved snapshots were overwritten.
+- Node failures cover two BI literal KPI checks in the style guide, two deployment checks, the 100,000-row lookup timing threshold, leave cancellation after the start date, the zero-downtime switch and the test catalogue requirement threshold. A separate deployment rehearsal timed out.
+- Recheck residual translated labels, long sort headings and role-specific data on a physical phone. Server-provided values and some shared list labels can still appear in English. The full suites preceded the final touch adjustments and wiring of two existing translated employee hints. Rerun them after addressing the failures above.

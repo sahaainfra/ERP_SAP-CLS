@@ -1,3 +1,6 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -64,13 +67,13 @@ export default function NewTransferPage() {
   const typed = editId ? false : JSON.stringify({ ...v, relieveDate: '', joinDate: '' }) !== JSON.stringify({ ...blank(), relieveDate: '', joinDate: '' });
   const cancel = () => { if (!typed || window.confirm(tt('newRequisition.leaveTyped'))) navigateTo(editId ? `/hr/transfers/transfer?id=${editId}` : '/hr/transfers'); };
   return (
-    <section aria-labelledby="nt-title" data-testid="new-transfer" className="hr-cls">
-      <p className="hr-back"><Link to="/hr/transfers">{tt('newTransfer.transfers')}</Link></p>
-      <PageHeader id="nt-title" title={editId ? `Transfer ${existing.data?.docNo}` : tt('newTransfer.transferRequest')} />
+    <section aria-labelledby="nt-title" data-testid="new-transfer" className="hr-cls hr-workspace">
+      <p className="hr-back"><Link to="/hr/transfers"><Truncate text={tt('newTransfer.transfers')} /></Link></p>
+      <PageHeader id="nt-title" title={editId ? tt('newTransfer.existing', { no: existing.data?.docNo }) : tt('newTransfer.transferRequest')} />
       <div data-testid="nt-error"><FormSummary title={error?.form ?? ''} items={items} correlationId={error?.correlationId} correlationLabel={tt('newRequisition.correlationId')} testid="nt-summary" /></div>
       <form className="mdm-fields" noValidate onSubmit={(e) => { e.preventDefault(); save(false); }}>
         <LookupField id="nt-employee" label={tt('newTransfer.employee')} lookup="hr/employees" value={v.employeeId} onChange={(x) => set({ employeeId: x })} error={fe('employeeId')} required disabled={Boolean(editId)} />
-        <Field label={tt('newTransfer.kind')} name="kind" error={error}><select id="nt-f-kind" value={v.kind} onChange={(e) => set({ kind: e.target.value })} data-testid="nt-kind">{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={tt('newTransfer.kind')} name="kind" error={error}><select id="nt-f-kind" value={v.kind} onChange={(e) => set({ kind: e.target.value })} data-testid="nt-kind">{KINDS.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
         <LookupField id="nt-project" label={tt('newTransfer.toProject')} lookup="iam/projects" value={v.toProjectId} onChange={(x) => set({ toProjectId: x, toSiteId: '', toCrewId: '' })} error={fe('toProjectId')} required />
         <LookupField id="nt-site" label={tt('newTransfer.toSite')} lookup="iam/sites" parent={v.toProjectId || undefined} parentLabel="project" value={v.toSiteId} onChange={(x) => set({ toSiteId: x, toCrewId: '' })} error={fe('toSiteId')} />
         <LookupField id="nt-crew" label={tt('newTransfer.crewOrGangThere')} lookup="hr/crews" parent={v.toSiteId || undefined} parentLabel="site" value={v.toCrewId} onChange={(x) => set({ toCrewId: x })} error={fe('toCrewId')} />
@@ -82,11 +85,11 @@ export default function NewTransferPage() {
         <label className="check"><input type="checkbox" checked={v.travelRequired} onChange={(e) => set({ travelRequired: e.target.checked })} data-testid="nt-travel" />{' '}{tt('newTransfer.travelIsNeeded')}</label>
         <label className="check"><input type="checkbox" checked={v.accommodationRequired} onChange={(e) => set({ accommodationRequired: e.target.checked })} data-testid="nt-accommodation" />{' '}{tt('newTransfer.accommodationIsNeeded')}</label>
       </form>
-      <div className="actions">
-        <button type="button" className="btn" onClick={cancel} data-testid="nt-cancel">{tt('newTransfer.cancel')}</button>
-        <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="nt-save">{tt('newTransfer.saveDraft')}</button>
-        <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="nt-send">{busy ? tt('newTransfer.saving') : tt('newTransfer.sendForApproval')}</button>
-      </div>
+      <ActionBar>
+        <button type="button" className="btn" onClick={cancel} data-testid="nt-cancel"><Truncate text={tt('newTransfer.cancel')} /></button>
+        <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="nt-save"><Truncate text={tt('newTransfer.saveDraft')} /></button>
+        <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="nt-send"><Truncate text={busy ? tt('newTransfer.saving') : tt('newTransfer.sendForApproval')} /></button>
+      </ActionBar>
     </section>
   );
 }

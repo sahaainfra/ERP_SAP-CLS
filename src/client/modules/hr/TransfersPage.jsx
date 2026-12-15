@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -14,14 +15,14 @@ export default function TransfersPage() {
   const perms = session.data?.permissions ?? [];
   const canNew = perms.includes('hr.transfer.create');
   return (
-    <section aria-labelledby="tl-title" data-testid="transfers" className="hr-cls">
+    <section aria-labelledby="tl-title" data-testid="transfers" className="hr-cls hr-workspace">
       <PageHeader id="tl-title" srOnly title={t('transfers.transfers')} />
       <ListReport listCode="hr.transfers" endpoint="/hr/transfers" title={t('transfers.transfers')} session={session.data} address
         rowHref={(r) => `/hr/transfers/transfer?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/transfers/transfer?id=${r.id}`)}
-        cardFields={['docNo', 'employee', 'toSite', 'joinDate', 'status']} statusKey="status" dateKey="updatedAt"
+        cardFields={['employee', 'joinDate', 'status', 'docNo', 'toSite']} statusKey="status" dateKey="joinDate"
         newAction={canNew ? { label: t('transfers.transferRequest'), onClick: () => navigateTo('/hr/transfers/new') } : undefined}
         empty={{ title: t('transfers.noTransferHere'), text: canNew ? t('transfers.emptyMaker') : t('transfers.emptyReader') }} />
-      <p className="small hr-links"><Link to="/hr/deployment-board">{t('transfers.deploymentBoard')}</Link>{perms.includes('hr.deployment.view') && <> · <Link to="/hr/deployments">{t('transfers.deployments')}</Link></>}</p>
+      <p className="small hr-links"><Link to="/hr/deployment-board"><Truncate text={t('transfers.deploymentBoard')} /></Link>{perms.includes('hr.deployment.view') && <> · <Link to="/hr/deployments"><Truncate text={t('transfers.deployments')} /></Link></>}</p>
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -6,7 +8,7 @@ import { formatDateTime } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { dayIST, regs } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import FormSummary from './FormSummary.jsx';
 import { readAt, writeParam } from './hrAddress.js';
 import './hr-pages.css';
@@ -37,7 +39,7 @@ export default function PeriodLockPage() {
   const [busy, setBusy] = useState(false);
   const q = useQuery({ queryKey: ['att', 'lock', period, siteId], queryFn: () => regs.lockStatus({ period, siteId: siteId || undefined }), retry: false });
   const arrears = useQuery({ queryKey: ['att', 'arrears', q.data?.period.start], queryFn: () => regs.arrears({ periodStart: q.data.period.start, status: 'OPEN' }), enabled: Boolean(q.data), retry: false });
-  if (q.error?.status === 403) return <NoPermission what="period locks" permission="att.register.view" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.periodLocks')} permission="att.register.view" />;
   const d = q.data;
   const refresh = () => qc.invalidateQueries({ queryKey: ['att'] });
   const run = async (fn, done) => {
@@ -54,7 +56,7 @@ export default function PeriodLockPage() {
   const r = d?.readiness;
   const list = (xs, key) => xs.slice(0, 5).map((x) => x[key]).join(', ');
   return (
-    <section aria-labelledby="pl-title" data-testid="lock" className="hr-cls">
+    <section aria-labelledby="pl-title" data-testid="lock" className="hr-cls hr-workspace">
       <PageHeader id="pl-title" title={t('periodLock.periodLock')} />
       <form className="srch-form" aria-label={t('periodLock.parameters')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('periodLock.anyDayOfThe')} name="period" error={null}><input type="date" value={period} onChange={(e) => setPeriod(e.target.value)} data-testid="pl-period" /></Field>
@@ -72,7 +74,7 @@ export default function PeriodLockPage() {
               {d.can.lock && d.lock.status === 'LOCKED' && (
                 <form className="mdm-panel hr-reason" noValidate onSubmit={reopen} aria-label={t('periodLock.askToReopen')}>
                   <Field label={t('periodLock.whyMustItBe')} name="reason" error={error}><textarea id="pl-f-reason" rows="2" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="pl-reason" /></Field>
-                  <div className="actions"><button type="submit" className="btn" disabled={busy} aria-busy={busy} data-testid="pl-reopen">{busy ? t('requisition.working') : t('periodLock.askToReopen')}</button></div>
+                  <ActionBar><button type="submit" className="btn" disabled={busy} aria-busy={busy} data-testid="pl-reopen"><Truncate text={busy ? t('requisition.working') : t('periodLock.askToReopen')} /></button></ActionBar>
                 </form>
               )}
               <h2>{t('periodLock.correctionsKeptAsArrears')}</h2>
@@ -88,13 +90,13 @@ export default function PeriodLockPage() {
                 <li data-ok={r.missingPunch.length === 0}>{r.missingPunch.length === 0 ? t('periodLock.noDayHasA') : t('periodLock.missingWait', { n: r.missingPunch.length, list: list(r.missingPunch, 'workDate') })}</li>
               </ul>
               {d.can.lock
-                ? <div className="actions"><button type="button" className="btn btn-primary" disabled={!d.period.ended || busy} aria-busy={busy} onClick={lock} data-testid="pl-lock">{busy ? t('requisition.working') : t('periodLock.lockThePeriod')}</button>{!d.period.ended && <span className="muted small" data-testid="pl-why">{' '}{t('periodLock.notEnded')}</span>}</div>
+                ? <ActionBar><button type="button" className="btn btn-primary" disabled={!d.period.ended || busy} aria-busy={busy} onClick={lock} data-testid="pl-lock"><Truncate text={busy ? t('requisition.working') : t('periodLock.lockThePeriod')} /></button>{!d.period.ended && <span className="muted small" data-testid="pl-why">{' '}{t('periodLock.notEnded')}</span>}</ActionBar>
                 : <p className="muted">{t('periodLock.onlyTheHrManager')}</p>}
             </div>
           )}
         </>
       )}
-      <p className="small hr-links"><Link to="/att/register">{t('periodLock.monthlyAttendanceRegister')}</Link> · <Link to="/att/approvals">{t('periodLock.attendanceApprovals')}</Link></p>
+      <p className="small hr-links"><Link to="/att/register"><Truncate text={t('periodLock.monthlyAttendanceRegister')} /></Link> · <Link to="/att/approvals"><Truncate text={t('periodLock.attendanceApprovals')} /></Link></p>
     </section>
   );
 }

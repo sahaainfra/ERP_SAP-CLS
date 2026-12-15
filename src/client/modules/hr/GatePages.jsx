@@ -1,3 +1,5 @@
+import { EmptyState } from '../../platform/feedback/states.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -6,7 +8,7 @@ import { Banner } from '../../platform/feedback/Feedback.jsx';
 import DashboardView from '../../platform/dashboard/DashboardView.jsx';
 import { QueryState, errorInfo, navigateTo } from '../core/pages/ui.jsx';
 import { openFile, useGate, useGates, useReviewCriterion, useSubmitGate } from './gatesApi.js';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import './hr-overviews.css';
 
 // Part 07.14 (built in 166.6): the workforce dashboard (cards of the 166.5 framework) and the gates G1–G4: a list of the gates and an object page
@@ -16,13 +18,13 @@ const title = (t) => { if (typeof document !== 'undefined') document.title = `${
 const go = (to) => (e) => { e.preventDefault(); navigateTo(to); };
 const STATUS_TONE = { OPEN: 'DRAFT', SUBMITTED: 'SUBMITTED', PASSED: 'APPROVED', RETURNED: 'RETURNED', MET: 'APPROVED', NOT_MET: 'REJECTED' };
 // the server's own words (a reason is required, the gate is locked): there are no form fields here to highlight
-const say = (e) => { const i = errorInfo(e); return `${e?.message ?? i.form}${i.correlationId ? ` (Correlation ID ${i.correlationId})` : ''}`; };
+const say = (e) => { const i = errorInfo(e); return `${e?.message ?? i.form}${i.correlationId ? translate('hr', 'gatePages.correlation', { id: i.correlationId }) : ''}`; };
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).replace(/ /g, '-') : '—');
 
 /** The workforce dashboard: the cards of the person's role on the overview framework (the site cards first, so a phone shows them first). */
 export function WorkforcePage() {
-  useEffect(() => title('Workforce Dashboard'), []);
   const t = useT('hr');
+  useEffect(() => title(t('gatePages.workforceDashboard')), [t]);
   return (
     <div data-testid="workforce" className="hr-ov">
       <DashboardView code="ov-workforce" heading={t('gatePages.workforceDashboard')} intro={t('gatePages.workforceIntro')} />
@@ -70,11 +72,11 @@ export function GatesPage() {
           </dl>
           <p className="muted small" data-testid="gates-asof">{t('gatePages.readAt', { at: day(new Date(q.dataUpdatedAt).toISOString()), time: new Date(q.dataUpdatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) })}</p>
           <p className="muted small" data-testid="gates-derived">{t('gatePages.theCriteriaAreDerived')}</p>
-          {shown.length === 0 ? <div data-testid="gates-none"><p>{t('gatePages.noneWithStatus', { status: t(`gatePages.status.${status}`) })}</p><button type="button" className="btn" onClick={() => setStatus('')} data-testid="gates-clear">{t('gatePages.allGates')}</button></div> : (
+          {shown.length === 0 ? <div data-testid="gates-none"><EmptyState compact title={t('gatePages.noneWithStatus', { status: t(`gatePages.status.${status}`) })} action={<button type="button" className="btn" onClick={() => setStatus('')} data-testid="gates-clear"><Truncate text={t('gatePages.allGates')} /></button>} /></div> : (
             <ul className="gate-list">
               {shown.map((g) => (
                 <li key={g.code} className="ui-card" data-testid={`gate-${g.code}`}>
-                  <div className="ui-card-head"><h2><a href={`/admin/gate?code=${g.code}`} onClick={go(`/admin/gate?code=${g.code}`)}>{g.code} {g.name}</a></h2><StatusBadge status={STATUS_TONE[g.status]} label={t(`gatePages.status.${g.status}`)} /></div>
+                  <div className="ui-card-head"><h2><a href={`/admin/gate?code=${g.code}`} onClick={go(`/admin/gate?code=${g.code}`)}><Truncate text={`${g.code} ${g.name}`} lines={2} /></a></h2><StatusBadge status={STATUS_TONE[g.status]} label={t(`gatePages.status.${g.status}`)} /></div>
                   <div className="ui-card-body">
                     <p><strong>{g.counts.met}</strong>{' '}{t('gatePages.ofCriteriaMet', { total: g.counts.total ?? '' })}{g.counts.notMet ? `, ${t('gatePages.nNotMet', { n: g.counts.notMet })}` : ''}{g.counts.open ? `, ${t('gatePages.nOpen', { n: g.counts.open })}` : ''}.</p>
                     <progress max={g.counts.total} value={g.counts.met} aria-label={t('gatePages.progressLabel', { code: g.code, met: g.counts.met, total: g.counts.total })} />
@@ -124,9 +126,9 @@ function Criterion({ c, canReview, review }) {
         <div className="gate-review">
           <label className="small">{t('gatePages.note')}<input value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} placeholder={c.status === 'NOT_MET' ? t('gatePages.whyItIsNot') : ''} /></label>
           <span className="gate-review-actions">
-            <button type="button" className="btn btn-small btn-primary" disabled={review.isPending || c.status === 'MET'} onClick={() => set('MET')}>{t('gatePages.met')}</button>
-            <button type="button" className="btn btn-small" disabled={review.isPending || c.status === 'NOT_MET'} onClick={() => set('NOT_MET')}>{t('gatePages.notMet')}</button>
-            {c.status !== 'OPEN' && <button type="button" className="btn btn-small" disabled={review.isPending} onClick={() => set('OPEN')}>{t('gatePages.backToOpen')}</button>}
+            <button type="button" className="btn btn-small btn-primary" disabled={review.isPending || c.status === 'MET'} onClick={() => set('MET')}><Truncate text={t('gatePages.met')} /></button>
+            <button type="button" className="btn btn-small" disabled={review.isPending || c.status === 'NOT_MET'} onClick={() => set('NOT_MET')}><Truncate text={t('gatePages.notMet')} /></button>
+            {c.status !== 'OPEN' && <button type="button" className="btn btn-small" disabled={review.isPending} onClick={() => set('OPEN')}><Truncate text={t('gatePages.backToOpen')} /></button>}
           </span>
         </div>
       )}
@@ -156,7 +158,7 @@ export function GatePage() {
   };
   useEffect(() => { const back = () => setFilter0(criteriaFilterOf(window.location.search)); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
   useEffect(() => title(q.data ? `${q.data.code} ${q.data.name}` : t('gatePages.gate')), [q.data, t]);
-  const toGates = <a href="/admin/gates" onClick={go('/admin/gates')} data-testid="gate-back">{t('gatePages.programmeGates')}</a>;
+  const toGates = <a href="/admin/gates" onClick={go('/admin/gates')} data-testid="gate-back"><Truncate text={t('gatePages.programmeGates')} /></a>;
   if (!/^G[1-8]$/.test(code)) return <section aria-labelledby="gate-h" className="gate-page" data-testid="gate-none-chosen"><PageHeader id="gate-h" title={t('gatePages.gate')} subtitle={t('gatePages.openFromList')} meta={toGates} /></section>;
   if (!q.data) return <section aria-labelledby="gate-h" className="gate-page"><PageHeader id="gate-h" title={t('gatePages.gateCode', { code })} meta={toGates} /><QueryState query={q} what={t('gatePages.gateCode', { code })} /></section>;
   const g = q.data;
@@ -196,7 +198,7 @@ export function GatePage() {
       )}
       <h2>{t('gatePages.criteria')}{filter !== 'ALL' ? ` (${t(CRITERION_WORD[filter]).toLowerCase()})` : ''}</h2>
       {shown.length === 0
-        ? <div data-testid="gate-criteria-none"><p>{t('gatePages.noCriterionIs', { code: g.code, status: t(CRITERION_WORD[filter]) })}</p><button type="button" className="btn" onClick={() => setFilter('ALL')} data-testid="gate-criteria-all">{t('gatePages.allCriteria')}</button></div>
+        ? <div data-testid="gate-criteria-none"><EmptyState compact title={t('gatePages.noCriterionIs', { code: g.code, status: t(CRITERION_WORD[filter]) })} action={<button type="button" className="btn" onClick={() => setFilter('ALL')} data-testid="gate-criteria-all"><Truncate text={t('gatePages.allCriteria')} /></button>} /></div>
         : <ul className="gate-criteria">{shown.map((c) => <Criterion key={c.code} c={c} canReview={g.canReview} review={review} />)}</ul>}
     </section>
   );

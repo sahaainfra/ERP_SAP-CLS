@@ -1,3 +1,5 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -7,7 +9,7 @@ import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { SEVERITY, attp } from './api.js';
 import { useSession } from '../core/api/index.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import { focusField, readAt, writeParam } from './hrAddress.js';
 import './hr-pages.css';
 
@@ -43,7 +45,7 @@ export default function AnomaliesPage() {
   const [done, setDone] = useState(null);
   const q = useQuery({ queryKey: ['att', 'anomalies', status, type], queryFn: () => attp.anomalies({ status, type: type || undefined, limit: 200 }), retry: false });
   const refresh = () => { qc.invalidateQueries({ queryKey: ['att'] }); setPicked([]); };
-  if (q.error?.status === 403) return <NoPermission what="attendance anomalies" permission="att.anomaly.view" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.attendanceAnomalies')} permission="att.anomaly.view" />;
   const rows = q.data?.data ?? [];
   const open = canReview ? rows.filter((r) => r.status === 'OPEN') : [];
   const decide = async (ids, decision, bulk = false) => {
@@ -60,7 +62,7 @@ export default function AnomaliesPage() {
   };
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
-    <section aria-labelledby="an-title" data-testid="anomalies" className="hr-cls">
+    <section aria-labelledby="an-title" data-testid="anomalies" className="hr-cls hr-workspace">
       <PageHeader id="an-title" title={t('anomalies.attendanceAnomalies')} />
       <form className="srch-form" aria-label={t('anomalies.filters')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('anomalies.show')} name="status" error={null}><select value={status} onChange={(e) => setStatus(e.target.value)} data-testid="an-status">{STATUS.map(([k]) => <option key={k} value={k}>{t(`anomalies.st.${k}`)}</option>)}</select></Field>
@@ -79,19 +81,19 @@ export default function AnomaliesPage() {
           <table className="grid" data-testid="an-table"><thead><tr><th><span className="sr-only">{t('anomalies.pick')}</span></th><th>{t('anomalies.priority')}</th><th>{t('anomalies.age')}</th><th>{t('anomalies.person')}</th><th>{t('anomalies.what')}</th><th>{t('anomalies.site')}</th><th>{t('anomalies.punch')}</th><th>{t('anomalies.status')}</th><th><span className="sr-only">{t('anomalies.actions')}</span></th></tr></thead>
             <tbody>{rows.map((a) => (
               <tr key={a.id} data-testid="an-row" data-type={a.type}>
-                <td data-label="Pick">{canReview && a.status === 'OPEN' && <input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} aria-label={t('anomalies.pickRow', { person: a.person, what: a.typeLabel })} data-testid="an-pick" />}</td>
-                <td data-label="Priority"><StatusBadge status={SEVERITY[a.severity][0]} label={SEVERITY[a.severity][1]} /></td>
-                <td data-label="Age"><span className={`att-dot att-${a.colour}`} aria-hidden="true" /> {a.ageHours} h<span className="sr-only"> ({a.colour})</span></td>
-                <td data-label="Person">{a.person} <span className="muted small">{a.code}</span></td>
-                <td data-label="What">{a.typeLabel}<span className="muted small"> {a.detail ?? ''}</span></td>
-                <td data-label="Site">{a.site}</td>
-                <td data-label="Punch">{a.punchType === 'IN' ? t('anomalies.in') : t('anomalies.out')} {formatDateTime(a.effectiveTime)} · {a.result.toLowerCase()}{a.hasSelfie && <> · <a href={`/api/v1/att/punches/${a.punchId}/selfie`} target="_blank" rel="noreferrer">{t('anomalies.selfie')}</a></>}</td>
-                <td data-label="Status">{STATES.has(a.status) ? t(`anomalies.st.${a.status}`) : a.status}{a.reviewNote ? ` · ${a.reviewNote}` : ''}</td>
-                <td data-label="Actions">{canReview && a.status === 'OPEN' && <><button type="button" className="btn btn-small" disabled={busy} onClick={() => decide([a.id], 'ACCEPT')} aria-label={t('anomalies.acceptRow', { person: a.person })} data-testid="an-accept">{t('anomalies.accept')}</button> <button type="button" className="btn btn-small" disabled={busy} onClick={() => decide([a.id], 'REJECT')} aria-label={t('anomalies.rejectRow', { person: a.person })} data-testid="an-reject">{t('anomalies.reject')}</button></>}</td>
+                <td data-label={t('anomalies.pick')}>{canReview && a.status === 'OPEN' && <input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} aria-label={t('anomalies.pickRow', { person: a.person, what: a.typeLabel })} data-testid="an-pick" />}</td>
+                <td data-label={t('anomalies.priority')}><StatusBadge status={SEVERITY[a.severity][0]} label={optionLabel(SEVERITY[a.severity][1])} /></td>
+                <td data-label={t('anomalies.age')}><span className={`att-dot att-${a.colour}`} aria-hidden="true" /> {a.ageHours} h<span className="sr-only"> ({a.colour})</span></td>
+                <td data-label={t('anomalies.person')}>{a.person} <span className="muted small">{a.code}</span></td>
+                <td data-label={t('anomalies.what')}>{a.typeLabel}<span className="muted small"> {a.detail ?? ''}</span></td>
+                <td data-label={t('anomalies.site')}>{a.site}</td>
+                <td data-label={t('anomalies.punch')}>{a.punchType === 'IN' ? t('anomalies.in') : t('anomalies.out')} {formatDateTime(a.effectiveTime)} · {a.result.toLowerCase()}{a.hasSelfie && <> · <a href={`/api/v1/att/punches/${a.punchId}/selfie`} target="_blank" rel="noreferrer"><Truncate text={t('anomalies.selfie')} /></a></>}</td>
+                <td data-label={t('anomalies.status')}>{STATES.has(a.status) ? t(`anomalies.st.${a.status}`) : a.status}{a.reviewNote ? ` · ${a.reviewNote}` : ''}</td>
+                <td data-label={t('anomalies.actions')}>{canReview && a.status === 'OPEN' && <><button type="button" className="btn btn-small" disabled={busy} onClick={() => decide([a.id], 'ACCEPT')} aria-label={t('anomalies.acceptRow', { person: a.person })} data-testid="an-accept"><Truncate text={t('anomalies.accept')} /></button> <button type="button" className="btn btn-small" disabled={busy} onClick={() => decide([a.id], 'REJECT')} aria-label={t('anomalies.rejectRow', { person: a.person })} data-testid="an-reject"><Truncate text={t('anomalies.reject')} /></button></>}</td>
               </tr>))}</tbody></table>
         </div>
       )}
-      <p className="small hr-links"><Link to="/att/today">{t('anomalies.todaySAttendance')}</Link></p>
+      <p className="small hr-links"><Link to="/att/today"><Truncate text={t('anomalies.todaySAttendance')} /></Link></p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { Link, usePageTitle } from '../core/pages/ui.jsx';
 import RequestForm from './RequestForm.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -11,10 +12,10 @@ export default function RegularisationRequestPage() {
   const t = useT('hr');
   usePageTitle(t('regularisationRequest.regularisationRequest'));
   return (
-    <section aria-labelledby="rg-title" data-testid="regularisation" className="hr-cls">
+    <section aria-labelledby="rg-title" data-testid="regularisation" className="hr-cls hr-workspace">
       <PageHeader id="rg-title" title={t('regularisationRequest.regularisationRequest')} subtitle={t('regularisationRequest.forgotToPunchOr')} />
       <RequestForm kind="regularisation" testid="rg-form" />
-      <p className="small hr-links"><Link to="/att/register">{t('regularisationRequest.monthlyAttendanceRegister')}</Link> · <Link to="/att/overtime">{t('regularisationRequest.overtimeRequest')}</Link></p>
+      <p className="small hr-links"><Link to="/att/register"><Truncate text={t('regularisationRequest.monthlyAttendanceRegister')} /></Link> · <Link to="/att/overtime"><Truncate text={t('regularisationRequest.overtimeRequest')} /></Link></p>
     </section>
   );
 }

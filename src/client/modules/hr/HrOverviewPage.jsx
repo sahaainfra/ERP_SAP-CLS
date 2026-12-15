@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { DashboardFilters, RangePresets } from '../../platform/dashboard/DashboardTools.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +9,7 @@ import { dayIST, employees } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../platform/design/Kpi.jsx';
 import OverviewSwitch from '../../platform/dashboard/OverviewSwitch.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import './hr-overviews.css';
 
 // HR Overview (HR, part 07.01): the headcount (active and on notice), joiners and leavers in the chosen period, people on notice, what waits for approval and the changes scheduled, from the live records. Headcount by department, by
@@ -47,7 +48,7 @@ function HrOverviewPageClassic() {
   const max = (rows) => Math.max(1, ...rows.map((r) => r.n));
   const Bars = ({ title, rows, href }) => { const t = useT('hr'); return (
     <section aria-label={title} className="hr-bars"><h2>{title}</h2>
-      {rows.length === 0 ? <EmptyState compact title={t('hrOverview.noOneYet')} message="Approved employees appear here." /> : <ul className="mdm-list">{rows.map((r) => <li key={`${r.key}${r.label}`}><Link to={href(r)}><span className="hr-bar-label">{r.label}</span><span className="hr-bar" role="img" aria-label={`${r.n} of ${max(rows)}`}><span style={{ width: `${Math.round((r.n / max(rows)) * 100)}%` }} /></span><span className="num">{r.n}</span></Link></li>)}</ul>}
+      {rows.length === 0 ? <EmptyState compact title={t('hrOverview.noOneYet')} message={translate('hr', 'people.approvedEmployeesAppearHere')} /> : <ul className="mdm-list">{rows.map((r) => <li key={`${r.key}${r.label}`}><Link to={href(r)}><Truncate className="hr-bar-label" text={r.label} /><span className="hr-bar" role="img" aria-label={t('hrOverview.outOf', { n: r.n, total: max(rows) })}><span style={{ width: `${Math.round((r.n / max(rows)) * 100)}%` }} /></span><span className="num">{r.n}</span></Link></li>)}</ul>}
     </section>
   ); };
   return (
@@ -74,18 +75,18 @@ function HrOverviewPageClassic() {
             <Bars title={tt('hrOverview.headcountByType')} rows={d.byType} href={(r) => `/hr/employees?filter[employmentType]=${r.key}&filter[status]=ACTIVE,NOTICE`} />
             <section aria-labelledby="hro-recent"><h2 id="hro-recent">{tt('hrOverview.recentJoinersAndLeavers')}</h2>
               <ul className="mdm-list" data-testid="hro-recent">{d.recentJoiners.map((r) => <li key={`j${r.id}`}><Link to={`/hr/employees/employee?id=${r.id}`}>{r.code} {r.name}</Link>{' '}{tt('hrOverview.joined', { doj: formatDate(r.doj) })}{r.department ? ` · ${r.department}` : ''}</li>)}{d.recentLeavers.map((r) => <li key={`l${r.id}`}><Link to={`/hr/employees/employee?id=${r.id}`}>{r.code} {r.name}</Link> {r.status === 'ABSCONDING' ? tt('hrOverview.absconded') : tt('hrOverview.left')} {r.date ? formatDate(r.date) : ''}</li>)}</ul>
-              {d.recentJoiners.length + d.recentLeavers.length === 0 && <EmptyState compact title={tt('hrOverview.noJoinersOrLeavers')} message="Joiners and leavers appear here as employees are approved and separated." />}
+              {d.recentJoiners.length + d.recentLeavers.length === 0 && <EmptyState compact title={tt('hrOverview.noJoinersOrLeavers')} message={translate('hr', 'people.joinersAndLeaversAppearHereAs')} />}
             </section>
           </div>
           <div className="mdm-two">
             <section aria-labelledby="hro-attention"><h2 id="hro-attention">{tt('hrOverview.needsAttention')}</h2>
-              {d.attention.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingNeedsAttention')} message="No expired document, no access left open." /> : <ul className="mdm-list" data-testid="hro-attention">{d.attention.map((x) => <li key={x.text} className={KIND[x.kind]}><Link to={x.link}>{x.text}</Link></li>)}</ul>}
+              {d.attention.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingNeedsAttention')} message={translate('hr', 'people.noExpiredDocumentNoAccessLeft')} /> : <ul className="mdm-list" data-testid="hro-attention">{d.attention.map((x) => <li key={x.text} className={KIND[x.kind]}><Link to={x.link}>{x.text}</Link></li>)}</ul>}
             </section>
             <section aria-labelledby="hro-mine"><h2 id="hro-mine">{tt('hrOverview.myPendingActions')}</h2>
-              {w.isError ? <p className="muted">{tt('hrOverview.theWorklistIsFor')}</p> : (d.mine.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingWaitsForYou')} message="New employees and changes you must approve appear here." /> : <ul className="mdm-list" data-testid="hro-mine">{d.mine.map((r) => <li key={`${r.kind}${r.id}`}><button type="button" className="link-button" onClick={() => navigateTo(`/hr/employees/employee?id=${r.employeeId}`)}>{r.code} {r.name}: {r.what}</button></li>)}</ul>)}
+              {w.isError ? <p className="muted">{tt('hrOverview.theWorklistIsFor')}</p> : (d.mine.length === 0 ? <EmptyState compact title={tt('hrOverview.nothingWaitsForYou')} message={translate('hr', 'people.newEmployeesAndChangesYouMust')} /> : <ul className="mdm-list" data-testid="hro-mine">{d.mine.map((r) => <li key={`${r.kind}${r.id}`}><button type="button" className="link-button" onClick={() => navigateTo(`/hr/employees/employee?id=${r.employeeId}`)}>{r.code} {r.name}: {r.what}</button></li>)}</ul>)}
             </section>
           </div>
-          <p className="small"><Link to="/hr/employees">{tt('hrOverview.employeeDirectory')}</Link>{w.data ? ` · ${tt('hrOverview.inWorklist', { n: Object.values(w.data.counts).reduce((a, b) => a + b, 0) })}` : ''}</p>
+          <p className="small"><Link to="/hr/employees"><Truncate text={tt('hrOverview.employeeDirectory')} /></Link>{w.data ? ` · ${tt('hrOverview.inWorklist', { n: Object.values(w.data.counts).reduce((a, b) => a + b, 0) })}` : ''}</p>
         </>
       )}
     </section>

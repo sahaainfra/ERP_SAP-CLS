@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { optionLabel } from './optionLabel.js';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
 import { Field } from '../core/pages/ui.jsx';
 import { CONTACT_TYPES } from './api.js';
@@ -15,7 +17,7 @@ export function AddressFields({ legend, prefix, value, onChange, error, testId }
     <fieldset className="mdm-fields" data-testid={testId}><legend>{legend}</legend>
       <Field label={t('hrForms.address')} name={`${prefix}.line`} error={error}><input value={value.line ?? ''} maxLength={200} onChange={(e) => set({ line: e.target.value })} autoComplete="street-address" /></Field>
       <Field label={t('hrForms.city')} name={`${prefix}.city`} error={error}><input value={value.city ?? ''} maxLength={60} onChange={(e) => set({ city: e.target.value })} /></Field>
-      <Field label={t('hrForms.stateCode')} name={`${prefix}.stateCode`} error={error} hint="For example MH"><input value={value.stateCode ?? ''} maxLength={3} onChange={(e) => set({ stateCode: e.target.value.toUpperCase() })} /></Field>
+      <Field label={t('hrForms.stateCode')} name={`${prefix}.stateCode`} error={error} hint={t('people.forExampleMh')}><input value={value.stateCode ?? ''} maxLength={3} onChange={(e) => set({ stateCode: e.target.value.toUpperCase() })} /></Field>
       <Field label={t('hrForms.pinCode')} name={`${prefix}.pin`} error={error}><input inputMode="numeric" value={value.pin ?? ''} maxLength={6} onChange={(e) => set({ pin: e.target.value })} /></Field>
     </fieldset>
   );
@@ -35,7 +37,7 @@ export function ContactsEditor({ value, onChange, error }) {
       {error?.fields?.contacts && <p className="field-error" role="alert">{error.fields.contacts}</p>}
       {value.map((c, i) => (
         <div key={i} className="mdm-fields mdm-card" data-testid="contact-row">
-          <Field label={t('hrForms.kind')} name={`contacts.${i}.type`} error={error}><select value={c.type} onChange={(e) => setAt(i, { type: e.target.value })}>{CONTACT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+          <Field label={t('hrForms.kind')} name={`contacts.${i}.type`} error={error}><select value={c.type} onChange={(e) => setAt(i, { type: e.target.value })}>{CONTACT_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
           <Field label={t('hrForms.name')} name={`contacts.${i}.name`} error={error}><input value={c.name} maxLength={100} onChange={(e) => setAt(i, { name: e.target.value })} data-testid="contact-name" /></Field>
           <Field label={t('hrForms.relation')} name={`contacts.${i}.relation`} error={error}><input value={c.relation} maxLength={40} onChange={(e) => setAt(i, { relation: e.target.value })} data-testid="contact-relation" /></Field>
           <Field label={t('hrForms.phone')} name={`contacts.${i}.phone`} error={error}><input inputMode="tel" value={c.phone} maxLength={16} onChange={(e) => setAt(i, { phone: e.target.value })} data-testid="contact-phone" /></Field>
@@ -44,7 +46,7 @@ export function ContactsEditor({ value, onChange, error }) {
         </div>
       ))}
       {nominees.length > 0 && <p className={total === 100 ? 'muted small' : 'field-error'} role="status">{t('hrForms.nomineeSharesAddUp', { total: total ?? '' })}</p>}
-      <div className="actions-row">{CONTACT_TYPES.map(([k, l]) => <button key={k} type="button" className="btn btn-small" onClick={() => onChange([...value, blankContact(k)])} data-testid={`add-${k.toLowerCase()}`}>{t('hrForms.add')}{' '}{l.toLowerCase()}</button>)}</div>
+      <div className="actions-row">{CONTACT_TYPES.map(([k, l]) => <button key={k} type="button" className="btn btn-small" onClick={() => onChange([...value, blankContact(k)])} data-testid={`add-${k.toLowerCase()}`}><Truncate text={`${t('hrForms.add')} ${optionLabel(l).toLowerCase()}`} /></button>)}</div>
     </fieldset>
   );
 }
@@ -57,7 +59,7 @@ export function EmploymentFields({ v, set, error, only = null }) {
     <div className="mdm-fields" data-testid="employment-fields">
       {show('departmentId') && <LookupField id="emp-department" label={t('hrForms.department')} lookup="iam/departments" value={v.departmentId} onChange={(x) => set({ departmentId: x })} error={error?.fields?.departmentId} required />}
       {show('designationId') && <LookupField id="emp-designation" label={t('hrForms.designation')} lookup="hr/designations" value={v.designationId} onChange={(x) => set({ designationId: x })} onPick={(r) => { if (r?.extra?.grade && !v.gradeTouched) set({ designationId: r.id, grade: r.extra.grade }); }} error={error?.fields?.designationId} required />}
-      {show('grade') && <Field label={t('hrForms.grade')} name="grade" error={error} hint="Filled from the designation"><input value={v.grade ?? ''} maxLength={20} onChange={(e) => set({ grade: e.target.value, gradeTouched: true })} data-testid="emp-grade" /></Field>}
+      {show('grade') && <Field label={t('hrForms.grade')} name="grade" error={error} hint={t('offerBuilder.gradeHint')}><input value={v.grade ?? ''} maxLength={20} onChange={(e) => set({ grade: e.target.value, gradeTouched: true })} data-testid="emp-grade" /></Field>}
       {show('branchId') && <LookupField id="emp-branch" label={t('hrForms.branch')} lookup="hr/branches" value={v.branchId} onChange={(x) => set({ branchId: x })} error={error?.fields?.branchId} />}
       {show('managerId') && <LookupField id="emp-manager" label={t('hrForms.reportsTo')} lookup="hr/employees" value={v.managerId} onChange={(x) => set({ managerId: x })} error={error?.fields?.managerId} />}
       {show('costCentreId') && <LookupField id="emp-cost-centre" label={t('hrForms.costCentre')} lookup="iam/cost-centres" value={v.costCentreId} onChange={(x) => set({ costCentreId: x })} error={error?.fields?.costCentreId} />}

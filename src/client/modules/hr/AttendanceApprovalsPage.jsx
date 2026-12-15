@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -6,7 +7,7 @@ import { useSession } from '../core/api/index.js';
 import { regs } from './api.js';
 import RequestForm from './RequestForm.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import { focusField, readAt, writeParam } from './hrAddress.js';
 import './hr-pages.css';
 
@@ -31,7 +32,7 @@ export default function AttendanceApprovalsPage() {
   const [busy, setBusy] = useState(false);
   const [manual, setManual] = useState(false);
   const q = useQuery({ queryKey: ['att', 'approvals'], queryFn: regs.approvals, retry: false });
-  if (q.error?.status === 403) return <NoPermission what="attendance approvals" permission="att.register.view" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.attendanceApprovals')} permission="att.register.view" />;
   const all = q.data ?? [];
   const rows = kind ? all.filter((r) => r.kind === kind) : all;
   const shownIds = new Set(rows.map((r) => r.taskId));
@@ -52,7 +53,7 @@ export default function AttendanceApprovalsPage() {
     } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="ap-title" data-testid="approvals" className="hr-cls">
+    <section aria-labelledby="ap-title" data-testid="approvals" className="hr-cls hr-workspace">
       <PageHeader id="ap-title" title={t('attendanceApprovals.attendanceApprovals')} />
       <form className="srch-form" aria-label={t('attendanceApprovals.filters')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('attendanceApprovals.kind')} name="kind" error={null}><select value={kind} onChange={(e) => setKind(e.target.value)} data-testid="ap-kind">{KINDS.map((k) => <option key={k} value={k}>{t(`attendanceApprovals.k.${k || 'all'}`)}</option>)}</select></Field>
@@ -65,8 +66,8 @@ export default function AttendanceApprovalsPage() {
         <div className="actions-row" data-testid="ap-bulk">
           <button type="button" className="btn" disabled={busy} onClick={() => setPicked(ticked.length === rows.length ? [] : rows.map((r) => r.taskId))} data-testid="ap-all">{ticked.length === rows.length ? t('attendanceApprovals.clear') : t('attendanceApprovals.pickAll')}</button>
           <button type="button" className="btn btn-primary" disabled={!ticked.length || busy} aria-busy={busy} onClick={() => decide('APPROVE')} data-testid="ap-approve">{t('attendanceApprovals.approve')}{' '}{ticked.length || ''}{' '}{t('attendanceApprovals.ticked')}</button>
-          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('RETURN')} data-testid="ap-return">{t('attendanceApprovals.return')}</button>
-          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('REJECT')} data-testid="ap-reject">{t('attendanceApprovals.reject')}</button>
+          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('RETURN')} data-testid="ap-return"><Truncate text={t('attendanceApprovals.return')} /></button>
+          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('REJECT')} data-testid="ap-reject"><Truncate text={t('attendanceApprovals.reject')} /></button>
         </div>
       )}
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('attendanceApprovals.loadingTheApprovals')} rows={4} /> : rows.length === 0 ? <EmptyState title={kind && all.length ? t('attendanceApprovals.noneOfKind') : t('attendanceApprovals.nothingWaitsForYou')} message={kind && all.length ? t('attendanceApprovals.noneOfKindText', { m: all.length }) : t('attendanceApprovals.emptyText')} /> : (
@@ -83,10 +84,10 @@ export default function AttendanceApprovalsPage() {
       {canManual && (
         <>
           <h2>{t('attendanceApprovals.manualAttendanceEntry')}</h2>
-          {manual ? <RequestForm kind="manual" testid="ap-manual" /> : <button type="button" className="btn" onClick={() => setManual(true)} data-testid="ap-manual-open">{t('attendanceApprovals.enterAttendanceByHand')}</button>}
+          {manual ? <RequestForm kind="manual" testid="ap-manual" /> : <button type="button" className="btn" onClick={() => setManual(true)} data-testid="ap-manual-open"><Truncate text={t('attendanceApprovals.enterAttendanceByHand')} /></button>}
         </>
       )}
-      <p className="small hr-links"><Link to="/att/register">{t('attendanceApprovals.monthlyAttendanceRegister')}</Link> · <Link to="/att/anomalies">{t('attendanceApprovals.attendanceAnomalies')}</Link></p>
+      <p className="small hr-links"><Link to="/att/register"><Truncate text={t('attendanceApprovals.monthlyAttendanceRegister')} /></Link> · <Link to="/att/anomalies"><Truncate text={t('attendanceApprovals.attendanceAnomalies')} /></Link></p>
     </section>
   );
 }

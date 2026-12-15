@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -14,14 +15,14 @@ export default function ShiftsPage() {
   const perms = session.data?.permissions ?? [];
   const canNew = perms.includes('att.shift.edit');
   return (
-    <section aria-labelledby="sh-title" data-testid="shifts" className="hr-cls">
+    <section aria-labelledby="sh-title" data-testid="shifts" className="hr-cls hr-workspace">
       <PageHeader id="sh-title" srOnly title={t('shifts.shifts')} />
       <ListReport listCode="att.shifts" endpoint="/hr/att/shifts" title={t('shifts.shifts')} session={session.data} address
         rowHref={(r) => `/hr/attendance/shifts/shift?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/attendance/shifts/shift?id=${r.id}`)}
-        cardFields={['code', 'name', 'startTime', 'endTime', 'status']} statusKey="status" dateKey="updatedAt"
+        cardFields={['name', 'code', 'status', 'startTime', 'endTime']} statusKey="status"
         newAction={canNew ? { label: t('shifts.newShift'), onClick: () => navigateTo('/hr/attendance/shifts/shift') } : undefined}
         empty={{ title: t('shifts.noShiftHere'), text: canNew ? t('shifts.emptyMaker') : t('shifts.emptyReader') }} />
-      <p className="small hr-links"><Link to="/hr/attendance/roster">{t('shifts.rosterPlanner')}</Link> · <Link to="/hr/attendance/policies">{t('shifts.attendancePolicies')}</Link> · <Link to="/hr/attendance/assignment">{t('shifts.policyAssignment')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/attendance/roster"><Truncate text={t('shifts.rosterPlanner')} /></Link> · <Link to="/hr/attendance/policies"><Truncate text={t('shifts.attendancePolicies')} /></Link> · <Link to="/hr/attendance/assignment"><Truncate text={t('shifts.policyAssignment')} /></Link></p>
     </section>
   );
 }
