@@ -392,6 +392,34 @@ The transfer ranking varied with background requests on a repeat sweep. Also tes
 - The UI tests now target the task view buttons and delivery select precisely, handle a visible action alongside an empty state and use a fresh capture timestamp for the offline conflict scenario. The previous fixed date triggered the seven-day confirmation rule before conflict resolution.
 - All 159 before captures are available locally. Two Authority Limits captures needed a full-height Chromium fallback after the regular screenshot command timed out.
 
-### Carry over
+### Verification resumed on 15 December 2026
 
-- Finish the unit suite, browser retries, language checks, after captures, coverage log and Fast 3G timings. The initial browser run includes timeouts and ambiguous selectors. The desktop visual references for workflow definitions still show the old application header and a different role. Review baseline changes separately under `docs/erp/E2E_EVIDENCE.md`.
+The checkpoint was `bb076e90de0b0ef23b07f9718bd38717054799b7`. Its temporary databases, traces and captures were absent on this machine. Verification used isolated test databases and fresh workers on Node 24.22.3, npm 11.19.1 and system Chromium. The existing development database was left intact.
+
+- The checkpoint's notification totals test passed. The desktop page checklist passed, then tablet repeated the same company code and received HTTP 409. The checklist and UI layout sweep now create separate companies and wait for the route heading before measuring. A shared-database run of both specs on Workflow Definitions passed all six desktop and tablet cases. The full 53-route sweeps also passed.
+- The preferences test now waits for the language PATCH retry, checks that the field is enabled with Telugu selected, then reads the persisted language. The first attempt had polled while the write was pending. The isolated retry passed. The device matrix stalled during a field navigation in the combined run. A fresh browser and test database passed 38 journeys on six devices.
+- Across the 32 specs, 289 of 381 cases passed after those two retries, 86 skipped by project or test condition and six visual cases failed. The 755-route phone crawl reached 100% without findings, including `/bill/client-bill-new`. The manual capture job recorded 59 screens with no errors.
+- At 360 px, the 53-route accessibility sweep found no axe violations, horizontal page overflow or undersized targets in the controls it measures. It reported inputs below 16 px on 36 routes. The shared Favorites control uses the compact size on a desktop with a mouse. With touch enabled it met the 44 px minimum on all three additional desktop examples.
+- The seeded English, Hindi and Telugu passes at 360 and 820 px covered 318 combinations with no page errors, denied routes, page overflow or small targets in the measured set. At 820 px the import designer's justification help scrolled inside the input. Home and End reached positions 0 and 30 in all three languages without altering the text.
+- The clean-checkout Node run had 2,366 passes, 17 skips and three failures out of 2,386. All three deployment tests passed both independently and in the full run. A document queue query took 1,345 ms under load against a 500 ms limit. All five document intelligence tests passed in isolation. The other two failures came from the audit classifying the Style Guide's sample figures as business records. The typography and status samples now live in a separate fixture module with their original values. All four page audit tests passed, including detection of real hard-coded figures in the test example.
+- Separate service runs covered all 17 skips. PostgreSQL 17 passed 15 checks. The cached Bitnami Legacy MinIO image and ClamAV 1.4 passed 20 checks. This uses the earlier MinIO build described in Prompt 01. The disposable containers were stopped.
+- Full lint, type checking and the E2E isolation audit passed. The full Node run preceded the Style Guide fixture change. Only the affected test files and browser checks were rerun after the refactor. The server, schema, authorization, workflow and audit rules were unchanged.
+
+### Visual evidence
+
+Compared 159 pairs at 360, 820 and 1280 px, using `0a4c14632` for the previous UI. Two older Authority Limits images required a full-height Chromium capture. All 159 after captures passed the standard command, including the phone task page. The older Accountability page measured 391 px at a 360 px viewport. The new capture fits 360 px. The local archive `reports/ui-shots/15-review.zip` contains the comparison viewer, populated examples and verification data. The 53 opened routes are marked in `reports/ui-coverage.md`.
+
+The six outstanding visual cases stop at Workflow Definitions at 360 px in light, dark and high contrast. The desktop project references show the former shell and SYSADM. The test uses SUPADM. Tablet project references are absent. These tests did not compare later pages. The new captures remain separate from tracked references pending the named review described in `docs/erp/E2E_EVIDENCE.md`.
+
+### Cold Fast 3G on the rebuilt client
+
+The production build passed its 225.3 KB gzip first-download budget check. Nine Style Guide contrast, text-fit and dashboard checks passed across the three browser projects after the sample data refactor.
+
+Each page was measured three times in fresh Chromium contexts at 360 × 740 with cache disabled, service workers blocked, 150 ms latency, 1.6 Mbps down and 750 Kbps up. Other verification jobs had stopped. The table gives median times from navigation and the longest task across the three loads. First contentful paint is the first visible boot content. The heading marks the page component appearing and does not measure completion of every data request.
+
+| Route | First contentful paint | First skeleton | Page heading | Longest task |
+| --- | ---: | ---: | ---: | ---: |
+| `/notifications/preferences` | 0.960 s | 2.023 s | 3.118 s | 53 ms |
+| `/admin/templates` | 0.960 s | 2.148 s | 3.054 s | 83 ms |
+
+The much longer pauses in the provisional results did not recur on this runner. These timings are from emulation. A physical device was not tested.
